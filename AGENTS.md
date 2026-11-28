@@ -400,7 +400,7 @@ stays the fallback. A refused (403) or failed listing hides the picker and says 
 The idp pact (`user-subjects.operations.pact.spec.ts`) skips itself until the pinned
 `@qits/idp-golden-masters` records both states, and `contracts.pacts` names qits-idp-service only
 once that pin has written `pacts/qits-landing-app_qits-idp-service.json`, because a declared
-provider with no pact file is a publish the release refuses. `kind: 'external'` leaves the app at `href` through an
+provider with no pact file is a publish the release refuses. Its calls, and the toggles and release-request pact specs', carry the state's own `authorization` (`src/testing/state-bearer.ts`, qits-2805): a recording made with `Authorization: {authorization}` puts the header in the pact, and the mock server refuses a call without it. `kind: 'external'` leaves the app at `href` through an
 `external(...)` outcome; no global section uses it today. With a project open the list is empty.
 The trail in the top bar names the sidebar's layers, not the route taken (qits-2570, which
 replaced qits-2386's per-route trail): one crumb per layer of left navigation, each naming what owns

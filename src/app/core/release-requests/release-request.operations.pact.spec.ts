@@ -1,5 +1,5 @@
 import { PLATFORM_ID } from '@angular/core';
-import { provideHttpClient, withFetch } from '@angular/common/http';
+import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { PactV4 } from '@pact-foundation/pact';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -13,6 +13,7 @@ import { consume } from '@qits/angular';
 import { getReleaseRequest } from '../../api/projects';
 import { assertPactPart } from '../../../testing/pact-part';
 import { heldBy, projectsGoldenMasters as masters } from '../../../testing/golden-masters';
+import { signInAs, stateBearer } from '../../../testing/state-bearer';
 import {
   GET_RELEASE_REQUEST,
   UNBOUND_RELEASE_REQUEST,
@@ -182,6 +183,7 @@ interface Bound {
 
 const given = (slug: InteractionSlug, state: string, op: Bound) => {
   if (op.provider !== PROVIDER) throw new Error(`${op.operationId} is not ${PROVIDER}'s`);
+  signInAs(masters, state, op.operationId);
   return addGoldenInteraction(pact, masters, {
     provider: PROVIDER,
     state,
@@ -209,7 +211,7 @@ function at<T>(url: string, call: () => Promise<T>): Promise<T> {
   TestBed.configureTestingModule({
     providers: [
       { provide: PLATFORM_ID, useValue: 'server' },
-      provideHttpClient(withFetch()),
+      provideHttpClient(withFetch(), withInterceptors([stateBearer])),
       provideHeyApiClient(projectsClient),
     ],
   });

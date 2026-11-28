@@ -1,5 +1,5 @@
 import { PLATFORM_ID } from '@angular/core';
-import { provideHttpClient, withFetch } from '@angular/common/http';
+import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { PactV4 } from '@pact-foundation/pact';
 import { mkdtempSync, rmSync } from 'node:fs';
@@ -10,6 +10,7 @@ import { provideHeyApiClient } from '../../api/toggles/client/client.gen';
 import { addGoldenInteraction, assertPactPart } from '@qits/angular/testing';
 import type { InteractionSlug } from '../../interactions';
 import { togglesGoldenMasters as masters } from '../../../testing/golden-masters';
+import { signInAs, stateBearer } from '../../../testing/state-bearer';
 import { STATUS_ONLY, TOGGLE_REFUSAL } from './toggles.consumes';
 import { TOGGLE_DETAIL, TOGGLE_LIST, TOGGLE_RULES_SAVE } from './toggles.operations';
 
@@ -60,14 +61,16 @@ const given = (
   operationId: string,
   slug: InteractionSlug,
   consumes: readonly string[],
-) =>
-  addGoldenInteraction(pact, masters, {
+) => {
+  signInAs(masters, state, operationId);
+  return addGoldenInteraction(pact, masters, {
     provider: PROVIDER,
     state,
     operationId,
     trigger: { kind: 'ui', app: CONSUMER, interaction: slug },
     consumes,
   });
+};
 
 type SaveBody = Parameters<typeof TOGGLE_RULES_SAVE.fetch>[0]['body'];
 
@@ -79,7 +82,7 @@ function at<T>(url: string, call: () => Promise<T>): Promise<T> {
   TestBed.configureTestingModule({
     providers: [
       { provide: PLATFORM_ID, useValue: 'server' },
-      provideHttpClient(withFetch()),
+      provideHttpClient(withFetch(), withInterceptors([stateBearer])),
       provideHeyApiClient(togglesClient),
     ],
   });

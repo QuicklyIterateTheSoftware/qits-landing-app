@@ -1,5 +1,5 @@
 import { PLATFORM_ID } from '@angular/core';
-import { provideHttpClient, withFetch } from '@angular/common/http';
+import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { PactV4 } from '@pact-foundation/pact';
 import { mkdtempSync, rmSync } from 'node:fs';
@@ -10,6 +10,7 @@ import { provideHeyApiClient } from '../../api/idp/client/client.gen';
 import { addGoldenInteraction, assertPactPart } from '@qits/angular/testing';
 import type { InteractionSlug } from '../../interactions';
 import { idpGoldenMasters as masters, isRecorded } from '../../../testing/golden-masters';
+import { signInAs, stateBearer } from '../../../testing/state-bearer';
 import { IDP_REFUSAL } from './user-subjects.consumes';
 import { USER_SUBJECTS } from './user-subjects.operations';
 
@@ -42,21 +43,23 @@ const RECORDED =
   isRecorded(NOT_AN_ADMIN, USER_SUBJECTS.operationId, masters);
 
 /** The interaction `slug` in `state`, binding `consumes` of `operationId`'s recorded answer. */
-const given = (pact: PactV4, state: string, slug: InteractionSlug, consumes: readonly string[]) =>
-  addGoldenInteraction(pact, masters, {
+const given = (pact: PactV4, state: string, slug: InteractionSlug, consumes: readonly string[]) => {
+  signInAs(masters, state, USER_SUBJECTS.operationId);
+  return addGoldenInteraction(pact, masters, {
     provider: PROVIDER,
     state,
     operationId: USER_SUBJECTS.operationId,
     trigger: { kind: 'ui', app: CONSUMER, interaction: slug },
     consumes,
   });
+};
 
 /** Runs `call` with the client pointed at the mock server at `url`, in an injection context. */
 function at<T>(url: string, call: () => Promise<T>): Promise<T> {
   TestBed.configureTestingModule({
     providers: [
       { provide: PLATFORM_ID, useValue: 'server' },
-      provideHttpClient(withFetch()),
+      provideHttpClient(withFetch(), withInterceptors([stateBearer])),
       provideHeyApiClient(idpClient),
     ],
   });
