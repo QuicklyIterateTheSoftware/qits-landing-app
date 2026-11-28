@@ -110,6 +110,7 @@ contracts:
         moveDatabase: "qits deployments database move; qits-landing-app has no page for it yet"
         previewSettings: "qits deployments settings preview; qits-landing-app has no page for it yet"
         putSetting: "qits deployments settings set; qits-landing-app has no page for it yet"
+        rollbackApplication: "qits deployments rollback (qits-2779); qits-landing-app has no page for it yet"
       qits-idp-service:
         deleteUser: "qits users delete; qits-landing-app has no page for it yet: the idp frontend's own Users page deletes"
         getJwks: "the qits-platform-access-mcp-service oidc tenant at startup; qits-landing-app verifies no token itself"
