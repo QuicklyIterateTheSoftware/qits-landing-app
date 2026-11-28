@@ -41,17 +41,36 @@
           "encoded": false
         },
         "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
           "path": {
             "expression": "/projects/api/repositories/${repositoryId}/release-requests/${requestId}/approve",
             "type": "ProviderState"
           }
         },
         "headers": {
+          "Authorization": [
+            "Bearer qits_tok_contract-person-cli"
+          ],
           "Content-Type": [
             "application/json"
           ]
         },
         "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
           "path": {
             "combine": "AND",
             "matchers": [
@@ -1917,17 +1936,36 @@
           "encoded": false
         },
         "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
           "path": {
             "expression": "/projects/api/repositories/${repositoryId}/release-requests/${requestId}/decline",
             "type": "ProviderState"
           }
         },
         "headers": {
+          "Authorization": [
+            "Bearer qits_tok_contract-person-cli"
+          ],
           "Content-Type": [
             "application/json"
           ]
         },
         "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
           "path": {
             "combine": "AND",
             "matchers": [
@@ -9109,17 +9147,36 @@
           "encoded": false
         },
         "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
           "path": {
             "expression": "/projects/api/repositories/${repositoryId}/release-requests/${requestId}/upstream-overrides",
             "type": "ProviderState"
           }
         },
         "headers": {
+          "Authorization": [
+            "Bearer qits_tok_contract-person-cli"
+          ],
           "Content-Type": [
             "application/json"
           ]
         },
         "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
           "path": {
             "combine": "AND",
             "matchers": [

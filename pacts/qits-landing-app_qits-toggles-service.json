@@ -60,17 +60,36 @@
           "encoded": false
         },
         "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
           "path": {
             "expression": "/toggles/api/toggles/${slug}/rules",
             "type": "ProviderState"
           }
         },
         "headers": {
+          "Authorization": [
+            "Bearer contract-qits-admin"
+          ],
           "Content-Type": [
             "application/json"
           ]
         },
         "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
           "path": {
             "combine": "AND",
             "matchers": [
@@ -302,17 +321,36 @@
           "encoded": false
         },
         "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
           "path": {
             "expression": "/toggles/api/toggles/${slug}/rules",
             "type": "ProviderState"
           }
         },
         "headers": {
+          "Authorization": [
+            "Bearer contract-qits-agent"
+          ],
           "Content-Type": [
             "application/json"
           ]
         },
         "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
           "path": {
             "combine": "AND",
             "matchers": [
@@ -379,17 +417,36 @@
           "encoded": false
         },
         "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
           "path": {
             "expression": "/toggles/api/toggles/${slug}/rules",
             "type": "ProviderState"
           }
         },
         "headers": {
+          "Authorization": [
+            "Bearer contract-qits-admin"
+          ],
           "Content-Type": [
             "application/json"
           ]
         },
         "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
           "path": {
             "combine": "AND",
             "matchers": [
@@ -508,17 +565,36 @@
           "encoded": false
         },
         "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
           "path": {
             "expression": "/toggles/api/toggles/${slug}/rules",
             "type": "ProviderState"
           }
         },
         "headers": {
+          "Authorization": [
+            "Bearer contract-qits-admin"
+          ],
           "Content-Type": [
             "application/json"
           ]
         },
         "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
           "path": {
             "combine": "AND",
             "matchers": [
@@ -601,12 +677,33 @@
       ],
       "request": {
         "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
           "path": {
             "expression": "/toggles/api/toggles/${slug}",
             "type": "ProviderState"
           }
         },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-admin"
+          ]
+        },
         "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
           "path": {
             "combine": "AND",
             "matchers": [
@@ -768,12 +865,33 @@
       ],
       "request": {
         "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
           "path": {
             "expression": "/toggles/api/toggles/${slug}",
             "type": "ProviderState"
           }
         },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-admin"
+          ]
+        },
         "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
           "path": {
             "combine": "AND",
             "matchers": [
@@ -917,12 +1035,33 @@
       ],
       "request": {
         "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
           "path": {
             "expression": "/toggles/api/toggles/${slug}",
             "type": "ProviderState"
           }
         },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-consumer"
+          ]
+        },
         "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
           "path": {
             "combine": "AND",
             "matchers": [
@@ -1004,6 +1143,31 @@
         }
       ],
       "request": {
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-admin"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          }
+        },
         "method": "GET",
         "path": "/toggles/api/toggles"
       },
@@ -1155,6 +1319,31 @@
         }
       ],
       "request": {
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-admin"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          }
+        },
         "method": "GET",
         "path": "/toggles/api/toggles"
       },
