@@ -1499,7 +1499,6 @@ export type ProcessResponse = {
 
 export type ProjectDeliveryDto = {
     enabled?: boolean;
-    maxRunning?: number;
     startRefined?: boolean;
     approves?: Array<string>;
 };
@@ -7699,7 +7698,7 @@ export type DispatchWorkErrors = {
      */
     404: unknown;
     /**
-     * A status that starts no phase, a feature or a task, a blocked entity, a project with no wrapper; for the delivery desk also its loop off or its cap reached
+     * A status that starts no phase, a feature or a task, a blocked entity, a project with no wrapper; for the delivery desk also its loop off, an item of its project waiting for a workspace, or no target able to grant a workspace lease
      */
     409: unknown;
 };
