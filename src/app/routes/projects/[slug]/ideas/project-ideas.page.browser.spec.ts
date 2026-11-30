@@ -2,7 +2,8 @@ import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { outcomeRecords } from '@qits/angular/testing/browser';
-import { page } from 'vitest/browser';
+import { page, userEvent } from 'vitest/browser';
+import { IDEAS_VIEW_KEY } from '$core/ideas/ideas-view';
 import { goldenMaster } from '../../../../../testing/browser/golden-master';
 import {
   openRoute,
@@ -23,6 +24,11 @@ const IDEAS = 'a project with ideas';
  * Its exits (epic qits-2000), shown by `list`, are each followed once: an idea's title
  * (`open-listed-idea` `open`) and New idea (`open-idea-create` `open`). The page each leaves for
  * is its own spec's: its reads are answered with an error (`leftFor`).
+ *
+ * The tree view (qits-2820) is switched on from the page's gear, as a reader does: it reads the
+ * list with the archived ones, answered with the same recording (it holds none archived), and nests
+ * "Share the build cache" under the idea enabling it, "Faster builds". Filtered to planned, the
+ * queued enabler stays above its child, dimmed.
  */
 describe('ProjectIdeasPage (screenshots)', () => {
   let http: HttpTestingController;
@@ -34,6 +40,7 @@ describe('ProjectIdeasPage (screenshots)', () => {
 
   afterEach(async () => {
     http.verify();
+    localStorage.removeItem(IDEAS_VIEW_KEY);
     await page.viewport(800, 600);
   });
 
@@ -62,6 +69,49 @@ describe('ProjectIdeasPage (screenshots)', () => {
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('list', { kind: 'DATA' });
     await shootShellMenus(opened, 'list');
+  });
+
+  /** The page with the recorded list, switched to the tree view from its gear. */
+  async function inTree() {
+    const opened = await open('ideas');
+    listRead().flush(await goldenMaster(IDEAS, 'listIdeas'));
+    await opened.settled();
+    const view = page.elementLocator(opened.page);
+    await view.getByRole('button', { name: 'Ideas view settings' }).click();
+    await view.getByRole('radio', { name: 'Tree' }).click();
+    await userEvent.keyboard('{Escape}');
+    const read = listRead();
+    expect(
+      new URL(read.request.urlWithParams, 'http://localhost').searchParams.get('archived'),
+    ).toBe('true');
+    read.flush(await goldenMaster(IDEAS, 'listIdeas'));
+    await opened.settled();
+    return { opened, view };
+  }
+
+  it('nests an enabled idea under the idea enabling it, in the tree view', async () => {
+    const { opened, view } = await inTree();
+    const children = view.getByRole('list', { name: 'Enabled by Faster builds' });
+    await expect.element(children).toMatchTextContent('Share the build cache');
+    await expect
+      .element(view.getByRole('button', { name: 'Collapse Faster builds' }))
+      .toHaveAttribute('aria-expanded', 'true');
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('tree', { kind: 'DATA' });
+  });
+
+  it('shows a filtered-out enabler dimmed above its shown child, in the tree view', async () => {
+    const { opened, view } = await inTree();
+    await view.getByRole('button', { name: 'planned' }).click();
+    await opened.settled();
+    await expect
+      .element(view.getByRole('list', { name: 'Enabled by Faster builds' }))
+      .toMatchTextContent('Share the build cache');
+    expect(opened.page.querySelector('[data-dimmed]')?.textContent).toContain('Faster builds');
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('tree-filtered', { kind: 'DATA' });
   });
 
   /**
