@@ -9,6 +9,7 @@ import { client as projectsClient } from '../../../../api/projects/client.gen';
 import { provideHeyApiClient } from '../../../../api/projects/client/client.gen';
 import { DomainEvents, type DomainEvent } from '$core/events/domain-events';
 import { REFRESH_DEBOUNCE_MS } from '$core/events/refresh-on';
+import { IDEAS_VIEW_KEY, IdeasViewStore } from '$core/ideas/ideas-view';
 import { goldenMaster } from '../../../../../testing/golden-masters';
 import { ProjectIdeasPage } from './project-ideas.page';
 
@@ -50,7 +51,10 @@ describe('ProjectIdeasPage', () => {
     http = TestBed.inject(HttpTestingController);
   });
 
-  afterEach(() => http.verify());
+  afterEach(() => {
+    http.verify();
+    localStorage.clear();
+  });
 
   /** The list reads: the generated client writes the query into the URL. */
   const listReads = () =>
@@ -59,7 +63,10 @@ describe('ProjectIdeasPage', () => {
   const queryOf = (read: { request: { urlWithParams: string } }, name: string) =>
     new URL(read.request.urlWithParams, 'http://localhost').searchParams.get(name);
 
-  async function shown(answer: unknown = goldenMaster(IDEAS, 'listIdeas')) {
+  async function shown(
+    answer: unknown = goldenMaster(IDEAS, 'listIdeas'),
+    archived: 'true' | null = null,
+  ) {
     const list = goldenMaster('a project exists', 'listProjects');
     const project = list.entries[0].project;
     const harness = await RouterTestingHarness.create();
@@ -70,7 +77,7 @@ describe('ProjectIdeasPage', () => {
     await ticked();
     const [read] = listReads();
     expect(queryOf(read, 'project')).toBe(project.id);
-    expect(queryOf(read, 'archived')).toBeNull();
+    expect(queryOf(read, 'archived')).toBe(archived);
     read.flush(answer as object);
     await settle();
     await harness.fixture.whenStable();
@@ -323,6 +330,120 @@ describe('ProjectIdeasPage', () => {
       await settle();
       await harness.fixture.whenStable();
       expect(titles(element)).toEqual(['Ranked', 'Older', 'Finished', 'Newer']);
+    });
+  });
+  describe('tree view (qits-2820)', () => {
+    /** The page in the tree view: it reads the list with the archived ones. */
+    function treeShown(answer: unknown = goldenMaster(IDEAS, 'listIdeas')) {
+      TestBed.inject(IdeasViewStore).set('tree');
+      return shown(answer, 'true');
+    }
+
+    /** The roots' rows: each one's title, and whether it is dimmed. */
+    const roots = (element: HTMLElement) =>
+      [...element.querySelectorAll('ul[aria-label=Ideas] > li > div')].map((row) => ({
+        title: row.querySelector('a')?.textContent?.trim(),
+        dimmed: row.hasAttribute('data-dimmed'),
+      }));
+    /** The titles of the ideas under `parent`. */
+    const children = (element: HTMLElement, parent: string) =>
+      [...element.querySelectorAll(`ul[aria-label="Enabled by ${parent}"] a`)].map((a) =>
+        a.textContent?.trim(),
+      );
+    const button = (element: HTMLElement, label: string) =>
+      element.querySelector(`button[aria-label="${label}"]`) as HTMLButtonElement | null;
+
+    it('nests the enabled idea under its enabler, with no drag handles', async () => {
+      const { element, project } = await treeShown();
+      expect(roots(element)).toEqual([{ title: 'Faster builds', dimmed: false }]);
+      expect(children(element, 'Faster builds')).toEqual(['Share the build cache']);
+      const child = goldenMaster(IDEAS, 'listIdeas').ideas[1];
+      const link = element.querySelector(
+        'ul[aria-label="Enabled by Faster builds"] a',
+      ) as HTMLAnchorElement;
+      expect(link.getAttribute('href')).toBe(`/projects/${project.slug}/ideas/detail/${child.id}`);
+      expect(element.querySelectorAll('button[uiReorderHandle]')).toHaveLength(0);
+    });
+
+    it('keeps rank order for the roots and for the children under each', async () => {
+      const [enabler, enabled] = goldenMaster(IDEAS, 'listIdeas').ideas;
+      const idea = (
+        id: string,
+        title: string,
+        priority: number | null,
+        enabledBy = null as string | null,
+      ) => ({ ...enabled, id, title, priority, enabledBy });
+      const { element } = await treeShown({
+        ideas: [
+          idea('a', 'Unranked root', null),
+          idea('b', 'Low child', 1, enabler.id),
+          { ...enabler, priority: 3 },
+          idea('c', 'High child', 2, enabler.id),
+        ],
+      });
+      expect(roots(element).map((r) => r.title)).toEqual(['Faster builds', 'Unranked root']);
+      expect(children(element, 'Faster builds')).toEqual(['High child', 'Low child']);
+    });
+
+    it('shows a filtered-out parent dimmed above its shown child', async () => {
+      const { element, harness } = await treeShown();
+      (
+        [...element.querySelectorAll('[aria-label=Status] button')].find(
+          (b) => b.textContent?.trim() === 'planned',
+        ) as HTMLButtonElement
+      ).click();
+      harness.fixture.detectChanges();
+      expect(roots(element)).toEqual([{ title: 'Faster builds', dimmed: true }]);
+      expect(children(element, 'Faster builds')).toEqual(['Share the build cache']);
+      expect(listReads()).toHaveLength(0);
+    });
+
+    it('shows an archived parent dimmed above its child, and applies Show archived in the page', async () => {
+      // Derived from the recorded list: the enabler archived, as `archived=true` answers it.
+      const recorded = goldenMaster(IDEAS, 'listIdeas');
+      const { element, harness } = await treeShown({
+        ideas: recorded.ideas.map((idea: object, i: number) => ({ ...idea, archived: i === 0 })),
+      });
+      expect(roots(element)).toEqual([{ title: 'Faster builds', dimmed: true }]);
+      expect(element.querySelector('ul[aria-label=Ideas] > li > div')?.textContent).toContain(
+        'archived',
+      );
+      expect(children(element, 'Faster builds')).toEqual(['Share the build cache']);
+
+      (element.querySelector('input[aria-label="Show archived"]') as HTMLInputElement).click();
+      await ticked();
+      harness.fixture.detectChanges();
+      expect(listReads()).toHaveLength(0);
+      expect(roots(element)).toEqual([{ title: 'Faster builds', dimmed: false }]);
+    });
+
+    it('collapses and expands a root’s children', async () => {
+      const { element, harness } = await treeShown();
+      const collapse = button(element, 'Collapse Faster builds')!;
+      expect(collapse.getAttribute('aria-expanded')).toBe('true');
+      collapse.click();
+      harness.fixture.detectChanges();
+      expect(children(element, 'Faster builds')).toEqual([]);
+      const expand = button(element, 'Expand Faster builds')!;
+      expect(expand.getAttribute('aria-expanded')).toBe('false');
+      expand.click();
+      harness.fixture.detectChanges();
+      expect(children(element, 'Faster builds')).toEqual(['Share the build cache']);
+    });
+
+    it('switches from the gear, keeps the choice, and reads the list with the archived ones', async () => {
+      const { element, harness, project } = await shown();
+      const tree = element.querySelector('input[name=ideas-view][value=tree]') as HTMLInputElement;
+      tree.click();
+      await ticked();
+      expect(localStorage.getItem(IDEAS_VIEW_KEY)).toBe('tree');
+      const [read] = listReads();
+      expect(queryOf(read, 'project')).toBe(project.id);
+      expect(queryOf(read, 'archived')).toBe('true');
+      read.flush(goldenMaster(IDEAS, 'listIdeas'));
+      await settle();
+      await harness.fixture.whenStable();
+      expect(children(element, 'Faster builds')).toEqual(['Share the build cache']);
     });
   });
 });

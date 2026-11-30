@@ -98,7 +98,7 @@ const VIEW_CHOICES: readonly { readonly view: IdeasView; readonly label: string 
  *
  * Staleness (qits-1270): `IDEA_EVENTS` whose `projectId` is the open project → the list on show
  * (the resource's `refreshOn`, narrowed by `aboutProjectIdeas`, as `IdeasStore.follow` was);
- * another project's events read nothing. Toggling "Show archived" reads the other list afresh.
+ * another project’s events read nothing. Toggling "Show archived" in List reads the other list afresh.
  */
 @Component({
   selector: 'app-project-ideas-page',
@@ -387,15 +387,26 @@ export class ProjectIdeasPage {
     this.browser ? this.selected.project()?.id : undefined,
   );
 
+  /**
+   * The list read's query: the archived ones too when asked, and always in the tree (qits-2820), so
+   * an archived parent is at hand. Equal queries are one value, so switching "Show archived" in the
+   * tree reads nothing again.
+   */
+  private readonly listQuery = computed(
+    () => {
+      const project = this.projectId();
+      if (!project) return undefined;
+      return this.archived() || this.tree() ? { project, archived: true } : { project };
+    },
+    { equal: (a, b) => a?.project === b?.project && a?.archived === b?.archived },
+  );
+
   /** The open project's ideas, with the archived ones when asked; read again on its idea events. */
   protected readonly ideas = qitsResource(
     IDEA_LIST,
     () => {
-      const project = this.projectId();
-      if (!project) return undefined;
-      // The tree reads the archived ideas too, so an archived parent is at hand (qits-2820).
-      const archived = this.archived() || this.tree();
-      return { query: archived ? { project, archived: true } : { project } };
+      const query = this.listQuery();
+      return query && { query };
     },
     {
       refreshOn: {
