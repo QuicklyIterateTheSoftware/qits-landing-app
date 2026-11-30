@@ -5950,6 +5950,7 @@
                 "kernelOomKills": null,
                 "memoryMaxBytes": null,
                 "memoryTotalBytes": null,
+                "nodeMemoryReserveBytes": 2147483648,
                 "nodeOomKills": null,
                 "reportedAt": null
               },
@@ -6079,6 +6080,14 @@
               ]
             },
             "$[*].login.kimi": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].memory.nodeMemoryReserveBytes": {
               "combine": "AND",
               "matchers": [
                 {
@@ -6259,6 +6268,7 @@
                 "kernelOomKills": null,
                 "memoryMaxBytes": null,
                 "memoryTotalBytes": null,
+                "nodeMemoryReserveBytes": 2147483648,
                 "nodeOomKills": null,
                 "reportedAt": null
               },
@@ -6379,6 +6389,14 @@
               ]
             },
             "$[*].login.kimi": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].memory.nodeMemoryReserveBytes": {
               "combine": "AND",
               "matchers": [
                 {
@@ -6559,6 +6577,7 @@
                 "kernelOomKills": null,
                 "memoryMaxBytes": null,
                 "memoryTotalBytes": null,
+                "nodeMemoryReserveBytes": 2147483648,
                 "nodeOomKills": null,
                 "reportedAt": null
               },
@@ -6679,6 +6698,14 @@
               ]
             },
             "$[*].login.kimi": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].memory.nodeMemoryReserveBytes": {
               "combine": "AND",
               "matchers": [
                 {
