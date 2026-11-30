@@ -441,7 +441,12 @@ describe('ShellLayout (screenshots)', () => {
     const labels = navigation
       .getByRole('link')
       .elements()
-      .map((a) => a.firstChild?.textContent?.trim());
+      // Each entry's own text, not its line below (Releases) or its icon (Settings).
+      .map((a) =>
+        [...a.childNodes]
+          .find((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim())
+          ?.textContent?.trim(),
+      );
     expect(labels).toEqual([
       'Work',
       'Releases',
@@ -453,6 +458,8 @@ describe('ShellLayout (screenshots)', () => {
       'Deployments',
       'Observability',
       'Events',
+      // The sidebar's foot (qits-2792): Settings, below the agents menu's row (a button).
+      'Settings',
       // No Network access with a project open (qits-2485).
     ]);
     expect(trailOf(fixture)).toEqual({
@@ -1128,7 +1135,11 @@ describe('ShellLayout (screenshots)', () => {
         .not.toBeInTheDocument();
       expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth);
       // Agents above Settings, below the project's sections.
-      const foot = [...root.querySelectorAll('#layout-nav app-agents-menu, #layout-nav a')]
+      const foot = [
+        ...root.querySelectorAll(
+          '#layout-nav app-agents-menu, #layout-nav a:not(app-agents-menu a)',
+        ),
+      ]
         .map((el) => (el.tagName === 'A' ? el.textContent?.trim() : 'Agents'))
         .slice(-3);
       expect(foot).toEqual(['Events', 'Agents', 'Settings']);
@@ -2013,7 +2024,11 @@ describe('ShellLayout (screenshots)', () => {
     await expect
       .element(page.getByRole('button', { name: 'Navigation' }))
       .toHaveAttribute('aria-expanded', 'false');
-    await expect.element(page.getByRole('navigation', { name: 'qits' })).not.toBeVisible();
+    expect(
+      (fixture.nativeElement as HTMLElement)
+        .querySelector('#layout-nav')!
+        .classList.contains('hidden'),
+    ).toBe(true);
   });
 
   it('shows no … on a wide screen', async () => {
