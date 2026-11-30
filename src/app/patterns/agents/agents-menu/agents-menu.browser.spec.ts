@@ -17,7 +17,7 @@ import { AgentsMenu } from './agents-menu';
 import { goldenMaster } from '../../../../testing/browser/golden-master';
 
 /**
- * Screenshots of the top bar's agents menu (epic qits-1681), its agents qits-workspaces' golden
+ * Screenshots of the sidebar's agents menu (epic qits-1681; the top bar's until qits-2792), its agents qits-workspaces' golden
  * master "a project with agents needing attention": the bug ticket's agent waits on a release
  * request that is already FINALIZED, the epic's agent is blocked with no `@desk` answer, the PDF
  * ticket's agent is idle, the download ticket's agent is overdue on a CI run, and the "remember the
@@ -104,13 +104,16 @@ describe('AgentsMenu (screenshots)', () => {
 
   afterEach(() => http.verify());
 
-  /** The menu at the right of a narrow bar, room below it for the panel; nothing opened yet. */
+  /**
+   * The menu as the sidebar's row (qits-2792): a 15rem column at the frame's left, room to its
+   * right and below for the panel, which hangs from the row's left edge; nothing opened yet.
+   */
   async function render() {
     await TestBed.inject(Router).navigateByUrl(`/projects/${slug}`);
     const fixture = TestBed.createComponent(Shell);
     const element = fixture.nativeElement as HTMLElement;
     element.parentElement!.style.cssText =
-      'display:flex; justify-content:flex-end; width:25rem; height:34rem; padding:0.5rem; align-items:flex-start';
+      'display:grid; grid-template-columns:15rem; align-content:start; width:22rem; height:34rem; padding:0.5rem';
     fixture.detectChanges();
     await settle();
     // In the browser `SelectedProject` reads the project list on its own; answer it as recorded.
