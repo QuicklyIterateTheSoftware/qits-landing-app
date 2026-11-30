@@ -655,6 +655,11 @@ export const INTERACTIONS = {
    */
   'show-project-events': 'The Events page lists the open project’s newest domain events',
   /**
+   * `events.page.ts` via `PROJECT_EVENTS_LIST` (qits-2906): the root's Events page, with no
+   * project open, lists the newest events across every project (`limit=20`, newest first).
+   */
+  'show-events': 'The root’s Events page lists the newest domain events across every project',
+  /**
    * `project-events.page.ts` via `PROJECT_EVENTS_LIST` (qits-2312): choosing event types on the
    * Events page lists the project's events of those names only (`name=…`).
    */
@@ -1755,6 +1760,12 @@ export const INTERACTIONS = {
    * opens the project picker (`projects`, qits-2532). Navigates only, and names no pact.
    */
   'open-sidebar-projects': 'The sidebar’s Projects entry opens the project picker',
+  /**
+   * `shell.layout.ts`: the sidebar's Events, a global entry shown with no project open, opens the
+   * platform's events across every project (`events`, qits-2906). Navigates only, and names no
+   * pact.
+   */
+  'open-sidebar-events': 'The sidebar’s Events entry opens the events across every project',
   /**
    * `shell.layout.ts`: the sidebar's System, a global section shown with no project open, opens
    * the System section (`system`, which opens the swarm's services; qits-2344). Navigates only,

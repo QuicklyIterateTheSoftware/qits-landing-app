@@ -168,7 +168,15 @@ shell's own copy of the open project's requests (the sidebar's line, the agents'
 is `ProjectReleaseRequests` (`core/projects/`, qits-2146), a `qitsResource` over that request with
 those events as its `refreshOn`; the shell hands it to the lightning menu, and the Releases section's Requests
 page reads it too, so the request is made once. The notifications menu reads the newest events through its own `qitsResource` on its first
-opening and puts every new event at the top of its list once it is loaded. The bumps menu (the
+opening and puts every new event at the top of its list once it is loaded. It is scoped like the
+page it sits over (qits-2906, the owner's ruling: what sits under a project is that project's):
+while a project is open it reads the project's Events page's first page (`eventsQuery`, i.e.
+`projectEventsQuery`: `attr=projectid=<id>&order=desc&limit=50`, the newest 20 shown) and keeps
+only live frames `matchesProjectEvents` lets through (the project's id or slug, epic qits-2909);
+while the URL names a project not yet loaded it reads nothing; a change of project reads it again
+and drops the old project's arrivals; with no project open it reads the newest 20 across projects
+(`limit=20`). A row's second line is the description, else what the event concerns
+(`eventSubjects`). The bumps menu (the
 lighthouse, `patterns/maintenance/bumps-menu/`) reads qits-maintenance's pending bumps
 (`listPendingBumps`) through its own `qitsResource` on its first opening and again after
 `BUMP_EVENTS` (`ReleaseRequestStateChanged` among them), at most once a second. Below them it
@@ -1091,6 +1099,15 @@ is gone). The agents menu and Settings (the gear's `open-project-settings` exit)
 sidebar's foot while a project is open, in every layer; the theme is on the project's Setup page,
 or, with no project open, in the sidebar below Network access.
 
+The Events list (`app-events-list`, `patterns/events/events-list/`, qits-2906) is what both Events
+pages mount: a project's (`scope` its id and slug) and the root's (`/events`, `EventsPage`, `scope`
+null), reached from the root sidebar's Events (after Projects, with no project open only,
+`open-sidebar-events`): events across projects belong to the root navigation only. Across projects
+the first page is `listEvents?limit=20` (`eventsQuery(null, …)`, the read qits-events records as "a
+few recent events", newest first by default; interaction `show-events`, bound without `nextCursor`,
+which that recording lacks), with the same filters, and the rows link nothing and name no work item
+(those pages are a project's, and an event does not say which project's slug it is under).
+
 A project's Events page (qits-2312, `projects/<slug>/events`, `ProjectEventsPage`) reads the
 project's events through its own `qitsResource` over `PROJECT_EVENTS_LIST` (`listEvents` with
 `attr=projectid=<id>&order=desc&limit=50`, plus `name`, `since`, `q`, further `attr`s and `cursor`
@@ -1098,7 +1115,8 @@ only when a filter sets them; built by `projectEventsQuery` in `core/events/proj
 "Load older" through its `fetch` by `nextCursor`, and the type filter's names through `EVENT_NAMES`
 (`listEventNames`). Live frames come through `DomainEvents` and are put at the top when
 `matchesProjectEvents` lets them through (the project by `payloadIds().projectIds`, which reads
-`entities[].projectId` too); none while "until" is set, held while paused. A row names what the
+`entities[].projectId` too; its id or its slug, which epic qits-2909 moves events to, qits-2907
+first); none while "until" is set, held while paused. A row names what the
 payload concerns (`eventSubjects`) and links a release request and a work item
 (`open-project-event-subject`); an agent is named, not linked, as no recording names one. A row's
 Open link leads to the event's own page (`open-project-event`); the inline JSON stays.

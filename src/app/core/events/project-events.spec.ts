@@ -1,5 +1,6 @@
 import {
   eventDetail,
+  eventsQuery,
   eventSubjects,
   matchesProjectEvents,
   MAX_FILTER_ATTRS,
@@ -17,6 +18,8 @@ import {
  */
 const PROJECT = '00000000-0000-4000-8000-000000000005';
 const NOW = Date.parse('2026-01-02T00:00:00Z');
+/** The scope of the recorded project: its id; the slug epic qits-2909 moves events to. */
+const SCOPE = { id: PROJECT, slug: 'contract-00000005' };
 
 const commit = {
   id: 'e1',
@@ -126,42 +129,86 @@ describe('projectEventsQuery', () => {
   });
 });
 
+describe('eventsQuery', () => {
+  it('is the project’s query when scoped to a project', () => {
+    expect(eventsQuery(SCOPE, NO_FILTER, NOW)).toEqual(projectEventsQuery(PROJECT, NO_FILTER, NOW));
+  });
+
+  it('asks for the newest twenty across projects, with no project attribute (qits-2906)', () => {
+    expect(eventsQuery(null, NO_FILTER, NOW)).toEqual({ limit: '20' });
+  });
+
+  it('carries the filters across projects, the box’s attributes alone', () => {
+    const until = '2026-01-01T12:00:00.000Z';
+    expect(
+      eventsQuery(
+        null,
+        { names: ['A', 'B'], since: '1h', until, text: 'state=READY qits-ci' },
+        NOW,
+      ),
+    ).toEqual({
+      limit: '20',
+      name: 'A,B',
+      since: '2026-01-01T23:00:00.000Z',
+      attr: ['state=READY'],
+      q: 'qits-ci',
+      cursor: `${until},${UNTIL_CURSOR_ID}`,
+    });
+    expect(eventsQuery(null, NO_FILTER, NOW, 'next').cursor).toBe('next');
+  });
+});
+
 describe('matchesProjectEvents', () => {
   it('lets through an event naming the project at the top or in its entities', () => {
-    expect(matchesProjectEvents(commit, PROJECT, NO_FILTER)).toBe(true);
-    expect(matchesProjectEvents(transitioned, PROJECT, NO_FILTER)).toBe(true);
+    expect(matchesProjectEvents(commit, SCOPE, NO_FILTER)).toBe(true);
+    expect(matchesProjectEvents(transitioned, SCOPE, NO_FILTER)).toBe(true);
   });
 
   it('leaves out another project’s event, and one with no payload', () => {
-    expect(matchesProjectEvents(commit, 'another', NO_FILTER)).toBe(false);
-    expect(matchesProjectEvents({ id: 'x', name: 'X' }, PROJECT, NO_FILTER)).toBe(false);
+    expect(matchesProjectEvents(commit, { id: 'another' }, NO_FILTER)).toBe(false);
+    expect(matchesProjectEvents({ id: 'x', name: 'X' }, SCOPE, NO_FILTER)).toBe(false);
+  });
+
+  it('lets through an event naming the project by its slug, as epic qits-2909 moves them (qits-2906)', () => {
+    const deployed = {
+      id: 'd1',
+      name: 'DeploymentStarted',
+      payload: JSON.stringify({ applicationName: 'qits-ci', projectId: SCOPE.slug }),
+    };
+    expect(matchesProjectEvents(deployed, SCOPE, NO_FILTER)).toBe(true);
+    expect(matchesProjectEvents(deployed, { id: PROJECT }, NO_FILTER)).toBe(false);
+    expect(matchesProjectEvents(deployed, { id: 'another', slug: 'other' }, NO_FILTER)).toBe(false);
+  });
+
+  it('lets through any project’s event, and one naming none, across projects (qits-2906)', () => {
+    expect(matchesProjectEvents(commit, null, NO_FILTER)).toBe(true);
+    expect(matchesProjectEvents({ id: 'x', name: 'X' }, null, NO_FILTER)).toBe(true);
+    expect(matchesProjectEvents(commit, null, { ...NO_FILTER, names: ['Other'] })).toBe(false);
   });
 
   it('keeps to the chosen names', () => {
     const names = ['ReleaseRequestStateChanged'];
-    expect(matchesProjectEvents(request, PROJECT, { ...NO_FILTER, names })).toBe(true);
-    expect(matchesProjectEvents(commit, PROJECT, { ...NO_FILTER, names })).toBe(false);
+    expect(matchesProjectEvents(request, SCOPE, { ...NO_FILTER, names })).toBe(true);
+    expect(matchesProjectEvents(commit, SCOPE, { ...NO_FILTER, names })).toBe(false);
   });
 
   it('finds the free text in the payload, either case', () => {
-    expect(matchesProjectEvents(commit, PROJECT, { ...NO_FILTER, text: 'QITS-CI' })).toBe(true);
-    expect(matchesProjectEvents(commit, PROJECT, { ...NO_FILTER, text: 'githost' })).toBe(false);
+    expect(matchesProjectEvents(commit, SCOPE, { ...NO_FILTER, text: 'QITS-CI' })).toBe(true);
+    expect(matchesProjectEvents(commit, SCOPE, { ...NO_FILTER, text: 'githost' })).toBe(false);
   });
 
   it('needs every attribute, on the payload or an entity, key and value either case', () => {
-    expect(matchesProjectEvents(request, PROJECT, { ...NO_FILTER, text: 'STATE=ready' })).toBe(
-      true,
-    );
+    expect(matchesProjectEvents(request, SCOPE, { ...NO_FILTER, text: 'STATE=ready' })).toBe(true);
     expect(
-      matchesProjectEvents(request, PROJECT, {
+      matchesProjectEvents(request, SCOPE, {
         ...NO_FILTER,
         text: 'state=READY repoName=qits-githost-service',
       }),
     ).toBe(false);
-    expect(matchesProjectEvents(transitioned, PROJECT, { ...NO_FILTER, text: 'number=42' })).toBe(
+    expect(matchesProjectEvents(transitioned, SCOPE, { ...NO_FILTER, text: 'number=42' })).toBe(
       true,
     );
-    expect(matchesProjectEvents(transitioned, PROJECT, { ...NO_FILTER, text: 'number=43' })).toBe(
+    expect(matchesProjectEvents(transitioned, SCOPE, { ...NO_FILTER, text: 'number=43' })).toBe(
       false,
     );
   });
