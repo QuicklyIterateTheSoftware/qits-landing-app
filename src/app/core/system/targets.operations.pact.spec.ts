@@ -15,6 +15,7 @@ import {
   CONNECTED_WITH_LEASES,
   DECLARED,
   NO_TARGET,
+  OWN_RESERVE,
   QUARANTINED,
   REGISTERED_RUNNER,
 } from '../../../testing/system-states';
@@ -58,7 +59,9 @@ import {
  * TARGET_UNAVAILABLE as refusal rows and their 202s in "a connected target"; greenlight in "a
  * quarantined target"; a token rotation in "a registered runner"; a sign-in started in "a connected
  * target", and followed, given its code and cancelled in "a connected target with a claude sign-in
- * awaiting its code". Ids in a path are the states' params, sent as provider-state expressions.
+ * awaiting its code". A node memory reserve (qits-2939): set to `9g` in "a connected target", and
+ * a target holding its own listed and cleared (an explicit null) in "a target with its own memory
+ * reserve". Ids in a path are the states' params, sent as provider-state expressions.
  */
 const CONSUMER = 'qits-landing-app';
 const PROVIDER = 'qits-system-service';
@@ -253,6 +256,45 @@ describe('qits-landing-app → qits-system-service pact: the targets', () => {
     given(DECLARED, 'patchTarget', 'edit-target', STATUS_ONLY).executeTest(async (server) => {
       const id = param(DECLARED, 'patchTarget', 'targetId');
       const body = sent<Parameters<typeof TARGET_PATCH.fetch>[0]['body']>(DECLARED, 'patchTarget');
+      const { response, error } = await at(server.url, () =>
+        TARGET_PATCH.fetch({ path: { id }, body }),
+      );
+      expect(error).toBeUndefined();
+      expect(response?.status).toBe(200);
+    }));
+
+  it('show-targets: a target with its own node memory reserve, marked as its own', () =>
+    given(OWN_RESERVE, 'listTargets', 'show-targets', TARGET_ROWS.consumes).executeTest(
+      async (server) => {
+        const { data, error } = await at(server.url, () => TARGET_ROWS.fetch({}));
+        expect(error).toBeUndefined();
+        const [target] = data ?? [];
+        expect(data).toHaveLength(1);
+        expect(target.memory?.nodeMemoryReserveBytes).toBe(9 * 1024 ** 3);
+        expect(target.memory?.nodeMemoryReserveSource).toBe('TARGET');
+      },
+    ));
+
+  it('edit-target: Save sets a node memory reserve', () =>
+    given(CONNECTED, 'patchTarget', 'edit-target', STATUS_ONLY).executeTest(async (server) => {
+      const id = param(CONNECTED, 'patchTarget', 'targetId');
+      const body = sent<Parameters<typeof TARGET_PATCH.fetch>[0]['body']>(CONNECTED, 'patchTarget');
+      expect(body).toEqual({ nodeMemoryReserve: '9g' });
+      const { response, error } = await at(server.url, () =>
+        TARGET_PATCH.fetch({ path: { id }, body }),
+      );
+      expect(error).toBeUndefined();
+      expect(response?.status).toBe(200);
+    }));
+
+  it('edit-target: Use global default clears the target’s own reserve with an explicit null', () =>
+    given(OWN_RESERVE, 'patchTarget', 'edit-target', STATUS_ONLY).executeTest(async (server) => {
+      const id = param(OWN_RESERVE, 'patchTarget', 'targetId');
+      const body = sent<Parameters<typeof TARGET_PATCH.fetch>[0]['body']>(
+        OWN_RESERVE,
+        'patchTarget',
+      );
+      expect(body).toEqual({ nodeMemoryReserve: null });
       const { response, error } = await at(server.url, () =>
         TARGET_PATCH.fetch({ path: { id }, body }),
       );

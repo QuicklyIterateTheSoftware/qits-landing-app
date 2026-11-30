@@ -3779,6 +3779,12 @@
     {
       "provider": "qits-system-service",
       "state": "a connected target",
+      "operationId": "patchTarget",
+      "route": "system/targets"
+    },
+    {
+      "provider": "qits-system-service",
+      "state": "a connected target",
       "operationId": "requestTargetHealthCheck",
       "route": "system/targets"
     },
@@ -3852,6 +3858,18 @@
       "provider": "qits-system-service",
       "state": "a registered runner",
       "operationId": "rotateTargetRegistrationToken",
+      "route": "system/targets"
+    },
+    {
+      "provider": "qits-system-service",
+      "state": "a target with its own memory reserve",
+      "operationId": "listTargets",
+      "route": "system/targets"
+    },
+    {
+      "provider": "qits-system-service",
+      "state": "a target with its own memory reserve",
+      "operationId": "patchTarget",
       "route": "system/targets"
     },
     {

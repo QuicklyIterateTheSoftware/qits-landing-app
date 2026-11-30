@@ -14,8 +14,8 @@ export const CONNECTED_WITH_LEASES = 'a connected target with leases';
 export const DECLARED = 'a declared target';
 
 /**
- * One connected target: `startTargetSignIn` 202, the two checks' 202s, and (from the pin that
- * records qits-2939's states) `patchTarget` setting its node memory reserve to `9g`.
+ * One connected target: `startTargetSignIn` 202, the two checks' 202s, and `patchTarget` setting
+ * its node memory reserve to `9g` (qits-2939).
  */
 export const CONNECTED = 'a connected target';
 
@@ -24,8 +24,7 @@ export const AWAITING_CODE = 'a connected target with a claude sign-in awaiting 
 
 /**
  * `lab` with 9 GiB of its own node memory reserve (qits-2939): `listTargets`, and `patchTarget`
- * clearing it back to the global default. No pinned `@qits/system-golden-masters` records it yet,
- * so the tests reading it skip themselves until the pin moves.
+ * clearing it back to the global default.
  */
 export const OWN_RESERVE = 'a target with its own memory reserve';
 
