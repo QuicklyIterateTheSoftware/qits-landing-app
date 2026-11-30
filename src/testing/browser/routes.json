@@ -1,4 +1,24 @@
 {
+  "src/app/routes/events/events.page.browser.spec.ts": [
+    {
+      "provider": "qits-events-service",
+      "state": "a few recent events",
+      "operationId": "listEvents",
+      "route": "events"
+    },
+    {
+      "provider": "qits-events-service",
+      "state": "events of two names",
+      "operationId": "listEventNames",
+      "route": "events"
+    },
+    {
+      "provider": "qits-events-service",
+      "state": "no events",
+      "operationId": "listEvents",
+      "route": "events"
+    }
+  ],
   "src/app/routes/mirror/repositories/[repository]/mirror-repository.page.browser.spec.ts": [
     {
       "provider": "qits-maintenance-service",

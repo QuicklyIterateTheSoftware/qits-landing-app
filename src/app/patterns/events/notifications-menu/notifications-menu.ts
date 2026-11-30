@@ -1,9 +1,12 @@
+import { isPlatformBrowser } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
   computed,
   DestroyRef,
   inject,
+  linkedSignal,
+  PLATFORM_ID,
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -11,6 +14,14 @@ import { QitsEntity, QitsEntityList, QitsField, qitsResource } from '@qits/angul
 import { ALL, DomainEvents } from '$core/events/domain-events';
 import { RECENT_EVENTS, type EventEntry } from '$core/events/events.consumes';
 import { RECENT_EVENTS_LIST } from '$core/events/events.operations';
+import {
+  eventsQuery,
+  eventSubjects,
+  matchesProjectEvents,
+  NO_FILTER,
+  type EventsScope,
+} from '$core/events/project-events';
+import { SelectedProject } from '$core/projects/selected-project';
 import { loadState } from '$core/resources/load-state';
 import { Dropdown } from '$ui/components/dropdown/dropdown';
 import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
@@ -24,14 +35,25 @@ export function eventTime(instant: string | undefined): string {
 }
 
 /**
- * The top bar's notifications menu: the platform's newest domain events (qits-events), newest
- * first. Always shown, because events are platform-wide, not a project's.
+ * The top bar's notifications menu: the newest domain events (qits-events), newest first, of the
+ * open project while one is open, else of every project.
  *
- * The events are read the first time the menu opens, never before, and again on an opening after
- * a failure: its own `qitsResource` over `RECENT_EVENTS_LIST` (qits-2146; the menu is its one
- * reader, mounted in the shell for the app's lifetime). Once they are, every event the live stream
- * brings (`DomainEvents`) is put at the top, once, keeping the newest {@link RECENT_EVENTS}. The
- * button and the panel are `ui-dropdown`'s; the list scrolls inside the panel.
+ * Scoped like the page it sits over (qits-2906, the owner's ruling: what sits under a project's
+ * navigation is that project's; events across projects belong to the root navigation only). While
+ * a project is open it reads its Events page's first page, `projectEventsQuery`
+ * (`attr=projectid=<id>&order=desc&limit=50`), and shows the newest {@link RECENT_EVENTS}; while
+ * the URL names a project that is not loaded yet it reads nothing. With no project open it reads
+ * the newest {@link RECENT_EVENTS} across projects (`limit=20`), the root Events page's first page.
+ *
+ * The events are read the first time the menu opens, never before, again on an opening after a
+ * failure, and again when the open project changes once it was opened: its own `qitsResource`
+ * over `RECENT_EVENTS_LIST` (qits-2146; the menu is mounted in the shell for the app's lifetime),
+ * keyed by the scope. Once they are, every event the live stream brings (`DomainEvents`) that the
+ * scope lets through (`matchesProjectEvents`: its project's id or slug, epic qits-2909) is put at
+ * the top, once, keeping the newest {@link RECENT_EVENTS}; a change of project drops them. The
+ * button and the panel are `ui-dropdown`'s; the list scrolls inside the panel. A row's second line
+ * is the event's description, else what it concerns (`eventSubjects`, as the Events page's rows
+ * name it), since a project's events often carry no description.
  *
  * What it shows carries the data marks (qits-2141): the list its read (`qitsEntityList`), each row
  * its event (`qitsEntity`, by `id`; a live one is the same envelope the list's pact binds), each
@@ -89,8 +111,8 @@ export function eventTime(instant: string | undefined): string {
               <span
                 class="truncate text-[0.8125rem] text-fg-soft"
                 [fieldOf]="event"
-                qitsField="description"
-                >{{ event.description }}</span
+                [qitsField]="{ derived: ['description', 'payload'] }"
+                >{{ gist(event) }}</span
               >
             </li>
           }
@@ -106,16 +128,37 @@ export function eventTime(instant: string | undefined): string {
   `,
 })
 export class NotificationsMenu {
+  private readonly selected = inject(SelectedProject);
+  private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
+
   /** Whether the menu has been opened: nothing is read before. */
   private readonly asked = signal(false);
 
-  /** The newest events, read on the first opening (and in the browser only: nobody opens it on the server). */
-  protected readonly events = qitsResource(RECENT_EVENTS_LIST, () =>
-    this.asked() ? { query: { limit: String(RECENT_EVENTS) } } : undefined,
+  /**
+   * Whose events the menu lists: the open project's (its id and slug), every project's (`null`)
+   * with none open, or not known yet (`undefined`: the URL names a project that is not loaded).
+   */
+  private readonly scope = computed(
+    (): EventsScope | undefined => {
+      if (this.selected.slug() === undefined) return null;
+      const project = this.selected.project();
+      return project ? { id: project.id, slug: project.slug } : undefined;
+    },
+    { equal: (a, b) => a === b || (!!a && !!b && a.id === b.id && a.slug === b.slug) },
   );
 
-  /** The events the live stream brought since the list loaded, newest first. */
-  private readonly arrived = signal<readonly EventEntry[]>([]);
+  /** The newest events of the scope, read on the first opening (in the browser only). */
+  protected readonly events = qitsResource(RECENT_EVENTS_LIST, () => {
+    const scope = this.scope();
+    if (!this.browser || !this.asked() || scope === undefined) return undefined;
+    return { query: eventsQuery(scope, NO_FILTER, Date.now()) };
+  });
+
+  /** The events the live stream brought since the list loaded, newest first; none again on a new scope. */
+  private readonly arrived = linkedSignal<unknown, readonly EventEntry[]>({
+    source: this.scope,
+    computation: () => [],
+  });
 
   /** What the menu lists: the arrivals, then the list, each id once, at most the newest 20. */
   protected readonly recent = computed((): readonly EventEntry[] => {
@@ -133,7 +176,9 @@ export class NotificationsMenu {
       .on([ALL])
       .pipe(takeUntilDestroyed(inject(DestroyRef)))
       .subscribe((event) => {
-        if (!this.events.hasValue()) return;
+        const scope = this.scope();
+        if (scope === undefined || !this.events.hasValue()) return;
+        if (!matchesProjectEvents(event, scope, NO_FILTER)) return;
         this.arrived.update((arrived) =>
           [event, ...arrived.filter((e) => e.id !== event.id)].slice(0, RECENT_EVENTS),
         );
@@ -141,6 +186,21 @@ export class NotificationsMenu {
   }
 
   protected readonly state = computed((): LoadState => loadState(this.events));
+
+  /**
+   * A row's second line: the event's description, else what it concerns as the Events page names
+   * it (`eventSubjects`: repository, release request, work items, branch, agent; no work item with
+   * no project open, as its id needs the slug), never the raw payload.
+   */
+  protected gist(event: EventEntry): string {
+    const description = event.description?.trim();
+    if (description) return description;
+    const slug = this.scope()?.slug ?? '';
+    return eventSubjects(event, slug)
+      .filter((subject) => slug || subject.kind !== 'work-item')
+      .map((subject) => subject.label)
+      .join(' · ');
+  }
 
   /** On an opening: the first reads the events, one after a failure reads them again. */
   protected open(): void {

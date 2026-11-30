@@ -115,6 +115,7 @@ export interface NavChild extends NavPage {
  */
 export type GlobalPath =
   | 'projects'
+  | 'events'
   | 'system'
   | 'system/swarm/services'
   | 'system/swarm/nodes'
@@ -242,7 +243,8 @@ export interface NavNote {
  * `open-sidebar-mirror`, and Orchestrator, `open-sidebar-orchestrator`, in-app sections, with
  * System's own pages below it while it is open, `open-sidebar-system-page`, and Mirror's,
  * `open-sidebar-mirror-page`; IdP admin, `open-sidebar-idp`, with its pages below it,
- * `open-sidebar-idp-page`, qits-2481; Toggles, `open-sidebar-toggles`, qits-2704) and Network access below them (`open-sidebar-network-access`,
+ * `open-sidebar-idp-page`, qits-2481; Toggles, `open-sidebar-toggles`, qits-2704; Events, `open-sidebar-events`,
+ * after Projects, the events across every project, qits-2906) and Network access below them (`open-sidebar-network-access`,
  * external), the desk icon (`open-project-desk`), the sidebar's Settings
  * (`open-project-settings`), and the trail's brand and crumbs (`follow-breadcrumb`: home,
  * the project and the repository, one per layer of the sidebar, qits-2570), handed to
@@ -743,6 +745,16 @@ export class ShellLayout {
   });
 
   /**
+   * The sidebar's Events (qits-2906): the platform's events across every project, after Projects.
+   * The owner's ruling: what sits under a project is that project's, so events across projects
+   * are listed only here, in the root navigation; the top bar's notifications panel is scoped to
+   * the open project while one is.
+   */
+  protected readonly events = outcomes('open-sidebar-events', {
+    open: exit('events'),
+  });
+
+  /**
    * The sidebar's System (qits-2344): the System section, qits-system's one swarm, which belongs
    * to no project. `system` opens the swarm's services (a redirect), and the entry stays current
    * on every page below it.
@@ -830,7 +842,8 @@ export class ShellLayout {
 
   /**
    * The sidebar's global sections: where the sections that belong to no project go, shown in the
-   * project's sections' place while no project is open, and not at all while one is: System (qits-2344; the root Artifacts of
+   * project's sections' place while no project is open, and not at all while one is: Projects
+   * (qits-2532), Events (qits-2906: events across every project, which belong here only), System (qits-2344; the root Artifacts of
    * qits-2316 is gone, qits-2477), Mirror (qits-2357), Orchestrator (qits-2359) and IdP admin
    * (qits-2481), in-app sections. An in-app section may list its own pages
    * below it (`children`, qits-2346): System's Services, Nodes, Configs (qits-2348), Secrets
@@ -850,6 +863,7 @@ export class ShellLayout {
     const orchestrator = this.orchestratorPages;
     return [
       { kind: 'exit', label: 'Projects', exit: this.projects.open },
+      { kind: 'exit', label: 'Events', exit: this.events.open },
       {
         kind: 'exit',
         label: 'System',

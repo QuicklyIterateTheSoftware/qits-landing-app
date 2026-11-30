@@ -1,34 +1,68 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Subject } from 'rxjs';
 import { client as eventsClient } from '../../../api/events/client.gen';
 import { provideHeyApiClient } from '../../../api/events/client/client.gen';
 import { DomainEvents, type DomainEvent } from '$core/events/domain-events';
 import { RECENT_EVENTS } from '$core/events/events.consumes';
+import { SelectedProject } from '$core/projects/selected-project';
 import { eventsGoldenMaster } from '../../../../testing/golden-masters';
 import { eventTime, NotificationsMenu } from './notifications-menu';
 
 /** The generated client builds its request after a few awaits; let them run. */
 const settle = () => new Promise((resolve) => setTimeout(resolve));
 
+/** qits-events' recorded project ("a project with recent events"), and a slug for it. */
+const PROJECT_ID = '00000000-0000-4000-8000-000000000005';
+const SLUG = 'contract-00000005';
+const OTHER_ID = '00000000-0000-4000-8000-000000000004';
+
+/** The read of `projectId`'s events: the Events page's first page (`projectEventsQuery`). */
+const projectRead =
+  (projectId: string) =>
+  (req: { urlWithParams: string }): boolean => {
+    const [path, search] = req.urlWithParams.split('?');
+    const query = new URLSearchParams(search);
+    return (
+      path === '/events/api/events' &&
+      query.getAll('attr').join() === `projectid=${projectId}` &&
+      query.get('limit') === '50' &&
+      query.get('order') === 'desc' &&
+      [...query.keys()].length === 3
+    );
+  };
+
 describe('NotificationsMenu', () => {
   let http: HttpTestingController;
   let events: Subject<DomainEvent>;
   const LIST = `/events/api/events?limit=${RECENT_EVENTS}`;
+  /** The open project, as `SelectedProject` holds it: none at first (the root). */
+  const slug = signal<string | undefined>(undefined);
+  const project = signal<{ id: string; slug: string } | undefined>(undefined);
 
   beforeEach(() => {
     events = new Subject<DomainEvent>();
+    slug.set(undefined);
+    project.set(undefined);
     TestBed.configureTestingModule({
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
         provideHeyApiClient(eventsClient),
         { provide: DomainEvents, useValue: { on: () => events.asObservable() } },
+        { provide: SelectedProject, useValue: { slug, project } },
       ],
     });
     http = TestBed.inject(HttpTestingController);
   });
+
+  /** Opens the project `id` (`SLUG`), as a navigation and the project list's answer do. */
+  function openProject(id: string, projectSlug = SLUG) {
+    slug.set(projectSlug);
+    project.set({ id, slug: projectSlug });
+  }
 
   afterEach(() => http.verify());
 
@@ -75,6 +109,91 @@ describe('NotificationsMenu', () => {
     const names = [...panel.querySelectorAll('li')].map((li) => li.textContent);
     expect(names).toHaveLength(1);
     expect(names[0]).toContain('SCMRelease');
+  });
+
+  it('inside a project, reads only its events, the Events page’s query (qits-2906)', async () => {
+    openProject(PROJECT_ID);
+    const { fixture, button, panel } = render();
+    button.click();
+    fixture.detectChanges();
+    await settle();
+    http.expectNone(LIST);
+    http
+      .expectOne(projectRead(PROJECT_ID))
+      .flush(eventsGoldenMaster('a project with recent events', 'listEvents'));
+    await settle();
+    fixture.detectChanges();
+    const rows = [...panel.querySelectorAll('li')].map((li) =>
+      li.textContent?.replace(/\s+/g, ' '),
+    );
+    expect(rows).toHaveLength(4);
+    expect(rows[0]).toContain('SCMPublishCommit');
+    // No description recorded: what each concerns, as the Events page names it.
+    expect(rows[0]).toContain('qits-ci-service · main');
+    expect(rows[1]).toContain(`${SLUG}-42`);
+  });
+
+  it('reads nothing while the URL names a project that is not loaded yet', async () => {
+    slug.set(SLUG);
+    const { fixture, button } = render();
+    button.click();
+    fixture.detectChanges();
+    await settle();
+    http.expectNone(() => true);
+    project.set({ id: PROJECT_ID, slug: SLUG });
+    fixture.detectChanges();
+    await settle();
+    http.expectOne(projectRead(PROJECT_ID)).flush(eventsGoldenMaster('no events', 'listEvents'));
+  });
+
+  it('puts only the project’s live events at the top, by its id or its slug', async () => {
+    openProject(PROJECT_ID);
+    const { fixture, button, panel } = render();
+    button.click();
+    fixture.detectChanges();
+    await settle();
+    http.expectOne(projectRead(PROJECT_ID)).flush(eventsGoldenMaster('no events', 'listEvents'));
+    await settle();
+    events.next({ id: 'other', name: 'BuildFailed', payload: `{"projectId":"${OTHER_ID}"}` });
+    events.next({ id: 'none', name: 'TargetLeaseChanged', payload: '{"targetId":"t"}' });
+    events.next({ id: 'own', name: 'BuildFailed', payload: `{"projectId":"${PROJECT_ID}"}` });
+    events.next({ id: 'slug', name: 'DeploymentStarted', payload: `{"projectId":"${SLUG}"}` });
+    fixture.detectChanges();
+    const names = [...panel.querySelectorAll('li')].map((li) => li.textContent);
+    expect(names).toHaveLength(2);
+    expect(names[0]).toContain('DeploymentStarted');
+    expect(names[1]).toContain('BuildFailed');
+  });
+
+  it('reads the list again when the open project changes, and drops the old one’s arrivals', async () => {
+    openProject(PROJECT_ID);
+    const { fixture, button, panel } = render();
+    button.click();
+    fixture.detectChanges();
+    await settle();
+    http.expectOne(projectRead(PROJECT_ID)).flush(eventsGoldenMaster('no events', 'listEvents'));
+    await settle();
+    events.next({ id: 'own', name: 'BuildFailed', payload: `{"projectId":"${PROJECT_ID}"}` });
+    fixture.detectChanges();
+    expect(panel.querySelectorAll('li')).toHaveLength(1);
+
+    openProject(OTHER_ID, 'other');
+    fixture.detectChanges();
+    await settle();
+    http.expectOne(projectRead(OTHER_ID)).flush(eventsGoldenMaster('no events', 'listEvents'));
+    await settle();
+    fixture.detectChanges();
+    expect(panel.querySelectorAll('li')).toHaveLength(0);
+
+    // Back at the root: every project's newest again.
+    slug.set(undefined);
+    project.set(undefined);
+    fixture.detectChanges();
+    await settle();
+    http.expectOne(LIST).flush(eventsGoldenMaster('a few recent events', 'listEvents'));
+    await settle();
+    fixture.detectChanges();
+    expect(panel.querySelectorAll('li')).toHaveLength(3);
   });
 
   it('writes times the same way on every machine', () => {

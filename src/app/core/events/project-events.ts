@@ -1,14 +1,28 @@
 import type { ListEventsData } from '../../api/events';
-import { PROJECT_EVENTS_PAGE } from './events.consumes';
+import { PROJECT_EVENTS_PAGE, RECENT_EVENTS } from './events.consumes';
 import { repositoryEntry } from './project-event';
 import { payloadIds, payloadOf, type WithPayload } from './refresh-on';
 
 /**
- * The pure half of a project's Events page (qits-2312): what its filters ask qits-events for
- * (`projectEventsQuery`), how the filter box's text reads (`parseFilterText`), which live frames
- * belong in the list (`matchesProjectEvents`), and what each event concerns, with the landing page
- * it leads to (`eventSubjects`).
+ * The pure half of the Events pages (a project's, qits-2312; every project's at `/events`,
+ * qits-2906) and of the notifications panel: what the filters ask qits-events for
+ * (`projectEventsQuery`, `eventsQuery`), how the filter box's text reads (`parseFilterText`),
+ * which live frames belong in the list (`matchesProjectEvents`), and what each event concerns,
+ * with the landing page it leads to (`eventSubjects`).
  */
+
+/**
+ * The project a list of events is scoped to: its id, which qits-events files events under
+ * (`attr=projectid=<id>`), and its slug, which epic qits-2909 moves every event's `projectId` to
+ * (deployments and leases first, qits-2907). A live frame naming either is the project's.
+ */
+export interface EventsProject {
+  readonly id: string;
+  readonly slug?: string;
+}
+
+/** Whose events a list shows: one project's, or (`null`) every project's, the root's. */
+export type EventsScope = EventsProject | null;
 
 /** The cursor id after every real one: `<until>,` this lists the events at or before `until`. */
 export const UNTIL_CURSOR_ID = 'ffffffff-ffff-ffff-ffff-ffffffffffff';
@@ -99,12 +113,42 @@ export function projectEventsQuery(
   now: number,
   cursor?: string,
 ): ProjectEventsQuery {
+  return filteredQuery(
+    { attr: [`projectid=${projectId}`], limit: String(PROJECT_EVENTS_PAGE), order: 'desc' },
+    filter,
+    now,
+    cursor,
+  );
+}
+
+/**
+ * The query for one page of `scope`'s events under `filter`: a project's is
+ * {@link projectEventsQuery}'s; every project's (the root's Events page, qits-2906) has no
+ * `attr=projectid`, reads {@link RECENT_EVENTS} at a time and sends no `order` (newest first is the
+ * door's default), the read qits-events records as "a few recent events", with the same filters.
+ */
+export function eventsQuery(
+  scope: EventsScope,
+  filter: ProjectEventsFilter,
+  now: number,
+  cursor?: string,
+): ProjectEventsQuery {
+  return scope
+    ? projectEventsQuery(scope.id, filter, now, cursor)
+    : filteredQuery({ limit: String(RECENT_EVENTS) }, filter, now, cursor);
+}
+
+/** `base` with `filter`'s attributes after its own, and its `name`, `since`, `q` and `cursor`. */
+function filteredQuery(
+  base: ProjectEventsQuery,
+  filter: ProjectEventsFilter,
+  now: number,
+  cursor?: string,
+): ProjectEventsQuery {
   const text = parseFilterText(filter.text);
-  const query: ProjectEventsQuery = {
-    attr: [`projectid=${projectId}`, ...text.attrs.map(({ key, value }) => `${key}=${value}`)],
-    limit: String(PROJECT_EVENTS_PAGE),
-    order: 'desc',
-  };
+  const attr = [...(base.attr ?? []), ...text.attrs.map(({ key, value }) => `${key}=${value}`)];
+  const query: ProjectEventsQuery = { ...base };
+  if (attr.length) query.attr = attr;
   if (filter.names.length) query.name = filter.names.join(',');
   const back = SINCE_PRESETS.find((preset) => preset.value === filter.since)?.ms;
   if (back) query.since = new Date(now - back).toISOString();
@@ -142,17 +186,22 @@ function hasAttr(holder: Readonly<Record<string, unknown>>, attr: EventAttr): bo
 }
 
 /**
- * Whether a live frame belongs at the top of `projectId`'s list under `filter`: it names the
- * project (its payload's `projectId`, or one of its `entities[].projectId`), it is of a shown name,
- * its payload holds the free text (either case), and it carries every attribute of the filter box
- * (on the payload or one of its entities, key and value either case).
+ * Whether a live frame belongs at the top of `scope`'s list under `filter`: it names the project
+ * (its payload's `projectId`, or one of its `entities[].projectId`, being the project's id or its
+ * slug: epic qits-2909 moves events to the slug, so both count while it does; any project's for
+ * `null`), it is of a shown name, its payload holds the free text (either case), and it carries
+ * every attribute of the filter box (on the payload or one of its entities, key and value either
+ * case).
  */
 export function matchesProjectEvents(
   event: WithPayload & { readonly name?: string },
-  projectId: string,
+  scope: EventsScope,
   filter: ProjectEventsFilter,
 ): boolean {
-  if (!payloadIds(event).projectIds.includes(projectId)) return false;
+  if (scope) {
+    const named = payloadIds(event).projectIds;
+    if (!named.includes(scope.id) && !(scope.slug && named.includes(scope.slug))) return false;
+  }
   if (filter.names.length && !filter.names.includes(event.name ?? '')) return false;
   const text = parseFilterText(filter.text);
   const raw = typeof event.payload === 'string' ? event.payload : '';

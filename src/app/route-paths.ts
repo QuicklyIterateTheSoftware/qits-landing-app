@@ -8,6 +8,7 @@ export type RoutePath =
   | 'artifacts/repositories/:store/images/:image'
   | 'artifacts/repositories/:store/maven-packages/:coordinate'
   | 'artifacts/repositories/:store/packages/:package'
+  | 'events'
   | 'idp'
   | 'idp/clients'
   | 'idp/devices'
