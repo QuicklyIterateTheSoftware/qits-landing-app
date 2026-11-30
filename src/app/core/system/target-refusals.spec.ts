@@ -1,6 +1,7 @@
 import { QitsApiError, QitsOfflineError } from '@qits/angular';
 import {
   explainTargetRefusal,
+  isReserveRefusal,
   isSlotsRefusal,
   SLOTS_EXCEED_MEMORY,
   targetRefusalOf,
@@ -68,6 +69,20 @@ describe('explainTargetRefusal (qits-2351)', () => {
       explainTargetRefusal({ status: 400, code: SLOTS_EXCEED_MEMORY }, 'save the target'),
     ).toBe('The target’s memory can never hold these slot settings.');
     expect(isSlotsRefusal({ status: 409, code: 'RESERVATIONS_EXCEED_TOTAL' })).toBe(false);
+  });
+
+  it('says an unreadable node memory reserve in the service’s own words (qits-2939)', () => {
+    const message =
+      'A node memory reserve is a docker size (plain bytes, or b/k/m/g in any case, such as 10g),' +
+      ' or null for the global reserve; not "9p"';
+    const refusal = { status: 400, message };
+    expect(isReserveRefusal(refusal)).toBe(true);
+    expect(explainTargetRefusal(refusal, 'save the target')).toBe(message);
+    expect(
+      isReserveRefusal({ status: 400, message: 'A description is at most 200 characters' }),
+    ).toBe(false);
+    expect(isReserveRefusal({ status: 400, code: SLOTS_EXCEED_MEMORY, message })).toBe(false);
+    expect(isReserveRefusal({ status: 409, message })).toBe(false);
   });
 
   it('says a 403 needs an admin role', () => {

@@ -1037,8 +1037,9 @@ export const INTERACTIONS = {
    */
   'declare-target': 'Declaring a target shows the install line its runner registers with',
   /**
-   * `target-card.ts` via `TARGET_PATCH` (qits-2351): Save of a target's Edit sends its description
-   * and reservations; the list is read again, a refusal stays on the card.
+   * `target-card.ts` via `TARGET_PATCH` (qits-2351): Save of a target's Edit sends its description,
+   * reservations and node memory reserve (qits-2939); the list is read again, a refusal stays on
+   * the card.
    */
   'edit-target': 'Saving a target’s description and reservations changes them',
   /**

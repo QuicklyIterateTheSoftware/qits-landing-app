@@ -113,6 +113,10 @@ export type CreateLeaseRequest = {
      * Prefer any other target; this one only when no other can take the lease
      */
     avoidTargetId?: Uuid;
+    /**
+     * The lease sends image builds to the target's shared builder (qits-2568); placement caps such leases per target at the builder gate's width plus one. Kept only on a CI lease; default false
+     */
+    builds?: boolean;
 };
 
 export type CreateTargetRequest = {
@@ -247,6 +251,10 @@ export type Lease = {
     workKey?: string;
     pinTargetId?: Uuid;
     avoidTargetId?: Uuid;
+    /**
+     * The lease sends image builds to the target's shared builder (qits-2568); placement caps such leases per target at the builder gate's width plus one
+     */
+    builds?: boolean;
     targetId?: Uuid;
     priority?: number;
     state?: string;
@@ -385,6 +393,10 @@ export type PatchTargetRequest = {
         desk?: number;
         agent?: number;
     };
+    /**
+     * The memory placement holds back on this target for the node's own processes, a docker size (plain bytes, or b/k/m/g in any case, binary multiples) or a whole number of bytes; absent leaves it, an explicit null clears it back to the global qits.system.targets.node-memory-reserve. For a node that runs more than leases, such as the platform host and its swarm services
+     */
+    nodeMemoryReserve?: string;
 };
 
 export type RegisterTargetRequest = {
@@ -551,6 +563,43 @@ export type TargetAuditRow = {
     detail?: string;
 };
 
+export type TargetCapacity = {
+    slotType?: SlotType;
+    /**
+     * Its GRANTED, RUNNING and ENDING leases on every target
+     */
+    held?: number;
+    /**
+     * Its QUEUED leases
+     */
+    queued?: number;
+    /**
+     * How many more the targets would grant now, once the queue is placed: the sum of targets[].grantable
+     */
+    grantable?: number;
+    /**
+     * One per target, by name
+     */
+    targets?: Array<TargetCapacityEntry>;
+};
+
+export type TargetCapacityEntry = {
+    id?: Uuid;
+    name?: string;
+    /**
+     * Its GRANTED, RUNNING and ENDING leases of the type
+     */
+    held?: number;
+    /**
+     * How many more of the type it would grant now
+     */
+    grantable?: number;
+    /**
+     * Why it grants no more: the allocator's refusal, as a queued lease's detail reads, such as 'target ws-proof runs its maximum of 3 WORKSPACE lease(s)'
+     */
+    detail?: string;
+};
+
 export type TargetHealthCheckRequested = {
     requestId?: string;
 };
@@ -582,6 +631,34 @@ export type TargetMemory = {
      * The memory cap of the target's shared buildkitd (qits-2503); null from an older runner. Image builds run there, outside a CI lease's own limit, so placement charges it on a target that takes CI
      */
     builderMemoryBytes?: number;
+    /**
+     * How many image builds the target's builder gate lets onto its buildkitd at once (qits-2568); null from an older runner. Placement grants a CI lease that builds only while fewer than this plus one such leases occupy the target
+     */
+    builderConcurrentBuilds?: number;
+    /**
+     * The host's available memory (/proc/meminfo MemAvailable, qits-2844): the runner's container reads the host's /proc/meminfo, so this is the physical host's figure; null from an older runner. Shown only, placement does not read it
+     */
+    memoryAvailableBytes?: number;
+    /**
+     * The host's swap (/proc/meminfo SwapTotal, qits-2844); null from an older runner
+     */
+    swapTotalBytes?: number;
+    /**
+     * The host's free swap (/proc/meminfo SwapFree, qits-2844); null from an older runner
+     */
+    swapFreeBytes?: number;
+    /**
+     * The host's memory pressure (/proc/pressure/memory full avg300, qits-2844): the percentage, 0 to 100, of the last five minutes in which every non-idle task stalled on memory; the runner's container reads the host's /proc/pressure. Null from an older runner
+     */
+    memoryPressureFullAvg300?: number;
+    /**
+     * The memory placement holds back on this node for its own processes, in bytes: the target's own reserve when an operator set one (qits-2844), else the global qits.system.targets.node-memory-reserve. Placement sizes the node by the smaller of memoryMaxBytes and memoryTotalBytes less this
+     */
+    nodeMemoryReserveBytes?: number;
+    /**
+     * Where nodeMemoryReserveBytes comes from (qits-2939): TARGET when it is the target's own reserve an operator set, GLOBAL when it is the global qits.system.targets.node-memory-reserve
+     */
+    nodeMemoryReserveSource?: 'TARGET' | 'GLOBAL';
     /**
      * When the runner last reported these
      */
@@ -1538,6 +1615,39 @@ export type CreateTargetResponses = {
 
 export type CreateTargetResponse = CreateTargetResponses[keyof CreateTargetResponses];
 
+export type GetTargetCapacityData = {
+    body?: never;
+    path?: never;
+    query?: {
+        slotType?: string;
+    };
+    url: '/system/api/targets/capacity';
+};
+
+export type GetTargetCapacityErrors = {
+    /**
+     * No slotType, or an unknown one
+     */
+    400: unknown;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+};
+
+export type GetTargetCapacityResponses = {
+    /**
+     * The held, queued and grantable counts, per target
+     */
+    200: TargetCapacity;
+};
+
+export type GetTargetCapacityResponse = GetTargetCapacityResponses[keyof GetTargetCapacityResponses];
+
 export type GetTargetInstallScriptData = {
     body?: never;
     path?: never;
@@ -1677,7 +1787,7 @@ export type PatchTargetData = {
 
 export type PatchTargetErrors = {
     /**
-     * A malformed description, reservation or maximum
+     * A malformed description, reservation, maximum or node memory reserve; SLOTS_EXCEED_MEMORY: the target's reported memory can never hold the maximum or the reservations, and the message names the limit
      */
     400: unknown;
     /**

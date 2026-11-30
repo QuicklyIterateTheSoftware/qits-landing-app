@@ -4,7 +4,7 @@ import { type HttpRequest, httpResource } from '@angular/common/http';
 
 import { client } from '../client.gen';
 import type { Options } from '../sdk.gen';
-import type { CancelTargetSignInData, CancelTargetSignInResponse, CheckTargetRegistrationData, CheckTargetRegistrationResponse, CloseTerminalData, CloseTerminalResponse, CreateLeaseData, CreateLeaseResponse, CreateTargetData, CreateTargetResponse, DeleteTargetData, DeleteTargetResponse, EndLeaseData, EndLeaseResponse, ExecInTargetContainerData, ExecInTargetContainerResponse, GetContainerLogsData, GetContainerLogsResponse, GetLeaseData, GetLeaseResponse, GetNodeContainerData, GetNodeContainerResponse, GetOverviewData, GetOverviewResponse, GetSwarmConfigData, GetSwarmConfigResponse, GetSwarmNodeData, GetSwarmNodeResponse, GetSwarmServiceData, GetSwarmServiceResponse, GetTargetData, GetTargetHealthData, GetTargetHealthResponse, GetTargetInstallScriptData, GetTargetInstallScriptResponse, GetTargetResponse, GetTargetSignInData, GetTargetSignInResponse, GetTerminalData, GetTerminalResponse, GreenlightTargetData, GreenlightTargetResponse, InspectTargetContainerData, InspectTargetContainerResponse, InspectTargetVolumeData, InspectTargetVolumeResponse, LeaseLogsData, ListLeasesData, ListLeasesResponse, ListNodeContainersData, ListNodeContainersResponse, ListNodeImagesData, ListNodeImagesResponse, ListNodeNetworksData, ListNodeNetworksResponse, ListNodeVolumesData, ListNodeVolumesResponse, ListSwarmConfigsData, ListSwarmConfigsResponse, ListSwarmNodesData, ListSwarmNodesResponse, ListSwarmNodeTasksData, ListSwarmNodeTasksResponse, ListSwarmSecretsData, ListSwarmSecretsResponse, ListSwarmServicesData, ListSwarmServicesResponse, ListTargetContainersData, ListTargetContainersResponse, ListTargetsData, ListTargetsResponse, ListTargetVolumesData, ListTargetVolumesResponse, ListTerminalsData, ListTerminalsResponse, ListWarmImagesData, ListWarmImagesResponse, OpenTerminalData, OpenTerminalResponse, PatchTargetData, PatchTargetResponse, PurgeWorkVolumeData, PurgeWorkVolumeResponse, RefreshLeaseData, RefreshLeaseResponse, RegisterTargetData, RegisterTargetResponse, RemoveTargetContainerData, RemoveTargetContainerResponse, ReplaceLeaseSpecData, ReplaceLeaseSpecResponse, RequestTargetHealthCheckData, RequestTargetHealthCheckResponse, RequestTargetLoginCheckData, RotateTargetRegistrationTokenData, RotateTargetRegistrationTokenResponse, StartTargetSignInData, StartTargetSignInResponse, StopTargetContainerData, StopTargetContainerResponse, SubmitTargetSignInCodeData, SubmitTargetSignInCodeResponse, TargetAuditData, TargetAuditResponse, TargetContainerLogsData } from '../types.gen';
+import type { CancelTargetSignInData, CancelTargetSignInResponse, CheckTargetRegistrationData, CheckTargetRegistrationResponse, CloseTerminalData, CloseTerminalResponse, CreateLeaseData, CreateLeaseResponse, CreateTargetData, CreateTargetResponse, DeleteTargetData, DeleteTargetResponse, EndLeaseData, EndLeaseResponse, ExecInTargetContainerData, ExecInTargetContainerResponse, GetContainerLogsData, GetContainerLogsResponse, GetLeaseData, GetLeaseResponse, GetNodeContainerData, GetNodeContainerResponse, GetOverviewData, GetOverviewResponse, GetSwarmConfigData, GetSwarmConfigResponse, GetSwarmNodeData, GetSwarmNodeResponse, GetSwarmServiceData, GetSwarmServiceResponse, GetTargetCapacityData, GetTargetCapacityResponse, GetTargetData, GetTargetHealthData, GetTargetHealthResponse, GetTargetInstallScriptData, GetTargetInstallScriptResponse, GetTargetResponse, GetTargetSignInData, GetTargetSignInResponse, GetTerminalData, GetTerminalResponse, GreenlightTargetData, GreenlightTargetResponse, InspectTargetContainerData, InspectTargetContainerResponse, InspectTargetVolumeData, InspectTargetVolumeResponse, LeaseLogsData, ListLeasesData, ListLeasesResponse, ListNodeContainersData, ListNodeContainersResponse, ListNodeImagesData, ListNodeImagesResponse, ListNodeNetworksData, ListNodeNetworksResponse, ListNodeVolumesData, ListNodeVolumesResponse, ListSwarmConfigsData, ListSwarmConfigsResponse, ListSwarmNodesData, ListSwarmNodesResponse, ListSwarmNodeTasksData, ListSwarmNodeTasksResponse, ListSwarmSecretsData, ListSwarmSecretsResponse, ListSwarmServicesData, ListSwarmServicesResponse, ListTargetContainersData, ListTargetContainersResponse, ListTargetsData, ListTargetsResponse, ListTargetVolumesData, ListTargetVolumesResponse, ListTerminalsData, ListTerminalsResponse, ListWarmImagesData, ListWarmImagesResponse, OpenTerminalData, OpenTerminalResponse, PatchTargetData, PatchTargetResponse, PurgeWorkVolumeData, PurgeWorkVolumeResponse, RefreshLeaseData, RefreshLeaseResponse, RegisterTargetData, RegisterTargetResponse, RemoveTargetContainerData, RemoveTargetContainerResponse, ReplaceLeaseSpecData, ReplaceLeaseSpecResponse, RequestTargetHealthCheckData, RequestTargetHealthCheckResponse, RequestTargetLoginCheckData, RotateTargetRegistrationTokenData, RotateTargetRegistrationTokenResponse, StartTargetSignInData, StartTargetSignInResponse, StopTargetContainerData, StopTargetContainerResponse, SubmitTargetSignInCodeData, SubmitTargetSignInCodeResponse, TargetAuditData, TargetAuditResponse, TargetContainerLogsData } from '../types.gen';
 
 /**
  * Leases, oldest first; a service sees its own
@@ -247,6 +247,16 @@ export const createTargetRequest = <ThrowOnError extends boolean = false>(option
 });
 
 /**
+ * How many more leases of a slot type the targets can grant now
+ */
+export const getTargetCapacityRequest = <ThrowOnError extends boolean = false>(options?: Options<GetTargetCapacityData, ThrowOnError>): HttpRequest<GetTargetCapacityResponse> => (options?.client ?? client).requestOptions<GetTargetCapacityResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/system/api/targets/capacity',
+    ...options
+});
+
+/**
  * The generic install script the install line pipes to sh
  */
 export const getTargetInstallScriptRequest = <ThrowOnError extends boolean = false>(options?: Options<GetTargetInstallScriptData, ThrowOnError>): HttpRequest<GetTargetInstallScriptResponse> => (options?.client ?? client).requestOptions<GetTargetInstallScriptResponse, ThrowOnError>({
@@ -287,7 +297,7 @@ export const getTargetRequest = <ThrowOnError extends boolean = false>(options: 
 });
 
 /**
- * Change a target's description, reservations or maximums
+ * Change a target's description, reservations, maximums or node memory reserve
  */
 export const patchTargetRequest = <ThrowOnError extends boolean = false>(options: Options<PatchTargetData, ThrowOnError>): HttpRequest<PatchTargetResponse> => (options?.client ?? client).requestOptions<PatchTargetResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -745,6 +755,14 @@ export const createTargetResource = <ThrowOnError extends boolean = false>(optio
 });
 
 /**
+ * How many more leases of a slot type the targets can grant now
+ */
+export const getTargetCapacityResource = <ThrowOnError extends boolean = false>(options?: () => Options<GetTargetCapacityData, ThrowOnError> | undefined) => httpResource<GetTargetCapacityResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? getTargetCapacityRequest(opts) : undefined;
+});
+
+/**
  * The generic install script the install line pipes to sh
  */
 export const getTargetInstallScriptResource = <ThrowOnError extends boolean = false>(options?: () => Options<GetTargetInstallScriptData, ThrowOnError> | undefined) => httpResource<GetTargetInstallScriptResponse>(() => {
@@ -777,7 +795,7 @@ export const getTargetResource = <ThrowOnError extends boolean = false>(options:
 });
 
 /**
- * Change a target's description, reservations or maximums
+ * Change a target's description, reservations, maximums or node memory reserve
  */
 export const patchTargetResource = <ThrowOnError extends boolean = false>(options: () => Options<PatchTargetData, ThrowOnError> | undefined) => httpResource<PatchTargetResponse>(() => {
     const opts = options ? options() : undefined;

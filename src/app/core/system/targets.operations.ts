@@ -77,8 +77,9 @@ export const TARGET_INSTALL_SCRIPT = qitsOperation({
 });
 
 /**
- * `TARGET_PATCH`: a target's description and reservations; 409 RESERVATIONS_EXCEED_TOTAL or
- * MAXIMUM_BELOW_RESERVATION. The page reads the list again after it.
+ * `TARGET_PATCH`: a target's description, reservations and node memory reserve (qits-2939; null
+ * clears it); 409 RESERVATIONS_EXCEED_TOTAL or MAXIMUM_BELOW_RESERVATION, 400 SLOTS_EXCEED_MEMORY
+ * or a reserve it cannot read. The page reads the list again after it.
  */
 export const TARGET_PATCH = qitsOperation({
   provider: 'qits-system-service',

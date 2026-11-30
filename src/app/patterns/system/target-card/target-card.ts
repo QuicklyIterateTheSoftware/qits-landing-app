@@ -27,6 +27,7 @@ import { HARNESSES } from '$core/system/sign-in';
 import { targetHealthOf } from '$core/system/target-health';
 import {
   explainTargetRefusal,
+  isReserveRefusal,
   isSlotsRefusal,
   targetRefusalOf,
 } from '$core/system/target-refusals';
@@ -36,7 +37,11 @@ import {
   loginOf,
   loginTone,
   memoryLine,
+  nodeMemoryLine,
   optionalSlots,
+  patchBody,
+  reserveLine,
+  reserveValid,
   SLOT_TYPES,
   slotLines,
   slotsInUse,
@@ -45,6 +50,7 @@ import {
   type TargetDraft,
 } from '$core/system/target-rows';
 import type { TargetRow } from '$core/system/targets.consumes';
+import { formatBytes } from '$core/artifacts/artifact-listings';
 import {
   TARGET_DELETE,
   TARGET_GREENLIGHT,
@@ -79,12 +85,16 @@ import { Spinner } from '$ui/components/spinner/spinner';
  * - Health: the last check passed or failed and when, **Run health check**
  *   (`request-target-health-check`), and Details, which read `TARGET_HEALTH` on opening: each check,
  *   or "No health check has settled yet." on a 204.
- * - Memory: the node's and the host's OOM kills and the memory limit, only while reported.
+ * - Memory: the node's and the host's OOM kills and the memory limit, and the host's memory
+ *   (total, available, swap used of total, pressure; qits-2939), each only while reported; the
+ *   node memory reserve placement holds back, marked as the target's own or the global default.
  * - Leases: a disclosure reading this target's leases (`TARGET_LEASES`, `listLeases?targetId=`) on
  *   opening, again after a `TargetLeaseChanged` naming it.
- * - **Edit** (`edit-target`): the description and reservations, Save sends only what changed. A
- *   `SLOTS_EXCEED_MEMORY` refusal (qits-2581) is said under "Reserved slots", in the service's
- *   words, and the draft stays open to be corrected.
+ * - **Edit** (`edit-target`): the description, reservations and node memory reserve (qits-2939, a
+ *   docker size; empty, or **Use global default**, follows the global one), Save sends only what
+ *   changed. A `SLOTS_EXCEED_MEMORY` refusal (qits-2581) is said under "Reserved slots", a reserve
+ *   that is no docker size, or one qits-system cannot read (a 400 with no code), under the reserve,
+ *   in the service's words, and the draft stays open to be corrected.
  * - **Rotate registration token** (`rotate-target-token`): an optional slots total (0..1024,
  *   checked here), then the new one-time install line.
  * - **Delete** (`ask-delete-target`, `delete-target`): asked on the first press, sent on the second,
@@ -288,6 +298,16 @@ import { Spinner } from '$ui/components/spinner/spinner';
           Memory: {{ line }}
         </p>
       }
+      @if (nodeMemory(); as line) {
+        <p class="m-0 text-sm text-fg-soft" [fieldOf]="row" [qitsField]="marks.nodeMemory">
+          Host memory: {{ line }}
+        </p>
+      }
+      @if (reserveSaid(); as line) {
+        <p class="m-0 text-sm text-fg-soft" [fieldOf]="row" [qitsField]="marks.reserve">
+          {{ line }}
+        </p>
+      }
 
       <section class="flex flex-col gap-2" [attr.aria-label]="row.name + ' leases'">
         <div>
@@ -399,6 +419,32 @@ import { Spinner } from '$ui/components/spinner/spinner';
           </fieldset>
           @if (slotsRefusal(); as said) {
             <p class="m-0 text-sm text-danger" role="alert" [id]="slotsRefusalId()">{{ said }}</p>
+          }
+          <label class="flex flex-col gap-1 text-sm text-fg">
+            Node memory reserve
+            <input
+              class="h-8 w-56 rounded-md border border-line-strong bg-surface px-2 text-sm"
+              type="text"
+              name="nodeMemoryReserve"
+              [value]="draft.nodeMemoryReserve"
+              [placeholder]="reservePlaceholder()"
+              [attr.aria-invalid]="reserveProblem() ? 'true' : null"
+              [attr.aria-describedby]="reserveProblem() ? reserveProblemId() : reserveHintId()"
+              (input)="edit({ nodeMemoryReserve: text($event) })"
+            />
+          </label>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs text-fg-soft" [id]="reserveHintId()">
+              A docker size such as 9g; empty for the global default.
+            </span>
+            <ui-action-button [action]="useGlobal()" />
+          </div>
+          @if (reserveRefusal(); as said) {
+            <p class="m-0 text-sm text-danger" role="alert" [id]="reserveProblemId()">{{ said }}</p>
+          } @else if (reserveInvalid()) {
+            <p class="m-0 text-xs text-danger" [id]="reserveProblemId()">
+              The node memory reserve is a docker size such as 9g or 512m, or plain bytes.
+            </p>
           }
           <div class="flex flex-wrap gap-2">
             <ui-action-button [action]="saveAction()" [fieldOf]="row" [qitsField]="marks.save" />
@@ -528,11 +574,19 @@ export class TargetCard {
    * "Reserved slots", never again at the bottom of the card.
    */
   protected readonly slotsRefusal = signal<string | null>(null);
+  /**
+   * Why the last Save's node memory reserve was refused (qits-2939, a 400 with no code): said
+   * under the reserve, in the service's words.
+   */
+  protected readonly reserveRefusal = signal<string | null>(null);
 
   private readonly id = computed(() => this.target().id ?? '');
 
   /** The id the reserved slots' fieldset is described by while its refusal shows. */
   protected readonly slotsRefusalId = computed(() => `target-slots-refusal-${this.id()}`);
+  /** The ids the reserve's input is described by: its hint, or what is wrong with it. */
+  protected readonly reserveHintId = computed(() => `target-reserve-hint-${this.id()}`);
+  protected readonly reserveProblemId = computed(() => `target-reserve-problem-${this.id()}`);
 
   /** The last settled health check, read when Details open. */
   protected readonly healthRead = qitsResource(TARGET_HEALTH, () =>
@@ -594,6 +648,28 @@ export class TargetCard {
   protected readonly inUse = computed(() => slotsInUse(this.target()));
   protected readonly slots = computed(() => slotLines(this.target()));
   protected readonly memory = computed(() => memoryLine(this.target()));
+  protected readonly nodeMemory = computed(() => nodeMemoryLine(this.target()));
+  protected readonly reserveSaid = computed(() => reserveLine(this.target()));
+
+  /** The empty reserve field's placeholder: the global default, as large as the service says. */
+  protected readonly reservePlaceholder = computed(() => {
+    const memory = this.target().memory;
+    return memory?.nodeMemoryReserveSource === 'GLOBAL' &&
+      typeof memory.nodeMemoryReserveBytes === 'number'
+      ? `global default (${formatBytes(memory.nodeMemoryReserveBytes)})`
+      : 'global default';
+  });
+
+  /** The typed reserve is no docker size: said under it, and Save sends nothing. */
+  protected readonly reserveInvalid = computed(() => {
+    const draft = this.editing();
+    return !!draft && !reserveValid(draft.nodeMemoryReserve);
+  });
+
+  /** Something is wrong with the reserve: typed wrong, or refused. */
+  protected readonly reserveProblem = computed(
+    () => this.reserveInvalid() || this.reserveRefusal() !== null,
+  );
 
   protected readonly checked = computed(() => {
     const at = this.target().login?.checkedAt;
@@ -655,7 +731,16 @@ export class TargetCard {
     callback: () => {
       this.editing.set(null);
       this.slotsRefusal.set(null);
+      this.reserveRefusal.set(null);
     },
+  }));
+
+  /** Empties the reserve field: Save then sends the global default back (null). */
+  protected readonly useGlobal = computed((): Action => ({
+    label: 'Use global default',
+    variant: 'muted',
+    disabled: this.busy() || this.editing()?.nodeMemoryReserve === '',
+    callback: () => this.edit({ nodeMemoryReserve: '' }),
   }));
 
   protected readonly openRotate = computed((): Action => ({
@@ -730,6 +815,7 @@ export class TargetCard {
     this.editing.set(draftOf(this.target()));
     this.refusal.set(null);
     this.slotsRefusal.set(null);
+    this.reserveRefusal.set(null);
     this.note.set(null);
   }
 
@@ -769,7 +855,7 @@ export class TargetCard {
     const body = this.patch();
     if (!body || this.busy()) return;
     await this.write(this.editingOutcome.sent, 'save the target', async () => {
-      await this.patchRun.run({ path: { id: this.id() }, body });
+      await this.patchRun.run({ path: { id: this.id() }, body: patchBody(body) });
       this.editing.set(null);
       return 'Saved.';
     });
@@ -821,6 +907,7 @@ export class TargetCard {
     this.busy.set(true);
     this.refusal.set(null);
     this.slotsRefusal.set(null);
+    this.reserveRefusal.set(null);
     this.note.set(null);
     try {
       this.note.set(await run());
@@ -828,8 +915,10 @@ export class TargetCard {
     } catch (error) {
       const refusal = targetRefusalOf(error);
       const said = explainTargetRefusal(refusal, doing);
-      // Beside the reserved slots while the draft is open to correct them; else on the card.
+      // Beside the reserved slots or the reserve while the draft is open to correct them; else on
+      // the card.
       if (isSlotsRefusal(refusal) && this.editing()) this.slotsRefusal.set(said);
+      else if (isReserveRefusal(refusal) && this.editing()) this.reserveRefusal.set(said);
       else this.refusal.set(said);
     } finally {
       this.busy.set(false);
@@ -853,8 +942,25 @@ const MARKS = {
   health: { derived: ['lastHealthCheckOk'] },
   healthAt: { derived: ['lastHealthCheckAt'] },
   memory: { derived: ['memory'] },
+  nodeMemory: {
+    derived: [
+      'memory.memoryTotalBytes',
+      'memory.memoryAvailableBytes',
+      'memory.swapTotalBytes',
+      'memory.swapFreeBytes',
+      'memory.memoryPressureFullAvg300',
+    ],
+  },
+  reserve: { derived: ['memory.nodeMemoryReserveBytes', 'memory.nodeMemoryReserveSource'] },
   check: { derived: ['checks'] },
   leaseDetail: { derived: ['detail'] },
-  save: { derived: ['description', 'reservations'] },
+  save: {
+    derived: [
+      'description',
+      'reservations',
+      'memory.nodeMemoryReserveBytes',
+      'memory.nodeMemoryReserveSource',
+    ],
+  },
   deleteLabel: { derived: ['name'] },
 } as const;

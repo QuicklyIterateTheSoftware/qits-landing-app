@@ -18,6 +18,7 @@ import {
   CONNECTED_WITH_LEASES,
   DECLARED,
   NO_TARGET,
+  OWN_RESERVE,
   QUARANTINED,
   REGISTERED_RUNNER,
 } from '../../../../testing/system-states';
@@ -51,9 +52,11 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
  * token rotation), "a connected target" (a sign-in started, the health check's 202), "a quarantined
  * target" (Greenlight) and "a connected target with a claude sign-in awaiting its code" (followed,
  * given its code, cancelled); a target's leases (`leases`, `listLeases?targetId=`) are "a connected
- * target with leases"'s. A read still open (`loading`), a failure (`unavailable`) and a refusal
- * with a body of its own (`delete-busy`'s TARGET_BUSY, `edit-refused-memory`'s SLOTS_EXCEED_MEMORY)
- * are statuses only.
+ * target with leases"'s. A node memory reserve (qits-2939) is set on "a connected target" and
+ * cleared on "a target with its own memory reserve", both from the pin that records them. A read
+ * still open (`loading`), a failure (`unavailable`) and a refusal with a body of its own
+ * (`delete-busy`'s TARGET_BUSY, `edit-refused-memory`'s SLOTS_EXCEED_MEMORY,
+ * `edit-refused-reserve`'s unreadable reserve) are statuses only.
  *
  * The shell's outcomes are shot once (`shootShellMenus`). The live stream (`EVENT_SOURCE`, the
  * transport seam) is fed a `TargetConnectionChanged` and a `TargetLeaseChanged` by hand.
@@ -173,8 +176,11 @@ describe('SystemTargetsPage (screenshots)', () => {
       .toBeVisible();
     await expect.element(card.getByRole('button', { name: 'Sign in to Kimi' })).toBeVisible();
     await expect.element(card.getByText('Passed', { exact: true })).toBeVisible();
-    // The recorded memory reports nothing yet, so no Memory line.
+    // The recorded memory reports nothing yet, so no Memory or Host memory line; the node memory
+    // reserve is the service's own figure, there from the start.
     expect(card.getByText(/^Memory:/).elements()).toHaveLength(0);
+    expect(card.getByText(/^Host memory:/).elements()).toHaveLength(0);
+    await expect.element(card).toMatchTextContent('Node memory reserve 2.00 GiB');
     // Not quarantined: no Greenlight.
     expect(card.getByRole('button', { name: 'Greenlight' }).elements()).toHaveLength(0);
     await expect.element(view.getByRole('region', { name: 'Declare a target' })).toBeVisible();
@@ -385,6 +391,101 @@ describe('SystemTargetsPage (screenshots)', () => {
     await expect.element(form.getByRole('textbox', { name: 'ci', exact: true })).toHaveValue('3');
     expect(reads()).toHaveLength(0);
     await shot(opened).toMatchScreenshot('edit-refused-memory', { kind: 'ERROR' });
+  });
+
+  it('edit-target sent: a node memory reserve is set on a target on the global default', async (context) => {
+    // qits-system records the reserve's patch and a target holding its own from a later release
+    // than the pinned one (qits-2939).
+    if (!(await recorded(CONNECTED, 'patchTarget'))) context.skip();
+    if (!(await recorded(OWN_RESERVE, 'listTargets'))) context.skip();
+    const { opened, card } = await render();
+    await expect.element(card).toMatchTextContent('Node memory reserve 2.00 GiB (global default)');
+    await card.getByRole('button', { name: 'Edit', exact: true }).click();
+    const form = card.getByRole('form', { name: 'Edit lab' });
+    const reserve = form.getByRole('textbox', { name: 'Node memory reserve' });
+    await expect.element(reserve).toHaveValue('');
+    await expect.element(reserve).toHaveAttribute('placeholder', 'global default (2.00 GiB)');
+    await expect.element(form.getByRole('button', { name: 'Use global default' })).toBeDisabled();
+    await userEvent.fill(reserve, '9g');
+    await opened.settled();
+    await shot(opened).toMatchScreenshot('edit-reserve', { kind: 'DATA' });
+    await form.getByRole('button', { name: 'Save' }).click();
+    await opened.idle();
+    const patch = one('PATCH', TARGET);
+    // `a connected target`'s recorded request: the reserve alone.
+    expect(patch.request.body).toEqual({ nodeMemoryReserve: '9g' });
+    patch.flush(await goldenMaster(CONNECTED, 'patchTarget', SYSTEM));
+    await opened.idle();
+    await answer(opened, OWN_RESERVE);
+    expect(reached()).toEqual(['edit-target:sent']);
+    await expect
+      .element(card)
+      .toMatchTextContent('Node memory reserve 9.00 GiB (this target’s own)');
+    await shot(opened).toMatchScreenshot('reserve-own', { kind: 'DATA' });
+  });
+
+  it('edit-target sent: Use global default clears a target’s own reserve', async (context) => {
+    if (!(await recorded(OWN_RESERVE, 'patchTarget'))) context.skip();
+    const { opened, card } = await render(OWN_RESERVE);
+    await card.getByRole('button', { name: 'Edit', exact: true }).click();
+    const form = card.getByRole('form', { name: 'Edit lab' });
+    const reserve = form.getByRole('textbox', { name: 'Node memory reserve' });
+    await expect.element(reserve).toHaveValue('9g');
+    await form.getByRole('button', { name: 'Use global default' }).click();
+    await expect.element(reserve).toHaveValue('');
+    await form.getByRole('button', { name: 'Save' }).click();
+    await opened.idle();
+    const patch = one('PATCH', TARGET);
+    // `a target with its own memory reserve`'s recorded request: an explicit null.
+    expect(patch.request.body).toEqual({ nodeMemoryReserve: null });
+    patch.flush(await goldenMaster(OWN_RESERVE, 'patchTarget', SYSTEM));
+    await opened.idle();
+    await answer(opened, DECLARED);
+    expect(reached()).toEqual(['edit-target:sent']);
+    await expect.element(card).toMatchTextContent('Node memory reserve 2.00 GiB (global default)');
+  });
+
+  it('a node memory reserve that is no docker size is said under it, and Save sends nothing', async () => {
+    const { opened, card } = await render(DECLARED);
+    await card.getByRole('button', { name: 'Edit', exact: true }).click();
+    const form = card.getByRole('form', { name: 'Edit lab' });
+    const reserve = form.getByRole('textbox', { name: 'Node memory reserve' });
+    await userEvent.fill(reserve, '9 gigs');
+    await opened.settled();
+    const said = 'The node memory reserve is a docker size such as 9g or 512m, or plain bytes.';
+    await expect.element(form).toMatchTextContent(said);
+    await expect.element(reserve).toHaveAttribute('aria-invalid', 'true');
+    await expect.element(reserve).toHaveAccessibleDescription(said);
+    await expect.element(form.getByRole('button', { name: 'Save' })).toBeDisabled();
+    await shot(opened).toMatchScreenshot('edit-reserve-invalid', { kind: 'ERROR' });
+    await userEvent.fill(reserve, '9g');
+    await expect.element(form.getByRole('button', { name: 'Save' })).toBeEnabled();
+    expect(form.getByText(said).elements()).toHaveLength(0);
+    expect(http.match((request) => request.method === 'PATCH')).toHaveLength(0);
+  });
+
+  it('edit-target sent: a reserve the service cannot read is refused under it', async () => {
+    const { opened, card } = await render(DECLARED);
+    await card.getByRole('button', { name: 'Edit', exact: true }).click();
+    const form = card.getByRole('form', { name: 'Edit lab' });
+    const reserve = form.getByRole('textbox', { name: 'Node memory reserve' });
+    await userEvent.fill(reserve, '9g');
+    await form.getByRole('button', { name: 'Save' }).click();
+    await opened.idle();
+    const message =
+      'A node memory reserve is a docker size (plain bytes, or b/k/m/g in any case, such as 10g),' +
+      ' or null for the global reserve; not "9g"';
+    one('PATCH', TARGET).flush({ code: null, message }, { status: 400, statusText: 'Bad Request' });
+    await opened.settled();
+    expect(reached()).toEqual(['edit-target:sent']);
+    // Said once, under the reserve, in the service's words; the draft stays open.
+    await expect.element(form.getByRole('alert')).toHaveTextContent(message);
+    await expect.element(card.getByRole('alert')).toHaveTextContent(message);
+    await expect.element(reserve).toHaveAccessibleDescription(message);
+    await expect.element(reserve).toHaveAttribute('aria-invalid', 'true');
+    await expect.element(reserve).toHaveValue('9g');
+    expect(reads()).toHaveLength(0);
+    await shot(opened).toMatchScreenshot('edit-refused-reserve', { kind: 'ERROR' });
   });
 
   it('rotate-target-token sent: a rotation shows the new one-time install line', async () => {

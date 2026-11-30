@@ -55,9 +55,18 @@ export const isSlotsRefusal = (refusal: TargetRefusal): boolean =>
   refusal.code === SLOTS_EXCEED_MEMORY;
 
 /**
+ * qits-system's refusal of a node memory reserve it cannot read (qits-2939): a 400 with no code,
+ * its message naming the reserve (`A node memory reserve is a docker size (…); not "9x"`). Said
+ * verbatim under the Edit form's reserve field.
+ */
+export const isReserveRefusal = (refusal: TargetRefusal): boolean =>
+  refusal.status === 400 && !refusal.code && /memory reserve/i.test(refusal.message ?? '');
+
+/**
  * A refusal, said for a person (qits-2351), `doing` naming the write ("declare the target"):
  *
  * - `SLOTS_EXCEED_MEMORY` (qits-2581): the service's message verbatim, since it names the limit;
+ * - an unreadable node memory reserve (qits-2939): the service's message verbatim;
  * - a code qits-system names (`TARGET_NAME_TAKEN`, `RESERVATIONS_EXCEED_TOTAL`,
  *   `MAXIMUM_BELOW_RESERVATION`, `TARGET_BUSY`, `TARGET_UNAVAILABLE`, `SIGN_IN_RUNNING`,
  *   `SIGN_IN_NOT_AWAITING_CODE`, `SIGN_IN_NOT_FOUND`): its own sentence;
@@ -72,6 +81,7 @@ export function explainTargetRefusal(refusal: TargetRefusal, doing: string): str
   if (isSlotsRefusal(refusal)) {
     return refusal.message ?? 'The target’s memory can never hold these slot settings.';
   }
+  if (isReserveRefusal(refusal) && refusal.message) return refusal.message;
   const known = refusal.code ? CODES[refusal.code] : undefined;
   if (known) return known;
   if (refusal.status === 403) return 'This needs an admin role.';
