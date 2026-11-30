@@ -385517,6 +385517,15 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "name"
           ]
         },
@@ -385668,6 +385677,15 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "name"
           ]
         },
@@ -385807,6 +385825,15 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "name"
           ]
         },
@@ -385939,6 +385966,15 @@
           "field": null,
           "derived": [
             "login.checkedAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
           ]
         },
         {
@@ -386097,6 +386133,15 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "name"
           ]
         },
@@ -386241,6 +386286,15 @@
           "field": null,
           "derived": [
             "login.checkedAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
           ]
         },
         {
@@ -386484,6 +386538,15 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "used",
             "reservations",
             "maximums"
@@ -386712,6 +386775,15 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "used",
             "reservations",
             "maximums"
@@ -386928,6 +387000,15 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "used",
             "reservations",
             "maximums"
@@ -387137,6 +387218,15 @@
           "field": null,
           "derived": [
             "login.checkedAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
           ]
         },
         {
@@ -387372,6 +387462,15 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "used",
             "reservations",
             "maximums"
@@ -387600,6 +387699,15 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "used",
             "reservations",
             "maximums"
@@ -387733,6 +387841,15 @@
           "field": null,
           "derived": [
             "login.checkedAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
           ]
         },
         {
@@ -387880,6 +387997,15 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "used",
             "reservations",
             "maximums"
@@ -388008,6 +388134,15 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "used",
             "reservations",
             "maximums"
@@ -388129,6 +388264,15 @@
           "field": null,
           "derived": [
             "login.checkedAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
           ]
         },
         {
@@ -388276,6 +388420,15 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "used",
             "reservations",
             "maximums"
@@ -388416,6 +388569,15 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "used",
             "reservations",
             "maximums"
@@ -388518,7 +388680,9 @@
           "field": null,
           "derived": [
             "description",
-            "reservations"
+            "reservations",
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
           ]
         },
         {
@@ -388559,6 +388723,15 @@
           "field": null,
           "derived": [
             "login.checkedAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
           ]
         },
         {
@@ -388668,7 +388841,9 @@
           "field": null,
           "derived": [
             "description",
-            "reservations"
+            "reservations",
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
           ]
         },
         {
@@ -388709,6 +388884,15 @@
           "field": null,
           "derived": [
             "login.checkedAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
           ]
         },
         {
@@ -388806,7 +388990,9 @@
           "field": null,
           "derived": [
             "description",
-            "reservations"
+            "reservations",
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
           ]
         },
         {
@@ -388847,6 +389033,15 @@
           "field": null,
           "derived": [
             "login.checkedAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
           ]
         },
         {
@@ -388944,7 +389139,9 @@
           "field": null,
           "derived": [
             "description",
-            "reservations"
+            "reservations",
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
           ]
         },
         {
@@ -388985,6 +389182,15 @@
           "field": null,
           "derived": [
             "login.checkedAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
           ]
         },
         {
@@ -389094,7 +389300,9 @@
           "field": null,
           "derived": [
             "description",
-            "reservations"
+            "reservations",
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
           ]
         },
         {
@@ -389135,6 +389343,15 @@
           "field": null,
           "derived": [
             "login.checkedAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
           ]
         },
         {
@@ -389244,7 +389461,9 @@
           "field": null,
           "derived": [
             "description",
-            "reservations"
+            "reservations",
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
           ]
         },
         {
@@ -389285,6 +389504,15 @@
           "field": null,
           "derived": [
             "login.checkedAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
           ]
         },
         {
@@ -389382,7 +389610,9 @@
           "field": null,
           "derived": [
             "description",
-            "reservations"
+            "reservations",
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
           ]
         },
         {
@@ -389423,6 +389653,15 @@
           "field": null,
           "derived": [
             "login.checkedAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
           ]
         },
         {
@@ -389520,7 +389759,9 @@
           "field": null,
           "derived": [
             "description",
-            "reservations"
+            "reservations",
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
           ]
         },
         {
@@ -389561,6 +389802,15 @@
           "field": null,
           "derived": [
             "login.checkedAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
           ]
         },
         {
@@ -389670,7 +389920,9 @@
           "field": null,
           "derived": [
             "description",
-            "reservations"
+            "reservations",
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
           ]
         },
         {
@@ -389711,6 +389963,15 @@
           "field": null,
           "derived": [
             "login.checkedAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
           ]
         },
         {
@@ -389820,7 +390081,9 @@
           "field": null,
           "derived": [
             "description",
-            "reservations"
+            "reservations",
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
           ]
         },
         {
@@ -389861,6 +390124,2847 @@
           "field": null,
           "derived": [
             "login.checkedAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "used",
+            "reservations",
+            "maximums"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "used",
+            "slotsTotal"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "description",
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "name",
+          "derived": []
+        }
+      ]
+    },
+    {
+      "file": "src/app/routes/system/targets/system-targets.page.browser.spec.ts/edit-refused-reserve-desktop-dark.html",
+      "spec": "src/app/routes/system/targets/system-targets.page.browser.spec.ts",
+      "test": "SystemTargetsPage (screenshots) > edit-target sent: a reserve the service cannot read is refused under it",
+      "name": "edit-refused-reserve",
+      "kind": "ERROR",
+      "viewport": "DESKTOP",
+      "colorScheme": "DARK",
+      "colorSchemeReason": null,
+      "route": "system/targets",
+      "records": [
+        {
+          "provider": "qits-system-service",
+          "state": "a declared target",
+          "operationId": "listTargets"
+        }
+      ],
+      "triggers": [
+        "ask-delete-target:asked",
+        "declare-target:sent",
+        "edit-target:sent",
+        "open-sidebar-idp:open",
+        "open-sidebar-mirror:open",
+        "open-sidebar-network-access:networkAccess",
+        "open-sidebar-orchestrator:open",
+        "open-sidebar-projects:open",
+        "open-sidebar-system-page:configs",
+        "open-sidebar-system-page:nodes",
+        "open-sidebar-system-page:secrets",
+        "open-sidebar-system-page:services",
+        "open-sidebar-system-page:targets",
+        "open-sidebar-system:open",
+        "open-sidebar-toggles:open",
+        "request-target-health-check:sent",
+        "request-target-login-check:sent"
+      ],
+      "dataMarks": [
+        {
+          "source": "qits-system-service#listTargets",
+          "item": null,
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "connected"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "connected",
+            "connectedSince",
+            "lastSeenAt",
+            "runnerVersion"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "description",
+            "reservations",
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "hostname"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "lastHealthCheckAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "lastHealthCheckOk"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "login"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "login.checkedAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "used",
+            "reservations",
+            "maximums"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "used",
+            "slotsTotal"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "description",
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "name",
+          "derived": []
+        }
+      ]
+    },
+    {
+      "file": "src/app/routes/system/targets/system-targets.page.browser.spec.ts/edit-refused-reserve-desktop-light.html",
+      "spec": "src/app/routes/system/targets/system-targets.page.browser.spec.ts",
+      "test": "SystemTargetsPage (screenshots) > edit-target sent: a reserve the service cannot read is refused under it",
+      "name": "edit-refused-reserve",
+      "kind": "ERROR",
+      "viewport": "DESKTOP",
+      "colorScheme": "LIGHT",
+      "colorSchemeReason": null,
+      "route": "system/targets",
+      "records": [
+        {
+          "provider": "qits-system-service",
+          "state": "a declared target",
+          "operationId": "listTargets"
+        }
+      ],
+      "triggers": [
+        "ask-delete-target:asked",
+        "declare-target:sent",
+        "edit-target:sent",
+        "open-sidebar-idp:open",
+        "open-sidebar-mirror:open",
+        "open-sidebar-network-access:networkAccess",
+        "open-sidebar-orchestrator:open",
+        "open-sidebar-projects:open",
+        "open-sidebar-system-page:configs",
+        "open-sidebar-system-page:nodes",
+        "open-sidebar-system-page:secrets",
+        "open-sidebar-system-page:services",
+        "open-sidebar-system-page:targets",
+        "open-sidebar-system:open",
+        "open-sidebar-toggles:open",
+        "request-target-health-check:sent",
+        "request-target-login-check:sent"
+      ],
+      "dataMarks": [
+        {
+          "source": "qits-system-service#listTargets",
+          "item": null,
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "connected"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "connected",
+            "connectedSince",
+            "lastSeenAt",
+            "runnerVersion"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "description",
+            "reservations",
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "hostname"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "lastHealthCheckAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "lastHealthCheckOk"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "login"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "login.checkedAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "used",
+            "reservations",
+            "maximums"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "used",
+            "slotsTotal"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "description",
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "name",
+          "derived": []
+        }
+      ]
+    },
+    {
+      "file": "src/app/routes/system/targets/system-targets.page.browser.spec.ts/edit-refused-reserve-phone-dark.html",
+      "spec": "src/app/routes/system/targets/system-targets.page.browser.spec.ts",
+      "test": "SystemTargetsPage (screenshots) > edit-target sent: a reserve the service cannot read is refused under it",
+      "name": "edit-refused-reserve",
+      "kind": "ERROR",
+      "viewport": "PHONE",
+      "colorScheme": "DARK",
+      "colorSchemeReason": null,
+      "route": "system/targets",
+      "records": [
+        {
+          "provider": "qits-system-service",
+          "state": "a declared target",
+          "operationId": "listTargets"
+        }
+      ],
+      "triggers": [
+        "ask-delete-target:asked",
+        "declare-target:sent",
+        "edit-target:sent",
+        "request-target-health-check:sent",
+        "request-target-login-check:sent"
+      ],
+      "dataMarks": [
+        {
+          "source": "qits-system-service#listTargets",
+          "item": null,
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "connected"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "connected",
+            "connectedSince",
+            "lastSeenAt",
+            "runnerVersion"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "description",
+            "reservations",
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "hostname"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "lastHealthCheckAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "lastHealthCheckOk"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "login"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "login.checkedAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "used",
+            "reservations",
+            "maximums"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "used",
+            "slotsTotal"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "description",
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "name",
+          "derived": []
+        }
+      ]
+    },
+    {
+      "file": "src/app/routes/system/targets/system-targets.page.browser.spec.ts/edit-refused-reserve-phone-light.html",
+      "spec": "src/app/routes/system/targets/system-targets.page.browser.spec.ts",
+      "test": "SystemTargetsPage (screenshots) > edit-target sent: a reserve the service cannot read is refused under it",
+      "name": "edit-refused-reserve",
+      "kind": "ERROR",
+      "viewport": "PHONE",
+      "colorScheme": "LIGHT",
+      "colorSchemeReason": null,
+      "route": "system/targets",
+      "records": [
+        {
+          "provider": "qits-system-service",
+          "state": "a declared target",
+          "operationId": "listTargets"
+        }
+      ],
+      "triggers": [
+        "ask-delete-target:asked",
+        "declare-target:sent",
+        "edit-target:sent",
+        "request-target-health-check:sent",
+        "request-target-login-check:sent"
+      ],
+      "dataMarks": [
+        {
+          "source": "qits-system-service#listTargets",
+          "item": null,
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "connected"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "connected",
+            "connectedSince",
+            "lastSeenAt",
+            "runnerVersion"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "description",
+            "reservations",
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "hostname"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "lastHealthCheckAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "lastHealthCheckOk"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "login"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "login.checkedAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "used",
+            "reservations",
+            "maximums"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "used",
+            "slotsTotal"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "description",
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "name",
+          "derived": []
+        }
+      ]
+    },
+    {
+      "file": "src/app/routes/system/targets/system-targets.page.browser.spec.ts/edit-refused-reserve-tablet-dark.html",
+      "spec": "src/app/routes/system/targets/system-targets.page.browser.spec.ts",
+      "test": "SystemTargetsPage (screenshots) > edit-target sent: a reserve the service cannot read is refused under it",
+      "name": "edit-refused-reserve",
+      "kind": "ERROR",
+      "viewport": "TABLET",
+      "colorScheme": "DARK",
+      "colorSchemeReason": null,
+      "route": "system/targets",
+      "records": [
+        {
+          "provider": "qits-system-service",
+          "state": "a declared target",
+          "operationId": "listTargets"
+        }
+      ],
+      "triggers": [
+        "ask-delete-target:asked",
+        "declare-target:sent",
+        "edit-target:sent",
+        "open-sidebar-idp:open",
+        "open-sidebar-mirror:open",
+        "open-sidebar-network-access:networkAccess",
+        "open-sidebar-orchestrator:open",
+        "open-sidebar-projects:open",
+        "open-sidebar-system-page:configs",
+        "open-sidebar-system-page:nodes",
+        "open-sidebar-system-page:secrets",
+        "open-sidebar-system-page:services",
+        "open-sidebar-system-page:targets",
+        "open-sidebar-system:open",
+        "open-sidebar-toggles:open",
+        "request-target-health-check:sent",
+        "request-target-login-check:sent"
+      ],
+      "dataMarks": [
+        {
+          "source": "qits-system-service#listTargets",
+          "item": null,
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "connected"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "connected",
+            "connectedSince",
+            "lastSeenAt",
+            "runnerVersion"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "description",
+            "reservations",
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "hostname"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "lastHealthCheckAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "lastHealthCheckOk"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "login"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "login.checkedAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "used",
+            "reservations",
+            "maximums"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "used",
+            "slotsTotal"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "description",
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "name",
+          "derived": []
+        }
+      ]
+    },
+    {
+      "file": "src/app/routes/system/targets/system-targets.page.browser.spec.ts/edit-refused-reserve-tablet-light.html",
+      "spec": "src/app/routes/system/targets/system-targets.page.browser.spec.ts",
+      "test": "SystemTargetsPage (screenshots) > edit-target sent: a reserve the service cannot read is refused under it",
+      "name": "edit-refused-reserve",
+      "kind": "ERROR",
+      "viewport": "TABLET",
+      "colorScheme": "LIGHT",
+      "colorSchemeReason": null,
+      "route": "system/targets",
+      "records": [
+        {
+          "provider": "qits-system-service",
+          "state": "a declared target",
+          "operationId": "listTargets"
+        }
+      ],
+      "triggers": [
+        "ask-delete-target:asked",
+        "declare-target:sent",
+        "edit-target:sent",
+        "open-sidebar-idp:open",
+        "open-sidebar-mirror:open",
+        "open-sidebar-network-access:networkAccess",
+        "open-sidebar-orchestrator:open",
+        "open-sidebar-projects:open",
+        "open-sidebar-system-page:configs",
+        "open-sidebar-system-page:nodes",
+        "open-sidebar-system-page:secrets",
+        "open-sidebar-system-page:services",
+        "open-sidebar-system-page:targets",
+        "open-sidebar-system:open",
+        "open-sidebar-toggles:open",
+        "request-target-health-check:sent",
+        "request-target-login-check:sent"
+      ],
+      "dataMarks": [
+        {
+          "source": "qits-system-service#listTargets",
+          "item": null,
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "connected"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "connected",
+            "connectedSince",
+            "lastSeenAt",
+            "runnerVersion"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "description",
+            "reservations",
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "hostname"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "lastHealthCheckAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "lastHealthCheckOk"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "login"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "login.checkedAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "used",
+            "reservations",
+            "maximums"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "used",
+            "slotsTotal"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "description",
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "name",
+          "derived": []
+        }
+      ]
+    },
+    {
+      "file": "src/app/routes/system/targets/system-targets.page.browser.spec.ts/edit-reserve-desktop-dark.html",
+      "spec": "src/app/routes/system/targets/system-targets.page.browser.spec.ts",
+      "test": "SystemTargetsPage (screenshots) > edit-target sent: a node memory reserve is set on a target on the global default",
+      "name": "edit-reserve",
+      "kind": "DATA",
+      "viewport": "DESKTOP",
+      "colorScheme": "DARK",
+      "colorSchemeReason": null,
+      "route": "system/targets",
+      "records": [
+        {
+          "provider": "qits-system-service",
+          "state": "a connected target with leases",
+          "operationId": "listTargets"
+        }
+      ],
+      "triggers": [
+        "ask-delete-target:asked",
+        "declare-target:sent",
+        "edit-target:sent",
+        "open-sidebar-idp:open",
+        "open-sidebar-mirror:open",
+        "open-sidebar-network-access:networkAccess",
+        "open-sidebar-orchestrator:open",
+        "open-sidebar-projects:open",
+        "open-sidebar-system-page:configs",
+        "open-sidebar-system-page:nodes",
+        "open-sidebar-system-page:secrets",
+        "open-sidebar-system-page:services",
+        "open-sidebar-system-page:targets",
+        "open-sidebar-system:open",
+        "open-sidebar-toggles:open",
+        "request-target-health-check:sent",
+        "request-target-login-check:sent",
+        "start-target-sign-in:sent"
+      ],
+      "dataMarks": [
+        {
+          "source": "qits-system-service#listTargets",
+          "item": null,
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "connected"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "connected",
+            "connectedSince",
+            "lastSeenAt",
+            "runnerVersion"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "description",
+            "reservations",
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "hostname"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "lastHealthCheckAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "lastHealthCheckOk"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "login"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "login.checkedAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "used",
+            "reservations",
+            "maximums"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "used",
+            "slotsTotal"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "description",
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "name",
+          "derived": []
+        }
+      ]
+    },
+    {
+      "file": "src/app/routes/system/targets/system-targets.page.browser.spec.ts/edit-reserve-desktop-light.html",
+      "spec": "src/app/routes/system/targets/system-targets.page.browser.spec.ts",
+      "test": "SystemTargetsPage (screenshots) > edit-target sent: a node memory reserve is set on a target on the global default",
+      "name": "edit-reserve",
+      "kind": "DATA",
+      "viewport": "DESKTOP",
+      "colorScheme": "LIGHT",
+      "colorSchemeReason": null,
+      "route": "system/targets",
+      "records": [
+        {
+          "provider": "qits-system-service",
+          "state": "a connected target with leases",
+          "operationId": "listTargets"
+        }
+      ],
+      "triggers": [
+        "ask-delete-target:asked",
+        "declare-target:sent",
+        "edit-target:sent",
+        "open-sidebar-idp:open",
+        "open-sidebar-mirror:open",
+        "open-sidebar-network-access:networkAccess",
+        "open-sidebar-orchestrator:open",
+        "open-sidebar-projects:open",
+        "open-sidebar-system-page:configs",
+        "open-sidebar-system-page:nodes",
+        "open-sidebar-system-page:secrets",
+        "open-sidebar-system-page:services",
+        "open-sidebar-system-page:targets",
+        "open-sidebar-system:open",
+        "open-sidebar-toggles:open",
+        "request-target-health-check:sent",
+        "request-target-login-check:sent",
+        "start-target-sign-in:sent"
+      ],
+      "dataMarks": [
+        {
+          "source": "qits-system-service#listTargets",
+          "item": null,
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "connected"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "connected",
+            "connectedSince",
+            "lastSeenAt",
+            "runnerVersion"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "description",
+            "reservations",
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "hostname"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "lastHealthCheckAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "lastHealthCheckOk"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "login"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "login.checkedAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "used",
+            "reservations",
+            "maximums"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "used",
+            "slotsTotal"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "description",
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "name",
+          "derived": []
+        }
+      ]
+    },
+    {
+      "file": "src/app/routes/system/targets/system-targets.page.browser.spec.ts/edit-reserve-invalid-desktop-dark.html",
+      "spec": "src/app/routes/system/targets/system-targets.page.browser.spec.ts",
+      "test": "SystemTargetsPage (screenshots) > a node memory reserve that is no docker size is said under it, and Save sends nothing",
+      "name": "edit-reserve-invalid",
+      "kind": "ERROR",
+      "viewport": "DESKTOP",
+      "colorScheme": "DARK",
+      "colorSchemeReason": null,
+      "route": "system/targets",
+      "records": [
+        {
+          "provider": "qits-system-service",
+          "state": "a declared target",
+          "operationId": "listTargets"
+        }
+      ],
+      "triggers": [
+        "ask-delete-target:asked",
+        "declare-target:sent",
+        "edit-target:sent",
+        "open-sidebar-idp:open",
+        "open-sidebar-mirror:open",
+        "open-sidebar-network-access:networkAccess",
+        "open-sidebar-orchestrator:open",
+        "open-sidebar-projects:open",
+        "open-sidebar-system-page:configs",
+        "open-sidebar-system-page:nodes",
+        "open-sidebar-system-page:secrets",
+        "open-sidebar-system-page:services",
+        "open-sidebar-system-page:targets",
+        "open-sidebar-system:open",
+        "open-sidebar-toggles:open",
+        "request-target-health-check:sent",
+        "request-target-login-check:sent"
+      ],
+      "dataMarks": [
+        {
+          "source": "qits-system-service#listTargets",
+          "item": null,
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "connected"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "connected",
+            "connectedSince",
+            "lastSeenAt",
+            "runnerVersion"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "description",
+            "reservations",
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "hostname"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "lastHealthCheckAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "lastHealthCheckOk"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "login"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "login.checkedAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "used",
+            "reservations",
+            "maximums"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "used",
+            "slotsTotal"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "description",
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "name",
+          "derived": []
+        }
+      ]
+    },
+    {
+      "file": "src/app/routes/system/targets/system-targets.page.browser.spec.ts/edit-reserve-invalid-desktop-light.html",
+      "spec": "src/app/routes/system/targets/system-targets.page.browser.spec.ts",
+      "test": "SystemTargetsPage (screenshots) > a node memory reserve that is no docker size is said under it, and Save sends nothing",
+      "name": "edit-reserve-invalid",
+      "kind": "ERROR",
+      "viewport": "DESKTOP",
+      "colorScheme": "LIGHT",
+      "colorSchemeReason": null,
+      "route": "system/targets",
+      "records": [
+        {
+          "provider": "qits-system-service",
+          "state": "a declared target",
+          "operationId": "listTargets"
+        }
+      ],
+      "triggers": [
+        "ask-delete-target:asked",
+        "declare-target:sent",
+        "edit-target:sent",
+        "open-sidebar-idp:open",
+        "open-sidebar-mirror:open",
+        "open-sidebar-network-access:networkAccess",
+        "open-sidebar-orchestrator:open",
+        "open-sidebar-projects:open",
+        "open-sidebar-system-page:configs",
+        "open-sidebar-system-page:nodes",
+        "open-sidebar-system-page:secrets",
+        "open-sidebar-system-page:services",
+        "open-sidebar-system-page:targets",
+        "open-sidebar-system:open",
+        "open-sidebar-toggles:open",
+        "request-target-health-check:sent",
+        "request-target-login-check:sent"
+      ],
+      "dataMarks": [
+        {
+          "source": "qits-system-service#listTargets",
+          "item": null,
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "connected"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "connected",
+            "connectedSince",
+            "lastSeenAt",
+            "runnerVersion"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "description",
+            "reservations",
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "hostname"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "lastHealthCheckAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "lastHealthCheckOk"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "login"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "login.checkedAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "used",
+            "reservations",
+            "maximums"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "used",
+            "slotsTotal"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "description",
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "name",
+          "derived": []
+        }
+      ]
+    },
+    {
+      "file": "src/app/routes/system/targets/system-targets.page.browser.spec.ts/edit-reserve-invalid-phone-dark.html",
+      "spec": "src/app/routes/system/targets/system-targets.page.browser.spec.ts",
+      "test": "SystemTargetsPage (screenshots) > a node memory reserve that is no docker size is said under it, and Save sends nothing",
+      "name": "edit-reserve-invalid",
+      "kind": "ERROR",
+      "viewport": "PHONE",
+      "colorScheme": "DARK",
+      "colorSchemeReason": null,
+      "route": "system/targets",
+      "records": [
+        {
+          "provider": "qits-system-service",
+          "state": "a declared target",
+          "operationId": "listTargets"
+        }
+      ],
+      "triggers": [
+        "ask-delete-target:asked",
+        "declare-target:sent",
+        "edit-target:sent",
+        "request-target-health-check:sent",
+        "request-target-login-check:sent"
+      ],
+      "dataMarks": [
+        {
+          "source": "qits-system-service#listTargets",
+          "item": null,
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "connected"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "connected",
+            "connectedSince",
+            "lastSeenAt",
+            "runnerVersion"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "description",
+            "reservations",
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "hostname"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "lastHealthCheckAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "lastHealthCheckOk"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "login"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "login.checkedAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "used",
+            "reservations",
+            "maximums"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "used",
+            "slotsTotal"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "description",
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "name",
+          "derived": []
+        }
+      ]
+    },
+    {
+      "file": "src/app/routes/system/targets/system-targets.page.browser.spec.ts/edit-reserve-invalid-phone-light.html",
+      "spec": "src/app/routes/system/targets/system-targets.page.browser.spec.ts",
+      "test": "SystemTargetsPage (screenshots) > a node memory reserve that is no docker size is said under it, and Save sends nothing",
+      "name": "edit-reserve-invalid",
+      "kind": "ERROR",
+      "viewport": "PHONE",
+      "colorScheme": "LIGHT",
+      "colorSchemeReason": null,
+      "route": "system/targets",
+      "records": [
+        {
+          "provider": "qits-system-service",
+          "state": "a declared target",
+          "operationId": "listTargets"
+        }
+      ],
+      "triggers": [
+        "ask-delete-target:asked",
+        "declare-target:sent",
+        "edit-target:sent",
+        "request-target-health-check:sent",
+        "request-target-login-check:sent"
+      ],
+      "dataMarks": [
+        {
+          "source": "qits-system-service#listTargets",
+          "item": null,
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "connected"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "connected",
+            "connectedSince",
+            "lastSeenAt",
+            "runnerVersion"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "description",
+            "reservations",
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "hostname"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "lastHealthCheckAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "lastHealthCheckOk"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "login"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "login.checkedAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "used",
+            "reservations",
+            "maximums"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "used",
+            "slotsTotal"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "description",
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "name",
+          "derived": []
+        }
+      ]
+    },
+    {
+      "file": "src/app/routes/system/targets/system-targets.page.browser.spec.ts/edit-reserve-invalid-tablet-dark.html",
+      "spec": "src/app/routes/system/targets/system-targets.page.browser.spec.ts",
+      "test": "SystemTargetsPage (screenshots) > a node memory reserve that is no docker size is said under it, and Save sends nothing",
+      "name": "edit-reserve-invalid",
+      "kind": "ERROR",
+      "viewport": "TABLET",
+      "colorScheme": "DARK",
+      "colorSchemeReason": null,
+      "route": "system/targets",
+      "records": [
+        {
+          "provider": "qits-system-service",
+          "state": "a declared target",
+          "operationId": "listTargets"
+        }
+      ],
+      "triggers": [
+        "ask-delete-target:asked",
+        "declare-target:sent",
+        "edit-target:sent",
+        "open-sidebar-idp:open",
+        "open-sidebar-mirror:open",
+        "open-sidebar-network-access:networkAccess",
+        "open-sidebar-orchestrator:open",
+        "open-sidebar-projects:open",
+        "open-sidebar-system-page:configs",
+        "open-sidebar-system-page:nodes",
+        "open-sidebar-system-page:secrets",
+        "open-sidebar-system-page:services",
+        "open-sidebar-system-page:targets",
+        "open-sidebar-system:open",
+        "open-sidebar-toggles:open",
+        "request-target-health-check:sent",
+        "request-target-login-check:sent"
+      ],
+      "dataMarks": [
+        {
+          "source": "qits-system-service#listTargets",
+          "item": null,
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "connected"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "connected",
+            "connectedSince",
+            "lastSeenAt",
+            "runnerVersion"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "description",
+            "reservations",
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "hostname"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "lastHealthCheckAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "lastHealthCheckOk"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "login"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "login.checkedAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "used",
+            "reservations",
+            "maximums"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "used",
+            "slotsTotal"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "description",
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "name",
+          "derived": []
+        }
+      ]
+    },
+    {
+      "file": "src/app/routes/system/targets/system-targets.page.browser.spec.ts/edit-reserve-invalid-tablet-light.html",
+      "spec": "src/app/routes/system/targets/system-targets.page.browser.spec.ts",
+      "test": "SystemTargetsPage (screenshots) > a node memory reserve that is no docker size is said under it, and Save sends nothing",
+      "name": "edit-reserve-invalid",
+      "kind": "ERROR",
+      "viewport": "TABLET",
+      "colorScheme": "LIGHT",
+      "colorSchemeReason": null,
+      "route": "system/targets",
+      "records": [
+        {
+          "provider": "qits-system-service",
+          "state": "a declared target",
+          "operationId": "listTargets"
+        }
+      ],
+      "triggers": [
+        "ask-delete-target:asked",
+        "declare-target:sent",
+        "edit-target:sent",
+        "open-sidebar-idp:open",
+        "open-sidebar-mirror:open",
+        "open-sidebar-network-access:networkAccess",
+        "open-sidebar-orchestrator:open",
+        "open-sidebar-projects:open",
+        "open-sidebar-system-page:configs",
+        "open-sidebar-system-page:nodes",
+        "open-sidebar-system-page:secrets",
+        "open-sidebar-system-page:services",
+        "open-sidebar-system-page:targets",
+        "open-sidebar-system:open",
+        "open-sidebar-toggles:open",
+        "request-target-health-check:sent",
+        "request-target-login-check:sent"
+      ],
+      "dataMarks": [
+        {
+          "source": "qits-system-service#listTargets",
+          "item": null,
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "connected"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "connected",
+            "connectedSince",
+            "lastSeenAt",
+            "runnerVersion"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "description",
+            "reservations",
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "hostname"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "lastHealthCheckAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "lastHealthCheckOk"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "login"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "login.checkedAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "used",
+            "reservations",
+            "maximums"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "used",
+            "slotsTotal"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "description",
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "name",
+          "derived": []
+        }
+      ]
+    },
+    {
+      "file": "src/app/routes/system/targets/system-targets.page.browser.spec.ts/edit-reserve-phone-dark.html",
+      "spec": "src/app/routes/system/targets/system-targets.page.browser.spec.ts",
+      "test": "SystemTargetsPage (screenshots) > edit-target sent: a node memory reserve is set on a target on the global default",
+      "name": "edit-reserve",
+      "kind": "DATA",
+      "viewport": "PHONE",
+      "colorScheme": "DARK",
+      "colorSchemeReason": null,
+      "route": "system/targets",
+      "records": [
+        {
+          "provider": "qits-system-service",
+          "state": "a connected target with leases",
+          "operationId": "listTargets"
+        }
+      ],
+      "triggers": [
+        "ask-delete-target:asked",
+        "declare-target:sent",
+        "edit-target:sent",
+        "request-target-health-check:sent",
+        "request-target-login-check:sent",
+        "start-target-sign-in:sent"
+      ],
+      "dataMarks": [
+        {
+          "source": "qits-system-service#listTargets",
+          "item": null,
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "connected"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "connected",
+            "connectedSince",
+            "lastSeenAt",
+            "runnerVersion"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "description",
+            "reservations",
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "hostname"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "lastHealthCheckAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "lastHealthCheckOk"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "login"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "login.checkedAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "used",
+            "reservations",
+            "maximums"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "used",
+            "slotsTotal"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "description",
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "name",
+          "derived": []
+        }
+      ]
+    },
+    {
+      "file": "src/app/routes/system/targets/system-targets.page.browser.spec.ts/edit-reserve-phone-light.html",
+      "spec": "src/app/routes/system/targets/system-targets.page.browser.spec.ts",
+      "test": "SystemTargetsPage (screenshots) > edit-target sent: a node memory reserve is set on a target on the global default",
+      "name": "edit-reserve",
+      "kind": "DATA",
+      "viewport": "PHONE",
+      "colorScheme": "LIGHT",
+      "colorSchemeReason": null,
+      "route": "system/targets",
+      "records": [
+        {
+          "provider": "qits-system-service",
+          "state": "a connected target with leases",
+          "operationId": "listTargets"
+        }
+      ],
+      "triggers": [
+        "ask-delete-target:asked",
+        "declare-target:sent",
+        "edit-target:sent",
+        "request-target-health-check:sent",
+        "request-target-login-check:sent",
+        "start-target-sign-in:sent"
+      ],
+      "dataMarks": [
+        {
+          "source": "qits-system-service#listTargets",
+          "item": null,
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "connected"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "connected",
+            "connectedSince",
+            "lastSeenAt",
+            "runnerVersion"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "description",
+            "reservations",
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "hostname"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "lastHealthCheckAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "lastHealthCheckOk"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "login"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "login.checkedAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "used",
+            "reservations",
+            "maximums"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "used",
+            "slotsTotal"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "description",
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "name",
+          "derived": []
+        }
+      ]
+    },
+    {
+      "file": "src/app/routes/system/targets/system-targets.page.browser.spec.ts/edit-reserve-tablet-dark.html",
+      "spec": "src/app/routes/system/targets/system-targets.page.browser.spec.ts",
+      "test": "SystemTargetsPage (screenshots) > edit-target sent: a node memory reserve is set on a target on the global default",
+      "name": "edit-reserve",
+      "kind": "DATA",
+      "viewport": "TABLET",
+      "colorScheme": "DARK",
+      "colorSchemeReason": null,
+      "route": "system/targets",
+      "records": [
+        {
+          "provider": "qits-system-service",
+          "state": "a connected target with leases",
+          "operationId": "listTargets"
+        }
+      ],
+      "triggers": [
+        "ask-delete-target:asked",
+        "declare-target:sent",
+        "edit-target:sent",
+        "open-sidebar-idp:open",
+        "open-sidebar-mirror:open",
+        "open-sidebar-network-access:networkAccess",
+        "open-sidebar-orchestrator:open",
+        "open-sidebar-projects:open",
+        "open-sidebar-system-page:configs",
+        "open-sidebar-system-page:nodes",
+        "open-sidebar-system-page:secrets",
+        "open-sidebar-system-page:services",
+        "open-sidebar-system-page:targets",
+        "open-sidebar-system:open",
+        "open-sidebar-toggles:open",
+        "request-target-health-check:sent",
+        "request-target-login-check:sent",
+        "start-target-sign-in:sent"
+      ],
+      "dataMarks": [
+        {
+          "source": "qits-system-service#listTargets",
+          "item": null,
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "connected"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "connected",
+            "connectedSince",
+            "lastSeenAt",
+            "runnerVersion"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "description",
+            "reservations",
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "hostname"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "lastHealthCheckAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "lastHealthCheckOk"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "login"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "login.checkedAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "used",
+            "reservations",
+            "maximums"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "used",
+            "slotsTotal"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "description",
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "name",
+          "derived": []
+        }
+      ]
+    },
+    {
+      "file": "src/app/routes/system/targets/system-targets.page.browser.spec.ts/edit-reserve-tablet-light.html",
+      "spec": "src/app/routes/system/targets/system-targets.page.browser.spec.ts",
+      "test": "SystemTargetsPage (screenshots) > edit-target sent: a node memory reserve is set on a target on the global default",
+      "name": "edit-reserve",
+      "kind": "DATA",
+      "viewport": "TABLET",
+      "colorScheme": "LIGHT",
+      "colorSchemeReason": null,
+      "route": "system/targets",
+      "records": [
+        {
+          "provider": "qits-system-service",
+          "state": "a connected target with leases",
+          "operationId": "listTargets"
+        }
+      ],
+      "triggers": [
+        "ask-delete-target:asked",
+        "declare-target:sent",
+        "edit-target:sent",
+        "open-sidebar-idp:open",
+        "open-sidebar-mirror:open",
+        "open-sidebar-network-access:networkAccess",
+        "open-sidebar-orchestrator:open",
+        "open-sidebar-projects:open",
+        "open-sidebar-system-page:configs",
+        "open-sidebar-system-page:nodes",
+        "open-sidebar-system-page:secrets",
+        "open-sidebar-system-page:services",
+        "open-sidebar-system-page:targets",
+        "open-sidebar-system:open",
+        "open-sidebar-toggles:open",
+        "request-target-health-check:sent",
+        "request-target-login-check:sent",
+        "start-target-sign-in:sent"
+      ],
+      "dataMarks": [
+        {
+          "source": "qits-system-service#listTargets",
+          "item": null,
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "connected"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "connected",
+            "connectedSince",
+            "lastSeenAt",
+            "runnerVersion"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "description",
+            "reservations",
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "hostname"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "lastHealthCheckAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "lastHealthCheckOk"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "login"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "login.checkedAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
           ]
         },
         {
@@ -389970,7 +393074,9 @@
           "field": null,
           "derived": [
             "description",
-            "reservations"
+            "reservations",
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
           ]
         },
         {
@@ -390011,6 +393117,15 @@
           "field": null,
           "derived": [
             "login.checkedAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
           ]
         },
         {
@@ -390120,7 +393235,9 @@
           "field": null,
           "derived": [
             "description",
-            "reservations"
+            "reservations",
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
           ]
         },
         {
@@ -390161,6 +393278,15 @@
           "field": null,
           "derived": [
             "login.checkedAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
           ]
         },
         {
@@ -390313,6 +393439,15 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "used",
             "reservations",
             "maximums"
@@ -390458,6 +393593,15 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "used",
             "reservations",
             "maximums"
@@ -390591,6 +393735,15 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "used",
             "reservations",
             "maximums"
@@ -390717,6 +393870,15 @@
           "field": null,
           "derived": [
             "login.checkedAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
           ]
         },
         {
@@ -390869,6 +394031,15 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "used",
             "reservations",
             "maximums"
@@ -391007,6 +394178,15 @@
           "field": null,
           "derived": [
             "login.checkedAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
           ]
         },
         {
@@ -391386,6 +394566,15 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "used",
             "reservations",
             "maximums"
@@ -391536,6 +394725,15 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "used",
             "reservations",
             "maximums"
@@ -391674,6 +394872,15 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "used",
             "reservations",
             "maximums"
@@ -391805,6 +395012,15 @@
           "field": null,
           "derived": [
             "login.checkedAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
           ]
         },
         {
@@ -391962,6 +395178,15 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "used",
             "reservations",
             "maximums"
@@ -392112,6 +395337,15 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "used",
             "reservations",
             "maximums"
@@ -392246,6 +395480,15 @@
           "field": null,
           "derived": [
             "login.checkedAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
           ]
         },
         {
@@ -392394,6 +395637,15 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "used",
             "reservations",
             "maximums"
@@ -392523,6 +395775,15 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "used",
             "reservations",
             "maximums"
@@ -392645,6 +395906,15 @@
           "field": null,
           "derived": [
             "login.checkedAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
           ]
         },
         {
@@ -392793,6 +396063,15 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "used",
             "reservations",
             "maximums"
@@ -392927,6 +396206,15 @@
           "field": null,
           "derived": [
             "login.checkedAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
           ]
         },
         {
@@ -393093,6 +396381,15 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "used",
             "reservations",
             "maximums"
@@ -393252,6 +396549,15 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "used",
             "reservations",
             "maximums"
@@ -393399,6 +396705,15 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "used",
             "reservations",
             "maximums"
@@ -393539,6 +396854,15 @@
           "field": null,
           "derived": [
             "login.checkedAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
           ]
         },
         {
@@ -393705,6 +397029,15 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "used",
             "reservations",
             "maximums"
@@ -393864,6 +397197,15 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "used",
             "reservations",
             "maximums"
@@ -393998,6 +397340,15 @@
           "field": null,
           "derived": [
             "login.checkedAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
           ]
         },
         {
@@ -394146,6 +397497,15 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "used",
             "reservations",
             "maximums"
@@ -394275,6 +397635,15 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "used",
             "reservations",
             "maximums"
@@ -394397,6 +397766,15 @@
           "field": null,
           "derived": [
             "login.checkedAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
           ]
         },
         {
@@ -394545,6 +397923,15 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "used",
             "reservations",
             "maximums"
@@ -394679,6 +398066,15 @@
           "field": null,
           "derived": [
             "login.checkedAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
           ]
         },
         {
@@ -394914,6 +398310,15 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "used",
             "reservations",
             "maximums"
@@ -395142,6 +398547,15 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "used",
             "reservations",
             "maximums"
@@ -395358,6 +398772,15 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "used",
             "reservations",
             "maximums"
@@ -395567,6 +398990,15 @@
           "field": null,
           "derived": [
             "login.checkedAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
           ]
         },
         {
@@ -395802,6 +399234,15 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "used",
             "reservations",
             "maximums"
@@ -396023,6 +399464,15 @@
           "field": null,
           "derived": [
             "login.checkedAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
           ]
         },
         {
@@ -396301,6 +399751,15 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "used",
             "reservations",
             "maximums"
@@ -396442,6 +399901,15 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "used",
             "reservations",
             "maximums"
@@ -396571,6 +400039,15 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "used",
             "reservations",
             "maximums"
@@ -396693,6 +400170,15 @@
           "field": null,
           "derived": [
             "login.checkedAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
           ]
         },
         {
@@ -396841,6 +400327,15 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "used",
             "reservations",
             "maximums"
@@ -396975,6 +400470,15 @@
           "field": null,
           "derived": [
             "login.checkedAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
           ]
         },
         {
@@ -397128,6 +400632,15 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "used",
             "reservations",
             "maximums"
@@ -397274,6 +400787,15 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "used",
             "reservations",
             "maximums"
@@ -397408,6 +400930,15 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "used",
             "reservations",
             "maximums"
@@ -397535,6 +401066,15 @@
           "field": null,
           "derived": [
             "login.checkedAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
           ]
         },
         {
@@ -397688,6 +401228,15 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "used",
             "reservations",
             "maximums"
@@ -397827,6 +401376,945 @@
           "field": null,
           "derived": [
             "login.checkedAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "used",
+            "reservations",
+            "maximums"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "used",
+            "slotsTotal"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "description",
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "name",
+          "derived": []
+        }
+      ]
+    },
+    {
+      "file": "src/app/routes/system/targets/system-targets.page.browser.spec.ts/reserve-own-desktop-dark.html",
+      "spec": "src/app/routes/system/targets/system-targets.page.browser.spec.ts",
+      "test": "SystemTargetsPage (screenshots) > edit-target sent: a node memory reserve is set on a target on the global default",
+      "name": "reserve-own",
+      "kind": "DATA",
+      "viewport": "DESKTOP",
+      "colorScheme": "DARK",
+      "colorSchemeReason": null,
+      "route": "system/targets",
+      "records": [
+        {
+          "provider": "qits-system-service",
+          "state": "a connected target",
+          "operationId": "patchTarget"
+        },
+        {
+          "provider": "qits-system-service",
+          "state": "a connected target with leases",
+          "operationId": "listTargets"
+        },
+        {
+          "provider": "qits-system-service",
+          "state": "a target with its own memory reserve",
+          "operationId": "listTargets"
+        }
+      ],
+      "triggers": [
+        "ask-delete-target:asked",
+        "declare-target:sent",
+        "open-sidebar-idp:open",
+        "open-sidebar-mirror:open",
+        "open-sidebar-network-access:networkAccess",
+        "open-sidebar-orchestrator:open",
+        "open-sidebar-projects:open",
+        "open-sidebar-system-page:configs",
+        "open-sidebar-system-page:nodes",
+        "open-sidebar-system-page:secrets",
+        "open-sidebar-system-page:services",
+        "open-sidebar-system-page:targets",
+        "open-sidebar-system:open",
+        "open-sidebar-toggles:open",
+        "request-target-health-check:sent",
+        "request-target-login-check:sent"
+      ],
+      "dataMarks": [
+        {
+          "source": "qits-system-service#listTargets",
+          "item": null,
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "connected"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "connected",
+            "connectedSince",
+            "lastSeenAt",
+            "runnerVersion"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "hostname"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "lastHealthCheckAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "lastHealthCheckOk"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "login"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "login.checkedAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "used",
+            "reservations",
+            "maximums"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "used",
+            "slotsTotal"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "description",
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "name",
+          "derived": []
+        }
+      ]
+    },
+    {
+      "file": "src/app/routes/system/targets/system-targets.page.browser.spec.ts/reserve-own-desktop-light.html",
+      "spec": "src/app/routes/system/targets/system-targets.page.browser.spec.ts",
+      "test": "SystemTargetsPage (screenshots) > edit-target sent: a node memory reserve is set on a target on the global default",
+      "name": "reserve-own",
+      "kind": "DATA",
+      "viewport": "DESKTOP",
+      "colorScheme": "LIGHT",
+      "colorSchemeReason": null,
+      "route": "system/targets",
+      "records": [
+        {
+          "provider": "qits-system-service",
+          "state": "a connected target",
+          "operationId": "patchTarget"
+        },
+        {
+          "provider": "qits-system-service",
+          "state": "a connected target with leases",
+          "operationId": "listTargets"
+        },
+        {
+          "provider": "qits-system-service",
+          "state": "a target with its own memory reserve",
+          "operationId": "listTargets"
+        }
+      ],
+      "triggers": [
+        "ask-delete-target:asked",
+        "declare-target:sent",
+        "open-sidebar-idp:open",
+        "open-sidebar-mirror:open",
+        "open-sidebar-network-access:networkAccess",
+        "open-sidebar-orchestrator:open",
+        "open-sidebar-projects:open",
+        "open-sidebar-system-page:configs",
+        "open-sidebar-system-page:nodes",
+        "open-sidebar-system-page:secrets",
+        "open-sidebar-system-page:services",
+        "open-sidebar-system-page:targets",
+        "open-sidebar-system:open",
+        "open-sidebar-toggles:open",
+        "request-target-health-check:sent",
+        "request-target-login-check:sent"
+      ],
+      "dataMarks": [
+        {
+          "source": "qits-system-service#listTargets",
+          "item": null,
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "connected"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "connected",
+            "connectedSince",
+            "lastSeenAt",
+            "runnerVersion"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "hostname"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "lastHealthCheckAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "lastHealthCheckOk"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "login"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "login.checkedAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "used",
+            "reservations",
+            "maximums"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "used",
+            "slotsTotal"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "description",
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "name",
+          "derived": []
+        }
+      ]
+    },
+    {
+      "file": "src/app/routes/system/targets/system-targets.page.browser.spec.ts/reserve-own-phone-dark.html",
+      "spec": "src/app/routes/system/targets/system-targets.page.browser.spec.ts",
+      "test": "SystemTargetsPage (screenshots) > edit-target sent: a node memory reserve is set on a target on the global default",
+      "name": "reserve-own",
+      "kind": "DATA",
+      "viewport": "PHONE",
+      "colorScheme": "DARK",
+      "colorSchemeReason": null,
+      "route": "system/targets",
+      "records": [
+        {
+          "provider": "qits-system-service",
+          "state": "a connected target",
+          "operationId": "patchTarget"
+        },
+        {
+          "provider": "qits-system-service",
+          "state": "a connected target with leases",
+          "operationId": "listTargets"
+        },
+        {
+          "provider": "qits-system-service",
+          "state": "a target with its own memory reserve",
+          "operationId": "listTargets"
+        }
+      ],
+      "triggers": [
+        "ask-delete-target:asked",
+        "declare-target:sent",
+        "request-target-health-check:sent",
+        "request-target-login-check:sent"
+      ],
+      "dataMarks": [
+        {
+          "source": "qits-system-service#listTargets",
+          "item": null,
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "connected"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "connected",
+            "connectedSince",
+            "lastSeenAt",
+            "runnerVersion"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "hostname"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "lastHealthCheckAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "lastHealthCheckOk"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "login"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "login.checkedAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "used",
+            "reservations",
+            "maximums"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "used",
+            "slotsTotal"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "description",
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "name",
+          "derived": []
+        }
+      ]
+    },
+    {
+      "file": "src/app/routes/system/targets/system-targets.page.browser.spec.ts/reserve-own-phone-light.html",
+      "spec": "src/app/routes/system/targets/system-targets.page.browser.spec.ts",
+      "test": "SystemTargetsPage (screenshots) > edit-target sent: a node memory reserve is set on a target on the global default",
+      "name": "reserve-own",
+      "kind": "DATA",
+      "viewport": "PHONE",
+      "colorScheme": "LIGHT",
+      "colorSchemeReason": null,
+      "route": "system/targets",
+      "records": [
+        {
+          "provider": "qits-system-service",
+          "state": "a connected target",
+          "operationId": "patchTarget"
+        },
+        {
+          "provider": "qits-system-service",
+          "state": "a connected target with leases",
+          "operationId": "listTargets"
+        },
+        {
+          "provider": "qits-system-service",
+          "state": "a target with its own memory reserve",
+          "operationId": "listTargets"
+        }
+      ],
+      "triggers": [
+        "ask-delete-target:asked",
+        "declare-target:sent",
+        "request-target-health-check:sent",
+        "request-target-login-check:sent"
+      ],
+      "dataMarks": [
+        {
+          "source": "qits-system-service#listTargets",
+          "item": null,
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "connected"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "connected",
+            "connectedSince",
+            "lastSeenAt",
+            "runnerVersion"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "hostname"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "lastHealthCheckAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "lastHealthCheckOk"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "login"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "login.checkedAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "used",
+            "reservations",
+            "maximums"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "used",
+            "slotsTotal"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "description",
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "name",
+          "derived": []
+        }
+      ]
+    },
+    {
+      "file": "src/app/routes/system/targets/system-targets.page.browser.spec.ts/reserve-own-tablet-dark.html",
+      "spec": "src/app/routes/system/targets/system-targets.page.browser.spec.ts",
+      "test": "SystemTargetsPage (screenshots) > edit-target sent: a node memory reserve is set on a target on the global default",
+      "name": "reserve-own",
+      "kind": "DATA",
+      "viewport": "TABLET",
+      "colorScheme": "DARK",
+      "colorSchemeReason": null,
+      "route": "system/targets",
+      "records": [
+        {
+          "provider": "qits-system-service",
+          "state": "a connected target",
+          "operationId": "patchTarget"
+        },
+        {
+          "provider": "qits-system-service",
+          "state": "a connected target with leases",
+          "operationId": "listTargets"
+        },
+        {
+          "provider": "qits-system-service",
+          "state": "a target with its own memory reserve",
+          "operationId": "listTargets"
+        }
+      ],
+      "triggers": [
+        "ask-delete-target:asked",
+        "declare-target:sent",
+        "open-sidebar-idp:open",
+        "open-sidebar-mirror:open",
+        "open-sidebar-network-access:networkAccess",
+        "open-sidebar-orchestrator:open",
+        "open-sidebar-projects:open",
+        "open-sidebar-system-page:configs",
+        "open-sidebar-system-page:nodes",
+        "open-sidebar-system-page:secrets",
+        "open-sidebar-system-page:services",
+        "open-sidebar-system-page:targets",
+        "open-sidebar-system:open",
+        "open-sidebar-toggles:open",
+        "request-target-health-check:sent",
+        "request-target-login-check:sent"
+      ],
+      "dataMarks": [
+        {
+          "source": "qits-system-service#listTargets",
+          "item": null,
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "connected"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "connected",
+            "connectedSince",
+            "lastSeenAt",
+            "runnerVersion"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "hostname"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "lastHealthCheckAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "lastHealthCheckOk"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "login"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "login.checkedAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "used",
+            "reservations",
+            "maximums"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "used",
+            "slotsTotal"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "description",
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "name",
+          "derived": []
+        }
+      ]
+    },
+    {
+      "file": "src/app/routes/system/targets/system-targets.page.browser.spec.ts/reserve-own-tablet-light.html",
+      "spec": "src/app/routes/system/targets/system-targets.page.browser.spec.ts",
+      "test": "SystemTargetsPage (screenshots) > edit-target sent: a node memory reserve is set on a target on the global default",
+      "name": "reserve-own",
+      "kind": "DATA",
+      "viewport": "TABLET",
+      "colorScheme": "LIGHT",
+      "colorSchemeReason": null,
+      "route": "system/targets",
+      "records": [
+        {
+          "provider": "qits-system-service",
+          "state": "a connected target",
+          "operationId": "patchTarget"
+        },
+        {
+          "provider": "qits-system-service",
+          "state": "a connected target with leases",
+          "operationId": "listTargets"
+        },
+        {
+          "provider": "qits-system-service",
+          "state": "a target with its own memory reserve",
+          "operationId": "listTargets"
+        }
+      ],
+      "triggers": [
+        "ask-delete-target:asked",
+        "declare-target:sent",
+        "open-sidebar-idp:open",
+        "open-sidebar-mirror:open",
+        "open-sidebar-network-access:networkAccess",
+        "open-sidebar-orchestrator:open",
+        "open-sidebar-projects:open",
+        "open-sidebar-system-page:configs",
+        "open-sidebar-system-page:nodes",
+        "open-sidebar-system-page:secrets",
+        "open-sidebar-system-page:services",
+        "open-sidebar-system-page:targets",
+        "open-sidebar-system:open",
+        "open-sidebar-toggles:open",
+        "request-target-health-check:sent",
+        "request-target-login-check:sent"
+      ],
+      "dataMarks": [
+        {
+          "source": "qits-system-service#listTargets",
+          "item": null,
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "connected"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "connected",
+            "connectedSince",
+            "lastSeenAt",
+            "runnerVersion"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "hostname"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "lastHealthCheckAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "lastHealthCheckOk"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "login"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "login.checkedAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
           ]
         },
         {
@@ -397976,6 +402464,15 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "used",
             "reservations",
             "maximums"
@@ -398118,6 +402615,15 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "used",
             "reservations",
             "maximums"
@@ -398248,6 +402754,15 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "used",
             "reservations",
             "maximums"
@@ -398371,6 +402886,15 @@
           "field": null,
           "derived": [
             "login.checkedAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
           ]
         },
         {
@@ -398520,6 +403044,15 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "used",
             "reservations",
             "maximums"
@@ -398655,6 +403188,15 @@
           "field": null,
           "derived": [
             "login.checkedAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
           ]
         },
         {
@@ -398808,6 +403350,15 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "used",
             "reservations",
             "maximums"
@@ -398954,6 +403505,15 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "used",
             "reservations",
             "maximums"
@@ -399088,6 +403648,15 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "used",
             "reservations",
             "maximums"
@@ -399215,6 +403784,15 @@
           "field": null,
           "derived": [
             "login.checkedAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
           ]
         },
         {
@@ -399368,6 +403946,15 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "used",
             "reservations",
             "maximums"
@@ -399507,6 +404094,15 @@
           "field": null,
           "derived": [
             "login.checkedAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
           ]
         },
         {
@@ -399675,6 +404271,15 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "used",
             "reservations",
             "maximums"
@@ -399836,6 +404441,15 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "used",
             "reservations",
             "maximums"
@@ -399985,6 +404599,15 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "used",
             "reservations",
             "maximums"
@@ -400127,6 +404750,15 @@
           "field": null,
           "derived": [
             "login.checkedAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
           ]
         },
         {
@@ -400295,6 +404927,15 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "used",
             "reservations",
             "maximums"
@@ -400456,6 +405097,15 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "used",
             "reservations",
             "maximums"
@@ -400602,6 +405252,15 @@
           "field": null,
           "derived": [
             "login.checkedAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
           ]
         },
         {
@@ -400762,6 +405421,15 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "used",
             "reservations",
             "maximums"
@@ -400903,6 +405571,15 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "used",
             "reservations",
             "maximums"
@@ -401037,6 +405714,15 @@
           "field": null,
           "derived": [
             "login.checkedAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
           ]
         },
         {
@@ -401197,6 +405883,15 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "used",
             "reservations",
             "maximums"
@@ -401350,6 +406045,15 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "used",
             "reservations",
             "maximums"
@@ -401484,6 +406188,15 @@
           "field": null,
           "derived": [
             "login.checkedAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
           ]
         },
         {
@@ -401632,6 +406345,15 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "used",
             "reservations",
             "maximums"
@@ -401761,6 +406483,15 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "used",
             "reservations",
             "maximums"
@@ -401883,6 +406614,15 @@
           "field": null,
           "derived": [
             "login.checkedAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
           ]
         },
         {
@@ -402031,6 +406771,15 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "used",
             "reservations",
             "maximums"
@@ -402165,6 +406914,15 @@
           "field": null,
           "derived": [
             "login.checkedAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
           ]
         },
         {
@@ -413339,6 +418097,24 @@
       "src/app/routes/system/targets/system-targets.page.browser.spec.ts/edit-refused-memory-phone-light.html",
       "src/app/routes/system/targets/system-targets.page.browser.spec.ts/edit-refused-memory-tablet-dark.html",
       "src/app/routes/system/targets/system-targets.page.browser.spec.ts/edit-refused-memory-tablet-light.html",
+      "src/app/routes/system/targets/system-targets.page.browser.spec.ts/edit-refused-reserve-desktop-dark.html",
+      "src/app/routes/system/targets/system-targets.page.browser.spec.ts/edit-refused-reserve-desktop-light.html",
+      "src/app/routes/system/targets/system-targets.page.browser.spec.ts/edit-refused-reserve-phone-dark.html",
+      "src/app/routes/system/targets/system-targets.page.browser.spec.ts/edit-refused-reserve-phone-light.html",
+      "src/app/routes/system/targets/system-targets.page.browser.spec.ts/edit-refused-reserve-tablet-dark.html",
+      "src/app/routes/system/targets/system-targets.page.browser.spec.ts/edit-refused-reserve-tablet-light.html",
+      "src/app/routes/system/targets/system-targets.page.browser.spec.ts/edit-reserve-desktop-dark.html",
+      "src/app/routes/system/targets/system-targets.page.browser.spec.ts/edit-reserve-desktop-light.html",
+      "src/app/routes/system/targets/system-targets.page.browser.spec.ts/edit-reserve-invalid-desktop-dark.html",
+      "src/app/routes/system/targets/system-targets.page.browser.spec.ts/edit-reserve-invalid-desktop-light.html",
+      "src/app/routes/system/targets/system-targets.page.browser.spec.ts/edit-reserve-invalid-phone-dark.html",
+      "src/app/routes/system/targets/system-targets.page.browser.spec.ts/edit-reserve-invalid-phone-light.html",
+      "src/app/routes/system/targets/system-targets.page.browser.spec.ts/edit-reserve-invalid-tablet-dark.html",
+      "src/app/routes/system/targets/system-targets.page.browser.spec.ts/edit-reserve-invalid-tablet-light.html",
+      "src/app/routes/system/targets/system-targets.page.browser.spec.ts/edit-reserve-phone-dark.html",
+      "src/app/routes/system/targets/system-targets.page.browser.spec.ts/edit-reserve-phone-light.html",
+      "src/app/routes/system/targets/system-targets.page.browser.spec.ts/edit-reserve-tablet-dark.html",
+      "src/app/routes/system/targets/system-targets.page.browser.spec.ts/edit-reserve-tablet-light.html",
       "src/app/routes/system/targets/system-targets.page.browser.spec.ts/edit-tablet-dark.html",
       "src/app/routes/system/targets/system-targets.page.browser.spec.ts/edit-tablet-light.html",
       "src/app/routes/system/targets/system-targets.page.browser.spec.ts/edited-desktop-dark.html",
@@ -413401,6 +418177,12 @@
       "src/app/routes/system/targets/system-targets.page.browser.spec.ts/registration-phone-light.html",
       "src/app/routes/system/targets/system-targets.page.browser.spec.ts/registration-tablet-dark.html",
       "src/app/routes/system/targets/system-targets.page.browser.spec.ts/registration-tablet-light.html",
+      "src/app/routes/system/targets/system-targets.page.browser.spec.ts/reserve-own-desktop-dark.html",
+      "src/app/routes/system/targets/system-targets.page.browser.spec.ts/reserve-own-desktop-light.html",
+      "src/app/routes/system/targets/system-targets.page.browser.spec.ts/reserve-own-phone-dark.html",
+      "src/app/routes/system/targets/system-targets.page.browser.spec.ts/reserve-own-phone-light.html",
+      "src/app/routes/system/targets/system-targets.page.browser.spec.ts/reserve-own-tablet-dark.html",
+      "src/app/routes/system/targets/system-targets.page.browser.spec.ts/reserve-own-tablet-light.html",
       "src/app/routes/system/targets/system-targets.page.browser.spec.ts/rotate-desktop-dark.html",
       "src/app/routes/system/targets/system-targets.page.browser.spec.ts/rotate-desktop-light.html",
       "src/app/routes/system/targets/system-targets.page.browser.spec.ts/rotate-phone-dark.html",
@@ -419954,6 +424736,33 @@
         "outcome": "sent",
         "kind": "stay",
         "freeze": "src/app/routes/system/targets/system-targets.page.browser.spec.ts/edited-desktop-light.html"
+      },
+      {
+        "spec": "src/app/routes/system/targets/system-targets.page.browser.spec.ts",
+        "test": "SystemTargetsPage (screenshots) > edit-target sent: Use global default clears a target’s own reserve",
+        "route": "system/targets",
+        "interaction": "edit-target",
+        "outcome": "sent",
+        "kind": "stay",
+        "freeze": null
+      },
+      {
+        "spec": "src/app/routes/system/targets/system-targets.page.browser.spec.ts",
+        "test": "SystemTargetsPage (screenshots) > edit-target sent: a node memory reserve is set on a target on the global default",
+        "route": "system/targets",
+        "interaction": "edit-target",
+        "outcome": "sent",
+        "kind": "stay",
+        "freeze": "src/app/routes/system/targets/system-targets.page.browser.spec.ts/reserve-own-desktop-light.html"
+      },
+      {
+        "spec": "src/app/routes/system/targets/system-targets.page.browser.spec.ts",
+        "test": "SystemTargetsPage (screenshots) > edit-target sent: a reserve the service cannot read is refused under it",
+        "route": "system/targets",
+        "interaction": "edit-target",
+        "outcome": "sent",
+        "kind": "stay",
+        "freeze": "src/app/routes/system/targets/system-targets.page.browser.spec.ts/edit-refused-reserve-desktop-light.html"
       },
       {
         "spec": "src/app/routes/system/targets/system-targets.page.browser.spec.ts",
