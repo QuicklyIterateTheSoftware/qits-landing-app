@@ -1,4 +1,4 @@
-import { isPlatformBrowser } from '@angular/common';
+import { isPlatformBrowser, NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -23,8 +23,11 @@ import {
   IDEA_STATUSES,
   type IdeaStatus,
 } from '$core/ideas/idea-events';
+import type { IdeaEntry } from '$core/ideas/ideas.consumes';
+import { IdeasViewStore, type IdeasView } from '$core/ideas/ideas-view';
 import { ideaStatusTone } from '$core/ideas/idea-path';
 import { inIdeaRank, rankableIdea } from '$core/ideas/idea-rank';
+import { ideaTree } from '$core/ideas/idea-tree';
 import {
   ideaRefusal,
   ideaRunRefusal,
@@ -43,9 +46,20 @@ import { PageLayoutComponent } from '$layout/page-layout/page-layout';
 import type { Action } from '$ui/components/action-button/action';
 import { Chip } from '$ui/components/chip/chip';
 import { DragHandle } from '$ui/components/drag-handle/drag-handle';
+import { Dropdown } from '$ui/components/dropdown/dropdown';
 import { LoadFailure } from '$ui/components/load-failure/load-failure';
 import { ReorderItem, ReorderList } from '$ui/components/reorder/reorder';
 import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
+
+/** A gear's outline on a 24×24 grid, as `ui-automation-cog` draws its cog. */
+const COG =
+  'M10.3 2.5h3.4l.5 2.4 1.7.7 2-1.4 2.4 2.4-1.4 2 .7 1.7 2.4.5v3.4l-2.4.5-.7 1.7 1.4 2-2.4 2.4-2-1.4-1.7.7-.5 2.4h-3.4l-.5-2.4-1.7-.7-2 1.4-2.4-2.4 1.4-2-.7-1.7-2.4-.5v-3.4l2.4-.5.7-1.7-1.4-2 2.4-2.4 2 1.4 1.7-.7z';
+
+/** The page's views, as its settings panel offers them. */
+const VIEW_CHOICES: readonly { readonly view: IdeasView; readonly label: string }[] = [
+  { view: 'list', label: 'List' },
+  { view: 'tree', label: 'Tree' },
+];
 
 /**
  * The open project's ideas (epic qits-888), at `/projects/<slug>/ideas`: short, titled notes any
@@ -72,6 +86,16 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
  * the browser only (the server render has no session), drops through `qitsMutation(REPRIORITIZE)`,
  * and marks what it shows (qits-2141): the list is that read, each row an idea by its id.
  *
+ * Two views (qits-2820, `IdeasViewStore`, switched by the gear beside the filters and kept per
+ * browser as the In Progress tab's is): List, the flat reorder list above, and Tree, each idea
+ * under the idea its `enabledBy` names (`ideaTree`; two levels at most), roots in rank order and
+ * each root's children after it in rank order. The status filter and "Show archived" decide which
+ * ideas are shown in both; in Tree a shown child whose parent is not shown keeps its place under
+ * the parent, which is drawn dimmed. So that an archived parent is
+ * at hand, Tree always reads the list with the archived ones and applies "Show archived" in the
+ * page. A root with children has a toggle that collapses them, per visit. Tree has no drag handles:
+ * ranking is List's.
+ *
  * Staleness (qits-1270): `IDEA_EVENTS` whose `projectId` is the open project → the list on show
  * (the resource's `refreshOn`, narrowed by `aboutProjectIdeas`, as `IdeasStore.follow` was);
  * another project's events read nothing. Toggling "Show archived" reads the other list afresh.
@@ -82,6 +106,8 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
   imports: [
     Chip,
     DragHandle,
+    Dropdown,
+    NgTemplateOutlet,
     LoadFailure,
     PageLayoutComponent,
     QitsEntity,
@@ -123,6 +149,46 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
             />
             Show archived
           </label>
+          <ui-dropdown
+            class="ml-auto"
+            align="start"
+            label="Ideas view settings"
+            panelLabel="Ideas view"
+          >
+            <svg
+              dropdown-trigger
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              class="size-4"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linejoin="round"
+            >
+              <path [attr.d]="cog" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+            <div dropdown-panel class="px-3 py-2">
+              <fieldset class="m-0 flex flex-col gap-1 border-0 p-0 text-sm">
+                <legend class="mb-1 p-0 text-xs font-semibold text-fg-soft">Ideas view</legend>
+                @for (choice of choices; track choice.view) {
+                  <label
+                    class="flex cursor-pointer items-center gap-2 py-1 whitespace-nowrap text-fg"
+                  >
+                    <input
+                      type="radio"
+                      class="m-0"
+                      name="ideas-view"
+                      [value]="choice.view"
+                      [checked]="views.view() === choice.view"
+                      (change)="views.set(choice.view)"
+                    />
+                    {{ choice.label }}
+                  </label>
+                }
+              </fieldset>
+            </div>
+          </ui-dropdown>
         </div>
         <ui-load-failure
           message="This project’s ideas could not be read."
@@ -133,22 +199,14 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
           {{ refusal() }}
         </p>
         <ui-spinner [state]="state()" class="min-h-48" [class.hidden]="state() === 'error'">
-          <ul
-            class="m-0 flex list-none flex-col gap-2 p-0"
-            aria-label="Ideas"
-            uiReorderList
-            reorderLabel="Ideas"
-            [qitsEntityList]="ideas"
-            (reordered)="move($event)"
-          >
-            @for (idea of shown(); track idea.id) {
-              <li
-                class="relative flex flex-wrap items-baseline gap-2 rounded-md border border-line bg-surface px-3 py-2"
-                uiReorderItem
-                [reorderItemLabel]="idea.title ?? ''"
-                [qitsEntity]="idea"
-                entityKey="id"
-              >
+          @if (tree()) {
+            <ul
+              class="m-0 flex list-none flex-col gap-2 p-0"
+              aria-label="Ideas"
+              [qitsEntityList]="ideas"
+            >
+              <!-- A tree row's content: its status, whether it is archived, and its title. -->
+              <ng-template #row let-idea>
                 <ui-chip
                   [label]="(idea.status ?? '').toLowerCase()"
                   [tone]="tone(idea.status)"
@@ -170,18 +228,118 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
                   qitsField="title"
                   >{{ idea.title }}</a
                 >
-                <ui-drag-handle
-                  [shown]="rankable(idea)"
-                  [label]="'Move ' + (idea.title ?? '')"
-                  [fieldOf]="idea"
-                  [qitsField]="{ derived: ['archived', 'status', 'title'] }"
-                />
-              </li>
-            }
-          </ul>
+              </ng-template>
+              @for (root of roots(); track root.idea.id) {
+                <li class="flex flex-col gap-2">
+                  <div
+                    class="flex flex-wrap items-baseline gap-2 rounded-md border border-line bg-surface px-3 py-2"
+                    [class.opacity-50]="root.dimmed"
+                    [attr.data-dimmed]="root.dimmed || null"
+                    [qitsEntity]="root.idea"
+                    entityKey="id"
+                  >
+                    @if (root.children.length) {
+                      <button
+                        type="button"
+                        class="flex size-4 shrink-0 cursor-pointer items-center justify-center self-center rounded border-0 bg-transparent p-0 text-fg-muted hover:text-fg"
+                        [attr.aria-expanded]="!collapsed().has(root.idea.id ?? '')"
+                        [attr.aria-label]="
+                          (collapsed().has(root.idea.id ?? '') ? 'Expand ' : 'Collapse ') +
+                          (root.idea.title ?? '')
+                        "
+                        (click)="toggle(root.idea.id ?? '')"
+                      >
+                        <svg
+                          viewBox="0 0 16 16"
+                          aria-hidden="true"
+                          class="size-3.5"
+                          [class.-rotate-90]="collapsed().has(root.idea.id ?? '')"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        >
+                          <path d="M4 6l4 4 4-4" />
+                        </svg>
+                      </button>
+                    } @else {
+                      <span class="size-4 shrink-0" aria-hidden="true"></span>
+                    }
+                    <ng-container *ngTemplateOutlet="row; context: { $implicit: root.idea }" />
+                  </div>
+                  @if (root.children.length && !collapsed().has(root.idea.id ?? '')) {
+                    <ul
+                      class="m-0 ml-6 flex list-none flex-col gap-2 border-0 border-l-2 border-solid border-line p-0 pl-3"
+                      [attr.aria-label]="'Enabled by ' + (root.idea.title ?? '')"
+                    >
+                      @for (child of root.children; track child.id) {
+                        <li
+                          class="flex flex-wrap items-baseline gap-2 rounded-md border border-line bg-surface px-3 py-2"
+                          [qitsEntity]="child"
+                          entityKey="id"
+                          [fieldOf]="child"
+                          [qitsField]="{ derived: ['enabledBy'] }"
+                        >
+                          <ng-container *ngTemplateOutlet="row; context: { $implicit: child }" />
+                        </li>
+                      }
+                    </ul>
+                  }
+                </li>
+              }
+            </ul>
+          } @else {
+            <ul
+              class="m-0 flex list-none flex-col gap-2 p-0"
+              aria-label="Ideas"
+              uiReorderList
+              reorderLabel="Ideas"
+              [qitsEntityList]="ideas"
+              (reordered)="move($event)"
+            >
+              @for (idea of shown(); track idea.id) {
+                <li
+                  class="relative flex flex-wrap items-baseline gap-2 rounded-md border border-line bg-surface px-3 py-2"
+                  uiReorderItem
+                  [reorderItemLabel]="idea.title ?? ''"
+                  [qitsEntity]="idea"
+                  entityKey="id"
+                >
+                  <ui-chip
+                    [label]="(idea.status ?? '').toLowerCase()"
+                    [tone]="tone(idea.status)"
+                    [fieldOf]="idea"
+                    [qitsField]="{ derived: ['status'] }"
+                  />
+                  @if (idea.archived) {
+                    <ui-chip
+                      label="archived"
+                      [fieldOf]="idea"
+                      [qitsField]="{ derived: ['archived'] }"
+                    />
+                  }
+                  <a
+                    class="font-semibold break-words text-accent no-underline hover:underline"
+                    [qitsExit]="listed.open"
+                    [exitParams]="{ slug: slug(), ideaId: idea.id ?? '' }"
+                    [fieldOf]="idea"
+                    qitsField="title"
+                    >{{ idea.title }}</a
+                  >
+                  <ui-drag-handle
+                    [shown]="rankable(idea)"
+                    [label]="'Move ' + (idea.title ?? '')"
+                    [fieldOf]="idea"
+                    [qitsField]="{ derived: ['archived', 'status', 'title'] }"
+                  />
+                </li>
+              }
+            </ul>
+          }
           <p
             class="m-0 px-3 py-8 text-center text-sm text-fg-muted"
-            [class]="state() === 'loaded' && shown().length === 0 ? 'block' : 'hidden'"
+            [class]="state() === 'loaded' && empty() ? 'block' : 'hidden'"
           >
             {{ emptyText() }}
           </p>
@@ -193,6 +351,12 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
 export class ProjectIdeasPage {
   private readonly selected = inject(SelectedProject);
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
+  protected readonly views = inject(IdeasViewStore);
+  protected readonly cog = COG;
+  protected readonly choices = VIEW_CHOICES;
+
+  /** Whether the tree view is in use; else the list. */
+  protected readonly tree = computed(() => this.views.view() === 'tree');
 
   /** An idea's title: the idea's page. */
   protected readonly listed = outcomes('open-listed-idea', {
@@ -229,7 +393,9 @@ export class ProjectIdeasPage {
     () => {
       const project = this.projectId();
       if (!project) return undefined;
-      return { query: this.archived() ? { project, archived: true } : { project } };
+      // The tree reads the archived ideas too, so an archived parent is at hand (qits-2820).
+      const archived = this.archived() || this.tree();
+      return { query: archived ? { project, archived: true } : { project } };
     },
     {
       refreshOn: {
@@ -249,11 +415,26 @@ export class ProjectIdeasPage {
     inIdeaRank(this.ideas.hasValue() ? (this.ideas.value()?.ideas ?? []) : []),
   );
 
-  protected readonly shown = computed(() => {
+  /** Whether an idea is shown: it has the status filtered to, and is not archived unless asked. */
+  private readonly visible = computed(() => {
     const status = this.status();
-    const ideas = this.ranked();
-    return status ? ideas.filter((idea) => idea.status === status) : ideas;
+    const archived = this.archived();
+    return (idea: IdeaEntry) => (!status || idea.status === status) && (archived || !idea.archived);
   });
+
+  /** The list view's ideas, in rank order. */
+  protected readonly shown = computed(() => this.ranked().filter(this.visible()));
+
+  /** The tree view's roots, in rank order, each with its shown children (qits-2820). */
+  protected readonly roots = computed(() => ideaTree(this.ranked(), this.visible()));
+
+  /** The roots whose children are folded away, by id; for this visit only. */
+  protected readonly collapsed = signal<ReadonlySet<string>>(new Set());
+
+  /** Whether the view in use shows nothing. */
+  protected readonly empty = computed(() =>
+    this.tree() ? this.roots().length === 0 : this.shown().length === 0,
+  );
 
   /** Why the last drop was refused, in the service's words; gone when the next one starts. */
   protected readonly refusal = signal<string | undefined>(undefined);
@@ -303,6 +484,15 @@ export class ProjectIdeasPage {
     if (refusal === undefined) return;
     this.refusal.set(refusal);
     this.ideas.reload();
+  }
+
+  /** Folds a root's children away, or back out. */
+  protected toggle(id: string): void {
+    this.collapsed.update((ids) => {
+      const next = new Set(ids);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
   }
 
   protected checked(event: Event): boolean {

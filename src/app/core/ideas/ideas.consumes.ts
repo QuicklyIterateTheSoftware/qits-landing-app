@@ -15,9 +15,10 @@ import type { Consumed } from '@qits/angular';
 
 /**
  * `listIdeas`, by project: each idea's id (the link), title, derived status and whether it is
- * archived (the list's chip, and the status filter), and its rank (`priority`, null for an idea
- * nobody ranked; qits-1791), which orders the list. The list's ideas differ in which of
- * `description`/`enabledBy` are null, so neither is read here: the detail page reads them.
+ * archived (the list's chip, and the status filter), its rank (`priority`, null for an idea
+ * nobody ranked; qits-1791), which orders the list, and the idea enabling it (`enabledBy`, null
+ * for none), which the tree view nests it under (qits-2820). The recorded list holds an idea with
+ * an enabler and one without, so the pact binds both shapes. `description` is the detail page's.
  */
 export const LIST_IDEAS = [
   'ideas[].id',
@@ -25,6 +26,7 @@ export const LIST_IDEAS = [
   'ideas[].status',
   'ideas[].archived',
   'ideas[].priority',
+  'ideas[].enabledBy',
 ] as const;
 
 /** One idea of the list, cut to what the pages read. */
