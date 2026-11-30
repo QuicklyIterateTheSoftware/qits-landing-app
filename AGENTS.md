@@ -184,8 +184,9 @@ read qits-ci's active runs (the menu's `qitsResource` over `ACTIVE_RUNS`, `/ci/a
 each opening until they load, and again after `BUILD_EVENTS` of a pending request's repository
 (`buildOfRepository`). The
 release request page draws the same chips from its repository's runs.
-The agents menu (the robot beside the lightning, `patterns/agents/agents-menu/`; epic qits-1681)
-shows the open project's ACTIVE agents, read when the project opens and on each opening, and again
+The agents menu (the robot and "Agents" at the sidebar's foot, above Settings, while a project is
+open; the top bar's, beside the lightning, until qits-2792; `patterns/agents/agents-menu/`; epic
+qits-1681; a link in it emits `chosen`, on which the shell closes the burger's navigation) shows the open project's ACTIVE agents, read when the project opens and on each opening, and again
 after `AGENT_STATUS_EVENTS` about the project (debounced 1 s): `ProjectActiveAgents`
 (`core/workspaces/`, qits-2146), a root service holding that `qitsResource`, which the shell hands
 the menu as an input. Its waits' requests and items, like
@@ -1082,8 +1083,13 @@ plain link to it, `PlatformOrigins.page('network-access')` followed by `/`, an
 primary click records it and leaves through `QITS_LEAVE_APP`, which the shell's browser spec replaces
 with a spy.
 
-The top bar's menus are built on `ui/components/dropdown/` (`ui-dropdown`): the trigger and the
-panel are projected, `opened` fires on each opening.
+The top bar's menus, and the sidebar's agents menu, are built on `ui/components/dropdown/`
+(`ui-dropdown`): the trigger and the panel are projected, `opened` fires on each opening. The top
+bar holds the same four at every width (qits-2792): version bumps, notifications, the open
+project's release requests and its desk icon (`open-project-desk`; the phone's burger entry for it
+is gone). The agents menu and Settings (the gear's `open-project-settings` exit) sit at the
+sidebar's foot while a project is open, in every layer; the theme is on the project's Setup page,
+or, with no project open, in the sidebar below Network access.
 
 A project's Events page (qits-2312, `projects/<slug>/events`, `ProjectEventsPage`) reads the
 project's events through its own `qitsResource` over `PROJECT_EVENTS_LIST` (`listEvents` with
@@ -1661,8 +1667,9 @@ TS string, so keep those clean by hand. The one computed colour is `tagColour()`
 (`ui/components/terminal-screen`), which stays dark in both schemes because xterm's ANSI palette
 assumes a dark background.
 
-**Light, dark or System** is the reader's choice, from the theme menu in the top bar
-(`$core/appearance/theme-preference`, `localStorage` key `qits.appearance.theme`): it sets
+**Light, dark or System** is the reader's choice, from the Theme radios (`app-theme-choices`) on
+the project's Setup page, or in the sidebar below Network access with no project open (qits-2792;
+the top bar's theme menu is gone) (`$core/appearance/theme-preference`, `localStorage` key `qits.appearance.theme`): it sets
 `data-theme` on `<html>`, and System removes it so `prefers-color-scheme` decides. The inline
 script in `src/index.html` applies a stored choice before the first paint; the server render is
 always System. Code that paints for itself (the xterm terminal, mermaid) follows the scheme as it
@@ -2036,11 +2043,11 @@ release requests'`), its ACTIVE agents (the recorded empty list, "a work item wi
   assertions to `page` (the routed page). The shell is shown in one settled state, menus closed,
   but for one rule (qits-2225): the outcome check judges the shell's triggers per page route, so
   each project page's spec calls `shootShellMenus(opened, name)` (`src/testing/browser/
-shell-menus.ts`) once, which shoots the page with each top-bar menu holding a declared exit
-  open (failing a shot whose open panel shows a "Failed to load" image, qits-2719), and a page
+shell-menus.ts`) once, which shoots the page with each shell menu (the top bar's, and the
+  sidebar's agents menu) holding a declared exit open (failing a shot whose open panel shows a "Failed to load" image, qits-2719), and a page
   drawing a work reference `shootWorkRefPreview` (its preview open). A trigger
   nobody can reach on a route is not rendered there at all (a closed sidebar section's pages, the
-  agents menu and gear with no project, a hidden Workspace link), never only hidden. The
+  agents menu, Settings and the desk icon with no project, a hidden Workspace link), never only hidden. The
   shell's other states (wide, narrow, the burger, each menu) are `shell.layout.browser.spec.ts`'s, the
   one page or layout spec that keeps stand-in routes (`TestPage`, `TallPage`). A change to the
   shell or the navigation therefore changes every page's references and freezes: regenerate them

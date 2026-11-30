@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { exit, outcomes, QitsEntity, QitsEntityList, QitsExit, QitsField } from '@qits/angular';
 import { ProjectReleaseRequests } from '$core/projects/project-release-requests';
 import { SelectedProject } from '$core/projects/selected-project';
@@ -153,7 +153,9 @@ interface AgentMenuRow {
 }
 
 /**
- * The top bar's agents menu (epic qits-1681), beside the lightning menu: the open project's ACTIVE
+ * The sidebar's agents menu (epic qits-1681; the top bar's, beside the lightning menu, until
+ * qits-2792 moved it to the sidebar's foot): a row, the robot, "Agents" and the badge, whose panel
+ * lists the open project's ACTIVE
  * agents (`agents`, the shell's `ProjectActiveAgents.resource`, qits-2146), each with its item
  * linked to the agent's page
  * (`agents/<agent id>`), an
@@ -186,7 +188,10 @@ interface AgentMenuRow {
  * about the open project (its start-up's `AgentStarted` and `WorkspaceStarted` among them,
  * qits-2007) → its agents (the resource's `refreshOn`, debounced 1 s, see `ProjectActiveAgents`);
  * a request's gates follow `RELEASE_REQUEST_EVENTS` through `ProjectReleaseRequests`, an item's
- * status `WORK_EVENTS` wherever the work is followed. Every link closes the panel.
+ * status `WORK_EVENTS` wherever the work is followed. Every link closes the panel and emits
+ * `chosen`, on which the shell closes the burger's navigation, as a sidebar link does (qits-2493).
+ * From 768px up the panel floats below the row (`ui-dropdown`'s `start` edge, the menu's 20rem),
+ * over the page beside the sidebar; below 768px it is the dropdown's sheet under the top bar.
  *
  * What it shows carries the data marks (qits-2141): each row its agent (`qitsEntity`, by
  * `agentId`, from `agents`' read), each wait's line its wait (by `id`), each value its field or the
@@ -208,22 +213,26 @@ interface AgentMenuRow {
   imports: [Dropdown, LifecycleLine, QitsEntity, QitsEntityList, QitsExit, QitsField, Spinner],
   // One display class or the other: a static display class would beat `hidden`.
   host: {
-    '[class]': "projectId() ? 'inline-flex' : 'hidden'",
+    '[class]': "projectId() ? 'block' : 'hidden'",
   },
   template: `
     @if (projectId()) {
       <ui-dropdown
         #menu
+        class="w-full"
         label="Agents"
         panelLabel="The project's agents"
         panelId="agents-menu"
+        align="start"
+        [triggerClass]="rowClass"
+        [panelClass]="panelFrame"
         (opened)="load()"
       >
         <svg
           dropdown-trigger
           viewBox="0 0 24 24"
           aria-hidden="true"
-          class="size-5"
+          class="size-5 shrink-0"
           fill="none"
           stroke="currentColor"
           stroke-width="1.75"
@@ -237,9 +246,10 @@ interface AgentMenuRow {
           <circle cx="15" cy="14" r="1" />
           <path d="M2 13v3M22 13v3" />
         </svg>
+        <span dropdown-trigger>Agents</span>
         <span
           dropdown-trigger
-          class="absolute -top-0.5 -right-0.5 min-w-4 rounded-full px-1 text-[0.625rem] leading-4 font-semibold"
+          class="ml-auto min-w-4 rounded-full px-1 text-center text-[0.625rem] leading-4 font-semibold"
           [class]="
             (attention()
               ? 'bg-danger text-fg-on-accent'
@@ -268,7 +278,7 @@ interface AgentMenuRow {
                       class="min-w-0 truncate text-sm text-fg no-underline hover:underline"
                       [qitsExit]="opening.agent"
                       [exitParams]="{ slug: slug(), agentId }"
-                      (click)="menu.close()"
+                      (click)="choose(menu)"
                       [fieldOf]="agent"
                       [qitsField]="{ derived: ['entityId', 'entityTitle'] }"
                       ><span class="font-semibold" [fieldOf]="agent" qitsField="entityId">{{
@@ -311,7 +321,7 @@ interface AgentMenuRow {
                               class="text-fg"
                               [qitsExit]="waiting.releaseRequest"
                               [exitParams]="{ slug: slug(), requestId: wait.subject.id! }"
-                              (click)="menu.close()"
+                              (click)="choose(menu)"
                               [fieldOf]="source"
                               [qitsField]="marks.subject"
                               >{{ wait.subject.text }}</a
@@ -322,7 +332,7 @@ interface AgentMenuRow {
                               class="text-fg"
                               [qitsExit]="waiting.workItem"
                               [exitParams]="{ slug: slug(), id: wait.subject.id! }"
-                              (click)="menu.close()"
+                              (click)="choose(menu)"
                               [fieldOf]="source"
                               [qitsField]="marks.subject"
                               >{{ wait.subject.text }}</a
@@ -333,7 +343,7 @@ interface AgentMenuRow {
                               class="text-fg"
                               [qitsExit]="waiting.comments"
                               [exitParams]="{ slug: slug(), id: wait.subject.id! }"
-                              (click)="menu.close()"
+                              (click)="choose(menu)"
                               [fieldOf]="source"
                               [qitsField]="marks.subject"
                               >{{ wait.subject.text }}</a
@@ -344,7 +354,7 @@ interface AgentMenuRow {
                               <a
                                 class="text-fg"
                                 [href]="href"
-                                (click)="menu.close()"
+                                (click)="choose(menu)"
                                 [fieldOf]="source"
                                 [qitsField]="marks.run"
                                 >{{ wait.subject.text }}</a
@@ -415,7 +425,7 @@ interface AgentMenuRow {
                             class="font-semibold text-fg"
                             [qitsExit]="acting.prompt"
                             [exitParams]="{ slug: slug(), agentId }"
-                            (click)="menu.close()"
+                            (click)="choose(menu)"
                             [fieldOf]="agent"
                             [qitsField]="marks.prompt"
                             data-action
@@ -429,7 +439,7 @@ interface AgentMenuRow {
                             class="font-semibold text-fg"
                             [qitsExit]="acting.openItem"
                             [exitParams]="{ slug: slug(), id }"
-                            (click)="menu.close()"
+                            (click)="choose(menu)"
                             [fieldOf]="agent"
                             [qitsField]="marks.openItem"
                             data-action
@@ -446,7 +456,7 @@ interface AgentMenuRow {
                             class="font-semibold text-fg"
                             [qitsExit]="acting.overdueRequest"
                             [exitParams]="{ slug: slug(), requestId }"
-                            (click)="menu.close()"
+                            (click)="choose(menu)"
                             [fieldOf]="agent"
                             [qitsField]="marks.prompt"
                             data-action
@@ -456,7 +466,7 @@ interface AgentMenuRow {
                           <a
                             class="font-semibold text-fg"
                             [href]="href"
-                            (click)="menu.close()"
+                            (click)="choose(menu)"
                             [fieldOf]="agent"
                             [qitsField]="marks.prompt"
                             data-action
@@ -483,7 +493,7 @@ interface AgentMenuRow {
           class="block border-t border-line-subtle px-3 py-2 text-center text-sm font-semibold text-fg-soft no-underline hover:bg-surface-subtle"
           [qitsExit]="all.agents"
           [exitParams]="{ slug: slug() }"
-          (click)="menu.close()"
+          (click)="choose(menu)"
           >All agents</a
         >
       </ui-dropdown>
@@ -497,7 +507,17 @@ export class AgentsMenu {
   /** How the agents' read stands, as the shell's resource says it. */
   readonly state = input<LoadState>('loading');
 
+  /** A choice in the panel (any of its links): the shell closes the burger's navigation on it. */
+  readonly chosen = output<void>();
+
   protected readonly marks = MARKS;
+
+  /** The trigger: a sidebar row, as the sidebar's links are. */
+  protected readonly rowClass =
+    'flex w-full cursor-pointer items-center gap-2 rounded-md border-0 bg-transparent px-3 py-[0.4rem] text-left text-fg-soft hover:bg-surface-muted aria-expanded:bg-surface-muted aria-expanded:text-fg';
+
+  /** The panel: the menu's frame and its fixed width, hung from the row's left edge. */
+  protected readonly panelFrame = 'w-80 rounded-xl border border-line bg-surface shadow-lg';
 
   private readonly selected = inject(SelectedProject);
   private readonly releaseRequests = inject(ProjectReleaseRequests);
@@ -598,6 +618,12 @@ export class AgentsMenu {
 
   protected tone(state: string | undefined): ChipTone {
     return stateTone(state);
+  }
+
+  /** A link in the panel was chosen: the panel closes, and the shell closes its navigation. */
+  protected choose(menu: Dropdown): void {
+    menu.close();
+    this.chosen.emit();
   }
 
   /** On each opening: the open project's agents again. */

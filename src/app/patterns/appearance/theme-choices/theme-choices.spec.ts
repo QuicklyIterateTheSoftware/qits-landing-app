@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { THEME_PREFERENCE_KEY, ThemePreferenceStore } from '$core/appearance/theme-preference';
 import { ThemeChoices } from './theme-choices';
 
-/** Two places on one page, as the shell has them: the top bar's menu and the navigation. */
+/** Two groups on one page, each named for its place, so neither takes the other's choice. */
 @Component({
   imports: [ThemeChoices],
   template: `<app-theme-choices name="one" /><app-theme-choices name="two" />`,

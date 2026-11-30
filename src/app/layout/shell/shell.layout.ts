@@ -33,7 +33,6 @@ import { BumpsMenu } from '$patterns/maintenance/bumps-menu/bumps-menu';
 import { ReleaseMenu } from '$patterns/release-requests/release-menu/release-menu';
 import { AgentsMenu } from '$patterns/agents/agents-menu/agents-menu';
 import { ThemeChoices } from '$patterns/appearance/theme-choices/theme-choices';
-import { ThemeMenu } from '$patterns/appearance/theme-menu/theme-menu';
 import { ComponentSearch } from '$patterns/repositories/component-search/component-search';
 import { Breadcrumbs, type Crumb, type CrumbMarks } from '$ui/components/breadcrumbs/breadcrumbs';
 import { chipClass, type ChipTone } from '$ui/components/chip/chip';
@@ -46,7 +45,10 @@ export interface NavPage {
   readonly path: string;
 }
 
-/** The shell's sections: one per sidebar entry, Desk from its icon and Setup from the gear. */
+/**
+ * The shell's sections: one per sidebar entry, Desk from its icon and Setup from the sidebar's
+ * Settings.
+ */
 type SectionKey =
   | 'work'
   | 'releases'
@@ -57,7 +59,7 @@ type SectionKey =
   | 'events'
   | 'setup';
 
-/** A page of the open project the sidebar or the gear leads to: its exit takes the slug alone. */
+/** A page of the open project the sidebar or the desk icon leads to: its exit takes the slug alone. */
 type ProjectPageExit = ExitOutcome<`projects/:slug/${
   | 'work'
   | 'work/refinement'
@@ -82,7 +84,7 @@ type ProjectPageExit = ExitOutcome<`projects/:slug/${
   | 'events'
   | 'setup'}`>;
 
-/** One entry of the sidebar, or Setup (the gear's section, no entry). */
+/** One entry of the sidebar's sections, or Desk or Setup (the icon's and Settings' sections). */
 export interface NavLink extends NavPage {
   readonly key: SectionKey;
   /** Where the entry leads: its declared exit (epic qits-2000), with the open project's slug. */
@@ -200,14 +202,19 @@ export interface NavNote {
  * whole page past the screen. The trail truncates instead.
  *
  * Below 768px the top bar's padding and gaps tighten, so on a phone the trail keeps room for its
- * "…" and the current page beside the burger and all five menus. The desk icon (qits-2484) is the
- * sixth and shows from 768px only: on a phone it would clip the current page (qits-1977); there
- * the burger's navigation lists Desk instead. The theme menu (qits-2086) shows from 768px only for
- * the same reason; below 768px the same radios (`app-theme-choices`) sit at the foot of the
- * burger's navigation. Network access is in the sidebar with no project open only (qits-2262,
- * qits-2485): it leaves this app for qits-network-access' own frontend at
- * `https://network-access.<domain>/` (`PlatformOrigins.page('network-access')`, qits-2361), which
- * stays public while this app is on the private network.
+ * "…" and the current page beside the burger and the bar's four menus (qits-2792): version bumps,
+ * notifications, the open project's release requests and its desk. The bar holds those four at
+ * every width; the desk icon (qits-2484) shows on phones too since the agents menu and the gear
+ * left it for the sidebar, so no burger entry stands in for it any more. The open project's agents
+ * (`app-agents-menu`, its live state and overdue marks as in the bar) and Settings (the gear's
+ * exit) sit at the sidebar's foot while a project is open, in every layer of it; a choice in the
+ * agents menu closes the burger's navigation as a sidebar link does (qits-2493). The theme
+ * (`app-theme-choices`, qits-2086) is in neither bar: with a project open it is on the project's
+ * Setup page, which Settings opens; with none open it sits in the sidebar below Network access.
+ * Network access is in the sidebar with no project open only (qits-2262, qits-2485): it leaves this
+ * app for qits-network-access' own frontend at `https://network-access.<domain>/`
+ * (`PlatformOrigins.page('network-access')`, qits-2361), which stays public while this app is on
+ * the private network.
  *
  * Who scrolls (qits-2050): from 768px up the shell is exactly the window's height and the window
  * never scrolls; the sidebar and the page (`<main>`) each scroll on their own, with their own
@@ -236,13 +243,13 @@ export interface NavNote {
  * System's own pages below it while it is open, `open-sidebar-system-page`, and Mirror's,
  * `open-sidebar-mirror-page`; IdP admin, `open-sidebar-idp`, with its pages below it,
  * `open-sidebar-idp-page`, qits-2481; Toggles, `open-sidebar-toggles`, qits-2704) and Network access below them (`open-sidebar-network-access`,
- * external), the desk icon (`open-project-desk`) and its phone entry (`open-sidebar-desk`), the
- * gear (`open-project-settings`), and the trail's brand and crumbs (`follow-breadcrumb`: home,
+ * external), the desk icon (`open-project-desk`), the sidebar's Settings
+ * (`open-project-settings`), and the trail's brand and crumbs (`follow-breadcrumb`: home,
  * the project and the repository, one per layer of the sidebar, qits-2570), handed to
  * `ui-breadcrumbs` as each crumb's exit and params. The agents and release menus declare
  * their own, being patterns (app-wide too). Network access is a plain link marked with its
  * outcome (`[qitsTriggers]`); a plain primary click records it and leaves
- * (`leave`), any other click is the browser's. The gear, the sidebar's Artifacts and
+ * (`leave`), any other click is the browser's. Settings, the sidebar's Artifacts and
  * Orchestrator, a work page and a global section's page are marked current by `[qitsExit]`; a section keeps its own rule
  * (`currentOf`: `true` while one of its pages below it is open, and Releases › Agents on a slot's page), and so
  * does a global section with pages of its own (`globalCurrentOf`, the same rule: System is `true`
@@ -253,7 +260,7 @@ export interface NavNote {
  * and the project pages share (qits-2146), never a store: the open project (`SelectedProject`),
  * its release requests (`ProjectReleaseRequests`: the sidebar's Releases line and the lightning
  * menu, which the shell hands that resource) and its ACTIVE agents (`ProjectActiveAgents`: the
- * agents menu, which the shell hands that resource). Their staleness is each resource's `refreshOn` (see each
+ * sidebar's agents menu, which the shell hands that resource). Their staleness is each resource's `refreshOn` (see each
  * service). What it shows of them is data the template cannot trace to a resource of its own, so
  * it carries its data marks (qits-2141) as plain attributes: the trail's project crumb
  * (`CrumbMarks`) and the sidebar's line (`data-qits-source`, `data-qits-item`, `data-qits-derived`).
@@ -274,7 +281,6 @@ export interface NavNote {
     NotificationsMenu,
     ReleaseMenu,
     ThemeChoices,
-    ThemeMenu,
   ],
   // `--app-header-h`: the top bar's fixed height (what sits below the bar in the window reads it,
   // such as a menu's sheet on a phone). `--app-pin-top`: where what pins at the top of the scrolling
@@ -305,24 +311,23 @@ export interface NavNote {
           <span class="block h-0.5 bg-fg-control"></span>
         </button>
         <ui-breadcrumbs [home]="home" [crumbs]="crumbs()" [current]="trailCurrent()" />
-        <!-- The menus at the right end: version bumps and notifications (always), then the open
-             project's agents and its release requests, the theme (from 768px, qits-2086), and the
-             open project's desk (from 768px, qits-2484) and settings (release requests hidden while
-             no project is open; agents, desk and settings not rendered then, qits-2225: a trigger
-             nobody can reach would count against every project-less route). Network access is no
-             project's concern: only the sidebar without a project links it (qits-2485). -->
+        <!-- The menus at the right end, the same four at every width (qits-2792): version bumps
+             and notifications (always), then the open project's release requests and its desk
+             (release requests hidden while no project is open; the desk not rendered then,
+             qits-2225: a trigger nobody can reach would count against every project-less route).
+             The agents menu and Settings are the sidebar's, the theme the Setup page's or the
+             root sidebar's. Network access is no project's concern: only the sidebar without a
+             project links it (qits-2485). -->
         <div class="ml-auto flex items-center gap-1">
           <app-bumps-menu />
           <app-notifications-menu />
-          <app-agents-menu [agents]="activeAgents.resource" [state]="agentsState()" />
           <app-release-menu
             [requests]="releaseRequests.resource"
             [state]="releaseRequests.state()"
           />
-          <app-theme-menu class="max-md:hidden" />
           @if (slug()) {
             <a
-              class="hidden size-9 items-center justify-center rounded-md text-fg-muted no-underline hover:bg-surface-muted hover:text-fg aria-[current=page]:bg-surface-active aria-[current=page]:text-fg md:inline-flex"
+              class="inline-flex size-9 items-center justify-center rounded-md text-fg-muted no-underline hover:bg-surface-muted hover:text-fg aria-[current=page]:bg-surface-active aria-[current=page]:text-fg"
               [qitsExit]="desk.open"
               [exitParams]="{ slug: slug() }"
               aria-label="Desk"
@@ -344,35 +349,13 @@ export interface NavNote {
                 />
               </svg>
             </a>
-            <a
-              class="inline-flex size-9 items-center justify-center rounded-md text-fg-muted no-underline hover:bg-surface-muted hover:text-fg aria-[current=page]:text-fg"
-              [qitsExit]="settings.open"
-              [exitParams]="{ slug: slug() }"
-              aria-label="Settings"
-            >
-              <svg
-                viewBox="0 0 24 24"
-                aria-hidden="true"
-                class="size-5"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.75"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <path
-                  d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"
-                />
-                <circle cx="12" cy="12" r="3" />
-              </svg>
-            </a>
           }
         </div>
       </header>
 
       <nav
         id="layout-nav"
-        class="z-1 col-start-1 row-start-2 border-r border-line bg-surface-subtle max-md:z-48 md:block md:min-h-0 md:overflow-y-auto"
+        class="z-1 col-start-1 row-start-2 border-r border-line bg-surface-subtle max-md:z-48 md:block md:min-h-0 md:overflow-y-auto md:has-[[aria-expanded=true]]:z-55"
         [class.hidden]="!navOpen()"
         aria-label="qits"
       >
@@ -535,23 +518,52 @@ export interface NavNote {
               </ul>
             </li>
           }
-          <!-- Below 768px the top bar has no room for the desk icon: its entry sits here instead
-               (qits-2484), while the project's sections show (not a repository's, qits-2492). -->
-          @if (slug() && shownLinks().length > 0) {
-            <li class="md:hidden">
+        </ul>
+        <!-- The open project's own tools, at the sidebar's foot in every layer (qits-2792): its
+             agents (the menu the top bar held, its badge and live lines as there; a choice in it
+             closes the burger's navigation, as a sidebar link does, qits-2493) and Settings (the
+             gear's exit, current on Setup, where the theme is chosen). Rendered only while a
+             project is open (qits-2225). -->
+        @if (slug()) {
+          <ul class="m-0 list-none border-t border-line px-2 py-3">
+            <li>
+              <app-agents-menu
+                [agents]="activeAgents.resource"
+                [state]="agentsState()"
+                (chosen)="closeNav()"
+              />
+            </li>
+            <li>
               <a
-                class="block rounded-md px-3 py-[0.4rem] text-fg-soft no-underline hover:bg-surface-muted aria-[current=page]:bg-surface-active aria-[current=page]:font-semibold aria-[current=page]:text-fg"
-                [qitsExit]="phoneDesk.open"
+                class="flex items-center gap-2 rounded-md px-3 py-[0.4rem] text-fg-soft no-underline hover:bg-surface-muted aria-[current=page]:bg-surface-active aria-[current=page]:font-semibold aria-[current=page]:text-fg"
+                [qitsExit]="settings.open"
                 [exitParams]="{ slug: slug() }"
                 (click)="closeNav()"
-                >Desk</a
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                  class="size-5 shrink-0"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.75"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path
+                    d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"
+                  />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+                Settings</a
               >
             </li>
-          }
-        </ul>
+          </ul>
+        }
         <!-- The platform's own pages, with no project open only: Network access (qits-2262),
              qits-network-access' own frontend (qits-2361), which is no project's concern
-             (qits-2485). -->
+             (qits-2485); then the theme (qits-2792), the browser's and no project's, whose place
+             with a project open is the project's Setup page. -->
         @if (!slug()) {
           <ul
             class="m-0 list-none px-2 py-3"
@@ -567,10 +579,11 @@ export interface NavNote {
                 >Network access</a
               >
             </li>
+            <li class="px-3 pt-3 pb-1">
+              <app-theme-choices name="theme-nav" />
+            </li>
           </ul>
         }
-        <!-- Below 768px the top bar has no room for the theme menu: its radios sit here instead. -->
-        <app-theme-choices class="border-t border-line px-5 py-3 md:hidden" name="theme-nav" />
       </nav>
 
       <main
@@ -698,22 +711,17 @@ export class ShellLayout {
   };
 
   /**
-   * The desk icon, beside the gear: the open project's delivery desk (qits-2484), shown from 768px
-   * while a project is open.
+   * The desk icon, at the top bar's right end: the open project's delivery desk (qits-2484), shown
+   * at every width while a project is open (qits-2792).
    */
   protected readonly desk = outcomes('open-project-desk', {
     open: exit('projects/:slug/desk'),
   });
 
   /**
-   * The desk below 768px, where the top bar has no room for its icon: an entry at the foot of the
-   * project's sections in the burger's navigation (qits-2484).
+   * Settings, with the gear's icon, at the sidebar's foot (qits-2792; the top bar's gear before):
+   * the open project's settings (epic qits-2000), where the theme is chosen.
    */
-  protected readonly phoneDesk = outcomes('open-sidebar-desk', {
-    open: exit('projects/:slug/desk'),
-  });
-
-  /** The gear: the open project's settings (epic qits-2000). */
   protected readonly settings = outcomes('open-project-settings', {
     open: exit('projects/:slug/setup'),
   });
@@ -1173,7 +1181,7 @@ export class ShellLayout {
 
   /**
    * The section the URL is in (its page or one below it): a sidebar link, Desk from its icon
-   * (qits-2484), or Setup from the gear.
+   * (qits-2484), or Setup from the sidebar's Settings.
    * A slot's page (`workspaces/<slot id>`) is in Releases (its Agents), an idea's (`ideas/…`) in
    * Work (qits-2483).
    */

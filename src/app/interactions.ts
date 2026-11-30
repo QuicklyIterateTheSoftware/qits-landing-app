@@ -1336,12 +1336,12 @@ export const INTERACTIONS = {
   /** `plugins-section.ts` via `PLUGIN_INSTALL`: Install on a plugin not installed yet. */
   'install-agent-plugin': 'Install on a plugin installs it on the shared agent home',
   /**
-   * `agents-menu.ts` via `ProjectActiveAgents` (`LIST_PROJECT_ACTIVE_AGENTS`, qits-2146): the top
-   * bar's agents menu lists the project's agents with what they wait on and what needs attention
+   * `agents-menu.ts` via `ProjectActiveAgents` (`LIST_PROJECT_ACTIVE_AGENTS`, qits-2146): the
+   * sidebar's agents menu (the top bar's until qits-2792) lists the project's agents with what they wait on and what needs attention
    * (epic qits-1681). The agent page reads the same through that service.
    */
   'agents-menu':
-    'The top bar’s agents menu lists the project’s agents with what they wait on and what needs attention',
+    'The sidebar’s agents menu lists the project’s agents with what they wait on and what needs attention',
   /**
    * The Ideas page (`routes/projects/[slug]/ideas/`) via `IDEA_LIST` (qits-2146): the open
    * project's ideas, filtered by status, with or without the archived ones (epic qits-888). The
@@ -1721,21 +1721,16 @@ export const INTERACTIONS = {
   'open-sidebar-deployments-page':
     'A Deployments page below Deployments in the sidebar opens that page',
   /**
-   * `shell.layout.ts`: the top bar's desk icon, beside the gear, opens the open project's desk
-   * (qits-2484). Navigates only, and names no pact.
+   * `shell.layout.ts`: the top bar's desk icon, at its right end and at every width (qits-2792),
+   * opens the open project's desk (qits-2484). Navigates only, and names no pact.
    */
   'open-project-desk': 'The top bar’s desk icon opens the project’s desk',
   /**
-   * `shell.layout.ts`: below 768px, where the top bar has no desk icon, the Desk entry at the foot
-   * of the project's sections in the burger's navigation opens the project's desk (qits-2484).
-   * Navigates only, and names no pact.
+   * `shell.layout.ts`: Settings, with the gear's icon, at the sidebar's foot (the top bar's gear
+   * until qits-2792) opens the open project's settings (`setup`). Navigates only, and names no pact
+   * (epic qits-2000).
    */
-  'open-sidebar-desk': 'The sidebar’s Desk entry, below 768px, opens the project’s desk',
-  /**
-   * `shell.layout.ts`: the top bar's gear opens the open project's settings (`setup`). Navigates
-   * only, and names no pact (epic qits-2000).
-   */
-  'open-project-settings': 'The top bar’s gear opens the project’s settings',
+  'open-project-settings': 'The sidebar’s Settings opens the project’s settings',
   /**
    * `shell.layout.ts`: the sidebar's Network access entry, shown with no project open only
    * (qits-2485), leaves for qits-network-access' own frontend (qits-2262, qits-2361). Leaves the app only, and
@@ -1833,7 +1828,7 @@ export const INTERACTIONS = {
    */
   'follow-breadcrumb': 'A breadcrumb before the last opens its layer’s landing page',
   /**
-   * `agents-menu.ts`: an agent's item in the top bar's agents menu opens the agent's page.
+   * `agents-menu.ts`: an agent's item in the sidebar's agents menu opens the agent's page.
    * Navigates only, and names no pact (epic qits-2000).
    */
   'open-menu-agent': 'An agent in the agents menu opens the agent’s page',

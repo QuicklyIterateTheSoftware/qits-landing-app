@@ -13,8 +13,9 @@ export const THEME_CHOICES: readonly {
 
 /**
  * The theme setting (qits-2086): a "Theme" fieldset of three radios, System, Light and Dark, bound
- * to `ThemePreferenceStore`. The top bar's theme menu shows it in its panel from 768px up; the
- * shell's navigation shows it at its foot below 768px, where the top bar has no room for the menu.
+ * to `ThemePreferenceStore`. It has two places, at every width (qits-2792, which took the theme
+ * menu out of the top bar): with a project open, the project's Setup page, which the sidebar's
+ * Settings opens; with none open, the sidebar, below Network access.
  *
  * `name` is the radio group's: each place gives its own, since two groups of one name on a page
  * would be one group.

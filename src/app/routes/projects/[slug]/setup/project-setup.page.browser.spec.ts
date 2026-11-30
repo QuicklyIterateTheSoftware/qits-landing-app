@@ -1,13 +1,13 @@
 import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { page } from 'vitest/browser';
+import { page, userEvent } from 'vitest/browser';
 import { goldenMaster } from '../../../../../testing/browser/golden-master';
 import { openRoute, provideAppRoute } from '../../../../../testing/browser/app-route';
 import { shootShellMenus } from '../../../../../testing/browser/shell-menus';
 
 /**
  * Screenshots of a project's Setup page inside the shell (`openRoute`), which names the project
- * under its heading: answered with qits-projects' recorded project list and project ("a project
+ * under its heading and holds the theme's radios under Appearance (qits-2792): answered with qits-projects' recorded project list and project ("a project
  * exists"; the page reads the project by the id the list gives its slug, qits-2146), failed, and
  * for a slug that list does not hold.
  */
@@ -50,10 +50,36 @@ describe('ProjectSetupPage (screenshots)', () => {
     await opened.settled();
     const element = page.elementLocator(opened.page);
     await expect.element(element.getByRole('heading', { name: 'Setup' })).toBeVisible();
+    await expect.element(element.getByRole('heading', { name: 'Appearance' })).toBeVisible();
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('loaded', { kind: 'DATA' });
     await shootShellMenus(opened, 'loaded');
+  });
+
+  it('chooses the theme under Appearance, the only theme control with a project open', async () => {
+    const { opened, recorded, answer } = await render();
+    await answer(recorded);
+    http
+      .expectOne(`/projects/api/projects/${opened.project.id}`)
+      .flush(await goldenMaster('a project exists', 'getProject'));
+    await opened.settled();
+    const theme = page.elementLocator(opened.page).getByRole('group', { name: 'Theme' });
+    await expect.element(theme.getByRole('radio', { name: 'System' })).toBeChecked();
+    // The shell holds no other: no theme menu in the top bar, no radios in the sidebar.
+    expect(opened.frame.querySelectorAll('fieldset')).toHaveLength(1);
+    await userEvent.click(theme.getByRole('radio', { name: 'Dark' }));
+    expect(document.documentElement.dataset['theme']).toBe('dark');
+    await userEvent.click(theme.getByRole('radio', { name: 'System' }));
+    expect(document.documentElement.hasAttribute('data-theme')).toBe(false);
+  });
+
+  it('offers the theme while the project cannot be read', async () => {
+    const { opened, answer } = await render();
+    await answer(null, { status: 500, statusText: 'Server Error' });
+    await expect
+      .element(page.elementLocator(opened.page).getByRole('group', { name: 'Theme' }))
+      .toBeVisible();
   });
 
   it('shows that the project is loading', async () => {

@@ -125,12 +125,17 @@ class PinnedPage {}
  * recorded one ("a project exists"), named by the URL; its release requests (the lightning menu and
  * the sidebar's Releases entry) are the recorded "a project with no release requests", or
  * "a project with pending release requests" where a case says so. The event stream never connects.
- * Each top-bar menu is also opened on a phone and on a wide screen, its reads answered with the
- * golden masters its own browser spec uses, to show where its panel lies.
+ * Each top-bar menu, and the sidebar's agents menu (qits-2792), is also opened on a phone and on a
+ * wide screen, its reads answered with the golden masters its own browser spec uses, to show where
+ * its panel lies. The top bar holds the same four menus at every width (bumps, notifications,
+ * release requests, the desk icon); the agents menu and Settings sit at the sidebar's foot; the
+ * theme radios are the root sidebar's, below Network access (with a project open, the Setup
+ * page's).
  *
  * The shell's navigation is declared in the layout (epic qits-2000), and each exit is followed once
  * to a stand-in route: the sidebar's sections (`open-sidebar-section`), work pages
- * (`open-sidebar-work-page`), the gear (`open-project-settings`), and the trail's brand and crumbs
+ * (`open-sidebar-work-page`), the sidebar's Settings (`open-project-settings`), the desk icon
+ * (`open-project-desk`), and the trail's brand and crumbs
  * (`follow-breadcrumb`: home, the project, the repository). The trail names the sidebar's layers
  * (qits-2570): one table per layer holds what it reads on each page of it, and which entry the
  * sidebar highlights there instead. The agents and release menus' own exits are followed in their own specs.
@@ -265,15 +270,14 @@ describe('ShellLayout (screenshots)', () => {
   it('shows the sidebar beside the page on a wide screen', async () => {
     const { layout } = await render();
     await expect.element(layout).toMatchTextContent('Page content');
-    // The theme is the top bar's menu here; the navigation's own radios are for phones (qits-2086).
-    await expect.element(page.getByRole('button', { name: 'Theme', exact: true })).toBeVisible();
+    // No project open: the theme's radios sit in the sidebar below Network access, at every width
+    // (qits-2792); the top bar has no theme menu any more.
     await expect
-      .element(
-        page
-          .getByRole('navigation', { name: 'qits' })
-          .getByRole('group', { name: 'Theme', includeHidden: true }),
-      )
-      .not.toBeVisible();
+      .element(page.getByRole('button', { name: 'Theme', exact: true, includeHidden: true }))
+      .not.toBeInTheDocument();
+    await expect
+      .element(page.getByRole('navigation', { name: 'qits' }).getByRole('group', { name: 'Theme' }))
+      .toBeVisible();
     await expect.element(layout).toMatchScreenshot('wide', { kind: 'DATA' });
   });
 
@@ -304,11 +308,11 @@ describe('ShellLayout (screenshots)', () => {
       'Network access',
     ]);
     await expect.element(links.first()).toBeVisible();
-    // The top bar has no room for the theme menu on a phone: its radios are at the navigation's
-    // foot instead, so System, Light and Dark are reachable at every width (qits-2086).
+    // The theme's radios sit below Network access, as from 768px up (qits-2792), so System, Light
+    // and Dark are reachable at every width with no project open.
     await expect
       .element(page.getByRole('button', { name: 'Theme', exact: true, includeHidden: true }))
-      .not.toBeVisible();
+      .not.toBeInTheDocument();
     const theme = page
       .getByRole('navigation', { name: 'qits' })
       .getByRole('group', { name: 'Theme' });
@@ -594,15 +598,16 @@ describe('ShellLayout (screenshots)', () => {
     ).toBeGreaterThan(0);
   });
 
-  it('shows the UI Builder crumb whole beside all five menus on a phone', async () => {
+  it('shows the UI Builder crumb whole beside all four menus on a phone', async () => {
     await page.viewport(390, 844);
     const { fixture } = await renderPageNav();
     const root = fixture.nativeElement as HTMLElement;
     const menus = root.querySelector('header')!.lastElementChild!;
-    // All five menus show: the project is open.
+    // All four menus show: the project is open (bumps, notifications, release requests, the desk;
+    // qits-2792).
     expect(
       [...menus.children].filter((menu) => menu.getBoundingClientRect().width > 0),
-    ).toHaveLength(5);
+    ).toHaveLength(4);
     const current = root.querySelector<HTMLElement>(
       'nav[aria-label="Breadcrumb"] > ol [aria-current]',
     )!;
@@ -644,10 +649,10 @@ describe('ShellLayout (screenshots)', () => {
       const box = element.getBoundingClientRect();
       return document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
     };
-    // Work lies where the page's pinned bar (z-45) pins, Refinement, Events and Desk over its
+    // Work lies where the page's pinned bar (z-45) pins, Refinement, Events and Settings over its
     // raised content: the sidebar is drawn over all of it (qits-2224).
     const links = [...nav.querySelectorAll('a')];
-    for (const label of ['Work', 'Refinement', 'Events', 'Desk']) {
+    for (const label of ['Work', 'Refinement', 'Events', 'Settings']) {
       const link = links.find((a) => a.textContent?.trim() === label)!;
       expect(link, label).toBeDefined();
       expect(nav.contains(atCentre(link)), label).toBe(true);
@@ -678,7 +683,7 @@ describe('ShellLayout (screenshots)', () => {
 
   /**
    * What the sidebar and the top bar's menus mark as the current page (`aria-current="page"`): the
-   * entries' labels, or their names (the desk and the gear are icons).
+   * entries' labels, or their names (the desk is an icon).
    */
   function markedOf(fixture: { nativeElement: unknown }): string[] {
     const root = fixture.nativeElement as HTMLElement;
@@ -1021,14 +1026,38 @@ describe('ShellLayout (screenshots)', () => {
       .toHaveAttribute('aria-current', 'true');
   });
 
-  it('open-project-settings open: the gear opens the project’s settings, marked current there', async () => {
+  it('open-project-settings open: the sidebar’s Settings opens the project’s settings, marked current there', async () => {
     const { fixture, project } = await renderProject('/work/acceptance');
-    const gear = page.getByRole('link', { name: 'Settings' });
-    await expect.element(gear).not.toHaveAttribute('aria-current');
-    expect(await follow(fixture, gear)).toBe(`/projects/${project.slug}/setup`);
+    const entry = page
+      .getByRole('navigation', { name: 'qits' })
+      .getByRole('link', { name: 'Settings' });
+    await expect.element(entry).not.toHaveAttribute('aria-current');
+    // Not the top bar's any more (qits-2792).
+    await expect
+      .element(
+        page.getByRole('banner').getByRole('link', { name: 'Settings', includeHidden: true }),
+      )
+      .not.toBeInTheDocument();
+    expect(await follow(fixture, entry)).toBe(`/projects/${project.slug}/setup`);
     expect(reached()).toEqual(['open-project-settings:open']);
-    await expect.element(gear).toHaveAttribute('aria-current', 'page');
+    await expect.element(entry).toHaveAttribute('aria-current', 'page');
     expect(trailOf(fixture).labels).toEqual(['qits', project.name]);
+  });
+
+  it('open-project-settings open: on a phone the burger’s Settings opens the settings and closes the navigation', async () => {
+    await page.viewport(390, 844);
+    const { fixture, project } = await renderProject('/work/acceptance');
+    await userEvent.click(page.getByRole('button', { name: 'Navigation' }));
+    fixture.detectChanges();
+    const entry = page
+      .getByRole('navigation', { name: 'qits' })
+      .getByRole('link', { name: 'Settings' });
+    await expect.element(entry).toBeVisible();
+    expect(await follow(fixture, entry)).toBe(`/projects/${project.slug}/setup`);
+    expect(reached()).toEqual(['open-project-settings:open']);
+    await expect
+      .element(page.getByRole('button', { name: 'Navigation' }))
+      .toHaveAttribute('aria-expanded', 'false');
   });
 
   it('open-project-desk open: the desk icon opens the project’s desk, marked current there', async () => {
@@ -1036,9 +1065,13 @@ describe('ShellLayout (screenshots)', () => {
     const icon = page.getByRole('banner').getByRole('link', { name: 'Desk' });
     await expect.element(icon).toHaveAttribute('title', 'Desk');
     await expect.element(icon).not.toHaveAttribute('aria-current');
-    // No sidebar entry of its own from 768px (qits-2484).
+    // No sidebar entry of its own (qits-2484, qits-2792).
     await expect
-      .element(page.getByRole('navigation', { name: 'qits' }).getByRole('link', { name: 'Desk' }))
+      .element(
+        page
+          .getByRole('navigation', { name: 'qits' })
+          .getByRole('link', { name: 'Desk', includeHidden: true }),
+      )
       .not.toBeInTheDocument();
     expect(await follow(fixture, icon)).toBe(`/projects/${project.slug}/desk`);
     expect(reached()).toEqual(['open-project-desk:open']);
@@ -1046,28 +1079,100 @@ describe('ShellLayout (screenshots)', () => {
     expect(trailOf(fixture).labels).toEqual(['qits', project.name]);
   });
 
-  it('open-sidebar-desk open: on a phone the burger’s Desk entry opens the project’s desk', async () => {
+  it('open-project-desk open: on a phone the top bar’s desk icon opens the project’s desk', async () => {
     await page.viewport(390, 844);
     const { fixture, project } = await renderProject('/work/acceptance');
-    // The top bar has no room for the icon below 768px.
-    await expect
-      .element(page.getByRole('banner').getByRole('link', { name: 'Desk', includeHidden: true }))
-      .not.toBeVisible();
+    // The icon shows on a phone too (qits-2792); the burger lists no Desk entry.
+    const icon = page.getByRole('banner').getByRole('link', { name: 'Desk' });
+    await expect.element(icon).toBeVisible();
+    expect(inWindow(icon.element() as HTMLElement)).toBe(true);
     await userEvent.click(page.getByRole('button', { name: 'Navigation' }));
     fixture.detectChanges();
-    const entry = page
-      .getByRole('navigation', { name: 'qits' })
-      .getByRole('link', { name: 'Desk' });
-    await expect.element(entry).toBeVisible();
-    expect(await follow(fixture, entry)).toBe(`/projects/${project.slug}/desk`);
-    expect(reached()).toEqual(['open-sidebar-desk:open']);
+    await expect
+      .element(page.getByRole('navigation', { name: 'qits' }).getByRole('link', { name: 'Desk' }))
+      .not.toBeInTheDocument();
+    await userEvent.click(page.getByRole('button', { name: 'Navigation' }));
+    fixture.detectChanges();
+    expect(await follow(fixture, icon)).toBe(`/projects/${project.slug}/desk`);
+    expect(reached()).toEqual(['open-project-desk:open']);
   });
 
-  it('shows no desk icon with no project open', async () => {
+  for (const width of [390, 1280]) {
+    it(`keeps four menus in the top bar and puts agents and Settings at the sidebar’s foot, ${width}px wide (qits-2792)`, async () => {
+      await page.viewport(width, 844);
+      const { fixture } = await renderProject('/work/acceptance');
+      const root = fixture.nativeElement as HTMLElement;
+      if (width < 768) {
+        await userEvent.click(page.getByRole('button', { name: 'Navigation' }));
+        fixture.detectChanges();
+      }
+      const banner = page.getByRole('banner');
+      for (const name of ['Version bumps', 'Notifications', 'Release requests']) {
+        await expect.element(banner.getByRole('button', { name, exact: true })).toBeVisible();
+      }
+      await expect.element(banner.getByRole('link', { name: 'Desk' })).toBeVisible();
+      await expect
+        .element(banner.getByRole('button', { name: 'Agents', includeHidden: true }))
+        .not.toBeInTheDocument();
+      await expect
+        .element(banner.getByRole('button', { name: 'Theme', includeHidden: true }))
+        .not.toBeInTheDocument();
+      const navigation = page.getByRole('navigation', { name: 'qits' });
+      await expect
+        .element(navigation.getByRole('button', { name: 'Agents', exact: true }))
+        .toBeVisible();
+      await expect.element(navigation.getByRole('link', { name: 'Settings' })).toBeVisible();
+      // The theme is the Setup page's with a project open, not the sidebar's.
+      await expect
+        .element(navigation.getByRole('group', { name: 'Theme', includeHidden: true }))
+        .not.toBeInTheDocument();
+      expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth);
+      // Agents above Settings, below the project's sections.
+      const foot = [...root.querySelectorAll('#layout-nav app-agents-menu, #layout-nav a')]
+        .map((el) => (el.tagName === 'A' ? el.textContent?.trim() : 'Agents'))
+        .slice(-3);
+      expect(foot).toEqual(['Events', 'Agents', 'Settings']);
+    });
+  }
+
+  it('keeps agents and Settings at the sidebar’s foot in a repository’s layer', async () => {
+    await page.viewport(1280, 800);
+    await renderProject('/components/contract-service');
+    const navigation = page.getByRole('navigation', { name: 'qits' });
+    await expect.element(navigation.getByRole('link', { name: 'Overview' })).toBeVisible();
+    await expect
+      .element(navigation.getByRole('button', { name: 'Agents', exact: true }))
+      .toBeVisible();
+    await expect.element(navigation.getByRole('link', { name: 'Settings' })).toBeVisible();
+  });
+
+  it('shows no desk icon, agents or Settings with no project open', async () => {
     await render();
     await expect
       .element(page.getByRole('banner').getByRole('link', { name: 'Desk', includeHidden: true }))
       .not.toBeInTheDocument();
+    await expect
+      .element(page.getByRole('button', { name: 'Agents', includeHidden: true }))
+      .not.toBeInTheDocument();
+    await expect
+      .element(page.getByRole('link', { name: 'Settings', includeHidden: true }))
+      .not.toBeInTheDocument();
+  });
+
+  it('chooses the theme in the root sidebar, below Network access (qits-2792)', async () => {
+    await page.viewport(1280, 800);
+    await render();
+    const navigation = page.getByRole('navigation', { name: 'qits' });
+    const theme = navigation.getByRole('group', { name: 'Theme' });
+    await expect.element(theme).toBeVisible();
+    const access = navigation.getByRole('link', { name: 'Network access' }).element();
+    expect(
+      access.compareDocumentPosition(theme.element()) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    await userEvent.click(theme.getByRole('radio', { name: 'Light' }));
+    expect(document.documentElement.dataset['theme']).toBe('light');
+    await userEvent.click(theme.getByRole('radio', { name: 'System' }));
+    expect(document.documentElement.hasAttribute('data-theme')).toBe(false);
   });
 
   it('open-sidebar-network-access networkAccess: the sidebar’s Network access leaves for its frontend with no project open', async () => {
@@ -1489,7 +1594,8 @@ describe('ShellLayout (screenshots)', () => {
       .getByRole('link')
       .elements()
       .map((link) => link.textContent?.trim());
-    expect(labels.at(-1)).toBe('Events');
+    // The project's sections end with Events; Settings is the sidebar's foot (qits-2792).
+    expect(labels.slice(-2)).toEqual(['Events', 'Settings']);
   });
 
   it('marks Releases › Agents current on a slot’s page, the trail naming the project only', async () => {
@@ -1608,7 +1714,7 @@ describe('ShellLayout (screenshots)', () => {
   /**
    * The project's layer (qits-2570): every page of the open project outside a repository reads
    * `qits › <project>`, `page` on the project's own page and `location` elsewhere, where the sidebar
-   * (or the top bar's desk or gear) highlights the page instead (`marked`; none on the project's
+   * (or the top bar's desk) highlights the page instead (`marked`; none on the project's
    * page, which no entry names).
    */
   const PROJECT_LAYER = [
@@ -1739,9 +1845,11 @@ describe('ShellLayout (screenshots)', () => {
     expect(reached()).toEqual(['follow-breadcrumb:home']);
   });
 
-  /** A top-bar menu: its button, its panel's name, its screenshots' stem and its reads on opening. */
+  /** A shell menu: its button, its panel's name, its screenshots' stem and its reads on opening. */
   interface Menu {
     readonly button: string | RegExp;
+    /** In the sidebar (the agents menu, qits-2792): on a phone the burger opens it first. */
+    readonly sidebar?: boolean;
     readonly panel: string;
     readonly shot: string;
     /** The recorded release requests the project opens with: what the release menu lists. */
@@ -1758,7 +1866,29 @@ describe('ShellLayout (screenshots)', () => {
     answer: async () => undefined,
   };
 
-  /** The four menus at the right end: the recorded answers of their own browser specs. */
+  /**
+   * The sidebar's agents menu (qits-2792; the top bar's before): each opening reads the agents
+   * again; the first read (`renderProject`) was refused.
+   */
+  const AGENTS: Menu = {
+    button: 'Agents',
+    sidebar: true,
+    panel: "The project's agents",
+    shot: 'agents',
+    answer: async (projectId) => {
+      http
+        .expectOne(`/workspaces/api/agents?projectId=${projectId}&state=ACTIVE`)
+        .flush(
+          await goldenMaster(
+            'a project with agents needing attention',
+            'listAgents',
+            'qits-workspaces',
+          ),
+        );
+    },
+  };
+
+  /** The top bar's menus at the right end: the recorded answers of their own browser specs. */
   const MENUS: readonly Menu[] = [
     {
       button: 'Version bumps',
@@ -1783,23 +1913,6 @@ describe('ShellLayout (screenshots)', () => {
       },
     },
     {
-      button: 'Agents',
-      panel: "The project's agents",
-      shot: 'agents',
-      // Each opening reads the agents again; the first read (`renderProject`) was refused.
-      answer: async (projectId) => {
-        http
-          .expectOne(`/workspaces/api/agents?projectId=${projectId}&state=ACTIVE`)
-          .flush(
-            await goldenMaster(
-              'a project with agents needing attention',
-              'listAgents',
-              'qits-workspaces',
-            ),
-          );
-      },
-    },
-    {
       button: 'Release requests',
       panel: 'Pending release requests',
       shot: 'release',
@@ -1821,6 +1934,10 @@ describe('ShellLayout (screenshots)', () => {
   async function openMenu(menu: Menu) {
     const rendered = await renderProject('/work/detail/qits-112', menu.requests);
     const { fixture, project } = rendered;
+    if (menu.sidebar && window.innerWidth < 768) {
+      await userEvent.click(page.getByRole('button', { name: 'Navigation' }));
+      fixture.detectChanges();
+    }
     const button = page.getByRole('button', { name: menu.button, exact: true });
     await userEvent.click(button);
     fixture.detectChanges();
@@ -1835,7 +1952,7 @@ describe('ShellLayout (screenshots)', () => {
     return { ...rendered, button: button.element(), panel: panel.element(), header };
   }
 
-  for (const menu of [PATH, ...MENUS]) {
+  for (const menu of [PATH, ...MENUS, AGENTS]) {
     it(`opens the ${menu.shot} menu as a sheet under the top bar on a phone`, async () => {
       await page.viewport(390, 844);
       const { layout, panel, header } = await openMenu(menu);
@@ -1867,6 +1984,38 @@ describe('ShellLayout (screenshots)', () => {
     });
   }
 
+  it('hangs the agents menu from its row’s left edge, over the page, on a wide screen', async () => {
+    await page.viewport(1280, 800);
+    const { layout, button, panel } = await openMenu(AGENTS);
+    const box = panel.getBoundingClientRect();
+    expect(box.width).toBe(320);
+    expect(box.left).toBe(button.getBoundingClientRect().left);
+    expect(box.right).toBeLessThanOrEqual(window.innerWidth);
+    // Over the page beside the sidebar: what lies at its middle is the panel, not the page.
+    const middle = document.elementFromPoint(box.right - 16, box.top + 16);
+    expect(panel.contains(middle)).toBe(true);
+    await expect.element(layout).toMatchScreenshot('menu-agents-desktop', { kind: 'DATA' });
+  });
+
+  it('closes the burger’s navigation on a choice in the agents menu, as a sidebar link does (qits-2792)', async () => {
+    await page.viewport(390, 844);
+    const { fixture, panel, project } = await openMenu(AGENTS);
+    const agent = panel.querySelector<HTMLAnchorElement>('li a')!;
+    expect(agent).not.toBeNull();
+    const target = agent.getAttribute('href')!;
+    expect(target).toMatch(new RegExp(`^/projects/${project.slug}/releases/agents/`));
+    await userEvent.click(agent);
+    await settle();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(TestBed.inject(Router).url).toBe(target);
+    expect(panel.classList.contains('hidden')).toBe(true);
+    await expect
+      .element(page.getByRole('button', { name: 'Navigation' }))
+      .toHaveAttribute('aria-expanded', 'false');
+    await expect.element(page.getByRole('navigation', { name: 'qits' })).not.toBeVisible();
+  });
+
   it('shows no … on a wide screen', async () => {
     await page.viewport(1280, 800);
     await renderProject('/work/detail/qits-112');
@@ -1877,7 +2026,7 @@ describe('ShellLayout (screenshots)', () => {
 
   it('scrolls a panel taller than a short phone’s window within itself', async () => {
     await page.viewport(390, 300);
-    const { panel } = await openMenu(MENUS.find((menu) => menu.shot === 'agents')!);
+    const { panel } = await openMenu(AGENTS);
     expect(panel.getBoundingClientRect().bottom).toBeLessThanOrEqual(window.innerHeight);
     expect(panel.scrollHeight).toBeGreaterThan(panel.clientHeight);
     expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth);

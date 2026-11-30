@@ -12,7 +12,7 @@ import { goldenMaster } from './golden-master';
 /**
  * The colour contrast of the app in both schemes (qits-2086): the shell around one page of each
  * kind (a work board in both its views, a release request, the UI builder, an agent's conversation
- * with the top bar's theme menu open), opened through the app's routes (`openRoute`) and answered
+ * with the sidebar's agents menu open, a project's Setup page with its theme radios), opened through the app's routes (`openRoute`) and answered
  * from the same golden masters as each
  * page's own screenshot spec. With `data-theme` set to `light`, then `dark`, on `<html>`, axe's
  * `color-contrast` rule (WCAG AA) must find nothing. The page specs show the pixels; this spec shows
@@ -262,8 +262,8 @@ const CASES: Case[] = [
   },
   {
     // As agent-chat.page.browser.spec.ts's `transcript`: the agent's turns and its prompt draft,
-    // with the top bar's theme menu open.
-    name: 'an agent’s conversation, the theme menu open',
+    // with the sidebar's agents menu open (qits-2792; the top bar's theme menu before).
+    name: 'an agent’s conversation, the agents menu open',
     clock: true,
     providers: [
       provideTestPlatformOrigins({ workspaces: 'https://workspaces.test' }),
@@ -312,8 +312,27 @@ const CASES: Case[] = [
       await expect
         .element(page.elementLocator(opened.page).getByText('Fixed: the user name is trimmed'))
         .toBeVisible();
-      await page.getByRole('button', { name: 'Theme', exact: true }).click();
-      await expect.element(page.getByRole('radio', { name: 'System' })).toBeVisible();
+      await page.getByRole('button', { name: 'Agents', exact: true }).click();
+      await opened.settled();
+      await expect
+        .element(page.getByRole('region', { name: "The project's agents" }))
+        .toBeVisible();
+      return opened;
+    },
+  },
+  {
+    // As project-setup.page.browser.spec.ts's `loaded`: the project named, the theme's radios
+    // under Appearance (qits-2792).
+    name: 'a project’s setup, its theme radios',
+    async show(http) {
+      const opened = await openRoute((project) => `/projects/${project.slug}/setup`);
+      http
+        .expectOne(`/projects/api/projects/${opened.project.id}`)
+        .flush(await goldenMaster('a project exists', 'getProject'));
+      await opened.settled();
+      await expect
+        .element(page.elementLocator(opened.page).getByRole('radio', { name: 'System' }))
+        .toBeVisible();
       return opened;
     },
   },

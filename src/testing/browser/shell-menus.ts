@@ -1,5 +1,6 @@
 /**
- * The shell's own triggers, shown on the route that renders them (ticket qits-2225).
+ * The shell's own triggers, shown on the route that renders them (ticket qits-2225): the top bar's
+ * menus and the sidebar's (the agents menu at its foot, qits-2792).
  *
  * The outcome check (`qits-angular screenshots --check --enforce-outcomes`) judges the shell's
  * declared exits per page route: each one a route's frozen HTML holds (the agents menu's "All
@@ -7,7 +8,7 @@
  * `triggers` of one of that route's own screenshots, and a trigger is listed only when it is
  * topmost at the centre of its box. A page spec's shots show the shell with its menus closed
  * (`openRoute`), so the menus' links are in the HTML and on no shot. `shootShellMenus` adds the
- * missing shots, one per top-bar menu whose panel holds a declared exit: it opens the menu from
+ * missing shots, one per shell menu whose panel holds a declared exit: it opens the menu from
  * its button, as a person does, answers what the opening reads, takes the shot and closes it.
  *
  * Call it at the end of a test that opened its page through `openRoute`, after the page has
@@ -35,7 +36,7 @@ const REFUSED_ON_OPENING = [
   (url: string) => url === '/ci/api/runs/active',
 ];
 
-/** A top-bar menu: its button, and the panel the button controls. */
+/** A shell menu (the top bar's, the sidebar's): its button, and the panel the button controls. */
 interface ShellMenu {
   readonly button: HTMLButtonElement;
   readonly panel: HTMLElement;
@@ -43,13 +44,18 @@ interface ShellMenu {
 }
 
 /**
- * The top bar's dropdowns a person can open (the button is drawn: the trail's "…" is not on a wide
- * screen) whose panel holds a declared exit (`data-qits-outcome`).
+ * The top bar's and the sidebar's dropdowns a person can open (the button is drawn: the trail's
+ * "…" is not on a wide screen) whose panel holds a declared exit (`data-qits-outcome`). A page's
+ * own dropdowns are its spec's.
  */
 function menusWithTriggers(frame: HTMLElement): ShellMenu[] {
   const header = frame.querySelector('header');
   if (!header) throw new Error('shootShellMenus: the shell has no top bar');
-  return [...header.querySelectorAll<HTMLButtonElement>('ui-dropdown > button[aria-controls]')]
+  const nav = frame.querySelector('nav#layout-nav');
+  return [header, ...(nav ? [nav] : [])]
+    .flatMap((bar) => [
+      ...bar.querySelectorAll<HTMLButtonElement>('ui-dropdown > button[aria-controls]'),
+    ])
     .map((button) => ({
       button,
       panel: document.getElementById(button.getAttribute('aria-controls')!) as HTMLElement,
@@ -69,7 +75,7 @@ const slug = (label: string) =>
     .replace(/^-|-$/g, '');
 
 /**
- * Opens each top-bar menu of `opened`'s frame whose panel holds a declared exit, one at a time,
+ * Opens each shell menu of `opened`'s frame whose panel holds a declared exit, one at a time,
  * and screenshots the frame with it open (`<name>-menu-<label>`, DESKTOP), the page in the state
  * `kind` says (`DATA` unless given: the menus show the frame's data, the page its own).
  *

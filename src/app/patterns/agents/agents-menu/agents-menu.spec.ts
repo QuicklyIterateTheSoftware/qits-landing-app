@@ -17,14 +17,22 @@ import { loadState } from '$core/resources/load-state';
 import { ProjectActiveAgents } from '$core/workspaces/project-active-agents';
 import { activityChip, AgentsMenu, clockTime } from './agents-menu';
 
-/** The shell's part: it hands the menu the open project's agents and how their read stands. */
+/**
+ * The shell's part: it hands the menu the open project's agents and how their read stands, and
+ * counts the choices on which it closes the burger's navigation (qits-2792).
+ */
 @Component({
   imports: [AgentsMenu],
-  template: `<app-agents-menu [agents]="active.resource" [state]="state()" />`,
+  template: `<app-agents-menu
+    [agents]="active.resource"
+    [state]="state()"
+    (chosen)="chosen.set(chosen() + 1)"
+  />`,
 })
 class Host {
   protected readonly active = inject(ProjectActiveAgents);
   protected readonly state = computed(() => loadState(this.active.resource));
+  readonly chosen = signal(0);
 }
 
 /** The generated client builds its request after a few awaits; let them run. */
@@ -182,9 +190,21 @@ describe('AgentsMenu', () => {
     expect(links[0].closest('li')?.getAttribute('data-qits-item')).toBe('agentId=agent-2');
     expect(links[0].querySelector('[data-qits-field="entityId"]')?.textContent).toBe(`${slug}-2`);
 
+    expect(fixture.componentInstance.chosen()).toBe(0);
     links[0].click();
     fixture.detectChanges();
     expect(panel.classList.contains('hidden')).toBe(true);
+    // A choice, on which the shell closes the burger's navigation, as a sidebar link does.
+    expect(fixture.componentInstance.chosen()).toBe(1);
+  });
+
+  it('is a sidebar row: the robot, "Agents" and the badge, its panel hung from its left edge', async () => {
+    const { button, panel, badge } = await render([agent(1), agent(2)]);
+    expect(button.getAttribute('aria-label')).toBe('Agents');
+    expect(button.textContent?.replace(/\s+/g, '')).toBe('Agents2');
+    expect(badge().textContent?.trim()).toBe('2');
+    expect(panel.classList.contains('left-0')).toBe(true);
+    expect(panel.classList.contains('w-80')).toBe(true);
   });
 
   it('says what each agent is doing', async () => {
