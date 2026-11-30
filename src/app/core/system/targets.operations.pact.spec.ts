@@ -17,6 +17,8 @@ import {
   NO_TARGET,
   QUARANTINED,
   REGISTERED_RUNNER,
+  SIZED_BY_MEMORY,
+  SLOTS_SETTING,
 } from '../../../testing/system-states';
 import type { InteractionSlug } from '../../interactions';
 import { isTerminal } from './sign-in';
@@ -38,6 +40,7 @@ import {
   TARGET_SIGN_IN_CODE,
   TARGET_SIGN_IN_READ,
   TARGET_SIGN_IN_START,
+  TARGET_SLOTS_RECALCULATE,
   TARGET_TOKEN_ROTATE,
 } from './targets.operations';
 
@@ -59,6 +62,12 @@ import {
  * quarantined target"; a token rotation in "a registered runner"; a sign-in started in "a connected
  * target", and followed, given its code and cancelled in "a connected target with a claude sign-in
  * awaiting its code". Ids in a path are the states' params, sent as provider-state expressions.
+ *
+ * The slots total (qits-2940): a ceiling set in "a target sized by its memory" and cleared in "a
+ * target with a slots setting" (`edit-target`), and a recalculation in the first
+ * (`recalculate-target-slots`), each skipping itself until the pinned golden masters record it.
+ * `TARGET_ROWS` binds `[].slots` only where the state's `listTargets` recording holds it
+ * (`rowsBoundIn`): none before that pin, every one from it on.
  */
 const CONSUMER = 'qits-landing-app';
 const PROVIDER = 'qits-system-service';
@@ -80,6 +89,7 @@ const OPERATIONS = [
   'getTargetSignIn',
   'submitTargetSignInCode',
   'cancelTargetSignIn',
+  'recalculateTargetSlots',
 ];
 
 /** A state's param, as the recording names it. */
@@ -100,6 +110,19 @@ const given = (
     trigger: { kind: 'ui', app: CONSUMER, interaction: slug },
     consumes,
   });
+
+/**
+ * `TARGET_ROWS.consumes` as `state`'s `listTargets` recording can bind them: `[].slots`
+ * (qits-2940) only when every recorded target holds it, which no pinned recording does before the
+ * pin that records qits-2940's states. Once it does, every row binds the whole list again.
+ */
+const rowsBoundIn = (state: string): readonly string[] => {
+  const body = masters.body(state, 'listTargets');
+  const holds =
+    Array.isArray(body) &&
+    body.every((target) => target !== null && typeof target === 'object' && 'slots' in target);
+  return holds ? TARGET_ROWS.consumes : TARGET_ROWS.consumes.filter((path) => path !== '[].slots');
+};
 
 /** A recorded request body, as the provider replays it. */
 const sent = <T>(state: string, operationId: string): T =>
@@ -177,28 +200,32 @@ describe('qits-landing-app → qits-system-service pact: the targets', () => {
       TARGET_SIGN_IN_READ,
       TARGET_SIGN_IN_CODE,
       TARGET_SIGN_IN_CANCEL,
+      TARGET_SLOTS_RECALCULATE,
     ]) {
       expect(operation.provider).toBe(PROVIDER);
     }
   });
 
   it('show-targets: the Targets page lists the targets, each as its card shows it', () =>
-    given(CONNECTED_WITH_LEASES, 'listTargets', 'show-targets', TARGET_ROWS.consumes).executeTest(
-      async (server) => {
-        const { data, error } = await at(server.url, () => TARGET_ROWS.fetch({}));
-        expect(error).toBeUndefined();
-        const [target] = data ?? [];
-        expect(data).toHaveLength(1);
-        expect(target.name).toBe('lab');
-        expect(target.connected).toBe(true);
-        expect(target.hostname).toBe('node-1');
-        expect(target.login?.claude).toBe('PRESENT');
-        expect(target.maximums?.ci).toBeNull();
-      },
-    ));
+    given(
+      CONNECTED_WITH_LEASES,
+      'listTargets',
+      'show-targets',
+      rowsBoundIn(CONNECTED_WITH_LEASES),
+    ).executeTest(async (server) => {
+      const { data, error } = await at(server.url, () => TARGET_ROWS.fetch({}));
+      expect(error).toBeUndefined();
+      const [target] = data ?? [];
+      expect(data).toHaveLength(1);
+      expect(target.name).toBe('lab');
+      expect(target.connected).toBe(true);
+      expect(target.hostname).toBe('node-1');
+      expect(target.login?.claude).toBe('PRESENT');
+      expect(target.maximums?.ci).toBeNull();
+    }));
 
   it('show-targets: a declared target that is not connected', () =>
-    given(DECLARED, 'listTargets', 'show-targets', TARGET_ROWS.consumes).executeTest(
+    given(DECLARED, 'listTargets', 'show-targets', rowsBoundIn(DECLARED)).executeTest(
       async (server) => {
         const { data, error } = await at(server.url, () => TARGET_ROWS.fetch({}));
         expect(error).toBeUndefined();
@@ -213,7 +240,7 @@ describe('qits-landing-app → qits-system-service pact: the targets', () => {
   it.skipIf(!isRecorded(NO_TARGET, 'listTargets', masters))(
     'show-targets: with no target declared the page lists none',
     () =>
-      given(NO_TARGET, 'listTargets', 'show-targets', TARGET_ROWS.consumes).executeTest(
+      given(NO_TARGET, 'listTargets', 'show-targets', rowsBoundIn(NO_TARGET)).executeTest(
         async (server) => {
           const { data, error } = await at(server.url, () => TARGET_ROWS.fetch({}));
           expect(error).toBeUndefined();
@@ -260,8 +287,69 @@ describe('qits-landing-app → qits-system-service pact: the targets', () => {
       expect(response?.status).toBe(200);
     }));
 
+  it.skipIf(!isRecorded(SIZED_BY_MEMORY, 'patchTarget', masters))(
+    'edit-target: Save sets a slots ceiling (qits-2940)',
+    () =>
+      given(SIZED_BY_MEMORY, 'patchTarget', 'edit-target', STATUS_ONLY).executeTest(
+        async (server) => {
+          const id = param(SIZED_BY_MEMORY, 'patchTarget', 'targetId');
+          const body = sent<Parameters<typeof TARGET_PATCH.fetch>[0]['body']>(
+            SIZED_BY_MEMORY,
+            'patchTarget',
+          );
+          expect(body).toEqual({ slots: 2 });
+          const { response, error } = await at(server.url, () =>
+            TARGET_PATCH.fetch({ path: { id }, body }),
+          );
+          expect(error).toBeUndefined();
+          expect(response?.status).toBe(200);
+        },
+      ),
+  );
+
+  it.skipIf(!isRecorded(SLOTS_SETTING, 'patchTarget', masters))(
+    'edit-target: Save clears the slots ceiling with an explicit null (qits-2940)',
+    () =>
+      given(SLOTS_SETTING, 'patchTarget', 'edit-target', STATUS_ONLY).executeTest(
+        async (server) => {
+          const id = param(SLOTS_SETTING, 'patchTarget', 'targetId');
+          const body = sent<Parameters<typeof TARGET_PATCH.fetch>[0]['body']>(
+            SLOTS_SETTING,
+            'patchTarget',
+          );
+          // The OpenAPI document types `slots` an integer; the recording sends null.
+          expect(body).toEqual({ slots: null });
+          const { response, error } = await at(server.url, () =>
+            TARGET_PATCH.fetch({ path: { id }, body }),
+          );
+          expect(error).toBeUndefined();
+          expect(response?.status).toBe(200);
+        },
+      ),
+  );
+
+  it.skipIf(!isRecorded(SIZED_BY_MEMORY, 'recalculateTargetSlots', masters))(
+    'recalculate-target-slots: the target answers its total, by memory (qits-2940)',
+    () =>
+      given(
+        SIZED_BY_MEMORY,
+        'recalculateTargetSlots',
+        'recalculate-target-slots',
+        TARGET_SLOTS_RECALCULATE.consumes,
+      ).executeTest(async (server) => {
+        const id = param(SIZED_BY_MEMORY, 'recalculateTargetSlots', 'targetId');
+        const { data, error } = await at(server.url, () =>
+          TARGET_SLOTS_RECALCULATE.fetch({ path: { id } }),
+        );
+        expect(error).toBeUndefined();
+        expect(data?.name).toBe('lab');
+        expect(data?.slotsTotal).toBe(3);
+        expect(data?.slots).toEqual({ setting: null, byMemory: 3, reported: 6, source: 'MEMORY' });
+      }),
+  );
+
   it('show-targets: a quarantined target, with its reason and since when', () =>
-    given(QUARANTINED, 'listTargets', 'show-targets', TARGET_ROWS.consumes).executeTest(
+    given(QUARANTINED, 'listTargets', 'show-targets', rowsBoundIn(QUARANTINED)).executeTest(
       async (server) => {
         const { data, error } = await at(server.url, () => TARGET_ROWS.fetch({}));
         expect(error).toBeUndefined();

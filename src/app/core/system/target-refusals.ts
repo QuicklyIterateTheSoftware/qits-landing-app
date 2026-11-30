@@ -63,10 +63,27 @@ export const isReserveRefusal = (refusal: TargetRefusal): boolean =>
   refusal.status === 400 && !refusal.code && /memory reserve/i.test(refusal.message ?? '');
 
 /**
+ * qits-system's refusal of a slots setting it will not take (qits-2940): a 400 with no code, its
+ * message naming the setting (`A slots setting is between 0 and 1024, or null for none, not
+ * 2000`). Said verbatim under the Edit form's slots ceiling.
+ */
+export const isSlotsSettingRefusal = (refusal: TargetRefusal): boolean =>
+  refusal.status === 400 && !refusal.code && /slots setting/i.test(refusal.message ?? '');
+
+/**
+ * Whether `refusal` is about the slots ceiling a Save sent (qits-2940), and so is said under it: a
+ * slots setting qits-system will not take, or `RESERVATIONS_EXCEED_TOTAL` when the patch moved the
+ * ceiling (`ceilingSent`), since the reservations then exceed the total the new ceiling leaves.
+ */
+export const isCeilingRefusal = (refusal: TargetRefusal, ceilingSent: boolean): boolean =>
+  isSlotsSettingRefusal(refusal) || (ceilingSent && refusal.code === 'RESERVATIONS_EXCEED_TOTAL');
+
+/**
  * A refusal, said for a person (qits-2351), `doing` naming the write ("declare the target"):
  *
  * - `SLOTS_EXCEED_MEMORY` (qits-2581): the service's message verbatim, since it names the limit;
- * - an unreadable node memory reserve (qits-2939): the service's message verbatim;
+ * - an unreadable node memory reserve (qits-2939) or a slots setting out of range (qits-2940):
+ *   the service's message verbatim;
  * - a code qits-system names (`TARGET_NAME_TAKEN`, `RESERVATIONS_EXCEED_TOTAL`,
  *   `MAXIMUM_BELOW_RESERVATION`, `TARGET_BUSY`, `TARGET_UNAVAILABLE`, `SIGN_IN_RUNNING`,
  *   `SIGN_IN_NOT_AWAITING_CODE`, `SIGN_IN_NOT_FOUND`): its own sentence;
@@ -82,6 +99,7 @@ export function explainTargetRefusal(refusal: TargetRefusal, doing: string): str
     return refusal.message ?? 'The target’s memory can never hold these slot settings.';
   }
   if (isReserveRefusal(refusal) && refusal.message) return refusal.message;
+  if (isSlotsSettingRefusal(refusal) && refusal.message) return refusal.message;
   const known = refusal.code ? CODES[refusal.code] : undefined;
   if (known) return known;
   if (refusal.status === 403) return 'This needs an admin role.';

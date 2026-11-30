@@ -2,6 +2,7 @@ import type {
   CreateTargetResponses,
   GetTargetSignInResponses,
   ListTargetsResponses,
+  RecalculateTargetSlotsResponses,
 } from '../../api/system';
 import type { Consumed } from '@qits/angular';
 
@@ -30,10 +31,16 @@ export type TargetEntry = Consumed<ListTargetsResponses[200], typeof LIST_TARGET
  * `TARGET_ROWS` (qits-2351): every execution target, for the System section's Targets page, a
  * second read of `listTargets` beside `TARGET_LIST` (whose `show-runner-slots` row stays as it is).
  * Everything a target's card shows: who it is (name, description, the runner's hostname), its
- * connection (since when, last seen, the runner's version), its quarantine, its slots (the total
- * the runner reports, and per type the reservation, the ceiling and the use), each harness's
+ * connection (since when, last seen, the runner's version), its quarantine, its slots (the
+ * effective total, and per type the reservation, the ceiling and the use), each harness's
  * sign-in and the manual commands, the last health check and the node's memory. Not
  * `credentialVolume` or `engineId`: nothing shows them.
+ *
+ * `slots` (qits-2940): the figures the effective `slotsTotal` is chosen from (the operator's
+ * setting, what the memory holds, what the runner reported) and which one it is, read whole. The
+ * pinned `@qits/system-golden-masters` records no `slots` yet, so the pact spec binds it only in
+ * the states whose recording holds it (`rowsBoundIn`); every recording does from the pin that
+ * records qits-2940's states on.
  */
 export const LIST_TARGET_ROWS = [
   '[].id',
@@ -41,6 +48,7 @@ export const LIST_TARGET_ROWS = [
   '[].description',
   '[].hostname',
   '[].slotsTotal',
+  '[].slots',
   '[].reservations',
   '[].maximums',
   '[].used',
@@ -61,6 +69,39 @@ export const LIST_TARGET_ROWS = [
 
 /** One target, cut to what the Targets page reads. */
 export type TargetRow = Consumed<ListTargetsResponses[200], typeof LIST_TARGET_ROWS>[number];
+
+/**
+ * `TARGET_SLOTS_RECALCULATE` (qits-2940): the target as the recalculation left it, cut to what its
+ * card shows (`LIST_TARGET_ROWS`, one target): the card puts it in place of its row, so the new
+ * total and which figure it is show without reading the list again.
+ */
+export const TARGET_ROW = [
+  'id',
+  'name',
+  'description',
+  'hostname',
+  'slotsTotal',
+  'slots',
+  'reservations',
+  'maximums',
+  'used',
+  'login',
+  'loginCommand',
+  'kimiLoginCommand',
+  'connected',
+  'connectedSince',
+  'lastSeenAt',
+  'runnerVersion',
+  'quarantined',
+  'quarantineReason',
+  'quarantinedAt',
+  'lastHealthCheckAt',
+  'lastHealthCheckOk',
+  'memory',
+] as const;
+
+/** A recalculated target, cut to what its card shows: a {@link TargetRow}. */
+export type TargetAnswer = Consumed<RecalculateTargetSlotsResponses[200], typeof TARGET_ROW>;
 
 /**
  * What every target write's refusal says (qits-2351): qits-system's `ErrorBody`, its `code`

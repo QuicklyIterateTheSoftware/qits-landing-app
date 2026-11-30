@@ -27,11 +27,13 @@ import { HARNESSES } from '$core/system/sign-in';
 import { targetHealthOf } from '$core/system/target-health';
 import {
   explainTargetRefusal,
+  isCeilingRefusal,
   isReserveRefusal,
   isSlotsRefusal,
   targetRefusalOf,
 } from '$core/system/target-refusals';
 import {
+  ceilingValid,
   draftOf,
   loginCommandOf,
   loginOf,
@@ -45,11 +47,12 @@ import {
   SLOT_TYPES,
   slotLines,
   slotsInUse,
+  slotsTotalLine,
   targetPatch,
   type SlotType,
   type TargetDraft,
 } from '$core/system/target-rows';
-import type { TargetRow } from '$core/system/targets.consumes';
+import type { TargetAnswer, TargetRow } from '$core/system/targets.consumes';
 import { formatBytes } from '$core/artifacts/artifact-listings';
 import {
   TARGET_DELETE,
@@ -58,6 +61,7 @@ import {
   TARGET_HEALTH_CHECK,
   TARGET_LOGIN_CHECK,
   TARGET_PATCH,
+  TARGET_SLOTS_RECALCULATE,
   TARGET_TOKEN_ROTATE,
 } from '$core/system/targets.operations';
 import { CopyText } from '$patterns/workspaces/copy-text/copy-text';
@@ -77,7 +81,11 @@ import { Spinner } from '$ui/components/spinner/spinner';
  * - Connection: Connected / Disconnected, since when or when last seen, the runner's version.
  * - Quarantine: a Quarantined chip with its reason and time, and **Greenlight**
  *   (`greenlight-target`), drawn only while quarantined.
- * - Slots: used of the total, then per type used, reserved and maximum (`—`: no ceiling).
+ * - Slots: used of the effective total, the total and which figure it is (qits-2940: `3 slots · by
+ *   memory (setting –, memory 3, runner 6)`, from a service that sends `slots`), **Recalculate
+ *   slots** (`recalculate-target-slots`, `qits targets recalculate --target <t>`), whose answered
+ *   target the page shows in place of the row (`answered`), then per type used, reserved and
+ *   maximum (`—`: no ceiling).
  * - Sign-in: each harness's PRESENT / ABSENT / UNKNOWN, when it was checked, **Check sign-in**
  *   (`request-target-login-check`; its answer arrives as `TargetLoginChanged`), each harness's
  *   sign-in flow (`app-target-sign-in`) and its manual command (`loginCommand`,
@@ -90,11 +98,14 @@ import { Spinner } from '$ui/components/spinner/spinner';
  *   node memory reserve placement holds back, marked as the target's own or the global default.
  * - Leases: a disclosure reading this target's leases (`TARGET_LEASES`, `listLeases?targetId=`) on
  *   opening, again after a `TargetLeaseChanged` naming it.
- * - **Edit** (`edit-target`): the description, reservations and node memory reserve (qits-2939, a
- *   docker size; empty, or **Use global default**, follows the global one), Save sends only what
- *   changed. A `SLOTS_EXCEED_MEMORY` refusal (qits-2581) is said under "Reserved slots", a reserve
- *   that is no docker size, or one qits-system cannot read (a 400 with no code), under the reserve,
- *   in the service's words, and the draft stays open to be corrected.
+ * - **Edit** (`edit-target`): the description, reservations, slots ceiling (qits-2940, the
+ *   operator's setting, 0..1024; empty, or **No ceiling**, clears it, as `qits targets update
+ *   --target <t> --slots <n>|none` does) and node memory reserve (qits-2939, a docker size; empty,
+ *   or **Use global default**, follows the global one), Save sends only what changed. A
+ *   `SLOTS_EXCEED_MEMORY` refusal (qits-2581) is said under "Reserved slots"; a slots setting
+ *   qits-system will not take, or `RESERVATIONS_EXCEED_TOTAL` after the ceiling moved, under the
+ *   ceiling; a reserve that is no docker size, or one qits-system cannot read (a 400 with no code),
+ *   under the reserve, in the service's words, and the draft stays open to be corrected.
  * - **Rotate registration token** (`rotate-target-token`): an optional slots total (0..1024,
  *   checked here), then the new one-time install line.
  * - **Delete** (`ask-delete-target`, `delete-target`): asked on the first press, sent on the second,
@@ -102,7 +113,8 @@ import { Spinner } from '$ui/components/spinner/spinner';
  *
  * Every refusal is said on the card (`target-refusals.ts`). After each write the card asks the
  * page to read the targets again (`changed`): create, patch, greenlight, token rotation and a
- * health check's result publish no event.
+ * health check's result publish no event. A recalculation answers the target itself, which the
+ * card hands the page instead (`answered`).
  */
 @Component({
   selector: 'li[app-target-card]',
@@ -170,6 +182,14 @@ import { Spinner } from '$ui/components/spinner/spinner';
         <h3 class="m-0 text-sm font-semibold text-fg" [fieldOf]="row" [qitsField]="marks.inUse">
           Slots · {{ inUse() }}
         </h3>
+        <div class="flex flex-wrap items-center gap-2">
+          @if (total(); as line) {
+            <span class="text-sm text-fg-soft" [fieldOf]="row" [qitsField]="marks.total">
+              Total: {{ line }}
+            </span>
+          }
+          <ui-action-button [action]="recalculate()" />
+        </div>
         <table class="w-full max-w-md border-collapse text-left text-sm">
           <thead>
             <tr class="border-b border-line text-xs text-fg-muted">
@@ -421,6 +441,33 @@ import { Spinner } from '$ui/components/spinner/spinner';
             <p class="m-0 text-sm text-danger" role="alert" [id]="slotsRefusalId()">{{ said }}</p>
           }
           <label class="flex flex-col gap-1 text-sm text-fg">
+            Slots ceiling
+            <input
+              class="h-8 w-28 rounded-md border border-line-strong bg-surface px-2 text-sm"
+              type="text"
+              inputmode="numeric"
+              name="slots"
+              [value]="draft.slots"
+              [placeholder]="ceilingPlaceholder()"
+              [attr.aria-invalid]="ceilingProblem() ? 'true' : null"
+              [attr.aria-describedby]="ceilingProblem() ? ceilingProblemId() : ceilingHintId()"
+              (input)="edit({ slots: text($event) })"
+            />
+          </label>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs text-fg-soft" [id]="ceilingHintId()">
+              A whole number from 0 to 1024; empty for none, so the memory decides.
+            </span>
+            <ui-action-button [action]="noCeiling()" />
+          </div>
+          @if (ceilingRefusal(); as said) {
+            <p class="m-0 text-sm text-danger" role="alert" [id]="ceilingProblemId()">{{ said }}</p>
+          } @else if (ceilingInvalid()) {
+            <p class="m-0 text-xs text-danger" [id]="ceilingProblemId()">
+              The slots ceiling is a whole number from 0 to 1024.
+            </p>
+          }
+          <label class="flex flex-col gap-1 text-sm text-fg">
             Node memory reserve
             <input
               class="h-8 w-56 rounded-md border border-line-strong bg-surface px-2 text-sm"
@@ -528,6 +575,9 @@ export class TargetCard {
   /** A write landed, or a sign-in succeeded: the page reads the targets again. */
   readonly changed = output<void>();
 
+  /** A recalculation answered the target as it now is (qits-2940): the page shows it in place. */
+  readonly answered = output<TargetAnswer>();
+
   protected readonly editingOutcome = outcomes('edit-target', { sent: stay() });
   protected readonly rotatingOutcome = outcomes('rotate-target-token', { sent: stay() });
   protected readonly greenlighting = outcomes('greenlight-target', { sent: stay() });
@@ -535,6 +585,7 @@ export class TargetCard {
   protected readonly deleting = outcomes('delete-target', { deleted: stay(), refused: stay() });
   protected readonly checkingHealth = outcomes('request-target-health-check', { sent: stay() });
   protected readonly checkingLogin = outcomes('request-target-login-check', { sent: stay() });
+  protected readonly recalculating = outcomes('recalculate-target-slots', { sent: stay() });
 
   private readonly patchRun = qitsMutation(TARGET_PATCH, { offline: 'online-only' });
   private readonly rotateRun = qitsMutation(TARGET_TOKEN_ROTATE, { offline: 'online-only' });
@@ -542,6 +593,9 @@ export class TargetCard {
   private readonly deleteRun = qitsMutation(TARGET_DELETE, { offline: 'online-only' });
   private readonly healthCheckRun = qitsMutation(TARGET_HEALTH_CHECK, { offline: 'online-only' });
   private readonly loginCheckRun = qitsMutation(TARGET_LOGIN_CHECK, { offline: 'online-only' });
+  private readonly recalculateRun = qitsMutation(TARGET_SLOTS_RECALCULATE, {
+    offline: 'online-only',
+  });
 
   protected readonly harnesses = HARNESSES;
   protected readonly slotTypes = SLOT_TYPES;
@@ -579,6 +633,11 @@ export class TargetCard {
    * under the reserve, in the service's words.
    */
   protected readonly reserveRefusal = signal<string | null>(null);
+  /**
+   * Why the last Save's slots ceiling was refused (qits-2940): a setting qits-system will not take,
+   * or reservations above the total it leaves; said under the ceiling.
+   */
+  protected readonly ceilingRefusal = signal<string | null>(null);
 
   private readonly id = computed(() => this.target().id ?? '');
 
@@ -587,6 +646,9 @@ export class TargetCard {
   /** The ids the reserve's input is described by: its hint, or what is wrong with it. */
   protected readonly reserveHintId = computed(() => `target-reserve-hint-${this.id()}`);
   protected readonly reserveProblemId = computed(() => `target-reserve-problem-${this.id()}`);
+  /** The ids the ceiling's input is described by: its hint, or what is wrong with it. */
+  protected readonly ceilingHintId = computed(() => `target-ceiling-hint-${this.id()}`);
+  protected readonly ceilingProblemId = computed(() => `target-ceiling-problem-${this.id()}`);
 
   /** The last settled health check, read when Details open. */
   protected readonly healthRead = qitsResource(TARGET_HEALTH, () =>
@@ -647,6 +709,7 @@ export class TargetCard {
 
   protected readonly inUse = computed(() => slotsInUse(this.target()));
   protected readonly slots = computed(() => slotLines(this.target()));
+  protected readonly total = computed(() => slotsTotalLine(this.target()));
   protected readonly memory = computed(() => memoryLine(this.target()));
   protected readonly nodeMemory = computed(() => nodeMemoryLine(this.target()));
   protected readonly reserveSaid = computed(() => reserveLine(this.target()));
@@ -659,6 +722,23 @@ export class TargetCard {
       ? `global default (${formatBytes(memory.nodeMemoryReserveBytes)})`
       : 'global default';
   });
+
+  /** The empty ceiling field's placeholder: none, and what the memory holds when it says. */
+  protected readonly ceilingPlaceholder = computed(() => {
+    const byMemory = this.target().slots?.byMemory;
+    return typeof byMemory === 'number' ? `none (memory holds ${byMemory})` : 'none';
+  });
+
+  /** The typed ceiling is no whole number from 0 to 1024: said under it, and Save sends nothing. */
+  protected readonly ceilingInvalid = computed(() => {
+    const draft = this.editing();
+    return !!draft && !ceilingValid(draft.slots);
+  });
+
+  /** Something is wrong with the ceiling: typed wrong, or refused. */
+  protected readonly ceilingProblem = computed(
+    () => this.ceilingInvalid() || this.ceilingRefusal() !== null,
+  );
 
   /** The typed reserve is no docker size: said under it, and Save sends nothing. */
   protected readonly reserveInvalid = computed(() => {
@@ -709,6 +789,14 @@ export class TargetCard {
     callback: () => void this.checkHealth(),
   }));
 
+  protected readonly recalculate = computed((): Action => ({
+    label: 'Recalculate slots',
+    variant: 'muted',
+    disabled: this.busy(),
+    outcomes: [this.recalculating.sent],
+    callback: () => void this.recount(),
+  }));
+
   protected readonly openEdit = computed((): Action => ({
     label: 'Edit',
     variant: 'muted',
@@ -731,8 +819,17 @@ export class TargetCard {
     callback: () => {
       this.editing.set(null);
       this.slotsRefusal.set(null);
+      this.ceilingRefusal.set(null);
       this.reserveRefusal.set(null);
     },
+  }));
+
+  /** Empties the ceiling field: Save then clears the setting (null), and the memory decides. */
+  protected readonly noCeiling = computed((): Action => ({
+    label: 'No ceiling',
+    variant: 'muted',
+    disabled: this.busy() || this.editing()?.slots === '',
+    callback: () => this.edit({ slots: '' }),
   }));
 
   /** Empties the reserve field: Save then sends the global default back (null). */
@@ -815,6 +912,7 @@ export class TargetCard {
     this.editing.set(draftOf(this.target()));
     this.refusal.set(null);
     this.slotsRefusal.set(null);
+    this.ceilingRefusal.set(null);
     this.reserveRefusal.set(null);
     this.note.set(null);
   }
@@ -841,6 +939,21 @@ export class TargetCard {
     });
   }
 
+  /** Recalculate slots: the answered target replaces the row; nothing else is read again. */
+  private recount(): Promise<void> {
+    return this.write(
+      this.recalculating.sent,
+      'recalculate the slots',
+      async () => {
+        const target = await this.recalculateRun.run({ path: { id: this.id() } });
+        if (target) this.answered.emit(target);
+        const line = target ? slotsTotalLine(target) : undefined;
+        return line ? `Recalculated: ${line}.` : 'Recalculated.';
+      },
+      { reread: false },
+    );
+  }
+
   protected edit(change: Partial<TargetDraft>): void {
     this.editing.update((draft) => (draft ? { ...draft, ...change } : draft));
   }
@@ -854,11 +967,16 @@ export class TargetCard {
   protected async save(): Promise<void> {
     const body = this.patch();
     if (!body || this.busy()) return;
-    await this.write(this.editingOutcome.sent, 'save the target', async () => {
-      await this.patchRun.run({ path: { id: this.id() }, body: patchBody(body) });
-      this.editing.set(null);
-      return 'Saved.';
-    });
+    await this.write(
+      this.editingOutcome.sent,
+      'save the target',
+      async () => {
+        await this.patchRun.run({ path: { id: this.id() }, body: patchBody(body) });
+        this.editing.set(null);
+        return 'Saved.';
+      },
+      { ceilingSent: body.slots !== undefined },
+    );
   }
 
   protected async rotate(): Promise<void> {
@@ -897,28 +1015,36 @@ export class TargetCard {
     }
   }
 
-  /** Runs one write: its note on success, its refusal on the card, the targets read again. */
+  /**
+   * Runs one write: its note on success, its refusal on the card, the targets read again (unless
+   * `reread` is false: the write answered the target itself). `ceilingSent`: the write moved the
+   * slots ceiling, so a `RESERVATIONS_EXCEED_TOTAL` is said under it.
+   */
   private async write(
     outcome: { reach(): void },
     doing: string,
     run: () => Promise<string>,
+    { reread = true, ceilingSent = false }: { reread?: boolean; ceilingSent?: boolean } = {},
   ): Promise<void> {
     if (this.busy()) return;
     this.busy.set(true);
     this.refusal.set(null);
     this.slotsRefusal.set(null);
+    this.ceilingRefusal.set(null);
     this.reserveRefusal.set(null);
     this.note.set(null);
     try {
       this.note.set(await run());
-      this.changed.emit();
+      if (reread) this.changed.emit();
     } catch (error) {
       const refusal = targetRefusalOf(error);
       const said = explainTargetRefusal(refusal, doing);
-      // Beside the reserved slots or the reserve while the draft is open to correct them; else on
-      // the card.
+      // Beside the reserved slots, the ceiling or the reserve while the draft is open to correct
+      // them; else on the card.
       if (isSlotsRefusal(refusal) && this.editing()) this.slotsRefusal.set(said);
-      else if (isReserveRefusal(refusal) && this.editing()) this.reserveRefusal.set(said);
+      else if (isCeilingRefusal(refusal, ceilingSent) && this.editing()) {
+        this.ceilingRefusal.set(said);
+      } else if (isReserveRefusal(refusal) && this.editing()) this.reserveRefusal.set(said);
       else this.refusal.set(said);
     } finally {
       this.busy.set(false);
@@ -935,6 +1061,7 @@ const MARKS = {
   connection: { derived: ['connected', 'connectedSince', 'lastSeenAt', 'runnerVersion'] },
   quarantine: { derived: ['quarantineReason', 'quarantinedAt'] },
   inUse: { derived: ['used', 'slotsTotal'] },
+  total: { derived: ['slotsTotal', 'slots'] },
   slots: { derived: ['used', 'reservations', 'maximums'] },
   checked: { derived: ['login.checkedAt'] },
   login: { derived: ['login'] },
@@ -958,6 +1085,7 @@ const MARKS = {
     derived: [
       'description',
       'reservations',
+      'slots.setting',
       'memory.nodeMemoryReserveBytes',
       'memory.nodeMemoryReserveSource',
     ],

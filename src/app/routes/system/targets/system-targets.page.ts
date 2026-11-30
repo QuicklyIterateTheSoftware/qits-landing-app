@@ -11,7 +11,7 @@ import { QitsApiError, QitsEntityList, QitsField, qitsResource } from '@qits/ang
 import { plural } from '$core/artifacts/artifact-listings';
 import { loadState } from '$core/resources/load-state';
 import { TARGET_EVENTS } from '$core/system/target-events';
-import type { TargetRow } from '$core/system/targets.consumes';
+import type { TargetAnswer, TargetRow } from '$core/system/targets.consumes';
 import { TARGET_INSTALL_SCRIPT, TARGET_ROWS } from '$core/system/targets.operations';
 import { PageLayoutComponent } from '$layout/page-layout/page-layout';
 import { DeclareTarget } from '$patterns/system/declare-target/declare-target';
@@ -58,7 +58,8 @@ const TARGET_PAGE_EVENTS = [...TARGET_EVENTS, 'TargetDeleted', 'TargetOomKilled'
  * `TargetLoginChanged`, `TargetConnectionChanged`), `TargetDeleted` and `TargetOomKilled` → the
  * whole list, debounced 1 s; a card's open Leases follow `TargetLeaseChanged` naming it. Creating,
  * patching, greenlighting a target, rotating its token and a health check's result publish no
- * event, so the page reads the list again after each of its own writes, and Refresh covers a
+ * event, so the page reads the list again after each of its own writes (a slots recalculation,
+ * qits-2940, answers the target, which replaces its row instead), and Refresh covers a
  * change made elsewhere (the CLI, another person). A running sign-in, which no event announces
  * either, is read again every 2 s while its card is open (`app-target-sign-in`, `pollWhile`).
  */
@@ -109,7 +110,12 @@ const TARGET_PAGE_EVENTS = [...TARGET_EVENTS, 'TargetDeleted', 'TargetOomKilled'
               } @else {
                 <ul class="m-0 flex list-none flex-col gap-4 p-0" [qitsEntityList]="targets">
                   @for (row of rows(); track row.id) {
-                    <li app-target-card [target]="row" (changed)="targets.reload()"></li>
+                    <li
+                      app-target-card
+                      [target]="row"
+                      (changed)="targets.reload()"
+                      (answered)="put($event)"
+                    ></li>
                   }
                 </ul>
               }
@@ -204,6 +210,11 @@ export class SystemTargetsPage {
 
   protected readonly marks = MARKS;
   protected readonly roles = READ_ROLES;
+
+  /** A card's recalculation answered its target (qits-2940): it replaces that row in the read. */
+  protected put(target: TargetAnswer): void {
+    this.targets.update((rows) => rows?.map((row) => (row.id === target.id ? target : row)));
+  }
 }
 
 /** The data marks of what the page derives (each a class constant, as the rule reads). */

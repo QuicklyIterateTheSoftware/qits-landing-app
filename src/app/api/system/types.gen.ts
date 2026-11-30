@@ -397,6 +397,10 @@ export type PatchTargetRequest = {
      * The memory placement holds back on this target for the node's own processes, a docker size (plain bytes, or b/k/m/g in any case, binary multiples) or a whole number of bytes; absent leaves it, an explicit null clears it back to the global qits.system.targets.node-memory-reserve. For a node that runs more than leases, such as the platform host and its swarm services
      */
     nodeMemoryReserve?: string;
+    /**
+     * The operator's ceiling on the slots total (qits-2940), 0..1024: the total is the smaller of this and what the target's memory holds. Absent leaves it, an explicit null clears it, so the memory's figure (or, with no memory, the runner's hello) is the total again
+     */
+    slots?: number;
 };
 
 export type RegisterTargetRequest = {
@@ -412,7 +416,7 @@ export type ReplaceLeaseSpecRequest = {
 
 export type RotateTargetRegistrationTokenRequest = {
     /**
-     * The slots total the new install line carries, 0..1024 and at least the reservations' sum; absent is the reported total, or the reservations' sum when that is more. Not stored: the runner reports its total
+     * The slots total the new install line carries, 0..1024 and at least the reservations' sum; absent is the effective total, or the reservations' sum when that is more. Not stored: the runner reports its total
      */
     slots?: number;
 };
@@ -501,9 +505,13 @@ export type Target = {
     name?: string;
     description?: string;
     /**
-     * What the runner said in its last hello
+     * The effective slots total placement grants against (qits-2940): the smaller of slots.setting and slots.byMemory where either is known, else slots.reported, else 0
      */
     slotsTotal?: number;
+    /**
+     * The figures slotsTotal is chosen from, and which one it is
+     */
+    slots?: TargetSlots;
     /**
      * Slots reserved per type. Not a limit: a type may use more while shared (unreserved) slots are free
      */
@@ -729,6 +737,25 @@ export type TargetSignInCodeRequest = {
      * The code the browser showed after the sign-in
      */
     code: string;
+};
+
+export type TargetSlots = {
+    /**
+     * The operator's ceiling on the total (PATCH slots), 0..1024; null is none
+     */
+    setting?: number;
+    /**
+     * The most leases of one type the target's memory holds at the last recalculation: its capacity less its node memory reserve (and its builder for CI, or for every type once CI is reserved) over each type's last charge there, else the estate's newest; null when it reported no memory or no type has a price
+     */
+    byMemory?: number;
+    /**
+     * What the runner said in its last hello (QITS_SYSTEM_RUNNER_SLOTS); null before one
+     */
+    reported?: number;
+    /**
+     * Which figure slotsTotal is: SETTING when the setting is at or below byMemory (or byMemory is null), MEMORY when byMemory is below the setting (or there is no setting), REPORTED when both are null
+     */
+    source?: 'SETTING' | 'MEMORY' | 'REPORTED';
 };
 
 export type TaskSummary = {
@@ -1787,7 +1814,7 @@ export type PatchTargetData = {
 
 export type PatchTargetErrors = {
     /**
-     * A malformed description, reservation, maximum or node memory reserve; SLOTS_EXCEED_MEMORY: the target's reported memory can never hold the maximum or the reservations, and the message names the limit
+     * A malformed description, reservation, maximum, node memory reserve or slots setting; SLOTS_EXCEED_MEMORY: the target's reported memory can never hold the maximum or the reservations, and the message names the limit
      */
     400: unknown;
     /**
@@ -1803,7 +1830,7 @@ export type PatchTargetErrors = {
      */
     404: unknown;
     /**
-     * RESERVATIONS_EXCEED_TOTAL: their sum is above the total the runner reports; MAXIMUM_BELOW_RESERVATION: a type's maximum is below its reservation
+     * RESERVATIONS_EXCEED_TOTAL: their sum is above the target's effective slots total as the patch leaves it; MAXIMUM_BELOW_RESERVATION: a type's maximum is below its reservation
      */
     409: unknown;
 };
@@ -2526,6 +2553,39 @@ export type SubmitTargetSignInCodeResponses = {
 };
 
 export type SubmitTargetSignInCodeResponse = SubmitTargetSignInCodeResponses[keyof SubmitTargetSignInCodeResponses];
+
+export type RecalculateTargetSlotsData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/system/api/targets/{id}/slots/recalculate';
+};
+
+export type RecalculateTargetSlotsErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * No such target
+     */
+    404: unknown;
+};
+
+export type RecalculateTargetSlotsResponses = {
+    /**
+     * The target as it now is. A moved total is acked to its runner and may grant queued leases
+     */
+    200: Target;
+};
+
+export type RecalculateTargetSlotsResponse = RecalculateTargetSlotsResponses[keyof RecalculateTargetSlotsResponses];
 
 export type ListTerminalsData = {
     body?: never;
