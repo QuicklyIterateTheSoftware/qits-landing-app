@@ -59,7 +59,7 @@ export type ReleaseDependencyChangesRead = QitsResourceRef<ReleaseDependencyChan
         </button>
       </div>
       <ul class="m-0 flex list-none flex-col gap-3 p-0">
-        @for (dependency of dependencies(); track dependency.name) {
+        @for (dependency of dependencies(); track $index) {
           <li
             class="rounded-md border border-line bg-surface px-3 py-2"
             data-dependency
