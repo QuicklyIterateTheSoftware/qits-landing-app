@@ -2549,6 +2549,12 @@
     {
       "provider": "qits-projects-service",
       "state": "a release request awaiting approval",
+      "operationId": "listReleaseRequestChanges",
+      "route": "projects/:slug/releases/requests/:requestId"
+    },
+    {
+      "provider": "qits-projects-service",
+      "state": "a release request awaiting approval",
       "operationId": "listReleaseRequestCommits",
       "route": "projects/:slug/releases/requests/:requestId"
     },
@@ -2568,6 +2574,12 @@
       "provider": "qits-projects-service",
       "state": "a release request rejected by its build",
       "operationId": "listReleaseRequestCommits",
+      "route": "projects/:slug/releases/requests/:requestId"
+    },
+    {
+      "provider": "qits-projects-service",
+      "state": "a release request whose fold carries a dependency bump",
+      "operationId": "listReleaseRequestDependencyChanges",
       "route": "projects/:slug/releases/requests/:requestId"
     },
     {

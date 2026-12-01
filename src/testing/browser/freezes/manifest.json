@@ -255347,6 +255347,2554 @@
       ]
     },
     {
+      "file": "src/app/routes/projects/[slug]/releases/requests/[requestId]/release-request.page.browser.spec.ts/dependency-changes-desktop-dark.html",
+      "spec": "src/app/routes/projects/[slug]/releases/requests/[requestId]/release-request.page.browser.spec.ts",
+      "test": "ReleaseRequestPage (screenshots) > shows the dependencies a bump moved in a manifest, with their releases and tickets",
+      "name": "dependency-changes",
+      "kind": "DATA",
+      "viewport": "DESKTOP",
+      "colorScheme": "DARK",
+      "colorSchemeReason": null,
+      "route": "projects/:slug/releases/requests/:requestId",
+      "records": [
+        {
+          "provider": "qits-projects-service",
+          "state": "a project exists",
+          "operationId": "listProjects"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a project with 3 repositories",
+          "operationId": "listProjectRepositories"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a project with no release requests",
+          "operationId": "listProjectReleaseRequests"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a release request awaiting approval",
+          "operationId": "getReleaseRequest"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a release request awaiting approval",
+          "operationId": "getReleaseRequestApprovalEligibility"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a release request awaiting approval",
+          "operationId": "listCommitBuilds"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a release request awaiting approval",
+          "operationId": "listReleaseRequestChanges"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a release request awaiting approval",
+          "operationId": "listReleaseRequestCommits"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a release request whose fold carries a dependency bump",
+          "operationId": "listReleaseRequestDependencyChanges"
+        },
+        {
+          "provider": "qits-workspaces-service",
+          "state": "a work item with no workspaces",
+          "operationId": "listAgents"
+        }
+      ],
+      "triggers": [
+        "follow-breadcrumb:home",
+        "leave-release-request:list",
+        "open-dependency-release-request:request",
+        "open-dependency-ticket:ticket",
+        "open-project-desk:open",
+        "open-project-settings:open",
+        "open-sidebar-releases-page:agents",
+        "open-sidebar-releases-page:ci",
+        "open-sidebar-releases-page:requests",
+        "open-sidebar-section:components",
+        "open-sidebar-section:deployments",
+        "open-sidebar-section:events",
+        "open-sidebar-section:observability",
+        "open-sidebar-section:releases",
+        "open-sidebar-section:work"
+      ],
+      "dataMarks": [
+        {
+          "source": "qits-projects-service#getProjectReleaseRequest",
+          "item": "id=00000000-0000-4000-8000-000000000003",
+          "field": null,
+          "derived": [
+            "items",
+            "sources"
+          ]
+        },
+        {
+          "source": "qits-projects-service#getProjectReleaseRequest",
+          "item": "id=00000000-0000-4000-8000-000000000003",
+          "field": null,
+          "derived": [
+            "pipeline",
+            "automations",
+            "id"
+          ]
+        },
+        {
+          "source": "qits-projects-service#getProjectReleaseRequest",
+          "item": "id=00000000-0000-4000-8000-000000000003",
+          "field": null,
+          "derived": [
+            "priority"
+          ]
+        },
+        {
+          "source": "qits-projects-service#getProjectReleaseRequest",
+          "item": "id=00000000-0000-4000-8000-000000000003",
+          "field": null,
+          "derived": [
+            "qualifiedId",
+            "repoName"
+          ]
+        },
+        {
+          "source": "qits-projects-service#getProjectReleaseRequest",
+          "item": "id=00000000-0000-4000-8000-000000000003",
+          "field": null,
+          "derived": [
+            "state",
+            "approvalRequired",
+            "approvalState"
+          ]
+        },
+        {
+          "source": "qits-projects-service#listProjects",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "name",
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestChanges",
+          "item": "mergedSha=bd6360a2c6b42a991c62e3418b7f6d4ac5d89f14",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestChanges",
+          "item": "mergedSha=bd6360a2c6b42a991c62e3418b7f6d4ac5d89f14",
+          "field": null,
+          "derived": [
+            "files"
+          ]
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "mergedSha=f0cf6685967e04b6c2ad0601891d126695e3c5ca",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "name=eu.wohlben.qits:contract-javalib",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "name=eu.wohlben.qits:contract-javalib",
+          "field": null,
+          "derived": [
+            "from",
+            "to"
+          ]
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "name=eu.wohlben.qits:contract-javalib",
+          "field": "name",
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "name=eu.wohlben.qits:contract-javalib",
+          "field": "upstreamRepository",
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "qualifiedId=contract-00000001-1",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "qualifiedId=contract-00000001-1",
+          "field": null,
+          "derived": [
+            "qualifiedId",
+            "projectSlug"
+          ]
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "qualifiedId=contract-00000001-1",
+          "field": "title",
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "qualifiedId=retired-7",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "qualifiedId=retired-7",
+          "field": null,
+          "derived": [
+            "qualifiedId",
+            "projectSlug"
+          ]
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "version=2026.101.93000",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "version=2026.101.93000",
+          "field": null,
+          "derived": [
+            "releaseRequestQualifiedId",
+            "releaseRequestProjectSlug"
+          ]
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "version=2026.101.93000",
+          "field": "version",
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "version=2026.101.95000",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "version=2026.101.95000",
+          "field": null,
+          "derived": [
+            "releaseRequestQualifiedId",
+            "releaseRequestProjectSlug"
+          ]
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "version=2026.101.95000",
+          "field": "version",
+          "derived": []
+        }
+      ]
+    },
+    {
+      "file": "src/app/routes/projects/[slug]/releases/requests/[requestId]/release-request.page.browser.spec.ts/dependency-changes-desktop-light.html",
+      "spec": "src/app/routes/projects/[slug]/releases/requests/[requestId]/release-request.page.browser.spec.ts",
+      "test": "ReleaseRequestPage (screenshots) > shows the dependencies a bump moved in a manifest, with their releases and tickets",
+      "name": "dependency-changes",
+      "kind": "DATA",
+      "viewport": "DESKTOP",
+      "colorScheme": "LIGHT",
+      "colorSchemeReason": null,
+      "route": "projects/:slug/releases/requests/:requestId",
+      "records": [
+        {
+          "provider": "qits-projects-service",
+          "state": "a project exists",
+          "operationId": "listProjects"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a project with 3 repositories",
+          "operationId": "listProjectRepositories"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a project with no release requests",
+          "operationId": "listProjectReleaseRequests"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a release request awaiting approval",
+          "operationId": "getReleaseRequest"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a release request awaiting approval",
+          "operationId": "getReleaseRequestApprovalEligibility"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a release request awaiting approval",
+          "operationId": "listCommitBuilds"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a release request awaiting approval",
+          "operationId": "listReleaseRequestChanges"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a release request awaiting approval",
+          "operationId": "listReleaseRequestCommits"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a release request whose fold carries a dependency bump",
+          "operationId": "listReleaseRequestDependencyChanges"
+        },
+        {
+          "provider": "qits-workspaces-service",
+          "state": "a work item with no workspaces",
+          "operationId": "listAgents"
+        }
+      ],
+      "triggers": [
+        "follow-breadcrumb:home",
+        "leave-release-request:list",
+        "open-dependency-release-request:request",
+        "open-dependency-ticket:ticket",
+        "open-project-desk:open",
+        "open-project-settings:open",
+        "open-sidebar-releases-page:agents",
+        "open-sidebar-releases-page:ci",
+        "open-sidebar-releases-page:requests",
+        "open-sidebar-section:components",
+        "open-sidebar-section:deployments",
+        "open-sidebar-section:events",
+        "open-sidebar-section:observability",
+        "open-sidebar-section:releases",
+        "open-sidebar-section:work"
+      ],
+      "dataMarks": [
+        {
+          "source": "qits-projects-service#getProjectReleaseRequest",
+          "item": "id=00000000-0000-4000-8000-000000000003",
+          "field": null,
+          "derived": [
+            "items",
+            "sources"
+          ]
+        },
+        {
+          "source": "qits-projects-service#getProjectReleaseRequest",
+          "item": "id=00000000-0000-4000-8000-000000000003",
+          "field": null,
+          "derived": [
+            "pipeline",
+            "automations",
+            "id"
+          ]
+        },
+        {
+          "source": "qits-projects-service#getProjectReleaseRequest",
+          "item": "id=00000000-0000-4000-8000-000000000003",
+          "field": null,
+          "derived": [
+            "priority"
+          ]
+        },
+        {
+          "source": "qits-projects-service#getProjectReleaseRequest",
+          "item": "id=00000000-0000-4000-8000-000000000003",
+          "field": null,
+          "derived": [
+            "qualifiedId",
+            "repoName"
+          ]
+        },
+        {
+          "source": "qits-projects-service#getProjectReleaseRequest",
+          "item": "id=00000000-0000-4000-8000-000000000003",
+          "field": null,
+          "derived": [
+            "state",
+            "approvalRequired",
+            "approvalState"
+          ]
+        },
+        {
+          "source": "qits-projects-service#listProjects",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "name",
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestChanges",
+          "item": "mergedSha=bd6360a2c6b42a991c62e3418b7f6d4ac5d89f14",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestChanges",
+          "item": "mergedSha=bd6360a2c6b42a991c62e3418b7f6d4ac5d89f14",
+          "field": null,
+          "derived": [
+            "files"
+          ]
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "mergedSha=f0cf6685967e04b6c2ad0601891d126695e3c5ca",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "name=eu.wohlben.qits:contract-javalib",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "name=eu.wohlben.qits:contract-javalib",
+          "field": null,
+          "derived": [
+            "from",
+            "to"
+          ]
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "name=eu.wohlben.qits:contract-javalib",
+          "field": "name",
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "name=eu.wohlben.qits:contract-javalib",
+          "field": "upstreamRepository",
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "qualifiedId=contract-00000001-1",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "qualifiedId=contract-00000001-1",
+          "field": null,
+          "derived": [
+            "qualifiedId",
+            "projectSlug"
+          ]
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "qualifiedId=contract-00000001-1",
+          "field": "title",
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "qualifiedId=retired-7",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "qualifiedId=retired-7",
+          "field": null,
+          "derived": [
+            "qualifiedId",
+            "projectSlug"
+          ]
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "version=2026.101.93000",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "version=2026.101.93000",
+          "field": null,
+          "derived": [
+            "releaseRequestQualifiedId",
+            "releaseRequestProjectSlug"
+          ]
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "version=2026.101.93000",
+          "field": "version",
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "version=2026.101.95000",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "version=2026.101.95000",
+          "field": null,
+          "derived": [
+            "releaseRequestQualifiedId",
+            "releaseRequestProjectSlug"
+          ]
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "version=2026.101.95000",
+          "field": "version",
+          "derived": []
+        }
+      ]
+    },
+    {
+      "file": "src/app/routes/projects/[slug]/releases/requests/[requestId]/release-request.page.browser.spec.ts/dependency-changes-external-desktop-dark.html",
+      "spec": "src/app/routes/projects/[slug]/releases/requests/[requestId]/release-request.page.browser.spec.ts",
+      "test": "ReleaseRequestPage (screenshots) > shows an external dependency a bump moved with its two versions",
+      "name": "dependency-changes-external",
+      "kind": "DATA",
+      "viewport": "DESKTOP",
+      "colorScheme": "DARK",
+      "colorSchemeReason": null,
+      "route": "projects/:slug/releases/requests/:requestId",
+      "records": [
+        {
+          "provider": "qits-projects-service",
+          "state": "a project exists",
+          "operationId": "listProjects"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a project with 3 repositories",
+          "operationId": "listProjectRepositories"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a project with no release requests",
+          "operationId": "listProjectReleaseRequests"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a release request awaiting approval",
+          "operationId": "getReleaseRequest"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a release request awaiting approval",
+          "operationId": "getReleaseRequestApprovalEligibility"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a release request awaiting approval",
+          "operationId": "listCommitBuilds"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a release request awaiting approval",
+          "operationId": "listReleaseRequestChanges"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a release request awaiting approval",
+          "operationId": "listReleaseRequestCommits"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a release request whose fold carries a dependency bump",
+          "operationId": "listReleaseRequestDependencyChanges"
+        },
+        {
+          "provider": "qits-workspaces-service",
+          "state": "a work item with no workspaces",
+          "operationId": "listAgents"
+        }
+      ],
+      "triggers": [
+        "follow-breadcrumb:home",
+        "leave-release-request:list",
+        "open-project-desk:open",
+        "open-project-settings:open",
+        "open-sidebar-releases-page:agents",
+        "open-sidebar-releases-page:ci",
+        "open-sidebar-releases-page:requests",
+        "open-sidebar-section:components",
+        "open-sidebar-section:deployments",
+        "open-sidebar-section:events",
+        "open-sidebar-section:observability",
+        "open-sidebar-section:releases",
+        "open-sidebar-section:work"
+      ],
+      "dataMarks": [
+        {
+          "source": "qits-projects-service#getProjectReleaseRequest",
+          "item": "id=00000000-0000-4000-8000-000000000003",
+          "field": null,
+          "derived": [
+            "items",
+            "sources"
+          ]
+        },
+        {
+          "source": "qits-projects-service#getProjectReleaseRequest",
+          "item": "id=00000000-0000-4000-8000-000000000003",
+          "field": null,
+          "derived": [
+            "pipeline",
+            "automations",
+            "id"
+          ]
+        },
+        {
+          "source": "qits-projects-service#getProjectReleaseRequest",
+          "item": "id=00000000-0000-4000-8000-000000000003",
+          "field": null,
+          "derived": [
+            "priority"
+          ]
+        },
+        {
+          "source": "qits-projects-service#getProjectReleaseRequest",
+          "item": "id=00000000-0000-4000-8000-000000000003",
+          "field": null,
+          "derived": [
+            "qualifiedId",
+            "repoName"
+          ]
+        },
+        {
+          "source": "qits-projects-service#getProjectReleaseRequest",
+          "item": "id=00000000-0000-4000-8000-000000000003",
+          "field": null,
+          "derived": [
+            "state",
+            "approvalRequired",
+            "approvalState"
+          ]
+        },
+        {
+          "source": "qits-projects-service#listProjects",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "name",
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestChanges",
+          "item": "mergedSha=bd6360a2c6b42a991c62e3418b7f6d4ac5d89f14",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestChanges",
+          "item": "mergedSha=bd6360a2c6b42a991c62e3418b7f6d4ac5d89f14",
+          "field": null,
+          "derived": [
+            "files"
+          ]
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "mergedSha=f0cf6685967e04b6c2ad0601891d126695e3c5ca",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "name=io.quarkus.platform:quarkus-bom",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "name=io.quarkus.platform:quarkus-bom",
+          "field": null,
+          "derived": [
+            "from",
+            "to"
+          ]
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "name=io.quarkus.platform:quarkus-bom",
+          "field": "name",
+          "derived": []
+        }
+      ]
+    },
+    {
+      "file": "src/app/routes/projects/[slug]/releases/requests/[requestId]/release-request.page.browser.spec.ts/dependency-changes-external-desktop-light.html",
+      "spec": "src/app/routes/projects/[slug]/releases/requests/[requestId]/release-request.page.browser.spec.ts",
+      "test": "ReleaseRequestPage (screenshots) > shows an external dependency a bump moved with its two versions",
+      "name": "dependency-changes-external",
+      "kind": "DATA",
+      "viewport": "DESKTOP",
+      "colorScheme": "LIGHT",
+      "colorSchemeReason": null,
+      "route": "projects/:slug/releases/requests/:requestId",
+      "records": [
+        {
+          "provider": "qits-projects-service",
+          "state": "a project exists",
+          "operationId": "listProjects"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a project with 3 repositories",
+          "operationId": "listProjectRepositories"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a project with no release requests",
+          "operationId": "listProjectReleaseRequests"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a release request awaiting approval",
+          "operationId": "getReleaseRequest"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a release request awaiting approval",
+          "operationId": "getReleaseRequestApprovalEligibility"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a release request awaiting approval",
+          "operationId": "listCommitBuilds"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a release request awaiting approval",
+          "operationId": "listReleaseRequestChanges"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a release request awaiting approval",
+          "operationId": "listReleaseRequestCommits"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a release request whose fold carries a dependency bump",
+          "operationId": "listReleaseRequestDependencyChanges"
+        },
+        {
+          "provider": "qits-workspaces-service",
+          "state": "a work item with no workspaces",
+          "operationId": "listAgents"
+        }
+      ],
+      "triggers": [
+        "follow-breadcrumb:home",
+        "leave-release-request:list",
+        "open-project-desk:open",
+        "open-project-settings:open",
+        "open-sidebar-releases-page:agents",
+        "open-sidebar-releases-page:ci",
+        "open-sidebar-releases-page:requests",
+        "open-sidebar-section:components",
+        "open-sidebar-section:deployments",
+        "open-sidebar-section:events",
+        "open-sidebar-section:observability",
+        "open-sidebar-section:releases",
+        "open-sidebar-section:work"
+      ],
+      "dataMarks": [
+        {
+          "source": "qits-projects-service#getProjectReleaseRequest",
+          "item": "id=00000000-0000-4000-8000-000000000003",
+          "field": null,
+          "derived": [
+            "items",
+            "sources"
+          ]
+        },
+        {
+          "source": "qits-projects-service#getProjectReleaseRequest",
+          "item": "id=00000000-0000-4000-8000-000000000003",
+          "field": null,
+          "derived": [
+            "pipeline",
+            "automations",
+            "id"
+          ]
+        },
+        {
+          "source": "qits-projects-service#getProjectReleaseRequest",
+          "item": "id=00000000-0000-4000-8000-000000000003",
+          "field": null,
+          "derived": [
+            "priority"
+          ]
+        },
+        {
+          "source": "qits-projects-service#getProjectReleaseRequest",
+          "item": "id=00000000-0000-4000-8000-000000000003",
+          "field": null,
+          "derived": [
+            "qualifiedId",
+            "repoName"
+          ]
+        },
+        {
+          "source": "qits-projects-service#getProjectReleaseRequest",
+          "item": "id=00000000-0000-4000-8000-000000000003",
+          "field": null,
+          "derived": [
+            "state",
+            "approvalRequired",
+            "approvalState"
+          ]
+        },
+        {
+          "source": "qits-projects-service#listProjects",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "name",
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestChanges",
+          "item": "mergedSha=bd6360a2c6b42a991c62e3418b7f6d4ac5d89f14",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestChanges",
+          "item": "mergedSha=bd6360a2c6b42a991c62e3418b7f6d4ac5d89f14",
+          "field": null,
+          "derived": [
+            "files"
+          ]
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "mergedSha=f0cf6685967e04b6c2ad0601891d126695e3c5ca",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "name=io.quarkus.platform:quarkus-bom",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "name=io.quarkus.platform:quarkus-bom",
+          "field": null,
+          "derived": [
+            "from",
+            "to"
+          ]
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "name=io.quarkus.platform:quarkus-bom",
+          "field": "name",
+          "derived": []
+        }
+      ]
+    },
+    {
+      "file": "src/app/routes/projects/[slug]/releases/requests/[requestId]/release-request.page.browser.spec.ts/dependency-changes-external-phone-dark.html",
+      "spec": "src/app/routes/projects/[slug]/releases/requests/[requestId]/release-request.page.browser.spec.ts",
+      "test": "ReleaseRequestPage (screenshots) > shows an external dependency a bump moved with its two versions",
+      "name": "dependency-changes-external",
+      "kind": "DATA",
+      "viewport": "PHONE",
+      "colorScheme": "DARK",
+      "colorSchemeReason": null,
+      "route": "projects/:slug/releases/requests/:requestId",
+      "records": [
+        {
+          "provider": "qits-projects-service",
+          "state": "a project exists",
+          "operationId": "listProjects"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a project with 3 repositories",
+          "operationId": "listProjectRepositories"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a project with no release requests",
+          "operationId": "listProjectReleaseRequests"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a release request awaiting approval",
+          "operationId": "getReleaseRequest"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a release request awaiting approval",
+          "operationId": "getReleaseRequestApprovalEligibility"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a release request awaiting approval",
+          "operationId": "listCommitBuilds"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a release request awaiting approval",
+          "operationId": "listReleaseRequestChanges"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a release request awaiting approval",
+          "operationId": "listReleaseRequestCommits"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a release request whose fold carries a dependency bump",
+          "operationId": "listReleaseRequestDependencyChanges"
+        },
+        {
+          "provider": "qits-workspaces-service",
+          "state": "a work item with no workspaces",
+          "operationId": "listAgents"
+        }
+      ],
+      "triggers": [
+        "leave-release-request:list",
+        "open-project-desk:open"
+      ],
+      "dataMarks": [
+        {
+          "source": "qits-projects-service#getProjectReleaseRequest",
+          "item": "id=00000000-0000-4000-8000-000000000003",
+          "field": null,
+          "derived": [
+            "items",
+            "sources"
+          ]
+        },
+        {
+          "source": "qits-projects-service#getProjectReleaseRequest",
+          "item": "id=00000000-0000-4000-8000-000000000003",
+          "field": null,
+          "derived": [
+            "pipeline",
+            "automations",
+            "id"
+          ]
+        },
+        {
+          "source": "qits-projects-service#getProjectReleaseRequest",
+          "item": "id=00000000-0000-4000-8000-000000000003",
+          "field": null,
+          "derived": [
+            "priority"
+          ]
+        },
+        {
+          "source": "qits-projects-service#getProjectReleaseRequest",
+          "item": "id=00000000-0000-4000-8000-000000000003",
+          "field": null,
+          "derived": [
+            "qualifiedId",
+            "repoName"
+          ]
+        },
+        {
+          "source": "qits-projects-service#getProjectReleaseRequest",
+          "item": "id=00000000-0000-4000-8000-000000000003",
+          "field": null,
+          "derived": [
+            "state",
+            "approvalRequired",
+            "approvalState"
+          ]
+        },
+        {
+          "source": "qits-projects-service#listProjects",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "name",
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestChanges",
+          "item": "mergedSha=bd6360a2c6b42a991c62e3418b7f6d4ac5d89f14",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestChanges",
+          "item": "mergedSha=bd6360a2c6b42a991c62e3418b7f6d4ac5d89f14",
+          "field": null,
+          "derived": [
+            "files"
+          ]
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "mergedSha=f0cf6685967e04b6c2ad0601891d126695e3c5ca",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "name=io.quarkus.platform:quarkus-bom",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "name=io.quarkus.platform:quarkus-bom",
+          "field": null,
+          "derived": [
+            "from",
+            "to"
+          ]
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "name=io.quarkus.platform:quarkus-bom",
+          "field": "name",
+          "derived": []
+        }
+      ]
+    },
+    {
+      "file": "src/app/routes/projects/[slug]/releases/requests/[requestId]/release-request.page.browser.spec.ts/dependency-changes-external-phone-light.html",
+      "spec": "src/app/routes/projects/[slug]/releases/requests/[requestId]/release-request.page.browser.spec.ts",
+      "test": "ReleaseRequestPage (screenshots) > shows an external dependency a bump moved with its two versions",
+      "name": "dependency-changes-external",
+      "kind": "DATA",
+      "viewport": "PHONE",
+      "colorScheme": "LIGHT",
+      "colorSchemeReason": null,
+      "route": "projects/:slug/releases/requests/:requestId",
+      "records": [
+        {
+          "provider": "qits-projects-service",
+          "state": "a project exists",
+          "operationId": "listProjects"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a project with 3 repositories",
+          "operationId": "listProjectRepositories"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a project with no release requests",
+          "operationId": "listProjectReleaseRequests"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a release request awaiting approval",
+          "operationId": "getReleaseRequest"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a release request awaiting approval",
+          "operationId": "getReleaseRequestApprovalEligibility"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a release request awaiting approval",
+          "operationId": "listCommitBuilds"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a release request awaiting approval",
+          "operationId": "listReleaseRequestChanges"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a release request awaiting approval",
+          "operationId": "listReleaseRequestCommits"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a release request whose fold carries a dependency bump",
+          "operationId": "listReleaseRequestDependencyChanges"
+        },
+        {
+          "provider": "qits-workspaces-service",
+          "state": "a work item with no workspaces",
+          "operationId": "listAgents"
+        }
+      ],
+      "triggers": [
+        "leave-release-request:list",
+        "open-project-desk:open"
+      ],
+      "dataMarks": [
+        {
+          "source": "qits-projects-service#getProjectReleaseRequest",
+          "item": "id=00000000-0000-4000-8000-000000000003",
+          "field": null,
+          "derived": [
+            "items",
+            "sources"
+          ]
+        },
+        {
+          "source": "qits-projects-service#getProjectReleaseRequest",
+          "item": "id=00000000-0000-4000-8000-000000000003",
+          "field": null,
+          "derived": [
+            "pipeline",
+            "automations",
+            "id"
+          ]
+        },
+        {
+          "source": "qits-projects-service#getProjectReleaseRequest",
+          "item": "id=00000000-0000-4000-8000-000000000003",
+          "field": null,
+          "derived": [
+            "priority"
+          ]
+        },
+        {
+          "source": "qits-projects-service#getProjectReleaseRequest",
+          "item": "id=00000000-0000-4000-8000-000000000003",
+          "field": null,
+          "derived": [
+            "qualifiedId",
+            "repoName"
+          ]
+        },
+        {
+          "source": "qits-projects-service#getProjectReleaseRequest",
+          "item": "id=00000000-0000-4000-8000-000000000003",
+          "field": null,
+          "derived": [
+            "state",
+            "approvalRequired",
+            "approvalState"
+          ]
+        },
+        {
+          "source": "qits-projects-service#listProjects",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "name",
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestChanges",
+          "item": "mergedSha=bd6360a2c6b42a991c62e3418b7f6d4ac5d89f14",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestChanges",
+          "item": "mergedSha=bd6360a2c6b42a991c62e3418b7f6d4ac5d89f14",
+          "field": null,
+          "derived": [
+            "files"
+          ]
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "mergedSha=f0cf6685967e04b6c2ad0601891d126695e3c5ca",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "name=io.quarkus.platform:quarkus-bom",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "name=io.quarkus.platform:quarkus-bom",
+          "field": null,
+          "derived": [
+            "from",
+            "to"
+          ]
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "name=io.quarkus.platform:quarkus-bom",
+          "field": "name",
+          "derived": []
+        }
+      ]
+    },
+    {
+      "file": "src/app/routes/projects/[slug]/releases/requests/[requestId]/release-request.page.browser.spec.ts/dependency-changes-external-tablet-dark.html",
+      "spec": "src/app/routes/projects/[slug]/releases/requests/[requestId]/release-request.page.browser.spec.ts",
+      "test": "ReleaseRequestPage (screenshots) > shows an external dependency a bump moved with its two versions",
+      "name": "dependency-changes-external",
+      "kind": "DATA",
+      "viewport": "TABLET",
+      "colorScheme": "DARK",
+      "colorSchemeReason": null,
+      "route": "projects/:slug/releases/requests/:requestId",
+      "records": [
+        {
+          "provider": "qits-projects-service",
+          "state": "a project exists",
+          "operationId": "listProjects"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a project with 3 repositories",
+          "operationId": "listProjectRepositories"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a project with no release requests",
+          "operationId": "listProjectReleaseRequests"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a release request awaiting approval",
+          "operationId": "getReleaseRequest"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a release request awaiting approval",
+          "operationId": "getReleaseRequestApprovalEligibility"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a release request awaiting approval",
+          "operationId": "listCommitBuilds"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a release request awaiting approval",
+          "operationId": "listReleaseRequestChanges"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a release request awaiting approval",
+          "operationId": "listReleaseRequestCommits"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a release request whose fold carries a dependency bump",
+          "operationId": "listReleaseRequestDependencyChanges"
+        },
+        {
+          "provider": "qits-workspaces-service",
+          "state": "a work item with no workspaces",
+          "operationId": "listAgents"
+        }
+      ],
+      "triggers": [
+        "follow-breadcrumb:home",
+        "leave-release-request:list",
+        "open-project-desk:open",
+        "open-project-settings:open",
+        "open-sidebar-releases-page:agents",
+        "open-sidebar-releases-page:ci",
+        "open-sidebar-releases-page:requests",
+        "open-sidebar-section:components",
+        "open-sidebar-section:deployments",
+        "open-sidebar-section:events",
+        "open-sidebar-section:observability",
+        "open-sidebar-section:releases",
+        "open-sidebar-section:work"
+      ],
+      "dataMarks": [
+        {
+          "source": "qits-projects-service#getProjectReleaseRequest",
+          "item": "id=00000000-0000-4000-8000-000000000003",
+          "field": null,
+          "derived": [
+            "items",
+            "sources"
+          ]
+        },
+        {
+          "source": "qits-projects-service#getProjectReleaseRequest",
+          "item": "id=00000000-0000-4000-8000-000000000003",
+          "field": null,
+          "derived": [
+            "pipeline",
+            "automations",
+            "id"
+          ]
+        },
+        {
+          "source": "qits-projects-service#getProjectReleaseRequest",
+          "item": "id=00000000-0000-4000-8000-000000000003",
+          "field": null,
+          "derived": [
+            "priority"
+          ]
+        },
+        {
+          "source": "qits-projects-service#getProjectReleaseRequest",
+          "item": "id=00000000-0000-4000-8000-000000000003",
+          "field": null,
+          "derived": [
+            "qualifiedId",
+            "repoName"
+          ]
+        },
+        {
+          "source": "qits-projects-service#getProjectReleaseRequest",
+          "item": "id=00000000-0000-4000-8000-000000000003",
+          "field": null,
+          "derived": [
+            "state",
+            "approvalRequired",
+            "approvalState"
+          ]
+        },
+        {
+          "source": "qits-projects-service#listProjects",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "name",
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestChanges",
+          "item": "mergedSha=bd6360a2c6b42a991c62e3418b7f6d4ac5d89f14",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestChanges",
+          "item": "mergedSha=bd6360a2c6b42a991c62e3418b7f6d4ac5d89f14",
+          "field": null,
+          "derived": [
+            "files"
+          ]
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "mergedSha=f0cf6685967e04b6c2ad0601891d126695e3c5ca",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "name=io.quarkus.platform:quarkus-bom",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "name=io.quarkus.platform:quarkus-bom",
+          "field": null,
+          "derived": [
+            "from",
+            "to"
+          ]
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "name=io.quarkus.platform:quarkus-bom",
+          "field": "name",
+          "derived": []
+        }
+      ]
+    },
+    {
+      "file": "src/app/routes/projects/[slug]/releases/requests/[requestId]/release-request.page.browser.spec.ts/dependency-changes-external-tablet-light.html",
+      "spec": "src/app/routes/projects/[slug]/releases/requests/[requestId]/release-request.page.browser.spec.ts",
+      "test": "ReleaseRequestPage (screenshots) > shows an external dependency a bump moved with its two versions",
+      "name": "dependency-changes-external",
+      "kind": "DATA",
+      "viewport": "TABLET",
+      "colorScheme": "LIGHT",
+      "colorSchemeReason": null,
+      "route": "projects/:slug/releases/requests/:requestId",
+      "records": [
+        {
+          "provider": "qits-projects-service",
+          "state": "a project exists",
+          "operationId": "listProjects"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a project with 3 repositories",
+          "operationId": "listProjectRepositories"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a project with no release requests",
+          "operationId": "listProjectReleaseRequests"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a release request awaiting approval",
+          "operationId": "getReleaseRequest"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a release request awaiting approval",
+          "operationId": "getReleaseRequestApprovalEligibility"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a release request awaiting approval",
+          "operationId": "listCommitBuilds"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a release request awaiting approval",
+          "operationId": "listReleaseRequestChanges"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a release request awaiting approval",
+          "operationId": "listReleaseRequestCommits"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a release request whose fold carries a dependency bump",
+          "operationId": "listReleaseRequestDependencyChanges"
+        },
+        {
+          "provider": "qits-workspaces-service",
+          "state": "a work item with no workspaces",
+          "operationId": "listAgents"
+        }
+      ],
+      "triggers": [
+        "follow-breadcrumb:home",
+        "leave-release-request:list",
+        "open-project-desk:open",
+        "open-project-settings:open",
+        "open-sidebar-releases-page:agents",
+        "open-sidebar-releases-page:ci",
+        "open-sidebar-releases-page:requests",
+        "open-sidebar-section:components",
+        "open-sidebar-section:deployments",
+        "open-sidebar-section:events",
+        "open-sidebar-section:observability",
+        "open-sidebar-section:releases",
+        "open-sidebar-section:work"
+      ],
+      "dataMarks": [
+        {
+          "source": "qits-projects-service#getProjectReleaseRequest",
+          "item": "id=00000000-0000-4000-8000-000000000003",
+          "field": null,
+          "derived": [
+            "items",
+            "sources"
+          ]
+        },
+        {
+          "source": "qits-projects-service#getProjectReleaseRequest",
+          "item": "id=00000000-0000-4000-8000-000000000003",
+          "field": null,
+          "derived": [
+            "pipeline",
+            "automations",
+            "id"
+          ]
+        },
+        {
+          "source": "qits-projects-service#getProjectReleaseRequest",
+          "item": "id=00000000-0000-4000-8000-000000000003",
+          "field": null,
+          "derived": [
+            "priority"
+          ]
+        },
+        {
+          "source": "qits-projects-service#getProjectReleaseRequest",
+          "item": "id=00000000-0000-4000-8000-000000000003",
+          "field": null,
+          "derived": [
+            "qualifiedId",
+            "repoName"
+          ]
+        },
+        {
+          "source": "qits-projects-service#getProjectReleaseRequest",
+          "item": "id=00000000-0000-4000-8000-000000000003",
+          "field": null,
+          "derived": [
+            "state",
+            "approvalRequired",
+            "approvalState"
+          ]
+        },
+        {
+          "source": "qits-projects-service#listProjects",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "name",
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestChanges",
+          "item": "mergedSha=bd6360a2c6b42a991c62e3418b7f6d4ac5d89f14",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestChanges",
+          "item": "mergedSha=bd6360a2c6b42a991c62e3418b7f6d4ac5d89f14",
+          "field": null,
+          "derived": [
+            "files"
+          ]
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "mergedSha=f0cf6685967e04b6c2ad0601891d126695e3c5ca",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "name=io.quarkus.platform:quarkus-bom",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "name=io.quarkus.platform:quarkus-bom",
+          "field": null,
+          "derived": [
+            "from",
+            "to"
+          ]
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "name=io.quarkus.platform:quarkus-bom",
+          "field": "name",
+          "derived": []
+        }
+      ]
+    },
+    {
+      "file": "src/app/routes/projects/[slug]/releases/requests/[requestId]/release-request.page.browser.spec.ts/dependency-changes-phone-dark.html",
+      "spec": "src/app/routes/projects/[slug]/releases/requests/[requestId]/release-request.page.browser.spec.ts",
+      "test": "ReleaseRequestPage (screenshots) > shows the dependencies a bump moved in a manifest, with their releases and tickets",
+      "name": "dependency-changes",
+      "kind": "DATA",
+      "viewport": "PHONE",
+      "colorScheme": "DARK",
+      "colorSchemeReason": null,
+      "route": "projects/:slug/releases/requests/:requestId",
+      "records": [
+        {
+          "provider": "qits-projects-service",
+          "state": "a project exists",
+          "operationId": "listProjects"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a project with 3 repositories",
+          "operationId": "listProjectRepositories"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a project with no release requests",
+          "operationId": "listProjectReleaseRequests"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a release request awaiting approval",
+          "operationId": "getReleaseRequest"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a release request awaiting approval",
+          "operationId": "getReleaseRequestApprovalEligibility"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a release request awaiting approval",
+          "operationId": "listCommitBuilds"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a release request awaiting approval",
+          "operationId": "listReleaseRequestChanges"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a release request awaiting approval",
+          "operationId": "listReleaseRequestCommits"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a release request whose fold carries a dependency bump",
+          "operationId": "listReleaseRequestDependencyChanges"
+        },
+        {
+          "provider": "qits-workspaces-service",
+          "state": "a work item with no workspaces",
+          "operationId": "listAgents"
+        }
+      ],
+      "triggers": [
+        "leave-release-request:list",
+        "open-dependency-release-request:request",
+        "open-dependency-ticket:ticket",
+        "open-project-desk:open"
+      ],
+      "dataMarks": [
+        {
+          "source": "qits-projects-service#getProjectReleaseRequest",
+          "item": "id=00000000-0000-4000-8000-000000000003",
+          "field": null,
+          "derived": [
+            "items",
+            "sources"
+          ]
+        },
+        {
+          "source": "qits-projects-service#getProjectReleaseRequest",
+          "item": "id=00000000-0000-4000-8000-000000000003",
+          "field": null,
+          "derived": [
+            "pipeline",
+            "automations",
+            "id"
+          ]
+        },
+        {
+          "source": "qits-projects-service#getProjectReleaseRequest",
+          "item": "id=00000000-0000-4000-8000-000000000003",
+          "field": null,
+          "derived": [
+            "priority"
+          ]
+        },
+        {
+          "source": "qits-projects-service#getProjectReleaseRequest",
+          "item": "id=00000000-0000-4000-8000-000000000003",
+          "field": null,
+          "derived": [
+            "qualifiedId",
+            "repoName"
+          ]
+        },
+        {
+          "source": "qits-projects-service#getProjectReleaseRequest",
+          "item": "id=00000000-0000-4000-8000-000000000003",
+          "field": null,
+          "derived": [
+            "state",
+            "approvalRequired",
+            "approvalState"
+          ]
+        },
+        {
+          "source": "qits-projects-service#listProjects",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "name",
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestChanges",
+          "item": "mergedSha=bd6360a2c6b42a991c62e3418b7f6d4ac5d89f14",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestChanges",
+          "item": "mergedSha=bd6360a2c6b42a991c62e3418b7f6d4ac5d89f14",
+          "field": null,
+          "derived": [
+            "files"
+          ]
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "mergedSha=f0cf6685967e04b6c2ad0601891d126695e3c5ca",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "name=eu.wohlben.qits:contract-javalib",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "name=eu.wohlben.qits:contract-javalib",
+          "field": null,
+          "derived": [
+            "from",
+            "to"
+          ]
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "name=eu.wohlben.qits:contract-javalib",
+          "field": "name",
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "name=eu.wohlben.qits:contract-javalib",
+          "field": "upstreamRepository",
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "qualifiedId=contract-00000001-1",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "qualifiedId=contract-00000001-1",
+          "field": null,
+          "derived": [
+            "qualifiedId",
+            "projectSlug"
+          ]
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "qualifiedId=contract-00000001-1",
+          "field": "title",
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "qualifiedId=retired-7",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "qualifiedId=retired-7",
+          "field": null,
+          "derived": [
+            "qualifiedId",
+            "projectSlug"
+          ]
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "version=2026.101.93000",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "version=2026.101.93000",
+          "field": null,
+          "derived": [
+            "releaseRequestQualifiedId",
+            "releaseRequestProjectSlug"
+          ]
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "version=2026.101.93000",
+          "field": "version",
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "version=2026.101.95000",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "version=2026.101.95000",
+          "field": null,
+          "derived": [
+            "releaseRequestQualifiedId",
+            "releaseRequestProjectSlug"
+          ]
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "version=2026.101.95000",
+          "field": "version",
+          "derived": []
+        }
+      ]
+    },
+    {
+      "file": "src/app/routes/projects/[slug]/releases/requests/[requestId]/release-request.page.browser.spec.ts/dependency-changes-phone-light.html",
+      "spec": "src/app/routes/projects/[slug]/releases/requests/[requestId]/release-request.page.browser.spec.ts",
+      "test": "ReleaseRequestPage (screenshots) > shows the dependencies a bump moved in a manifest, with their releases and tickets",
+      "name": "dependency-changes",
+      "kind": "DATA",
+      "viewport": "PHONE",
+      "colorScheme": "LIGHT",
+      "colorSchemeReason": null,
+      "route": "projects/:slug/releases/requests/:requestId",
+      "records": [
+        {
+          "provider": "qits-projects-service",
+          "state": "a project exists",
+          "operationId": "listProjects"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a project with 3 repositories",
+          "operationId": "listProjectRepositories"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a project with no release requests",
+          "operationId": "listProjectReleaseRequests"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a release request awaiting approval",
+          "operationId": "getReleaseRequest"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a release request awaiting approval",
+          "operationId": "getReleaseRequestApprovalEligibility"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a release request awaiting approval",
+          "operationId": "listCommitBuilds"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a release request awaiting approval",
+          "operationId": "listReleaseRequestChanges"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a release request awaiting approval",
+          "operationId": "listReleaseRequestCommits"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a release request whose fold carries a dependency bump",
+          "operationId": "listReleaseRequestDependencyChanges"
+        },
+        {
+          "provider": "qits-workspaces-service",
+          "state": "a work item with no workspaces",
+          "operationId": "listAgents"
+        }
+      ],
+      "triggers": [
+        "leave-release-request:list",
+        "open-dependency-release-request:request",
+        "open-dependency-ticket:ticket",
+        "open-project-desk:open"
+      ],
+      "dataMarks": [
+        {
+          "source": "qits-projects-service#getProjectReleaseRequest",
+          "item": "id=00000000-0000-4000-8000-000000000003",
+          "field": null,
+          "derived": [
+            "items",
+            "sources"
+          ]
+        },
+        {
+          "source": "qits-projects-service#getProjectReleaseRequest",
+          "item": "id=00000000-0000-4000-8000-000000000003",
+          "field": null,
+          "derived": [
+            "pipeline",
+            "automations",
+            "id"
+          ]
+        },
+        {
+          "source": "qits-projects-service#getProjectReleaseRequest",
+          "item": "id=00000000-0000-4000-8000-000000000003",
+          "field": null,
+          "derived": [
+            "priority"
+          ]
+        },
+        {
+          "source": "qits-projects-service#getProjectReleaseRequest",
+          "item": "id=00000000-0000-4000-8000-000000000003",
+          "field": null,
+          "derived": [
+            "qualifiedId",
+            "repoName"
+          ]
+        },
+        {
+          "source": "qits-projects-service#getProjectReleaseRequest",
+          "item": "id=00000000-0000-4000-8000-000000000003",
+          "field": null,
+          "derived": [
+            "state",
+            "approvalRequired",
+            "approvalState"
+          ]
+        },
+        {
+          "source": "qits-projects-service#listProjects",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "name",
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestChanges",
+          "item": "mergedSha=bd6360a2c6b42a991c62e3418b7f6d4ac5d89f14",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestChanges",
+          "item": "mergedSha=bd6360a2c6b42a991c62e3418b7f6d4ac5d89f14",
+          "field": null,
+          "derived": [
+            "files"
+          ]
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "mergedSha=f0cf6685967e04b6c2ad0601891d126695e3c5ca",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "name=eu.wohlben.qits:contract-javalib",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "name=eu.wohlben.qits:contract-javalib",
+          "field": null,
+          "derived": [
+            "from",
+            "to"
+          ]
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "name=eu.wohlben.qits:contract-javalib",
+          "field": "name",
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "name=eu.wohlben.qits:contract-javalib",
+          "field": "upstreamRepository",
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "qualifiedId=contract-00000001-1",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "qualifiedId=contract-00000001-1",
+          "field": null,
+          "derived": [
+            "qualifiedId",
+            "projectSlug"
+          ]
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "qualifiedId=contract-00000001-1",
+          "field": "title",
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "qualifiedId=retired-7",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "qualifiedId=retired-7",
+          "field": null,
+          "derived": [
+            "qualifiedId",
+            "projectSlug"
+          ]
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "version=2026.101.93000",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "version=2026.101.93000",
+          "field": null,
+          "derived": [
+            "releaseRequestQualifiedId",
+            "releaseRequestProjectSlug"
+          ]
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "version=2026.101.93000",
+          "field": "version",
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "version=2026.101.95000",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "version=2026.101.95000",
+          "field": null,
+          "derived": [
+            "releaseRequestQualifiedId",
+            "releaseRequestProjectSlug"
+          ]
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "version=2026.101.95000",
+          "field": "version",
+          "derived": []
+        }
+      ]
+    },
+    {
+      "file": "src/app/routes/projects/[slug]/releases/requests/[requestId]/release-request.page.browser.spec.ts/dependency-changes-tablet-dark.html",
+      "spec": "src/app/routes/projects/[slug]/releases/requests/[requestId]/release-request.page.browser.spec.ts",
+      "test": "ReleaseRequestPage (screenshots) > shows the dependencies a bump moved in a manifest, with their releases and tickets",
+      "name": "dependency-changes",
+      "kind": "DATA",
+      "viewport": "TABLET",
+      "colorScheme": "DARK",
+      "colorSchemeReason": null,
+      "route": "projects/:slug/releases/requests/:requestId",
+      "records": [
+        {
+          "provider": "qits-projects-service",
+          "state": "a project exists",
+          "operationId": "listProjects"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a project with 3 repositories",
+          "operationId": "listProjectRepositories"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a project with no release requests",
+          "operationId": "listProjectReleaseRequests"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a release request awaiting approval",
+          "operationId": "getReleaseRequest"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a release request awaiting approval",
+          "operationId": "getReleaseRequestApprovalEligibility"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a release request awaiting approval",
+          "operationId": "listCommitBuilds"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a release request awaiting approval",
+          "operationId": "listReleaseRequestChanges"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a release request awaiting approval",
+          "operationId": "listReleaseRequestCommits"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a release request whose fold carries a dependency bump",
+          "operationId": "listReleaseRequestDependencyChanges"
+        },
+        {
+          "provider": "qits-workspaces-service",
+          "state": "a work item with no workspaces",
+          "operationId": "listAgents"
+        }
+      ],
+      "triggers": [
+        "follow-breadcrumb:home",
+        "leave-release-request:list",
+        "open-dependency-release-request:request",
+        "open-dependency-ticket:ticket",
+        "open-project-desk:open",
+        "open-project-settings:open",
+        "open-sidebar-releases-page:agents",
+        "open-sidebar-releases-page:ci",
+        "open-sidebar-releases-page:requests",
+        "open-sidebar-section:components",
+        "open-sidebar-section:deployments",
+        "open-sidebar-section:events",
+        "open-sidebar-section:observability",
+        "open-sidebar-section:releases",
+        "open-sidebar-section:work"
+      ],
+      "dataMarks": [
+        {
+          "source": "qits-projects-service#getProjectReleaseRequest",
+          "item": "id=00000000-0000-4000-8000-000000000003",
+          "field": null,
+          "derived": [
+            "items",
+            "sources"
+          ]
+        },
+        {
+          "source": "qits-projects-service#getProjectReleaseRequest",
+          "item": "id=00000000-0000-4000-8000-000000000003",
+          "field": null,
+          "derived": [
+            "pipeline",
+            "automations",
+            "id"
+          ]
+        },
+        {
+          "source": "qits-projects-service#getProjectReleaseRequest",
+          "item": "id=00000000-0000-4000-8000-000000000003",
+          "field": null,
+          "derived": [
+            "priority"
+          ]
+        },
+        {
+          "source": "qits-projects-service#getProjectReleaseRequest",
+          "item": "id=00000000-0000-4000-8000-000000000003",
+          "field": null,
+          "derived": [
+            "qualifiedId",
+            "repoName"
+          ]
+        },
+        {
+          "source": "qits-projects-service#getProjectReleaseRequest",
+          "item": "id=00000000-0000-4000-8000-000000000003",
+          "field": null,
+          "derived": [
+            "state",
+            "approvalRequired",
+            "approvalState"
+          ]
+        },
+        {
+          "source": "qits-projects-service#listProjects",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "name",
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestChanges",
+          "item": "mergedSha=bd6360a2c6b42a991c62e3418b7f6d4ac5d89f14",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestChanges",
+          "item": "mergedSha=bd6360a2c6b42a991c62e3418b7f6d4ac5d89f14",
+          "field": null,
+          "derived": [
+            "files"
+          ]
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "mergedSha=f0cf6685967e04b6c2ad0601891d126695e3c5ca",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "name=eu.wohlben.qits:contract-javalib",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "name=eu.wohlben.qits:contract-javalib",
+          "field": null,
+          "derived": [
+            "from",
+            "to"
+          ]
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "name=eu.wohlben.qits:contract-javalib",
+          "field": "name",
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "name=eu.wohlben.qits:contract-javalib",
+          "field": "upstreamRepository",
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "qualifiedId=contract-00000001-1",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "qualifiedId=contract-00000001-1",
+          "field": null,
+          "derived": [
+            "qualifiedId",
+            "projectSlug"
+          ]
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "qualifiedId=contract-00000001-1",
+          "field": "title",
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "qualifiedId=retired-7",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "qualifiedId=retired-7",
+          "field": null,
+          "derived": [
+            "qualifiedId",
+            "projectSlug"
+          ]
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "version=2026.101.93000",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "version=2026.101.93000",
+          "field": null,
+          "derived": [
+            "releaseRequestQualifiedId",
+            "releaseRequestProjectSlug"
+          ]
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "version=2026.101.93000",
+          "field": "version",
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "version=2026.101.95000",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "version=2026.101.95000",
+          "field": null,
+          "derived": [
+            "releaseRequestQualifiedId",
+            "releaseRequestProjectSlug"
+          ]
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "version=2026.101.95000",
+          "field": "version",
+          "derived": []
+        }
+      ]
+    },
+    {
+      "file": "src/app/routes/projects/[slug]/releases/requests/[requestId]/release-request.page.browser.spec.ts/dependency-changes-tablet-light.html",
+      "spec": "src/app/routes/projects/[slug]/releases/requests/[requestId]/release-request.page.browser.spec.ts",
+      "test": "ReleaseRequestPage (screenshots) > shows the dependencies a bump moved in a manifest, with their releases and tickets",
+      "name": "dependency-changes",
+      "kind": "DATA",
+      "viewport": "TABLET",
+      "colorScheme": "LIGHT",
+      "colorSchemeReason": null,
+      "route": "projects/:slug/releases/requests/:requestId",
+      "records": [
+        {
+          "provider": "qits-projects-service",
+          "state": "a project exists",
+          "operationId": "listProjects"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a project with 3 repositories",
+          "operationId": "listProjectRepositories"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a project with no release requests",
+          "operationId": "listProjectReleaseRequests"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a release request awaiting approval",
+          "operationId": "getReleaseRequest"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a release request awaiting approval",
+          "operationId": "getReleaseRequestApprovalEligibility"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a release request awaiting approval",
+          "operationId": "listCommitBuilds"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a release request awaiting approval",
+          "operationId": "listReleaseRequestChanges"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a release request awaiting approval",
+          "operationId": "listReleaseRequestCommits"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a release request whose fold carries a dependency bump",
+          "operationId": "listReleaseRequestDependencyChanges"
+        },
+        {
+          "provider": "qits-workspaces-service",
+          "state": "a work item with no workspaces",
+          "operationId": "listAgents"
+        }
+      ],
+      "triggers": [
+        "follow-breadcrumb:home",
+        "leave-release-request:list",
+        "open-dependency-release-request:request",
+        "open-dependency-ticket:ticket",
+        "open-project-desk:open",
+        "open-project-settings:open",
+        "open-sidebar-releases-page:agents",
+        "open-sidebar-releases-page:ci",
+        "open-sidebar-releases-page:requests",
+        "open-sidebar-section:components",
+        "open-sidebar-section:deployments",
+        "open-sidebar-section:events",
+        "open-sidebar-section:observability",
+        "open-sidebar-section:releases",
+        "open-sidebar-section:work"
+      ],
+      "dataMarks": [
+        {
+          "source": "qits-projects-service#getProjectReleaseRequest",
+          "item": "id=00000000-0000-4000-8000-000000000003",
+          "field": null,
+          "derived": [
+            "items",
+            "sources"
+          ]
+        },
+        {
+          "source": "qits-projects-service#getProjectReleaseRequest",
+          "item": "id=00000000-0000-4000-8000-000000000003",
+          "field": null,
+          "derived": [
+            "pipeline",
+            "automations",
+            "id"
+          ]
+        },
+        {
+          "source": "qits-projects-service#getProjectReleaseRequest",
+          "item": "id=00000000-0000-4000-8000-000000000003",
+          "field": null,
+          "derived": [
+            "priority"
+          ]
+        },
+        {
+          "source": "qits-projects-service#getProjectReleaseRequest",
+          "item": "id=00000000-0000-4000-8000-000000000003",
+          "field": null,
+          "derived": [
+            "qualifiedId",
+            "repoName"
+          ]
+        },
+        {
+          "source": "qits-projects-service#getProjectReleaseRequest",
+          "item": "id=00000000-0000-4000-8000-000000000003",
+          "field": null,
+          "derived": [
+            "state",
+            "approvalRequired",
+            "approvalState"
+          ]
+        },
+        {
+          "source": "qits-projects-service#listProjects",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "name",
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestChanges",
+          "item": "mergedSha=bd6360a2c6b42a991c62e3418b7f6d4ac5d89f14",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestChanges",
+          "item": "mergedSha=bd6360a2c6b42a991c62e3418b7f6d4ac5d89f14",
+          "field": null,
+          "derived": [
+            "files"
+          ]
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "mergedSha=f0cf6685967e04b6c2ad0601891d126695e3c5ca",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "name=eu.wohlben.qits:contract-javalib",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "name=eu.wohlben.qits:contract-javalib",
+          "field": null,
+          "derived": [
+            "from",
+            "to"
+          ]
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "name=eu.wohlben.qits:contract-javalib",
+          "field": "name",
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "name=eu.wohlben.qits:contract-javalib",
+          "field": "upstreamRepository",
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "qualifiedId=contract-00000001-1",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "qualifiedId=contract-00000001-1",
+          "field": null,
+          "derived": [
+            "qualifiedId",
+            "projectSlug"
+          ]
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "qualifiedId=contract-00000001-1",
+          "field": "title",
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "qualifiedId=retired-7",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "qualifiedId=retired-7",
+          "field": null,
+          "derived": [
+            "qualifiedId",
+            "projectSlug"
+          ]
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "version=2026.101.93000",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "version=2026.101.93000",
+          "field": null,
+          "derived": [
+            "releaseRequestQualifiedId",
+            "releaseRequestProjectSlug"
+          ]
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "version=2026.101.93000",
+          "field": "version",
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "version=2026.101.95000",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "version=2026.101.95000",
+          "field": null,
+          "derived": [
+            "releaseRequestQualifiedId",
+            "releaseRequestProjectSlug"
+          ]
+        },
+        {
+          "source": "qits-projects-service#listReleaseRequestDependencyChanges",
+          "item": "version=2026.101.95000",
+          "field": "version",
+          "derived": []
+        }
+      ]
+    },
+    {
       "file": "src/app/routes/projects/[slug]/releases/requests/[requestId]/release-request.page.browser.spec.ts/error-desktop-dark.html",
       "spec": "src/app/routes/projects/[slug]/releases/requests/[requestId]/release-request.page.browser.spec.ts",
       "test": "ReleaseRequestPage (screenshots) > marks the request as loading, then says it could not be read, with Retry",
@@ -426047,6 +428595,18 @@
       "src/app/routes/projects/[slug]/releases/requests/[requestId]/release-request.page.browser.spec.ts/conflicted-phone-light.html",
       "src/app/routes/projects/[slug]/releases/requests/[requestId]/release-request.page.browser.spec.ts/conflicted-tablet-dark.html",
       "src/app/routes/projects/[slug]/releases/requests/[requestId]/release-request.page.browser.spec.ts/conflicted-tablet-light.html",
+      "src/app/routes/projects/[slug]/releases/requests/[requestId]/release-request.page.browser.spec.ts/dependency-changes-desktop-dark.html",
+      "src/app/routes/projects/[slug]/releases/requests/[requestId]/release-request.page.browser.spec.ts/dependency-changes-desktop-light.html",
+      "src/app/routes/projects/[slug]/releases/requests/[requestId]/release-request.page.browser.spec.ts/dependency-changes-external-desktop-dark.html",
+      "src/app/routes/projects/[slug]/releases/requests/[requestId]/release-request.page.browser.spec.ts/dependency-changes-external-desktop-light.html",
+      "src/app/routes/projects/[slug]/releases/requests/[requestId]/release-request.page.browser.spec.ts/dependency-changes-external-phone-dark.html",
+      "src/app/routes/projects/[slug]/releases/requests/[requestId]/release-request.page.browser.spec.ts/dependency-changes-external-phone-light.html",
+      "src/app/routes/projects/[slug]/releases/requests/[requestId]/release-request.page.browser.spec.ts/dependency-changes-external-tablet-dark.html",
+      "src/app/routes/projects/[slug]/releases/requests/[requestId]/release-request.page.browser.spec.ts/dependency-changes-external-tablet-light.html",
+      "src/app/routes/projects/[slug]/releases/requests/[requestId]/release-request.page.browser.spec.ts/dependency-changes-phone-dark.html",
+      "src/app/routes/projects/[slug]/releases/requests/[requestId]/release-request.page.browser.spec.ts/dependency-changes-phone-light.html",
+      "src/app/routes/projects/[slug]/releases/requests/[requestId]/release-request.page.browser.spec.ts/dependency-changes-tablet-dark.html",
+      "src/app/routes/projects/[slug]/releases/requests/[requestId]/release-request.page.browser.spec.ts/dependency-changes-tablet-light.html",
       "src/app/routes/projects/[slug]/releases/requests/[requestId]/release-request.page.browser.spec.ts/error-desktop-dark.html",
       "src/app/routes/projects/[slug]/releases/requests/[requestId]/release-request.page.browser.spec.ts/error-desktop-light.html",
       "src/app/routes/projects/[slug]/releases/requests/[requestId]/release-request.page.browser.spec.ts/error-phone-dark.html",
@@ -429220,6 +431780,26 @@
         "global": true,
         "triggered": true,
         "file": "src/app/patterns/repositories/component-search/component-search.ts"
+      },
+      {
+        "route": null,
+        "interaction": "open-dependency-release-request",
+        "outcome": "request",
+        "kind": "exit",
+        "to": "projects/:slug/releases/requests/:requestId",
+        "global": true,
+        "triggered": true,
+        "file": "src/app/patterns/release-requests/release-dependency-changes/release-dependency-changes.ts"
+      },
+      {
+        "route": null,
+        "interaction": "open-dependency-ticket",
+        "outcome": "ticket",
+        "kind": "exit",
+        "to": "projects/:slug/work/detail/:id",
+        "global": true,
+        "triggered": true,
+        "file": "src/app/patterns/release-requests/release-dependency-changes/release-dependency-changes.ts"
       },
       {
         "route": null,
@@ -433049,6 +435629,24 @@
         "route": "projects/:slug/releases/requests/:requestId",
         "interaction": "leave-release-request",
         "outcome": "list",
+        "kind": "exit",
+        "freeze": null
+      },
+      {
+        "spec": "src/app/routes/projects/[slug]/releases/requests/[requestId]/release-request.page.browser.spec.ts",
+        "test": "ReleaseRequestPage (screenshots) > open-dependency-release-request request: an upstream release opens its request",
+        "route": "projects/:slug/releases/requests/:requestId",
+        "interaction": "open-dependency-release-request",
+        "outcome": "request",
+        "kind": "exit",
+        "freeze": null
+      },
+      {
+        "spec": "src/app/routes/projects/[slug]/releases/requests/[requestId]/release-request.page.browser.spec.ts",
+        "test": "ReleaseRequestPage (screenshots) > open-dependency-ticket ticket: a ticket an upstream release names opens its page",
+        "route": "projects/:slug/releases/requests/:requestId",
+        "interaction": "open-dependency-ticket",
+        "outcome": "ticket",
         "kind": "exit",
         "freeze": null
       },
