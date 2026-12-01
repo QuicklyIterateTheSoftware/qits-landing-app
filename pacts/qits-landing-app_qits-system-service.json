@@ -396,6 +396,130 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "edit-target",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "edit-target: patchTarget",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a target sized by its memory",
+          "params": {
+            "targetId": "00000000-0000-4000-8000-000000000001"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "slots": 2
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "path": {
+            "expression": "/system/api/targets/${targetId}",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/system/api/targets/00000000-0000-4000-8000-000000000001$"
+              }
+            ]
+          }
+        },
+        "method": "PATCH",
+        "path": "/system/api/targets/00000000-0000-4000-8000-000000000001"
+      },
+      "response": {
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-system-service",
+            "operationId": "patchTarget"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "edit-target",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "edit-target: patchTarget",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a target with a slots setting",
+          "params": {
+            "targetId": "00000000-0000-4000-8000-000000000001"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "slots": null
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "path": {
+            "expression": "/system/api/targets/${targetId}",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/system/api/targets/00000000-0000-4000-8000-000000000001$"
+              }
+            ]
+          }
+        },
+        "method": "PATCH",
+        "path": "/system/api/targets/00000000-0000-4000-8000-000000000001"
+      },
+      "response": {
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-system-service",
+            "operationId": "patchTarget"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "edit-target",
             "kind": "ui",
             "route": "system/targets"
           }
@@ -774,6 +898,378 @@
           }
         },
         "status": 201
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-system-service",
+            "operationId": "recalculateTargetSlots"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "recalculate-target-slots",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "recalculate-target-slots: recalculateTargetSlots",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a target sized by its memory",
+          "params": {
+            "targetId": "00000000-0000-4000-8000-000000000001"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "path": {
+            "expression": "/system/api/targets/${targetId}/slots/recalculate",
+            "type": "ProviderState"
+          }
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/system/api/targets/00000000-0000-4000-8000-000000000001/slots/recalculate$"
+              }
+            ]
+          }
+        },
+        "method": "POST",
+        "path": "/system/api/targets/00000000-0000-4000-8000-000000000001/slots/recalculate"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "connected": false,
+            "connectedSince": null,
+            "description": "the lab box",
+            "hostname": "lab-host",
+            "id": "00000000-0000-4000-8000-000000000001",
+            "kimiLoginCommand": null,
+            "lastHealthCheckAt": "2026-01-01T00:00:00Z",
+            "lastHealthCheckOk": true,
+            "lastSeenAt": "2026-01-01T00:00:00Z",
+            "login": {
+              "checkedAt": "2026-01-01T00:00:00Z",
+              "claude": "PRESENT",
+              "kimi": "ABSENT"
+            },
+            "loginCommand": null,
+            "maximums": {
+              "agent": null,
+              "ci": null,
+              "desk": null,
+              "workspace": null
+            },
+            "memory": {
+              "builderConcurrentBuilds": null,
+              "builderMemoryBytes": 8589934592,
+              "kernelOomKills": null,
+              "memoryAvailableBytes": null,
+              "memoryMaxBytes": null,
+              "memoryPressureFullAvg300": null,
+              "memoryTotalBytes": 34359738368,
+              "nodeMemoryReserveBytes": 2147483648,
+              "nodeMemoryReserveSource": "GLOBAL",
+              "nodeOomKills": null,
+              "reportedAt": null,
+              "swapFreeBytes": null,
+              "swapTotalBytes": null
+            },
+            "name": "lab",
+            "quarantineReason": null,
+            "quarantined": false,
+            "quarantinedAt": null,
+            "reservations": {
+              "agent": 0,
+              "ci": 1,
+              "desk": 0,
+              "workspace": 1
+            },
+            "runnerVersion": "2026.1023.1",
+            "slots": {
+              "byMemory": 3,
+              "reported": 6,
+              "setting": null,
+              "source": "MEMORY"
+            },
+            "slotsTotal": 3,
+            "used": {
+              "agent": 0,
+              "ci": 0,
+              "desk": 0,
+              "workspace": 0
+            }
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.connected": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.description": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.hostname": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.id": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              ]
+            },
+            "$.lastHealthCheckAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            },
+            "$.lastHealthCheckOk": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.lastSeenAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            },
+            "$.login.checkedAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            },
+            "$.login.claude": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.login.kimi": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.memory.builderMemoryBytes": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.memory.memoryTotalBytes": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.memory.nodeMemoryReserveBytes": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.memory.nodeMemoryReserveSource": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.name": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.quarantined": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.reservations.agent": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.reservations.ci": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.reservations.desk": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.reservations.workspace": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.runnerVersion": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.slots.byMemory": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.slots.reported": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.slots.source": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.slotsTotal": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.used.agent": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.used.ci": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.used.desk": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.used.workspace": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
       },
       "type": "Synchronous/HTTP"
     },
@@ -6096,6 +6592,12 @@
                 "workspace": 2
               },
               "runnerVersion": "frozen-token-1",
+              "slots": {
+                "byMemory": null,
+                "reported": 6,
+                "setting": null,
+                "source": "REPORTED"
+              },
               "slotsTotal": 6,
               "used": {
                 "agent": 0,
@@ -6290,6 +6792,22 @@
                 }
               ]
             },
+            "$[*].slots.reported": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].slots.source": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
             "$[*].slotsTotal": {
               "combine": "AND",
               "matchers": [
@@ -6427,6 +6945,12 @@
                 "workspace": 2
               },
               "runnerVersion": "2026.1023.1",
+              "slots": {
+                "byMemory": null,
+                "reported": 6,
+                "setting": null,
+                "source": "REPORTED"
+              },
               "slotsTotal": 6,
               "used": {
                 "agent": 0,
@@ -6612,6 +7136,22 @@
                 }
               ]
             },
+            "$[*].slots.reported": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].slots.source": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
             "$[*].slotsTotal": {
               "combine": "AND",
               "matchers": [
@@ -6749,6 +7289,12 @@
                 "workspace": 2
               },
               "runnerVersion": "2026.1023.1",
+              "slots": {
+                "byMemory": null,
+                "reported": 6,
+                "setting": null,
+                "source": "REPORTED"
+              },
               "slotsTotal": 6,
               "used": {
                 "agent": 0,
@@ -6951,6 +7497,22 @@
                 }
               ]
             },
+            "$[*].slots.reported": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].slots.source": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
             "$[*].slotsTotal": {
               "combine": "AND",
               "matchers": [
@@ -7088,6 +7650,12 @@
                 "workspace": 2
               },
               "runnerVersion": "2026.1023.1",
+              "slots": {
+                "byMemory": null,
+                "reported": 6,
+                "setting": null,
+                "source": "REPORTED"
+              },
               "slotsTotal": 6,
               "used": {
                 "agent": 0,
@@ -7266,6 +7834,22 @@
               ]
             },
             "$[*].runnerVersion": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].slots.reported": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].slots.source": {
               "combine": "AND",
               "matchers": [
                 {
