@@ -396,7 +396,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "edit-target",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "system/targets"
           }
         }
       },
@@ -911,7 +912,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "recalculate-target-slots",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "system/targets"
           }
         }
       },
