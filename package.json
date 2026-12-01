@@ -58,7 +58,7 @@
     "@qits/ci-golden-masters": "2026.1119.60052",
     "@qits/deployments-golden-masters": "2026.1128.140256",
     "@qits/edge-golden-masters": "2026.1115.212737",
-    "@qits/events-golden-masters": "2026.1126.183653",
+    "@qits/events-golden-masters": "2026.1201.102620",
     "@qits/githost-golden-masters": "2026.1109.41303",
     "@qits/idp-golden-masters": "2026.1127.193523",
     "@qits/maintenance-golden-masters": "2026.1126.192119",
