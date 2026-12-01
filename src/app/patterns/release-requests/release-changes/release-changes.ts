@@ -6,6 +6,7 @@ import {
   inject,
   Injector,
   input,
+  signal,
   untracked,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -24,10 +25,12 @@ import type {
   ChangedFile,
   FileDiff,
   ReleaseChanges,
+  ReleaseDependencyChanges,
   SubmoduleChanges,
 } from '$core/release-requests/changes.consumes';
 import {
   RELEASE_CHANGES,
+  RELEASE_DEPENDENCY_CHANGES,
   RELEASE_FILE_DIFF,
   SUBMODULE_CHANGES,
   SUBMODULE_FILE_DIFF,
@@ -43,11 +46,14 @@ import {
   changesLede,
   gitlinkOf,
   hoistedFile,
+  isManifestPath,
+  manifestDependencies,
 } from '$core/release-requests/release-changes';
 import { imageReads, isImagePath, type ImageChange } from '$core/githost/raw-image';
 import { RawImages } from '$core/githost/raw-images';
 import { loadState } from '$core/resources/load-state';
 import { ResourceFamily } from '$core/resources/resource-family';
+import { ReleaseDependencyChangesView } from '$patterns/release-requests/release-dependency-changes/release-dependency-changes';
 import { ChangeList, type ChangeEntry } from '$ui/components/change-list/change-list';
 import { DiffViewer } from '$ui/components/diff-viewer/diff-viewer';
 import { ImageDiff } from '$ui/components/image-diff/image-diff';
@@ -76,6 +82,13 @@ import { Spinner } from '$ui/components/spinner/spinner';
  * (`base`) and at the fold (`mergedSha`), one inside a pin in the sibling (`repositoryId`) at the
  * two pins, through `RawImages`. Its text diff is not asked for.
  *
+ * A manifest the fold's dependency bumps moved (qits-2913: a `pom.xml` or `package.json` some
+ * dependency's `manifestPath` names, through one `RELEASE_DEPENDENCY_CHANGES` read per fold) shows
+ * what they moved (`app-release-dependency-changes`) instead of its diff, with a control to the
+ * text diff and back. A manifest the read names nothing in shows its diff, under the read's
+ * `detail` when it answered none (qits-maintenance did not answer, no bump in the fold); a failed
+ * read leaves the diff as it was.
+ *
  * A pin's commit messages name work items (`feat(qits-1897): …`): each id of the project `slug`
  * names is a work reference with the item's brief (`<qits-commit-message>`, qits-1897).
  *
@@ -89,6 +102,7 @@ import { Spinner } from '$ui/components/spinner/spinner';
   imports: [
     ChangeList,
     DiffViewer,
+    ReleaseDependencyChangesView,
     ImageDiff,
     QitsCommitMessage,
     QitsEntity,
@@ -136,6 +150,29 @@ import { Spinner } from '$ui/components/spinner/spinner';
         </aside>
 
         <section class="min-w-0">
+          @let moved = dependencyAnswer();
+          @if (textDiffShown()) {
+            <p class="m-0 mb-2 text-sm">
+              <button
+                type="button"
+                class="cursor-pointer border-0 bg-transparent p-0 text-accent hover:underline"
+                (click)="textDiffOf.set('')"
+              >
+                Show the dependency changes
+              </button>
+            </p>
+          } @else if (dependencyNote()) {
+            <p
+              class="m-0 mb-2 text-sm text-fg-soft"
+              [qitsEntityList]="dependencyChanges"
+              [qitsEntity]="moved"
+              entityKey="mergedSha"
+              [fieldOf]="moved"
+              qitsField="detail"
+            >
+              {{ moved.detail }}
+            </p>
+          }
           @if (path() && pin(); as ref) {
             <h3 class="m-0 mb-1 font-mono text-sm font-semibold break-all">{{ path() }}</h3>
             <p
@@ -214,6 +251,12 @@ import { Spinner } from '$ui/components/spinner/spinner';
                 }
               </ui-spinner>
             }
+          } @else if (dependencyView()) {
+            <app-release-dependency-changes
+              [read]="dependencyChanges"
+              [path]="path()"
+              (showDiff)="textDiffOf.set(path())"
+            />
           } @else if (path() && !inChangeSet()) {
             <p class="m-0 p-3 text-sm text-fg-muted">{{ path() }} is not changed by this fold.</p>
           } @else if (image(); as shown) {
@@ -296,6 +339,46 @@ export class ReleaseChangesView {
 
   protected readonly changesState = computed(() => loadState(this.changes));
 
+  /** What the fold's dependency bumps moved, read once per fold. A failure shows nothing. */
+  protected readonly dependencyChanges = qitsResource(RELEASE_DEPENDENCY_CHANGES, () => {
+    const repoId = this.repoId();
+    const requestId = this.requestId();
+    this.fold();
+    return repoId && requestId ? { path: { repoId, requestId } } : undefined;
+  });
+
+  /** The dependency changes, once read; none before, or when the read failed. */
+  protected readonly dependencyAnswer = computed(
+    (): ReleaseDependencyChanges =>
+      (this.dependencyChanges.hasValue() ? this.dependencyChanges.value() : undefined) ?? {},
+  );
+
+  /** The dependencies moved in the chosen file, when it is a manifest a bump moved. */
+  private readonly manifestMoves = computed(() =>
+    this.pin() ? [] : manifestDependencies(this.dependencyAnswer(), this.path()),
+  );
+
+  /** The manifest whose text diff was asked for instead of its dependency changes; `''` for none. */
+  protected readonly textDiffOf = signal('');
+
+  /** The chosen manifest's dependency changes are shown, not its diff. */
+  protected readonly dependencyView = computed(
+    () => this.manifestMoves().length > 0 && this.textDiffOf() !== this.path(),
+  );
+
+  /** The chosen manifest's text diff is shown in place of its dependency changes. */
+  protected readonly textDiffShown = computed(
+    () => this.manifestMoves().length > 0 && this.textDiffOf() === this.path(),
+  );
+
+  /** Why a chosen manifest shows no dependency changes: the read's `detail`, when it named none. */
+  protected readonly dependencyNote = computed(() => {
+    const answer = this.dependencyAnswer();
+    return (
+      !this.pin() && isManifestPath(this.path()) && !answer.dependencies?.length && !!answer.detail
+    );
+  });
+
   private readonly files = computed<readonly ChangedFile[]>(() => this.answer().files ?? []);
 
   /** The submodule pins the fold moves, by path. */
@@ -365,10 +448,28 @@ export class ReleaseChangesView {
     return this.files().some((file) => file.path === path) || !!this.hoisted();
   });
 
-  /** The chosen path is a file to draw as a patch: known to the fold, no pin, no image. */
+  /**
+   * A chosen manifest waits for the dependency read, which decides whether its dependency changes
+   * or its diff are shown; any other file does not.
+   */
+  private readonly dependenciesKnown = computed(
+    () => !isManifestPath(this.path()) || !this.dependencyChanges.isLoading(),
+  );
+
+  /**
+   * The chosen path is a file to draw as a patch: known to the fold, no pin, no image, and no
+   * manifest whose dependency changes are shown instead.
+   */
   private readonly patchable = computed(() => {
     const path = this.path();
-    return !!path && !this.pin() && this.inChangeSet() && !isImagePath(path);
+    return (
+      !!path &&
+      !this.pin() &&
+      this.inChangeSet() &&
+      !isImagePath(path) &&
+      this.dependenciesKnown() &&
+      !this.dependencyView()
+    );
   });
 
   /** The chosen file's patch in the fold, when it is one of the fold's own files. */
@@ -408,7 +509,8 @@ export class ReleaseChangesView {
   /** The patch's spinner: nothing to wait for while no patch is asked for. */
   protected readonly diffState = computed(() => {
     const read = [this.releaseDiff, this.submoduleDiff].find((diff) => diff.status() !== 'idle');
-    return read ? loadState(read) : 'loaded';
+    if (read) return loadState(read);
+    return this.dependenciesKnown() ? 'loaded' : 'loading';
   });
 
   /**

@@ -1745,6 +1745,24 @@ pact interaction (`raw-images.operations.pact.spec.ts`, state `a repository with
 binds the status and an `image/png` body, not the bytes. Each githost pact spec owns its
 operations' part of the file (`assertPactPart`).
 
+A manifest a dependency bump in the fold moved (qits-2913) shows on the Changes tab as what the
+bump moved, instead of its text diff: `app-release-changes` reads qits-projects'
+`listReleaseRequestDependencyChanges` once per fold (`RELEASE_DEPENDENCY_CHANGES` in
+`changes.operations.ts`, interaction `show-release-request-dependencies`), and when the chosen path
+is the `manifestPath` of one or more dependencies it draws `app-release-dependency-changes`
+(`patterns/release-requests/release-dependency-changes/`): per dependency its name, `from → to`
+and upstream repository, and per upstream release in between its version, its release request and
+the tickets its changelog names, each with its title. The request and each ticket are declared
+exits into the project qits-projects names for them (`open-dependency-release-request`,
+`open-dependency-ticket`), plain text where that project is null; a release whose tickets could not
+be read says so, and an external dependency (no upstream repository) shows only its two versions.
+"Show the text diff" and "Show the dependency changes" switch between that view and the diff. A
+`pom.xml` or `package.json` waits for the read before its diff is asked for; an empty answer's
+`detail` (no bump, qits-maintenance not answering) shows above the diff, and a failed read leaves
+the diff as it was. The pact binds state `a release request whose fold carries a dependency bump`
+(`@qits/projects-golden-masters` 2026.1201.221321 on), whose ids are those of `a release request
+awaiting approval`, so a spec answers that state's request with the bump's recording.
+
 - **Pacts name both sides by repository name**, never by application name, so a component's
   frontend and backend stay distinct: consumer `qits-landing-app`, provider
   `qits-projects-service`, file `pacts/<consumer>_<provider>.json`. The same names go into

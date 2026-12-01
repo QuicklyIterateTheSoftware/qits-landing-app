@@ -15,6 +15,7 @@ import {
   COMMIT_CHANGES,
   COMMIT_FILE_DIFF,
   RELEASE_CHANGES,
+  RELEASE_DEPENDENCY_CHANGES,
   RELEASE_FILE_DIFF,
   SUBMODULE_CHANGES,
   SUBMODULE_FILE_DIFF,
@@ -23,7 +24,7 @@ import {
 /**
  * The change operations' part of qits-landing-app's pact with qits-projects-service
  * (`changes.operations.ts`), in `pacts/qits-landing-app_qits-projects-service.json` beside the
- * other parts: the Changes tab's list, a file's patch, a moved pin and a file inside it, and a
+ * other parts: the Changes tab's list, what the fold's dependency bumps moved, a file's patch, a moved pin and a file inside it, and a
  * commit's files and one file's patch.
  *
  * Moved here from `ChangesStore`'s pact spec when the store went (qits-2146), unchanged: the same
@@ -39,10 +40,12 @@ const STATES = {
   fold: 'a release request awaiting approval',
   wrapper: 'a release request awaiting approval',
   commit: 'a released release request',
+  bump: 'a release request whose fold carries a dependency bump',
 } as const;
 
 const OPERATIONS = [
   'listReleaseRequestChanges',
+  'listReleaseRequestDependencyChanges',
   'getReleaseRequestChangeDiff',
   'getReleaseRequestSubmoduleChanges',
   'getReleaseRequestSubmoduleChangeDiff',
@@ -119,6 +122,22 @@ describe('qits-landing-app → qits-projects-service pact: changes', () => {
         );
         expect(error).toBeUndefined();
         expect(Array.isArray(data?.files)).toBe(true);
+      },
+    ));
+
+  it('show-release-request-dependencies: what the fold’s dependency bumps moved', () =>
+    given('show-release-request-dependencies', STATES.bump, RELEASE_DEPENDENCY_CHANGES).executeTest(
+      async (server) => {
+        const { params } = masters.operation(STATES.bump, 'listReleaseRequestDependencyChanges');
+        const { error, data } = await at(server.url, () =>
+          RELEASE_DEPENDENCY_CHANGES.fetch({
+            path: { repoId: params['repositoryId'], requestId: params['requestId'] },
+          }),
+        );
+        expect(error).toBeUndefined();
+        expect(data?.dependencies?.map((dependency) => dependency.manifestPath)).toContain(
+          'pom.xml',
+        );
       },
     ));
 

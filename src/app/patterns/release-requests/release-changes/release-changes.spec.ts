@@ -17,6 +17,21 @@ const settle = () => new Promise((resolve) => setTimeout(resolve));
 const STATE = 'a release request awaiting approval';
 const request: ReleaseRequest = goldenMaster(STATE, 'getReleaseRequest').request;
 const CHANGES = `/projects/api/repositories/${request.repoId}/release-requests/${request.id}/changes`;
+const DEPENDENCIES = `/projects/api/repositories/${request.repoId}/release-requests/${request.id}/dependency-changes`;
+
+/**
+ * What the fold's dependency bumps moved (qits-2913): qits-projects' recording of a fold carrying a
+ * bump, at the same request and repository ids as {@link STATE}'s. It moves the external Quarkus BOM
+ * in the root `pom.xml` and `contract-javalib` in `service/pom.xml`.
+ */
+const BUMP = 'a release request whose fold carries a dependency bump';
+
+/** The recorded fold, its README (MODIFIED) renamed to the root `pom.xml` the bump moves. */
+function foldWithPom() {
+  const changes = goldenMaster(STATE, 'listReleaseRequestChanges');
+  changes.files[0].path = 'pom.xml';
+  return changes;
+}
 
 /** The recorded fold, its README (MODIFIED) renamed to an image. */
 function foldWithImage() {
@@ -46,6 +61,11 @@ describe('ReleaseChangesView', () => {
   });
 
   afterEach(() => {
+    // The tab reads the fold's dependency changes beside its files; a spec about something else
+    // leaves that read to an error answer, which shows nothing.
+    for (const read of http.match(DEPENDENCIES)) {
+      read.flush(null, { status: 500, statusText: 'Server Error' });
+    }
     http.verify();
     URL.createObjectURL = original.create;
     URL.revokeObjectURL = original.revoke;
@@ -236,5 +256,72 @@ describe('ReleaseChangesView', () => {
     const shown = message.cloneNode(true) as Element;
     shown.querySelectorAll('.qits-work-ref-panel').forEach((open) => open.remove());
     expect(shown.textContent).toBe(moved.commits[0].message);
+  });
+
+  it('shows a manifest’s dependency changes instead of its diff, with the diff a press away', async () => {
+    const { element, step } = await render('pom.xml');
+    http.expectOne(CHANGES).flush(foldWithPom());
+    http.expectOne(DEPENDENCIES).flush(goldenMaster(BUMP, 'listReleaseRequestDependencyChanges'));
+    await step();
+    await step();
+
+    http.expectNone(`${CHANGES}/diff?path=pom.xml`);
+    expect(element.querySelector('ui-diff-viewer')).toBeNull();
+    const view = element.querySelector('app-release-dependency-changes')!;
+    expect(view).not.toBeNull();
+    const shown = [...view.querySelectorAll('[data-dependency]')];
+    expect(shown.map((li) => li.querySelector('span')?.textContent?.trim())).toEqual([
+      'io.quarkus.platform:quarkus-bom',
+    ]);
+
+    const button = (name: string) =>
+      [...element.querySelectorAll('button')].find((b) => b.textContent?.trim() === name);
+    button('Show the text diff')!.click();
+    await step();
+    http
+      .expectOne(`${CHANGES}/diff?path=pom.xml`)
+      .flush(goldenMaster(STATE, 'getReleaseRequestChangeDiff'));
+    await step();
+    expect(element.querySelector('app-release-dependency-changes')).toBeNull();
+    expect(element.querySelector('ui-diff-viewer li')).not.toBeNull();
+
+    button('Show the dependency changes')!.click();
+    await step();
+    expect(element.querySelector('app-release-dependency-changes')).not.toBeNull();
+    expect(element.querySelector('ui-diff-viewer')).toBeNull();
+  });
+
+  it('keeps a manifest’s diff when the dependency changes could not be read', async () => {
+    const { element, step } = await render('pom.xml');
+    http.expectOne(CHANGES).flush(foldWithPom());
+    http.expectOne(DEPENDENCIES).flush(null, { status: 500, statusText: 'Server Error' });
+    await step();
+    await step();
+    http
+      .expectOne(`${CHANGES}/diff?path=pom.xml`)
+      .flush(goldenMaster(STATE, 'getReleaseRequestChangeDiff'));
+    await step();
+    expect(element.querySelector('app-release-dependency-changes')).toBeNull();
+    expect(element.querySelector('ui-diff-viewer li')).not.toBeNull();
+  });
+
+  it('says why a manifest shows no dependency changes above its diff', async () => {
+    const { element, step } = await render('pom.xml');
+    http.expectOne(CHANGES).flush(foldWithPom());
+    // The bump's recording as qits-projects answers when qits-maintenance does not: no
+    // dependencies, and why.
+    const none = goldenMaster(BUMP, 'listReleaseRequestDependencyChanges');
+    none.dependencies = [];
+    none.detail = 'qits-maintenance did not answer: connection refused';
+    http.expectOne(DEPENDENCIES).flush(none);
+    await step();
+    await step();
+    http
+      .expectOne(`${CHANGES}/diff?path=pom.xml`)
+      .flush(goldenMaster(STATE, 'getReleaseRequestChangeDiff'));
+    await step();
+    expect(element.querySelector('app-release-dependency-changes')).toBeNull();
+    expect(element.textContent).toContain('qits-maintenance did not answer: connection refused');
+    expect(element.querySelector('ui-diff-viewer li')).not.toBeNull();
   });
 });

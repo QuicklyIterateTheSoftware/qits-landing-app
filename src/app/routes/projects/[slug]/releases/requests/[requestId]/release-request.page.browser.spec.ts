@@ -39,7 +39,9 @@ import { shootShellMenus } from '../../../../../../../testing/browser/shell-menu
  * rejected by its build", the bug ticket its build filed (`gateTicket`); on {@link FROZEN}, rr-1's
  * `next:` (`queuedNext`), rr-2's `queued behind` (`queuedBehind`), and after Move on rr-1's
  * `ticket/contract-11` (its recorded `moveReleaseRequestSource` answer) the moved source's two
- * requests (`movedFrom`, `movedTo`). Those two states record no fold reads, so those reads answer
+ * requests (`movedFrom`, `movedTo`); on {@link BUMP}'s Changes tab, an upstream release's request
+ * (`open-dependency-release-request` `request`) and a ticket it names (`open-dependency-ticket`
+ * `ticket`). Those two states record no fold reads, so those reads answer
  * with an error ({@link shownBare}). The page each exit leaves for is its own spec's: its reads are
  * answered with an error (`leftFor`).
  */
@@ -55,6 +57,12 @@ const OBSOLETE = 'a repository with a tagged release whose request went obsolete
 
 /** rr-1, frozen at the freeze's threshold, and rr-2, queued behind it (epic qits-1580). */
 const FROZEN = 'a frozen release request with a queued next request';
+
+/**
+ * What the fold's dependency bumps moved (qits-2913). The state records that read only, at the
+ * ids of "a release request awaiting approval", whose request and fold answer the page.
+ */
+const BUMP = 'a release request whose fold carries a dependency bump';
 
 /** The page's clock: two hours after the recordings' instants, so "2 hours ago" stays put. */
 const NOW = new Date('2026-01-01T02:00:00Z');
@@ -550,5 +558,68 @@ describe('ReleaseRequestPage (screenshots)', () => {
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('conflicted', { kind: 'DATA' });
+  });
+
+  /**
+   * The pending request's Changes tab on `path`, a manifest the bump moved: the fold's files as
+   * that request records them, and the dependency changes as {@link BUMP} does.
+   */
+  async function dependencyChanges(path: string) {
+    const PENDING = 'a release request awaiting approval';
+    const { request } = await goldenMaster(PENDING, 'getReleaseRequest');
+    const shownTab = await shown(PENDING, `changes&path=${encodeURIComponent(path)}`);
+    const base = `/projects/api/repositories/${request.repoId}/release-requests/${request.id}`;
+    http
+      .expectOne(`${base}/changes`)
+      .flush(await goldenMaster(PENDING, 'listReleaseRequestChanges'));
+    http
+      .expectOne(`${base}/dependency-changes`)
+      .flush(await goldenMaster(BUMP, 'listReleaseRequestDependencyChanges'));
+    await shownTab.opened.settled();
+    await page.viewport(1140, 1600);
+    const moved = page.elementLocator(shownTab.element).getByRole('region', {
+      name: `Dependencies ${path} moves`,
+    });
+    return { ...shownTab, moved };
+  }
+
+  it('shows the dependencies a bump moved in a manifest, with their releases and tickets', async () => {
+    const { opened, moved } = await dependencyChanges('service/pom.xml');
+    await expect.element(moved).toMatchTextContent('eu.wohlben.qits:contract-javalib');
+    await expect
+      .element(moved.getByRole('link', { name: 'contract-javalib-rr-4', exact: true }))
+      .toBeVisible();
+    await expect
+      .element(moved.getByRole('link', { name: 'contract-00000001-1', exact: true }))
+      .toBeVisible();
+    await expect.element(moved).toMatchTextContent('retired-7');
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('dependency-changes', { kind: 'DATA' });
+  });
+
+  it('shows an external dependency a bump moved with its two versions', async () => {
+    const { opened, moved } = await dependencyChanges('pom.xml');
+    await expect.element(moved).toMatchTextContent('io.quarkus.platform:quarkus-bom');
+    await expect.element(moved).toMatchTextContent('3.40.1');
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('dependency-changes-external', { kind: 'DATA' });
+  });
+
+  it('open-dependency-release-request request: an upstream release opens its request', async () => {
+    const { opened, moved } = await dependencyChanges('service/pom.xml');
+    await moved.getByRole('link', { name: 'contract-javalib-rr-4', exact: true }).click();
+    await leftFor(opened);
+    expect(fired()).toEqual(['open-dependency-release-request:request']);
+    expect(url()).toBe('/projects/contract-00000001/releases/requests/contract-javalib-rr-4');
+  });
+
+  it('open-dependency-ticket ticket: a ticket an upstream release names opens its page', async () => {
+    const { opened, moved } = await dependencyChanges('service/pom.xml');
+    await moved.getByRole('link', { name: 'contract-00000001-1', exact: true }).click();
+    await leftFor(opened);
+    expect(fired()).toEqual(['open-dependency-ticket:ticket']);
+    expect(url()).toBe('/projects/contract-00000001/work/detail/contract-00000001-1');
   });
 });

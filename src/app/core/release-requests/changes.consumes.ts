@@ -2,6 +2,7 @@ import type {
   ListCommitChangesResponses,
   GetCommitFileDiffResponses,
   ListReleaseRequestChangesResponses,
+  ListReleaseRequestDependencyChangesResponses,
   GetReleaseRequestSubmoduleChangesResponses,
 } from '../../api/projects';
 import type { Consumed } from '@qits/angular';
@@ -45,6 +46,31 @@ export const LIST_RELEASE_REQUEST_CHANGES = [
   'detail',
 ] as const;
 
+/**
+ * What the dependency bumps in a request's fold moved (qits-2913): per moved pin its manifest (the
+ * Changes tab shows them when that file is chosen), name, the two versions and the upstream
+ * repository (null for an external dependency), and per upstream release in between its version,
+ * its release request with that request's project (null when unknown) and the tickets its
+ * changelog names (each with its title and project, null when unknown; `ticketsRead` false when
+ * they could not be read). `detail` says why the list is empty.
+ */
+export const LIST_RELEASE_REQUEST_DEPENDENCY_CHANGES = [
+  'mergedSha',
+  'dependencies[].manifestPath',
+  'dependencies[].name',
+  'dependencies[].from',
+  'dependencies[].to',
+  'dependencies[].upstreamRepository',
+  'dependencies[].versions[].version',
+  'dependencies[].versions[].releaseRequestQualifiedId',
+  'dependencies[].versions[].releaseRequestProjectSlug',
+  'dependencies[].versions[].ticketsRead',
+  'dependencies[].versions[].tickets[].qualifiedId',
+  'dependencies[].versions[].tickets[].title',
+  'dependencies[].versions[].tickets[].projectSlug',
+  'detail',
+] as const;
+
 /** One file's patch: the fold's, a submodule's, or a commit's. */
 export const GET_FILE_DIFF = ['path', 'changeType', 'diff'] as const;
 
@@ -77,6 +103,12 @@ export const LIST_COMMIT_CHANGES = ['commit', 'parent', ...files(FILE_WITH_PIN)]
 export type ReleaseChanges = Consumed<
   ListReleaseRequestChangesResponses[200],
   typeof LIST_RELEASE_REQUEST_CHANGES
+>;
+
+/** What the fold's dependency bumps moved. */
+export type ReleaseDependencyChanges = Consumed<
+  ListReleaseRequestDependencyChangesResponses[200],
+  typeof LIST_RELEASE_REQUEST_DEPENDENCY_CHANGES
 >;
 
 /** One changed file, possibly a submodule pin. */

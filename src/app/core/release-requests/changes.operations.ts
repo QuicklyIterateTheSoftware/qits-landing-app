@@ -6,12 +6,14 @@ import {
   getReleaseRequestSubmoduleChanges,
   listCommitChanges,
   listReleaseRequestChanges,
+  listReleaseRequestDependencyChanges,
 } from '../../api/projects';
 import {
   GET_FILE_DIFF,
   GET_SUBMODULE_CHANGES,
   LIST_COMMIT_CHANGES,
   LIST_RELEASE_REQUEST_CHANGES,
+  LIST_RELEASE_REQUEST_DEPENDENCY_CHANGES,
 } from './changes.consumes';
 
 /**
@@ -30,6 +32,18 @@ export const RELEASE_CHANGES = qitsOperation({
   method: 'GET',
   call: listReleaseRequestChanges,
   consumes: LIST_RELEASE_REQUEST_CHANGES,
+});
+
+/**
+ * What the dependency bumps in the fold moved (qits-2913): the Changes tab shows a manifest's
+ * moved pins, with the upstream releases and tickets they pull in, instead of its text diff.
+ */
+export const RELEASE_DEPENDENCY_CHANGES = qitsOperation({
+  provider: 'qits-projects-service',
+  operationId: 'listReleaseRequestDependencyChanges',
+  method: 'GET',
+  call: listReleaseRequestDependencyChanges,
+  consumes: LIST_RELEASE_REQUEST_DEPENDENCY_CHANGES,
 });
 
 /** One file's patch in the fold (`?path=`). */

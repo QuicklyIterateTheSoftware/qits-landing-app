@@ -1,4 +1,9 @@
-import type { ChangedFile, ReleaseChanges, SubmoduleChanges } from './changes.consumes';
+import type {
+  ChangedFile,
+  ReleaseChanges,
+  ReleaseDependencyChanges,
+  SubmoduleChanges,
+} from './changes.consumes';
 
 /**
  * Pure rules of a release request's Changes tab (ported from qits-projects-frontend's
@@ -93,4 +98,27 @@ export function changeRows(
     }
   }
   return rows;
+}
+
+/** One dependency a bump in the fold moved. */
+export type DependencyChange = NonNullable<ReleaseDependencyChanges['dependencies']>[number];
+
+/**
+ * The dependencies the fold's bumps moved in the manifest at `path` (qits-2913), in the answer's
+ * order; none for no path or no answer.
+ */
+export function manifestDependencies(
+  changes: ReleaseDependencyChanges | undefined,
+  path: string,
+): readonly DependencyChange[] {
+  if (!path) return [];
+  return (changes?.dependencies ?? []).filter((dependency) => dependency.manifestPath === path);
+}
+
+/** The file names a dependency bump moves pins in: a Maven POM and an npm package, at any depth. */
+const MANIFESTS = new Set(['pom.xml', 'package.json']);
+
+/** Whether `path` names a manifest a dependency bump can move (`pom.xml`, `package.json`). */
+export function isManifestPath(path: string): boolean {
+  return MANIFESTS.has(path.slice(path.lastIndexOf('/') + 1));
 }

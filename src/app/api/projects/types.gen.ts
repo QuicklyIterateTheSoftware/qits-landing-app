@@ -531,7 +531,7 @@ export type DeskTriggerEvent = {
 export type DeskTriggerMessage = {
     id?: Uuid;
     /**
-     * OPEN, OWED, DELIVERED, QUEUED, FAILED or REDUNDANT (closed without a prompt: none of its lines still held at the close or before a delivery attempt)
+     * OPEN, OWED, SENT (typed, its turn not yet in the desk's transcript), QUEUED (behind a running turn, not typed yet), DELIVERED (the transcript shows its turn, at confirmedAt), UNDELIVERED (typed and given a lone Enter, never taken; see issue), FAILED or REDUNDANT (closed without a prompt: none of its lines still held at the close or before a delivery attempt)
      */
     state?: string;
     /**
@@ -570,6 +570,22 @@ export type DeskTriggerMessage = {
      * Its place in the desk's prompt queue when QUEUED, else null
      */
     queuePosition?: number | null;
+    /**
+     * When the desk's daemon typed it, from which the confirmation bound runs; null until it did
+     */
+    sentAt?: Instant | null;
+    /**
+     * When the one lone Enter was sent because the turn was not taken in time; null if it was not needed
+     */
+    nudgedAt?: Instant | null;
+    /**
+     * When the desk's transcript shows the user turn carrying this window; null until it does, and for a window counted delivered by a daemon too old to confirm it
+     */
+    confirmedAt?: Instant | null;
+    /**
+     * The qualified id of the issue filed when it went UNDELIVERED, else null
+     */
+    issue?: string | null;
     /**
      * The exact text last sent, or about to be sent, to the desk: re-rendered from the lines still live before every attempt. Null while OPEN, and for a window that went REDUNDANT at its close
      */
@@ -1590,6 +1606,31 @@ export type ReleaseAutomationFailureDto = {
     excerpt?: string;
 };
 
+export type ReleaseDependencyChangeDto = {
+    commitSha?: string;
+    ecosystem?: string;
+    manifestPath?: string;
+    name?: string;
+    from?: string;
+    to?: string;
+    upstreamRepository?: string;
+    versions?: Array<ReleaseDependencyVersionDto>;
+};
+
+export type ReleaseDependencyTicketDto = {
+    qualifiedId?: string;
+    title?: string;
+    projectSlug?: string;
+};
+
+export type ReleaseDependencyVersionDto = {
+    version?: string;
+    releaseRequestQualifiedId?: string;
+    releaseRequestProjectSlug?: string;
+    ticketsRead?: boolean;
+    tickets?: Array<ReleaseDependencyTicketDto>;
+};
+
 export type ReleaseGateCheckDto = {
     name?: string;
     state?: string;
@@ -1669,6 +1710,12 @@ export type ReleaseRequestCommitsDto = {
     sources?: Array<FoldSourceDto>;
 };
 
+export type ReleaseRequestDependencyChangesDto = {
+    mergedSha?: string;
+    dependencies?: Array<ReleaseDependencyChangeDto>;
+    detail?: string;
+};
+
 export type ReleaseRequestDto = {
     id?: string;
     qualifiedId?: string;
@@ -1716,6 +1763,7 @@ export type ReleaseRequestDto = {
     deployHold?: boolean;
     deployHoldBy?: string;
     deployHoldAt?: Instant;
+    deployHoldReason?: string;
 };
 
 export type ReleaseRequestItemDto = {
@@ -2016,6 +2064,10 @@ export type SetMainBranchRequest = {
 
 export type SetReleaseRequestDeployHold = {
     hold?: boolean;
+    /**
+     * Why, in one line of at most 120 characters; absent or blank for none. It is stored with who switched the hold and quoted in the issue qits-deployments files for the held deploy.
+     */
+    reason?: string;
 };
 
 export type SetReleaseRequestDeployHoldResponse = {
@@ -2732,7 +2784,7 @@ export type WorkStatusMove = {
      */
     supersededBy?: string | null;
     /**
-     * An issue's move only, written on its thread: required and one line with OBSOLETE, and with RESOLVED from the desk; optional with RESOLVED from a person (the answer). Refused on every other archetype.
+     * An issue's move only, written on its thread: required and one line with OBSOLETE, and with RESOLVED from the desk or a platform service (qits:system); optional with RESOLVED from a person (the answer). Refused on every other archetype.
      */
     reason?: string | null;
 };
@@ -6643,6 +6695,36 @@ export type DeclineReleaseRequestResponses = {
 
 export type DeclineReleaseRequestResponse = DeclineReleaseRequestResponses[keyof DeclineReleaseRequestResponses];
 
+export type ListReleaseRequestDependencyChangesData = {
+    body?: never;
+    path: {
+        repoId: string;
+        requestId: string;
+    };
+    query?: never;
+    url: '/projects/api/repositories/{repoId}/release-requests/{requestId}/dependency-changes';
+};
+
+export type ListReleaseRequestDependencyChangesErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+};
+
+export type ListReleaseRequestDependencyChangesResponses = {
+    /**
+     * OK
+     */
+    200: ReleaseRequestDependencyChangesDto;
+};
+
+export type ListReleaseRequestDependencyChangesResponse = ListReleaseRequestDependencyChangesResponses[keyof ListReleaseRequestDependencyChangesResponses];
+
 export type SetReleaseRequestDeployHoldData = {
     body: SetReleaseRequestDeployHold;
     path: {
@@ -7035,7 +7117,7 @@ export type CreateWorkErrors = {
      */
     401: unknown;
     /**
-     * An agent creating in a project other than its own, or a plain agent (qits:agent without the desk roles) naming inspiredBy — only the delivery desk and admins link work to an idea; nothing is written
+     * An agent creating in a project other than its own, a plain agent (qits:agent without the desk roles) naming inspiredBy — only the delivery desk and admins link work to an idea — or an issue from anyone but the delivery desk or a platform service (qits:system); nothing is written
      */
     403: unknown;
     /**
