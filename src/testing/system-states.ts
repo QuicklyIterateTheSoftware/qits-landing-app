@@ -28,6 +28,21 @@ export const AWAITING_CODE = 'a connected target with a claude sign-in awaiting 
  */
 export const OWN_RESERVE = 'a target with its own memory reserve';
 
+/**
+ * `lab` sized by its memory (qits-2940): no slots setting, its memory holds 3, its runner said 6,
+ * so its total is 3 (`MEMORY`). `getTarget`, `recalculateTargetSlots`, and `patchTarget` setting
+ * a ceiling of 2 (`{"slots":2}`, answered `SETTING`). No pinned `@qits/system-golden-masters`
+ * records it yet, so the tests reading it skip themselves until the pin moves.
+ */
+export const SIZED_BY_MEMORY = 'a target sized by its memory';
+
+/**
+ * `lab` with a slots setting (qits-2940): `patchTarget` clearing it (`{"slots":null}`), answered
+ * with the runner's 6 (`REPORTED`). It records no `listTargets`, so no card opens with a setting
+ * from a recording. Not pinned yet either.
+ */
+export const SLOTS_SETTING = 'a target with a slots setting';
+
 /** A registered runner: `rotateTargetRegistrationToken` with a slots total. */
 export const REGISTERED_RUNNER = 'a registered runner';
 

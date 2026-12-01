@@ -30,10 +30,43 @@ export function slotLines(row: Pick<TargetRow, 'used' | 'reservations' | 'maximu
   });
 }
 
-/** `2/6 slots in use`: every type's use against the total the runner reports. */
+/**
+ * `2/6 slots in use`: every type's use against the effective total (qits-2940: the smaller of the
+ * operator's setting and what the memory holds, else what the runner reported).
+ */
 export function slotsInUse(row: Pick<TargetRow, 'used' | 'slotsTotal'>): string {
   const used = SLOT_TYPES.reduce((sum, type) => sum + (row.used?.[type] ?? 0), 0);
   return `${used}/${row.slotsTotal ?? 0} slots in use`;
+}
+
+/** A figure of a target's slots total, or `–` while it has none. */
+const figure = (value: number | null | undefined): string =>
+  typeof value === 'number' ? `${value}` : '–';
+
+/** How each source of the effective total is said (qits-system's `TargetSlots.source`). */
+const SLOTS_SOURCES: Readonly<Record<string, string>> = {
+  SETTING: 'by the setting',
+  MEMORY: 'by memory',
+  REPORTED: 'as the runner reports',
+};
+
+/**
+ * The effective slots total and which figure it is (qits-2940), one line:
+ * `3 slots · by memory (setting –, memory 3, runner 6)`. The setting is the operator's ceiling
+ * (`qits targets update --slots`), memory what the target's memory holds at the last
+ * recalculation, runner what its last hello said; `–` is none. Undefined from a service that does
+ * not send `slots` yet.
+ */
+export function slotsTotalLine(row: Pick<TargetRow, 'slotsTotal' | 'slots'>): string | undefined {
+  const slots = row.slots;
+  if (!slots) return undefined;
+  const total = row.slotsTotal ?? 0;
+  const source = slots.source ? SLOTS_SOURCES[slots.source] : undefined;
+  const which = source ? ` · ${source}` : '';
+  const figures =
+    `setting ${figure(slots.setting)}, memory ${figure(slots.byMemory)},` +
+    ` runner ${figure(slots.reported)}`;
+  return `${total} ${total === 1 ? 'slot' : 'slots'}${which} (${figures})`;
 }
 
 /** A harness's sign-in on the target, as qits-system answers it: PRESENT, ABSENT or UNKNOWN. */
@@ -177,22 +210,25 @@ export function optionalSlots(value: string): number | undefined | false {
 }
 
 /**
- * What a target's Edit holds: its description, each type's reservation and its node memory
- * reserve (empty: the global default), as typed.
+ * What a target's Edit holds: its description, each type's reservation, its slots ceiling
+ * (qits-2940; empty: none, the memory's figure decides) and its node memory reserve (empty: the
+ * global default), as typed.
  */
 export interface TargetDraft {
   readonly description: string;
   readonly reservations: Readonly<Record<SlotType, string>>;
+  readonly slots: string;
   readonly nodeMemoryReserve: string;
 }
 
 /** A target's row as its Edit reads it. */
 type EditedRow = Pick<TargetRow, 'description' | 'reservations'> &
-  Partial<Pick<TargetRow, 'memory'>>;
+  Partial<Pick<TargetRow, 'memory' | 'slots'>>;
 
 /**
- * The Edit a target opens with: what it has now. The node memory reserve is the target's own as a
- * docker size, and empty while it follows the global default (or the service does not say whose).
+ * The Edit a target opens with: what it has now. The slots ceiling is the operator's setting, empty
+ * while there is none. The node memory reserve is the target's own as a docker size, and empty
+ * while it follows the global default (or the service does not say whose).
  */
 export function draftOf(row: EditedRow): TargetDraft {
   const memory = row.memory;
@@ -206,17 +242,20 @@ export function draftOf(row: EditedRow): TargetDraft {
     reservations: Object.fromEntries(
       SLOT_TYPES.map((type) => [type, `${row.reservations?.[type] ?? 0}`]),
     ) as Record<SlotType, string>,
+    slots: typeof row.slots?.setting === 'number' ? `${row.slots.setting}` : '',
     nodeMemoryReserve: own,
   };
 }
 
 /**
- * A `patchTarget` body: only what changed (absent fields and members leave theirs). A null node
- * memory reserve clears the target's own back to the global default.
+ * A `patchTarget` body: only what changed (absent fields and members leave theirs). A null slots
+ * setting clears the ceiling; a null node memory reserve clears the target's own back to the global
+ * default.
  */
 export interface TargetPatch {
   readonly description?: string;
   readonly reservations?: Partial<Record<SlotType, number>>;
+  readonly slots?: number | null;
   readonly nodeMemoryReserve?: string | null;
 }
 
@@ -224,9 +263,11 @@ export interface TargetPatch {
  * What Save sends (qits-2351): the description when it changed, and only the reservations that
  * changed, as qits-system reads a patch (an absent field or member leaves its value). The node
  * memory reserve (qits-2939) as typed when it differs from what the Edit opened with, null when
- * the target's own was emptied (back to the global default), absent otherwise. `false` when a
- * reservation is not a whole number from 0 to 1024 or the reserve is no docker size (the card says
- * so and sends nothing), undefined when nothing changed.
+ * the target's own was emptied (back to the global default), absent otherwise. The slots ceiling
+ * (qits-2940) the same way: the typed number when it differs, null when the setting was emptied
+ * (no ceiling), absent otherwise. `false` when a reservation or the ceiling is not a whole number
+ * from 0 to 1024 or the reserve is no docker size (the card says so and sends nothing), undefined
+ * when nothing changed.
  */
 export function targetPatch(row: EditedRow, draft: TargetDraft): TargetPatch | undefined | false {
   const reservations: Partial<Record<SlotType, number>> = {};
@@ -236,16 +277,35 @@ export function targetPatch(row: EditedRow, draft: TargetDraft): TargetPatch | u
     if (count !== (row.reservations?.[type] ?? 0)) reservations[type] = count;
   }
   if (!reserveValid(draft.nodeMemoryReserve)) return false;
+  const ceiling = optionalSlots(draft.slots);
+  if (ceiling === false) return false;
   const description = draft.description !== (row.description ?? '') ? draft.description : undefined;
   const changed = Object.keys(reservations).length > 0;
+  const slots = slotsChange(row.slots?.setting, ceiling);
   const reserve = reserveChange(draftOf(row).nodeMemoryReserve, draft.nodeMemoryReserve.trim());
-  if (description === undefined && !changed && reserve === undefined) return undefined;
+  if (description === undefined && !changed && slots === undefined && reserve === undefined) {
+    return undefined;
+  }
   return {
     ...(description === undefined ? {} : { description }),
     ...(changed ? { reservations } : {}),
+    ...(slots === undefined ? {} : { slots }),
     ...(reserve === undefined ? {} : { nodeMemoryReserve: reserve }),
   };
 }
+
+/** The slots setting to send: the typed ceiling when it changed, null when the setting was emptied. */
+function slotsChange(
+  setting: number | null | undefined,
+  typed: number | undefined,
+): number | null | undefined {
+  const opened = typeof setting === 'number' ? setting : undefined;
+  if (typed === opened) return undefined;
+  return typed ?? null;
+}
+
+/** Whether a typed slots ceiling can be sent: empty (none) or a whole number from 0 to 1024. */
+export const ceilingValid = (value: string): boolean => optionalSlots(value) !== false;
 
 /** The reserve to send: the typed size when it changed, null when the own one was emptied. */
 function reserveChange(opened: string, typed: string): string | null | undefined {
@@ -255,7 +315,8 @@ function reserveChange(opened: string, typed: string): string | null | undefined
 }
 
 /**
- * A patch as `patchTarget`'s body. The OpenAPI document types `nodeMemoryReserve` a string, but
- * qits-system reads an explicit null as "back to the global default" (qits-2939).
+ * A patch as `patchTarget`'s body. The OpenAPI document types `nodeMemoryReserve` a string and
+ * `slots` an integer, but qits-system reads an explicit null as "back to the global default"
+ * (qits-2939) and "no ceiling" (qits-2940).
  */
 export const patchBody = (patch: TargetPatch): PatchTargetRequest => patch as PatchTargetRequest;

@@ -1,7 +1,9 @@
 import { QitsApiError, QitsOfflineError } from '@qits/angular';
 import {
   explainTargetRefusal,
+  isCeilingRefusal,
   isReserveRefusal,
+  isSlotsSettingRefusal,
   isSlotsRefusal,
   SLOTS_EXCEED_MEMORY,
   targetRefusalOf,
@@ -83,6 +85,38 @@ describe('explainTargetRefusal (qits-2351)', () => {
     ).toBe(false);
     expect(isReserveRefusal({ status: 400, code: SLOTS_EXCEED_MEMORY, message })).toBe(false);
     expect(isReserveRefusal({ status: 409, message })).toBe(false);
+  });
+
+  it('says a slots setting out of range in the service’s own words (qits-2940)', () => {
+    const message = 'A slots setting is between 0 and 1024, or null for none, not 2000';
+    const refusal = { status: 400, message };
+    expect(isSlotsSettingRefusal(refusal)).toBe(true);
+    expect(explainTargetRefusal(refusal, 'save the target')).toBe(message);
+    const typed =
+      'A slots setting is a whole number between 0 and 1024, or null for none; not "two"';
+    expect(explainTargetRefusal({ status: 400, message: typed }, 'save the target')).toBe(typed);
+    expect(isSlotsSettingRefusal({ status: 400, code: SLOTS_EXCEED_MEMORY, message })).toBe(false);
+    expect(isSlotsSettingRefusal({ status: 409, message })).toBe(false);
+    expect(
+      isSlotsSettingRefusal({ status: 400, message: 'A description is at most 200 characters' }),
+    ).toBe(false);
+  });
+
+  it('says a refusal under the ceiling when it is about the ceiling a Save sent (qits-2940)', () => {
+    const setting = { status: 400, message: 'A slots setting is between 0 and 1024, not 2000' };
+    const total = {
+      status: 409,
+      code: 'RESERVATIONS_EXCEED_TOTAL',
+      message: "The reservations sum to 2, above the 1 slot(s) of target lab's total",
+    };
+    expect(isCeilingRefusal(setting, false)).toBe(true);
+    expect(isCeilingRefusal(total, true)).toBe(true);
+    // Reservations raised with the ceiling untouched: said on the card, as before.
+    expect(isCeilingRefusal(total, false)).toBe(false);
+    expect(explainTargetRefusal(total, 'save the target')).toBe(
+      'The reservations add up to more slots than the target has.',
+    );
+    expect(isCeilingRefusal({ status: 400, code: SLOTS_EXCEED_MEMORY }, true)).toBe(false);
   });
 
   it('says a 403 needs an admin role', () => {

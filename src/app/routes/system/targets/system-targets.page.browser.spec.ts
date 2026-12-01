@@ -21,6 +21,7 @@ import {
   OWN_RESERVE,
   QUARANTINED,
   REGISTERED_RUNNER,
+  SIZED_BY_MEMORY,
 } from '../../../../testing/system-states';
 
 const SYSTEM = 'qits-system';
@@ -56,7 +57,11 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
  * cleared on "a target with its own memory reserve", both from the pin that records them. A read
  * still open (`loading`), a failure (`unavailable`) and a refusal with a body of its own
  * (`delete-busy`'s TARGET_BUSY, `edit-refused-memory`'s SLOTS_EXCEED_MEMORY,
- * `edit-refused-reserve`'s unreadable reserve) are statuses only.
+ * `edit-refused-reserve`'s unreadable reserve, `edit-refused-ceiling`'s RESERVATIONS_EXCEED_TOTAL,
+ * `recalculate-refused`'s 403) are statuses only. The slots total (qits-2940): a ceiling set and
+ * a recalculation answered from "a target sized by its memory", and the listed target's total and
+ * its source, all from the pin that records them. No recording lists a target holding a setting,
+ * so clearing one (`{"slots":null}`, "a target with a slots setting") is the plain and pact specs'.
  *
  * The shell's outcomes are shot once (`shootShellMenus`). The live stream (`EVENT_SOURCE`, the
  * transport seam) is fed a `TargetConnectionChanged` and a `TargetLeaseChanged` by hand.
@@ -486,6 +491,123 @@ describe('SystemTargetsPage (screenshots)', () => {
     await expect.element(reserve).toHaveValue('9g');
     expect(reads()).toHaveLength(0);
     await shot(opened).toMatchScreenshot('edit-refused-reserve', { kind: 'ERROR' });
+  });
+
+  it('a slots ceiling that is no whole number from 0 to 1024 is said under it, and Save sends nothing', async () => {
+    const { opened, card } = await render(DECLARED);
+    await card.getByRole('button', { name: 'Edit', exact: true }).click();
+    const form = card.getByRole('form', { name: 'Edit lab' });
+    const ceiling = form.getByRole('textbox', { name: 'Slots ceiling' });
+    // The recorded target has no setting, and a service that sends no figures names no memory.
+    await expect.element(ceiling).toHaveValue('');
+    await expect.element(form.getByRole('button', { name: 'No ceiling' })).toBeDisabled();
+    await userEvent.fill(ceiling, '2000');
+    await opened.settled();
+    const said = 'The slots ceiling is a whole number from 0 to 1024.';
+    await expect.element(form).toMatchTextContent(said);
+    await expect.element(ceiling).toHaveAttribute('aria-invalid', 'true');
+    await expect.element(ceiling).toHaveAccessibleDescription(said);
+    await expect.element(form.getByRole('button', { name: 'Save' })).toBeDisabled();
+    await shot(opened).toMatchScreenshot('edit-ceiling-invalid', { kind: 'ERROR' });
+    // No ceiling empties the field again: nothing to send.
+    await form.getByRole('button', { name: 'No ceiling' }).click();
+    await expect.element(ceiling).toHaveValue('');
+    expect(form.getByText(said).elements()).toHaveLength(0);
+    await expect.element(form.getByRole('button', { name: 'Save' })).toBeDisabled();
+    expect(http.match((request) => request.method === 'PATCH')).toHaveLength(0);
+  });
+
+  it('edit-target sent: a ceiling below the reservations is refused under it', async () => {
+    const { opened, card } = await render(DECLARED);
+    await card.getByRole('button', { name: 'Edit', exact: true }).click();
+    const form = card.getByRole('form', { name: 'Edit lab' });
+    const ceiling = form.getByRole('textbox', { name: 'Slots ceiling' });
+    await userEvent.fill(ceiling, '1');
+    await form.getByRole('button', { name: 'Save' }).click();
+    await opened.idle();
+    const patch = one('PATCH', TARGET);
+    // The ceiling alone, as `qits targets update --slots 1` sends it.
+    expect(patch.request.body).toEqual({ slots: 1 });
+    patch.flush(
+      {
+        code: 'RESERVATIONS_EXCEED_TOTAL',
+        message: "The reservations sum to 5, above the 1 slot(s) of target lab's total",
+      },
+      { status: 409, statusText: 'Conflict' },
+    );
+    await opened.settled();
+    expect(reached()).toEqual(['edit-target:sent']);
+    // Said once, under the ceiling; the draft stays open.
+    const said = 'The reservations add up to more slots than the target has.';
+    await expect.element(form.getByRole('alert')).toHaveTextContent(said);
+    await expect.element(card.getByRole('alert')).toHaveTextContent(said);
+    await expect.element(ceiling).toHaveAccessibleDescription(said);
+    await expect.element(ceiling).toHaveAttribute('aria-invalid', 'true');
+    await expect.element(ceiling).toHaveValue('1');
+    expect(reads()).toHaveLength(0);
+    await shot(opened).toMatchScreenshot('edit-refused-ceiling', { kind: 'ERROR' });
+  });
+
+  it('edit-target sent: a slots ceiling is set, and the list is read again', async (context) => {
+    // qits-system records the ceiling's patch from a later release than the pinned one (qits-2940).
+    if (!(await recorded(SIZED_BY_MEMORY, 'patchTarget'))) context.skip();
+    const { opened, card } = await render(DECLARED);
+    await card.getByRole('button', { name: 'Edit', exact: true }).click();
+    const form = card.getByRole('form', { name: 'Edit lab' });
+    const ceiling = form.getByRole('textbox', { name: 'Slots ceiling' });
+    await userEvent.fill(ceiling, '2');
+    await opened.settled();
+    await shot(opened).toMatchScreenshot('edit-ceiling', { kind: 'DATA' });
+    await form.getByRole('button', { name: 'Save' }).click();
+    await opened.idle();
+    const patch = one('PATCH', TARGET);
+    // `a target sized by its memory`'s recorded request: the ceiling alone.
+    expect(patch.request.body).toEqual({ slots: 2 });
+    patch.flush(await goldenMaster(SIZED_BY_MEMORY, 'patchTarget', SYSTEM));
+    await opened.idle();
+    await answer(opened, DECLARED);
+    expect(reached()).toEqual(['edit-target:sent']);
+    await expect.element(card.getByRole('status')).toMatchTextContent('Saved.');
+  });
+
+  it('recalculate-target-slots sent: a refusal stays on the card', async () => {
+    const { opened, card } = await render();
+    await card.getByRole('button', { name: 'Recalculate slots' }).click();
+    await opened.idle();
+    one('POST', `${TARGET}/slots/recalculate`).flush(null, {
+      status: 403,
+      statusText: 'Forbidden',
+    });
+    await opened.settled();
+    expect(reached()).toEqual(['recalculate-target-slots:sent']);
+    await expect.element(card.getByRole('alert')).toHaveTextContent('This needs an admin role.');
+    await expect.element(card).toMatchTextContent('Slots · 2/6 slots in use');
+    expect(reads()).toHaveLength(0);
+    await shot(opened).toMatchScreenshot('recalculate-refused', { kind: 'ERROR' });
+  });
+
+  it('recalculate-target-slots sent: the answered total shows by memory, in place', async (context) => {
+    // qits-system records `slots` and the recalculation from a later release than the pinned one.
+    if (!(await recorded(SIZED_BY_MEMORY, 'recalculateTargetSlots'))) context.skip();
+    const { opened, card } = await render();
+    // The listed target: no setting, no memory figure, the runner's 6.
+    await expect
+      .element(card)
+      .toMatchTextContent('Total: 6 slots · as the runner reports (setting –, memory –, runner 6)');
+    await card.getByRole('button', { name: 'Recalculate slots' }).click();
+    await opened.idle();
+    one('POST', `${TARGET}/slots/recalculate`).flush(
+      await goldenMaster(SIZED_BY_MEMORY, 'recalculateTargetSlots', SYSTEM),
+    );
+    await opened.settled();
+    expect(reached()).toEqual(['recalculate-target-slots:sent']);
+    // The answer replaces the row: nothing is read again.
+    expect(reads()).toHaveLength(0);
+    const line = '3 slots · by memory (setting –, memory 3, runner 6)';
+    await expect.element(card).toMatchTextContent(`Total: ${line}`);
+    await expect.element(card).toMatchTextContent('Slots · 0/3 slots in use');
+    await expect.element(card.getByRole('status')).toHaveTextContent(`Recalculated: ${line}.`);
+    await shot(opened).toMatchScreenshot('recalculated', { kind: 'DATA' });
   });
 
   it('rotate-target-token sent: a rotation shows the new one-time install line', async () => {

@@ -9,6 +9,7 @@ import {
   greenlightTarget,
   listTargets,
   patchTarget,
+  recalculateTargetSlots,
   requestTargetHealthCheck,
   requestTargetLoginCheck,
   rotateTargetRegistrationToken,
@@ -22,6 +23,7 @@ import {
   STATUS_ONLY,
   TARGET_REFUSAL,
   TARGET_REGISTRATION,
+  TARGET_ROW,
   TARGET_SIGN_IN,
 } from './targets.consumes';
 
@@ -77,9 +79,12 @@ export const TARGET_INSTALL_SCRIPT = qitsOperation({
 });
 
 /**
- * `TARGET_PATCH`: a target's description, reservations and node memory reserve (qits-2939; null
- * clears it); 409 RESERVATIONS_EXCEED_TOTAL or MAXIMUM_BELOW_RESERVATION, 400 SLOTS_EXCEED_MEMORY
- * or a reserve it cannot read. The page reads the list again after it.
+ * `TARGET_PATCH`: a target's description, reservations, node memory reserve (qits-2939; null
+ * clears it) and slots setting (qits-2940, the ceiling on its total; null clears it, as
+ * `qits targets update --target <t> --slots <n>|none` does); 409 RESERVATIONS_EXCEED_TOTAL (above
+ * the effective total the patch leaves) or MAXIMUM_BELOW_RESERVATION, 400 SLOTS_EXCEED_MEMORY, a
+ * reserve it cannot read or a slots setting outside 0..1024. The page reads the list again after
+ * it.
  */
 export const TARGET_PATCH = qitsOperation({
   provider: 'qits-system-service',
@@ -87,6 +92,20 @@ export const TARGET_PATCH = qitsOperation({
   method: 'PATCH',
   call: patchTarget,
   consumes: STATUS_ONLY,
+  errorConsumes: TARGET_REFUSAL,
+});
+
+/**
+ * `TARGET_SLOTS_RECALCULATE` (qits-2940): works the target's slots total out again from its
+ * memory, its setting and its runner's hello, as `qits targets recalculate --target <t>` does; 200
+ * with the target as it now is, which its card shows in place of its row.
+ */
+export const TARGET_SLOTS_RECALCULATE = qitsOperation({
+  provider: 'qits-system-service',
+  operationId: 'recalculateTargetSlots',
+  method: 'POST',
+  call: recalculateTargetSlots,
+  consumes: TARGET_ROW,
   errorConsumes: TARGET_REFUSAL,
 });
 

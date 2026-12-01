@@ -1,4 +1,5 @@
 import {
+  ceilingValid,
   draftOf,
   loginCommandOf,
   loginOf,
@@ -13,6 +14,7 @@ import {
   slotCount,
   slotLines,
   slotsInUse,
+  slotsTotalLine,
   targetPatch,
 } from './target-rows';
 
@@ -178,6 +180,7 @@ describe('targetPatch (qits-2351)', () => {
     expect(draftOf(row)).toEqual({
       description: 'the lab box',
       reservations: { ci: '2', workspace: '2', desk: '1', agent: '0' },
+      slots: '',
       nodeMemoryReserve: '',
     });
   });
@@ -256,5 +259,107 @@ describe('targetPatch’s node memory reserve (qits-2939)', () => {
 
   it('refuses a reserve that is no docker size', () => {
     expect(targetPatch(global, { ...draftOf(global), nodeMemoryReserve: '9 gigs' })).toBe(false);
+  });
+});
+
+describe('a target’s slots total and which figure it is (qits-2940)', () => {
+  it('says the effective total, its source and the three figures, `–` for none', () => {
+    // `a target sized by its memory`'s getTarget and recalculateTargetSlots.
+    expect(
+      slotsTotalLine({
+        slotsTotal: 3,
+        slots: { setting: null, byMemory: 3, reported: 6, source: 'MEMORY' },
+      } as never),
+    ).toBe('3 slots · by memory (setting –, memory 3, runner 6)');
+    // Its patchTarget {"slots":2}.
+    expect(
+      slotsTotalLine({
+        slotsTotal: 2,
+        slots: { setting: 2, byMemory: 3, reported: 6, source: 'SETTING' },
+      } as never),
+    ).toBe('2 slots · by the setting (setting 2, memory 3, runner 6)');
+    // `a target with a slots setting`'s patchTarget {"slots":null}: no memory reported.
+    expect(
+      slotsTotalLine({
+        slotsTotal: 6,
+        slots: { setting: null, byMemory: null, reported: 6, source: 'REPORTED' },
+      } as never),
+    ).toBe('6 slots · as the runner reports (setting –, memory –, runner 6)');
+    expect(
+      slotsTotalLine({
+        slotsTotal: 1,
+        slots: { setting: 1, byMemory: null, reported: null, source: 'SETTING' },
+      } as never),
+    ).toBe('1 slot · by the setting (setting 1, memory –, runner –)');
+  });
+
+  it('says nothing from a service that sends no figures, and leaves the in-use line alone', () => {
+    expect(slotsTotalLine({ slotsTotal: 6 } as never)).toBeUndefined();
+    expect(slotsTotalLine({ slotsTotal: 6, slots: null } as never)).toBeUndefined();
+    // Without a source the figures still show.
+    expect(slotsTotalLine({ slotsTotal: 0, slots: { reported: null } } as never)).toBe(
+      '0 slots (setting –, memory –, runner –)',
+    );
+    expect(slotsInUse({ ...LAB, slotsTotal: 3 })).toBe('2/3 slots in use');
+  });
+});
+
+describe('targetPatch’s slots ceiling (qits-2940)', () => {
+  const reservations = { ci: 1, workspace: 1, desk: 0, agent: 0 };
+  /** `a target sized by its memory`: no setting, the memory holds 3. */
+  const sized = {
+    description: 'the lab box',
+    reservations,
+    slots: { setting: null, byMemory: 3, reported: 6, source: 'MEMORY' },
+  } as never;
+  /** A target with a ceiling of 2 (`a target sized by its memory` after its patch). */
+  const capped = {
+    description: 'the lab box',
+    reservations,
+    slots: { setting: 2, byMemory: 3, reported: 6, source: 'SETTING' },
+  } as never;
+
+  it('opens with the setting, empty while there is none', () => {
+    expect(draftOf(capped).slots).toBe('2');
+    expect(draftOf(sized).slots).toBe('');
+    expect(draftOf({ description: '', reservations } as never).slots).toBe('');
+  });
+
+  it('sends a typed ceiling, as `a target sized by its memory`’s recorded patch', () => {
+    expect(targetPatch(sized, { ...draftOf(sized), slots: ' 2 ' })).toEqual({ slots: 2 });
+    expect(targetPatch(capped, { ...draftOf(capped), slots: '0' })).toEqual({ slots: 0 });
+  });
+
+  it('clears the setting with null, as `a target with a slots setting`’s recorded patch', () => {
+    expect(targetPatch(capped, { ...draftOf(capped), slots: ' ' })).toEqual({ slots: null });
+  });
+
+  it('sends nothing for an unchanged ceiling, or an empty one with no setting', () => {
+    expect(targetPatch(capped, draftOf(capped))).toBeUndefined();
+    expect(targetPatch(capped, { ...draftOf(capped), slots: '02' })).toBeUndefined();
+    expect(targetPatch(sized, draftOf(sized))).toBeUndefined();
+    expect(targetPatch(sized, { ...draftOf(sized), description: 'rebuilt', slots: '' })).toEqual({
+      description: 'rebuilt',
+    });
+  });
+
+  it('sends the ceiling beside the other changes', () => {
+    const draft = draftOf(sized);
+    expect(
+      targetPatch(sized, {
+        ...draft,
+        reservations: { ...draft.reservations, ci: '2' },
+        slots: '4',
+      }),
+    ).toEqual({ reservations: { ci: 2 }, slots: 4 });
+  });
+
+  it('refuses a ceiling that is no whole number from 0 to 1024', () => {
+    expect(targetPatch(sized, { ...draftOf(sized), slots: '1025' })).toBe(false);
+    expect(targetPatch(sized, { ...draftOf(sized), slots: 'two' })).toBe(false);
+    expect(targetPatch(sized, { ...draftOf(sized), slots: '-1' })).toBe(false);
+    expect(ceilingValid('')).toBe(true);
+    expect(ceilingValid('1024')).toBe(true);
+    expect(ceilingValid('2.5')).toBe(false);
   });
 });

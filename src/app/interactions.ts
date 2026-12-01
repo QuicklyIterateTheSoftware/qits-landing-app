@@ -1043,10 +1043,17 @@ export const INTERACTIONS = {
   'declare-target': 'Declaring a target shows the install line its runner registers with',
   /**
    * `target-card.ts` via `TARGET_PATCH` (qits-2351): Save of a target's Edit sends its description,
-   * reservations and node memory reserve (qits-2939); the list is read again, a refusal stays on
-   * the card.
+   * reservations, node memory reserve (qits-2939) and slots ceiling (qits-2940, `qits targets
+   * update --slots <n>|none`); the list is read again, a refusal stays on the card.
    */
   'edit-target': 'Saving a target’s description and reservations changes them',
+  /**
+   * `target-card.ts` via `TARGET_SLOTS_RECALCULATE` (qits-2940): Recalculate slots works the
+   * target's slots total out again from its memory, its setting and its runner's hello, as `qits
+   * targets recalculate` does; the card shows the answered target, a refusal stays on the card.
+   */
+  'recalculate-target-slots':
+    'Recalculating a target’s slots shows the total its memory, setting and runner now give',
   /**
    * `target-card.ts` via `TARGET_TOKEN_ROTATE` (qits-2351): Rotate registration token hands out a
    * new one-time install line, optionally with another slots total.
