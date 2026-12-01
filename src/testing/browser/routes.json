@@ -3882,6 +3882,18 @@
     },
     {
       "provider": "qits-system-service",
+      "state": "a target sized by its memory",
+      "operationId": "patchTarget",
+      "route": "system/targets"
+    },
+    {
+      "provider": "qits-system-service",
+      "state": "a target sized by its memory",
+      "operationId": "recalculateTargetSlots",
+      "route": "system/targets"
+    },
+    {
+      "provider": "qits-system-service",
       "state": "a target with its own memory reserve",
       "operationId": "listTargets",
       "route": "system/targets"
