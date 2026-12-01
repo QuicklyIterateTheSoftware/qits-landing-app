@@ -1,4 +1,24 @@
 {
+  "src/app/routes/events/events.page.browser.spec.ts": [
+    {
+      "provider": "qits-events-service",
+      "state": "a few recent events",
+      "operationId": "listEvents",
+      "route": "events"
+    },
+    {
+      "provider": "qits-events-service",
+      "state": "events of two names",
+      "operationId": "listEventNames",
+      "route": "events"
+    },
+    {
+      "provider": "qits-events-service",
+      "state": "no events",
+      "operationId": "listEvents",
+      "route": "events"
+    }
+  ],
   "src/app/routes/mirror/repositories/[repository]/mirror-repository.page.browser.spec.ts": [
     {
       "provider": "qits-maintenance-service",
@@ -3779,6 +3799,12 @@
     {
       "provider": "qits-system-service",
       "state": "a connected target",
+      "operationId": "patchTarget",
+      "route": "system/targets"
+    },
+    {
+      "provider": "qits-system-service",
+      "state": "a connected target",
       "operationId": "requestTargetHealthCheck",
       "route": "system/targets"
     },
@@ -3852,6 +3878,18 @@
       "provider": "qits-system-service",
       "state": "a registered runner",
       "operationId": "rotateTargetRegistrationToken",
+      "route": "system/targets"
+    },
+    {
+      "provider": "qits-system-service",
+      "state": "a target with its own memory reserve",
+      "operationId": "listTargets",
+      "route": "system/targets"
+    },
+    {
+      "provider": "qits-system-service",
+      "state": "a target with its own memory reserve",
+      "operationId": "patchTarget",
       "route": "system/targets"
     },
     {

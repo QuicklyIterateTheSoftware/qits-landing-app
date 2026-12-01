@@ -11,7 +11,7 @@ import { client as eventsClient } from '../../api/events/client.gen';
 import { provideHeyApiClient } from '../../api/events/client/client.gen';
 import type { InteractionSlug } from '../../interactions';
 import { eventsGoldenMasters as masters } from '../../../testing/golden-masters';
-import { RECENT_EVENTS } from './events.consumes';
+import { LIST_PROJECT_EVENTS, RECENT_EVENTS } from './events.consumes';
 import {
   EVENT_CHILDREN,
   EVENT_NAMES,
@@ -19,7 +19,7 @@ import {
   PROJECT_EVENTS_LIST,
   RECENT_EVENTS_LIST,
 } from './events.operations';
-import { NO_FILTER, projectEventsQuery } from './project-events';
+import { eventsQuery, NO_FILTER, projectEventsQuery } from './project-events';
 
 /**
  * qits-landing-app's pact with qits-events-service (epic qits-112), in
@@ -46,6 +46,14 @@ import { NO_FILTER, projectEventsQuery } from './project-events';
  * (`EVENT_CHILDREN`, `listEvents?parentId=`): the cause's (the event), the event's (its two
  * effects) and a leaf's ("an event of a project with no effects", none). Each id is the state's own
  * param.
+ *
+ * The notifications panel inside a project (qits-2906) reads that project's first page, the Events
+ * page's query, through its own operation (`RECENT_EVENTS_LIST`, which reads `description` too) in
+ * "a project with recent events" and "a project with no events". The root's Events page (qits-2906,
+ * `show-events`) reads every project's newest through `PROJECT_EVENTS_LIST` with the query
+ * `eventsQuery(null, …)` builds (`limit=20`), in "a few recent events" and "no events"; those
+ * recordings hold no `nextCursor`, so these two interactions bind the list without it (the
+ * project states bind it).
  *
  * Each interaction comes from the operation itself (`OP.operationId`, `OP.consumes`; `OP.provider`
  * checked against the spec's literal provider), and each test runs the operation's own `fetch`
@@ -102,6 +110,15 @@ const NO_EVENT = 'no event with the given id';
 const param = (state: string, operationId: string, name: string): string =>
   masters.operation(state, operationId).params[name];
 
+/**
+ * The root Events page's read, bound without `nextCursor`: the recordings of the newest events
+ * across projects hold none (the project states bind it).
+ */
+const ACROSS_PROJECTS = {
+  ...PROJECT_EVENTS_LIST,
+  consumes: LIST_PROJECT_EVENTS.filter((path) => path !== 'nextCursor'),
+};
+
 /** The menu's request: the newest {@link RECENT_EVENTS}. */
 const NEWEST = { query: { limit: String(RECENT_EVENTS) } };
 
@@ -124,6 +141,40 @@ describe('qits-landing-app → qits-events-service pact: the notifications menu�
         expect(events.every((event) => (event.name ?? '').length > 0)).toBe(true);
       },
     ));
+
+  it('open-notifications: inside a project, its newest events only (qits-2906)', () =>
+    given(RECENT_EVENTS_LIST, 'a project with recent events', 'open-notifications').executeTest(
+      async (server) => {
+        const query = eventsQuery({ id: PROJECT_ID }, NO_FILTER, Date.now());
+        const { data } = await at(server.url, () => RECENT_EVENTS_LIST.fetch({ query }));
+        const events = data?.events ?? [];
+        expect(events.length).toBeGreaterThan(0);
+        expect(events.every((event) => (event.payload ?? '').includes(PROJECT_ID))).toBe(true);
+      },
+    ));
+
+  it('open-notifications: inside a project with no events, an empty list', () =>
+    given(RECENT_EVENTS_LIST, 'a project with no events', 'open-notifications').executeTest(
+      async (server) => {
+        const query = eventsQuery({ id: EMPTY_PROJECT_ID }, NO_FILTER, Date.now());
+        const { data } = await at(server.url, () => RECENT_EVENTS_LIST.fetch({ query }));
+        expect(data?.events).toEqual([]);
+      },
+    ));
+
+  it('show-events: the newest events across every project (qits-2906)', () =>
+    given(ACROSS_PROJECTS, 'a few recent events', 'show-events').executeTest(async (server) => {
+      const query = eventsQuery(null, NO_FILTER, Date.now());
+      const { data } = await at(server.url, () => PROJECT_EVENTS_LIST.fetch({ query }));
+      expect(data?.events?.length).toBeGreaterThan(0);
+    }));
+
+  it('show-events: an empty list when there are no events', () =>
+    given(ACROSS_PROJECTS, 'no events', 'show-events').executeTest(async (server) => {
+      const query = eventsQuery(null, NO_FILTER, Date.now());
+      const { data } = await at(server.url, () => PROJECT_EVENTS_LIST.fetch({ query }));
+      expect(data?.events).toEqual([]);
+    }));
 
   it('show-project-events: the project’s newest events, its own only', () =>
     given(PROJECT_EVENTS_LIST, 'a project with recent events', 'show-project-events').executeTest(

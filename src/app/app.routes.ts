@@ -1165,6 +1165,12 @@ export const routes: Routes = [
         ],
       },
       {
+        // The platform's events across every project (qits-2906): the root navigation's Events,
+        // the one place they are listed outside a project.
+        path: 'events',
+        loadComponent: () => import('./routes/events/events.page').then((m) => m.EventsPage),
+      },
+      {
         // The Toggles section (qits-2704): qits-toggles' declared toggles and their rules, bound to
         // no project.
         path: 'toggles',

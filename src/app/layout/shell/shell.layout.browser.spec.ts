@@ -23,7 +23,6 @@ import { client as ciClient } from '../../api/ci/client.gen';
 import { client as edgeClient } from '../../api/edge/client.gen';
 import { DomainEvents, EVENT_SOURCE } from '$core/events/domain-events';
 import { hostOrigin } from '$core/platform/platform-origins';
-import { RECENT_EVENTS } from '$core/events/events.consumes';
 import { PENDING_BUMPS } from '$core/maintenance/maintenance.consumes';
 import { PageLayoutComponent } from '$layout/page-layout/page-layout';
 import { Board } from '$ui/components/board/board';
@@ -184,6 +183,7 @@ describe('ShellLayout (screenshots)', () => {
           { path: 'idp/devices', component: TestPage },
           { path: 'orchestrator/processes/:kind', component: TestPage },
           { path: 'projects', component: TestPage },
+          { path: 'events', component: TestPage },
           { path: 'projects/:slug', component: TestPage },
           { path: 'projects/:slug/work', component: TestPage },
           { path: 'projects/:slug/work/refinement', component: PinnedPage },
@@ -293,13 +293,15 @@ describe('ShellLayout (screenshots)', () => {
     await userEvent.click(page.getByRole('button', { name: 'Navigation' }));
     fixture.detectChanges();
     await expect.element(page.getByRole('navigation', { name: 'qits' })).toBeVisible();
-    // At the root the navigation holds no project's sections: Projects (qits-2532), the global sections (System,
+    // At the root the navigation holds no project's sections: Projects (qits-2532), Events (the events
+    // across every project, qits-2906), the global sections (System,
     // qits-2344; Mirror, qits-2357; Orchestrator, qits-2359; IdP admin,
     // qits-2481; Toggles, qits-2704), then Network access, the phone's way there (qits-2262); the
     // "qits" brand leads home.
     const links = page.getByRole('navigation', { name: 'qits' }).getByRole('link');
     expect(links.elements().map((link) => link.textContent?.trim())).toEqual([
       'Projects',
+      'Events',
       'System',
       'Mirror',
       'Orchestrator',
@@ -1207,6 +1209,7 @@ describe('ShellLayout (screenshots)', () => {
       .map((link) => link.textContent?.trim());
     expect(labels).toEqual([
       'Projects',
+      'Events',
       'System',
       'Mirror',
       'Orchestrator',
@@ -1227,6 +1230,19 @@ describe('ShellLayout (screenshots)', () => {
     await expect.element(entry).not.toHaveAttribute('aria-current');
     expect(await follow(fixture, entry)).toBe('/projects');
     expect(reached()).toEqual(['open-sidebar-projects:open']);
+    await expect.element(entry).toHaveAttribute('aria-current', 'page');
+  });
+
+  it('open-sidebar-events open: the sidebar’s Events opens the events across every project, marked current there', async () => {
+    await page.viewport(1280, 800);
+    const { fixture } = await render();
+    const entry = page
+      .getByRole('navigation', { name: 'qits' })
+      .getByRole('link', { name: 'Events', exact: true });
+    await expect.element(entry).toHaveAttribute('href', '/events');
+    await expect.element(entry).not.toHaveAttribute('aria-current');
+    expect(await follow(fixture, entry)).toBe('/events');
+    expect(reached()).toEqual(['open-sidebar-events:open']);
     await expect.element(entry).toHaveAttribute('aria-current', 'page');
   });
 
@@ -1320,6 +1336,7 @@ describe('ShellLayout (screenshots)', () => {
       .map((link) => link.textContent?.trim());
     expect(labels).toEqual([
       'Projects',
+      'Events',
       'System',
       'Services',
       'Nodes',
@@ -1425,6 +1442,7 @@ describe('ShellLayout (screenshots)', () => {
       .map((link) => link.textContent?.trim());
     expect(labels).toEqual([
       'Projects',
+      'Events',
       'System',
       'Mirror',
       'Caches',
@@ -1522,6 +1540,7 @@ describe('ShellLayout (screenshots)', () => {
       .map((link) => link.textContent?.trim());
     expect(labels).toEqual([
       'Projects',
+      'Events',
       'System',
       'Mirror',
       'Orchestrator',
@@ -1917,10 +1936,16 @@ describe('ShellLayout (screenshots)', () => {
       button: 'Notifications',
       panel: 'Recent domain events',
       shot: 'notifications',
-      answer: async () => {
+      // Inside a project, its own events only: the Events page's first page (qits-2906).
+      answer: async (projectId) => {
         http
-          .expectOne(`/events/api/events?limit=${RECENT_EVENTS}`)
-          .flush(await goldenMaster('a few recent events', 'listEvents', 'qits-events'));
+          .expectOne(
+            (req) =>
+              req.urlWithParams.startsWith('/events/api/events?') &&
+              new URLSearchParams(req.urlWithParams.split('?')[1]).get('attr') ===
+                `projectid=${projectId}`,
+          )
+          .flush(await goldenMaster('a project with recent events', 'listEvents', 'qits-events'));
       },
     },
     {
