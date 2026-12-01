@@ -25,7 +25,7 @@ export const RECENT_EVENTS_LIST = qitsOperation({
 });
 
 /**
- * A project's events (`listEvents?attr=projectid=<id>&order=desc&limit=50`, and the page's filters:
+ * A project's events (`listEvents?attr=projectid=<slug>&order=desc&limit=50`, and the page's filters:
  * `name`, `since`, `q`, further `attr`s and `cursor`), built by `projectEventsQuery`
  * (`project-events.ts`): the Events page's list, and its "Load older" pages (`fetch`).
  */

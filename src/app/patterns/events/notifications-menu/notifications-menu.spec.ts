@@ -19,15 +19,15 @@ const PROJECT_ID = '00000000-0000-4000-8000-000000000005';
 const SLUG = 'contract-00000005';
 const OTHER_ID = '00000000-0000-4000-8000-000000000004';
 
-/** The read of `projectId`'s events: the Events page's first page (`projectEventsQuery`). */
+/** The read of a project's events by its slug: the Events page's first page (qits-2948). */
 const projectRead =
-  (projectId: string) =>
+  (projectSlug: string) =>
   (req: { urlWithParams: string }): boolean => {
     const [path, search] = req.urlWithParams.split('?');
     const query = new URLSearchParams(search);
     return (
       path === '/events/api/events' &&
-      query.getAll('attr').join() === `projectid=${projectId}` &&
+      query.getAll('attr').join() === `projectid=${projectSlug}` &&
       query.get('limit') === '50' &&
       query.get('order') === 'desc' &&
       [...query.keys()].length === 3
@@ -119,7 +119,7 @@ describe('NotificationsMenu', () => {
     await settle();
     http.expectNone(LIST);
     http
-      .expectOne(projectRead(PROJECT_ID))
+      .expectOne(projectRead(SLUG))
       .flush(eventsGoldenMaster('a project with recent events', 'listEvents'));
     await settle();
     fixture.detectChanges();
@@ -145,7 +145,7 @@ describe('NotificationsMenu', () => {
     button.click();
     fixture.detectChanges();
     await settle();
-    http.expectOne(projectRead(PROJECT_ID)).flush(eventsGoldenMaster('no events', 'listEvents'));
+    http.expectOne(projectRead(SLUG)).flush(eventsGoldenMaster('no events', 'listEvents'));
     await settle();
     const release = (id: string, packageName: string, packageType: string) =>
       events.next({
@@ -185,7 +185,7 @@ describe('NotificationsMenu', () => {
     project.set({ id: PROJECT_ID, slug: SLUG });
     fixture.detectChanges();
     await settle();
-    http.expectOne(projectRead(PROJECT_ID)).flush(eventsGoldenMaster('no events', 'listEvents'));
+    http.expectOne(projectRead(SLUG)).flush(eventsGoldenMaster('no events', 'listEvents'));
   });
 
   it('puts only the project’s live events at the top, by its id or its slug', async () => {
@@ -194,7 +194,7 @@ describe('NotificationsMenu', () => {
     button.click();
     fixture.detectChanges();
     await settle();
-    http.expectOne(projectRead(PROJECT_ID)).flush(eventsGoldenMaster('no events', 'listEvents'));
+    http.expectOne(projectRead(SLUG)).flush(eventsGoldenMaster('no events', 'listEvents'));
     await settle();
     events.next({ id: 'other', name: 'BuildFailed', payload: `{"projectId":"${OTHER_ID}"}` });
     events.next({ id: 'none', name: 'TargetLeaseChanged', payload: '{"targetId":"t"}' });
@@ -213,7 +213,7 @@ describe('NotificationsMenu', () => {
     button.click();
     fixture.detectChanges();
     await settle();
-    http.expectOne(projectRead(PROJECT_ID)).flush(eventsGoldenMaster('no events', 'listEvents'));
+    http.expectOne(projectRead(SLUG)).flush(eventsGoldenMaster('no events', 'listEvents'));
     await settle();
     events.next({ id: 'own', name: 'BuildFailed', payload: `{"projectId":"${PROJECT_ID}"}` });
     fixture.detectChanges();
@@ -222,7 +222,7 @@ describe('NotificationsMenu', () => {
     openProject(OTHER_ID, 'other');
     fixture.detectChanges();
     await settle();
-    http.expectOne(projectRead(OTHER_ID)).flush(eventsGoldenMaster('no events', 'listEvents'));
+    http.expectOne(projectRead('other')).flush(eventsGoldenMaster('no events', 'listEvents'));
     await settle();
     fixture.detectChanges();
     expect(panel.querySelectorAll('li')).toHaveLength(0);

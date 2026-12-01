@@ -1885,7 +1885,7 @@ describe('ShellLayout (screenshots)', () => {
     /** The recorded release requests the project opens with: what the release menu lists. */
     readonly requests?: string;
     /** Answers the reads its opening fires, as its own browser spec does. */
-    readonly answer: (projectId: string) => Promise<void>;
+    readonly answer: (projectId: string, projectSlug: string) => Promise<void>;
   }
 
   /** The "…" of a work item's trail, shown only below 768px; it reads nothing. */
@@ -1936,14 +1936,15 @@ describe('ShellLayout (screenshots)', () => {
       button: 'Notifications',
       panel: 'Recent domain events',
       shot: 'notifications',
-      // Inside a project, its own events only: the Events page's first page (qits-2906).
-      answer: async (projectId) => {
+      // Inside a project, its own events only: the Events page's first page (qits-2906), read by
+      // the project's slug (qits-2948).
+      answer: async (_projectId, projectSlug) => {
         http
           .expectOne(
             (req) =>
               req.urlWithParams.startsWith('/events/api/events?') &&
               new URLSearchParams(req.urlWithParams.split('?')[1]).get('attr') ===
-                `projectid=${projectId}`,
+                `projectid=${projectSlug}`,
           )
           .flush(await goldenMaster('a project with recent events', 'listEvents', 'qits-events'));
       },
@@ -1978,7 +1979,7 @@ describe('ShellLayout (screenshots)', () => {
     await userEvent.click(button);
     fixture.detectChanges();
     await settle();
-    await menu.answer(project.id);
+    await menu.answer(project.id, project.slug);
     await settle();
     await fixture.whenStable();
     fixture.detectChanges();

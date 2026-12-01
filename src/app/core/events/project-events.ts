@@ -12,9 +12,11 @@ import { payloadIds, payloadOf, type WithPayload } from './refresh-on';
  */
 
 /**
- * The project a list of events is scoped to: its id, which qits-events files events under
- * (`attr=projectid=<id>`), and its slug, which epic qits-2909 moves every event's `projectId` to
- * (deployments and leases first, qits-2907). A live frame naming either is the project's.
+ * The project a list of events is scoped to: its slug, which the list asks qits-events for
+ * (`attr=projectid=<slug>`; qits-events answers every event naming the project by its slug or by
+ * its id, qits-2947), and its id, the name older events and publishers not moved yet carry (epic
+ * qits-2909). A live frame naming either is the project's. Without a slug the list asks by the id,
+ * which qits-events answers the same.
  */
 export interface EventsProject {
   readonly id: string;
@@ -102,19 +104,20 @@ export const NO_FILTER: ProjectEventsFilter = { names: [], since: 'any', text: '
 export type ProjectEventsQuery = NonNullable<ListEventsData['query']>;
 
 /**
- * The query for one page of `projectId`'s events under `filter`: `attr=projectid=<id>` and each
+ * The query for one page of `project`'s events under `filter` (`project` is its slug, or its id,
+ * which qits-events answers the same, qits-2947): `attr=projectid=<project>` and each
  * attribute of the filter box, `order=desc`, `limit=50`, and `name` (comma-separated), `since`
  * (now less the preset), `q` and `cursor` only when set. `cursor` is the next page's, else
  * `<until>,ffffffff-…` while "until" is set. `now` is the clock, so a spec pins it.
  */
 export function projectEventsQuery(
-  projectId: string,
+  project: string,
   filter: ProjectEventsFilter,
   now: number,
   cursor?: string,
 ): ProjectEventsQuery {
   return filteredQuery(
-    { attr: [`projectid=${projectId}`], limit: String(PROJECT_EVENTS_PAGE), order: 'desc' },
+    { attr: [`projectid=${project}`], limit: String(PROJECT_EVENTS_PAGE), order: 'desc' },
     filter,
     now,
     cursor,
@@ -123,8 +126,8 @@ export function projectEventsQuery(
 
 /**
  * The query for one page of `scope`'s events under `filter`: a project's is
- * {@link projectEventsQuery}'s; every project's (the root's Events page, qits-2906) has no
- * `attr=projectid`, reads {@link RECENT_EVENTS} at a time and sends no `order` (newest first is the
+ * {@link projectEventsQuery}'s, by its slug; every project's (the root's Events page, qits-2906)
+ * has no `attr=projectid`, reads {@link RECENT_EVENTS} at a time and sends no `order` (newest first is the
  * door's default), the read qits-events records as "a few recent events", with the same filters.
  */
 export function eventsQuery(
@@ -134,7 +137,7 @@ export function eventsQuery(
   cursor?: string,
 ): ProjectEventsQuery {
   return scope
-    ? projectEventsQuery(scope.id, filter, now, cursor)
+    ? projectEventsQuery(scope.slug ?? scope.id, filter, now, cursor)
     : filteredQuery({ limit: String(RECENT_EVENTS) }, filter, now, cursor);
 }
 

@@ -73,7 +73,7 @@ const NO_NAMES: EventNames = { names: [] };
  * names the list shows), how far back (Any, 1 h, 24 h, 7 d: `since`), an optional "until" instant
  * (`cursor=<until>,ffffffff-…`), and a text box whose `key=value` tokens are `attr`s (at most seven
  * besides the project's) and whose other words are `q`. A project's first page is
- * `attr=projectid=<id>&order=desc&limit=50`; every project's is `limit=20` (as qits-events records
+ * `attr=projectid=<slug>&order=desc&limit=50`; every project's is `limit=20` (as qits-events records
  * it, newest first by default).
  *
  * Where it leads is declared (epic qits-2000): a row's Open link opens the event's own page

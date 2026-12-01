@@ -10,7 +10,7 @@ import { addGoldenInteraction, assertPactFile } from '@qits/angular/testing';
 import { client as eventsClient } from '../../api/events/client.gen';
 import { provideHeyApiClient } from '../../api/events/client/client.gen';
 import type { InteractionSlug } from '../../interactions';
-import { eventsGoldenMasters as masters } from '../../../testing/golden-masters';
+import { eventsGoldenMasters as masters, isRecorded } from '../../../testing/golden-masters';
 import { EVENT_DISTINCTIONS, eventDistinction } from './event-distinction';
 import { LIST_PROJECT_EVENTS, RECENT_EVENTS } from './events.consumes';
 import {
@@ -37,7 +37,10 @@ import { eventsQuery, NO_FILTER, projectEventsQuery } from './project-events';
  * `projectEventsQuery` builds: `attr=projectid=<id>&order=desc&limit=50`, plus `name` once types
  * are chosen) in the states "a project with recent events", "…, filtered by name" and "a project
  * with no events", and the type filter's choices (`EVENT_NAMES`) in "events of two names". The
- * project id in the query is the state's `projectId`, a provider-state expression.
+ * project id in the query is the state's `projectId`, a provider-state expression. The pages ask by
+ * the project's slug (qits-2948): that read is bound in "a project with recent events, read by its
+ * slug", whose query carries the state's `projectSlug`; the id read stays bound, since a project
+ * with no slug is still asked for by its id.
  *
  * An event's page (qits-2338) reads the event by its id (`PROJECT_EVENT`, `getEvent`): an event
  * of the project with a cause and two effects ("an event of a project with a cause and effects",
@@ -107,6 +110,14 @@ const given = (
 const PROJECT_ID = '00000000-0000-4000-8000-000000000005';
 /** The project "a project with no events" records. */
 const EMPTY_PROJECT_ID = '00000000-0000-4000-8000-000000000001';
+
+/**
+ * A project read by its slug (qits-2948): qits-events' "a project with recent events, read by its
+ * slug" (qits-2947) holds the project's events naming it by its id and by its slug, and its
+ * `ProjectChanged`. Its interactions skip themselves until the pinned golden masters record it.
+ */
+const BY_SLUG = 'a project with recent events, read by its slug';
+const bySlugRecorded = isRecorded(BY_SLUG, 'listEvents', masters);
 
 /** The states an event's page and its chain read (qits-2338). */
 const WITH_CAUSE = 'an event of a project with a cause and effects';
@@ -195,6 +206,35 @@ describe('qits-landing-app → qits-events-service pact: the notifications menu�
         expect(data?.nextCursor).toBeNull();
       },
     ));
+
+  it.skipIf(!bySlugRecorded)(
+    'show-project-events: read by the project’s slug, each event naming it by slug or id (qits-2948)',
+    () =>
+      given(PROJECT_EVENTS_LIST, BY_SLUG, 'show-project-events').executeTest(async (server) => {
+        const slug = param(BY_SLUG, 'listEvents', 'projectSlug');
+        const id = param(BY_SLUG, 'listEvents', 'projectId');
+        const query = eventsQuery({ id, slug }, NO_FILTER, Date.now());
+        expect(query.attr).toEqual([`projectid=${slug}`]);
+        const { data } = await at(server.url, () => PROJECT_EVENTS_LIST.fetch({ query }));
+        const payloads = (data?.events ?? []).map((event) => event.payload ?? '');
+        expect(payloads.length).toBeGreaterThan(0);
+        expect(payloads.every((payload) => payload.includes(slug) || payload.includes(id))).toBe(
+          true,
+        );
+      }),
+  );
+
+  it.skipIf(!bySlugRecorded)(
+    'open-notifications: inside a project, read by its slug (qits-2948)',
+    () =>
+      given(RECENT_EVENTS_LIST, BY_SLUG, 'open-notifications').executeTest(async (server) => {
+        const slug = param(BY_SLUG, 'listEvents', 'projectSlug');
+        const id = param(BY_SLUG, 'listEvents', 'projectId');
+        const query = eventsQuery({ id, slug }, NO_FILTER, Date.now());
+        const { data } = await at(server.url, () => RECENT_EVENTS_LIST.fetch({ query }));
+        expect(data?.events?.length).toBeGreaterThan(0);
+      }),
+  );
 
   it('filter-project-events: the project’s events of the chosen type', () =>
     given(

@@ -130,8 +130,17 @@ describe('projectEventsQuery', () => {
 });
 
 describe('eventsQuery', () => {
-  it('is the project’s query when scoped to a project', () => {
-    expect(eventsQuery(SCOPE, NO_FILTER, NOW)).toEqual(projectEventsQuery(PROJECT, NO_FILTER, NOW));
+  it('is the project’s query by its slug when scoped to a project (qits-2948)', () => {
+    expect(eventsQuery(SCOPE, NO_FILTER, NOW)).toEqual(
+      projectEventsQuery(SCOPE.slug, NO_FILTER, NOW),
+    );
+    expect(eventsQuery(SCOPE, NO_FILTER, NOW).attr).toEqual([`projectid=${SCOPE.slug}`]);
+  });
+
+  it('asks by the id when the project has no slug', () => {
+    expect(eventsQuery({ id: PROJECT }, NO_FILTER, NOW)).toEqual(
+      projectEventsQuery(PROJECT, NO_FILTER, NOW),
+    );
   });
 
   it('asks for the newest twenty across projects, with no project attribute (qits-2906)', () => {

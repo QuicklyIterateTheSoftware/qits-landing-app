@@ -335,7 +335,8 @@
         {
           "name": "a project with no events",
           "params": {
-            "projectId": "00000000-0000-4000-8000-000000000001"
+            "projectId": "00000000-0000-4000-8000-000000000001",
+            "projectSlug": "project-000000000001"
           }
         }
       ],
@@ -482,6 +483,162 @@
                 "name": "SCMPublishCommit",
                 "occurredAt": "2026-01-01T00:00:00Z",
                 "payload": "{\"branch\":\"main\",\"message\":\"feat(qits-42): show a project's events\",\"parents\":[\"0123456789abcdef0123456789abcdef01234567\"],\"projectId\":\"00000000-0000-4000-8000-000000000005\",\"repoId\":\"00000000-0000-4000-8000-000000000008\",\"repoName\":\"qits-ci-service\",\"sha\":\"89abcdef0123456789abcdef0123456789abcdef\"}"
+              }
+            ]
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.events": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "arrayContains",
+                  "variants": [
+                    {
+                      "index": 0,
+                      "rules": {
+                        "$.id": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "regex",
+                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                            }
+                          ]
+                        },
+                        "$.name": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.occurredAt": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "regex",
+                              "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                            }
+                          ]
+                        },
+                        "$.payload": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-events-service",
+            "operationId": "listEvents"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "open-notifications",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "open-notifications: listEvents",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a project with recent events, read by its slug",
+          "params": {
+            "buildEventId": "00000000-0000-4000-8000-000000000001",
+            "deployEventId": "00000000-0000-4000-8000-000000000002",
+            "otherProjectEventId": "00000000-0000-4000-8000-000000000003",
+            "otherProjectId": "00000000-0000-4000-8000-000000000004",
+            "projectChangedEventId": "00000000-0000-4000-8000-000000000005",
+            "projectId": "00000000-0000-4000-8000-000000000006",
+            "projectSlug": "project-000000000001",
+            "ticketEventId": "00000000-0000-4000-8000-000000000007"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "query": {
+            "attr": {
+              "expression": "projectid=${projectSlug}",
+              "type": "ProviderState"
+            }
+          }
+        },
+        "matchingRules": {
+          "query": {
+            "attr": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^projectid=project-000000000001$"
+                }
+              ]
+            }
+          }
+        },
+        "method": "GET",
+        "path": "/events/api/events",
+        "query": {
+          "attr": [
+            "projectid=project-000000000001"
+          ],
+          "limit": [
+            "50"
+          ],
+          "order": [
+            "desc"
+          ]
+        }
+      },
+      "response": {
+        "body": {
+          "content": {
+            "events": [
+              {
+                "description": null,
+                "id": "00000000-0000-4000-8000-000000000007",
+                "name": "EntityTransitioned",
+                "occurredAt": "2026-01-01T00:00:00Z",
+                "payload": "{\"entities\":[{\"archetype\":\"TICKET\",\"entityId\":\"00000000-0000-4000-8000-000000000008\",\"number\":42,\"projectId\":\"project-000000000001\",\"slug\":\"qits-42\",\"status\":\"REFINED\",\"statusBefore\":\"REPORTED\",\"title\":\"Show a project's events\"}],\"transitionedAt\":\"2026-01-01T00:00:00Z\"}"
               }
             ]
           },
@@ -1217,7 +1374,8 @@
         {
           "name": "a project with no events",
           "params": {
-            "projectId": "00000000-0000-4000-8000-000000000001"
+            "projectId": "00000000-0000-4000-8000-000000000001",
+            "projectSlug": "project-000000000001"
           }
         }
       ],
@@ -1367,6 +1525,181 @@
                 "parentId": null,
                 "payload": "{\"branch\":\"main\",\"message\":\"feat(qits-42): show a project's events\",\"parents\":[\"0123456789abcdef0123456789abcdef01234567\"],\"projectId\":\"00000000-0000-4000-8000-000000000005\",\"repoId\":\"00000000-0000-4000-8000-000000000008\",\"repoName\":\"qits-ci-service\",\"sha\":\"89abcdef0123456789abcdef0123456789abcdef\"}",
                 "publisher": "eu.wohlben.qits:qits-githost-service"
+              }
+            ],
+            "nextCursor": null
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.events": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "arrayContains",
+                  "variants": [
+                    {
+                      "index": 0,
+                      "rules": {
+                        "$.environment": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.id": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "regex",
+                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                            }
+                          ]
+                        },
+                        "$.name": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.occurredAt": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "regex",
+                              "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                            }
+                          ]
+                        },
+                        "$.payload": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.publisher": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-events-service",
+            "operationId": "listEvents"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-project-events",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "show-project-events: listEvents",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a project with recent events, read by its slug",
+          "params": {
+            "buildEventId": "00000000-0000-4000-8000-000000000001",
+            "deployEventId": "00000000-0000-4000-8000-000000000002",
+            "otherProjectEventId": "00000000-0000-4000-8000-000000000003",
+            "otherProjectId": "00000000-0000-4000-8000-000000000004",
+            "projectChangedEventId": "00000000-0000-4000-8000-000000000005",
+            "projectId": "00000000-0000-4000-8000-000000000006",
+            "projectSlug": "project-000000000001",
+            "ticketEventId": "00000000-0000-4000-8000-000000000007"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "query": {
+            "attr": {
+              "expression": "projectid=${projectSlug}",
+              "type": "ProviderState"
+            }
+          }
+        },
+        "matchingRules": {
+          "query": {
+            "attr": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^projectid=project-000000000001$"
+                }
+              ]
+            }
+          }
+        },
+        "method": "GET",
+        "path": "/events/api/events",
+        "query": {
+          "attr": [
+            "projectid=project-000000000001"
+          ],
+          "limit": [
+            "50"
+          ],
+          "order": [
+            "desc"
+          ]
+        }
+      },
+      "response": {
+        "body": {
+          "content": {
+            "events": [
+              {
+                "environment": "dev",
+                "id": "00000000-0000-4000-8000-000000000007",
+                "name": "EntityTransitioned",
+                "occurredAt": "2026-01-01T00:00:00Z",
+                "parentId": null,
+                "payload": "{\"entities\":[{\"archetype\":\"TICKET\",\"entityId\":\"00000000-0000-4000-8000-000000000008\",\"number\":42,\"projectId\":\"project-000000000001\",\"slug\":\"qits-42\",\"status\":\"REFINED\",\"statusBefore\":\"REPORTED\",\"title\":\"Show a project's events\"}],\"transitionedAt\":\"2026-01-01T00:00:00Z\"}",
+                "publisher": "eu.wohlben.qits:qits-projects-service"
               }
             ],
             "nextCursor": null

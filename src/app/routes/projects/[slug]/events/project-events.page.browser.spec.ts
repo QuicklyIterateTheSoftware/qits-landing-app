@@ -61,7 +61,7 @@ describe('ProjectEventsPage (screenshots)', () => {
       .flush(await goldenMaster(NAMES, 'listEventNames', 'qits-events'));
     const read = eventsRead();
     const query = new URLSearchParams(read.request.urlWithParams.split('?')[1]);
-    expect(query.get('attr')).toBe(`projectid=${opened.project.id}`);
+    expect(query.get('attr')).toBe(`projectid=${opened.project.slug}`);
     expect(query.get('order')).toBe('desc');
     expect(query.get('limit')).toBe('50');
     read.flush(await goldenMaster(state, 'listEvents', 'qits-events'));

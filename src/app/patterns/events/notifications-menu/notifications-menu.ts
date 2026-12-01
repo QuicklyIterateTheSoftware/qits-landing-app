@@ -42,7 +42,7 @@ export function eventTime(instant: string | undefined): string {
  * Scoped like the page it sits over (qits-2906, the owner's ruling: what sits under a project's
  * navigation is that project's; events across projects belong to the root navigation only). While
  * a project is open it reads its Events page's first page, `projectEventsQuery`
- * (`attr=projectid=<id>&order=desc&limit=50`), and shows the newest {@link RECENT_EVENTS}; while
+ * (`attr=projectid=<slug>&order=desc&limit=50`), and shows the newest {@link RECENT_EVENTS}; while
  * the URL names a project that is not loaded yet it reads nothing. With no project open it reads
  * the newest {@link RECENT_EVENTS} across projects (`limit=20`), the root Events page's first page.
  *
