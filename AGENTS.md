@@ -175,7 +175,8 @@ while a project is open it reads the project's Events page's first page (`events
 only live frames `matchesProjectEvents` lets through (the project's id or slug, epic qits-2909);
 while the URL names a project not yet loaded it reads nothing; a change of project reads it again
 and drops the old project's arrivals; with no project open it reads the newest 20 across projects
-(`limit=20`). A row's second line is the description, else what the event concerns
+(`limit=20`). A row's second line is what tells the event apart from another of its name
+(`eventDistinction`, below), then the description, else what the event concerns
 (`eventSubjects`). The bumps menu (the
 lighthouse, `patterns/maintenance/bumps-menu/`) reads qits-maintenance's pending bumps
 (`listPendingBumps`) through its own `qitsResource` on its first opening and again after
@@ -1107,6 +1108,18 @@ the first page is `listEvents?limit=20` (`eventsQuery(null, …)`, the read qits
 few recent events", newest first by default; interaction `show-events`, bound without `nextCursor`,
 which that recording lacks), with the same filters, and the rows link nothing and name no work item
 (those pages are a project's, and an event does not say which project's slug it is under).
+
+Beside each row's name, the list shows what tells the event apart from another of its name
+(qits-2908): `eventDistinction` (`core/events/event-distinction.ts`) reads the payload fields its
+one table, `EVENT_DISTINCTIONS`, names for the event's name (BuildStatusChanged `previousStatus →
+status` and `phase`, `status` alone on a run's first; SoftwareRelease `packageName`, `packageType`,
+`version`; a deployment's application and version; and so on for every name qits-events had
+stored on 2026-12-01), and for any other name the first change or state field it carries
+(`FALLBACK`). The notifications panel puts the same line first on a row's second line. Nothing else
+maps names to fields. The payload is a JSON string, which no pact matcher reaches into, so the
+qits-events pact spec binds those fields against every recorded event its interactions answer with
+(each one of a name in the table yields its line), except "a few recent events", whose payloads
+qits-events writes by hand.
 
 A project's Events page (qits-2312, `projects/<slug>/events`, `ProjectEventsPage`) reads the
 project's events through its own `qitsResource` over `PROJECT_EVENTS_LIST` (`listEvents` with

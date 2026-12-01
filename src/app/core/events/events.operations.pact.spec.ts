@@ -11,6 +11,7 @@ import { client as eventsClient } from '../../api/events/client.gen';
 import { provideHeyApiClient } from '../../api/events/client/client.gen';
 import type { InteractionSlug } from '../../interactions';
 import { eventsGoldenMasters as masters } from '../../../testing/golden-masters';
+import { EVENT_DISTINCTIONS, eventDistinction } from './event-distinction';
 import { LIST_PROJECT_EVENTS, RECENT_EVENTS } from './events.consumes';
 import {
   EVENT_CHILDREN,
@@ -54,6 +55,13 @@ import { eventsQuery, NO_FILTER, projectEventsQuery } from './project-events';
  * `eventsQuery(null, …)` builds (`limit=20`), in "a few recent events" and "no events"; those
  * recordings hold no `nextCursor`, so these two interactions bind the list without it (the
  * project states bind it).
+ *
+ * The rows also read fields inside each event's `payload` (`eventDistinction`, qits-2908: a build's
+ * `previousStatus → status`, a request's `previousState → state`, a transition's `statusBefore →
+ * status`, …). The payload is a JSON string on the wire, so no matcher reaches into it; the last
+ * block binds those fields instead against every recorded event the interactions here answer
+ * with: each one of a name in `EVENT_DISTINCTIONS` must yield its line from its recorded payload,
+ * so a re-recording that drops such a field fails here when the golden-master pin moves.
  *
  * Each interaction comes from the operation itself (`OP.operationId`, `OP.consumes`; `OP.provider`
  * checked against the spec's literal provider), and each test runs the operation's own `fetch`
@@ -278,4 +286,52 @@ describe('qits-landing-app → qits-events-service pact: the notifications menu�
       const { data } = await at(server.url, () => RECENT_EVENTS_LIST.fetch(NEWEST));
       expect(data?.events).toEqual([]);
     }));
+});
+
+/**
+ * Every (state, operation) the interactions above answer with that lists or holds events published
+ * as their publishers publish them. "a few recent events" is left out: qits-events writes its
+ * payloads by hand (`{"application":…}`, `{"state":…}`, a `TicketReported` no service sends), not
+ * in any publisher's shape, so its rows show their description and no line.
+ */
+const PACTED_EVENT_READS: readonly (readonly [string, string])[] = [
+  ['a project with recent events', 'listEvents'],
+  ['a project with recent events, filtered by name', 'listEvents'],
+  [WITH_CAUSE, 'getEvent'],
+  [WITH_CAUSE, 'listEvents'],
+  [CAUSE, 'getEvent'],
+  [CAUSE, 'listEvents'],
+  [LEAF, 'listEvents'],
+];
+
+describe('the payload fields an event row reads (qits-2908)', () => {
+  type Recorded = { readonly name?: string; readonly payload?: string };
+  const recorded = (state: string, operationId: string): readonly Recorded[] => {
+    const body = masters.body(state, operationId) as {
+      readonly events?: readonly Recorded[];
+      readonly event?: Recorded;
+    };
+    return body.events ?? (body.event ? [body.event] : []);
+  };
+
+  it('yields a line for every recorded event of a name the table holds', () => {
+    let checked = 0;
+    for (const [state, operationId] of PACTED_EVENT_READS) {
+      for (const event of recorded(state, operationId)) {
+        if (!event.name || !Object.hasOwn(EVENT_DISTINCTIONS, event.name)) continue;
+        expect(eventDistinction(event), `${state} ${operationId} ${event.name}`).toBeTruthy();
+        checked++;
+      }
+    }
+    expect(checked).toBeGreaterThan(0);
+  });
+
+  it('reads a build’s, a request’s and a transition’s change as recorded', () => {
+    const lines = recorded('a project with recent events', 'listEvents').map((event) =>
+      eventDistinction(event),
+    );
+    expect(lines).toContain('RUNNING → SUCCEEDED · VERIFY');
+    expect(lines).toContain('PENDING → READY');
+    expect(lines).toContain('REPORTED → REFINED');
+  });
 });

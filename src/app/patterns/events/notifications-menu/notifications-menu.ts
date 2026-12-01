@@ -13,6 +13,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { QitsEntity, QitsEntityList, QitsField, qitsResource } from '@qits/angular';
 import { ALL, DomainEvents } from '$core/events/domain-events';
 import { RECENT_EVENTS, type EventEntry } from '$core/events/events.consumes';
+import { eventDistinction } from '$core/events/event-distinction';
 import { RECENT_EVENTS_LIST } from '$core/events/events.operations';
 import {
   eventsQuery,
@@ -52,8 +53,9 @@ export function eventTime(instant: string | undefined): string {
  * scope lets through (`matchesProjectEvents`: its project's id or slug, epic qits-2909) is put at
  * the top, once, keeping the newest {@link RECENT_EVENTS}; a change of project drops them. The
  * button and the panel are `ui-dropdown`'s; the list scrolls inside the panel. A row's second line
- * is the event's description, else what it concerns (`eventSubjects`, as the Events page's rows
- * name it), since a project's events often carry no description.
+ * is what tells the event apart from another of its name (`eventDistinction`, qits-2908), then
+ * the event's description, else what it concerns (`eventSubjects`, as the Events page's rows name
+ * it), since a project's events often carry no description.
  *
  * What it shows carries the data marks (qits-2141): the list its read (`qitsEntityList`), each row
  * its event (`qitsEntity`, by `id`; a live one is the same envelope the list's pact binds), each
@@ -188,18 +190,22 @@ export class NotificationsMenu {
   protected readonly state = computed((): LoadState => loadState(this.events));
 
   /**
-   * A row's second line: the event's description, else what it concerns as the Events page names
-   * it (`eventSubjects`: repository, release request, work items, branch, agent; no work item with
-   * no project open, as its id needs the slug), never the raw payload.
+   * A row's second line: first what tells the event apart from another of its name
+   * (`eventDistinction`, qits-2908: a build's `previousStatus → status`, a release's package and
+   * version), then the event's description, else what it concerns as the Events page names it
+   * (`eventSubjects`: repository, release request, work items, branch, agent; no work item with no
+   * project open, as its id needs the slug), never the raw payload.
    */
   protected gist(event: EventEntry): string {
+    const distinction = eventDistinction(event);
     const description = event.description?.trim();
-    if (description) return description;
     const slug = this.scope()?.slug ?? '';
-    return eventSubjects(event, slug)
-      .filter((subject) => slug || subject.kind !== 'work-item')
-      .map((subject) => subject.label)
-      .join(' · ');
+    const rest = description
+      ? [description]
+      : eventSubjects(event, slug)
+          .filter((subject) => slug || subject.kind !== 'work-item')
+          .map((subject) => subject.label);
+    return [...(distinction ? [distinction] : []), ...rest].join(' · ');
   }
 
   /** On an opening: the first reads the events, one after a failure reads them again. */

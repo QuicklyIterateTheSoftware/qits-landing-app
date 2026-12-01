@@ -131,6 +131,48 @@ describe('NotificationsMenu', () => {
     // No description recorded: what each concerns, as the Events page names it.
     expect(rows[0]).toContain('qits-ci-service · main');
     expect(rows[1]).toContain(`${SLUG}-42`);
+    // What tells each apart from another of its name comes first (qits-2908).
+    expect(rows[0]).toContain('89abcde · qits-ci-service · main');
+    expect(rows[1]).toContain(`REPORTED → REFINED · ${SLUG}-42`);
+    expect(rows[2]).toContain('BuildStatusChanged');
+    expect(rows[2]).toContain('RUNNING → SUCCEEDED · VERIFY · qits-ci-service');
+    expect(rows[3]).toContain('PENDING → READY · qits-ci-service · qits-ci-service-rr-12');
+  });
+
+  it('tells apart the packages one release publishes at one instant (qits-2908)', async () => {
+    openProject(PROJECT_ID);
+    const { fixture, button, panel } = render();
+    button.click();
+    fixture.detectChanges();
+    await settle();
+    http.expectOne(projectRead(PROJECT_ID)).flush(eventsGoldenMaster('no events', 'listEvents'));
+    await settle();
+    const release = (id: string, packageName: string, packageType: string) =>
+      events.next({
+        id,
+        name: 'SoftwareRelease',
+        payload: JSON.stringify({
+          packageName,
+          packageType,
+          projectId: PROJECT_ID,
+          releaseRequestQualifiedId: 'qits-platform-access-monorepo-rr-275',
+          repoName: 'qits-platform-access-monorepo',
+          version: '2026.1130.171207',
+        }),
+      });
+    release('jar', 'eu.wohlben.qits:qits-platform-access-contracts', 'maven');
+    release('image', 'qits/qits-platform-access-mcp-service', 'docker');
+    fixture.detectChanges();
+    const rows = [...panel.querySelectorAll('li')].map((li) =>
+      li.textContent?.replace(/\s+/g, ' '),
+    );
+    expect(rows).toHaveLength(2);
+    expect(rows[0]).toContain(
+      'qits/qits-platform-access-mcp-service · docker · 2026.1130.171207 · qits-platform-access-monorepo',
+    );
+    expect(rows[1]).toContain(
+      'eu.wohlben.qits:qits-platform-access-contracts · maven · 2026.1130.171207',
+    );
   });
 
   it('reads nothing while the URL names a project that is not loaded yet', async () => {

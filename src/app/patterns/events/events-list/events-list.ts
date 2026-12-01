@@ -24,6 +24,7 @@ import { switchMap } from 'rxjs';
 import { ALL, DomainEvents } from '$core/events/domain-events';
 import type { EventNames, ProjectEventEntry } from '$core/events/events.consumes';
 import { EVENT_NAMES, PROJECT_EVENTS_LIST } from '$core/events/events.operations';
+import { eventDistinction } from '$core/events/event-distinction';
 import {
   eventDetail,
   eventsQuery,
@@ -57,8 +58,10 @@ const NO_NAMES: EventNames = { names: [] };
  * one place events across projects belong, by the owner's ruling of qits-2906). `undefined` reads
  * nothing yet (the project is not loaded).
  *
- * Each row names the event and when it happened (`formatInstant`, and how long ago), what it
- * concerns, read from its payload (`eventSubjects`: the repository, the release request, the work
+ * Each row names the event and when it happened (`formatInstant`, and how long ago), the fields
+ * that tell it apart from another event of its name (`eventDistinction`, qits-2908: a build's
+ * `previousStatus → status`, a release's package and version), what it concerns, read from its
+ * payload (`eventSubjects`: the repository, the release request, the work
  * items as `<slug>-<number>`, the branch, the agent), and, scoped to a project, links the
  * request's and the items' pages. Opening a row shows the whole event below it (`ui-json-block`:
  * the envelope's fields and the payload parsed from its JSON string). Across projects nothing is
@@ -243,6 +246,14 @@ const NO_NAMES: EventNames = { names: [] };
                   [qitsField]="{ derived: ['occurredAt'] }"
                   >{{ when(event.occurredAt) }}</span
                 >
+                @if (distinctionOf(event); as distinction) {
+                  <span
+                    class="font-mono text-xs break-all text-fg"
+                    [fieldOf]="event"
+                    [qitsField]="subjectMark"
+                    >{{ distinction }}</span
+                  >
+                }
               </button>
               @if (slug(); as slug) {
                 <a
@@ -549,6 +560,11 @@ export class EventsList {
   /** When an event happened: the instant, and how long ago. */
   protected when(iso: string | undefined): string {
     return iso ? `${formatInstant(iso)} · ${relativeSince(iso)}` : '';
+  }
+
+  /** What tells a row's event apart from another of its name (`eventDistinction`, qits-2908). */
+  protected distinctionOf(event: ProjectEventEntry): string | undefined {
+    return eventDistinction(event);
   }
 
   /** What a row's event concerns; across projects no work item (its id needs the slug), nothing linked. */

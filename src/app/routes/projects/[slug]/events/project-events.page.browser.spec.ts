@@ -80,6 +80,10 @@ describe('ProjectEventsPage (screenshots)', () => {
       expect.stringContaining('BuildStatusChanged'),
       expect.stringContaining('ReleaseRequestStateChanged'),
     ]);
+    // Beside each name, what tells it apart from another event of that name (qits-2908).
+    expect(
+      rows.elements().map((row) => row.querySelector('button .font-mono')?.textContent),
+    ).toEqual(['89abcde', 'REPORTED → REFINED', 'RUNNING → SUCCEEDED · VERIFY', 'PENDING → READY']);
     await expect.element(rows.first()).toMatchTextContent('1 Jan 2026 00:00:00Z · 4m ago');
     await expect
       .element(view.getByRole('link', { name: `${opened.project.slug}-42` }))
