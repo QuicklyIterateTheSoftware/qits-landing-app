@@ -31,12 +31,14 @@ import {
   RELEASE_REQUEST,
   RERUN_AUTOMATION,
   RERUN_PHASE,
+  SET_DEPLOY_HOLD,
   SET_SOURCE_PRIORITY,
   WAIVE_AUTOMATIONS,
   WITHDRAW_RELEASE,
 } from './release-request.operations';
 import {
   decisionParams,
+  deployHoldParams,
   moveParams,
   overrideParams,
   priorityParams,
@@ -78,6 +80,7 @@ const STATES = {
   heldByUpstream: 'a release request held by an upstream release',
   frozen: 'a frozen release request with a queued next request',
   obsolete: 'a repository with a tagged release whose request went obsolete mid-publish',
+  deployHeld: 'a release request whose deploy is held',
 } as const;
 
 /**
@@ -107,6 +110,7 @@ const OPERATIONS = [
   'listCommitBuilds',
   'getReleaseRequestArtifacts',
   'setReleaseSourcePriority',
+  'setReleaseRequestDeployHold',
   'approveReleaseRequest',
   'declineReleaseRequest',
   'withdrawReleaseRequest',
@@ -421,6 +425,45 @@ describe('qits-landing-app → qits-projects-service pact: one release request',
         expect(data?.request?.id).toBe(requestId);
       },
     ));
+
+  // qits-3087: the deploy hold, switched on with a reason, and off again without one.
+  it('set-release-deploy-hold: a person holds the deploy for approval, saying why', () =>
+    given('set-release-deploy-hold', STATES.awaitingApproval, SET_DEPLOY_HOLD).executeTest(
+      async (server) => {
+        const { repoId, requestId, body } = recorded(
+          STATES.awaitingApproval,
+          'setReleaseRequestDeployHold',
+        );
+        const { data } = await at(server.url, () =>
+          SET_DEPLOY_HOLD.fetch(deployHoldParams({ repoId, requestId }, true, body['reason'])),
+        );
+        expect(data?.request?.deployHold).toBe(true);
+        expect(data?.request?.deployHoldReason).toBe(body['reason']);
+      },
+    ));
+
+  it('set-release-deploy-hold: a person lets a held deploy go', () =>
+    given('set-release-deploy-hold', STATES.deployHeld, SET_DEPLOY_HOLD).executeTest(
+      async (server) => {
+        const { repoId, requestId } = recorded(STATES.deployHeld, 'setReleaseRequestDeployHold');
+        const { data } = await at(server.url, () =>
+          SET_DEPLOY_HOLD.fetch(deployHoldParams({ repoId, requestId }, false, '  ')),
+        );
+        expect(data?.request?.deployHold).toBe(false);
+      },
+    ));
+
+  // The page of a request whose deploy is held (qits-3087), which its screenshot spec shows from
+  // the state's getReleaseRequest recording, as the per-state reads above.
+  it('show-release-request: a request whose deploy is held', () =>
+    given('show-release-request', STATES.deployHeld, GET_REQUEST).executeTest(async (server) => {
+      const { repoId, requestId } = recorded(STATES.deployHeld, 'getReleaseRequest');
+      const { data } = await at(server.url, () =>
+        consume(getReleaseRequest({ path: { repoId, requestId } }), GET_RELEASE_REQUEST),
+      );
+      expect(data?.request?.deployHold).toBe(true);
+      expect(data?.request?.deployHoldBy).toBeTruthy();
+    }));
 
   it('approve-release-request: a person approves the fold', () =>
     given('approve-release-request', STATES.buildRuns, APPROVE_RELEASE).executeTest(

@@ -31,6 +31,15 @@ export const withdrawParams = (address: Address, reason?: string) => {
   return { path: address, body: trimmed ? { reason: trimmed } : {} };
 };
 
+/**
+ * Switch the deploy hold on or off (qits-2268), with an optional reason (qits-2806): a blank reason
+ * sends none.
+ */
+export const deployHoldParams = (address: Address, hold: boolean, reason?: string) => {
+  const trimmed = reason?.trim();
+  return { path: address, body: trimmed ? { hold, reason: trimmed } : { hold } };
+};
+
 /** Override one upstream (epic qits-897): a blank note sends none. */
 export const overrideParams = (address: Address, upstreamRequestId: string, note?: string) => ({
   path: address,

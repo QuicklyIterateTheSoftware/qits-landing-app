@@ -432,6 +432,12 @@ export const INTERACTIONS = {
   /** `release-withdraw.ts` via `WITHDRAW_RELEASE`: Withdraw calls a release request off. */
   'withdraw-release-request': 'Withdraw on a release request calls it off',
   /**
+   * `release-deploy-hold.ts` via `SET_DEPLOY_HOLD` (qits-3087): the deploy hold on a release
+   * request's page, switched on or off with an optional reason, before the request releases.
+   */
+  'set-release-deploy-hold':
+    'The deploy hold switch on a release request makes its deploy wait for a person, or not',
+  /**
    * `release-lane-header.ts` via `MOVE_SOURCE`: Move to next request on a source branch (qits-1665)
    * takes it out of that request into the one queued after it, with a reason.
    */

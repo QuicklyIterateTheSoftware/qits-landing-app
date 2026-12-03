@@ -11,6 +11,7 @@ import {
   overrideReleaseRequestUpstream,
   rerunReleasePipelinePhase,
   rerunReleaseRequestAutomation,
+  setReleaseRequestDeployHold,
   setReleaseSourcePriority,
   waiveReleaseRequestAutomations,
   withdrawReleaseRequest,
@@ -109,6 +110,18 @@ export const WITHDRAW_RELEASE = qitsOperation({
   operationId: 'withdrawReleaseRequest',
   method: 'POST',
   call: withdrawReleaseRequest,
+  consumes: CHANGED_RELEASE_REQUEST,
+});
+
+/**
+ * Switch whether the release's deploy waits for a person (`setReleaseRequestDeployHold`,
+ * qits-2268), with an optional reason; the answer is the request.
+ */
+export const SET_DEPLOY_HOLD = qitsOperation({
+  provider: 'qits-projects-service',
+  operationId: 'setReleaseRequestDeployHold',
+  method: 'PUT',
+  call: setReleaseRequestDeployHold,
   consumes: CHANGED_RELEASE_REQUEST,
 });
 

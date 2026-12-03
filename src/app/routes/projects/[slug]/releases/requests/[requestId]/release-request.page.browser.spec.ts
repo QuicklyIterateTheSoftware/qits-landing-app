@@ -488,6 +488,59 @@ describe('ReleaseRequestPage (screenshots)', () => {
     await expect.element(view.getByRole('button', { name: 'Decline release' })).toBeVisible();
   });
 
+  // qits-3087: the deploy hold, switched on with a reason before the request releases.
+  it('set-release-deploy-hold: holds a pending request’s deploy, saying why', async () => {
+    const PENDING = 'a release request awaiting approval';
+    const { opened, view } = await shown(PENDING);
+    const hold = view.getByRole('region', { name: 'Deploy hold' });
+    const sent = await goldenMaster(PENDING, 'setReleaseRequestDeployHold');
+    const { request } = await goldenMaster(PENDING, 'getReleaseRequest');
+    await hold
+      .getByRole('textbox', { name: 'Reason for switching the deploy hold' })
+      .fill('Waiting for a person to try the export first.');
+    await hold.getByRole('checkbox', { name: 'Hold deploy for approval' }).click();
+    const call = http.expectOne(
+      `/projects/api/repositories/${request.repoId}/release-requests/${request.id}/deploy-hold`,
+    );
+    expect(call.request.body).toEqual({
+      hold: true,
+      reason: 'Waiting for a person to try the export first.',
+    });
+    call.flush(sent);
+    await opened.settled();
+    failCi();
+    await opened.settled();
+    await expect.element(hold).toMatchTextContent(/switched on by dev/);
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('deploy-held', { kind: 'DATA' });
+  });
+
+  it('set-release-deploy-hold: shows who held a deploy and why, and lets it go', async () => {
+    const HELD = 'a release request whose deploy is held';
+    const { request } = await goldenMaster(HELD, 'getReleaseRequest');
+    const { opened, view } = await shownBare(HELD, 'getReleaseRequest', request.id);
+    const hold = view.getByRole('region', { name: 'Deploy hold' });
+    await expect.element(hold).toMatchTextContent(/switched on by dana\.weber/);
+    await expect.element(hold).toMatchTextContent(request.deployHoldReason);
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('deploy-hold-on', { kind: 'DATA' });
+    await hold.getByRole('checkbox', { name: 'Hold deploy for approval' }).click();
+    const call = http.expectOne(
+      `/projects/api/repositories/${request.repoId}/release-requests/${request.id}/deploy-hold`,
+    );
+    expect(call.request.body).toEqual({ hold: false });
+    call.flush(await goldenMaster(HELD, 'setReleaseRequestDeployHold'));
+    await opened.settled();
+    for (const open of http.match((r) => r.url.startsWith('/projects/api/repositories/'))) {
+      open.flush(null, { status: 404, statusText: 'Not Found' });
+    }
+    failCi();
+    await opened.settled();
+    await expect.element(hold).toMatchTextContent(/switched off by dev/);
+  });
+
   it('counts the commits its fold brought in on the Commits tab', async () => {
     const { view } = await shown('a release request awaiting approval');
     const tabs = view.getByRole('navigation', { name: 'Release request views' });

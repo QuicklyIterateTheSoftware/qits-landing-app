@@ -91,6 +91,7 @@ import { currentFoldPhases } from '$core/release-requests/fold-truth';
 import { releaseTabOf, releaseTabs, type ReleaseTab } from '$core/release-requests/release-tabs';
 import { ReleaseLaneHeader } from '$patterns/release-requests/release-lane-header/release-lane-header';
 import { ReleaseWithdraw } from '$patterns/release-requests/release-withdraw/release-withdraw';
+import { ReleaseDeployHold } from '$patterns/release-requests/release-deploy-hold/release-deploy-hold';
 
 const PRIORITY_TITLE =
   'The highest priority among this request’s branches. Nothing is reordered by it yet.';
@@ -142,6 +143,8 @@ const UNATTENDED_TITLE =
  * threshold, frozen, and which level set it, or "off") and link the request it is queued behind,
  * or the one queued behind it; the commit graph marks each source counted toward it or joined past
  * it.
+ * Above the lifecycle, the deploy hold (`app-release-deploy-hold`, qits-3087): whether the release's
+ * deploy waits for a person, switched before the request releases, with who switched it and why.
  * Withdraw sits in the page's actions while the request can be called off. Each source's header
  * offers "Move to next request" where the branch may move (qits-1665, `ReleaseLaneHeader`), and
  * the overview lists the sources moved into or out of the request (`sourceMoves`: the branch, the
@@ -186,6 +189,7 @@ const UNATTENDED_TITLE =
     QitsExit,
     QitsField,
     ReleaseChangesView,
+    ReleaseDeployHold,
     ReleaseLifecycle,
     ReleaseRuns,
     ActiveRuns,
@@ -900,6 +904,7 @@ const UNATTENDED_TITLE =
 
               <!-- Declared once, placed where the page's question puts it. -->
               <ng-template #gatesSection>
+                <app-release-deploy-hold class="mt-4" [request]="request" />
                 <app-release-lifecycle
                   class="mt-4"
                   [request]="current() ?? request"

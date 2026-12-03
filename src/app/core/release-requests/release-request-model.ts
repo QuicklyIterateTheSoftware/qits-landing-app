@@ -55,6 +55,22 @@ export function isChangeable(request: Pick<ReleaseRequest, 'state'>): boolean {
   return !CLOSED_TO_CHANGE.has(request.state ?? '');
 }
 
+/**
+ * The states qits-projects takes a deploy-hold switch in (qits-2268): before the request releases.
+ * Narrower than {@link isChangeable}: the hold is read when the request releases.
+ */
+const DEPLOY_HOLD_SETTABLE: ReadonlySet<string> = new Set([
+  'PENDING',
+  'READY',
+  'REJECTED',
+  'CONFLICTED',
+]);
+
+/** The deploy hold can still be switched on or off. */
+export function canSetDeployHold(request: Pick<ReleaseRequest, 'state'>): boolean {
+  return DEPLOY_HOLD_SETTABLE.has(request.state ?? '');
+}
+
 /** A tag has been cut: RELEASED or FINALIZED. */
 export function hasReleased(request: ReleaseRequest): boolean {
   return request.state === 'RELEASED' || request.state === 'FINALIZED';
