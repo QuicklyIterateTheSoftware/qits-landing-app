@@ -1,19 +1,10 @@
-import { artifactLinks, readerPath, releaseLinks, repositoryScope } from './release-links';
+import { artifactLinks, readerPath, releaseLinks } from './release-links';
 
 // Pure rules, so hand-built artifacts (ported from qits-projects-frontend's artifact links spec).
 
-const SCOPE = '/qits/qits-ci/qits-ci-service/';
 const REPO = 'qits-ci-service';
 
 describe('release links', () => {
-  it('addresses a repository by its component, the wrapper by its project', () => {
-    expect(repositoryScope('qits', 'components/qits-ci/qits-ci-service', 'qits-ci-service')).toBe(
-      SCOPE,
-    );
-    expect(repositoryScope('qits', undefined, 'qits')).toBe('/qits/');
-    expect(repositoryScope('qits', 'tools/x', 'x')).toBe('/qits/');
-  });
-
   it('opens an image on its page in this app, and its SBOM by its full name (qits-3040)', () => {
     expect(
       artifactLinks({ type: 'docker', name: 'qits/qits-ci', version: '2026.1.1' }, 'qits', REPO),
@@ -74,27 +65,46 @@ describe('release links', () => {
   });
 
   it('links the tag, the commit, the deployment only when something deploys, and the adoption', () => {
-    const base = { slug: 'qits', scope: SCOPE, repoId: 'r1', repoName: 'qits-ci-service' };
+    const base = { slug: 'qits', repoId: 'r1', repoName: 'qits-ci-service' };
     expect(
       releaseLinks({ ...base, version: '2026.1.1', releasedSha: 'abc', deployable: true }).map(
         (link) => [link.app, link.path],
       ),
     ).toEqual([
-      ['githost', `${SCOPE}tags/2026.1.1`],
-      ['githost', `${SCOPE}commit/abc`],
+      [undefined, '/projects/qits/components/qits-ci-service/code?tag=2026.1.1'],
+      [undefined, '/projects/qits/components/qits-ci-service/commits/abc'],
       [undefined, '/projects/qits/deployments/requests/by-release/r1/2026.1.1'],
       [undefined, '/projects/qits/components/qits-ci-service/adoption/2026.1.1'],
     ]);
     expect(
-      releaseLinks({ ...base, version: '2026.1.1', deployable: false }).map((link) => link.app),
-    ).toEqual(['githost', undefined]);
+      releaseLinks({ ...base, version: '2026.1.1', deployable: false }).map((link) => link.label),
+    ).toEqual(['View the tag in Code', 'Adoption of this release']);
     expect(releaseLinks({ ...base, deployable: true })).toEqual([]);
+  });
+
+  it('opens the tag and the commit on this app’s Code pages (qits-3051), never another app', () => {
+    const [tag, commit] = releaseLinks({
+      slug: 'qits',
+      repoName: 'qits-ci-service',
+      version: '2026.1.1+x',
+      releasedSha: 'abc',
+      deployable: false,
+    });
+    expect(tag).toEqual({
+      label: 'View the tag in Code',
+      path: '/projects/qits/components/qits-ci-service/code?tag=2026.1.1%2Bx',
+      tag: { repository: 'qits-ci-service', tag: '2026.1.1+x' },
+    });
+    expect(commit).toEqual({
+      label: 'The released commit',
+      path: '/projects/qits/components/qits-ci-service/commits/abc',
+      commit: { repository: 'qits-ci-service', sha: 'abc' },
+    });
   });
 
   it('links the deployment requests of the release in this app, each segment encoded', () => {
     const [deployment] = releaseLinks({
       slug: 'qits',
-      scope: SCOPE,
       repoId: 'repo/1',
       version: '2026.1.1+x',
       deployable: true,
@@ -109,7 +119,6 @@ describe('release links', () => {
   it('links the adoption of the release in this app, each segment encoded', () => {
     const [adoption] = releaseLinks({
       slug: 'qits',
-      scope: SCOPE,
       repoName: 'repo/1',
       version: '2026.1.1+x',
       deployable: false,

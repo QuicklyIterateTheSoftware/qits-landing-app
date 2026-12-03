@@ -654,11 +654,14 @@ export class ShellLayout {
 
   /**
    * The repository sidebar's entries (qits-2492), one exit per page of the open repository:
-   * Overview, Artifacts, Docs, Contracts, Entities, UI builder, Release requests (qits-2506), and
-   * Depends on and Dependents (qits-2489, the repository's maintenance).
+   * Overview, Code and Commits (qits-3051), Artifacts, Docs, Contracts, Entities, UI builder,
+   * Release requests (qits-2506), and Depends on and Dependents (qits-2489, the repository's
+   * maintenance).
    */
   private readonly repositoryPages = outcomes('open-sidebar-repository-page', {
     overview: exit('projects/:slug/components/:repo'),
+    code: exit('projects/:slug/components/:repo/code'),
+    commits: exit('projects/:slug/components/:repo/commits'),
     artifacts: exit('projects/:slug/components/:repo/artifacts'),
     docs: exit('projects/:slug/components/:repo/docs'),
     contracts: exit('projects/:slug/components/:repo/contracts'),
@@ -1084,6 +1087,8 @@ export class ShellLayout {
       path.startsWith(`${overview}/${segment}/`) ? ('page' as const) : undefined;
     return [
       { label: 'Overview', exit: pages.overview, current: atOverview ? ('page' as const) : null },
+      { label: 'Code', exit: pages.code, current: undefined },
+      { label: 'Commits', exit: pages.commits, current: undefined },
       { label: 'Artifacts', exit: pages.artifacts, current: undefined },
       { label: 'Docs', exit: pages.docs, current: undefined },
       { label: 'Contracts', exit: pages.contracts, current: undefined },

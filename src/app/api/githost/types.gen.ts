@@ -72,20 +72,6 @@ export type Author = {
     email?: string;
 };
 
-export type BypassRecord = {
-    id?: Uuid;
-    repositoryId?: string;
-    pusher?: string;
-    reason?: string;
-    refs?: Array<string>;
-    commits?: Array<string>;
-    usedAt?: Instant;
-};
-
-export type BypassesResponse = {
-    bypasses?: Array<BypassRecord>;
-};
-
 export type Category = 'CODE' | 'DATA' | 'DOCS';
 
 export type CommitRequest = {
@@ -108,8 +94,6 @@ export type CommitRequest = {
 export type ErrorBody = {
     error?: string;
 };
-
-export type Instant = string;
 
 export type LanguageLoc = {
     language?: string;
@@ -149,6 +133,11 @@ export type MergeRequest = {
     gitlinkPins?: boolean;
 };
 
+export type PrimitiveError = {
+    error?: string;
+    detail?: string;
+};
+
 export type RepositoriesResponse = {
     repositories?: Array<RepositoryRecord>;
 };
@@ -176,8 +165,6 @@ export type TooLargeBody = {
     error?: string;
     size?: number;
 };
-
-export type Uuid = string;
 
 export type RepoId = string;
 
@@ -555,21 +542,21 @@ export type ListLocResponses = {
 
 export type ListLocResponse = ListLocResponses[keyof ListLocResponses];
 
-export type GetGithostApiRepositoriesData = {
+export type ListRepositoriesData = {
     body?: never;
     path?: never;
     query?: never;
     url: '/githost/api/repositories';
 };
 
-export type GetGithostApiRepositoriesResponses = {
+export type ListRepositoriesResponses = {
     /**
      * OK
      */
     200: RepositoriesResponse;
 };
 
-export type GetGithostApiRepositoriesResponse = GetGithostApiRepositoriesResponses[keyof GetGithostApiRepositoriesResponses];
+export type ListRepositoriesResponse = ListRepositoriesResponses[keyof ListRepositoriesResponses];
 
 export type GetRepositoryData = {
     body?: never;
@@ -619,7 +606,7 @@ export type DeleteBranchResponses = {
     200: unknown;
 };
 
-export type GetGithostApiRepositoriesByRepoIdBranchesByNameData = {
+export type GetBranchData = {
     body?: never;
     path: {
         name: string;
@@ -629,7 +616,7 @@ export type GetGithostApiRepositoriesByRepoIdBranchesByNameData = {
     url: '/githost/api/repositories/{repoId}/branches/{name}';
 };
 
-export type GetGithostApiRepositoriesByRepoIdBranchesByNameErrors = {
+export type GetBranchErrors = {
     /**
      * Not Authorized
      */
@@ -640,41 +627,12 @@ export type GetGithostApiRepositoriesByRepoIdBranchesByNameErrors = {
     403: unknown;
 };
 
-export type GetGithostApiRepositoriesByRepoIdBranchesByNameResponses = {
+export type GetBranchResponses = {
     /**
      * OK
      */
     200: unknown;
 };
-
-export type GetGithostApiRepositoriesByRepoIdCommitSubjectBypassesData = {
-    body?: never;
-    path: {
-        repoId: string;
-    };
-    query?: never;
-    url: '/githost/api/repositories/{repoId}/commit-subject-bypasses';
-};
-
-export type GetGithostApiRepositoriesByRepoIdCommitSubjectBypassesErrors = {
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * Not Allowed
-     */
-    403: unknown;
-};
-
-export type GetGithostApiRepositoriesByRepoIdCommitSubjectBypassesResponses = {
-    /**
-     * OK
-     */
-    200: BypassesResponse;
-};
-
-export type GetGithostApiRepositoriesByRepoIdCommitSubjectBypassesResponse = GetGithostApiRepositoriesByRepoIdCommitSubjectBypassesResponses[keyof GetGithostApiRepositoriesByRepoIdCommitSubjectBypassesResponses];
 
 export type CommitFilesData = {
     body: CommitRequest;
@@ -698,7 +656,13 @@ export type CommitFilesErrors = {
      * Not Allowed
      */
     403: unknown;
+    /**
+     * The message matches no accepted commit-message form; nothing was written
+     */
+    422: PrimitiveError;
 };
+
+export type CommitFilesError = CommitFilesErrors[keyof CommitFilesErrors];
 
 export type CommitFilesResponses = {
     /**
@@ -851,7 +815,7 @@ export type GetRawResponses = {
     200: unknown;
 };
 
-export type GetGithostApiRepositoriesByRepoIdTagsData = {
+export type ListTagsData = {
     body?: never;
     path: {
         repoId: string;
@@ -862,7 +826,7 @@ export type GetGithostApiRepositoriesByRepoIdTagsData = {
     url: '/githost/api/repositories/{repoId}/tags';
 };
 
-export type GetGithostApiRepositoriesByRepoIdTagsResponses = {
+export type ListTagsResponses = {
     /**
      * OK
      */

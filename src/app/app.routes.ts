@@ -698,6 +698,29 @@ export const routes: Routes = [
           ),
       },
       {
+        // A repository's code (qits-3051, from qits-githost-frontend): the tree and a file at a
+        // rev (`?branch=`, `?tag=` or `?commit=`), a branch's commits, and one commit.
+        path: 'projects/:slug/components/:repo/code',
+        loadComponent: () =>
+          import('./routes/projects/[slug]/components/[repo]/code/repository-code.page').then(
+            (m) => m.RepositoryCodePage,
+          ),
+      },
+      {
+        path: 'projects/:slug/components/:repo/commits',
+        loadComponent: () =>
+          import('./routes/projects/[slug]/components/[repo]/commits/repository-commits.page').then(
+            (m) => m.RepositoryCommitsPage,
+          ),
+      },
+      {
+        path: 'projects/:slug/components/:repo/commits/:sha',
+        loadComponent: () =>
+          import('./routes/projects/[slug]/components/[repo]/commits/[sha]/repository-commit.page').then(
+            (m) => m.RepositoryCommitPage,
+          ),
+      },
+      {
         path: 'projects/:slug/components/:repo/entities/:entity',
         loadComponent: () =>
           import('./routes/projects/[slug]/components/[repo]/entities/[entity]/entity.page').then(
@@ -900,6 +923,15 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./routes/projects/[slug]/setup/project-setup.page').then(
             (m) => m.ProjectSetupPage,
+          ),
+      },
+      {
+        // The repositories the git host stores and no project names (qits-3051, from
+        // qits-githost-frontend's own root page).
+        path: 'projects/:slug/setup/orphaned-repositories',
+        loadComponent: () =>
+          import('./routes/projects/[slug]/setup/orphaned-repositories/orphaned-repositories.page').then(
+            (m) => m.OrphanedRepositoriesPage,
           ),
       },
       // The Artifacts section (qits-2316) is gone (qits-2477): an artifact is reached from the

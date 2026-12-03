@@ -1,0 +1,87 @@
+import { HttpTestingController } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { page } from 'vitest/browser';
+import { goldenMaster } from '../../../../../../testing/browser/golden-master';
+import {
+  openRoute,
+  provideAppRoute,
+  type OpenedRoute,
+} from '../../../../../../testing/browser/app-route';
+import { shootShellMenus } from '../../../../../../testing/browser/shell-menus';
+
+/** qits-githost's recording of what it stores: two repositories, ids …01 and …02. */
+const STORED = 'two repositories';
+/** qits-projects' recording of every repository: ids …02 to …04, so …01 is orphaned. */
+const CATALOGUE = 'a project with 3 repositories';
+
+/**
+ * Screenshots of the orphaned repositories page (qits-3051) inside the shell (`openRoute`): what
+ * qits-githost stores ("two repositories") against every repository qits-projects names ("a
+ * project with 3 repositories"). The two recordings share the id `…02` only, so `…01` is the one
+ * orphan. Cases: the list (`orphans`), the reads open (`loading`) and a failed read (`error`).
+ */
+describe('OrphanedRepositoriesPage (screenshots)', () => {
+  let http: HttpTestingController;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({ providers: [provideAppRoute()] });
+    http = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(async () => {
+    http.verify();
+    await page.viewport(800, 600);
+  });
+
+  async function open(): Promise<OpenedRoute> {
+    await page.viewport(1140, 900);
+    return openRoute((project) => `/projects/${project.slug}/setup/orphaned-repositories`);
+  }
+
+  it('lists the stored repositories no project names', async () => {
+    const opened = await open();
+    const stored = await goldenMaster(STORED, 'listRepositories', 'qits-githost');
+    http.expectOne('/githost/api/repositories').flush(stored);
+    http
+      .expectOne('/projects/api/repositories')
+      .flush(await goldenMaster(CATALOGUE, 'listRepositories'));
+    await opened.settled();
+    const view = page.elementLocator(opened.page);
+    await expect
+      .element(view.getByRole('heading', { level: 1 }))
+      .toHaveTextContent('Orphaned repositories');
+    await expect.element(view).toMatchTextContent('2 repositories stored, 1 of them orphaned.');
+    await expect.element(view).toMatchTextContent(stored.repositories[0].id);
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('orphans', { kind: 'DATA' });
+    await shootShellMenus(opened, 'orphans');
+  });
+
+  it('marks the page as loading', async () => {
+    const opened = await open();
+    const view = page.elementLocator(opened.page);
+    await expect.element(view.getByRole('img', { name: 'Loading' }).first()).toBeVisible();
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('loading', { kind: 'PENDING' });
+    http.expectOne('/githost/api/repositories').flush(null, { status: 500, statusText: 'Error' });
+    http.expectOne('/projects/api/repositories').flush(null, { status: 500, statusText: 'Error' });
+    await opened.settled();
+  });
+
+  it('says the stored repositories could not be read', async () => {
+    const opened = await open();
+    http.expectOne('/githost/api/repositories').flush(null, { status: 500, statusText: 'Error' });
+    http
+      .expectOne('/projects/api/repositories')
+      .flush(await goldenMaster(CATALOGUE, 'listRepositories'));
+    await opened.settled();
+    await expect
+      .element(page.elementLocator(opened.page))
+      .toMatchTextContent('The stored repositories could not be read.');
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('error', { kind: 'ERROR' });
+  });
+});

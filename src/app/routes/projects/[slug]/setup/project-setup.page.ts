@@ -1,7 +1,8 @@
-import { ChangeDetectionStrategy, Component, computed } from '@angular/core';
-import { QitsEntity, QitsField, qitsResource } from '@qits/angular';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { exit, outcomes, QitsEntity, QitsExit, QitsField, qitsResource } from '@qits/angular';
 import { openProjectDetail } from '$core/projects/project-detail';
 import { PROJECT_DETAIL } from '$core/projects/projects.operations';
+import { SelectedProject } from '$core/projects/selected-project';
 import { ThemeChoices } from '$patterns/appearance/theme-choices/theme-choices';
 import { Spinner } from '$ui/components/spinner/spinner';
 
@@ -10,7 +11,8 @@ import { Spinner } from '$ui/components/spinner/spinner';
  * names the project, and holds the theme (qits-2792, the top bar's theme menu until then): System,
  * Light or Dark, under Appearance (`app-theme-choices`). The theme is the browser's, not the
  * project's, so it is shown whether or not the project could be read; with no project open, the
- * same radios sit in the sidebar below Network access.
+ * same radios sit in the sidebar below Network access. Under Git host, Orphaned repositories opens
+ * the repositories the git host stores and no project names (qits-3051).
  *
  * It reads the project through its own `qitsResource` over `PROJECT_DETAIL` (qits-2146), by the id
  * `SelectedProject`'s list gives the slug, and marks its name (qits-2141).
@@ -21,7 +23,7 @@ import { Spinner } from '$ui/components/spinner/spinner';
 @Component({
   selector: 'app-project-setup-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [QitsEntity, QitsField, Spinner, ThemeChoices],
+  imports: [QitsEntity, QitsExit, QitsField, Spinner, ThemeChoices],
   template: `
     <div class="mx-auto max-w-[60rem] px-6 pt-16 pb-12">
       <ui-spinner [state]="state()" class="min-h-12">
@@ -45,6 +47,16 @@ import { Spinner } from '$ui/components/spinner/spinner';
         </p>
         <app-theme-choices name="theme-setup" />
       </section>
+      <section class="mt-10" aria-labelledby="setup-githost">
+        <h2 id="setup-githost" class="m-0 text-lg font-semibold">Git host</h2>
+        <p class="mt-1 mb-3 text-sm text-fg-muted">What the git host stores, for every project.</p>
+        <a
+          class="rounded-md border border-line bg-surface px-3 py-1.5 text-sm font-semibold text-fg no-underline hover:bg-surface-muted"
+          [qitsExit]="opening.orphans"
+          [exitParams]="{ slug: slug() ?? '' }"
+          >Orphaned repositories →</a
+        >
+      </section>
     </div>
   `,
 })
@@ -60,6 +72,14 @@ export class ProjectSetupPage {
   );
 
   protected readonly state = this.open.state(this.detail);
+
+  /** The open project's slug. */
+  protected readonly slug = inject(SelectedProject).slug;
+
+  /** Orphaned repositories, under Setup (qits-3051). */
+  protected readonly opening = outcomes('open-orphaned-repositories', {
+    orphans: exit('projects/:slug/setup/orphaned-repositories'),
+  });
 }
 
 /** What the page shows before the project is read: nothing. */

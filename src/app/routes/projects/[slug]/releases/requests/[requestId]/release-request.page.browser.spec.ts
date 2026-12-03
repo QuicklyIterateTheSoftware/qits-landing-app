@@ -551,6 +551,28 @@ describe('ReleaseRequestPage (screenshots)', () => {
     );
   });
 
+  it('open-release-code tag: “View the tag in Code” opens the Code page at the tag', async () => {
+    const { request } = await goldenMaster('a released release request', 'getReleaseRequest');
+    const { opened, view } = await shown('a released release request');
+    await view.getByRole('link', { name: 'View the tag in Code' }).click();
+    await leftFor(opened);
+    expect(fired()).toEqual(['open-release-code:tag']);
+    expect(url()).toBe(
+      `/projects/${opened.project.slug}/components/${request.repoName}/code?tag=${request.version}`,
+    );
+  });
+
+  it('open-release-code commit: “The released commit” opens the commit’s page', async () => {
+    const { request } = await goldenMaster('a released release request', 'getReleaseRequest');
+    const { opened, view } = await shown('a released release request');
+    await view.getByRole('link', { name: /The released commit/ }).click();
+    await leftFor(opened);
+    expect(fired()).toEqual(['open-release-code:commit']);
+    expect(url()).toBe(
+      `/projects/${opened.project.slug}/components/${request.repoName}/commits/${request.releasedSha}`,
+    );
+  });
+
   it('shows the paths a conflicted request could not fold', async () => {
     const recorded = await goldenMaster('a conflicted release request', 'getReleaseRequest');
     const { opened, view } = await shown('a conflicted release request');

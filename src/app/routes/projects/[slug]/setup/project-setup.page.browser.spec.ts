@@ -1,5 +1,7 @@
 import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
+import { outcomeRecords } from '@qits/angular/testing/browser';
 import { page, userEvent } from 'vitest/browser';
 import { goldenMaster } from '../../../../../testing/browser/golden-master';
 import { openRoute, provideAppRoute } from '../../../../../testing/browser/app-route';
@@ -9,7 +11,8 @@ import { shootShellMenus } from '../../../../../testing/browser/shell-menus';
  * Screenshots of a project's Setup page inside the shell (`openRoute`), which names the project
  * under its heading and holds the theme's radios under Appearance (qits-2792): answered with qits-projects' recorded project list and project ("a project
  * exists"; the page reads the project by the id the list gives its slug, qits-2146), failed, and
- * for a slug that list does not hold.
+ * for a slug that list does not hold. Under Git host, Orphaned repositories opens its page
+ * (qits-3051).
  */
 
 describe('ProjectSetupPage (screenshots)', () => {
@@ -112,5 +115,29 @@ describe('ProjectSetupPage (screenshots)', () => {
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('unknown', { kind: 'ERROR' });
+  });
+
+  it('open-orphaned-repositories orphans: Orphaned repositories opens its page', async () => {
+    const { opened, recorded, answer } = await render();
+    await answer(recorded);
+    http
+      .expectOne(`/projects/api/projects/${opened.project.id}`)
+      .flush(await goldenMaster('a project exists', 'getProject'));
+    await opened.settled();
+    await userEvent.click(
+      page.elementLocator(opened.page).getByRole('link', { name: 'Orphaned repositories →' }),
+    );
+    for (let round = 0; round < 5; round++) {
+      await opened.idle();
+      for (const request of http.match(() => true).filter((r) => !r.cancelled)) {
+        request.flush(null, { status: 404, statusText: 'Not Found' });
+      }
+    }
+    expect(TestBed.inject(Router).url).toBe(
+      `/projects/${opened.project.slug}/setup/orphaned-repositories`,
+    );
+    expect(outcomeRecords().map((r) => `${r.interaction}:${r.outcome}`)).toEqual([
+      'open-orphaned-repositories:orphans',
+    ]);
   });
 });

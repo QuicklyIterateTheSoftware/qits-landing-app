@@ -153,6 +153,8 @@ describe('RepositoryReleaseRequestsPage (screenshots)', () => {
   });
 
   it.each([
+    ['code', 'Code', '/code'],
+    ['commits', 'Commits', '/commits'],
     ['artifacts', 'Artifacts', '/artifacts'],
     ['docs', 'Docs', '/docs'],
     ['contracts', 'Contracts', '/contracts'],

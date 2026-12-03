@@ -1934,6 +1934,70 @@ export const INTERACTIONS = {
    * names no pact (epic qits-2000).
    */
   'open-menu-release-request': 'A request in the lightning menu opens the request’s page',
+  /**
+   * `repository-code.page.ts` and `repository-commits.page.ts` via `REPOSITORY_BRANCHES`
+   * (qits-3051): the default branch and the branches, for the Rev and Branch selects.
+   */
+  'show-repository-branches': 'The Code and Commits pages read the repository’s branches',
+  /** `repository-code.page.ts` via `REPOSITORY_TAGS` (qits-3051): the tags in the Rev select. */
+  'show-repository-tags': 'The Code page offers the repository’s tags as revs',
+  /** `repository-code.page.ts` via `REPOSITORY_TREE` (qits-3051): every file at the rev. */
+  'show-repository-tree': 'The Code page draws the repository’s tree at a rev',
+  /** `repository-code.page.ts` via `REPOSITORY_FILE` (qits-3051): the chosen file's text. */
+  'show-repository-file': 'The Code page shows the chosen file at the rev',
+  /** `repository-commits.page.ts` via `BRANCH_COMMITS` (qits-3051): a branch's commits. */
+  'show-branch-commits': 'The Commits page lists a branch’s commits',
+  /**
+   * `orphaned-repositories.page.ts` via `STORED_REPOSITORIES` (qits-3051): every repository the
+   * git host stores.
+   */
+  'show-stored-repositories': 'The orphaned repositories page lists what the git host stores',
+  /**
+   * `orphaned-repositories.page.ts` via `PLATFORM_REPOSITORIES` (qits-3051): every repository the
+   * platform names, so the rest are orphaned.
+   */
+  'show-platform-repositories': 'The orphaned repositories page reads the platform’s repositories',
+  /**
+   * `repository-commits.page.ts` and `repository-commit.page.ts`: Files, and Browse this commit,
+   * open the Code page at the same rev (qits-3051). Navigates only, and names no pact.
+   */
+  'open-repository-code': 'The Commits pages open the Code page at the same rev',
+  /**
+   * `repository-code.page.ts` and `repository-commit.page.ts`: Commits opens the branch's
+   * commits (qits-3051). Navigates only, and names no pact.
+   */
+  'open-repository-commits': 'The Code and commit pages open the branch’s commits',
+  /**
+   * `repository-commits.page.ts`: a commit in the list opens its page (qits-3051). Navigates
+   * only, and names no pact.
+   */
+  'open-repository-commit': 'A commit in the Commits page opens its page',
+  /**
+   * `release-request-view.ts`: “View the tag in Code” opens the Code page at the release's tag,
+   * and “The released commit” the commit's page (qits-3051; they opened qits-githost-frontend).
+   * Navigates only, and names no pact.
+   */
+  'open-release-code': 'A released request opens its tag and commit in the Code pages',
+  /**
+   * `project-setup.page.ts`: Orphaned repositories opens the page of what the git host stores and
+   * no project names (qits-3051). Navigates only, and names no pact.
+   */
+  'open-orphaned-repositories': 'Setup opens the orphaned repositories page',
+  /**
+   * `repository-code.page.ts`: the Rev select, and “Go to the default branch” under a missing
+   * rev, open the Code page at another rev (qits-3051). Navigates only, and names no pact.
+   */
+  'pick-code-rev': 'Picking a rev on the Code page shows the tree at that rev',
+  /**
+   * `repository-code.page.ts`: a file in the tree opens it at the same rev (qits-3051). Navigates
+   * only, and names no pact.
+   */
+  'open-code-file': 'A file in the Code page’s tree opens it',
+  /**
+   * `repository-commits.page.ts`: the Branch select shows another branch's commits (qits-3051).
+   * Navigates only, and names no pact.
+   */
+  'pick-commits-branch': 'Picking a branch on the Commits page lists its commits',
 } as const;
 
 /** A slug from {@link INTERACTIONS}. A slug that is not in the catalog does not compile. */

@@ -72,12 +72,7 @@ import {
   shortShaOrNone,
   sourceMoves,
 } from '$core/release-requests/release-request-model';
-import {
-  artifactLinks,
-  releaseLinks,
-  repositoryScope,
-  type AppLink,
-} from '$core/release-requests/release-links';
+import { artifactLinks, releaseLinks, type AppLink } from '$core/release-requests/release-links';
 import { PlatformOrigins } from '$core/platform/platform-origins';
 import { PageLayoutComponent } from '$layout/page-layout/page-layout';
 import { Chip } from '$ui/components/chip/chip';
@@ -753,13 +748,32 @@ const UNATTENDED_TITLE =
                               }"
                               >{{ link.label }}</a
                             >
-                          } @else {
-                            <a class="text-accent no-underline hover:underline" [href]="link.href"
+                          } @else if (link.tag; as tag) {
+                            <a
+                              class="text-accent no-underline hover:underline"
+                              [qitsExit]="code.tag"
+                              [exitParams]="{ slug: slug(), repo: tag.repository }"
+                              [exitQueryParams]="{ tag: tag.tag }"
+                              >{{ link.label }}</a
+                            >
+                          } @else if (link.commit; as commit) {
+                            <a
+                              class="text-accent no-underline hover:underline"
+                              [qitsExit]="code.commit"
+                              [exitParams]="{
+                                slug: slug(),
+                                repo: commit.repository,
+                                sha: commit.sha,
+                              }"
                               >{{ link.label }}
-                              @if (link.label === 'The released commit') {
-                                <span class="font-mono">{{ short(request.releasedSha) }}</span>
-                              }
-                            </a>
+                              <span class="font-mono">{{ short(request.releasedSha) }}</span></a
+                            >
+                          } @else {
+                            <a
+                              class="text-accent no-underline hover:underline"
+                              [href]="link.href"
+                              >{{ link.label }}</a
+                            >
                           }
                         </li>
                       }
@@ -1156,6 +1170,12 @@ export class ReleaseRequestView implements OpenReleaseRequest {
    * "Adoption of this release": how far it got downstream, in this app (qits-2333), under its
    * repository (qits-2489).
    */
+  /** The release's tag on the Code page, and its released commit's page (qits-3051). */
+  protected readonly code = outcomes('open-release-code', {
+    tag: exit('projects/:slug/components/:repo/code'),
+    commit: exit('projects/:slug/components/:repo/commits/:sha'),
+  });
+
   protected readonly adoptions = outcomes('open-release-adoption', {
     release: exit('projects/:slug/components/:repo/adoption/:version'),
   });
@@ -1301,20 +1321,12 @@ export class ReleaseRequestView implements OpenReleaseRequest {
     return { ...link, href: origin && link.path ? `${origin}${link.path}` : undefined };
   }
 
-  /** `/<slug>/<group>/<repository>/`, where the platform's SPAs address the repository. */
-  private readonly scope = computed(() => {
-    const entries = this.projectRepositories()?.wrapper?.entries;
-    const path = entries?.find((entry) => entry.repositoryId === this.repoId())?.path;
-    return repositoryScope(this.slug(), path, this.row()?.repoName);
-  });
-
   /** The release's tag, commit, deployment and adoption, where they can be addressed. */
   protected readonly releaseLinks = computed(() => {
     const request = this.row();
     if (!request) return [];
     return releaseLinks({
       slug: this.slug(),
-      scope: this.scope(),
       repoId: request.repoId,
       repoName: request.repoName,
       version: request.version,

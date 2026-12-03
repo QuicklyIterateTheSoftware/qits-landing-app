@@ -4,7 +4,7 @@ import { type HttpRequest, httpResource } from '@angular/common/http';
 
 import { client } from '../client.gen';
 import type { Options } from '../sdk.gen';
-import type { CommitFilesData, ContainsCommitData, CreateRepositoryData, CreateRepositoryResponse, CreateTagData, DeleteBranchData, DeleteRepositoryData, DeleteRepositoryResponse, DescribeRepositoryData, DescribeRepositoryResponse, GetBlobByIdData, GetBlobByIdResponse, GetBlobData, GetBlobResponse, GetGithostApiRepositoriesByRepoIdBranchesByNameData, GetGithostApiRepositoriesByRepoIdCommitSubjectBypassesData, GetGithostApiRepositoriesByRepoIdCommitSubjectBypassesResponse, GetGithostApiRepositoriesByRepoIdTagsData, GetGithostApiRepositoriesData, GetGithostApiRepositoriesResponse, GetLocData, GetLocResponse, GetRawData, GetRepositoryData, GetRepositoryFileData, GetRepositoryNamesData, GetRepositoryNamesResponse, GetRepositoryTreeData, GetRootTreeByIdData, GetRootTreeByIdResponse, GetRootTreeData, GetRootTreeResponse, GetTreeByIdData, GetTreeByIdResponse, GetTreeData, GetTreeResponse, ListGitRepositoriesData, ListGitRepositoriesResponse, ListLocData, ListLocResponse, MergeBranchesData, PutRepositoryNamesData, PutRepositoryNamesResponse } from '../types.gen';
+import type { CommitFilesData, ContainsCommitData, CreateRepositoryData, CreateRepositoryResponse, CreateTagData, DeleteBranchData, DeleteRepositoryData, DeleteRepositoryResponse, DescribeRepositoryData, DescribeRepositoryResponse, GetBlobByIdData, GetBlobByIdResponse, GetBlobData, GetBlobResponse, GetBranchData, GetLocData, GetLocResponse, GetRawData, GetRepositoryData, GetRepositoryFileData, GetRepositoryNamesData, GetRepositoryNamesResponse, GetRepositoryTreeData, GetRootTreeByIdData, GetRootTreeByIdResponse, GetRootTreeData, GetRootTreeResponse, GetTreeByIdData, GetTreeByIdResponse, GetTreeData, GetTreeResponse, ListGitRepositoriesData, ListGitRepositoriesResponse, ListLocData, ListLocResponse, ListRepositoriesData, ListRepositoriesResponse, ListTagsData, MergeBranchesData, PutRepositoryNamesData, PutRepositoryNamesResponse } from '../types.gen';
 
 /**
  * Every repository this host serves, by storage id, sorted
@@ -139,9 +139,9 @@ export const listLocRequest = <ThrowOnError extends boolean = false>(options?: O
 });
 
 /**
- * List
+ * Every repository, with its protection
  */
-export const getGithostApiRepositoriesRequest = <ThrowOnError extends boolean = false>(options?: Options<GetGithostApiRepositoriesData, ThrowOnError>): HttpRequest<GetGithostApiRepositoriesResponse> => (options?.client ?? client).requestOptions<GetGithostApiRepositoriesResponse, ThrowOnError>({
+export const listRepositoriesRequest = <ThrowOnError extends boolean = false>(options?: Options<ListRepositoriesData, ThrowOnError>): HttpRequest<ListRepositoriesResponse> => (options?.client ?? client).requestOptions<ListRepositoriesResponse, ThrowOnError>({
     responseStyle: 'data',
     method: 'GET',
     url: '/githost/api/repositories',
@@ -169,22 +169,12 @@ export const deleteBranchRequest = <ThrowOnError extends boolean = false>(option
 });
 
 /**
- * Branch
+ * Where one branch stands
  */
-export const getGithostApiRepositoriesByRepoIdBranchesByNameRequest = <ThrowOnError extends boolean = false>(options: Options<GetGithostApiRepositoriesByRepoIdBranchesByNameData, ThrowOnError>): HttpRequest<unknown> => (options?.client ?? client).requestOptions<unknown, ThrowOnError>({
+export const getBranchRequest = <ThrowOnError extends boolean = false>(options: Options<GetBranchData, ThrowOnError>): HttpRequest<unknown> => (options?.client ?? client).requestOptions<unknown, ThrowOnError>({
     responseStyle: 'data',
     method: 'GET',
     url: '/githost/api/repositories/{repoId}/branches/{name}',
-    ...options
-});
-
-/**
- * List
- */
-export const getGithostApiRepositoriesByRepoIdCommitSubjectBypassesRequest = <ThrowOnError extends boolean = false>(options: Options<GetGithostApiRepositoriesByRepoIdCommitSubjectBypassesData, ThrowOnError>): HttpRequest<GetGithostApiRepositoriesByRepoIdCommitSubjectBypassesResponse> => (options?.client ?? client).requestOptions<GetGithostApiRepositoriesByRepoIdCommitSubjectBypassesResponse, ThrowOnError>({
-    responseStyle: 'data',
-    method: 'GET',
-    url: '/githost/api/repositories/{repoId}/commit-subject-bypasses',
     ...options
 });
 
@@ -249,9 +239,9 @@ export const getRawRequest = <ThrowOnError extends boolean = false>(options: Opt
 });
 
 /**
- * Tags
+ * The tags, newest first
  */
-export const getGithostApiRepositoriesByRepoIdTagsRequest = <ThrowOnError extends boolean = false>(options: Options<GetGithostApiRepositoriesByRepoIdTagsData, ThrowOnError>): HttpRequest<unknown> => (options?.client ?? client).requestOptions<unknown, ThrowOnError>({
+export const listTagsRequest = <ThrowOnError extends boolean = false>(options: Options<ListTagsData, ThrowOnError>): HttpRequest<unknown> => (options?.client ?? client).requestOptions<unknown, ThrowOnError>({
     responseStyle: 'data',
     method: 'GET',
     url: '/githost/api/repositories/{repoId}/tags',
@@ -385,11 +375,11 @@ export const listLocResource = <ThrowOnError extends boolean = false>(options?: 
 });
 
 /**
- * List
+ * Every repository, with its protection
  */
-export const getGithostApiRepositoriesResource = <ThrowOnError extends boolean = false>(options?: () => Options<GetGithostApiRepositoriesData, ThrowOnError> | undefined) => httpResource<GetGithostApiRepositoriesResponse>(() => {
+export const listRepositoriesResource = <ThrowOnError extends boolean = false>(options?: () => Options<ListRepositoriesData, ThrowOnError> | undefined) => httpResource<ListRepositoriesResponse>(() => {
     const opts = options ? options() : undefined;
-    return opts ? getGithostApiRepositoriesRequest(opts) : undefined;
+    return opts ? listRepositoriesRequest(opts) : undefined;
 });
 
 /**
@@ -409,19 +399,11 @@ export const deleteBranchResource = <ThrowOnError extends boolean = false>(optio
 });
 
 /**
- * Branch
+ * Where one branch stands
  */
-export const getGithostApiRepositoriesByRepoIdBranchesByNameResource = <ThrowOnError extends boolean = false>(options: () => Options<GetGithostApiRepositoriesByRepoIdBranchesByNameData, ThrowOnError> | undefined) => httpResource<unknown>(() => {
+export const getBranchResource = <ThrowOnError extends boolean = false>(options: () => Options<GetBranchData, ThrowOnError> | undefined) => httpResource<unknown>(() => {
     const opts = options ? options() : undefined;
-    return opts ? getGithostApiRepositoriesByRepoIdBranchesByNameRequest(opts) : undefined;
-});
-
-/**
- * List
- */
-export const getGithostApiRepositoriesByRepoIdCommitSubjectBypassesResource = <ThrowOnError extends boolean = false>(options: () => Options<GetGithostApiRepositoriesByRepoIdCommitSubjectBypassesData, ThrowOnError> | undefined) => httpResource<GetGithostApiRepositoriesByRepoIdCommitSubjectBypassesResponse>(() => {
-    const opts = options ? options() : undefined;
-    return opts ? getGithostApiRepositoriesByRepoIdCommitSubjectBypassesRequest(opts) : undefined;
+    return opts ? getBranchRequest(opts) : undefined;
 });
 
 /**
@@ -473,11 +455,11 @@ export const getRawResource = <ThrowOnError extends boolean = false>(options: ()
 });
 
 /**
- * Tags
+ * The tags, newest first
  */
-export const getGithostApiRepositoriesByRepoIdTagsResource = <ThrowOnError extends boolean = false>(options: () => Options<GetGithostApiRepositoriesByRepoIdTagsData, ThrowOnError> | undefined) => httpResource<unknown>(() => {
+export const listTagsResource = <ThrowOnError extends boolean = false>(options: () => Options<ListTagsData, ThrowOnError> | undefined) => httpResource<unknown>(() => {
     const opts = options ? options() : undefined;
-    return opts ? getGithostApiRepositoriesByRepoIdTagsRequest(opts) : undefined;
+    return opts ? listTagsRequest(opts) : undefined;
 });
 
 /**

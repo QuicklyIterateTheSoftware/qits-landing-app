@@ -1212,8 +1212,8 @@ which holds the artifacts' and the catalog's reads), mounted again by the reposi
 (`components/<repo>/artifacts`, `RepositoryArtifactsPage`, qits-2492). While a page of a repository
 is open (`repositoryAt` finds one), the sidebar shows the repository's own entries in the
 project's sections' place (qits-2492, `repositoryLinks` in the shell, `open-sidebar-repository-page`):
-Overview, Artifacts, Docs, Contracts, Entities, UI builder, Release requests, Depends on and
-Dependents, below "← Components"
+Overview, Code, Commits, Artifacts, Docs, Contracts, Entities, UI builder, Release requests,
+Depends on and Dependents, below "← Components"
 (`leave-sidebar-repository` `components`), the way back to the project's sidebar; the project's sections are then
 not rendered (`shownLinks`). Every entry shows for every repository (each page says when it has
 nothing). Its pact interactions (`show-repository`) read "a project with 3 repositories" and
@@ -1231,6 +1231,28 @@ open one `aria-current="page"`), the open one's list indented below it; held whi
 loaded only, so the server render, a bundle being read and a repository with nothing published keep
 the repository sidebar, and its grid has no left column. Its plain spec renders the template beside
 the page through a stand-in layout route.
+
+A repository's code (qits-3051, from qits-githost-frontend, which no backend serves any more):
+`components/<repo>/code` (`RepositoryCodePage`) draws the tree at a rev (`ui-file-tree`, the rows from
+`core/code/tree-model.ts`, single-child directories folded) and the chosen file with its line numbers
+(`ui-file-view`). The address is the state: `?branch=`, `?tag=` or `?commit=` (none is the default
+branch; a tag is asked for as `refs/tags/<tag>`), `?path=` and `?lines=12-20` (`core/code/code.ts`,
+`line-range.ts`). The Rev select (`pick-code-rev`) lists branches and tags; a file press is
+`open-code-file`; a 404 on the tree is a missing rev with a way to the default branch.
+`components/<repo>/commits` (`RepositoryCommitsPage`, `?branch=`) lists a branch's commits from
+qits-projects' mirror (`BRANCH_COMMITS`, `listBranchCommits`: the whole history on the default
+branch, else what the parent lacks), and `components/<repo>/commits/<sha>` (`RepositoryCommitPage`)
+shows one commit through `app-commit-changes`. The githost reads are `core/code/code.operations.ts`
+(`getRepository`, `listTags`, `getRepositoryTree`, `getRepositoryFile`, by the repository's id, found by
+name in `PROJECT_REPOSITORY_PAGE`). qits-githost's OpenAPI document gives those four answers no
+schema, so the client types them `unknown` and `code.ts` checks them into `code.consumes.ts`' shapes
+(`asBranches`, `asTags`, `asTree`, `asFile`). A released request's "View the tag in Code" and "The
+released commit" open these pages (`open-release-code`); nothing in this app links
+qits-githost-frontend any more. `projects/<slug>/setup/orphaned-repositories`
+(`OrphanedRepositoriesPage`, from Setup's Git host section, `open-orphaned-repositories`) lists the
+repositories qits-githost stores (`STORED_REPOSITORIES`, `listRepositories`) that qits-projects names
+nowhere (`PLATFORM_REPOSITORIES`, its `listRepositories`); orphans are a fact of the whole git host,
+not of the project.
 
 A repository's Release requests (qits-2506, `repositories/<repo>/release-requests`,
 `RepositoryReleaseRequestsPage`) lists only its requests, newest
@@ -1743,7 +1765,7 @@ file in a folder of that provider's, and published as a jar the provider verifie
 | Provider                    | Store and pact spec                                                                                                                | Pact file                                                 | Golden masters                          |
 | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- | --------------------------------------- |
 | qits-projects-service       | `core/*/*.operations*.ts`, `core/work/*.store*.ts`                                                                                 | `pacts/qits-landing-app_qits-projects-service.json`       | `@qits/projects-golden-masters`         |
-| qits-githost-service        | `core/loc/loc.operations*.ts`, `core/githost/raw-images.operations*.ts`                                                            | `pacts/qits-landing-app_qits-githost-service.json`        | `@qits/githost-golden-masters`          |
+| qits-githost-service        | `core/loc/loc.operations*.ts`, `core/githost/raw-images.operations*.ts`, `core/code/code.operations*.ts`                           | `pacts/qits-landing-app_qits-githost-service.json`        | `@qits/githost-golden-masters`          |
 | qits-workspaces-service     | `core/workspaces/{workspaces,agents,agent-prompt,agent-actions,container-actions}.store*.ts`                                       | `pacts/qits-landing-app_qits-workspaces-service.json`     | `@qits/workspaces-golden-masters`       |
 | qits-workspace-daemon       | `core/workspaces/{agent-chat,agent-files,agent-sign-in,agent-plugins}.store*.ts`                                                   | `pacts/qits-landing-app_qits-workspace-daemon.json`       | `@qits/workspace-daemon-golden-masters` |
 | qits-system-service         | `core/system/{targets,swarm,swarm-service,leases,node-containers,node-images,node-volumes,node-networks,terminals}.operations*.ts` | `pacts/qits-landing-app_qits-system-service.json`         | `@qits/system-golden-masters`           |

@@ -76,6 +76,8 @@ describe('RepositoryArtifactsPage (screenshots)', () => {
     expect(entries.elements().map((a) => a.textContent?.trim())).toEqual([
       '← Components',
       'Overview',
+      'Code',
+      'Commits',
       'Artifacts',
       'Docs',
       'Contracts',

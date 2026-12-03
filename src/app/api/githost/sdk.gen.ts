@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { CommitFilesData, CommitFilesErrors, CommitFilesResponses, ContainsCommitData, ContainsCommitErrors, ContainsCommitResponses, CreateRepositoryData, CreateRepositoryErrors, CreateRepositoryResponses, CreateTagData, CreateTagErrors, CreateTagResponses, DeleteBranchData, DeleteBranchErrors, DeleteBranchResponses, DeleteRepositoryData, DeleteRepositoryErrors, DeleteRepositoryResponses, DescribeRepositoryData, DescribeRepositoryErrors, DescribeRepositoryResponses, GetBlobByIdData, GetBlobByIdErrors, GetBlobByIdResponses, GetBlobData, GetBlobErrors, GetBlobResponses, GetGithostApiRepositoriesByRepoIdBranchesByNameData, GetGithostApiRepositoriesByRepoIdBranchesByNameErrors, GetGithostApiRepositoriesByRepoIdBranchesByNameResponses, GetGithostApiRepositoriesByRepoIdCommitSubjectBypassesData, GetGithostApiRepositoriesByRepoIdCommitSubjectBypassesErrors, GetGithostApiRepositoriesByRepoIdCommitSubjectBypassesResponses, GetGithostApiRepositoriesByRepoIdTagsData, GetGithostApiRepositoriesByRepoIdTagsResponses, GetGithostApiRepositoriesData, GetGithostApiRepositoriesResponses, GetLocData, GetLocErrors, GetLocResponses, GetRawData, GetRawErrors, GetRawResponses, GetRepositoryData, GetRepositoryFileData, GetRepositoryFileResponses, GetRepositoryNamesData, GetRepositoryNamesErrors, GetRepositoryNamesResponses, GetRepositoryResponses, GetRepositoryTreeData, GetRepositoryTreeResponses, GetRootTreeByIdData, GetRootTreeByIdErrors, GetRootTreeByIdResponses, GetRootTreeData, GetRootTreeErrors, GetRootTreeResponses, GetTreeByIdData, GetTreeByIdErrors, GetTreeByIdResponses, GetTreeData, GetTreeErrors, GetTreeResponses, ListGitRepositoriesData, ListGitRepositoriesResponses, ListLocData, ListLocResponses, MergeBranchesData, MergeBranchesErrors, MergeBranchesResponses, PutRepositoryNamesData, PutRepositoryNamesErrors, PutRepositoryNamesResponses } from './types.gen';
+import type { CommitFilesData, CommitFilesErrors, CommitFilesResponses, ContainsCommitData, ContainsCommitErrors, ContainsCommitResponses, CreateRepositoryData, CreateRepositoryErrors, CreateRepositoryResponses, CreateTagData, CreateTagErrors, CreateTagResponses, DeleteBranchData, DeleteBranchErrors, DeleteBranchResponses, DeleteRepositoryData, DeleteRepositoryErrors, DeleteRepositoryResponses, DescribeRepositoryData, DescribeRepositoryErrors, DescribeRepositoryResponses, GetBlobByIdData, GetBlobByIdErrors, GetBlobByIdResponses, GetBlobData, GetBlobErrors, GetBlobResponses, GetBranchData, GetBranchErrors, GetBranchResponses, GetLocData, GetLocErrors, GetLocResponses, GetRawData, GetRawErrors, GetRawResponses, GetRepositoryData, GetRepositoryFileData, GetRepositoryFileResponses, GetRepositoryNamesData, GetRepositoryNamesErrors, GetRepositoryNamesResponses, GetRepositoryResponses, GetRepositoryTreeData, GetRepositoryTreeResponses, GetRootTreeByIdData, GetRootTreeByIdErrors, GetRootTreeByIdResponses, GetRootTreeData, GetRootTreeErrors, GetRootTreeResponses, GetTreeByIdData, GetTreeByIdErrors, GetTreeByIdResponses, GetTreeData, GetTreeErrors, GetTreeResponses, ListGitRepositoriesData, ListGitRepositoriesResponses, ListLocData, ListLocResponses, ListRepositoriesData, ListRepositoriesResponses, ListTagsData, ListTagsResponses, MergeBranchesData, MergeBranchesErrors, MergeBranchesResponses, PutRepositoryNamesData, PutRepositoryNamesErrors, PutRepositoryNamesResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -100,9 +100,9 @@ export const getBlobById = <ThrowOnError extends boolean = false>(options: Optio
 export const listLoc = <ThrowOnError extends boolean = false>(options?: Options<ListLocData, ThrowOnError>): RequestResult<ListLocResponses, unknown, ThrowOnError> => (options?.client ?? client).get<ListLocResponses, unknown, ThrowOnError>({ url: '/githost/api/loc', ...options });
 
 /**
- * List
+ * Every repository, with its protection
  */
-export const getGithostApiRepositories = <ThrowOnError extends boolean = false>(options?: Options<GetGithostApiRepositoriesData, ThrowOnError>): RequestResult<GetGithostApiRepositoriesResponses, unknown, ThrowOnError> => (options?.client ?? client).get<GetGithostApiRepositoriesResponses, unknown, ThrowOnError>({ url: '/githost/api/repositories', ...options });
+export const listRepositories = <ThrowOnError extends boolean = false>(options?: Options<ListRepositoriesData, ThrowOnError>): RequestResult<ListRepositoriesResponses, unknown, ThrowOnError> => (options?.client ?? client).get<ListRepositoriesResponses, unknown, ThrowOnError>({ url: '/githost/api/repositories', ...options });
 
 /**
  * The repository's default branch and branches
@@ -119,20 +119,11 @@ export const deleteBranch = <ThrowOnError extends boolean = false>(options: Opti
 });
 
 /**
- * Branch
+ * Where one branch stands
  */
-export const getGithostApiRepositoriesByRepoIdBranchesByName = <ThrowOnError extends boolean = false>(options: Options<GetGithostApiRepositoriesByRepoIdBranchesByNameData, ThrowOnError>): RequestResult<GetGithostApiRepositoriesByRepoIdBranchesByNameResponses, GetGithostApiRepositoriesByRepoIdBranchesByNameErrors, ThrowOnError> => (options.client ?? client).get<GetGithostApiRepositoriesByRepoIdBranchesByNameResponses, GetGithostApiRepositoriesByRepoIdBranchesByNameErrors, ThrowOnError>({
+export const getBranch = <ThrowOnError extends boolean = false>(options: Options<GetBranchData, ThrowOnError>): RequestResult<GetBranchResponses, GetBranchErrors, ThrowOnError> => (options.client ?? client).get<GetBranchResponses, GetBranchErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/githost/api/repositories/{repoId}/branches/{name}',
-    ...options
-});
-
-/**
- * List
- */
-export const getGithostApiRepositoriesByRepoIdCommitSubjectBypasses = <ThrowOnError extends boolean = false>(options: Options<GetGithostApiRepositoriesByRepoIdCommitSubjectBypassesData, ThrowOnError>): RequestResult<GetGithostApiRepositoriesByRepoIdCommitSubjectBypassesResponses, GetGithostApiRepositoriesByRepoIdCommitSubjectBypassesErrors, ThrowOnError> => (options.client ?? client).get<GetGithostApiRepositoriesByRepoIdCommitSubjectBypassesResponses, GetGithostApiRepositoriesByRepoIdCommitSubjectBypassesErrors, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/githost/api/repositories/{repoId}/commit-subject-bypasses',
     ...options
 });
 
@@ -187,9 +178,9 @@ export const mergeBranches = <ThrowOnError extends boolean = false>(options: Opt
 export const getRaw = <ThrowOnError extends boolean = false>(options: Options<GetRawData, ThrowOnError>): RequestResult<GetRawResponses, GetRawErrors, ThrowOnError> => (options.client ?? client).get<GetRawResponses, GetRawErrors, ThrowOnError>({ url: '/githost/api/repositories/{repoId}/raw', ...options });
 
 /**
- * Tags
+ * The tags, newest first
  */
-export const getGithostApiRepositoriesByRepoIdTags = <ThrowOnError extends boolean = false>(options: Options<GetGithostApiRepositoriesByRepoIdTagsData, ThrowOnError>): RequestResult<GetGithostApiRepositoriesByRepoIdTagsResponses, unknown, ThrowOnError> => (options.client ?? client).get<GetGithostApiRepositoriesByRepoIdTagsResponses, unknown, ThrowOnError>({ url: '/githost/api/repositories/{repoId}/tags', ...options });
+export const listTags = <ThrowOnError extends boolean = false>(options: Options<ListTagsData, ThrowOnError>): RequestResult<ListTagsResponses, unknown, ThrowOnError> => (options.client ?? client).get<ListTagsResponses, unknown, ThrowOnError>({ url: '/githost/api/repositories/{repoId}/tags', ...options });
 
 /**
  * Create an annotated tag

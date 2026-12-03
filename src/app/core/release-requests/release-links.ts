@@ -4,8 +4,7 @@ import type { ReleaseArtifact } from './release-request.consumes';
 /**
  * Addresses for a release (ported from qits-projects-frontend's `release-artifact-links` and the
  * detail page's links): pages of this app, or an application and a path below its origin, which
- * the page joins with `PlatformOrigins.page(app)` (qits-githost's tag and commit, and an SBOM on
- * qits-artifacts' wire address).
+ * the page joins with `PlatformOrigins.page(app)` (an SBOM on qits-artifacts' wire address).
  */
 
 /**
@@ -13,7 +12,8 @@ import type { ReleaseArtifact } from './release-request.consumes';
  * and a `path` is a page of this app (`path` is its address from the root); `release` then names
  * the release whose deployment requests it opens (qits-2323), `adoption` the release whose
  * adoption page it opens (qits-2333), and `artifact` the published artifact whose page below its
- * repository it opens (qits-3040), for the page's exit.
+ * repository it opens (qits-3040), `tag` the Code page at a released tag and `commit` a commit's
+ * page (qits-3051; both opened qits-githost-frontend before), for the page's exit.
  */
 export interface AppLink {
   readonly label: string;
@@ -22,6 +22,8 @@ export interface AppLink {
   readonly release?: { readonly repoId: string; readonly version: string };
   readonly adoption?: { readonly repository: string; readonly version: string };
   readonly artifact?: ArtifactPage;
+  readonly tag?: { readonly repository: string; readonly tag: string };
+  readonly commit?: { readonly repository: string; readonly sha: string };
 }
 
 /**
@@ -51,24 +53,6 @@ function artifactPath(slug: string, page: ArtifactPage): string {
 /** A link to `page` in project `slug`, named `label`. */
 function artifactPageLink(label: string, slug: string, page: ArtifactPage): AppLink {
   return { label, path: artifactPath(slug, page), artifact: page };
-}
-
-/**
- * Where a repository sits in its project, as the platform's SPAs address it:
- * `/<project slug>/<group>/<repository>/`, the group being the component directory of its wrapper
- * path (`components/<group>/<repository>`). A repository outside a component (the wrapper itself)
- * is addressed by the project alone: `/<project slug>/`.
- */
-export function repositoryScope(
-  slug: string,
-  wrapperPath: string | undefined,
-  repoName: string | undefined,
-): string {
-  const parts = (wrapperPath ?? '').split('/').filter((part) => part.length > 0);
-  if (parts.length === 3 && parts[0] === 'components' && repoName) {
-    return `/${slug}/${parts[1]}/${repoName}/`;
-  }
-  return `/${slug}/`;
 }
 
 const IMAGE_STORE = 'qits';
@@ -133,14 +117,14 @@ export function readerPath(slug: string, site: string, version: string): string 
 }
 
 /**
- * The release's own links: its tag and released commit in qits-githost, its deployment requests in
- * this app's Deployments section (only when something deploys it, qits-2323), and its adoption
- * (how far it got downstream) under its repository in this app (qits-2333, qits-2489; it replaces
- * the retired release train in qits-maintenance-frontend).
+ * The release's own links: its tag on this app's Code page and its released commit's page (both
+ * under its repository, qits-3051), its deployment requests in this app's Deployments section
+ * (only when something deploys it, qits-2323), and its adoption (how far it got downstream) under
+ * its repository in this app (qits-2333, qits-2489; it replaces the retired release train in
+ * qits-maintenance-frontend).
  */
 export function releaseLinks(input: {
   readonly slug: string;
-  readonly scope: string;
   readonly repoId?: string;
   readonly repoName?: string;
   readonly version?: string;
@@ -148,19 +132,21 @@ export function releaseLinks(input: {
   readonly deployable: boolean;
 }): readonly AppLink[] {
   const links: AppLink[] = [];
-  const { version } = input;
-  if (version) {
+  const { version, repoName } = input;
+  const repo = (rest: string) =>
+    `/projects/${encodeURIComponent(input.slug)}/components/${encodeURIComponent(repoName ?? '')}${rest}`;
+  if (version && repoName) {
     links.push({
       label: 'View the tag in Code',
-      app: 'githost',
-      path: `${input.scope}tags/${encodeURIComponent(version)}`,
+      path: repo(`/code?tag=${encodeURIComponent(version)}`),
+      tag: { repository: repoName, tag: version },
     });
   }
-  if (input.releasedSha) {
+  if (input.releasedSha && repoName) {
     links.push({
       label: 'The released commit',
-      app: 'githost',
-      path: `${input.scope}commit/${encodeURIComponent(input.releasedSha)}`,
+      path: repo(`/commits/${encodeURIComponent(input.releasedSha)}`),
+      commit: { repository: repoName, sha: input.releasedSha },
     });
   }
   if (version && input.deployable && input.repoId) {
@@ -172,13 +158,11 @@ export function releaseLinks(input: {
       release: { repoId: input.repoId, version },
     });
   }
-  if (version && input.repoName) {
+  if (version && repoName) {
     links.push({
       label: 'Adoption of this release',
-      path:
-        `/projects/${encodeURIComponent(input.slug)}/components/` +
-        `${encodeURIComponent(input.repoName)}/adoption/${encodeURIComponent(version)}`,
-      adoption: { repository: input.repoName, version },
+      path: repo(`/adoption/${encodeURIComponent(version)}`),
+      adoption: { repository: repoName, version },
     });
   }
   return links;
