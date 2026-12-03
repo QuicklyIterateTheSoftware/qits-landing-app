@@ -1,9 +1,8 @@
 import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { QITS_LEAVE_APP } from '@qits/angular';
 import { outcomeRecords } from '@qits/angular/testing/browser';
-import { page, userEvent } from 'vitest/browser';
+import { page } from 'vitest/browser';
 import { goldenMaster } from '../../../../../../../../../../testing/browser/golden-master';
 import { leftFor } from '../../../../../../../../../../testing/browser/contracts-bundles';
 import {
@@ -28,9 +27,6 @@ const SITE = 'contract-docs-site';
 /** A scoped, slashed site name, as every live site's is. */
 const SLASHED = '@changelog/qits-qits';
 
-/** qits-docs' page origin, where a version's Read leads. */
-const DOCS = 'https://docs.qits.example.test';
-
 /**
  * Screenshots of the Artifacts section's docs site page (qits-2328) inside the shell (`openRoute`),
  * under its repository (qits-2477), its one read (`listDocsVersionSummaries`) answered with qits-artifacts'
@@ -42,16 +38,14 @@ const DOCS = 'https://docs.qits.example.test';
  * failure (`error`) are statuses only.
  *
  * Its outcomes (epic qits-2000) are each reached once: the back link and a non-docs repository's
- * Artifacts (`leave-artifact-docs-site`), and a version's Read, which leaves for qits-docs' reader
- * (`read-artifact-docs-version`; `QITS_LEAVE_APP` is a spy, so the tab stays). The platform origins
- * are `provideAppRoute()`'s, with the docs app's added.
+ * Artifacts (`leave-artifact-docs-site`), and a version's Read, which opens this app's docs reader
+ * at that version under the page's repository (`read-artifact-docs-version`, qits-3057). The
+ * platform origins are `provideAppRoute()`'s.
  */
 describe('ArtifactsDocsSitePage (screenshots)', () => {
   let http: HttpTestingController;
-  let leave: ReturnType<typeof vi.fn>;
 
   beforeEach(() => {
-    leave = vi.fn();
     TestBed.configureTestingModule({
       providers: [
         provideAppRoute(),
@@ -61,10 +55,8 @@ describe('ArtifactsDocsSitePage (screenshots)', () => {
             idp: 'https://idp.qits.example.test',
             artifacts: 'https://registry.qits.example.test',
             'network-access': 'https://network-access.qits.example.test',
-            docs: DOCS,
           },
         ),
-        { provide: QITS_LEAVE_APP, useValue: leave },
       ],
     });
     http = TestBed.inject(HttpTestingController);
@@ -128,7 +120,10 @@ describe('ArtifactsDocsSitePage (screenshots)', () => {
     await expect.element(view).toMatchTextContent('the sizes do not add up');
     await expect
       .element(view.getByRole('link', { name: `Read ${SITE} version 2100.1.0` }))
-      .toHaveAttribute('href', `${DOCS}/read/${SITE}/-/2100.1.0`);
+      .toHaveAttribute(
+        'href',
+        `/projects/${opened.project.slug}/components/${OWNER}/docs/${SITE}/-/2100.1.0`,
+      );
     // The root sidebar's Artifacts stays current below the section.
     await expect
       .element(
@@ -246,16 +241,13 @@ describe('ArtifactsDocsSitePage (screenshots)', () => {
     await answer(opened, TWO_RELEASES);
   });
 
-  it('read-artifact-docs-version read: a version opens in qits-docs’ reader', async () => {
+  it('read-artifact-docs-version read: a version opens in this app’s docs reader', async () => {
     const { opened, view } = await render(TWO_RELEASES);
-    const href = `${DOCS}/read/${SITE}/-/2100.2.0`;
-    const link = view.getByRole('link', { name: `Read ${SITE} version 2100.2.0` });
-    await expect.element(link).toHaveAttribute('href', href);
-    await userEvent.click(link);
+    await view.getByRole('link', { name: `Read ${SITE} version 2100.2.0` }).click();
+    await leftFor(opened);
     expect(reached()).toEqual(['read-artifact-docs-version:read']);
-    expect(leave).toHaveBeenCalledWith(href);
     expect(TestBed.inject(Router).url).toBe(
-      `/projects/${opened.project.slug}/components/${OWNER}/artifacts/${REPO}/docs/${SITE}`,
+      `/projects/${opened.project.slug}/components/${OWNER}/docs/${SITE}/-/2100.2.0`,
     );
   });
 

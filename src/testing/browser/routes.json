@@ -902,6 +902,18 @@
     },
     {
       "provider": "qits-artifacts-service",
+      "state": "a published docs site",
+      "operationId": "getDocsVersion",
+      "route": "projects/:slug/components/:repo/docs/:site"
+    },
+    {
+      "provider": "qits-artifacts-service",
+      "state": "a published docs site",
+      "operationId": "listDocsVersions",
+      "route": "projects/:slug/components/:repo/docs/:site"
+    },
+    {
+      "provider": "qits-artifacts-service",
       "state": "a published markdown docs bundle",
       "operationId": "getDocsFile",
       "route": "projects/:slug/components/:repo/docs/:site"

@@ -652,9 +652,8 @@ export const INTERACTIONS = {
    */
   'leave-artifact-docs-site': 'A docs site’s page leads back to its repository',
   /**
-   * `artifacts-docs-site.page.ts`: a version's Read link opens it in qits-docs' reader
-   * (`/read/<site>/-/<version>` on the docs app, until qits-2337 moves it here), same tab. Leaves
-   * the app, and names no pact.
+   * `artifacts-docs-site.page.ts`: a version's Read link opens it in this app's docs reader, under
+   * the page's repository (qits-3057). Navigates only, and names no pact.
    */
   'read-artifact-docs-version': 'A docs site version opens in the docs reader',
   /**
@@ -1154,11 +1153,10 @@ export const INTERACTIONS = {
   'pick-docs-version': 'Picking a version or branch in the docs reader reads that version',
   /**
    * `docs-reader.page.ts`: the bodies the reader does not draw (qits-2337): a contracts site's
-   * repository's Contracts page (`contracts`), a routes site's UI builder (`builder`), and a
-   * Storybook site on the docs app (`storybook`, which leaves the app). Names no pact.
+   * repository's Contracts page (`contracts`) and a routes site's UI builder (`builder`). Storybook
+   * is framed in the reader since qits-3057. Names no pact.
    */
-  'open-docs-handoff':
-    'A contracts, routes or Storybook site in the docs reader opens where it is read',
+  'open-docs-handoff': 'A contracts or routes site in the docs reader opens where it is read',
   /**
    * `docs-reader.page.ts`: “← Docs” and an unknown site's link go back to the repository's Docs page,
    * an unknown version's to the site's newest (qits-2337). Navigates only, and names no pact.

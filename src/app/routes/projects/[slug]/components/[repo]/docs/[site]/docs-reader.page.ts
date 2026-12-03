@@ -13,10 +13,10 @@ import {
   viewChild,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { DomSanitizer, type SafeResourceUrl } from '@angular/platform-browser';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import {
   exit,
-  external,
   outcomes,
   QitsEntityList,
   QitsExit,
@@ -37,7 +37,7 @@ import {
   type StoryPage,
 } from '$core/docs/bundle-files';
 import { kindOf, shortNameOf } from '$core/docs/doc-sections';
-import { docsAppReadPath, parseReadPath } from '$core/docs/doc-url';
+import { parseReadPath } from '$core/docs/doc-url';
 import { newestVersionOutcomes } from '$core/docs/reader-links';
 import {
   branchOf,
@@ -69,7 +69,10 @@ import { LoadFailure } from '$ui/components/load-failure/load-failure';
 import { Markdown } from '$ui/components/markdown/markdown';
 import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
 
-/** The body's reading: in place (Markdown, OpenAPI), or a hand-off to the page that reads it. */
+/**
+ * The body's reading: in place (Markdown, OpenAPI, a Storybook frame), or a hand-off to the page
+ * that reads it.
+ */
 type Body = 'markdown' | 'swagger' | 'contracts' | 'routes' | 'storybook';
 
 /** Asks the file as text: a Markdown page, an OpenAPI document (the store labels YAML octet-stream). */
@@ -89,6 +92,9 @@ const NO_SITE: DocsCatalogSite = {
   latestPublishedAt: '',
 };
 
+/** The file a Storybook bundle opens on. */
+const STORYBOOK_ENTRY = 'index.html';
+
 /** No files yet. */
 const NO_FILES = { files: [] as string[] };
 
@@ -105,9 +111,9 @@ interface ShownStory {
  * The docs reader (qits-2337), at `/projects/<slug>/repositories/<repo>/docs/<site>[/-/<version>]`
  * (under the publishing repository since qits-2486; the old `docs/read/…` addresses redirect here,
  * `DocsReadRedirectPage`): one docs site
- * of qits-artifacts' docs store, read in this app instead of qits-docs-frontend's `Reader`, whose
- * reads (`/docs/api/*` on qits-docs-service) are private. Every read is qits-artifacts' public
- * docs store, through the generated client; there is no qits-docs-service call.
+ * of qits-artifacts' docs store, read in this app instead of qits-docs-frontend's `Reader`. Every
+ * read is qits-artifacts' docs store, through the generated client; there is no qits-docs-service
+ * call, and no link to the docs app (qits-3057).
  *
  * The site spans segments, so it is read off the URL (`parseReadPath`, `core/docs/doc-url.ts`):
  * the segments after `docs`, split on `/-/` into the site and an optional version. Three routes
@@ -138,18 +144,20 @@ interface ShownStory {
  *   what it renders is the same every run; `supportedSubmitMethods: []`, as the reader documents
  *   and calls nothing; that address, which needs the bearer to open, is hidden. Its box stays light in
  *   both schemes: swagger-ui paints for itself and has no dark theme.
+ * - storybook (and any site no scoped section claims): the version's `index.html` in a frame, at
+ *   its docs store address (`PlatformOrigins.api('artifacts')` +
+ *   `/artifacts/docs/docs/<site>/-/<version>/index.html`, each part one encoded segment), so the
+ *   bundle's relative assets resolve beside it (qits-3057; it replaces qits-docs-frontend's frame).
+ *   The store is the same site as this app's door, so the frame sends the session cookie as the
+ *   clients do; under `ng serve` (bearer only) it does not open. A version without `index.html`
+ *   says so. No frame while the store's origin is not known (the server render).
  * - contracts and routes: no renderer, a hand-off (`open-docs-handoff`) to the repository the
  *   site's newest version names (the catalog's `latestRepository`, `DOCS_CATALOG`), its Contracts
  *   page or its UI builder, when it is one of the project's (`PROJECT_REPOSITORY_NAMES`); else it
  *   says the site names no repository of this project.
- * - storybook: a notice that the docs app serves it whole on the private network, linking there
- *   (`PlatformOrigins.page('docs')` + `/<slug>/read/<site>[/-/<version>]`, the one place this app
- *   still links the docs app). No iframe:
- *   a frame cannot send the bearer.
  *
- * The hand-offs (contracts, routes, Storybook) read the catalog only, never a version: whether
- * the site exists, and its publisher; Storybook links the docs app at the URL's version, else the
- * newest. They show no Version select.
+ * The hand-offs (contracts, routes) read the catalog only, never a version: whether the site
+ * exists, and its publisher. They show no Version select.
  *
  * States: loading; a failed read with Retry (each read's own); an unknown site (`listDocsVersions`
  * 404 or no version at all; a hand-off's site missing from the catalog) and an unknown version
@@ -380,24 +388,26 @@ interface ShownStory {
               </div>
             }
             @case ('storybook') {
-              <div
-                class="rounded-md border border-line bg-surface px-4 py-6 text-sm text-fg"
-                [qitsEntityList]="catalog"
-                data-storybook
-              >
-                <p class="m-0 mb-2">
-                  Storybook is served whole by the docs app, on the private network.
-                </p>
-                @if (storybookHref(); as href) {
-                  <a
-                    class="font-semibold text-accent no-underline hover:underline"
-                    [href]="href"
-                    [qitsTriggers]="[handingOff.storybook]"
-                    [fieldOf]="siteMarks()"
-                    qitsField="name"
-                    (click)="openStorybook($event, href)"
-                    >Open {{ short() }} {{ label(urlVersion() ?? '') }} in the docs app</a
+              <div [qitsEntityList]="detail" data-storybook>
+                @if (storybookSrc(); as src) {
+                  <iframe
+                    class="block h-[calc(100dvh-var(--app-header-h)-12rem)] min-h-[32rem] w-full rounded-md border border-line bg-surface"
+                    sandbox="allow-scripts allow-same-origin allow-popups allow-forms allow-downloads"
+                    [src]="src"
+                    [title]="short() + ' ' + label(version() ?? '')"
+                    [fieldOf]="detailMarks()"
+                    [qitsField]="marks.body"
+                  ></iframe>
+                } @else {
+                  <p
+                    class="m-0 px-3 py-8 text-center text-sm text-fg-muted"
+                    [class.hidden]="!detailValue() || hasEntry()"
+                    [fieldOf]="detailMarks()"
+                    [qitsField]="marks.files"
+                    data-no-entry
                   >
+                    This version holds no index.html.
+                  </p>
                 }
               </div>
             }
@@ -453,6 +463,7 @@ export class DocsReaderPage {
   private readonly document = inject(DOCUMENT);
   private readonly injector = inject(Injector);
   private readonly origins = inject(PlatformOrigins);
+  private readonly sanitizer = inject(DomSanitizer);
 
   /** Back to the repository's Docs page (the back link, an unknown site's, qits-2486). */
   protected readonly leaving = outcomes('leave-docs-site', {
@@ -467,11 +478,10 @@ export class DocsReaderPage {
     version: exit('projects/:slug/components/:repo/docs/:site/-/:version'),
   });
 
-  /** The bodies this page does not draw: the pages that read them, or the docs app (Storybook). */
+  /** The bodies this page does not draw: the pages that read them. */
   protected readonly handingOff = outcomes('open-docs-handoff', {
     contracts: exit('projects/:slug/components/:repo/contracts'),
     builder: exit('projects/:slug/components/:repo/ui-builder'),
-    storybook: external('docs'),
   });
 
   /**
@@ -548,9 +558,9 @@ export class DocsReaderPage {
     return asked && this.categories().includes(asked) ? asked : undefined;
   });
 
-  /** Whether the body reads the version's file list (Markdown and OpenAPI bundles). */
+  /** Whether the body reads the version's file list (Markdown, OpenAPI and Storybook bundles). */
   private readonly readsFiles = computed(
-    () => this.body() === 'markdown' || this.body() === 'swagger',
+    () => this.body() === 'markdown' || this.body() === 'swagger' || this.body() === 'storybook',
   );
 
   /**
@@ -735,13 +745,23 @@ export class DocsReaderPage {
     return 'This project’s repositories could not be read.';
   });
 
-  /** The docs app's reader of a Storybook site, at the URL's version, else its newest. */
-  protected readonly storybookHref = computed(() => {
-    const origin = this.origins.page('docs');
-    const slug = this.slug();
-    return origin && slug && this.site()
-      ? `${origin}${docsAppReadPath(`/${slug}/`, this.site(), this.urlVersion())}`
-      : '';
+  /** Whether a Storybook version holds the file it opens on. */
+  protected readonly hasEntry = computed(() =>
+    (this.detailValue()?.files ?? []).includes(STORYBOOK_ENTRY),
+  );
+
+  /**
+   * A Storybook version's `index.html` on the docs store, for the frame; `null` until the version's
+   * files name it, and while the store's origin is not known (the server render).
+   */
+  protected readonly storybookSrc = computed((): SafeResourceUrl | null => {
+    const origin = this.origins.api('artifacts');
+    if (this.body() !== 'storybook' || !origin || !this.hasEntry()) return null;
+    const href = this.resolverFor('')(STORYBOOK_ENTRY);
+    // The docs store's own address of a published file, never input a person typed.
+    return href.startsWith(`${origin}/`)
+      ? this.sanitizer.bypassSecurityTrustResourceUrl(href)
+      : null;
   });
 
   /** Refresh: reads the versions again, and the catalog when a hand-off shows (no event says either moved). */
@@ -862,13 +882,6 @@ export class DocsReaderPage {
   protected jump(event: Event, anchor: string): void {
     event.preventDefault();
     this.document.getElementById(anchor)?.scrollIntoView({ block: 'start' });
-  }
-
-  /** Leaves for the docs app's Storybook reader through `open-docs-handoff`, which records it. */
-  protected openStorybook(event: MouseEvent, href: string): void {
-    if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey) return;
-    event.preventDefault();
-    this.handingOff.storybook.leave(href);
   }
 
   /** Reads again what failed. */

@@ -530,10 +530,10 @@ order: the version, its file count, its size (the union of the version's own blo
 says the sizes do not add up), published, last accessed ("Never" for null), published from
 (`publishedFrom`: `git.repository.name` · `git.branch.name` when present · the commit's 7
 characters · `release.request.qualified-id` when present; "—" for none; plain text, the store
-joins to no project) and Read (`read-artifact-docs-version`, `external('docs')`, same tab:
-`PlatformOrigins.page('docs')` + `docsReadPath('/', site, version)`, qits-docs' reader, which
-renders a changelog or an `openapi.yml` the old page's raw `index.html` link could not, until
-qits-2337 moves the reader here). "← Artifacts" and a non-docs store's note lead back
+joins to no project) and Read (`read-artifact-docs-version`, qits-3057): this app's docs reader
+at that version under the address's repository (`components/<repo>/docs/<site>/-/<version>`),
+only for the `docs` store (the one the reader reads) and an address naming a project and a
+repository. "← Artifacts" and a non-docs store's note lead back
 (`leave-artifact-docs-site`). A 404 is "There is no repository called <repo> in this store", a 400
 "<repo> is not a docs repository", and an empty list "There is no site called <site> in this
 repository" (the door answers an unknown site 200 with no versions). No event, no polling: Refresh
@@ -1279,10 +1279,14 @@ text; `core/docs/bundle-files.ts`), drawn by `ui-markdown` with each `mermaid` f
 (`core/docs/doc-versions.ts`) navigate (`pick-docs-version`). API docs draw `openapi.*` with
 swagger-ui (`swagger-ui-dist`, a lazy browser-only import; its stylesheet the non-injected global
 style `swagger-ui.css`, `angular.json`, served `no-cache`), `supportedSubmitMethods: []`. Contracts,
-routes and Storybook sites read the catalog only (`DOCS_CATALOG`) and hand off
-(`open-docs-handoff`): the publisher's Contracts page or UI builder when it is the project's
-(`PROJECT_REPOSITORY_NAMES`), Storybook to the docs app (`PlatformOrigins.page('docs')`, the only
-link left to it). The release page's docs and userflows artifacts link it at the released version
+routes sites read the catalog only (`DOCS_CATALOG`) and hand off (`open-docs-handoff`): the
+publisher's Contracts page or UI builder when it is the project's (`PROJECT_REPOSITORY_NAMES`).
+Storybook sites (any site no scoped section claims) read the versions and the version's file list
+and frame its `index.html` from the docs store (`PlatformOrigins.api('artifacts')` +
+`/artifacts/docs/docs/<site>/-/<version>/index.html`, each part one encoded segment, so relative
+assets resolve beside it; qits-3057). The store is the door's site, so deployed the frame carries
+the session cookie; under `ng serve` it does not open. Nothing in this app links qits-docs-frontend
+any more. The release page's docs and userflows artifacts link it at the released version
 (a plain in-app `href`, `readerPath`: no recording holds a docs artifact, so an exit could not be
 followed by a spec); the UI builder's call popover and outbox link the provider's Contracts page
 (`open-call-contract` `contracts`, `core/contracts/contracts-links.ts`), and the contracts frame has

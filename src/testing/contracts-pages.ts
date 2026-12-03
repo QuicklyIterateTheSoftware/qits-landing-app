@@ -33,7 +33,6 @@ export const { site: SITE, version: VERSION } = masters.operation(CONTRACTS, 'ge
 export const SITES_URL = '/artifacts/docs/docs';
 /** The site's versions, the site one encoded segment, as the generated client sends it. */
 export const VERSIONS_URL = `${SITES_URL}/${encodeURIComponent(SITE)}`;
-export const DOCS = 'https://docs.example';
 
 /**
  * Sets the testing module up for `page` at `path`. `client` is the spec's artifacts client setup
@@ -53,7 +52,7 @@ export function configureContractsPage(
       provideHttpClient(),
       provideHttpClientTesting(),
       client,
-      provideTestPlatformOrigins({}, { docs: DOCS }),
+      provideTestPlatformOrigins(),
       {
         provide: EVENT_SOURCE,
         useValue: () => ({ onmessage: null, onerror: null, readyState: 0, close: () => {} }),

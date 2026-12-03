@@ -1,7 +1,6 @@
 import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { QITS_LEAVE_APP } from '@qits/angular';
 import { outcomeRecords } from '@qits/angular/testing/browser';
 import { provideQitsMermaid } from '@qits/ui-components/mermaid';
 import { page, userEvent } from 'vitest/browser';
@@ -18,8 +17,8 @@ import {
 import { shootShellMenus } from '../../../../../../../../testing/browser/shell-menus';
 import { provideTestPlatformOrigins } from '../../../../../../../../testing/platform-origins';
 
-/** The docs app's page origin, for the Storybook notice's link (configuration, not data). */
-const DOCS = 'https://docs.qits.example.test';
+/** The docs store's origin, for the Storybook frame's address (configuration, not data). */
+const STORE_ORIGIN = 'https://registry.qits.example.test';
 /** The idp's, as `provideAppRoute()` gives it, which this spec's origins replace. */
 const IDP = 'https://idp.qits.example.test';
 
@@ -27,6 +26,7 @@ const MARKDOWN = 'a published markdown docs bundle';
 const APIDOCS = 'a published apidocs bundle';
 const CHANGELOG = 'a repository with published changelogs';
 const EVERY_KIND = 'a docs catalog of every kind';
+const STORYBOOK = 'a published docs site';
 const HANDOFFS = 'a docs catalog naming contract repositories';
 const TWO_PROJECTS = 'two projects exist';
 const THREE_REPOSITORIES = 'a project with 3 repositories';
@@ -55,26 +55,25 @@ const segment = (site: string) => encodeURIComponent(site).replace(/%40/g, '@');
  *   `routes`: `@routes/contract-frontend` in "a docs catalog naming contract repositories", handed
  *   to `contract-frontend` of "a project with 3 repositories" (the providers' ids are unrelated:
  *   the repositories are answered under the open project's id).
- * - `storybook`: `@qits/ui-components` in the same catalog, the docs app's notice.
+ * - `storybook`: "a published docs site" (`contract-docs-site`, no scope, one version holding
+ *   `index.html`), its `index.html` framed from the docs store (qits-3057), in a block of its own
+ *   that gives the store an origin. The frame gets a fixed stand-in document once its address is
+ *   checked, as the IdP admin pages' do.
  * - `unknown` (the versions refused with 404), `unknown-version` (the version refused with 404),
  *   `loading` and `error`.
  *
  * Its exits are followed once each: “← Docs” (`leave-docs-site` `docs`), a Branch pick
  * (`pick-docs-version` `version`), an unknown version's newest (`leave-docs-site` `newest`), the
- * hand-offs (`open-docs-handoff` `contracts`, `builder`) and the Storybook link (`storybook`,
- * through `QITS_LEAVE_APP`, a spy).
+ * hand-offs (`open-docs-handoff` `contracts`, `builder`).
  */
 describe('DocsReaderPage (screenshots)', () => {
   let http: HttpTestingController;
-  const leave = vi.fn<(href: string) => void>();
 
   beforeEach(() => {
-    leave.mockReset();
     TestBed.configureTestingModule({
       providers: [
         provideAppRoute(),
-        provideTestPlatformOrigins({}, { idp: IDP, docs: DOCS }),
-        { provide: QITS_LEAVE_APP, useValue: leave },
+        provideTestPlatformOrigins({}, { idp: IDP }),
         // The stories' diagrams drawn, as `app.config.ts` provides it (configuration, not data).
         provideQitsMermaid(),
       ],
@@ -367,24 +366,6 @@ describe('DocsReaderPage (screenshots)', () => {
     expect(reached()).toEqual(['open-docs-handoff:builder']);
   });
 
-  it('says Storybook is the docs app’s, and open-docs-handoff storybook leaves for it', async () => {
-    const opened = await handOff('@qits/ui-components', EVERY_KIND);
-    const view = page.elementLocator(opened.page);
-    await expect
-      .element(view)
-      .toMatchTextContent('Storybook is served whole by the docs app, on the private network.');
-    expect(opened.page.querySelector('iframe')).toBeNull();
-    const href = `${DOCS}/${opened.project.slug}/read/@qits/ui-components`;
-    const link = view.getByRole('link', { name: /in the docs app/ });
-    await expect.element(link).toHaveAttribute('href', href);
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('storybook', { kind: 'DATA' });
-    await userEvent.click(link);
-    expect(reached()).toEqual(['open-docs-handoff:storybook']);
-    expect(leave).toHaveBeenCalledWith(href);
-  });
-
   it('says there is no such site, with a link back to Docs', async () => {
     const opened = await open('@userflows/no-such-site');
     http
@@ -494,5 +475,60 @@ describe('DocsReaderPage (screenshots)', () => {
       .expectOne(`${DOCS_STORE}/${encodeURIComponent(site)}`)
       .flush(null, { status: 404, statusText: 'Not Found' });
     await opened.settled();
+  });
+});
+
+describe('DocsReaderPage, a Storybook site (screenshots)', () => {
+  let http: HttpTestingController;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideAppRoute(),
+        provideTestPlatformOrigins({ artifacts: STORE_ORIGIN }, { idp: IDP }),
+      ],
+    });
+    http = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(async () => {
+    http.verify();
+    await page.viewport(800, 600);
+  });
+
+  it('frames a Storybook site’s index.html from the docs store, with its versions', async () => {
+    await page.viewport(1140, 1000);
+    const detail = await goldenMaster(STORYBOOK, 'getDocsVersion', 'qits-artifacts');
+    const site = detail.name as string;
+    const version = detail.version as string;
+    const opened = await openRoute(
+      (project) => `/projects/${project.slug}/components/${REPO}/docs/${segment(site)}`,
+    );
+    http
+      .expectOne(`${DOCS_STORE}/${encodeURIComponent(site)}`)
+      .flush(await goldenMaster(STORYBOOK, 'listDocsVersions', 'qits-artifacts'));
+    await opened.settled();
+    http.expectOne(`${DOCS_STORE}/${encodeURIComponent(site)}/-/${version}`).flush(detail);
+    await opened.settled();
+    const view = page.elementLocator(opened.page);
+    await expect.element(view.getByRole('combobox', { name: 'Version' })).toHaveValue(version);
+    // Not userflows: no Branch select. Not a hand-off: no catalog read.
+    expect(opened.page.querySelector('select[aria-label="Branch"]')).toBeNull();
+    const frame = opened.page.querySelector<HTMLIFrameElement>('[data-storybook] iframe');
+    expect(frame?.getAttribute('src')).toBe(
+      `${STORE_ORIGIN}${DOCS_STORE}/${encodeURIComponent(site)}/-/${encodeURIComponent(version)}/index.html`,
+    );
+    // The store's document is not this test's: a fixed stand-in, the same pixels on every machine.
+    const loaded = new Promise((resolve) =>
+      frame!.addEventListener('load', resolve, { once: true }),
+    );
+    frame!.setAttribute(
+      'srcdoc',
+      `<p style="font: 14px sans-serif; margin: 24px">The ${site} Storybook</p>`,
+    );
+    await loaded;
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('storybook', { kind: 'DATA' });
   });
 });

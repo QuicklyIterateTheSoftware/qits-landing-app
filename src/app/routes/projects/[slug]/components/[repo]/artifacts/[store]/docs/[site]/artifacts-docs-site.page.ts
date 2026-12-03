@@ -4,7 +4,6 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import {
   exit,
-  external,
   outcomes,
   QitsApiError,
   QitsEntity,
@@ -12,15 +11,13 @@ import {
   QitsExit,
   QitsField,
   qitsResource,
-  QitsTriggers,
 } from '@qits/angular';
 import { formatBytes, plural, publishedFrom } from '$core/artifacts/artifact-listings';
 import type { ArtifactDocsVersion, ArtifactDocsVersions } from '$core/artifacts/artifacts.consumes';
 import { ARTIFACT_DOCS_VERSIONS } from '$core/artifacts/artifacts.operations';
-import { PlatformOrigins } from '$core/platform/platform-origins';
-import { docsReadPath } from '$core/release-requests/release-links';
 import { formatInstant } from '$core/release-requests/release-request-model';
 import { loadState } from '$core/resources/load-state';
+import { DOCS_REPOSITORY } from '$core/ui-builder/docs.consumes';
 import { PageLayoutComponent } from '$layout/page-layout/page-layout';
 import type { Action } from '$ui/components/action-button/action';
 import { LoadFailure } from '$ui/components/load-failure/load-failure';
@@ -31,7 +28,7 @@ const NO_VERSIONS: ArtifactDocsVersions = { versions: [] };
 
 /**
  * One docs site of a docs store (qits-2328), at `/projects/<slug>/components/<repo>/artifacts/<store>/docs/<site>`: its
- * published versions, each read in qits-docs' reader. It replaces qits-artifacts-frontend's
+ * published versions, each read in this app's docs reader. It replaces qits-artifacts-frontend's
  * `repositories/:repo/docs/:site`. Every site name is scoped and slashed (`@changelog/qits-qits`),
  * and it is one segment: `@changelog%2Fqits-qits` in the URL, and `%40changelog%2Fqits-qits` in
  * the read, as the generated client spells every path parameter.
@@ -46,9 +43,11 @@ const NO_VERSIONS: ArtifactDocsVersions = { versions: [] };
  *   union of the version's own blobs; one caption says the sizes are per version and do not add
  *   up), published, last accessed ("Never" when null), where it was published from
  *   (`publishedFrom`: repository · branch when present · short commit · release request when
- *   present, `—` for none), and Read (`read-artifact-docs-version`, `external('docs')`, same tab):
- *   `PlatformOrigins.page('docs')` + `docsReadPath('/', site, version)`, qits-docs' reader, which
- *   renders any site (until qits-2337 moves it here).
+ *   present, `—` for none), and Read (`read-artifact-docs-version`): this app's docs reader at
+ *   that version, under the repository the address names
+ *   (`projects/<slug>/components/<repo>/docs/<site>/-/<version>`, qits-3057). The reader reads the
+ *   `docs` store only, so another store's versions, and the old address (no project, no
+ *   repository), show no Read link.
  * - Left out: the old page's raw `index.html` Open link (most sites hold no `index.html`: the
  *   reader replaces it), a version search (one bounded answer, a few hundred rows at most), and
  *   deletes or filters (the old page had none).
@@ -74,7 +73,6 @@ const NO_VERSIONS: ArtifactDocsVersions = { versions: [] };
     QitsEntityList,
     QitsExit,
     QitsField,
-    QitsTriggers,
     Spinner,
   ],
   host: { class: 'block' },
@@ -203,14 +201,21 @@ const NO_VERSIONS: ArtifactDocsVersions = { versions: [] };
                             {{ from(version) }}
                           </td>
                           <td class="py-1.5 whitespace-nowrap">
-                            <a
-                              class="font-semibold text-accent no-underline hover:underline"
-                              [attr.href]="readHref(version) || null"
-                              [attr.aria-label]="'Read ' + site() + ' version ' + version.version"
-                              [qitsTriggers]="readHref(version) ? [reading.read] : []"
-                              (click)="read($event, version)"
-                              >Read</a
-                            >
+                            @if (readable() && version.version) {
+                              <a
+                                class="font-semibold text-accent no-underline hover:underline"
+                                [attr.aria-label]="'Read ' + site() + ' version ' + version.version"
+                                [qitsExit]="reading.read"
+                                [exitParams]="{
+                                  slug: slug(),
+                                  repo: owner(),
+                                  site: site(),
+                                  version: version.version,
+                                }"
+                                [exitCurrent]="null"
+                                >Read</a
+                              >
+                            }
                           </td>
                         </tr>
                       }
@@ -228,7 +233,6 @@ const NO_VERSIONS: ArtifactDocsVersions = { versions: [] };
 export class ArtifactsDocsSitePage {
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly route = inject(ActivatedRoute);
-  private readonly docsOrigin = inject(PlatformOrigins).page('docs');
 
   /** "← Artifacts", and a non-docs store's note: the repository's Artifacts (qits-2477). */
   protected readonly leaving = outcomes('leave-artifact-docs-site', {
@@ -236,8 +240,10 @@ export class ArtifactsDocsSitePage {
     repository: exit('projects/:slug/components/:repo/artifacts'),
   });
 
-  /** A version's Read: qits-docs' reader at that version, same tab. */
-  protected readonly reading = outcomes('read-artifact-docs-version', { read: external('docs') });
+  /** A version's Read: this app's docs reader at that version (qits-3057). */
+  protected readonly reading = outcomes('read-artifact-docs-version', {
+    read: exit('projects/:slug/components/:repo/docs/:site/-/:version'),
+  });
 
   private readonly params = toSignal(this.route.paramMap, {
     initialValue: this.route.snapshot.paramMap,
@@ -302,20 +308,13 @@ export class ArtifactsDocsSitePage {
 
   protected readonly marks = MARKS;
 
-  /** The version in qits-docs' reader; `''` while the docs app's origin is not known. */
-  protected readonly readHref = (version: ArtifactDocsVersion): string => {
-    const site = this.site();
-    if (!this.docsOrigin || !site || !version.version) return '';
-    return `${this.docsOrigin}${docsReadPath('/', site, version.version)}`;
-  };
-
-  /** Leaves for the reader through `read-artifact-docs-version`, which records the outcome. */
-  protected read(event: MouseEvent, version: ArtifactDocsVersion): void {
-    const href = this.readHref(version);
-    if (!href || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey) return;
-    event.preventDefault();
-    this.reading.read.leave(href);
-  }
+  /**
+   * Whether a version's Read shows: the reader reads the `docs` store, under a project's
+   * repository, so the address must name both.
+   */
+  protected readonly readable = computed(
+    () => this.store() === DOCS_REPOSITORY && !!this.slug() && !!this.owner() && !!this.site(),
+  );
 
   protected from(version: ArtifactDocsVersion): string {
     return publishedFrom(version.metadata);

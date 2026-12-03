@@ -27,7 +27,7 @@ describe('ContractsFrame', () => {
           { path: 'projects/:slug/components/:repo/contracts', children: [] },
           { path: 'projects/:slug/components/:repo/entities', children: [] },
         ]),
-        provideTestPlatformOrigins({}, { docs: 'https://docs.example' }),
+        provideTestPlatformOrigins(),
       ],
     });
   });

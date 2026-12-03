@@ -23,7 +23,7 @@ import {
   storyPages,
   storyTitle,
 } from '$core/docs/bundle-files';
-import { docBlocks, publishedBy } from '$core/docs/doc-sections';
+import { docBlocks, kindOf, publishedBy } from '$core/docs/doc-sections';
 import { defaultVersion, distinctBranches, versionsOnBranch } from '$core/docs/doc-versions';
 import { contractsSiteOf, type ContractsSite, type ContractsSites } from './contracts-catalog';
 import {
@@ -1104,10 +1104,12 @@ async function dataUrlFound(bundle: BundleVersion, path: string): Promise<string
    * versions on `main` and another branch; the newest holds two categories, an uncategorized story,
    * a `README.md`, a `mermaid` fence and a relative `screenshot.png`), `a published markdown docs
    * bundle image` (that png), `a published apidocs bundle` (`openapi.yml`, which the store labels
-   * `application/octet-stream`), `a repository with published changelogs` (`CHANGELOG.md`), `no
+   * `application/octet-stream`), `a repository with published changelogs` (`CHANGELOG.md`), `a
+   * published docs site` (`contract-docs-site`, a Storybook site: its versions and its file list,
+   * whose `index.html` the reader frames, qits-3057), `no
    * docs bundle published for the coordinate` (the 404s of an unknown site and version), and the
    * hand-offs' catalog (`listDocsSites`, publishers bound): `a docs catalog of every kind`
-   * (`@contracts/qits-ci`, Storybook's `@qits/ui-components`) and `a docs catalog naming contract
+   * (`@contracts/qits-ci`) and `a docs catalog naming contract
    * repositories` (`@routes/contract-frontend`). A file
    * binds its status and media type only (`NonJsonResponse`): Pact sniffs Markdown and YAML as
    * `text/plain`, so a bound body would fail at the provider. A path from a provider state matches
@@ -1130,7 +1132,9 @@ async function dataUrlFound(bundle: BundleVersion, path: string): Promise<string
   const APIDOCS = 'a published apidocs bundle';
   const CHANGELOG = 'a repository with published changelogs';
   const MISSING = 'no docs bundle published for the coordinate';
-  /** The contracts and Storybook hand-offs' catalog, and the routes hand-off's. */
+  /** A Storybook site (no scope), one version holding `index.html`. */
+  const STORYBOOK = 'a published docs site';
+  /** The contracts hand-off's catalog, and the routes hand-off's. */
   const EVERY_KIND = 'a docs catalog of every kind';
   const HANDOFFS = 'a docs catalog naming contract repositories';
 
@@ -1371,6 +1375,29 @@ async function dataUrlFound(bundle: BundleVersion, path: string): Promise<string
             expect(storyPages([path])).toHaveLength(1);
           },
         ),
+    );
+
+    it.skipIf(!recorded(STORYBOOK, 'listDocsVersions'))(
+      'show-docs-site: lists a Storybook site’s versions',
+      () =>
+        given(STORYBOOK, 'listDocsVersions').executeTest(async (server) => {
+          const { site } = siteOf(STORYBOOK, 'getDocsVersion');
+          expect(kindOf(site)).toBe('storybook');
+          const read = await at(server.url, () => versionsRead(site));
+          expect(defaultVersion(read.data?.versions ?? [])).toBe(
+            siteOf(STORYBOOK, 'getDocsVersion').version,
+          );
+        }),
+    );
+
+    it.skipIf(!recorded(STORYBOOK, 'getDocsVersion'))(
+      'show-docs-site: finds the Storybook version’s index.html to frame',
+      () =>
+        given(STORYBOOK, 'getDocsVersion').executeTest(async (server) => {
+          const { site, version } = siteOf(STORYBOOK, 'getDocsVersion');
+          const read = await at(server.url, () => versionRead(site, version));
+          expect(read.data?.files).toContain('index.html');
+        }),
     );
 
     /** Whether `state`'s catalog records its publishers (`latestRepository`). */

@@ -90,7 +90,7 @@ describe('CallDetails (screenshots)', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         provideHeyApiClient(artifactsClient),
-        provideTestPlatformOrigins({}, { docs: 'https://docs.example' }),
+        provideTestPlatformOrigins(),
       ],
     });
     http = TestBed.inject(HttpTestingController);
