@@ -30,8 +30,11 @@ describe('CreateRepositoryPage (screenshots)', () => {
   });
 
   afterEach(async () => {
-    http.verify();
-    await page.viewport(800, 600);
+    try {
+      http.verify();
+    } finally {
+      await page.viewport(800, 600);
+    }
   });
 
   async function open(): Promise<OpenedRoute> {
@@ -126,6 +129,11 @@ describe('CreateRepositoryPage (screenshots)', () => {
     for (const request of http.match(() => true).filter((r) => !r.cancelled)) {
       request.flush(await goldenMaster('a project exists', 'getProject'));
     }
+    await opened.settled();
+    // Setup then reads the project's repositories, for the ones its wrapper does not name.
+    http
+      .expectOne(`/projects/api/projects/${opened.project.id}/repositories`)
+      .flush(await goldenMaster('a project with 3 repositories', 'listProjectRepositories'));
     await opened.settled();
     expect(TestBed.inject(Router).url).toBe(`/projects/${opened.project.slug}/setup`);
     expect(outcomeRecords().map((r) => `${r.interaction}:${r.outcome}`)).toEqual([

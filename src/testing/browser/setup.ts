@@ -35,7 +35,8 @@ import {
   recordOutcomes,
   takeRouteRecords,
 } from '@qits/angular/testing/browser';
-import { afterAll, afterEach, beforeAll, beforeEach, expect } from 'vitest';
+import { getTestBed } from '@angular/core/testing';
+import { afterAll, afterEach, beforeAll, beforeEach, expect, onTestFailed } from 'vitest';
 import { commands } from 'vitest/browser';
 import { routes } from '../../app/app.routes';
 
@@ -122,6 +123,16 @@ beforeAll(async () => {
 // fixture, which a hover applied a frame late would put in the screenshot only some of the time.
 beforeEach(async () => {
   await commands.parkPointer();
+});
+
+// A spec's afterEach that throws (`http.verify()` finding an open request) stops Vitest's
+// afterEach chain, so Angular's own TestBed reset never runs. Every later test in this shared page
+// then fails with "Cannot configure the test module when the test module has already been
+// instantiated". Reset TestBed after a failed test, whatever its hooks did (qits-3054).
+beforeEach(() => {
+  onTestFailed(() => {
+    getTestBed().resetTestingModule();
+  });
 });
 
 // Every spec file runs in one shared page, and TestBed's root element sits directly in <body>: a
