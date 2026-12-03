@@ -968,7 +968,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-repository-branches",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "projects/:slug/components/:repo/code, projects/:slug/components/:repo/commits"
           }
         }
       },
@@ -1081,7 +1082,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-repository-file",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "projects/:slug/components/:repo/code"
           }
         }
       },
@@ -1237,7 +1239,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-repository-tags",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "projects/:slug/components/:repo/code"
           }
         }
       },
@@ -1339,7 +1342,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-repository-tree",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "projects/:slug/components/:repo/code"
           }
         }
       },
