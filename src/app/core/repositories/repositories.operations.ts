@@ -1,12 +1,17 @@
 import { qitsOperation } from '@qits/angular';
 import {
+  createProjectRepository,
   listProjectRepositories,
   postProjectsApiProjectsByProjectIdRepositoriesBackupSync,
+  postProjectsApiProjectsByProjectIdRepositoriesReconcile,
 } from '../../api/projects';
 import {
   BACKUP_SYNC_PROJECT,
+  CREATE_PROJECT_REPOSITORY,
+  CREATE_REPOSITORY_REFUSAL,
   LIST_PROJECT_REPOSITORIES,
   PROJECT_WRAPPER,
+  RECONCILE_PROJECT_REPOSITORIES,
   REPOSITORY_NAMES,
   REPOSITORY_PAGE,
 } from './repositories.consumes';
@@ -77,4 +82,32 @@ export const PROJECT_REPOSITORY_PAGE = qitsOperation({
   method: 'GET',
   call: listProjectRepositories,
   consumes: REPOSITORY_PAGE,
+});
+
+/**
+ * Adds a repository to the project (`createProjectRepository`, qits-3054): born blank on the git
+ * host (`name`) or attached from a clone url (`url`), never both, with its archetype and an
+ * optional component. A 400 carries the service's reason as `message`.
+ */
+export const CREATE_REPOSITORY = qitsOperation({
+  provider: 'qits-projects-service',
+  operationId: 'createProjectRepository',
+  method: 'POST',
+  call: createProjectRepository,
+  consumes: CREATE_PROJECT_REPOSITORY,
+  errorConsumes: CREATE_REPOSITORY_REFUSAL,
+});
+
+/**
+ * Reconciles the project's repositories with its wrapper's `.gitmodules`
+ * (`reconcileProjectRepositories`, qits-3054): adopts, creates and re-classifies, and reports each
+ * entry. A per-entry failure is still a 200; it deletes nothing (a repository the wrapper does not
+ * name comes back UNDECLARED).
+ */
+export const RECONCILE_REPOSITORIES = qitsOperation({
+  provider: 'qits-projects-service',
+  operationId: 'reconcileProjectRepositories',
+  method: 'POST',
+  call: postProjectsApiProjectsByProjectIdRepositoriesReconcile,
+  consumes: RECONCILE_PROJECT_REPOSITORIES,
 });

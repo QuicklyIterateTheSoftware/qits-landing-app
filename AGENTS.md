@@ -1254,6 +1254,32 @@ repositories qits-githost stores (`STORED_REPOSITORIES`, `listRepositories`) tha
 nowhere (`PLATFORM_REPOSITORIES`, its `listRepositories`); orphans are a fact of the whole git host,
 not of the project.
 
+A new repository (qits-3054, from qits-projects-frontend): `projects/<slug>/setup/create-repository`
+(`CreateRepositoryPage`), reached from Setup's Repositories section (`open-repository-create`) and
+the Components page's header (`open-components-repository-create`). It creates a repository blank on
+the git host (a name) or attaches one from a clone url, with a type and an optional component, and
+previews the wrapper path (`core/repositories/new-repository.ts`). Add it to the project sends
+`CREATE_REPOSITORY` (`createProjectRepository`, exactly one of `name` and `url`) and opens the
+Components page (`create-repository` `created`); a 400 keeps the form with the service's `message`
+(`refused`). Setup's Reconcile from the wrapper (`RECONCILE_REPOSITORIES`,
+`reconcileProjectRepositories`, `reconcile-repositories`) matches the project's repositories to the
+wrapper's `.gitmodules` and lists each entry's outcome; it deletes nothing.
+
+The agent configuration (qits-3054, from qits-projects-frontend), with no project open, from the
+sidebar's Agent configuration below Network access (`open-sidebar-agent-configuration`):
+`agent-configuration` lists the session surfaces (`AGENT_SURFACES`, `GET /agent-surfaces`), each
+named by where it is (`core/agent-configuration/surface-names.ts`); `agent-configuration/surfaces/
+<surface>` edits one surface (harness, model, effort, remote control, MCP servers, prompts,
+permission mode, activity tracking) and saves it whole (`UPDATE_SURFACE`), its model and effort
+controls following `AGENT_CAPABILITIES` (`harness-choices.ts`); `.../skills` is reserved and empty;
+`agent-configuration/mcp-catalog` adds, edits and removes the external MCP servers
+(`MCP_CATALOG`, `SAVE_MCP_ENTRY`, `DELETE_MCP_ENTRY`). The doors take `qits:admin`: a 401 or 403
+says so, and the list then names the surfaces this build knows, so their links stay reachable.
+qits-projects records only `getAgentCapabilities` of these, so it alone has a pact interaction; the
+browser specs show the pages refused, and the plain specs show them loaded from hand-built answers
+(`src/testing/agent-configuration.ts`). A repository's API documentation is no page of its own: the
+Docs page renders its `@apidocs/<app>` site with swagger-ui.
+
 A repository's Release requests (qits-2506, `repositories/<repo>/release-requests`,
 `RepositoryReleaseRequestsPage`) lists only its requests, newest
 first: `REPOSITORY_RELEASE_REQUESTS` (`listRepositoryReleaseRequests`,

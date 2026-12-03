@@ -3,6 +3,10 @@
 // prettier-ignore
 export type RoutePath =
   | ''
+  | 'agent-configuration'
+  | 'agent-configuration/mcp-catalog'
+  | 'agent-configuration/surfaces/:surface'
+  | 'agent-configuration/surfaces/:surface/skills'
   | 'artifacts/repositories/:store/daemons/:daemon'
   | 'artifacts/repositories/:store/docs/:site'
   | 'artifacts/repositories/:store/images/:image'
@@ -80,6 +84,7 @@ export type RoutePath =
   | 'projects/:slug/releases/requests'
   | 'projects/:slug/releases/requests/:requestId'
   | 'projects/:slug/setup'
+  | 'projects/:slug/setup/create-repository'
   | 'projects/:slug/setup/orphaned-repositories'
   | 'projects/:slug/work'
   | 'projects/:slug/work/acceptance'

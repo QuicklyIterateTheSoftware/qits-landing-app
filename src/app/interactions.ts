@@ -1998,6 +1998,85 @@ export const INTERACTIONS = {
    * Navigates only, and names no pact.
    */
   'pick-commits-branch': 'Picking a branch on the Commits page lists its commits',
+  /**
+   * `project-setup.page.ts` via `RECONCILE_REPOSITORIES` (qits-3054, from qits-projects-frontend):
+   * Reconcile from the wrapper adopts, creates and re-classifies the project's repositories after
+   * its `.gitmodules`, and reports each entry.
+   */
+  'reconcile-repositories':
+    'Setup’s Reconcile from the wrapper reconciles the project’s repositories',
+  /**
+   * `create-repository.page.ts` via `CREATE_REPOSITORY` (qits-3054): Add it to the project adds a
+   * repository, blank or attached, and opens the Components page; a refusal keeps the form.
+   */
+  'create-repository': 'Add it to the project on the new repository form adds a repository',
+  /**
+   * `create-repository.page.ts`: Cancel goes back to Setup (qits-3054). Navigates only, and names
+   * no pact.
+   */
+  'cancel-repository-create': 'Cancel on the new repository form goes back to Setup',
+  /**
+   * `project-setup.page.ts`: New repository opens the new repository form (qits-3054). Navigates
+   * only, and names no pact.
+   */
+  'open-repository-create': 'Setup’s New repository opens the new repository form',
+  /**
+   * `project-repositories.page.ts`: the Components page's New repository opens the new repository
+   * form (qits-3054). Navigates only, and names no pact.
+   */
+  'open-components-repository-create':
+    'The Components page’s New repository opens the new repository form',
+  /**
+   * `agent-configuration.page.ts` via `AGENT_SURFACES` (qits-3054): the agent configuration lists
+   * every session surface.
+   */
+  'list-agent-surfaces': 'The agent configuration lists every session surface',
+  /**
+   * `agent-surface.page.ts` via `AGENT_CAPABILITIES` (qits-3054): a surface's model and effort
+   * controls follow what the harnesses reported.
+   */
+  'show-agent-capabilities': 'A surface’s model and effort controls show what the harnesses offer',
+  /**
+   * `agent-configuration.page.ts`: External MCP servers opens the catalog (qits-3054). Navigates
+   * only, and names no pact.
+   */
+  'open-agent-mcp-catalog': 'External MCP servers opens the MCP server catalog',
+  /**
+   * `agent-configuration.page.ts`: a surface's row opens its page (qits-3054). Navigates only, and
+   * names no pact.
+   */
+  'open-agent-surface': 'A session surface’s row opens its configuration',
+  /**
+   * `agent-surface.page.ts`: External MCP servers opens the catalog (qits-3054). Navigates only,
+   * and names no pact.
+   */
+  'open-agent-surface-catalog': 'A surface’s External MCP servers opens the catalog',
+  /**
+   * `agent-surface.page.ts`: “← All session surfaces” goes back to the list (qits-3054). Navigates
+   * only, and names no pact.
+   */
+  'leave-agent-surface': 'A surface’s back link opens the agent configuration',
+  /**
+   * `agent-surface.page.ts`: Skills and subagents opens the surface's reserved page (qits-3054).
+   * Navigates only, and names no pact.
+   */
+  'open-agent-surface-skills': 'Skills and subagents opens the surface’s skills page',
+  /**
+   * `agent-surface-skills.page.ts`: the back link opens the surface again (qits-3054). Navigates
+   * only, and names no pact.
+   */
+  'leave-agent-surface-skills': 'The skills page’s back link opens its surface',
+  /**
+   * `agent-mcp-catalog.page.ts`: “← All session surfaces” goes back to the list (qits-3054).
+   * Navigates only, and names no pact.
+   */
+  'leave-agent-mcp-catalog': 'The catalog’s back link opens the agent configuration',
+  /**
+   * `shell.layout.ts`: the sidebar's Agent configuration entry, shown with no project open only,
+   * opens `agent-configuration` (qits-3054). Navigates only, and names no pact.
+   */
+  'open-sidebar-agent-configuration':
+    'The sidebar’s Agent configuration entry opens the agent configuration',
 } as const;
 
 /** A slug from {@link INTERACTIONS}. A slug that is not in the catalog does not compile. */

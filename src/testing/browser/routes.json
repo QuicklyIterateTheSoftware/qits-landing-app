@@ -1,4 +1,28 @@
 {
+  "src/app/routes/agent-configuration/agent-configuration.page.browser.spec.ts": [
+    {
+      "provider": "qits-projects-service",
+      "state": "a container reported its harness capabilities",
+      "operationId": "getAgentCapabilities",
+      "route": "agent-configuration/surfaces/:surface"
+    }
+  ],
+  "src/app/routes/agent-configuration/surfaces/[surface]/agent-surface.page.browser.spec.ts": [
+    {
+      "provider": "qits-projects-service",
+      "state": "a container reported its harness capabilities",
+      "operationId": "getAgentCapabilities",
+      "route": "agent-configuration/surfaces/:surface"
+    }
+  ],
+  "src/app/routes/agent-configuration/surfaces/[surface]/skills/agent-surface-skills.page.browser.spec.ts": [
+    {
+      "provider": "qits-projects-service",
+      "state": "a container reported its harness capabilities",
+      "operationId": "getAgentCapabilities",
+      "route": "agent-configuration/surfaces/:surface"
+    }
+  ],
   "src/app/routes/events/events.page.browser.spec.ts": [
     {
       "provider": "qits-events-service",
@@ -2707,6 +2731,76 @@
       "route": "projects/:slug/releases/requests"
     }
   ],
+  "src/app/routes/projects/[slug]/setup/create-repository/create-repository.page.browser.spec.ts": [
+    {
+      "provider": "qits-projects-service",
+      "state": "a project exists",
+      "operationId": "getProject",
+      "route": "projects/:slug/setup"
+    },
+    {
+      "provider": "qits-projects-service",
+      "state": "a project exists",
+      "operationId": "listProjects",
+      "route": "projects/:slug/setup/create-repository"
+    },
+    {
+      "provider": "qits-projects-service",
+      "state": "a project to create a repository in",
+      "operationId": "createProjectRepository",
+      "route": "projects/:slug/setup/create-repository"
+    },
+    {
+      "provider": "qits-projects-service",
+      "state": "a project with no release requests",
+      "operationId": "listProjectReleaseRequests",
+      "route": "projects/:slug/setup/create-repository"
+    },
+    {
+      "provider": "qits-projects-service",
+      "state": "a project with repositories in components",
+      "operationId": "listProjectRepositories",
+      "route": "projects/:slug/components"
+    },
+    {
+      "provider": "qits-workspaces-service",
+      "state": "a work item with no workspaces",
+      "operationId": "listAgents",
+      "route": "projects/:slug/setup/create-repository"
+    }
+  ],
+  "src/app/routes/projects/[slug]/setup/orphaned-repositories/orphaned-repositories.page.browser.spec.ts": [
+    {
+      "provider": "qits-githost-service",
+      "state": "two repositories",
+      "operationId": "listRepositories",
+      "route": "projects/:slug/setup/orphaned-repositories"
+    },
+    {
+      "provider": "qits-projects-service",
+      "state": "a project exists",
+      "operationId": "listProjects",
+      "route": "projects/:slug/setup/orphaned-repositories"
+    },
+    {
+      "provider": "qits-projects-service",
+      "state": "a project with 3 repositories",
+      "operationId": "listRepositories",
+      "route": "projects/:slug/setup/orphaned-repositories"
+    },
+    {
+      "provider": "qits-projects-service",
+      "state": "a project with no release requests",
+      "operationId": "listProjectReleaseRequests",
+      "route": "projects/:slug/setup/orphaned-repositories"
+    },
+    {
+      "provider": "qits-workspaces-service",
+      "state": "a work item with no workspaces",
+      "operationId": "listAgents",
+      "route": "projects/:slug/setup/orphaned-repositories"
+    }
+  ],
   "src/app/routes/projects/[slug]/setup/project-setup.page.browser.spec.ts": [
     {
       "provider": "qits-projects-service",
@@ -2724,6 +2818,12 @@
       "provider": "qits-projects-service",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
+      "route": "projects/:slug/setup"
+    },
+    {
+      "provider": "qits-projects-service",
+      "state": "a project with one repository",
+      "operationId": "reconcileProjectRepositories",
       "route": "projects/:slug/setup"
     },
     {

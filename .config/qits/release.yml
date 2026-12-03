@@ -142,7 +142,6 @@ contracts:
         archivePitch: "qits pitches archive; qits-landing-app has no page for it yet"
         backupResetRepository: "qits repositories backup reset; qits-landing-app has no page for it yet"
         createPitch: "qits pitches create; qits-landing-app has no page for it yet"
-        createProjectRepository: "qits repositories create; qits-landing-app has no page for it yet"
         createReleaseRequest: "qits release-request create; qits-landing-app has no page for it yet"
         createWorkDossierPage: "qits work dossier put; qits-landing-app has no page for it yet"
         deleteWork: "qits work delete; qits-landing-app has no page for it yet"

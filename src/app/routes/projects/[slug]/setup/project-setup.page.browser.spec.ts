@@ -12,7 +12,8 @@ import { shootShellMenus } from '../../../../../testing/browser/shell-menus';
  * under its heading and holds the theme's radios under Appearance (qits-2792): answered with qits-projects' recorded project list and project ("a project
  * exists"; the page reads the project by the id the list gives its slug, qits-2146), failed, and
  * for a slug that list does not hold. Under Git host, Orphaned repositories opens its page
- * (qits-3051).
+ * (qits-3051); under Repositories, New repository opens the new repository form, and Reconcile
+ * from the wrapper reports what "a project with one repository" recorded, or fails (qits-3054).
  */
 
 describe('ProjectSetupPage (screenshots)', () => {
@@ -139,5 +140,80 @@ describe('ProjectSetupPage (screenshots)', () => {
     expect(outcomeRecords().map((r) => `${r.interaction}:${r.outcome}`)).toEqual([
       'open-orphaned-repositories:orphans',
     ]);
+  });
+
+  it('open-repository-create create: New repository opens the new repository form', async () => {
+    const { opened, recorded, answer } = await render();
+    await answer(recorded);
+    http
+      .expectOne(`/projects/api/projects/${opened.project.id}`)
+      .flush(await goldenMaster('a project exists', 'getProject'));
+    await opened.settled();
+    await userEvent.click(
+      page.elementLocator(opened.page).getByRole('link', { name: 'New repository →' }),
+    );
+    await opened.settled();
+    expect(TestBed.inject(Router).url).toBe(
+      `/projects/${opened.project.slug}/setup/create-repository`,
+    );
+    expect(outcomeRecords().map((r) => `${r.interaction}:${r.outcome}`)).toEqual([
+      'open-repository-create:create',
+    ]);
+  });
+
+  /** The page with the project read, ready to reconcile. */
+  async function loaded() {
+    await page.viewport(1140, 1200);
+    const { opened, recorded, answer } = await render();
+    await answer(recorded);
+    http
+      .expectOne(`/projects/api/projects/${opened.project.id}`)
+      .flush(await goldenMaster('a project exists', 'getProject'));
+    await opened.settled();
+    await page
+      .elementLocator(opened.page)
+      .getByRole('button', { name: 'Reconcile from the wrapper' })
+      .click();
+    await opened.idle();
+    const reconcile = http.expectOne(
+      (r) =>
+        r.method === 'POST' &&
+        r.url === `/projects/api/projects/${opened.project.id}/repositories/reconcile`,
+    );
+    return { opened, reconcile };
+  }
+
+  it('reconcile-repositories reported: Reconcile from the wrapper reports each entry', async () => {
+    const { opened, reconcile } = await loaded();
+    reconcile.flush(
+      await goldenMaster('a project with one repository', 'reconcileProjectRepositories'),
+    );
+    await opened.settled();
+    const report = page.elementLocator(opened.page).getByRole('list', { name: 'Reconcile report' });
+    await expect.element(report).toMatchTextContent('components/contract-service/contract-service');
+    await expect.element(report).toMatchTextContent('KEPT');
+    expect(outcomeRecords().map((r) => `${r.interaction}:${r.outcome}`)).toEqual([
+      'reconcile-repositories:reported',
+    ]);
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('reconciled', { kind: 'DATA' });
+    await page.viewport(800, 600);
+  });
+
+  it('reconcile-repositories refused: a failed reconcile says so', async () => {
+    const { opened, reconcile } = await loaded();
+    reconcile.flush(null, { status: 500, statusText: 'Error' });
+    await opened.settled();
+    await expect
+      .element(page.elementLocator(opened.page).getByRole('alert'))
+      .toMatchTextContent('The reconcile failed.');
+    expect(outcomeRecords().map((r) => `${r.interaction}:${r.outcome}`)).toEqual([
+      'reconcile-repositories:refused',
+    ]);
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('reconcile-failed', { kind: 'ERROR' });
+    await page.viewport(800, 600);
   });
 });

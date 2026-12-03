@@ -109,4 +109,18 @@ describe('ProjectRepositoriesPage (screenshots)', () => {
       'open-repository:page',
     ]);
   });
+
+  it('open-components-repository-create create: New repository opens the new repository form', async () => {
+    const { opened, request } = await render();
+    request.flush(await goldenMaster(STATE, 'listProjectRepositories'));
+    await opened.settled();
+    await page.elementLocator(opened.page).getByRole('button', { name: 'New repository' }).click();
+    await opened.settled();
+    expect(TestBed.inject(Router).url).toBe(
+      `/projects/${opened.project.slug}/setup/create-repository`,
+    );
+    expect(outcomeRecords().map((r) => `${r.interaction}:${r.outcome}`)).toEqual([
+      'open-components-repository-create:create',
+    ]);
+  });
 });

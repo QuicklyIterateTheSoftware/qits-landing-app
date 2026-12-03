@@ -142,7 +142,8 @@ class PinnedPage {}
  * while it is open, `open-sidebar-system-page`, qits-2346, Mirror's, `open-sidebar-mirror-page`,
  * qits-2479, and IdP admin, `open-sidebar-idp`, qits-2481, with its pages,
  * `open-sidebar-idp-page`), and Network access, `open-sidebar-network-access`, qits-2262, shown with
- * no project open only (qits-2485), to a stand-in route for this app's page (qits-3060). A page's own navigation (qits-2493) is a
+ * no project open only (qits-2485), to a stand-in route for this app's page (qits-3060), and Agent
+ * configuration below it, `open-sidebar-agent-configuration`, qits-3054. A page's own navigation (qits-2493) is a
  * stand-in page holding a template (`NavHoldingPage`), shown in the repository sidebar's place and
  * followed back once (`leave-sidebar-ui-builder`). The
  * page origins are under `PLATFORM_DOMAIN`, and `QITS_LEAVE_APP` is a spy, so the tab stays.
@@ -170,6 +171,7 @@ describe('ShellLayout (screenshots)', () => {
           { path: 'system/terminals/:id', component: TestPage },
           { path: 'mirror', component: TestPage },
           { path: 'network-access', component: TestPage },
+          { path: 'agent-configuration', component: TestPage },
           { path: 'mirror/repositories', component: TestPage },
           { path: 'mirror/repositories/:repository', component: TestPage },
           { path: 'mirror/upstreams', component: TestPage },
@@ -304,6 +306,7 @@ describe('ShellLayout (screenshots)', () => {
       'IdP admin',
       'Toggles',
       'Network access',
+      'Agent configuration',
     ]);
     await expect.element(links.first()).toBeVisible();
     // The theme's radios sit below Network access, as from 768px up (qits-2792), so System, Light
@@ -1198,7 +1201,20 @@ describe('ShellLayout (screenshots)', () => {
     await expect.element(entry).toHaveAttribute('aria-current', 'page');
   });
 
-  it('lists the global sections, then Network access, with no project open', async () => {
+  it('open-sidebar-agent-configuration open: the sidebar’s Agent configuration opens its page with no project open, marked current there', async () => {
+    await page.viewport(1280, 800);
+    const { fixture } = await render();
+    const entry = page
+      .getByRole('navigation', { name: 'qits' })
+      .getByRole('link', { name: 'Agent configuration' });
+    await expect.element(entry).toHaveAttribute('href', '/agent-configuration');
+    await expect.element(entry).not.toHaveAttribute('aria-current');
+    expect(await follow(fixture, entry)).toBe('/agent-configuration');
+    expect(reached()).toEqual(['open-sidebar-agent-configuration:open']);
+    await expect.element(entry).toHaveAttribute('aria-current', 'page');
+  });
+
+  it('lists the global sections, then Network access and Agent configuration, with no project open', async () => {
     const { layout } = await render();
     const labels = page
       .getByRole('navigation', { name: 'qits' })
@@ -1214,6 +1230,7 @@ describe('ShellLayout (screenshots)', () => {
       'IdP admin',
       'Toggles',
       'Network access',
+      'Agent configuration',
     ]);
     await expect.element(layout).toMatchScreenshot('root-sidebar', { kind: 'DATA' });
   });
@@ -1346,6 +1363,7 @@ describe('ShellLayout (screenshots)', () => {
       'IdP admin',
       'Toggles',
       'Network access',
+      'Agent configuration',
     ]);
     await expect
       .element(navigation.getByRole('link', { name: 'System', exact: true }))
@@ -1449,6 +1467,7 @@ describe('ShellLayout (screenshots)', () => {
       'IdP admin',
       'Toggles',
       'Network access',
+      'Agent configuration',
     ]);
     await expect
       .element(navigation.getByRole('link', { name: 'Mirror', exact: true }))
@@ -1548,6 +1567,7 @@ describe('ShellLayout (screenshots)', () => {
       'Signed-in devices',
       'Toggles',
       'Network access',
+      'Agent configuration',
     ]);
     await expect
       .element(navigation.getByRole('link', { name: 'IdP admin', exact: true }))

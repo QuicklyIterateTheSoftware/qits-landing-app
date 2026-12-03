@@ -15,7 +15,9 @@ import { assertPactPart, type OwnedOperation } from '../../../testing/pact-part'
 import { repositoryNamed } from '$core/ci/repository-ci';
 import {
   BACKUP_SYNC,
+  CREATE_REPOSITORY,
   LIST_PROJECT_WRAPPER,
+  RECONCILE_REPOSITORIES,
   PROJECT_REPOSITORIES,
   PROJECT_REPOSITORY_NAMES,
   PROJECT_REPOSITORY_PAGE,
@@ -52,6 +54,11 @@ import {
  *   `@contracts/qits-ci`'s publisher) and "a project with 3 repositories" (`contract-frontend`,
  *   `@routes/contract-frontend`'s in "a docs catalog naming contract repositories").
  *
+ * - `create-repository` (`CREATE_REPOSITORY`, qits-3054): the new repository page adds a blank
+ *   service with a component, in "a project to create a repository in", sending the recorded body.
+ * - `reconcile-repositories` (`RECONCILE_REPOSITORIES`, qits-3054): Setup's Reconcile from the
+ *   wrapper, in "a project with one repository" (its one entry KEPT).
+ *
  * The last three moved here from `repositories.store.pact.spec.ts`: the same descriptions, states
  * and requests, and the same bound fields but the card's. Each interaction comes from the operation itself
  * (`OP.operationId`, `OP.consumes`; `OP.provider` held to the spec's literal provider), and each
@@ -60,7 +67,12 @@ import {
 const CONSUMER = 'qits-landing-app';
 const PROVIDER = 'qits-projects-service';
 const COMMITTED = resolve(process.cwd(), `pacts/${CONSUMER}_${PROVIDER}.json`);
-const OPERATIONS: readonly OwnedOperation[] = ['listProjectRepositories', 'backupSyncProject'];
+const OPERATIONS: readonly OwnedOperation[] = [
+  'listProjectRepositories',
+  'backupSyncProject',
+  'createProjectRepository',
+  'reconcileProjectRepositories',
+];
 
 const STATE = 'a project with repositories in components';
 
@@ -256,5 +268,39 @@ describe('qits-landing-app → qits-projects-service pact: the repository operat
       );
       expect(data).toBeUndefined();
       expect(response?.status).toBe(404);
+    }));
+
+  it('create-repository: a blank service with a component is added to the project', () =>
+    given(
+      CREATE_REPOSITORY,
+      'a project to create a repository in',
+      'create-repository',
+    ).executeTest(async (server) => {
+      const state = 'a project to create a repository in';
+      const operation = masters.operation(state, 'createProjectRepository');
+      const { data } = await at(server.url, () =>
+        CREATE_REPOSITORY.fetch({
+          path: { projectId: operation.params['projectId'] },
+          body: operation.body as { name: string; component: string; archetype: 'SERVICE' },
+        }),
+      );
+      expect(data?.repository?.name).toBe('contract-service');
+      expect(data?.wrapperPath).toBe('components/contract/contract-service');
+    }));
+
+  it('reconcile-repositories: the wrapper’s entries are reconciled and reported', () =>
+    given(
+      RECONCILE_REPOSITORIES,
+      'a project with one repository',
+      'reconcile-repositories',
+    ).executeTest(async (server) => {
+      const state = 'a project with one repository';
+      const { data } = await at(server.url, () =>
+        RECONCILE_REPOSITORIES.fetch({
+          path: { projectId: projectOf(state, 'reconcileProjectRepositories') },
+        }),
+      );
+      expect(data?.entries?.[0]?.outcome).toBe('KEPT');
+      expect(data?.entries?.[0]?.path).toBe('components/contract-service/contract-service');
     }));
 });

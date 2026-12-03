@@ -1498,7 +1498,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-stored-repositories",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "projects/:slug/setup/orphaned-repositories"
           }
         }
       },

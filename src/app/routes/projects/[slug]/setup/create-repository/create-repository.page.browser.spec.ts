@@ -1,0 +1,135 @@
+import { HttpTestingController } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
+import { outcomeRecords } from '@qits/angular/testing/browser';
+import { page, userEvent } from 'vitest/browser';
+import { goldenMaster } from '../../../../../../testing/browser/golden-master';
+import {
+  openRoute,
+  provideAppRoute,
+  type OpenedRoute,
+} from '../../../../../../testing/browser/app-route';
+import { shootShellMenus } from '../../../../../../testing/browser/shell-menus';
+
+const CREATE = 'a project to create a repository in';
+const COMPONENTS = 'a project with repositories in components';
+
+/**
+ * Screenshots of the new repository form (qits-3054) inside the shell, for the recorded project
+ * ("a project exists"). Add it to the project sends what qits-projects' recording "a project to
+ * create a repository in" sent (a blank SERVICE `contract-service` in component `contract`) and is
+ * answered with its recording; the page then opens the Components page, answered with "a project
+ * with repositories in components". A refusal is a 400 and the service's `message`.
+ */
+describe('CreateRepositoryPage (screenshots)', () => {
+  let http: HttpTestingController;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({ providers: [provideAppRoute()] });
+    http = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(async () => {
+    http.verify();
+    await page.viewport(800, 600);
+  });
+
+  async function open(): Promise<OpenedRoute> {
+    await page.viewport(1140, 900);
+    return openRoute((project) => `/projects/${project.slug}/setup/create-repository`);
+  }
+
+  /** Fills the form as the recording's request: a blank service with a component. */
+  async function fill(opened: OpenedRoute) {
+    const view = page.elementLocator(opened.page);
+    await userEvent.selectOptions(view.getByRole('combobox', { name: 'Type' }), 'SERVICE');
+    await userEvent.fill(view.getByRole('textbox', { name: 'Name' }), 'contract-service');
+    await userEvent.fill(view.getByRole('textbox', { name: 'Component' }), 'contract');
+    await opened.settled();
+  }
+
+  it('offers both ways to add a repository, and previews where it is mounted', async () => {
+    const opened = await open();
+    await fill(opened);
+    const view = page.elementLocator(opened.page);
+    await expect
+      .element(view.getByRole('heading', { level: 1 }))
+      .toHaveTextContent('New repository');
+    await expect.element(view).toMatchTextContent('components/contract/contract-service');
+    await expect.element(view.getByRole('button', { name: 'Add it to the project' })).toBeEnabled();
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('filled', { kind: 'NO_DATA' });
+    await shootShellMenus(opened, 'filled');
+  });
+
+  it('create-repository created: adds the repository and opens the Components page', async () => {
+    const opened = await open();
+    await fill(opened);
+    await page
+      .elementLocator(opened.page)
+      .getByRole('button', { name: 'Add it to the project' })
+      .click();
+    await opened.idle();
+    const post = http.expectOne(
+      (r) =>
+        r.method === 'POST' && r.url === `/projects/api/projects/${opened.project.id}/repositories`,
+    );
+    expect(post.request.body).toEqual({
+      archetype: 'SERVICE',
+      name: 'contract-service',
+      component: 'contract',
+    });
+    post.flush(await goldenMaster(CREATE, 'createProjectRepository'));
+    await opened.idle();
+    http
+      .expectOne(`/projects/api/projects/${opened.project.id}/repositories`)
+      .flush(await goldenMaster(COMPONENTS, 'listProjectRepositories'));
+    await opened.settled();
+    expect(TestBed.inject(Router).url).toBe(`/projects/${opened.project.slug}/components`);
+    expect(outcomeRecords().map((r) => `${r.interaction}:${r.outcome}`)).toEqual([
+      'create-repository:created',
+    ]);
+  });
+
+  it('create-repository refused: keeps the form and shows the service’s reason', async () => {
+    const opened = await open();
+    await fill(opened);
+    await page
+      .elementLocator(opened.page)
+      .getByRole('button', { name: 'Add it to the project' })
+      .click();
+    await opened.idle();
+    http
+      .expectOne((r) => r.method === 'POST')
+      .flush(
+        { message: 'contract-service is already a repository of this project' },
+        { status: 400, statusText: 'Bad Request' },
+      );
+    await opened.settled();
+    const view = page.elementLocator(opened.page);
+    await expect
+      .element(view.getByRole('alert'))
+      .toMatchTextContent('contract-service is already a repository of this project');
+    expect(outcomeRecords().map((r) => `${r.interaction}:${r.outcome}`)).toEqual([
+      'create-repository:refused',
+    ]);
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('refused', { kind: 'ERROR' });
+  });
+
+  it('cancel-repository-create back: Cancel goes back to Setup', async () => {
+    const opened = await open();
+    await page.elementLocator(opened.page).getByRole('button', { name: 'Cancel' }).click();
+    await opened.idle();
+    for (const request of http.match(() => true).filter((r) => !r.cancelled)) {
+      request.flush(await goldenMaster('a project exists', 'getProject'));
+    }
+    await opened.settled();
+    expect(TestBed.inject(Router).url).toBe(`/projects/${opened.project.slug}/setup`);
+    expect(outcomeRecords().map((r) => `${r.interaction}:${r.outcome}`)).toEqual([
+      'cancel-repository-create:back',
+    ]);
+  });
+});

@@ -8,6 +8,8 @@ import {
   signal,
 } from '@angular/core';
 import {
+  exit,
+  outcomes,
   QitsEntityList,
   qitsMutation,
   qitsResource,
@@ -34,7 +36,8 @@ import { RepositoryCard } from '$patterns/repositories/repository-card/repositor
  * a card per repository, and a repository the wrapper does not mount under "Not in the wrapper".
  * The tree is `repositoryTree` in `core/repositories`; this page only draws it.
  *
- * Above the tree, the backup remote's sign-in (qits-1268, ported from qits-projects-frontend's
+ * New repository in the header opens the form that adds one (`open-components-repository-create`,
+ * qits-3054). Above the tree, the backup remote's sign-in (qits-1268, ported from qits-projects-frontend's
  * backup panel): when any repository's last backup is `AUTH_REQUIRED`, an alert says so and offers
  * the sign-in terminal; otherwise it is a quieter action in the header. One sign-in fills the
  * shared credential store and so clears every repository's (`signInRepositoryId`: the wrapper's
@@ -250,10 +253,29 @@ export class ProjectRepositoriesPage {
     callback: () => this.openSignIn(),
   };
 
-  /** The header's sign-in, when a repository has a backup remote to sign in through. */
-  protected readonly headerActions = computed((): Action[] =>
-    this.signInRepoId() && !this.needsSignIn() && !this.terminalRepoId() ? [this.headerSignIn] : [],
-  );
+  /** New repository: the form that adds one to the project (qits-3054). */
+  protected readonly creating = outcomes('open-components-repository-create', {
+    create: exit('projects/:slug/setup/create-repository'),
+  });
+
+  /** New repository, in the header. */
+  private readonly newRepository: Action = {
+    label: 'New repository',
+    variant: 'muted',
+    callback: () => void this.creating.create.go({ slug: this.slug() }),
+    outcomes: [this.creating.create],
+  };
+
+  /**
+   * The header: New repository, and the sign-in when a repository has a backup remote to sign in
+   * through.
+   */
+  protected readonly headerActions = computed((): Action[] => [
+    this.newRepository,
+    ...(this.signInRepoId() && !this.needsSignIn() && !this.terminalRepoId()
+      ? [this.headerSignIn]
+      : []),
+  ]);
 
   /** What the nudge after the sign-in came to, for a person; empty before one. */
   protected readonly syncNote = signal('');

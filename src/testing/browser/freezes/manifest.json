@@ -468,6 +468,10 @@
           "fullPath": "projects/:slug/setup"
         },
         {
+          "path": "projects/:slug/setup/create-repository",
+          "fullPath": "projects/:slug/setup/create-repository"
+        },
+        {
           "path": "artifacts/repositories/:store/images/:image",
           "fullPath": "artifacts/repositories/:store/images/:image",
           "entry": true
@@ -681,6 +685,22 @@
         {
           "path": "network-access",
           "fullPath": "network-access"
+        },
+        {
+          "path": "agent-configuration",
+          "fullPath": "agent-configuration"
+        },
+        {
+          "path": "agent-configuration/mcp-catalog",
+          "fullPath": "agent-configuration/mcp-catalog"
+        },
+        {
+          "path": "agent-configuration/surfaces/:surface",
+          "fullPath": "agent-configuration/surfaces/:surface"
+        },
+        {
+          "path": "agent-configuration/surfaces/:surface/skills",
+          "fullPath": "agent-configuration/surfaces/:surface/skills"
         },
         {
           "path": "**",

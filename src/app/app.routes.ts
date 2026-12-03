@@ -926,6 +926,15 @@ export const routes: Routes = [
           ),
       },
       {
+        // A new repository (qits-3054, from qits-projects-frontend), reached from Setup and the
+        // Components page.
+        path: 'projects/:slug/setup/create-repository',
+        loadComponent: () =>
+          import('./routes/projects/[slug]/setup/create-repository/create-repository.page').then(
+            (m) => m.CreateRepositoryPage,
+          ),
+      },
+      {
         // The repositories the git host stores and no project names (qits-3051, from
         // qits-githost-frontend's own root page).
         path: 'projects/:slug/setup/orphaned-repositories',
@@ -1250,6 +1259,36 @@ export const routes: Routes = [
         path: 'network-access',
         loadComponent: () =>
           import('./routes/network-access/network-access.page').then((m) => m.NetworkAccessPage),
+      },
+      {
+        // The agent configuration (qits-3054, from qits-projects-frontend): one configuration per
+        // session surface for the whole platform, so no project opens.
+        path: 'agent-configuration',
+        loadComponent: () =>
+          import('./routes/agent-configuration/agent-configuration.page').then(
+            (m) => m.AgentConfigurationPage,
+          ),
+      },
+      {
+        path: 'agent-configuration/mcp-catalog',
+        loadComponent: () =>
+          import('./routes/agent-configuration/mcp-catalog/agent-mcp-catalog.page').then(
+            (m) => m.AgentMcpCatalogPage,
+          ),
+      },
+      {
+        path: 'agent-configuration/surfaces/:surface',
+        loadComponent: () =>
+          import('./routes/agent-configuration/surfaces/[surface]/agent-surface.page').then(
+            (m) => m.AgentSurfacePage,
+          ),
+      },
+      {
+        path: 'agent-configuration/surfaces/:surface/skills',
+        loadComponent: () =>
+          import('./routes/agent-configuration/surfaces/[surface]/skills/agent-surface-skills.page').then(
+            (m) => m.AgentSurfaceSkillsPage,
+          ),
       },
       {
         path: '**',
