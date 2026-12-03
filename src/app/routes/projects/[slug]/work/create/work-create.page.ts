@@ -39,7 +39,8 @@ import { ActionButton } from '$ui/components/action-button/action-button';
 /**
  * A new epic or ticket of the open project (epic qits-888), at
  * `/projects/<slug>/work/create`: its archetype, title and description, and for a ticket its kind
- * (bug or improvement) and impetus (why it came about, which the service requires of a ticket).
+ * (bug or improvement) and impetus (why it came about, which the service requires of a ticket),
+ * and who is on it (Assignee, optional, qits-3087).
  *
  * The query fills it: `archetype`, `title`, `description`, `ticketType` (BUG or IMPROVEMENT),
  * `inspiredBy`, an idea's id, and `errorIssue`, an error issue's fingerprint. An idea's page opens
@@ -175,6 +176,18 @@ import { ActionButton } from '$ui/components/action-button/action-button';
               ></textarea>
             </label>
           }
+          <label class="flex flex-col gap-1">
+            Assignee
+            <input
+              class="h-8 w-full max-w-xs rounded-md border border-line-strong px-2 text-sm"
+              type="text"
+              aria-label="Assignee"
+              autocomplete="off"
+              placeholder="Nobody yet"
+              [value]="assignee()"
+              (input)="assignee.set(value($event))"
+            />
+          </label>
           <div class="flex justify-end gap-2">
             <ui-action-button [action]="cancelAction()" />
             <ui-action-button [action]="createAction()" />
@@ -232,6 +245,8 @@ export class WorkCreatePage {
       (this.errorIssue() ? TICKET_TYPES[0] : TICKET_TYPES[1]),
   );
   protected readonly impetus = signal('');
+  /** Who is on it; blank for nobody (qits-3087). */
+  protected readonly assignee = signal('');
   /** The idea inspiring the item, from the query. */
   protected readonly inspiredBy = signal(this.query.get('inspiredBy') ?? '');
 
@@ -292,6 +307,7 @@ export class WorkCreatePage {
       description: this.description(),
       ticketType: this.ticketType(),
       impetus: this.impetus(),
+      assignee: this.assignee(),
       inspiredBy: this.inspiredBy(),
       errorIssue: this.errorIssue(),
     });

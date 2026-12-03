@@ -1,0 +1,143 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { client as projectsClient } from '../../../../api/projects/client.gen';
+import { provideHeyApiClient } from '../../../../api/projects/client/client.gen';
+import type { DossierPages } from '$core/work/work-detail.consumes';
+import { resourceStub } from '../../../../../testing/resource-stub';
+import { goldenMaster, projectsGoldenMasters } from '../../../../../testing/golden-masters';
+import { provideTestPlatformOrigins } from '../../../../../testing/platform-origins';
+import { WorkDossier } from './work-dossier';
+
+/** The generated client builds its request after a few awaits; let them run. */
+const settle = () => new Promise((resolve) => setTimeout(resolve));
+
+/** A ticket with two dossier pages (reproduction, affected-invoices), and every write recorded. */
+const DETAIL = 'a bug ticket in detail';
+
+describe('WorkDossier', () => {
+  let http: HttpTestingController;
+  const ref = projectsGoldenMasters.operation(DETAIL, 'listWorkDossier').params['qualifiedId'];
+  const recorded = (): DossierPages => goldenMaster(DETAIL, 'listWorkDossier');
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideHeyApiClient(projectsClient),
+        provideTestPlatformOrigins(),
+      ],
+    });
+    http = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => http.verify());
+
+  function render(editFor: string | null = ref) {
+    const pages = resourceStub<DossierPages>(recorded());
+    const fixture = TestBed.createComponent(WorkDossier);
+    fixture.componentRef.setInput('pages', pages);
+    fixture.componentRef.setInput('editFor', editFor ?? undefined);
+    fixture.detectChanges();
+    const element = fixture.nativeElement as HTMLElement;
+    const buttons = (label: string) =>
+      [...element.querySelectorAll('button')].filter((b) => b.textContent?.trim() === label);
+    const press = (label: string, at = 0) => {
+      buttons(label)[at].click();
+      fixture.detectChanges();
+    };
+    const type = (label: string, text: string) => {
+      const box = element.querySelector<HTMLInputElement>(`[aria-label="${label}"]`)!;
+      box.value = text;
+      box.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+    };
+    return { fixture, element, pages, buttons, press, type };
+  }
+
+  it('offers no editing for a read-only dossier', () => {
+    const { buttons, element } = render(null);
+    expect(buttons('Edit')).toHaveLength(0);
+    expect(element.querySelector('[aria-label="New page title"]')).toBeNull();
+  });
+
+  it('adds a page, then reads the pages again', async () => {
+    const { pages, press, type, buttons } = render();
+    expect(buttons('Add page')[0].disabled).toBe(true);
+    type('New page title', 'Rollback plan');
+    type('New page body', 'Revert billing-service to the previous version; no data moves.');
+    press('Add page');
+    await settle();
+    const call = http.expectOne(`/projects/api/work/${ref}/dossier`);
+    expect(call.request.method).toBe('POST');
+    expect(call.request.body).toEqual({
+      title: 'Rollback plan',
+      body: 'Revert billing-service to the previous version; no data moves.',
+    });
+    call.flush(goldenMaster(DETAIL, 'createWorkDossierPage'));
+    await settle();
+    expect(pages.reloads()).toBe(1);
+  });
+
+  it('saves an edited page’s body against the version read', async () => {
+    const { fixture, pages, press, type } = render();
+    press('Edit');
+    const body = '1. Create an invoice with three lines.\n2. Read its total.';
+    type('Page body', body);
+    press('Save');
+    await settle();
+    const call = http.expectOne(`/projects/api/work/${ref}/dossier/reproduction`);
+    expect(call.request.method).toBe('PUT');
+    expect(call.request.body).toEqual({ body, version: 0 });
+    call.flush(goldenMaster(DETAIL, 'putWorkDossierPage'));
+    await settle();
+    fixture.detectChanges();
+    expect(pages.reloads()).toBe(1);
+  });
+
+  it('says a page changed meanwhile, and keeps the typed text', async () => {
+    const { fixture, element, press, type } = render();
+    press('Edit');
+    type('Page body', 'Mine.');
+    press('Save');
+    await settle();
+    http
+      .expectOne((r) => r.method === 'PUT')
+      .flush({ message: 'stale version' }, { status: 409, statusText: 'Conflict' });
+    await settle();
+    fixture.detectChanges();
+    expect(element.querySelector('[role=alert]')?.textContent).toContain(
+      'Could not save the page — stale version',
+    );
+    expect(element.querySelector<HTMLTextAreaElement>('[aria-label="Page body"]')?.value).toBe(
+      'Mine.',
+    );
+  });
+
+  it('moves a page up, and holds Up back on the first', async () => {
+    const { pages, press, buttons } = render();
+    expect(buttons('Up')[0].disabled).toBe(true);
+    expect(buttons('Down').at(-1)?.disabled).toBe(true);
+    press('Up', 1);
+    await settle();
+    const call = http.expectOne(`/projects/api/work/${ref}/dossier/affected-invoices/move`);
+    expect(call.request.body).toEqual({ position: 0 });
+    call.flush(goldenMaster(DETAIL, 'moveWorkDossierPage'));
+    await settle();
+    expect(pages.reloads()).toBe(1);
+  });
+
+  it('deletes a page after a second press', async () => {
+    const { pages, press } = render();
+    press('Delete', 1);
+    http.expectNone(() => true);
+    press('Confirm delete?');
+    await settle();
+    const call = http.expectOne(`/projects/api/work/${ref}/dossier/affected-invoices`);
+    expect(call.request.method).toBe('DELETE');
+    call.flush(goldenMaster(DETAIL, 'deleteWorkDossierPage'));
+    await settle();
+    expect(pages.reloads()).toBe(1);
+  });
+});

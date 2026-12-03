@@ -29,7 +29,10 @@ import {
   commentRunRefusal,
   editCommentParams,
   withComment,
+  withoutComment,
 } from '$core/work/work-detail';
+import { deleteCommentParams } from '$core/work/work-edits';
+import { DELETE_WORK_COMMENT } from '$core/work/work-edits.operations';
 import { EDIT_WORK_COMMENT } from '$core/work/work-detail.operations';
 import type { WorkEntry } from '$core/work/work.consumes';
 import { ADD_WORK_COMMENT } from '$core/work/work.operations';
@@ -37,8 +40,8 @@ import type { Action } from '$ui/components/action-button/action';
 import { ActionButton } from '$ui/components/action-button/action-button';
 import { Markdown } from '$ui/components/markdown/markdown';
 
-/** Which comment write is in flight: `add`, or `save` of an edit. */
-type CommentWrite = 'add' | 'save';
+/** Which comment write is in flight: `add`, `save` of an edit, or `delete`. */
+type CommentWrite = 'add' | 'save' | 'delete';
 
 /**
  * A work item's comments, oldest first: each with its author, its time (UTC) and its body as
@@ -64,6 +67,11 @@ type CommentWrite = 'add' | 'save';
  * typed text stays. The writes go through `qitsMutation(ADD_WORK_COMMENT)` and
  * `qitsMutation(EDIT_WORK_COMMENT)` (qits-2146); `comments` is the work item page's read of the
  * thread (`WORK_COMMENTS`), and each comment marks itself (`qitsEntity` by `id`) and its fields.
+ *
+ * Delete on a comment (qits-3087) asks twice ("Confirm delete?"), then sends
+ * `qitsMutation(DELETE_WORK_COMMENT)`; the comment leaves the thread's read at once
+ * (`withoutComment`). qits-projects lets an admin or the project's delivery desk delete one, so it
+ * shows on every comment and a refusal (a 403) is said below.
  */
 @Component({
   selector: 'app-work-comments',
@@ -98,13 +106,22 @@ type CommentWrite = 'add' | 'save';
                     comment.createdAt | date: 'd MMM y, HH:mm' : 'UTC'
                   }}</span>
                 </p>
-                @if (editing() !== comment.id && comment.editable) {
-                  <ui-action-button
-                    [fieldOf]="comment"
-                    [qitsField]="{ derived: ['editable'] }"
-                    [action]="editAction(comment)"
-                  />
-                }
+                <div class="flex gap-2">
+                  @if (editing() !== comment.id && comment.editable) {
+                    <ui-action-button
+                      [fieldOf]="comment"
+                      [qitsField]="{ derived: ['editable'] }"
+                      [action]="editAction(comment)"
+                    />
+                  }
+                  @if (editing() !== comment.id) {
+                    <ui-action-button
+                      [fieldOf]="comment"
+                      [qitsField]="{ derived: ['id'] }"
+                      [action]="deleteAction(comment)"
+                    />
+                  }
+                </div>
               </div>
               @if (editing() === comment.id) {
                 <textarea
@@ -154,6 +171,7 @@ export class WorkComments {
   private readonly injector = inject(Injector);
   private readonly adding = qitsMutation(ADD_WORK_COMMENT);
   private readonly editingComment = qitsMutation(EDIT_WORK_COMMENT);
+  private readonly deletingComment = qitsMutation(DELETE_WORK_COMMENT);
 
   /** The item's thread: the work item page's read (`WORK_COMMENTS`). */
   readonly comments = input.required<QitsResourceRef<WorkThread>>();
@@ -167,6 +185,8 @@ export class WorkComments {
   protected readonly editing = signal<string | null>(null);
   protected readonly draft = signal('');
   protected readonly writing = signal<CommentWrite | null>(null);
+  /** The comment whose Delete was pressed once: the next press deletes it. */
+  protected readonly armed = signal<string | null>(null);
   protected readonly failure = signal<string | null>(null);
 
   /** The thread's comments, oldest first; none until it is read. */
@@ -259,6 +279,38 @@ export class WorkComments {
       disabled: this.writing() !== null,
       callback: () => this.startEditing(comment),
     };
+  }
+
+  protected deleteAction(comment: CommentEntry): Action {
+    const armed = this.armed() === comment.id;
+    return {
+      label: armed ? (this.writing() === 'delete' ? 'Deleting…' : 'Confirm delete?') : 'Delete',
+      variant: 'danger',
+      disabled: this.writing() !== null,
+      callback: () => void this.remove(comment.id ?? ''),
+    };
+  }
+
+  /** Delete: the first press arms it, the second deletes the comment. */
+  private async remove(commentId: string): Promise<void> {
+    if (!commentId || this.writing()) return;
+    if (this.armed() !== commentId) {
+      this.armed.set(commentId);
+      return;
+    }
+    this.writing.set('delete');
+    this.failure.set(null);
+    try {
+      await this.deletingComment.run(
+        deleteCommentParams(this.entry().qualifiedId ?? '', commentId),
+      );
+      this.comments().update((thread) => withoutComment(thread, commentId));
+    } catch (error) {
+      this.failure.set(`Could not delete the comment — ${commentRunRefusal(error)}.`);
+    } finally {
+      this.armed.set(null);
+      this.writing.set(null);
+    }
   }
 
   protected valueOf(event: Event): string {

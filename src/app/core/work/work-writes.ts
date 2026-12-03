@@ -47,6 +47,8 @@ export interface WorkDraft {
   /** A ticket's kind and why it came about (required for a ticket). */
   readonly ticketType?: string;
   readonly impetus?: string;
+  /** Who is on it (an epic's or a ticket's, qits-3087). */
+  readonly assignee?: string;
   /** The idea inspiring it. */
   readonly inspiredBy?: string;
   /**
@@ -95,7 +97,7 @@ export function workWriteRunRefusal(error: unknown): string {
 /**
  * `CREATE_WORK`'s params: a root epic or ticket of a project, with the idea inspiring it when the
  * form was opened from an idea. Blank optional fields are not sent; a ticket's type, impetus and
- * error issue (qits-2538) only for a ticket.
+ * error issue (qits-2538) only for a ticket. The assignee (qits-3087) goes with either.
  */
 export function createWorkParams(draft: WorkDraft) {
   const optional = (value: string | undefined) => value?.trim() || undefined;
@@ -103,6 +105,7 @@ export function createWorkParams(draft: WorkDraft) {
     description: optional(draft.description),
     ticketType: draft.archetype === 'TICKET' ? optional(draft.ticketType) : undefined,
     impetus: draft.archetype === 'TICKET' ? optional(draft.impetus) : undefined,
+    assignee: optional(draft.assignee),
     inspiredBy: optional(draft.inspiredBy),
     errorIssue: draft.archetype === 'TICKET' ? optional(draft.errorIssue) : undefined,
   };

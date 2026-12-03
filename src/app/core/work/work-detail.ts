@@ -43,6 +43,15 @@ export function withComment(
   };
 }
 
+/** `thread` without the comment `commentId` (qits-3087). Unchanged while it is not read. */
+export function withoutComment(
+  thread: WorkThread | undefined,
+  commentId: string,
+): WorkThread | undefined {
+  if (!thread) return thread;
+  return { ...thread, entries: (thread.entries ?? []).filter((e) => e.comment?.id !== commentId) };
+}
+
 /**
  * `EDIT_WORK_COMMENT`'s params: a JSON merge patch of the body alone, sent as plain
  * `application/json` as the old UI sent it: the door reads either spelling, and the golden master

@@ -112,6 +112,45 @@ export const INTERACTIONS = {
    */
   'drop-work-item': 'Confirm drop on the work item page moves the item to DROPPED with its outcome',
   /**
+   * `work-block.ts` via `BLOCK_WORK` (qits-3087): Block on the work item page, with what is in the
+   * way (required), or Unblock, with an optional note.
+   */
+  'block-work-item': 'Block or Unblock on the work item page says whether its phase can go on',
+  /**
+   * `work-edit.ts` via `EDIT_WORK` (qits-3087): Save on the Edit form sends the changed fields
+   * (title, description, a ticket's impetus and type, an assignee) as a merge patch.
+   */
+  'edit-work-item': 'Save on the work item page’s Edit form changes the item’s fields',
+  /**
+   * `work-reshape.ts` via `RESHAPE_SOURCE` and `RESHAPE_WORK` (qits-3087): Reshape reads the item
+   * whole, then restates it as another archetype or under another parent.
+   */
+  'reshape-work-item': 'Reshape on the work item page makes the item another archetype or moves it',
+  /**
+   * `work-item.page.ts` via `SUPERSEDE_WORK` (qits-3087): Supersede, pressed twice, drops an epic
+   * and spawns its successor draft.
+   */
+  'supersede-work-item': 'Supersede on an epic drops it and spawns its successor draft',
+  /**
+   * `work-item.page.ts` via `RESERVE_WORK` (qits-3087): Reserve for a person, or Unreserve, tags
+   * the item so no agent is dispatched onto it.
+   */
+  'reserve-work-item': 'Reserve for a person on the work item page keeps agents off the item',
+  /**
+   * `work-item.page.ts` via `DELETE_WORK` (qits-3087): Delete, pressed twice, removes a ticket.
+   */
+  'delete-work-item': 'Delete on a ticket’s page removes the ticket',
+  /** `work-comments.ts` via `DELETE_WORK_COMMENT` (qits-3087): Delete, pressed twice, on a comment. */
+  'delete-work-comment': 'Delete on a comment removes it from the item’s thread',
+  /** `work-dossier.ts` via `ADD_DOSSIER_PAGE` (qits-3087): Add page on a ticket's dossier. */
+  'add-dossier-page': 'Add page on a ticket’s dossier adds a page',
+  /** `work-dossier.ts` via `EDIT_DOSSIER_PAGE` (qits-3087): Save on a dossier page being edited. */
+  'edit-dossier-page': 'Save on a dossier page rewrites its title or body',
+  /** `work-dossier.ts` via `MOVE_DOSSIER_PAGE` (qits-3087): Up or Down on a dossier page. */
+  'move-dossier-page': 'Up or Down on a dossier page moves it in the dossier',
+  /** `work-dossier.ts` via `DELETE_DOSSIER_PAGE` (qits-3087): Delete, pressed twice, on a page. */
+  'delete-dossier-page': 'Delete on a dossier page removes it',
+  /**
    * `work-schedule.page.ts` via `WorkCriteriaReads` (`WORK_CRITERIA`, qits-2146): the Schedule tab
    * reads each listed epic's and ticket's acceptance criteria.
    */

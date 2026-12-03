@@ -8,6 +8,121 @@
         "references": {
           "qits-call": {
             "app": "qits-projects-service",
+            "operationId": "createWorkDossierPage"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "add-dossier-page",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "add-dossier-page: createWorkDossierPage",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a bug ticket in detail",
+          "params": {
+            "bugTicketId": "00000000-0000-4000-8000-000000000001",
+            "creditNoteTicketId": "00000000-0000-4000-8000-000000000002",
+            "csvFeatureId": "00000000-0000-4000-8000-000000000003",
+            "csvTaskId": "00000000-0000-4000-8000-000000000004",
+            "epicId": "00000000-0000-4000-8000-000000000005",
+            "featureId": "00000000-0000-4000-8000-000000000006",
+            "figureAssetId": "00000000-0000-4000-8000-000000000007",
+            "figurePageId": "00000000-0000-4000-8000-000000000008",
+            "frontendRepositoryId": "00000000-0000-4000-8000-000000000009",
+            "improvementTicketId": "00000000-0000-4000-8000-00000000000a",
+            "maintenanceTicketId": "00000000-0000-4000-8000-00000000000b",
+            "pdfTaskId": "00000000-0000-4000-8000-00000000000c",
+            "previewTaskId": "00000000-0000-4000-8000-00000000000d",
+            "projectId": "00000000-0000-4000-8000-00000000000e",
+            "qualifiedId": "contract-00000001-9",
+            "serviceRepositoryId": "00000000-0000-4000-8000-00000000000f",
+            "taskId": "00000000-0000-4000-8000-000000000010",
+            "taxesEpicId": "00000000-0000-4000-8000-000000000011"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "body": "Revert billing-service to the previous version; no data moves.",
+            "title": "Rollback plan"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "path": {
+            "expression": "/projects/api/work/${qualifiedId}/dossier",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/projects/api/work/contract-00000001-9/dossier$"
+              }
+            ]
+          }
+        },
+        "method": "POST",
+        "path": "/projects/api/work/contract-00000001-9/dossier"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "slug": "rollback-plan"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.slug": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 201
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-projects-service",
             "operationId": "approveReleaseRequest"
           },
           "qits-trigger": {
@@ -1289,6 +1404,225 @@
               ]
             },
             "$.title": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-projects-service",
+            "operationId": "setWorkBlocked"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "block-work-item",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "block-work-item: setWorkBlocked",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a bug ticket in detail",
+          "params": {
+            "bugTicketId": "00000000-0000-4000-8000-000000000001",
+            "creditNoteTicketId": "00000000-0000-4000-8000-000000000002",
+            "csvFeatureId": "00000000-0000-4000-8000-000000000003",
+            "csvTaskId": "00000000-0000-4000-8000-000000000004",
+            "epicId": "00000000-0000-4000-8000-000000000005",
+            "featureId": "00000000-0000-4000-8000-000000000006",
+            "figureAssetId": "00000000-0000-4000-8000-000000000007",
+            "figurePageId": "00000000-0000-4000-8000-000000000008",
+            "frontendRepositoryId": "00000000-0000-4000-8000-000000000009",
+            "improvementTicketId": "00000000-0000-4000-8000-00000000000a",
+            "maintenanceTicketId": "00000000-0000-4000-8000-00000000000b",
+            "pdfTaskId": "00000000-0000-4000-8000-00000000000c",
+            "previewTaskId": "00000000-0000-4000-8000-00000000000d",
+            "projectId": "00000000-0000-4000-8000-00000000000e",
+            "qualifiedId": "contract-00000001-9",
+            "serviceRepositoryId": "00000000-0000-4000-8000-00000000000f",
+            "taskId": "00000000-0000-4000-8000-000000000010",
+            "taxesEpicId": "00000000-0000-4000-8000-000000000011"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "blocked": false,
+            "reason": "The database team confirmed the new limit."
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "path": {
+            "expression": "/projects/api/work/${qualifiedId}/blocked",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/projects/api/work/contract-00000001-9/blocked$"
+              }
+            ]
+          }
+        },
+        "method": "POST",
+        "path": "/projects/api/work/contract-00000001-9/blocked"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "block": {
+              "blocked": false
+            }
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.block.blocked": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-projects-service",
+            "operationId": "setWorkBlocked"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "block-work-item",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "block-work-item: setWorkBlocked",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a reported ticket",
+          "params": {
+            "projectId": "00000000-0000-4000-8000-000000000001",
+            "qualifiedId": "contract-00000001-1",
+            "ticketId": "00000000-0000-4000-8000-000000000002"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "blocked": true,
+            "reason": "Waiting for the database team to confirm the new limit."
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "path": {
+            "expression": "/projects/api/work/${qualifiedId}/blocked",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/projects/api/work/contract-00000001-1/blocked$"
+              }
+            ]
+          }
+        },
+        "method": "POST",
+        "path": "/projects/api/work/contract-00000001-1/blocked"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "block": {
+              "blocked": true
+            }
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.block.blocked": {
               "combine": "AND",
               "matchers": [
                 {
@@ -3231,6 +3565,73 @@
         "references": {
           "qits-call": {
             "app": "qits-projects-service",
+            "operationId": "deleteWorkDossierPage"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "delete-dossier-page",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "delete-dossier-page: deleteWorkDossierPage",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a bug ticket in detail",
+          "params": {
+            "bugTicketId": "00000000-0000-4000-8000-000000000001",
+            "creditNoteTicketId": "00000000-0000-4000-8000-000000000002",
+            "csvFeatureId": "00000000-0000-4000-8000-000000000003",
+            "csvTaskId": "00000000-0000-4000-8000-000000000004",
+            "epicId": "00000000-0000-4000-8000-000000000005",
+            "featureId": "00000000-0000-4000-8000-000000000006",
+            "figureAssetId": "00000000-0000-4000-8000-000000000007",
+            "figurePageId": "00000000-0000-4000-8000-000000000008",
+            "frontendRepositoryId": "00000000-0000-4000-8000-000000000009",
+            "improvementTicketId": "00000000-0000-4000-8000-00000000000a",
+            "maintenanceTicketId": "00000000-0000-4000-8000-00000000000b",
+            "pdfTaskId": "00000000-0000-4000-8000-00000000000c",
+            "previewTaskId": "00000000-0000-4000-8000-00000000000d",
+            "projectId": "00000000-0000-4000-8000-00000000000e",
+            "qualifiedId": "contract-00000001-9",
+            "serviceRepositoryId": "00000000-0000-4000-8000-00000000000f",
+            "taskId": "00000000-0000-4000-8000-000000000010",
+            "taxesEpicId": "00000000-0000-4000-8000-000000000011"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "path": {
+            "expression": "/projects/api/work/${qualifiedId}/dossier/affected-invoices",
+            "type": "ProviderState"
+          }
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/projects/api/work/contract-00000001-9/dossier/affected-invoices$"
+              }
+            ]
+          }
+        },
+        "method": "DELETE",
+        "path": "/projects/api/work/contract-00000001-9/dossier/affected-invoices"
+      },
+      "response": {
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-projects-service",
             "operationId": "deleteRepository"
           },
           "qits-trigger": {
@@ -3272,6 +3673,111 @@
         },
         "method": "DELETE",
         "path": "/projects/api/repositories/00000000-0000-4000-8000-000000000002"
+      },
+      "response": {
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-projects-service",
+            "operationId": "deleteWorkComment"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "delete-work-comment",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "delete-work-comment: deleteWorkComment",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a ticket with a comment",
+          "params": {
+            "commentId": "00000000-0000-4000-8000-000000000001",
+            "projectId": "00000000-0000-4000-8000-000000000002",
+            "qualifiedId": "contract-00000001-1",
+            "ticketId": "00000000-0000-4000-8000-000000000003"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "path": {
+            "expression": "/projects/api/work/${qualifiedId}/comments/${commentId}",
+            "type": "ProviderState"
+          }
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/projects/api/work/contract-00000001-1/comments/00000000-0000-4000-8000-000000000001$"
+              }
+            ]
+          }
+        },
+        "method": "DELETE",
+        "path": "/projects/api/work/contract-00000001-1/comments/00000000-0000-4000-8000-000000000001"
+      },
+      "response": {
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-projects-service",
+            "operationId": "deleteWork"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "delete-work-item",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "delete-work-item: deleteWork",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a reported ticket",
+          "params": {
+            "projectId": "00000000-0000-4000-8000-000000000001",
+            "qualifiedId": "contract-00000001-1",
+            "ticketId": "00000000-0000-4000-8000-000000000002"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "path": {
+            "expression": "/projects/api/work/${qualifiedId}",
+            "type": "ProviderState"
+          }
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/projects/api/work/contract-00000001-1$"
+              }
+            ]
+          }
+        },
+        "method": "DELETE",
+        "path": "/projects/api/work/contract-00000001-1"
       },
       "response": {
         "status": 200
@@ -4045,6 +4551,121 @@
         "references": {
           "qits-call": {
             "app": "qits-projects-service",
+            "operationId": "putWorkDossierPage"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "edit-dossier-page",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "edit-dossier-page: putWorkDossierPage",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a bug ticket in detail",
+          "params": {
+            "bugTicketId": "00000000-0000-4000-8000-000000000001",
+            "creditNoteTicketId": "00000000-0000-4000-8000-000000000002",
+            "csvFeatureId": "00000000-0000-4000-8000-000000000003",
+            "csvTaskId": "00000000-0000-4000-8000-000000000004",
+            "epicId": "00000000-0000-4000-8000-000000000005",
+            "featureId": "00000000-0000-4000-8000-000000000006",
+            "figureAssetId": "00000000-0000-4000-8000-000000000007",
+            "figurePageId": "00000000-0000-4000-8000-000000000008",
+            "frontendRepositoryId": "00000000-0000-4000-8000-000000000009",
+            "improvementTicketId": "00000000-0000-4000-8000-00000000000a",
+            "maintenanceTicketId": "00000000-0000-4000-8000-00000000000b",
+            "pdfTaskId": "00000000-0000-4000-8000-00000000000c",
+            "previewTaskId": "00000000-0000-4000-8000-00000000000d",
+            "projectId": "00000000-0000-4000-8000-00000000000e",
+            "qualifiedId": "contract-00000001-9",
+            "serviceRepositoryId": "00000000-0000-4000-8000-00000000000f",
+            "taskId": "00000000-0000-4000-8000-000000000010",
+            "taxesEpicId": "00000000-0000-4000-8000-000000000011"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "body": "1. Create an invoice with three lines of 0.335 EUR each.\n2. Read its total: 1.02 EUR.",
+            "version": 0
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "path": {
+            "expression": "/projects/api/work/${qualifiedId}/dossier/reproduction",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/projects/api/work/contract-00000001-9/dossier/reproduction$"
+              }
+            ]
+          }
+        },
+        "method": "PUT",
+        "path": "/projects/api/work/contract-00000001-9/dossier/reproduction"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "version": 1
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.version": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-projects-service",
             "operationId": "patchIdea"
           },
           "qits-trigger": {
@@ -4266,6 +4887,105 @@
           }
         },
         "status": 400
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-projects-service",
+            "operationId": "patchWork"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "edit-work-item",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "edit-work-item: patchWork",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a reported ticket",
+          "params": {
+            "projectId": "00000000-0000-4000-8000-000000000001",
+            "qualifiedId": "contract-00000001-1",
+            "ticketId": "00000000-0000-4000-8000-000000000002"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "title": "Database refuses connections during deploys"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "path": {
+            "expression": "/projects/api/work/${qualifiedId}",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/projects/api/work/contract-00000001-1$"
+              }
+            ]
+          }
+        },
+        "method": "PATCH",
+        "path": "/projects/api/work/contract-00000001-1"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "qualifiedId": "contract-00000001-1"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.qualifiedId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
       },
       "type": "Synchronous/HTTP"
     },
@@ -4933,6 +5653,120 @@
                       }
                     }
                   ]
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-projects-service",
+            "operationId": "moveWorkDossierPage"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "move-dossier-page",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "move-dossier-page: moveWorkDossierPage",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a bug ticket in detail",
+          "params": {
+            "bugTicketId": "00000000-0000-4000-8000-000000000001",
+            "creditNoteTicketId": "00000000-0000-4000-8000-000000000002",
+            "csvFeatureId": "00000000-0000-4000-8000-000000000003",
+            "csvTaskId": "00000000-0000-4000-8000-000000000004",
+            "epicId": "00000000-0000-4000-8000-000000000005",
+            "featureId": "00000000-0000-4000-8000-000000000006",
+            "figureAssetId": "00000000-0000-4000-8000-000000000007",
+            "figurePageId": "00000000-0000-4000-8000-000000000008",
+            "frontendRepositoryId": "00000000-0000-4000-8000-000000000009",
+            "improvementTicketId": "00000000-0000-4000-8000-00000000000a",
+            "maintenanceTicketId": "00000000-0000-4000-8000-00000000000b",
+            "pdfTaskId": "00000000-0000-4000-8000-00000000000c",
+            "previewTaskId": "00000000-0000-4000-8000-00000000000d",
+            "projectId": "00000000-0000-4000-8000-00000000000e",
+            "qualifiedId": "contract-00000001-9",
+            "serviceRepositoryId": "00000000-0000-4000-8000-00000000000f",
+            "taskId": "00000000-0000-4000-8000-000000000010",
+            "taxesEpicId": "00000000-0000-4000-8000-000000000011"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "position": 0
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "path": {
+            "expression": "/projects/api/work/${qualifiedId}/dossier/affected-invoices/move",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/projects/api/work/contract-00000001-9/dossier/affected-invoices/move$"
+              }
+            ]
+          }
+        },
+        "method": "POST",
+        "path": "/projects/api/work/contract-00000001-9/dossier/affected-invoices/move"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "version": 1
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.version": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
                 }
               ]
             }
@@ -10759,6 +11593,395 @@
                 {
                   "match": "type"
                 },
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-projects-service",
+            "operationId": "patchWork"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "reserve-work-item",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "reserve-work-item: patchWork",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a ready for dev ticket",
+          "params": {
+            "projectId": "00000000-0000-4000-8000-000000000001",
+            "qualifiedId": "contract-00000001-1",
+            "ticketId": "00000000-0000-4000-8000-000000000002"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "tags": [
+              "RESERVED_FOR_HUMAN"
+            ]
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "path": {
+            "expression": "/projects/api/work/${qualifiedId}",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/projects/api/work/contract-00000001-1$"
+              }
+            ]
+          }
+        },
+        "method": "PATCH",
+        "path": "/projects/api/work/contract-00000001-1"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "tags": [
+              "RESERVED_FOR_HUMAN"
+            ]
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.tags": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$.tags[*]": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-projects-service",
+            "operationId": "getWork"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "reshape-work-item",
+            "kind": "ui",
+            "route": "projects/:slug/work/detail/:id"
+          }
+        }
+      },
+      "description": "reshape-work-item: getWork",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a reported ticket",
+          "params": {
+            "projectId": "00000000-0000-4000-8000-000000000001",
+            "qualifiedId": "contract-00000001-1",
+            "ticketId": "00000000-0000-4000-8000-000000000002"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "path": {
+            "expression": "/projects/api/work/${qualifiedId}",
+            "type": "ProviderState"
+          }
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/projects/api/work/contract-00000001-1$"
+              }
+            ]
+          }
+        },
+        "method": "GET",
+        "path": "/projects/api/work/contract-00000001-1"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "acceptanceCriteria": [
+              "It does what it says."
+            ],
+            "archetype": "TICKET",
+            "assignee": null,
+            "description": "Raise the database's connection limit, so two pools fit during a rolling deploy. Verify by deploying again.",
+            "impetus": "A new container fails its migration at boot: the database refuses the connection.",
+            "implementedAt": null,
+            "outcome": null,
+            "parent": null,
+            "repositoryId": null,
+            "status": "REPORTED",
+            "supersededBy": null,
+            "ticketType": "BUG",
+            "title": "Database runs out of connection slots during deploys"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.acceptanceCriteria": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$.acceptanceCriteria[*]": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.archetype": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.description": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.impetus": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.status": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.ticketType": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.title": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-projects-service",
+            "operationId": "putWork"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "reshape-work-item",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "reshape-work-item: putWork",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a reported ticket",
+          "params": {
+            "projectId": "00000000-0000-4000-8000-000000000001",
+            "qualifiedId": "contract-00000001-1",
+            "ticketId": "00000000-0000-4000-8000-000000000002"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "acceptanceCriteria": [
+              "It does what it says."
+            ],
+            "archetype": "TICKET",
+            "description": "Raise the connection limit so two pools fit during a rolling deploy.",
+            "impetus": "A new container fails its migration at boot: the database refuses the connection.",
+            "status": "REPORTED",
+            "ticketType": "BUG",
+            "title": "Database refuses connections during deploys"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "path": {
+            "expression": "/projects/api/work/${qualifiedId}",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/projects/api/work/contract-00000001-1$"
+              }
+            ]
+          }
+        },
+        "method": "PUT",
+        "path": "/projects/api/work/contract-00000001-1"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "archetype": "TICKET",
+            "qualifiedId": "contract-00000001-1"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.archetype": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.qualifiedId": {
+              "combine": "AND",
+              "matchers": [
                 {
                   "match": "type"
                 }
@@ -16646,6 +17869,7 @@
             "implementedAt": null,
             "implementingAt": null,
             "repositoryId": null,
+            "tags": [],
             "ticketType": null,
             "unmetNeeds": 0
           },
@@ -42263,6 +43487,17 @@
             "archetypes": [
               {
                 "archetype": "EPIC",
+                "depth": 0,
+                "mayBeRoot": true,
+                "permitted": [
+                  "TITLE",
+                  "TITLE",
+                  "TITLE",
+                  "TITLE",
+                  "TITLE",
+                  "TITLE",
+                  "TITLE"
+                ],
                 "phases": {
                   "DONE": {
                     "flow": [
@@ -42413,6 +43648,10 @@
                     }
                   }
                 },
+                "requiredOnTransition": [
+                  "TITLE",
+                  "TITLE"
+                ],
                 "transitions": {
                   "DONE": [],
                   "DROPPED": [
@@ -42525,6 +43764,19 @@
               },
               {
                 "archetype": "TICKET",
+                "depth": 0,
+                "mayBeRoot": true,
+                "permitted": [
+                  "TITLE",
+                  "TITLE",
+                  "TITLE",
+                  "TITLE",
+                  "TITLE",
+                  "TITLE",
+                  "TITLE",
+                  "TITLE",
+                  "TITLE"
+                ],
                 "phases": {
                   "DONE": {
                     "flow": [
@@ -42675,6 +43927,11 @@
                     }
                   }
                 },
+                "requiredOnTransition": [
+                  "TITLE",
+                  "TITLE",
+                  "TITLE"
+                ],
                 "transitions": {
                   "DONE": [],
                   "DROPPED": [
@@ -42787,7 +44044,21 @@
               },
               {
                 "archetype": "FEATURE",
+                "depth": 1,
+                "mayBeRoot": false,
+                "permitted": [
+                  "TITLE",
+                  "TITLE",
+                  "TITLE",
+                  "TITLE",
+                  "TITLE",
+                  "TITLE"
+                ],
                 "phases": {},
+                "requiredOnTransition": [
+                  "TITLE",
+                  "TITLE"
+                ],
                 "transitions": {
                   "DONE": [],
                   "DROPPED": [
@@ -42892,7 +44163,23 @@
               },
               {
                 "archetype": "TASK",
+                "depth": 2,
+                "mayBeRoot": false,
+                "permitted": [
+                  "TITLE",
+                  "TITLE",
+                  "TITLE",
+                  "TITLE",
+                  "TITLE",
+                  "TITLE",
+                  "TITLE"
+                ],
                 "phases": {},
+                "requiredOnTransition": [
+                  "TITLE",
+                  "TITLE",
+                  "TITLE"
+                ],
                 "transitions": {
                   "DONE": [],
                   "DROPPED": [
@@ -43002,7 +44289,22 @@
               },
               {
                 "archetype": "ISSUE",
+                "depth": 0,
+                "mayBeRoot": true,
+                "permitted": [
+                  "TITLE",
+                  "TITLE",
+                  "TITLE",
+                  "TITLE",
+                  "TITLE",
+                  "TITLE"
+                ],
                 "phases": {},
+                "requiredOnTransition": [
+                  "TITLE",
+                  "TITLE",
+                  "TITLE"
+                ],
                 "transitions": {
                   "OBSOLETE": [],
                   "OPEN": [
@@ -43042,6 +44344,58 @@
                         "$.archetype": {
                           "combine": "AND",
                           "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.depth": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.mayBeRoot": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.permitted": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type",
+                              "max": 7,
+                              "min": 7
+                            }
+                          ]
+                        },
+                        "$.permitted[*]": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            },
                             {
                               "match": "type"
                             }
@@ -43361,6 +44715,27 @@
                         "$.phases.VERIFYING.next.phase": {
                           "combine": "AND",
                           "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.requiredOnTransition": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type",
+                              "max": 2,
+                              "min": 2
+                            }
+                          ]
+                        },
+                        "$.requiredOnTransition[*]": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
                             {
                               "match": "type"
                             }
@@ -44116,6 +45491,64 @@
                             }
                           ]
                         },
+                        "$.depth": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.mayBeRoot": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.permitted": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type",
+                              "max": 9,
+                              "min": 9
+                            }
+                          ]
+                        },
+                        "$.permitted[*]": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
                         "$.phases.IMPLEMENTED.flow": {
                           "combine": "AND",
                           "matchers": [
@@ -44430,6 +45863,30 @@
                         "$.phases.VERIFYING.next.phase": {
                           "combine": "AND",
                           "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.requiredOnTransition": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type",
+                              "max": 3,
+                              "min": 3
+                            }
+                          ]
+                        },
+                        "$.requiredOnTransition[*]": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            },
                             {
                               "match": "type"
                             }
@@ -45185,6 +46642,76 @@
                             }
                           ]
                         },
+                        "$.depth": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.mayBeRoot": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.permitted": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type",
+                              "max": 6,
+                              "min": 6
+                            }
+                          ]
+                        },
+                        "$.permitted[*]": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.requiredOnTransition": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type",
+                              "max": 2,
+                              "min": 2
+                            }
+                          ]
+                        },
+                        "$.requiredOnTransition[*]": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
                         "$.transitions.DROPPED": {
                           "combine": "AND",
                           "matchers": [
@@ -45680,6 +47207,82 @@
                             }
                           ]
                         },
+                        "$.depth": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.mayBeRoot": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.permitted": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type",
+                              "max": 7,
+                              "min": 7
+                            }
+                          ]
+                        },
+                        "$.permitted[*]": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.requiredOnTransition": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type",
+                              "max": 3,
+                              "min": 3
+                            }
+                          ]
+                        },
+                        "$.requiredOnTransition[*]": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
                         "$.transitions.DROPPED": {
                           "combine": "AND",
                           "matchers": [
@@ -46010,6 +47613,79 @@
                             }
                           ]
                         },
+                        "$.depth": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.mayBeRoot": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.permitted": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type",
+                              "max": 6,
+                              "min": 6
+                            }
+                          ]
+                        },
+                        "$.permitted[*]": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.requiredOnTransition": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type",
+                              "max": 3,
+                              "min": 3
+                            }
+                          ]
+                        },
+                        "$.requiredOnTransition[*]": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
                         "$.transitions.OPEN": {
                           "combine": "AND",
                           "matchers": [
@@ -46139,6 +47815,7 @@
             "implementedAt": null,
             "implementingAt": null,
             "repositoryId": null,
+            "tags": [],
             "ticketType": "BUG",
             "unmetNeeds": 0
           },
@@ -46294,6 +47971,7 @@
             "implementedAt": null,
             "implementingAt": null,
             "repositoryId": null,
+            "tags": [],
             "ticketType": "BUG",
             "unmetNeeds": 0
           },
@@ -46455,6 +48133,7 @@
             "implementedAt": null,
             "implementingAt": "2026-01-01T00:00:00Z",
             "repositoryId": null,
+            "tags": [],
             "ticketType": null,
             "unmetNeeds": 0
           },
@@ -46602,6 +48281,7 @@
             "implementedAt": null,
             "implementingAt": null,
             "repositoryId": null,
+            "tags": [],
             "ticketType": "MAINTENANCE",
             "unmetNeeds": 0
           },
@@ -46740,6 +48420,7 @@
             "implementedAt": null,
             "implementingAt": null,
             "repositoryId": null,
+            "tags": [],
             "ticketType": "BUG",
             "unmetNeeds": 0
           },
@@ -46881,6 +48562,7 @@
             "implementingAt": null,
             "inspiredBy": "00000000-0000-4000-8000-000000000003",
             "repositoryId": null,
+            "tags": [],
             "ticketType": null,
             "unmetNeeds": 0
           },
@@ -47021,6 +48703,7 @@
             "implementedAt": null,
             "implementingAt": null,
             "repositoryId": null,
+            "tags": [],
             "ticketType": null,
             "unmetNeeds": 0
           },
@@ -47152,6 +48835,7 @@
             "implementedAt": null,
             "implementingAt": null,
             "repositoryId": null,
+            "tags": [],
             "ticketType": null,
             "unmetNeeds": 0
           },
@@ -47283,6 +48967,7 @@
             "implementedAt": null,
             "implementingAt": null,
             "repositoryId": null,
+            "tags": [],
             "ticketType": "BUG",
             "unmetNeeds": 0
           },
@@ -47444,6 +49129,7 @@
             "implementedAt": "2026-01-01T00:00:00Z",
             "implementingAt": "2026-01-01T00:00:00Z",
             "repositoryId": "00000000-0000-4000-8000-000000000009",
+            "tags": [],
             "ticketType": null,
             "unmetNeeds": 0
           },
@@ -47595,6 +49281,7 @@
             "implementedAt": null,
             "implementingAt": null,
             "repositoryId": null,
+            "tags": [],
             "ticketType": "BUG",
             "unmetNeeds": 0
           },
@@ -47756,6 +49443,7 @@
               }
             ],
             "repositoryId": null,
+            "tags": [],
             "ticketType": "BUG",
             "unmetNeeds": 1
           },
@@ -47961,6 +49649,7 @@
             "implementedAt": null,
             "implementingAt": null,
             "repositoryId": null,
+            "tags": [],
             "ticketType": null,
             "unmetNeeds": 0
           },
@@ -48092,6 +49781,7 @@
             "implementedAt": null,
             "implementingAt": null,
             "repositoryId": null,
+            "tags": [],
             "ticketType": "BUG",
             "unmetNeeds": 0
           },
@@ -48246,6 +49936,7 @@
             "implementedAt": null,
             "implementingAt": null,
             "repositoryId": null,
+            "tags": [],
             "ticketType": null,
             "unmetNeeds": 0
           },
@@ -48375,6 +50066,7 @@
             "implementedAt": null,
             "implementingAt": null,
             "repositoryId": null,
+            "tags": [],
             "ticketType": null,
             "unmetNeeds": 0
           },
@@ -48498,6 +50190,7 @@
             "implementedAt": null,
             "implementingAt": null,
             "repositoryId": null,
+            "tags": [],
             "ticketType": "BUG",
             "unmetNeeds": 0
           },
@@ -48660,6 +50353,7 @@
             "implementedAt": null,
             "implementingAt": null,
             "repositoryId": null,
+            "tags": [],
             "ticketType": "IMPROVEMENT",
             "unmetNeeds": 0
           },
@@ -50496,12 +52190,16 @@
               {
                 "body": "1. Create an invoice with three lines of 0.335 EUR each.\n2. Read its total: **1.02 EUR**. The lines add up to 1.005, which rounds once to 1.01.\n",
                 "id": "00000000-0000-4000-8000-000000000012",
-                "title": "Reproduction"
+                "slug": "reproduction",
+                "title": "Reproduction",
+                "version": 0
               },
               {
                 "body": "1. Create an invoice with three lines of 0.335 EUR each.\n2. Read its total: **1.02 EUR**. The lines add up to 1.005, which rounds once to 1.01.\n",
                 "id": "00000000-0000-4000-8000-000000000012",
-                "title": "Reproduction"
+                "slug": "reproduction",
+                "title": "Reproduction",
+                "version": 0
               }
             ]
           },
@@ -50549,7 +52247,29 @@
                 }
               ]
             },
+            "$.pages[*].slug": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
             "$.pages[*].title": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.pages[*].version": {
               "combine": "AND",
               "matchers": [
                 {
@@ -50725,7 +52445,9 @@
               {
                 "body": "The fold built green, and the deployment never reported the version live.\n\n- requested: `2026.1003.90000`\n- last gate: `deployment`\n",
                 "id": "00000000-0000-4000-8000-000000000012",
-                "title": "What the platform saw"
+                "slug": "what-the-platform-saw",
+                "title": "What the platform saw",
+                "version": 0
               }
             ]
           },
@@ -50766,7 +52488,23 @@
                 }
               ]
             },
+            "$.pages[*].slug": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
             "$.pages[*].title": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.pages[*].version": {
               "combine": "AND",
               "matchers": [
                 {
@@ -51251,17 +52989,23 @@
               {
                 "body": "## In scope\n- invoices and credit notes\n- one date range per export\n\n## Out of scope\n- exports of payments; the bank statement covers them\n",
                 "id": "00000000-0000-4000-8000-000000000012",
-                "title": "Scope"
+                "slug": "scope",
+                "title": "Scope",
+                "version": 0
               },
               {
                 "body": "## In scope\n- invoices and credit notes\n- one date range per export\n\n## Out of scope\n- exports of payments; the bank statement covers them\n",
                 "id": "00000000-0000-4000-8000-000000000012",
-                "title": "Scope"
+                "slug": "scope",
+                "title": "Scope",
+                "version": 0
               },
               {
                 "body": "## In scope\n- invoices and credit notes\n- one date range per export\n\n## Out of scope\n- exports of payments; the bank statement covers them\n",
                 "id": "00000000-0000-4000-8000-000000000012",
-                "title": "Scope"
+                "slug": "scope",
+                "title": "Scope",
+                "version": 0
               }
             ]
           },
@@ -51316,7 +53060,35 @@
                 }
               ]
             },
+            "$.pages[*].slug": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
             "$.pages[*].title": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.pages[*].version": {
               "combine": "AND",
               "matchers": [
                 {

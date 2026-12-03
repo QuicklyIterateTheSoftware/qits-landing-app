@@ -66,7 +66,7 @@ import { WorkFields, type WorkField } from '$patterns/work/detail/work-fields/wo
     } @else {
       <ui-markdown class="max-w-[48rem]" text="" [workProject]="slug()" />
     }
-    <app-work-dossier [pages]="pages()" />
+    <app-work-dossier [pages]="pages()" [editFor]="dossierEditFor()" />
     <app-work-comments [comments]="comments()" [entry]="entry()" [project]="slug()" />
   `,
 })
@@ -86,6 +86,12 @@ export class TicketDetail {
 
   /** The project's slug: the work ids the text names link with their briefs (qits-1898). */
   protected readonly slug = inject(SelectedProject).slug;
+
+  /** A ticket's dossier can be edited (qits-3087); an issue's, which shares this body, cannot. */
+  protected readonly dossierEditFor = computed(() => {
+    const entry = this.entry();
+    return entry.archetype === 'TICKET' ? entry.qualifiedId : undefined;
+  });
 
   /** The "Made from error issue" link: the issue's page (qits-2538). */
   protected readonly erroring = outcomes('open-ticket-error-issue', {

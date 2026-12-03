@@ -197,6 +197,48 @@ describe('WorkComments', () => {
     fixture.detectChanges();
     expect(element.querySelector('textarea[aria-label="Edit the comment"]')).toBeNull();
   });
+
+  // qits-3087: Delete asks twice, then the comment leaves the thread.
+  it('deletes a comment after a second press, and drops it from the thread', async () => {
+    const { fixture, element } = render();
+    const comment = thread()[0];
+    const press = (label: string) =>
+      [...element.querySelectorAll('li button')]
+        .find((b) => b.textContent?.trim() === label)!
+        .dispatchEvent(new Event('click'));
+    press('Delete');
+    fixture.detectChanges();
+    http.expectNone(() => true);
+    press('Confirm delete?');
+    await settle();
+    const request = http.expectOne(`/projects/api/work/${ref}/comments/${comment.id}`);
+    expect(request.request.method).toBe('DELETE');
+    request.flush(goldenMaster(COMMENTED, 'deleteWorkComment'));
+    await settle();
+    fixture.detectChanges();
+    expect(element.querySelectorAll('li').length).toBe(thread().length - 1);
+  });
+
+  it('says why a delete was refused, and keeps the comment', async () => {
+    const { fixture, element } = render();
+    const press = (label: string) =>
+      [...element.querySelectorAll('li button')]
+        .find((b) => b.textContent?.trim() === label)!
+        .dispatchEvent(new Event('click'));
+    press('Delete');
+    fixture.detectChanges();
+    press('Confirm delete?');
+    await settle();
+    http
+      .expectOne((r) => r.method === 'DELETE')
+      .flush(null, { status: 403, statusText: 'Forbidden' });
+    await settle();
+    fixture.detectChanges();
+    expect(element.querySelector('[role="alert"]')?.textContent?.trim()).toBe(
+      'Could not delete the comment — 403.',
+    );
+    expect(element.querySelectorAll('li').length).toBe(thread().length);
+  });
 });
 
 describe('WorkComments, opened at a comment (qits-1660)', () => {

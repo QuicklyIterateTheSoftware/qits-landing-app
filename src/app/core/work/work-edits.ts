@@ -1,0 +1,301 @@
+import type { EntityTransition, WorkPatch, WorkTag } from '../../api/projects';
+import type { ArchetypeEntry } from './archetypes.consumes';
+import type { ReshapeSource } from './work-edits.consumes';
+
+/**
+ * The requests of the changes a person makes on a work item's page (qits-3087, ported from
+ * qits-projects-frontend's entity page), built here for the page's patterns and for
+ * `work-edits.operations.pact.spec.ts` alike, and the rules they follow.
+ */
+
+/** The tag that keeps agents off an item: a person does it and moves its status (qits-634). */
+export const RESERVED_FOR_HUMAN = 'RESERVED_FOR_HUMAN';
+
+/** What Reserve's tooltip says the tag means. */
+export const RESERVE_TITLE =
+  'Reserved for a person: an agent cannot complete this work, so a person does it and moves its ' +
+  'status by hand. No agent is dispatched onto it.';
+
+/** Whether `tags` hold {@link RESERVED_FOR_HUMAN}. */
+export function isReserved(tags: readonly string[] | null | undefined): boolean {
+  return !!tags?.includes(RESERVED_FOR_HUMAN);
+}
+
+/** Block (a reason, required) or Unblock (a note, optional): a blank reason is not sent. */
+export function blockParams(qualifiedId: string, blocked: boolean, reason: string) {
+  const trimmed = reason.trim();
+  return {
+    path: { qualifiedId },
+    body: trimmed ? { blocked, reason: trimmed } : { blocked },
+  };
+}
+
+/**
+ * Reserve for a person, or not: the whole tag set, the item's other tags kept as they are and
+ * only {@link RESERVED_FOR_HUMAN} added or taken out.
+ */
+export function reserveParams(
+  qualifiedId: string,
+  tags: readonly string[] | null | undefined,
+  reserve: boolean,
+) {
+  const others = (tags ?? []).filter((tag) => tag !== RESERVED_FOR_HUMAN);
+  const next = reserve ? [...others, RESERVED_FOR_HUMAN] : others;
+  return {
+    path: { qualifiedId },
+    body: { tags: next as WorkTag[] },
+    // The merge patch as plain JSON, which the door reads the same and the pact can state.
+    headers: { 'Content-Type': 'application/json' },
+  };
+}
+
+/** The fields Edit shows. A ticket's impetus and type; an epic's or a ticket's assignee. */
+export interface EditFields {
+  readonly title: string;
+  readonly description: string;
+  readonly impetus: string;
+  readonly ticketType: string;
+  readonly assignee: string;
+}
+
+/** Which fields Edit shows for `archetype`. */
+export function editableFields(archetype: string | undefined) {
+  return {
+    ticket: archetype === 'TICKET',
+    assignee: archetype === 'TICKET' || archetype === 'EPIC',
+  };
+}
+
+/** What Edit sends: the changed fields only; an emptied clearable field is `null`. */
+export type WorkFieldsPatch = {
+  title?: string;
+  description?: string | null;
+  impetus?: string | null;
+  ticketType?: string;
+  assignee?: string | null;
+};
+
+/**
+ * The merge patch of `draft` against `before`, for `archetype`: only what changed travels, so an
+ * edit never rewrites a field somebody else changed meanwhile. A blank description, impetus or
+ * assignee clears it (`null`); the title and a ticket's type cannot be cleared. Empty when nothing
+ * changed.
+ */
+export function editPatch(
+  archetype: string | undefined,
+  before: EditFields,
+  draft: EditFields,
+): WorkFieldsPatch {
+  const shown = editableFields(archetype);
+  const patch: WorkFieldsPatch = {};
+  const title = draft.title.trim();
+  if (title && title !== before.title.trim()) patch.title = title;
+  const cleared = (value: string) => value.trim() || null;
+  if (cleared(draft.description) !== cleared(before.description)) {
+    patch.description = cleared(draft.description);
+  }
+  if (shown.ticket) {
+    if (cleared(draft.impetus) !== cleared(before.impetus)) patch.impetus = cleared(draft.impetus);
+    if (draft.ticketType && draft.ticketType !== before.ticketType) {
+      patch.ticketType = draft.ticketType;
+    }
+  }
+  if (shown.assignee && cleared(draft.assignee) !== cleared(before.assignee)) {
+    patch.assignee = cleared(draft.assignee);
+  }
+  return patch;
+}
+
+/** Why Edit cannot save `draft` yet, or null: a title, and a ticket's impetus, are required. */
+export function editProblem(archetype: string | undefined, draft: EditFields): string | null {
+  if (!draft.title.trim()) return 'A title is required.';
+  if (editableFields(archetype).ticket && !draft.impetus.trim()) {
+    return 'A ticket needs its impetus.';
+  }
+  return null;
+}
+
+/** Edit's params: the item and the patch, sent as plain JSON (the door reads it the same). */
+export function editParams(qualifiedId: string, patch: WorkFieldsPatch) {
+  return {
+    path: { qualifiedId },
+    body: patch as WorkPatch,
+    headers: { 'Content-Type': 'application/json' },
+  };
+}
+
+/** Supersede an epic: the `SUPERSEDED` operation on the status door. */
+export function supersedeParams(qualifiedId: string) {
+  return { path: { qualifiedId }, body: { target: 'SUPERSEDED' } };
+}
+
+/** The registry's property names and the fields a restatement spells them as. */
+const RESTATED: readonly (readonly [string, keyof ReshapeSource, string])[] = [
+  ['TITLE', 'title', 'title'],
+  ['DESCRIPTION', 'description', 'description'],
+  ['STATUS', 'status', 'status'],
+  ['TICKET_TYPE', 'ticketType', 'type'],
+  ['IMPETUS', 'impetus', 'impetus'],
+  ['ASSIGNEE', 'assignee', 'assignee'],
+  ['SUPERSEDED_BY', 'supersededBy', 'successor'],
+  ['REPOSITORY_ID', 'repositoryId', 'repository'],
+  ['IMPLEMENTED_AT', 'implementedAt', 'implemented time'],
+  ['ACCEPTANCE_CRITERIA', 'acceptanceCriteria', 'acceptance criteria'],
+];
+
+/** A Reshape's request, and what it leaves behind. */
+export interface Reshape {
+  /** `PUT /work/{qualifiedId}`'s body: the item's whole state afterwards. */
+  readonly body: Record<string, unknown>;
+  /** What the item holds that the new archetype does not permit: lost by the reshape. */
+  readonly lost: readonly string[];
+  /** What the new archetype requires that the item does not hold: the reshape cannot be sent. */
+  readonly missing: readonly string[];
+}
+
+const held = (value: unknown) =>
+  value !== null &&
+  value !== undefined &&
+  value !== '' &&
+  !(Array.isArray(value) && value.length === 0);
+
+/**
+ * The restatement of `source` as `target` under `parent` (null: a root). `PUT /work/{qualifiedId}`
+ * clears every property it does not name, so every property the item holds and `target` permits
+ * is carried as it is; one it does not permit is left out and listed as `lost`. A ticket's type
+ * the item does not have yet is `ticketType`. Its outcome (a dropped item's) is carried as it is.
+ * `membership` is sent only for a parent: no membership is a root.
+ */
+export function reshapeBody(
+  source: ReshapeSource,
+  target: ArchetypeEntry,
+  parent: string | null,
+  ticketType = 'BUG',
+): Reshape {
+  const permitted = new Set(target.permitted ?? []);
+  const body: Record<string, unknown> = { archetype: target.archetype };
+  if (parent) body['membership'] = { parent };
+  const lost: string[] = [];
+  for (const [property, field, label] of RESTATED) {
+    const value = source[field];
+    if (!held(value)) continue;
+    if (permitted.has(property as never)) body[field] = value;
+    else lost.push(label);
+  }
+  if (permitted.has('TICKET_TYPE') && !held(body['ticketType'])) body['ticketType'] = ticketType;
+  if (held(source.outcome)) body['outcome'] = source.outcome;
+  const missing = (target.requiredOnTransition ?? []).flatMap((property) => {
+    const restated = RESTATED.find(([name]) => name === property);
+    return restated && !held(body[restated[1]]) ? [restated[2]] : [];
+  });
+  return { body, lost, missing };
+}
+
+/** Reshape's params: the item and its restatement. */
+export function reshapeParams(qualifiedId: string, body: Record<string, unknown>) {
+  return { path: { qualifiedId }, body: body as EntityTransition };
+}
+
+/** The archetypes an item can be reshaped into: every one with a lifecycle of work (not ISSUE). */
+export function reshapeTargets(registry: readonly ArchetypeEntry[]): readonly ArchetypeEntry[] {
+  return registry.filter((entry) => !!entry.archetype && entry.archetype !== 'ISSUE');
+}
+
+/** One item a reshaped item may hang under. */
+export interface ParentChoice {
+  readonly id: string;
+  readonly qualifiedId: string;
+  readonly title: string;
+}
+
+/** An item of the project's work, as Reshape reads it. */
+export interface WorkRow {
+  readonly id?: string;
+  readonly qualifiedId?: string;
+  readonly title?: string;
+  readonly archetype?: string;
+  readonly status?: string;
+  readonly parent?: string | null;
+}
+
+/**
+ * Who may hold an item of `target`: an open item (not DONE or DROPPED) of a strictly shallower
+ * archetype (the registry's `depth`: an epic may hold a feature or a task, a feature a task), never
+ * the item itself or one under it.
+ */
+export function legalParents(
+  rows: readonly WorkRow[],
+  registry: readonly ArchetypeEntry[],
+  target: ArchetypeEntry,
+  self: string,
+): readonly ParentChoice[] {
+  const depth = new Map(registry.map((entry) => [entry.archetype, entry.depth ?? 0]));
+  const targetDepth = target.depth ?? 0;
+  const parentOf = new Map(rows.map((row) => [row.id, row.parent ?? null]));
+  const under = (id: string | undefined) => {
+    for (let at = id ?? null, hops = 0; at && hops < 50; at = parentOf.get(at) ?? null, hops++) {
+      if (at === self) return true;
+    }
+    return false;
+  };
+  return rows.flatMap((row) => {
+    if (!row.id || !row.archetype || under(row.id)) return [];
+    if (row.status === 'DONE' || row.status === 'DROPPED') return [];
+    const rowDepth = depth.get(row.archetype as never);
+    if (rowDepth === undefined || rowDepth >= targetDepth) return [];
+    return [{ id: row.id, qualifiedId: row.qualifiedId ?? row.id, title: row.title ?? '' }];
+  });
+}
+
+/** Delete an item. */
+export function deleteParams(qualifiedId: string) {
+  return { path: { qualifiedId } };
+}
+
+/** Delete one comment of an item's thread. */
+export function deleteCommentParams(qualifiedId: string, commentId: string) {
+  return { path: { qualifiedId, commentId } };
+}
+
+/** Add a page to an item's dossier: its title, and its body (may be empty). */
+export function addPageParams(qualifiedId: string, title: string, body: string) {
+  return { path: { qualifiedId }, body: { title: title.trim(), body } };
+}
+
+/** One dossier page as read, and as its editor holds it. */
+export interface PageDraft {
+  readonly title: string;
+  readonly body: string;
+}
+
+/**
+ * Rewrite a dossier page: the title and the body only where they changed, always with the version
+ * read (a stale one is a 409, never a merge).
+ */
+export function editPageParams(
+  qualifiedId: string,
+  page: string,
+  before: PageDraft,
+  draft: PageDraft,
+  version: number,
+) {
+  const title = draft.title.trim();
+  return {
+    path: { qualifiedId, page },
+    body: {
+      ...(title && title !== before.title ? { title } : {}),
+      ...(draft.body !== before.body ? { body: draft.body } : {}),
+      version,
+    },
+  };
+}
+
+/** Move a dossier page to `position` (0 is first). */
+export function movePageParams(qualifiedId: string, page: string, position: number) {
+  return { path: { qualifiedId, page }, body: { position } };
+}
+
+/** Remove a page from the dossier. */
+export function deletePageParams(qualifiedId: string, page: string) {
+  return { path: { qualifiedId, page } };
+}

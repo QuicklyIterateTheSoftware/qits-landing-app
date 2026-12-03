@@ -21,7 +21,8 @@ import type { Consumed } from '@qits/angular';
  * fingerprint; bound in "a ticket made from an error issue" only, the one recording holding it).
  * Every archetype but an issue: what it needs (epic qits-1899), each need's item (its id, qualified
  * id, title and archetype), the status it needs, where it stands now and whether it is met, and how
- * many are not (`unmetNeeds`): the page's "needs" badge and its Needs panel.
+ * many are not (`unmetNeeds`): the page's "needs" badge and its Needs panel. Its tags, for
+ * Reserve for a person (qits-3087).
  */
 export const GET_WORK = [
   'id',
@@ -44,6 +45,7 @@ export const GET_WORK = [
   'needs[].currentStatus',
   'needs[].met',
   'unmetNeeds',
+  'tags',
 ] as const;
 
 /**
@@ -104,9 +106,16 @@ export const WORK_COMMENT = [
 
 /**
  * `listWorkDossier`, by qualified id: an epic's or a ticket's dossier, each page's title and
- * Markdown body.
+ * Markdown body; for a ticket's dossier editing (qits-3087), each page's slug (its address) and
+ * version (what a rewrite is checked against).
  */
-export const LIST_DOSSIER_PAGES = ['pages[].id', 'pages[].title', 'pages[].body'] as const;
+export const LIST_DOSSIER_PAGES = [
+  'pages[].id',
+  'pages[].title',
+  'pages[].body',
+  'pages[].slug',
+  'pages[].version',
+] as const;
 
 /** One dossier page, cut to what the store reads (the epic's and the ticket's are alike). */
 /** A dossier's pages, as `WORK_DOSSIER` answers them. */

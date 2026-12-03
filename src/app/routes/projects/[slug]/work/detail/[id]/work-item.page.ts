@@ -11,7 +11,7 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { map } from 'rxjs';
-import { qitsResource, sourceMark, type QitsDomainEvent } from '@qits/angular';
+import { qitsMutation, qitsResource, sourceMark, type QitsDomainEvent } from '@qits/angular';
 import { SelectedProject } from '$core/projects/selected-project';
 import { payloadField, payloadIds } from '$core/events/refresh-on';
 import { PlatformOrigins } from '$core/platform/platform-origins';
@@ -20,6 +20,7 @@ import { Archetypes } from '$core/work/archetypes';
 import type { WorkStatus } from '$core/work/moves';
 import { COMMENT_EVENTS, SelectedWork, WORK_EVENTS } from '$core/work/selected-work';
 import {
+  itemActions,
   lookOf,
   workActions,
   type WorkAction,
@@ -34,6 +35,16 @@ import {
   WORK_DOSSIER_ASSETS,
 } from '$core/work/work-detail.operations';
 import { WORK_MARKS, WORK_SOURCE } from '$core/work/work-marks';
+import {
+  deleteParams,
+  isReserved,
+  RESERVE_TITLE,
+  reserveParams,
+  supersedeParams,
+  type EditFields,
+} from '$core/work/work-edits';
+import { DELETE_WORK, RESERVE_WORK, SUPERSEDE_WORK } from '$core/work/work-edits.operations';
+import { workWriteRunRefusal } from '$core/work/work-writes';
 import { valueMarks } from '$core/marks/value-marks';
 import { WorkMoves } from '$core/work/work-moves';
 import { WrapperClosings } from '$core/work/wrapper-closings';
@@ -44,7 +55,10 @@ import { EpicDetail } from '$patterns/work/detail/epic-detail/epic-detail';
 import { FeatureDetail } from '$patterns/work/detail/feature-detail/feature-detail';
 import { TaskDetail } from '$patterns/work/detail/task-detail/task-detail';
 import { TicketDetail } from '$patterns/work/detail/ticket-detail/ticket-detail';
+import { WorkBlock } from '$patterns/work/detail/work-block/work-block';
 import { WorkDrop } from '$patterns/work/detail/work-drop/work-drop';
+import { WorkEdit } from '$patterns/work/detail/work-edit/work-edit';
+import { WorkReshape } from '$patterns/work/detail/work-reshape/work-reshape';
 import {
   ACTIVE_AGENT_EVENTS,
   concerns,
@@ -63,7 +77,11 @@ const GROUP_TITLES: Readonly<Record<WorkActionGroupId, string>> = {
   agent: 'Agent',
   status: 'Status',
   plan: 'Plan',
+  item: 'Item',
 };
+
+/** The form open under the title: one at a time. */
+type WorkForm = 'block' | 'edit' | 'reshape';
 
 /**
  * A press that does nothing yet. Each use names what the old UI (qits-projects-frontend's entity
@@ -100,8 +118,18 @@ const notBuiltYet = (): void => undefined;
  * DONE or DROPPED: an epic's features or a feature's tasks as `SelectedWork`'s graph holds them),
  * Dispatch (`dispatch`, the whole flow) and the next phase's button (that phase alone).
  * Drop opens its own form instead of moving at once (`app-work-drop`, qits-248): it asks for the
- * outcome and, where the outcome needs one, a reference, then sends `WorkMoves.drop`. Every other
- * press is a placeholder for now (`notBuiltYet`); see `callbackOf`.
+ * outcome and, where the outcome needs one, a reference, then sends `WorkMoves.drop`.
+ *
+ * Ported from qits-projects-frontend's entity page (qits-3087), each through its own
+ * `qitsMutation` (`work-edits.operations.ts`): Block or Unblock (`app-work-block`, a reason
+ * required to block), Edit (`app-work-edit`, a merge patch of the changed fields) and Reshape
+ * (`app-work-reshape`, the item restated as another archetype or under another parent) open a
+ * form under the title, one at a time; once its write went through, the item and the project's
+ * work are read again. The Item group: Reserve for a person or Unreserve (a patch of the tags; a
+ * "Reserved for a person" badge beside the facts), Supersede an epic and Delete a ticket, both
+ * asking twice. A superseded epic says so and its successor shows in the project's work; a deleted
+ * ticket leaves "This project has no work item …". A refusal shows under the title. The Refinement
+ * room is still a placeholder (`notBuiltYet`).
  *
  * Staleness (qits-1270): `EntityTransitioned` naming the open project → the project's work
  * (`SelectedWork.followTransitions`: the item's status, its children, its actions); naming this
@@ -134,7 +162,10 @@ const notBuiltYet = (): void => undefined;
     FeatureDetail,
     TaskDetail,
     TicketDetail,
+    WorkBlock,
     WorkDrop,
+    WorkEdit,
+    WorkReshape,
     WorkInspiration,
     WorkNeedsBadge,
     WorkNeedsPanel,
@@ -154,6 +185,52 @@ const notBuiltYet = (): void => undefined;
             (cancelled)="dropping.set(null)"
           />
         }
+        @if (entry(); as entry) {
+          @switch (form()) {
+            @case ('block') {
+              <app-work-block
+                class="mb-6"
+                [qualifiedId]="id()"
+                [blocked]="blocked()"
+                (changed)="formDone()"
+                (cancelled)="form.set(null)"
+              />
+            }
+            @case ('edit') {
+              @if (editBefore(); as before) {
+                <app-work-edit
+                  class="mb-6"
+                  [qualifiedId]="id()"
+                  [archetype]="entry.archetype"
+                  [before]="before"
+                  (saved)="formDone()"
+                  (cancelled)="form.set(null)"
+                />
+              }
+            }
+            @case ('reshape') {
+              <app-work-reshape
+                class="mb-6"
+                [qualifiedId]="id()"
+                [itemId]="entry.id ?? ''"
+                [archetype]="entry.archetype ?? ''"
+                [currentParent]="entry.parent ?? null"
+                [registry]="registry()"
+                [rows]="work.entries()"
+                (reshaped)="formDone()"
+                (cancelled)="form.set(null)"
+              />
+            }
+          }
+        }
+        @if (itemRefusal(); as refusal) {
+          <p class="m-0 mb-4 text-sm text-danger" role="alert">{{ refusal }}</p>
+        }
+        @if (superseded()) {
+          <p class="m-0 mb-4 text-sm text-fg" data-superseded>
+            Superseded: it is dropped, and its successor draft is in the project's work.
+          </p>
+        }
         <ui-spinner [state]="work.state()" class="min-h-48">
           <p
             class="m-0 flex-wrap items-center gap-2 text-sm text-fg-soft"
@@ -168,6 +245,16 @@ const notBuiltYet = (): void => undefined;
               [needs]="needs()"
               [unmet]="unmetNeeds()"
             />
+            @if (reserved()) {
+              <span
+                class="rounded-full bg-warning-soft px-2 py-0.5 text-xs text-fg"
+                [attr.data-qits-source]="detailSource"
+                [attr.data-qits-item]="itemMark()"
+                data-qits-derived="tags"
+                [title]="reserveTitle"
+                >Reserved for a person</span
+              >
+            }
             @if (closesAutomatically()) {
               <app-wrapper-closing [qualifiedId]="id()" />
             }
@@ -261,6 +348,9 @@ export class WorkItemPage {
   private readonly archetypes = inject(Archetypes);
   private readonly origins = inject(PlatformOrigins);
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
+  private readonly reserving = qitsMutation(RESERVE_WORK);
+  private readonly superseding = qitsMutation(SUPERSEDE_WORK);
+  private readonly deleting = qitsMutation(DELETE_WORK);
 
   /** The qualified id in the URL. */
   protected readonly id = toSignal(
@@ -438,6 +528,57 @@ export class WorkItemPage {
   /** The item the Drop form is open for; null while it is closed. */
   protected readonly dropping = signal<WorkEntry | null>(null);
 
+  /** The form open under the title (Block or Unblock, Edit, Reshape); null for none. */
+  protected readonly form = signal<WorkForm | null>(null);
+
+  /** Supersede or Delete, pressed once: the next press sends it. */
+  private readonly confirming = signal<'supersede' | 'delete' | null>(null);
+
+  /** An item action in flight (Reserve, Supersede, Delete). */
+  private readonly writing = signal(false);
+
+  /** Why the last item action failed; null after one went through. */
+  protected readonly itemRefusal = signal<string | null>(null);
+
+  /** The successor draft's id, once Supersede went through. */
+  protected readonly superseded = signal<string | null>(null);
+
+  /** Whether the item is blocked, as its own read says. */
+  protected readonly blocked = computed(() => this.entity()?.blocked === true);
+
+  /** Whether the item is reserved for a person; undefined until its own read is in. */
+  protected readonly reserved = computed(() => {
+    const entity = this.entity();
+    return entity ? isReserved(entity.tags) : undefined;
+  });
+
+  protected readonly reserveTitle = RESERVE_TITLE;
+  protected readonly detailSource = sourceMark(WORK_DETAIL);
+
+  /** Every archetype of the registry, for Reshape. */
+  protected readonly registry = this.archetypes.all;
+
+  /** The fields Edit starts from: the title from the project's work, the rest from its own read. */
+  protected readonly editBefore = computed((): EditFields | undefined => {
+    const entry = this.entry();
+    const entity = this.entity();
+    if (!entry || !entity) return undefined;
+    return {
+      title: entry.title ?? '',
+      description: entity.description ?? '',
+      impetus: entity.impetus ?? '',
+      ticketType: entity.ticketType ?? '',
+      assignee: entity.assignee ?? '',
+    };
+  });
+
+  /** A form's write went through: it closes, and the item and the project's work are read again. */
+  protected formDone(): void {
+    this.form.set(null);
+    this.item.reload();
+    this.work.reload();
+  }
+
   /** The actions for the item's archetype and status, from the archetype registry. */
   protected readonly actions = computed((): readonly ActionGroup[] => {
     const entry = this.entry();
@@ -448,7 +589,15 @@ export class WorkItemPage {
     // A CLOSE move's gate reads the direct children (qits-1757): the item's children in the work
     // tree (an epic's features, a feature's tasks), by their own status.
     const children = graph.nodeOf(entry).children.map((child) => child.entry.status);
-    return workActions(registry, entry.archetype, status, children).map((group) => ({
+    const item = itemActions(registry, entry.archetype, status, {
+      reserved: this.reserved(),
+      confirming: this.confirming(),
+    });
+    const groups = [
+      ...workActions(registry, entry.archetype, status, children, this.blocked()),
+      ...(item ? [item] : []),
+    ];
+    return groups.map((group) => ({
       title: GROUP_TITLES[group.id],
       actions: group.actions.map((action) => this.action(action, entry)),
     }));
@@ -468,7 +617,81 @@ export class WorkItemPage {
   }
 
   private action(action: WorkAction, entry: WorkEntry): Action {
-    return { ...lookOf(action), callback: this.callbackOf(action, entry) };
+    const own =
+      action.kind === 'reserve' || action.kind === 'supersede' || action.kind === 'delete';
+    return {
+      ...lookOf(action),
+      callback: this.callbackOf(action, entry),
+      ...(own ? { disabled: this.writing() } : {}),
+    };
+  }
+
+  /** Opens `form` (closing any other, and disarming Supersede and Delete). */
+  private open(form: WorkForm): void {
+    this.confirming.set(null);
+    this.itemRefusal.set(null);
+    this.form.set(form);
+  }
+
+  /**
+   * Runs an item action; a refusal says what could not be done. `done` follows a write that went
+   * through.
+   */
+  private async itemWrite(doing: string, write: () => Promise<unknown>, done: () => void) {
+    if (this.writing()) return;
+    this.writing.set(true);
+    this.itemRefusal.set(null);
+    try {
+      await write();
+      done();
+    } catch (error) {
+      this.itemRefusal.set(`Could not ${doing} — ${workWriteRunRefusal(error)}`);
+    } finally {
+      this.confirming.set(null);
+      this.writing.set(false);
+    }
+  }
+
+  /** Reserve for a person, or not: the item's own read holds its tags, so it is read again. */
+  private reserve(reserve: boolean): void {
+    const tags = this.entity()?.tags;
+    void this.itemWrite(
+      reserve ? 'reserve it' : 'unreserve it',
+      () => this.reserving.run(reserveParams(this.id(), tags, reserve)),
+      () => this.item.reload(),
+    );
+  }
+
+  /** Supersede, on its second press: the epic is dropped and its successor drafted. */
+  private supersede(): void {
+    if (this.confirming() !== 'supersede') {
+      this.confirming.set('supersede');
+      return;
+    }
+    void this.itemWrite(
+      'supersede it',
+      async () =>
+        this.superseded.set(
+          (await this.superseding.run(supersedeParams(this.id())))?.supersededBy ?? '',
+        ),
+      () => {
+        this.item.reload();
+        this.work.reload();
+      },
+    );
+  }
+
+  /** Delete, on its second press: the ticket is gone, so the project's work is read again. */
+  private remove(): void {
+    if (this.confirming() !== 'delete') {
+      this.confirming.set('delete');
+      return;
+    }
+    void this.itemWrite(
+      'delete it',
+      () => this.deleting.run(deleteParams(this.id())),
+      () => this.work.reload(),
+    );
   }
 
   private callbackOf(action: WorkAction, entry: WorkEntry): () => void {
@@ -488,17 +711,18 @@ export class WorkItemPage {
       case 'nextPhase':
         return () => void this.moves.dispatch(entry, 'PHASE');
       case 'block':
-        // TODO: the old UI opens a form for the reason (required), then sends
-        // `POST /work/{qualifiedId}/blocked` with `{blocked: true, reason}`; Unblock when blocked.
-        return notBuiltYet;
+      case 'unblock':
+        return () => this.open('block');
       case 'edit':
-        // TODO: the old UI opens a form (title, description; a ticket also impetus, type and
-        // assignee) and saves a restatement of the row through `PUT /work/{qualifiedId}`.
-        return notBuiltYet;
+        return () => this.open('edit');
       case 'reshape':
-        // TODO: the old UI opens the reshape panel (promote, demote, reparent), which also saves
-        // through `POST /work/transition`.
-        return notBuiltYet;
+        return () => this.open('reshape');
+      case 'reserve':
+        return () => this.reserve(!action.reserved);
+      case 'supersede':
+        return () => this.supersede();
+      case 'delete':
+        return () => this.remove();
       case 'refine':
         // TODO: the old UI opens the item's refinement room (`POST /work/{qualifiedId}/refinement`,
         // or the room there is) and goes to it.

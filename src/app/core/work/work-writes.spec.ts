@@ -129,6 +129,15 @@ describe('work writes', () => {
     ).toEqual({ archetype: 'EPIC', project: 'p1', title: 'E' });
   });
 
+  it('sends the assignee of an epic or a ticket, and leaves it out when blank (qits-3087)', () => {
+    const epic = { archetype: 'EPIC', project: 'p1', title: 'E' } as const;
+    expect(createWorkParams({ ...epic, assignee: ' dana.weber ' }).body).toEqual({
+      ...epic,
+      assignee: 'dana.weber',
+    });
+    expect(createWorkParams({ ...epic, assignee: ' ' }).body).toEqual(epic);
+  });
+
   it('writes the needs whole, as a merge patch of needs alone sent as plain JSON', () => {
     expect(needsParams('qits-2', [{ item: 'qits-1', status: 'VERIFIED' }])).toEqual({
       path: { qualifiedId: 'qits-2' },

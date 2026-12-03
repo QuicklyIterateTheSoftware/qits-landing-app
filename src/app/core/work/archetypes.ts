@@ -25,12 +25,15 @@ export class Archetypes {
     this.browser && this.wanted() ? {} : undefined,
   );
 
+  /** Every archetype the registry names; none until it is in (Reshape's choices, qits-3087). */
+  readonly all = computed((): readonly ArchetypeEntry[] =>
+    this.resource.hasValue() ? (this.resource.value()?.archetypes ?? []) : [],
+  );
+
   private readonly byArchetype = computed(
     () =>
       new Map<string, ArchetypeEntry>(
-        (this.resource.hasValue() ? (this.resource.value()?.archetypes ?? []) : []).flatMap((e) =>
-          e.archetype ? [[e.archetype, e] as const] : [],
-        ),
+        this.all().flatMap((e) => (e.archetype ? [[e.archetype, e] as const] : [])),
       ),
   );
 

@@ -14,15 +14,19 @@ import type { ArchetypeEntry, DispatchPhase, LegalMove } from './archetypes.cons
  *   "Implement") runs that one phase. Each is left out when the registry has none (`next` null,
  *   `flow` empty; a feature and a task have no phases).
  * - `status`: every move the registry serves out of the status, in its order (`transitions`), then
- *   Block (a placeholder) wherever the Agent group has something to run. A CLOSE move ("Close as
+ *   Block wherever the Agent group has something to run; Unblock instead whenever the item is
+ *   blocked (qits-3087). A CLOSE move ("Close as
  *   done", qits-1757) shows only while every direct child is closed (`allClosed`): the service
  *   refuses it otherwise (its CHILDREN_CLOSED gate), so the page holds it back until it can pass.
  *   A ticket's VERIFIED -> DONE move is held back unconditionally: the registry still lists it
  *   (the platform uses it itself, closing a ticket once its wrapper release finalizes), but every
  *   other caller gets a 409 (qits-150), so the page never offers it for a TICKET.
- * - `plan` (Edit, Reshape, Refinement room): placeholders. Edit and Reshape at REPORTED and
- *   REFINED; TODO: the registry does not say yet when the plan can change. Refinement room where
- *   the next phase is refine.
+ * - `plan` (Edit, Reshape, Refinement room): Edit and Reshape at REPORTED and REFINED; TODO: the
+ *   registry does not say yet when the plan can change. Refinement room (a placeholder) where the
+ *   next phase is refine.
+ *
+ * `itemActions` adds a fourth group, `item` (qits-3087): Reserve for a person (or Unreserve),
+ * Supersede and Delete.
  */
 
 /** One action a work item's page can offer. */
@@ -30,10 +34,12 @@ export type WorkAction =
   | { readonly kind: 'dispatch'; readonly flow: readonly DispatchPhase[] }
   | { readonly kind: 'nextPhase'; readonly phase: DispatchPhase }
   | { readonly kind: 'move'; readonly move: LegalMove }
-  | { readonly kind: 'block' | 'edit' | 'reshape' | 'refine' };
+  | { readonly kind: 'block' | 'unblock' | 'edit' | 'reshape' | 'refine' }
+  | { readonly kind: 'reserve'; readonly reserved: boolean }
+  | { readonly kind: 'supersede' | 'delete'; readonly confirming: boolean };
 
-/** The three groups, in the order the page shows them. */
-export type WorkActionGroupId = 'agent' | 'status' | 'plan';
+/** The groups, in the order the page shows them. */
+export type WorkActionGroupId = 'agent' | 'status' | 'plan' | 'item';
 
 /** One non-empty group of available actions. */
 export interface WorkActionGroup {
@@ -60,12 +66,14 @@ export function allClosed(children: readonly (string | null | undefined)[] | und
  * The actions available for `archetype` at `status`, by group; empty groups are left out.
  * `registry` is the archetype's registry entry: without it (not loaded yet) there are no Agent or
  * Status actions. `children` are the statuses of the item's direct children, for `allClosed`.
+ * `blocked`: whether the item is blocked now (Unblock in place of Block).
  */
 export function workActions(
   registry: ArchetypeEntry | undefined,
   archetype: string | undefined,
   status: string | null | undefined,
   children?: readonly (string | null | undefined)[],
+  blocked = false,
 ): readonly WorkActionGroup[] {
   const s = status ?? '';
   const phases = registry?.phases?.[s];
@@ -83,7 +91,8 @@ export function workActions(
   if (phases?.next) agent.push({ kind: 'nextPhase', phase: phases.next });
 
   const moving: WorkAction[] = moves.map((move) => ({ kind: 'move', move }));
-  if (agent.length) moving.push({ kind: 'block' });
+  if (blocked) moving.push({ kind: 'unblock' });
+  else if (agent.length) moving.push({ kind: 'block' });
 
   const plan: WorkAction[] = [];
   if (PLANNING.has(s)) plan.push({ kind: 'edit' }, { kind: 'reshape' });
@@ -95,6 +104,47 @@ export function workActions(
     { id: 'plan', actions: plan },
   ];
   return groups.filter((g) => g.actions.length > 0);
+}
+
+/** What `itemActions` needs to know of the item besides its archetype and status. */
+export interface ItemState {
+  /** Whether it is reserved for a person; undefined until its own read is in. */
+  readonly reserved?: boolean;
+  /** Which two-press action waits for its second press. */
+  readonly confirming?: 'supersede' | 'delete' | null;
+}
+
+/**
+ * The `item` group (qits-3087, as qits-projects-frontend's entity page offers them):
+ *
+ * - Reserve for a person, or Unreserve: an epic or a ticket that is not closed, once its own read
+ *   says whether it is reserved.
+ * - Supersede: an epic past its first status (REPORTED) that the registry lets drop, still open.
+ *   The service drops it and spawns its successor draft.
+ * - Delete: a ticket. The service removes it with its comments and dossier.
+ *
+ * Supersede and Delete ask twice: the first press only arms them (`confirming`).
+ */
+export function itemActions(
+  registry: ArchetypeEntry | undefined,
+  archetype: string | undefined,
+  status: string | null | undefined,
+  state: ItemState = {},
+): WorkActionGroup | undefined {
+  const s = status ?? '';
+  const open = s !== 'DONE' && s !== 'DROPPED';
+  const actions: WorkAction[] = [];
+  if ((archetype === 'EPIC' || archetype === 'TICKET') && open && state.reserved !== undefined) {
+    actions.push({ kind: 'reserve', reserved: state.reserved });
+  }
+  const drops = (registry?.transitions?.[s] ?? []).some((move) => move.kind === 'DROP');
+  if (archetype === 'EPIC' && s !== 'REPORTED' && open && drops) {
+    actions.push({ kind: 'supersede', confirming: state.confirming === 'supersede' });
+  }
+  if (archetype === 'TICKET') {
+    actions.push({ kind: 'delete', confirming: state.confirming === 'delete' });
+  }
+  return actions.length ? { id: 'item', actions } : undefined;
 }
 
 /** How an action looks: its label, its variant and, for Dispatch, its popover. */
@@ -128,6 +178,16 @@ export function lookOf(action: WorkAction): WorkActionLook {
       return moveLook(action.move);
     case 'block':
       return { label: 'Block', variant: 'muted' };
+    case 'unblock':
+      return { label: 'Unblock', variant: 'success' };
+    case 'reserve':
+      return action.reserved
+        ? { label: 'Unreserve', variant: 'muted' }
+        : { label: 'Reserve for a person', variant: 'muted' };
+    case 'supersede':
+      return { label: action.confirming ? 'Confirm supersede?' : 'Supersede', variant: 'danger' };
+    case 'delete':
+      return { label: action.confirming ? 'Confirm delete?' : 'Delete', variant: 'danger' };
     case 'edit':
       return { label: 'Edit', variant: 'muted' };
     case 'reshape':

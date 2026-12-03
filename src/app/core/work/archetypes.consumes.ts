@@ -8,12 +8,18 @@ import type { Consumed } from '@qits/angular';
  *
  * `ArchetypesStore.load()`: per archetype, the moves out of each status (`transitions`, in the
  * served order) and what a dispatch press runs from each status (`phases`). Both are maps keyed by
- * status, so they are read whole.
+ * status, so they are read whole. For Reshape (qits-3087): how deep each archetype sits and
+ * whether it may be a root (`depth`, `mayBeRoot`: who may hold whom), and which properties it
+ * permits and requires on a restatement (`permitted`, `requiredOnTransition`).
  */
 export const LIST_WORK_ARCHETYPES = [
   'archetypes[].archetype',
   'archetypes[].transitions',
   'archetypes[].phases',
+  'archetypes[].depth',
+  'archetypes[].mayBeRoot',
+  'archetypes[].permitted',
+  'archetypes[].requiredOnTransition',
 ] as const;
 
 /** One archetype's entry in the registry, cut to what the store reads. */

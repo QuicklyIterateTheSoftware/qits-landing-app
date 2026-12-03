@@ -580,7 +580,11 @@ describe('WorkItemPage (screenshots)', () => {
       await expect
         .element(element.getByRole('group', { name: 'Status' }))
         .toMatchTextContent('Status Back to verifying Drop');
-      expect(element.getByRole('group').elements()).toHaveLength(1);
+      // Beside it, the Item group: a ticket can be reserved and deleted (qits-3087).
+      await expect
+        .element(element.getByRole('group', { name: 'Item' }))
+        .toMatchTextContent('Item Reserve for a person Delete');
+      expect(element.getByRole('group').elements()).toHaveLength(2);
       await fitWholePage(opened);
       await expect.element(frame).toMatchScreenshot('actions-verified-ticket', { kind: 'DATA' });
     });
@@ -708,6 +712,113 @@ describe('WorkItemPage (screenshots)', () => {
         .toMatchTextContent('Mark refined Drop Block');
       await fitWholePage(opened);
       await expect.element(frame).toMatchScreenshot('actions-reopened-ticket', { kind: 'DATA' });
+    });
+  });
+
+  // qits-3087: the changes ported from qits-projects-frontend's entity page. Each write answers
+  // with what the same state recorded, and the reads after it with that state's recordings.
+  describe('the item’s own changes', () => {
+    /** Answers the item's and the project's work's reads after a write, from `state`. */
+    async function reread(state: string, ref: string, projectId: string) {
+      await settle();
+      TestBed.tick();
+      await settle();
+      for (const read of http.match(`/projects/api/work/${ref}`)) {
+        read.flush(await goldenMaster(state, 'getWork'));
+      }
+      for (const read of http.match(`/projects/api/projects/${projectId}/work`)) {
+        read.flush(await goldenMaster(state, 'listProjectWork'));
+      }
+      await answered();
+    }
+
+    it('block-work-item: Block asks what is in the way', async () => {
+      const { element, frame, opened } = await render(REPORTED, TICKET, true);
+      const ref = (await goldenMaster(REPORTED, 'getWork')).qualifiedId;
+      await userEvent.click(element.getByRole('button', { name: 'Block', exact: true }));
+      const reason = 'Waiting for the database team to confirm the new limit.';
+      await userEvent.fill(element.getByRole('textbox', { name: 'Reason' }), reason);
+      await commands.parkPointer();
+      await fitWholePage(opened);
+      await expect.element(frame).toMatchScreenshot('block-form', { kind: 'DATA' });
+      const blocked = await press(element, 'Confirm block', `/projects/api/work/${ref}/blocked`);
+      expect(blocked.request.body).toEqual({ blocked: true, reason });
+      blocked.flush(await goldenMaster(REPORTED, 'setWorkBlocked'));
+      await reread(REPORTED, ref, opened.project.id);
+      expect(element.element().querySelector('app-work-block')).toBeNull();
+    });
+
+    it('edit-work-item: Edit sends only what changed', async () => {
+      const { element, frame, opened } = await render(REPORTED, TICKET, true);
+      const ref = (await goldenMaster(REPORTED, 'getWork')).qualifiedId;
+      await userEvent.click(element.getByRole('button', { name: 'Edit', exact: true }));
+      const title = 'Database refuses connections during deploys';
+      await userEvent.fill(element.getByRole('textbox', { name: 'Title', exact: true }), title);
+      await commands.parkPointer();
+      await fitWholePage(opened);
+      await expect.element(frame).toMatchScreenshot('edit-form', { kind: 'DATA' });
+      const edited = await press(element, 'Save', `/projects/api/work/${ref}`);
+      expect(edited.request.body).toEqual({ title });
+      edited.flush(await goldenMaster(REPORTED, 'patchWork'));
+      await reread(REPORTED, ref, opened.project.id);
+      expect(element.element().querySelector('app-work-edit')).toBeNull();
+    });
+
+    it('reshape-work-item: Check says what the reshape loses', async () => {
+      const { element, frame, opened } = await render(REPORTED, TICKET, true);
+      const ref = (await goldenMaster(REPORTED, 'getWork')).qualifiedId;
+      await userEvent.click(element.getByRole('button', { name: 'Reshape', exact: true }));
+      const read = await press(element, 'Check', `/projects/api/work/${ref}`);
+      read.flush(await goldenMaster(REPORTED, 'getWork'));
+      await answered();
+      await expect
+        .element(element.getByRole('group', { name: `Reshape ${ref}` }))
+        .toMatchTextContent(/It loses nothing\./);
+      await fitWholePage(opened);
+      await expect.element(frame).toMatchScreenshot('reshape-checked', { kind: 'DATA' });
+      await userEvent.click(element.getByRole('button', { name: 'Cancel', exact: true }));
+    });
+
+    it('delete-work-item: Delete asks twice', async () => {
+      const { element, frame, opened } = await render(REPORTED, TICKET, true);
+      const ref = (await goldenMaster(REPORTED, 'getWork')).qualifiedId;
+      await userEvent.click(element.getByRole('button', { name: 'Delete', exact: true }));
+      await commands.parkPointer();
+      await expect
+        .element(element.getByRole('group', { name: 'Item' }))
+        .toMatchTextContent(/Confirm delete\?/);
+      await fitWholePage(opened);
+      await expect.element(frame).toMatchScreenshot('delete-confirm', { kind: 'DATA' });
+      const deleted = await press(element, 'Confirm delete?', `/projects/api/work/${ref}`);
+      expect(deleted.request.method).toBe('DELETE');
+      deleted.flush(await goldenMaster(REPORTED, 'deleteWork'));
+      await reread(REPORTED, ref, opened.project.id);
+    });
+
+    it('edit-dossier-page: a ticket’s dossier can be edited', async () => {
+      const state = 'a bug ticket in detail';
+      const { element, frame, opened } = await render(
+        state,
+        'Invoice totals are off by one cent',
+        true,
+      );
+      const ref = (await goldenMaster(state, 'getWork')).qualifiedId;
+      const dossier = element.getByRole('region', { name: 'Dossier' });
+      await userEvent.click(dossier.getByRole('button', { name: 'Edit', exact: true }).first());
+      await commands.parkPointer();
+      await fitWholePage(opened);
+      await expect.element(frame).toMatchScreenshot('dossier-editing', { kind: 'DATA' });
+      const body =
+        '1. Create an invoice with three lines of 0.335 EUR each.\n2. Read its total: 1.02 EUR.';
+      await userEvent.fill(dossier.getByRole('textbox', { name: 'Page body', exact: true }), body);
+      const saved = await press(element, 'Save', `/projects/api/work/${ref}/dossier/reproduction`);
+      expect(saved.request.body).toEqual({ body, version: 0 });
+      saved.flush(await goldenMaster(state, 'putWorkDossierPage'));
+      await answered();
+      http
+        .expectOne(`/projects/api/work/${ref}/dossier`)
+        .flush(await goldenMaster(state, 'listWorkDossier'));
+      await answered();
     });
   });
 

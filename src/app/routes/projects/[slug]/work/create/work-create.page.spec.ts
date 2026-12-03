@@ -118,6 +118,7 @@ describe('WorkCreatePage', () => {
     expect(field<HTMLSelectElement>('Kind').value).toBe('IMPROVEMENT');
     type('Title', 'Export fails for an empty quarter');
     type('Impetus', 'The CSV export answers 500.');
+    type('Assignee', ' dana.weber ');
     button('Create').click();
     await settle();
     const create = http.expectOne('/projects/api/work');
@@ -127,6 +128,7 @@ describe('WorkCreatePage', () => {
       title: 'Export fails for an empty quarter',
       ticketType: 'IMPROVEMENT',
       impetus: 'The CSV export answers 500.',
+      assignee: 'dana.weber',
     });
     // An error answer is a status and anything.
     create.flush({ message: 'title is taken' }, { status: 409, statusText: 'Conflict' });

@@ -1,6 +1,13 @@
 import { goldenMaster } from '../../../testing/golden-masters';
 import type { ArchetypeEntry, LegalMove } from './archetypes.consumes';
-import { allClosed, lookOf, workActions, type WorkActionGroupId } from './work-actions';
+import {
+  allClosed,
+  itemActions,
+  lookOf,
+  workActions,
+  type ItemState,
+  type WorkActionGroupId,
+} from './work-actions';
 
 /** qits-projects' recorded registry ("the archetype registry"), by archetype. */
 const registry: Record<string, ArchetypeEntry> = Object.fromEntries(
@@ -200,5 +207,49 @@ describe('workActions', () => {
     expect(groups.map((g) => [g.id, g.actions.map((a) => lookOf(a).label)])).toEqual([
       ['plan', PLAN],
     ]);
+  });
+
+  it('offers Unblock in place of Block while the item is blocked, at any status', () => {
+    expect(shown('TICKET', 'READY_FOR_DEV').status).toContain('Block');
+    const blocked = (status: string) =>
+      workActions(registry['TICKET'], 'TICKET', status, undefined, true)
+        .flatMap((g) => g.actions)
+        .map((a) => lookOf(a).label);
+    expect(blocked('READY_FOR_DEV')).toContain('Unblock');
+    expect(blocked('READY_FOR_DEV')).not.toContain('Block');
+    expect(blocked('VERIFIED')).toContain('Unblock');
+  });
+
+  describe('the item group (qits-3087)', () => {
+    const labels = (archetype: string, status: string, state?: ItemState) =>
+      itemActions(registry[archetype], archetype, status, state)?.actions.map(
+        (a) => lookOf(a).label,
+      );
+
+    it('reserves an open epic or ticket once its own read says whether it is reserved', () => {
+      expect(labels('TICKET', 'READY_FOR_DEV', { reserved: false })).toEqual([
+        'Reserve for a person',
+        'Delete',
+      ]);
+      expect(labels('EPIC', 'REPORTED', { reserved: true })).toEqual(['Unreserve']);
+      expect(labels('EPIC', 'REPORTED')).toBeUndefined();
+      expect(labels('TICKET', 'DONE', { reserved: false })).toEqual(['Delete']);
+      expect(labels('FEATURE', 'REFINED', { reserved: false })).toBeUndefined();
+    });
+
+    it('supersedes an open epic past REPORTED, asking twice', () => {
+      expect(labels('EPIC', 'REFINED', { reserved: false })).toEqual([
+        'Reserve for a person',
+        'Supersede',
+      ]);
+      expect(labels('EPIC', 'IMPLEMENTING', { confirming: 'supersede' })).toEqual([
+        'Confirm supersede?',
+      ]);
+      expect(labels('EPIC', 'DROPPED')).toBeUndefined();
+    });
+
+    it('deletes a ticket, asking twice', () => {
+      expect(labels('TICKET', 'REPORTED', { confirming: 'delete' })).toEqual(['Confirm delete?']);
+    });
   });
 });

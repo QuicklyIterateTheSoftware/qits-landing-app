@@ -258,6 +258,7 @@ describe('WorkItemPage', () => {
       { title: 'Agent', actions: ['Dispatch', 'Refine'] },
       { title: 'Status', actions: ['Mark refined', 'Drop', 'Block'] },
       { title: 'Plan', actions: ['Edit', 'Reshape', 'Refinement room'] },
+      { title: 'Item', actions: ['Delete'] },
     ]);
   });
 
@@ -452,6 +453,7 @@ describe('WorkItemPage', () => {
       ['Dispatch'],
       ['Mark ready for dev', 'Back to reported', 'Drop', 'Block'],
       ['Edit', 'Reshape'],
+      ['Delete'],
     ]);
   });
 
@@ -490,13 +492,225 @@ describe('WorkItemPage', () => {
     await settle();
   });
 
-  it('sends nothing for the actions not built yet', async () => {
+  it('sends nothing until a form is confirmed, nor for the Refinement room', async () => {
     const { press } = await shown('Reported epic');
     for (const label of ['Block', 'Edit', 'Reshape', 'Refinement room']) {
       press(label);
     }
     await settle();
     http.expectNone(() => true);
+  });
+
+  // qits-3087: the actions ported from qits-projects-frontend's entity page.
+  describe('the item’s own changes', () => {
+    const project = () => goldenMaster('a project exists', 'listProjects').entries[0].project;
+
+    /** The page of `state`'s one recorded ticket, its own reads answered. */
+    const ticket = (
+      state: string,
+      title = 'Database runs out of connection slots during deploys',
+    ) => shown(title, state, true);
+
+    /** Re-renders, after a write's answer. */
+    async function rendered(harness: { fixture: { detectChanges(): void } }) {
+      await settle();
+      TestBed.tick();
+      await settle();
+      harness.fixture.detectChanges();
+    }
+
+    /** Types `text` into the field labelled `label`. */
+    function type(element: HTMLElement, label: string, text: string) {
+      const box = element.querySelector<HTMLInputElement>(`[aria-label="${label}"]`)!;
+      box.value = text;
+      box.dispatchEvent(new Event('input'));
+    }
+
+    /** Answers the item's and the project's work's reads again, as `state` recorded them. */
+    async function reread(state: string, ref: string, work?: unknown) {
+      await settle();
+      TestBed.tick();
+      await settle();
+      for (const read of http.match(`/projects/api/work/${ref}`)) {
+        read.flush(goldenMaster(state, 'getWork'));
+      }
+      for (const read of http.match(`/projects/api/projects/${project().id}/work`)) {
+        read.flush(work ?? goldenMaster(state, 'listProjectWork'));
+      }
+      await settle();
+    }
+
+    it('blocks a ticket with what is in the way, then reads it again', async () => {
+      const state = 'a reported ticket';
+      const { harness, element, entity, press } = await ticket(state);
+      press('Block');
+      await rendered(harness);
+      const confirm = () =>
+        [...element.querySelectorAll('button')].find(
+          (b) => b.textContent?.trim() === 'Confirm block',
+        )!;
+      expect(confirm().disabled).toBe(true);
+      const reason = 'Waiting for the database team to confirm the new limit.';
+      type(element, 'Reason', reason);
+      await rendered(harness);
+      press('Confirm block');
+      await settle();
+      const call = http.expectOne(`/projects/api/work/${entity.qualifiedId}/blocked`);
+      expect(call.request.body).toEqual({ blocked: true, reason });
+      call.flush(goldenMaster(state, 'setWorkBlocked'));
+      await reread(state, entity.qualifiedId);
+      await rendered(harness);
+      expect(element.querySelector('app-work-block')).toBeNull();
+    });
+
+    it('offers Unblock on a blocked ticket, with an optional note', async () => {
+      const state = 'a bug ticket in detail';
+      const { harness, element, entity, groups, press } = await ticket(
+        state,
+        'Invoice totals are off by one cent',
+      );
+      expect(groups().flatMap((g) => g.actions)).toContain('Unblock');
+      press('Unblock');
+      await rendered(harness);
+      press('Confirm unblock');
+      await settle();
+      const call = http.expectOne(`/projects/api/work/${entity.qualifiedId}/blocked`);
+      expect(call.request.body).toEqual({ blocked: false });
+      call.flush({ message: 'not blocked' }, { status: 409, statusText: 'Conflict' });
+      await rendered(harness);
+      expect(element.querySelector('app-work-block [role=alert]')?.textContent).toContain(
+        'Could not unblock it — not blocked',
+      );
+    });
+
+    it('edits a ticket, sending only what changed', async () => {
+      const state = 'a reported ticket';
+      const { harness, element, entity, press } = await ticket(state);
+      press('Edit');
+      await rendered(harness);
+      expect(element.querySelector<HTMLInputElement>('[aria-label=Title]')?.value).toBe(
+        entity.title,
+      );
+      type(element, 'Title', 'Database refuses connections during deploys');
+      type(element, 'Assignee', ' dana.weber ');
+      await rendered(harness);
+      press('Save');
+      await settle();
+      const call = http.expectOne(`/projects/api/work/${entity.qualifiedId}`);
+      expect(call.request.method).toBe('PATCH');
+      expect(call.request.body).toEqual({
+        title: 'Database refuses connections during deploys',
+        assignee: 'dana.weber',
+      });
+      call.flush(goldenMaster(state, 'patchWork'));
+      await reread(state, entity.qualifiedId);
+      await rendered(harness);
+      expect(element.querySelector('app-work-edit')).toBeNull();
+    });
+
+    it('reshapes a ticket: reads it whole, says what it loses, then restates it', async () => {
+      const state = 'a reported ticket';
+      const { harness, element, entity, press } = await ticket(state);
+      press('Reshape');
+      await rendered(harness);
+      press('Check');
+      await settle();
+      const read = http.expectOne(`/projects/api/work/${entity.qualifiedId}`);
+      expect(read.request.method).toBe('GET');
+      const recorded = goldenMaster(state, 'getWork');
+      read.flush(recorded);
+      await rendered(harness);
+      expect(element.querySelector('[data-reshape-loses]')?.textContent?.trim()).toBe(
+        'It loses nothing.',
+      );
+      press('Confirm reshape');
+      await settle();
+      const put = http.expectOne(
+        (r) => r.method === 'PUT' && r.url === `/projects/api/work/${entity.qualifiedId}`,
+      );
+      expect(put.request.body).toEqual({
+        archetype: 'TICKET',
+        title: recorded.title,
+        description: recorded.description,
+        status: 'REPORTED',
+        ticketType: recorded.ticketType,
+        impetus: recorded.impetus,
+        acceptanceCriteria: recorded.acceptanceCriteria,
+      });
+      put.flush(goldenMaster(state, 'putWork'));
+      await reread(state, entity.qualifiedId);
+      await rendered(harness);
+      expect(element.querySelector('app-work-reshape')).toBeNull();
+    });
+
+    it('reserves a ticket for a person, then reads it again', async () => {
+      const state = 'a ready for dev ticket';
+      const { harness, entity, press } = await ticket(state);
+      press('Reserve for a person');
+      await settle();
+      const call = http.expectOne(`/projects/api/work/${entity.qualifiedId}`);
+      expect(call.request.method).toBe('PATCH');
+      expect(call.request.body).toEqual({ tags: ['RESERVED_FOR_HUMAN'] });
+      call.flush(goldenMaster(state, 'patchWork'));
+      await settle();
+      TestBed.tick();
+      await settle();
+      // Read again: the item is reserved now (derived: the recording's tags as the patch set them).
+      http
+        .expectOne(`/projects/api/work/${entity.qualifiedId}`)
+        .flush({ ...(goldenMaster(state, 'getWork') as object), tags: ['RESERVED_FOR_HUMAN'] });
+      await rendered(harness);
+      expect(harness.routeNativeElement?.textContent).toContain('Reserved for a person');
+      expect(
+        [...harness.routeNativeElement!.querySelectorAll('button')].map((b) =>
+          b.textContent?.trim(),
+        ),
+      ).toContain('Unreserve');
+    });
+
+    it('deletes a ticket after a second press, and then says it is gone', async () => {
+      const state = 'a reported ticket';
+      const { harness, element, entity, press } = await ticket(state);
+      press('Delete');
+      await rendered(harness);
+      http.expectNone((r) => r.method === 'DELETE');
+      press('Confirm delete?');
+      await settle();
+      const call = http.expectOne(`/projects/api/work/${entity.qualifiedId}`);
+      expect(call.request.method).toBe('DELETE');
+      call.flush(goldenMaster(state, 'deleteWork'));
+      // Read again: the work without the ticket (derived from the recording).
+      await reread(state, entity.qualifiedId, {
+        ...(goldenMaster(state, 'listProjectWork') as object),
+        entities: [],
+      });
+      await rendered(harness);
+      expect(element.textContent).toContain(`This project has no work item ${entity.qualifiedId}.`);
+    });
+
+    it('supersedes an epic after a second press, and says so', async () => {
+      const { harness, element, entity, groups, press } = await shown('Implementing epic');
+      expect(groups().find((g) => g.title === 'Item')?.actions).toEqual(['Supersede']);
+      press('Supersede');
+      await rendered(harness);
+      press('Confirm supersede?');
+      await settle();
+      const call = http.expectOne(`/projects/api/work/${entity.qualifiedId}/status`);
+      expect(call.request.body).toEqual({ target: 'SUPERSEDED' });
+      // No recording holds a supersede: the answer is derived, the epic dropped with a successor.
+      call.flush({ status: 'DROPPED', supersededBy: '00000000-0000-4000-8000-0000000000ff' });
+      await settle();
+      TestBed.tick();
+      await settle();
+      for (const read of http.match(`/projects/api/work/${entity.qualifiedId}`)) {
+        read.flush(null, { status: 404, statusText: 'Not Found' });
+      }
+      for (const read of http.match(`/projects/api/projects/${project().id}/work`)) {
+        read.flush(goldenMaster(WORK, 'listProjectWork'));
+      }
+      await rendered(harness);
+      expect(element.querySelector('[data-superseded]')?.textContent).toContain('Superseded');
+    });
   });
 
   describe('after EntityTransitioned', () => {
