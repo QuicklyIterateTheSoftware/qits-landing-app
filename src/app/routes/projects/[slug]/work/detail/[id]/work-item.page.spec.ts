@@ -1,7 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { QITS_DOMAIN_EVENTS } from '@qits/angular';
 import { client as projectsClient } from '../../../../../../api/projects/client.gen';
@@ -70,7 +70,11 @@ describe('WorkItemPage', () => {
     sources = [];
     TestBed.configureTestingModule({
       providers: [
-        provideRouter([{ path: 'projects/:slug/work/detail/:id', component: WorkItemPage }]),
+        provideRouter([
+          { path: 'projects/:slug/work/detail/:id', component: WorkItemPage },
+          // Where the Refinement room action leads (qits-3086): the room page, not this spec's.
+          { path: 'projects/:slug/work/detail/:id/refinement', children: [] },
+        ]),
         provideHttpClient(),
         provideHttpClientTesting(),
         provideHeyApiClient(projectsClient),
@@ -492,12 +496,26 @@ describe('WorkItemPage', () => {
     await settle();
   });
 
-  it('sends nothing until a form is confirmed, nor for the Refinement room', async () => {
+  it('sends nothing until a form is confirmed', async () => {
     const { press } = await shown('Reported epic');
-    for (const label of ['Block', 'Edit', 'Reshape', 'Refinement room']) {
+    for (const label of ['Block', 'Edit', 'Reshape']) {
       press(label);
     }
     await settle();
+    http.expectNone(() => true);
+  });
+
+  it('Refinement room opens the item’s room page, sending nothing (qits-3086)', async () => {
+    const { press, entity, element } = await shown('Reported epic');
+    const button = [...element.querySelectorAll('button')].find(
+      (b) => b.textContent?.trim() === 'Refinement room',
+    );
+    expect(button?.getAttribute('data-qits-outcome')).toBe('open-refinement-room:room');
+    press('Refinement room');
+    await settle();
+    expect(TestBed.inject(Router).url).toBe(
+      `/projects/${goldenMaster('a project exists', 'listProjects').entries[0].project.slug}/work/detail/${entity.qualifiedId}/refinement`,
+    );
     http.expectNone(() => true);
   });
 

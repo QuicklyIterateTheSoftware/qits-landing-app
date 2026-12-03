@@ -1,0 +1,534 @@
+import { isPlatformBrowser } from '@angular/common';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  effect,
+  inject,
+  PLATFORM_ID,
+  signal,
+  untracked,
+} from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute } from '@angular/router';
+import { map } from 'rxjs';
+import {
+  exit,
+  outcomes,
+  QitsEntity,
+  QitsEntityList,
+  QitsExit,
+  QitsField,
+  qitsMutation,
+  qitsResource,
+  type QitsDomainEvent,
+} from '@qits/angular';
+import { payloadIds } from '$core/events/refresh-on';
+import { PlatformOrigins } from '$core/platform/platform-origins';
+import { SelectedProject } from '$core/projects/selected-project';
+import type { PeerRoom } from '$core/refinement/refinement.consumes';
+import {
+  ENSURE_REFINEMENT,
+  PROJECT_REFINEMENTS,
+  REFINEMENT_ATTACHMENTS,
+  START_WORK_REFINEMENT,
+  WORK_REFINEMENT,
+} from '$core/refinement/refinement.operations';
+import {
+  activityLabel,
+  dossierEditable,
+  ROOM_TABS,
+  roomTab,
+  wantsSession,
+} from '$core/refinement/refinement-room';
+import { loadState } from '$core/resources/load-state';
+import { Archetypes } from '$core/work/archetypes';
+import type { WorkStatus } from '$core/work/moves';
+import { SelectedWork, WORK_EVENTS } from '$core/work/selected-work';
+import { lookOf, workActions } from '$core/work/work-actions';
+import type { WorkEntry } from '$core/work/work.consumes';
+import { figuresOf } from '$core/work/work-detail';
+import { WORK_DETAIL, WORK_DOSSIER, WORK_DOSSIER_ASSETS } from '$core/work/work-detail.operations';
+import { WorkMoves } from '$core/work/work-moves';
+import { workWriteRunRefusal } from '$core/work/work-writes';
+import type { Action, ActionGroup } from '$ui/components/action-button/action';
+import { ActionButton } from '$ui/components/action-button/action-button';
+import { Markdown } from '$ui/components/markdown/markdown';
+import { Spinner } from '$ui/components/spinner/spinner';
+import { PageLayoutComponent } from '$layout/page-layout/page-layout';
+import { RoomChat } from '$patterns/refinement/room-chat/room-chat';
+import { RoomDesigns } from '$patterns/refinement/room-designs/room-designs';
+import { RoomSession } from '$patterns/refinement/room-session/room-session';
+import { RoomSketch } from '$patterns/refinement/room-sketch/room-sketch';
+import { WorkDossier } from '$patterns/work/detail/work-dossier/work-dossier';
+import { WorkDrop } from '$patterns/work/detail/work-drop/work-drop';
+
+/**
+ * A work item's refinement room (qits-3086, ported from qits-projects-frontend's room at
+ * `:project/work/:number/refinement`), at `/projects/<slug>/work/detail/<qualified id>/refinement`.
+ * The address names the item, never the room: the room is looked up by it (`WORK_REFINEMENT`), so
+ * an address outlives a room discarded and opened again. A room is a session of the project's
+ * front desk (epic qits-770), addressed by its row id.
+ *
+ * - With no room, the page offers **Start refining** (`START_WORK_REFINEMENT`, find-or-create), and
+ *   says the service's reason when it refuses (an item past REPORTED, the project's room cap).
+ * - With a room, entering asks for its session once (`ENSURE_REFINEMENT`) when it is neither running
+ *   nor on its way, as the old room did; a refusal is said above the tabs.
+ * - The tabs ride in `?tab=` (`ROOM_TABS`; an unknown or missing tab is the first), each an exit to
+ *   this page (`switch-refinement-tab`):
+ *   - **Item**: the item's facts, a ticket's impetus and the description (`WORK_DETAIL`), its Status
+ *     moves (`WorkMoves`, as on its page; Drop opens `app-work-drop`), after which the page opens
+ *     the item (`leave-refinement-room` `item`), and the project's rooms with their agents'
+ *     activity (`PROJECT_REFINEMENTS`, this one marked), each opening that room's Chat
+ *     (`open-refinement-peer`; by the item's qualified id from the project's work, else by its
+ *     entity id, which the room door takes too).
+ *   - **Session**: `app-room-session` (state, Start, Stop, Discard, the live terminal).
+ *   - **Chat**: `app-room-chat` (the conversation, the prompt draft, the images).
+ *   - **Dossier**: `app-work-dossier` over the item's pages (`WORK_DOSSIER`, an epic's figures
+ *     `WORK_DOSSIER_ASSETS`), editable for a ticket, and for an epic while REPORTED.
+ *   - **Sketch**: `app-room-sketch`. **Designs**: `app-room-designs`.
+ * - The room's images (`REFINEMENT_ATTACHMENTS`) are read here, once, for Chat and Sketch.
+ * - A discard leaves the item's page offering Start refining again.
+ *
+ * Staleness (qits-1270): `EntityTransitioned` naming this item (`entities[].entityId`) → the item's
+ * read and the room (a move can end it); the project's work follows its own events
+ * (`SelectedWork.followTransitions`). qits-projects announces no qits-events event for a room: its
+ * session coming up or ending, its draft, images and designs are hinted only on the room's own
+ * stream (`/refinements/{id}/events`), which the one-stream rule leaves unread. So the page reads
+ * again after each of its own writes, and the Session tab's Read again reads the room; the peers are
+ * read when the page opens. Not ported: the old room's Starting tab (a legacy container room's
+ * process log; a session room has none), its Files, Web view and Agents' plugin and session-tree
+ * parts (each a call to the desk daemon, which this app has no client for), and the old
+ * `:project/epics/:epicSlug/refining` address (this app routes work by qualified id only).
+ */
+@Component({
+  selector: 'app-refinement-room-page',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    ActionButton,
+    Markdown,
+    PageLayoutComponent,
+    QitsEntity,
+    QitsEntityList,
+    QitsExit,
+    QitsField,
+    RoomChat,
+    RoomDesigns,
+    RoomSession,
+    RoomSketch,
+    Spinner,
+    WorkDossier,
+    WorkDrop,
+  ],
+  host: { class: 'block' },
+  template: `
+    <div class="mx-auto max-w-[72rem] px-6 pt-8 pb-12">
+      <app-page-layout [title]="title()" [actions]="actions()">
+        <p class="m-0 mb-4 flex flex-wrap items-center gap-2 text-sm text-fg-soft">
+          <a
+            class="font-mono text-xs font-semibold text-accent no-underline hover:underline"
+            [qitsExit]="leaving.item"
+            [exitParams]="{ slug: slug(), id: id() }"
+            >{{ id() }}</a
+          >
+          <span>· Refinement room</span>
+          @if (entry(); as entry) {
+            <span data-qits-derived="archetype status">{{ facts() }}</span>
+          }
+        </p>
+        @if (dropping(); as entry) {
+          <app-work-drop
+            class="mb-6"
+            [projectId]="projectId()"
+            [entry]="entry"
+            (dropped)="moved()"
+            (cancelled)="dropping.set(null)"
+          />
+        }
+        @if (moveRefusal(); as refusal) {
+          <p class="m-0 mb-4 text-sm text-danger" role="alert">{{ refusal }}</p>
+        }
+        <ui-spinner [state]="roomState()" class="min-h-48">
+          @if (room(); as room) {
+            @if (ensureRefusal(); as refusal) {
+              <p class="m-0 mb-4 text-sm text-danger" role="alert">
+                The session could not be started on entry — {{ refusal }}
+              </p>
+            }
+            <nav aria-label="Refinement room">
+              <ul class="m-0 flex list-none gap-1 overflow-x-auto border-b border-line p-0">
+                @for (each of tabs; track each.slug) {
+                  <li class="shrink-0">
+                    <a
+                      class="-mb-px flex items-center border-b-2 border-transparent px-3 py-2 text-sm text-fg-soft no-underline hover:text-fg aria-[current=page]:border-fg aria-[current=page]:font-semibold aria-[current=page]:text-fg"
+                      [qitsExit]="switching.open"
+                      [exitParams]="{ slug: slug(), id: id() }"
+                      [exitQueryParams]="{ tab: each.slug === 'item' ? null : each.slug }"
+                      [exitCurrent]="tab() === each.slug ? 'page' : null"
+                      >{{ each.label }}</a
+                    >
+                  </li>
+                }
+              </ul>
+            </nav>
+            <div class="pt-4">
+              @switch (tab()) {
+                @case ('item') {
+                  <div class="flex flex-col gap-6">
+                    @if (detail(); as detail) {
+                      @if (detail.impetus) {
+                        <p
+                          class="m-0 text-sm text-fg"
+                          [qitsEntity]="detail"
+                          entityKey="id"
+                          [entitySource]="item"
+                        >
+                          <span class="font-semibold">Impetus: </span>
+                          <span [fieldOf]="detail" qitsField="impetus">{{ detail.impetus }}</span>
+                        </p>
+                      }
+                      <ui-markdown
+                        class="max-w-[48rem]"
+                        [qitsEntity]="detail"
+                        entityKey="id"
+                        [entitySource]="item"
+                        [fieldOf]="detail"
+                        qitsField="description"
+                        [text]="detail.description ?? ''"
+                        [workProject]="slug()"
+                      />
+                    } @else {
+                      <ui-spinner [state]="itemState()" class="min-h-16" />
+                    }
+                    <section class="flex flex-col gap-2" aria-label="Rooms">
+                      <h2 class="m-0 text-base font-semibold text-fg">Rooms in this project</h2>
+                      <ul class="m-0 flex list-none flex-col gap-1 p-0" [qitsEntityList]="peers">
+                        @for (peer of rooms(); track peer.id) {
+                          <li class="text-sm" [qitsEntity]="peer" entityKey="id">
+                            <a
+                              class="font-mono text-xs font-semibold text-accent no-underline hover:underline"
+                              [qitsExit]="peering.room"
+                              [exitParams]="{ slug: slug(), id: peerItem(peer) }"
+                              [exitQueryParams]="{ tab: 'chat' }"
+                              [exitCurrent]="peer.id === room.id ? 'page' : null"
+                              [fieldOf]="peer"
+                              [qitsField]="{ derived: ['entityId'] }"
+                              >{{ peerItem(peer) }}</a
+                            >
+                            @if (peer.id === room.id) {
+                              <span class="ml-1 text-fg-muted">(this room)</span>
+                            }
+                            <span
+                              class="ml-2 text-fg-soft"
+                              [fieldOf]="peer"
+                              [qitsField]="{ derived: ['agentActivity'] }"
+                              >{{ peerActivity(peer) }}</span
+                            >
+                          </li>
+                        }
+                      </ul>
+                    </section>
+                  </div>
+                }
+                @case ('session') {
+                  <app-room-session
+                    [room]="room"
+                    (changed)="roomRead.reload()"
+                    (refresh)="roomRead.reload()"
+                    (discarded)="discarded()"
+                  />
+                }
+                @case ('chat') {
+                  <app-room-chat [room]="room" [images]="images" />
+                }
+                @case ('dossier') {
+                  <app-work-dossier
+                    [pages]="pages"
+                    [figures]="figures()"
+                    [editFor]="dossierEditFor()"
+                  />
+                }
+                @case ('sketch') {
+                  <app-room-sketch [roomId]="room.id ?? 0" [images]="images" />
+                }
+                @case ('designs') {
+                  <app-room-designs [roomId]="room.id ?? 0" />
+                }
+              }
+            </div>
+          } @else {
+            <section class="flex flex-col items-start gap-3" aria-label="Start refining">
+              <h2 class="m-0 text-base font-semibold text-fg">No refinement room is open</h2>
+              <p class="m-0 max-w-[48rem] text-sm text-fg-soft">
+                Refining happens in a room, a session of the project’s front desk. There is none
+                right now: nobody opened one, or the last one was discarded. The service opens a
+                room only while the item is in the first status of its walk.
+              </p>
+              <ui-action-button [action]="startAction()" />
+              @if (startRefusal(); as refusal) {
+                <p class="m-0 text-sm text-danger" role="alert">
+                  That did not work — {{ refusal }}
+                </p>
+              }
+            </section>
+          }
+        </ui-spinner>
+      </app-page-layout>
+    </div>
+  `,
+})
+export class RefinementRoomPage {
+  private readonly selected = inject(SelectedProject);
+  protected readonly work = inject(SelectedWork);
+  private readonly archetypes = inject(Archetypes);
+  private readonly workMoves = inject(WorkMoves);
+  private readonly origins = inject(PlatformOrigins);
+  private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
+  private readonly route = inject(ActivatedRoute);
+  private readonly starting = qitsMutation(START_WORK_REFINEMENT);
+  private readonly ensuring = qitsMutation(ENSURE_REFINEMENT);
+
+  protected readonly tabs = ROOM_TABS;
+
+  protected readonly switching = outcomes('switch-refinement-tab', {
+    open: exit('projects/:slug/work/detail/:id/refinement'),
+  });
+  protected readonly leaving = outcomes('leave-refinement-room', {
+    item: exit('projects/:slug/work/detail/:id'),
+  });
+  protected readonly peering = outcomes('open-refinement-peer', {
+    room: exit('projects/:slug/work/detail/:id/refinement'),
+  });
+
+  /** The qualified id in the URL. */
+  protected readonly id = toSignal(
+    this.route.paramMap.pipe(map((params) => params.get('id') ?? '')),
+    { initialValue: '' },
+  );
+  /** The tab `?tab=` names. */
+  protected readonly tab = toSignal(
+    this.route.queryParamMap.pipe(map((params) => roomTab(params.get('tab')))),
+    { initialValue: roomTab(null) },
+  );
+
+  protected readonly slug = computed(() => this.selected.slug() ?? '');
+  protected readonly projectId = computed(() => this.selected.project()?.id ?? '');
+
+  /** The item, once the project's work is loaded; the URL names it by qualified id or entity id. */
+  protected readonly entry = computed(
+    () => this.work.entryOf(this.id()) ?? this.work.entries().find((e) => e.id === this.id()),
+  );
+  private readonly entryId = computed(() => this.entry()?.id);
+
+  protected readonly title = computed(() => this.entry()?.title ?? this.id());
+  protected readonly facts = computed(() => {
+    const entry = this.entry();
+    if (!entry) return '';
+    const status = entry.status ? ` · ${entry.status.toLowerCase()}` : '';
+    return `· ${(entry.archetype ?? '').toLowerCase()}${status}`;
+  });
+
+  /** `EntityTransitioned` naming this item. */
+  private readonly itemEvents = {
+    names: WORK_EVENTS,
+    when: (event: QitsDomainEvent) => {
+      const id = this.entryId();
+      return !!id && payloadIds(event).workIds.includes(id);
+    },
+  };
+
+  /** The URL's qualified id as the item's reads take it; in the browser only. */
+  private readonly ref = computed(() => {
+    const qualifiedId = this.browser ? this.id() : '';
+    return qualifiedId ? { path: { qualifiedId } } : undefined;
+  });
+
+  /** The item's room, or none. */
+  protected readonly roomRead = qitsResource(WORK_REFINEMENT, () => this.ref(), {
+    refreshOn: this.itemEvents,
+  });
+  protected readonly roomState = computed(() => loadState(this.roomRead));
+  protected readonly room = computed(() =>
+    this.roomRead.hasValue() ? (this.roomRead.value()?.refinement ?? null) : null,
+  );
+  private readonly roomId = computed(() => this.room()?.id);
+
+  /** The item itself: its description and impetus. */
+  protected readonly item = qitsResource(WORK_DETAIL, () => this.ref(), {
+    refreshOn: this.itemEvents,
+  });
+  protected readonly itemState = computed(() => loadState(this.item));
+  protected readonly detail = computed(() =>
+    this.item.hasValue() ? this.item.value() : undefined,
+  );
+
+  /** The project's rooms, while this one is open. */
+  protected readonly peers = qitsResource(PROJECT_REFINEMENTS, () => {
+    const projectId = this.projectId();
+    return this.browser && projectId && this.roomId() != null ? { path: { projectId } } : undefined;
+  });
+  protected readonly rooms = computed(
+    () => (this.peers.hasValue() ? this.peers.value()?.refinements : undefined) ?? [],
+  );
+
+  /** The room's images, for Chat and Sketch. */
+  protected readonly images = qitsResource(REFINEMENT_ATTACHMENTS, () => {
+    const id = this.roomId();
+    return this.browser && id != null ? { path: { id } } : undefined;
+  });
+
+  /** The item's dossier pages (an epic's or a ticket's). */
+  protected readonly pages = qitsResource(
+    WORK_DOSSIER,
+    () => {
+      const archetype = this.entry()?.archetype;
+      return archetype === 'EPIC' || archetype === 'TICKET' ? this.ref() : undefined;
+    },
+    { refreshOn: this.itemEvents },
+  );
+  /** An epic's dossier figures. */
+  private readonly assets = qitsResource(WORK_DOSSIER_ASSETS, () =>
+    this.entry()?.archetype === 'EPIC' ? this.ref() : undefined,
+  );
+  protected readonly figures = computed(() =>
+    figuresOf(
+      this.origins.api('projects'),
+      this.id(),
+      (this.assets.hasValue() ? this.assets.value()?.assets : undefined) ?? [],
+    ),
+  );
+  protected readonly dossierEditFor = computed(() => {
+    const entry = this.entry();
+    return entry && dossierEditable(entry.archetype, entry.status) ? this.id() : undefined;
+  });
+
+  protected readonly startRefusal = signal<string | null>(null);
+  protected readonly ensureRefusal = signal<string | null>(null);
+  private readonly opening = signal(false);
+  /** The room the page asked a session for on entry. */
+  private ensuredFor: number | null = null;
+
+  protected readonly startAction = computed((): Action => ({
+    label: this.opening() ? 'Starting…' : 'Start refining',
+    variant: 'success',
+    disabled: this.opening() || !this.browser,
+    details: { items: ['Opens a room for this item: a session of the project’s front desk.'] },
+    callback: () => void this.start(),
+  }));
+
+  /** The item the Drop form is open for. */
+  protected readonly dropping = signal<WorkEntry | null>(null);
+
+  /** Why the last Status move failed. */
+  protected readonly moveRefusal = computed(() => {
+    const id = this.entryId();
+    return id ? (this.workMoves.refusals()[id] ?? null) : null;
+  });
+
+  /** The item's Status moves, from the archetype registry, as on its page. */
+  protected readonly actions = computed((): readonly ActionGroup[] => {
+    const entry = this.entry();
+    if (!entry || !this.room()) return [];
+    const registry = this.archetypes.of(entry.archetype);
+    const status = this.work.graph().statusOf(entry);
+    const children = this.work
+      .graph()
+      .nodeOf(entry)
+      .children.map((child) => child.entry.status);
+    const moves = workActions(registry, entry.archetype, status, children)
+      .find((group) => group.id === 'status')
+      ?.actions.flatMap((action) => (action.kind === 'move' ? [action] : []));
+    if (!moves?.length) return [];
+    return [
+      {
+        title: 'Status',
+        actions: moves.map((action) => ({
+          ...lookOf(action),
+          ...(action.move.kind === 'DROP' ? {} : { outcomes: [this.leaving.item] }),
+          callback: () => void this.move(entry, action.move.to, action.move.kind === 'DROP'),
+        })),
+      },
+    ];
+  });
+
+  constructor() {
+    const destroy = inject(DestroyRef);
+    this.work.followTransitions(destroy);
+    if (!this.browser) return;
+    this.archetypes.want();
+    // Entering the room asks for its session once, unless it runs or is on its way.
+    effect(() => {
+      const room = this.room();
+      if (!room || room.id == null || this.ensuredFor === room.id) return;
+      this.ensuredFor = room.id;
+      if (!wantsSession(room)) return;
+      const id = room.id;
+      untracked(() => void this.ensure(id));
+    });
+  }
+
+  /**
+   * How a room's item is addressed: its qualified id from the project's work, else its entity id
+   * (the room door takes either).
+   */
+  protected peerItem(peer: PeerRoom): string {
+    return (
+      this.work.entries().find((entry) => entry.id === peer.entityId)?.qualifiedId ??
+      peer.entityId ??
+      ''
+    );
+  }
+
+  protected peerActivity(peer: PeerRoom): string {
+    return activityLabel(peer.agentActivity) ?? 'No agent activity reported';
+  }
+
+  /** The room was torn down: the page reads it again, and offers Start refining. */
+  protected discarded(): void {
+    this.ensuredFor = null;
+    this.roomRead.reload();
+  }
+
+  /** A Drop went through: the item has left the room's walk, so its page opens. */
+  protected moved(): void {
+    this.dropping.set(null);
+    void this.leaving.item.go({ slug: this.slug(), id: this.id() });
+  }
+
+  private async move(entry: WorkEntry, to: string | undefined, drop: boolean): Promise<void> {
+    const projectId = this.projectId();
+    if (!projectId || !to) return;
+    if (drop) {
+      this.dropping.set(entry);
+      return;
+    }
+    await this.workMoves.transition(projectId, entry, to as WorkStatus);
+    if (!this.moveRefusal()) this.moved();
+  }
+
+  private async start(): Promise<void> {
+    const qualifiedId = this.id();
+    if (!qualifiedId || this.opening()) return;
+    this.opening.set(true);
+    this.startRefusal.set(null);
+    try {
+      await this.starting.run({ path: { qualifiedId } });
+      this.roomRead.reload();
+    } catch (error) {
+      this.startRefusal.set(workWriteRunRefusal(error));
+    } finally {
+      this.opening.set(false);
+    }
+  }
+
+  private async ensure(id: number): Promise<void> {
+    this.ensureRefusal.set(null);
+    try {
+      await this.ensuring.run({ path: { id } });
+      this.roomRead.reload();
+    } catch (error) {
+      this.ensureRefusal.set(workWriteRunRefusal(error));
+    }
+  }
+}

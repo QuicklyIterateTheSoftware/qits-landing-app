@@ -39,7 +39,8 @@ import { qitsAuthCallbackRoute, qitsSignedInGuard } from '@qits/angular';
  * The work section: `projects/<slug>/work` is `WorkLayout`, a row of tabs over its pages
  * (`refinement`, `schedule`, `in-progress`, `acceptance`, `archive`). An item's page is at
  * `work/detail/<qualified id>`, so an id can never be taken for a tab; it sits outside the layout,
- * with no tabs. `/work` opens `in-progress` by a `redirectTo`, not a page as at the root: the
+ * with no tabs, and its refinement room at `work/detail/<qualified id>/refinement`
+ * (`RefinementRoomPage`, qits-3086), its view in `?tab=`. `/work` opens `in-progress` by a `redirectTo`, not a page as at the root: the
  * redirect happens before the URL is written, so `/work` never enters the history and Back has
  * nothing to bounce on, and the server answers `/work` with a 302 instead of rendering an empty
  * page.
@@ -319,6 +320,14 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./routes/projects/[slug]/work/detail/[id]/work-item.page').then(
             (m) => m.WorkItemPage,
+          ),
+      },
+      {
+        // The item's refinement room (qits-3086): the address names the item, never the room.
+        path: 'projects/:slug/work/detail/:id/refinement',
+        loadComponent: () =>
+          import('./routes/projects/[slug]/work/detail/[id]/refinement/refinement-room.page').then(
+            (m) => m.RefinementRoomPage,
           ),
       },
       {

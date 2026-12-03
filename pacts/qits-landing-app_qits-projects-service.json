@@ -123,6 +123,141 @@
         "references": {
           "qits-call": {
             "app": "qits-projects-service",
+            "operationId": "addRefinementDesign"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "add-refinement-design",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "add-refinement-design: addRefinementDesign",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a ticket with a design",
+          "params": {
+            "designId": "00000000-0000-4000-8000-000000000001",
+            "projectId": "00000000-0000-4000-8000-000000000002",
+            "qualifiedId": "contract-00000001-1",
+            "refinementId": "1",
+            "ticketId": "00000000-0000-4000-8000-000000000003"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "html": "<!doctype html><html><body><p>Export CSV</p></body></html>",
+            "title": "Export dialog"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "path": {
+            "expression": "/projects/api/refinements/${refinementId}/designs",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/projects/api/refinements/1/designs$"
+              }
+            ]
+          }
+        },
+        "method": "POST",
+        "path": "/projects/api/refinements/1/designs"
+      },
+      "response": {
+        "status": 201
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-projects-service",
+            "operationId": "addRefinementPromptAttachment"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "add-refinement-image",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "add-refinement-image: addRefinementPromptAttachment",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a ticket with a design",
+          "params": {
+            "designId": "00000000-0000-4000-8000-000000000001",
+            "projectId": "00000000-0000-4000-8000-000000000002",
+            "qualifiedId": "contract-00000001-1",
+            "refinementId": "1",
+            "ticketId": "00000000-0000-4000-8000-000000000003"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "dataBase64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==",
+            "label": "Pasted screenshot",
+            "source": "PASTE"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "path": {
+            "expression": "/projects/api/refinements/${refinementId}/prompt-attachments",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/projects/api/refinements/1/prompt-attachments$"
+              }
+            ]
+          }
+        },
+        "method": "POST",
+        "path": "/projects/api/refinements/1/prompt-attachments"
+      },
+      "response": {
+        "status": 201
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-projects-service",
             "operationId": "approveReleaseRequest"
           },
           "qits-trigger": {
@@ -3632,6 +3767,114 @@
         "references": {
           "qits-call": {
             "app": "qits-projects-service",
+            "operationId": "deleteRefinementDesign"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "delete-refinement-design",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "delete-refinement-design: deleteRefinementDesign",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a ticket with a design",
+          "params": {
+            "designId": "00000000-0000-4000-8000-000000000001",
+            "projectId": "00000000-0000-4000-8000-000000000002",
+            "qualifiedId": "contract-00000001-1",
+            "refinementId": "1",
+            "ticketId": "00000000-0000-4000-8000-000000000003"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "path": {
+            "expression": "/projects/api/refinements/${refinementId}/designs/${designId}",
+            "type": "ProviderState"
+          }
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/projects/api/refinements/1/designs/00000000-0000-4000-8000-000000000001$"
+              }
+            ]
+          }
+        },
+        "method": "DELETE",
+        "path": "/projects/api/refinements/1/designs/00000000-0000-4000-8000-000000000001"
+      },
+      "response": {
+        "status": 204
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-projects-service",
+            "operationId": "deleteRefinementPromptAttachment"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "delete-refinement-image",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "delete-refinement-image: deleteRefinementPromptAttachment",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "an epic with a sketch to inline",
+          "params": {
+            "epicId": "00000000-0000-4000-8000-000000000001",
+            "projectId": "00000000-0000-4000-8000-000000000002",
+            "qualifiedId": "contract-00000001-1",
+            "refinementId": "1",
+            "sketchId": "00000000-0000-4000-8000-000000000003"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "path": {
+            "expression": "/projects/api/refinements/${refinementId}/prompt-attachments/${sketchId}",
+            "type": "ProviderState"
+          }
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/projects/api/refinements/1/prompt-attachments/00000000-0000-4000-8000-000000000003$"
+              }
+            ]
+          }
+        },
+        "method": "DELETE",
+        "path": "/projects/api/refinements/1/prompt-attachments/00000000-0000-4000-8000-000000000003"
+      },
+      "response": {
+        "status": 204
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-projects-service",
             "operationId": "deleteRepository"
           },
           "qits-trigger": {
@@ -3780,6 +4023,148 @@
         "path": "/projects/api/work/contract-00000001-1"
       },
       "response": {
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-projects-service",
+            "operationId": "deleteRefinementPromptDraft"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "discard-refinement-prompt",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "discard-refinement-prompt: deleteRefinementPromptDraft",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a refinement room with a prompt draft",
+          "params": {
+            "projectId": "00000000-0000-4000-8000-000000000001",
+            "qualifiedId": "contract-00000001-1",
+            "refinementId": "1",
+            "ticketId": "00000000-0000-4000-8000-000000000002"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "path": {
+            "expression": "/projects/api/refinements/${refinementId}/prompt-draft",
+            "type": "ProviderState"
+          }
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/projects/api/refinements/1/prompt-draft$"
+              }
+            ]
+          }
+        },
+        "method": "DELETE",
+        "path": "/projects/api/refinements/1/prompt-draft"
+      },
+      "response": {
+        "status": 204
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-projects-service",
+            "operationId": "discardRefinement"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "discard-refinement-room",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "discard-refinement-room: discardRefinement",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a ticket with a design",
+          "params": {
+            "designId": "00000000-0000-4000-8000-000000000001",
+            "projectId": "00000000-0000-4000-8000-000000000002",
+            "qualifiedId": "contract-00000001-1",
+            "refinementId": "1",
+            "ticketId": "00000000-0000-4000-8000-000000000003"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "path": {
+            "expression": "/projects/api/refinements/${refinementId}/discard",
+            "type": "ProviderState"
+          }
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/projects/api/refinements/1/discard$"
+              }
+            ]
+          }
+        },
+        "method": "POST",
+        "path": "/projects/api/refinements/1/discard"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "success": true
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.success": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
         "status": 200
       },
       "type": "Synchronous/HTTP"
@@ -5101,6 +5486,138 @@
         "references": {
           "qits-call": {
             "app": "qits-projects-service",
+            "operationId": "ensureRefinementSession"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "ensure-refinement-session",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "ensure-refinement-session: ensureRefinementSession",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a ticket with a design",
+          "params": {
+            "designId": "00000000-0000-4000-8000-000000000001",
+            "projectId": "00000000-0000-4000-8000-000000000002",
+            "qualifiedId": "contract-00000001-1",
+            "refinementId": "1",
+            "ticketId": "00000000-0000-4000-8000-000000000003"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "path": {
+            "expression": "/projects/api/refinements/${refinementId}/ensure",
+            "type": "ProviderState"
+          }
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/projects/api/refinements/1/ensure$"
+              }
+            ]
+          }
+        },
+        "method": "POST",
+        "path": "/projects/api/refinements/1/ensure"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "refinement": {
+              "agentActivity": null,
+              "commandId": null,
+              "deskBase": "/projects/container/00000000-0000-4000-8000-000000000002/",
+              "deskDetail": null,
+              "deskStatus": "QUEUED",
+              "entityId": "00000000-0000-4000-8000-000000000003",
+              "id": 1,
+              "runtimeError": null,
+              "runtimeStatus": "STARTING"
+            }
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.refinement.deskBase": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.refinement.deskStatus": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.refinement.entityId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              ]
+            },
+            "$.refinement.id": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.refinement.runtimeStatus": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-projects-service",
             "operationId": "setWorkStatus"
           },
           "qits-trigger": {
@@ -5409,7 +5926,7 @@
             "app": "qits-landing-app",
             "interaction": "list-projects",
             "kind": "ui",
-            "route": "projects/:slug, projects/:slug/components, projects/:slug/components/:repo, projects/:slug/components/:repo/adoption/:version, projects/:slug/components/:repo/artifacts, projects/:slug/components/:repo/artifacts/:store/daemons/:daemon, projects/:slug/components/:repo/artifacts/:store/docs/:site, projects/:slug/components/:repo/artifacts/:store/images/:image, projects/:slug/components/:repo/artifacts/:store/maven-packages/:coordinate, projects/:slug/components/:repo/artifacts/:store/packages/:package, projects/:slug/components/:repo/bumps/:bumpId, projects/:slug/components/:repo/code, projects/:slug/components/:repo/commits, projects/:slug/components/:repo/commits/:sha, projects/:slug/components/:repo/contracts, projects/:slug/components/:repo/contracts/:state, projects/:slug/components/:repo/dependents, projects/:slug/components/:repo/depends-on, projects/:slug/components/:repo/docs, projects/:slug/components/:repo/docs/:site, projects/:slug/components/:repo/docs/:site/-/:version, projects/:slug/components/:repo/entities, projects/:slug/components/:repo/entities/:entity, projects/:slug/components/:repo/release-requests, projects/:slug/components/:repo/release-requests/:requestId, projects/:slug/components/:repo/ui-builder, projects/:slug/deployments/requests, projects/:slug/deployments/requests/:requestId, projects/:slug/deployments/requests/by-release/:repoId/:version, projects/:slug/desk, projects/:slug/docs/read/**, projects/:slug/docs/read/:site, projects/:slug/events, projects/:slug/events/:id, projects/:slug/ideas, projects/:slug/ideas/create, projects/:slug/ideas/detail/:ideaId, projects/:slug/ideas/detail/:ideaId/edit, projects/:slug/maintenance/bumps/:bumpId, projects/:slug/observability/errors, projects/:slug/observability/errors/:fingerprint, projects/:slug/observability/logs, projects/:slug/observability/metrics, projects/:slug/observability/traces, projects/:slug/observability/traces/:traceId, projects/:slug/releases/agents, projects/:slug/releases/agents/:agentId/chat, projects/:slug/releases/agents/:agentId/files, projects/:slug/releases/agents/:agentId/terminal, projects/:slug/releases/ci, projects/:slug/releases/ci/:repo, projects/:slug/releases/ci/runs/:runId, projects/:slug/releases/requests, projects/:slug/releases/requests/:requestId, projects/:slug/setup, projects/:slug/setup/create-repository, projects/:slug/setup/orphaned-repositories, projects/:slug/work/acceptance, projects/:slug/work/archive, projects/:slug/work/create, projects/:slug/work/detail/:id, projects/:slug/work/in-progress, projects/:slug/work/refinement, projects/:slug/work/schedule, projects/:slug/workspaces/:slotId"
+            "route": "projects/:slug, projects/:slug/components, projects/:slug/components/:repo, projects/:slug/components/:repo/adoption/:version, projects/:slug/components/:repo/artifacts, projects/:slug/components/:repo/artifacts/:store/daemons/:daemon, projects/:slug/components/:repo/artifacts/:store/docs/:site, projects/:slug/components/:repo/artifacts/:store/images/:image, projects/:slug/components/:repo/artifacts/:store/maven-packages/:coordinate, projects/:slug/components/:repo/artifacts/:store/packages/:package, projects/:slug/components/:repo/bumps/:bumpId, projects/:slug/components/:repo/code, projects/:slug/components/:repo/commits, projects/:slug/components/:repo/commits/:sha, projects/:slug/components/:repo/contracts, projects/:slug/components/:repo/contracts/:state, projects/:slug/components/:repo/dependents, projects/:slug/components/:repo/depends-on, projects/:slug/components/:repo/docs, projects/:slug/components/:repo/docs/:site, projects/:slug/components/:repo/docs/:site/-/:version, projects/:slug/components/:repo/entities, projects/:slug/components/:repo/entities/:entity, projects/:slug/components/:repo/release-requests, projects/:slug/components/:repo/release-requests/:requestId, projects/:slug/components/:repo/ui-builder, projects/:slug/deployments/requests, projects/:slug/deployments/requests/:requestId, projects/:slug/deployments/requests/by-release/:repoId/:version, projects/:slug/desk, projects/:slug/docs/read/**, projects/:slug/docs/read/:site, projects/:slug/events, projects/:slug/events/:id, projects/:slug/ideas, projects/:slug/ideas/create, projects/:slug/ideas/detail/:ideaId, projects/:slug/ideas/detail/:ideaId/edit, projects/:slug/maintenance/bumps/:bumpId, projects/:slug/observability/errors, projects/:slug/observability/errors/:fingerprint, projects/:slug/observability/logs, projects/:slug/observability/metrics, projects/:slug/observability/traces, projects/:slug/observability/traces/:traceId, projects/:slug/releases/agents, projects/:slug/releases/agents/:agentId/chat, projects/:slug/releases/agents/:agentId/files, projects/:slug/releases/agents/:agentId/terminal, projects/:slug/releases/ci, projects/:slug/releases/ci/:repo, projects/:slug/releases/ci/runs/:runId, projects/:slug/releases/requests, projects/:slug/releases/requests/:requestId, projects/:slug/setup, projects/:slug/setup/create-repository, projects/:slug/setup/orphaned-repositories, projects/:slug/work/acceptance, projects/:slug/work/archive, projects/:slug/work/create, projects/:slug/work/detail/:id, projects/:slug/work/detail/:id/refinement, projects/:slug/work/in-progress, projects/:slug/work/refinement, projects/:slug/work/schedule, projects/:slug/workspaces/:slotId"
           }
         }
       },
@@ -8999,13 +9516,131 @@
         "references": {
           "qits-call": {
             "app": "qits-projects-service",
+            "operationId": "getRefinementDesign"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "open-refinement-design",
+            "kind": "ui",
+            "route": "projects/:slug/work/detail/:id/refinement"
+          }
+        }
+      },
+      "description": "open-refinement-design: getRefinementDesign",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a ticket with a design",
+          "params": {
+            "designId": "00000000-0000-4000-8000-000000000001",
+            "projectId": "00000000-0000-4000-8000-000000000002",
+            "qualifiedId": "contract-00000001-1",
+            "refinementId": "1",
+            "ticketId": "00000000-0000-4000-8000-000000000003"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "path": {
+            "expression": "/projects/api/refinements/${refinementId}/designs/${designId}",
+            "type": "ProviderState"
+          }
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/projects/api/refinements/1/designs/00000000-0000-4000-8000-000000000001$"
+              }
+            ]
+          }
+        },
+        "method": "GET",
+        "path": "/projects/api/refinements/1/designs/00000000-0000-4000-8000-000000000001"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "html": "<!doctype html><html><body><button style=\"padding:8px\">Export CSV</button></body></html>",
+            "id": "00000000-0000-4000-8000-000000000001",
+            "title": "Export button",
+            "version": 0
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.html": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.id": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              ]
+            },
+            "$.title": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.version": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-projects-service",
             "operationId": "listProjectReleaseRequests"
           },
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "open-release-requests",
             "kind": "ui",
-            "route": "projects/:slug, projects/:slug/components, projects/:slug/components/:repo, projects/:slug/components/:repo/adoption/:version, projects/:slug/components/:repo/artifacts, projects/:slug/components/:repo/artifacts/:store/daemons/:daemon, projects/:slug/components/:repo/artifacts/:store/docs/:site, projects/:slug/components/:repo/artifacts/:store/images/:image, projects/:slug/components/:repo/artifacts/:store/maven-packages/:coordinate, projects/:slug/components/:repo/artifacts/:store/packages/:package, projects/:slug/components/:repo/bumps/:bumpId, projects/:slug/components/:repo/code, projects/:slug/components/:repo/commits, projects/:slug/components/:repo/commits/:sha, projects/:slug/components/:repo/contracts, projects/:slug/components/:repo/contracts/:state, projects/:slug/components/:repo/dependents, projects/:slug/components/:repo/depends-on, projects/:slug/components/:repo/docs, projects/:slug/components/:repo/docs/:site, projects/:slug/components/:repo/docs/:site/-/:version, projects/:slug/components/:repo/entities, projects/:slug/components/:repo/entities/:entity, projects/:slug/components/:repo/release-requests, projects/:slug/components/:repo/release-requests/:requestId, projects/:slug/components/:repo/ui-builder, projects/:slug/deployments/requests, projects/:slug/deployments/requests/:requestId, projects/:slug/deployments/requests/by-release/:repoId/:version, projects/:slug/desk, projects/:slug/docs/read/**, projects/:slug/docs/read/:site, projects/:slug/events, projects/:slug/events/:id, projects/:slug/ideas, projects/:slug/ideas/create, projects/:slug/ideas/detail/:ideaId, projects/:slug/ideas/detail/:ideaId/edit, projects/:slug/maintenance/bumps/:bumpId, projects/:slug/observability/errors, projects/:slug/observability/errors/:fingerprint, projects/:slug/observability/logs, projects/:slug/observability/metrics, projects/:slug/observability/traces, projects/:slug/observability/traces/:traceId, projects/:slug/releases/agents, projects/:slug/releases/agents/:agentId/chat, projects/:slug/releases/agents/:agentId/files, projects/:slug/releases/agents/:agentId/terminal, projects/:slug/releases/ci, projects/:slug/releases/ci/:repo, projects/:slug/releases/ci/runs/:runId, projects/:slug/releases/requests, projects/:slug/releases/requests/:requestId, projects/:slug/setup, projects/:slug/setup/create-repository, projects/:slug/setup/orphaned-repositories, projects/:slug/work/acceptance, projects/:slug/work/archive, projects/:slug/work/create, projects/:slug/work/detail/:id, projects/:slug/work/in-progress, projects/:slug/work/refinement, projects/:slug/work/schedule, projects/:slug/workspaces/:slotId"
+            "route": "projects/:slug, projects/:slug/components, projects/:slug/components/:repo, projects/:slug/components/:repo/adoption/:version, projects/:slug/components/:repo/artifacts, projects/:slug/components/:repo/artifacts/:store/daemons/:daemon, projects/:slug/components/:repo/artifacts/:store/docs/:site, projects/:slug/components/:repo/artifacts/:store/images/:image, projects/:slug/components/:repo/artifacts/:store/maven-packages/:coordinate, projects/:slug/components/:repo/artifacts/:store/packages/:package, projects/:slug/components/:repo/bumps/:bumpId, projects/:slug/components/:repo/code, projects/:slug/components/:repo/commits, projects/:slug/components/:repo/commits/:sha, projects/:slug/components/:repo/contracts, projects/:slug/components/:repo/contracts/:state, projects/:slug/components/:repo/dependents, projects/:slug/components/:repo/depends-on, projects/:slug/components/:repo/docs, projects/:slug/components/:repo/docs/:site, projects/:slug/components/:repo/docs/:site/-/:version, projects/:slug/components/:repo/entities, projects/:slug/components/:repo/entities/:entity, projects/:slug/components/:repo/release-requests, projects/:slug/components/:repo/release-requests/:requestId, projects/:slug/components/:repo/ui-builder, projects/:slug/deployments/requests, projects/:slug/deployments/requests/:requestId, projects/:slug/deployments/requests/by-release/:repoId/:version, projects/:slug/desk, projects/:slug/docs/read/**, projects/:slug/docs/read/:site, projects/:slug/events, projects/:slug/events/:id, projects/:slug/ideas, projects/:slug/ideas/create, projects/:slug/ideas/detail/:ideaId, projects/:slug/ideas/detail/:ideaId/edit, projects/:slug/maintenance/bumps/:bumpId, projects/:slug/observability/errors, projects/:slug/observability/errors/:fingerprint, projects/:slug/observability/logs, projects/:slug/observability/metrics, projects/:slug/observability/traces, projects/:slug/observability/traces/:traceId, projects/:slug/releases/agents, projects/:slug/releases/agents/:agentId/chat, projects/:slug/releases/agents/:agentId/files, projects/:slug/releases/agents/:agentId/terminal, projects/:slug/releases/ci, projects/:slug/releases/ci/:repo, projects/:slug/releases/ci/runs/:runId, projects/:slug/releases/requests, projects/:slug/releases/requests/:requestId, projects/:slug/setup, projects/:slug/setup/create-repository, projects/:slug/setup/orphaned-repositories, projects/:slug/work/acceptance, projects/:slug/work/archive, projects/:slug/work/create, projects/:slug/work/detail/:id, projects/:slug/work/detail/:id/refinement, projects/:slug/work/in-progress, projects/:slug/work/refinement, projects/:slug/work/schedule, projects/:slug/workspaces/:slotId"
           }
         }
       },
@@ -11353,6 +11988,223 @@
         "references": {
           "qits-call": {
             "app": "qits-projects-service",
+            "operationId": "updateRefinementDesign"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "rename-refinement-design",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "rename-refinement-design: updateRefinementDesign",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a ticket with a design",
+          "params": {
+            "designId": "00000000-0000-4000-8000-000000000001",
+            "projectId": "00000000-0000-4000-8000-000000000002",
+            "qualifiedId": "contract-00000001-1",
+            "refinementId": "1",
+            "ticketId": "00000000-0000-4000-8000-000000000003"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "html": "<!doctype html><html><body><button>Export CSV</button></body></html>",
+            "title": "Export button, primary",
+            "version": 0
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "path": {
+            "expression": "/projects/api/refinements/${refinementId}/designs/${designId}",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/projects/api/refinements/1/designs/00000000-0000-4000-8000-000000000001$"
+              }
+            ]
+          }
+        },
+        "method": "PUT",
+        "path": "/projects/api/refinements/1/designs/00000000-0000-4000-8000-000000000001"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "id": "00000000-0000-4000-8000-000000000001",
+            "version": 1
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.id": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              ]
+            },
+            "$.version": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-projects-service",
+            "operationId": "replaceRefinementPromptAttachment"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "replace-refinement-sketch",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "replace-refinement-sketch: replaceRefinementPromptAttachment",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "an epic with a sketch to inline",
+          "params": {
+            "epicId": "00000000-0000-4000-8000-000000000001",
+            "projectId": "00000000-0000-4000-8000-000000000002",
+            "qualifiedId": "contract-00000001-1",
+            "refinementId": "1",
+            "sketchId": "00000000-0000-4000-8000-000000000003"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "dataBase64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==",
+            "label": "Export data flow, revised",
+            "source": "SKETCH"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "path": {
+            "expression": "/projects/api/refinements/${refinementId}/prompt-attachments/${sketchId}",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/projects/api/refinements/1/prompt-attachments/00000000-0000-4000-8000-000000000003$"
+              }
+            ]
+          }
+        },
+        "method": "PUT",
+        "path": "/projects/api/refinements/1/prompt-attachments/00000000-0000-4000-8000-000000000003"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "id": "00000000-0000-4000-8000-000000000003"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.id": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-projects-service",
             "operationId": "reprioritizeIdea"
           },
           "qits-trigger": {
@@ -11739,7 +12591,7 @@
             "app": "qits-landing-app",
             "interaction": "reshape-work-item",
             "kind": "ui",
-            "route": "projects/:slug/work/detail/:id"
+            "route": "projects/:slug/work/detail/:id, projects/:slug/work/detail/:id/refinement"
           }
         }
       },
@@ -11984,6 +12836,110 @@
               "matchers": [
                 {
                   "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-projects-service",
+            "operationId": "saveRefinementPromptDraft"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "save-refinement-prompt",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "save-refinement-prompt: saveRefinementPromptDraft",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a ticket with a design",
+          "params": {
+            "designId": "00000000-0000-4000-8000-000000000001",
+            "projectId": "00000000-0000-4000-8000-000000000002",
+            "qualifiedId": "contract-00000001-1",
+            "refinementId": "1",
+            "ticketId": "00000000-0000-4000-8000-000000000003"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "content": "{\"type\":\"doc\",\"content\":[]}"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "path": {
+            "expression": "/projects/api/refinements/${refinementId}/prompt-draft",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/projects/api/refinements/1/prompt-draft$"
+              }
+            ]
+          }
+        },
+        "method": "PUT",
+        "path": "/projects/api/refinements/1/prompt-draft"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "draft": {
+              "updatedAt": "2026-01-01T00:00:00Z"
+            }
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.draft.updatedAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
                 }
               ]
             }
@@ -12368,6 +13324,59 @@
           }
         },
         "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-projects-service",
+            "operationId": "deleteRefinementPromptDraft"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "send-refinement-prompt",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "send-refinement-prompt: deleteRefinementPromptDraft",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a refinement room with a prompt draft",
+          "params": {
+            "projectId": "00000000-0000-4000-8000-000000000001",
+            "qualifiedId": "contract-00000001-1",
+            "refinementId": "1",
+            "ticketId": "00000000-0000-4000-8000-000000000002"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "path": {
+            "expression": "/projects/api/refinements/${refinementId}/prompt-draft",
+            "type": "ProviderState"
+          }
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/projects/api/refinements/1/prompt-draft$"
+              }
+            ]
+          }
+        },
+        "method": "DELETE",
+        "path": "/projects/api/refinements/1/prompt-draft"
+      },
+      "response": {
+        "status": 204
       },
       "type": "Synchronous/HTTP"
     },
@@ -19630,7 +20639,7 @@
             "app": "qits-landing-app",
             "interaction": "show-project-release-requests",
             "kind": "ui",
-            "route": "projects/:slug, projects/:slug/components, projects/:slug/components/:repo, projects/:slug/components/:repo/adoption/:version, projects/:slug/components/:repo/artifacts, projects/:slug/components/:repo/artifacts/:store/daemons/:daemon, projects/:slug/components/:repo/artifacts/:store/docs/:site, projects/:slug/components/:repo/artifacts/:store/images/:image, projects/:slug/components/:repo/artifacts/:store/maven-packages/:coordinate, projects/:slug/components/:repo/artifacts/:store/packages/:package, projects/:slug/components/:repo/bumps/:bumpId, projects/:slug/components/:repo/code, projects/:slug/components/:repo/commits, projects/:slug/components/:repo/commits/:sha, projects/:slug/components/:repo/contracts, projects/:slug/components/:repo/contracts/:state, projects/:slug/components/:repo/dependents, projects/:slug/components/:repo/depends-on, projects/:slug/components/:repo/docs, projects/:slug/components/:repo/docs/:site, projects/:slug/components/:repo/docs/:site/-/:version, projects/:slug/components/:repo/entities, projects/:slug/components/:repo/entities/:entity, projects/:slug/components/:repo/release-requests, projects/:slug/components/:repo/release-requests/:requestId, projects/:slug/components/:repo/ui-builder, projects/:slug/deployments/requests, projects/:slug/deployments/requests/:requestId, projects/:slug/deployments/requests/by-release/:repoId/:version, projects/:slug/desk, projects/:slug/docs/read/**, projects/:slug/docs/read/:site, projects/:slug/events, projects/:slug/events/:id, projects/:slug/ideas, projects/:slug/ideas/create, projects/:slug/ideas/detail/:ideaId, projects/:slug/ideas/detail/:ideaId/edit, projects/:slug/maintenance/bumps/:bumpId, projects/:slug/observability/errors, projects/:slug/observability/errors/:fingerprint, projects/:slug/observability/logs, projects/:slug/observability/metrics, projects/:slug/observability/traces, projects/:slug/observability/traces/:traceId, projects/:slug/releases/agents, projects/:slug/releases/agents/:agentId/chat, projects/:slug/releases/agents/:agentId/files, projects/:slug/releases/agents/:agentId/terminal, projects/:slug/releases/ci, projects/:slug/releases/ci/:repo, projects/:slug/releases/ci/runs/:runId, projects/:slug/releases/requests, projects/:slug/releases/requests/:requestId, projects/:slug/setup, projects/:slug/setup/create-repository, projects/:slug/setup/orphaned-repositories, projects/:slug/work/acceptance, projects/:slug/work/archive, projects/:slug/work/create, projects/:slug/work/detail/:id, projects/:slug/work/in-progress, projects/:slug/work/refinement, projects/:slug/work/schedule, projects/:slug/workspaces/:slotId"
+            "route": "projects/:slug, projects/:slug/components, projects/:slug/components/:repo, projects/:slug/components/:repo/adoption/:version, projects/:slug/components/:repo/artifacts, projects/:slug/components/:repo/artifacts/:store/daemons/:daemon, projects/:slug/components/:repo/artifacts/:store/docs/:site, projects/:slug/components/:repo/artifacts/:store/images/:image, projects/:slug/components/:repo/artifacts/:store/maven-packages/:coordinate, projects/:slug/components/:repo/artifacts/:store/packages/:package, projects/:slug/components/:repo/bumps/:bumpId, projects/:slug/components/:repo/code, projects/:slug/components/:repo/commits, projects/:slug/components/:repo/commits/:sha, projects/:slug/components/:repo/contracts, projects/:slug/components/:repo/contracts/:state, projects/:slug/components/:repo/dependents, projects/:slug/components/:repo/depends-on, projects/:slug/components/:repo/docs, projects/:slug/components/:repo/docs/:site, projects/:slug/components/:repo/docs/:site/-/:version, projects/:slug/components/:repo/entities, projects/:slug/components/:repo/entities/:entity, projects/:slug/components/:repo/release-requests, projects/:slug/components/:repo/release-requests/:requestId, projects/:slug/components/:repo/ui-builder, projects/:slug/deployments/requests, projects/:slug/deployments/requests/:requestId, projects/:slug/deployments/requests/by-release/:repoId/:version, projects/:slug/desk, projects/:slug/docs/read/**, projects/:slug/docs/read/:site, projects/:slug/events, projects/:slug/events/:id, projects/:slug/ideas, projects/:slug/ideas/create, projects/:slug/ideas/detail/:ideaId, projects/:slug/ideas/detail/:ideaId/edit, projects/:slug/maintenance/bumps/:bumpId, projects/:slug/observability/errors, projects/:slug/observability/errors/:fingerprint, projects/:slug/observability/logs, projects/:slug/observability/metrics, projects/:slug/observability/traces, projects/:slug/observability/traces/:traceId, projects/:slug/releases/agents, projects/:slug/releases/agents/:agentId/chat, projects/:slug/releases/agents/:agentId/files, projects/:slug/releases/agents/:agentId/terminal, projects/:slug/releases/ci, projects/:slug/releases/ci/:repo, projects/:slug/releases/ci/runs/:runId, projects/:slug/releases/requests, projects/:slug/releases/requests/:requestId, projects/:slug/setup, projects/:slug/setup/create-repository, projects/:slug/setup/orphaned-repositories, projects/:slug/work/acceptance, projects/:slug/work/archive, projects/:slug/work/create, projects/:slug/work/detail/:id, projects/:slug/work/detail/:id/refinement, projects/:slug/work/in-progress, projects/:slug/work/refinement, projects/:slug/work/schedule, projects/:slug/workspaces/:slotId"
           }
         }
       },
@@ -24322,7 +25331,7 @@
             "app": "qits-landing-app",
             "interaction": "show-project-work-board",
             "kind": "ui",
-            "route": "projects/:slug/work/detail/:id"
+            "route": "projects/:slug/work/detail/:id, projects/:slug/work/detail/:id/refinement"
           }
         }
       },
@@ -29017,6 +30026,754 @@
                 {
                   "match": "regex",
                   "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-projects-service",
+            "operationId": "listRefinementDesigns"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-refinement-designs",
+            "kind": "ui",
+            "route": "projects/:slug/work/detail/:id/refinement"
+          }
+        }
+      },
+      "description": "show-refinement-designs: listRefinementDesigns",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a ticket with a design",
+          "params": {
+            "designId": "00000000-0000-4000-8000-000000000001",
+            "projectId": "00000000-0000-4000-8000-000000000002",
+            "qualifiedId": "contract-00000001-1",
+            "refinementId": "1",
+            "ticketId": "00000000-0000-4000-8000-000000000003"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "path": {
+            "expression": "/projects/api/refinements/${refinementId}/designs",
+            "type": "ProviderState"
+          }
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/projects/api/refinements/1/designs$"
+              }
+            ]
+          }
+        },
+        "method": "GET",
+        "path": "/projects/api/refinements/1/designs"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "designs": [
+              {
+                "htmlBytes": 88,
+                "id": "00000000-0000-4000-8000-000000000001",
+                "inUse": false,
+                "sourceRoute": null,
+                "title": "Export button",
+                "truncated": false,
+                "updatedAt": "2026-01-01T00:00:00Z",
+                "version": 0
+              }
+            ]
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.designs": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$.designs[*].htmlBytes": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.designs[*].id": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              ]
+            },
+            "$.designs[*].inUse": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.designs[*].title": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.designs[*].truncated": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.designs[*].updatedAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            },
+            "$.designs[*].version": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-projects-service",
+            "operationId": "getRefinementPromptDraft"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-refinement-prompt",
+            "kind": "ui",
+            "route": "projects/:slug/work/detail/:id/refinement"
+          }
+        }
+      },
+      "description": "show-refinement-prompt: getRefinementPromptDraft",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a refinement room with a prompt draft",
+          "params": {
+            "projectId": "00000000-0000-4000-8000-000000000001",
+            "qualifiedId": "contract-00000001-1",
+            "refinementId": "1",
+            "ticketId": "00000000-0000-4000-8000-000000000002"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "path": {
+            "expression": "/projects/api/refinements/${refinementId}/prompt-draft",
+            "type": "ProviderState"
+          }
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/projects/api/refinements/1/prompt-draft$"
+              }
+            ]
+          }
+        },
+        "method": "GET",
+        "path": "/projects/api/refinements/1/prompt-draft"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "draft": {
+              "content": "{\"type\":\"doc\",\"content\":[{\"type\":\"paragraph\",\"text\":\"Add the CSV export.\"}]}",
+              "serializedPrompt": null,
+              "updatedAt": "2026-01-01T00:00:00Z"
+            }
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.draft.content": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.draft.updatedAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-projects-service",
+            "operationId": "listRefinementPromptAttachments"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-refinement-prompt",
+            "kind": "ui",
+            "route": "projects/:slug/work/detail/:id/refinement"
+          }
+        }
+      },
+      "description": "show-refinement-prompt: listRefinementPromptAttachments",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "an epic with a sketch to inline",
+          "params": {
+            "epicId": "00000000-0000-4000-8000-000000000001",
+            "projectId": "00000000-0000-4000-8000-000000000002",
+            "qualifiedId": "contract-00000001-1",
+            "refinementId": "1",
+            "sketchId": "00000000-0000-4000-8000-000000000003"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "path": {
+            "expression": "/projects/api/refinements/${refinementId}/prompt-attachments",
+            "type": "ProviderState"
+          }
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/projects/api/refinements/1/prompt-attachments$"
+              }
+            ]
+          }
+        },
+        "method": "GET",
+        "path": "/projects/api/refinements/1/prompt-attachments"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "attachments": [
+              {
+                "dataBase64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+                "id": "00000000-0000-4000-8000-000000000003",
+                "inUse": false,
+                "label": "Export data flow",
+                "mimeType": "image/png",
+                "source": "SKETCH"
+              }
+            ]
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.attachments": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$.attachments[*].dataBase64": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.attachments[*].id": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              ]
+            },
+            "$.attachments[*].inUse": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.attachments[*].label": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.attachments[*].mimeType": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.attachments[*].source": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-projects-service",
+            "operationId": "getWorkRefinement"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-refinement-room",
+            "kind": "ui",
+            "route": "projects/:slug/work/detail/:id/refinement"
+          }
+        }
+      },
+      "description": "show-refinement-room: getWorkRefinement",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a reported ticket",
+          "params": {
+            "projectId": "00000000-0000-4000-8000-000000000001",
+            "qualifiedId": "contract-00000001-1",
+            "ticketId": "00000000-0000-4000-8000-000000000002"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "path": {
+            "expression": "/projects/api/work/${qualifiedId}/refinement",
+            "type": "ProviderState"
+          }
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/projects/api/work/contract-00000001-1/refinement$"
+              }
+            ]
+          }
+        },
+        "method": "GET",
+        "path": "/projects/api/work/contract-00000001-1/refinement"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "refinement": null
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-projects-service",
+            "operationId": "getWorkRefinement"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-refinement-room",
+            "kind": "ui",
+            "route": "projects/:slug/work/detail/:id/refinement"
+          }
+        }
+      },
+      "description": "show-refinement-room: getWorkRefinement",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a ticket with a design",
+          "params": {
+            "designId": "00000000-0000-4000-8000-000000000001",
+            "projectId": "00000000-0000-4000-8000-000000000002",
+            "qualifiedId": "contract-00000001-1",
+            "refinementId": "1",
+            "ticketId": "00000000-0000-4000-8000-000000000003"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "path": {
+            "expression": "/projects/api/work/${qualifiedId}/refinement",
+            "type": "ProviderState"
+          }
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/projects/api/work/contract-00000001-1/refinement$"
+              }
+            ]
+          }
+        },
+        "method": "GET",
+        "path": "/projects/api/work/contract-00000001-1/refinement"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "refinement": {
+              "agentActivity": null,
+              "commandId": null,
+              "deskBase": "/projects/container/00000000-0000-4000-8000-000000000002/",
+              "deskDetail": null,
+              "deskStatus": "QUEUED",
+              "entityId": "00000000-0000-4000-8000-000000000003",
+              "id": 1,
+              "runtimeError": null,
+              "runtimeStatus": "STARTING"
+            }
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.refinement.deskBase": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.refinement.deskStatus": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.refinement.entityId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              ]
+            },
+            "$.refinement.id": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.refinement.runtimeStatus": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-projects-service",
+            "operationId": "listProjectRefinements"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-refinement-room",
+            "kind": "ui",
+            "route": "projects/:slug/work/detail/:id/refinement"
+          }
+        }
+      },
+      "description": "show-refinement-room: listProjectRefinements",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a ticket with a design",
+          "params": {
+            "designId": "00000000-0000-4000-8000-000000000001",
+            "projectId": "00000000-0000-4000-8000-000000000002",
+            "qualifiedId": "contract-00000001-1",
+            "refinementId": "1",
+            "ticketId": "00000000-0000-4000-8000-000000000003"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "path": {
+            "expression": "/projects/api/projects/${projectId}/refinements",
+            "type": "ProviderState"
+          }
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/projects/api/projects/00000000-0000-4000-8000-000000000002/refinements$"
+              }
+            ]
+          }
+        },
+        "method": "GET",
+        "path": "/projects/api/projects/00000000-0000-4000-8000-000000000002/refinements"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "refinements": [
+              {
+                "agentActivity": null,
+                "entityId": "00000000-0000-4000-8000-000000000003",
+                "id": 1,
+                "runtimeStatus": "STARTING"
+              }
+            ]
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.refinements": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$.refinements[*].entityId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              ]
+            },
+            "$.refinements[*].id": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.refinements[*].runtimeStatus": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
                 }
               ]
             }
@@ -43469,7 +45226,7 @@
             "app": "qits-landing-app",
             "interaction": "show-work-item-actions",
             "kind": "ui",
-            "route": "projects/:slug/work/detail/:id"
+            "route": "projects/:slug/work/detail/:id, projects/:slug/work/detail/:id/refinement"
           }
         }
       },
@@ -48921,7 +50678,7 @@
             "app": "qits-landing-app",
             "interaction": "show-work-item",
             "kind": "ui",
-            "route": "projects/:slug/work/detail/:id"
+            "route": "projects/:slug/work/detail/:id, projects/:slug/work/detail/:id/refinement"
           }
         }
       },
@@ -52699,7 +54456,7 @@
             "app": "qits-landing-app",
             "interaction": "show-work-item",
             "kind": "ui",
-            "route": "projects/:slug/work/detail/:id"
+            "route": "projects/:slug/work/detail/:id, projects/:slug/work/detail/:id/refinement"
           }
         }
       },
@@ -53823,6 +55580,322 @@
                       }
                     }
                   ]
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-projects-service",
+            "operationId": "startWorkRefinement"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "start-refinement-room",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "start-refinement-room: startWorkRefinement",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a refined ticket",
+          "params": {
+            "projectId": "00000000-0000-4000-8000-000000000001",
+            "qualifiedId": "contract-00000001-1",
+            "ticketId": "00000000-0000-4000-8000-000000000002"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "path": {
+            "expression": "/projects/api/work/${qualifiedId}/refinement",
+            "type": "ProviderState"
+          }
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/projects/api/work/contract-00000001-1/refinement$"
+              }
+            ]
+          }
+        },
+        "method": "POST",
+        "path": "/projects/api/work/contract-00000001-1/refinement"
+      },
+      "response": {
+        "status": 409
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-projects-service",
+            "operationId": "startWorkRefinement"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "start-refinement-room",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "start-refinement-room: startWorkRefinement",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a ticket with a design",
+          "params": {
+            "designId": "00000000-0000-4000-8000-000000000001",
+            "projectId": "00000000-0000-4000-8000-000000000002",
+            "qualifiedId": "contract-00000001-1",
+            "refinementId": "1",
+            "ticketId": "00000000-0000-4000-8000-000000000003"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "path": {
+            "expression": "/projects/api/work/${qualifiedId}/refinement",
+            "type": "ProviderState"
+          }
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/projects/api/work/contract-00000001-1/refinement$"
+              }
+            ]
+          }
+        },
+        "method": "POST",
+        "path": "/projects/api/work/contract-00000001-1/refinement"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "refinement": {
+              "agentActivity": null,
+              "commandId": null,
+              "deskBase": "/projects/container/00000000-0000-4000-8000-000000000002/",
+              "deskDetail": null,
+              "deskStatus": "QUEUED",
+              "entityId": "00000000-0000-4000-8000-000000000003",
+              "id": 1,
+              "runtimeError": null,
+              "runtimeStatus": "STARTING"
+            }
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.refinement.deskBase": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.refinement.deskStatus": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.refinement.entityId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              ]
+            },
+            "$.refinement.id": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.refinement.runtimeStatus": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-projects-service",
+            "operationId": "stopRefinementSession"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "stop-refinement-session",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "stop-refinement-session: stopRefinementSession",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a ticket with a design",
+          "params": {
+            "designId": "00000000-0000-4000-8000-000000000001",
+            "projectId": "00000000-0000-4000-8000-000000000002",
+            "qualifiedId": "contract-00000001-1",
+            "refinementId": "1",
+            "ticketId": "00000000-0000-4000-8000-000000000003"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "path": {
+            "expression": "/projects/api/refinements/${refinementId}/stop",
+            "type": "ProviderState"
+          }
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/projects/api/refinements/1/stop$"
+              }
+            ]
+          }
+        },
+        "method": "POST",
+        "path": "/projects/api/refinements/1/stop"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "refinement": {
+              "agentActivity": null,
+              "commandId": null,
+              "deskBase": "/projects/container/00000000-0000-4000-8000-000000000002/",
+              "deskDetail": null,
+              "deskStatus": "STOPPED",
+              "entityId": "00000000-0000-4000-8000-000000000003",
+              "id": 1,
+              "runtimeError": null,
+              "runtimeStatus": "STOPPED"
+            }
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.refinement.deskBase": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.refinement.deskStatus": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.refinement.entityId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              ]
+            },
+            "$.refinement.id": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.refinement.runtimeStatus": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
                 }
               ]
             }

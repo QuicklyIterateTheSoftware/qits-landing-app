@@ -51,7 +51,9 @@ import {
  *
  * The page follows transitions through the event stream; the stream here never connects.
  *
- * The links only this page draws are declared exits (epic qits-2000), each followed once: a
+ * The links only this page draws are declared exits (epic qits-2000), each followed once: the
+ * Refinement room action (`open-refinement-room` `room`, qits-3086, shown by
+ * `actions-reported-ticket`), a
  * workspace in the item's history (`app-work-workspaces`' `open-workspace-agent` `open`, shown by
  * `workspaces-history`), and a ticket's error issue (`app-ticket-detail`'s
  * `open-ticket-error-issue` `issue`, shown by `detail-ticket-error-issue`). The page it leaves for is not this spec's: its reads are
@@ -496,6 +498,20 @@ describe('WorkItemPage (screenshots)', () => {
         `/projects/${opened.project.slug}/observability/errors/${FINGERPRINT}`,
       );
     });
+  });
+
+  it('open-refinement-room room: Refinement room opens the item’s room page', async () => {
+    const { element, opened } = await render(REPORTED, TICKET, true);
+    const work = await goldenMaster(REPORTED, 'listProjectWork');
+    const qualifiedId = work.entities.find(
+      (e: { title: string }) => e.title === TICKET,
+    ).qualifiedId;
+    (element.getByRole('button', { name: 'Refinement room' }).element() as HTMLElement).click();
+    await leftFor(opened);
+    expect(reached()).toEqual(['open-refinement-room:room']);
+    expect(outcomeRecords()[0].url).toBe(
+      `/projects/${opened.project.slug}/work/detail/${qualifiedId}/refinement`,
+    );
   });
 
   describe('workspaces', () => {

@@ -11,7 +11,14 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { map } from 'rxjs';
-import { qitsMutation, qitsResource, sourceMark, type QitsDomainEvent } from '@qits/angular';
+import {
+  exit,
+  outcomes,
+  qitsMutation,
+  qitsResource,
+  sourceMark,
+  type QitsDomainEvent,
+} from '@qits/angular';
 import { SelectedProject } from '$core/projects/selected-project';
 import { payloadField, payloadIds } from '$core/events/refresh-on';
 import { PlatformOrigins } from '$core/platform/platform-origins';
@@ -129,7 +136,8 @@ const notBuiltYet = (): void => undefined;
  * "Reserved for a person" badge beside the facts), Supersede an epic and Delete a ticket, both
  * asking twice. A superseded epic says so and its successor shows in the project's work; a deleted
  * ticket leaves "This project has no work item …". A refusal shows under the title. The Refinement
- * room is still a placeholder (`notBuiltYet`).
+ * room action opens the item's room page (`open-refinement-room`, qits-3086), which finds the room
+ * or offers to open one.
  *
  * Staleness (qits-1270): `EntityTransitioned` naming the open project → the project's work
  * (`SelectedWork.followTransitions`: the item's status, its children, its actions); naming this
@@ -616,11 +624,17 @@ export class WorkItemPage {
     }
   }
 
+  /** The Refinement room action: the item's room page (qits-3086), which opens or finds it. */
+  protected readonly refining = outcomes('open-refinement-room', {
+    room: exit('projects/:slug/work/detail/:id/refinement'),
+  });
+
   private action(action: WorkAction, entry: WorkEntry): Action {
     const own =
       action.kind === 'reserve' || action.kind === 'supersede' || action.kind === 'delete';
     return {
       ...lookOf(action),
+      ...(action.kind === 'refine' ? { outcomes: [this.refining.room] } : {}),
       callback: this.callbackOf(action, entry),
       ...(own ? { disabled: this.writing() } : {}),
     };
@@ -724,9 +738,7 @@ export class WorkItemPage {
       case 'delete':
         return () => this.remove();
       case 'refine':
-        // TODO: the old UI opens the item's refinement room (`POST /work/{qualifiedId}/refinement`,
-        // or the room there is) and goes to it.
-        return notBuiltYet;
+        return () => void this.refining.room.go({ slug: this.slug(), id: this.id() });
     }
   }
 }

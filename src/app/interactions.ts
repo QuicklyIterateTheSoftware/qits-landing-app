@@ -2141,6 +2141,66 @@ export const INTERACTIONS = {
    */
   'open-sidebar-agent-configuration':
     'The sidebar’s Agent configuration entry opens the agent configuration',
+  /**
+   * `work-item.page.ts`: the Refinement room action opens the item's room page (qits-3086).
+   * Navigates only, and names no pact.
+   */
+  'open-refinement-room': 'The work item page’s Refinement room opens the item’s refinement room',
+  /**
+   * `refinement-room.page.ts` via `WORK_REFINEMENT` and `PROJECT_REFINEMENTS` (qits-3086): the room
+   * page finds the item's room (or none) and the project's other rooms.
+   */
+  'show-refinement-room': 'The refinement room shows the item’s room, its session and its peers',
+  /** `refinement-room.page.ts` via `START_WORK_REFINEMENT`: Start refining opens the room. */
+  'start-refinement-room': 'Start refining opens the item’s refinement room, or says why not',
+  /**
+   * `refinement-room.page.ts` (on entry) and `room-session.ts` (Start) via `ENSURE_REFINEMENT`:
+   * the room's session is asked for from the project's desk.
+   */
+  'ensure-refinement-session': 'Entering a room, or Start, asks the desk for the room’s session',
+  /** `room-session.ts` via `STOP_REFINEMENT`: Stop ends the session; the room stays. */
+  'stop-refinement-session': 'Stop ends the room’s session and keeps the room',
+  /** `room-session.ts` via `DISCARD_ROOM`: Discard, confirmed, tears the room down. */
+  'discard-refinement-room':
+    'Discarding a refinement room tears down its session, draft and designs',
+  /** `refinement-room.page.ts`: the room's tabs (`?tab=`). Navigates only, and names no pact. */
+  'switch-refinement-tab': 'The refinement room’s tabs switch between its views',
+  /** `refinement-room.page.ts`: the back link, and a move done, open the item. Navigates only. */
+  'leave-refinement-room': 'The refinement room’s back link opens the item’s page',
+  /** `refinement-room.page.ts`: a peer room's link opens that room's Chat. Navigates only. */
+  'open-refinement-peer': 'A peer room in the refinement room opens that room',
+  /** `room-designs.ts` via `REFINEMENT_DESIGNS`: the Designs tab lists the room's designs. */
+  'show-refinement-designs': 'The Designs tab lists the room’s designs',
+  /** `room-designs.ts` via `REFINEMENT_DESIGN`: opening a design shows its document in a frame. */
+  'open-refinement-design': 'Opening a design shows its frozen page',
+  /** `room-designs.ts` via `ADD_REFINEMENT_DESIGN`: Add design saves a pasted HTML document. */
+  'add-refinement-design': 'Add design saves a titled HTML page to the room',
+  /** `room-designs.ts` via `UPDATE_REFINEMENT_DESIGN`: Rename rewrites the design's title. */
+  'rename-refinement-design': 'Renaming a design rewrites it from the version read',
+  /** `room-designs.ts` via `DELETE_REFINEMENT_DESIGN`: Delete, confirmed, removes a design. */
+  'delete-refinement-design': 'Deleting a design removes it from the room',
+  /**
+   * `room-chat.ts` via `REFINEMENT_PROMPT_DRAFT` and `REFINEMENT_ATTACHMENTS` (the page's): the
+   * Chat tab restores the saved prompt and shows the room's images.
+   */
+  'show-refinement-prompt': 'The room’s Chat tab restores its prompt draft and shows its images',
+  /** `room-chat.ts` via `SAVE_REFINEMENT_PROMPT_DRAFT`: typing saves the room's draft. */
+  'save-refinement-prompt': 'Typing a prompt in the room saves it as the room’s draft',
+  /** `room-chat.ts` via `DELETE_REFINEMENT_PROMPT_DRAFT`: Discard throws the draft away. */
+  'discard-refinement-prompt': 'Discarding the room’s prompt draft deletes it',
+  /**
+   * `room-chat.ts`: Send hands the prompt to the session over its chat socket, then deletes the
+   * draft (`DELETE_REFINEMENT_PROMPT_DRAFT`).
+   */
+  'send-refinement-prompt': 'Sending a prompt in the room hands it to the session',
+  /** `room-chat.ts` via `ADD_REFINEMENT_ATTACHMENT`: a pasted or chosen image is added. */
+  'add-refinement-image': 'Pasting or choosing an image adds it to the room',
+  /** `room-chat.ts`, `room-sketch.ts` via `DELETE_REFINEMENT_ATTACHMENT`: Delete removes an image. */
+  'delete-refinement-image': 'Deleting an image removes it from the room',
+  /** `room-sketch.ts` via `ADD_REFINEMENT_ATTACHMENT` (`source: SKETCH`): Save as new. */
+  'save-refinement-sketch': 'Saving a sketch adds it to the room’s images',
+  /** `room-sketch.ts` via `REPLACE_REFINEMENT_ATTACHMENT`: Save over an opened sketch. */
+  'replace-refinement-sketch': 'Saving an opened sketch replaces it in place',
 } as const;
 
 /** A slug from {@link INTERACTIONS}. A slug that is not in the catalog does not compile. */

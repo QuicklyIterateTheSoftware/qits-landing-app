@@ -22,8 +22,8 @@ import type { ArchetypeEntry, DispatchPhase, LegalMove } from './archetypes.cons
  *   (the platform uses it itself, closing a ticket once its wrapper release finalizes), but every
  *   other caller gets a 409 (qits-150), so the page never offers it for a TICKET.
  * - `plan` (Edit, Reshape, Refinement room): Edit and Reshape at REPORTED and REFINED; TODO: the
- *   registry does not say yet when the plan can change. Refinement room (a placeholder) where the
- *   next phase is refine.
+ *   registry does not say yet when the plan can change. Refinement room (the item's room page,
+ *   qits-3086) where the next phase is refine.
  *
  * `itemActions` adds a fourth group, `item` (qits-3087): Reserve for a person (or Unreserve),
  * Supersede and Delete.

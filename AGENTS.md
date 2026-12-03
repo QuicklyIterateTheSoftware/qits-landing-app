@@ -83,7 +83,8 @@ no event exists yet (qits-1270's thread lists them): project and repository crea
 edits, a comment's edit, dossier and membership, a submitted CI report, a backup outcome, lines-of-code
 counts, a mirror upstream registered or deleted or an image pulled through (qits-2357), a mirror
 cache entry pulled through, evicted or swept (qits-2358), a mirror cache root registered or deleted
-(qits-2471).
+(qits-2471), a refinement room's session, draft, images and designs (qits-3086: hinted only on the
+room's own `/refinements/{id}/events` stream, which the one-stream rule leaves unread).
 
 Ideas (epic qits-888): `projects/<slug>/ideas` (`ProjectIdeasPage`), `ideas/create`,
 `ideas/detail/<idea id>` and its `edit` read and write qits-projects' `/ideas` doors through
@@ -101,6 +102,37 @@ says otherwise, and `createWorkParams` sends `errorIssue` for a TICKET only, nev
 and sets an item's inspiration (`patterns/ideas/work-inspiration/`, `SET_WORK_INSPIRATION` in
 `core/work/work.operations.ts`, a `patchWork` of `inspiredBy` alone, which no recording holds yet,
 so it has no pact interaction).
+
+The refinement room (qits-3086, ported from qits-projects-frontend's room at
+`:project/work/:number/refinement`): `projects/<slug>/work/detail/<qualified id>/refinement`
+(`RefinementRoomPage`), opened by the work item page's Refinement room action
+(`open-refinement-room`). The address names the item, never the room: the room is looked up by it
+(`WORK_REFINEMENT`, `getWorkRefinement`, `refinement: null` for none), so it outlives a room
+discarded and opened again. A room is a session of the project's front desk (epic qits-770),
+addressed by its row id (`core/refinement/refinement.operations.ts`, one pact spec beside it). With
+no room the page offers Start refining (`START_WORK_REFINEMENT`, find-or-create; a 409's `message`
+said as it is). Entering a room that neither runs nor is on its way asks for its session once
+(`ENSURE_REFINEMENT`). Its tabs ride in `?tab=` (`ROOM_TABS`, `switch-refinement-tab`): Item (the
+description, a ticket's impetus, the Status moves through `WorkMoves` and `app-work-drop`, after
+which the item's page opens, and the project's rooms, `PROJECT_REFINEMENTS`, each opening that
+room's Chat, by the item's qualified id or else its entity id), Session (`app-room-session`: state,
+desk line, Start, Stop, Discard asking twice, and the session's terminal on the desk's container
+proxy under the room's `deskBase`, `roomSocketUrl`, `TerminalSocket`), Chat (`app-room-chat`: the
+conversation over `ChatSocket` on the same proxy; the room's prompt draft, `{"text": …}`, saved 750
+ms after typing, sent over the socket, then deleted; images pasted or chosen, `source: PASTE`),
+Dossier (`app-work-dossier`, editable for a ticket and for a REPORTED epic), Sketch
+(`app-room-sketch`: a canvas, saved as a `SKETCH` image, opened and saved again in place) and
+Designs (`app-room-designs`: the list, one opened in the `sandbox="allow-same-origin"` frame,
+Rename from the version read, Delete asking twice, Add design from pasted HTML). The page reads the
+room's images once for Chat and Sketch. qits-projects sends no qits-events event for a room, so
+the page reads again after its own writes, and Session's Read again reads the room; the room and
+the item follow `EntityTransitioned` naming the item. Not ported: the old Starting tab (a legacy
+container room's process log), Files, Web view, the Agents tab's session tree and plugins, the
+prompt rewrite and speech input (each the desk daemon's, which this app has no client for), a
+sketch or design inlined into the description or dossier, and the old
+`:project/epics/:epicSlug/refining` address (this app addresses work by qualified id). No
+recording holds a running session, a saved `SKETCH` add or a refused ensure, so their paths are
+covered by plain specs only.
 
 Needs (epic qits-1899): the one ordering mechanism, "item B needs item A at a status". An epic, a
 ticket, a feature or a task carries `needs[]` (each need's item, the status it needs, where that

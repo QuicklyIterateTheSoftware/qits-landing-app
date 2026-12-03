@@ -1,0 +1,175 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { Component, PLATFORM_ID, signal } from '@angular/core';
+import { TestBed, type ComponentFixture } from '@angular/core/testing';
+import { client as projectsClient } from '../../../api/projects/client.gen';
+import { provideHeyApiClient } from '../../../api/projects/client/client.gen';
+import { WEB_SOCKET, WEB_SOCKET_OPEN, type WebSocketLike } from '$core/platform/web-socket';
+import type { RefinementRoom } from '$core/refinement/refinement.consumes';
+import { goldenMaster } from '../../../../testing/golden-masters';
+import { provideTestPlatformOrigins } from '../../../../testing/platform-origins';
+import { RoomSession } from './room-session';
+
+/**
+ * The room's Session tab over qits-projects' recording "a ticket with a design": its room STARTING
+ * (queued at the desk), and STOPPED as its stop answered it. A running session on a command is
+ * derived from the recorded room (RUNNING, command `desk-command-1`): no recording holds one. The
+ * terminal's socket is a fake (`WEB_SOCKET`).
+ */
+const STATE = 'a ticket with a design';
+const ROOM = '/projects/api/refinements/1';
+
+const recorded = (operationId: string) =>
+  goldenMaster<{ refinement: RefinementRoom }>(STATE, operationId).refinement;
+
+class FakeSocket implements WebSocketLike {
+  onopen: ((event: Event) => void) | null = null;
+  onmessage: ((event: MessageEvent<string>) => void) | null = null;
+  onclose: ((event: CloseEvent) => void) | null = null;
+  onerror: ((event: Event) => void) | null = null;
+  readyState = 0;
+  closed = false;
+  constructor(readonly url: string) {}
+  send() {}
+  close() {
+    this.closed = true;
+  }
+  open() {
+    this.readyState = WEB_SOCKET_OPEN;
+    this.onopen?.(new Event('open'));
+  }
+}
+
+@Component({
+  imports: [RoomSession],
+  template: `<app-room-session
+    [room]="room()"
+    (changed)="changed = changed + 1"
+    (discarded)="discarded = discarded + 1"
+    (refresh)="refreshed = refreshed + 1"
+  />`,
+})
+class Host {
+  readonly room = signal<RefinementRoom>(recorded('getRefinement'));
+  changed = 0;
+  discarded = 0;
+  refreshed = 0;
+}
+
+const settle = () => new Promise((resolve) => setTimeout(resolve));
+
+describe('RoomSession', () => {
+  let http: HttpTestingController;
+  let sockets: FakeSocket[];
+  let fixture: ComponentFixture<Host>;
+
+  beforeEach(() => {
+    sockets = [];
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: PLATFORM_ID, useValue: 'browser' },
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideHeyApiClient(projectsClient),
+        provideTestPlatformOrigins({ projects: 'https://projects.qits.example' }),
+        {
+          provide: WEB_SOCKET,
+          useValue: (url: string) => {
+            const socket = new FakeSocket(url);
+            sockets.push(socket);
+            return socket;
+          },
+        },
+      ],
+    });
+    http = TestBed.inject(HttpTestingController);
+    fixture = TestBed.createComponent(Host);
+    fixture.detectChanges();
+  });
+
+  afterEach(() => http.verify());
+
+  const text = () => (fixture.nativeElement as HTMLElement).textContent ?? '';
+  const button = (label: string) =>
+    [...(fixture.nativeElement as HTMLElement).querySelectorAll('button')].find(
+      (b) => b.textContent?.trim() === label,
+    ) as HTMLButtonElement | undefined;
+
+  it('says the session’s state and what the desk says of it', () => {
+    expect(text()).toContain('Starting');
+    expect(text()).toContain('Desk: queued');
+    expect(text()).toContain('No agent activity reported.');
+    expect(text()).toContain('The session’s terminal shows here while it runs.');
+    // Starting is on its way: no Start, but Stop.
+    expect(button('Start')).toBeUndefined();
+    expect(button('Stop')).toBeDefined();
+  });
+
+  it('Start asks for the session of a stopped room', async () => {
+    fixture.componentInstance.room.set(recorded('stopRefinementSession'));
+    fixture.detectChanges();
+    expect(button('Stop')).toBeUndefined();
+    button('Start')!.click();
+    await settle();
+    const request = http.expectOne(`${ROOM}/ensure`);
+    expect(request.request.method).toBe('POST');
+    request.flush(goldenMaster(STATE, 'ensureRefinementSession'));
+    await settle();
+    expect(fixture.componentInstance.changed).toBe(1);
+  });
+
+  it('Stop ends the session', async () => {
+    button('Stop')!.click();
+    await settle();
+    http.expectOne(`${ROOM}/stop`).flush(goldenMaster(STATE, 'stopRefinementSession'));
+    await settle();
+    expect(fixture.componentInstance.changed).toBe(1);
+  });
+
+  it('Discard asks twice, then tears the room down', async () => {
+    button('Discard room')!.click();
+    fixture.detectChanges();
+    http.expectNone(`${ROOM}/discard`);
+    button('Confirm discard?')!.click();
+    await settle();
+    http.expectOne(`${ROOM}/discard`).flush(goldenMaster(STATE, 'discardRefinement'));
+    await settle();
+    expect(fixture.componentInstance.discarded).toBe(1);
+  });
+
+  it('says a refusal in the service’s words', async () => {
+    button('Stop')!.click();
+    await settle();
+    http
+      .expectOne(`${ROOM}/stop`)
+      .flush({ message: 'Not your room.' }, { status: 403, statusText: 'Forbidden' });
+    await settle();
+    fixture.detectChanges();
+    expect(text()).toContain('Could not stop the session — Not your room.');
+    expect(fixture.componentInstance.changed).toBe(0);
+  });
+
+  it('Read again asks the page to read the room', () => {
+    button('Read again')!.click();
+    expect(fixture.componentInstance.refreshed).toBe(1);
+  });
+
+  it('attaches the terminal to a running session’s command, and detaches when it stops', () => {
+    expect(sockets).toHaveLength(0);
+    fixture.componentInstance.room.set({
+      ...recorded('getRefinement'),
+      runtimeStatus: 'RUNNING',
+      commandId: 'desk-command-1',
+    });
+    fixture.detectChanges();
+    expect(sockets.map((s) => s.url)).toEqual([
+      'wss://projects.qits.example/projects/container/00000000-0000-4000-8000-000000000002/terminal/commands/desk-command-1',
+    ]);
+    sockets[0].open();
+    fixture.detectChanges();
+    expect(text()).toContain('Attached');
+    fixture.componentInstance.room.set(recorded('stopRefinementSession'));
+    fixture.detectChanges();
+    expect(sockets[0].closed).toBe(true);
+  });
+});
