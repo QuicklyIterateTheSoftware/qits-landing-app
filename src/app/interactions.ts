@@ -41,6 +41,22 @@ export const INTERACTIONS = {
   'sync-backups-after-sign-in':
     'Ending the backup sign-in on the Repositories page schedules every repository’s backup',
   /**
+   * `project-setup.page.ts` via `BACKUP_SYNC` (qits-3087): Sync backups on Setup schedules every
+   * repository's backup and says how many.
+   */
+  'sync-backups': 'Sync backups on Setup schedules every repository’s backup',
+  /**
+   * `project-setup.page.ts` via `SETUP_REPOSITORIES` (qits-3087): Setup lists the project's
+   * repositories its wrapper does not name.
+   */
+  'show-undeclared-repositories': 'Setup lists the repositories the wrapper does not name',
+  /**
+   * `project-setup.page.ts` via `DELETE_REPOSITORY` (qits-3087): Delete, pressed twice, on a
+   * repository the wrapper does not name deletes it, its bare repository on the git host too.
+   */
+  'delete-undeclared-repository':
+    'Delete on a repository the wrapper does not name deletes it, on the git host too',
+  /**
    * `project-card.ts` via `PROJECT_CARD_WORK` (qits-2146): each card counts the project's work
    * from its planning tree.
    */

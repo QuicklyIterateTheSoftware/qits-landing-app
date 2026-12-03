@@ -87,6 +87,24 @@ export type WrapperView = NonNullable<Answer['wrapper']>;
  * scheduled. A refusal (404 for a project it does not know, 403 without the role) binds the status
  * only.
  */
+/**
+ * The project's repositories as Setup lists the ones its wrapper does not name (qits-3087): each
+ * one's id, its name and whether the wrapper's `.gitmodules` names it (`declared`).
+ */
+export const UNDECLARED_REPOSITORIES = [
+  'entries[].repository.id',
+  'entries[].repository.name',
+  'entries[].declared',
+] as const;
+
+export type DeclaredEntries = Consumed<
+  ListProjectRepositoriesResponses[200],
+  typeof UNDECLARED_REPOSITORIES
+>;
+
+/** One repository of {@link DeclaredEntries}. */
+export type DeclaredEntry = NonNullable<DeclaredEntries['entries']>[number];
+
 export const BACKUP_SYNC_PROJECT = ['scheduled'] as const;
 
 /** A scheduled backup sync, cut to what the store reads. */

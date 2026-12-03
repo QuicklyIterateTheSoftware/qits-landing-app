@@ -16,11 +16,13 @@ import { repositoryNamed } from '$core/ci/repository-ci';
 import {
   BACKUP_SYNC,
   CREATE_REPOSITORY,
+  DELETE_REPOSITORY,
   LIST_PROJECT_WRAPPER,
   RECONCILE_REPOSITORIES,
   PROJECT_REPOSITORIES,
   PROJECT_REPOSITORY_NAMES,
   PROJECT_REPOSITORY_PAGE,
+  SETUP_REPOSITORIES,
 } from './repositories.operations';
 
 /**
@@ -58,6 +60,13 @@ import {
  *   service with a component, in "a project to create a repository in", sending the recorded body.
  * - `reconcile-repositories` (`RECONCILE_REPOSITORIES`, qits-3054): Setup's Reconcile from the
  *   wrapper, in "a project with one repository" (its one entry KEPT).
+ * - `show-undeclared-repositories` (`SETUP_REPOSITORIES`, qits-3087): Setup's read of which
+ *   repositories the wrapper names, in "a project with 3 repositories" (every one declared: no
+ *   recording holds an undeclared one, so `declared` is bound by type).
+ * - `delete-undeclared-repository` (`DELETE_REPOSITORY`, qits-3087): Setup's Delete, in "a
+ *   repository exists", binding the status only.
+ * - `sync-backups` (`BACKUP_SYNC`, qits-3087): Setup's Sync backups, in the state the sign-in's
+ *   nudge uses.
  *
  * The last three moved here from `repositories.store.pact.spec.ts`: the same descriptions, states
  * and requests, and the same bound fields but the card's. Each interaction comes from the operation itself
@@ -72,6 +81,7 @@ const OPERATIONS: readonly OwnedOperation[] = [
   'backupSyncProject',
   'createProjectRepository',
   'reconcileProjectRepositories',
+  'deleteRepository',
 ];
 
 const STATE = 'a project with repositories in components';
@@ -135,6 +145,8 @@ describe('qits-landing-app → qits-projects-service pact: the repository operat
       expect(op.provider).toBe(PROVIDER);
     }
     expect(BACKUP_SYNC.provider).toBe(PROVIDER);
+    expect(SETUP_REPOSITORIES.provider).toBe(PROVIDER);
+    expect(DELETE_REPOSITORY.provider).toBe(PROVIDER);
   });
 
   it('show-project-workspaces: the project’s repositories, for its wrapper and its main branch', () =>
@@ -286,6 +298,42 @@ describe('qits-landing-app → qits-projects-service pact: the repository operat
       );
       expect(data?.repository?.name).toBe('contract-service');
       expect(data?.wrapperPath).toBe('components/contract/contract-service');
+    }));
+
+  it('show-undeclared-repositories: Setup reads which repositories the wrapper names', () =>
+    given(
+      SETUP_REPOSITORIES,
+      'a project with 3 repositories',
+      'show-undeclared-repositories',
+    ).executeTest(async (server) => {
+      const { data } = await at(server.url, () =>
+        SETUP_REPOSITORIES.fetch({
+          path: { projectId: projectOf('a project with 3 repositories') },
+        }),
+      );
+      expect(typeof data?.entries?.[0]?.declared).toBe('boolean');
+      expect(data?.entries?.[0]?.repository?.name).toBeTruthy();
+    }));
+
+  it('delete-undeclared-repository: a repository is deleted, on the git host too', () =>
+    given(DELETE_REPOSITORY, 'a repository exists', 'delete-undeclared-repository').executeTest(
+      async (server) => {
+        const repoId = masters.operation('a repository exists', 'deleteRepository').params[
+          'repositoryId'
+        ];
+        const { response } = await at(server.url, () =>
+          DELETE_REPOSITORY.fetch({ path: { repoId } }),
+        );
+        expect(response?.status).toBe(200);
+      },
+    ));
+
+  it('sync-backups: Setup schedules every repository’s backup', () =>
+    given(BACKUP_SYNC, STATE, 'sync-backups').executeTest(async (server) => {
+      const { data } = await at(server.url, () =>
+        BACKUP_SYNC.fetch({ path: { projectId: projectOf(STATE, 'backupSyncProject') } }),
+      );
+      expect(data?.scheduled).toBe(masters.body(STATE, 'backupSyncProject').scheduled);
     }));
 
   it('reconcile-repositories: the wrapper’s entries are reconciled and reported', () =>

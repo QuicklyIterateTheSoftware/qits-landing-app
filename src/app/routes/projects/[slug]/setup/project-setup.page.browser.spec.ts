@@ -14,6 +14,9 @@ import { shootShellMenus } from '../../../../../testing/browser/shell-menus';
  * for a slug that list does not hold. Under Git host, Orphaned repositories opens its page
  * (qits-3051); under Repositories, New repository opens the new repository form, and Reconcile
  * from the wrapper reports what "a project with one repository" recorded, or fails (qits-3054).
+ * Below it, the repositories the wrapper does not name: none in "a project with 3 repositories"
+ * (no recording holds one, so the list and its Delete are the plain spec's); under Backups, Sync
+ * backups says how many backups "a project with repositories in components" scheduled (qits-3087).
  */
 
 describe('ProjectSetupPage (screenshots)', () => {
@@ -44,6 +47,17 @@ describe('ProjectSetupPage (screenshots)', () => {
     return { opened, recorded, list, answer };
   }
 
+  /**
+   * Answers the page's read of the project's repositories (qits-3087), for the ones its wrapper
+   * does not name: "a project with 3 repositories", every one named.
+   */
+  async function repositoriesAnswered(opened: Awaited<ReturnType<typeof render>>['opened']) {
+    http
+      .expectOne(`/projects/api/projects/${opened.project.id}/repositories`)
+      .flush(await goldenMaster('a project with 3 repositories', 'listProjectRepositories'));
+    await opened.settled();
+  }
+
   it('names the project', async () => {
     const { opened, recorded, answer } = await render();
     await answer(recorded);
@@ -52,6 +66,7 @@ describe('ProjectSetupPage (screenshots)', () => {
       .expectOne(`/projects/api/projects/${opened.project.id}`)
       .flush(await goldenMaster('a project exists', 'getProject'));
     await opened.settled();
+    await repositoriesAnswered(opened);
     const element = page.elementLocator(opened.page);
     await expect.element(element.getByRole('heading', { name: 'Setup' })).toBeVisible();
     await expect.element(element.getByRole('heading', { name: 'Appearance' })).toBeVisible();
@@ -68,6 +83,7 @@ describe('ProjectSetupPage (screenshots)', () => {
       .expectOne(`/projects/api/projects/${opened.project.id}`)
       .flush(await goldenMaster('a project exists', 'getProject'));
     await opened.settled();
+    await repositoriesAnswered(opened);
     const theme = page.elementLocator(opened.page).getByRole('group', { name: 'Theme' });
     await expect.element(theme.getByRole('radio', { name: 'System' })).toBeChecked();
     // The shell holds no other: no theme menu in the top bar, no radios in the sidebar.
@@ -125,6 +141,7 @@ describe('ProjectSetupPage (screenshots)', () => {
       .expectOne(`/projects/api/projects/${opened.project.id}`)
       .flush(await goldenMaster('a project exists', 'getProject'));
     await opened.settled();
+    await repositoriesAnswered(opened);
     await userEvent.click(
       page.elementLocator(opened.page).getByRole('link', { name: 'Orphaned repositories →' }),
     );
@@ -149,6 +166,7 @@ describe('ProjectSetupPage (screenshots)', () => {
       .expectOne(`/projects/api/projects/${opened.project.id}`)
       .flush(await goldenMaster('a project exists', 'getProject'));
     await opened.settled();
+    await repositoriesAnswered(opened);
     await userEvent.click(
       page.elementLocator(opened.page).getByRole('link', { name: 'New repository →' }),
     );
@@ -170,6 +188,7 @@ describe('ProjectSetupPage (screenshots)', () => {
       .expectOne(`/projects/api/projects/${opened.project.id}`)
       .flush(await goldenMaster('a project exists', 'getProject'));
     await opened.settled();
+    await repositoriesAnswered(opened);
     await page
       .elementLocator(opened.page)
       .getByRole('button', { name: 'Reconcile from the wrapper' })
@@ -214,6 +233,35 @@ describe('ProjectSetupPage (screenshots)', () => {
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('reconcile-failed', { kind: 'ERROR' });
+    await page.viewport(800, 600);
+  });
+  it('sync-backups: Sync backups says how many backups it scheduled', async () => {
+    await page.viewport(1140, 1400);
+    const { opened, recorded, answer } = await render();
+    await answer(recorded);
+    http
+      .expectOne(`/projects/api/projects/${opened.project.id}`)
+      .flush(await goldenMaster('a project exists', 'getProject'));
+    await opened.settled();
+    await repositoriesAnswered(opened);
+    const element = page.elementLocator(opened.page);
+    await expect
+      .element(element.getByText('The wrapper names every repository of this project.'))
+      .toBeVisible();
+    await element.getByRole('button', { name: 'Sync backups' }).click();
+    await opened.idle();
+    http
+      .expectOne(
+        (r) =>
+          r.method === 'POST' &&
+          r.url === `/projects/api/projects/${opened.project.id}/repositories/backup-sync`,
+      )
+      .flush(await goldenMaster('a project with repositories in components', 'backupSyncProject'));
+    await opened.settled();
+    await expect.element(element.getByRole('status')).toMatchTextContent(/Scheduled \d+ backup/);
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('backups-scheduled', { kind: 'DATA' });
     await page.viewport(800, 600);
   });
 });

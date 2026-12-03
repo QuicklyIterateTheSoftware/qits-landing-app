@@ -1,6 +1,7 @@
-import { qitsOperation } from '@qits/angular';
+import { NOTHING, qitsOperation } from '@qits/angular';
 import {
   createProjectRepository,
+  deleteProjectsApiRepositoriesByRepoId,
   listProjectRepositories,
   postProjectsApiProjectsByProjectIdRepositoriesBackupSync,
   postProjectsApiProjectsByProjectIdRepositoriesReconcile,
@@ -14,6 +15,7 @@ import {
   RECONCILE_PROJECT_REPOSITORIES,
   REPOSITORY_NAMES,
   REPOSITORY_PAGE,
+  UNDECLARED_REPOSITORIES,
 } from './repositories.consumes';
 
 /**
@@ -96,6 +98,31 @@ export const CREATE_REPOSITORY = qitsOperation({
   call: createProjectRepository,
   consumes: CREATE_PROJECT_REPOSITORY,
   errorConsumes: CREATE_REPOSITORY_REFUSAL,
+});
+
+/**
+ * The project's repositories (`listProjectRepositories`), as Setup reads them for the ones its
+ * wrapper does not name (`UNDECLARED_REPOSITORIES`, qits-3087).
+ */
+export const SETUP_REPOSITORIES = qitsOperation({
+  provider: 'qits-projects-service',
+  operationId: 'listProjectRepositories',
+  method: 'GET',
+  call: listProjectRepositories,
+  consumes: UNDECLARED_REPOSITORIES,
+});
+
+/**
+ * Deletes a repository (`deleteRepository`, qits-3087): its row, workspaces, mirror, wrapper entry
+ * and its bare repository on the git host. Setup offers it only for a repository the wrapper does
+ * not name. Nothing of the answer is read.
+ */
+export const DELETE_REPOSITORY = qitsOperation({
+  provider: 'qits-projects-service',
+  operationId: 'deleteRepository',
+  method: 'DELETE',
+  call: deleteProjectsApiRepositoriesByRepoId,
+  consumes: NOTHING,
 });
 
 /**

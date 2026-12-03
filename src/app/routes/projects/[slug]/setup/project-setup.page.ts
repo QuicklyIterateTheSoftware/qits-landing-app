@@ -2,7 +2,9 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import {
   exit,
   outcomes,
+  QitsApiError,
   QitsEntity,
+  QitsEntityList,
   QitsExit,
   QitsField,
   qitsMutation,
@@ -12,8 +14,18 @@ import {
 import { openProjectDetail } from '$core/projects/project-detail';
 import { PROJECT_DETAIL } from '$core/projects/projects.operations';
 import { SelectedProject } from '$core/projects/selected-project';
-import type { ReconcileReport } from '$core/repositories/repositories.consumes';
-import { RECONCILE_REPOSITORIES } from '$core/repositories/repositories.operations';
+import type {
+  BackupSync,
+  DeclaredEntry,
+  ReconcileReport,
+} from '$core/repositories/repositories.consumes';
+import {
+  BACKUP_SYNC,
+  DELETE_REPOSITORY,
+  RECONCILE_REPOSITORIES,
+  SETUP_REPOSITORIES,
+} from '$core/repositories/repositories.operations';
+import { loadState } from '$core/resources/load-state';
 import { ThemeChoices } from '$patterns/appearance/theme-choices/theme-choices';
 import type { Action } from '$ui/components/action-button/action';
 import { ActionButton } from '$ui/components/action-button/action-button';
@@ -28,18 +40,25 @@ import { Spinner } from '$ui/components/spinner/spinner';
  * the repositories the git host stores and no project names (qits-3051); under Repositories, New
  * repository opens the form that adds one to the project, and Reconcile from the wrapper
  * (`RECONCILE_REPOSITORIES`) matches the project's repositories to its `.gitmodules` and reports
- * each entry (qits-3054, from qits-projects-frontend).
+ * each entry (qits-3054, from qits-projects-frontend). Below it, the repositories the wrapper does
+ * not name (`SETUP_REPOSITORIES`, `declared` false), each with Delete (`DELETE_REPOSITORY`,
+ * qits-3087): the first press says the delete also removes its bare repository on the git host and
+ * asks again; the second deletes, and the list is read again. Under Backups, Sync backups
+ * (`BACKUP_SYNC`, qits-3087) pushes every repository with a backup remote, and says how many it
+ * scheduled.
  *
  * It reads the project through its own `qitsResource` over `PROJECT_DETAIL` (qits-2146), by the id
  * `SelectedProject`'s list gives the slug, and marks its name (qits-2141).
  *
  * Staleness (qits-1270): no event; qits-projects emits none for a project renamed, so the name is
- * read once per visit.
+ * read once per visit. The repositories the wrapper does not name follow a commit to the wrapper's
+ * main branch no more than the Components page does: they are read once per visit, after a
+ * reconcile and after a delete.
  */
 @Component({
   selector: 'app-project-setup-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ActionButton, QitsEntity, QitsExit, QitsField, Spinner, ThemeChoices],
+  imports: [ActionButton, QitsEntity, QitsEntityList, QitsExit, QitsField, Spinner, ThemeChoices],
   template: `
     <div class="mx-auto max-w-[60rem] px-6 pt-16 pb-12">
       <ui-spinner [state]="state()" class="min-h-12">
@@ -117,6 +136,82 @@ import { Spinner } from '$ui/components/spinner/spinner';
             }
           </ul>
         }
+        <!-- Once the project is read: before then there are no repositories to ask for. -->
+        @if (repositoriesAsked()) {
+          <h3 id="setup-undeclared" class="mt-6 mb-0 text-base font-semibold">
+            Not in the wrapper
+          </h3>
+          <p class="mt-1 mb-3 text-sm text-fg-muted">
+            Repositories of this project that the wrapper does not name. Put the entry back in
+            <code>.gitmodules</code> and reconcile, or delete the repository.
+          </p>
+          <ui-spinner [state]="repositoriesState()" class="min-h-8">
+            <ul
+              class="m-0 list-none p-0 text-sm"
+              aria-labelledby="setup-undeclared"
+              [qitsEntityList]="repositories"
+            >
+              @for (entry of undeclared(); track entry.repository?.id) {
+                @if (entry.repository; as repository) {
+                  <li
+                    class="flex flex-wrap items-center gap-2 border-t border-line-subtle py-1.5"
+                    [qitsEntity]="repository"
+                    entityKey="id"
+                  >
+                    <code
+                      class="min-w-0 flex-1 break-all"
+                      [fieldOf]="repository"
+                      qitsField="name"
+                      >{{ repository.name }}</code
+                    >
+                    @if (confirming() === repository.id) {
+                      <span
+                        class="text-danger"
+                        data-delete-warning
+                        [fieldOf]="repository"
+                        [qitsField]="{ derived: ['name'] }"
+                        >Deletes {{ repository.name }} for good, with its bare repository on the git
+                        host.</span
+                      >
+                    }
+                    <ui-action-button
+                      [action]="deleteAction(repository)"
+                      [fieldOf]="repository"
+                      [qitsField]="{ derived: ['id'] }"
+                    />
+                    @if (deleteFailure(); as failure) {
+                      @if (failure.id === repository.id) {
+                        <p class="m-0 w-full text-danger" role="alert">{{ failure.message }}</p>
+                      }
+                    }
+                  </li>
+                }
+              }
+            </ul>
+            <p
+              class="m-0 text-sm text-fg-muted"
+              [class.hidden]="undeclared().length > 0"
+              data-all-declared
+            >
+              The wrapper names every repository of this project.
+            </p>
+          </ui-spinner>
+        }
+      </section>
+      <section class="mt-10" aria-labelledby="setup-backups">
+        <h2 id="setup-backups" class="m-0 text-lg font-semibold">Backups</h2>
+        <p class="mt-1 mb-3 text-sm text-fg-muted">
+          Push every repository that has a backup remote to it now.
+        </p>
+        <ui-action-button [action]="syncAction()" />
+        @if (synced(); as synced) {
+          <p class="mt-2 mb-0 text-sm text-fg-soft" role="status" data-backups-scheduled>
+            {{ synced }}
+          </p>
+        }
+        @if (syncFailure(); as failure) {
+          <p class="mt-2 mb-0 text-sm text-danger" role="alert">{{ failure }}</p>
+        }
       </section>
     </div>
   `,
@@ -165,6 +260,96 @@ export class ProjectSetupPage {
 
   private readonly projectId = computed(() => this.shown().id);
 
+  /** The project's repositories, for the ones the wrapper does not name (qits-3087). */
+  protected readonly repositories = qitsResource(SETUP_REPOSITORIES, () => {
+    const projectId = this.projectId();
+    return projectId ? { path: { projectId } } : undefined;
+  });
+
+  protected readonly repositoriesState = computed(() => loadState(this.repositories));
+  /** Whether the repositories are asked for: once the project is read. */
+  protected readonly repositoriesAsked = computed(() => !!this.projectId());
+
+  /** The repositories the wrapper does not name, as qits-projects says (`declared` false). */
+  private readonly declaredAnswer = computed(() =>
+    this.repositories.hasValue() ? this.repositories.value() : undefined,
+  );
+  protected readonly undeclared = computed((): readonly DeclaredEntry[] =>
+    undeclaredOf(this.declaredAnswer()?.entries ?? []),
+  );
+
+  private readonly deleting = qitsMutation(DELETE_REPOSITORY);
+  /** The repository whose Delete was pressed once and waits for the second press. */
+  protected readonly confirming = signal<string | null>(null);
+  /** The repository whose delete is in flight: one at a time. */
+  protected readonly inFlight = signal<string | null>(null);
+  /** The last delete that failed, on the row it is about. */
+  protected readonly deleteFailure = signal<{ id: string; message: string } | null>(null);
+
+  protected deleteAction(repository: { readonly id?: string }): Action {
+    const id = repository.id ?? '';
+    return {
+      label:
+        this.inFlight() === id
+          ? 'Deleting…'
+          : this.confirming() === id
+            ? 'Confirm delete?'
+            : 'Delete',
+      variant: 'danger',
+      disabled: this.inFlight() !== null,
+      callback: () => void this.remove(id),
+    };
+  }
+
+  /** The first press asks again; the second deletes, then reads the repositories again. */
+  protected async remove(repoId: string): Promise<void> {
+    if (!repoId || this.inFlight()) return;
+    this.deleteFailure.set(null);
+    if (this.confirming() !== repoId) {
+      this.confirming.set(repoId);
+      return;
+    }
+    this.confirming.set(null);
+    this.inFlight.set(repoId);
+    try {
+      await this.deleting.run({ path: { repoId } });
+      this.repositories.reload();
+    } catch (error) {
+      this.deleteFailure.set({ id: repoId, message: refusalOf('delete this repository', error) });
+    } finally {
+      this.inFlight.set(null);
+    }
+  }
+
+  private readonly syncing = qitsMutation(BACKUP_SYNC);
+  protected readonly syncBusy = signal(false);
+  /** How many backups the last Sync scheduled, as a sentence; null before one. */
+  protected readonly synced = signal<string | null>(null);
+  protected readonly syncFailure = signal<string | null>(null);
+
+  protected readonly syncAction = computed((): Action => ({
+    label: this.syncBusy() ? 'Syncing…' : 'Sync backups',
+    variant: 'muted',
+    disabled: this.syncBusy(),
+    callback: () => void this.runSync(),
+  }));
+
+  /** Schedules every repository's backup, then says how many. */
+  protected async runSync(): Promise<void> {
+    const projectId = this.projectId();
+    if (!projectId || this.syncBusy()) return;
+    this.syncBusy.set(true);
+    this.synced.set(null);
+    this.syncFailure.set(null);
+    try {
+      this.synced.set(scheduledSentence(await this.syncing.run({ path: { projectId } })));
+    } catch (error) {
+      this.syncFailure.set(refusalOf('schedule the backups', error));
+    } finally {
+      this.syncBusy.set(false);
+    }
+  }
+
   /** Reconciles, then shows the report or why it failed. */
   protected async runReconcile(): Promise<void> {
     const projectId = this.projectId();
@@ -207,6 +392,28 @@ export function reportLines(report: ReconcileReport | undefined): readonly Repor
     detail: [entry.component, entry.archetype].filter(Boolean).join(' · '),
     warning: entry.warning ?? '',
   }));
+}
+
+/** The entries the wrapper does not name. */
+export function undeclaredOf(entries: readonly DeclaredEntry[]): readonly DeclaredEntry[] {
+  return entries.filter((entry) => entry.declared === false && !!entry.repository?.id);
+}
+
+/** "Scheduled 3 backups." for a Sync's answer. */
+export function scheduledSentence(answer: BackupSync | undefined): string {
+  const count = answer?.scheduled ?? 0;
+  if (count === 0) return 'No repository of this project has a backup remote: nothing to push.';
+  return `Scheduled ${count} backup${count === 1 ? '' : 's'}.`;
+}
+
+/** "Could not <doing> — 409 <message>." from a write's refusal. */
+export function refusalOf(doing: string, error: unknown): string {
+  if (error instanceof QitsApiError) {
+    const body = error.error as { message?: unknown } | null | undefined;
+    const message = typeof body?.message === 'string' && body.message.trim() ? body.message : '';
+    return `Could not ${doing} — ${[error.status ?? 0, message].filter(Boolean).join(' ')}.`;
+  }
+  return `Could not ${doing} — the service is unreachable.`;
 }
 
 /** What the page shows before the project is read: nothing. */
