@@ -57,7 +57,7 @@ export { REFRESH_DEBOUNCE_MS } from '$core/events/refresh-on';
  * The panel starts with the runners and slots line (`RunnerSlots`), read on each opening until it
  * loads (`load()`).
  * Below a request with a queued or running CI run (`activeRunsOf`: its QA, release and gate runs,
- * its automations), a chip per kind links to the run in qits-ci (`ActiveRuns`). The active runs
+ * its automations), a chip per kind links to the run's page in this app (`ActiveRuns`). The active runs
  * are the menu's own `qitsResource` over `ACTIVE_RUNS` (`/ci/api/runs/active`), read on the first
  * opening and again on an opening after a failure, and again after `BUILD_EVENTS` of a pending
  * request's repository (`buildOfRepository`, the resource's `refreshOn`) once read. A refused read

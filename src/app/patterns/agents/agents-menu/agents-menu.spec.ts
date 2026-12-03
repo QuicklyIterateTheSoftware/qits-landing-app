@@ -8,7 +8,6 @@ import { filter, Subject } from 'rxjs';
 import { client as projectsClient } from '../../../api/projects/client.gen';
 import { provideHeyApiClient } from '../../../api/projects/client/client.gen';
 import { client as workspacesClient } from '../../../api/workspaces/client.gen';
-import { provideTestPlatformOrigins } from '../../../../testing/platform-origins';
 import { goldenMaster } from '../../../../testing/golden-masters';
 import { DomainEvents, type DomainEvent } from '$core/events/domain-events';
 import type { ReleaseRequestEntry } from '$core/projects/projects.consumes';
@@ -70,7 +69,6 @@ describe('AgentsMenu', () => {
         provideHttpClientTesting(),
         provideHeyApiClient(projectsClient),
         provideHeyApiClient(workspacesClient),
-        provideTestPlatformOrigins({}, { ci: 'https://ci.example' }),
         {
           provide: DomainEvents,
           useValue: {
@@ -397,7 +395,7 @@ describe('AgentsMenu', () => {
     expect(rr.textContent).toContain(request.state!);
     expect(rr.querySelector('ui-lifecycle-line')).not.toBeNull();
     expect(run.querySelector('a')!.getAttribute('href')).toBe(
-      'https://ci.example/runs/abcdef1234567',
+      `/projects/${slug}/releases/ci/runs/abcdef1234567`,
     );
     expect(run.textContent).toContain('CI run abcdef12');
     expect(run.textContent).toContain('RUNNING');
@@ -465,7 +463,7 @@ describe('AgentsMenu', () => {
     expect(action(blocked).getAttribute('href')).toBe(`/projects/${slug}/work/detail/${slug}-3`);
     // Newest activity first: agent 5 (the request) before agent 4 (the run).
     const [rr, run] = byReason('WAIT_OVERDUE');
-    expect(action(run).getAttribute('href')).toBe('https://ci.example/runs/run-4');
+    expect(action(run).getAttribute('href')).toBe(`/projects/${slug}/releases/ci/runs/run-4`);
     expect(action(rr).getAttribute('href')).toBe(
       `/projects/${slug}/releases/requests/qits-landing-rr-5`,
     );

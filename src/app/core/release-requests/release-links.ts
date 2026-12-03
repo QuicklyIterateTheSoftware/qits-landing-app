@@ -2,16 +2,18 @@ import type { PlatformApp } from '$core/platform/platform-origins';
 import type { ReleaseArtifact } from './release-request.consumes';
 
 /**
- * Addresses in other platform applications for a release (ported from qits-projects-frontend's
- * `release-artifact-links` and the detail page's links). Each is an application and a path below
- * its origin; the page joins them with `PlatformOrigins.page(app)`.
+ * Addresses for a release (ported from qits-projects-frontend's `release-artifact-links` and the
+ * detail page's links): pages of this app, or an application and a path below its origin, which
+ * the page joins with `PlatformOrigins.page(app)` (qits-githost's tag and commit, and an SBOM on
+ * qits-artifacts' wire address).
  */
 
 /**
  * A link to another application: its label, and where, when it can be spelled. One with no `app`
  * and a `path` is a page of this app (`path` is its address from the root); `release` then names
- * the release whose deployment requests it opens (qits-2323), and `adoption` the release whose
- * adoption page it opens (qits-2333), for the page's exit.
+ * the release whose deployment requests it opens (qits-2323), `adoption` the release whose
+ * adoption page it opens (qits-2333), and `artifact` the published artifact whose page below its
+ * repository it opens (qits-3040), for the page's exit.
  */
 export interface AppLink {
   readonly label: string;
@@ -19,6 +21,36 @@ export interface AppLink {
   readonly path?: string;
   readonly release?: { readonly repoId: string; readonly version: string };
   readonly adoption?: { readonly repository: string; readonly version: string };
+  readonly artifact?: ArtifactPage;
+}
+
+/**
+ * A published artifact's page in this app, below the repository that publishes it (qits-2477):
+ * `projects/<slug>/components/<repo>/artifacts/<store>/<images|packages|maven-packages>/<name>`.
+ */
+export interface ArtifactPage {
+  readonly kind: 'image' | 'npm' | 'maven';
+  readonly repo: string;
+  readonly store: string;
+  readonly name: string;
+}
+
+/** The address of `page` in project `slug`, each segment encoded. */
+function artifactPath(slug: string, page: ArtifactPage): string {
+  const segment = {
+    image: 'images',
+    npm: 'packages',
+    maven: 'maven-packages',
+  }[page.kind];
+  return (
+    `/projects/${encodeURIComponent(slug)}/components/${encodeURIComponent(page.repo)}` +
+    `/artifacts/${encodeURIComponent(page.store)}/${segment}/${encodeURIComponent(page.name)}`
+  );
+}
+
+/** A link to `page` in project `slug`, named `label`. */
+function artifactPageLink(label: string, slug: string, page: ArtifactPage): AppLink {
+  return { label, path: artifactPath(slug, page), artifact: page };
 }
 
 /**
@@ -39,48 +71,46 @@ export function repositoryScope(
   return `/${slug}/`;
 }
 
-const IMAGE_SCOPE = 'qits/';
+const IMAGE_STORE = 'qits';
 
 /**
- * Where a published artifact can be looked at: an image or a Maven or npm package in qits-artifacts
- * (scoped to the project, `scope`), its SBOM (wire address, not scoped), and docs or user flows in
- * this app's docs reader at the released version (qits-2337, `readerPath`). A type nothing serves
- * is a name without a link.
+ * Where a published artifact can be looked at: an image or a Maven or npm package on its page in
+ * this app, below `repo`, the repository that published it (qits-3040; it was qits-artifacts' own
+ * explorer), its SBOM (qits-artifacts' wire address, not scoped), and docs or user flows in this
+ * app's docs reader at the released version (qits-2337, `readerPath`). An image's store is its
+ * namespace (`qits/qits-ci` is `qits-ci` in `qits`), as the repository's Artifacts page has it. A
+ * type nothing serves is a name without a link.
  */
 export function artifactLinks(
   artifact: ReleaseArtifact,
-  scope: string,
   slug: string,
+  repo: string,
 ): readonly AppLink[] {
   const name = artifact.name ?? '';
   const version = artifact.version ?? '';
+  const page = (kind: ArtifactPage['kind'], store: string, inStore: string) =>
+    slug && repo && inStore
+      ? artifactPageLink(name, slug, { kind, repo, store, name: inStore })
+      : { label: name };
   switch (artifact.type) {
-    case 'docker':
+    case 'docker': {
+      const slash = name.indexOf('/');
+      const image =
+        slash > 0
+          ? page('image', name.slice(0, slash), name.slice(slash + 1))
+          : page('image', IMAGE_STORE, name);
       return [
-        {
-          label: name,
-          app: 'artifacts',
-          path: `${scope}repositories/qits/images/${name.startsWith(IMAGE_SCOPE) ? name.slice(IMAGE_SCOPE.length) : name}`,
-        },
+        image,
         { label: 'SBOM', app: 'artifacts', path: `/artifacts/sboms/docker/${name}/-/${version}` },
       ];
+    }
     case 'maven':
       return [
-        {
-          label: name,
-          app: 'artifacts',
-          path: `${scope}repositories/maven/maven-packages/${name}`,
-        },
+        page('maven', 'maven', name),
         { label: 'SBOM', app: 'artifacts', path: `/artifacts/sboms/maven/${name}/-/${version}` },
       ];
     case 'npm':
-      return [
-        {
-          label: name,
-          app: 'artifacts',
-          path: `${scope}repositories/npm/packages/${encodeURIComponent(name)}`,
-        },
-      ];
+      return [page('npm', 'npm', name)];
     case 'docs':
     case 'userflows':
       return name && version && slug

@@ -3,6 +3,7 @@ import { artifactLinks, readerPath, releaseLinks, repositoryScope } from './rele
 // Pure rules, so hand-built artifacts (ported from qits-projects-frontend's artifact links spec).
 
 const SCOPE = '/qits/qits-ci/qits-ci-service/';
+const REPO = 'qits-ci-service';
 
 describe('release links', () => {
   it('addresses a repository by its component, the wrapper by its project', () => {
@@ -13,30 +14,46 @@ describe('release links', () => {
     expect(repositoryScope('qits', 'tools/x', 'x')).toBe('/qits/');
   });
 
-  it('addresses an image by its application, and its SBOM by its full name, unscoped', () => {
+  it('opens an image on its page in this app, and its SBOM by its full name (qits-3040)', () => {
     expect(
-      artifactLinks({ type: 'docker', name: 'qits/qits-ci', version: '2026.1.1' }, SCOPE, 'qits'),
+      artifactLinks({ type: 'docker', name: 'qits/qits-ci', version: '2026.1.1' }, 'qits', REPO),
     ).toEqual([
-      { label: 'qits/qits-ci', app: 'artifacts', path: `${SCOPE}repositories/qits/images/qits-ci` },
+      {
+        label: 'qits/qits-ci',
+        path: '/projects/qits/components/qits-ci-service/artifacts/qits/images/qits-ci',
+        artifact: { kind: 'image', repo: REPO, store: 'qits', name: 'qits-ci' },
+      },
       { label: 'SBOM', app: 'artifacts', path: '/artifacts/sboms/docker/qits/qits-ci/-/2026.1.1' },
     ]);
   });
 
-  it('addresses a maven coordinate, an npm package and docs', () => {
-    expect(
-      artifactLinks({ type: 'maven', name: 'eu.x:y', version: '1' }, SCOPE, 'qits')[0].path,
-    ).toBe(`${SCOPE}repositories/maven/maven-packages/eu.x:y`);
-    expect(artifactLinks({ type: 'npm', name: '@qits/a', version: '1' }, SCOPE, 'qits')).toEqual([
-      { label: '@qits/a', app: 'artifacts', path: `${SCOPE}repositories/npm/packages/%40qits%2Fa` },
-    ]);
-    expect(artifactLinks({ type: 'docs', name: '@guides/x', version: '2' }, SCOPE, 'qits')).toEqual(
-      [{ label: '@guides/x', path: '/projects/qits/docs/read/@guides%2Fx/-/2' }],
+  it('opens a maven coordinate and an npm package on their pages, and addresses docs', () => {
+    expect(artifactLinks({ type: 'maven', name: 'eu.x:y', version: '1' }, 'qits', REPO)[0]).toEqual(
+      {
+        label: 'eu.x:y',
+        path: '/projects/qits/components/qits-ci-service/artifacts/maven/maven-packages/eu.x%3Ay',
+        artifact: { kind: 'maven', repo: REPO, store: 'maven', name: 'eu.x:y' },
+      },
     );
+    expect(artifactLinks({ type: 'npm', name: '@qits/a', version: '1' }, 'qits', REPO)).toEqual([
+      {
+        label: '@qits/a',
+        path: '/projects/qits/components/qits-ci-service/artifacts/npm/packages/%40qits%2Fa',
+        artifact: { kind: 'npm', repo: REPO, store: 'npm', name: '@qits/a' },
+      },
+    ]);
+    // No repository to put the page under, no link.
+    expect(artifactLinks({ type: 'npm', name: '@qits/a', version: '1' }, 'qits', '')).toEqual([
+      { label: '@qits/a' },
+    ]);
+    expect(artifactLinks({ type: 'docs', name: '@guides/x', version: '2' }, 'qits', REPO)).toEqual([
+      { label: '@guides/x', path: '/projects/qits/docs/read/@guides%2Fx/-/2' },
+    ]);
     expect(
-      artifactLinks({ type: 'userflows', name: '@userflows/x', version: 'abc' }, SCOPE, 'qits'),
+      artifactLinks({ type: 'userflows', name: '@userflows/x', version: 'abc' }, 'qits', REPO),
     ).toEqual([{ label: '@userflows/x', path: '/projects/qits/docs/read/@userflows%2Fx/-/abc' }]);
     // No version to read, no reader to open.
-    expect(artifactLinks({ type: 'docs', name: '@guides/x' }, SCOPE, 'qits')).toEqual([
+    expect(artifactLinks({ type: 'docs', name: '@guides/x' }, 'qits', REPO)).toEqual([
       { label: '@guides/x' },
     ]);
   });
@@ -51,7 +68,7 @@ describe('release links', () => {
   });
 
   it('draws a type nothing serves as a name without a link', () => {
-    expect(artifactLinks({ type: 'helm', name: 'chart', version: '1' }, SCOPE, 'qits')).toEqual([
+    expect(artifactLinks({ type: 'helm', name: 'chart', version: '1' }, 'qits', REPO)).toEqual([
       { label: 'chart' },
     ]);
   });

@@ -351,10 +351,23 @@ export const INTERACTIONS = {
   /**
    * `ci-run-links.ts` (`CiRunLinks`, qits-2321): a run anywhere in the app (the project's CI page,
    * a release request's builds, lifecycle, automations and reports, the active-run chips, the run
-   * page's own links to another run) opens the run's page. Navigates only, and names no pact (epic
+   * page's own links to another run, an agent's wait on a run and its overdue action, qits-3040)
+   * opens the run's page. Navigates only, and names no pact (epic
    * qits-2000).
    */
   'open-ci-run': 'A CI run, wherever it is linked, opens the run’s page',
+  /**
+   * `release-runs.ts`: "All runs of <repository> in CI" below a release request's builds opens the
+   * repository's CI page in this app, `projects/:slug/releases/ci/:repo` (qits-3040; it was
+   * qits-ci's own page). Navigates only, and names no pact.
+   */
+  'open-release-repository-ci': 'A release request’s builds open all runs of its repository',
+  /**
+   * `release-request-view.ts`: an image, npm or Maven package under "What it published" opens its
+   * page below the request's repository, `projects/:slug/components/:repo/artifacts/:store/…`
+   * (qits-3040; it was qits-artifacts' own explorer). Navigates only, and names no pact.
+   */
+  'open-release-artifact': 'A release request’s published artifact opens its page',
   /**
    * `ci-run.page.ts`: "← CI" on a run's page (and the link beside a run not in the project) goes
    * back to the project's CI page; the run's repository opens it filtered to that repository
@@ -1227,7 +1240,7 @@ export const INTERACTIONS = {
   'open-agent-row': 'An agent’s name in its row opens the agent’s page',
   /**
    * `agent-status.ts`: a wait's subject opens its page, one exit per kind: the release request, the
-   * work item, or the item whose comments it waits on. A CI run is qits-ci's page, no outcome.
+   * work item, or the item whose comments it waits on. A CI run is `open-ci-run` (qits-3040).
    * Navigates only, and names no pact (epic qits-2000).
    */
   'open-agent-wait': 'What an agent waits on opens its release request or work item',
@@ -1901,8 +1914,8 @@ export const INTERACTIONS = {
   'open-menu-bump': 'A bump in the bumps menu opens the bump’s page',
   /**
    * `agents-menu.ts`: a wait's subject in the agents menu opens its page, one exit per kind: the
-   * release request, the work item, or the item whose comments it waits on. A CI run is qits-ci's
-   * page, no outcome. Navigates only, and names no pact (epic qits-2000).
+   * release request, the work item, or the item whose comments it waits on. A CI run is
+   * `open-ci-run` (qits-3040). Navigates only, and names no pact (epic qits-2000).
    */
   'open-menu-agent-wait': 'What an agent waits on, in the agents menu, opens its request or item',
   /**

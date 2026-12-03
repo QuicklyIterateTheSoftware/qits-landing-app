@@ -797,7 +797,55 @@ const UNATTENDED_TITLE =
                               >{{ artifact.type }}</span
                             >
                             @for (link of artifactLinks(artifact); track link.label) {
-                              @if (link.href) {
+                              @if (link.artifact; as place) {
+                                @switch (place.kind) {
+                                  @case ('image') {
+                                    <a
+                                      class="break-all text-accent no-underline hover:underline"
+                                      [qitsExit]="artifactPages.image"
+                                      [exitParams]="{
+                                        slug: slug(),
+                                        repo: place.repo,
+                                        store: place.store,
+                                        image: place.name,
+                                      }"
+                                      [fieldOf]="artifact"
+                                      [qitsField]="marks.artifactLink"
+                                      >{{ link.label }}</a
+                                    >
+                                  }
+                                  @case ('npm') {
+                                    <a
+                                      class="break-all text-accent no-underline hover:underline"
+                                      [qitsExit]="artifactPages.npm"
+                                      [exitParams]="{
+                                        slug: slug(),
+                                        repo: place.repo,
+                                        store: place.store,
+                                        package: place.name,
+                                      }"
+                                      [fieldOf]="artifact"
+                                      [qitsField]="marks.artifactLink"
+                                      >{{ link.label }}</a
+                                    >
+                                  }
+                                  @case ('maven') {
+                                    <a
+                                      class="break-all text-accent no-underline hover:underline"
+                                      [qitsExit]="artifactPages.maven"
+                                      [exitParams]="{
+                                        slug: slug(),
+                                        repo: place.repo,
+                                        store: place.store,
+                                        coordinate: place.name,
+                                      }"
+                                      [fieldOf]="artifact"
+                                      [qitsField]="marks.artifactLink"
+                                      >{{ link.label }}</a
+                                    >
+                                  }
+                                }
+                              } @else if (link.href) {
                                 <a
                                   class="break-all text-accent no-underline hover:underline"
                                   [href]="link.href"
@@ -1095,6 +1143,16 @@ export class ReleaseRequestView implements OpenReleaseRequest {
   });
 
   /**
+   * A published artifact's page below the request's repository (qits-3040; it was qits-artifacts'
+   * own explorer), one exit per kind.
+   */
+  protected readonly artifactPages = outcomes('open-release-artifact', {
+    image: exit('projects/:slug/components/:repo/artifacts/:store/images/:image'),
+    npm: exit('projects/:slug/components/:repo/artifacts/:store/packages/:package'),
+    maven: exit('projects/:slug/components/:repo/artifacts/:store/maven-packages/:coordinate'),
+  });
+
+  /**
    * "Adoption of this release": how far it got downstream, in this app (qits-2333), under its
    * repository (qits-2489).
    */
@@ -1268,7 +1326,9 @@ export class ReleaseRequestView implements OpenReleaseRequest {
   });
 
   protected artifactLinks(artifact: ReleaseArtifact) {
-    return artifactLinks(artifact, this.scope(), this.slug()).map((link) => this.linked(link));
+    return artifactLinks(artifact, this.slug(), this.row()?.repoName ?? '').map((link) =>
+      this.linked(link),
+    );
   }
 
   /**

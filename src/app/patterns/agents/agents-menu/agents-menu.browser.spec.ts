@@ -23,8 +23,8 @@ import { goldenMaster } from '../../../../testing/browser/golden-master';
  * ticket's agent is idle, the download ticket's agent is overdue on a CI run, and the "remember the
  * format" ticket's agent waits on another item and its comments (not overdue, no badge). The open
  * project is qits-projects' recorded one ("a project exists", slug `contract-00000001`), which the
- * state's entity ids name (the two providers' frozen ids are unrelated). qits-ci's page origin
- * answers the run wait's link; the project has no release requests ("a project with no release
+ * state's entity ids name (the two providers' frozen ids are unrelated). The run wait links the
+ * run's page in this app (qits-3040); the project has no release requests ("a project with no release
  * requests", `ProjectReleaseRequests`), so the request wait falls back to its own state and no
  * lifecycle line. The menu is drawn as the shell draws it (`Shell`), handed `ProjectActiveAgents`'
  * resource (qits-2146).
@@ -84,6 +84,7 @@ describe('AgentsMenu (screenshots)', () => {
           { path: 'projects/:slug/releases/agents/:agentId/chat', component: TestPage },
           { path: 'projects/:slug/releases/requests/:requestId', component: TestPage },
           { path: 'projects/:slug/work/detail/:id', component: TestPage },
+          { path: 'projects/:slug/releases/ci/runs/:runId', component: TestPage },
         ]),
         provideHttpClient(),
         provideHttpClientTesting(),
@@ -176,7 +177,10 @@ describe('AgentsMenu (screenshots)', () => {
     await expect.element(panel).toMatchTextContent('Blocked 50 min by contract-person');
     await expect
       .element(panel.getByRole('link', { name: 'CI run 00000000' }).first())
-      .toHaveAttribute('href', 'https://ci.test/runs/00000000-0000-4000-8000-0000000000c2');
+      .toHaveAttribute(
+        'href',
+        `/projects/${slug}/releases/ci/runs/00000000-0000-4000-8000-0000000000c2`,
+      );
     await expect.element(panel.getByRole('link', { name: 'Open item' })).toBeVisible();
     await expect.element(panel.getByRole('link', { name: 'Prompt agent' }).first()).toBeVisible();
     await expect.element(frame).toMatchScreenshot('open', { kind: 'DATA' });

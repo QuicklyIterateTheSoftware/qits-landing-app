@@ -24,7 +24,7 @@ const OVERDUE = 'a project with an agent overdue on a release request';
  * Screenshots of what agents wait on and need a person for (epic qits-1681), 40rem wide, one block
  * per agent of a recorded `listAgents` of qits-workspaces: "a project with agents needing
  * attention" (a request wait already FINALIZED → Prompt agent; blocked with no `@desk` answer →
- * Open item; idle → Prompt agent; overdue on a CI run → the run, qits-ci's page; a wait on another
+ * Open item; idle → Prompt agent; overdue on a CI run → the run's page in this app, qits-3040; a wait on another
  * item and on its comments, not overdue) and "a project with an agent overdue on a release
  * request" (qits-2040: the request unchanged for hours → the request; and a wait on the item's
  * comments). The open project is qits-projects' "a project exists" (slug `contract-00000001`),
@@ -63,6 +63,7 @@ describe('AgentStatus (screenshots)', () => {
           { path: 'projects/:slug/releases/requests/:requestId', children: [] },
           { path: 'projects/:slug/work/detail/:id', children: [] },
           { path: 'projects/:slug/releases/agents/:agentId/chat', children: [] },
+          { path: 'projects/:slug/releases/ci/runs/:runId', children: [] },
         ]),
         provideHttpClient(),
         provideHttpClientTesting(),
@@ -131,7 +132,10 @@ describe('AgentStatus (screenshots)', () => {
       .toHaveAttribute('href', `/projects/${slug}/releases/requests/contract-qits-rr-368`);
     await expect
       .element(agent('contract-00000001-4').getByRole('link', { name: 'CI run 00000000' }).first())
-      .toHaveAttribute('href', 'https://ci.test/runs/00000000-0000-4000-8000-0000000000c2');
+      .toHaveAttribute(
+        'href',
+        `/projects/${slug}/releases/ci/runs/00000000-0000-4000-8000-0000000000c2`,
+      );
     await expect
       .element(agent('contract-00000001-10').getByRole('link', { name: 'contract-00000001-4' }))
       .toBeVisible();

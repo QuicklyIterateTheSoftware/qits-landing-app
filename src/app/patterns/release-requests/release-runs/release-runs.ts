@@ -1,8 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
-import { QitsEntity, QitsExit, QitsField } from '@qits/angular';
+import { exit, outcomes, QitsEntity, QitsExit, QitsField } from '@qits/angular';
 import { CiRunLinks } from '$core/ci/ci-run-links';
 import type { CiRun } from '$core/ci/ci-runs.consumes';
-import { PlatformOrigins } from '$core/platform/platform-origins';
 import type { CommitBuild, ReleaseRequest } from '$core/release-requests/release-request.consumes';
 import {
   formatInstant,
@@ -30,7 +29,9 @@ const STATUS_TONES: Readonly<Record<string, ChipTone>> = {
  * what it was for, its status, branch, commit and when it started. A run only the request names
  * (older than the repository's newest runs, or in another repository) shows its id alone.
  *
- * Below the list, a link to all of the repository's runs in qits-ci.
+ * Below the list, a link to all of the repository's runs, its CI page in this app
+ * (`open-release-repository-ci`, `projects/:slug/releases/ci/:repo`; qits-3040, it was qits-ci's own
+ * page).
  *
  * Marks (qits-2141): each row is a run (`qitsEntity` by its id), its values derived from the run as
  * qits-ci lists it (`run.*`) or, for what it was for, from the request's phases, verdicts and
@@ -105,11 +106,12 @@ const STATUS_TONES: Readonly<Record<string, ChipTone>> = {
           No build of this request yet.
         </p>
       </ui-spinner>
-      @if (repositoryHref(); as link) {
+      @if (links.slug() && request().repoName; as repo) {
         <p class="mt-2 mb-0 text-sm">
           <a
             class="text-accent no-underline hover:underline"
-            [href]="link"
+            [qitsExit]="repository.all"
+            [exitParams]="{ slug: links.slug(), repo }"
             [qitsEntity]="request()"
             entityKey="id"
             [fieldOf]="request()"
@@ -122,8 +124,12 @@ const STATUS_TONES: Readonly<Record<string, ChipTone>> = {
   `,
 })
 export class ReleaseRuns {
-  private readonly origins = inject(PlatformOrigins);
   protected readonly links = inject(CiRunLinks);
+
+  /** The repository's CI page in this app, all its runs (qits-3040). */
+  protected readonly repository = outcomes('open-release-repository-ci', {
+    all: exit('projects/:slug/releases/ci/:repo'),
+  });
 
   readonly request = input.required<ReleaseRequest>();
   /** The CI verdicts on the fold. */
@@ -144,12 +150,6 @@ export class ReleaseRuns {
   protected tone(run: CiRun | undefined): ChipTone {
     return STATUS_TONES[run?.status ?? ''] ?? 'neutral';
   }
-
-  protected readonly repositoryHref = computed(() => {
-    const origin = this.origins.page('ci');
-    const repoId = this.request().repoId;
-    return origin && repoId ? `${origin}/?repo=${encodeURIComponent(repoId)}` : undefined;
-  });
 }
 
 /**

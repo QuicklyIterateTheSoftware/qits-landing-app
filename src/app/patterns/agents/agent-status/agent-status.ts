@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { exit, outcomes, QitsEntity, QitsExit, QitsField } from '@qits/angular';
+import { CiRunLinks } from '$core/ci/ci-run-links';
 import { SelectedProject } from '$core/projects/selected-project';
 import { attentionAction, waitSubject, type WaitSubject } from '$core/workspaces/agent-attention';
 import type { AgentWait, ProjectStatusAgent } from '$core/workspaces/agents.consumes';
@@ -17,13 +18,13 @@ import { OpenProjectWaits } from '$core/workspaces/open-project-waits';
  * Its links are declared exits (epic qits-2000), chosen in the template by the subject's kind: a
  * wait's subject (`open-agent-wait`: its release request, its work item, the item whose comments it
  * waits on) and the attention's action (`act-on-agent-attention`: Prompt agent → the Chat tab, Open
- * item → the item, an overdue release request → the request). A run is qits-ci's page, a plain
- * link. qits-workspaces calls a wait overdue only on a release request or a run, so no other
- * subject has an overdue action.
+ * item → the item, an overdue release request → the request). A run, as a subject or an overdue
+ * action, opens its page in this app through `CiRunLinks` (`open-ci-run`, qits-3040; it was
+ * qits-ci's own page). qits-workspaces calls a wait overdue only on a release request or a run, so
+ * no other subject has an overdue action.
  *
  * The context is what the app already holds (`OpenProjectWaits`, qits-2146): the open project's
- * slug, its release requests (`ProjectReleaseRequests`) and its work, and qits-ci's page origin; it
- * reads nothing itself.
+ * slug, its release requests (`ProjectReleaseRequests`) and its work; it reads nothing itself.
  *
  * Its agent is one of the project's ACTIVE agents as `PROJECT_AGENTS` cuts it (the Agents page's
  * rows, the agent page's header), and it marks what it shows (qits-2141): the agent
@@ -115,23 +116,23 @@ import { OpenProjectWaits } from '$core/workspaces/open-project-waits';
                 >{{ subject.text }}</a
               >
             }
+            @case ('CI_RUN') {
+              <a
+                class="text-accent"
+                [qitsExit]="runs.opening.run"
+                [exitParams]="runs.params(subject.id)"
+                [fieldOf]="wait"
+                [qitsField]="{ derived: ['subjectKind', 'subjectId', 'subjectRef', 'label'] }"
+                >{{ subject.text }}</a
+              >
+            }
             @default {
-              @if (subject.href; as href) {
-                <a
-                  class="text-accent"
-                  [href]="href"
-                  [fieldOf]="wait"
-                  [qitsField]="{ derived: ['subjectKind', 'subjectId', 'subjectRef', 'label'] }"
-                  >{{ subject.text }}</a
-                >
-              } @else {
-                <span
-                  class="text-fg"
-                  [fieldOf]="wait"
-                  [qitsField]="{ derived: ['subjectKind', 'subjectId', 'subjectRef', 'label'] }"
-                  >{{ subject.text }}</span
-                >
-              }
+              <span
+                class="text-fg"
+                [fieldOf]="wait"
+                [qitsField]="{ derived: ['subjectKind', 'subjectId', 'subjectRef', 'label'] }"
+                >{{ subject.text }}</span
+              >
             }
           }
           @if (subject.state; as state) {
@@ -190,10 +191,14 @@ import { OpenProjectWaits } from '$core/workspaces/open-project-waits';
                   data-action
                   >{{ action.label }}</a
                 >
-              } @else if (action.subject.href; as href) {
+              } @else if (
+                slug() && action.subject.kind === 'CI_RUN' && action.subject.id;
+                as runId
+              ) {
                 <a
                   class="font-semibold text-fg"
-                  [href]="href"
+                  [qitsExit]="runs.opening.run"
+                  [exitParams]="runs.params(runId)"
                   [fieldOf]="agent()"
                   [qitsField]="{ derived: ['attention.code', 'attention.waitId', 'waits'] }"
                   data-action
@@ -212,6 +217,8 @@ export class AgentStatus {
 
   private readonly selected = inject(SelectedProject);
   private readonly waits = inject(OpenProjectWaits);
+  /** A run's page in this app, the app-wide `open-ci-run` exit (qits-2321, qits-3040). */
+  protected readonly runs = inject(CiRunLinks);
 
   /** A wait's subject, one exit per kind that has a page here (epic qits-2000). */
   protected readonly opening = outcomes('open-agent-wait', {

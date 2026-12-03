@@ -8,7 +8,6 @@ import {
   type WaitLike,
 } from './agent-attention';
 
-const CI = 'https://ci.qits.example';
 const REQUEST_ID = '00000000-0000-4000-8000-0000000000c1';
 const RUN_ID = '00000000-0000-4000-8000-0000000000c2';
 const ITEM_ID = '00000000-0000-4000-8000-000000000011';
@@ -16,7 +15,6 @@ const ITEM_ID = '00000000-0000-4000-8000-000000000011';
 /** The shapes of state `a project with agents needing attention`, inline. */
 const ctx: WaitContext = {
   slug: 'contract',
-  ciOrigin: CI,
   releaseRequests: [
     {
       id: REQUEST_ID,
@@ -84,7 +82,6 @@ describe('agent attention', () => {
         state: 'RELEASED',
         gates: [{ kind: 'QA', state: 'PASSED' }],
         id: 'contract-qits-rr-368',
-        href: null,
       });
     });
 
@@ -103,15 +100,14 @@ describe('agent attention', () => {
       expect(unresolved.id).toBeNull();
     });
 
-    it('links a run into qits-ci, and not without its origin', () => {
+    it('names a run by its id, for its page in this app (qits-3040)', () => {
       expect(waitSubject(runWait, ctx)).toEqual({
         kind: 'CI_RUN',
         text: 'CI run 00000000',
         state: 'RUNNING',
-        id: null,
-        href: `${CI}/runs/${RUN_ID}`,
+        id: RUN_ID,
       });
-      expect(waitSubject(runWait, { slug: 'contract' }).href).toBeNull();
+      expect(waitSubject(runWait, { slug: 'contract' }).id).toBe(RUN_ID);
     });
 
     it('links a work item to its page, with the open project’s status', () => {
@@ -120,7 +116,6 @@ describe('agent attention', () => {
         text: 'contract-5',
         state: 'VERIFYING',
         id: 'contract-5',
-        href: null,
       });
       expect(waitSubject(itemWait, { slug: 'contract' }).state).toBe('IMPLEMENTING');
     });
@@ -131,7 +126,6 @@ describe('agent attention', () => {
         text: 'Comments on contract-5',
         state: undefined,
         id: 'contract-5',
-        href: null,
       });
       const unresolved = waitSubject(commentsWait, { slug: 'contract' });
       expect(unresolved.text).toBe('a comment on contract-5');
@@ -144,7 +138,6 @@ describe('agent attention', () => {
         text: 'the owner to reply',
         state: undefined,
         id: null,
-        href: null,
       });
     });
   });

@@ -6,7 +6,8 @@ import { SelectedProject } from '$core/projects/selected-project';
  * Every in-app link to a CI run (qits-2321): the run's page in the open project,
  * `/projects/<slug>/ci/runs/<runId>`, as the exit `open-ci-run:run`. The project's CI page, the
  * release request page's builds, lifecycle, automations and reports, the active-run chips (the
- * request's header and the lightning menu) and the run page's own links to other runs all lead
+ * request's header and the lightning menu), an agent's wait on a run (`app-agent-status`, the
+ * agents menu, qits-3040) and the run page's own links to other runs all lead
  * there through it, rendered with `QitsExit` (`[qitsExit]="runs.opening.run"` and
  * `[exitParams]="runs.params(runId)"`), so each link has a real `href`, a plain click records the
  * outcome and navigates through the router, and the trigger carries `data-qits-outcome`. The

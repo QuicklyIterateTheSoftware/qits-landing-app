@@ -1,8 +1,8 @@
 /**
  * What a project's agents need a person for, and what each of their waits waits on (epic qits-1681).
- * Pure: the caller hands in what the functions would otherwise inject — the project's slug, qits-ci's
- * page origin (`PlatformOrigins.page('ci')`), the project's release requests
- * (`ProjectReleaseRequests`) and the open project's work; `OpenProjectWaits` gathers them.
+ * Pure: the caller hands in what the functions would otherwise inject — the project's slug, the
+ * project's release requests (`ProjectReleaseRequests`) and the open project's work;
+ * `OpenProjectWaits` gathers them.
  *
  * The shapes are structural, so any cut of qits-workspaces' `AgentDto` and `WaitView`, and of
  * qits-projects' release requests and work entries, that holds these fields will do.
@@ -72,8 +72,6 @@ export interface WaitContext {
    * subject's `kind` and `id` (epic qits-2000).
    */
   readonly slug: string;
-  /** qits-ci's page origin (`PlatformOrigins.page('ci')`); a run has no link without one. */
-  readonly ciOrigin?: string;
   /** The project's release requests, matched by `subjectId` or `subjectQualifiedId`. */
   readonly releaseRequests?: readonly ReleaseRequestLike[];
   /** The open project's work, matched by `subjectId` or `subjectQualifiedId`. */
@@ -90,17 +88,13 @@ export interface WaitSubject {
   /** A release request's gates, from the project's request; absent for any other subject. */
   readonly gates?: readonly GateLike[];
   /**
-   * The qualified id the subject's page in this app is addressed by: a release request's (its page,
-   * `projects/:slug/releases/requests/:requestId`) or a work item's, for a `WORK_ITEM` or `COMMENTS`
-   * wait (`projects/:slug/work/detail/:id`). The caller picks the declared exit by `kind` (epic
-   * qits-2000). Null for a run (see `href`), OTHER, or an unresolved subject.
+   * The id the subject's page in this app is addressed by: a release request's qualified id (its
+   * page, `projects/:slug/releases/requests/:requestId`), a work item's, for a `WORK_ITEM` or
+   * `COMMENTS` wait (`projects/:slug/work/detail/:id`), or a run's id (its page,
+   * `projects/:slug/releases/ci/runs/:runId`, qits-3040; it was qits-ci's own page). The caller picks
+   * the declared exit by `kind` (epic qits-2000). Null for OTHER, or an unresolved subject.
    */
   readonly id: string | null;
-  /**
-   * A run's page in qits-ci, an absolute URL: another app's page, a plain link. Null for any other
-   * kind, and for a run without qits-ci's origin.
-   */
-  readonly href: string | null;
 }
 
 /**
@@ -132,11 +126,6 @@ export function attentionCount(
   return agents.filter(needsAttention).length;
 }
 
-/** qits-ci's page for a run, as the lightning menu's active-run chips link it. */
-export function ciRunUrl(ciOrigin: string | undefined, runId: string): string | null {
-  return ciOrigin ? `${ciOrigin}/runs/${encodeURIComponent(runId)}` : null;
-}
-
 /** Whether `entry` is the subject the wait names: by its uuid, or by its qualified id. */
 function names(wait: WaitLike, entry: { readonly id?: string; readonly qualifiedId?: string }) {
   const ids = [wait.subjectId, wait.subjectRef].filter((id): id is string => !!id);
@@ -160,18 +149,15 @@ export function waitSubject(wait: WaitLike, ctx: WaitContext): WaitSubject {
         state: request?.state ?? wait.subjectState,
         gates: request?.gates ?? [],
         id: qualifiedId ?? null,
-        href: null,
       };
     }
     case 'CI_RUN': {
       const runId = wait.subjectId ?? wait.subjectRef;
-      const href = runId ? ciRunUrl(ctx.ciOrigin, runId) : null;
       return {
         kind: 'CI_RUN',
         text: runId ? `CI run ${runId.slice(0, 8)}` : label,
         state: wait.subjectState,
-        id: null,
-        href,
+        id: runId ?? null,
       };
     }
     case 'WORK_ITEM':
@@ -179,7 +165,7 @@ export function waitSubject(wait: WaitLike, ctx: WaitContext): WaitSubject {
       const item = ctx.work?.find((w) => names(wait, w));
       const qualifiedId = wait.subjectQualifiedId ?? item?.qualifiedId;
       const itemText = qualifiedId ?? (label || (wait.subjectRef ?? ''));
-      const target = { id: qualifiedId ?? null, href: null };
+      const target = { id: qualifiedId ?? null };
       return wait.subjectKind === 'WORK_ITEM'
         ? { kind: 'WORK_ITEM', text: itemText, state: item?.status ?? wait.subjectState, ...target }
         : {
@@ -195,7 +181,6 @@ export function waitSubject(wait: WaitLike, ctx: WaitContext): WaitSubject {
         text: label,
         state: wait.subjectState,
         id: null,
-        href: null,
       };
   }
 }
