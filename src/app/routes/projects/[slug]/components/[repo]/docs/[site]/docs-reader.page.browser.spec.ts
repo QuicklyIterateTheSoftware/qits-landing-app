@@ -17,8 +17,8 @@ import {
 import { shootShellMenus } from '../../../../../../../../testing/browser/shell-menus';
 import { provideTestPlatformOrigins } from '../../../../../../../../testing/platform-origins';
 
-/** The docs store's origin, for the Storybook frame's address (configuration, not data). */
-const STORE_ORIGIN = 'https://registry.qits.example.test';
+/** qits-docs-service's origin, for the Storybook frame's address (configuration, not data). */
+const DOCS_ORIGIN = 'https://docs.qits.example.test';
 /** The idp's, as `provideAppRoute()` gives it, which this spec's origins replace. */
 const IDP = 'https://idp.qits.example.test';
 
@@ -485,7 +485,7 @@ describe('DocsReaderPage, a Storybook site (screenshots)', () => {
     TestBed.configureTestingModule({
       providers: [
         provideAppRoute(),
-        provideTestPlatformOrigins({ artifacts: STORE_ORIGIN }, { idp: IDP }),
+        provideTestPlatformOrigins({ docs: DOCS_ORIGIN }, { idp: IDP }),
       ],
     });
     http = TestBed.inject(HttpTestingController);
@@ -496,7 +496,7 @@ describe('DocsReaderPage, a Storybook site (screenshots)', () => {
     await page.viewport(800, 600);
   });
 
-  it('frames a Storybook site’s index.html from the docs store, with its versions', async () => {
+  it('frames a Storybook site’s index.html from the docs service, with its versions', async () => {
     await page.viewport(1140, 1000);
     const detail = await goldenMaster(STORYBOOK, 'getDocsVersion', 'qits-artifacts');
     const site = detail.name as string;
@@ -515,9 +515,11 @@ describe('DocsReaderPage, a Storybook site (screenshots)', () => {
     // Not userflows: no Branch select. Not a hand-off: no catalog read.
     expect(opened.page.querySelector('select[aria-label="Branch"]')).toBeNull();
     const frame = opened.page.querySelector<HTMLIFrameElement>('[data-storybook] iframe');
+    // From qits-docs-service's origin, never the registry's (qits-3057), with the site's `/` kept.
     expect(frame?.getAttribute('src')).toBe(
-      `${STORE_ORIGIN}${DOCS_STORE}/${encodeURIComponent(site)}/-/${encodeURIComponent(version)}/index.html`,
+      `${DOCS_ORIGIN}/docs/${site.split('/').map(encodeURIComponent).join('/').replace(/%40/g, '@')}/-/${encodeURIComponent(version)}/index.html`,
     );
+    expect(frame?.getAttribute('sandbox')).toBe('allow-scripts allow-same-origin');
     // The store's document is not this test's: a fixed stand-in, the same pixels on every machine.
     const loaded = new Promise((resolve) =>
       frame!.addEventListener('load', resolve, { once: true }),

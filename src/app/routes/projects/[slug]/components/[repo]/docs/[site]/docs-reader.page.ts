@@ -95,6 +95,20 @@ const NO_SITE: DocsCatalogSite = {
 /** The file a Storybook bundle opens on. */
 const STORYBOOK_ENTRY = 'index.html';
 
+/**
+ * `file` of `site` at `version` on qits-docs-service: `<origin>/docs/<site>/-/<version>/<file>`.
+ * The site keeps its `/` (the service's grammar has a site span segments) and each segment is
+ * encoded, `@` literal.
+ */
+export function storybookHref(origin: string, site: string, version: string, file: string): string {
+  const segments = (value: string) =>
+    value
+      .split('/')
+      .map((part) => encodeURIComponent(part).replace(/%40/g, '@'))
+      .join('/');
+  return `${origin}/docs/${segments(site)}/-/${encodeURIComponent(version)}/${segments(file)}`;
+}
+
 /** No files yet. */
 const NO_FILES = { files: [] as string[] };
 
@@ -144,13 +158,15 @@ interface ShownStory {
  *   what it renders is the same every run; `supportedSubmitMethods: []`, as the reader documents
  *   and calls nothing; that address, which needs the bearer to open, is hidden. Its box stays light in
  *   both schemes: swagger-ui paints for itself and has no dark theme.
- * - storybook (and any site no scoped section claims): the version's `index.html` in a frame, at
- *   its docs store address (`PlatformOrigins.api('artifacts')` +
- *   `/artifacts/docs/docs/<site>/-/<version>/index.html`, each part one encoded segment), so the
- *   bundle's relative assets resolve beside it (qits-3057; it replaces qits-docs-frontend's frame).
- *   The store is the same site as this app's door, so the frame sends the session cookie as the
- *   clients do; under `ng serve` (bearer only) it does not open. A version without `index.html`
- *   says so. No frame while the store's origin is not known (the server render).
+ * - storybook (and any site no scoped section claims): the version's `index.html` in a frame,
+ *   from qits-docs-service (`PlatformOrigins.api('docs')` + `/docs/<site>/-/<version>/index.html`,
+ *   the site's `/` kept, each segment encoded), which serves the store's bytes on its own origin, so
+ *   the bundle's relative assets resolve beside it (qits-3057). Never from the registry's origin: a
+ *   bundle is code any repository's CI can publish, and there its scripts would run with the
+ *   viewer's session on every package API. The sandbox allows only scripts and the frame's own
+ *   origin, which Storybook needs to render and navigate. Under `ng serve` (bearer only) it does
+ *   not open. A version without `index.html` says so. No frame while the docs origin is not known
+ *   (the server render).
  * - contracts and routes: no renderer, a hand-off (`open-docs-handoff`) to the repository the
  *   site's newest version names (the catalog's `latestRepository`, `DOCS_CATALOG`), its Contracts
  *   page or its UI builder, when it is one of the project's (`PROJECT_REPOSITORY_NAMES`); else it
@@ -392,7 +408,7 @@ interface ShownStory {
                 @if (storybookSrc(); as src) {
                   <iframe
                     class="block h-[calc(100dvh-var(--app-header-h)-12rem)] min-h-[32rem] w-full rounded-md border border-line bg-surface"
-                    sandbox="allow-scripts allow-same-origin allow-popups allow-forms allow-downloads"
+                    sandbox="allow-scripts allow-same-origin"
                     [src]="src"
                     [title]="short() + ' ' + label(version() ?? '')"
                     [fieldOf]="detailMarks()"
@@ -751,17 +767,20 @@ export class DocsReaderPage {
   );
 
   /**
-   * A Storybook version's `index.html` on the docs store, for the frame; `null` until the version's
-   * files name it, and while the store's origin is not known (the server render).
+   * A Storybook version's `index.html` on qits-docs-service, for the frame; `null` until the
+   * version's files name it, and while the docs origin is not known (the server render).
    */
   protected readonly storybookSrc = computed((): SafeResourceUrl | null => {
-    const origin = this.origins.api('artifacts');
-    if (this.body() !== 'storybook' || !origin || !this.hasEntry()) return null;
-    const href = this.resolverFor('')(STORYBOOK_ENTRY);
-    // The docs store's own address of a published file, never input a person typed.
-    return href.startsWith(`${origin}/`)
-      ? this.sanitizer.bypassSecurityTrustResourceUrl(href)
-      : null;
+    const origin = this.origins.api('docs');
+    const site = this.site();
+    const version = this.version();
+    if (this.body() !== 'storybook' || !origin || !site || !version || !this.hasEntry()) {
+      return null;
+    }
+    // The docs service's address of a published file, never input a person typed.
+    return this.sanitizer.bypassSecurityTrustResourceUrl(
+      storybookHref(origin, site, version, STORYBOOK_ENTRY),
+    );
   });
 
   /** Refresh: reads the versions again, and the catalog when a hand-off shows (no event says either moved). */

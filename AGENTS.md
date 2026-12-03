@@ -1282,10 +1282,11 @@ style `swagger-ui.css`, `angular.json`, served `no-cache`), `supportedSubmitMeth
 routes sites read the catalog only (`DOCS_CATALOG`) and hand off (`open-docs-handoff`): the
 publisher's Contracts page or UI builder when it is the project's (`PROJECT_REPOSITORY_NAMES`).
 Storybook sites (any site no scoped section claims) read the versions and the version's file list
-and frame its `index.html` from the docs store (`PlatformOrigins.api('artifacts')` +
-`/artifacts/docs/docs/<site>/-/<version>/index.html`, each part one encoded segment, so relative
-assets resolve beside it; qits-3057). The store is the door's site, so deployed the frame carries
-the session cookie; under `ng serve` it does not open. Nothing in this app links qits-docs-frontend
+and frame its `index.html` from qits-docs-service (`PlatformOrigins.api('docs')` +
+`/docs/<site>/-/<version>/index.html`, the site's `/` kept, so relative assets resolve beside it;
+qits-3057), with `sandbox="allow-scripts allow-same-origin"` only. Never from the registry's origin:
+a bundle is code any repository's CI can publish, and there its scripts would run with the viewer's
+session on every package API. Under `ng serve` it does not open. Nothing in this app links qits-docs-frontend
 any more. The release page's docs and userflows artifacts link it at the released version
 (a plain in-app `href`, `readerPath`: no recording holds a docs artifact, so an exit could not be
 followed by a spec); the UI builder's call popover and outbox link the provider's Contracts page
