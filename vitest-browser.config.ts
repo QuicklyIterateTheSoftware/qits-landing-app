@@ -19,6 +19,7 @@ import {
   idpGoldenMasters,
   maintenanceGoldenMasters,
   mirrorGoldenMasters,
+  networkAccessGoldenMasters,
   observabilityGoldenMasters,
   orchestratorGoldenMasters,
   projectsGoldenMasters,
@@ -55,6 +56,10 @@ const READERS = {
   ),
   'qits-system': pactedGoldenMasters(systemGoldenMasters, pactWith('qits-system-service')),
   'qits-artifacts': pactedGoldenMasters(artifactsGoldenMasters, pactWith('qits-artifacts-service')),
+  'qits-network-access': pactedGoldenMasters(
+    networkAccessGoldenMasters,
+    pactWith('qits-network-access-service'),
+  ),
   'qits-edge': pactedGoldenMasters(edgeGoldenMasters, pactWith('qits-edge-service')),
   'qits-observability': pactedGoldenMasters(
     observabilityGoldenMasters,

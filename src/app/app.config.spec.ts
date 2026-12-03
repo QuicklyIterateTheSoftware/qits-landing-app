@@ -17,6 +17,7 @@ import { client as githostClient } from './api/githost/client.gen';
 import { client as idpClient } from './api/idp/client.gen';
 import { client as maintenanceClient } from './api/maintenance/client.gen';
 import { client as mirrorClient } from './api/mirror/client.gen';
+import { client as networkAccessClient } from './api/network-access/client.gen';
 import { client as projectsClient } from './api/projects/client.gen';
 import { client as systemClient } from './api/system/client.gen';
 import { client as togglesClient } from './api/toggles/client.gen';
@@ -52,6 +53,7 @@ describe('appConfig', () => {
       idpClient,
       maintenanceClient,
       mirrorClient,
+      networkAccessClient,
       projectsClient,
       systemClient,
       togglesClient,

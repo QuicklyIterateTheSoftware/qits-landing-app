@@ -64,6 +64,7 @@ contracts:
     qits-workspace-daemon: { packages: [maven] }
     qits-system-service: { packages: [maven] }
     qits-artifacts-service: { packages: [maven] }
+    qits-network-access-service: { packages: [maven] }
     qits-edge-service: { packages: [maven] }
     qits-observability-service: { packages: [maven] }
     qits-deployments-service: { packages: [maven] }
@@ -126,7 +127,10 @@ contracts:
         listDeployedPacts: "qits artifacts fetch deployed-pacts; qits-landing-app has no page for it yet"
         listReleaseRequestAutomations: "qits maintenance automations; qits-landing-app has no page for it yet"
         runReleaseRequestAutomation: "qits maintenance automation run; qits-landing-app has no page for it yet"
-      qits-network-access-service: "qits-landing-app calls no qits-network-access-service door; CLI commands: qits network-access down, qits network-access up"
+      qits-network-access-service:
+        getCompanion: "qits network-access up; the companion container is the CLI's, no page runs it"
+        getPeer: "qits network-access up; the Network access page reads the whole peer list instead"
+        getPeerTunnel: "qits network-access up; the page gives a device its config, never a live tunnel"
       qits-observability-service:
         listSlowSpans: "qits observe slow-spans; qits-landing-app has no page for it yet"
         listTelemetryErrors: "qits observe errors; the Errors section lists stored error issues instead"

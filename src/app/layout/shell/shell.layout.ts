@@ -23,7 +23,6 @@ import { ProjectReleaseRequests } from '$core/projects/project-release-requests'
 import { PROJECT_LIST, PROJECT_RELEASE_REQUESTS } from '$core/projects/projects.operations';
 import { latestReleaseRequest, requestBadge, requestTitle } from '$core/projects/release-requests';
 import { SelectedProject } from '$core/projects/selected-project';
-import { PlatformOrigins } from '$core/platform/platform-origins';
 import { loadState } from '$core/resources/load-state';
 import { WORK_TABS } from '$core/work/work-tabs';
 import { ProjectActiveAgents } from '$core/workspaces/project-active-agents';
@@ -212,10 +211,9 @@ export interface NavNote {
  * agents menu closes the burger's navigation as a sidebar link does (qits-2493). The theme
  * (`app-theme-choices`, qits-2086) is in neither bar: with a project open it is on the project's
  * Setup page, which Settings opens; with none open it sits in the sidebar below Network access.
- * Network access is in the sidebar with no project open only (qits-2262, qits-2485): it leaves this
- * app for qits-network-access' own frontend at `https://network-access.<domain>/`
- * (`PlatformOrigins.page('network-access')`, qits-2361), which stays public while this app is on
- * the private network.
+ * Network access is in the sidebar with no project open only (qits-2262, qits-2485): it opens this
+ * app's Network access page, `network-access` (qits-3060; qits-2361 had sent it to
+ * qits-network-access' own frontend).
  *
  * Who scrolls (qits-2050): from 768px up the shell is exactly the window's height and the window
  * never scrolls; the sidebar and the page (`<main>`) each scroll on their own, with their own
@@ -245,14 +243,12 @@ export interface NavNote {
  * `open-sidebar-mirror-page`; IdP admin, `open-sidebar-idp`, with its pages below it,
  * `open-sidebar-idp-page`, qits-2481; Toggles, `open-sidebar-toggles`, qits-2704; Events, `open-sidebar-events`,
  * after Projects, the events across every project, qits-2906) and Network access below them (`open-sidebar-network-access`,
- * external), the desk icon (`open-project-desk`), the sidebar's Settings
+ * qits-3060), the desk icon (`open-project-desk`), the sidebar's Settings
  * (`open-project-settings`), and the trail's brand and crumbs (`follow-breadcrumb`: home,
  * the project and the repository, one per layer of the sidebar, qits-2570), handed to
  * `ui-breadcrumbs` as each crumb's exit and params. The agents and release menus declare
- * their own, being patterns (app-wide too). Network access is a plain link marked with its
- * outcome (`[qitsTriggers]`); a plain primary click records it and leaves
- * (`leave`), any other click is the browser's. Settings, the sidebar's Artifacts and
- * Orchestrator, a work page and a global section's page are marked current by `[qitsExit]`; a section keeps its own rule
+ * their own, being patterns (app-wide too). Settings, the sidebar's Artifacts, Orchestrator and
+ * Network access, a work page and a global section's page are marked current by `[qitsExit]`; a section keeps its own rule
  * (`currentOf`: `true` while one of its pages below it is open, and Releases › Agents on a slot's page), and so
  * does a global section with pages of its own (`globalCurrentOf`, the same rule: System is `true`
  * on Services, Nodes, Configs or Secrets, qits-2346, and Mirror on Caches or OCI upstreams,
@@ -562,8 +558,8 @@ export interface NavNote {
             </li>
           </ul>
         }
-        <!-- The platform's own pages, with no project open only: Network access (qits-2262),
-             qits-network-access' own frontend (qits-2361), which is no project's concern
+        <!-- The platform's own pages, with no project open only: Network access (qits-2262,
+             qits-3060), which is no project's concern
              (qits-2485); then the theme (qits-2792), the browser's and no project's, whose place
              with a project open is the project's Setup page. -->
         @if (!slug()) {
@@ -574,10 +570,9 @@ export interface NavNote {
           >
             <li>
               <a
-                class="block rounded-md px-3 py-[0.4rem] text-fg-soft no-underline hover:bg-surface-muted"
-                [attr.href]="networkAccessHref || null"
-                [qitsTriggers]="[platformPages.networkAccess]"
-                (click)="closeNav(); leave($event, networkAccessHref, platformPages.networkAccess)"
+                class="block rounded-md px-3 py-[0.4rem] text-fg-soft no-underline hover:bg-surface-muted aria-[current=page]:bg-surface-active aria-[current=page]:font-semibold aria-[current=page]:text-fg"
+                [qitsExit]="platformPages.networkAccess"
+                (click)="closeNav()"
                 >Network access</a
               >
             </li>
@@ -602,15 +597,6 @@ export class ShellLayout {
   private readonly selected = inject(SelectedProject);
   protected readonly releaseRequests = inject(ProjectReleaseRequests);
   protected readonly activeAgents = inject(ProjectActiveAgents);
-
-  /**
-   * qits-network-access' own frontend, at the root of its host (qits-2361); `''` while its origin
-   * is not known (the server render), so the link has no `href` until the browser takes over.
-   */
-  private readonly networkAccessOrigin = inject(PlatformOrigins).page('network-access');
-  protected readonly networkAccessHref = this.networkAccessOrigin
-    ? `${this.networkAccessOrigin}/`
-    : '';
 
   /** The agents menu's spinner: the agents' read, as the menu's own read was. */
   protected readonly agentsState = computed(() => loadState(this.activeAgents.resource));
@@ -730,11 +716,10 @@ export class ShellLayout {
 
   /**
    * The sidebar's platform pages, below the global sections, with no project open only: Network
-   * access (qits-2262), qits-network-access' own frontend (qits-2361); no project's concern
-   * (qits-2485).
+   * access (qits-2262), this app's page again (qits-3060); no project's concern (qits-2485).
    */
   protected readonly platformPages = outcomes('open-sidebar-network-access', {
-    networkAccess: external('network-access'),
+    networkAccess: exit('network-access'),
   });
 
   /**
@@ -1325,7 +1310,7 @@ export class ShellLayout {
   }
 
   /**
-   * A leaving link's click (a global section, or Network access, qits-2361): a plain primary click
+   * A leaving global section's click: a plain primary click
    * records `open` and leaves for `href`, in this tab (`open.leave`); a click with a modifier,
    * another button or no `href` yet is the browser's, as `QitsExit` leaves it, and records nothing.
    */

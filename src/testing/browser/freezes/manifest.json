@@ -679,6 +679,10 @@
           ]
         },
         {
+          "path": "network-access",
+          "fullPath": "network-access"
+        },
+        {
           "path": "**",
           "fullPath": "**"
         }

@@ -45,6 +45,7 @@ import { client as githostClient } from '../../app/api/githost/client.gen';
 import { client as idpClient } from '../../app/api/idp/client.gen';
 import { client as maintenanceClient } from '../../app/api/maintenance/client.gen';
 import { client as mirrorClient } from '../../app/api/mirror/client.gen';
+import { client as networkAccessClient } from '../../app/api/network-access/client.gen';
 import { client as observabilityClient } from '../../app/api/observability/client.gen';
 import { client as orchestratorClient } from '../../app/api/orchestrator/client.gen';
 import { client as projectsClient } from '../../app/api/projects/client.gen';
@@ -93,6 +94,7 @@ export function provideAppRoute(): (Provider | EnvironmentProviders)[] {
     provideHeyApiClient(ciClient),
     provideHeyApiClient(systemClient),
     provideHeyApiClient(artifactsClient),
+    provideHeyApiClient(networkAccessClient),
     provideHeyApiClient(observabilityClient),
     provideHeyApiClient(deploymentsClient),
     provideHeyApiClient(orchestratorClient),
@@ -102,14 +104,12 @@ export function provideAppRoute(): (Provider | EnvironmentProviders)[] {
     provideHeyApiClient(edgeClient),
     // The idp's page origin, so the IdP admin section's frames (qits-2481) have an address, as
     // they do deployed; the old artifacts explorer's, so the store
-    // repository page's rows link their detail pages there (qits-2316); qits-network-access' own
-    // frontend's, which the shell's Network access links lead to (qits-2361).
+    // repository page's rows link their detail pages there (qits-2316).
     provideTestPlatformOrigins(
       {},
       {
         idp: 'https://idp.qits.example.test',
         artifacts: 'https://registry.qits.example.test',
-        'network-access': 'https://network-access.qits.example.test',
       },
     ),
     // The live stream never connects: no event reaches a screenshot.

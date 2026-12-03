@@ -131,8 +131,10 @@ import { qitsAuthCallbackRoute, qitsSignedInGuard } from '@qits/angular';
  * the execution targets a slot is placed on are qits-system's, listed on the System section's
  * Targets page (`system/targets`, qits-2351), which the Agents page's Targets link opens.
  *
- * The Network access pane (epic qits-1977) is no route of this app any more (qits-2361): it is
- * qits-network-access' own frontend at `https://network-access.<domain>/`, which the shell links to.
+ * The Network access page (epic qits-1977) is at `network-access` (`NetworkAccessPage`): the
+ * platform's peers, nodes and private edge, and Add device, with no project open. qits-2361 moved
+ * it to qits-network-access' own frontend; qits-3060 brought it back, as the platform is reached
+ * from inside it, where this app answers (epic qits-3038).
  *
  * An artifact's page is below the repository that publishes it (qits-2477, which removed the root
  * Artifacts section of qits-2316, its store pages and the cleanup page of qits-2329):
@@ -1209,6 +1211,13 @@ export const routes: Routes = [
               import('./routes/idp/devices/idp-devices.page').then((m) => m.IdpDevicesPage),
           },
         ],
+      },
+      {
+        // The platform's private network (epic qits-1977, qits-3060): not a project's, so no
+        // project opens.
+        path: 'network-access',
+        loadComponent: () =>
+          import('./routes/network-access/network-access.page').then((m) => m.NetworkAccessPage),
       },
       {
         path: '**',

@@ -17,6 +17,7 @@ export type RoutePath =
   | 'mirror/repositories'
   | 'mirror/repositories/:repository'
   | 'mirror/upstreams'
+  | 'network-access'
   | 'orchestrator'
   | 'orchestrator/processes/:kind'
   | 'projects'

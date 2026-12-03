@@ -33,9 +33,6 @@ import { goldenMaster } from '../../../testing/browser/golden-master';
 import { noPools, UPSTREAM_POOLS_PATH } from '../../../testing/browser/upstream-pools';
 import { provideTestPlatformOrigins } from '../../../testing/platform-origins';
 
-/** qits-network-access' page origin in these specs: its frontend is at `/` of that host (qits-2361). */
-const NETWORK_ACCESS = 'https://network-access.qits.example.test';
-
 /** The generated client builds its request after a few awaits; let them run. */
 const settle = () => new Promise((resolve) => setTimeout(resolve));
 
@@ -144,9 +141,8 @@ class PinnedPage {}
  * to a stand-in route, with System's own pages below it
  * while it is open, `open-sidebar-system-page`, qits-2346, Mirror's, `open-sidebar-mirror-page`,
  * qits-2479, and IdP admin, `open-sidebar-idp`, qits-2481, with its pages,
- * `open-sidebar-idp-page`). Network access leaves the app for qits-network-access' own
- * frontend (qits-2361): the sidebar's entry (`open-sidebar-network-access`, qits-2262), shown with
- * no project open only (qits-2485), is pressed once. A page's own navigation (qits-2493) is a
+ * `open-sidebar-idp-page`), and Network access, `open-sidebar-network-access`, qits-2262, shown with
+ * no project open only (qits-2485), to a stand-in route for this app's page (qits-3060). A page's own navigation (qits-2493) is a
  * stand-in page holding a template (`NavHoldingPage`), shown in the repository sidebar's place and
  * followed back once (`leave-sidebar-ui-builder`). The
  * page origins are under `PLATFORM_DOMAIN`, and `QITS_LEAVE_APP` is a spy, so the tab stays.
@@ -173,6 +169,7 @@ describe('ShellLayout (screenshots)', () => {
           { path: 'system/targets', component: TestPage },
           { path: 'system/terminals/:id', component: TestPage },
           { path: 'mirror', component: TestPage },
+          { path: 'network-access', component: TestPage },
           { path: 'mirror/repositories', component: TestPage },
           { path: 'mirror/repositories/:repository', component: TestPage },
           { path: 'mirror/upstreams', component: TestPage },
@@ -231,7 +228,6 @@ describe('ShellLayout (screenshots)', () => {
           {},
           {
             idp: hostOrigin('idp', PLATFORM_DOMAIN),
-            'network-access': NETWORK_ACCESS,
           },
         ),
         { provide: QITS_LEAVE_APP, useValue: leave },
@@ -1188,16 +1184,18 @@ describe('ShellLayout (screenshots)', () => {
     expect(document.documentElement.hasAttribute('data-theme')).toBe(false);
   });
 
-  it('open-sidebar-network-access networkAccess: the sidebar’s Network access leaves for its frontend with no project open', async () => {
+  it('open-sidebar-network-access networkAccess: the sidebar’s Network access opens its page with no project open, marked current there', async () => {
     await page.viewport(1280, 800);
     const { fixture } = await render();
     const entry = page
       .getByRole('navigation', { name: 'qits' })
       .getByRole('link', { name: 'Network access' });
-    await expect.element(entry).toHaveAttribute('href', `${NETWORK_ACCESS}/`);
-    expect(await follow(fixture, entry)).toBe('/');
-    expect(leave).toHaveBeenCalledExactlyOnceWith(`${NETWORK_ACCESS}/`);
+    await expect.element(entry).toHaveAttribute('href', '/network-access');
+    await expect.element(entry).not.toHaveAttribute('aria-current');
+    expect(await follow(fixture, entry)).toBe('/network-access');
+    expect(leave).not.toHaveBeenCalled();
     expect(reached()).toEqual(['open-sidebar-network-access:networkAccess']);
+    await expect.element(entry).toHaveAttribute('aria-current', 'page');
   });
 
   it('lists the global sections, then Network access, with no project open', async () => {
