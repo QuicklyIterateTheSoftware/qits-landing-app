@@ -44,6 +44,7 @@ import type { Action } from '$ui/components/action-button/action';
 import { Chip } from '$ui/components/chip/chip';
 import { LoadFailure } from '$ui/components/load-failure/load-failure';
 import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
+import { ReleaseWithdraw } from '$patterns/release-requests/release-withdraw/release-withdraw';
 
 /** No requests yet. */
 const NO_REQUESTS: RepositoryReleaseRequests = { requests: [] };
@@ -62,6 +63,10 @@ const NO_REQUESTS: RepositoryReleaseRequests = { requests: [] };
  * the last two narrowed from `state=all` in the page. A long history shows in chunks of
  * `REQUESTS_CHUNK`, "Show more" adding the next.
  *
+ * Each row that can still be called off has Withdraw (`app-release-withdraw`, qits-3087, from
+ * qits-projects-frontend's list): an optional reason, a second press to confirm, then the requests
+ * are read again.
+ *
  * Staleness (qits-1270): `RELEASE_REQUEST_EVENTS` naming the repository (`payloadIds`'
  * `repositoryId`) → its requests, debounced; Refresh reads both again.
  */
@@ -76,6 +81,7 @@ const NO_REQUESTS: RepositoryReleaseRequests = { requests: [] };
     QitsEntityList,
     QitsExit,
     QitsField,
+    ReleaseWithdraw,
     RouterLink,
     Spinner,
   ],
@@ -168,6 +174,14 @@ const NO_REQUESTS: RepositoryReleaseRequests = { requests: [] };
                   [qitsField]="{ derived: ['updatedAt'] }"
                   >{{ ago(request.updatedAt) }}</span
                 >
+                <app-release-withdraw
+                  class="md:col-span-5"
+                  [request]="request"
+                  [repoId]="repoIdOf()"
+                  [fieldOf]="request"
+                  [qitsField]="{ derived: ['state', 'items'] }"
+                  (withdrawn)="requests.reload()"
+                />
               </li>
             }
           </ul>
@@ -242,6 +256,8 @@ export class RepositoryReleaseRequestsPage {
 
   /** The repository's id, once found. */
   private readonly repoId = computed(() => this.found()?.id);
+  /** The same, for each row's Withdraw (a row does not name its repository). */
+  protected readonly repoIdOf = this.repoId;
 
   /** Whether the project's repositories are read and none has the address's name. */
   protected readonly unknown = computed(() => this.repositories.hasValue() && !this.found());

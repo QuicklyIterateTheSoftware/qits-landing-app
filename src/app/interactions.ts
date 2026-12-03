@@ -429,7 +429,10 @@ export const INTERACTIONS = {
   'rerun-release-automation': 'Re-run on a release request’s automation dispatches it again',
   /** `release-automations.ts` via `WAIVE_AUTOMATIONS`: waive the gate for the fold. */
   'waive-release-automations': 'Waiving a release request’s automations gate for its fold',
-  /** `release-withdraw.ts` via `WITHDRAW_RELEASE`: Withdraw calls a release request off. */
+  /**
+   * `release-withdraw.ts` via `WITHDRAW_RELEASE`: Withdraw calls a release request off, on its page,
+   * on the Release Requests page's rows and on a repository's release requests' rows (qits-3087).
+   */
   'withdraw-release-request': 'Withdraw on a release request calls it off',
   /**
    * `release-deploy-hold.ts` via `SET_DEPLOY_HOLD` (qits-3087): the deploy hold on a release

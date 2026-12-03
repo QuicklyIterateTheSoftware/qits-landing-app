@@ -128,6 +128,30 @@ describe('RepositoryReleaseRequestsPage (screenshots)', () => {
       .toMatchScreenshot('open', { kind: 'DATA' });
   });
 
+  // qits-3087: each open row can be called off; the first press asks for a reason and a second.
+  it('offers Withdraw on each open request, asking twice', async () => {
+    const opened = await render('?state=open', OPEN);
+    const list = page.elementLocator(opened.page).getByRole('list', { name: 'Release requests' });
+    expect(opened.page.querySelectorAll('ul[aria-label="Release requests"] button').length).toBe(2);
+    await list.getByRole('button', { name: 'Withdraw' }).first().click();
+    await opened.settled();
+    await expect.element(list.getByRole('button', { name: 'Confirm withdraw?' })).toBeVisible();
+    await expect.element(list.getByRole('textbox').first()).toBeVisible();
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('withdraw-confirm', { kind: 'DATA' });
+  });
+
+  it('offers no Withdraw on a released or withdrawn request', async () => {
+    const opened = await render();
+    // rr-3 is withdrawn, rr-2 released, rr-1 finalized: none can be called off.
+    expect(
+      opened.page.querySelectorAll(
+        'ul[aria-label="Release requests"] app-release-withdraw:not(.hidden)',
+      ).length,
+    ).toBe(0);
+  });
+
   it('says when nothing matches the filter', async () => {
     const reads = await open('?state=open');
     reads.requests().flush(await goldenMaster(ALL, 'listRepositoryReleaseRequests'));

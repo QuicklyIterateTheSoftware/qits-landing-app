@@ -5,6 +5,7 @@ import {
   inject,
   Injector,
   input,
+  output,
   signal,
 } from '@angular/core';
 import { qitsMutation } from '@qits/angular';
@@ -29,7 +30,9 @@ import { ActionButton } from '$ui/components/action-button/action-button';
  * be withdrawn (no tag cut yet); a refusal is said below the button. It is sent through
  * `qitsMutation(WITHDRAW_RELEASE)` (qits-2146); the answered request takes the shown one's place
  * on the request's page (`OPEN_RELEASE_REQUEST`), and the open project's list of requests is read
- * again (`ProjectReleaseRequests`).
+ * again (`ProjectReleaseRequests`). A list whose rows do not carry their repository (a repository's
+ * release requests, qits-3087) names it as `repoId`; `withdrawn` says the request was called off,
+ * for such a list to read its rows again.
  */
 @Component({
   selector: 'app-release-withdraw',
@@ -66,8 +69,14 @@ export class ReleaseWithdraw {
   });
 
   readonly request = input.required<
-    Pick<ReleaseRequest, 'id' | 'repoId' | 'state'> & AttributionFields
+    Pick<ReleaseRequest, 'id' | 'state'> &
+      Partial<Pick<ReleaseRequest, 'repoId'>> &
+      AttributionFields
   >();
+  /** The request's repository, where the request does not name it. */
+  readonly repoId = input<string | undefined>(undefined);
+  /** The request was called off: the answered request. */
+  readonly withdrawn = output<ReleaseRequest>();
 
   /** What the request carries, naming it in the reason's label (qits-1673). */
   protected readonly title = computed(() => requestTitle(this.request()));
@@ -104,7 +113,10 @@ export class ReleaseWithdraw {
     this.failure.set(null);
     const outcome = await changeOutcome(
       this.withdrawal,
-      withdrawParams(addressOf(request), this.reason()),
+      withdrawParams(
+        addressOf({ id: request.id, repoId: this.repoId() ?? request.repoId }),
+        this.reason(),
+      ),
     );
     this.inFlight.set(false);
     this.reason.set('');
@@ -113,5 +125,6 @@ export class ReleaseWithdraw {
       return;
     }
     this.open?.put(outcome.request);
+    this.withdrawn.emit(outcome.request);
   }
 }
