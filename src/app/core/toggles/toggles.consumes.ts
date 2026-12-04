@@ -68,3 +68,6 @@ export type ToggleDetail = Consumed<GetToggleResponses[200], typeof GET_TOGGLE>;
 
 /** A saved toggle, cut to what the editor reads of it. */
 export type SavedToggle = Consumed<PutToggleRulesResponses[200], typeof SAVED_TOGGLE>;
+
+/** `TOGGLE_ANSWER_READ`: the answer is the whole body, `true` or `false`; no field to list. */
+export const TOGGLE_ANSWER = [] as const;

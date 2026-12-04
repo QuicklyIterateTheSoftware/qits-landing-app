@@ -6,6 +6,7 @@ import { environment } from '../../../environments/environment';
 export type PlatformApp =
   | 'projects'
   | 'githost'
+  | 'githost-go'
   | 'events'
   | 'maintenance'
   | 'idp'
@@ -28,6 +29,8 @@ export type PlatformApp =
 export const HOST_LABELS: Readonly<Record<PlatformApp, string>> = {
   projects: 'projects',
   githost: 'githost',
+  // TEMPORARY (epic qits-3133): the Go githost while both run; removal ticket qits-3168.
+  'githost-go': 'githost-go',
   events: 'events',
   maintenance: 'maintenance',
   idp: 'idp',

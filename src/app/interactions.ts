@@ -924,6 +924,12 @@ export const INTERACTIONS = {
    */
   'save-toggle-rules': 'Saving a toggle’s rules replaces the whole ordered list',
   /**
+   * `githost-reads.ts` via `TOGGLE_ANSWER_READ` (qits-3151): before a githost read (the Code, raw
+   * and lines-of-code pages), the app asks `githost-go-api-reads` which githost answers it, with the
+   * user's bearer. TEMPORARY: goes with the toggle (removal ticket qits-3168).
+   */
+  'pick-githost': 'A githost read asks githost-go-api-reads which githost answers it',
+  /**
    * `mirror-repository.page.ts` via `REPOSITORY_PACKAGES` (qits-2358): the Mirror section's
    * repository page shows one cache root's type, upstream and eviction rule, its packages and the
    * selected package's versions. Refresh reads them again (no event announces a change).

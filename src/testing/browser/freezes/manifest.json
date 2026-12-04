@@ -32938,6 +32938,46 @@
         },
         {
           "source": "qits-mirror-service#listRepositories",
+          "item": "name=golang",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-mirror-service#listRepositories",
+          "item": "name=golang",
+          "field": null,
+          "derived": [
+            "createdAt"
+          ]
+        },
+        {
+          "source": "qits-mirror-service#listRepositories",
+          "item": "name=golang",
+          "field": null,
+          "derived": [
+            "evictionWindow"
+          ]
+        },
+        {
+          "source": "qits-mirror-service#listRepositories",
+          "item": "name=golang",
+          "field": "name",
+          "derived": []
+        },
+        {
+          "source": "qits-mirror-service#listRepositories",
+          "item": "name=golang",
+          "field": "type",
+          "derived": []
+        },
+        {
+          "source": "qits-mirror-service#listRepositories",
+          "item": "name=golang",
+          "field": "upstream",
+          "derived": []
+        },
+        {
+          "source": "qits-mirror-service#listRepositories",
           "item": "name=hub",
           "field": null,
           "derived": []
@@ -33178,6 +33218,46 @@
         },
         {
           "source": "qits-mirror-service#listRepositories",
+          "item": "name=golang",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-mirror-service#listRepositories",
+          "item": "name=golang",
+          "field": null,
+          "derived": [
+            "createdAt"
+          ]
+        },
+        {
+          "source": "qits-mirror-service#listRepositories",
+          "item": "name=golang",
+          "field": null,
+          "derived": [
+            "evictionWindow"
+          ]
+        },
+        {
+          "source": "qits-mirror-service#listRepositories",
+          "item": "name=golang",
+          "field": "name",
+          "derived": []
+        },
+        {
+          "source": "qits-mirror-service#listRepositories",
+          "item": "name=golang",
+          "field": "type",
+          "derived": []
+        },
+        {
+          "source": "qits-mirror-service#listRepositories",
+          "item": "name=golang",
+          "field": "upstream",
+          "derived": []
+        },
+        {
+          "source": "qits-mirror-service#listRepositories",
           "item": "name=hub",
           "field": null,
           "derived": []
@@ -33407,6 +33487,46 @@
         },
         {
           "source": "qits-mirror-service#listRepositories",
+          "item": "name=golang",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-mirror-service#listRepositories",
+          "item": "name=golang",
+          "field": null,
+          "derived": [
+            "createdAt"
+          ]
+        },
+        {
+          "source": "qits-mirror-service#listRepositories",
+          "item": "name=golang",
+          "field": null,
+          "derived": [
+            "evictionWindow"
+          ]
+        },
+        {
+          "source": "qits-mirror-service#listRepositories",
+          "item": "name=golang",
+          "field": "name",
+          "derived": []
+        },
+        {
+          "source": "qits-mirror-service#listRepositories",
+          "item": "name=golang",
+          "field": "type",
+          "derived": []
+        },
+        {
+          "source": "qits-mirror-service#listRepositories",
+          "item": "name=golang",
+          "field": "upstream",
+          "derived": []
+        },
+        {
+          "source": "qits-mirror-service#listRepositories",
           "item": "name=hub",
           "field": null,
           "derived": []
@@ -33631,6 +33751,46 @@
         {
           "source": "qits-mirror-service#listRepositories",
           "item": "name=central",
+          "field": "upstream",
+          "derived": []
+        },
+        {
+          "source": "qits-mirror-service#listRepositories",
+          "item": "name=golang",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-mirror-service#listRepositories",
+          "item": "name=golang",
+          "field": null,
+          "derived": [
+            "createdAt"
+          ]
+        },
+        {
+          "source": "qits-mirror-service#listRepositories",
+          "item": "name=golang",
+          "field": null,
+          "derived": [
+            "evictionWindow"
+          ]
+        },
+        {
+          "source": "qits-mirror-service#listRepositories",
+          "item": "name=golang",
+          "field": "name",
+          "derived": []
+        },
+        {
+          "source": "qits-mirror-service#listRepositories",
+          "item": "name=golang",
+          "field": "type",
+          "derived": []
+        },
+        {
+          "source": "qits-mirror-service#listRepositories",
+          "item": "name=golang",
           "field": "upstream",
           "derived": []
         },
@@ -33876,6 +34036,46 @@
         },
         {
           "source": "qits-mirror-service#listRepositories",
+          "item": "name=golang",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-mirror-service#listRepositories",
+          "item": "name=golang",
+          "field": null,
+          "derived": [
+            "createdAt"
+          ]
+        },
+        {
+          "source": "qits-mirror-service#listRepositories",
+          "item": "name=golang",
+          "field": null,
+          "derived": [
+            "evictionWindow"
+          ]
+        },
+        {
+          "source": "qits-mirror-service#listRepositories",
+          "item": "name=golang",
+          "field": "name",
+          "derived": []
+        },
+        {
+          "source": "qits-mirror-service#listRepositories",
+          "item": "name=golang",
+          "field": "type",
+          "derived": []
+        },
+        {
+          "source": "qits-mirror-service#listRepositories",
+          "item": "name=golang",
+          "field": "upstream",
+          "derived": []
+        },
+        {
+          "source": "qits-mirror-service#listRepositories",
           "item": "name=hub",
           "field": null,
           "derived": []
@@ -34111,6 +34311,46 @@
         {
           "source": "qits-mirror-service#listRepositories",
           "item": "name=central",
+          "field": "upstream",
+          "derived": []
+        },
+        {
+          "source": "qits-mirror-service#listRepositories",
+          "item": "name=golang",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-mirror-service#listRepositories",
+          "item": "name=golang",
+          "field": null,
+          "derived": [
+            "createdAt"
+          ]
+        },
+        {
+          "source": "qits-mirror-service#listRepositories",
+          "item": "name=golang",
+          "field": null,
+          "derived": [
+            "evictionWindow"
+          ]
+        },
+        {
+          "source": "qits-mirror-service#listRepositories",
+          "item": "name=golang",
+          "field": "name",
+          "derived": []
+        },
+        {
+          "source": "qits-mirror-service#listRepositories",
+          "item": "name=golang",
+          "field": "type",
+          "derived": []
+        },
+        {
+          "source": "qits-mirror-service#listRepositories",
+          "item": "name=golang",
           "field": "upstream",
           "derived": []
         },
@@ -458939,6 +459179,142 @@
         },
         {
           "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-agent-reads",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-agent-reads",
+          "field": null,
+          "derived": [
+            "lastUsedAt"
+          ]
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-agent-reads",
+          "field": null,
+          "derived": [
+            "rules"
+          ]
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-agent-reads",
+          "field": "description",
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-agent-reads",
+          "field": "slug",
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-api-reads",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-api-reads",
+          "field": null,
+          "derived": [
+            "lastUsedAt"
+          ]
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-api-reads",
+          "field": null,
+          "derived": [
+            "rules"
+          ]
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-api-reads",
+          "field": "description",
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-api-reads",
+          "field": "slug",
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-ci-reads",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-ci-reads",
+          "field": null,
+          "derived": [
+            "lastUsedAt"
+          ]
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-ci-reads",
+          "field": null,
+          "derived": [
+            "rules"
+          ]
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-ci-reads",
+          "field": "description",
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-ci-reads",
+          "field": "slug",
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-writes",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-writes",
+          "field": null,
+          "derived": [
+            "lastUsedAt"
+          ]
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-writes",
+          "field": null,
+          "derived": [
+            "rules"
+          ]
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-writes",
+          "field": "description",
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-writes",
+          "field": "slug",
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
           "item": "slug=toggles-smoke",
           "field": null,
           "derived": []
@@ -459018,6 +459394,142 @@
         },
         {
           "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-agent-reads",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-agent-reads",
+          "field": null,
+          "derived": [
+            "lastUsedAt"
+          ]
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-agent-reads",
+          "field": null,
+          "derived": [
+            "rules"
+          ]
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-agent-reads",
+          "field": "description",
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-agent-reads",
+          "field": "slug",
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-api-reads",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-api-reads",
+          "field": null,
+          "derived": [
+            "lastUsedAt"
+          ]
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-api-reads",
+          "field": null,
+          "derived": [
+            "rules"
+          ]
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-api-reads",
+          "field": "description",
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-api-reads",
+          "field": "slug",
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-ci-reads",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-ci-reads",
+          "field": null,
+          "derived": [
+            "lastUsedAt"
+          ]
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-ci-reads",
+          "field": null,
+          "derived": [
+            "rules"
+          ]
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-ci-reads",
+          "field": "description",
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-ci-reads",
+          "field": "slug",
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-writes",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-writes",
+          "field": null,
+          "derived": [
+            "lastUsedAt"
+          ]
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-writes",
+          "field": null,
+          "derived": [
+            "rules"
+          ]
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-writes",
+          "field": "description",
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-writes",
+          "field": "slug",
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
           "item": "slug=toggles-smoke",
           "field": null,
           "derived": []
@@ -459087,6 +459599,142 @@
         },
         {
           "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-agent-reads",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-agent-reads",
+          "field": null,
+          "derived": [
+            "lastUsedAt"
+          ]
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-agent-reads",
+          "field": null,
+          "derived": [
+            "rules"
+          ]
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-agent-reads",
+          "field": "description",
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-agent-reads",
+          "field": "slug",
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-api-reads",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-api-reads",
+          "field": null,
+          "derived": [
+            "lastUsedAt"
+          ]
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-api-reads",
+          "field": null,
+          "derived": [
+            "rules"
+          ]
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-api-reads",
+          "field": "description",
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-api-reads",
+          "field": "slug",
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-ci-reads",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-ci-reads",
+          "field": null,
+          "derived": [
+            "lastUsedAt"
+          ]
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-ci-reads",
+          "field": null,
+          "derived": [
+            "rules"
+          ]
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-ci-reads",
+          "field": "description",
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-ci-reads",
+          "field": "slug",
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-writes",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-writes",
+          "field": null,
+          "derived": [
+            "lastUsedAt"
+          ]
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-writes",
+          "field": null,
+          "derived": [
+            "rules"
+          ]
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-writes",
+          "field": "description",
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-writes",
+          "field": "slug",
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
           "item": "slug=toggles-smoke",
           "field": null,
           "derived": []
@@ -459146,6 +459794,142 @@
           "source": "qits-toggles-service#getToggles",
           "item": null,
           "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-agent-reads",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-agent-reads",
+          "field": null,
+          "derived": [
+            "lastUsedAt"
+          ]
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-agent-reads",
+          "field": null,
+          "derived": [
+            "rules"
+          ]
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-agent-reads",
+          "field": "description",
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-agent-reads",
+          "field": "slug",
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-api-reads",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-api-reads",
+          "field": null,
+          "derived": [
+            "lastUsedAt"
+          ]
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-api-reads",
+          "field": null,
+          "derived": [
+            "rules"
+          ]
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-api-reads",
+          "field": "description",
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-api-reads",
+          "field": "slug",
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-ci-reads",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-ci-reads",
+          "field": null,
+          "derived": [
+            "lastUsedAt"
+          ]
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-ci-reads",
+          "field": null,
+          "derived": [
+            "rules"
+          ]
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-ci-reads",
+          "field": "description",
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-ci-reads",
+          "field": "slug",
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-writes",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-writes",
+          "field": null,
+          "derived": [
+            "lastUsedAt"
+          ]
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-writes",
+          "field": null,
+          "derived": [
+            "rules"
+          ]
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-writes",
+          "field": "description",
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-writes",
+          "field": "slug",
           "derived": []
         },
         {
@@ -459219,6 +460003,142 @@
           "source": "qits-toggles-service#getToggles",
           "item": null,
           "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-agent-reads",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-agent-reads",
+          "field": null,
+          "derived": [
+            "lastUsedAt"
+          ]
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-agent-reads",
+          "field": null,
+          "derived": [
+            "rules"
+          ]
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-agent-reads",
+          "field": "description",
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-agent-reads",
+          "field": "slug",
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-api-reads",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-api-reads",
+          "field": null,
+          "derived": [
+            "lastUsedAt"
+          ]
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-api-reads",
+          "field": null,
+          "derived": [
+            "rules"
+          ]
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-api-reads",
+          "field": "description",
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-api-reads",
+          "field": "slug",
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-ci-reads",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-ci-reads",
+          "field": null,
+          "derived": [
+            "lastUsedAt"
+          ]
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-ci-reads",
+          "field": null,
+          "derived": [
+            "rules"
+          ]
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-ci-reads",
+          "field": "description",
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-ci-reads",
+          "field": "slug",
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-writes",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-writes",
+          "field": null,
+          "derived": [
+            "lastUsedAt"
+          ]
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-writes",
+          "field": null,
+          "derived": [
+            "rules"
+          ]
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-writes",
+          "field": "description",
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-writes",
+          "field": "slug",
           "derived": []
         },
         {
@@ -459302,6 +460222,142 @@
         },
         {
           "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-agent-reads",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-agent-reads",
+          "field": null,
+          "derived": [
+            "lastUsedAt"
+          ]
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-agent-reads",
+          "field": null,
+          "derived": [
+            "rules"
+          ]
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-agent-reads",
+          "field": "description",
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-agent-reads",
+          "field": "slug",
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-api-reads",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-api-reads",
+          "field": null,
+          "derived": [
+            "lastUsedAt"
+          ]
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-api-reads",
+          "field": null,
+          "derived": [
+            "rules"
+          ]
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-api-reads",
+          "field": "description",
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-api-reads",
+          "field": "slug",
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-ci-reads",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-ci-reads",
+          "field": null,
+          "derived": [
+            "lastUsedAt"
+          ]
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-ci-reads",
+          "field": null,
+          "derived": [
+            "rules"
+          ]
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-ci-reads",
+          "field": "description",
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-ci-reads",
+          "field": "slug",
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-writes",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-writes",
+          "field": null,
+          "derived": [
+            "lastUsedAt"
+          ]
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-writes",
+          "field": null,
+          "derived": [
+            "rules"
+          ]
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-writes",
+          "field": "description",
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-writes",
+          "field": "slug",
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
           "item": "slug=toggles-smoke",
           "field": null,
           "derived": []
@@ -459380,6 +460436,142 @@
         },
         {
           "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-agent-reads",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-agent-reads",
+          "field": null,
+          "derived": [
+            "lastUsedAt"
+          ]
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-agent-reads",
+          "field": null,
+          "derived": [
+            "rules"
+          ]
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-agent-reads",
+          "field": "description",
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-agent-reads",
+          "field": "slug",
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-api-reads",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-api-reads",
+          "field": null,
+          "derived": [
+            "lastUsedAt"
+          ]
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-api-reads",
+          "field": null,
+          "derived": [
+            "rules"
+          ]
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-api-reads",
+          "field": "description",
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-api-reads",
+          "field": "slug",
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-ci-reads",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-ci-reads",
+          "field": null,
+          "derived": [
+            "lastUsedAt"
+          ]
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-ci-reads",
+          "field": null,
+          "derived": [
+            "rules"
+          ]
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-ci-reads",
+          "field": "description",
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-ci-reads",
+          "field": "slug",
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-writes",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-writes",
+          "field": null,
+          "derived": [
+            "lastUsedAt"
+          ]
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-writes",
+          "field": null,
+          "derived": [
+            "rules"
+          ]
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-writes",
+          "field": "description",
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-writes",
+          "field": "slug",
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
           "item": "slug=toggles-smoke",
           "field": null,
           "derived": []
@@ -459452,6 +460644,142 @@
         },
         {
           "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-agent-reads",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-agent-reads",
+          "field": null,
+          "derived": [
+            "lastUsedAt"
+          ]
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-agent-reads",
+          "field": null,
+          "derived": [
+            "rules"
+          ]
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-agent-reads",
+          "field": "description",
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-agent-reads",
+          "field": "slug",
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-api-reads",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-api-reads",
+          "field": null,
+          "derived": [
+            "lastUsedAt"
+          ]
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-api-reads",
+          "field": null,
+          "derived": [
+            "rules"
+          ]
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-api-reads",
+          "field": "description",
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-api-reads",
+          "field": "slug",
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-ci-reads",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-ci-reads",
+          "field": null,
+          "derived": [
+            "lastUsedAt"
+          ]
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-ci-reads",
+          "field": null,
+          "derived": [
+            "rules"
+          ]
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-ci-reads",
+          "field": "description",
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-ci-reads",
+          "field": "slug",
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-writes",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-writes",
+          "field": null,
+          "derived": [
+            "lastUsedAt"
+          ]
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-writes",
+          "field": null,
+          "derived": [
+            "rules"
+          ]
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-writes",
+          "field": "description",
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-writes",
+          "field": "slug",
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
           "item": "slug=toggles-smoke",
           "field": null,
           "derived": []
@@ -459515,6 +460843,142 @@
         },
         {
           "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-agent-reads",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-agent-reads",
+          "field": null,
+          "derived": [
+            "lastUsedAt"
+          ]
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-agent-reads",
+          "field": null,
+          "derived": [
+            "rules"
+          ]
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-agent-reads",
+          "field": "description",
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-agent-reads",
+          "field": "slug",
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-api-reads",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-api-reads",
+          "field": null,
+          "derived": [
+            "lastUsedAt"
+          ]
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-api-reads",
+          "field": null,
+          "derived": [
+            "rules"
+          ]
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-api-reads",
+          "field": "description",
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-api-reads",
+          "field": "slug",
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-ci-reads",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-ci-reads",
+          "field": null,
+          "derived": [
+            "lastUsedAt"
+          ]
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-ci-reads",
+          "field": null,
+          "derived": [
+            "rules"
+          ]
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-ci-reads",
+          "field": "description",
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-ci-reads",
+          "field": "slug",
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-writes",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-writes",
+          "field": null,
+          "derived": [
+            "lastUsedAt"
+          ]
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-writes",
+          "field": null,
+          "derived": [
+            "rules"
+          ]
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-writes",
+          "field": "description",
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-writes",
+          "field": "slug",
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
           "item": "slug=toggles-smoke",
           "field": null,
           "derived": []
@@ -459574,6 +461038,142 @@
           "source": "qits-toggles-service#getToggles",
           "item": null,
           "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-agent-reads",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-agent-reads",
+          "field": null,
+          "derived": [
+            "lastUsedAt"
+          ]
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-agent-reads",
+          "field": null,
+          "derived": [
+            "rules"
+          ]
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-agent-reads",
+          "field": "description",
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-agent-reads",
+          "field": "slug",
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-api-reads",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-api-reads",
+          "field": null,
+          "derived": [
+            "lastUsedAt"
+          ]
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-api-reads",
+          "field": null,
+          "derived": [
+            "rules"
+          ]
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-api-reads",
+          "field": "description",
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-api-reads",
+          "field": "slug",
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-ci-reads",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-ci-reads",
+          "field": null,
+          "derived": [
+            "lastUsedAt"
+          ]
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-ci-reads",
+          "field": null,
+          "derived": [
+            "rules"
+          ]
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-ci-reads",
+          "field": "description",
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-ci-reads",
+          "field": "slug",
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-writes",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-writes",
+          "field": null,
+          "derived": [
+            "lastUsedAt"
+          ]
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-writes",
+          "field": null,
+          "derived": [
+            "rules"
+          ]
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-writes",
+          "field": "description",
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-writes",
+          "field": "slug",
           "derived": []
         },
         {
@@ -459650,6 +461250,142 @@
         },
         {
           "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-agent-reads",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-agent-reads",
+          "field": null,
+          "derived": [
+            "lastUsedAt"
+          ]
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-agent-reads",
+          "field": null,
+          "derived": [
+            "rules"
+          ]
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-agent-reads",
+          "field": "description",
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-agent-reads",
+          "field": "slug",
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-api-reads",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-api-reads",
+          "field": null,
+          "derived": [
+            "lastUsedAt"
+          ]
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-api-reads",
+          "field": null,
+          "derived": [
+            "rules"
+          ]
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-api-reads",
+          "field": "description",
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-api-reads",
+          "field": "slug",
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-ci-reads",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-ci-reads",
+          "field": null,
+          "derived": [
+            "lastUsedAt"
+          ]
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-ci-reads",
+          "field": null,
+          "derived": [
+            "rules"
+          ]
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-ci-reads",
+          "field": "description",
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-ci-reads",
+          "field": "slug",
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-writes",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-writes",
+          "field": null,
+          "derived": [
+            "lastUsedAt"
+          ]
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-writes",
+          "field": null,
+          "derived": [
+            "rules"
+          ]
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-writes",
+          "field": "description",
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-writes",
+          "field": "slug",
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
           "item": "slug=toggles-smoke",
           "field": null,
           "derived": []
@@ -459718,6 +461454,142 @@
           "source": "qits-toggles-service#getToggles",
           "item": null,
           "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-agent-reads",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-agent-reads",
+          "field": null,
+          "derived": [
+            "lastUsedAt"
+          ]
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-agent-reads",
+          "field": null,
+          "derived": [
+            "rules"
+          ]
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-agent-reads",
+          "field": "description",
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-agent-reads",
+          "field": "slug",
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-api-reads",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-api-reads",
+          "field": null,
+          "derived": [
+            "lastUsedAt"
+          ]
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-api-reads",
+          "field": null,
+          "derived": [
+            "rules"
+          ]
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-api-reads",
+          "field": "description",
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-api-reads",
+          "field": "slug",
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-ci-reads",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-ci-reads",
+          "field": null,
+          "derived": [
+            "lastUsedAt"
+          ]
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-ci-reads",
+          "field": null,
+          "derived": [
+            "rules"
+          ]
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-ci-reads",
+          "field": "description",
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-ci-reads",
+          "field": "slug",
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-writes",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-writes",
+          "field": null,
+          "derived": [
+            "lastUsedAt"
+          ]
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-writes",
+          "field": null,
+          "derived": [
+            "rules"
+          ]
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-writes",
+          "field": "description",
+          "derived": []
+        },
+        {
+          "source": "qits-toggles-service#getToggles",
+          "item": "slug=githost-go-writes",
+          "field": "slug",
           "derived": []
         },
         {
