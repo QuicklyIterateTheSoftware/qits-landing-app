@@ -27,6 +27,7 @@ import { client as networkAccessClient } from './api/network-access/client.gen';
 import { client as observabilityClient } from './api/observability/client.gen';
 import { client as orchestratorClient } from './api/orchestrator/client.gen';
 import { client as projectsClient } from './api/projects/client.gen';
+import { client as projectsDaemonClient } from './api/projects-daemon/client.gen';
 import { client as systemClient } from './api/system/client.gen';
 import { client as togglesClient } from './api/toggles/client.gen';
 import { client as workspacesClient } from './api/workspaces/client.gen';
@@ -43,7 +44,9 @@ import { environment } from '../environments/environment';
 /**
  * Each generated client and the backend it calls. The workspace daemon is reached through
  * qits-workspaces' container proxy, so it calls qits-workspaces' origin; its store gives each call
- * the container's base (`/workspaces/container/<slot row id>`). qits-artifacts answers on the
+ * the container's base (`/workspaces/container/<slot row id>`). The project desk's daemon is
+ * reached through qits-projects' container proxy, whose paths its document spells in full
+ * (`/projects/container/{projectId}/…`), so it calls qits-projects' origin. qits-artifacts answers on the
  * `registry` host (`HOST_LABELS`). The edge's client is not here: the edge answers its own documents
  * on every host, so its `baseUrl` stays empty and its calls go to the page's own origin (qits-2220).
  */
@@ -54,6 +57,7 @@ const CLIENTS = [
   [maintenanceClient, 'maintenance'],
   [workspacesClient, 'workspaces'],
   [workspaceDaemonClient, 'workspaces'],
+  [projectsDaemonClient, 'projects'],
   [ciClient, 'ci'],
   [systemClient, 'system'],
   [artifactsClient, 'artifacts'],
@@ -105,6 +109,7 @@ export const appConfig: ApplicationConfig = {
     provideHeyApiClient(maintenanceClient),
     provideHeyApiClient(workspacesClient),
     provideHeyApiClient(workspaceDaemonClient),
+    provideHeyApiClient(projectsDaemonClient),
     provideHeyApiClient(ciClient),
     provideHeyApiClient(systemClient),
     provideHeyApiClient(artifactsClient),

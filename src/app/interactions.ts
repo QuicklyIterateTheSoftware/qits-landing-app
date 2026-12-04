@@ -2201,6 +2201,11 @@ export const INTERACTIONS = {
   'save-refinement-sketch': 'Saving a sketch adds it to the room’s images',
   /** `room-sketch.ts` via `REPLACE_REFINEMENT_ATTACHMENT`: Save over an opened sketch. */
   'replace-refinement-sketch': 'Saving an opened sketch replaces it in place',
+  /**
+   * `room-session-tree.ts` via `ROOM_SESSION_TREE` (qits-3089, qits-projects-daemon's
+   * `listAgentSessions`): the Session tab lists the room's sessions, forks nested under their origin.
+   */
+  'show-refinement-sessions': 'The room’s Session tab lists the room’s sessions and their forks',
 } as const;
 
 /** A slug from {@link INTERACTIONS}. A slug that is not in the catalog does not compile. */

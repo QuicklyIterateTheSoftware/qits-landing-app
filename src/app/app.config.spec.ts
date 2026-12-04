@@ -23,6 +23,7 @@ import { client as systemClient } from './api/system/client.gen';
 import { client as togglesClient } from './api/toggles/client.gen';
 import { client as workspacesClient } from './api/workspaces/client.gen';
 import { client as workspaceDaemonClient } from './api/workspace-daemon/client.gen';
+import { client as projectsDaemonClient } from './api/projects-daemon/client.gen';
 import { appConfig } from './app.config';
 
 /** Under `ng test` the environment is the development one (`environment.development.ts`). */
@@ -55,6 +56,7 @@ describe('appConfig', () => {
       mirrorClient,
       networkAccessClient,
       projectsClient,
+      projectsDaemonClient,
       systemClient,
       togglesClient,
       workspacesClient,

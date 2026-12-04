@@ -23,6 +23,9 @@ const services = [
   // The workspace daemon (epic qits-1230): its paths are its own (`/commands`), reached through
   // qits-workspaces' container proxy, so a call sets its `baseUrl` to the container's prefix.
   'qits-workspaces/qits-workspace-daemon',
+  // The project desk's daemon (epic qits-770, qits-3089): its paths are the full container-proxy
+  // paths (`/projects/container/{projectId}/agent-sessions`), reached on qits-projects' origin.
+  'qits-projects/qits-projects-daemon',
   'qits-system/qits-system-service',
   // The docs store (qits-1951): the UI builder reads a frontend's frozen routes, `@routes/<app>`.
   'qits-artifacts/qits-artifacts-service',
@@ -45,11 +48,13 @@ const services = [
   'qits-idp/qits-idp-service',
 ];
 
-/** `src/app/api/<component without qits->`, or `workspace-daemon` for the daemon. */
+/** `src/app/api/<component without qits->`, or `<x>-daemon` for a daemon. */
 const output = (service: string) =>
   service.endsWith('/qits-workspace-daemon')
     ? 'workspace-daemon'
-    : service.split('/')[0].replace(/^qits-/, '');
+    : service.endsWith('/qits-projects-daemon')
+      ? 'projects-daemon'
+      : service.split('/')[0].replace(/^qits-/, '');
 
 export default defineConfig(
   services.map((service) => ({

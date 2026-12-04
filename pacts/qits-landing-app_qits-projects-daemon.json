@@ -1,0 +1,152 @@
+{
+  "consumer": {
+    "name": "qits-landing-app"
+  },
+  "interactions": [
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-projects-daemon",
+            "operationId": "listAgentSessions"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-refinement-sessions",
+            "kind": "ui",
+            "route": "projects/:slug/work/detail/:id/refinement"
+          }
+        }
+      },
+      "description": "show-refinement-sessions: listAgentSessions",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a daemon that drove one agent session",
+          "params": {
+            "apiToken": "daemon-api-token",
+            "projectId": "00000000-0000-4000-8000-000000000001"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "path": {
+            "expression": "/projects/container/${projectId}/agent-sessions",
+            "type": "ProviderState"
+          }
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/projects/container/00000000-0000-4000-8000-000000000001/agent-sessions$"
+              }
+            ]
+          }
+        },
+        "method": "GET",
+        "path": "/projects/container/00000000-0000-4000-8000-000000000001/agent-sessions"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "sessions": [
+              {
+                "children": [],
+                "firstRecordedAt": "2026-10-01T12:00:01Z",
+                "messageCount": 12,
+                "newestCommandId": "00000000-0000-4000-8000-00000000a001",
+                "sessionId": "00000000-0000-4000-8000-00000000a002",
+                "subagents": []
+              }
+            ]
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.sessions": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$.sessions[*].firstRecordedAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.sessions[*].messageCount": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.sessions[*].newestCommandId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.sessions[*].sessionId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    }
+  ],
+  "metadata": {
+    "pact-js": {
+      "version": "17.1.4"
+    },
+    "pactRust": {
+      "ffi": "0.5.8",
+      "models": "1.3.16"
+    },
+    "pactSpecification": {
+      "version": "4.0"
+    }
+  },
+  "provider": {
+    "name": "qits-projects-daemon"
+  }
+}

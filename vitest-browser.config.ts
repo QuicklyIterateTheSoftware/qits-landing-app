@@ -22,6 +22,7 @@ import {
   networkAccessGoldenMasters,
   observabilityGoldenMasters,
   orchestratorGoldenMasters,
+  projectsDaemonGoldenMasters,
   projectsGoldenMasters,
   systemGoldenMasters,
   togglesGoldenMasters,
@@ -53,6 +54,10 @@ const READERS = {
   'qits-workspace-daemon': pactedGoldenMasters(
     workspaceDaemonGoldenMasters,
     pactWith('qits-workspace-daemon'),
+  ),
+  'qits-projects-daemon': pactedGoldenMasters(
+    projectsDaemonGoldenMasters,
+    pactWith('qits-projects-daemon'),
   ),
   'qits-system': pactedGoldenMasters(systemGoldenMasters, pactWith('qits-system-service')),
   'qits-artifacts': pactedGoldenMasters(artifactsGoldenMasters, pactWith('qits-artifacts-service')),

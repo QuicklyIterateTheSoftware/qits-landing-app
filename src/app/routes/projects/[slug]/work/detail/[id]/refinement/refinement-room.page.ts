@@ -60,6 +60,7 @@ import { PageLayoutComponent } from '$layout/page-layout/page-layout';
 import { RoomChat } from '$patterns/refinement/room-chat/room-chat';
 import { RoomDesigns } from '$patterns/refinement/room-designs/room-designs';
 import { RoomSession } from '$patterns/refinement/room-session/room-session';
+import { RoomSessionTree } from '$patterns/refinement/room-session-tree/room-session-tree';
 import { RoomSketch } from '$patterns/refinement/room-sketch/room-sketch';
 import { WorkDossier } from '$patterns/work/detail/work-dossier/work-dossier';
 import { WorkDrop } from '$patterns/work/detail/work-drop/work-drop';
@@ -83,7 +84,8 @@ import { WorkDrop } from '$patterns/work/detail/work-drop/work-drop';
  *     activity (`PROJECT_REFINEMENTS`, this one marked), each opening that room's Chat
  *     (`open-refinement-peer`; by the item's qualified id from the project's work, else by its
  *     entity id, which the room door takes too).
- *   - **Session**: `app-room-session` (state, Start, Stop, Discard, the live terminal).
+ *   - **Session**: `app-room-session` (state, Start, Stop, Discard, the live terminal), then
+ *     `app-room-session-tree` (qits-3089: the room's sessions on the desk's daemon, forks nested).
  *   - **Chat**: `app-room-chat` (the conversation, the prompt draft, the images).
  *   - **Dossier**: `app-work-dossier` over the item's pages (`WORK_DOSSIER`, an epic's figures
  *     `WORK_DOSSIER_ASSETS`), editable for a ticket, and for an epic while REPORTED.
@@ -98,8 +100,10 @@ import { WorkDrop } from '$patterns/work/detail/work-drop/work-drop';
  * stream (`/refinements/{id}/events`), which the one-stream rule leaves unread. So the page reads
  * again after each of its own writes, and the Session tab's Read again reads the room; the peers are
  * read when the page opens. Not ported: the old room's Starting tab (a legacy container room's
- * process log; a session room has none), its Files, Web view and Agents' plugin and session-tree
- * parts (each a call to the desk daemon, which this app has no client for), and the old
+ * process log; a session room has none), its Files and Web view (a legacy container room's), the
+ * Agents tab's Resume, Fork and plugins, and the prompt rewrite (for a session room the old page
+ * launched none of them: the desk launches and resumes the room's session, and the desk daemon
+ * serves no plugin store and no prompt rewrite; qits-3089), and the old
  * `:project/epics/:epicSlug/refining` address (this app routes work by qualified id only).
  */
 @Component({
@@ -116,6 +120,7 @@ import { WorkDrop } from '$patterns/work/detail/work-drop/work-drop';
     RoomChat,
     RoomDesigns,
     RoomSession,
+    RoomSessionTree,
     RoomSketch,
     Spinner,
     WorkDossier,
@@ -238,6 +243,7 @@ import { WorkDrop } from '$patterns/work/detail/work-drop/work-drop';
                     (refresh)="roomRead.reload()"
                     (discarded)="discarded()"
                   />
+                  <app-room-session-tree class="mt-6" [room]="room" />
                 }
                 @case ('chat') {
                   <app-room-chat [room]="room" [images]="images" />

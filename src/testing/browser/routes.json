@@ -3141,6 +3141,12 @@
   ],
   "src/app/routes/projects/[slug]/work/detail/[id]/refinement/refinement-room.page.browser.spec.ts": [
     {
+      "provider": "qits-projects-daemon",
+      "state": "a daemon that drove one agent session",
+      "operationId": "listAgentSessions",
+      "route": "projects/:slug/work/detail/:id/refinement"
+    },
+    {
       "provider": "qits-projects-service",
       "state": "a project exists",
       "operationId": "listProjects",

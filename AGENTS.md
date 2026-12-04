@@ -117,7 +117,12 @@ description, a ticket's impetus, the Status moves through `WorkMoves` and `app-w
 which the item's page opens, and the project's rooms, `PROJECT_REFINEMENTS`, each opening that
 room's Chat, by the item's qualified id or else its entity id), Session (`app-room-session`: state,
 desk line, Start, Stop, Discard asking twice, and the session's terminal on the desk's container
-proxy under the room's `deskBase`, `roomSocketUrl`, `TerminalSocket`), Chat (`app-room-chat`: the
+proxy under the room's `deskBase`, `roomSocketUrl`, `TerminalSocket`; then `app-room-session-tree`,
+qits-3089: the room's sessions from the desk's daemon, `ROOM_SESSION_TREE`, qits-projects-daemon's
+`listAgentSessions` at the project of the room's `deskBase` on qits-projects' origin, cut to the
+lineages the desk keyed with the room's entity id, newest first, forks and sub-agents nested, the
+one whose newest command is the running room's marked live; the body is untyped in the daemon's
+document, so `asSessionTree` reads it and the rows carry plain data marks), Chat (`app-room-chat`: the
 conversation over `ChatSocket` on the same proxy; the room's prompt draft, `{"text": …}`, saved 750
 ms after typing, sent over the socket, then deleted; images pasted or chosen, `source: PASTE`),
 Dossier (`app-work-dossier`, editable for a ticket and for a REPORTED epic), Sketch
@@ -127,8 +132,10 @@ Rename from the version read, Delete asking twice, Add design from pasted HTML).
 room's images once for Chat and Sketch. qits-projects sends no qits-events event for a room, so
 the page reads again after its own writes, and Session's Read again reads the room; the room and
 the item follow `EntityTransitioned` naming the item. Not ported: the old Starting tab (a legacy
-container room's process log), Files, Web view, the Agents tab's session tree and plugins, the
-prompt rewrite and speech input (each the desk daemon's, which this app has no client for), a
+container room's process log), Files, Web view, the Agents tab's Resume, Fork and plugins, the
+prompt rewrite and speech input (for a session room the old page launched none of them: the desk
+launches and resumes the room's session itself, and the desk daemon serves no plugin store and no
+prompt rewrite; qits-3089), a
 sketch or design inlined into the description or dossier, and the old
 `:project/epics/:epicSlug/refining` address (this app addresses work by qualified id). No
 recording holds a running session, a saved `SKETCH` add or a refused ensure, so their paths are
@@ -1826,6 +1833,7 @@ file in a folder of that provider's, and published as a jar the provider verifie
 | qits-githost-service        | `core/loc/loc.operations*.ts`, `core/githost/raw-images.operations*.ts`, `core/code/code.operations*.ts`                           | `pacts/qits-landing-app_qits-githost-service.json`        | `@qits/githost-golden-masters`          |
 | qits-workspaces-service     | `core/workspaces/{workspaces,agents,agent-prompt,agent-actions,container-actions}.store*.ts`                                       | `pacts/qits-landing-app_qits-workspaces-service.json`     | `@qits/workspaces-golden-masters`       |
 | qits-workspace-daemon       | `core/workspaces/{agent-chat,agent-files,agent-sign-in,agent-plugins}.store*.ts`                                                   | `pacts/qits-landing-app_qits-workspace-daemon.json`       | `@qits/workspace-daemon-golden-masters` |
+| qits-projects-daemon        | `core/refinement/room-sessions.operations*.ts`                                                                                     | `pacts/qits-landing-app_qits-projects-daemon.json`        | `@qits/projects-daemon-golden-masters`  |
 | qits-system-service         | `core/system/{targets,swarm,swarm-service,leases,node-containers,node-images,node-volumes,node-networks,terminals}.operations*.ts` | `pacts/qits-landing-app_qits-system-service.json`         | `@qits/system-golden-masters`           |
 | qits-artifacts-service      | `core/ui-builder/docs.operations*.ts`, `core/artifacts/artifacts.operations*.ts`                                                   | `pacts/qits-landing-app_qits-artifacts-service.json`      | `@qits/artifacts-golden-masters`        |
 | qits-network-access-service | `core/network-access/peers.operations*.ts`                                                                                         | `pacts/qits-landing-app_qits-network-access-service.json` | `@qits/network-access-golden-masters`   |
