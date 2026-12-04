@@ -44,9 +44,7 @@ describe('TogglesPage (screenshots)', () => {
   }
 
   async function answer(opened: OpenedRoute, state = ADMIN) {
-    // Narrowed to the smoke toggle: the recording lists every declared toggle, and that list grows.
-    const rows = (await goldenMaster(state, 'getToggles', TOGGLES)) as { slug: string }[];
-    http.expectOne(LIST).flush(rows.filter((row) => row.slug === 'toggles-smoke'));
+    http.expectOne(LIST).flush(await goldenMaster(state, 'getToggles', TOGGLES));
     await opened.settled();
   }
 
@@ -55,7 +53,13 @@ describe('TogglesPage (screenshots)', () => {
     await answer(opened);
     const view = page.elementLocator(opened.page);
     await expect.element(view.getByRole('heading', { name: 'Toggles', exact: true })).toBeVisible();
-    await expect.element(view).toMatchTextContent('1 declared toggle');
+    // The recording lists every declared toggle, and that list grows: count it from there.
+    const rows = (await goldenMaster(ADMIN, 'getToggles', TOGGLES)) as unknown[];
+    await expect
+      .element(view)
+      .toMatchTextContent(
+        rows.length === 1 ? '1 declared toggle' : `${rows.length} declared toggles`,
+      );
     const table = view.getByRole('table', { name: 'Toggles' });
     await expect.element(table.getByRole('link', { name: 'toggles-smoke' })).toBeVisible();
     await expect.element(table).toMatchTextContent('else off');
