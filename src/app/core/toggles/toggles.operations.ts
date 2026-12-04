@@ -49,9 +49,8 @@ export const TOGGLE_RULES_SAVE = qitsOperation({
 
 /**
  * `TOGGLE_ANSWER_READ`: a declared toggle's answer for the signed-in user, `true` or `false`. The
- * githost reads (`core/githost/githost-reads.ts`) ask it for `githost-go-api-reads`. No pact binds
- * it yet: qits-toggles' golden masters for that slug come with qits-toggles-service-rr-17, and
- * the follow-up adds the interaction. TEMPORARY: goes with the toggle (removal ticket qits-3168).
+ * githost reads (`core/githost/githost-reads.ts`) ask it for `githost-go-api-reads`
+ * (`pick-githost`). TEMPORARY: goes with the toggle (removal ticket qits-3168).
  */
 export const TOGGLE_ANSWER_READ = qitsOperation({
   provider: 'qits-toggles-service',

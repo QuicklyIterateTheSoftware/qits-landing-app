@@ -69,7 +69,7 @@
     "@qits/orchestrator-golden-masters": "2026.1126.220230",
     "@qits/projects-golden-masters": "2026.1201.221321",
     "@qits/system-golden-masters": "2026.1202.61016",
-    "@qits/toggles-golden-masters": "2026.1127.175056",
+    "@qits/toggles-golden-masters": "2026.1204.164512",
     "@qits/workspace-daemon-golden-masters": "2026.1111.190934",
     "@qits/workspaces-golden-masters": "2026.1126.230805",
     "@tailwindcss/postcss": "^4.3.3",

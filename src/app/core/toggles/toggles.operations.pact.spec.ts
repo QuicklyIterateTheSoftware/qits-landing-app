@@ -12,7 +12,12 @@ import type { InteractionSlug } from '../../interactions';
 import { togglesGoldenMasters as masters } from '../../../testing/golden-masters';
 import { signInAs, stateBearer } from '../../../testing/state-bearer';
 import { STATUS_ONLY, TOGGLE_REFUSAL } from './toggles.consumes';
-import { TOGGLE_DETAIL, TOGGLE_LIST, TOGGLE_RULES_SAVE } from './toggles.operations';
+import {
+  TOGGLE_ANSWER_READ,
+  TOGGLE_DETAIL,
+  TOGGLE_LIST,
+  TOGGLE_RULES_SAVE,
+} from './toggles.operations';
 
 /**
  * qits-landing-app's pact with qits-toggles-service (qits-2704, `toggles.operations.ts`), the whole
@@ -28,7 +33,9 @@ import { TOGGLE_DETAIL, TOGGLE_LIST, TOGGLE_RULES_SAVE } from './toggles.operati
  *   rule at fault (`position`);
  * - "a toggle is declared, asked by an agent": a save refused with 403 (no body);
  * - "a toggle's rules changed since an admin read them": a save refused with 409;
- * - "a toggle slug is not declared": the editor's read of an undeclared slug, 404.
+ * - "a toggle slug is not declared": the editor's read of an undeclared slug, 404;
+ * - "toggle githost-go-api-reads is declared": the githost reads ask that toggle's answer
+ *   (`pick-githost`, `false`). TEMPORARY: goes with the toggle (removal ticket qits-3168).
  *
  * Each test runs the operation's own `fetch`, sending the recorded request; the slug in a path is
  * the state's param, sent as a provider-state expression.
@@ -38,7 +45,7 @@ const PROVIDER = 'qits-toggles-service';
 const COMMITTED = resolve(process.cwd(), `pacts/${CONSUMER}_${PROVIDER}.json`);
 
 /** The operations this spec owns in that file. */
-const OPERATIONS = ['getToggles', 'getToggle', 'putToggleRules'];
+const OPERATIONS = ['getToggles', 'getToggle', 'putToggleRules', 'getToggleBoolean'];
 
 const ADMIN = 'a toggle is declared, asked by an admin';
 const MALFORMED = 'a toggle is declared, sent malformed rules by an admin';
@@ -46,6 +53,7 @@ const AGENT = 'a toggle is declared, asked by an agent';
 const STALE = "a toggle's rules changed since an admin read them";
 const UNDECLARED = 'a toggle slug is not declared';
 const RETIRING = 'a toggle has an open removal ticket, asked by an admin';
+const API_READS = 'toggle githost-go-api-reads is declared';
 
 /** A state's param, as the recording names it. */
 const param = (state: string, operationId: string, name: string): string =>
@@ -106,7 +114,7 @@ describe('qits-landing-app → qits-toggles-service pact: the toggles', () => {
   });
 
   it('declares the provider this spec binds, on every operation', () => {
-    for (const operation of [TOGGLE_LIST, TOGGLE_DETAIL, TOGGLE_RULES_SAVE]) {
+    for (const operation of [TOGGLE_LIST, TOGGLE_DETAIL, TOGGLE_RULES_SAVE, TOGGLE_ANSWER_READ]) {
       expect(operation.provider).toBe(PROVIDER);
     }
   });
@@ -217,6 +225,21 @@ describe('qits-landing-app → qits-toggles-service pact: the toggles', () => {
           TOGGLE_RULES_SAVE.fetch({ path: { slug }, body }),
         );
         expect(response?.status).toBe(409);
+      },
+    ));
+
+  // The answer is a bare `true` or `false`, which has no body path to consume, so the pact binds
+  // the status only (`TOGGLE_ANSWER` is empty); `githost-reads.ts` reads anything else as off.
+  it('pick-githost: the githost reads ask githost-go-api-reads for its answer', () =>
+    given(API_READS, 'getToggleBoolean', 'pick-githost', TOGGLE_ANSWER_READ.consumes).executeTest(
+      async (server) => {
+        const slug = param(API_READS, 'getToggleBoolean', 'slug');
+        expect(slug).toBe('githost-go-api-reads');
+        const { response, error } = await at(server.url, () =>
+          TOGGLE_ANSWER_READ.fetch({ path: { slug } }),
+        );
+        expect(error).toBeUndefined();
+        expect(response?.status).toBe(200);
       },
     ));
 });
