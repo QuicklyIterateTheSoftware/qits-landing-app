@@ -316826,6 +316826,11 @@
       "route": "projects/:slug/work/detail/:id/refinement",
       "records": [
         {
+          "provider": "qits-projects-daemon",
+          "state": "a daemon that drove one agent session",
+          "operationId": "listAgentSessions"
+        },
+        {
           "provider": "qits-projects-service",
           "state": "a project exists",
           "operationId": "listProjects"
@@ -316955,6 +316960,11 @@
       "colorSchemeReason": null,
       "route": "projects/:slug/work/detail/:id/refinement",
       "records": [
+        {
+          "provider": "qits-projects-daemon",
+          "state": "a daemon that drove one agent session",
+          "operationId": "listAgentSessions"
+        },
         {
           "provider": "qits-projects-service",
           "state": "a project exists",
@@ -317086,6 +317096,11 @@
       "route": "projects/:slug/work/detail/:id/refinement",
       "records": [
         {
+          "provider": "qits-projects-daemon",
+          "state": "a daemon that drove one agent session",
+          "operationId": "listAgentSessions"
+        },
+        {
           "provider": "qits-projects-service",
           "state": "a project exists",
           "operationId": "listProjects"
@@ -317181,6 +317196,12 @@
           "derived": [
             "runtimeStatus"
           ]
+        },
+        {
+          "source": "qits-projects-daemon#listAgentSessions",
+          "item": null,
+          "field": null,
+          "derived": []
         },
         {
           "source": "qits-projects-service#listProjects",
@@ -317202,6 +317223,11 @@
       "route": "projects/:slug/work/detail/:id/refinement",
       "records": [
         {
+          "provider": "qits-projects-daemon",
+          "state": "a daemon that drove one agent session",
+          "operationId": "listAgentSessions"
+        },
+        {
           "provider": "qits-projects-service",
           "state": "a project exists",
           "operationId": "listProjects"
@@ -317299,6 +317325,12 @@
           ]
         },
         {
+          "source": "qits-projects-daemon#listAgentSessions",
+          "item": null,
+          "field": null,
+          "derived": []
+        },
+        {
           "source": "qits-projects-service#listProjects",
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": "name",
@@ -317317,6 +317349,11 @@
       "colorSchemeReason": null,
       "route": "projects/:slug/work/detail/:id/refinement",
       "records": [
+        {
+          "provider": "qits-projects-daemon",
+          "state": "a daemon that drove one agent session",
+          "operationId": "listAgentSessions"
+        },
         {
           "provider": "qits-projects-service",
           "state": "a project exists",
@@ -317447,6 +317484,11 @@
       "colorSchemeReason": null,
       "route": "projects/:slug/work/detail/:id/refinement",
       "records": [
+        {
+          "provider": "qits-projects-daemon",
+          "state": "a daemon that drove one agent session",
+          "operationId": "listAgentSessions"
+        },
         {
           "provider": "qits-projects-service",
           "state": "a project exists",
