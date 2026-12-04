@@ -2754,6 +2754,12 @@
     },
     {
       "provider": "qits-projects-service",
+      "state": "a release request awaiting approval",
+      "operationId": "setReleaseRequestDeployHold",
+      "route": "projects/:slug/releases/requests/:requestId"
+    },
+    {
+      "provider": "qits-projects-service",
       "state": "a release request rejected by its build",
       "operationId": "getReleaseRequest",
       "route": "projects/:slug/releases/requests/:requestId"
@@ -2768,6 +2774,18 @@
       "provider": "qits-projects-service",
       "state": "a release request rejected by its build",
       "operationId": "listReleaseRequestCommits",
+      "route": "projects/:slug/releases/requests/:requestId"
+    },
+    {
+      "provider": "qits-projects-service",
+      "state": "a release request whose deploy is held",
+      "operationId": "getReleaseRequest",
+      "route": "projects/:slug/releases/requests/:requestId"
+    },
+    {
+      "provider": "qits-projects-service",
+      "state": "a release request whose deploy is held",
+      "operationId": "setReleaseRequestDeployHold",
       "route": "projects/:slug/releases/requests/:requestId"
     },
     {
@@ -2948,6 +2966,12 @@
     },
     {
       "provider": "qits-projects-service",
+      "state": "a project with 3 repositories",
+      "operationId": "listProjectRepositories",
+      "route": "projects/:slug/setup"
+    },
+    {
+      "provider": "qits-projects-service",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
       "route": "projects/:slug/setup"
@@ -2956,6 +2980,12 @@
       "provider": "qits-projects-service",
       "state": "a project with one repository",
       "operationId": "reconcileProjectRepositories",
+      "route": "projects/:slug/setup"
+    },
+    {
+      "provider": "qits-projects-service",
+      "state": "a project with repositories in components",
+      "operationId": "backupSyncProject",
       "route": "projects/:slug/setup"
     },
     {
@@ -3222,6 +3252,12 @@
     },
     {
       "provider": "qits-projects-service",
+      "state": "a bug ticket in detail",
+      "operationId": "putWorkDossierPage",
+      "route": "projects/:slug/work/detail/:id"
+    },
+    {
+      "provider": "qits-projects-service",
       "state": "a dropped ticket",
       "operationId": "getWork",
       "route": "projects/:slug/work/detail/:id"
@@ -3403,6 +3439,12 @@
     {
       "provider": "qits-projects-service",
       "state": "a reported ticket",
+      "operationId": "deleteWork",
+      "route": "projects/:slug/work/detail/:id"
+    },
+    {
+      "provider": "qits-projects-service",
+      "state": "a reported ticket",
       "operationId": "getWork",
       "route": "projects/:slug/work/detail/:id"
     },
@@ -3422,6 +3464,18 @@
       "provider": "qits-projects-service",
       "state": "a reported ticket",
       "operationId": "listWorkDossier",
+      "route": "projects/:slug/work/detail/:id"
+    },
+    {
+      "provider": "qits-projects-service",
+      "state": "a reported ticket",
+      "operationId": "patchWork",
+      "route": "projects/:slug/work/detail/:id"
+    },
+    {
+      "provider": "qits-projects-service",
+      "state": "a reported ticket",
+      "operationId": "setWorkBlocked",
       "route": "projects/:slug/work/detail/:id"
     },
     {
