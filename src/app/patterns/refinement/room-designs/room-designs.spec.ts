@@ -5,6 +5,7 @@ import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { client as projectsClient } from '../../../api/projects/client.gen';
 import { provideHeyApiClient } from '../../../api/projects/client/client.gen';
 import { goldenMaster } from '../../../../testing/golden-masters';
+import { fakeRoomEvents, pastDebounce } from '../../../../testing/room-events';
 import { RoomDesigns } from './room-designs';
 
 /**
@@ -21,14 +22,17 @@ const settle = () => new Promise((resolve) => setTimeout(resolve));
 describe('RoomDesigns', () => {
   let http: HttpTestingController;
   let fixture: ComponentFixture<RoomDesigns>;
+  let events: ReturnType<typeof fakeRoomEvents>;
 
   beforeEach(async () => {
+    events = fakeRoomEvents();
     TestBed.configureTestingModule({
       providers: [
         { provide: PLATFORM_ID, useValue: 'browser' },
         provideHttpClient(),
         provideHttpClientTesting(),
         provideHeyApiClient(projectsClient),
+        events.provider,
       ],
     });
     http = TestBed.inject(HttpTestingController);
@@ -56,6 +60,17 @@ describe('RoomDesigns', () => {
     await settle();
     fixture.detectChanges();
   };
+
+  it('reads the designs again when the room’s designs change (DESIGNS), and only then', async () => {
+    events.emit('DESIGNS', 2);
+    events.emit('DRAFT', 1);
+    await pastDebounce();
+    http.expectNone(DESIGNS);
+    events.emit('DESIGNS', 1);
+    await pastDebounce();
+    http.expectOne(DESIGNS).flush(goldenMaster(STATE, 'listRefinementDesigns'));
+    await settle();
+  });
 
   async function openDesign() {
     (element().querySelector('.design-tile') as HTMLButtonElement).click();

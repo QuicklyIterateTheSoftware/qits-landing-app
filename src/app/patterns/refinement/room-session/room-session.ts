@@ -66,8 +66,8 @@ type SessionWrite = 'start' | 'stop' | 'discard';
  * - While the session runs on a command, its terminal attaches to it on the desk's container proxy
  *   (`roomSocketUrl(…, 'terminal', …)` under the room's `deskBase`, through `WEB_SOCKET`;
  *   `TerminalSocket`, typed into directly). Leaving only detaches: the session keeps running.
- * - **Read again** reads the room again: qits-projects announces no event when a session comes up
- *   (see the page's staleness note).
+ * - The page follows the session live (`RefinementRoomChanged` `SESSION`, `CHAT`, qits-3088), so
+ *   the strip and the terminal follow it without a press.
  *
  * A refusal is said in the service's words (`workWriteRunRefusal`), under the verbs. It marks what
  * it shows: the strip is the room (`qitsEntity`, by `id`), each value its field or the fields its
@@ -124,13 +124,6 @@ type SessionWrite = 'start' | 'stop' | 'discard';
         @if (confirming()) {
           <ui-action-button [action]="cancel()" />
         }
-        <button
-          type="button"
-          class="read-again cursor-pointer border-0 bg-transparent p-0 text-sm text-accent underline"
-          (click)="refresh.emit()"
-        >
-          Read again
-        </button>
       </div>
       @if (refusal(); as refusal) {
         <p class="m-0 text-sm text-danger" role="alert">{{ refusal }}</p>
@@ -195,8 +188,6 @@ export class RoomSession {
   readonly changed = output<void>();
   /** The room was torn down. */
   readonly discarded = output<void>();
-  /** Read again was pressed. */
-  readonly refresh = output<void>();
 
   protected readonly chip = computed(() => sessionChip(this.room().runtimeStatus));
   protected readonly desk = computed(() =>

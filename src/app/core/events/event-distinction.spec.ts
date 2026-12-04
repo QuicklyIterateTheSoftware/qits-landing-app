@@ -134,6 +134,24 @@ describe('eventDistinction', () => {
     }
   });
 
+  it('names a refinement room’s item and what changed in it (qits-3088)', () => {
+    // Not live when the table was written: the payload qits-projects publishes from rr-622 on.
+    const changed = (kind: string) =>
+      eventDistinction(
+        event('RefinementRoomChanged', {
+          projectId: PROJECT,
+          workId: '00000000-0000-4000-8000-000000000001',
+          qualifiedId: 'qits-3088',
+          refinementId: 7,
+          kind,
+          changedAt: '2026-12-04T12:00:00Z',
+        }),
+      );
+    expect(changed('SESSION')).toContain('qits-3088');
+    expect(changed('SESSION')).toContain('SESSION');
+    expect(changed('DRAFT')).not.toBe(changed('SESSION'));
+  });
+
   it('reads each entity of an EntityTransitioned, each change once', () => {
     const transition = { statusBefore: 'REPORTED', status: 'REFINED' };
     expect(

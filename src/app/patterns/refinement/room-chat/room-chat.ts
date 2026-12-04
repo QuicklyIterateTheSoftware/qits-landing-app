@@ -42,6 +42,7 @@ import {
   liveCommand,
   roomSocketUrl,
 } from '$core/refinement/refinement-room';
+import { roomRefresh } from '$core/refinement/room-events';
 import { workWriteRunRefusal } from '$core/work/work-writes';
 import { buildConversation } from '$core/workspaces/chat-model';
 import { ChatSocket, type ChatLink } from '$core/workspaces/chat-socket';
@@ -72,8 +73,9 @@ const LINK_LABELS: Readonly<Record<ChatLink, string>> = {
  *   container proxy (`roomSocketUrl(…, 'chat', …)` under the room's `deskBase`, `ChatSocket`: it
  *   replays the whole conversation on open), drawn by `app-conversation` (`buildConversation`).
  *   Leaving only detaches. While the session does not run, the tab says so.
- * - **The prompt** is the room's draft on qits-projects (`REFINEMENT_PROMPT_DRAFT`, restored once
- *   per room; a 404 is no draft), saved `ROOM_DRAFT_DEBOUNCE_MS` after typing stops
+ * - **The prompt** is the room's draft on qits-projects (`REFINEMENT_PROMPT_DRAFT`, restored on
+ *   entering the room and again on `RefinementRoomChanged` `DRAFT` while nothing typed here is
+ *   unsaved, qits-3088; a 404 is no draft), saved `ROOM_DRAFT_DEBOUNCE_MS` after typing stops
  *   (`SAVE_REFINEMENT_PROMPT_DRAFT`, `{"text": …}` as its `content`) and thrown away by Discard
  *   (`DELETE_REFINEMENT_PROMPT_DRAFT`). Send hands it to the session over the chat socket
  *   (`{"type":"user","text":…}`), then deletes the draft. A draft the old room wrote (its editor's
@@ -81,10 +83,10 @@ const LINK_LABELS: Readonly<Record<ChatLink, string>> = {
  * - **Images** (`images`, the page's read of the room's images): pasted into the prompt box or chosen
  *   with Add image, each is added (`ADD_REFINEMENT_ATTACHMENT`, `source: PASTE`, its bytes as
  *   base64) and shown with its label; Delete removes one (`DELETE_REFINEMENT_ATTACHMENT`). The list
- *   is read again after each write. The session reads them by their room; they ride no message.
+ *   is read again after each write, and on `IMAGES` (the page's). The session reads them by their room; they ride no message.
  *
  * Not ported: the old panel's speech input (this app has none) and "Refine into prompt" (the
- * rewrite runs on the desk daemon, which this app has no client for).
+ * rewrite is a workspace daemon's; the desk daemon a room runs on serves none, qits-3089).
  */
 @Component({
   selector: 'app-room-chat',
@@ -211,11 +213,18 @@ export class RoomChat {
   /** The room's row id. */
   private readonly roomId = computed(() => this.room().id);
 
-  /** The saved draft, in the browser only. */
-  private readonly draft = qitsResource(REFINEMENT_PROMPT_DRAFT, () => {
-    const id = this.roomId();
-    return this.browser && id != null ? { path: { id } } : undefined;
-  });
+  /**
+   * The saved draft, in the browser only; read again when the room's draft changes (`DRAFT`,
+   * qits-3088: written in another tab, or sent and deleted there).
+   */
+  private readonly draft = qitsResource(
+    REFINEMENT_PROMPT_DRAFT,
+    () => {
+      const id = this.roomId();
+      return this.browser && id != null ? { path: { id } } : undefined;
+    },
+    { refreshOn: roomRefresh(['DRAFT'], () => this.roomId()) },
+  );
   protected readonly draftSource = sourceMark(REFINEMENT_PROMPT_DRAFT);
 
   /** The prompt box. */
@@ -351,11 +360,21 @@ export class RoomChat {
   }
 
   /** The first answer of the room's draft read fills the box; a 404 leaves it empty. */
+  /**
+   * Shows the saved draft: once per room, then each time it is read again after a `DRAFT` event,
+   * but only while the prompt box holds nothing unsaved (typing here is never overwritten). A draft
+   * gone after its first restore (sent or discarded elsewhere) empties the box.
+   */
   private restore(): void {
     const id = this.roomId();
-    if (id == null || this.restoredFor === id) return;
+    if (id == null) return;
+    const again = this.restoredFor === id;
     this.restoredFor = id;
-    if (this.save() !== 'clean' || !this.draft.hasValue()) return;
+    if (this.save() !== 'clean') return;
+    if (!this.draft.hasValue()) {
+      if (again) this.text.set('');
+      return;
+    }
     const draft = this.draft.value()?.draft;
     this.text.set(draftText(draft?.content, draft?.serializedPrompt));
   }

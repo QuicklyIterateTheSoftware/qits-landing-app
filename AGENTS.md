@@ -78,13 +78,15 @@ each run's reports follow qits-ci's `BUILD_EVENTS` (`core/ci/build-events.ts`) b
 pages' open workspaces and ACTIVE agents) follows qits-workspaces' agent events (`ACTIVE_AGENT_EVENTS`), not `EntityTransitioned`. The
 Orchestrator process page follows qits-orchestrator's `PROCESS_RUN_EVENTS`
 (`core/orchestrator/process-events.ts`): its runs by `kind`, the shown run by `runId`, the open
-step by `runId` and `stepId` (`ofProcess`, `ofRun`, `ofStep`; qits-2472). Known gaps, where
+step by `runId` and `stepId` (`ofProcess`, `ofRun`, `ofStep`; qits-2472). The refinement room
+follows qits-projects' `RefinementRoomChanged` (qits-3088, `core/refinement/room-events.ts`) by
+`refinementId` and `kind`, a room of its item opened or discarded elsewhere by `workId` or
+`qualifiedId`. Known gaps, where
 no event exists yet (qits-1270's thread lists them): project and repository creation, work item
 edits, a comment's edit, dossier and membership, a submitted CI report, a backup outcome, lines-of-code
 counts, a mirror upstream registered or deleted or an image pulled through (qits-2357), a mirror
 cache entry pulled through, evicted or swept (qits-2358), a mirror cache root registered or deleted
-(qits-2471), a refinement room's session, draft, images and designs (qits-3086: hinted only on the
-room's own `/refinements/{id}/events` stream, which the one-stream rule leaves unread).
+(qits-2471).
 
 Ideas (epic qits-888): `projects/<slug>/ideas` (`ProjectIdeasPage`), `ideas/create`,
 `ideas/detail/<idea id>` and its `edit` read and write qits-projects' `/ideas` doors through
@@ -129,9 +131,16 @@ Dossier (`app-work-dossier`, editable for a ticket and for a REPORTED epic), Ske
 (`app-room-sketch`: a canvas, saved as a `SKETCH` image, opened and saved again in place) and
 Designs (`app-room-designs`: the list, one opened in the `sandbox="allow-same-origin"` frame,
 Rename from the version read, Delete asking twice, Add design from pasted HTML). The page reads the
-room's images once for Chat and Sketch. qits-projects sends no qits-events event for a room, so
-the page reads again after its own writes, and Session's Read again reads the room; the room and
-the item follow `EntityTransitioned` naming the item. Not ported: the old Starting tab (a legacy
+room's images for Chat and Sketch. The room and the item follow `EntityTransitioned` naming the
+item, and every part of the room follows `RefinementRoomChanged` (qits-3088) on the one stream,
+never the room's own `/refinements/{id}/events` stream, each read again for its `kind` of this
+room's `refinementId` (`roomRefresh`, `isRoomChange`): `ROOM`, `SESSION` and `CHAT` the room (its
+session's state, and the chat attaching to the new `commandId`; `ROOM` also matched by the item's
+ids, for a room opened or discarded elsewhere), `IMAGES` the images, `DRAFT` the Chat draft (shown
+only while nothing typed is unsaved; gone empties the box), `DESIGNS` the designs and the opened
+one, `SESSION` the session history, and `ROOM` or `SESSION` of the project the peers. So the
+Session tab and the session history have no Read again; the page still reads again right after
+its own writes. Not ported: the old Starting tab (a legacy
 container room's process log), Files, Web view, the Agents tab's Resume, Fork and plugins, the
 prompt rewrite and speech input (for a session room the old page launched none of them: the desk
 launches and resumes the room's session itself, and the desk daemon serves no plugin store and no

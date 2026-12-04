@@ -10,6 +10,7 @@ import type { RefinementRoom } from '$core/refinement/refinement.consumes';
 import { REFINEMENT_ATTACHMENTS } from '$core/refinement/refinement.operations';
 import { goldenMaster } from '../../../../testing/golden-masters';
 import { provideTestPlatformOrigins } from '../../../../testing/platform-origins';
+import { fakeRoomEvents, pastDebounce } from '../../../../testing/room-events';
 import { RoomChat, ROOM_DRAFT_DEBOUNCE_MS } from './room-chat';
 
 /**
@@ -17,7 +18,9 @@ import { RoomChat, ROOM_DRAFT_DEBOUNCE_MS } from './room-chat';
  * STARTING), the draft of "a refinement room with a prompt draft" (the old editor's document) and
  * the images of "an epic with a sketch to inline" (one sketch), each room row 1. A running
  * session on a command is derived from the recorded room (RUNNING, `desk-command-1`): no recording
- * holds one. The chat socket is a fake (`WEB_SOCKET`).
+ * holds one. The chat socket is a fake (`WEB_SOCKET`). A draft written in another tab is the
+ * recorded draft with another `content` (no recording holds two versions of one draft); the
+ * `RefinementRoomChanged` events come from `fakeRoomEvents` (qits-3088).
  */
 const ROOM_STATE = 'a ticket with a design';
 const DRAFT_STATE = 'a refinement room with a prompt draft';
@@ -69,9 +72,11 @@ describe('RoomChat', () => {
   let http: HttpTestingController;
   let sockets: FakeSocket[];
   let fixture: ComponentFixture<Host>;
+  let events: ReturnType<typeof fakeRoomEvents>;
 
   beforeEach(async () => {
     sockets = [];
+    events = fakeRoomEvents();
     TestBed.configureTestingModule({
       providers: [
         { provide: PLATFORM_ID, useValue: 'browser' },
@@ -79,6 +84,7 @@ describe('RoomChat', () => {
         provideHttpClientTesting(),
         provideHeyApiClient(projectsClient),
         provideTestPlatformOrigins({ projects: 'https://projects.qits.example' }),
+        events.provider,
         {
           provide: WEB_SOCKET,
           useValue: (url: string) => {
@@ -132,6 +138,52 @@ describe('RoomChat', () => {
     expect(element().querySelector('img')?.getAttribute('src')).toMatch(/^data:image\/png;base64,/);
     expect(element().textContent).toContain('The session is not running.');
     expect(sockets).toHaveLength(0);
+  });
+
+  /** The recorded draft, as another tab saved it with `text`. */
+  const draftElsewhere = (text: string) => {
+    const body = structuredClone(goldenMaster(DRAFT_STATE, 'getRefinementPromptDraft'));
+    body.draft.content = JSON.stringify({ text });
+    return body;
+  };
+
+  it('shows the draft another tab saved (DRAFT), unless something typed here is unsaved', async () => {
+    events.emit('DRAFT', 1);
+    await pastDebounce();
+    http.expectOne(`${ROOM}/prompt-draft`).flush(draftElsewhere('Written elsewhere.'));
+    await settle();
+    fixture.detectChanges();
+    expect(box().value).toBe('Written elsewhere.');
+
+    // Typed here: its save is still on its way when the other tab's draft arrives.
+    type('Mine, not saved yet');
+    events.emit('DRAFT', 1);
+    await pastDebounce();
+    const url = `${ROOM}/prompt-draft`;
+    http.expectOne({ url, method: 'GET' }).flush(draftElsewhere('Written again.'));
+    await settle();
+    fixture.detectChanges();
+    expect(box().value).toBe('Mine, not saved yet');
+    http
+      .expectOne({ url, method: 'PUT' })
+      .flush(goldenMaster(ROOM_STATE, 'saveRefinementPromptDraft'));
+    await settle();
+  });
+
+  it('empties the box when the draft was sent or discarded elsewhere', async () => {
+    events.emit('DRAFT', 1);
+    await pastDebounce();
+    http.expectOne(`${ROOM}/prompt-draft`).flush(null, { status: 404, statusText: 'Not Found' });
+    await settle();
+    fixture.detectChanges();
+    expect(box().value).toBe('');
+  });
+
+  it('reads nothing for another room’s draft, or another part of this room', async () => {
+    events.emit('DRAFT', 2);
+    events.emit('DESIGNS', 1);
+    await pastDebounce();
+    http.expectNone(`${ROOM}/prompt-draft`);
   });
 
   it('saves the draft once typing stops', async () => {

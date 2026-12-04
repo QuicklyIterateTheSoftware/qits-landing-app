@@ -25,6 +25,12 @@ import {
   type QitsDomainEvent,
 } from '@qits/angular';
 import { payloadIds } from '$core/events/refresh-on';
+import {
+  isRoomChange,
+  ROOM_EVENTS,
+  roomChangeKind,
+  roomRefresh,
+} from '$core/refinement/room-events';
 import { PlatformOrigins } from '$core/platform/platform-origins';
 import { SelectedProject } from '$core/projects/selected-project';
 import type { PeerRoom } from '$core/refinement/refinement.consumes';
@@ -90,16 +96,19 @@ import { WorkDrop } from '$patterns/work/detail/work-drop/work-drop';
  *   - **Dossier**: `app-work-dossier` over the item's pages (`WORK_DOSSIER`, an epic's figures
  *     `WORK_DOSSIER_ASSETS`), editable for a ticket, and for an epic while REPORTED.
  *   - **Sketch**: `app-room-sketch`. **Designs**: `app-room-designs`.
- * - The room's images (`REFINEMENT_ATTACHMENTS`) are read here, once, for Chat and Sketch.
+ * - The room's images (`REFINEMENT_ATTACHMENTS`) are read here for Chat and Sketch.
  * - A discard leaves the item's page offering Start refining again.
  *
  * Staleness (qits-1270): `EntityTransitioned` naming this item (`entities[].entityId`) → the item's
  * read and the room (a move can end it); the project's work follows its own events
- * (`SelectedWork.followTransitions`). qits-projects announces no qits-events event for a room: its
- * session coming up or ending, its draft, images and designs are hinted only on the room's own
- * stream (`/refinements/{id}/events`), which the one-stream rule leaves unread. So the page reads
- * again after each of its own writes, and the Session tab's Read again reads the room; the peers are
- * read when the page opens. Not ported: the old room's Starting tab (a legacy container room's
+ * (`SelectedWork.followTransitions`). The room follows qits-projects' `RefinementRoomChanged`
+ * (qits-3088) on the same one stream (`$core/refinement/room-events`), never the room's own
+ * `/refinements/{id}/events` stream: by `refinementId`, each read again for its kind. `ROOM`,
+ * `SESSION` and `CHAT` read the room (a room of this item opened or discarded elsewhere is matched by
+ * the item's ids), so the session's state shows and the chat attaches to the new command; `IMAGES`
+ * the images; `DRAFT` the Chat tab's draft, `DESIGNS` the Designs tab's list, `SESSION` the session
+ * history (each in its pattern); `ROOM` and `SESSION` of any room of the project the peers. The
+ * page still reads again right after its own writes, which do not wait for their event. Not ported: the old room's Starting tab (a legacy container room's
  * process log; a session room has none), its Files and Web view (a legacy container room's), the
  * Agents tab's Resume, Fork and plugins, and the prompt rewrite (for a session room the old page
  * launched none of them: the desk launches and resumes the room's session, and the desk daemon
@@ -240,7 +249,6 @@ import { WorkDrop } from '$patterns/work/detail/work-drop/work-drop';
                   <app-room-session
                     [room]="room"
                     (changed)="roomRead.reload()"
-                    (refresh)="roomRead.reload()"
                     (discarded)="discarded()"
                   />
                   <app-room-session-tree class="mt-6" [room]="room" />
@@ -350,15 +358,28 @@ export class RefinementRoomPage {
     return qualifiedId ? { path: { qualifiedId } } : undefined;
   });
 
-  /** The item's room, or none. */
+  /**
+   * The item's room, or none: read again on `EntityTransitioned` naming the item, and on
+   * `RefinementRoomChanged` of the room's session or conversation (`SESSION`, `CHAT`: the chat
+   * attaches to the room's new command), or of a room of this item opened or discarded (`ROOM`).
+   */
   protected readonly roomRead = qitsResource(WORK_REFINEMENT, () => this.ref(), {
-    refreshOn: this.itemEvents,
+    refreshOn: {
+      names: [...WORK_EVENTS, ...ROOM_EVENTS],
+      when: (event: QitsDomainEvent): boolean =>
+        event.name === ROOM_EVENTS[0]
+          ? isRoomChange(event, ['ROOM', 'SESSION', 'CHAT'], this.roomId(), [
+              this.entryId(),
+              this.id(),
+            ])
+          : this.itemEvents.when(event),
+    },
   });
   protected readonly roomState = computed(() => loadState(this.roomRead));
   protected readonly room = computed(() =>
     this.roomRead.hasValue() ? (this.roomRead.value()?.refinement ?? null) : null,
   );
-  private readonly roomId = computed(() => this.room()?.id);
+  private readonly roomId = computed((): number | undefined => this.room()?.id ?? undefined);
 
   /** The item itself: its description and impetus. */
   protected readonly item = qitsResource(WORK_DETAIL, () => this.ref(), {
@@ -369,20 +390,37 @@ export class RefinementRoomPage {
     this.item.hasValue() ? this.item.value() : undefined,
   );
 
-  /** The project's rooms, while this one is open. */
-  protected readonly peers = qitsResource(PROJECT_REFINEMENTS, () => {
-    const projectId = this.projectId();
-    return this.browser && projectId && this.roomId() != null ? { path: { projectId } } : undefined;
-  });
+  /** The project's rooms, while this one is open: read again when any of them opens, ends or moves. */
+  protected readonly peers = qitsResource(
+    PROJECT_REFINEMENTS,
+    () => {
+      const projectId = this.projectId();
+      return this.browser && projectId && this.roomId() != null
+        ? { path: { projectId } }
+        : undefined;
+    },
+    {
+      refreshOn: {
+        names: ROOM_EVENTS,
+        when: (event: QitsDomainEvent) =>
+          ['ROOM', 'SESSION'].includes(roomChangeKind(event) ?? '') &&
+          payloadIds(event).projectId === this.projectId(),
+      },
+    },
+  );
   protected readonly rooms = computed(
     () => (this.peers.hasValue() ? this.peers.value()?.refinements : undefined) ?? [],
   );
 
-  /** The room's images, for Chat and Sketch. */
-  protected readonly images = qitsResource(REFINEMENT_ATTACHMENTS, () => {
-    const id = this.roomId();
-    return this.browser && id != null ? { path: { id } } : undefined;
-  });
+  /** The room's images, for Chat and Sketch: read again when they change (`IMAGES`). */
+  protected readonly images = qitsResource(
+    REFINEMENT_ATTACHMENTS,
+    () => {
+      const id = this.roomId();
+      return this.browser && id != null ? { path: { id } } : undefined;
+    },
+    { refreshOn: roomRefresh(['IMAGES'], () => this.roomId()) },
+  );
 
   /** The item's dossier pages (an epic's or a ticket's). */
   protected readonly pages = qitsResource(

@@ -10,6 +10,7 @@ import {
 import { QitsEntity, QitsEntityList, QitsField, qitsResource } from '@qits/angular';
 import type { RefinementRoom } from '$core/refinement/refinement.consumes';
 import { liveCommand } from '$core/refinement/refinement-room';
+import { roomRefresh } from '$core/refinement/room-events';
 import { ROOM_SESSION_TREE } from '$core/refinement/room-sessions.operations';
 import {
   asSessionTree,
@@ -51,7 +52,11 @@ const marks = {
  * No Resume or Fork: a room's session is the desk's to launch, and the desk resumes the room's last
  * session itself. The old room drew the two buttons for a session room only to answer that the desk
  * starts it, and neither qits-projects nor the desk has a door that resumes or forks a chosen
- * session of a room. Read again is the read's own.
+ * session of a room.
+ *
+ * The daemon announces nothing itself: the history is read again on the room's
+ * `RefinementRoomChanged` `SESSION` (qits-3088), which a session starting, forking into a new one or
+ * ending (when its messages are counted) sends.
  *
  * In the browser only, it reads.
  */
@@ -62,16 +67,7 @@ const marks = {
   host: { class: 'block' },
   template: `
     <section class="flex flex-col gap-2" aria-label="Sessions">
-      <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <h3 class="m-0 text-sm font-semibold text-fg">Sessions</h3>
-        <button
-          type="button"
-          class="cursor-pointer border-0 bg-transparent p-0 text-sm text-accent underline"
-          (click)="sessions.reload()"
-        >
-          Read the sessions again
-        </button>
-      </div>
+      <h3 class="m-0 text-sm font-semibold text-fg">Sessions</h3>
       @if (projectId()) {
         <ui-spinner
           [state]="state()"
@@ -157,10 +153,14 @@ export class RoomSessionTree {
   protected readonly projectId = computed(() => deskProjectId(this.room().deskBase));
 
   /** The desk's lineage of every session, in the browser only. */
-  protected readonly sessions = qitsResource(ROOM_SESSION_TREE, () => {
-    const projectId = this.projectId();
-    return this.browser && projectId ? { path: { projectId } } : undefined;
-  });
+  protected readonly sessions = qitsResource(
+    ROOM_SESSION_TREE,
+    () => {
+      const projectId = this.projectId();
+      return this.browser && projectId ? { path: { projectId } } : undefined;
+    },
+    { refreshOn: roomRefresh(['SESSION'], () => this.room().id) },
+  );
   protected readonly state = computed(() => loadState(this.sessions));
 
   /** The room's own sessions, flattened. */

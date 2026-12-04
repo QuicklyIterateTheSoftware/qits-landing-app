@@ -3,11 +3,11 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { QITS_DOMAIN_EVENTS } from '@qits/angular';
 import { client as projectsClient } from '../../../../../../../api/projects/client.gen';
 import { provideHeyApiClient } from '../../../../../../../api/projects/client/client.gen';
-import { DomainEvents, EVENT_SOURCE } from '$core/events/domain-events';
+import { EVENT_SOURCE } from '$core/events/domain-events';
 import { goldenMaster } from '../../../../../../../../testing/golden-masters';
+import { fakeRoomEvents, pastDebounce } from '../../../../../../../../testing/room-events';
 import { RefinementRoomPage } from './refinement-room.page';
 
 /**
@@ -35,8 +35,10 @@ class FakeSource {
 
 describe('RefinementRoomPage', () => {
   let http: HttpTestingController;
+  let events: ReturnType<typeof fakeRoomEvents>;
 
   beforeEach(() => {
+    events = fakeRoomEvents();
     TestBed.configureTestingModule({
       providers: [
         provideRouter([
@@ -47,7 +49,9 @@ describe('RefinementRoomPage', () => {
         provideHttpClientTesting(),
         provideHeyApiClient(projectsClient),
         { provide: EVENT_SOURCE, useValue: () => new FakeSource() },
-        { provide: QITS_DOMAIN_EVENTS, useExisting: DomainEvents },
+        // The resources' `refreshOn` (the room's `RefinementRoomChanged`, qits-3088); the page's
+        // own `DomainEvents` subscriptions ride a source that never speaks.
+        events.provider,
       ],
     });
     http = TestBed.inject(HttpTestingController);
@@ -114,6 +118,36 @@ describe('RefinementRoomPage', () => {
     );
     await turn();
   }
+
+  it('follows the room live: its session, its images, a room of the item opened elsewhere', async () => {
+    await opened(goldenMaster(ROOM, 'getWorkRefinement'));
+    await roomReads();
+    // Another part, or another room's session: the room is not read again.
+    events.emit('DRAFT', 1);
+    events.emit('SESSION', 2, { qualifiedId: 'contract-00000009-1', workId: 'other' });
+    await pastDebounce();
+    http.expectNone(`${ITEM}/refinement`);
+    // The room's session moved: the room (and the project's rooms) are read again.
+    events.emit('SESSION', 1, { projectId: project().id });
+    await pastDebounce();
+    http.expectOne(`${ITEM}/refinement`).flush(goldenMaster(ROOM, 'getWorkRefinement'));
+    http
+      .expectOne(`/projects/api/projects/${project().id}/refinements`)
+      .flush(goldenMaster(ROOM, 'listProjectRefinements'));
+    await turn();
+    // A room of this item discarded and opened elsewhere (another id): matched by the item.
+    events.emit('ROOM', 5);
+    await pastDebounce();
+    http.expectOne(`${ITEM}/refinement`).flush(goldenMaster(ROOM, 'getWorkRefinement'));
+    await turn();
+    // The images changed.
+    events.emit('IMAGES', 1);
+    await pastDebounce();
+    http
+      .expectOne('/projects/api/refinements/1/prompt-attachments')
+      .flush(goldenMaster('an epic with a sketch to inline', 'listRefinementPromptAttachments'));
+    await turn();
+  });
 
   it('shows the item’s room: its tabs, the item and its peers', async () => {
     const { element, harness } = await opened(goldenMaster(ROOM, 'getWorkRefinement'));

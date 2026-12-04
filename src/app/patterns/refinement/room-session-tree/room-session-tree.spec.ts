@@ -6,6 +6,7 @@ import { client as projectsDaemonClient } from '../../../api/projects-daemon/cli
 import { provideHeyApiClient } from '../../../api/projects-daemon/client/client.gen';
 import type { RefinementRoom } from '$core/refinement/refinement.consumes';
 import { goldenMaster, projectsDaemonGoldenMaster } from '../../../../testing/golden-masters';
+import { fakeRoomEvents, pastDebounce } from '../../../../testing/room-events';
 import { RoomSessionTree } from './room-session-tree';
 
 /**
@@ -25,6 +26,7 @@ const settle = () => new Promise((resolve) => setTimeout(resolve));
 describe('RoomSessionTree', () => {
   let http: HttpTestingController;
   let fixture: ComponentFixture<RoomSessionTree>;
+  let events: ReturnType<typeof fakeRoomEvents>;
   const room = (): RefinementRoom => goldenMaster(ROOM_STATE, 'getWorkRefinement').refinement;
   const recorded = () => projectsDaemonGoldenMaster(DROVE, 'listAgentSessions');
 
@@ -45,6 +47,8 @@ describe('RoomSessionTree', () => {
     return body;
   }
 
+  beforeEach(() => (events = fakeRoomEvents()));
+
   async function shown(theRoom: RefinementRoom, body: object) {
     TestBed.configureTestingModule({
       providers: [
@@ -52,6 +56,7 @@ describe('RoomSessionTree', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         provideHeyApiClient(projectsDaemonClient),
+        events.provider,
       ],
     });
     http = TestBed.inject(HttpTestingController);
@@ -98,15 +103,14 @@ describe('RoomSessionTree', () => {
     expect(rows()[1].textContent).not.toContain('live');
   });
 
-  it('reads the sessions again on a press', async () => {
+  it('reads the sessions again when the room’s session changes (SESSION), and only then', async () => {
     await shown(room(), keyed());
-    const again = [...element().querySelectorAll('button')].find((b) =>
-      b.textContent?.includes('Read the sessions again'),
-    ) as HTMLButtonElement;
-    again.click();
-    await settle();
-    TestBed.tick();
-    await settle();
+    events.emit('SESSION', room().id! + 1);
+    events.emit('DRAFT', room().id!);
+    await pastDebounce();
+    http.expectNone(SESSIONS);
+    events.emit('SESSION', room().id!);
+    await pastDebounce();
     http.expectOne(SESSIONS).flush(recorded());
     await settle();
     fixture.detectChanges();
@@ -120,6 +124,7 @@ describe('RoomSessionTree', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         provideHeyApiClient(projectsDaemonClient),
+        events.provider,
       ],
     });
     http = TestBed.inject(HttpTestingController);

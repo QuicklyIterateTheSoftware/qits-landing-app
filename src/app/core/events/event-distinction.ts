@@ -112,6 +112,9 @@ export const EVENT_DISTINCTIONS: Readonly<Record<string, Distinction>> = {
   ProjectAgentWaitClosed: of(field('state'), field('label')),
   ProjectChanged: of(field('projectName')),
   ProjectCreated: of(field('projectName')),
+  // qits-3088: a refinement room's part changed. The row names no work item for this event
+  // (`eventSubjects`), so its qualified id leads.
+  RefinementRoomChanged: of(field('qualifiedId'), field('kind')),
   ReleaseRequestChanged: of(field('preRun'), sha('mergedSha')),
   ReleaseRequestSourceMoved: of(change('fromQualifiedId', 'toQualifiedId')),
   ReleaseRequestStateChanged: of(change('previousState', 'state')),

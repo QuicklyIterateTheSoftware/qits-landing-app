@@ -46,14 +46,12 @@ class FakeSocket implements WebSocketLike {
     [room]="room()"
     (changed)="changed = changed + 1"
     (discarded)="discarded = discarded + 1"
-    (refresh)="refreshed = refreshed + 1"
   />`,
 })
 class Host {
   readonly room = signal<RefinementRoom>(recorded('getRefinement'));
   changed = 0;
   discarded = 0;
-  refreshed = 0;
 }
 
 const settle = () => new Promise((resolve) => setTimeout(resolve));
@@ -149,9 +147,8 @@ describe('RoomSession', () => {
     expect(fixture.componentInstance.changed).toBe(0);
   });
 
-  it('Read again asks the page to read the room', () => {
-    button('Read again')!.click();
-    expect(fixture.componentInstance.refreshed).toBe(1);
+  it('offers no Read again: the page follows the session live', () => {
+    expect(button('Read again')).toBeUndefined();
   });
 
   it('attaches the terminal to a running session’s command, and detaches when it stops', () => {

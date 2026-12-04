@@ -19,6 +19,7 @@ import {
   UPDATE_REFINEMENT_DESIGN,
 } from '$core/refinement/refinement.operations';
 import { sizeLabel } from '$core/refinement/refinement-room';
+import { roomRefresh } from '$core/refinement/room-events';
 import { workWriteRunRefusal } from '$core/work/work-writes';
 import type { Action } from '$ui/components/action-button/action';
 import { ActionButton } from '$ui/components/action-button/action-button';
@@ -44,8 +45,8 @@ type DesignWrite = 'add' | 'rename' | 'delete';
  * - Add design saves a titled, pasted HTML document (`ADD_REFINEMENT_DESIGN`). The old room made
  *   designs by freezing its Web view, which only a legacy container room had.
  *
- * After each write the list (and the opened design) is read again; qits-projects announces no
- * event for a design.
+ * The list and the opened design are read again on `RefinementRoomChanged` `DESIGNS` of the room
+ * (qits-3088: the agent or another tab wrote one), and right after each write here.
  */
 @Component({
   selector: 'app-room-designs',
@@ -178,8 +179,10 @@ export class RoomDesigns {
   readonly roomId = input.required<number>();
 
   /** The room's designs, in the browser only. */
-  protected readonly designs = qitsResource(REFINEMENT_DESIGNS, () =>
-    this.browser ? { path: { id: this.roomId() } } : undefined,
+  protected readonly designs = qitsResource(
+    REFINEMENT_DESIGNS,
+    () => (this.browser ? { path: { id: this.roomId() } } : undefined),
+    { refreshOn: roomRefresh(['DESIGNS'], () => this.roomId()) },
   );
   protected readonly listState = computed(() => loadState(this.designs));
 
@@ -194,10 +197,14 @@ export class RoomDesigns {
   protected readonly openedId = signal<string | null>(null);
 
   /** The opened design, with its document. */
-  protected readonly opened = qitsResource(REFINEMENT_DESIGN, () => {
-    const designId = this.openedId();
-    return this.browser && designId ? { path: { id: this.roomId(), designId } } : undefined;
-  });
+  protected readonly opened = qitsResource(
+    REFINEMENT_DESIGN,
+    () => {
+      const designId = this.openedId();
+      return this.browser && designId ? { path: { id: this.roomId(), designId } } : undefined;
+    },
+    { refreshOn: roomRefresh(['DESIGNS'], () => this.roomId()) },
+  );
   protected readonly openedState = computed(() => loadState(this.opened));
   protected readonly shown = computed(() =>
     this.opened.hasValue() ? (this.opened.value() ?? null) : null,
