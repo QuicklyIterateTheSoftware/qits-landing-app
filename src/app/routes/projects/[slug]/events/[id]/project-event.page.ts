@@ -1,3 +1,4 @@
+import { projectRef } from '$core/events/project-ref';
 import { isPlatformBrowser } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -339,7 +340,7 @@ export class ProjectEventPage {
   /** Whether the event is the project's: its payload names the project. */
   private readonly belongs = computed(() => {
     const event = this.answer();
-    return !!event && belongsToProject(event, this.projectId());
+    return !!event && belongsToProject(event, projectRef(this.projectId(), this.slug()));
   });
 
   /** The event as the page shows it: read, and the project's. */

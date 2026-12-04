@@ -232,6 +232,7 @@ function when(instant: string | null | undefined): string {
       @if (agentOpen()) {
         <app-agent-dialog
           [projectId]="projectId()"
+          [slug]="selected.slug() ?? ''"
           agent="desk"
           title="Front desk agent"
           (closed)="agentOpen.set(false)"

@@ -1,20 +1,25 @@
 import { belongsToProject, eventGist, eventTone, renderPayload } from './project-event';
 
 const PROJECT = '00000000-0000-4000-8000-000000000001';
+const REF = { id: PROJECT, slug: 'qits' };
 
 describe('belongsToProject', () => {
   it('holds when the payload names the project, itself or in one of its entities', () => {
-    expect(belongsToProject({ payload: JSON.stringify({ projectId: PROJECT }) }, PROJECT)).toBe(
-      true,
-    );
+    expect(belongsToProject({ payload: JSON.stringify({ projectId: PROJECT }) }, REF)).toBe(true);
     const entities = JSON.stringify({ entities: [{ projectId: PROJECT }] });
-    expect(belongsToProject({ payload: entities }, PROJECT)).toBe(true);
+    expect(belongsToProject({ payload: entities }, REF)).toBe(true);
+  });
+
+  it('holds for an event naming the project by its slug (epic qits-2909, qits-3083)', () => {
+    expect(belongsToProject({ payload: '{"projectId":"qits"}' }, REF)).toBe(true);
+    expect(belongsToProject({ payload: '{"entities":[{"projectId":"qits"}]}' }, REF)).toBe(true);
+    expect(belongsToProject({ payload: '{"projectId":"qits"}' }, { id: PROJECT })).toBe(false);
   });
 
   it('fails for another project, no project, no payload or no project id yet', () => {
-    expect(belongsToProject({ payload: '{"projectId":"other"}' }, PROJECT)).toBe(false);
-    expect(belongsToProject({ payload: '{}' }, PROJECT)).toBe(false);
-    expect(belongsToProject({}, PROJECT)).toBe(false);
+    expect(belongsToProject({ payload: '{"projectId":"other"}' }, REF)).toBe(false);
+    expect(belongsToProject({ payload: '{}' }, REF)).toBe(false);
+    expect(belongsToProject({}, REF)).toBe(false);
     expect(belongsToProject({ payload: JSON.stringify({ projectId: PROJECT }) }, undefined)).toBe(
       false,
     );

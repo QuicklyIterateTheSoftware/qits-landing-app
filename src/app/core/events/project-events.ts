@@ -1,7 +1,8 @@
 import type { ListEventsData } from '../../api/events';
 import { PROJECT_EVENTS_PAGE, RECENT_EVENTS } from './events.consumes';
 import { repositoryEntry } from './project-event';
-import { payloadIds, payloadOf, type WithPayload } from './refresh-on';
+import { namesProject } from './project-ref';
+import { payloadOf, type WithPayload } from './refresh-on';
 
 /**
  * The pure half of the Events pages (a project's, qits-2312; every project's at `/events`,
@@ -201,10 +202,7 @@ export function matchesProjectEvents(
   scope: EventsScope,
   filter: ProjectEventsFilter,
 ): boolean {
-  if (scope) {
-    const named = payloadIds(event).projectIds;
-    if (!named.includes(scope.id) && !(scope.slug && named.includes(scope.slug))) return false;
-  }
+  if (scope && !namesProject(event, scope)) return false;
   if (filter.names.length && !filter.names.includes(event.name ?? '')) return false;
   const text = parseFilterText(filter.text);
   const raw = typeof event.payload === 'string' ? event.payload : '';

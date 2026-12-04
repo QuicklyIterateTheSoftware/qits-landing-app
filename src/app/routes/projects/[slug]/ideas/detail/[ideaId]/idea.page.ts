@@ -295,7 +295,7 @@ export class IdeaPage {
     {
       refreshOn: {
         names: IDEA_EVENTS,
-        when: (event) => aboutProjectIdeas(event, this.selected.project()?.id),
+        when: (event) => aboutProjectIdeas(event, this.selected.project()),
       },
     },
   );

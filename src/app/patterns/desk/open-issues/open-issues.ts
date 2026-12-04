@@ -1,3 +1,4 @@
+import { namesProject, projectRef } from '$core/events/project-ref';
 import { isPlatformBrowser } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -19,7 +20,6 @@ import {
   qitsMutation,
   qitsResource,
 } from '@qits/angular';
-import { payloadIds } from '$core/events/refresh-on';
 import { WORK_EVENTS, WORK_REFRESH_DEBOUNCE_MS } from '$core/work/selected-work';
 import { commentRefusal } from '$core/work/work-detail';
 import { ADD_WORK_COMMENT, MOVE_WORK, OPEN_ISSUES } from '$core/work/work.operations';
@@ -158,7 +158,7 @@ export class OpenIssues {
         names: WORK_EVENTS,
         debounceMs: WORK_REFRESH_DEBOUNCE_MS,
         // `projectIds` holds `entities[].projectId`.
-        when: (event) => payloadIds(event).projectIds.includes(this.projectId()),
+        when: (event) => namesProject(event, projectRef(this.projectId(), this.slug())),
       },
     },
   );

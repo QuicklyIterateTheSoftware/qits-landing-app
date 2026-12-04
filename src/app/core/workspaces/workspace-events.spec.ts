@@ -1,6 +1,7 @@
 import type { DomainEvent } from '$core/events/domain-events';
 import { payloadIds } from '$core/events/refresh-on';
 import {
+  aboutProjectAgents,
   ACTIVE_AGENT_EVENTS,
   AGENT_STATUS_EVENTS,
   concerns,
@@ -83,5 +84,24 @@ describe('workspace lifecycle events', () => {
     expect(payloadIds(opened).projectId).toBe('p1');
     expect(payloadIds(opened).agentId).toBe('a1');
     expect(concerns(opened, { agentId: 'a1' })).toBe(true);
+  });
+});
+
+describe('aboutProjectAgents', () => {
+  const project = { id: 'p1', slug: 'one' };
+  const ids = (payload: object) => payloadIds(event('AgentStatusChanged', payload));
+
+  it('takes a status event naming the project by its id or its slug (qits-3083)', () => {
+    expect(aboutProjectAgents(ids({ projectId: 'p1' }), project, [])).toBe(true);
+    expect(aboutProjectAgents(ids({ projectId: 'one' }), project, [])).toBe(true);
+    expect(aboutProjectAgents(ids({ projectId: 'p2', agentId: 'a1' }), project, [])).toBe(false);
+    expect(aboutProjectAgents(ids({ projectId: 'two' }), project, [])).toBe(false);
+  });
+
+  it('takes an event naming no project by a listed agent, and nothing without a project', () => {
+    const listed = [{ agentId: 'a1' }];
+    expect(aboutProjectAgents(ids({ agentId: 'a1' }), project, listed)).toBe(true);
+    expect(aboutProjectAgents(ids({ agentId: 'a2' }), project, listed)).toBe(false);
+    expect(aboutProjectAgents(ids({ projectId: 'p1' }), undefined, listed)).toBe(false);
   });
 });

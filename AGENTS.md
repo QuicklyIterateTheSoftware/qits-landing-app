@@ -48,7 +48,8 @@ again every 2 s while its card is on the Targets page and the page visible (`app
 `SIGN_IN_POLL_MS`, qits-2351): qits-system publishes no sign-in event, and the flow lasts seconds
 to minutes. A subscriber narrows by
 event name and by the ids the payload names (`payloadIds`: project, repository, request, run, work
-item, agent, slot; `payload` is a JSON string), and reads again only what the event can change:
+item, agent, slot; `payload` is a JSON string; a project only through `core/events/project-ref.ts`,
+`isProject`/`namesProject`, which take its id or its slug, epic qits-2909, qits-3083), and reads again only what the event can change:
 the one row it names, or the whole list when it can move the list (`changesReleaseRequestList`,
 `releaseRequestRefresh` in `core/projects/release-request-events.ts`). It subscribes with
 `refreshOn({ names, when?, debounceMs?, refresh })` (`core/events/refresh-on.ts`) from a

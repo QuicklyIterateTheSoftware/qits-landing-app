@@ -1,3 +1,4 @@
+import { projectRef } from '$core/events/project-ref';
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import {
   afterNextRender,
@@ -256,6 +257,13 @@ export class AgentDialog {
    * view is created, which can come before its inputs are set; empty reads nothing.
    */
   readonly projectId = input('');
+  /**
+   * The open project's slug: a `NamedAgentStateChanged` may name the project by it instead of its id
+   * (epic qits-2909; `isProject`, qits-3083). Empty matches by the id alone.
+   */
+  readonly slug = input('');
+  /** The open project as an event may name it: nothing until its id is known. */
+  private readonly project = computed(() => projectRef(this.projectId(), this.slug()));
   /** The named agent's name (`ui-builder`, `desk`); empty starts and shows nothing. */
   readonly agent = input('');
   /** The dialog's heading, and its terminal's label with ` terminal` after it. */
@@ -297,7 +305,7 @@ export class AgentDialog {
     {
       refreshOn: {
         names: [NAMED_AGENT_STATE_CHANGED],
-        when: (event) => aboutProjectAgents(event, this.projectId()),
+        when: (event) => aboutProjectAgents(event, this.project()),
       },
     },
   );
@@ -377,11 +385,11 @@ export class AgentDialog {
     // The event's own fields, at once: the list is read again after it (its `refreshOn`).
     refreshOn({
       names: [NAMED_AGENT_STATE_CHANGED],
-      when: (event) => aboutProjectAgents(event, this.projectId()),
+      when: (event) => aboutProjectAgents(event, this.project()),
       debounceMs: 0,
       refresh: (events) => {
         const said = events
-          .map((event) => heardAgentState(event, this.projectId(), this.agent()))
+          .map((event) => heardAgentState(event, this.project(), this.agent()))
           .filter((heard) => heard !== null)
           .at(-1);
         if (said) this.heard.set({ over: this.answered(), said });

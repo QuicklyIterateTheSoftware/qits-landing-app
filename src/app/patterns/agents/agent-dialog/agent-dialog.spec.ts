@@ -82,6 +82,7 @@ interface FakeStream {
   template: `@if (open()) {
     <app-agent-dialog
       [projectId]="projectId"
+      [slug]="slug"
       [agent]="agent()"
       title="UI builder agent"
       [context]="context()"
@@ -93,6 +94,7 @@ interface FakeStream {
 class Host {
   readonly open = signal(true);
   readonly projectId = ID;
+  readonly slug = 'qits';
   readonly agent = signal('ui-builder');
   readonly context = signal<OpenedContextFields | null>(CONTEXT);
   readonly contextLoading = signal(false);
@@ -416,6 +418,18 @@ describe('AgentDialog', () => {
     ]);
     expect(sockets[0].closed).toBe(true);
     // The list read again after the burst; its answer is left open.
+    await wait(1_100);
+    await settle(fixture);
+    http.match(LIST_URL);
+  });
+
+  it('follows an event naming the project by its slug (epic qits-2909, qits-3083)', async () => {
+    const { fixture, text } = await render();
+    await announce({ projectId: 'qits', state: 'BUSY', commandId: 'ui-builder-command-1' });
+    await settle(fixture);
+    expect(text('.agent-state')).toBe('Working');
+    expect(sockets.map((socket) => socket.url)).toEqual([TERMINAL('ui-builder-command-1')]);
+    // The list is read again after the event; its answer is left open.
     await wait(1_100);
     await settle(fixture);
     http.match(LIST_URL);

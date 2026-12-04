@@ -1,3 +1,4 @@
+import { isProject, type ProjectRef } from '$core/events/project-ref';
 import { payloadOf, type PayloadIds, type WithPayload } from '$core/events/refresh-on';
 
 /**
@@ -151,19 +152,20 @@ function matches(ids: WorkspaceEventIds, scope: WorkspaceEventIds): boolean {
 
 /**
  * Whether an `AGENT_STATUS_EVENTS` event (its payload's `ids`) is about the ACTIVE agents of the
- * project `projectId` while `listed` are the ones shown: the five status events by their
- * `projectId`; `AgentNudged` and `ACTIVE_AGENT_EVENTS`, which name no project, by an agent or a
- * repository of the agents already listed. So an agent placed in a repository of the project none
+ * project `project` while `listed` are the ones shown: the five status events by their
+ * `projectId` (the project's id or slug: `isProject`, qits-3083); `AgentNudged` and
+ * `ACTIVE_AGENT_EVENTS`, which name no project, by an agent or a repository of the agents already
+ * listed. So an agent placed in a repository of the project none
  * of whose agents is listed yet shows on the next status event or visit. Nothing is about no
  * project. `ProjectActiveAgents` and the Agents page's `qitsResource` (qits-2143) narrow by it.
  */
 export function aboutProjectAgents(
   ids: PayloadIds,
-  projectId: string | undefined,
+  project: ProjectRef | undefined,
   listed: readonly { readonly agentId?: string; readonly repositoryId?: string }[],
 ): boolean {
-  if (!projectId) return false;
-  if (ids.projectId) return ids.projectId === projectId;
+  if (!project) return false;
+  if (ids.projectId) return isProject(ids.projectId, project);
   return listed.some(
     (agent) =>
       (!!ids.agentId && agent.agentId === ids.agentId) ||

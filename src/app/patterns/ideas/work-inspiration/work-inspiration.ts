@@ -1,3 +1,4 @@
+import { projectRef } from '$core/events/project-ref';
 import { isPlatformBrowser } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -159,7 +160,7 @@ export class WorkInspiration {
   private readonly ideaEvents = {
     names: IDEA_EVENTS,
     when: (event: Parameters<typeof aboutProjectIdeas>[0]) =>
-      aboutProjectIdeas(event, this.projectId()),
+      aboutProjectIdeas(event, projectRef(this.projectId(), this.slug())),
   };
 
   /** The inspiring idea, whose title the link shows (its id until it is read). */

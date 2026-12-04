@@ -1,3 +1,4 @@
+import { projectRef } from '$core/events/project-ref';
 import { isPlatformBrowser, NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -411,7 +412,7 @@ export class ProjectIdeasPage {
     {
       refreshOn: {
         names: IDEA_EVENTS,
-        when: (event) => aboutProjectIdeas(event, this.projectId()),
+        when: (event) => aboutProjectIdeas(event, projectRef(this.projectId(), this.slug())),
       },
     },
   );
