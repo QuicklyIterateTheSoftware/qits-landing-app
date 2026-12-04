@@ -115,10 +115,13 @@ describe('qits-landing-app → qits-toggles-service pact: the toggles', () => {
     given(ADMIN, 'getToggles', 'show-toggles', TOGGLE_LIST.consumes).executeTest(async (server) => {
       const { data, error } = await at(server.url, () => TOGGLE_LIST.fetch({}));
       expect(error).toBeUndefined();
-      expect(data?.[0]?.slug).toBe('toggles-smoke');
-      expect(data?.[0]?.rules?.map((rule) => rule.kind)).toEqual(['STATIC']);
-      expect(data?.[0]?.lastUsedAt).toBeNull();
-      expect(data?.[0]?.removalTicket).toBeNull();
+      // The recording lists every declared toggle, and the pact's example repeats its first row,
+      // so that row is whichever toggle sorts first, not always the smoke toggle.
+      const smoke = data?.[0];
+      expect(smoke?.slug).toMatch(/^[a-z][a-z0-9-]+$/);
+      expect(smoke?.rules?.map((rule) => rule.kind)).toEqual(['STATIC']);
+      expect(smoke?.lastUsedAt).toBeNull();
+      expect(smoke?.removalTicket).toBeNull();
     }));
 
   it('show-toggle: the rule editor reads the toggle, its rules and its version', () =>
@@ -140,9 +143,10 @@ describe('qits-landing-app → qits-toggles-service pact: the toggles', () => {
       async (server) => {
         const { data, error } = await at(server.url, () => TOGGLE_LIST.fetch({}));
         expect(error).toBeUndefined();
-        expect(data?.[0]?.slug).toBe('toggles-smoke');
-        expect(data?.[0]?.lastUsedAt).toBe('2026-01-01T00:00:00Z');
-        expect(data?.[0]?.removalTicket).toBe('qits-1');
+        const smoke = data?.find((toggle) => toggle.slug === 'toggles-smoke');
+        expect(smoke?.slug).toBe('toggles-smoke');
+        expect(smoke?.lastUsedAt).toBe('2026-01-01T00:00:00Z');
+        expect(smoke?.removalTicket).toBe('qits-1');
       },
     ));
 

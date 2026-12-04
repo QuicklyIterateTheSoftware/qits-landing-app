@@ -44,7 +44,9 @@ describe('TogglesPage (screenshots)', () => {
   }
 
   async function answer(opened: OpenedRoute, state = ADMIN) {
-    http.expectOne(LIST).flush(await goldenMaster(state, 'getToggles', TOGGLES));
+    // Narrowed to the smoke toggle: the recording lists every declared toggle, and that list grows.
+    const rows = (await goldenMaster(state, 'getToggles', TOGGLES)) as { slug: string }[];
+    http.expectOne(LIST).flush(rows.filter((row) => row.slug === 'toggles-smoke'));
     await opened.settled();
   }
 

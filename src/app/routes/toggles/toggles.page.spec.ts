@@ -15,15 +15,25 @@ const settle = () => new Promise((resolve) => setTimeout(resolve));
 
 const LIST = '/toggles/api/toggles';
 
-/** The recorded list: the smoke toggle, its one STATIC rule answering false, never used, no ticket. */
+/**
+ * The recorded list narrowed to the smoke toggle: its one STATIC rule answering false, never used,
+ * no ticket. Narrowed because the recording lists every declared toggle, and that list grows.
+ */
+const smokeOnly = (rows: ToggleRows): ToggleRows =>
+  rows.filter((row) => row.slug === 'toggles-smoke');
+
 const recorded = (): ToggleRows =>
-  togglesGoldenMaster<ToggleRows>('a toggle is declared, asked by an admin', 'getToggles');
+  smokeOnly(
+    togglesGoldenMaster<ToggleRows>('a toggle is declared, asked by an admin', 'getToggles'),
+  );
 
 /** The same toggle, last used at the frozen instant, its removal ticket `qits-1` (qits-2726). */
 const retiring = (): ToggleRows =>
-  togglesGoldenMaster<ToggleRows>(
-    'a toggle has an open removal ticket, asked by an admin',
-    'getToggles',
+  smokeOnly(
+    togglesGoldenMaster<ToggleRows>(
+      'a toggle has an open removal ticket, asked by an admin',
+      'getToggles',
+    ),
   );
 
 /**
