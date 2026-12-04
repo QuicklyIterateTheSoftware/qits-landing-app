@@ -65,22 +65,27 @@ describe('MirrorRepositoriesPage (screenshots)', () => {
     await expect
       .element(view.getByRole('heading', { name: 'Cached repositories', exact: true }))
       .toBeVisible();
-    await expect.element(view).toMatchTextContent('5 cache roots');
+    // The count and the known roots come from the recording, by name: the mirror's roots grow.
+    const recorded = (await goldenMaster(DEFAULT_CACHES, 'listRepositories', MIRROR)) as {
+      repositories: { name: string }[];
+    };
+    const count = recorded.repositories.length;
+    await expect.element(view).toMatchTextContent(`${count} cache roots`);
     const table = view.getByRole('table', { name: 'Cache roots' });
     const rows = table.getByRole('row').elements();
-    expect(rows).toHaveLength(6);
+    expect(rows).toHaveLength(count + 1);
     expect(rows[0].textContent).toMatch(
       /Name\s*Type\s*Upstream\s*Evicts unused after\s*Registered/,
     );
-    expect(rows[1].textContent).toMatch(
+    const row = (name: string) =>
+      rows.slice(1).find((r) => r.querySelector('td')?.textContent?.trim() === name)?.textContent;
+    expect(row('central')).toMatch(
       /central\s*maven-proxy\s*https:\/\/repo1\.maven\.org\/maven2\s*90 days/,
     );
-    expect(rows[2].textContent).toMatch(/hub\s*oci-mirror\s*docker\.io\s*30 days/);
-    expect(rows[3].textContent).toMatch(
-      /npmjs\s*npm-proxy\s*https:\/\/registry\.npmjs\.org\s*30 days/,
-    );
-    expect(rows[4].textContent).toContain('quay');
-    expect(rows[5].textContent).toContain('redhat');
+    expect(row('hub')).toMatch(/hub\s*oci-mirror\s*docker\.io\s*30 days/);
+    expect(row('npmjs')).toMatch(/npmjs\s*npm-proxy\s*https:\/\/registry\.npmjs\.org\s*30 days/);
+    expect(row('quay')).toContain('quay');
+    expect(row('redhat')).toContain('redhat');
     await expect.element(table).toMatchTextContent('1 Jan 2026 00:00:00Z');
     // The root sidebar's Mirror stays current below the section, and Caches below it (qits-2479).
     const navigation = page.elementLocator(opened.frame).getByRole('navigation', { name: 'qits' });

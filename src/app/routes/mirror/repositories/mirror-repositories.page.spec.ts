@@ -14,9 +14,12 @@ const settle = () => new Promise((resolve) => setTimeout(resolve));
 
 const ROOTS = '/mirror/api/repositories';
 
-/** The recorded roots: central, hub, npmjs, quay and redhat. */
+/** The recorded roots (central, hub, npmjs, quay, redhat and more as the mirror grows). */
 const recorded = (): CacheRoots =>
   mirrorGoldenMaster<CacheRoots>('the default caches', 'listRepositories');
+
+/** The recorded roots' names, in the server's order. */
+const recordedNames = (): string[] => (recorded().repositories ?? []).map((root) => root.name!);
 
 /**
  * The Caches page (qits-2471) on answers derived from qits-mirror's recording ("the default
@@ -72,16 +75,36 @@ describe('MirrorRepositoriesPage', () => {
       [...row.querySelectorAll('td')].map((cell) => text(cell)),
     );
     const at = '1 Jan 2026 00:00:00Z';
-    expect(cells).toEqual([
-      ['central', 'maven-proxy', 'https://repo1.maven.org/maven2', '90 days', at],
-      ['hub', 'oci-mirror', 'docker.io', '30 days', at],
-      ['npmjs', 'npm-proxy', 'https://registry.npmjs.org', '30 days', at],
-      ['quay', 'oci-mirror', 'quay.io', '30 days', at],
-      ['redhat', 'oci-mirror', 'registry.access.redhat.com', '30 days', at],
+    // The rows follow the recording's order and count; the known roots are checked by name.
+    const names = recordedNames();
+    expect(cells.map((row) => row[0])).toEqual(names);
+    const row = (name: string) => cells.find((cells) => cells[0] === name);
+    expect(row('central')).toEqual([
+      'central',
+      'maven-proxy',
+      'https://repo1.maven.org/maven2',
+      '90 days',
+      at,
     ]);
-    expect(text(element.querySelector('[data-lede]'))).toBe('5 cache roots');
+    expect(row('hub')).toEqual(['hub', 'oci-mirror', 'docker.io', '30 days', at]);
+    expect(row('npmjs')).toEqual([
+      'npmjs',
+      'npm-proxy',
+      'https://registry.npmjs.org',
+      '30 days',
+      at,
+    ]);
+    expect(row('quay')).toEqual(['quay', 'oci-mirror', 'quay.io', '30 days', at]);
+    expect(row('redhat')).toEqual([
+      'redhat',
+      'oci-mirror',
+      'registry.access.redhat.com',
+      '30 days',
+      at,
+    ]);
+    expect(text(element.querySelector('[data-lede]'))).toBe(`${names.length} cache roots`);
     const links = [...element.querySelectorAll('tbody a')].map((a) => a.getAttribute('href'));
-    expect(links[0]).toBe('/mirror/repositories/central');
+    expect(links[0]).toBe(`/mirror/repositories/${names[0]}`);
   });
 
   it('keeps the server’s order rather than sorting', async () => {
@@ -91,13 +114,14 @@ describe('MirrorRepositoriesPage', () => {
     const names = [...element.querySelectorAll('tbody tr td:first-child')].map((cell) =>
       text(cell),
     );
-    expect(names).toEqual(['redhat', 'quay', 'npmjs', 'hub', 'central']);
+    expect(names).toEqual(recordedNames().reverse());
   });
 
   it('says a deleted upstream and an unswept cache in words', async () => {
     // The recording's hub, as a mirror with its upstream deleted and eviction off answers it.
     const answer = recorded();
-    const hub = { ...answer.repositories![1], upstream: null, evictionWindow: null };
+    const recordedHub = answer.repositories!.find((root) => root.name === 'hub')!;
+    const hub = { ...recordedHub, upstream: null, evictionWindow: null };
     const element = await shown((request) => request.flush({ repositories: [hub] }));
     const cells = [...element.querySelectorAll('tbody td')].map((cell) => text(cell));
     expect(cells.slice(0, 4)).toEqual(['hub', 'oci-mirror', 'deleted', 'not swept']);
