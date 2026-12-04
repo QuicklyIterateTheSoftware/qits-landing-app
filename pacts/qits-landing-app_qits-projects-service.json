@@ -1690,7 +1690,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "block-work-item",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "projects/:slug/work/detail/:id"
           }
         }
       },
@@ -3985,7 +3986,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "delete-work-item",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "projects/:slug/work/detail/:id"
           }
         }
       },
@@ -4941,7 +4943,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "edit-dossier-page",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "projects/:slug/work/detail/:id"
           }
         }
       },
@@ -5285,7 +5288,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "edit-work-item",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "projects/:slug/work/detail/:id"
           }
         }
       },
@@ -13390,7 +13394,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "set-release-deploy-hold",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "projects/:slug/releases/requests/:requestId"
           }
         }
       },
@@ -14576,7 +14581,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "set-release-deploy-hold",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "projects/:slug/releases/requests/:requestId"
           }
         }
       },
@@ -38958,7 +38964,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-release-request",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "projects/:slug/releases/requests/:requestId"
           }
         }
       },
@@ -55926,7 +55933,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "sync-backups-after-sign-in",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "projects/:slug/setup"
           }
         }
       },
@@ -56062,7 +56070,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "sync-backups",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "projects/:slug/setup"
           }
         }
       },
