@@ -7,7 +7,8 @@ import { provideQitsWorkBriefs } from '@qits/ui-components';
 import { EMPTY } from 'rxjs';
 import { client as projectsClient } from '../../../api/projects/client.gen';
 import { provideHeyApiClient } from '../../../api/projects/client/client.gen';
-import { OpenIssues, openIssues } from './open-issues';
+import { openIssues } from '$core/work/open-issues';
+import { OpenIssues } from './open-issues';
 
 const settle = () => new Promise((resolve) => setTimeout(resolve));
 

@@ -41,7 +41,9 @@ describe('WorkInProgressPage (screenshots)', () => {
 
   /** The page of the recorded project, with its active agents answered and its work requested. */
   async function shown(answerWork = true, workState = EVERY_STATUS) {
-    const opened = await openRoute((project) => `/projects/${project.slug}/work/in-progress`);
+    const opened = await openRoute((project) => `/projects/${project.slug}/work/in-progress`, {
+      work: 'unanswered',
+    });
     http
       .expectOne('/workspaces/api/agents?state=ACTIVE')
       .flush(

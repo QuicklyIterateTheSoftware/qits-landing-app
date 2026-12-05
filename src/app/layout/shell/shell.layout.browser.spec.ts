@@ -36,6 +36,14 @@ import { provideTestPlatformOrigins } from '../../../testing/platform-origins';
 /** The generated client builds its request after a few awaits; let them run. */
 const settle = () => new Promise((resolve) => setTimeout(resolve));
 
+/** An event stream as the app opens it (`EVENT_SOURCE`): a case sends a frame through `onmessage`. */
+interface Stream {
+  onmessage: ((message: { data: string }) => void) | null;
+  onerror: null;
+  readyState: number;
+  close: () => void;
+}
+
 /** A page with fixed text, so the screenshots show the layout and nothing that loads. */
 @Component({ selector: 'app-test-page', template: `<p>Page content</p>` })
 class TestPage {}
@@ -152,9 +160,12 @@ describe('ShellLayout (screenshots)', () => {
   const PLATFORM_DOMAIN = 'qits.example.test';
   let http: HttpTestingController;
   let leave: ReturnType<typeof vi.fn>;
+  /** The event streams the app opened (`EVENT_SOURCE`), newest last; none ever connects. */
+  let streams: Stream[];
 
   beforeEach(() => {
     leave = vi.fn();
+    streams = [];
     TestBed.configureTestingModule({
       providers: [
         provideRouter([
@@ -233,9 +244,19 @@ describe('ShellLayout (screenshots)', () => {
           },
         ),
         { provide: QITS_LEAVE_APP, useValue: leave },
+        // Never connects; each stream opened is kept, so a case can send a frame on it (`emit`).
         {
           provide: EVENT_SOURCE,
-          useValue: () => ({ onmessage: null, onerror: null, readyState: 0, close: () => {} }),
+          useValue: () => {
+            const source: Stream = {
+              onmessage: null,
+              onerror: null,
+              readyState: 0,
+              close: () => {},
+            };
+            streams.push(source);
+            return source;
+          },
         },
         // The shell's resources follow that stream, as `app.config.ts` provides it (qits-2146).
         { provide: QITS_DOMAIN_EVENTS, useExisting: DomainEvents },
@@ -328,9 +349,15 @@ describe('ShellLayout (screenshots)', () => {
 
   /**
    * The layout at `path` below the recorded project, which is open; its menus answered, the
-   * release requests from the recorded `requests` state, the agents menu's read refused.
+   * release requests from the recorded `requests` state, the agents menu's read refused, and the
+   * project's work (`SelectedWork`, the desk icon's open issues, qits-2976) from the recorded
+   * `work` state: none by default, so the desk icon shows no badge.
    */
-  async function renderProject(path: string, requests = 'a project with no release requests') {
+  async function renderProject(
+    path: string,
+    requests = 'a project with no release requests',
+    work = 'a project with no work',
+  ) {
     const fixture = TestBed.createComponent(ShellLayout);
     const list = await goldenMaster('a project exists', 'listProjects');
     const project = list.entries[0].project;
@@ -345,9 +372,13 @@ describe('ShellLayout (screenshots)', () => {
     // Read once (qits-2146), by `ProjectReleaseRequests`, for the sidebar, the trail and the
     // lightning menu; the rounds let its read start and settle.
     const answer = await goldenMaster(requests, 'listProjectReleaseRequests');
+    const workAnswer = await goldenMaster(work, 'listProjectWork');
     for (let round = 0; round < 2; round++) {
       for (const read of http.match(`/projects/api/projects/${project.id}/release-requests`)) {
         read.flush(answer);
+      }
+      for (const read of http.match(`/projects/api/projects/${project.id}/work`)) {
+        read.flush(workAnswer);
       }
       await settle();
       TestBed.tick();
@@ -1103,6 +1134,97 @@ describe('ShellLayout (screenshots)', () => {
     fixture.detectChanges();
     expect(await follow(fixture, icon)).toBe(`/projects/${project.slug}/desk`);
     expect(reached()).toEqual(['open-project-desk:open']);
+  });
+
+  /** The desk icon in the top bar, by its name (`Desk`, or `Desk, <n> open issue(s)`). */
+  const deskIcon = (fixture: { nativeElement: unknown }) =>
+    (fixture.nativeElement as HTMLElement).querySelector<HTMLAnchorElement>(
+      'header a[aria-label^="Desk"]',
+    )!;
+
+  /**
+   * Sends `name` with `payload` on the app's one stream (qits-1270) once the shell's subscribers
+   * opened it, and gives the project's work read that follows it, debounced.
+   */
+  async function emit(name: string, payload: object) {
+    await vi.waitFor(() => expect(streams.at(-1)?.onmessage).toBeTruthy());
+    streams.at(-1)!.onmessage!({
+      data: JSON.stringify({ id: `${name}-1`, name, payload: JSON.stringify(payload) }),
+    });
+  }
+
+  /** The project's work read again after an event, once its debounce ran out. */
+  async function workReadAgain(projectId: string) {
+    return vi.waitFor(
+      () => {
+        TestBed.tick();
+        const [read] = http.match(`/projects/api/projects/${projectId}/work`);
+        if (!read) throw new Error('the work is not read again yet');
+        return read;
+      },
+      { timeout: 4000, interval: 50 },
+    );
+  }
+
+  it('shows the open project’s open issues as a red badge on the desk icon (qits-2976)', async () => {
+    await page.viewport(1280, 800);
+    const { fixture, layout } = await renderProject(
+      '/work/acceptance',
+      undefined,
+      'a project with an open issue',
+    );
+    const icon = deskIcon(fixture);
+    expect(icon.getAttribute('aria-label')).toBe('Desk, 1 open issue');
+    expect(icon.getAttribute('title')).toBe('Desk, 1 open issue');
+    const badge = icon.querySelector('span')!;
+    expect(badge.textContent?.trim()).toBe('1');
+    // The link's name carries the count; the badge is not read out a second time.
+    expect(badge.getAttribute('aria-hidden')).toBe('true');
+    expect(badge.classList).toContain('bg-danger');
+    await expect
+      .element(
+        page.getByRole('banner').getByRole('link', { name: 'Desk, 1 open issue', exact: true }),
+      )
+      .toBeVisible();
+    await expect.element(layout).toMatchScreenshot('desk-open-issues', { kind: 'DATA' });
+  });
+
+  it('shows no badge on the desk icon with no open issue (qits-2976)', async () => {
+    const { fixture } = await renderProject('/work/acceptance');
+    const icon = deskIcon(fixture);
+    expect(icon.getAttribute('aria-label')).toBe('Desk');
+    expect(icon.querySelector('span')).toBeNull();
+  });
+
+  it('raises the badge when an issue is created and lowers it when one is resolved, without a reload (qits-2976)', async () => {
+    const { fixture, project } = await renderProject('/work/acceptance');
+    expect(deskIcon(fixture).querySelector('span')).toBeNull();
+
+    // Another project's new item reads nothing.
+    await emit('EntityCreated', { projectId: 'another-project', archetype: 'ISSUE' });
+    await new Promise((resolve) => setTimeout(resolve, 1200));
+    TestBed.tick();
+    http.expectNone(`/projects/api/projects/${project.id}/work`);
+
+    // A new issue of the open project: the work is read again, and the badge counts it.
+    await emit('EntityCreated', { projectId: project.id, archetype: 'ISSUE' });
+    (await workReadAgain(project.id)).flush(
+      await goldenMaster('a project with an open issue', 'listProjectWork'),
+    );
+    await settle();
+    fixture.detectChanges();
+    expect(deskIcon(fixture).getAttribute('aria-label')).toBe('Desk, 1 open issue');
+    expect(deskIcon(fixture).querySelector('span')?.textContent?.trim()).toBe('1');
+
+    // The issue resolved: the badge goes.
+    await emit('EntityTransitioned', { entities: [{ projectId: project.id }] });
+    (await workReadAgain(project.id)).flush(
+      await goldenMaster('a project with no work', 'listProjectWork'),
+    );
+    await settle();
+    fixture.detectChanges();
+    expect(deskIcon(fixture).getAttribute('aria-label')).toBe('Desk');
+    expect(deskIcon(fixture).querySelector('span')).toBeNull();
   });
 
   for (const width of [390, 1280]) {

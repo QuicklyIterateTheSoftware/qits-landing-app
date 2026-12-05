@@ -30,7 +30,9 @@ describe('WorkRefinementPage (screenshots)', () => {
 
   /** The page of the recorded project, with its work requested. */
   async function shown() {
-    const opened = await openRoute((project) => `/projects/${project.slug}/work/refinement`);
+    const opened = await openRoute((project) => `/projects/${project.slug}/work/refinement`, {
+      work: 'unanswered',
+    });
     const work = http.expectOne(`/projects/api/projects/${opened.project.id}/work`);
     return { opened, work, element: page.elementLocator(opened.page) };
   }

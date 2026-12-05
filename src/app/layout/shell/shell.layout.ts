@@ -25,6 +25,9 @@ import { latestReleaseRequest, requestBadge, requestTitle } from '$core/projects
 import { SelectedProject } from '$core/projects/selected-project';
 import { loadState } from '$core/resources/load-state';
 import { WORK_TABS } from '$core/work/work-tabs';
+import { deskLabel, openIssues } from '$core/work/open-issues';
+import { PROJECT_WORK } from '$core/work/project-work.operations';
+import { SelectedWork } from '$core/work/selected-work';
 import { ProjectActiveAgents } from '$core/workspaces/project-active-agents';
 import { FinishToasts } from '$patterns/work/finish-toasts/finish-toasts';
 import { NotificationsMenu } from '$patterns/events/notifications-menu/notifications-menu';
@@ -258,7 +261,8 @@ export interface NavNote {
  * and the project pages share (qits-2146), never a store: the open project (`SelectedProject`),
  * its release requests (`ProjectReleaseRequests`: the sidebar's Releases line and the lightning
  * menu, which the shell hands that resource) and its ACTIVE agents (`ProjectActiveAgents`: the
- * sidebar's agents menu, which the shell hands that resource). Their staleness is each resource's `refreshOn` (see each
+ * sidebar's agents menu, which the shell hands that resource) and its work (`SelectedWork`: the
+ * desk icon's badge of open issues, qits-2976). Their staleness is each resource's `refreshOn` (see each
  * service). What it shows of them is data the template cannot trace to a resource of its own, so
  * it carries its data marks (qits-2141) as plain attributes: the trail's project crumb
  * (`CrumbMarks`) and the sidebar's line (`data-qits-source`, `data-qits-item`, `data-qits-derived`).
@@ -324,12 +328,14 @@ export interface NavNote {
             [state]="releaseRequests.state()"
           />
           @if (slug()) {
+            <!-- The badge: the open project's OPEN issues (qits-2976), none at 0; the link's name
+                 carries the count, so the badge itself is hidden from assistive technology. -->
             <a
-              class="inline-flex size-9 items-center justify-center rounded-md text-fg-muted no-underline hover:bg-surface-muted hover:text-fg aria-[current=page]:bg-surface-active aria-[current=page]:text-fg"
+              class="relative inline-flex size-9 items-center justify-center rounded-md text-fg-muted no-underline hover:bg-surface-muted hover:text-fg aria-[current=page]:bg-surface-active aria-[current=page]:text-fg"
               [qitsExit]="desk.open"
               [exitParams]="{ slug: slug() }"
-              aria-label="Desk"
-              title="Desk"
+              [attr.aria-label]="deskName()"
+              [title]="deskName()"
             >
               <svg
                 viewBox="0 0 24 24"
@@ -346,6 +352,15 @@ export interface NavNote {
                   d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"
                 />
               </svg>
+              @if (openIssueCount()) {
+                <span
+                  class="absolute -top-0.5 -right-0.5 min-w-4 rounded-full bg-danger px-1 text-center text-[0.625rem] leading-4 font-semibold text-fg-on-accent"
+                  aria-hidden="true"
+                  [attr.data-qits-source]="openIssueMarks.source"
+                  [attr.data-qits-derived]="openIssueMarks.derived"
+                  >{{ openIssueCount() }}</span
+                >
+              }
             </a>
           }
         </div>
@@ -716,6 +731,31 @@ export class ShellLayout {
   protected readonly desk = outcomes('open-project-desk', {
     open: exit('projects/:slug/desk'),
   });
+
+  /**
+   * The open project's work (`SelectedWork`, one read of `listProjectWork` per project, shared with
+   * the work pages), followed for as long as the shell lives: the desk icon counts its issues.
+   */
+  private readonly work = inject(SelectedWork);
+
+  /**
+   * The open project's OPEN issues, as the Desk page lists them (`openIssues`, qits-2976): the desk
+   * icon's red badge, none at 0, before the work is read or when the read failed.
+   *
+   * Staleness (qits-1270): `SelectedWork.followTransitions`, which the shell holds while it lives:
+   * `EntityTransitioned` naming the open project (an issue resolved) or `EntityCreated` naming it
+   * (an issue raised) → the project's work, read again at most once a second. No poll.
+   */
+  protected readonly openIssueCount = computed(() => openIssues(this.work.loaded()).length);
+
+  /** The desk icon's name and tooltip: `Desk`, or `Desk, 4 open issues` (qits-2976). */
+  protected readonly deskName = computed(() => deskLabel(this.openIssueCount()));
+
+  /** The badge's data marks (qits-2141): a count derived from the work read's archetypes and statuses. */
+  protected readonly openIssueMarks = {
+    source: sourceMark(PROJECT_WORK),
+    derived: 'archetype status',
+  };
 
   /**
    * Settings, with the gear's icon, at the sidebar's foot (qits-2792; the top bar's gear before):
@@ -1320,6 +1360,7 @@ export class ShellLayout {
   constructor() {
     // A choice in a page's own navigation closes the burger's, as a sidebar link does (qits-2493).
     inject(DestroyRef).onDestroy(this.pageNav.onClose(() => this.closeNav()));
+    this.work.followTransitions(inject(DestroyRef));
   }
 
   protected toggleNav(): void {

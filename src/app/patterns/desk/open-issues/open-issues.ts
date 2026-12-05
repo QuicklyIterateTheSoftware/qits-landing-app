@@ -20,7 +20,12 @@ import {
   qitsMutation,
   qitsResource,
 } from '@qits/angular';
-import { WORK_EVENTS, WORK_REFRESH_DEBOUNCE_MS } from '$core/work/selected-work';
+import { openIssues } from '$core/work/open-issues';
+import {
+  WORK_CREATED_EVENTS,
+  WORK_EVENTS,
+  WORK_REFRESH_DEBOUNCE_MS,
+} from '$core/work/selected-work';
 import { commentRefusal } from '$core/work/work-detail';
 import { ADD_WORK_COMMENT, MOVE_WORK, OPEN_ISSUES } from '$core/work/work.operations';
 import { type WorkEntry } from '$core/work/work.consumes';
@@ -29,13 +34,6 @@ import { IssueDescription } from '$patterns/desk/issue-description/issue-descrip
 
 /** An entry of the project's work, as the open issues read it (`OPEN_ISSUES`). */
 type IssueEntry = Pick<WorkEntry, 'id' | 'qualifiedId' | 'title' | 'archetype' | 'status'>;
-
-/** The issues a person still has to answer, oldest first: `entries` holds every work item. */
-export function openIssues<T extends Pick<WorkEntry, 'archetype' | 'status'>>(
-  entries: readonly T[],
-): readonly T[] {
-  return entries.filter((entry) => entry.archetype === 'ISSUE' && entry.status === 'OPEN');
-}
 
 /**
  * The project's open issues (qits-1819): what its delivery desk could not resolve on its own, for a
@@ -51,10 +49,11 @@ export function openIssues<T extends Pick<WorkEntry, 'archetype' | 'status'>>(
  * `qitsMutation`s (`ADD_WORK_COMMENT`, `MOVE_WORK`; qits-2146), in the browser only. Marks
  * (qits-2141): the list is that read, each row an issue by its id, its qualified id and title.
  *
- * Staleness (qits-1270): `EntityTransitioned` naming the project among its `entities[].projectId`
- * → the project's work (the resource's `refreshOn`, at most once a second, as
- * `SelectedWork.followTransitions` was); a Resolve that went through reads it again at once. No
- * event marks a new issue, so the list is read again when the page opens.
+ * Staleness (qits-1270): `EntityTransitioned` naming the project among its `entities[].projectId`,
+ * or `EntityCreated` naming it as its `projectId` (a new issue, qits-2976) → the project's work
+ * (the resource's `refreshOn`, at most once a second, as `SelectedWork.followTransitions`); a
+ * Resolve that went through reads it again at once. The banner's desk icon counts the same issues
+ * (`openIssues`, over `SelectedWork`'s read of the same `listProjectWork`).
  */
 @Component({
   selector: 'app-open-issues',
@@ -155,7 +154,7 @@ export class OpenIssues {
     },
     {
       refreshOn: {
-        names: WORK_EVENTS,
+        names: [...WORK_EVENTS, ...WORK_CREATED_EVENTS],
         debounceMs: WORK_REFRESH_DEBOUNCE_MS,
         // `projectIds` holds `entities[].projectId`.
         when: (event) => namesProject(event, projectRef(this.projectId(), this.slug())),

@@ -43,10 +43,11 @@ describe('ProjectDeskPage (screenshots)', () => {
   async function render() {
     // Tall enough for every row: a screenshot shows only what is in the viewport.
     await page.viewport(1140, 1000);
-    const opened = await openRoute((project) => `/projects/${project.slug}/desk`);
-    http
-      .expectOne(`/projects/api/projects/${opened.project.id}/work`)
-      .flush(await goldenMaster('a project with no work', 'listProjectWork'));
+    // The project's work, read by the shell (the desk icon's badge) and the open issues alike:
+    // the frame's answer for both.
+    const opened = await openRoute((project) => `/projects/${project.slug}/desk`, {
+      work: 'a project with no work',
+    });
     return {
       opened,
       request: http.expectOne(`/projects/api/projects/${opened.project.id}/desk-triggers`),

@@ -47,6 +47,7 @@ describe('WorkAgentLayout (screenshots)', () => {
   async function opened(qualifiedId: string, tab = '') {
     const opened = await openRoute(
       (project) => `/projects/${project.slug}/work/detail/${qualifiedId}/agent${tab}`,
+      { work: 'unanswered' },
     );
     http
       .expectOne(`/projects/api/projects/${opened.project.id}/work`)

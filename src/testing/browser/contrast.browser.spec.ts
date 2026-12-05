@@ -100,7 +100,9 @@ async function failTheRest(http: HttpTestingController, opened: OpenedRoute) {
 /** The In Progress page of the recorded project, its work in every status. */
 async function workBoard(http: HttpTestingController): Promise<OpenedRoute> {
   await page.viewport(1040, 3400);
-  const opened = await openRoute((project) => `/projects/${project.slug}/work/in-progress`);
+  const opened = await openRoute((project) => `/projects/${project.slug}/work/in-progress`, {
+    work: 'unanswered',
+  });
   http
     .expectOne('/workspaces/api/agents?state=ACTIVE')
     .flush(

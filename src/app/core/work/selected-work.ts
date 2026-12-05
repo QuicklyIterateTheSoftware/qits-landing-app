@@ -2,7 +2,7 @@ import { someIsProject } from '$core/events/project-ref';
 import { isPlatformBrowser } from '@angular/common';
 import {
   computed,
-  type DestroyRef,
+  DestroyRef,
   effect,
   Injector,
   inject,
@@ -12,6 +12,7 @@ import {
   untracked,
 } from '@angular/core';
 import { qitsResource } from '@qits/angular';
+import type { Subscription } from 'rxjs';
 import { injectRefreshOn, REFRESH_DEBOUNCE_MS } from '$core/events/refresh-on';
 import { loadState } from '$core/resources/load-state';
 import { owedReload } from '$core/resources/owed-reload';
@@ -24,6 +25,12 @@ import { WorkGraph, withoutHidden } from './work-tree';
 
 /** The event qits-projects announces for every status or shape change of work entities. */
 export const WORK_EVENTS = ['EntityTransitioned'];
+
+/**
+ * qits-projects' event for a new work item (qits-2976): it names the item's project as `projectId`.
+ * The project's work, and so its open issues, can grow by it.
+ */
+export const WORK_CREATED_EVENTS = ['EntityCreated'];
 
 /** qits-projects' event for a new comment; it names the item as `entityId` (qits-1660). */
 export const COMMENT_EVENTS = ['EntityCommented'];
@@ -49,11 +56,13 @@ export const WORK_REFRESH_DEBOUNCE_MS = REFRESH_DEBOUNCE_MS;
  * `EntityTransitioned` whose `entities[].projectId` names the open project → the work
  * (`resource.reload()`), at most once a second, and once more after a read still on its way (as
  * `WorkStore.refresh` queued one, qits-1684). Not the resource's own `refreshOn`: the resource is the
- * app's (`OpenProjectWaits` reads it from the shell), and its events are wanted only while a work
- * page shows. Its needs (epic qits-1899) are met or not by the needed item's status, which moves by
- * the same event, so the "needs" badges follow it. qits-projects sends no event for a work item
- * created, edited (its needs included), deleted, reshaped or blocked: those reach the lists on the
- * next read (`reload()` after the page's own write).
+ * app's (`OpenProjectWaits` reads it from the shell), and its events are wanted only while a
+ * follower lives. Its needs (epic qits-1899) are met or not by the needed item's status, which moves by
+ * the same event, so the "needs" badges follow it. A work item created is `EntityCreated`
+ * (qits-2976), followed the same way. qits-projects sends no event for a work item edited (its
+ * needs included), deleted, reshaped or blocked: those reach the lists on the next read (`reload()`
+ * after the page's own write). The shell follows it too, for the desk icon's open-issue badge, so
+ * the work is read on every page of an open project, once per project.
  */
 @Injectable({ providedIn: 'root' })
 export class SelectedWork {
@@ -63,6 +72,11 @@ export class SelectedWork {
   private readonly refreshOn = injectRefreshOn();
   private readonly injector = inject(Injector);
   private readonly wanted = signal(false);
+  private readonly root = inject(DestroyRef);
+
+  /** The one subscription `followTransitions` holds, and how many still follow through it. */
+  private following: Subscription | undefined;
+  private followers = 0;
 
   /** The open project's id, once the work is wanted, in the browser only: the read waits for it. */
   readonly projectId = computed(() =>
@@ -138,22 +152,31 @@ export class SelectedWork {
 
   /**
    * Keeps the open project's work current while `destroy` lives: on `EntityTransitioned` naming
-   * the open project in one of its `entities[].projectId`, the work is read again, at most once a
-   * second. Nothing else of the payload is relied on: the read is what tells which items moved.
+   * the open project in one of its `entities[].projectId`, or `EntityCreated` naming it as its
+   * `projectId` (qits-2976), the work is read again, at most once a second. Nothing else of the
+   * payload is relied on: the read is what tells which items moved or arrived. However many follow
+   * (the shell's desk badge always does, a work page while it shows), one subscription reads again,
+   * held while any follower lives.
    */
   followTransitions(destroy: DestroyRef): void {
     this.want();
-    this.refreshOn(
+    this.followers++;
+    this.following ??= this.refreshOn(
       {
-        names: WORK_EVENTS,
+        names: [...WORK_EVENTS, ...WORK_CREATED_EVENTS],
         debounceMs: WORK_REFRESH_DEBOUNCE_MS,
         when: (_, ids) => {
           return someIsProject(ids.projectIds, this.selected.project());
         },
         refresh: () => this.reload(),
       },
-      destroy,
+      this.root,
     );
+    destroy.onDestroy(() => {
+      if (--this.followers > 0) return;
+      this.following?.unsubscribe();
+      this.following = undefined;
+    });
   }
 
   /** Writes `status` into the entry with the id `id`, as a move answered it. */

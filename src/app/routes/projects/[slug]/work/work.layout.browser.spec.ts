@@ -50,7 +50,9 @@ describe('WorkLayout (screenshots)', () => {
 
   /** The section of the recorded project at `tab`, with its work requested. */
   async function shown(tab: string) {
-    const opened = await openRoute((project) => `/projects/${project.slug}/work/${tab}`);
+    const opened = await openRoute((project) => `/projects/${project.slug}/work/${tab}`, {
+      work: 'unanswered',
+    });
     if (tab === 'in-progress') {
       http
         .expectOne('/workspaces/api/agents?state=ACTIVE')

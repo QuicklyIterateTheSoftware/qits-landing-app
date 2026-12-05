@@ -215,6 +215,7 @@ describe('WorkItemPage (screenshots)', () => {
       {
         workspaces: UNBOUND.has(state) ? 'no work item has an open workspace' : BOUND,
         agents: NONE,
+        work: 'unanswered',
       },
     );
     http.expectOne(`/projects/api/projects/${opened.project.id}/work`).flush(work);

@@ -12,7 +12,7 @@
  * `openRoute(url, reads)` navigates there and answers the frame's own reads from golden masters
  * (`FrameReads`), and nothing else: a page spec answers only its page's reads. Where a page reads
  * the same thing as the frame (the project list, the project's release requests, its ACTIVE agents,
- * the open workspaces), the helper answers every request for that URL (the page's and the frame's
+ * its work, the open workspaces), the helper answers every request for that URL (the page's and the frame's
  * may be two) in the state the spec names, or leaves them all to the spec (`'unanswered'`, which
  * then answers each, `http.match`). The shell is shown in one settled state: the
  * viewport the spec sets, its menus closed. Its own states are `shell.layout.browser.spec.ts`'s.
@@ -156,9 +156,10 @@ export interface FrameReads {
    */
   readonly workspaces?: string;
   /**
-   * qits-projects' `listProjectWork` of the open project (`SelectedWork`): the agent pages read it
-   * for their items' needs (qits-2494). Default `'unanswered'`: the work section's specs answer it
-   * themselves.
+   * qits-projects' `listProjectWork` of the open project (`SelectedWork`): the shell reads it on
+   * every page of an open project for the desk icon's open issues (qits-2976), the agent pages for
+   * their items' needs (qits-2494). Default `'a project with no work'`: no badge. A spec that
+   * answers it itself (the work section's, the Desk's) passes `'unanswered'`.
    */
   readonly work?: string;
 }
@@ -206,7 +207,7 @@ const FRAME_READS: readonly FrameRead[] = [
   },
   {
     key: 'work',
-    fallback: 'unanswered',
+    fallback: 'a project with no work',
     matches: (url) => /^\/projects\/api\/projects\/[^/?]+\/work$/.test(url),
     answer: (state) => goldenMaster(state, 'listProjectWork'),
   },
