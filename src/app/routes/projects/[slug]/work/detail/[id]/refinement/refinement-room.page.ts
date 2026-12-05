@@ -24,6 +24,7 @@ import {
   qitsResource,
   type QitsDomainEvent,
 } from '@qits/angular';
+import { isProject } from '$core/events/project-ref';
 import { payloadIds } from '$core/events/refresh-on';
 import {
   isRoomChange,
@@ -404,7 +405,7 @@ export class RefinementRoomPage {
         names: ROOM_EVENTS,
         when: (event: QitsDomainEvent) =>
           ['ROOM', 'SESSION'].includes(roomChangeKind(event) ?? '') &&
-          payloadIds(event).projectId === this.projectId(),
+          isProject(payloadIds(event).projectId, this.selected.project()),
       },
     },
   );
