@@ -8,20 +8,20 @@ import {
 } from './release-request-events';
 
 describe('affectsReleaseRequests', () => {
-  const project = 'p1';
+  const project = { id: 'p1', slug: 'one' };
   const ofProject = (id: string) => JSON.stringify({ projectId: id, repoName: 'r' });
 
   it('counts an event whose payload names the project, and no other', () => {
     expect(
       affectsReleaseRequests(
-        { name: 'ReleaseRequestChanged', payload: ofProject(project) },
+        { name: 'ReleaseRequestChanged', payload: ofProject(project.id) },
         project,
         [],
       ),
     ).toBe(true);
     expect(
       affectsReleaseRequests(
-        { name: 'ReleaseRequestStateChanged', payload: ofProject(project) },
+        { name: 'ReleaseRequestStateChanged', payload: ofProject(project.id) },
         project,
         [],
       ),
@@ -29,6 +29,14 @@ describe('affectsReleaseRequests', () => {
     expect(
       affectsReleaseRequests({ name: 'BuildFailed', payload: ofProject('p2') }, project, []),
     ).toBe(false);
+    expect(
+      affectsReleaseRequests({ name: 'BuildFailed', payload: ofProject('two') }, project, []),
+    ).toBe(false);
+  });
+
+  it('counts an event naming the project by its slug (epic qits-2909, qits-3083)', () => {
+    const bySlug = { name: 'ReleaseRequestStateChanged', payload: ofProject('one') };
+    expect(affectsReleaseRequests(bySlug, project, [])).toBe(true);
   });
 
   it('counts a deployment only while one of the requests is RELEASED and waiting for it', () => {

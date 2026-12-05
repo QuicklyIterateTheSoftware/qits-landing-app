@@ -1,3 +1,4 @@
+import { projectRef } from '$core/events/project-ref';
 import { isPlatformBrowser } from '@angular/common';
 import { computed, inject, Injectable, PLATFORM_ID } from '@angular/core';
 import { qitsResource } from '@qits/angular';
@@ -47,7 +48,12 @@ export class ProjectActiveAgents {
     {
       refreshOn: {
         names: AGENT_STATUS_EVENTS,
-        when: (event) => aboutProjectAgents(payloadIds(event), this.projectId(), this.agents()),
+        when: (event) =>
+          aboutProjectAgents(
+            payloadIds(event),
+            projectRef(this.projectId(), this.selected.slug()),
+            this.agents(),
+          ),
         debounceMs: WORKSPACE_REFRESH_DEBOUNCE_MS,
       },
     },

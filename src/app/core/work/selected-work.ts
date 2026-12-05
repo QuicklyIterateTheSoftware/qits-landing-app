@@ -1,3 +1,4 @@
+import { someIsProject } from '$core/events/project-ref';
 import { isPlatformBrowser } from '@angular/common';
 import {
   computed,
@@ -147,8 +148,7 @@ export class SelectedWork {
         names: WORK_EVENTS,
         debounceMs: WORK_REFRESH_DEBOUNCE_MS,
         when: (_, ids) => {
-          const id = this.selected.project()?.id;
-          return !!id && ids.projectIds.includes(id);
+          return someIsProject(ids.projectIds, this.selected.project());
         },
         refresh: () => this.reload(),
       },

@@ -1,5 +1,6 @@
 import { NONE } from '$core/release-requests/release-request-model';
-import { payloadIds, payloadOf } from './refresh-on';
+import { namesProject, type ProjectRef } from './project-ref';
+import { payloadOf } from './refresh-on';
 
 /**
  * The pure half of an event's page (qits-2338, ported from qits-events-frontend's `event/payload.ts`
@@ -17,11 +18,11 @@ export interface EventLike {
 
 /**
  * Whether `event` is the project's: its payload names `projectId` (its `projectId`, or one of its
- * `entities[].projectId`), as the Events page's list is narrowed (`attr=projectid=…`). An event that
- * names no project, or another, is not.
+ * `entities[].projectId`) being its id or its slug (`namesProject`, qits-3083), as the Events page's
+ * list is narrowed (`attr=projectid=…`). An event that names no project, or another, is not.
  */
-export function belongsToProject(event: EventLike, projectId: string | undefined): boolean {
-  return !!projectId && payloadIds(event).projectIds.includes(projectId);
+export function belongsToProject(event: EventLike, project: ProjectRef | undefined): boolean {
+  return namesProject(event, project);
 }
 
 /**

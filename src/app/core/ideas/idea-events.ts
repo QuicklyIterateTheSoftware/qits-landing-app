@@ -1,3 +1,4 @@
+import { isProject, type ProjectRef } from '$core/events/project-ref';
 import { payloadIds, type WithPayload } from '$core/events/refresh-on';
 
 /**
@@ -14,11 +15,12 @@ export const IDEA_EVENTS = [
 ] as const;
 
 /**
- * Whether an idea event is about the project `projectId` (its payload's `projectId`): what every
- * idea read narrows its `refreshOn` by (qits-1270). No project, no event.
+ * Whether an idea event is about `project` (its payload's `projectId`, the project's id or slug:
+ * `isProject`, qits-3083): what every idea read narrows its `refreshOn` by (qits-1270). No project,
+ * no event.
  */
-export function aboutProjectIdeas(event: WithPayload, projectId: string | undefined): boolean {
-  return !!projectId && payloadIds(event).projectId === projectId;
+export function aboutProjectIdeas(event: WithPayload, project: ProjectRef | undefined): boolean {
+  return isProject(payloadIds(event).projectId, project);
 }
 
 /** An idea's derived status: no counted work names it, some does, or all of it is DONE. */

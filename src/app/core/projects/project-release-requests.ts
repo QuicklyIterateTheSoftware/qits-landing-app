@@ -1,3 +1,4 @@
+import { projectRef } from '$core/events/project-ref';
 import { isPlatformBrowser } from '@angular/common';
 import { computed, inject, Injectable, PLATFORM_ID } from '@angular/core';
 import { qitsResource } from '@qits/angular';
@@ -42,8 +43,8 @@ export class ProjectReleaseRequests {
       refreshOn: {
         names: RELEASE_REQUEST_EVENTS,
         when: (event) => {
-          const projectId = this.projectId();
-          return !!projectId && affectsReleaseRequests(event, projectId, this.pending());
+          const project = projectRef(this.projectId(), this.selected.slug());
+          return !!project && affectsReleaseRequests(event, project, this.pending());
         },
       },
     },

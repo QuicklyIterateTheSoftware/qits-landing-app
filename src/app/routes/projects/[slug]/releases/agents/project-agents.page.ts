@@ -1,3 +1,4 @@
+import { projectRef } from '$core/events/project-ref';
 import { isPlatformBrowser } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -341,7 +342,11 @@ export class ProjectAgentsPage {
 
   /** Whether an agent status event is about the project's ACTIVE agents as the page lists them. */
   private aboutTheAgents(event: QitsDomainEvent): boolean {
-    return aboutProjectAgents(payloadIds(event), this.projectId(), this.agents());
+    return aboutProjectAgents(
+      payloadIds(event),
+      projectRef(this.projectId(), this.selected.slug()),
+      this.agents(),
+    );
   }
 
   protected runtime(status: string | undefined): string {

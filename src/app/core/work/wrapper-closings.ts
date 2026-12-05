@@ -1,3 +1,4 @@
+import { projectRef, someIsProject } from '$core/events/project-ref';
 import { isPlatformBrowser } from '@angular/common';
 import { computed, type DestroyRef, inject, Injectable, PLATFORM_ID, signal } from '@angular/core';
 import { qitsResource } from '@qits/angular';
@@ -82,8 +83,8 @@ export class WrapperClosings {
       {
         names: WRAPPER_CLOSING_EVENTS,
         when: (_, ids) => {
-          const id = this.projectId();
-          return !!id && this.resource.hasValue() && ids.projectIds.includes(id);
+          const project = projectRef(this.projectId(), this.selected.slug());
+          return this.resource.hasValue() && someIsProject(ids.projectIds, project);
         },
         refresh: () => this.reload(),
       },

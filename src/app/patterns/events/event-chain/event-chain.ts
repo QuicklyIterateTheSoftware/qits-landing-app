@@ -1,3 +1,4 @@
+import { projectRef } from '$core/events/project-ref';
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { QitsEntity, QitsExit, QitsField, type ExitOutcome } from '@qits/angular';
 import { QitsBadge } from '@qits/ui-components';
@@ -191,7 +192,7 @@ export class EventChain {
   protected readonly tone = eventTone;
 
   protected linked(event: ChainEvent): boolean {
-    return !!event.id && belongsToProject(event, this.projectId());
+    return !!event.id && belongsToProject(event, projectRef(this.projectId(), this.slug()));
   }
 
   protected repositoryOf(event: ChainEvent): string {

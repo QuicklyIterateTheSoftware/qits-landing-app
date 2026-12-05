@@ -1,3 +1,4 @@
+import { isProject, projectRef } from '$core/events/project-ref';
 import { isPlatformBrowser, NgTemplateOutlet } from '@angular/common';
 import {
   afterNextRender,
@@ -1321,6 +1322,7 @@ interface EntityGroup {
       @if (agentOpen()) {
         <app-agent-dialog
           [projectId]="projectId()"
+          [slug]="slug() ?? ''"
           agent="ui-builder"
           title="UI builder agent"
           [context]="openedContextFields()"
@@ -2653,7 +2655,7 @@ export class UiBuilderPage {
   private aboutShownScreenshot(event: QitsDomainEvent): boolean {
     const repositoryId = this.repositoryId();
     return (
-      payloadField(event, 'projectId') === this.projectId() &&
+      isProject(payloadField(event, 'projectId'), projectRef(this.projectId(), this.slug())) &&
       (repositoryId === null || payloadField(event, 'repositoryId') === repositoryId) &&
       payloadField(event, 'screenshot') === this.freeze()?.file
     );
