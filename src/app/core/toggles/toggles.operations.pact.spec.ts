@@ -228,18 +228,19 @@ describe('qits-landing-app → qits-toggles-service pact: the toggles', () => {
       },
     ));
 
-  // The answer is a bare `true` or `false`, which has no body path to consume, so the pact binds
-  // the status only (`TOGGLE_ANSWER` is empty); `githost-reads.ts` reads anything else as off.
+  // The answer is a bare `true` or `false`, with no field to step into, so the pact binds the
+  // whole body with `$` (`TOGGLE_ANSWER = ['$']`); `githost-reads.ts` reads anything else as off.
   it('pick-githost: the githost reads ask githost-go-api-reads for its answer', () =>
     given(API_READS, 'getToggleBoolean', 'pick-githost', TOGGLE_ANSWER_READ.consumes).executeTest(
       async (server) => {
         const slug = param(API_READS, 'getToggleBoolean', 'slug');
         expect(slug).toBe('githost-go-api-reads');
-        const { response, error } = await at(server.url, () =>
+        const { data, response, error } = await at(server.url, () =>
           TOGGLE_ANSWER_READ.fetch({ path: { slug } }),
         );
         expect(error).toBeUndefined();
         expect(response?.status).toBe(200);
+        expect(data).toBe(false);
       },
     ));
 });
