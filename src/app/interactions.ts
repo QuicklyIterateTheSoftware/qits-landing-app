@@ -819,6 +819,11 @@ export const INTERACTIONS = {
    */
   'follow-moved-bump': 'A bump’s old address goes to the bump’s page under its repository',
   /**
+   * `bump-redirect.page.ts`: a bump the service does not know, or one naming no repository, links
+   * the project's Components. Navigates only, and names no pact.
+   */
+  'leave-moved-bump': 'A bump’s old address with no bump page links the Components',
+  /**
    * `repository-depends-on.page.ts` via `MAINTENANCE_REPOSITORY` and `MAINTENANCE_REPOSITORY_BUMPS`
    * (qits-2489, from qits-2334's repository page): a repository's Depends on page reads it by its
    * name with its pins and transitives, and its newest 20 bumps; both again after `BUMP_EVENTS`
@@ -1663,6 +1668,12 @@ export const INTERACTIONS = {
    */
   'open-repository-docs-category': 'A docs category on a repository’s page opens its Docs there',
   'follow-moved-docs-site': 'The docs reader’s old address goes to the reader under its repository',
+  /**
+   * `docs-read-redirect.page.ts`: a site no repository is named the publisher of links the
+   * project's Components. Navigates only, and names no pact.
+   */
+  'leave-moved-docs-site':
+    'The docs reader’s old address of a site with no publisher links the Components',
   'open-sidebar-repository-page': 'The repository sidebar opens one of the repository’s pages',
   /**
    * `shell.layout.ts`: “← Components” at the top of the repository sidebar goes back to the

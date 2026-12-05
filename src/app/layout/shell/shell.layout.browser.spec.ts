@@ -188,6 +188,7 @@ describe('ShellLayout (screenshots)', () => {
           { path: 'mirror/upstreams', component: TestPage },
           { path: 'orchestrator', component: TestPage },
           { path: 'idp', component: TestPage },
+          { path: 'toggles', component: TestPage },
           { path: 'idp/clients', component: TestPage },
           { path: 'idp/users', component: TestPage },
           { path: 'idp/devices', component: TestPage },
@@ -883,7 +884,7 @@ describe('ShellLayout (screenshots)', () => {
   });
 
   it('open-component-search opened: typing part of a name lists the matching repositories, Enter opens the highlighted one', async () => {
-    const { fixture, project, field, names } = await openSearch();
+    const { fixture, project, field, names, layout } = await openSearch();
     const name = names[0];
     // Part of the name, in other case: the match ignores case.
     const part = name.slice(1, 5).toUpperCase();
@@ -899,6 +900,8 @@ describe('ShellLayout (screenshots)', () => {
     await userEvent.keyboard('{ArrowDown}');
     fixture.detectChanges();
     await expect.element(list.getByRole('option').first()).toHaveAttribute('aria-selected', 'true');
+    // The matches listed below the field, the first highlighted.
+    await expect.element(layout).toMatchScreenshot('component-search', { kind: 'DATA' });
     await userEvent.keyboard('{Enter}');
     await settle();
     await fixture.whenStable();
@@ -1665,6 +1668,20 @@ describe('ShellLayout (screenshots)', () => {
     await expect.element(entry).not.toHaveAttribute('aria-current');
     expect(await follow(fixture, entry)).toBe('/idp');
     expect(reached()).toEqual(['open-sidebar-idp:open']);
+    await expect.element(entry).toHaveAttribute('aria-current', 'page');
+    expect(leave).not.toHaveBeenCalled();
+  });
+
+  it('open-sidebar-toggles open: the sidebar’s Toggles opens the Toggles section, marked current there', async () => {
+    await page.viewport(1280, 800);
+    const { fixture } = await render();
+    const entry = page
+      .getByRole('navigation', { name: 'qits' })
+      .getByRole('link', { name: 'Toggles', exact: true });
+    await expect.element(entry).toHaveAttribute('href', '/toggles');
+    await expect.element(entry).not.toHaveAttribute('aria-current');
+    expect(await follow(fixture, entry)).toBe('/toggles');
+    expect(reached()).toEqual(['open-sidebar-toggles:open']);
     await expect.element(entry).toHaveAttribute('aria-current', 'page');
     expect(leave).not.toHaveBeenCalled();
   });

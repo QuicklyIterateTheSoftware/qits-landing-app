@@ -148,6 +148,20 @@ describe('RepositoryPage (screenshots)', () => {
       .toMatchScreenshot('frontend', { kind: 'DATA' });
   });
 
+  it('shows a daemon: its daemon artifact', async () => {
+    const opened = await render('contract-daemon');
+    const view = page.elementLocator(opened.page);
+    await expect
+      .element(view.getByRole('link', { name: 'contract-daemon', exact: true }))
+      .toHaveAttribute(
+        'href',
+        `/projects/${opened.project.slug}/components/contract-daemon/artifacts/daemons/daemons/contract-daemon`,
+      );
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('daemon', { kind: 'DATA' });
+  });
+
   it('says a repository that released nothing has no artifact yet', async () => {
     const opened = await render('contract-daemon', NOTHING_RELEASED);
     const view = page.elementLocator(opened.page);

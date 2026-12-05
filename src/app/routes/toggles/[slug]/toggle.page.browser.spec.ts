@@ -1,5 +1,7 @@
 import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
+import { outcomeRecords } from '@qits/angular/testing/browser';
 import { page } from 'vitest/browser';
 import { workLink } from '$core/work/work-briefs';
 import { goldenMaster } from '../../../../testing/browser/golden-master';
@@ -50,6 +52,9 @@ describe('TogglePage (screenshots)', () => {
     http.verify();
     await page.viewport(800, 600);
   });
+
+  /** The outcomes the test reached, as their marks name them. */
+  const reached = () => outcomeRecords().map((r) => `${r.interaction}:${r.outcome}`);
 
   /** qits-idp's recorded people, or undefined while the pinned golden masters predate the door. */
   const recordedPeople = () =>
@@ -136,6 +141,49 @@ describe('TogglePage (screenshots)', () => {
       .toMatchScreenshot('saved', { kind: 'DATA' });
   });
 
+  it('edit-toggle-rules moved, removed: Down moves a rule, Remove drops it, in the draft', async () => {
+    const opened = await open();
+    const view = page.elementLocator(opened.page);
+    await view.getByRole('button', { name: 'Add user rule' }).click();
+    await view.getByRole('button', { name: 'Add time rule' }).click();
+    const rules = view.getByRole('list', { name: 'Rules' });
+    await expect.element(rules.getByRole('listitem', { name: 'Rule 1: User' })).toBeVisible();
+    await rules
+      .getByRole('listitem', { name: 'Rule 1: User' })
+      .getByRole('button', { name: 'Down' })
+      .click();
+    await opened.settled();
+    await expect.element(rules.getByRole('listitem', { name: 'Rule 1: Time' })).toBeVisible();
+    await expect.element(rules.getByRole('listitem', { name: 'Rule 2: User' })).toBeVisible();
+    await rules
+      .getByRole('listitem', { name: 'Rule 1: Time' })
+      .getByRole('button', { name: 'Remove' })
+      .click();
+    await opened.settled();
+    expect(rules.getByRole('listitem').elements()).toHaveLength(2);
+    await expect.element(rules.getByRole('listitem', { name: 'Rule 1: User' })).toBeVisible();
+    expect(reached()).toEqual([
+      'edit-toggle-rules:added',
+      'edit-toggle-rules:added',
+      'edit-toggle-rules:moved',
+      'edit-toggle-rules:removed',
+    ]);
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('draft-edited', { kind: 'DATA' });
+  });
+
+  it('back-to-toggles list: the back link opens the toggles', async () => {
+    const opened = await open();
+    await page.elementLocator(opened.page).getByRole('link', { name: '← Toggles' }).click();
+    await opened.idle();
+    // The list is its own spec's: its read is only a status here.
+    http.expectOne('/toggles/api/toggles').flush(null, { status: 503, statusText: 'Unavailable' });
+    await opened.settled();
+    expect(TestBed.inject(Router).url).toBe('/toggles');
+    expect(reached()).toEqual(['back-to-toggles:list']);
+  });
+
   it('shows the last use by a deployed pact and links the open removal ticket', async () => {
     const opened = await open(RETIRING);
     const view = page.elementLocator(opened.page);
@@ -168,6 +216,10 @@ describe('TogglePage (screenshots)', () => {
     http.expectOne(SMOKE).flush(await goldenMaster(ADMIN, 'getToggle', TOGGLES));
     await opened.settled();
     expect(view.getByRole('alert').elements()).toHaveLength(0);
+    expect(reached()).toContain('reload-toggle-rules:reloaded');
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('reloaded', { kind: 'DATA' });
   });
 
   it('says changing rules needs qits:admin or the delivery desk (403)', async () => {

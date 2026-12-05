@@ -11,6 +11,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { exit, outcomes, QitsExit, qitsResource } from '@qits/angular';
 import { parseReadPath } from '$core/docs/doc-url';
+import { movedDocsSiteOutcomes } from '$core/docs/moved-docs-site';
 import { SelectedProject } from '$core/projects/selected-project';
 import { loadState } from '$core/resources/load-state';
 import { DOCS_REPOSITORY } from '$core/ui-builder/docs.consumes';
@@ -25,7 +26,7 @@ import { Spinner } from '$ui/components/spinner/spinner';
  * docs catalog (`DOCS_CATALOG`, in the browser only), finds the site's publisher
  * (`latestRepository`), and replaces the address with the reader under it, the version and the
  * query kept (`follow-moved-docs-site`). A site no repository is named for says so, with a link to
- * the project's Components; a failed read offers Retry.
+ * the project's Components (`leave-moved-docs-site`); a failed read offers Retry.
  */
 @Component({
   selector: 'app-docs-read-redirect-page',
@@ -45,7 +46,7 @@ import { Spinner } from '$ui/components/spinner/spinner';
             No repository is named as the publisher of {{ site() }}, so it has no page here.
             <a
               class="text-accent no-underline hover:underline"
-              [qitsExit]="moving.repositories"
+              [qitsExit]="leaving.repositories"
               [exitParams]="{ slug: slug() }"
               >Components</a
             >
@@ -78,10 +79,11 @@ export class DocsReadRedirectPage {
 
   protected readonly slug = computed(() => this.selected.slug() ?? this.url()[1]?.path ?? '');
 
-  /** The reader under its repository, or the project's Components for an orphan site. */
-  protected readonly moving = outcomes('follow-moved-docs-site', {
-    reader: exit('projects/:slug/components/:repo/docs/:site'),
-    version: exit('projects/:slug/components/:repo/docs/:site/-/:version'),
+  /** The reader under its repository, the version kept. */
+  private readonly moving = movedDocsSiteOutcomes();
+
+  /** The project's Components, linked for an orphan site. */
+  protected readonly leaving = outcomes('leave-moved-docs-site', {
     repositories: exit('projects/:slug/components'),
   });
 

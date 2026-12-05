@@ -561,6 +561,23 @@ describe('ReleaseRequestPage (screenshots)', () => {
     await expect.element(view.getByRole('link', { name: 'CI running' })).toBeVisible();
   });
 
+  it('open-release-repository-ci all: the Builds tab links all runs of the repository in CI', async () => {
+    const { request } = await goldenMaster(
+      'a release request awaiting approval',
+      'getReleaseRequest',
+    );
+    const { opened, view } = await shown('a release request awaiting approval', 'runs', 1140, true);
+    const all = view.getByRole('link', { name: `All runs of ${request.repoName} in CI` });
+    await expect.element(all).toBeVisible();
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('runs', { kind: 'DATA' });
+    await all.click();
+    await leftFor(opened);
+    expect(fired()).toEqual(['open-release-repository-ci:all']);
+    expect(url()).toBe(`/projects/${opened.project.slug}/releases/ci/${request.repoName}`);
+  });
+
   it('shows a released request with its version and what it published', async () => {
     const { opened, view } = await shown('a released release request');
     await expect.element(view).toMatchTextContent('2026.101.100500');
@@ -569,6 +586,27 @@ describe('ReleaseRequestPage (screenshots)', () => {
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('released', { kind: 'DATA' });
   });
+
+  for (const [type, store] of [
+    ['maven', 'maven/maven-packages'],
+    ['npm', 'npm/packages'],
+  ] as const) {
+    it(`open-release-artifact ${type}: a published ${type} package opens its page below the repository`, async () => {
+      const { request } = await goldenMaster('a released release request', 'getReleaseRequest');
+      const { artifacts } = await goldenMaster(
+        'a released release request',
+        'getReleaseRequestArtifacts',
+      );
+      const artifact = artifacts.find((a: { type: string }) => a.type === type);
+      const { opened, view } = await shown('a released release request');
+      await view.getByRole('link', { name: artifact.name, exact: true }).click();
+      await leftFor(opened);
+      expect(fired()).toEqual([`open-release-artifact:${type}`]);
+      expect(url()).toMatch(
+        `/projects/${opened.project.slug}/components/${request.repoName}/artifacts/${store}/`,
+      );
+    });
+  }
 
   it('open-release-deployment-request request: “the deployment” opens its deployment request', async () => {
     const recorded = await goldenMaster('a released release request', 'getReleaseRequest');

@@ -24,8 +24,8 @@ import { Spinner } from '$ui/components/spinner/spinner';
  * service webui's `DependenciesRedirect` still hand off here, so it stays an entry point. It reads
  * the bump (`MAINTENANCE_BUMP`, in the browser only), and replaces the address with the bump's
  * page under its `repository` (`follow-moved-bump`). A bump the service does not know (404), or
- * one naming no repository, says so, with a link to the project's Components; any other failed
- * read offers Retry.
+ * one naming no repository, says so, with a link to the project's Components (`leave-moved-bump`);
+ * any other failed read offers Retry.
  */
 @Component({
   selector: 'app-bump-redirect-page',
@@ -45,7 +45,7 @@ import { Spinner } from '$ui/components/spinner/spinner';
             No bump {{ bumpId() }}, so it has no page here.
             <a
               class="text-accent no-underline hover:underline"
-              [qitsExit]="moving.components"
+              [qitsExit]="leaving.components"
               [exitParams]="{ slug: slug() }"
               >Components</a
             >
@@ -74,9 +74,15 @@ export class BumpRedirectPage {
 
   protected readonly slug = computed(() => this.selected.slug() ?? this.params().get('slug') ?? '');
 
-  /** The bump under its repository, or the project's Components for a bump with no page. */
-  protected readonly moving = outcomes('follow-moved-bump', {
-    bump: exit('projects/:slug/components/:repo/bumps/:bumpId'),
+  /** The bump under its repository, once read (no trigger: the read decides). */
+  private readonly moving = outcomes(
+    'follow-moved-bump',
+    { bump: exit('projects/:slug/components/:repo/bumps/:bumpId') },
+    { triggered: false },
+  );
+
+  /** The project's Components, linked for a bump with no page. */
+  protected readonly leaving = outcomes('leave-moved-bump', {
     components: exit('projects/:slug/components'),
   });
 

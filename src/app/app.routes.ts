@@ -264,13 +264,15 @@ export function replacedBy(path: string): RedirectFunction {
 /**
  * Redirects from an old section's addresses to its new ones, one per page below it (`''` is the
  * section itself): `redirects('a', 'b', ['', ':id'])` sends `a` to `b` and `a/<id>` to `b/<id>`,
- * keeping the query (`movedTo`).
+ * keeping the query (`movedTo`). Each is an entry point: no link of this app leads to an old
+ * address, only bookmarks and links from outside do.
  */
 function redirects(from: string, to: string, pages: readonly string[]): Routes {
   const join = (base: string, page: string) => (page ? `${base}/${page}` : base);
   return pages.map((page) => ({
     path: join(from, page),
     pathMatch: 'full',
+    data: { qitsEntry: true },
     redirectTo: movedTo(join(to, page)),
   }));
 }
@@ -524,6 +526,7 @@ export const routes: Routes = [
       {
         path: 'projects/:slug/workspaces',
         pathMatch: 'full',
+        data: { qitsEntry: true },
         redirectTo: movedTo('projects/:slug/releases/agents'),
       },
       {
@@ -673,6 +676,8 @@ export const routes: Routes = [
       },
       {
         path: 'projects/:slug/components/:repo/docs/**',
+        // A site split over segments: only its full URL, from outside, leads here.
+        data: { qitsEntry: true },
         loadComponent: () =>
           import('./routes/projects/[slug]/components/[repo]/docs/[site]/docs-reader.page').then(
             (m) => m.DocsReaderPage,
@@ -818,7 +823,7 @@ export const routes: Routes = [
                 (m) => m.ObservabilityMetricsPage,
               ),
           },
-          { path: 'slow-spans', redirectTo: slowSpansToTraces },
+          { path: 'slow-spans', data: { qitsEntry: true }, redirectTo: slowSpansToTraces },
           {
             path: 'traces',
             loadComponent: () =>
@@ -843,14 +848,17 @@ export const routes: Routes = [
       {
         path: 'projects/:slug/docs',
         pathMatch: 'full',
+        data: { qitsEntry: true },
         redirectTo: movedTo('projects/:slug/components'),
       },
       {
         path: 'projects/:slug/docs/repositories/:repo',
+        data: { qitsEntry: true },
         redirectTo: movedTo('projects/:slug/components/:repo/docs'),
       },
       {
         path: 'projects/:slug/docs/read/:site',
+        data: { qitsEntry: true },
         loadComponent: () =>
           import('./routes/projects/[slug]/docs/read/[site]/docs-read-redirect.page').then(
             (m) => m.DocsReadRedirectPage,
@@ -858,6 +866,7 @@ export const routes: Routes = [
       },
       {
         path: 'projects/:slug/docs/read/:site/-/:version',
+        data: { qitsEntry: true },
         // eslint-disable-next-line qits/route-matches-directory -- the version is read off the URL by the redirect page
         loadComponent: () =>
           import('./routes/projects/[slug]/docs/read/[site]/docs-read-redirect.page').then(

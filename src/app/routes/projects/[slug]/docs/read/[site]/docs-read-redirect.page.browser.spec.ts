@@ -85,6 +85,6 @@ describe('DocsReadRedirectPage (screenshots)', () => {
     await view.getByRole('link', { name: 'Components' }).click();
     await leftFor(opened);
     expect(TestBed.inject(Router).url).toBe(`/projects/${opened.project.slug}/components`);
-    expect(reached()).toEqual(['follow-moved-docs-site:repositories']);
+    expect(reached()).toEqual(['leave-moved-docs-site:repositories']);
   });
 });

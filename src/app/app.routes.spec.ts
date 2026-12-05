@@ -627,8 +627,10 @@ describe('entry points (qits-2049)', () => {
     });
   }
 
-  it('marks the front door, the old agent address, the docs reader’s split form, the old Maintenance addresses, the System pages, the OCI upstreams, the cache roots, a cache root’s page and the orchestrator’s process, beside the library’s own', () => {
+  it('marks the front door, the old agent address, the old section addresses, the docs reader’s split forms, the old Maintenance addresses, the System pages, the OCI upstreams, the cache roots, a cache root’s page and the orchestrator’s process, beside the library’s own', () => {
     // `qitsAuthCallbackRoute` is the library's to mark (its `auth/callback`), not this app's. The
+    // old addresses of moved sections (Releases, Components, the Docs reader, Observability's slow
+    // spans) are reached only from bookmarks and outside links.
     // reader's `read/**` is where the docs app's redirect lands (qits-2337); the old Maintenance
     // addresses where qits-maintenance-frontend's `DependenciesRedirect` does (qits-2489); the swarm services,
     // nodes, configs and secrets, one service's page, one node's page, its Containers, Images,
@@ -642,6 +644,34 @@ describe('entry points (qits-2049)', () => {
     expect(entries(routes).filter((path) => path !== qitsAuthCallbackRoute.path)).toEqual([
       '',
       'projects/:slug/work/detail/:id/agent/:tab',
+      'projects/:slug/release-requests',
+      'projects/:slug/release-requests/:requestId',
+      'projects/:slug/agents',
+      'projects/:slug/agents/:agentId',
+      'projects/:slug/agents/:agentId/:tab',
+      'projects/:slug/ci',
+      'projects/:slug/ci/runs/:runId',
+      'projects/:slug/ci/:repo',
+      'projects/:slug/workspaces',
+      'projects/:slug/components/:repo/docs/**',
+      'projects/:slug/repositories',
+      'projects/:slug/repositories/:repo',
+      'projects/:slug/repositories/:repo/artifacts',
+      'projects/:slug/repositories/:repo/docs',
+      'projects/:slug/repositories/:repo/docs/:site',
+      'projects/:slug/repositories/:repo/docs/:site/-/:version',
+      'projects/:slug/repositories/:repo/release-requests',
+      'projects/:slug/repositories/:repo/release-requests/:requestId',
+      'projects/:slug/repositories/:repo/ui-builder',
+      'projects/:slug/repositories/:repo/contracts',
+      'projects/:slug/repositories/:repo/contracts/:state',
+      'projects/:slug/repositories/:repo/entities',
+      'projects/:slug/repositories/:repo/entities/:entity',
+      'projects/:slug/observability/slow-spans',
+      'projects/:slug/docs',
+      'projects/:slug/docs/repositories/:repo',
+      'projects/:slug/docs/read/:site',
+      'projects/:slug/docs/read/:site/-/:version',
       'projects/:slug/docs/read/**',
       'projects/:slug/maintenance',
       'projects/:slug/maintenance/dependencies',

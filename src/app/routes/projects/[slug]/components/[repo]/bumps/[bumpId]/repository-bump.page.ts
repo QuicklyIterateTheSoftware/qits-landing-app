@@ -489,9 +489,11 @@ export class RepositoryBumpPage {
   });
 
   /** The bump under its own repository, when the address names another (qits-2489). */
-  private readonly moving = outcomes('follow-bump-repository', {
-    bump: exit('projects/:slug/components/:repo/bumps/:bumpId'),
-  });
+  private readonly moving = outcomes(
+    'follow-bump-repository',
+    { bump: exit('projects/:slug/components/:repo/bumps/:bumpId') },
+    { triggered: false },
+  );
 
   private readonly params = toSignal(this.route.paramMap, {
     initialValue: this.route.snapshot.paramMap,

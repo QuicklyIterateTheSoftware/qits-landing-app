@@ -1,5 +1,7 @@
 import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
+import { outcomeRecords } from '@qits/angular/testing/browser';
 import { page } from 'vitest/browser';
 import { workLink } from '$core/work/work-briefs';
 import { goldenMaster } from '../../../testing/browser/golden-master';
@@ -88,6 +90,25 @@ describe('TogglesPage (screenshots)', () => {
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('removal-ticket', { kind: 'DATA' });
+  });
+
+  it('open-toggle toggle: a toggle’s name opens its rules', async () => {
+    const opened = await open();
+    await answer(opened);
+    await page
+      .elementLocator(opened.page)
+      .getByRole('table', { name: 'Toggles' })
+      .getByRole('link', { name: 'toggles-smoke' })
+      .click();
+    await opened.idle();
+    // The toggle's page is its own spec's: its reads are only statuses here.
+    for (const request of http.match(() => true).filter((r) => !r.cancelled))
+      request.flush(null, { status: 503, statusText: 'Unavailable' });
+    await opened.settled();
+    expect(TestBed.inject(Router).url).toBe('/toggles/toggles-smoke');
+    expect(outcomeRecords().map((r) => `${r.interaction}:${r.outcome}`)).toEqual([
+      'open-toggle:toggle',
+    ]);
   });
 
   it('marks the page as loading, then says the toggles cannot be read, with Retry', async () => {

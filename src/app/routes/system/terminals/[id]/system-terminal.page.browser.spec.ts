@@ -308,6 +308,9 @@ describe('SystemTerminalPage (screenshots)', () => {
       .toHaveTextContent('The terminal could not be ended right now.');
     expect(TestBed.inject(Router).url).toBe(`/system/terminals/${ID}?node=${NODE}`);
     await expect.element(view.getByRole('button', { name: 'Terminate' })).toBeEnabled();
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('terminate-refused', { kind: 'ERROR' });
   });
 
   it('leave-system-terminal containers: the back link opens the containers of ?node=', async () => {
@@ -320,6 +323,13 @@ describe('SystemTerminalPage (screenshots)', () => {
 
   it('leave-system-terminal nodes: without ?node= the back link opens the nodes', async () => {
     const { opened, view } = await render(`/system/terminals/${ID}`);
+    sockets[0].open();
+    await opened.settled();
+    await expect.element(linkLine(opened)).toMatchTextContent('Attached.');
+    // Without ?node= the back link and Terminate lead to the nodes.
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('attached-no-node', { kind: 'DATA' });
     await view.getByRole('link', { name: 'Back to the nodes' }).click();
     await leftFor(opened);
     expect(reached()).toEqual(['leave-system-terminal:nodes']);

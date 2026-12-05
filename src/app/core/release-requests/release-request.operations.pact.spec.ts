@@ -547,10 +547,7 @@ describe('qits-landing-app → qits-projects-service pact: one release request',
       },
     ));
 
-  // Skipped: qits-projects recorded these two calls with a `{}` body, but neither operation takes a
-  // body and the client sends none, so the mock server refuses the call. Unskip once the provider
-  // records them without a body.
-  it.skip('rerun-release-phase: a failed test run runs again', () =>
+  it('rerun-release-phase: a failed test run runs again', () =>
     given('rerun-release-phase', STATES.rejected, RERUN_PHASE).executeTest(async (server) => {
       const { repoId, requestId, path } = recorded(STATES.rejected, 'rerunReleasePipelinePhase');
       const phase = /\/pipeline\/([^/]+)\/rerun$/.exec(path)![1];
@@ -560,7 +557,7 @@ describe('qits-landing-app → qits-projects-service pact: one release request',
       expect(data?.request?.id).toBe(requestId);
     }));
 
-  it.skip('rerun-release-automation: a failed automation runs again', () =>
+  it('rerun-release-automation: a failed automation runs again', () =>
     given('rerun-release-automation', STATES.failedAutomation, RERUN_AUTOMATION).executeTest(
       async (server) => {
         const { repoId, requestId, path } = recorded(

@@ -200,6 +200,10 @@ describe('OrchestratorProcessPage (screenshots)', () => {
     expect(
       view.getByRole('region', { name: /Plan the registry collection/ }).elements(),
     ).toHaveLength(0);
+    await fitWholePage(opened);
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('step-closed', { kind: 'DATA' });
   });
 
   it('opens the run and the step a deep link names', async () => {
@@ -220,6 +224,10 @@ describe('OrchestratorProcessPage (screenshots)', () => {
     expect(reached()).toEqual(['open-orchestrator-run:opened']);
     // The run shown already: nothing to read again.
     http.expectNone(RUN());
+    await fitWholePage(opened);
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('run-opened', { kind: 'DATA' });
   });
 
   it('shows a running run, reads it again only on Refresh, and keeps it through a failed read', async () => {
@@ -349,6 +357,10 @@ describe('OrchestratorProcessPage (screenshots)', () => {
     expect(reached()).toEqual(['start-orchestrator-dry-run:started']);
     read(RUNS).flush(await goldenMaster(FINISHED, 'listProcessRuns', ORCHESTRATOR));
     await opened.settled();
+    await fitWholePage(opened);
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('dry-run-started', { kind: 'DATA' });
   });
 
   it('start-orchestrator-dry-run refused: a run already active is said in the service’s words', async () => {
@@ -368,6 +380,10 @@ describe('OrchestratorProcessPage (screenshots)', () => {
       .toMatchTextContent(`Not started: a gc run is already active: ${RUN_ID}.`);
     read(RUNS).flush(await goldenMaster(RUNNING, 'listProcessRuns', ORCHESTRATOR));
     await opened.settled();
+    await fitWholePage(opened);
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('dry-run-refused', { kind: 'ERROR' });
   });
 
   it('ask-orchestrator-run asked, withdrawn: Run now asks first, Not now takes it back', async () => {
@@ -378,11 +394,20 @@ describe('OrchestratorProcessPage (screenshots)', () => {
       .element(page.elementLocator(opened.page.querySelector('[data-confirm]')!))
       .toMatchTextContent('Run garbage collection now? This is the real run, not a dry run.');
     http.expectNone(RUNS);
+    // The question, with its Confirm and Not now.
+    await fitWholePage(opened);
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('asked', { kind: 'DATA' });
     await view.getByRole('button', { name: 'Not now' }).click();
     await opened.settled();
     expect(reached()).toEqual(['ask-orchestrator-run:asked', 'ask-orchestrator-run:withdrawn']);
     expect(opened.page.querySelector('[data-confirm]')).toBeNull();
     http.expectNone(RUNS);
+    await fitWholePage(opened);
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('withdrawn', { kind: 'DATA' });
   });
 
   it('start-orchestrator-run started: the confirmed Run now starts a real run and shows it', async () => {
@@ -403,6 +428,10 @@ describe('OrchestratorProcessPage (screenshots)', () => {
     expect(url()).toBe(`${PATH}?run=${RUN_ID}`);
     read(RUNS).flush(await goldenMaster(FINISHED, 'listProcessRuns', ORCHESTRATOR));
     await opened.settled();
+    await fitWholePage(opened);
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('started', { kind: 'DATA' });
   });
 
   it('start-orchestrator-run refused: Run now while a run is active is refused, and said', async () => {

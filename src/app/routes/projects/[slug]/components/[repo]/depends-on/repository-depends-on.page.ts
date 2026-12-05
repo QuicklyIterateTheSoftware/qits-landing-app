@@ -337,8 +337,9 @@ function refused(read: { status(): string; error(): unknown }): boolean {
                                 @let ref = requestOf(bump.releaseRequestId);
                                 @switch (ref.kind) {
                                   @case ('request') {
+                                    <!-- A block, so the wrapped id is one box (a trigger is checked at its centre). -->
                                     <a
-                                      class="font-mono text-xs break-all text-accent no-underline hover:underline"
+                                      class="inline-block font-mono text-xs break-all text-accent no-underline hover:underline"
                                       [qitsExit]="requesting.request"
                                       [exitParams]="{ slug: slug(), requestId: requestId(ref) }"
                                       >{{ requestId(ref) }}</a

@@ -689,6 +689,8 @@ describe('SystemTargetsPage (screenshots)', () => {
     if (!(await recorded(QUARANTINED, 'listTargets'))) context.skip();
     const { opened, card } = await render(QUARANTINED);
     await expect.element(card.getByText('Quarantined', { exact: true })).toBeVisible();
+    // The quarantined card, its Greenlight shown.
+    await shot(opened).toMatchScreenshot('quarantined', { kind: 'DATA' });
     await card.getByRole('button', { name: 'Greenlight' }).click();
     await opened.idle();
     one('POST', `${TARGET}/greenlight`).flush(

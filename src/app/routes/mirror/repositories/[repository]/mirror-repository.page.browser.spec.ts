@@ -241,6 +241,19 @@ describe('MirrorRepositoryPage (screenshots)', () => {
     },
   ] as const;
 
+  it('lists an embedding artifact of each kind, each name a link to its page', async () => {
+    const { opened, view } = await render('npmjs', NPM, RELEASED, EXTERNAL_MATCHING);
+    const embedding = view.getByRole('table', { name: 'Releases that embed it' });
+    for (const artifact of EMBEDDING) {
+      await expect
+        .element(embedding.getByRole('link', { name: artifact.name, exact: true }))
+        .toBeVisible();
+    }
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('releases-each-kind', { kind: 'DATA' });
+  });
+
   for (const artifact of EMBEDDING) {
     it(`open-mirror-package-release ${artifact.outcome}: an embedding artifact opens its page`, async () => {
       const { opened, view } = await render('npmjs', NPM, RELEASED, EXTERNAL_MATCHING);
