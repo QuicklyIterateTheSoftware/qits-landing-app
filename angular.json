@@ -101,7 +101,8 @@
         "test": {
           "builder": "@angular/build:unit-test",
           "options": {
-            "exclude": ["src/**/*.browser.spec.ts"]
+            "exclude": ["src/**/*.browser.spec.ts"],
+            "runnerConfig": "vitest-jsdom.config.mts"
           }
         },
         "test-browser": {

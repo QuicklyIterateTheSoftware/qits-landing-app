@@ -41,7 +41,7 @@ Three things make that true and each is easy to undo:
 ```
 npm ci
 npm run lint          # prettier --check .
-npm test              # vitest, jsdom target
+npm test              # vitest, jsdom target (vitest-jsdom.config.mts: at most 4 workers)
 npm run build
 npm run serve:ssr     # node dist/qits-landing-app/server/server.mjs, on :8080
 ```
