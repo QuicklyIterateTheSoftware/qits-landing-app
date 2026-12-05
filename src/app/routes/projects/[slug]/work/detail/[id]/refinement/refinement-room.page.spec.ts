@@ -149,6 +149,28 @@ describe('RefinementRoomPage', () => {
     await turn();
   });
 
+  it('reads its peers again for a room of its project, named by UUID or by slug (qits-3083)', async () => {
+    await opened(goldenMaster(ROOM, 'getWorkRefinement'));
+    await roomReads();
+    const peers = `/projects/api/projects/${project().id}/refinements`;
+    const other = { qualifiedId: 'contract-00000009-1', workId: 'other' };
+    // Another project's room, by UUID or by slug: the peers are not read again.
+    events.emit('ROOM', 2, { ...other, projectId: '00000000-0000-4000-8000-0000000000ff' });
+    events.emit('SESSION', 2, { ...other, projectId: 'another-project' });
+    await pastDebounce();
+    http.expectNone(peers);
+    // A peer of this project, named by its UUID (publishers before qits-2909's phase B).
+    events.emit('ROOM', 2, { ...other, projectId: project().id });
+    await pastDebounce();
+    http.expectOne(peers).flush(goldenMaster(ROOM, 'listProjectRefinements'));
+    await turn();
+    // The same, named by its slug (qits-2909's phase B on).
+    events.emit('SESSION', 2, { ...other, projectId: project().slug });
+    await pastDebounce();
+    http.expectOne(peers).flush(goldenMaster(ROOM, 'listProjectRefinements'));
+    await turn();
+  });
+
   it('shows the item’s room: its tabs, the item and its peers', async () => {
     const { element, harness } = await opened(goldenMaster(ROOM, 'getWorkRefinement'));
     await roomReads();
