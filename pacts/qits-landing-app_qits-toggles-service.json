@@ -1176,19 +1176,6 @@
           "content": [
             {
               "declaredDefault": false,
-              "description": "Stage 3 of the githost move (qits-3133): workspaces, agents and the desk clone and fetch from the Go githost. Removed by qits-3168.",
-              "lastUsedAt": null,
-              "removalTicket": null,
-              "rules": [
-                {
-                  "kind": "STATIC",
-                  "value": false
-                }
-              ],
-              "slug": "githost-go-agent-reads"
-            },
-            {
-              "declaredDefault": false,
               "description": "Smoke toggle of qits-toggles itself: proves evaluation and, since no pact uses it, retirement live.",
               "lastUsedAt": "2026-01-01T00:00:00Z",
               "removalTicket": "qits-1",
@@ -1215,136 +1202,76 @@
               "combine": "AND",
               "matchers": [
                 {
-                  "match": "arrayContains",
-                  "variants": [
-                    {
-                      "index": 0,
-                      "rules": {
-                        "$.declaredDefault": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.description": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.rules": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type",
-                              "max": 1,
-                              "min": 1
-                            }
-                          ]
-                        },
-                        "$.rules[*].kind": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.rules[*].value": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.slug": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        }
-                      }
-                    },
-                    {
-                      "index": 1,
-                      "rules": {
-                        "$.declaredDefault": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.description": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.lastUsedAt": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
-                            }
-                          ]
-                        },
-                        "$.removalTicket": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.rules": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type",
-                              "max": 1,
-                              "min": 1
-                            }
-                          ]
-                        },
-                        "$.rules[*].kind": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.rules[*].value": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.slug": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        }
-                      }
-                    }
-                  ]
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$[*].declaredDefault": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].description": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].lastUsedAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            },
+            "$[*].removalTicket": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].rules": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$[*].rules[*].kind": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].rules[*].value": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].slug": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
                 }
               ]
             }
@@ -1425,7 +1352,7 @@
           "content": [
             {
               "declaredDefault": false,
-              "description": "Stage 3 of the githost move (qits-3133): workspaces, agents and the desk clone and fetch from the Go githost. Removed by qits-3168.",
+              "description": "Smoke toggle of qits-toggles itself: proves evaluation and, since no pact uses it, retirement live.",
               "lastUsedAt": null,
               "removalTicket": null,
               "rules": [
@@ -1434,59 +1361,7 @@
                   "value": false
                 }
               ],
-              "slug": "githost-go-agent-reads"
-            },
-            {
-              "declaredDefault": false,
-              "description": "Stage 3 of the githost move (qits-3133): workspaces, agents and the desk clone and fetch from the Go githost. Removed by qits-3168.",
-              "lastUsedAt": null,
-              "removalTicket": null,
-              "rules": [
-                {
-                  "kind": "STATIC",
-                  "value": false
-                }
-              ],
-              "slug": "githost-go-agent-reads"
-            },
-            {
-              "declaredDefault": false,
-              "description": "Stage 3 of the githost move (qits-3133): workspaces, agents and the desk clone and fetch from the Go githost. Removed by qits-3168.",
-              "lastUsedAt": null,
-              "removalTicket": null,
-              "rules": [
-                {
-                  "kind": "STATIC",
-                  "value": false
-                }
-              ],
-              "slug": "githost-go-agent-reads"
-            },
-            {
-              "declaredDefault": false,
-              "description": "Stage 3 of the githost move (qits-3133): workspaces, agents and the desk clone and fetch from the Go githost. Removed by qits-3168.",
-              "lastUsedAt": null,
-              "removalTicket": null,
-              "rules": [
-                {
-                  "kind": "STATIC",
-                  "value": false
-                }
-              ],
-              "slug": "githost-go-agent-reads"
-            },
-            {
-              "declaredDefault": false,
-              "description": "Stage 3 of the githost move (qits-3133): workspaces, agents and the desk clone and fetch from the Go githost. Removed by qits-3168.",
-              "lastUsedAt": null,
-              "removalTicket": null,
-              "rules": [
-                {
-                  "kind": "STATIC",
-                  "value": false
-                }
-              ],
-              "slug": "githost-go-agent-reads"
+              "slug": "toggles-smoke"
             }
           ],
           "contentType": "application/json",
@@ -1504,8 +1379,8 @@
               "matchers": [
                 {
                   "match": "type",
-                  "max": 5,
-                  "min": 5
+                  "max": 1,
+                  "min": 1
                 }
               ]
             },
@@ -1514,36 +1389,12 @@
               "matchers": [
                 {
                   "match": "type"
-                },
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
                 }
               ]
             },
             "$[*].description": {
               "combine": "AND",
               "matchers": [
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                },
                 {
                   "match": "type"
                 }
@@ -1556,44 +1407,12 @@
                   "match": "type",
                   "max": 1,
                   "min": 1
-                },
-                {
-                  "match": "type",
-                  "max": 1,
-                  "min": 1
-                },
-                {
-                  "match": "type",
-                  "max": 1,
-                  "min": 1
-                },
-                {
-                  "match": "type",
-                  "max": 1,
-                  "min": 1
-                },
-                {
-                  "match": "type",
-                  "max": 1,
-                  "min": 1
                 }
               ]
             },
             "$[*].rules[*].kind": {
               "combine": "AND",
               "matchers": [
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                },
                 {
                   "match": "type"
                 }
@@ -1604,36 +1423,12 @@
               "matchers": [
                 {
                   "match": "type"
-                },
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
                 }
               ]
             },
             "$[*].slug": {
               "combine": "AND",
               "matchers": [
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                },
                 {
                   "match": "type"
                 }
