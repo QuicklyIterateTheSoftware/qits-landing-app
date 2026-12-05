@@ -313,6 +313,12 @@
       "route": "projects/:slug/components/:repo/adoption/:version"
     },
     {
+      "provider": "qits-projects-service",
+      "state": "a project with no work",
+      "operationId": "listProjectWork",
+      "route": "projects/:slug/components/:repo/adoption/:version"
+    },
+    {
       "provider": "qits-workspaces-service",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -342,6 +348,12 @@
       "provider": "qits-projects-service",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
+      "route": "projects/:slug/components/:repo/artifacts/:store/daemons/:daemon"
+    },
+    {
+      "provider": "qits-projects-service",
+      "state": "a project with no work",
+      "operationId": "listProjectWork",
       "route": "projects/:slug/components/:repo/artifacts/:store/daemons/:daemon"
     },
     {
@@ -380,6 +392,12 @@
       "provider": "qits-projects-service",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
+      "route": "projects/:slug/components/:repo/artifacts/:store/docs/:site"
+    },
+    {
+      "provider": "qits-projects-service",
+      "state": "a project with no work",
+      "operationId": "listProjectWork",
       "route": "projects/:slug/components/:repo/artifacts/:store/docs/:site"
     },
     {
@@ -475,6 +493,12 @@
       "route": "projects/:slug/components/:repo/artifacts/:store/images/:image"
     },
     {
+      "provider": "qits-projects-service",
+      "state": "a project with no work",
+      "operationId": "listProjectWork",
+      "route": "projects/:slug/components/:repo/artifacts/:store/images/:image"
+    },
+    {
       "provider": "qits-workspaces-service",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -528,6 +552,12 @@
       "provider": "qits-projects-service",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
+      "route": "projects/:slug/components/:repo/artifacts/:store/maven-packages/:coordinate"
+    },
+    {
+      "provider": "qits-projects-service",
+      "state": "a project with no work",
+      "operationId": "listProjectWork",
       "route": "projects/:slug/components/:repo/artifacts/:store/maven-packages/:coordinate"
     },
     {
@@ -587,6 +617,12 @@
       "route": "projects/:slug/components/:repo/artifacts/:store/packages/:package"
     },
     {
+      "provider": "qits-projects-service",
+      "state": "a project with no work",
+      "operationId": "listProjectWork",
+      "route": "projects/:slug/components/:repo/artifacts/:store/packages/:package"
+    },
+    {
       "provider": "qits-workspaces-service",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -616,6 +652,12 @@
       "provider": "qits-projects-service",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
+      "route": "projects/:slug/components/:repo/artifacts"
+    },
+    {
+      "provider": "qits-projects-service",
+      "state": "a project with no work",
+      "operationId": "listProjectWork",
       "route": "projects/:slug/components/:repo/artifacts"
     },
     {
@@ -654,6 +696,12 @@
       "provider": "qits-projects-service",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
+      "route": "projects/:slug/components/:repo/bumps/:bumpId"
+    },
+    {
+      "provider": "qits-projects-service",
+      "state": "a project with no work",
+      "operationId": "listProjectWork",
       "route": "projects/:slug/components/:repo/bumps/:bumpId"
     },
     {
@@ -707,6 +755,12 @@
       "route": "projects/:slug/components/:repo/code"
     },
     {
+      "provider": "qits-projects-service",
+      "state": "a project with no work",
+      "operationId": "listProjectWork",
+      "route": "projects/:slug/components/:repo/code"
+    },
+    {
       "provider": "qits-workspaces-service",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -730,6 +784,12 @@
       "provider": "qits-projects-service",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
+      "route": "projects/:slug/components/:repo/commits/:sha"
+    },
+    {
+      "provider": "qits-projects-service",
+      "state": "a project with no work",
+      "operationId": "listProjectWork",
       "route": "projects/:slug/components/:repo/commits/:sha"
     },
     {
@@ -774,6 +834,12 @@
       "provider": "qits-projects-service",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
+      "route": "projects/:slug/components/:repo/commits"
+    },
+    {
+      "provider": "qits-projects-service",
+      "state": "a project with no work",
+      "operationId": "listProjectWork",
       "route": "projects/:slug/components/:repo/commits"
     },
     {
@@ -839,6 +905,12 @@
       "route": "projects/:slug/components/:repo/contracts/:state"
     },
     {
+      "provider": "qits-projects-service",
+      "state": "a project with no work",
+      "operationId": "listProjectWork",
+      "route": "projects/:slug/components/:repo/contracts/:state"
+    },
+    {
       "provider": "qits-workspaces-service",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -892,6 +964,12 @@
       "provider": "qits-projects-service",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
+      "route": "projects/:slug/components/:repo/contracts"
+    },
+    {
+      "provider": "qits-projects-service",
+      "state": "a project with no work",
+      "operationId": "listProjectWork",
       "route": "projects/:slug/components/:repo/contracts"
     },
     {
@@ -958,6 +1036,12 @@
     },
     {
       "provider": "qits-projects-service",
+      "state": "a project with no work",
+      "operationId": "listProjectWork",
+      "route": "projects/:slug/components/:repo/dependents"
+    },
+    {
+      "provider": "qits-projects-service",
       "state": "a repository with a release not merged to main",
       "operationId": "listRepositoryReleaseRequests",
       "route": "projects/:slug/components/:repo/dependents"
@@ -1010,6 +1094,12 @@
       "provider": "qits-projects-service",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
+      "route": "projects/:slug/components/:repo/depends-on"
+    },
+    {
+      "provider": "qits-projects-service",
+      "state": "a project with no work",
+      "operationId": "listProjectWork",
       "route": "projects/:slug/components/:repo/depends-on"
     },
     {
@@ -1136,6 +1226,18 @@
     },
     {
       "provider": "qits-projects-service",
+      "state": "a project with no work",
+      "operationId": "listProjectWork",
+      "route": "projects/:slug/components/:repo/docs/:site"
+    },
+    {
+      "provider": "qits-projects-service",
+      "state": "a project with no work",
+      "operationId": "listProjectWork",
+      "route": "projects/:slug/components/:repo/docs/:site/-/:version"
+    },
+    {
+      "provider": "qits-projects-service",
       "state": "two projects exist",
       "operationId": "listProjectRepositories",
       "route": "projects/:slug/components/:repo/docs/:site"
@@ -1170,6 +1272,12 @@
       "provider": "qits-projects-service",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
+      "route": "projects/:slug/components/:repo/docs"
+    },
+    {
+      "provider": "qits-projects-service",
+      "state": "a project with no work",
+      "operationId": "listProjectWork",
       "route": "projects/:slug/components/:repo/docs"
     },
     {
@@ -1241,6 +1349,12 @@
       "route": "projects/:slug/components/:repo/entities/:entity"
     },
     {
+      "provider": "qits-projects-service",
+      "state": "a project with no work",
+      "operationId": "listProjectWork",
+      "route": "projects/:slug/components/:repo/entities/:entity"
+    },
+    {
       "provider": "qits-workspaces-service",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -1282,6 +1396,12 @@
       "provider": "qits-projects-service",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
+      "route": "projects/:slug/components/:repo/entities"
+    },
+    {
+      "provider": "qits-projects-service",
+      "state": "a project with no work",
+      "operationId": "listProjectWork",
       "route": "projects/:slug/components/:repo/entities"
     },
     {
@@ -1330,6 +1450,12 @@
     },
     {
       "provider": "qits-projects-service",
+      "state": "a project with no work",
+      "operationId": "listProjectWork",
+      "route": "projects/:slug/components/:repo/release-requests/:requestId"
+    },
+    {
+      "provider": "qits-projects-service",
       "state": "a repository with a tagged release whose request went obsolete mid-publish",
       "operationId": "getProjectReleaseRequest",
       "route": "projects/:slug/components/:repo/release-requests/:requestId"
@@ -1364,6 +1490,12 @@
       "provider": "qits-projects-service",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
+      "route": "projects/:slug/components/:repo/release-requests"
+    },
+    {
+      "provider": "qits-projects-service",
+      "state": "a project with no work",
+      "operationId": "listProjectWork",
       "route": "projects/:slug/components/:repo/release-requests"
     },
     {
@@ -1414,6 +1546,12 @@
       "provider": "qits-projects-service",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
+      "route": "projects/:slug/components/:repo"
+    },
+    {
+      "provider": "qits-projects-service",
+      "state": "a project with no work",
+      "operationId": "listProjectWork",
       "route": "projects/:slug/components/:repo"
     },
     {
@@ -1522,6 +1660,12 @@
     },
     {
       "provider": "qits-projects-service",
+      "state": "a project with no work",
+      "operationId": "listProjectWork",
+      "route": "projects/:slug/components/:repo/ui-builder"
+    },
+    {
+      "provider": "qits-projects-service",
       "state": "a project with repositories in components",
       "operationId": "listProjectRepositories",
       "route": "projects/:slug/components/:repo/ui-builder"
@@ -1544,6 +1688,12 @@
       "provider": "qits-projects-service",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
+      "route": "projects/:slug/components"
+    },
+    {
+      "provider": "qits-projects-service",
+      "state": "a project with no work",
+      "operationId": "listProjectWork",
       "route": "projects/:slug/components"
     },
     {
@@ -1597,6 +1747,12 @@
       "route": "projects/:slug/deployments/requests/:requestId"
     },
     {
+      "provider": "qits-projects-service",
+      "state": "a project with no work",
+      "operationId": "listProjectWork",
+      "route": "projects/:slug/deployments/requests/:requestId"
+    },
+    {
       "provider": "qits-workspaces-service",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -1641,6 +1797,12 @@
       "route": "projects/:slug/deployments/requests/by-release/:repoId/:version"
     },
     {
+      "provider": "qits-projects-service",
+      "state": "a project with no work",
+      "operationId": "listProjectWork",
+      "route": "projects/:slug/deployments/requests/by-release/:repoId/:version"
+    },
+    {
       "provider": "qits-workspaces-service",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -1670,6 +1832,12 @@
       "provider": "qits-projects-service",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
+      "route": "projects/:slug/deployments/requests"
+    },
+    {
+      "provider": "qits-projects-service",
+      "state": "a project with no work",
+      "operationId": "listProjectWork",
       "route": "projects/:slug/deployments/requests"
     },
     {
@@ -1755,6 +1923,18 @@
       "route": "projects/:slug/docs/read/:site"
     },
     {
+      "provider": "qits-projects-service",
+      "state": "a project with no work",
+      "operationId": "listProjectWork",
+      "route": "projects/:slug/docs/read/**"
+    },
+    {
+      "provider": "qits-projects-service",
+      "state": "a project with no work",
+      "operationId": "listProjectWork",
+      "route": "projects/:slug/docs/read/:site"
+    },
+    {
       "provider": "qits-workspaces-service",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -1811,6 +1991,12 @@
       "route": "projects/:slug/events/:id"
     },
     {
+      "provider": "qits-projects-service",
+      "state": "a project with no work",
+      "operationId": "listProjectWork",
+      "route": "projects/:slug/events/:id"
+    },
+    {
       "provider": "qits-workspaces-service",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -1855,6 +2041,12 @@
       "route": "projects/:slug/events"
     },
     {
+      "provider": "qits-projects-service",
+      "state": "a project with no work",
+      "operationId": "listProjectWork",
+      "route": "projects/:slug/events"
+    },
+    {
       "provider": "qits-workspaces-service",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -1884,6 +2076,12 @@
       "provider": "qits-projects-service",
       "state": "a project with no work",
       "operationId": "createIdea",
+      "route": "projects/:slug/ideas/create"
+    },
+    {
+      "provider": "qits-projects-service",
+      "state": "a project with no work",
+      "operationId": "listProjectWork",
       "route": "projects/:slug/ideas/create"
     },
     {
@@ -1926,6 +2124,12 @@
     },
     {
       "provider": "qits-projects-service",
+      "state": "a project with no work",
+      "operationId": "listProjectWork",
+      "route": "projects/:slug/ideas/detail/:ideaId/edit"
+    },
+    {
+      "provider": "qits-projects-service",
       "state": "a project with three ideas, one with a priority",
       "operationId": "getIdea",
       "route": "projects/:slug/ideas/detail/:ideaId/edit"
@@ -1964,6 +2168,12 @@
     },
     {
       "provider": "qits-projects-service",
+      "state": "a project with no work",
+      "operationId": "listProjectWork",
+      "route": "projects/:slug/ideas/detail/:ideaId"
+    },
+    {
+      "provider": "qits-projects-service",
       "state": "an idea enabled by another idea",
       "operationId": "getIdea",
       "route": "projects/:slug/ideas/detail/:ideaId"
@@ -1995,6 +2205,12 @@
       "route": "projects/:slug/ideas"
     },
     {
+      "provider": "qits-projects-service",
+      "state": "a project with no work",
+      "operationId": "listProjectWork",
+      "route": "projects/:slug/ideas"
+    },
+    {
       "provider": "qits-workspaces-service",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -2018,6 +2234,12 @@
       "provider": "qits-projects-service",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
+      "route": "projects/:slug/maintenance/bumps/:bumpId"
+    },
+    {
+      "provider": "qits-projects-service",
+      "state": "a project with no work",
+      "operationId": "listProjectWork",
       "route": "projects/:slug/maintenance/bumps/:bumpId"
     },
     {
@@ -2091,6 +2313,12 @@
       "route": "projects/:slug/observability/errors"
     },
     {
+      "provider": "qits-projects-service",
+      "state": "a project with no work",
+      "operationId": "listProjectWork",
+      "route": "projects/:slug/observability/errors"
+    },
+    {
       "provider": "qits-workspaces-service",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -2159,6 +2387,12 @@
       "route": "projects/:slug/observability/logs"
     },
     {
+      "provider": "qits-projects-service",
+      "state": "a project with no work",
+      "operationId": "listProjectWork",
+      "route": "projects/:slug/observability/logs"
+    },
+    {
       "provider": "qits-workspaces-service",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -2194,6 +2428,12 @@
       "provider": "qits-projects-service",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
+      "route": "projects/:slug/observability/metrics"
+    },
+    {
+      "provider": "qits-projects-service",
+      "state": "a project with no work",
+      "operationId": "listProjectWork",
       "route": "projects/:slug/observability/metrics"
     },
     {
@@ -2235,6 +2475,12 @@
       "route": "projects/:slug/observability/traces/:traceId"
     },
     {
+      "provider": "qits-projects-service",
+      "state": "a project with no work",
+      "operationId": "listProjectWork",
+      "route": "projects/:slug/observability/traces/:traceId"
+    },
+    {
       "provider": "qits-workspaces-service",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -2273,6 +2519,12 @@
       "route": "projects/:slug/observability/traces"
     },
     {
+      "provider": "qits-projects-service",
+      "state": "a project with no work",
+      "operationId": "listProjectWork",
+      "route": "projects/:slug/observability/traces"
+    },
+    {
       "provider": "qits-workspaces-service",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -2296,6 +2548,12 @@
       "provider": "qits-projects-service",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
+      "route": "projects/:slug"
+    },
+    {
+      "provider": "qits-projects-service",
+      "state": "a project with no work",
+      "operationId": "listProjectWork",
       "route": "projects/:slug"
     },
     {
@@ -2531,6 +2789,12 @@
       "route": "projects/:slug/releases/ci/:repo"
     },
     {
+      "provider": "qits-projects-service",
+      "state": "a project with no work",
+      "operationId": "listProjectWork",
+      "route": "projects/:slug/releases/ci/:repo"
+    },
+    {
       "provider": "qits-workspaces-service",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -2578,6 +2842,12 @@
       "provider": "qits-projects-service",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
+      "route": "projects/:slug/releases/ci"
+    },
+    {
+      "provider": "qits-projects-service",
+      "state": "a project with no work",
+      "operationId": "listProjectWork",
       "route": "projects/:slug/releases/ci"
     },
     {
@@ -2634,6 +2904,12 @@
       "provider": "qits-projects-service",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
+      "route": "projects/:slug/releases/ci/runs/:runId"
+    },
+    {
+      "provider": "qits-projects-service",
+      "state": "a project with no work",
+      "operationId": "listProjectWork",
       "route": "projects/:slug/releases/ci/runs/:runId"
     },
     {
@@ -2696,6 +2972,12 @@
       "provider": "qits-projects-service",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
+      "route": "projects/:slug/releases/requests/:requestId"
+    },
+    {
+      "provider": "qits-projects-service",
+      "state": "a project with no work",
+      "operationId": "listProjectWork",
       "route": "projects/:slug/releases/requests/:requestId"
     },
     {
@@ -2852,6 +3134,12 @@
     },
     {
       "provider": "qits-projects-service",
+      "state": "a project with no work",
+      "operationId": "listProjectWork",
+      "route": "projects/:slug/releases/requests"
+    },
+    {
+      "provider": "qits-projects-service",
       "state": "a project with pending release requests",
       "operationId": "listProjectReleaseRequests",
       "route": "projects/:slug/releases/requests"
@@ -2908,6 +3196,12 @@
     },
     {
       "provider": "qits-projects-service",
+      "state": "a project with no work",
+      "operationId": "listProjectWork",
+      "route": "projects/:slug/setup/create-repository"
+    },
+    {
+      "provider": "qits-projects-service",
       "state": "a project with repositories in components",
       "operationId": "listProjectRepositories",
       "route": "projects/:slug/components"
@@ -2945,6 +3239,12 @@
       "route": "projects/:slug/setup/orphaned-repositories"
     },
     {
+      "provider": "qits-projects-service",
+      "state": "a project with no work",
+      "operationId": "listProjectWork",
+      "route": "projects/:slug/setup/orphaned-repositories"
+    },
+    {
       "provider": "qits-workspaces-service",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -2974,6 +3274,12 @@
       "provider": "qits-projects-service",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
+      "route": "projects/:slug/setup"
+    },
+    {
+      "provider": "qits-projects-service",
+      "state": "a project with no work",
+      "operationId": "listProjectWork",
       "route": "projects/:slug/setup"
     },
     {
