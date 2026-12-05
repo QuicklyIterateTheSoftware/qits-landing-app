@@ -17,9 +17,9 @@ import { goldenMaster } from '../../../../testing/browser/golden-master';
  * Screenshots of the project card in a real browser. qits-projects' and qits-githost's golden
  * masters are the backends' answers, read on the Node side through the `goldenMaster` command.
  *
- * The lines of code come from qits-githost's recordings, put under the ids of the project's
- * recorded repositories: the two providers' frozen ids are unrelated, so each case says which
- * recorded githost entry stands for which repository.
+ * The lines of code are qits-githost's recordings as they are: its listLoc states freeze their
+ * repository ids to the ids of qits-projects' "a project with 3 repositories", so the card matches
+ * them as it matches the live answers.
  *
  * The card's name is a declared exit (`open-project-card` `project`, epic qits-2000), shown by
  * `collapsed` and followed once, to a stub of the project's page.
@@ -28,14 +28,9 @@ import { goldenMaster } from '../../../../testing/browser/golden-master';
 /** The generated client builds its request after a few awaits; let them run. */
 const settle = () => new Promise((resolve) => setTimeout(resolve));
 
-interface LocList {
-  entries: { repositoryId: string }[];
-}
-
 describe('ProjectCard (screenshots)', () => {
   let http: HttpTestingController;
   let project: Project;
-  let repositoryIds: string[];
 
   beforeEach(async () => {
     TestBed.configureTestingModule({
@@ -52,23 +47,9 @@ describe('ProjectCard (screenshots)', () => {
     http = TestBed.inject(HttpTestingController);
     // The same frozen projectId as the state "a project with 3 repositories".
     project = (await goldenMaster('a project exists', 'getProject')).project;
-    const repositories = await goldenMaster(
-      'a project with 3 repositories',
-      'listProjectRepositories',
-    );
-    repositoryIds = repositories.entries.map(
-      (e: { repository: { id: string } }) => e.repository.id,
-    );
   });
 
   afterEach(() => http.verify());
-
-  /** qits-githost's recording for `state`, its entries put under the project's first repositories. */
-  async function locFor(state: string): Promise<LocList> {
-    const loc: LocList = await goldenMaster(state, 'listLoc', 'qits-githost');
-    loc.entries.forEach((entry, i) => (entry.repositoryId = repositoryIds[i]));
-    return loc;
-  }
 
   /** The card in a fixed-width frame, with its repositories and lines requested, not answered. */
   async function render() {
@@ -120,11 +101,7 @@ describe('ProjectCard (screenshots)', () => {
     );
     await answered(fixture);
     if (open) {
-      // TODO(qits-112): qits-githost has no listLoc state keyed by the recorded project's
-      // repository ids yet, so locFor re-keys a recording. Add that provider state + pact, then
-      // flush the golden master as it is.
-      // eslint-disable-next-line qits/browser-spec-data-from-golden-masters
-      (await expand(fixture)).flush(await locFor(state));
+      (await expand(fixture)).flush(await goldenMaster(state, 'listLoc', 'qits-githost'));
       await answered(fixture);
     }
     return page.elementLocator(fixture.nativeElement);
@@ -139,11 +116,7 @@ describe('ProjectCard (screenshots)', () => {
     await expect.element(card).toMatchScreenshot('collapsed', { kind: 'DATA' });
   });
 
-  // Skipped: qits-githost records its lines under its own frozen repository ids, and the card
-  // matches them to qits-projects' ids. Re-keying a recording is a copy, which the guard refuses.
-  // Needs qits-githost listLoc states keyed by the repository ids of qits-projects' "a project with
-  // 3 repositories" (or a projects state with githost's ids), and pact interactions for them.
-  it.skip('shows the component count and the lines of counted repositories', async () => {
+  it('shows the component count and the lines of counted repositories', async () => {
     const card = await shown('a repository with counted lines');
     await expect.element(card).toMatchTextContent('Work 3');
     await expect.element(card).toMatchTextContent('Components 4');
@@ -151,42 +124,26 @@ describe('ProjectCard (screenshots)', () => {
     await expect.element(card).toMatchScreenshot('loaded', { kind: 'DATA' });
   });
 
-  // Skipped: qits-githost records its lines under its own frozen repository ids, and the card
-  // matches them to qits-projects' ids. Re-keying a recording is a copy, which the guard refuses.
-  // Needs qits-githost listLoc states keyed by the repository ids of qits-projects' "a project with
-  // 3 repositories" (or a projects state with githost's ids), and pact interactions for them.
-  it.skip('shows the counted repositories of a list where some were never counted', async () => {
+  it('shows the counted repositories of a list where some were never counted', async () => {
     const card = await shown('two repositories, one counted');
     await expect.element(card).toMatchTextContent('Java');
     await expect.element(card).not.toMatchTextContent('Counting lines');
     await expect.element(card).toMatchScreenshot('lines-partial', { kind: 'DATA' });
   });
 
-  // Skipped: qits-githost records its lines under its own frozen repository ids, and the card
-  // matches them to qits-projects' ids. Re-keying a recording is a copy, which the guard refuses.
-  // Needs qits-githost listLoc states keyed by the repository ids of qits-projects' "a project with
-  // 3 repositories" (or a projects state with githost's ids), and pact interactions for them.
-  it.skip('shows the older count of a repository whose tip is not counted yet', async () => {
+  it('shows the older count of a repository whose tip is not counted yet', async () => {
     const card = await shown('a repository counted at an older commit');
     await expect.element(card).toMatchTextContent('Java');
     await expect.element(card).toMatchScreenshot('lines-stale', { kind: 'DATA' });
   });
 
-  // Skipped: qits-githost records its lines under its own frozen repository ids, and the card
-  // matches them to qits-projects' ids. Re-keying a recording is a copy, which the guard refuses.
-  // Needs qits-githost listLoc states keyed by the repository ids of qits-projects' "a project with
-  // 3 repositories" (or a projects state with githost's ids), and pact interactions for them.
-  it.skip('shows that lines are being counted when none is counted yet', async () => {
+  it('shows that lines are being counted when none is counted yet', async () => {
     const card = await shown('a repository not counted yet');
     await expect.element(card.getByRole('img', { name: 'Loading' })).toBeVisible();
     await expect.element(card).toMatchScreenshot('lines-counting', { kind: 'DATA' });
   });
 
-  // Skipped: qits-githost records its lines under its own frozen repository ids, and the card
-  // matches them to qits-projects' ids. Re-keying a recording is a copy, which the guard refuses.
-  // Needs qits-githost listLoc states keyed by the repository ids of qits-projects' "a project with
-  // 3 repositories" (or a projects state with githost's ids), and pact interactions for them.
-  it.skip('shows no lines for repositories without a commit, and no work', async () => {
+  it('shows no lines for repositories without a commit, and no work', async () => {
     const card = await shown('a repository with no commit', 'a project with no work');
     await expect.element(card).toMatchTextContent('Work 0');
     await expect.element(card).toMatchTextContent('No lines yet');

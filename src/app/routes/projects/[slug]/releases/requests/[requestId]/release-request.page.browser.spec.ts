@@ -587,21 +587,30 @@ describe('ReleaseRequestPage (screenshots)', () => {
       .toMatchScreenshot('released', { kind: 'DATA' });
   });
 
-  for (const [type, store] of [
-    ['maven', 'maven/maven-packages'],
-    ['npm', 'npm/packages'],
+  /** The released state that published the service's image beside its packages (qits-2146). */
+  const RELEASED_IMAGE = 'a released release request that published an image';
+
+  it('shows a released request whose release published an image, each artifact a link', async () => {
+    const { opened, view } = await shown(RELEASED_IMAGE);
+    await expect.element(view.getByRole('link', { name: 'qits/contract-service' })).toBeVisible();
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('released-image', { kind: 'DATA' });
+  });
+
+  for (const [type, outcome, store] of [
+    ['docker', 'image', 'qits/images'],
+    ['maven', 'maven', 'maven/maven-packages'],
+    ['npm', 'npm', 'npm/packages'],
   ] as const) {
-    it(`open-release-artifact ${type}: a published ${type} package opens its page below the repository`, async () => {
-      const { request } = await goldenMaster('a released release request', 'getReleaseRequest');
-      const { artifacts } = await goldenMaster(
-        'a released release request',
-        'getReleaseRequestArtifacts',
-      );
+    it(`open-release-artifact ${outcome}: a published ${type} artifact opens its page below the repository`, async () => {
+      const { request } = await goldenMaster(RELEASED_IMAGE, 'getReleaseRequest');
+      const { artifacts } = await goldenMaster(RELEASED_IMAGE, 'getReleaseRequestArtifacts');
       const artifact = artifacts.find((a: { type: string }) => a.type === type);
-      const { opened, view } = await shown('a released release request');
+      const { opened, view } = await shown(RELEASED_IMAGE);
       await view.getByRole('link', { name: artifact.name, exact: true }).click();
       await leftFor(opened);
-      expect(fired()).toEqual([`open-release-artifact:${type}`]);
+      expect(fired()).toEqual([`open-release-artifact:${outcome}`]);
       expect(url()).toMatch(
         `/projects/${opened.project.slug}/components/${request.repoName}/artifacts/${store}/`,
       );

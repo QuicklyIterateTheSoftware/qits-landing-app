@@ -73,6 +73,7 @@ const STATES = {
   awaitingApproval: 'a release request awaiting approval',
   buildRuns: 'a release request awaiting approval while its build runs',
   released: 'a released release request',
+  releasedImage: 'a released release request that published an image',
   conflicted: 'a conflicted release request',
   refolded: 'a refolded release request',
   rejected: 'a release request rejected by its build',
@@ -337,6 +338,8 @@ describe('qits-landing-app → qits-projects-service pact: one release request',
   describe.each([
     [STATES.awaitingApproval, 'PENDING', true, false],
     [STATES.released, 'RELEASED', true, true],
+    // Its release published the service's image too, whose link the page shows (qits-2146).
+    [STATES.releasedImage, 'RELEASED', true, true],
     [STATES.conflicted, 'CONFLICTED', false, false],
     [STATES.refolded, 'READY', true, false],
     // Its failed build filed a bug ticket (`gateTicketId`), which the facts link (epic qits-2000).

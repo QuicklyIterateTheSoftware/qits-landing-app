@@ -151,7 +151,7 @@
         {
           "name": "a repository counted at an older commit",
           "params": {
-            "repositoryId": "00000000-0000-4000-8000-000000000001"
+            "repositoryId": "00000000-0000-4000-8000-000000000002"
           }
         }
       ],
@@ -190,7 +190,7 @@
                     "testLines": 2
                   }
                 ],
-                "repositoryId": "00000000-0000-4000-8000-000000000001",
+                "repositoryId": "00000000-0000-4000-8000-000000000002",
                 "status": "STALE"
               }
             ]
@@ -352,7 +352,7 @@
         {
           "name": "a repository not counted yet",
           "params": {
-            "repositoryId": "00000000-0000-4000-8000-000000000001"
+            "repositoryId": "00000000-0000-4000-8000-000000000002"
           }
         }
       ],
@@ -366,7 +366,7 @@
             "entries": [
               {
                 "languages": [],
-                "repositoryId": "00000000-0000-4000-8000-000000000001",
+                "repositoryId": "00000000-0000-4000-8000-000000000002",
                 "status": "PENDING"
               }
             ]
@@ -450,7 +450,7 @@
         {
           "name": "a repository with counted lines",
           "params": {
-            "repositoryId": "00000000-0000-4000-8000-000000000001"
+            "repositoryId": "00000000-0000-4000-8000-000000000002"
           }
         }
       ],
@@ -489,7 +489,7 @@
                     "testLines": 2
                   }
                 ],
-                "repositoryId": "00000000-0000-4000-8000-000000000001",
+                "repositoryId": "00000000-0000-4000-8000-000000000002",
                 "status": "COUNTED"
               }
             ]
@@ -651,7 +651,7 @@
         {
           "name": "a repository with no commit",
           "params": {
-            "repositoryId": "00000000-0000-4000-8000-000000000001"
+            "repositoryId": "00000000-0000-4000-8000-000000000002"
           }
         }
       ],
@@ -665,7 +665,7 @@
             "entries": [
               {
                 "languages": [],
-                "repositoryId": "00000000-0000-4000-8000-000000000001",
+                "repositoryId": "00000000-0000-4000-8000-000000000002",
                 "status": "EMPTY"
               }
             ]
@@ -749,8 +749,8 @@
         {
           "name": "two repositories, one counted",
           "params": {
-            "countedRepositoryId": "00000000-0000-4000-8000-000000000001",
-            "pendingRepositoryId": "00000000-0000-4000-8000-000000000002"
+            "countedRepositoryId": "00000000-0000-4000-8000-000000000002",
+            "pendingRepositoryId": "00000000-0000-4000-8000-000000000003"
           }
         }
       ],
@@ -789,12 +789,12 @@
                     "testLines": 2
                   }
                 ],
-                "repositoryId": "00000000-0000-4000-8000-000000000001",
+                "repositoryId": "00000000-0000-4000-8000-000000000002",
                 "status": "COUNTED"
               },
               {
                 "languages": [],
-                "repositoryId": "00000000-0000-4000-8000-000000000002",
+                "repositoryId": "00000000-0000-4000-8000-000000000003",
                 "status": "PENDING"
               }
             ]

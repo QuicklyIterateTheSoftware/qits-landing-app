@@ -11821,6 +11821,1132 @@
       ]
     },
     {
+      "file": "src/app/patterns/projects/project-card/project-card.browser.spec.ts/lines-counting-dark.html",
+      "spec": "src/app/patterns/projects/project-card/project-card.browser.spec.ts",
+      "test": "ProjectCard (screenshots) > shows that lines are being counted when none is counted yet",
+      "name": "lines-counting",
+      "kind": "DATA",
+      "viewport": null,
+      "colorScheme": "DARK",
+      "colorSchemeReason": null,
+      "route": null,
+      "records": [
+        {
+          "provider": "qits-githost-service",
+          "state": "a repository not counted yet",
+          "operationId": "listLoc"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a project with 3 repositories",
+          "operationId": "listProjectRepositories"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a project with refined work",
+          "operationId": "listProjectWork"
+        }
+      ],
+      "triggers": [
+        "open-project-card:project"
+      ],
+      "dataMarks": [
+        {
+          "source": null,
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": null,
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "name",
+          "derived": []
+        },
+        {
+          "source": "qits-githost-service#listLoc",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listProjectRepositories",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listProjectRepositories",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "entries"
+          ]
+        },
+        {
+          "source": "qits-projects-service#listProjectWork",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listProjectWork",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "entities"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "src/app/patterns/projects/project-card/project-card.browser.spec.ts/lines-counting-light.html",
+      "spec": "src/app/patterns/projects/project-card/project-card.browser.spec.ts",
+      "test": "ProjectCard (screenshots) > shows that lines are being counted when none is counted yet",
+      "name": "lines-counting",
+      "kind": "DATA",
+      "viewport": null,
+      "colorScheme": "LIGHT",
+      "colorSchemeReason": null,
+      "route": null,
+      "records": [
+        {
+          "provider": "qits-githost-service",
+          "state": "a repository not counted yet",
+          "operationId": "listLoc"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a project with 3 repositories",
+          "operationId": "listProjectRepositories"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a project with refined work",
+          "operationId": "listProjectWork"
+        }
+      ],
+      "triggers": [
+        "open-project-card:project"
+      ],
+      "dataMarks": [
+        {
+          "source": null,
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": null,
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "name",
+          "derived": []
+        },
+        {
+          "source": "qits-githost-service#listLoc",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listProjectRepositories",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listProjectRepositories",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "entries"
+          ]
+        },
+        {
+          "source": "qits-projects-service#listProjectWork",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listProjectWork",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "entities"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "src/app/patterns/projects/project-card/project-card.browser.spec.ts/lines-empty-dark.html",
+      "spec": "src/app/patterns/projects/project-card/project-card.browser.spec.ts",
+      "test": "ProjectCard (screenshots) > shows no lines for repositories without a commit, and no work",
+      "name": "lines-empty",
+      "kind": "NO_DATA",
+      "viewport": null,
+      "colorScheme": "DARK",
+      "colorSchemeReason": null,
+      "route": null,
+      "records": [
+        {
+          "provider": "qits-githost-service",
+          "state": "a repository with no commit",
+          "operationId": "listLoc"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a project with 3 repositories",
+          "operationId": "listProjectRepositories"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a project with no work",
+          "operationId": "listProjectWork"
+        }
+      ],
+      "triggers": [
+        "open-project-card:project"
+      ],
+      "dataMarks": [
+        {
+          "source": null,
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": null,
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "name",
+          "derived": []
+        },
+        {
+          "source": "qits-githost-service#listLoc",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listProjectRepositories",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listProjectRepositories",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "entries"
+          ]
+        },
+        {
+          "source": "qits-projects-service#listProjectWork",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listProjectWork",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "entities"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "src/app/patterns/projects/project-card/project-card.browser.spec.ts/lines-empty-light.html",
+      "spec": "src/app/patterns/projects/project-card/project-card.browser.spec.ts",
+      "test": "ProjectCard (screenshots) > shows no lines for repositories without a commit, and no work",
+      "name": "lines-empty",
+      "kind": "NO_DATA",
+      "viewport": null,
+      "colorScheme": "LIGHT",
+      "colorSchemeReason": null,
+      "route": null,
+      "records": [
+        {
+          "provider": "qits-githost-service",
+          "state": "a repository with no commit",
+          "operationId": "listLoc"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a project with 3 repositories",
+          "operationId": "listProjectRepositories"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a project with no work",
+          "operationId": "listProjectWork"
+        }
+      ],
+      "triggers": [
+        "open-project-card:project"
+      ],
+      "dataMarks": [
+        {
+          "source": null,
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": null,
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "name",
+          "derived": []
+        },
+        {
+          "source": "qits-githost-service#listLoc",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listProjectRepositories",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listProjectRepositories",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "entries"
+          ]
+        },
+        {
+          "source": "qits-projects-service#listProjectWork",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listProjectWork",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "entities"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "src/app/patterns/projects/project-card/project-card.browser.spec.ts/lines-partial-dark.html",
+      "spec": "src/app/patterns/projects/project-card/project-card.browser.spec.ts",
+      "test": "ProjectCard (screenshots) > shows the counted repositories of a list where some were never counted",
+      "name": "lines-partial",
+      "kind": "DATA",
+      "viewport": null,
+      "colorScheme": "DARK",
+      "colorSchemeReason": null,
+      "route": null,
+      "records": [
+        {
+          "provider": "qits-githost-service",
+          "state": "two repositories, one counted",
+          "operationId": "listLoc"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a project with 3 repositories",
+          "operationId": "listProjectRepositories"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a project with refined work",
+          "operationId": "listProjectWork"
+        }
+      ],
+      "triggers": [
+        "open-project-card:project"
+      ],
+      "dataMarks": [
+        {
+          "source": null,
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": null,
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "name",
+          "derived": []
+        },
+        {
+          "source": "qits-githost-service#listLoc",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-githost-service#listLoc",
+          "item": "language=Java",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-githost-service#listLoc",
+          "item": "language=Java",
+          "field": null,
+          "derived": [
+            "main"
+          ]
+        },
+        {
+          "source": "qits-githost-service#listLoc",
+          "item": "language=Java",
+          "field": null,
+          "derived": [
+            "test"
+          ]
+        },
+        {
+          "source": "qits-githost-service#listLoc",
+          "item": "language=Java",
+          "field": "language",
+          "derived": []
+        },
+        {
+          "source": "qits-githost-service#listLoc",
+          "item": "language=TypeScript",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-githost-service#listLoc",
+          "item": "language=TypeScript",
+          "field": null,
+          "derived": [
+            "main"
+          ]
+        },
+        {
+          "source": "qits-githost-service#listLoc",
+          "item": "language=TypeScript",
+          "field": null,
+          "derived": [
+            "test"
+          ]
+        },
+        {
+          "source": "qits-githost-service#listLoc",
+          "item": "language=TypeScript",
+          "field": "language",
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listProjectRepositories",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listProjectRepositories",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "entries"
+          ]
+        },
+        {
+          "source": "qits-projects-service#listProjectWork",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listProjectWork",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "entities"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "src/app/patterns/projects/project-card/project-card.browser.spec.ts/lines-partial-light.html",
+      "spec": "src/app/patterns/projects/project-card/project-card.browser.spec.ts",
+      "test": "ProjectCard (screenshots) > shows the counted repositories of a list where some were never counted",
+      "name": "lines-partial",
+      "kind": "DATA",
+      "viewport": null,
+      "colorScheme": "LIGHT",
+      "colorSchemeReason": null,
+      "route": null,
+      "records": [
+        {
+          "provider": "qits-githost-service",
+          "state": "two repositories, one counted",
+          "operationId": "listLoc"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a project with 3 repositories",
+          "operationId": "listProjectRepositories"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a project with refined work",
+          "operationId": "listProjectWork"
+        }
+      ],
+      "triggers": [
+        "open-project-card:project"
+      ],
+      "dataMarks": [
+        {
+          "source": null,
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": null,
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "name",
+          "derived": []
+        },
+        {
+          "source": "qits-githost-service#listLoc",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-githost-service#listLoc",
+          "item": "language=Java",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-githost-service#listLoc",
+          "item": "language=Java",
+          "field": null,
+          "derived": [
+            "main"
+          ]
+        },
+        {
+          "source": "qits-githost-service#listLoc",
+          "item": "language=Java",
+          "field": null,
+          "derived": [
+            "test"
+          ]
+        },
+        {
+          "source": "qits-githost-service#listLoc",
+          "item": "language=Java",
+          "field": "language",
+          "derived": []
+        },
+        {
+          "source": "qits-githost-service#listLoc",
+          "item": "language=TypeScript",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-githost-service#listLoc",
+          "item": "language=TypeScript",
+          "field": null,
+          "derived": [
+            "main"
+          ]
+        },
+        {
+          "source": "qits-githost-service#listLoc",
+          "item": "language=TypeScript",
+          "field": null,
+          "derived": [
+            "test"
+          ]
+        },
+        {
+          "source": "qits-githost-service#listLoc",
+          "item": "language=TypeScript",
+          "field": "language",
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listProjectRepositories",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listProjectRepositories",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "entries"
+          ]
+        },
+        {
+          "source": "qits-projects-service#listProjectWork",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listProjectWork",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "entities"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "src/app/patterns/projects/project-card/project-card.browser.spec.ts/lines-stale-dark.html",
+      "spec": "src/app/patterns/projects/project-card/project-card.browser.spec.ts",
+      "test": "ProjectCard (screenshots) > shows the older count of a repository whose tip is not counted yet",
+      "name": "lines-stale",
+      "kind": "DATA",
+      "viewport": null,
+      "colorScheme": "DARK",
+      "colorSchemeReason": null,
+      "route": null,
+      "records": [
+        {
+          "provider": "qits-githost-service",
+          "state": "a repository counted at an older commit",
+          "operationId": "listLoc"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a project with 3 repositories",
+          "operationId": "listProjectRepositories"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a project with refined work",
+          "operationId": "listProjectWork"
+        }
+      ],
+      "triggers": [
+        "open-project-card:project"
+      ],
+      "dataMarks": [
+        {
+          "source": null,
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": null,
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "name",
+          "derived": []
+        },
+        {
+          "source": "qits-githost-service#listLoc",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-githost-service#listLoc",
+          "item": "language=Java",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-githost-service#listLoc",
+          "item": "language=Java",
+          "field": null,
+          "derived": [
+            "main"
+          ]
+        },
+        {
+          "source": "qits-githost-service#listLoc",
+          "item": "language=Java",
+          "field": null,
+          "derived": [
+            "test"
+          ]
+        },
+        {
+          "source": "qits-githost-service#listLoc",
+          "item": "language=Java",
+          "field": "language",
+          "derived": []
+        },
+        {
+          "source": "qits-githost-service#listLoc",
+          "item": "language=TypeScript",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-githost-service#listLoc",
+          "item": "language=TypeScript",
+          "field": null,
+          "derived": [
+            "main"
+          ]
+        },
+        {
+          "source": "qits-githost-service#listLoc",
+          "item": "language=TypeScript",
+          "field": null,
+          "derived": [
+            "test"
+          ]
+        },
+        {
+          "source": "qits-githost-service#listLoc",
+          "item": "language=TypeScript",
+          "field": "language",
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listProjectRepositories",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listProjectRepositories",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "entries"
+          ]
+        },
+        {
+          "source": "qits-projects-service#listProjectWork",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listProjectWork",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "entities"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "src/app/patterns/projects/project-card/project-card.browser.spec.ts/lines-stale-light.html",
+      "spec": "src/app/patterns/projects/project-card/project-card.browser.spec.ts",
+      "test": "ProjectCard (screenshots) > shows the older count of a repository whose tip is not counted yet",
+      "name": "lines-stale",
+      "kind": "DATA",
+      "viewport": null,
+      "colorScheme": "LIGHT",
+      "colorSchemeReason": null,
+      "route": null,
+      "records": [
+        {
+          "provider": "qits-githost-service",
+          "state": "a repository counted at an older commit",
+          "operationId": "listLoc"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a project with 3 repositories",
+          "operationId": "listProjectRepositories"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a project with refined work",
+          "operationId": "listProjectWork"
+        }
+      ],
+      "triggers": [
+        "open-project-card:project"
+      ],
+      "dataMarks": [
+        {
+          "source": null,
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": null,
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "name",
+          "derived": []
+        },
+        {
+          "source": "qits-githost-service#listLoc",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-githost-service#listLoc",
+          "item": "language=Java",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-githost-service#listLoc",
+          "item": "language=Java",
+          "field": null,
+          "derived": [
+            "main"
+          ]
+        },
+        {
+          "source": "qits-githost-service#listLoc",
+          "item": "language=Java",
+          "field": null,
+          "derived": [
+            "test"
+          ]
+        },
+        {
+          "source": "qits-githost-service#listLoc",
+          "item": "language=Java",
+          "field": "language",
+          "derived": []
+        },
+        {
+          "source": "qits-githost-service#listLoc",
+          "item": "language=TypeScript",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-githost-service#listLoc",
+          "item": "language=TypeScript",
+          "field": null,
+          "derived": [
+            "main"
+          ]
+        },
+        {
+          "source": "qits-githost-service#listLoc",
+          "item": "language=TypeScript",
+          "field": null,
+          "derived": [
+            "test"
+          ]
+        },
+        {
+          "source": "qits-githost-service#listLoc",
+          "item": "language=TypeScript",
+          "field": "language",
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listProjectRepositories",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listProjectRepositories",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "entries"
+          ]
+        },
+        {
+          "source": "qits-projects-service#listProjectWork",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listProjectWork",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "entities"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "src/app/patterns/projects/project-card/project-card.browser.spec.ts/loaded-dark.html",
+      "spec": "src/app/patterns/projects/project-card/project-card.browser.spec.ts",
+      "test": "ProjectCard (screenshots) > shows the component count and the lines of counted repositories",
+      "name": "loaded",
+      "kind": "DATA",
+      "viewport": null,
+      "colorScheme": "DARK",
+      "colorSchemeReason": null,
+      "route": null,
+      "records": [
+        {
+          "provider": "qits-githost-service",
+          "state": "a repository with counted lines",
+          "operationId": "listLoc"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a project with 3 repositories",
+          "operationId": "listProjectRepositories"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a project with refined work",
+          "operationId": "listProjectWork"
+        }
+      ],
+      "triggers": [
+        "open-project-card:project"
+      ],
+      "dataMarks": [
+        {
+          "source": null,
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": null,
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "name",
+          "derived": []
+        },
+        {
+          "source": "qits-githost-service#listLoc",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-githost-service#listLoc",
+          "item": "language=Java",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-githost-service#listLoc",
+          "item": "language=Java",
+          "field": null,
+          "derived": [
+            "main"
+          ]
+        },
+        {
+          "source": "qits-githost-service#listLoc",
+          "item": "language=Java",
+          "field": null,
+          "derived": [
+            "test"
+          ]
+        },
+        {
+          "source": "qits-githost-service#listLoc",
+          "item": "language=Java",
+          "field": "language",
+          "derived": []
+        },
+        {
+          "source": "qits-githost-service#listLoc",
+          "item": "language=TypeScript",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-githost-service#listLoc",
+          "item": "language=TypeScript",
+          "field": null,
+          "derived": [
+            "main"
+          ]
+        },
+        {
+          "source": "qits-githost-service#listLoc",
+          "item": "language=TypeScript",
+          "field": null,
+          "derived": [
+            "test"
+          ]
+        },
+        {
+          "source": "qits-githost-service#listLoc",
+          "item": "language=TypeScript",
+          "field": "language",
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listProjectRepositories",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listProjectRepositories",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "entries"
+          ]
+        },
+        {
+          "source": "qits-projects-service#listProjectWork",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listProjectWork",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "entities"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "src/app/patterns/projects/project-card/project-card.browser.spec.ts/loaded-light.html",
+      "spec": "src/app/patterns/projects/project-card/project-card.browser.spec.ts",
+      "test": "ProjectCard (screenshots) > shows the component count and the lines of counted repositories",
+      "name": "loaded",
+      "kind": "DATA",
+      "viewport": null,
+      "colorScheme": "LIGHT",
+      "colorSchemeReason": null,
+      "route": null,
+      "records": [
+        {
+          "provider": "qits-githost-service",
+          "state": "a repository with counted lines",
+          "operationId": "listLoc"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a project with 3 repositories",
+          "operationId": "listProjectRepositories"
+        },
+        {
+          "provider": "qits-projects-service",
+          "state": "a project with refined work",
+          "operationId": "listProjectWork"
+        }
+      ],
+      "triggers": [
+        "open-project-card:project"
+      ],
+      "dataMarks": [
+        {
+          "source": null,
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": null,
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "name",
+          "derived": []
+        },
+        {
+          "source": "qits-githost-service#listLoc",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-githost-service#listLoc",
+          "item": "language=Java",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-githost-service#listLoc",
+          "item": "language=Java",
+          "field": null,
+          "derived": [
+            "main"
+          ]
+        },
+        {
+          "source": "qits-githost-service#listLoc",
+          "item": "language=Java",
+          "field": null,
+          "derived": [
+            "test"
+          ]
+        },
+        {
+          "source": "qits-githost-service#listLoc",
+          "item": "language=Java",
+          "field": "language",
+          "derived": []
+        },
+        {
+          "source": "qits-githost-service#listLoc",
+          "item": "language=TypeScript",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-githost-service#listLoc",
+          "item": "language=TypeScript",
+          "field": null,
+          "derived": [
+            "main"
+          ]
+        },
+        {
+          "source": "qits-githost-service#listLoc",
+          "item": "language=TypeScript",
+          "field": null,
+          "derived": [
+            "test"
+          ]
+        },
+        {
+          "source": "qits-githost-service#listLoc",
+          "item": "language=TypeScript",
+          "field": "language",
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listProjectRepositories",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listProjectRepositories",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "entries"
+          ]
+        },
+        {
+          "source": "qits-projects-service#listProjectWork",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-projects-service#listProjectWork",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "entities"
+          ]
+        }
+      ]
+    },
+    {
       "file": "src/app/patterns/projects/project-card/project-card.browser.spec.ts/loading-dark.html",
       "spec": "src/app/patterns/projects/project-card/project-card.browser.spec.ts",
       "test": "ProjectCard (screenshots) > shows that it is loading",

@@ -37,8 +37,15 @@ export const projectsGoldenMasters = queryOutOfPath(
   goldenMasters('@qits/projects-golden-masters', 'qits-projects'),
 );
 
-/** qits-githost's golden masters (epic qits-112), from its npm package. */
-export const githostGoldenMasters = goldenMasters('@qits/githost-golden-masters', 'qits-githost');
+/**
+ * qits-githost's golden masters (epic qits-112), from the Go githost's npm package since the Java
+ * githost was retired (qits-3168): the same set, its lines-of-code states keyed to qits-projects'
+ * repository ids (qits-2146).
+ */
+export const githostGoldenMasters = goldenMasters(
+  '@qits/githost-goservice-golden-masters',
+  'qits-githost',
+);
 
 /** qits-maintenance's golden masters (epic qits-112), from its npm package. */
 export const maintenanceGoldenMasters = goldenMasters(
