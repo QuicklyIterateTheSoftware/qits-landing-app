@@ -1,12 +1,6 @@
 import { qitsOperation } from '@qits/angular';
-import { getToggle, getToggleBoolean, getToggles, putToggleRules } from '../../api/toggles';
-import {
-  GET_TOGGLE,
-  LIST_TOGGLES,
-  SAVED_TOGGLE,
-  TOGGLE_ANSWER,
-  TOGGLE_REFUSAL,
-} from './toggles.consumes';
+import { getToggle, getToggles, putToggleRules } from '../../api/toggles';
+import { GET_TOGGLE, LIST_TOGGLES, SAVED_TOGGLE, TOGGLE_REFUSAL } from './toggles.consumes';
 
 /**
  * qits-toggles' configuration doors (qits-2704), read and written by the Toggles section;
@@ -45,17 +39,4 @@ export const TOGGLE_RULES_SAVE = qitsOperation({
   call: putToggleRules,
   consumes: SAVED_TOGGLE,
   errorConsumes: TOGGLE_REFUSAL,
-});
-
-/**
- * `TOGGLE_ANSWER_READ`: a declared toggle's answer for the signed-in user, `true` or `false`. The
- * githost reads (`core/githost/githost-reads.ts`) ask it for `githost-go-api-reads`
- * (`pick-githost`). TEMPORARY: goes with the toggle (removal ticket qits-3168).
- */
-export const TOGGLE_ANSWER_READ = qitsOperation({
-  provider: 'qits-toggles-service',
-  operationId: 'getToggleBoolean',
-  method: 'GET',
-  call: getToggleBoolean,
-  consumes: TOGGLE_ANSWER,
 });

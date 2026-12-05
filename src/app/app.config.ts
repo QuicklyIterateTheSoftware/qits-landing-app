@@ -35,7 +35,6 @@ import { client as workspaceDaemonClient } from './api/workspace-daemon/client.g
 import { provideHeyApiClient } from './api/projects/client/client.gen';
 import { routes } from './app.routes';
 import { DomainEvents } from '$core/events/domain-events';
-import { githostReadsInterceptor } from '$core/githost/githost-reads';
 import { PlatformOrigins, type PlatformApp } from '$core/platform/platform-origins';
 import { provideAppUpdates } from '$core/updates/app-updates';
 import { provideChunkReloadReset, reloadOnFailedImport } from '$core/updates/chunk-reload';
@@ -102,12 +101,7 @@ export const appConfig: ApplicationConfig = {
       platformDomain: environment.platformDomain,
       callbackRoute: false,
     }),
-    // githost reads follow `githost-go-api-reads` (qits-3151, removal ticket qits-3168); first, so
-    // the bearer interceptor sees the final URL.
-    provideHttpClient(
-      withFetch(),
-      withInterceptors([githostReadsInterceptor, qitsBearerInterceptor]),
-    ),
+    provideHttpClient(withFetch(), withInterceptors([qitsBearerInterceptor])),
     // Each generated client sends its calls through this app's HttpClient.
     provideHeyApiClient(projectsClient),
     provideHeyApiClient(githostClient),
