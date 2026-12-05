@@ -45,11 +45,15 @@ describe('WorkCreatePage (screenshots)', () => {
     await page.viewport(800, 600);
   });
 
-  /** The page at `path` below the recorded project ("a project exists"). */
-  async function open(path: string) {
+  /**
+   * The page at `path` below the recorded project ("a project exists"). The project's work
+   * (`SelectedWork`, which the shell reads for the desk icon's open issues, qits-2976) is answered
+   * from `work` by the frame, every time: on opening and when a create reads it again.
+   */
+  async function open(path: string, work = NO_WORK) {
     // As wide as the form was, plus the sidebar.
     await page.viewport(1140, 900);
-    return openRoute((project) => `/projects/${project.slug}/${path}`);
+    return openRoute((project) => `/projects/${project.slug}/${path}`, { work });
   }
 
   /** The form opened from the recorded idea as a new `archetype`, its `getIdea` answered. */
@@ -88,7 +92,7 @@ describe('WorkCreatePage (screenshots)', () => {
    * The form as an error issue's Make ticket opens it (qits-2538): a ticket naming the recorded
    * issue's fingerprint, its title and description `ticketDraft`'s of the issue.
    */
-  async function fromErrorIssue() {
+  async function fromErrorIssue(work = NO_WORK) {
     const issue = await goldenMaster('stored error issues', 'getErrorIssue', 'qits-observability');
     const { title, description } = ticketDraft(issue);
     const query = new URLSearchParams({
@@ -97,7 +101,7 @@ describe('WorkCreatePage (screenshots)', () => {
       title,
       description,
     });
-    const opened = await open(`work/create?${query}`);
+    const opened = await open(`work/create?${query}`, work);
     await opened.settled();
     return { opened, issue };
   }
@@ -125,10 +129,8 @@ describe('WorkCreatePage (screenshots)', () => {
     await view.getByRole('button', { name: 'Create' }).click();
     await opened.settled();
     http.expectOne('/projects/api/work').flush(created, { status: 201, statusText: 'Created' });
+    // The work read again (the frame's answer, `NO_WORK`) before the new item's page opens.
     await opened.settled();
-    http
-      .expectOne(`/projects/api/projects/${opened.project.id}/work`)
-      .flush(await goldenMaster(NO_WORK, 'listProjectWork'));
     await leftFor(opened);
     expect(url()).toBe(`/projects/${opened.project.slug}/work/detail/${created.qualifiedId}`);
     expect(reached()).toEqual(['create-work-item:created']);
@@ -201,7 +203,7 @@ describe('WorkCreatePage (screenshots)', () => {
 
   it('create-work-item created: a ticket made from an error issue sends its errorIssue', async () => {
     const created = await goldenMaster(FROM_ISSUE, 'createWork');
-    const { opened, issue } = await fromErrorIssue();
+    const { opened, issue } = await fromErrorIssue(FROM_ISSUE);
     const view = page.elementLocator(opened.page);
     await view.getByRole('textbox', { name: 'Title' }).fill(created.title);
     await view.getByRole('textbox', { name: 'Impetus' }).fill(created.impetus);
@@ -216,10 +218,8 @@ describe('WorkCreatePage (screenshots)', () => {
       impetus: created.impetus,
     });
     create.flush(created, { status: 201, statusText: 'Created' });
+    // The work read again (the frame's answer, `FROM_ISSUE`) before the new item's page opens.
     await opened.settled();
-    http
-      .expectOne(`/projects/api/projects/${opened.project.id}/work`)
-      .flush(await goldenMaster(FROM_ISSUE, 'listProjectWork'));
     await leftFor(opened);
     expect(url()).toBe(`/projects/${opened.project.slug}/work/detail/${created.qualifiedId}`);
     expect(reached()).toEqual(['create-work-item:created']);

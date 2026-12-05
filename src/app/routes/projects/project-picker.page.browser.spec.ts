@@ -20,9 +20,12 @@ describe('ProjectPickerPage (screenshots)', () => {
 
   afterEach(() => http.verify());
 
-  /** The page at `/projects`, with the project list requested, not answered: the frame's own. */
+  /**
+   * The page at `/projects`, with the project list requested, not answered: the frame's own. The
+   * cards' work reads are the spec's too (no project is open, so the frame reads none).
+   */
   async function render() {
-    const opened = await openRoute('/projects', { projects: 'unanswered' });
+    const opened = await openRoute('/projects', { projects: 'unanswered', work: 'unanswered' });
     return { opened, list: http.expectOne('/projects/api/projects') };
   }
 
