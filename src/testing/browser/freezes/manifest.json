@@ -492430,6 +492430,14 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "hostname"
           ]
         },
@@ -492602,6 +492610,14 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "hostname"
           ]
         },
@@ -492760,6 +492776,14 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "hostname"
           ]
         },
@@ -492911,6 +492935,14 @@
             "connectedSince",
             "lastSeenAt",
             "runnerVersion"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
           ]
         },
         {
@@ -493090,6 +493122,14 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "hostname"
           ]
         },
@@ -493255,6 +493295,14 @@
             "connectedSince",
             "lastSeenAt",
             "runnerVersion"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
           ]
         },
         {
@@ -493519,6 +493567,14 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "hostname"
           ]
         },
@@ -493768,6 +493824,14 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "hostname"
           ]
         },
@@ -494003,6 +494067,14 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "hostname"
           ]
         },
@@ -494231,6 +494303,14 @@
             "connectedSince",
             "lastSeenAt",
             "runnerVersion"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
           ]
         },
         {
@@ -494487,6 +494567,14 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "hostname"
           ]
         },
@@ -494736,6 +494824,14 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "hostname"
           ]
         },
@@ -494890,6 +494986,14 @@
             "connectedSince",
             "lastSeenAt",
             "runnerVersion"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
           ]
         },
         {
@@ -495058,6 +495162,14 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "hostname"
           ]
         },
@@ -495205,6 +495317,14 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "hostname"
           ]
         },
@@ -495345,6 +495465,14 @@
             "connectedSince",
             "lastSeenAt",
             "runnerVersion"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
           ]
         },
         {
@@ -495513,6 +495641,14 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "hostname"
           ]
         },
@@ -495667,6 +495803,14 @@
             "connectedSince",
             "lastSeenAt",
             "runnerVersion"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
           ]
         },
         {
@@ -495840,7 +495984,16 @@
             "reservations",
             "slots.setting",
             "memory.nodeMemoryReserveBytes",
-            "memory.nodeMemoryReserveSource"
+            "memory.nodeMemoryReserveSource",
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
           ]
         },
         {
@@ -496014,7 +496167,16 @@
             "reservations",
             "slots.setting",
             "memory.nodeMemoryReserveBytes",
-            "memory.nodeMemoryReserveSource"
+            "memory.nodeMemoryReserveSource",
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
           ]
         },
         {
@@ -496188,7 +496350,16 @@
             "reservations",
             "slots.setting",
             "memory.nodeMemoryReserveBytes",
-            "memory.nodeMemoryReserveSource"
+            "memory.nodeMemoryReserveSource",
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
           ]
         },
         {
@@ -496362,7 +496533,16 @@
             "reservations",
             "slots.setting",
             "memory.nodeMemoryReserveBytes",
-            "memory.nodeMemoryReserveSource"
+            "memory.nodeMemoryReserveSource",
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
           ]
         },
         {
@@ -496522,7 +496702,16 @@
             "reservations",
             "slots.setting",
             "memory.nodeMemoryReserveBytes",
-            "memory.nodeMemoryReserveSource"
+            "memory.nodeMemoryReserveSource",
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
           ]
         },
         {
@@ -496682,7 +496871,16 @@
             "reservations",
             "slots.setting",
             "memory.nodeMemoryReserveBytes",
-            "memory.nodeMemoryReserveSource"
+            "memory.nodeMemoryReserveSource",
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
           ]
         },
         {
@@ -496856,7 +497054,16 @@
             "reservations",
             "slots.setting",
             "memory.nodeMemoryReserveBytes",
-            "memory.nodeMemoryReserveSource"
+            "memory.nodeMemoryReserveSource",
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
           ]
         },
         {
@@ -497030,7 +497237,16 @@
             "reservations",
             "slots.setting",
             "memory.nodeMemoryReserveBytes",
-            "memory.nodeMemoryReserveSource"
+            "memory.nodeMemoryReserveSource",
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
           ]
         },
         {
@@ -497190,7 +497406,16 @@
             "reservations",
             "slots.setting",
             "memory.nodeMemoryReserveBytes",
-            "memory.nodeMemoryReserveSource"
+            "memory.nodeMemoryReserveSource",
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
           ]
         },
         {
@@ -497350,7 +497575,16 @@
             "reservations",
             "slots.setting",
             "memory.nodeMemoryReserveBytes",
-            "memory.nodeMemoryReserveSource"
+            "memory.nodeMemoryReserveSource",
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
           ]
         },
         {
@@ -497524,7 +497758,16 @@
             "reservations",
             "slots.setting",
             "memory.nodeMemoryReserveBytes",
-            "memory.nodeMemoryReserveSource"
+            "memory.nodeMemoryReserveSource",
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
           ]
         },
         {
@@ -497698,7 +497941,16 @@
             "reservations",
             "slots.setting",
             "memory.nodeMemoryReserveBytes",
-            "memory.nodeMemoryReserveSource"
+            "memory.nodeMemoryReserveSource",
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
           ]
         },
         {
@@ -497872,7 +498124,16 @@
             "reservations",
             "slots.setting",
             "memory.nodeMemoryReserveBytes",
-            "memory.nodeMemoryReserveSource"
+            "memory.nodeMemoryReserveSource",
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
           ]
         },
         {
@@ -498046,7 +498307,1086 @@
             "reservations",
             "slots.setting",
             "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource",
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "hostname"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "lastHealthCheckAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "lastHealthCheckOk"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "login"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "login.checkedAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "memory.nodeMemoryReserveBytes",
             "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "slotsTotal",
+            "slots"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "used",
+            "reservations",
+            "maximums"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "used",
+            "slotsTotal"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "description",
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "name",
+          "derived": []
+        }
+      ]
+    },
+    {
+      "file": "src/app/routes/system/targets/system-targets.page.browser.spec.ts/edit-git-mirror-desktop-dark.html",
+      "spec": "src/app/routes/system/targets/system-targets.page.browser.spec.ts",
+      "test": "SystemTargetsPage (screenshots) > edit-target sent: the git mirror is switched on, and the list is read again",
+      "name": "edit-git-mirror",
+      "kind": "DATA",
+      "viewport": "DESKTOP",
+      "colorScheme": "DARK",
+      "colorSchemeReason": null,
+      "route": "system/targets",
+      "records": [
+        {
+          "provider": "qits-system-service",
+          "state": "a declared target",
+          "operationId": "listTargets"
+        }
+      ],
+      "triggers": [
+        "ask-delete-target:asked",
+        "declare-target:sent",
+        "edit-target:sent",
+        "open-sidebar-agent-configuration:open",
+        "open-sidebar-events:open",
+        "open-sidebar-idp:open",
+        "open-sidebar-mirror:open",
+        "open-sidebar-network-access:networkAccess",
+        "open-sidebar-orchestrator:open",
+        "open-sidebar-projects:open",
+        "open-sidebar-system-page:configs",
+        "open-sidebar-system-page:nodes",
+        "open-sidebar-system-page:secrets",
+        "open-sidebar-system-page:services",
+        "open-sidebar-system-page:targets",
+        "open-sidebar-system:open",
+        "open-sidebar-toggles:open",
+        "recalculate-target-slots:sent",
+        "request-target-health-check:sent",
+        "request-target-login-check:sent"
+      ],
+      "dataMarks": [
+        {
+          "source": "qits-system-service#listTargets",
+          "item": null,
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "connected"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "connected",
+            "connectedSince",
+            "lastSeenAt",
+            "runnerVersion"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "description",
+            "reservations",
+            "slots.setting",
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource",
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "hostname"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "lastHealthCheckAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "lastHealthCheckOk"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "login"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "login.checkedAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "slotsTotal",
+            "slots"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "used",
+            "reservations",
+            "maximums"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "used",
+            "slotsTotal"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "description",
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "name",
+          "derived": []
+        }
+      ]
+    },
+    {
+      "file": "src/app/routes/system/targets/system-targets.page.browser.spec.ts/edit-git-mirror-desktop-light.html",
+      "spec": "src/app/routes/system/targets/system-targets.page.browser.spec.ts",
+      "test": "SystemTargetsPage (screenshots) > edit-target sent: the git mirror is switched on, and the list is read again",
+      "name": "edit-git-mirror",
+      "kind": "DATA",
+      "viewport": "DESKTOP",
+      "colorScheme": "LIGHT",
+      "colorSchemeReason": null,
+      "route": "system/targets",
+      "records": [
+        {
+          "provider": "qits-system-service",
+          "state": "a declared target",
+          "operationId": "listTargets"
+        }
+      ],
+      "triggers": [
+        "ask-delete-target:asked",
+        "declare-target:sent",
+        "edit-target:sent",
+        "open-sidebar-agent-configuration:open",
+        "open-sidebar-events:open",
+        "open-sidebar-idp:open",
+        "open-sidebar-mirror:open",
+        "open-sidebar-network-access:networkAccess",
+        "open-sidebar-orchestrator:open",
+        "open-sidebar-projects:open",
+        "open-sidebar-system-page:configs",
+        "open-sidebar-system-page:nodes",
+        "open-sidebar-system-page:secrets",
+        "open-sidebar-system-page:services",
+        "open-sidebar-system-page:targets",
+        "open-sidebar-system:open",
+        "open-sidebar-toggles:open",
+        "recalculate-target-slots:sent",
+        "request-target-health-check:sent",
+        "request-target-login-check:sent"
+      ],
+      "dataMarks": [
+        {
+          "source": "qits-system-service#listTargets",
+          "item": null,
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "connected"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "connected",
+            "connectedSince",
+            "lastSeenAt",
+            "runnerVersion"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "description",
+            "reservations",
+            "slots.setting",
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource",
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "hostname"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "lastHealthCheckAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "lastHealthCheckOk"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "login"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "login.checkedAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "slotsTotal",
+            "slots"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "used",
+            "reservations",
+            "maximums"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "used",
+            "slotsTotal"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "description",
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "name",
+          "derived": []
+        }
+      ]
+    },
+    {
+      "file": "src/app/routes/system/targets/system-targets.page.browser.spec.ts/edit-git-mirror-phone-dark.html",
+      "spec": "src/app/routes/system/targets/system-targets.page.browser.spec.ts",
+      "test": "SystemTargetsPage (screenshots) > edit-target sent: the git mirror is switched on, and the list is read again",
+      "name": "edit-git-mirror",
+      "kind": "DATA",
+      "viewport": "PHONE",
+      "colorScheme": "DARK",
+      "colorSchemeReason": null,
+      "route": "system/targets",
+      "records": [
+        {
+          "provider": "qits-system-service",
+          "state": "a declared target",
+          "operationId": "listTargets"
+        }
+      ],
+      "triggers": [
+        "ask-delete-target:asked",
+        "declare-target:sent",
+        "edit-target:sent",
+        "recalculate-target-slots:sent",
+        "request-target-health-check:sent",
+        "request-target-login-check:sent"
+      ],
+      "dataMarks": [
+        {
+          "source": "qits-system-service#listTargets",
+          "item": null,
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "connected"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "connected",
+            "connectedSince",
+            "lastSeenAt",
+            "runnerVersion"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "description",
+            "reservations",
+            "slots.setting",
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource",
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "hostname"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "lastHealthCheckAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "lastHealthCheckOk"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "login"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "login.checkedAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "slotsTotal",
+            "slots"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "used",
+            "reservations",
+            "maximums"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "used",
+            "slotsTotal"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "description",
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "name",
+          "derived": []
+        }
+      ]
+    },
+    {
+      "file": "src/app/routes/system/targets/system-targets.page.browser.spec.ts/edit-git-mirror-phone-light.html",
+      "spec": "src/app/routes/system/targets/system-targets.page.browser.spec.ts",
+      "test": "SystemTargetsPage (screenshots) > edit-target sent: the git mirror is switched on, and the list is read again",
+      "name": "edit-git-mirror",
+      "kind": "DATA",
+      "viewport": "PHONE",
+      "colorScheme": "LIGHT",
+      "colorSchemeReason": null,
+      "route": "system/targets",
+      "records": [
+        {
+          "provider": "qits-system-service",
+          "state": "a declared target",
+          "operationId": "listTargets"
+        }
+      ],
+      "triggers": [
+        "ask-delete-target:asked",
+        "declare-target:sent",
+        "edit-target:sent",
+        "recalculate-target-slots:sent",
+        "request-target-health-check:sent",
+        "request-target-login-check:sent"
+      ],
+      "dataMarks": [
+        {
+          "source": "qits-system-service#listTargets",
+          "item": null,
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "connected"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "connected",
+            "connectedSince",
+            "lastSeenAt",
+            "runnerVersion"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "description",
+            "reservations",
+            "slots.setting",
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource",
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "hostname"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "lastHealthCheckAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "lastHealthCheckOk"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "login"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "login.checkedAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "slotsTotal",
+            "slots"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "used",
+            "reservations",
+            "maximums"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "used",
+            "slotsTotal"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "description",
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "name",
+          "derived": []
+        }
+      ]
+    },
+    {
+      "file": "src/app/routes/system/targets/system-targets.page.browser.spec.ts/edit-git-mirror-tablet-dark.html",
+      "spec": "src/app/routes/system/targets/system-targets.page.browser.spec.ts",
+      "test": "SystemTargetsPage (screenshots) > edit-target sent: the git mirror is switched on, and the list is read again",
+      "name": "edit-git-mirror",
+      "kind": "DATA",
+      "viewport": "TABLET",
+      "colorScheme": "DARK",
+      "colorSchemeReason": null,
+      "route": "system/targets",
+      "records": [
+        {
+          "provider": "qits-system-service",
+          "state": "a declared target",
+          "operationId": "listTargets"
+        }
+      ],
+      "triggers": [
+        "ask-delete-target:asked",
+        "declare-target:sent",
+        "edit-target:sent",
+        "open-sidebar-agent-configuration:open",
+        "open-sidebar-events:open",
+        "open-sidebar-idp:open",
+        "open-sidebar-mirror:open",
+        "open-sidebar-network-access:networkAccess",
+        "open-sidebar-orchestrator:open",
+        "open-sidebar-projects:open",
+        "open-sidebar-system-page:configs",
+        "open-sidebar-system-page:nodes",
+        "open-sidebar-system-page:secrets",
+        "open-sidebar-system-page:services",
+        "open-sidebar-system-page:targets",
+        "open-sidebar-system:open",
+        "open-sidebar-toggles:open",
+        "recalculate-target-slots:sent",
+        "request-target-health-check:sent",
+        "request-target-login-check:sent"
+      ],
+      "dataMarks": [
+        {
+          "source": "qits-system-service#listTargets",
+          "item": null,
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "connected"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "connected",
+            "connectedSince",
+            "lastSeenAt",
+            "runnerVersion"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "description",
+            "reservations",
+            "slots.setting",
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource",
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "hostname"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "lastHealthCheckAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "lastHealthCheckOk"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "login"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "login.checkedAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "slotsTotal",
+            "slots"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "used",
+            "reservations",
+            "maximums"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "used",
+            "slotsTotal"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "description",
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "name",
+          "derived": []
+        }
+      ]
+    },
+    {
+      "file": "src/app/routes/system/targets/system-targets.page.browser.spec.ts/edit-git-mirror-tablet-light.html",
+      "spec": "src/app/routes/system/targets/system-targets.page.browser.spec.ts",
+      "test": "SystemTargetsPage (screenshots) > edit-target sent: the git mirror is switched on, and the list is read again",
+      "name": "edit-git-mirror",
+      "kind": "DATA",
+      "viewport": "TABLET",
+      "colorScheme": "LIGHT",
+      "colorSchemeReason": null,
+      "route": "system/targets",
+      "records": [
+        {
+          "provider": "qits-system-service",
+          "state": "a declared target",
+          "operationId": "listTargets"
+        }
+      ],
+      "triggers": [
+        "ask-delete-target:asked",
+        "declare-target:sent",
+        "edit-target:sent",
+        "open-sidebar-agent-configuration:open",
+        "open-sidebar-events:open",
+        "open-sidebar-idp:open",
+        "open-sidebar-mirror:open",
+        "open-sidebar-network-access:networkAccess",
+        "open-sidebar-orchestrator:open",
+        "open-sidebar-projects:open",
+        "open-sidebar-system-page:configs",
+        "open-sidebar-system-page:nodes",
+        "open-sidebar-system-page:secrets",
+        "open-sidebar-system-page:services",
+        "open-sidebar-system-page:targets",
+        "open-sidebar-system:open",
+        "open-sidebar-toggles:open",
+        "recalculate-target-slots:sent",
+        "request-target-health-check:sent",
+        "request-target-login-check:sent"
+      ],
+      "dataMarks": [
+        {
+          "source": "qits-system-service#listTargets",
+          "item": null,
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "connected"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "connected",
+            "connectedSince",
+            "lastSeenAt",
+            "runnerVersion"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "description",
+            "reservations",
+            "slots.setting",
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource",
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
           ]
         },
         {
@@ -498206,7 +499546,16 @@
             "reservations",
             "slots.setting",
             "memory.nodeMemoryReserveBytes",
-            "memory.nodeMemoryReserveSource"
+            "memory.nodeMemoryReserveSource",
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
           ]
         },
         {
@@ -498366,7 +499715,16 @@
             "reservations",
             "slots.setting",
             "memory.nodeMemoryReserveBytes",
-            "memory.nodeMemoryReserveSource"
+            "memory.nodeMemoryReserveSource",
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
           ]
         },
         {
@@ -498540,7 +499898,16 @@
             "reservations",
             "slots.setting",
             "memory.nodeMemoryReserveBytes",
-            "memory.nodeMemoryReserveSource"
+            "memory.nodeMemoryReserveSource",
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
           ]
         },
         {
@@ -498714,7 +500081,16 @@
             "reservations",
             "slots.setting",
             "memory.nodeMemoryReserveBytes",
-            "memory.nodeMemoryReserveSource"
+            "memory.nodeMemoryReserveSource",
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
           ]
         },
         {
@@ -498874,7 +500250,16 @@
             "reservations",
             "slots.setting",
             "memory.nodeMemoryReserveBytes",
-            "memory.nodeMemoryReserveSource"
+            "memory.nodeMemoryReserveSource",
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
           ]
         },
         {
@@ -499034,7 +500419,16 @@
             "reservations",
             "slots.setting",
             "memory.nodeMemoryReserveBytes",
-            "memory.nodeMemoryReserveSource"
+            "memory.nodeMemoryReserveSource",
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
           ]
         },
         {
@@ -499208,7 +500602,16 @@
             "reservations",
             "slots.setting",
             "memory.nodeMemoryReserveBytes",
-            "memory.nodeMemoryReserveSource"
+            "memory.nodeMemoryReserveSource",
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
           ]
         },
         {
@@ -499382,7 +500785,16 @@
             "reservations",
             "slots.setting",
             "memory.nodeMemoryReserveBytes",
-            "memory.nodeMemoryReserveSource"
+            "memory.nodeMemoryReserveSource",
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
           ]
         },
         {
@@ -499556,7 +500968,16 @@
             "reservations",
             "slots.setting",
             "memory.nodeMemoryReserveBytes",
-            "memory.nodeMemoryReserveSource"
+            "memory.nodeMemoryReserveSource",
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
           ]
         },
         {
@@ -499730,7 +501151,16 @@
             "reservations",
             "slots.setting",
             "memory.nodeMemoryReserveBytes",
-            "memory.nodeMemoryReserveSource"
+            "memory.nodeMemoryReserveSource",
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
           ]
         },
         {
@@ -499890,7 +501320,16 @@
             "reservations",
             "slots.setting",
             "memory.nodeMemoryReserveBytes",
-            "memory.nodeMemoryReserveSource"
+            "memory.nodeMemoryReserveSource",
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
           ]
         },
         {
@@ -500050,7 +501489,16 @@
             "reservations",
             "slots.setting",
             "memory.nodeMemoryReserveBytes",
-            "memory.nodeMemoryReserveSource"
+            "memory.nodeMemoryReserveSource",
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
           ]
         },
         {
@@ -500224,7 +501672,16 @@
             "reservations",
             "slots.setting",
             "memory.nodeMemoryReserveBytes",
-            "memory.nodeMemoryReserveSource"
+            "memory.nodeMemoryReserveSource",
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
           ]
         },
         {
@@ -500398,7 +501855,16 @@
             "reservations",
             "slots.setting",
             "memory.nodeMemoryReserveBytes",
-            "memory.nodeMemoryReserveSource"
+            "memory.nodeMemoryReserveSource",
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
           ]
         },
         {
@@ -500572,7 +502038,16 @@
             "reservations",
             "slots.setting",
             "memory.nodeMemoryReserveBytes",
-            "memory.nodeMemoryReserveSource"
+            "memory.nodeMemoryReserveSource",
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
           ]
         },
         {
@@ -500746,7 +502221,16 @@
             "reservations",
             "slots.setting",
             "memory.nodeMemoryReserveBytes",
-            "memory.nodeMemoryReserveSource"
+            "memory.nodeMemoryReserveSource",
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
           ]
         },
         {
@@ -500906,7 +502390,16 @@
             "reservations",
             "slots.setting",
             "memory.nodeMemoryReserveBytes",
-            "memory.nodeMemoryReserveSource"
+            "memory.nodeMemoryReserveSource",
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
           ]
         },
         {
@@ -501066,7 +502559,16 @@
             "reservations",
             "slots.setting",
             "memory.nodeMemoryReserveBytes",
-            "memory.nodeMemoryReserveSource"
+            "memory.nodeMemoryReserveSource",
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
           ]
         },
         {
@@ -501240,7 +502742,16 @@
             "reservations",
             "slots.setting",
             "memory.nodeMemoryReserveBytes",
-            "memory.nodeMemoryReserveSource"
+            "memory.nodeMemoryReserveSource",
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
           ]
         },
         {
@@ -501414,7 +502925,16 @@
             "reservations",
             "slots.setting",
             "memory.nodeMemoryReserveBytes",
-            "memory.nodeMemoryReserveSource"
+            "memory.nodeMemoryReserveSource",
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
           ]
         },
         {
@@ -501589,7 +503109,16 @@
             "reservations",
             "slots.setting",
             "memory.nodeMemoryReserveBytes",
-            "memory.nodeMemoryReserveSource"
+            "memory.nodeMemoryReserveSource",
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
           ]
         },
         {
@@ -501764,7 +503293,16 @@
             "reservations",
             "slots.setting",
             "memory.nodeMemoryReserveBytes",
-            "memory.nodeMemoryReserveSource"
+            "memory.nodeMemoryReserveSource",
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
           ]
         },
         {
@@ -501938,7 +503476,16 @@
             "reservations",
             "slots.setting",
             "memory.nodeMemoryReserveBytes",
-            "memory.nodeMemoryReserveSource"
+            "memory.nodeMemoryReserveSource",
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
           ]
         },
         {
@@ -502112,7 +503659,16 @@
             "reservations",
             "slots.setting",
             "memory.nodeMemoryReserveBytes",
-            "memory.nodeMemoryReserveSource"
+            "memory.nodeMemoryReserveSource",
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
           ]
         },
         {
@@ -502272,7 +503828,16 @@
             "reservations",
             "slots.setting",
             "memory.nodeMemoryReserveBytes",
-            "memory.nodeMemoryReserveSource"
+            "memory.nodeMemoryReserveSource",
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
           ]
         },
         {
@@ -502432,7 +503997,16 @@
             "reservations",
             "slots.setting",
             "memory.nodeMemoryReserveBytes",
-            "memory.nodeMemoryReserveSource"
+            "memory.nodeMemoryReserveSource",
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
           ]
         },
         {
@@ -502606,7 +504180,16 @@
             "reservations",
             "slots.setting",
             "memory.nodeMemoryReserveBytes",
-            "memory.nodeMemoryReserveSource"
+            "memory.nodeMemoryReserveSource",
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
           ]
         },
         {
@@ -502780,7 +504363,16 @@
             "reservations",
             "slots.setting",
             "memory.nodeMemoryReserveBytes",
-            "memory.nodeMemoryReserveSource"
+            "memory.nodeMemoryReserveSource",
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
           ]
         },
         {
@@ -502941,7 +504533,16 @@
             "reservations",
             "slots.setting",
             "memory.nodeMemoryReserveBytes",
-            "memory.nodeMemoryReserveSource"
+            "memory.nodeMemoryReserveSource",
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
           ]
         },
         {
@@ -503102,7 +504703,16 @@
             "reservations",
             "slots.setting",
             "memory.nodeMemoryReserveBytes",
-            "memory.nodeMemoryReserveSource"
+            "memory.nodeMemoryReserveSource",
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
           ]
         },
         {
@@ -503277,7 +504887,16 @@
             "reservations",
             "slots.setting",
             "memory.nodeMemoryReserveBytes",
-            "memory.nodeMemoryReserveSource"
+            "memory.nodeMemoryReserveSource",
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
           ]
         },
         {
@@ -503452,7 +505071,16 @@
             "reservations",
             "slots.setting",
             "memory.nodeMemoryReserveBytes",
-            "memory.nodeMemoryReserveSource"
+            "memory.nodeMemoryReserveSource",
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
           ]
         },
         {
@@ -503626,7 +505254,16 @@
             "reservations",
             "slots.setting",
             "memory.nodeMemoryReserveBytes",
-            "memory.nodeMemoryReserveSource"
+            "memory.nodeMemoryReserveSource",
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
           ]
         },
         {
@@ -503800,7 +505437,16 @@
             "reservations",
             "slots.setting",
             "memory.nodeMemoryReserveBytes",
-            "memory.nodeMemoryReserveSource"
+            "memory.nodeMemoryReserveSource",
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
           ]
         },
         {
@@ -503974,6 +505620,14 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "hostname"
           ]
         },
@@ -504140,6 +505794,14 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "hostname"
           ]
         },
@@ -504292,6 +505954,14 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "hostname"
           ]
         },
@@ -504437,6 +506107,14 @@
             "connectedSince",
             "lastSeenAt",
             "runnerVersion"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
           ]
         },
         {
@@ -504610,6 +506288,14 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "hostname"
           ]
         },
@@ -504769,6 +506455,14 @@
             "connectedSince",
             "lastSeenAt",
             "runnerVersion"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
           ]
         },
         {
@@ -505177,6 +506871,14 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "hostname"
           ]
         },
@@ -505348,6 +507050,14 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "hostname"
           ]
         },
@@ -505505,6 +507215,14 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "hostname"
           ]
         },
@@ -505655,6 +507373,14 @@
             "connectedSince",
             "lastSeenAt",
             "runnerVersion"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
           ]
         },
         {
@@ -505833,6 +507559,14 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "hostname"
           ]
         },
@@ -506004,6 +507738,14 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "hostname"
           ]
         },
@@ -506159,6 +507901,14 @@
             "connectedSince",
             "lastSeenAt",
             "runnerVersion"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
           ]
         },
         {
@@ -506328,6 +508078,14 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "hostname"
           ]
         },
@@ -506476,6 +508234,14 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "hostname"
           ]
         },
@@ -506617,6 +508383,14 @@
             "connectedSince",
             "lastSeenAt",
             "runnerVersion"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
           ]
         },
         {
@@ -506786,6 +508560,14 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "hostname"
           ]
         },
@@ -506941,6 +508723,14 @@
             "connectedSince",
             "lastSeenAt",
             "runnerVersion"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
           ]
         },
         {
@@ -507128,6 +508918,14 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "hostname"
           ]
         },
@@ -507308,6 +509106,14 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "hostname"
           ]
         },
@@ -507474,6 +509280,14 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "hostname"
           ]
         },
@@ -507633,6 +509447,14 @@
             "connectedSince",
             "lastSeenAt",
             "runnerVersion"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
           ]
         },
         {
@@ -507820,6 +509642,14 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "hostname"
           ]
         },
@@ -508000,6 +509830,14 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "hostname"
           ]
         },
@@ -508155,6 +509993,14 @@
             "connectedSince",
             "lastSeenAt",
             "runnerVersion"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
           ]
         },
         {
@@ -508324,6 +510170,14 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "hostname"
           ]
         },
@@ -508472,6 +510326,14 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "hostname"
           ]
         },
@@ -508613,6 +510475,14 @@
             "connectedSince",
             "lastSeenAt",
             "runnerVersion"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
           ]
         },
         {
@@ -508782,6 +510652,14 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "hostname"
           ]
         },
@@ -508937,6 +510815,14 @@
             "connectedSince",
             "lastSeenAt",
             "runnerVersion"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
           ]
         },
         {
@@ -509193,6 +511079,14 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "hostname"
           ]
         },
@@ -509442,6 +511336,14 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "hostname"
           ]
         },
@@ -509677,6 +511579,14 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "hostname"
           ]
         },
@@ -509905,6 +511815,14 @@
             "connectedSince",
             "lastSeenAt",
             "runnerVersion"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
           ]
         },
         {
@@ -510161,6 +512079,14 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "hostname"
           ]
         },
@@ -510403,6 +512329,14 @@
             "connectedSince",
             "lastSeenAt",
             "runnerVersion"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
           ]
         },
         {
@@ -510710,6 +512644,14 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "hostname"
           ]
         },
@@ -510872,6 +512814,14 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "hostname"
           ]
         },
@@ -511020,6 +512970,14 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "hostname"
           ]
         },
@@ -511161,6 +513119,14 @@
             "connectedSince",
             "lastSeenAt",
             "runnerVersion"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
           ]
         },
         {
@@ -511330,6 +513296,14 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "hostname"
           ]
         },
@@ -511492,6 +513466,14 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "hostname"
           ]
         },
@@ -511647,6 +513629,14 @@
             "connectedSince",
             "lastSeenAt",
             "runnerVersion"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
           ]
         },
         {
@@ -511833,6 +513823,14 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "hostname"
           ]
         },
@@ -511998,6 +513996,14 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "hostname"
           ]
         },
@@ -512156,6 +514162,14 @@
             "connectedSince",
             "lastSeenAt",
             "runnerVersion"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
           ]
         },
         {
@@ -512342,6 +514356,14 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "hostname"
           ]
         },
@@ -512514,6 +514536,14 @@
             "connectedSince",
             "lastSeenAt",
             "runnerVersion"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
           ]
         },
         {
@@ -512700,6 +514730,14 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "hostname"
           ]
         },
@@ -512862,6 +514900,14 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "hostname"
           ]
         },
@@ -513010,6 +515056,14 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "hostname"
           ]
         },
@@ -513151,6 +515205,14 @@
             "connectedSince",
             "lastSeenAt",
             "runnerVersion"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
           ]
         },
         {
@@ -513320,6 +515382,14 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "hostname"
           ]
         },
@@ -513475,6 +515545,14 @@
             "connectedSince",
             "lastSeenAt",
             "runnerVersion"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
           ]
         },
         {
@@ -513641,6 +515719,14 @@
             "connectedSince",
             "lastSeenAt",
             "runnerVersion"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
           ]
         },
         {
@@ -513826,6 +515912,14 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "hostname"
           ]
         },
@@ -513990,6 +516084,14 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "hostname"
           ]
         },
@@ -514147,6 +516249,14 @@
             "connectedSince",
             "lastSeenAt",
             "runnerVersion"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
           ]
         },
         {
@@ -514332,6 +516442,14 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "hostname"
           ]
         },
@@ -514503,6 +516621,14 @@
             "connectedSince",
             "lastSeenAt",
             "runnerVersion"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
           ]
         },
         {
@@ -514689,6 +516815,14 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "hostname"
           ]
         },
@@ -514856,6 +516990,14 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "hostname"
           ]
         },
@@ -515009,6 +517151,14 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "hostname"
           ]
         },
@@ -515155,6 +517305,14 @@
             "connectedSince",
             "lastSeenAt",
             "runnerVersion"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
           ]
         },
         {
@@ -515329,6 +517487,14 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "hostname"
           ]
         },
@@ -515489,6 +517655,14 @@
             "connectedSince",
             "lastSeenAt",
             "runnerVersion"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
           ]
         },
         {
@@ -515667,6 +517841,14 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "hostname"
           ]
         },
@@ -515838,6 +518020,14 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "hostname"
           ]
         },
@@ -515995,6 +518185,14 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "hostname"
           ]
         },
@@ -516145,6 +518343,14 @@
             "connectedSince",
             "lastSeenAt",
             "runnerVersion"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
           ]
         },
         {
@@ -516323,6 +518529,14 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "hostname"
           ]
         },
@@ -516494,6 +518708,14 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "hostname"
           ]
         },
@@ -516650,6 +518872,14 @@
             "connectedSince",
             "lastSeenAt",
             "runnerVersion"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
           ]
         },
         {
@@ -516820,6 +519050,14 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "hostname"
           ]
         },
@@ -516969,6 +519207,14 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "hostname"
           ]
         },
@@ -517111,6 +519357,14 @@
             "connectedSince",
             "lastSeenAt",
             "runnerVersion"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
           ]
         },
         {
@@ -517281,6 +519535,14 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "hostname"
           ]
         },
@@ -517437,6 +519699,14 @@
             "connectedSince",
             "lastSeenAt",
             "runnerVersion"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
           ]
         },
         {
@@ -517611,6 +519881,14 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "hostname"
           ]
         },
@@ -517778,6 +520056,14 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "hostname"
           ]
         },
@@ -517931,6 +520217,14 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "hostname"
           ]
         },
@@ -518077,6 +520371,14 @@
             "connectedSince",
             "lastSeenAt",
             "runnerVersion"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
           ]
         },
         {
@@ -518251,6 +520553,14 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "hostname"
           ]
         },
@@ -518411,6 +520721,14 @@
             "connectedSince",
             "lastSeenAt",
             "runnerVersion"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
           ]
         },
         {
@@ -518600,6 +520918,14 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "hostname"
           ]
         },
@@ -518782,6 +521108,14 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "hostname"
           ]
         },
@@ -518950,6 +521284,14 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "hostname"
           ]
         },
@@ -519111,6 +521453,14 @@
             "connectedSince",
             "lastSeenAt",
             "runnerVersion"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
           ]
         },
         {
@@ -519300,6 +521650,14 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "hostname"
           ]
         },
@@ -519482,6 +521840,14 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "hostname"
           ]
         },
@@ -519649,6 +522015,14 @@
             "connectedSince",
             "lastSeenAt",
             "runnerVersion"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
           ]
         },
         {
@@ -519830,6 +522204,14 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "hostname"
           ]
         },
@@ -519990,6 +522372,14 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "hostname"
           ]
         },
@@ -520143,6 +522533,14 @@
             "connectedSince",
             "lastSeenAt",
             "runnerVersion"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
           ]
         },
         {
@@ -520324,6 +522722,14 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "hostname"
           ]
         },
@@ -520498,6 +522904,14 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "hostname"
           ]
         },
@@ -520653,6 +523067,14 @@
             "connectedSince",
             "lastSeenAt",
             "runnerVersion"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
           ]
         },
         {
@@ -520822,6 +523244,14 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "hostname"
           ]
         },
@@ -520970,6 +523400,14 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "hostname"
           ]
         },
@@ -521111,6 +523549,14 @@
             "connectedSince",
             "lastSeenAt",
             "runnerVersion"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
           ]
         },
         {
@@ -521280,6 +523726,14 @@
           "item": "id=00000000-0000-4000-8000-000000000001",
           "field": null,
           "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
             "hostname"
           ]
         },
@@ -521435,6 +523889,14 @@
             "connectedSince",
             "lastSeenAt",
             "runnerVersion"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
           ]
         },
         {
@@ -535273,6 +537735,12 @@
       "src/app/routes/system/targets/system-targets.page.browser.spec.ts/edit-ceiling-tablet-light.html",
       "src/app/routes/system/targets/system-targets.page.browser.spec.ts/edit-desktop-dark.html",
       "src/app/routes/system/targets/system-targets.page.browser.spec.ts/edit-desktop-light.html",
+      "src/app/routes/system/targets/system-targets.page.browser.spec.ts/edit-git-mirror-desktop-dark.html",
+      "src/app/routes/system/targets/system-targets.page.browser.spec.ts/edit-git-mirror-desktop-light.html",
+      "src/app/routes/system/targets/system-targets.page.browser.spec.ts/edit-git-mirror-phone-dark.html",
+      "src/app/routes/system/targets/system-targets.page.browser.spec.ts/edit-git-mirror-phone-light.html",
+      "src/app/routes/system/targets/system-targets.page.browser.spec.ts/edit-git-mirror-tablet-dark.html",
+      "src/app/routes/system/targets/system-targets.page.browser.spec.ts/edit-git-mirror-tablet-light.html",
       "src/app/routes/system/targets/system-targets.page.browser.spec.ts/edit-phone-dark.html",
       "src/app/routes/system/targets/system-targets.page.browser.spec.ts/edit-phone-light.html",
       "src/app/routes/system/targets/system-targets.page.browser.spec.ts/edit-refused-ceiling-desktop-dark.html",
@@ -542772,6 +545240,15 @@
         "outcome": "sent",
         "kind": "stay",
         "freeze": "src/app/routes/system/targets/system-targets.page.browser.spec.ts/edit-refused-memory-desktop-light.html"
+      },
+      {
+        "spec": "src/app/routes/system/targets/system-targets.page.browser.spec.ts",
+        "test": "SystemTargetsPage (screenshots) > edit-target sent: the git mirror is switched on, and the list is read again",
+        "route": "system/targets",
+        "interaction": "edit-target",
+        "outcome": "sent",
+        "kind": "stay",
+        "freeze": null
       },
       {
         "spec": "src/app/routes/system/targets/system-targets.page.browser.spec.ts",
