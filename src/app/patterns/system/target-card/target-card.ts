@@ -58,6 +58,7 @@ import { formatBytes } from '$core/artifacts/artifact-listings';
 import {
   TARGET_DELETE,
   TARGET_GREENLIGHT,
+  TARGET_MIRROR_RESET,
   TARGET_HEALTH,
   TARGET_HEALTH_CHECK,
   TARGET_LOGIN_CHECK,
@@ -98,7 +99,10 @@ import { Spinner } from '$ui/components/spinner/spinner';
  *   (total, available, swap used of total, pressure; qits-2939), each only while reported; the
  *   node memory reserve placement holds back, marked as the target's own or the global default.
  * - Git mirror (qits-3019): whether the target keeps a git mirror on its node (qits-3003), on or
- *   off, from a service that sends `gitMirror`.
+ *   off, from a service that sends `gitMirror`, and **Reset cache…** (`ask-reset-target-mirror`,
+ *   `reset-target-mirror`, qits-3248), offered whether the mirror is on or off: asked on the first
+ *   press, saying the next clone starts from scratch, sent on the second (`{"mirror":"git"}`, as
+ *   `qits targets reset-mirror` does), never queued offline.
  * - Leases: a disclosure reading this target's leases (`TARGET_LEASES`, `listLeases?targetId=`) on
  *   opening, again after a `TargetLeaseChanged` naming it.
  * - **Edit** (`edit-target`): the description, reservations, slots ceiling (qits-2940, the
@@ -117,7 +121,7 @@ import { Spinner } from '$ui/components/spinner/spinner';
  *   never queued offline; a `TARGET_BUSY` refusal opens the leases that hold it.
  *
  * Every refusal is said on the card (`target-refusals.ts`). After each write the card asks the
- * page to read the targets again (`changed`): create, patch, greenlight, token rotation and a
+ * page to read the targets again (`changed`): create, patch, greenlight, mirror reset, token rotation and a
  * health check's result publish no event. A recalculation answers the target itself, which the
  * card hands the page instead (`answered`).
  */
@@ -337,6 +341,26 @@ import { Spinner } from '$ui/components/spinner/spinner';
         <p class="m-0 text-sm text-fg-soft" [fieldOf]="row" [qitsField]="marks.gitMirror">
           {{ line }}
         </p>
+      }
+      @if (confirmingReset()) {
+        <div
+          class="flex flex-col gap-2 rounded-md border border-line bg-surface-muted p-3"
+          role="group"
+          [attr.aria-label]="'Reset the git mirror cache of ' + row.name"
+        >
+          <p class="m-0 text-sm text-fg">
+            The node drops its git mirror cache, so the next clone on this target starts from
+            scratch.
+          </p>
+          <div class="flex flex-wrap gap-2">
+            <ui-action-button [action]="resetAction()" />
+            <ui-action-button [action]="keepCache()" />
+          </div>
+        </div>
+      } @else {
+        <div class="flex flex-wrap gap-2">
+          <ui-action-button [action]="askReset()" />
+        </div>
       }
 
       <section class="flex flex-col gap-2" [attr.aria-label]="row.name + ' leases'">
@@ -608,6 +632,11 @@ export class TargetCard {
   protected readonly greenlighting = outcomes('greenlight-target', { sent: stay() });
   protected readonly asking = outcomes('ask-delete-target', { asked: stay(), kept: stay() });
   protected readonly deleting = outcomes('delete-target', { deleted: stay(), refused: stay() });
+  protected readonly askingReset = outcomes('ask-reset-target-mirror', {
+    asked: stay(),
+    kept: stay(),
+  });
+  protected readonly resetting = outcomes('reset-target-mirror', { sent: stay() });
   protected readonly checkingHealth = outcomes('request-target-health-check', { sent: stay() });
   protected readonly checkingLogin = outcomes('request-target-login-check', { sent: stay() });
   protected readonly recalculating = outcomes('recalculate-target-slots', { sent: stay() });
@@ -616,6 +645,7 @@ export class TargetCard {
   private readonly rotateRun = qitsMutation(TARGET_TOKEN_ROTATE, { offline: 'online-only' });
   private readonly greenlightRun = qitsMutation(TARGET_GREENLIGHT, { offline: 'online-only' });
   private readonly deleteRun = qitsMutation(TARGET_DELETE, { offline: 'online-only' });
+  private readonly resetRun = qitsMutation(TARGET_MIRROR_RESET, { offline: 'online-only' });
   private readonly healthCheckRun = qitsMutation(TARGET_HEALTH_CHECK, { offline: 'online-only' });
   private readonly loginCheckRun = qitsMutation(TARGET_LOGIN_CHECK, { offline: 'online-only' });
   private readonly recalculateRun = qitsMutation(TARGET_SLOTS_RECALCULATE, {
@@ -640,6 +670,8 @@ export class TargetCard {
   protected readonly rotateSlots = signal('');
   /** The install line the last rotation answered, shown once. */
   protected readonly installLine = signal<string | null>(null);
+  /** Reset cache waits for its second press (qits-3248). */
+  protected readonly confirmingReset = signal(false);
   /** Delete waits for its second press. */
   protected readonly confirmingDelete = signal(false);
   /** A write is on its way. */
@@ -926,6 +958,39 @@ export class TargetCard {
     },
   }));
 
+  /** Reset cache's first press: asks, saying the next clone starts from scratch (qits-3248). */
+  protected readonly askReset = computed((): Action => ({
+    label: 'Reset cache…',
+    variant: 'muted',
+    disabled: this.busy(),
+    outcomes: [this.askingReset.asked],
+    callback: () => {
+      this.confirmingReset.set(true);
+      this.refusal.set(null);
+      this.note.set(null);
+      this.askingReset.asked.reach();
+    },
+  }));
+
+  protected readonly resetAction = computed((): Action => ({
+    label: this.busy() ? 'Resetting…' : 'Reset cache',
+    variant: 'danger',
+    disabled: this.busy(),
+    outcomes: [this.resetting.sent],
+    callback: () => void this.resetMirror(),
+  }));
+
+  protected readonly keepCache = computed((): Action => ({
+    label: 'Keep cache',
+    variant: 'muted',
+    disabled: this.busy(),
+    outcomes: [this.askingReset.kept],
+    callback: () => {
+      this.confirmingReset.set(false);
+      this.askingReset.kept.reach();
+    },
+  }));
+
   /** What Save would send; undefined (nothing changed) or false (a count is wrong) disable it. */
   private readonly patch = computed(() => {
     const draft = this.editing();
@@ -954,6 +1019,15 @@ export class TargetCard {
       await this.greenlightRun.run({ path: { id: this.id() } });
       return 'Greenlit: the quarantine is lifted.';
     });
+  }
+
+  /** Reset cache's second press: the git mirror cache, whether the mirror is on or off. */
+  private async resetMirror(): Promise<void> {
+    await this.write(this.resetting.sent, 'reset the git mirror cache', async () => {
+      await this.resetRun.run({ path: { id: this.id() }, body: { mirror: 'git' } });
+      return 'Cache reset: the next clone starts from scratch.';
+    });
+    this.confirmingReset.set(false);
   }
 
   private checkLogin(): Promise<void> {

@@ -37,6 +37,7 @@ import {
   TARGET_INSTALL_SCRIPT,
   TARGET_LIST,
   TARGET_LOGIN_CHECK,
+  TARGET_MIRROR_RESET,
   TARGET_PATCH,
   TARGET_ROWS,
   TARGET_SIGN_IN_CANCEL,
@@ -76,7 +77,8 @@ import {
  *
  * The git mirror (qits-3019): `TARGET_ROWS` binds `[].gitMirror` in every list, and the Edit's
  * switch turns it on in "a target without a node mirror" and off in "a target keeping a node
- * mirror" (`edit-target`, `{"gitMirror":true|false}`).
+ * mirror" (`edit-target`, `{"gitMirror":true|false}`). Its Reset cache (qits-3248) resets the
+ * git mirror cache in both, off and on (`reset-target-mirror`, `{"mirror":"git"}`, 202).
  */
 const CONSUMER = 'qits-landing-app';
 const PROVIDER = 'qits-system-service';
@@ -99,6 +101,7 @@ const OPERATIONS = [
   'submitTargetSignInCode',
   'cancelTargetSignIn',
   'recalculateTargetSlots',
+  'resetTargetNodeMirror',
 ];
 
 /** A state's param, as the recording names it. */
@@ -314,6 +317,31 @@ describe('qits-landing-app → qits-system-service pact: the targets', () => {
           expect(error).toBeUndefined();
           expect(response?.status).toBe(200);
         }),
+    );
+  }
+
+  for (const [state, on] of [
+    [WITHOUT_MIRROR, false],
+    [KEEPING_MIRROR, true],
+  ] as const) {
+    it.skipIf(!isRecorded(state, 'resetTargetNodeMirror', masters))(
+      `reset-target-mirror: Reset cache resets the git mirror cache, the mirror ${on ? 'on' : 'off'} (qits-3248)`,
+      () =>
+        given(state, 'resetTargetNodeMirror', 'reset-target-mirror', STATUS_ONLY).executeTest(
+          async (server) => {
+            const id = param(state, 'resetTargetNodeMirror', 'targetId');
+            const body = sent<Parameters<typeof TARGET_MIRROR_RESET.fetch>[0]['body']>(
+              state,
+              'resetTargetNodeMirror',
+            );
+            expect(body).toEqual({ mirror: 'git' });
+            const { response, error } = await at(server.url, () =>
+              TARGET_MIRROR_RESET.fetch({ path: { id }, body }),
+            );
+            expect(error).toBeUndefined();
+            expect(response?.status).toBe(202);
+          },
+        ),
     );
   }
 

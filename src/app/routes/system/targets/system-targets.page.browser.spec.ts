@@ -65,7 +65,9 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
  * so clearing one (`{"slots":null}`, "a target with a slots setting") is the plain and pact specs'.
  * The git mirror (qits-3019): every recorded list says it is off, and the switch turns it on with
  * "a target without a node mirror"'s patch. No recording lists a target keeping one, so the card
- * with the mirror on, and turning it off, are the plain and pact specs'.
+ * with the mirror on, and turning it off, are the plain and pact specs'. Reset cache (qits-3248) is
+ * asked and kept (`confirm-mirror-reset`), resets with "a target without a node mirror"'s reset
+ * (`mirror-reset`), and says an UNKNOWN_MIRROR refusal on the card (`mirror-reset-refused`).
  *
  * The shell's outcomes are shot once (`shootShellMenus`). The live stream (`EVENT_SOURCE`, the
  * transport seam) is fed a `TargetConnectionChanged` and a `TargetLeaseChanged` by hand.
@@ -606,6 +608,67 @@ describe('SystemTargetsPage (screenshots)', () => {
     await answer(opened, DECLARED);
     expect(reached()).toEqual(['edit-target:sent']);
     await expect.element(card.getByRole('status')).toMatchTextContent('Saved.');
+  });
+
+  it('ask-reset-target-mirror asked, kept: the first press asks, Keep cache takes it back', async () => {
+    const { opened, card } = await render(DECLARED);
+    // The listed target keeps no mirror: Reset cache is offered all the same (qits-3248).
+    await card.getByRole('button', { name: 'Reset cache…' }).click();
+    await card.getByRole('button', { name: 'Keep cache' }).click();
+    await card.getByRole('button', { name: 'Reset cache…' }).click();
+    await opened.settled();
+    expect(reached()).toEqual([
+      'ask-reset-target-mirror:asked',
+      'ask-reset-target-mirror:kept',
+      'ask-reset-target-mirror:asked',
+    ]);
+    http.expectNone((request) => request.method === 'POST');
+    await expect
+      .element(card.getByRole('group', { name: 'Reset the git mirror cache of lab' }))
+      .toMatchTextContent('the next clone on this target starts from scratch');
+    await shot(opened).toMatchScreenshot('confirm-mirror-reset', { kind: 'DATA' });
+  });
+
+  it('reset-target-mirror sent: the second press resets the cache, and the list is read again', async (context) => {
+    // qits-system records the reset from qits-3021's release on.
+    if (!(await recorded(WITHOUT_MIRROR, 'resetTargetNodeMirror'))) context.skip();
+    const { opened, card } = await render(DECLARED);
+    await card.getByRole('button', { name: 'Reset cache…' }).click();
+    await card.getByRole('button', { name: 'Reset cache', exact: true }).click();
+    await opened.idle();
+    const reset = one('POST', `${TARGET}/node-mirror/reset`);
+    // `a target without a node mirror`'s recorded request: the git option.
+    expect(reset.request.body).toEqual({ mirror: 'git' });
+    reset.flush(await goldenMaster(WITHOUT_MIRROR, 'resetTargetNodeMirror', SYSTEM), {
+      status: 202,
+      statusText: 'Accepted',
+    });
+    await opened.idle();
+    await answer(opened, DECLARED);
+    expect(reached()).toEqual(['ask-reset-target-mirror:asked', 'reset-target-mirror:sent']);
+    await expect
+      .element(card.getByRole('status'))
+      .toMatchTextContent('Cache reset: the next clone starts from scratch.');
+    await expect.element(card.getByRole('button', { name: 'Reset cache…' })).toBeVisible();
+    await shot(opened).toMatchScreenshot('mirror-reset', { kind: 'DATA' });
+  });
+
+  it('reset-target-mirror sent: a refusal stays on the card', async () => {
+    const { opened, card } = await render(DECLARED);
+    await card.getByRole('button', { name: 'Reset cache…' }).click();
+    await card.getByRole('button', { name: 'Reset cache', exact: true }).click();
+    await opened.idle();
+    one('POST', `${TARGET}/node-mirror/reset`).flush(
+      { code: 'UNKNOWN_MIRROR', message: 'no node mirror option images' },
+      { status: 400, statusText: 'Bad Request' },
+    );
+    await opened.settled();
+    expect(reached()).toEqual(['ask-reset-target-mirror:asked', 'reset-target-mirror:sent']);
+    await expect
+      .element(card.getByRole('alert'))
+      .toHaveTextContent('qits-system has no reset for this mirror.');
+    expect(reads()).toHaveLength(0);
+    await shot(opened).toMatchScreenshot('mirror-reset-refused', { kind: 'ERROR' });
   });
 
   it('recalculate-target-slots sent: a refusal stays on the card', async () => {

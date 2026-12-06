@@ -418,6 +418,13 @@ export type ReplaceLeaseSpecRequest = {
     spec: JsonNode;
 };
 
+export type ResetTargetNodeMirrorRequest = {
+    /**
+     * The node mirror option whose cache to reset (qits-3021): git. The artifacts and image options join it as they land
+     */
+    mirror?: string;
+};
+
 export type RotateTargetRegistrationTokenRequest = {
     /**
      * The slots total the new install line carries, 0..1024 and at least the reservations' sum; absent is the effective total, or the reservations' sum when that is more. Not stored: the runner reports its total
@@ -563,6 +570,12 @@ export type Target = {
      * Whether the target keeps a node mirror (qits-3003): its runner runs a read-only git mirror and routes its leases' git reads through it while it is healthy. Set by PATCH gitMirror
      */
     gitMirror?: boolean;
+    /**
+     * Each node mirror option's reset (qits-3021), by option: git. Asked by POST /system/api/targets/{id}/node-mirror/reset, applied by the runner at its next ack; the runner's nodeMirror health check reports the generation it applied
+     */
+    mirrorResets?: {
+        [key: string]: TargetMirrorReset;
+    };
 };
 
 export type TargetAuditRow = {
@@ -679,6 +692,17 @@ export type TargetMemory = {
      * When the runner last reported these
      */
     reportedAt?: Instant;
+};
+
+export type TargetMirrorReset = {
+    /**
+     * Raised by each reset; 0 while none was asked
+     */
+    generation?: number;
+    /**
+     * When the latest reset was asked; null while never
+     */
+    requestedAt?: Instant;
 };
 
 export type TargetRegistered = {
@@ -2287,6 +2311,43 @@ export type RequestTargetLoginCheckResponses = {
      */
     202: unknown;
 };
+
+export type ResetTargetNodeMirrorData = {
+    body: ResetTargetNodeMirrorRequest;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/system/api/targets/{id}/node-mirror/reset';
+};
+
+export type ResetTargetNodeMirrorErrors = {
+    /**
+     * UNKNOWN_MIRROR: the body names no option there is a reset of (git)
+     */
+    400: unknown;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * No such target
+     */
+    404: unknown;
+};
+
+export type ResetTargetNodeMirrorResponses = {
+    /**
+     * Asked: the target as it now is, its mirrorResets raised. The serving runner is acked at once; an offline one resets at its next ack
+     */
+    202: Target;
+};
+
+export type ResetTargetNodeMirrorResponse = ResetTargetNodeMirrorResponses[keyof ResetTargetNodeMirrorResponses];
 
 export type RegisterTargetData = {
     body: RegisterTargetRequest;

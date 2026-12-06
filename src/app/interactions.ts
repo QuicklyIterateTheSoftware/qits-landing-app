@@ -1161,6 +1161,17 @@ export const INTERACTIONS = {
   /** `target-card.ts` via `TARGET_GREENLIGHT` (qits-2351): Greenlight lifts a quarantine. */
   'greenlight-target': 'Greenlighting a quarantined target lifts its quarantine',
   /**
+   * `target-card.ts`: Reset cache's first press asks for the second, saying the next clone starts
+   * from scratch; Keep cache takes it back (qits-3248). No request, and names no pact.
+   */
+  'ask-reset-target-mirror': 'A target’s Reset cache asks to be pressed again before it resets',
+  /**
+   * `target-card.ts` via `TARGET_MIRROR_RESET` (qits-3248): the second press resets the target's git
+   * mirror cache, whether the mirror is on or off; a refusal stays on the card.
+   */
+  'reset-target-mirror':
+    'Resetting a target’s git mirror cache makes its next clone start from scratch',
+  /**
    * `target-card.ts`: Delete's first press asks for the second, Keep takes it back (qits-2351). No
    * request, and names no pact.
    */

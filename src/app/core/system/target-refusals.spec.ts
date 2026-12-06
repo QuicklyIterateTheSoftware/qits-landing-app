@@ -57,6 +57,7 @@ describe('explainTargetRefusal (qits-2351)', () => {
     ['SIGN_IN_RUNNING', 'A sign-in for this harness is already running.'],
     ['SIGN_IN_NOT_AWAITING_CODE', 'The sign-in is not waiting for a code any more.'],
     ['SIGN_IN_NOT_FOUND', 'This sign-in is gone: start again.'],
+    ['UNKNOWN_MIRROR', 'qits-system has no reset for this mirror.'],
   ])('says %s in its own sentence', (code, sentence) => {
     expect(explainTargetRefusal({ status: 409, code, message: 'raw' }, 'do it')).toBe(sentence);
   });

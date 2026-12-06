@@ -1703,6 +1703,131 @@
         "references": {
           "qits-call": {
             "app": "qits-system-service",
+            "operationId": "resetTargetNodeMirror"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "reset-target-mirror",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "reset-target-mirror: resetTargetNodeMirror",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a target keeping a node mirror",
+          "params": {
+            "targetId": "00000000-0000-4000-8000-000000000001"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "mirror": "git"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "path": {
+            "expression": "/system/api/targets/${targetId}/node-mirror/reset",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/system/api/targets/00000000-0000-4000-8000-000000000001/node-mirror/reset$"
+              }
+            ]
+          }
+        },
+        "method": "POST",
+        "path": "/system/api/targets/00000000-0000-4000-8000-000000000001/node-mirror/reset"
+      },
+      "response": {
+        "status": 202
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-system-service",
+            "operationId": "resetTargetNodeMirror"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "reset-target-mirror",
+            "kind": "ui",
+            "route": "system/targets"
+          }
+        }
+      },
+      "description": "reset-target-mirror: resetTargetNodeMirror",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a target without a node mirror",
+          "params": {
+            "targetId": "00000000-0000-4000-8000-000000000001"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "mirror": "git"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "path": {
+            "expression": "/system/api/targets/${targetId}/node-mirror/reset",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/system/api/targets/00000000-0000-4000-8000-000000000001/node-mirror/reset$"
+              }
+            ]
+          }
+        },
+        "method": "POST",
+        "path": "/system/api/targets/00000000-0000-4000-8000-000000000001/node-mirror/reset"
+      },
+      "response": {
+        "status": 202
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-system-service",
             "operationId": "rotateTargetRegistrationToken"
           },
           "qits-trigger": {
