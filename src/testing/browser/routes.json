@@ -3102,6 +3102,30 @@
     },
     {
       "provider": "qits-projects-service",
+      "state": "a released release request that published an image",
+      "operationId": "getReleaseRequest",
+      "route": "projects/:slug/releases/requests/:requestId"
+    },
+    {
+      "provider": "qits-projects-service",
+      "state": "a released release request that published an image",
+      "operationId": "getReleaseRequestArtifacts",
+      "route": "projects/:slug/releases/requests/:requestId"
+    },
+    {
+      "provider": "qits-projects-service",
+      "state": "a released release request that published an image",
+      "operationId": "listCommitBuilds",
+      "route": "projects/:slug/releases/requests/:requestId"
+    },
+    {
+      "provider": "qits-projects-service",
+      "state": "a released release request that published an image",
+      "operationId": "listReleaseRequestCommits",
+      "route": "projects/:slug/releases/requests/:requestId"
+    },
+    {
+      "provider": "qits-projects-service",
       "state": "a repository with a tagged release whose request went obsolete mid-publish",
       "operationId": "getProjectReleaseRequest",
       "route": "projects/:slug/releases/requests/:requestId"
