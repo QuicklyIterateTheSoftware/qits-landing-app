@@ -492371,6 +492371,7 @@
       ],
       "triggers": [
         "ask-delete-target:kept",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "delete-target:deleted",
         "delete-target:refused",
@@ -492551,6 +492552,7 @@
       ],
       "triggers": [
         "ask-delete-target:kept",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "delete-target:deleted",
         "delete-target:refused",
@@ -492731,6 +492733,7 @@
       ],
       "triggers": [
         "ask-delete-target:kept",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "delete-target:deleted",
         "delete-target:refused",
@@ -492897,6 +492900,7 @@
       ],
       "triggers": [
         "ask-delete-target:kept",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "delete-target:deleted",
         "delete-target:refused",
@@ -493063,6 +493067,7 @@
       ],
       "triggers": [
         "ask-delete-target:kept",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "delete-target:deleted",
         "delete-target:refused",
@@ -493243,6 +493248,7 @@
       ],
       "triggers": [
         "ask-delete-target:kept",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "delete-target:deleted",
         "delete-target:refused",
@@ -493405,6 +493411,1004 @@
       ]
     },
     {
+      "file": "src/app/routes/system/targets/system-targets.page.browser.spec.ts/confirm-mirror-reset-desktop-dark.html",
+      "spec": "src/app/routes/system/targets/system-targets.page.browser.spec.ts",
+      "test": "SystemTargetsPage (screenshots) > ask-reset-target-mirror asked, kept: the first press asks, Keep cache takes it back",
+      "name": "confirm-mirror-reset",
+      "kind": "DATA",
+      "viewport": "DESKTOP",
+      "colorScheme": "DARK",
+      "colorSchemeReason": null,
+      "route": "system/targets",
+      "records": [
+        {
+          "provider": "qits-system-service",
+          "state": "a declared target",
+          "operationId": "listTargets"
+        }
+      ],
+      "triggers": [
+        "ask-delete-target:asked",
+        "ask-reset-target-mirror:kept",
+        "declare-target:sent",
+        "open-sidebar-agent-configuration:open",
+        "open-sidebar-events:open",
+        "open-sidebar-idp:open",
+        "open-sidebar-mirror:open",
+        "open-sidebar-network-access:networkAccess",
+        "open-sidebar-orchestrator:open",
+        "open-sidebar-projects:open",
+        "open-sidebar-system-page:configs",
+        "open-sidebar-system-page:nodes",
+        "open-sidebar-system-page:secrets",
+        "open-sidebar-system-page:services",
+        "open-sidebar-system-page:targets",
+        "open-sidebar-system:open",
+        "open-sidebar-toggles:open",
+        "recalculate-target-slots:sent",
+        "request-target-health-check:sent",
+        "request-target-login-check:sent",
+        "reset-target-mirror:sent"
+      ],
+      "dataMarks": [
+        {
+          "source": "qits-system-service#listTargets",
+          "item": null,
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "connected"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "connected",
+            "connectedSince",
+            "lastSeenAt",
+            "runnerVersion"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "hostname"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "lastHealthCheckAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "lastHealthCheckOk"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "login"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "login.checkedAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "slotsTotal",
+            "slots"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "used",
+            "reservations",
+            "maximums"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "used",
+            "slotsTotal"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "description",
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "name",
+          "derived": []
+        }
+      ]
+    },
+    {
+      "file": "src/app/routes/system/targets/system-targets.page.browser.spec.ts/confirm-mirror-reset-desktop-light.html",
+      "spec": "src/app/routes/system/targets/system-targets.page.browser.spec.ts",
+      "test": "SystemTargetsPage (screenshots) > ask-reset-target-mirror asked, kept: the first press asks, Keep cache takes it back",
+      "name": "confirm-mirror-reset",
+      "kind": "DATA",
+      "viewport": "DESKTOP",
+      "colorScheme": "LIGHT",
+      "colorSchemeReason": null,
+      "route": "system/targets",
+      "records": [
+        {
+          "provider": "qits-system-service",
+          "state": "a declared target",
+          "operationId": "listTargets"
+        }
+      ],
+      "triggers": [
+        "ask-delete-target:asked",
+        "ask-reset-target-mirror:kept",
+        "declare-target:sent",
+        "open-sidebar-agent-configuration:open",
+        "open-sidebar-events:open",
+        "open-sidebar-idp:open",
+        "open-sidebar-mirror:open",
+        "open-sidebar-network-access:networkAccess",
+        "open-sidebar-orchestrator:open",
+        "open-sidebar-projects:open",
+        "open-sidebar-system-page:configs",
+        "open-sidebar-system-page:nodes",
+        "open-sidebar-system-page:secrets",
+        "open-sidebar-system-page:services",
+        "open-sidebar-system-page:targets",
+        "open-sidebar-system:open",
+        "open-sidebar-toggles:open",
+        "recalculate-target-slots:sent",
+        "request-target-health-check:sent",
+        "request-target-login-check:sent",
+        "reset-target-mirror:sent"
+      ],
+      "dataMarks": [
+        {
+          "source": "qits-system-service#listTargets",
+          "item": null,
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "connected"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "connected",
+            "connectedSince",
+            "lastSeenAt",
+            "runnerVersion"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "hostname"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "lastHealthCheckAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "lastHealthCheckOk"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "login"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "login.checkedAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "slotsTotal",
+            "slots"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "used",
+            "reservations",
+            "maximums"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "used",
+            "slotsTotal"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "description",
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "name",
+          "derived": []
+        }
+      ]
+    },
+    {
+      "file": "src/app/routes/system/targets/system-targets.page.browser.spec.ts/confirm-mirror-reset-phone-dark.html",
+      "spec": "src/app/routes/system/targets/system-targets.page.browser.spec.ts",
+      "test": "SystemTargetsPage (screenshots) > ask-reset-target-mirror asked, kept: the first press asks, Keep cache takes it back",
+      "name": "confirm-mirror-reset",
+      "kind": "DATA",
+      "viewport": "PHONE",
+      "colorScheme": "DARK",
+      "colorSchemeReason": null,
+      "route": "system/targets",
+      "records": [
+        {
+          "provider": "qits-system-service",
+          "state": "a declared target",
+          "operationId": "listTargets"
+        }
+      ],
+      "triggers": [
+        "ask-delete-target:asked",
+        "ask-reset-target-mirror:kept",
+        "declare-target:sent",
+        "recalculate-target-slots:sent",
+        "request-target-health-check:sent",
+        "request-target-login-check:sent",
+        "reset-target-mirror:sent"
+      ],
+      "dataMarks": [
+        {
+          "source": "qits-system-service#listTargets",
+          "item": null,
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "connected"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "connected",
+            "connectedSince",
+            "lastSeenAt",
+            "runnerVersion"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "hostname"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "lastHealthCheckAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "lastHealthCheckOk"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "login"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "login.checkedAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "slotsTotal",
+            "slots"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "used",
+            "reservations",
+            "maximums"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "used",
+            "slotsTotal"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "description",
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "name",
+          "derived": []
+        }
+      ]
+    },
+    {
+      "file": "src/app/routes/system/targets/system-targets.page.browser.spec.ts/confirm-mirror-reset-phone-light.html",
+      "spec": "src/app/routes/system/targets/system-targets.page.browser.spec.ts",
+      "test": "SystemTargetsPage (screenshots) > ask-reset-target-mirror asked, kept: the first press asks, Keep cache takes it back",
+      "name": "confirm-mirror-reset",
+      "kind": "DATA",
+      "viewport": "PHONE",
+      "colorScheme": "LIGHT",
+      "colorSchemeReason": null,
+      "route": "system/targets",
+      "records": [
+        {
+          "provider": "qits-system-service",
+          "state": "a declared target",
+          "operationId": "listTargets"
+        }
+      ],
+      "triggers": [
+        "ask-delete-target:asked",
+        "ask-reset-target-mirror:kept",
+        "declare-target:sent",
+        "recalculate-target-slots:sent",
+        "request-target-health-check:sent",
+        "request-target-login-check:sent",
+        "reset-target-mirror:sent"
+      ],
+      "dataMarks": [
+        {
+          "source": "qits-system-service#listTargets",
+          "item": null,
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "connected"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "connected",
+            "connectedSince",
+            "lastSeenAt",
+            "runnerVersion"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "hostname"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "lastHealthCheckAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "lastHealthCheckOk"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "login"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "login.checkedAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "slotsTotal",
+            "slots"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "used",
+            "reservations",
+            "maximums"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "used",
+            "slotsTotal"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "description",
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "name",
+          "derived": []
+        }
+      ]
+    },
+    {
+      "file": "src/app/routes/system/targets/system-targets.page.browser.spec.ts/confirm-mirror-reset-tablet-dark.html",
+      "spec": "src/app/routes/system/targets/system-targets.page.browser.spec.ts",
+      "test": "SystemTargetsPage (screenshots) > ask-reset-target-mirror asked, kept: the first press asks, Keep cache takes it back",
+      "name": "confirm-mirror-reset",
+      "kind": "DATA",
+      "viewport": "TABLET",
+      "colorScheme": "DARK",
+      "colorSchemeReason": null,
+      "route": "system/targets",
+      "records": [
+        {
+          "provider": "qits-system-service",
+          "state": "a declared target",
+          "operationId": "listTargets"
+        }
+      ],
+      "triggers": [
+        "ask-delete-target:asked",
+        "ask-reset-target-mirror:kept",
+        "declare-target:sent",
+        "open-sidebar-agent-configuration:open",
+        "open-sidebar-events:open",
+        "open-sidebar-idp:open",
+        "open-sidebar-mirror:open",
+        "open-sidebar-network-access:networkAccess",
+        "open-sidebar-orchestrator:open",
+        "open-sidebar-projects:open",
+        "open-sidebar-system-page:configs",
+        "open-sidebar-system-page:nodes",
+        "open-sidebar-system-page:secrets",
+        "open-sidebar-system-page:services",
+        "open-sidebar-system-page:targets",
+        "open-sidebar-system:open",
+        "open-sidebar-toggles:open",
+        "recalculate-target-slots:sent",
+        "request-target-health-check:sent",
+        "request-target-login-check:sent",
+        "reset-target-mirror:sent"
+      ],
+      "dataMarks": [
+        {
+          "source": "qits-system-service#listTargets",
+          "item": null,
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "connected"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "connected",
+            "connectedSince",
+            "lastSeenAt",
+            "runnerVersion"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "hostname"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "lastHealthCheckAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "lastHealthCheckOk"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "login"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "login.checkedAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "slotsTotal",
+            "slots"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "used",
+            "reservations",
+            "maximums"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "used",
+            "slotsTotal"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "description",
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "name",
+          "derived": []
+        }
+      ]
+    },
+    {
+      "file": "src/app/routes/system/targets/system-targets.page.browser.spec.ts/confirm-mirror-reset-tablet-light.html",
+      "spec": "src/app/routes/system/targets/system-targets.page.browser.spec.ts",
+      "test": "SystemTargetsPage (screenshots) > ask-reset-target-mirror asked, kept: the first press asks, Keep cache takes it back",
+      "name": "confirm-mirror-reset",
+      "kind": "DATA",
+      "viewport": "TABLET",
+      "colorScheme": "LIGHT",
+      "colorSchemeReason": null,
+      "route": "system/targets",
+      "records": [
+        {
+          "provider": "qits-system-service",
+          "state": "a declared target",
+          "operationId": "listTargets"
+        }
+      ],
+      "triggers": [
+        "ask-delete-target:asked",
+        "ask-reset-target-mirror:kept",
+        "declare-target:sent",
+        "open-sidebar-agent-configuration:open",
+        "open-sidebar-events:open",
+        "open-sidebar-idp:open",
+        "open-sidebar-mirror:open",
+        "open-sidebar-network-access:networkAccess",
+        "open-sidebar-orchestrator:open",
+        "open-sidebar-projects:open",
+        "open-sidebar-system-page:configs",
+        "open-sidebar-system-page:nodes",
+        "open-sidebar-system-page:secrets",
+        "open-sidebar-system-page:services",
+        "open-sidebar-system-page:targets",
+        "open-sidebar-system:open",
+        "open-sidebar-toggles:open",
+        "recalculate-target-slots:sent",
+        "request-target-health-check:sent",
+        "request-target-login-check:sent",
+        "reset-target-mirror:sent"
+      ],
+      "dataMarks": [
+        {
+          "source": "qits-system-service#listTargets",
+          "item": null,
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "connected"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "connected",
+            "connectedSince",
+            "lastSeenAt",
+            "runnerVersion"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "hostname"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "lastHealthCheckAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "lastHealthCheckOk"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "login"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "login.checkedAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "slotsTotal",
+            "slots"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "used",
+            "reservations",
+            "maximums"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "used",
+            "slotsTotal"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "description",
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "name",
+          "derived": []
+        }
+      ]
+    },
+    {
       "file": "src/app/routes/system/targets/system-targets.page.browser.spec.ts/delete-busy-desktop-dark.html",
       "spec": "src/app/routes/system/targets/system-targets.page.browser.spec.ts",
       "test": "SystemTargetsPage (screenshots) > delete-target refused: a busy target says so and opens its leases",
@@ -493428,6 +494432,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "open-sidebar-agent-configuration:open",
         "open-sidebar-events:open",
@@ -493685,6 +494690,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "open-sidebar-agent-configuration:open",
         "open-sidebar-events:open",
@@ -493942,6 +494948,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "recalculate-target-slots:sent",
         "request-target-health-check:sent",
@@ -494185,6 +495192,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "recalculate-target-slots:sent",
         "request-target-health-check:sent",
@@ -494428,6 +495436,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "open-sidebar-agent-configuration:open",
         "open-sidebar-events:open",
@@ -494685,6 +495694,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "open-sidebar-agent-configuration:open",
         "open-sidebar-events:open",
@@ -494937,6 +495947,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "open-sidebar-agent-configuration:open",
         "open-sidebar-events:open",
@@ -495106,6 +496117,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "open-sidebar-agent-configuration:open",
         "open-sidebar-events:open",
@@ -495275,6 +496287,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "recalculate-target-slots:sent",
         "request-target-health-check:sent",
@@ -495430,6 +496443,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "recalculate-target-slots:sent",
         "request-target-health-check:sent",
@@ -495585,6 +496599,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "open-sidebar-agent-configuration:open",
         "open-sidebar-events:open",
@@ -495754,6 +496769,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "open-sidebar-agent-configuration:open",
         "open-sidebar-events:open",
@@ -495923,6 +496939,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "edit-target:sent",
         "open-sidebar-agent-configuration:open",
@@ -496106,6 +497123,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "edit-target:sent",
         "open-sidebar-agent-configuration:open",
@@ -496289,6 +497307,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "edit-target:sent",
         "open-sidebar-agent-configuration:open",
@@ -496472,6 +497491,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "edit-target:sent",
         "open-sidebar-agent-configuration:open",
@@ -496655,6 +497675,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "edit-target:sent",
         "recalculate-target-slots:sent",
@@ -496824,6 +497845,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "edit-target:sent",
         "recalculate-target-slots:sent",
@@ -496993,6 +498015,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "edit-target:sent",
         "open-sidebar-agent-configuration:open",
@@ -497176,6 +498199,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "edit-target:sent",
         "open-sidebar-agent-configuration:open",
@@ -497359,6 +498383,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "edit-target:sent",
         "recalculate-target-slots:sent",
@@ -497528,6 +498553,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "edit-target:sent",
         "recalculate-target-slots:sent",
@@ -497697,6 +498723,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "edit-target:sent",
         "open-sidebar-agent-configuration:open",
@@ -497880,6 +498907,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "edit-target:sent",
         "open-sidebar-agent-configuration:open",
@@ -498063,6 +499091,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "edit-target:sent",
         "open-sidebar-agent-configuration:open",
@@ -498246,6 +499275,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "edit-target:sent",
         "open-sidebar-agent-configuration:open",
@@ -498429,6 +499459,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "edit-target:sent",
         "open-sidebar-agent-configuration:open",
@@ -498612,6 +499643,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "edit-target:sent",
         "open-sidebar-agent-configuration:open",
@@ -498795,6 +499827,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "edit-target:sent",
         "recalculate-target-slots:sent",
@@ -498964,6 +499997,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "edit-target:sent",
         "recalculate-target-slots:sent",
@@ -499133,6 +500167,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "edit-target:sent",
         "open-sidebar-agent-configuration:open",
@@ -499316,6 +500351,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "edit-target:sent",
         "open-sidebar-agent-configuration:open",
@@ -499499,6 +500535,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "edit-target:sent",
         "recalculate-target-slots:sent",
@@ -499668,6 +500705,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "edit-target:sent",
         "recalculate-target-slots:sent",
@@ -499837,6 +500875,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "edit-target:sent",
         "open-sidebar-agent-configuration:open",
@@ -500020,6 +501059,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "edit-target:sent",
         "open-sidebar-agent-configuration:open",
@@ -500203,6 +501243,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "edit-target:sent",
         "recalculate-target-slots:sent",
@@ -500372,6 +501413,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "edit-target:sent",
         "recalculate-target-slots:sent",
@@ -500541,6 +501583,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "edit-target:sent",
         "open-sidebar-agent-configuration:open",
@@ -500724,6 +501767,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "edit-target:sent",
         "open-sidebar-agent-configuration:open",
@@ -500907,6 +501951,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "edit-target:sent",
         "open-sidebar-agent-configuration:open",
@@ -501090,6 +502135,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "edit-target:sent",
         "open-sidebar-agent-configuration:open",
@@ -501273,6 +502319,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "edit-target:sent",
         "recalculate-target-slots:sent",
@@ -501442,6 +502489,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "edit-target:sent",
         "recalculate-target-slots:sent",
@@ -501611,6 +502659,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "edit-target:sent",
         "open-sidebar-agent-configuration:open",
@@ -501794,6 +502843,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "edit-target:sent",
         "open-sidebar-agent-configuration:open",
@@ -501977,6 +503027,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "edit-target:sent",
         "open-sidebar-agent-configuration:open",
@@ -502160,6 +503211,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "edit-target:sent",
         "open-sidebar-agent-configuration:open",
@@ -502343,6 +503395,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "edit-target:sent",
         "recalculate-target-slots:sent",
@@ -502512,6 +503565,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "edit-target:sent",
         "recalculate-target-slots:sent",
@@ -502681,6 +503735,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "edit-target:sent",
         "open-sidebar-agent-configuration:open",
@@ -502864,6 +503919,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "edit-target:sent",
         "open-sidebar-agent-configuration:open",
@@ -503047,6 +504103,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "edit-target:sent",
         "open-sidebar-agent-configuration:open",
@@ -503231,6 +504288,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "edit-target:sent",
         "open-sidebar-agent-configuration:open",
@@ -503415,6 +504473,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "edit-target:sent",
         "open-sidebar-agent-configuration:open",
@@ -503598,6 +504657,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "edit-target:sent",
         "open-sidebar-agent-configuration:open",
@@ -503781,6 +504841,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "edit-target:sent",
         "recalculate-target-slots:sent",
@@ -503950,6 +505011,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "edit-target:sent",
         "recalculate-target-slots:sent",
@@ -504119,6 +505181,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "edit-target:sent",
         "open-sidebar-agent-configuration:open",
@@ -504302,6 +505365,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "edit-target:sent",
         "open-sidebar-agent-configuration:open",
@@ -504485,6 +505549,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "edit-target:sent",
         "recalculate-target-slots:sent",
@@ -504655,6 +505720,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "edit-target:sent",
         "recalculate-target-slots:sent",
@@ -504825,6 +505891,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "edit-target:sent",
         "open-sidebar-agent-configuration:open",
@@ -505009,6 +506076,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "edit-target:sent",
         "open-sidebar-agent-configuration:open",
@@ -505193,6 +506261,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "edit-target:sent",
         "open-sidebar-agent-configuration:open",
@@ -505376,6 +506445,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "edit-target:sent",
         "open-sidebar-agent-configuration:open",
@@ -505564,6 +506634,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "open-sidebar-agent-configuration:open",
         "open-sidebar-events:open",
@@ -505738,6 +506809,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "open-sidebar-agent-configuration:open",
         "open-sidebar-events:open",
@@ -505912,6 +506984,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "recalculate-target-slots:sent",
         "request-target-health-check:sent",
@@ -506072,6 +507145,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "recalculate-target-slots:sent",
         "request-target-health-check:sent",
@@ -506232,6 +507306,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "open-sidebar-agent-configuration:open",
         "open-sidebar-events:open",
@@ -506406,6 +507481,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "open-sidebar-agent-configuration:open",
         "open-sidebar-events:open",
@@ -506815,6 +507891,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "open-sidebar-agent-configuration:open",
         "open-sidebar-events:open",
@@ -506994,6 +508071,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "open-sidebar-agent-configuration:open",
         "open-sidebar-events:open",
@@ -507173,6 +508251,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "recalculate-target-slots:sent",
         "request-target-health-check:sent",
@@ -507338,6 +508417,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "recalculate-target-slots:sent",
         "request-target-health-check:sent",
@@ -507503,6 +508583,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "open-sidebar-agent-configuration:open",
         "open-sidebar-events:open",
@@ -507682,6 +508763,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "open-sidebar-agent-configuration:open",
         "open-sidebar-events:open",
@@ -507851,6 +508933,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "open-sidebar-agent-configuration:open",
         "open-sidebar-events:open",
@@ -508021,6 +509104,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "open-sidebar-agent-configuration:open",
         "open-sidebar-events:open",
@@ -508191,6 +509275,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "recalculate-target-slots:sent",
         "request-target-health-check:sent",
@@ -508347,6 +509432,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "recalculate-target-slots:sent",
         "request-target-health-check:sent",
@@ -508503,6 +509589,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "open-sidebar-agent-configuration:open",
         "open-sidebar-events:open",
@@ -508673,6 +509760,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "open-sidebar-agent-configuration:open",
         "open-sidebar-events:open",
@@ -508848,6 +509936,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "open-sidebar-agent-configuration:open",
         "open-sidebar-events:open",
@@ -509036,6 +510125,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "open-sidebar-agent-configuration:open",
         "open-sidebar-events:open",
@@ -509224,6 +510314,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "recalculate-target-slots:sent",
         "request-target-health-check:sent",
@@ -509398,6 +510489,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "recalculate-target-slots:sent",
         "request-target-health-check:sent",
@@ -509572,6 +510664,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "open-sidebar-agent-configuration:open",
         "open-sidebar-events:open",
@@ -509760,6 +510853,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "open-sidebar-agent-configuration:open",
         "open-sidebar-events:open",
@@ -509943,6 +511037,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "open-sidebar-agent-configuration:open",
         "open-sidebar-events:open",
@@ -510113,6 +511208,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "open-sidebar-agent-configuration:open",
         "open-sidebar-events:open",
@@ -510283,6 +511379,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "recalculate-target-slots:sent",
         "request-target-health-check:sent",
@@ -510439,6 +511536,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "recalculate-target-slots:sent",
         "request-target-health-check:sent",
@@ -510595,6 +511693,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "open-sidebar-agent-configuration:open",
         "open-sidebar-events:open",
@@ -510765,6 +511864,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "open-sidebar-agent-configuration:open",
         "open-sidebar-events:open",
@@ -510940,6 +512040,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "open-sidebar-agent-configuration:open",
         "open-sidebar-events:open",
@@ -511197,6 +512298,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "open-sidebar-agent-configuration:open",
         "open-sidebar-events:open",
@@ -511454,6 +512556,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "recalculate-target-slots:sent",
         "request-target-health-check:sent",
@@ -511697,6 +512800,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "recalculate-target-slots:sent",
         "request-target-health-check:sent",
@@ -511940,6 +513044,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "open-sidebar-agent-configuration:open",
         "open-sidebar-events:open",
@@ -512197,6 +513302,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "open-sidebar-agent-configuration:open",
         "open-sidebar-events:open",
@@ -512587,6 +513693,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "open-sidebar-agent-configuration:open",
         "open-sidebar-events:open",
@@ -512757,6 +513864,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "open-sidebar-agent-configuration:open",
         "open-sidebar-events:open",
@@ -512927,6 +514035,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "recalculate-target-slots:sent",
         "request-target-health-check:sent",
@@ -513083,6 +514192,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "recalculate-target-slots:sent",
         "request-target-health-check:sent",
@@ -513239,6 +514349,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "open-sidebar-agent-configuration:open",
         "open-sidebar-events:open",
@@ -513409,6 +514520,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "open-sidebar-agent-configuration:open",
         "open-sidebar-events:open",
@@ -513561,6 +514673,2020 @@
       ]
     },
     {
+      "file": "src/app/routes/system/targets/system-targets.page.browser.spec.ts/mirror-reset-desktop-dark.html",
+      "spec": "src/app/routes/system/targets/system-targets.page.browser.spec.ts",
+      "test": "SystemTargetsPage (screenshots) > reset-target-mirror sent: the second press resets the cache, and the list is read again",
+      "name": "mirror-reset",
+      "kind": "DATA",
+      "viewport": "DESKTOP",
+      "colorScheme": "DARK",
+      "colorSchemeReason": null,
+      "route": "system/targets",
+      "records": [
+        {
+          "provider": "qits-system-service",
+          "state": "a declared target",
+          "operationId": "listTargets"
+        },
+        {
+          "provider": "qits-system-service",
+          "state": "a target without a node mirror",
+          "operationId": "resetTargetNodeMirror"
+        }
+      ],
+      "triggers": [
+        "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
+        "declare-target:sent",
+        "open-sidebar-agent-configuration:open",
+        "open-sidebar-events:open",
+        "open-sidebar-idp:open",
+        "open-sidebar-mirror:open",
+        "open-sidebar-network-access:networkAccess",
+        "open-sidebar-orchestrator:open",
+        "open-sidebar-projects:open",
+        "open-sidebar-system-page:configs",
+        "open-sidebar-system-page:nodes",
+        "open-sidebar-system-page:secrets",
+        "open-sidebar-system-page:services",
+        "open-sidebar-system-page:targets",
+        "open-sidebar-system:open",
+        "open-sidebar-toggles:open",
+        "recalculate-target-slots:sent",
+        "request-target-health-check:sent",
+        "request-target-login-check:sent"
+      ],
+      "dataMarks": [
+        {
+          "source": "qits-system-service#listTargets",
+          "item": null,
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "connected"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "connected",
+            "connectedSince",
+            "lastSeenAt",
+            "runnerVersion"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "hostname"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "lastHealthCheckAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "lastHealthCheckOk"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "login"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "login.checkedAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "slotsTotal",
+            "slots"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "used",
+            "reservations",
+            "maximums"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "used",
+            "slotsTotal"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "description",
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "name",
+          "derived": []
+        }
+      ]
+    },
+    {
+      "file": "src/app/routes/system/targets/system-targets.page.browser.spec.ts/mirror-reset-desktop-light.html",
+      "spec": "src/app/routes/system/targets/system-targets.page.browser.spec.ts",
+      "test": "SystemTargetsPage (screenshots) > reset-target-mirror sent: the second press resets the cache, and the list is read again",
+      "name": "mirror-reset",
+      "kind": "DATA",
+      "viewport": "DESKTOP",
+      "colorScheme": "LIGHT",
+      "colorSchemeReason": null,
+      "route": "system/targets",
+      "records": [
+        {
+          "provider": "qits-system-service",
+          "state": "a declared target",
+          "operationId": "listTargets"
+        },
+        {
+          "provider": "qits-system-service",
+          "state": "a target without a node mirror",
+          "operationId": "resetTargetNodeMirror"
+        }
+      ],
+      "triggers": [
+        "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
+        "declare-target:sent",
+        "open-sidebar-agent-configuration:open",
+        "open-sidebar-events:open",
+        "open-sidebar-idp:open",
+        "open-sidebar-mirror:open",
+        "open-sidebar-network-access:networkAccess",
+        "open-sidebar-orchestrator:open",
+        "open-sidebar-projects:open",
+        "open-sidebar-system-page:configs",
+        "open-sidebar-system-page:nodes",
+        "open-sidebar-system-page:secrets",
+        "open-sidebar-system-page:services",
+        "open-sidebar-system-page:targets",
+        "open-sidebar-system:open",
+        "open-sidebar-toggles:open",
+        "recalculate-target-slots:sent",
+        "request-target-health-check:sent",
+        "request-target-login-check:sent"
+      ],
+      "dataMarks": [
+        {
+          "source": "qits-system-service#listTargets",
+          "item": null,
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "connected"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "connected",
+            "connectedSince",
+            "lastSeenAt",
+            "runnerVersion"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "hostname"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "lastHealthCheckAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "lastHealthCheckOk"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "login"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "login.checkedAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "slotsTotal",
+            "slots"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "used",
+            "reservations",
+            "maximums"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "used",
+            "slotsTotal"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "description",
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "name",
+          "derived": []
+        }
+      ]
+    },
+    {
+      "file": "src/app/routes/system/targets/system-targets.page.browser.spec.ts/mirror-reset-phone-dark.html",
+      "spec": "src/app/routes/system/targets/system-targets.page.browser.spec.ts",
+      "test": "SystemTargetsPage (screenshots) > reset-target-mirror sent: the second press resets the cache, and the list is read again",
+      "name": "mirror-reset",
+      "kind": "DATA",
+      "viewport": "PHONE",
+      "colorScheme": "DARK",
+      "colorSchemeReason": null,
+      "route": "system/targets",
+      "records": [
+        {
+          "provider": "qits-system-service",
+          "state": "a declared target",
+          "operationId": "listTargets"
+        },
+        {
+          "provider": "qits-system-service",
+          "state": "a target without a node mirror",
+          "operationId": "resetTargetNodeMirror"
+        }
+      ],
+      "triggers": [
+        "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
+        "declare-target:sent",
+        "recalculate-target-slots:sent",
+        "request-target-health-check:sent",
+        "request-target-login-check:sent"
+      ],
+      "dataMarks": [
+        {
+          "source": "qits-system-service#listTargets",
+          "item": null,
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "connected"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "connected",
+            "connectedSince",
+            "lastSeenAt",
+            "runnerVersion"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "hostname"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "lastHealthCheckAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "lastHealthCheckOk"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "login"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "login.checkedAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "slotsTotal",
+            "slots"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "used",
+            "reservations",
+            "maximums"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "used",
+            "slotsTotal"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "description",
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "name",
+          "derived": []
+        }
+      ]
+    },
+    {
+      "file": "src/app/routes/system/targets/system-targets.page.browser.spec.ts/mirror-reset-phone-light.html",
+      "spec": "src/app/routes/system/targets/system-targets.page.browser.spec.ts",
+      "test": "SystemTargetsPage (screenshots) > reset-target-mirror sent: the second press resets the cache, and the list is read again",
+      "name": "mirror-reset",
+      "kind": "DATA",
+      "viewport": "PHONE",
+      "colorScheme": "LIGHT",
+      "colorSchemeReason": null,
+      "route": "system/targets",
+      "records": [
+        {
+          "provider": "qits-system-service",
+          "state": "a declared target",
+          "operationId": "listTargets"
+        },
+        {
+          "provider": "qits-system-service",
+          "state": "a target without a node mirror",
+          "operationId": "resetTargetNodeMirror"
+        }
+      ],
+      "triggers": [
+        "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
+        "declare-target:sent",
+        "recalculate-target-slots:sent",
+        "request-target-health-check:sent",
+        "request-target-login-check:sent"
+      ],
+      "dataMarks": [
+        {
+          "source": "qits-system-service#listTargets",
+          "item": null,
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "connected"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "connected",
+            "connectedSince",
+            "lastSeenAt",
+            "runnerVersion"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "hostname"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "lastHealthCheckAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "lastHealthCheckOk"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "login"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "login.checkedAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "slotsTotal",
+            "slots"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "used",
+            "reservations",
+            "maximums"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "used",
+            "slotsTotal"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "description",
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "name",
+          "derived": []
+        }
+      ]
+    },
+    {
+      "file": "src/app/routes/system/targets/system-targets.page.browser.spec.ts/mirror-reset-refused-desktop-dark.html",
+      "spec": "src/app/routes/system/targets/system-targets.page.browser.spec.ts",
+      "test": "SystemTargetsPage (screenshots) > reset-target-mirror sent: a refusal stays on the card",
+      "name": "mirror-reset-refused",
+      "kind": "ERROR",
+      "viewport": "DESKTOP",
+      "colorScheme": "DARK",
+      "colorSchemeReason": null,
+      "route": "system/targets",
+      "records": [
+        {
+          "provider": "qits-system-service",
+          "state": "a declared target",
+          "operationId": "listTargets"
+        }
+      ],
+      "triggers": [
+        "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
+        "declare-target:sent",
+        "open-sidebar-agent-configuration:open",
+        "open-sidebar-events:open",
+        "open-sidebar-idp:open",
+        "open-sidebar-mirror:open",
+        "open-sidebar-network-access:networkAccess",
+        "open-sidebar-orchestrator:open",
+        "open-sidebar-projects:open",
+        "open-sidebar-system-page:configs",
+        "open-sidebar-system-page:nodes",
+        "open-sidebar-system-page:secrets",
+        "open-sidebar-system-page:services",
+        "open-sidebar-system-page:targets",
+        "open-sidebar-system:open",
+        "open-sidebar-toggles:open",
+        "recalculate-target-slots:sent",
+        "request-target-health-check:sent",
+        "request-target-login-check:sent"
+      ],
+      "dataMarks": [
+        {
+          "source": "qits-system-service#listTargets",
+          "item": null,
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "connected"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "connected",
+            "connectedSince",
+            "lastSeenAt",
+            "runnerVersion"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "hostname"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "lastHealthCheckAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "lastHealthCheckOk"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "login"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "login.checkedAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "slotsTotal",
+            "slots"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "used",
+            "reservations",
+            "maximums"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "used",
+            "slotsTotal"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "description",
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "name",
+          "derived": []
+        }
+      ]
+    },
+    {
+      "file": "src/app/routes/system/targets/system-targets.page.browser.spec.ts/mirror-reset-refused-desktop-light.html",
+      "spec": "src/app/routes/system/targets/system-targets.page.browser.spec.ts",
+      "test": "SystemTargetsPage (screenshots) > reset-target-mirror sent: a refusal stays on the card",
+      "name": "mirror-reset-refused",
+      "kind": "ERROR",
+      "viewport": "DESKTOP",
+      "colorScheme": "LIGHT",
+      "colorSchemeReason": null,
+      "route": "system/targets",
+      "records": [
+        {
+          "provider": "qits-system-service",
+          "state": "a declared target",
+          "operationId": "listTargets"
+        }
+      ],
+      "triggers": [
+        "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
+        "declare-target:sent",
+        "open-sidebar-agent-configuration:open",
+        "open-sidebar-events:open",
+        "open-sidebar-idp:open",
+        "open-sidebar-mirror:open",
+        "open-sidebar-network-access:networkAccess",
+        "open-sidebar-orchestrator:open",
+        "open-sidebar-projects:open",
+        "open-sidebar-system-page:configs",
+        "open-sidebar-system-page:nodes",
+        "open-sidebar-system-page:secrets",
+        "open-sidebar-system-page:services",
+        "open-sidebar-system-page:targets",
+        "open-sidebar-system:open",
+        "open-sidebar-toggles:open",
+        "recalculate-target-slots:sent",
+        "request-target-health-check:sent",
+        "request-target-login-check:sent"
+      ],
+      "dataMarks": [
+        {
+          "source": "qits-system-service#listTargets",
+          "item": null,
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "connected"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "connected",
+            "connectedSince",
+            "lastSeenAt",
+            "runnerVersion"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "hostname"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "lastHealthCheckAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "lastHealthCheckOk"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "login"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "login.checkedAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "slotsTotal",
+            "slots"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "used",
+            "reservations",
+            "maximums"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "used",
+            "slotsTotal"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "description",
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "name",
+          "derived": []
+        }
+      ]
+    },
+    {
+      "file": "src/app/routes/system/targets/system-targets.page.browser.spec.ts/mirror-reset-refused-phone-dark.html",
+      "spec": "src/app/routes/system/targets/system-targets.page.browser.spec.ts",
+      "test": "SystemTargetsPage (screenshots) > reset-target-mirror sent: a refusal stays on the card",
+      "name": "mirror-reset-refused",
+      "kind": "ERROR",
+      "viewport": "PHONE",
+      "colorScheme": "DARK",
+      "colorSchemeReason": null,
+      "route": "system/targets",
+      "records": [
+        {
+          "provider": "qits-system-service",
+          "state": "a declared target",
+          "operationId": "listTargets"
+        }
+      ],
+      "triggers": [
+        "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
+        "declare-target:sent",
+        "recalculate-target-slots:sent",
+        "request-target-health-check:sent",
+        "request-target-login-check:sent"
+      ],
+      "dataMarks": [
+        {
+          "source": "qits-system-service#listTargets",
+          "item": null,
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "connected"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "connected",
+            "connectedSince",
+            "lastSeenAt",
+            "runnerVersion"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "hostname"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "lastHealthCheckAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "lastHealthCheckOk"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "login"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "login.checkedAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "slotsTotal",
+            "slots"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "used",
+            "reservations",
+            "maximums"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "used",
+            "slotsTotal"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "description",
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "name",
+          "derived": []
+        }
+      ]
+    },
+    {
+      "file": "src/app/routes/system/targets/system-targets.page.browser.spec.ts/mirror-reset-refused-phone-light.html",
+      "spec": "src/app/routes/system/targets/system-targets.page.browser.spec.ts",
+      "test": "SystemTargetsPage (screenshots) > reset-target-mirror sent: a refusal stays on the card",
+      "name": "mirror-reset-refused",
+      "kind": "ERROR",
+      "viewport": "PHONE",
+      "colorScheme": "LIGHT",
+      "colorSchemeReason": null,
+      "route": "system/targets",
+      "records": [
+        {
+          "provider": "qits-system-service",
+          "state": "a declared target",
+          "operationId": "listTargets"
+        }
+      ],
+      "triggers": [
+        "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
+        "declare-target:sent",
+        "recalculate-target-slots:sent",
+        "request-target-health-check:sent",
+        "request-target-login-check:sent"
+      ],
+      "dataMarks": [
+        {
+          "source": "qits-system-service#listTargets",
+          "item": null,
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "connected"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "connected",
+            "connectedSince",
+            "lastSeenAt",
+            "runnerVersion"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "hostname"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "lastHealthCheckAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "lastHealthCheckOk"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "login"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "login.checkedAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "slotsTotal",
+            "slots"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "used",
+            "reservations",
+            "maximums"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "used",
+            "slotsTotal"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "description",
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "name",
+          "derived": []
+        }
+      ]
+    },
+    {
+      "file": "src/app/routes/system/targets/system-targets.page.browser.spec.ts/mirror-reset-refused-tablet-dark.html",
+      "spec": "src/app/routes/system/targets/system-targets.page.browser.spec.ts",
+      "test": "SystemTargetsPage (screenshots) > reset-target-mirror sent: a refusal stays on the card",
+      "name": "mirror-reset-refused",
+      "kind": "ERROR",
+      "viewport": "TABLET",
+      "colorScheme": "DARK",
+      "colorSchemeReason": null,
+      "route": "system/targets",
+      "records": [
+        {
+          "provider": "qits-system-service",
+          "state": "a declared target",
+          "operationId": "listTargets"
+        }
+      ],
+      "triggers": [
+        "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
+        "declare-target:sent",
+        "open-sidebar-agent-configuration:open",
+        "open-sidebar-events:open",
+        "open-sidebar-idp:open",
+        "open-sidebar-mirror:open",
+        "open-sidebar-network-access:networkAccess",
+        "open-sidebar-orchestrator:open",
+        "open-sidebar-projects:open",
+        "open-sidebar-system-page:configs",
+        "open-sidebar-system-page:nodes",
+        "open-sidebar-system-page:secrets",
+        "open-sidebar-system-page:services",
+        "open-sidebar-system-page:targets",
+        "open-sidebar-system:open",
+        "open-sidebar-toggles:open",
+        "recalculate-target-slots:sent",
+        "request-target-health-check:sent",
+        "request-target-login-check:sent"
+      ],
+      "dataMarks": [
+        {
+          "source": "qits-system-service#listTargets",
+          "item": null,
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "connected"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "connected",
+            "connectedSince",
+            "lastSeenAt",
+            "runnerVersion"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "hostname"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "lastHealthCheckAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "lastHealthCheckOk"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "login"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "login.checkedAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "slotsTotal",
+            "slots"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "used",
+            "reservations",
+            "maximums"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "used",
+            "slotsTotal"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "description",
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "name",
+          "derived": []
+        }
+      ]
+    },
+    {
+      "file": "src/app/routes/system/targets/system-targets.page.browser.spec.ts/mirror-reset-refused-tablet-light.html",
+      "spec": "src/app/routes/system/targets/system-targets.page.browser.spec.ts",
+      "test": "SystemTargetsPage (screenshots) > reset-target-mirror sent: a refusal stays on the card",
+      "name": "mirror-reset-refused",
+      "kind": "ERROR",
+      "viewport": "TABLET",
+      "colorScheme": "LIGHT",
+      "colorSchemeReason": null,
+      "route": "system/targets",
+      "records": [
+        {
+          "provider": "qits-system-service",
+          "state": "a declared target",
+          "operationId": "listTargets"
+        }
+      ],
+      "triggers": [
+        "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
+        "declare-target:sent",
+        "open-sidebar-agent-configuration:open",
+        "open-sidebar-events:open",
+        "open-sidebar-idp:open",
+        "open-sidebar-mirror:open",
+        "open-sidebar-network-access:networkAccess",
+        "open-sidebar-orchestrator:open",
+        "open-sidebar-projects:open",
+        "open-sidebar-system-page:configs",
+        "open-sidebar-system-page:nodes",
+        "open-sidebar-system-page:secrets",
+        "open-sidebar-system-page:services",
+        "open-sidebar-system-page:targets",
+        "open-sidebar-system:open",
+        "open-sidebar-toggles:open",
+        "recalculate-target-slots:sent",
+        "request-target-health-check:sent",
+        "request-target-login-check:sent"
+      ],
+      "dataMarks": [
+        {
+          "source": "qits-system-service#listTargets",
+          "item": null,
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "connected"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "connected",
+            "connectedSince",
+            "lastSeenAt",
+            "runnerVersion"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "hostname"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "lastHealthCheckAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "lastHealthCheckOk"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "login"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "login.checkedAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "slotsTotal",
+            "slots"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "used",
+            "reservations",
+            "maximums"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "used",
+            "slotsTotal"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "description",
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "name",
+          "derived": []
+        }
+      ]
+    },
+    {
+      "file": "src/app/routes/system/targets/system-targets.page.browser.spec.ts/mirror-reset-tablet-dark.html",
+      "spec": "src/app/routes/system/targets/system-targets.page.browser.spec.ts",
+      "test": "SystemTargetsPage (screenshots) > reset-target-mirror sent: the second press resets the cache, and the list is read again",
+      "name": "mirror-reset",
+      "kind": "DATA",
+      "viewport": "TABLET",
+      "colorScheme": "DARK",
+      "colorSchemeReason": null,
+      "route": "system/targets",
+      "records": [
+        {
+          "provider": "qits-system-service",
+          "state": "a declared target",
+          "operationId": "listTargets"
+        },
+        {
+          "provider": "qits-system-service",
+          "state": "a target without a node mirror",
+          "operationId": "resetTargetNodeMirror"
+        }
+      ],
+      "triggers": [
+        "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
+        "declare-target:sent",
+        "open-sidebar-agent-configuration:open",
+        "open-sidebar-events:open",
+        "open-sidebar-idp:open",
+        "open-sidebar-mirror:open",
+        "open-sidebar-network-access:networkAccess",
+        "open-sidebar-orchestrator:open",
+        "open-sidebar-projects:open",
+        "open-sidebar-system-page:configs",
+        "open-sidebar-system-page:nodes",
+        "open-sidebar-system-page:secrets",
+        "open-sidebar-system-page:services",
+        "open-sidebar-system-page:targets",
+        "open-sidebar-system:open",
+        "open-sidebar-toggles:open",
+        "recalculate-target-slots:sent",
+        "request-target-health-check:sent",
+        "request-target-login-check:sent"
+      ],
+      "dataMarks": [
+        {
+          "source": "qits-system-service#listTargets",
+          "item": null,
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "connected"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "connected",
+            "connectedSince",
+            "lastSeenAt",
+            "runnerVersion"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "hostname"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "lastHealthCheckAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "lastHealthCheckOk"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "login"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "login.checkedAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "slotsTotal",
+            "slots"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "used",
+            "reservations",
+            "maximums"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "used",
+            "slotsTotal"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "description",
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "name",
+          "derived": []
+        }
+      ]
+    },
+    {
+      "file": "src/app/routes/system/targets/system-targets.page.browser.spec.ts/mirror-reset-tablet-light.html",
+      "spec": "src/app/routes/system/targets/system-targets.page.browser.spec.ts",
+      "test": "SystemTargetsPage (screenshots) > reset-target-mirror sent: the second press resets the cache, and the list is read again",
+      "name": "mirror-reset",
+      "kind": "DATA",
+      "viewport": "TABLET",
+      "colorScheme": "LIGHT",
+      "colorSchemeReason": null,
+      "route": "system/targets",
+      "records": [
+        {
+          "provider": "qits-system-service",
+          "state": "a declared target",
+          "operationId": "listTargets"
+        },
+        {
+          "provider": "qits-system-service",
+          "state": "a target without a node mirror",
+          "operationId": "resetTargetNodeMirror"
+        }
+      ],
+      "triggers": [
+        "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
+        "declare-target:sent",
+        "open-sidebar-agent-configuration:open",
+        "open-sidebar-events:open",
+        "open-sidebar-idp:open",
+        "open-sidebar-mirror:open",
+        "open-sidebar-network-access:networkAccess",
+        "open-sidebar-orchestrator:open",
+        "open-sidebar-projects:open",
+        "open-sidebar-system-page:configs",
+        "open-sidebar-system-page:nodes",
+        "open-sidebar-system-page:secrets",
+        "open-sidebar-system-page:services",
+        "open-sidebar-system-page:targets",
+        "open-sidebar-system:open",
+        "open-sidebar-toggles:open",
+        "recalculate-target-slots:sent",
+        "request-target-health-check:sent",
+        "request-target-login-check:sent"
+      ],
+      "dataMarks": [
+        {
+          "source": "qits-system-service#listTargets",
+          "item": null,
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "connected"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "connected",
+            "connectedSince",
+            "lastSeenAt",
+            "runnerVersion"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "gitMirror"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "hostname"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "lastHealthCheckAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "lastHealthCheckOk"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "login"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "login.checkedAt"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "memory.nodeMemoryReserveBytes",
+            "memory.nodeMemoryReserveSource"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "slotsTotal",
+            "slots"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "used",
+            "reservations",
+            "maximums"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": null,
+          "derived": [
+            "used",
+            "slotsTotal"
+          ]
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "description",
+          "derived": []
+        },
+        {
+          "source": "qits-system-service#listTargets",
+          "item": "id=00000000-0000-4000-8000-000000000001",
+          "field": "name",
+          "derived": []
+        }
+      ]
+    },
+    {
       "file": "src/app/routes/system/targets/system-targets.page.browser.spec.ts/quarantined-desktop-dark.html",
       "spec": "src/app/routes/system/targets/system-targets.page.browser.spec.ts",
       "test": "SystemTargetsPage (screenshots) > greenlight-target sent: Greenlight lifts a quarantine",
@@ -513579,6 +516705,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "greenlight-target:sent",
         "open-sidebar-agent-configuration:open",
@@ -513766,6 +516893,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "greenlight-target:sent",
         "open-sidebar-agent-configuration:open",
@@ -513953,6 +517081,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "greenlight-target:sent",
         "recalculate-target-slots:sent",
@@ -514126,6 +517255,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "greenlight-target:sent",
         "recalculate-target-slots:sent",
@@ -514299,6 +517429,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "greenlight-target:sent",
         "open-sidebar-agent-configuration:open",
@@ -514486,6 +517617,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "greenlight-target:sent",
         "open-sidebar-agent-configuration:open",
@@ -514673,6 +517805,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "open-sidebar-agent-configuration:open",
         "open-sidebar-events:open",
@@ -514843,6 +517976,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "open-sidebar-agent-configuration:open",
         "open-sidebar-events:open",
@@ -515013,6 +518147,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "recalculate-target-slots:sent",
         "request-target-health-check:sent",
@@ -515169,6 +518304,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "recalculate-target-slots:sent",
         "request-target-health-check:sent",
@@ -515325,6 +518461,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "open-sidebar-agent-configuration:open",
         "open-sidebar-events:open",
@@ -515495,6 +518632,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "open-sidebar-agent-configuration:open",
         "open-sidebar-events:open",
@@ -515670,6 +518808,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "open-sidebar-agent-configuration:open",
         "open-sidebar-events:open",
@@ -515856,6 +518995,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "open-sidebar-agent-configuration:open",
         "open-sidebar-events:open",
@@ -516042,6 +519182,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "recalculate-target-slots:sent",
         "request-target-health-check:sent",
@@ -516214,6 +519355,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "recalculate-target-slots:sent",
         "request-target-health-check:sent",
@@ -516386,6 +519528,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "open-sidebar-agent-configuration:open",
         "open-sidebar-events:open",
@@ -516572,6 +519715,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "open-sidebar-agent-configuration:open",
         "open-sidebar-events:open",
@@ -516758,6 +519902,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "open-sidebar-agent-configuration:open",
         "open-sidebar-events:open",
@@ -516933,6 +520078,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "open-sidebar-agent-configuration:open",
         "open-sidebar-events:open",
@@ -517108,6 +520254,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "recalculate-target-slots:sent",
         "request-target-health-check:sent",
@@ -517269,6 +520416,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "recalculate-target-slots:sent",
         "request-target-health-check:sent",
@@ -517430,6 +520578,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "open-sidebar-agent-configuration:open",
         "open-sidebar-events:open",
@@ -517605,6 +520754,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "open-sidebar-agent-configuration:open",
         "open-sidebar-events:open",
@@ -517785,6 +520935,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "open-sidebar-agent-configuration:open",
         "open-sidebar-events:open",
@@ -517964,6 +521115,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "open-sidebar-agent-configuration:open",
         "open-sidebar-events:open",
@@ -518143,6 +521295,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "recalculate-target-slots:sent",
         "request-target-health-check:sent",
@@ -518308,6 +521461,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "recalculate-target-slots:sent",
         "request-target-health-check:sent",
@@ -518473,6 +521627,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "open-sidebar-agent-configuration:open",
         "open-sidebar-events:open",
@@ -518652,6 +521807,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "open-sidebar-agent-configuration:open",
         "open-sidebar-events:open",
@@ -518821,6 +521977,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "open-sidebar-agent-configuration:open",
         "open-sidebar-events:open",
@@ -518992,6 +522149,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "open-sidebar-agent-configuration:open",
         "open-sidebar-events:open",
@@ -519163,6 +522321,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "recalculate-target-slots:sent",
         "request-target-health-check:sent",
@@ -519320,6 +522479,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "recalculate-target-slots:sent",
         "request-target-health-check:sent",
@@ -519477,6 +522637,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "open-sidebar-agent-configuration:open",
         "open-sidebar-events:open",
@@ -519648,6 +522809,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "open-sidebar-agent-configuration:open",
         "open-sidebar-events:open",
@@ -519824,6 +522986,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "open-sidebar-agent-configuration:open",
         "open-sidebar-events:open",
@@ -519999,6 +523162,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "open-sidebar-agent-configuration:open",
         "open-sidebar-events:open",
@@ -520174,6 +523338,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "recalculate-target-slots:sent",
         "request-target-health-check:sent",
@@ -520335,6 +523500,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "recalculate-target-slots:sent",
         "request-target-health-check:sent",
@@ -520496,6 +523662,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "open-sidebar-agent-configuration:open",
         "open-sidebar-events:open",
@@ -520671,6 +523838,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "open-sidebar-agent-configuration:open",
         "open-sidebar-events:open",
@@ -520861,6 +524029,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "open-sidebar-agent-configuration:open",
         "open-sidebar-events:open",
@@ -521051,6 +524220,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "open-sidebar-agent-configuration:open",
         "open-sidebar-events:open",
@@ -521241,6 +524411,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "recalculate-target-slots:sent",
         "request-target-health-check:sent",
@@ -521417,6 +524588,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "recalculate-target-slots:sent",
         "request-target-health-check:sent",
@@ -521593,6 +524765,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "open-sidebar-agent-configuration:open",
         "open-sidebar-events:open",
@@ -521783,6 +524956,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "open-sidebar-agent-configuration:open",
         "open-sidebar-events:open",
@@ -521963,6 +525137,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "cancel-target-sign-in:sent",
         "declare-target:sent",
         "open-sidebar-agent-configuration:open",
@@ -522145,6 +525320,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "cancel-target-sign-in:sent",
         "declare-target:sent",
         "open-sidebar-agent-configuration:open",
@@ -522327,6 +525503,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "cancel-target-sign-in:sent",
         "declare-target:sent",
         "recalculate-target-slots:sent",
@@ -522495,6 +525672,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "cancel-target-sign-in:sent",
         "declare-target:sent",
         "recalculate-target-slots:sent",
@@ -522663,6 +525841,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "cancel-target-sign-in:sent",
         "declare-target:sent",
         "open-sidebar-agent-configuration:open",
@@ -522845,6 +526024,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "cancel-target-sign-in:sent",
         "declare-target:sent",
         "open-sidebar-agent-configuration:open",
@@ -523017,6 +526197,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "open-sidebar-agent-configuration:open",
         "open-sidebar-events:open",
@@ -523187,6 +526368,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "open-sidebar-agent-configuration:open",
         "open-sidebar-events:open",
@@ -523357,6 +526539,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "recalculate-target-slots:sent",
         "request-target-health-check:sent",
@@ -523513,6 +526696,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "recalculate-target-slots:sent",
         "request-target-health-check:sent",
@@ -523669,6 +526853,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "open-sidebar-agent-configuration:open",
         "open-sidebar-events:open",
@@ -523839,6 +527024,7 @@
       ],
       "triggers": [
         "ask-delete-target:asked",
+        "ask-reset-target-mirror:asked",
         "declare-target:sent",
         "open-sidebar-agent-configuration:open",
         "open-sidebar-events:open",
@@ -537709,6 +540895,12 @@
       "src/app/routes/system/targets/system-targets.page.browser.spec.ts/confirm-delete-phone-light.html",
       "src/app/routes/system/targets/system-targets.page.browser.spec.ts/confirm-delete-tablet-dark.html",
       "src/app/routes/system/targets/system-targets.page.browser.spec.ts/confirm-delete-tablet-light.html",
+      "src/app/routes/system/targets/system-targets.page.browser.spec.ts/confirm-mirror-reset-desktop-dark.html",
+      "src/app/routes/system/targets/system-targets.page.browser.spec.ts/confirm-mirror-reset-desktop-light.html",
+      "src/app/routes/system/targets/system-targets.page.browser.spec.ts/confirm-mirror-reset-phone-dark.html",
+      "src/app/routes/system/targets/system-targets.page.browser.spec.ts/confirm-mirror-reset-phone-light.html",
+      "src/app/routes/system/targets/system-targets.page.browser.spec.ts/confirm-mirror-reset-tablet-dark.html",
+      "src/app/routes/system/targets/system-targets.page.browser.spec.ts/confirm-mirror-reset-tablet-light.html",
       "src/app/routes/system/targets/system-targets.page.browser.spec.ts/delete-busy-desktop-dark.html",
       "src/app/routes/system/targets/system-targets.page.browser.spec.ts/delete-busy-desktop-light.html",
       "src/app/routes/system/targets/system-targets.page.browser.spec.ts/delete-busy-phone-dark.html",
@@ -537829,6 +541021,18 @@
       "src/app/routes/system/targets/system-targets.page.browser.spec.ts/login-check-refused-phone-light.html",
       "src/app/routes/system/targets/system-targets.page.browser.spec.ts/login-check-refused-tablet-dark.html",
       "src/app/routes/system/targets/system-targets.page.browser.spec.ts/login-check-refused-tablet-light.html",
+      "src/app/routes/system/targets/system-targets.page.browser.spec.ts/mirror-reset-desktop-dark.html",
+      "src/app/routes/system/targets/system-targets.page.browser.spec.ts/mirror-reset-desktop-light.html",
+      "src/app/routes/system/targets/system-targets.page.browser.spec.ts/mirror-reset-phone-dark.html",
+      "src/app/routes/system/targets/system-targets.page.browser.spec.ts/mirror-reset-phone-light.html",
+      "src/app/routes/system/targets/system-targets.page.browser.spec.ts/mirror-reset-refused-desktop-dark.html",
+      "src/app/routes/system/targets/system-targets.page.browser.spec.ts/mirror-reset-refused-desktop-light.html",
+      "src/app/routes/system/targets/system-targets.page.browser.spec.ts/mirror-reset-refused-phone-dark.html",
+      "src/app/routes/system/targets/system-targets.page.browser.spec.ts/mirror-reset-refused-phone-light.html",
+      "src/app/routes/system/targets/system-targets.page.browser.spec.ts/mirror-reset-refused-tablet-dark.html",
+      "src/app/routes/system/targets/system-targets.page.browser.spec.ts/mirror-reset-refused-tablet-light.html",
+      "src/app/routes/system/targets/system-targets.page.browser.spec.ts/mirror-reset-tablet-dark.html",
+      "src/app/routes/system/targets/system-targets.page.browser.spec.ts/mirror-reset-tablet-light.html",
       "src/app/routes/system/targets/system-targets.page.browser.spec.ts/quarantined-desktop-dark.html",
       "src/app/routes/system/targets/system-targets.page.browser.spec.ts/quarantined-desktop-light.html",
       "src/app/routes/system/targets/system-targets.page.browser.spec.ts/quarantined-phone-dark.html",
@@ -540015,6 +543219,26 @@
       },
       {
         "route": null,
+        "interaction": "ask-reset-target-mirror",
+        "outcome": "asked",
+        "kind": "stay",
+        "to": null,
+        "global": true,
+        "triggered": true,
+        "file": "src/app/patterns/system/target-card/target-card.ts"
+      },
+      {
+        "route": null,
+        "interaction": "ask-reset-target-mirror",
+        "outcome": "kept",
+        "kind": "stay",
+        "to": null,
+        "global": true,
+        "triggered": true,
+        "file": "src/app/patterns/system/target-card/target-card.ts"
+      },
+      {
+        "route": null,
         "interaction": "cancel-target-sign-in",
         "outcome": "sent",
         "kind": "stay",
@@ -541602,6 +544826,16 @@
         "global": true,
         "triggered": true,
         "file": "src/app/patterns/artifacts/sbom-status/sbom-status.ts"
+      },
+      {
+        "route": null,
+        "interaction": "reset-target-mirror",
+        "outcome": "sent",
+        "kind": "stay",
+        "to": null,
+        "global": true,
+        "triggered": true,
+        "file": "src/app/patterns/system/target-card/target-card.ts"
       },
       {
         "route": null,
@@ -545126,6 +548360,33 @@
       },
       {
         "spec": "src/app/routes/system/targets/system-targets.page.browser.spec.ts",
+        "test": "SystemTargetsPage (screenshots) > ask-reset-target-mirror asked, kept: the first press asks, Keep cache takes it back",
+        "route": "system/targets",
+        "interaction": "ask-reset-target-mirror",
+        "outcome": "asked",
+        "kind": "stay",
+        "freeze": "src/app/routes/system/targets/system-targets.page.browser.spec.ts/confirm-mirror-reset-desktop-light.html"
+      },
+      {
+        "spec": "src/app/routes/system/targets/system-targets.page.browser.spec.ts",
+        "test": "SystemTargetsPage (screenshots) > ask-reset-target-mirror asked, kept: the first press asks, Keep cache takes it back",
+        "route": "system/targets",
+        "interaction": "ask-reset-target-mirror",
+        "outcome": "kept",
+        "kind": "stay",
+        "freeze": "src/app/routes/system/targets/system-targets.page.browser.spec.ts/confirm-mirror-reset-desktop-light.html"
+      },
+      {
+        "spec": "src/app/routes/system/targets/system-targets.page.browser.spec.ts",
+        "test": "SystemTargetsPage (screenshots) > ask-reset-target-mirror asked, kept: the first press asks, Keep cache takes it back",
+        "route": "system/targets",
+        "interaction": "ask-reset-target-mirror",
+        "outcome": "asked",
+        "kind": "stay",
+        "freeze": "src/app/routes/system/targets/system-targets.page.browser.spec.ts/confirm-mirror-reset-desktop-light.html"
+      },
+      {
+        "spec": "src/app/routes/system/targets/system-targets.page.browser.spec.ts",
         "test": "SystemTargetsPage (screenshots) > declare-target sent: a declared target shows its one-time install line once",
         "route": "system/targets",
         "interaction": "declare-target",
@@ -545321,6 +548582,42 @@
         "outcome": "sent",
         "kind": "stay",
         "freeze": "src/app/routes/system/targets/system-targets.page.browser.spec.ts/login-check-refused-desktop-light.html"
+      },
+      {
+        "spec": "src/app/routes/system/targets/system-targets.page.browser.spec.ts",
+        "test": "SystemTargetsPage (screenshots) > reset-target-mirror sent: a refusal stays on the card",
+        "route": "system/targets",
+        "interaction": "ask-reset-target-mirror",
+        "outcome": "asked",
+        "kind": "stay",
+        "freeze": "src/app/routes/system/targets/system-targets.page.browser.spec.ts/mirror-reset-refused-desktop-light.html"
+      },
+      {
+        "spec": "src/app/routes/system/targets/system-targets.page.browser.spec.ts",
+        "test": "SystemTargetsPage (screenshots) > reset-target-mirror sent: a refusal stays on the card",
+        "route": "system/targets",
+        "interaction": "reset-target-mirror",
+        "outcome": "sent",
+        "kind": "stay",
+        "freeze": "src/app/routes/system/targets/system-targets.page.browser.spec.ts/mirror-reset-refused-desktop-light.html"
+      },
+      {
+        "spec": "src/app/routes/system/targets/system-targets.page.browser.spec.ts",
+        "test": "SystemTargetsPage (screenshots) > reset-target-mirror sent: the second press resets the cache, and the list is read again",
+        "route": "system/targets",
+        "interaction": "ask-reset-target-mirror",
+        "outcome": "asked",
+        "kind": "stay",
+        "freeze": "src/app/routes/system/targets/system-targets.page.browser.spec.ts/mirror-reset-desktop-light.html"
+      },
+      {
+        "spec": "src/app/routes/system/targets/system-targets.page.browser.spec.ts",
+        "test": "SystemTargetsPage (screenshots) > reset-target-mirror sent: the second press resets the cache, and the list is read again",
+        "route": "system/targets",
+        "interaction": "reset-target-mirror",
+        "outcome": "sent",
+        "kind": "stay",
+        "freeze": "src/app/routes/system/targets/system-targets.page.browser.spec.ts/mirror-reset-desktop-light.html"
       },
       {
         "spec": "src/app/routes/system/targets/system-targets.page.browser.spec.ts",
