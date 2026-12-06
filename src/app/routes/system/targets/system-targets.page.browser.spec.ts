@@ -22,6 +22,7 @@ import {
   QUARANTINED,
   REGISTERED_RUNNER,
   SIZED_BY_MEMORY,
+  WITHOUT_MIRROR,
 } from '../../../../testing/system-states';
 
 const SYSTEM = 'qits-system';
@@ -62,6 +63,9 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
  * a recalculation answered from "a target sized by its memory", and the listed target's total and
  * its source, all from the pin that records them. No recording lists a target holding a setting,
  * so clearing one (`{"slots":null}`, "a target with a slots setting") is the plain and pact specs'.
+ * The git mirror (qits-3019): every recorded list says it is off, and the switch turns it on with
+ * "a target without a node mirror"'s patch. No recording lists a target keeping one, so the card
+ * with the mirror on, and turning it off, are the plain and pact specs'.
  *
  * The shell's outcomes are shot once (`shootShellMenus`). The live stream (`EVENT_SOURCE`, the
  * transport seam) is fed a `TargetConnectionChanged` and a `TargetLeaseChanged` by hand.
@@ -186,6 +190,9 @@ describe('SystemTargetsPage (screenshots)', () => {
     expect(card.getByText(/^Memory:/).elements()).toHaveLength(0);
     expect(card.getByText(/^Host memory:/).elements()).toHaveLength(0);
     await expect.element(card).toMatchTextContent('Node memory reserve 2.00 GiB');
+    await expect
+      .element(card)
+      .toMatchTextContent('Git mirror: off · leases clone from qits-githost');
     // Not quarantined: no Greenlight.
     expect(card.getByRole('button', { name: 'Greenlight' }).elements()).toHaveLength(0);
     await expect.element(view.getByRole('region', { name: 'Declare a target' })).toBeVisible();
@@ -565,6 +572,37 @@ describe('SystemTargetsPage (screenshots)', () => {
     expect(patch.request.body).toEqual({ slots: 2 });
     patch.flush(await goldenMaster(SIZED_BY_MEMORY, 'patchTarget', SYSTEM));
     await opened.idle();
+    await answer(opened, DECLARED);
+    expect(reached()).toEqual(['edit-target:sent']);
+    await expect.element(card.getByRole('status')).toMatchTextContent('Saved.');
+  });
+
+  it('edit-target sent: the git mirror is switched on, and the list is read again', async (context) => {
+    // qits-system records the git mirror's patch from qits-3003's release on.
+    if (!(await recorded(WITHOUT_MIRROR, 'patchTarget'))) context.skip();
+    const { opened, card } = await render(DECLARED);
+    await card.getByRole('button', { name: 'Edit', exact: true }).click();
+    const form = card.getByRole('form', { name: 'Edit lab' });
+    const mirror = form.getByRole('checkbox', { name: 'Git mirror on the node' });
+    await expect.element(mirror).not.toBeChecked();
+    await expect
+      .element(mirror)
+      .toHaveAccessibleDescription(
+        'Leases here clone and fetch from the node’s mirror instead of qits-githost. Turning it off keeps its cache.',
+      );
+    await expect.element(form.getByRole('button', { name: 'Save' })).toBeDisabled();
+    await mirror.click();
+    await expect.element(mirror).toBeChecked();
+    await opened.settled();
+    await shot(opened).toMatchScreenshot('edit-git-mirror', { kind: 'DATA' });
+    await form.getByRole('button', { name: 'Save' }).click();
+    await opened.idle();
+    const patch = one('PATCH', TARGET);
+    // `a target without a node mirror`'s recorded request: the switch alone.
+    expect(patch.request.body).toEqual({ gitMirror: true });
+    patch.flush(await goldenMaster(WITHOUT_MIRROR, 'patchTarget', SYSTEM));
+    await opened.idle();
+    // No recording lists a target keeping a mirror: the list read again is the declared one.
     await answer(opened, DECLARED);
     expect(reached()).toEqual(['edit-target:sent']);
     await expect.element(card.getByRole('status')).toMatchTextContent('Saved.');

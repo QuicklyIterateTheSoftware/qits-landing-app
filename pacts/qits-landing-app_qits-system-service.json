@@ -396,6 +396,68 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "edit-target",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "edit-target: patchTarget",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a target keeping a node mirror",
+          "params": {
+            "targetId": "00000000-0000-4000-8000-000000000001"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "gitMirror": false
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "path": {
+            "expression": "/system/api/targets/${targetId}",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/system/api/targets/00000000-0000-4000-8000-000000000001$"
+              }
+            ]
+          }
+        },
+        "method": "PATCH",
+        "path": "/system/api/targets/00000000-0000-4000-8000-000000000001"
+      },
+      "response": {
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-system-service",
+            "operationId": "patchTarget"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "edit-target",
             "kind": "ui",
             "route": "system/targets"
           }
@@ -540,6 +602,69 @@
         "body": {
           "content": {
             "nodeMemoryReserve": null
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "path": {
+            "expression": "/system/api/targets/${targetId}",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/system/api/targets/00000000-0000-4000-8000-000000000001$"
+              }
+            ]
+          }
+        },
+        "method": "PATCH",
+        "path": "/system/api/targets/00000000-0000-4000-8000-000000000001"
+      },
+      "response": {
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-system-service",
+            "operationId": "patchTarget"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "edit-target",
+            "kind": "ui",
+            "route": "system/targets"
+          }
+        }
+      },
+      "description": "edit-target: patchTarget",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a target without a node mirror",
+          "params": {
+            "targetId": "00000000-0000-4000-8000-000000000001"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "gitMirror": true
           },
           "contentType": "application/json",
           "encoded": false
@@ -954,6 +1079,7 @@
             "connected": false,
             "connectedSince": null,
             "description": "the lab box",
+            "gitMirror": false,
             "hostname": "lab-host",
             "id": "00000000-0000-4000-8000-000000000001",
             "kimiLoginCommand": null,
@@ -1031,6 +1157,14 @@
               ]
             },
             "$.description": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.gitMirror": {
               "combine": "AND",
               "matchers": [
                 {
@@ -6550,6 +6684,7 @@
               "connected": true,
               "connectedSince": "2026-01-01T00:00:00Z",
               "description": "the lab box",
+              "gitMirror": false,
               "hostname": "node-1",
               "id": "00000000-0000-4000-8000-000000000001",
               "kimiLoginCommand": null,
@@ -6647,6 +6782,14 @@
               ]
             },
             "$[*].description": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].gitMirror": {
               "combine": "AND",
               "matchers": [
                 {
@@ -6903,6 +7046,7 @@
               "connected": false,
               "connectedSince": null,
               "description": "the lab box",
+              "gitMirror": false,
               "hostname": "lab-host",
               "id": "00000000-0000-4000-8000-000000000001",
               "kimiLoginCommand": null,
@@ -6991,6 +7135,14 @@
               ]
             },
             "$[*].description": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].gitMirror": {
               "combine": "AND",
               "matchers": [
                 {
@@ -7247,6 +7399,7 @@
               "connected": false,
               "connectedSince": null,
               "description": "the lab box",
+              "gitMirror": false,
               "hostname": "lab-host",
               "id": "00000000-0000-4000-8000-000000000001",
               "kimiLoginCommand": null,
@@ -7335,6 +7488,14 @@
               ]
             },
             "$[*].description": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].gitMirror": {
               "combine": "AND",
               "matchers": [
                 {
@@ -7608,6 +7769,7 @@
               "connected": false,
               "connectedSince": null,
               "description": "the lab box",
+              "gitMirror": false,
               "hostname": "lab-host",
               "id": "00000000-0000-4000-8000-000000000001",
               "kimiLoginCommand": null,
@@ -7696,6 +7858,14 @@
               ]
             },
             "$[*].description": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].gitMirror": {
               "combine": "AND",
               "matchers": [
                 {

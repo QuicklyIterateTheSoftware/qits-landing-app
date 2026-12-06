@@ -8,6 +8,8 @@ import type { CancelTargetSignInData, CancelTargetSignInResponse, CheckTargetReg
 
 /**
  * Leases, oldest first; a service sees its own
+ *
+ * Every state but ENDED unless state=ENDED is asked for (qits-3035); an ENDED lease is collected once its retention has passed
  */
 export const listLeasesRequest = <ThrowOnError extends boolean = false>(options?: Options<ListLeasesData, ThrowOnError>): HttpRequest<ListLeasesResponse> => (options?.client ?? client).requestOptions<ListLeasesResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -297,7 +299,7 @@ export const getTargetRequest = <ThrowOnError extends boolean = false>(options: 
 });
 
 /**
- * Change a target's description, reservations, maximums, node memory reserve or slots setting
+ * Change a target's description, reservations, maximums, node memory reserve, slots setting or node mirror
  */
 export const patchTargetRequest = <ThrowOnError extends boolean = false>(options: Options<PatchTargetData, ThrowOnError>): HttpRequest<PatchTargetResponse> => (options?.client ?? client).requestOptions<PatchTargetResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -574,6 +576,8 @@ export const purgeWorkVolumeRequest = <ThrowOnError extends boolean = false>(opt
 
 /**
  * Leases, oldest first; a service sees its own
+ *
+ * Every state but ENDED unless state=ENDED is asked for (qits-3035); an ENDED lease is collected once its retention has passed
  */
 export const listLeasesResource = <ThrowOnError extends boolean = false>(options?: () => Options<ListLeasesData, ThrowOnError> | undefined) => httpResource<ListLeasesResponse>(() => {
     const opts = options ? options() : undefined;
@@ -805,7 +809,7 @@ export const getTargetResource = <ThrowOnError extends boolean = false>(options:
 });
 
 /**
- * Change a target's description, reservations, maximums, node memory reserve or slots setting
+ * Change a target's description, reservations, maximums, node memory reserve, slots setting or node mirror
  */
 export const patchTargetResource = <ThrowOnError extends boolean = false>(options: () => Options<PatchTargetData, ThrowOnError> | undefined) => httpResource<PatchTargetResponse>(() => {
     const opts = options ? options() : undefined;

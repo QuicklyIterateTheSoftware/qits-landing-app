@@ -401,6 +401,10 @@ export type PatchTargetRequest = {
      * The operator's ceiling on the slots total (qits-2940), 0..1024: the total is the smaller of this and what the target's memory holds. Absent leaves it, an explicit null clears it, so the memory's figure (or, with no memory, the runner's hello) is the total again
      */
     slots?: number;
+    /**
+     * Whether the target keeps a node mirror (qits-3003): a read-only git mirror its runner runs beside the leases, which workspaces there clone and fetch from instead of qits-githost. Turning it on commissions the mirror's client at qits-idp, turning it off gives it back; the runner is acked again either way and starts or stops the mirror without a reinstall. Absent or null leaves it
+     */
+    gitMirror?: boolean;
 };
 
 export type RegisterTargetRequest = {
@@ -555,6 +559,10 @@ export type Target = {
      * The node's memory and OOM kills, as its runner last reported them
      */
     memory?: TargetMemory;
+    /**
+     * Whether the target keeps a node mirror (qits-3003): its runner runs a read-only git mirror and routes its leases' git reads through it while it is healthy. Set by PATCH gitMirror
+     */
+    gitMirror?: boolean;
 };
 
 export type TargetAuditRow = {
@@ -1833,6 +1841,14 @@ export type PatchTargetErrors = {
      * RESERVATIONS_EXCEED_TOTAL: their sum is above the target's effective slots total as the patch leaves it; MAXIMUM_BELOW_RESERVATION: a type's maximum is below its reservation
      */
     409: unknown;
+    /**
+     * IDP_REFUSED: qits-idp did not commission the node mirror's client
+     */
+    502: unknown;
+    /**
+     * COMMISSIONING_OFF: gitMirror turned on, and this service commissions nothing
+     */
+    503: unknown;
 };
 
 export type PatchTargetResponses = {

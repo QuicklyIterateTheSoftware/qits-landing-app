@@ -155,6 +155,18 @@ export function reserveLine(row: Pick<TargetRow, 'memory'>): string | undefined 
   return `Node memory reserve ${formatBytes(memory.nodeMemoryReserveBytes)}${whose}`;
 }
 
+/**
+ * Whether the target keeps a git mirror on its node (qits-3003, shown since qits-3019), one line:
+ * `Git mirror: on · leases clone and fetch from the node’s mirror`, or `Git mirror: off · leases
+ * clone from qits-githost`. Undefined from a service that does not send `gitMirror`.
+ */
+export function gitMirrorLine(row: Pick<TargetRow, 'gitMirror'>): string | undefined {
+  if (typeof row.gitMirror !== 'boolean') return undefined;
+  return row.gitMirror
+    ? 'Git mirror: on · leases clone and fetch from the node’s mirror'
+    : 'Git mirror: off · leases clone from qits-githost';
+}
+
 /** Docker's memory size grammar (go-units' `RAMInBytes`), as qits-system reads it. */
 const DOCKER_SIZE = /^(\d+(?:\.\d+)?) ?([kmgtp])?(?:i?b)?$/i;
 
@@ -211,19 +223,20 @@ export function optionalSlots(value: string): number | undefined | false {
 
 /**
  * What a target's Edit holds: its description, each type's reservation, its slots ceiling
- * (qits-2940; empty: none, the memory's figure decides) and its node memory reserve (empty: the
- * global default), as typed.
+ * (qits-2940; empty: none, the memory's figure decides), its node memory reserve (empty: the
+ * global default), as typed, and whether it keeps a git mirror (qits-3019).
  */
 export interface TargetDraft {
   readonly description: string;
   readonly reservations: Readonly<Record<SlotType, string>>;
   readonly slots: string;
   readonly nodeMemoryReserve: string;
+  readonly gitMirror: boolean;
 }
 
 /** A target's row as its Edit reads it. */
 type EditedRow = Pick<TargetRow, 'description' | 'reservations'> &
-  Partial<Pick<TargetRow, 'memory' | 'slots'>>;
+  Partial<Pick<TargetRow, 'memory' | 'slots' | 'gitMirror'>>;
 
 /**
  * The Edit a target opens with: what it has now. The slots ceiling is the operator's setting, empty
@@ -244,6 +257,7 @@ export function draftOf(row: EditedRow): TargetDraft {
     ) as Record<SlotType, string>,
     slots: typeof row.slots?.setting === 'number' ? `${row.slots.setting}` : '',
     nodeMemoryReserve: own,
+    gitMirror: row.gitMirror === true,
   };
 }
 
@@ -257,6 +271,7 @@ export interface TargetPatch {
   readonly reservations?: Partial<Record<SlotType, number>>;
   readonly slots?: number | null;
   readonly nodeMemoryReserve?: string | null;
+  readonly gitMirror?: boolean;
 }
 
 /**
@@ -265,7 +280,8 @@ export interface TargetPatch {
  * memory reserve (qits-2939) as typed when it differs from what the Edit opened with, null when
  * the target's own was emptied (back to the global default), absent otherwise. The slots ceiling
  * (qits-2940) the same way: the typed number when it differs, null when the setting was emptied
- * (no ceiling), absent otherwise. `false` when a reservation or the ceiling is not a whole number
+ * (no ceiling), absent otherwise. The git mirror (qits-3019) when the switch differs from what the
+ * target keeps, absent otherwise. `false` when a reservation or the ceiling is not a whole number
  * from 0 to 1024 or the reserve is no docker size (the card says so and sends nothing), undefined
  * when nothing changed.
  */
@@ -283,7 +299,14 @@ export function targetPatch(row: EditedRow, draft: TargetDraft): TargetPatch | u
   const changed = Object.keys(reservations).length > 0;
   const slots = slotsChange(row.slots?.setting, ceiling);
   const reserve = reserveChange(draftOf(row).nodeMemoryReserve, draft.nodeMemoryReserve.trim());
-  if (description === undefined && !changed && slots === undefined && reserve === undefined) {
+  const gitMirror = draft.gitMirror !== (row.gitMirror === true) ? draft.gitMirror : undefined;
+  if (
+    description === undefined &&
+    !changed &&
+    slots === undefined &&
+    reserve === undefined &&
+    gitMirror === undefined
+  ) {
     return undefined;
   }
   return {
@@ -291,6 +314,7 @@ export function targetPatch(row: EditedRow, draft: TargetDraft): TargetPatch | u
     ...(changed ? { reservations } : {}),
     ...(slots === undefined ? {} : { slots }),
     ...(reserve === undefined ? {} : { nodeMemoryReserve: reserve }),
+    ...(gitMirror === undefined ? {} : { gitMirror }),
   };
 }
 

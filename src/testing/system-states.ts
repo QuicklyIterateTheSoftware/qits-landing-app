@@ -43,6 +43,19 @@ export const SIZED_BY_MEMORY = 'a target sized by its memory';
  */
 export const SLOTS_SETTING = 'a target with a slots setting';
 
+/**
+ * `lab` keeping no git mirror (qits-3003): `patchTarget` turning it on (`{"gitMirror":true}`),
+ * answered with `gitMirror` true (qits-3019's switch).
+ */
+export const WITHOUT_MIRROR = 'a target without a node mirror';
+
+/**
+ * `lab` keeping a git mirror (qits-3003): `getTarget` with `gitMirror` true, and `patchTarget`
+ * turning it off (`{"gitMirror":false}`). It records no `listTargets`, so a card that opens with the
+ * mirror on is derived from another state's list.
+ */
+export const KEEPING_MIRROR = 'a target keeping a node mirror';
+
 /** A registered runner: `rotateTargetRegistrationToken` with a slots total. */
 export const REGISTERED_RUNNER = 'a registered runner';
 

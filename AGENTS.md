@@ -947,9 +947,11 @@ maximum (`—`: no ceiling; `core/system/target-rows.ts`); each harness's sign-i
 disclosure with Copy (`app-copy-text`, `patterns/workspaces/copy-text/`); the last health check and
 Run health check, Details reading `TARGET_HEALTH` (`getTargetHealth`, its body typed `unknown`,
 read by `target-health.ts`; a 204 is "No health check has settled yet.") on opening; the node's
-memory, only while reported; Leases reading `TARGET_LEASES` (`listLeases?targetId=`,
+memory, only while reported; whether it keeps a git mirror on its node (`gitMirror`, qits-3019:
+`Git mirror: on` / `off`, `gitMirrorLine`); Leases reading `TARGET_LEASES` (`listLeases?targetId=`,
 `core/system/leases.operations.ts`) on opening ("This target holds no leases." when none); Edit
-(description and reservations, Save sends only what changed, `targetPatch`), Rotate registration
+(description, reservations, slots ceiling, node memory reserve and the Git mirror checkbox,
+`{"gitMirror": true|false}` in the same PATCH; Save sends only what changed, `targetPatch`), Rotate registration
 token (an optional slots total 0..1024, then the new one-time install line), and Delete, asked on
 the first press and sent on the second, never queued (`online-only`), a `TARGET_BUSY` refusal
 opening its leases. Below the cards, Declare a target (`patterns/system/declare-target/`: name,
@@ -979,7 +981,9 @@ lightning menu's row; `leases.operations.pact.spec.ts` for the leases) reads the
 connected target with leases", "a declared target", "a quarantined target" and, empty, "no target";
 declaring and the install script (status and media type: the recording holds the script as a JSON
 string, so no screenshot shows it) in "no target"; patch, delete (204) and health in "a declared
-target", with the two checks' 409 TARGET_UNAVAILABLE as refusal rows, and their 202s in "a connected
+target", the git mirror switched on in "a target without a node mirror" and off in "a target
+keeping a node mirror" (no recording lists a target keeping one, so the browser spec shows only the
+switch turned on), with the two checks' 409 TARGET_UNAVAILABLE as refusal rows, and their 202s in "a connected
 target"; greenlight in "a quarantined target"; a rotation in "a registered runner"; a sign-in
 started in "a connected target", and followed, given its code and cancelled in "a connected target
 with a claude sign-in awaiting its code"; a target's leases, `listLeases` with `targetId` as a

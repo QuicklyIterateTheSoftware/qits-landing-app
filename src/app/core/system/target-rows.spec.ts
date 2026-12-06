@@ -1,6 +1,7 @@
 import {
   ceilingValid,
   draftOf,
+  gitMirrorLine,
   loginCommandOf,
   loginOf,
   loginTone,
@@ -182,6 +183,7 @@ describe('targetPatch (qits-2351)', () => {
       reservations: { ci: '2', workspace: '2', desk: '1', agent: '0' },
       slots: '',
       nodeMemoryReserve: '',
+      gitMirror: false,
     });
   });
 
@@ -361,5 +363,47 @@ describe('targetPatch’s slots ceiling (qits-2940)', () => {
     expect(ceilingValid('')).toBe(true);
     expect(ceilingValid('1024')).toBe(true);
     expect(ceilingValid('2.5')).toBe(false);
+  });
+});
+
+describe('a target’s git mirror (qits-3019)', () => {
+  const reservations = { ci: 2, workspace: 2, desk: 1, agent: 0 };
+  /** `a target without a node mirror`: `gitMirror` false, as every recorded list holds it. */
+  const without = { description: 'the lab box', reservations, gitMirror: false };
+  /** `a target keeping a node mirror`: `gitMirror` true. */
+  const keeping = { description: 'the lab box', reservations, gitMirror: true };
+
+  it('says whether the target keeps a git mirror, nothing from a service that does not say', () => {
+    expect(gitMirrorLine(keeping)).toBe(
+      'Git mirror: on · leases clone and fetch from the node’s mirror',
+    );
+    expect(gitMirrorLine(without)).toBe('Git mirror: off · leases clone from qits-githost');
+    expect(gitMirrorLine({})).toBeUndefined();
+  });
+
+  it('opens the switch as the target keeps it, off from a service that does not say', () => {
+    expect(draftOf(keeping).gitMirror).toBe(true);
+    expect(draftOf(without).gitMirror).toBe(false);
+    expect(draftOf({ description: '', reservations }).gitMirror).toBe(false);
+  });
+
+  it('turns it on, as `a target without a node mirror`’s recorded patch', () => {
+    expect(targetPatch(without, { ...draftOf(without), gitMirror: true })).toEqual({
+      gitMirror: true,
+    });
+  });
+
+  it('turns it off, as `a target keeping a node mirror`’s recorded patch', () => {
+    expect(targetPatch(keeping, { ...draftOf(keeping), gitMirror: false })).toEqual({
+      gitMirror: false,
+    });
+  });
+
+  it('sends nothing for an unchanged switch, and the switch beside the other changes', () => {
+    expect(targetPatch(keeping, draftOf(keeping))).toBeUndefined();
+    expect(targetPatch(without, draftOf(without))).toBeUndefined();
+    expect(
+      targetPatch(without, { ...draftOf(without), description: 'rebuilt', gitMirror: true }),
+    ).toEqual({ description: 'rebuilt', gitMirror: true });
   });
 });

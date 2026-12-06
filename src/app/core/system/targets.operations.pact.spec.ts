@@ -14,12 +14,14 @@ import {
   CONNECTED,
   CONNECTED_WITH_LEASES,
   DECLARED,
+  KEEPING_MIRROR,
   NO_TARGET,
   OWN_RESERVE,
   QUARANTINED,
   REGISTERED_RUNNER,
   SIZED_BY_MEMORY,
   SLOTS_SETTING,
+  WITHOUT_MIRROR,
 } from '../../../testing/system-states';
 import type { InteractionSlug } from '../../interactions';
 import { isTerminal } from './sign-in';
@@ -71,6 +73,10 @@ import {
  * (`recalculate-target-slots`), each skipping itself until the pinned golden masters record it.
  * `TARGET_ROWS` binds `[].slots` only where the state's `listTargets` recording holds it
  * (`rowsBoundIn`): none before that pin, every one from it on.
+ *
+ * The git mirror (qits-3019): `TARGET_ROWS` binds `[].gitMirror` in every list, and the Edit's
+ * switch turns it on in "a target without a node mirror" and off in "a target keeping a node
+ * mirror" (`edit-target`, `{"gitMirror":true|false}`).
  */
 const CONSUMER = 'qits-landing-app';
 const PROVIDER = 'qits-system-service';
@@ -225,6 +231,7 @@ describe('qits-landing-app → qits-system-service pact: the targets', () => {
       expect(target.hostname).toBe('node-1');
       expect(target.login?.claude).toBe('PRESENT');
       expect(target.maximums?.ci).toBeNull();
+      expect(target.gitMirror).toBe(false);
     }));
 
   it('show-targets: a declared target that is not connected', () =>
@@ -289,6 +296,26 @@ describe('qits-landing-app → qits-system-service pact: the targets', () => {
       expect(error).toBeUndefined();
       expect(response?.status).toBe(200);
     }));
+
+  for (const [state, on] of [
+    [WITHOUT_MIRROR, true],
+    [KEEPING_MIRROR, false],
+  ] as const) {
+    it.skipIf(!isRecorded(state, 'patchTarget', masters))(
+      `edit-target: Save turns the git mirror ${on ? 'on' : 'off'} (qits-3019)`,
+      () =>
+        given(state, 'patchTarget', 'edit-target', STATUS_ONLY).executeTest(async (server) => {
+          const id = param(state, 'patchTarget', 'targetId');
+          const body = sent<Parameters<typeof TARGET_PATCH.fetch>[0]['body']>(state, 'patchTarget');
+          expect(body).toEqual({ gitMirror: on });
+          const { response, error } = await at(server.url, () =>
+            TARGET_PATCH.fetch({ path: { id }, body }),
+          );
+          expect(error).toBeUndefined();
+          expect(response?.status).toBe(200);
+        }),
+    );
+  }
 
   it.skipIf(!isRecorded(SIZED_BY_MEMORY, 'patchTarget', masters))(
     'edit-target: Save sets a slots ceiling (qits-2940)',

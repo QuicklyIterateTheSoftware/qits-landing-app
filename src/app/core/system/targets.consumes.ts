@@ -41,6 +41,9 @@ export type TargetEntry = Consumed<ListTargetsResponses[200], typeof LIST_TARGET
  * pinned `@qits/system-golden-masters` records no `slots` yet, so the pact spec binds it only in
  * the states whose recording holds it (`rowsBoundIn`); every recording does from the pin that
  * records qits-2940's states on.
+ *
+ * `gitMirror` (qits-3019): whether the target keeps a git mirror on its node (qits-3003), shown
+ * on the card and switched in its Edit; every pinned `listTargets` recording holds it.
  */
 export const LIST_TARGET_ROWS = [
   '[].id',
@@ -65,6 +68,7 @@ export const LIST_TARGET_ROWS = [
   '[].lastHealthCheckAt',
   '[].lastHealthCheckOk',
   '[].memory',
+  '[].gitMirror',
 ] as const;
 
 /** One target, cut to what the Targets page reads. */
@@ -98,6 +102,7 @@ export const TARGET_ROW = [
   'lastHealthCheckAt',
   'lastHealthCheckOk',
   'memory',
+  'gitMirror',
 ] as const;
 
 /** A recalculated target, cut to what its card shows: a {@link TargetRow}. */

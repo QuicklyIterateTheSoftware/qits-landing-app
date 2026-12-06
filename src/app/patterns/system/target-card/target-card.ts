@@ -35,6 +35,7 @@ import {
 import {
   ceilingValid,
   draftOf,
+  gitMirrorLine,
   loginCommandOf,
   loginOf,
   loginTone,
@@ -96,12 +97,16 @@ import { Spinner } from '$ui/components/spinner/spinner';
  * - Memory: the node's and the host's OOM kills and the memory limit, and the host's memory
  *   (total, available, swap used of total, pressure; qits-2939), each only while reported; the
  *   node memory reserve placement holds back, marked as the target's own or the global default.
+ * - Git mirror (qits-3019): whether the target keeps a git mirror on its node (qits-3003), on or
+ *   off, from a service that sends `gitMirror`.
  * - Leases: a disclosure reading this target's leases (`TARGET_LEASES`, `listLeases?targetId=`) on
  *   opening, again after a `TargetLeaseChanged` naming it.
  * - **Edit** (`edit-target`): the description, reservations, slots ceiling (qits-2940, the
  *   operator's setting, 0..1024; empty, or **No ceiling**, clears it, as `qits targets update
- *   --target <t> --slots <n>|none` does) and node memory reserve (qits-2939, a docker size; empty,
- *   or **Use global default**, follows the global one), Save sends only what changed. A
+ *   --target <t> --slots <n>|none` does), node memory reserve (qits-2939, a docker size; empty,
+ *   or **Use global default**, follows the global one) and the git mirror (qits-3019, a checkbox;
+ *   `gitMirror: true|false`, as `qits targets update --git-mirror on|off` does; turning it off
+ *   keeps the node's cache), Save sends only what changed. A
  *   `SLOTS_EXCEED_MEMORY` refusal (qits-2581) is said under "Reserved slots"; a slots setting
  *   qits-system will not take, or `RESERVATIONS_EXCEED_TOTAL` after the ceiling moved, under the
  *   ceiling; a reserve that is no docker size, or one qits-system cannot read (a 400 with no code),
@@ -328,6 +333,11 @@ import { Spinner } from '$ui/components/spinner/spinner';
           {{ line }}
         </p>
       }
+      @if (gitMirror(); as line) {
+        <p class="m-0 text-sm text-fg-soft" [fieldOf]="row" [qitsField]="marks.gitMirror">
+          {{ line }}
+        </p>
+      }
 
       <section class="flex flex-col gap-2" [attr.aria-label]="row.name + ' leases'">
         <div>
@@ -493,6 +503,21 @@ import { Spinner } from '$ui/components/spinner/spinner';
               The node memory reserve is a docker size such as 9g or 512m, or plain bytes.
             </p>
           }
+          <label class="flex items-center gap-2 text-sm text-fg">
+            <input
+              class="size-4 accent-accent"
+              type="checkbox"
+              name="gitMirror"
+              [checked]="draft.gitMirror"
+              [attr.aria-describedby]="mirrorHintId()"
+              (change)="edit({ gitMirror: ticked($event) })"
+            />
+            Git mirror on the node
+          </label>
+          <span class="text-xs text-fg-soft" [id]="mirrorHintId()">
+            Leases here clone and fetch from the node’s mirror instead of qits-githost. Turning it
+            off keeps its cache.
+          </span>
           <div class="flex flex-wrap gap-2">
             <ui-action-button [action]="saveAction()" [fieldOf]="row" [qitsField]="marks.save" />
             <ui-action-button [action]="cancelEdit()" />
@@ -649,6 +674,8 @@ export class TargetCard {
   /** The ids the ceiling's input is described by: its hint, or what is wrong with it. */
   protected readonly ceilingHintId = computed(() => `target-ceiling-hint-${this.id()}`);
   protected readonly ceilingProblemId = computed(() => `target-ceiling-problem-${this.id()}`);
+  /** The id the git mirror's checkbox is described by: its hint. */
+  protected readonly mirrorHintId = computed(() => `target-mirror-hint-${this.id()}`);
 
   /** The last settled health check, read when Details open. */
   protected readonly healthRead = qitsResource(TARGET_HEALTH, () =>
@@ -713,6 +740,7 @@ export class TargetCard {
   protected readonly memory = computed(() => memoryLine(this.target()));
   protected readonly nodeMemory = computed(() => nodeMemoryLine(this.target()));
   protected readonly reserveSaid = computed(() => reserveLine(this.target()));
+  protected readonly gitMirror = computed(() => gitMirrorLine(this.target()));
 
   /** The empty reserve field's placeholder: the global default, as large as the service says. */
   protected readonly reservePlaceholder = computed(() => {
@@ -908,6 +936,10 @@ export class TargetCard {
     return (event.target as HTMLInputElement).value;
   }
 
+  protected ticked(event: Event): boolean {
+    return (event.target as HTMLInputElement).checked;
+  }
+
   private startEdit(): void {
     this.editing.set(draftOf(this.target()));
     this.refusal.set(null);
@@ -1079,6 +1111,7 @@ const MARKS = {
     ],
   },
   reserve: { derived: ['memory.nodeMemoryReserveBytes', 'memory.nodeMemoryReserveSource'] },
+  gitMirror: { derived: ['gitMirror'] },
   check: { derived: ['checks'] },
   leaseDetail: { derived: ['detail'] },
   save: {
@@ -1088,6 +1121,7 @@ const MARKS = {
       'slots.setting',
       'memory.nodeMemoryReserveBytes',
       'memory.nodeMemoryReserveSource',
+      'gitMirror',
     ],
   },
   deleteLabel: { derived: ['name'] },

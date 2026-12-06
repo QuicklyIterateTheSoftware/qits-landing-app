@@ -20,6 +20,8 @@ export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends 
 
 /**
  * Leases, oldest first; a service sees its own
+ *
+ * Every state but ENDED unless state=ENDED is asked for (qits-3035); an ENDED lease is collected once its retention has passed
  */
 export const listLeases = <ThrowOnError extends boolean = false>(options?: Options<ListLeasesData, ThrowOnError>): RequestResult<ListLeasesResponses, ListLeasesErrors, ThrowOnError> => (options?.client ?? client).get<ListLeasesResponses, ListLeasesErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -292,7 +294,7 @@ export const getTarget = <ThrowOnError extends boolean = false>(options: Options
 });
 
 /**
- * Change a target's description, reservations, maximums, node memory reserve or slots setting
+ * Change a target's description, reservations, maximums, node memory reserve, slots setting or node mirror
  */
 export const patchTarget = <ThrowOnError extends boolean = false>(options: Options<PatchTargetData, ThrowOnError>): RequestResult<PatchTargetResponses, PatchTargetErrors, ThrowOnError> => (options.client ?? client).patch<PatchTargetResponses, PatchTargetErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
