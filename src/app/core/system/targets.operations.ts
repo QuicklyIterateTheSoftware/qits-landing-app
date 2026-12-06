@@ -12,6 +12,7 @@ import {
   recalculateTargetSlots,
   requestTargetHealthCheck,
   requestTargetLoginCheck,
+  resetTargetNodeMirror,
   rotateTargetRegistrationToken,
   startTargetSignIn,
   submitTargetSignInCode,
@@ -137,6 +138,21 @@ export const TARGET_GREENLIGHT = qitsOperation({
   operationId: 'greenlightTarget',
   method: 'POST',
   call: greenlightTarget,
+  consumes: STATUS_ONLY,
+  errorConsumes: TARGET_REFUSAL,
+});
+
+/**
+ * `TARGET_MIRROR_RESET` (qits-3248): resets the target's node mirror cache (qits-3021,
+ * `{"mirror":"git"}`, as `qits targets reset-mirror` does): its runner drops the cache, so the next
+ * clone starts from scratch. 202 with the target, its `mirrorResets` raised; 400 UNKNOWN_MIRROR, 404.
+ * Asked whether the mirror is on or off. The page reads the list again after it.
+ */
+export const TARGET_MIRROR_RESET = qitsOperation({
+  provider: 'qits-system-service',
+  operationId: 'resetTargetNodeMirror',
+  method: 'POST',
+  call: resetTargetNodeMirror,
   consumes: STATUS_ONLY,
   errorConsumes: TARGET_REFUSAL,
 });

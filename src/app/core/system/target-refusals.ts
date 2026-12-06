@@ -40,6 +40,7 @@ const CODES: Readonly<Record<string, string>> = {
   SIGN_IN_RUNNING: 'A sign-in for this harness is already running.',
   SIGN_IN_NOT_AWAITING_CODE: 'The sign-in is not waiting for a code any more.',
   SIGN_IN_NOT_FOUND: 'This sign-in is gone: start again.',
+  UNKNOWN_MIRROR: 'qits-system has no reset for this mirror.',
 };
 
 /**
@@ -86,7 +87,7 @@ export const isCeilingRefusal = (refusal: TargetRefusal, ceilingSent: boolean): 
  *   the service's message verbatim;
  * - a code qits-system names (`TARGET_NAME_TAKEN`, `RESERVATIONS_EXCEED_TOTAL`,
  *   `MAXIMUM_BELOW_RESERVATION`, `TARGET_BUSY`, `TARGET_UNAVAILABLE`, `SIGN_IN_RUNNING`,
- *   `SIGN_IN_NOT_AWAITING_CODE`, `SIGN_IN_NOT_FOUND`): its own sentence;
+ *   `SIGN_IN_NOT_AWAITING_CODE`, `SIGN_IN_NOT_FOUND`, `UNKNOWN_MIRROR`): its own sentence;
  * - 403: the write needs an admin role, which is no error;
  * - 503: commissioning is unavailable right now (switched off, or the runner plane unconfigured),
  *   in the service's words when it sent some;
