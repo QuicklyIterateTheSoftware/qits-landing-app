@@ -56,6 +56,21 @@ export const WITHOUT_MIRROR = 'a target without a node mirror';
  */
 export const KEEPING_MIRROR = 'a target keeping a node mirror';
 
+/**
+ * `lab` whose node mirror caches no artifacts (qits-3004): `patchTarget` turning it on
+ * (`{"artifactsMirror":true}`), and `resetTargetNodeMirror` resetting the artifacts cache
+ * (`{"mirror":"artifacts"}`, 202). Recorded from the `@qits/system-golden-masters` pin that carries
+ * qits-3004's states on; the specs reading it skip themselves before that.
+ */
+export const WITHOUT_ARTIFACTS_MIRROR = 'a target without an artifacts mirror';
+
+/**
+ * `lab` whose node mirror caches artifacts (qits-3004): `getTarget` with `artifactsMirror` true,
+ * `patchTarget` turning it off (`{"artifactsMirror":false}`), and `resetTargetNodeMirror` resetting
+ * the artifacts cache (`{"mirror":"artifacts"}`, 202). It records no `listTargets`.
+ */
+export const KEEPING_ARTIFACTS_MIRROR = 'a target keeping an artifacts mirror';
+
 /** A registered runner: `rotateTargetRegistrationToken` with a slots total. */
 export const REGISTERED_RUNNER = 'a registered runner';
 

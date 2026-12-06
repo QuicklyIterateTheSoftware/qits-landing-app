@@ -14,6 +14,7 @@ import {
   CONNECTED,
   CONNECTED_WITH_LEASES,
   DECLARED,
+  KEEPING_ARTIFACTS_MIRROR,
   KEEPING_MIRROR,
   NO_TARGET,
   OWN_RESERVE,
@@ -21,6 +22,7 @@ import {
   REGISTERED_RUNNER,
   SIZED_BY_MEMORY,
   SLOTS_SETTING,
+  WITHOUT_ARTIFACTS_MIRROR,
   WITHOUT_MIRROR,
 } from '../../../testing/system-states';
 import type { InteractionSlug } from '../../interactions';
@@ -79,6 +81,13 @@ import {
  * switch turns it on in "a target without a node mirror" and off in "a target keeping a node
  * mirror" (`edit-target`, `{"gitMirror":true|false}`). Its Reset cache (qits-3248) resets the
  * git mirror cache in both, off and on (`reset-target-mirror`, `{"mirror":"git"}`, 202).
+ *
+ * The artifacts mirror (qits-3004): `TARGET_ROWS` binds `[].artifactsMirror` only where the list's
+ * recording holds it (`rowsBoundIn`), the Edit's switch turns it on in "a target without an
+ * artifacts mirror" and off in "a target keeping an artifacts mirror" (`edit-target`,
+ * `{"artifactsMirror":true|false}`), and Reset artifacts cache resets it in both
+ * (`reset-target-artifacts`, `{"mirror":"artifacts"}`, 202), each skipping itself until the pinned
+ * golden masters record those states.
  */
 const CONSUMER = 'qits-landing-app';
 const PROVIDER = 'qits-system-service';
@@ -123,17 +132,42 @@ const given = (
     consumes,
   });
 
+/** The target fields a pinned recording may not hold yet, bound only where it does. */
+const LATE_FIELDS = [
+  // qits-2940: every recording holds it from the pin that records qits-2940's states on.
+  'slots',
+  // qits-3004: every recording holds it from the pin that records qits-3004's states on.
+  'artifactsMirror',
+] as const;
+
+/** Whether `target`, one recorded target, holds `field`. */
+const holds = (target: unknown, field: string): boolean =>
+  target !== null && typeof target === 'object' && field in target;
+
 /**
  * `TARGET_ROWS.consumes` as `state`'s `listTargets` recording can bind them: `[].slots`
- * (qits-2940) only when every recorded target holds it, which no pinned recording does before the
- * pin that records qits-2940's states. Once it does, every row binds the whole list again.
+ * (qits-2940) and `[].artifactsMirror` (qits-3004) only when every recorded target holds it, which
+ * no pinned recording does before the pin that records that ticket's states. Once it does, every
+ * row binds the whole list again.
  */
 const rowsBoundIn = (state: string): readonly string[] => {
   const body = masters.body(state, 'listTargets');
-  const holds =
-    Array.isArray(body) &&
-    body.every((target) => target !== null && typeof target === 'object' && 'slots' in target);
-  return holds ? TARGET_ROWS.consumes : TARGET_ROWS.consumes.filter((path) => path !== '[].slots');
+  const missing = LATE_FIELDS.filter(
+    (field) => !Array.isArray(body) || !body.every((target) => holds(target, field)),
+  ).map((field) => `[].${field}`);
+  return TARGET_ROWS.consumes.filter((path) => !missing.includes(path));
+};
+
+/** `consumes` of one recorded target (`TARGET_ROW`), without the late fields it does not hold. */
+const rowBoundIn = (
+  state: string,
+  operationId: string,
+  consumes: readonly string[],
+): readonly string[] => {
+  const body = masters.body(state, operationId);
+  return consumes.filter(
+    (path) => !(LATE_FIELDS as readonly string[]).includes(path) || holds(body, path),
+  );
 };
 
 /** A recorded request body, as the provider replays it. */
@@ -345,6 +379,53 @@ describe('qits-landing-app → qits-system-service pact: the targets', () => {
     );
   }
 
+  /*
+   * The artifacts mirror (qits-3004). Every interaction below waits for the
+   * `@qits/system-golden-masters` pin that records "a target without an artifacts mirror" and "a
+   * target keeping an artifacts mirror" (qits-system-service's qits-3004 release): until then each
+   * skips itself, and the committed pact holds none of them. Once the pin moves, regenerate the pact
+   * (`QITS_GOLDEN_UPDATE=true`).
+   */
+  for (const [state, on] of [
+    [WITHOUT_ARTIFACTS_MIRROR, true],
+    [KEEPING_ARTIFACTS_MIRROR, false],
+  ] as const) {
+    it.skipIf(!isRecorded(state, 'patchTarget', masters))(
+      `edit-target: Save turns the artifacts mirror ${on ? 'on' : 'off'} (qits-3004)`,
+      () =>
+        given(state, 'patchTarget', 'edit-target', STATUS_ONLY).executeTest(async (server) => {
+          const id = param(state, 'patchTarget', 'targetId');
+          const body = sent<Parameters<typeof TARGET_PATCH.fetch>[0]['body']>(state, 'patchTarget');
+          expect(body).toEqual({ artifactsMirror: on });
+          const { response, error } = await at(server.url, () =>
+            TARGET_PATCH.fetch({ path: { id }, body }),
+          );
+          expect(error).toBeUndefined();
+          expect(response?.status).toBe(200);
+        }),
+    );
+
+    it.skipIf(!isRecorded(state, 'resetTargetNodeMirror', masters))(
+      `reset-target-artifacts: Reset artifacts cache resets it, the mirror ${on ? 'off' : 'on'} (qits-3004)`,
+      () =>
+        given(state, 'resetTargetNodeMirror', 'reset-target-artifacts', STATUS_ONLY).executeTest(
+          async (server) => {
+            const id = param(state, 'resetTargetNodeMirror', 'targetId');
+            const body = sent<Parameters<typeof TARGET_MIRROR_RESET.fetch>[0]['body']>(
+              state,
+              'resetTargetNodeMirror',
+            );
+            expect(body).toEqual({ mirror: 'artifacts' });
+            const { response, error } = await at(server.url, () =>
+              TARGET_MIRROR_RESET.fetch({ path: { id }, body }),
+            );
+            expect(error).toBeUndefined();
+            expect(response?.status).toBe(202);
+          },
+        ),
+    );
+  }
+
   it.skipIf(!isRecorded(SIZED_BY_MEMORY, 'patchTarget', masters))(
     'edit-target: Save sets a slots ceiling (qits-2940)',
     () =>
@@ -393,7 +474,7 @@ describe('qits-landing-app → qits-system-service pact: the targets', () => {
         SIZED_BY_MEMORY,
         'recalculateTargetSlots',
         'recalculate-target-slots',
-        TARGET_SLOTS_RECALCULATE.consumes,
+        rowBoundIn(SIZED_BY_MEMORY, 'recalculateTargetSlots', TARGET_SLOTS_RECALCULATE.consumes),
       ).executeTest(async (server) => {
         const id = param(SIZED_BY_MEMORY, 'recalculateTargetSlots', 'targetId');
         const { data, error } = await at(server.url, () =>

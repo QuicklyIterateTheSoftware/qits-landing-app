@@ -167,6 +167,19 @@ export function gitMirrorLine(row: Pick<TargetRow, 'gitMirror'>): string | undef
     : 'Git mirror: off · leases clone from qits-githost';
 }
 
+/**
+ * Whether the target's node mirror caches artifacts (qits-3004), one line: `Artifacts mirror: on ·
+ * builds, workspaces and CI here read maven and npm through the node's cache`, or `Artifacts
+ * mirror: off · packages are read from qits-artifacts`. Undefined from a service that does not send
+ * `artifactsMirror`.
+ */
+export function artifactsMirrorLine(row: Pick<TargetRow, 'artifactsMirror'>): string | undefined {
+  if (typeof row.artifactsMirror !== 'boolean') return undefined;
+  return row.artifactsMirror
+    ? 'Artifacts mirror: on · builds, workspaces and CI here read maven and npm through the node’s cache'
+    : 'Artifacts mirror: off · packages are read from qits-artifacts';
+}
+
 /** Docker's memory size grammar (go-units' `RAMInBytes`), as qits-system reads it. */
 const DOCKER_SIZE = /^(\d+(?:\.\d+)?) ?([kmgtp])?(?:i?b)?$/i;
 
@@ -224,7 +237,8 @@ export function optionalSlots(value: string): number | undefined | false {
 /**
  * What a target's Edit holds: its description, each type's reservation, its slots ceiling
  * (qits-2940; empty: none, the memory's figure decides), its node memory reserve (empty: the
- * global default), as typed, and whether it keeps a git mirror (qits-3019).
+ * global default), as typed, whether it keeps a git mirror (qits-3019) and whether that mirror
+ * caches artifacts (qits-3004).
  */
 export interface TargetDraft {
   readonly description: string;
@@ -232,11 +246,12 @@ export interface TargetDraft {
   readonly slots: string;
   readonly nodeMemoryReserve: string;
   readonly gitMirror: boolean;
+  readonly artifactsMirror: boolean;
 }
 
 /** A target's row as its Edit reads it. */
 type EditedRow = Pick<TargetRow, 'description' | 'reservations'> &
-  Partial<Pick<TargetRow, 'memory' | 'slots' | 'gitMirror'>>;
+  Partial<Pick<TargetRow, 'memory' | 'slots' | 'gitMirror' | 'artifactsMirror'>>;
 
 /**
  * The Edit a target opens with: what it has now. The slots ceiling is the operator's setting, empty
@@ -258,6 +273,7 @@ export function draftOf(row: EditedRow): TargetDraft {
     slots: typeof row.slots?.setting === 'number' ? `${row.slots.setting}` : '',
     nodeMemoryReserve: own,
     gitMirror: row.gitMirror === true,
+    artifactsMirror: row.artifactsMirror === true,
   };
 }
 
@@ -272,6 +288,7 @@ export interface TargetPatch {
   readonly slots?: number | null;
   readonly nodeMemoryReserve?: string | null;
   readonly gitMirror?: boolean;
+  readonly artifactsMirror?: boolean;
 }
 
 /**
@@ -281,7 +298,7 @@ export interface TargetPatch {
  * the target's own was emptied (back to the global default), absent otherwise. The slots ceiling
  * (qits-2940) the same way: the typed number when it differs, null when the setting was emptied
  * (no ceiling), absent otherwise. The git mirror (qits-3019) when the switch differs from what the
- * target keeps, absent otherwise. `false` when a reservation or the ceiling is not a whole number
+ * target keeps, absent otherwise, and the artifacts mirror (qits-3004) the same way. `false` when a reservation or the ceiling is not a whole number
  * from 0 to 1024 or the reserve is no docker size (the card says so and sends nothing), undefined
  * when nothing changed.
  */
@@ -300,12 +317,15 @@ export function targetPatch(row: EditedRow, draft: TargetDraft): TargetPatch | u
   const slots = slotsChange(row.slots?.setting, ceiling);
   const reserve = reserveChange(draftOf(row).nodeMemoryReserve, draft.nodeMemoryReserve.trim());
   const gitMirror = draft.gitMirror !== (row.gitMirror === true) ? draft.gitMirror : undefined;
+  const artifactsMirror =
+    draft.artifactsMirror !== (row.artifactsMirror === true) ? draft.artifactsMirror : undefined;
   if (
     description === undefined &&
     !changed &&
     slots === undefined &&
     reserve === undefined &&
-    gitMirror === undefined
+    gitMirror === undefined &&
+    artifactsMirror === undefined
   ) {
     return undefined;
   }
@@ -315,6 +335,7 @@ export function targetPatch(row: EditedRow, draft: TargetDraft): TargetPatch | u
     ...(slots === undefined ? {} : { slots }),
     ...(reserve === undefined ? {} : { nodeMemoryReserve: reserve }),
     ...(gitMirror === undefined ? {} : { gitMirror }),
+    ...(artifactsMirror === undefined ? {} : { artifactsMirror }),
   };
 }
 
