@@ -42,10 +42,7 @@ export const projectsGoldenMasters = queryOutOfPath(
  * name qits-githost since the Java githost retired (qits-3299): its lines-of-code states are keyed
  * to qits-projects' repository ids (qits-2146).
  */
-export const githostGoldenMasters = goldenMasters(
-  '@qits/githost-golden-masters',
-  'qits-githost',
-);
+export const githostGoldenMasters = goldenMasters('@qits/githost-golden-masters', 'qits-githost');
 
 /** qits-maintenance's golden masters (epic qits-112), from its npm package. */
 export const maintenanceGoldenMasters = goldenMasters(
