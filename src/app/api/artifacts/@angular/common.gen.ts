@@ -4,7 +4,7 @@ import { type HttpRequest, httpResource } from '@angular/common/http';
 
 import { client } from '../client.gen';
 import type { Options } from '../sdk.gen';
-import type { GetContentHashData, GetDaemonData, GetDocsFileData, GetDocsFileResponse, GetDocsVersionData, GetDocsVersionResponse, GetGcPlanData, GetGcPlanResponse, GetImageManifestData, GetMavenFileData, GetMavenMetadataData, GetNewestContentHashData, GetNpmPackumentData, GetSbomData, GetStoreSummaryData, GetStoreSummaryResponse, HeadDaemonData, HeadImageManifestData, HeadNpmTarballData, HeadSbomData, ListArtifactRecordsData, ListArtifactRecordsResponse, ListDaemonsData, ListDaemonsResponse2, ListDaemonVersionsData, ListDaemonVersionsResponse2, ListDocsSitesData, ListDocsSitesResponse2, ListDocsSiteSummariesData, ListDocsSiteSummariesResponse, ListDocsVersionsData, ListDocsVersionsResponse2, ListDocsVersionSummariesData, ListDocsVersionSummariesResponse, ListImageManifestSummariesData, ListImageManifestSummariesResponse, ListImagesData, ListImagesResponse2, ListImageTagsData, ListImageTagSummariesData, ListImageTagSummariesResponse, ListMavenPackagesData, ListMavenPackagesResponse2, ListMavenVersionSummariesData, ListMavenVersionSummariesResponse, ListNpmPackagesData, ListNpmPackagesResponse2, ListNpmVersionSummariesData, ListNpmVersionSummariesResponse, ListRepositoriesData, ListRepositoriesResponse2, ListSbomVersionsData, ListSbomVersionsResponse, PlanGcRepositoriesWithSuppliedPinsData, PlanGcRepositoriesWithSuppliedPinsResponse, PlanGcRepositoryWithSuppliedPinsData, PlanGcRepositoryWithSuppliedPinsResponse, PlanGcWithSuppliedPinsData, PlanGcWithSuppliedPinsResponse, PurgeApplicationData, PurgeApplicationResponse, PutDaemonData, PutDocsData, PutMavenFileData, PutNpmDistTagData, PutNpmPackageData, PutSbomData, SweepGcData, SweepGcRepositoryData, SweepGcRepositoryResponse, SweepGcResponse } from '../types.gen';
+import type { GetBlobData, GetBlobResponse, GetContentHashData, GetDaemonData, GetDocsFileData, GetDocsFileResponse, GetDocsVersionData, GetDocsVersionResponse, GetGcPlanData, GetGcPlanResponse, GetImageManifestData, GetMavenFileData, GetMavenMetadataData, GetNewestContentHashData, GetNpmPackumentData, GetSbomData, GetStoreSummaryData, GetStoreSummaryResponse, HeadBlobData, HeadDaemonData, HeadImageManifestData, HeadNpmTarballData, HeadSbomData, ListArtifactRecordsData, ListArtifactRecordsResponse, ListDaemonsData, ListDaemonsResponse2, ListDaemonVersionsData, ListDaemonVersionsResponse2, ListDocsSitesData, ListDocsSitesResponse2, ListDocsSiteSummariesData, ListDocsSiteSummariesResponse, ListDocsVersionsData, ListDocsVersionsResponse2, ListDocsVersionSummariesData, ListDocsVersionSummariesResponse, ListGoModuleVersionsData, ListImageManifestSummariesData, ListImageManifestSummariesResponse, ListImagesData, ListImagesResponse2, ListImageTagsData, ListImageTagSummariesData, ListImageTagSummariesResponse, ListMavenPackagesData, ListMavenPackagesResponse2, ListMavenVersionSummariesData, ListMavenVersionSummariesResponse, ListNpmPackagesData, ListNpmPackagesResponse2, ListNpmVersionSummariesData, ListNpmVersionSummariesResponse, ListReleaseOriginsData, ListReleaseOriginsResponse2, ListRepositoriesData, ListRepositoriesResponse2, ListSbomVersionsData, ListSbomVersionsResponse, PlanGcRepositoriesWithSuppliedPinsData, PlanGcRepositoriesWithSuppliedPinsResponse, PlanGcWithSuppliedPinsData, PlanGcWithSuppliedPinsResponse, PurgeApplicationData, PurgeApplicationResponse, PutDaemonData, PutDocsData, PutGoModuleModData, PutGoModuleZipData, PutMavenFileData, PutNpmDistTagData, PutNpmPackageData, PutSbomData, SweepGcData, SweepGcResponse, UploadBlobData, UploadBlobResponse } from '../types.gen';
 
 /**
  * Every docs site in the repository, with its version count and latest version.
@@ -247,6 +247,36 @@ export const listImageTagsRequest = <ThrowOnError extends boolean = false>(optio
 });
 
 /**
+ * The published versions of one hosted Go module (GOPROXY protocol, qits-3108).
+ */
+export const listGoModuleVersionsRequest = <ThrowOnError extends boolean = false>(options: Options<ListGoModuleVersionsData, ThrowOnError>): HttpRequest<unknown> => (options?.client ?? client).requestOptions<unknown, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/artifacts/go/go/{module}/@v/list',
+    ...options
+});
+
+/**
+ * Publishes the go.mod of one module version (qits-3164). The qits CLI sends it before the zip.
+ */
+export const putGoModuleModRequest = <ThrowOnError extends boolean = false>(options: Options<PutGoModuleModData, ThrowOnError>): HttpRequest<unknown> => (options?.client ?? client).requestOptions<unknown, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'PUT',
+    url: '/artifacts/go/go/{module}/@v/{version}.mod',
+    ...options
+});
+
+/**
+ * Publishes the zip of one module version (qits-3164). Its go.mod must equal the published .mod. X-Artifacts-Content-Hash records the version's content hash.
+ */
+export const putGoModuleZipRequest = <ThrowOnError extends boolean = false>(options: Options<PutGoModuleZipData, ThrowOnError>): HttpRequest<unknown> => (options?.client ?? client).requestOptions<unknown, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'PUT',
+    url: '/artifacts/go/go/{module}/@v/{version}.zip',
+    ...options
+});
+
+/**
  * Purge
  */
 export const purgeApplicationRequest = <ThrowOnError extends boolean = false>(options: Options<PurgeApplicationData, ThrowOnError>): HttpRequest<PurgeApplicationResponse> => (options?.client ?? client).requestOptions<PurgeApplicationResponse, ThrowOnError>({
@@ -287,32 +317,22 @@ export const planGcRepositoriesWithSuppliedPinsRequest = <ThrowOnError extends b
 });
 
 /**
- * Repository Plan With Supplied Pins
- */
-export const planGcRepositoryWithSuppliedPinsRequest = <ThrowOnError extends boolean = false>(options: Options<PlanGcRepositoryWithSuppliedPinsData, ThrowOnError>): HttpRequest<PlanGcRepositoryWithSuppliedPinsResponse> => (options?.client ?? client).requestOptions<PlanGcRepositoryWithSuppliedPinsResponse, ThrowOnError>({
-    responseStyle: 'data',
-    method: 'POST',
-    url: '/artifacts/api/gc/repositories/{repository}/plan',
-    ...options
-});
-
-/**
- * Repository Sweep
- */
-export const sweepGcRepositoryRequest = <ThrowOnError extends boolean = false>(options: Options<SweepGcRepositoryData, ThrowOnError>): HttpRequest<SweepGcRepositoryResponse> => (options?.client ?? client).requestOptions<SweepGcRepositoryResponse, ThrowOnError>({
-    responseStyle: 'data',
-    method: 'POST',
-    url: '/artifacts/api/gc/repositories/{repository}/sweep',
-    ...options
-});
-
-/**
  * Sweep
  */
 export const sweepGcRequest = <ThrowOnError extends boolean = false>(options?: Options<SweepGcData, ThrowOnError>): HttpRequest<SweepGcResponse> => (options?.client ?? client).requestOptions<SweepGcResponse, ThrowOnError>({
     responseStyle: 'data',
     method: 'POST',
     url: '/artifacts/api/gc/sweep',
+    ...options
+});
+
+/**
+ * List
+ */
+export const listReleaseOriginsRequest = <ThrowOnError extends boolean = false>(options?: Options<ListReleaseOriginsData, ThrowOnError>): HttpRequest<ListReleaseOriginsResponse2> => (options?.client ?? client).requestOptions<ListReleaseOriginsResponse2, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/artifacts/api/release-origins',
     ...options
 });
 
@@ -333,6 +353,38 @@ export const listArtifactRecordsRequest = <ThrowOnError extends boolean = false>
     responseStyle: 'data',
     method: 'GET',
     url: '/artifacts/api/repositories/{repo}/blobs',
+    ...options
+});
+
+/**
+ * Stores one file under its content id (sha256) with a metadata record.
+ *
+ * The body is the file's bytes, typed by Content-Type and sniffed against the repository type's media types; the metadata rides X-Artifacts-Meta-<key> headers. Answers 201 {id, existing}: id is the sha256 hex, existing whether those bytes were already stored. 413 past the type's size cap.
+ */
+export const uploadBlobRequest = <ThrowOnError extends boolean = false>(options: Options<UploadBlobData, ThrowOnError>): HttpRequest<UploadBlobResponse> => (options?.client ?? client).requestOptions<UploadBlobResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'POST',
+    url: '/artifacts/api/repositories/{repo}/blobs',
+    ...options
+});
+
+/**
+ * One stored file's bytes by content id, typed as uploaded; 404 when the repository holds no record of it.
+ */
+export const getBlobRequest = <ThrowOnError extends boolean = false>(options: Options<GetBlobData, ThrowOnError>): HttpRequest<GetBlobResponse> => (options?.client ?? client).requestOptions<GetBlobResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/artifacts/api/repositories/{repo}/blobs/{id}',
+    ...options
+});
+
+/**
+ * Whether the repository holds a record of the content id; its type and length in the headers.
+ */
+export const headBlobRequest = <ThrowOnError extends boolean = false>(options: Options<HeadBlobData, ThrowOnError>): HttpRequest<unknown> => (options?.client ?? client).requestOptions<unknown, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'HEAD',
+    url: '/artifacts/api/repositories/{repo}/blobs/{id}',
     ...options
 });
 
@@ -649,6 +701,30 @@ export const listImageTagsResource = <ThrowOnError extends boolean = false>(opti
 });
 
 /**
+ * The published versions of one hosted Go module (GOPROXY protocol, qits-3108).
+ */
+export const listGoModuleVersionsResource = <ThrowOnError extends boolean = false>(options: () => Options<ListGoModuleVersionsData, ThrowOnError> | undefined) => httpResource<unknown>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? listGoModuleVersionsRequest(opts) : undefined;
+});
+
+/**
+ * Publishes the go.mod of one module version (qits-3164). The qits CLI sends it before the zip.
+ */
+export const putGoModuleModResource = <ThrowOnError extends boolean = false>(options: () => Options<PutGoModuleModData, ThrowOnError> | undefined) => httpResource<unknown>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? putGoModuleModRequest(opts) : undefined;
+});
+
+/**
+ * Publishes the zip of one module version (qits-3164). Its go.mod must equal the published .mod. X-Artifacts-Content-Hash records the version's content hash.
+ */
+export const putGoModuleZipResource = <ThrowOnError extends boolean = false>(options: () => Options<PutGoModuleZipData, ThrowOnError> | undefined) => httpResource<unknown>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? putGoModuleZipRequest(opts) : undefined;
+});
+
+/**
  * Purge
  */
 export const purgeApplicationResource = <ThrowOnError extends boolean = false>(options: () => Options<PurgeApplicationData, ThrowOnError> | undefined) => httpResource<PurgeApplicationResponse>(() => {
@@ -681,27 +757,19 @@ export const planGcRepositoriesWithSuppliedPinsResource = <ThrowOnError extends 
 });
 
 /**
- * Repository Plan With Supplied Pins
- */
-export const planGcRepositoryWithSuppliedPinsResource = <ThrowOnError extends boolean = false>(options: () => Options<PlanGcRepositoryWithSuppliedPinsData, ThrowOnError> | undefined) => httpResource<PlanGcRepositoryWithSuppliedPinsResponse>(() => {
-    const opts = options ? options() : undefined;
-    return opts ? planGcRepositoryWithSuppliedPinsRequest(opts) : undefined;
-});
-
-/**
- * Repository Sweep
- */
-export const sweepGcRepositoryResource = <ThrowOnError extends boolean = false>(options: () => Options<SweepGcRepositoryData, ThrowOnError> | undefined) => httpResource<SweepGcRepositoryResponse>(() => {
-    const opts = options ? options() : undefined;
-    return opts ? sweepGcRepositoryRequest(opts) : undefined;
-});
-
-/**
  * Sweep
  */
 export const sweepGcResource = <ThrowOnError extends boolean = false>(options?: () => Options<SweepGcData, ThrowOnError> | undefined) => httpResource<SweepGcResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? sweepGcRequest(opts) : undefined;
+});
+
+/**
+ * List
+ */
+export const listReleaseOriginsResource = <ThrowOnError extends boolean = false>(options?: () => Options<ListReleaseOriginsData, ThrowOnError> | undefined) => httpResource<ListReleaseOriginsResponse2>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? listReleaseOriginsRequest(opts) : undefined;
 });
 
 /**
@@ -718,6 +786,32 @@ export const listRepositoriesResource = <ThrowOnError extends boolean = false>(o
 export const listArtifactRecordsResource = <ThrowOnError extends boolean = false>(options: () => Options<ListArtifactRecordsData, ThrowOnError> | undefined) => httpResource<ListArtifactRecordsResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? listArtifactRecordsRequest(opts) : undefined;
+});
+
+/**
+ * Stores one file under its content id (sha256) with a metadata record.
+ *
+ * The body is the file's bytes, typed by Content-Type and sniffed against the repository type's media types; the metadata rides X-Artifacts-Meta-<key> headers. Answers 201 {id, existing}: id is the sha256 hex, existing whether those bytes were already stored. 413 past the type's size cap.
+ */
+export const uploadBlobResource = <ThrowOnError extends boolean = false>(options: () => Options<UploadBlobData, ThrowOnError> | undefined) => httpResource<UploadBlobResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? uploadBlobRequest(opts) : undefined;
+});
+
+/**
+ * One stored file's bytes by content id, typed as uploaded; 404 when the repository holds no record of it.
+ */
+export const getBlobResource = <ThrowOnError extends boolean = false>(options: () => Options<GetBlobData, ThrowOnError> | undefined) => httpResource<GetBlobResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? getBlobRequest(opts) : undefined;
+});
+
+/**
+ * Whether the repository holds a record of the content id; its type and length in the headers.
+ */
+export const headBlobResource = <ThrowOnError extends boolean = false>(options: () => Options<HeadBlobData, ThrowOnError> | undefined) => httpResource<unknown>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? headBlobRequest(opts) : undefined;
 });
 
 /**

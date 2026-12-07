@@ -1,6 +1,13 @@
-import { inject, Injectable, Injector, signal } from '@angular/core';
+import { inject, Injectable, Injector, signal, untracked } from '@angular/core';
 import { QitsApiError } from '@qits/angular';
+import { BASELINE_BLOB, baselineBlobParams } from '$core/artifacts/baseline-blobs.operations';
 import { ResourceFamily } from '$core/resources/resource-family';
+import {
+  BASELINE_MESSAGES,
+  baselineImagePath,
+  parseBaselineRef,
+  type BaselineRef,
+} from './baseline-ref';
 import {
   imageSideOf,
   NO_IMAGE,
@@ -28,8 +35,17 @@ export const rawImageKey = (repoId: string, sha: string, path: string) =>
  * draws it (a side no commit holds says so). A failure says why: past the size cap (`too-large`,
  * with the blob's size), not at that revision (`missing`, a 404), or anything else (`failed`).
  *
+ * A screenshot baseline held as a store reference (`.baselines/<image>.ref`, qits-3013) is read in
+ * two steps: the reference's own text through the same raw read (about 80 bytes, held under its
+ * key like any file), parsed strictly (`parseBaselineRef`), then the image it names from
+ * qits-artifacts' `ci-baselines` repository by its sha256 (`BASELINE_BLOB`, one read per digest,
+ * also through the generated client, so it carries the bearer too). `side(read)` draws such a read
+ * as the image; a malformed reference, a blob the store does not hold (a 404) or one whose size
+ * differs from the reference says so instead. Any other path, a real PNG in older history
+ * included, is read as before.
+ *
  * Staleness (qits-1270): no event can change an answer: each is keyed by a full commit sha, and a
- * re-fold is a new sha, so a new key.
+ * re-fold is a new sha, so a new key; a blob is keyed by its content digest.
  */
 @Injectable({ providedIn: 'root' })
 export class RawImages {
@@ -39,10 +55,21 @@ export class RawImages {
   private readonly sizes = signal<ReadonlyMap<string, number | null>>(new Map());
   private readonly sizing = new Set<string>();
 
-  /** Starts reading `path` at commit `sha` of `repoId`, unless held; answers the read's key. */
+  /** Each baseline blob read, by its sha256 (qits-3013). */
+  private readonly blobs = new ResourceFamily(BASELINE_BLOB, inject(Injector));
+  /** Each baseline reference read, parsed, by its raw key; `null` when it is malformed. */
+  private readonly refs = signal<ReadonlyMap<string, BaselineRef | null>>(new Map());
+  private readonly parsing = new Set<string>();
+
+  /**
+   * Starts reading `path` at commit `sha` of `repoId`, unless held; answers the read's key. For a
+   * baseline reference this reads the reference, and again the image it names when that failed.
+   */
   image(repoId: string, sha: string, path: string): string {
     const key = rawImageKey(repoId, sha, path);
     this.reads.read(key, rawImageParams(repoId, sha, path), true);
+    const ref = untracked(() => this.refs().get(key));
+    if (ref) this.blobs.read(ref.sha256, baselineBlobParams(ref.sha256));
     return key;
   }
 
@@ -57,7 +84,52 @@ export class RawImages {
 
   /** What is held for `read`, as the side it draws; a side with nothing to read says so. */
   side(read: ImageRead | null): ImageSide {
-    return read ? imageSideOf(this.read(rawImageKey(read.repoId, read.rev, read.path))) : NO_IMAGE;
+    if (!read) return NO_IMAGE;
+    const key = rawImageKey(read.repoId, read.rev, read.path);
+    return baselineImagePath(read.path) ? this.baselineSide(key) : imageSideOf(this.read(key));
+  }
+
+  /**
+   * A baseline reference's side: the reference's own read while it loads or when it failed, then
+   * the image it names from the store (qits-3013).
+   */
+  private baselineSide(key: string): ImageSide {
+    const read = this.read(key);
+    if (!read || read.status !== 'loaded') return imageSideOf(read);
+    const ref = this.refs().get(key);
+    if (ref === undefined) {
+      this.parse(key, read.blob);
+      return LOADING;
+    }
+    if (ref === null) return { status: 'error', message: BASELINE_MESSAGES.malformed };
+    const blob = this.blobs.get(ref.sha256);
+    if (!blob || blob.isLoading()) return LOADING;
+    if (blob.status() === 'error') {
+      const error = blob.error();
+      const status = error instanceof QitsApiError ? error.status : undefined;
+      return status === 404
+        ? { status: 'error', message: BASELINE_MESSAGES.missing }
+        : imageSideOf({ status: 'error', reason: 'failed' });
+    }
+    const bytes = blob.hasValue() ? blob.value() : undefined;
+    if (!(bytes instanceof Blob)) return LOADING;
+    return bytes.size === ref.size
+      ? { status: 'loaded', blob: bytes }
+      : { status: 'error', message: BASELINE_MESSAGES.mismatch };
+  }
+
+  /**
+   * Reads a reference's text once, outside the reactive read that found it loaded, and starts the
+   * read of the image it names; a malformed one is held as `null`.
+   */
+  private parse(key: string, blob: Blob): void {
+    if (this.parsing.has(key)) return;
+    this.parsing.add(key);
+    void textOf(blob).then((text) => {
+      const ref = text === undefined ? null : parseBaselineRef(text);
+      if (ref) this.blobs.read(ref.sha256, baselineBlobParams(ref.sha256));
+      this.refs.update((refs) => new Map(refs).set(key, ref));
+    });
   }
 
   /** Why a read failed, from its status; a 413 names the blob's size in its body. */
@@ -73,6 +145,17 @@ export class RawImages {
       );
     }
     return { reason: 'too-large', size: size ?? undefined };
+  }
+}
+
+const LOADING: ImageSide = { status: 'loading' };
+
+/** A Blob's text; undefined when it cannot be read. */
+async function textOf(blob: Blob): Promise<string | undefined> {
+  try {
+    return await blob.text();
+  } catch {
+    return undefined;
   }
 }
 

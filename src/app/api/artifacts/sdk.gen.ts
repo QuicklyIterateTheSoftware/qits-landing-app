@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { GetContentHashData, GetContentHashErrors, GetContentHashResponses, GetDaemonData, GetDaemonErrors, GetDaemonResponses, GetDocsFileData, GetDocsFileErrors, GetDocsFileResponses, GetDocsVersionData, GetDocsVersionErrors, GetDocsVersionResponses, GetGcPlanData, GetGcPlanErrors, GetGcPlanResponses, GetImageManifestData, GetImageManifestErrors, GetImageManifestResponses, GetMavenFileData, GetMavenFileErrors, GetMavenFileResponses, GetMavenMetadataData, GetMavenMetadataErrors, GetMavenMetadataResponses, GetNewestContentHashData, GetNewestContentHashErrors, GetNewestContentHashResponses, GetNpmPackumentData, GetNpmPackumentErrors, GetNpmPackumentResponses, GetSbomData, GetSbomErrors, GetSbomResponses, GetStoreSummaryData, GetStoreSummaryErrors, GetStoreSummaryResponses, HeadDaemonData, HeadDaemonErrors, HeadDaemonResponses, HeadImageManifestData, HeadImageManifestErrors, HeadImageManifestResponses, HeadNpmTarballData, HeadNpmTarballErrors, HeadNpmTarballResponses, HeadSbomData, HeadSbomErrors, HeadSbomResponses, ListArtifactRecordsData, ListArtifactRecordsErrors, ListArtifactRecordsResponses, ListDaemonsData, ListDaemonsErrors, ListDaemonsResponses, ListDaemonVersionsData, ListDaemonVersionsErrors, ListDaemonVersionsResponses, ListDocsSitesData, ListDocsSitesResponses, ListDocsSiteSummariesData, ListDocsSiteSummariesErrors, ListDocsSiteSummariesResponses, ListDocsVersionsData, ListDocsVersionsErrors, ListDocsVersionsResponses, ListDocsVersionSummariesData, ListDocsVersionSummariesErrors, ListDocsVersionSummariesResponses, ListImageManifestSummariesData, ListImageManifestSummariesErrors, ListImageManifestSummariesResponses, ListImagesData, ListImagesErrors, ListImagesResponses, ListImageTagsData, ListImageTagsResponses, ListImageTagSummariesData, ListImageTagSummariesErrors, ListImageTagSummariesResponses, ListMavenPackagesData, ListMavenPackagesErrors, ListMavenPackagesResponses, ListMavenVersionSummariesData, ListMavenVersionSummariesErrors, ListMavenVersionSummariesResponses, ListNpmPackagesData, ListNpmPackagesErrors, ListNpmPackagesResponses, ListNpmVersionSummariesData, ListNpmVersionSummariesErrors, ListNpmVersionSummariesResponses, ListRepositoriesData, ListRepositoriesErrors, ListRepositoriesResponses, ListSbomVersionsData, ListSbomVersionsErrors, ListSbomVersionsResponses, PlanGcRepositoriesWithSuppliedPinsData, PlanGcRepositoriesWithSuppliedPinsErrors, PlanGcRepositoriesWithSuppliedPinsResponses, PlanGcRepositoryWithSuppliedPinsData, PlanGcRepositoryWithSuppliedPinsErrors, PlanGcRepositoryWithSuppliedPinsResponses, PlanGcWithSuppliedPinsData, PlanGcWithSuppliedPinsErrors, PlanGcWithSuppliedPinsResponses, PurgeApplicationData, PurgeApplicationErrors, PurgeApplicationResponses, PutDaemonData, PutDaemonErrors, PutDaemonResponses, PutDocsData, PutDocsErrors, PutDocsResponses, PutMavenFileData, PutMavenFileErrors, PutMavenFileResponses, PutNpmDistTagData, PutNpmDistTagErrors, PutNpmDistTagResponses, PutNpmPackageData, PutNpmPackageErrors, PutNpmPackageResponses, PutSbomData, PutSbomResponses, SweepGcData, SweepGcErrors, SweepGcRepositoryData, SweepGcRepositoryErrors, SweepGcRepositoryResponses, SweepGcResponses } from './types.gen';
+import type { GetBlobData, GetBlobErrors, GetBlobResponses, GetContentHashData, GetContentHashErrors, GetContentHashResponses, GetDaemonData, GetDaemonErrors, GetDaemonResponses, GetDocsFileData, GetDocsFileErrors, GetDocsFileResponses, GetDocsVersionData, GetDocsVersionErrors, GetDocsVersionResponses, GetGcPlanData, GetGcPlanErrors, GetGcPlanResponses, GetImageManifestData, GetImageManifestErrors, GetImageManifestResponses, GetMavenFileData, GetMavenFileErrors, GetMavenFileResponses, GetMavenMetadataData, GetMavenMetadataErrors, GetMavenMetadataResponses, GetNewestContentHashData, GetNewestContentHashErrors, GetNewestContentHashResponses, GetNpmPackumentData, GetNpmPackumentErrors, GetNpmPackumentResponses, GetSbomData, GetSbomErrors, GetSbomResponses, GetStoreSummaryData, GetStoreSummaryErrors, GetStoreSummaryResponses, HeadBlobData, HeadBlobErrors, HeadBlobResponses, HeadDaemonData, HeadDaemonErrors, HeadDaemonResponses, HeadImageManifestData, HeadImageManifestErrors, HeadImageManifestResponses, HeadNpmTarballData, HeadNpmTarballErrors, HeadNpmTarballResponses, HeadSbomData, HeadSbomErrors, HeadSbomResponses, ListArtifactRecordsData, ListArtifactRecordsErrors, ListArtifactRecordsResponses, ListDaemonsData, ListDaemonsErrors, ListDaemonsResponses, ListDaemonVersionsData, ListDaemonVersionsErrors, ListDaemonVersionsResponses, ListDocsSitesData, ListDocsSitesResponses, ListDocsSiteSummariesData, ListDocsSiteSummariesErrors, ListDocsSiteSummariesResponses, ListDocsVersionsData, ListDocsVersionsErrors, ListDocsVersionsResponses, ListDocsVersionSummariesData, ListDocsVersionSummariesErrors, ListDocsVersionSummariesResponses, ListGoModuleVersionsData, ListGoModuleVersionsErrors, ListGoModuleVersionsResponses, ListImageManifestSummariesData, ListImageManifestSummariesErrors, ListImageManifestSummariesResponses, ListImagesData, ListImagesErrors, ListImagesResponses, ListImageTagsData, ListImageTagsResponses, ListImageTagSummariesData, ListImageTagSummariesErrors, ListImageTagSummariesResponses, ListMavenPackagesData, ListMavenPackagesErrors, ListMavenPackagesResponses, ListMavenVersionSummariesData, ListMavenVersionSummariesErrors, ListMavenVersionSummariesResponses, ListNpmPackagesData, ListNpmPackagesErrors, ListNpmPackagesResponses, ListNpmVersionSummariesData, ListNpmVersionSummariesErrors, ListNpmVersionSummariesResponses, ListReleaseOriginsData, ListReleaseOriginsErrors, ListReleaseOriginsResponses, ListRepositoriesData, ListRepositoriesErrors, ListRepositoriesResponses, ListSbomVersionsData, ListSbomVersionsErrors, ListSbomVersionsResponses, PlanGcRepositoriesWithSuppliedPinsData, PlanGcRepositoriesWithSuppliedPinsErrors, PlanGcRepositoriesWithSuppliedPinsResponses, PlanGcWithSuppliedPinsData, PlanGcWithSuppliedPinsErrors, PlanGcWithSuppliedPinsResponses, PurgeApplicationData, PurgeApplicationErrors, PurgeApplicationResponses, PutDaemonData, PutDaemonErrors, PutDaemonResponses, PutDocsData, PutDocsErrors, PutDocsResponses, PutGoModuleModData, PutGoModuleModResponses, PutGoModuleZipData, PutGoModuleZipResponses, PutMavenFileData, PutMavenFileErrors, PutMavenFileResponses, PutNpmDistTagData, PutNpmDistTagErrors, PutNpmDistTagResponses, PutNpmPackageData, PutNpmPackageErrors, PutNpmPackageResponses, PutSbomData, PutSbomResponses, SweepGcData, SweepGcErrors, SweepGcResponses, UploadBlobData, UploadBlobErrors, UploadBlobResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -184,6 +184,37 @@ export const headImageManifest = <ThrowOnError extends boolean = false>(options:
 export const listImageTags = <ThrowOnError extends boolean = false>(options: Options<ListImageTagsData, ThrowOnError>): RequestResult<ListImageTagsResponses, unknown, ThrowOnError> => (options.client ?? client).get<ListImageTagsResponses, unknown, ThrowOnError>({ url: '/v2/{name}/tags/list', ...options });
 
 /**
+ * The published versions of one hosted Go module (GOPROXY protocol, qits-3108).
+ */
+export const listGoModuleVersions = <ThrowOnError extends boolean = false>(options: Options<ListGoModuleVersionsData, ThrowOnError>): RequestResult<ListGoModuleVersionsResponses, ListGoModuleVersionsErrors, ThrowOnError> => (options.client ?? client).get<ListGoModuleVersionsResponses, ListGoModuleVersionsErrors, ThrowOnError>({ url: '/artifacts/go/go/{module}/@v/list', ...options });
+
+/**
+ * Publishes the go.mod of one module version (qits-3164). The qits CLI sends it before the zip.
+ */
+export const putGoModuleMod = <ThrowOnError extends boolean = false>(options: Options<PutGoModuleModData, ThrowOnError>): RequestResult<PutGoModuleModResponses, unknown, ThrowOnError> => (options.client ?? client).put<PutGoModuleModResponses, unknown, ThrowOnError>({
+    bodySerializer: null,
+    url: '/artifacts/go/go/{module}/@v/{version}.mod',
+    ...options,
+    headers: {
+        'Content-Type': 'text/plain',
+        ...options.headers
+    }
+});
+
+/**
+ * Publishes the zip of one module version (qits-3164). Its go.mod must equal the published .mod. X-Artifacts-Content-Hash records the version's content hash.
+ */
+export const putGoModuleZip = <ThrowOnError extends boolean = false>(options: Options<PutGoModuleZipData, ThrowOnError>): RequestResult<PutGoModuleZipResponses, unknown, ThrowOnError> => (options.client ?? client).put<PutGoModuleZipResponses, unknown, ThrowOnError>({
+    bodySerializer: null,
+    url: '/artifacts/go/go/{module}/@v/{version}.zip',
+    ...options,
+    headers: {
+        'Content-Type': 'application/zip',
+        ...options.headers
+    }
+});
+
+/**
  * Purge
  */
 export const purgeApplication = <ThrowOnError extends boolean = false>(options: Options<PurgeApplicationData, ThrowOnError>): RequestResult<PurgeApplicationResponses, PurgeApplicationErrors, ThrowOnError> => (options.client ?? client).post<PurgeApplicationResponses, PurgeApplicationErrors, ThrowOnError>({
@@ -232,32 +263,6 @@ export const planGcRepositoriesWithSuppliedPins = <ThrowOnError extends boolean 
 });
 
 /**
- * Repository Plan With Supplied Pins
- */
-export const planGcRepositoryWithSuppliedPins = <ThrowOnError extends boolean = false>(options: Options<PlanGcRepositoryWithSuppliedPinsData, ThrowOnError>): RequestResult<PlanGcRepositoryWithSuppliedPinsResponses, PlanGcRepositoryWithSuppliedPinsErrors, ThrowOnError> => (options.client ?? client).post<PlanGcRepositoryWithSuppliedPinsResponses, PlanGcRepositoryWithSuppliedPinsErrors, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/artifacts/api/gc/repositories/{repository}/plan',
-    ...options,
-    headers: {
-        'Content-Type': 'application/json',
-        ...options.headers
-    }
-});
-
-/**
- * Repository Sweep
- */
-export const sweepGcRepository = <ThrowOnError extends boolean = false>(options: Options<SweepGcRepositoryData, ThrowOnError>): RequestResult<SweepGcRepositoryResponses, SweepGcRepositoryErrors, ThrowOnError> => (options.client ?? client).post<SweepGcRepositoryResponses, SweepGcRepositoryErrors, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/artifacts/api/gc/repositories/{repository}/sweep',
-    ...options,
-    headers: {
-        'Content-Type': 'application/json',
-        ...options.headers
-    }
-});
-
-/**
  * Sweep
  */
 export const sweepGc = <ThrowOnError extends boolean = false>(options?: Options<SweepGcData, ThrowOnError>): RequestResult<SweepGcResponses, SweepGcErrors, ThrowOnError> => (options?.client ?? client).post<SweepGcResponses, SweepGcErrors, ThrowOnError>({
@@ -268,6 +273,15 @@ export const sweepGc = <ThrowOnError extends boolean = false>(options?: Options<
         'Content-Type': 'application/json',
         ...options?.headers
     }
+});
+
+/**
+ * List
+ */
+export const listReleaseOrigins = <ThrowOnError extends boolean = false>(options?: Options<ListReleaseOriginsData, ThrowOnError>): RequestResult<ListReleaseOriginsResponses, ListReleaseOriginsErrors, ThrowOnError> => (options?.client ?? client).get<ListReleaseOriginsResponses, ListReleaseOriginsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/artifacts/api/release-origins',
+    ...options
 });
 
 /**
@@ -285,6 +299,40 @@ export const listRepositories = <ThrowOnError extends boolean = false>(options?:
 export const listArtifactRecords = <ThrowOnError extends boolean = false>(options: Options<ListArtifactRecordsData, ThrowOnError>): RequestResult<ListArtifactRecordsResponses, ListArtifactRecordsErrors, ThrowOnError> => (options.client ?? client).get<ListArtifactRecordsResponses, ListArtifactRecordsErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/artifacts/api/repositories/{repo}/blobs',
+    ...options
+});
+
+/**
+ * Stores one file under its content id (sha256) with a metadata record.
+ *
+ * The body is the file's bytes, typed by Content-Type and sniffed against the repository type's media types; the metadata rides X-Artifacts-Meta-<key> headers. Answers 201 {id, existing}: id is the sha256 hex, existing whether those bytes were already stored. 413 past the type's size cap.
+ */
+export const uploadBlob = <ThrowOnError extends boolean = false>(options: Options<UploadBlobData, ThrowOnError>): RequestResult<UploadBlobResponses, UploadBlobErrors, ThrowOnError> => (options.client ?? client).post<UploadBlobResponses, UploadBlobErrors, ThrowOnError>({
+    bodySerializer: null,
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/artifacts/api/repositories/{repo}/blobs',
+    ...options,
+    headers: {
+        'Content-Type': '*/*',
+        ...options.headers
+    }
+});
+
+/**
+ * One stored file's bytes by content id, typed as uploaded; 404 when the repository holds no record of it.
+ */
+export const getBlob = <ThrowOnError extends boolean = false>(options: Options<GetBlobData, ThrowOnError>): RequestResult<GetBlobResponses, GetBlobErrors, ThrowOnError> => (options.client ?? client).get<GetBlobResponses, GetBlobErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/artifacts/api/repositories/{repo}/blobs/{id}',
+    ...options
+});
+
+/**
+ * Whether the repository holds a record of the content id; its type and length in the headers.
+ */
+export const headBlob = <ThrowOnError extends boolean = false>(options: Options<HeadBlobData, ThrowOnError>): RequestResult<HeadBlobResponses, HeadBlobErrors, ThrowOnError> => (options.client ?? client).head<HeadBlobResponses, HeadBlobErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/artifacts/api/repositories/{repo}/blobs/{id}',
     ...options
 });
 
