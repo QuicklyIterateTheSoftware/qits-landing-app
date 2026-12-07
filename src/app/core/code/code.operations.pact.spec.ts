@@ -30,7 +30,7 @@ import {
  * every stored repository (`two repositories`).
  */
 const CONSUMER = 'qits-landing-app';
-const PROVIDER = 'qits-githost-service';
+const PROVIDER = 'qits-githost-goservice';
 const COMMITTED = resolve(process.cwd(), `pacts/${CONSUMER}_${PROVIDER}.json`);
 
 const STATES = {

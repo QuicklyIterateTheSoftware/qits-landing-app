@@ -23,7 +23,7 @@ import {
 
 /** The repository's default branch and branches. */
 export const REPOSITORY_BRANCHES = qitsOperation({
-  provider: 'qits-githost-service',
+  provider: 'qits-githost-goservice',
   operationId: 'getRepository',
   method: 'GET',
   call: getRepository,
@@ -32,7 +32,7 @@ export const REPOSITORY_BRANCHES = qitsOperation({
 
 /** The repository's tags, newest first. */
 export const REPOSITORY_TAGS = qitsOperation({
-  provider: 'qits-githost-service',
+  provider: 'qits-githost-goservice',
   operationId: 'listTags',
   method: 'GET',
   call: listTags,
@@ -41,7 +41,7 @@ export const REPOSITORY_TAGS = qitsOperation({
 
 /** Every file path at a rev (a branch, `refs/tags/<tag>` or a commit sha). */
 export const REPOSITORY_TREE = qitsOperation({
-  provider: 'qits-githost-service',
+  provider: 'qits-githost-goservice',
   operationId: 'getRepositoryTree',
   method: 'GET',
   call: getRepositoryTree,
@@ -50,7 +50,7 @@ export const REPOSITORY_TREE = qitsOperation({
 
 /** One file's text at a rev; over 2 MB or binary, only its size. */
 export const REPOSITORY_FILE = qitsOperation({
-  provider: 'qits-githost-service',
+  provider: 'qits-githost-goservice',
   operationId: 'getRepositoryFile',
   method: 'GET',
   call: getRepositoryFile,
@@ -59,7 +59,7 @@ export const REPOSITORY_FILE = qitsOperation({
 
 /** Every repository the git host stores. */
 export const STORED_REPOSITORIES = qitsOperation({
-  provider: 'qits-githost-service',
+  provider: 'qits-githost-goservice',
   operationId: 'listRepositories',
   method: 'GET',
   call: listRepositories,

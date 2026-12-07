@@ -31,7 +31,7 @@ import { LOC_LIST } from './loc.operations';
  * bodies. Each test runs the operation's own `fetch` against the mock server.
  */
 const CONSUMER = 'qits-landing-app';
-const PROVIDER = 'qits-githost-service';
+const PROVIDER = 'qits-githost-goservice';
 const COMMITTED = resolve(process.cwd(), `pacts/${CONSUMER}_${PROVIDER}.json`);
 
 const dir = mkdtempSync(join(tmpdir(), 'qits-landing-pact-'));

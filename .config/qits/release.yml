@@ -56,7 +56,7 @@ contracts:
   routes: { from: src/testing/browser/freezes }
   pacts:
     qits-projects-service: { packages: [maven] }
-    qits-githost-service: { packages: [maven] }
+    qits-githost-goservice: { packages: [maven] }
     qits-events-service: { packages: [maven] }
     qits-maintenance-service: { packages: [maven] }
     qits-workspaces-service: { packages: [maven] }

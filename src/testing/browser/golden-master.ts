@@ -4,7 +4,7 @@ import { commands } from 'vitest/browser';
 /** Each provider's repository name, as its pact and the guard's messages name it. */
 const REPOSITORY = {
   'qits-projects': 'qits-projects-service',
-  'qits-githost': 'qits-githost-service',
+  'qits-githost': 'qits-githost-goservice',
   'qits-events': 'qits-events-service',
   'qits-maintenance': 'qits-maintenance-service',
   'qits-workspaces': 'qits-workspaces-service',

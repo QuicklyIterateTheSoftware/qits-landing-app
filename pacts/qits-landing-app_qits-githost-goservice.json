@@ -7,7 +7,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-githost-service",
+            "app": "qits-githost-goservice",
             "operationId": "getRaw"
           },
           "qits-trigger": {
@@ -135,7 +135,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-githost-service",
+            "app": "qits-githost-goservice",
             "operationId": "listLoc"
           },
           "qits-trigger": {
@@ -336,7 +336,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-githost-service",
+            "app": "qits-githost-goservice",
             "operationId": "listLoc"
           },
           "qits-trigger": {
@@ -434,7 +434,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-githost-service",
+            "app": "qits-githost-goservice",
             "operationId": "listLoc"
           },
           "qits-trigger": {
@@ -635,7 +635,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-githost-service",
+            "app": "qits-githost-goservice",
             "operationId": "listLoc"
           },
           "qits-trigger": {
@@ -733,7 +733,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-githost-service",
+            "app": "qits-githost-goservice",
             "operationId": "listLoc"
           },
           "qits-trigger": {
@@ -962,14 +962,13 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-githost-service",
+            "app": "qits-githost-goservice",
             "operationId": "getRepository"
           },
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-repository-branches",
-            "kind": "ui",
-            "route": "projects/:slug/components/:repo/code, projects/:slug/components/:repo/commits"
+            "kind": "ui"
           }
         }
       },
@@ -1076,14 +1075,13 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-githost-service",
+            "app": "qits-githost-goservice",
             "operationId": "getRepositoryFile"
           },
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-repository-file",
-            "kind": "ui",
-            "route": "projects/:slug/components/:repo/code"
+            "kind": "ui"
           }
         }
       },
@@ -1233,14 +1231,13 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-githost-service",
+            "app": "qits-githost-goservice",
             "operationId": "listTags"
           },
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-repository-tags",
-            "kind": "ui",
-            "route": "projects/:slug/components/:repo/code"
+            "kind": "ui"
           }
         }
       },
@@ -1336,14 +1333,13 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-githost-service",
+            "app": "qits-githost-goservice",
             "operationId": "getRepositoryTree"
           },
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-repository-tree",
-            "kind": "ui",
-            "route": "projects/:slug/components/:repo/code"
+            "kind": "ui"
           }
         }
       },
@@ -1496,14 +1492,13 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-githost-service",
+            "app": "qits-githost-goservice",
             "operationId": "listRepositories"
           },
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-stored-repositories",
-            "kind": "ui",
-            "route": "projects/:slug/setup/orphaned-repositories"
+            "kind": "ui"
           }
         }
       },
@@ -1605,6 +1600,6 @@
     }
   },
   "provider": {
-    "name": "qits-githost-service"
+    "name": "qits-githost-goservice"
   }
 }

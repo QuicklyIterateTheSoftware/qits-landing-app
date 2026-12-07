@@ -24,7 +24,7 @@ import { RAW_FILE, rawImageParams } from './raw-images.operations';
  * image at `rev=main`, so the request does too; the app itself always passes a full commit sha.
  */
 const CONSUMER = 'qits-landing-app';
-const PROVIDER = 'qits-githost-service';
+const PROVIDER = 'qits-githost-goservice';
 const COMMITTED = resolve(process.cwd(), `pacts/${CONSUMER}_${PROVIDER}.json`);
 
 const STATE = 'a repository with an image on main';

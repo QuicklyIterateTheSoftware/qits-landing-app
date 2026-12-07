@@ -40,7 +40,7 @@ const pactWith = (repository: string) => `pacts/qits-landing-app_${repository}.j
  */
 const READERS = {
   'qits-projects': pactedGoldenMasters(projectsGoldenMasters, pactWith('qits-projects-service')),
-  'qits-githost': pactedGoldenMasters(githostGoldenMasters, pactWith('qits-githost-service')),
+  'qits-githost': pactedGoldenMasters(githostGoldenMasters, pactWith('qits-githost-goservice')),
   'qits-events': pactedGoldenMasters(eventsGoldenMasters, pactWith('qits-events-service')),
   'qits-maintenance': pactedGoldenMasters(
     maintenanceGoldenMasters,

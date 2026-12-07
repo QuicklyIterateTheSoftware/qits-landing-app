@@ -60,7 +60,7 @@
     "@qits/deployments-golden-masters": "2026.1207.31644",
     "@qits/edge-golden-masters": "2026.1207.2839",
     "@qits/events-golden-masters": "2026.1201.102620",
-    "@qits/githost-goservice-golden-masters": "2026.1205.220050",
+    "@qits/githost-golden-masters": "2026.1207.72406",
     "@qits/idp-golden-masters": "2026.1202.215958",
     "@qits/maintenance-golden-masters": "2026.1204.145537",
     "@qits/mirror-golden-masters": "2026.1204.131933",
