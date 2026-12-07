@@ -1,13 +1,13 @@
 import { PLATFORM_ID } from '@angular/core';
 import { provideHttpClient, withFetch } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
-import { MatchersV3, PactV4 } from '@pact-foundation/pact';
+import { PactV4 } from '@pact-foundation/pact';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { client as mirrorClient } from '../../api/mirror/client.gen';
 import { provideHeyApiClient } from '../../api/mirror/client/client.gen';
-import { addGoldenInteraction, assertPactPart, routeLedger } from '@qits/angular/testing';
+import { addGoldenInteraction, assertPactPart } from '@qits/angular/testing';
 import { isRecorded, mirrorGoldenMasters as masters } from '../../../testing/golden-masters';
 import { REPOSITORY_LIST } from './repositories.operations';
 
@@ -23,9 +23,9 @@ import { REPOSITORY_LIST } from './repositories.operations';
  * interaction's `operationId` and `consumes` are the operation's.
  *
  * "The default caches" binds the list as "each like, at least 1" (qits-3107), not with the exact
- * length `addGoldenInteraction` pins on every list: the mirror adds roots (`golang`), and the page
- * shows however many there are. The helper has no option for this, so this spec builds that one
- * interaction itself, with the helper's state, references, route and field matchers.
+ * length a recorded list keeps by default: the mirror adds roots (`golang`), and the page shows
+ * however many there are. `lists: { '$.repositories': 'atLeastOne' }` asks the helper for that
+ * (qits-3132); the mock still answers every recorded root.
  */
 const CONSUMER = 'qits-landing-app';
 const PROVIDER = 'qits-mirror-service';
@@ -39,50 +39,6 @@ const NO_ROOTS = 'a mirror holding no cache roots';
 
 const dir = mkdtempSync(join(tmpdir(), 'qits-landing-mirror-roots-pact-'));
 const pact = new PactV4({ consumer: CONSUMER, provider: PROVIDER, dir, logLevel: 'warn' });
-
-const ISO_INSTANT =
-  '^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$';
-
-/** The default caches' interaction: the recorded first root as the template of every root. */
-function anyNumberOfRoots() {
-  const operationId = REPOSITORY_LIST.operationId;
-  const op = masters.operation(DEFAULT_CACHES, operationId);
-  const first = masters.body(DEFAULT_CACHES, operationId).repositories[0];
-  const routes = routeLedger('src/testing/browser/routes.json')(
-    PROVIDER,
-    DEFAULT_CACHES,
-    operationId,
-  );
-  let interaction = pact
-    .addInteraction()
-    .given(DEFAULT_CACHES, { ...op.params })
-    .uponReceiving(`show-mirror-repositories: ${operationId}`)
-    .reference('qits-call', 'app', PROVIDER)
-    .reference('qits-call', 'operationId', operationId)
-    .reference('qits-trigger', 'kind', 'ui')
-    .reference('qits-trigger', 'app', CONSUMER)
-    .reference('qits-trigger', 'interaction', 'show-mirror-repositories');
-  if (routes.length) {
-    interaction = interaction.reference(
-      'qits-trigger',
-      'route',
-      [...new Set(routes)].sort().join(', '),
-    );
-  }
-  return interaction.withRequest(op.method, op.path).willRespondWith(op.status, (response) =>
-    response
-      .headers({ 'Content-Type': MatchersV3.regex('application/json.*', 'application/json') })
-      .jsonBody({
-        repositories: MatchersV3.atLeastOneLike({
-          name: MatchersV3.like(first.name),
-          type: MatchersV3.like(first.type),
-          upstream: MatchersV3.like(first.upstream),
-          createdAt: MatchersV3.regex(ISO_INSTANT, first.createdAt),
-          evictionWindow: MatchersV3.like(first.evictionWindow),
-        }),
-      }),
-  );
-}
 
 /** Runs `call` with the client pointed at the mock server at `url`, in an injection context. */
 function at<T>(url: string, call: () => Promise<T>): Promise<T> {
@@ -117,10 +73,17 @@ describe('qits-landing-app → qits-mirror-service pact: the cache roots', () =>
   });
 
   it('show-mirror-repositories: the page lists every cache root', () =>
-    anyNumberOfRoots().executeTest(async (server) => {
+    addGoldenInteraction(pact, masters, {
+      provider: PROVIDER,
+      state: DEFAULT_CACHES,
+      operationId: REPOSITORY_LIST.operationId,
+      trigger: { kind: 'ui', app: CONSUMER, interaction: 'show-mirror-repositories' },
+      consumes: REPOSITORY_LIST.consumes,
+      lists: { '$.repositories': 'atLeastOne' },
+    }).executeTest(async (server) => {
       const { data, error } = await at(server.url, () => REPOSITORY_LIST.fetch({}));
       expect(error).toBeUndefined();
-      // The mock answers one root, the recording's first.
+      // The mock answers every recorded root; the pact binds at least one, each like the first.
       const roots = data?.repositories ?? [];
       expect(roots.length).toBeGreaterThan(0);
       expect(roots[0].name).toBe('central');
