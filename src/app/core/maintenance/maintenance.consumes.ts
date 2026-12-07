@@ -10,6 +10,7 @@ import type {
   ListDependenciesResponses,
   ListPendingBumpsResponses,
   ListRepositoryDependentsResponses,
+  ListUserflowTracesResponses,
 } from '../../api/maintenance';
 import type { Consumed } from '@qits/angular';
 
@@ -331,3 +332,24 @@ export type ArtifactVersionStatus = Consumed<
  * reads nothing of the body (the artifact row's id) and reads the versions again instead.
  */
 export const INGEST_SBOM = [] as const;
+
+/**
+ * `MAINTENANCE_USERFLOW_TRACES` (qits-3318): what each UI interaction of one consumer sets off,
+ * as the Traces page draws it. Each trace's interaction slug and the routes it happens on, and
+ * its calls whole: a call is a tree of its own (the calls it makes, the events it publishes and
+ * the calls that react to them, each a call again, down to the service's depth cap), so the page
+ * reads every call as the door answers it, and the pact binds that whole tree as recorded. The
+ * answer's `unresolved` lists what the door could not read at all (a pact jar it could not find).
+ */
+export const USERFLOW_TRACES = [
+  'traces[].interaction',
+  'traces[].routes',
+  'traces[].calls',
+  'unresolved',
+] as const;
+
+/** One consumer's userflow traces, cut to what the Traces page reads. */
+export type UserflowTraces = Consumed<ListUserflowTracesResponses[200], typeof USERFLOW_TRACES>;
+
+/** One UI interaction's trace, as the Traces page lists it. */
+export type UserflowTrace = NonNullable<UserflowTraces['traces']>[number];

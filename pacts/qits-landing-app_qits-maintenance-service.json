@@ -6061,6 +6061,1782 @@
         "status": 200
       },
       "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-maintenance-service",
+            "operationId": "listUserflowTraces"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-userflow-traces",
+            "kind": "ui",
+            "route": "projects/:slug/components/:repo/userflows/traces"
+          }
+        }
+      },
+      "description": "show-userflow-traces: listUserflowTraces",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a consumer whose ui interaction reaches two providers and an event",
+          "params": {
+            "consumer": "qits-landing-app",
+            "interaction": "transition-work-status"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "query": {
+            "consumer": {
+              "expression": "${consumer}",
+              "type": "ProviderState"
+            }
+          }
+        },
+        "matchingRules": {
+          "query": {
+            "consumer": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^qits-landing-app$"
+                }
+              ]
+            }
+          }
+        },
+        "method": "GET",
+        "path": "/maintenance/api/userflows/traces",
+        "query": {
+          "consumer": [
+            "qits-landing-app"
+          ]
+        }
+      },
+      "response": {
+        "body": {
+          "content": {
+            "traces": [
+              {
+                "calls": [
+                  {
+                    "calls": [
+                      {
+                        "calls": [
+                          {
+                            "calls": [],
+                            "consumer": "qits-projects-service",
+                            "cycle": true,
+                            "eventsRecorded": false,
+                            "method": "GET",
+                            "operationId": "getRun",
+                            "pactVersion": "2026.1201.1",
+                            "path": "/ci/api/runs/run-1",
+                            "provider": "qits-ci-service",
+                            "publishes": [],
+                            "states": [
+                              "a run"
+                            ],
+                            "unresolved": null,
+                            "via": null
+                          },
+                          {
+                            "calls": [],
+                            "consumer": "qits-projects-service",
+                            "cycle": false,
+                            "eventsRecorded": false,
+                            "method": "GET",
+                            "operationId": "getBranch",
+                            "pactVersion": "2026.1201.1",
+                            "path": "/githost/api/branches/main",
+                            "provider": "qits-githost-service",
+                            "publishes": [],
+                            "states": [
+                              "a branch"
+                            ],
+                            "unresolved": "the golden masters eu.wohlben.qits:qits-githost-golden-masters:2026.1201.2 could not be read: not a readable golden-masters jar: the body is not a zip",
+                            "via": null
+                          }
+                        ],
+                        "consumer": "qits-ci-service",
+                        "cycle": false,
+                        "eventsRecorded": true,
+                        "method": "POST",
+                        "operationId": "moveWorkStatus",
+                        "pactVersion": "2026.1201.1",
+                        "path": "/projects/api/work/qits-1/status",
+                        "provider": "qits-projects-service",
+                        "publishes": [
+                          {
+                            "cycle": false,
+                            "event": "WorkStatusChanged",
+                            "reactions": [
+                              {
+                                "calls": [],
+                                "consumer": "qits-workspaces-service",
+                                "cycle": true,
+                                "eventsRecorded": false,
+                                "method": "GET",
+                                "operationId": "getRun",
+                                "pactVersion": "2026.1201.1",
+                                "path": "/ci/api/runs/run-1",
+                                "provider": "qits-ci-service",
+                                "publishes": [],
+                                "states": [
+                                  "a run"
+                                ],
+                                "unresolved": null,
+                                "via": null
+                              }
+                            ]
+                          }
+                        ],
+                        "states": [
+                          "a refined ticket"
+                        ],
+                        "unresolved": null,
+                        "via": null
+                      }
+                    ],
+                    "consumer": "qits-landing-app",
+                    "cycle": false,
+                    "eventsRecorded": false,
+                    "method": "GET",
+                    "operationId": "getRun",
+                    "pactVersion": "2026.1201.1",
+                    "path": "/ci/api/runs/run-1",
+                    "provider": "qits-ci-service",
+                    "publishes": [],
+                    "states": [
+                      "a run"
+                    ],
+                    "unresolved": null,
+                    "via": null
+                  }
+                ],
+                "interaction": "show-run",
+                "routes": [
+                  "projects/:slug/ci/runs/:id"
+                ]
+              },
+              {
+                "calls": [
+                  {
+                    "calls": [],
+                    "consumer": "qits-landing-app",
+                    "cycle": false,
+                    "eventsRecorded": true,
+                    "method": "GET",
+                    "operationId": "getWork",
+                    "pactVersion": "2026.1201.1",
+                    "path": "/projects/api/work/qits-1",
+                    "provider": "qits-projects-service",
+                    "publishes": [],
+                    "states": [
+                      "a refined ticket"
+                    ],
+                    "unresolved": null,
+                    "via": null
+                  }
+                ],
+                "interaction": "show-work",
+                "routes": [
+                  "projects/:slug/work/:id"
+                ]
+              },
+              {
+                "calls": [
+                  {
+                    "calls": [],
+                    "consumer": "qits-landing-app",
+                    "cycle": false,
+                    "eventsRecorded": false,
+                    "method": "GET",
+                    "operationId": "listRuns",
+                    "pactVersion": "2026.1201.1",
+                    "path": "/ci/api/runs",
+                    "provider": "qits-ci-service",
+                    "publishes": [],
+                    "states": [
+                      "some runs"
+                    ],
+                    "unresolved": null,
+                    "via": null
+                  },
+                  {
+                    "calls": [
+                      {
+                        "calls": [
+                          {
+                            "calls": [],
+                            "consumer": "qits-ci-service",
+                            "cycle": true,
+                            "eventsRecorded": true,
+                            "method": "POST",
+                            "operationId": "moveWorkStatus",
+                            "pactVersion": "2026.1201.1",
+                            "path": "/projects/api/work/qits-1/status",
+                            "provider": "qits-projects-service",
+                            "publishes": [],
+                            "states": [
+                              "a refined ticket"
+                            ],
+                            "unresolved": null,
+                            "via": null
+                          }
+                        ],
+                        "consumer": "qits-projects-service",
+                        "cycle": false,
+                        "eventsRecorded": false,
+                        "method": "GET",
+                        "operationId": "getRun",
+                        "pactVersion": "2026.1201.1",
+                        "path": "/ci/api/runs/run-1",
+                        "provider": "qits-ci-service",
+                        "publishes": [],
+                        "states": [
+                          "a run"
+                        ],
+                        "unresolved": null,
+                        "via": null
+                      },
+                      {
+                        "calls": [],
+                        "consumer": "qits-projects-service",
+                        "cycle": false,
+                        "eventsRecorded": false,
+                        "method": "GET",
+                        "operationId": "getBranch",
+                        "pactVersion": "2026.1201.1",
+                        "path": "/githost/api/branches/main",
+                        "provider": "qits-githost-service",
+                        "publishes": [],
+                        "states": [
+                          "a branch"
+                        ],
+                        "unresolved": "the golden masters eu.wohlben.qits:qits-githost-golden-masters:2026.1201.2 could not be read: not a readable golden-masters jar: the body is not a zip",
+                        "via": null
+                      }
+                    ],
+                    "consumer": "qits-landing-app",
+                    "cycle": false,
+                    "eventsRecorded": true,
+                    "method": "POST",
+                    "operationId": "moveWorkStatus",
+                    "pactVersion": "2026.1201.1",
+                    "path": "/projects/api/work/qits-1/status",
+                    "provider": "qits-projects-service",
+                    "publishes": [
+                      {
+                        "cycle": false,
+                        "event": "EntityCommented",
+                        "reactions": []
+                      },
+                      {
+                        "cycle": false,
+                        "event": "WorkStatusChanged",
+                        "reactions": [
+                          {
+                            "calls": [
+                              {
+                                "calls": [],
+                                "consumer": "qits-ci-service",
+                                "cycle": true,
+                                "eventsRecorded": true,
+                                "method": "POST",
+                                "operationId": "moveWorkStatus",
+                                "pactVersion": "2026.1201.1",
+                                "path": "/projects/api/work/qits-1/status",
+                                "provider": "qits-projects-service",
+                                "publishes": [],
+                                "states": [
+                                  "a refined ticket"
+                                ],
+                                "unresolved": null,
+                                "via": null
+                              }
+                            ],
+                            "consumer": "qits-workspaces-service",
+                            "cycle": false,
+                            "eventsRecorded": false,
+                            "method": "GET",
+                            "operationId": "getRun",
+                            "pactVersion": "2026.1201.1",
+                            "path": "/ci/api/runs/run-1",
+                            "provider": "qits-ci-service",
+                            "publishes": [],
+                            "states": [
+                              "a run"
+                            ],
+                            "unresolved": null,
+                            "via": null
+                          }
+                        ]
+                      }
+                    ],
+                    "states": [
+                      "a refined ticket",
+                      "a refined ticket"
+                    ],
+                    "unresolved": null,
+                    "via": null
+                  }
+                ],
+                "interaction": "transition-work-status",
+                "routes": [
+                  "projects/:slug/work/:id"
+                ]
+              }
+            ],
+            "unresolved": [
+              "the pact eu.wohlben.qits:qits-landing-app-pacts-qits-docs-service:2026.1201.1 could not be read: no such jar in the registry"
+            ]
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.traces": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "arrayContains",
+                  "variants": [
+                    {
+                      "index": 0,
+                      "rules": {
+                        "$.calls": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type",
+                              "max": 1,
+                              "min": 1
+                            }
+                          ]
+                        },
+                        "$.calls[*].calls": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type",
+                              "max": 1,
+                              "min": 1
+                            }
+                          ]
+                        },
+                        "$.calls[*].calls[*].calls": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "arrayContains",
+                              "variants": [
+                                {
+                                  "index": 0,
+                                  "rules": {
+                                    "$.consumer": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type"
+                                        }
+                                      ]
+                                    },
+                                    "$.cycle": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type"
+                                        }
+                                      ]
+                                    },
+                                    "$.eventsRecorded": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type"
+                                        }
+                                      ]
+                                    },
+                                    "$.method": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type"
+                                        }
+                                      ]
+                                    },
+                                    "$.operationId": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type"
+                                        }
+                                      ]
+                                    },
+                                    "$.pactVersion": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type"
+                                        }
+                                      ]
+                                    },
+                                    "$.path": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type"
+                                        }
+                                      ]
+                                    },
+                                    "$.provider": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type"
+                                        }
+                                      ]
+                                    },
+                                    "$.states": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type",
+                                          "max": 1,
+                                          "min": 1
+                                        }
+                                      ]
+                                    },
+                                    "$.states[*]": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type"
+                                        }
+                                      ]
+                                    }
+                                  }
+                                },
+                                {
+                                  "index": 1,
+                                  "rules": {
+                                    "$.consumer": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type"
+                                        }
+                                      ]
+                                    },
+                                    "$.cycle": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type"
+                                        }
+                                      ]
+                                    },
+                                    "$.eventsRecorded": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type"
+                                        }
+                                      ]
+                                    },
+                                    "$.method": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type"
+                                        }
+                                      ]
+                                    },
+                                    "$.operationId": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type"
+                                        }
+                                      ]
+                                    },
+                                    "$.pactVersion": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type"
+                                        }
+                                      ]
+                                    },
+                                    "$.path": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type"
+                                        }
+                                      ]
+                                    },
+                                    "$.provider": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type"
+                                        }
+                                      ]
+                                    },
+                                    "$.states": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type",
+                                          "max": 1,
+                                          "min": 1
+                                        }
+                                      ]
+                                    },
+                                    "$.states[*]": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type"
+                                        }
+                                      ]
+                                    },
+                                    "$.unresolved": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type"
+                                        }
+                                      ]
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        "$.calls[*].calls[*].consumer": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.calls[*].calls[*].cycle": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.calls[*].calls[*].eventsRecorded": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.calls[*].calls[*].method": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.calls[*].calls[*].operationId": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.calls[*].calls[*].pactVersion": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.calls[*].calls[*].path": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.calls[*].calls[*].provider": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.calls[*].calls[*].publishes": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type",
+                              "max": 1,
+                              "min": 1
+                            }
+                          ]
+                        },
+                        "$.calls[*].calls[*].publishes[*].cycle": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.calls[*].calls[*].publishes[*].event": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.calls[*].calls[*].publishes[*].reactions": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type",
+                              "max": 1,
+                              "min": 1
+                            }
+                          ]
+                        },
+                        "$.calls[*].calls[*].publishes[*].reactions[*].consumer": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.calls[*].calls[*].publishes[*].reactions[*].cycle": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.calls[*].calls[*].publishes[*].reactions[*].eventsRecorded": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.calls[*].calls[*].publishes[*].reactions[*].method": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.calls[*].calls[*].publishes[*].reactions[*].operationId": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.calls[*].calls[*].publishes[*].reactions[*].pactVersion": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.calls[*].calls[*].publishes[*].reactions[*].path": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.calls[*].calls[*].publishes[*].reactions[*].provider": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.calls[*].calls[*].publishes[*].reactions[*].states": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type",
+                              "max": 1,
+                              "min": 1
+                            }
+                          ]
+                        },
+                        "$.calls[*].calls[*].publishes[*].reactions[*].states[*]": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.calls[*].calls[*].states": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type",
+                              "max": 1,
+                              "min": 1
+                            }
+                          ]
+                        },
+                        "$.calls[*].calls[*].states[*]": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.calls[*].consumer": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.calls[*].cycle": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.calls[*].eventsRecorded": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.calls[*].method": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.calls[*].operationId": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.calls[*].pactVersion": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.calls[*].path": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.calls[*].provider": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.calls[*].states": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type",
+                              "max": 1,
+                              "min": 1
+                            }
+                          ]
+                        },
+                        "$.calls[*].states[*]": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.interaction": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.routes": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type",
+                              "max": 1,
+                              "min": 1
+                            }
+                          ]
+                        },
+                        "$.routes[*]": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "index": 1,
+                      "rules": {
+                        "$.calls": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type",
+                              "max": 1,
+                              "min": 1
+                            }
+                          ]
+                        },
+                        "$.calls[*].consumer": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.calls[*].cycle": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.calls[*].eventsRecorded": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.calls[*].method": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.calls[*].operationId": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.calls[*].pactVersion": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.calls[*].path": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.calls[*].provider": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.calls[*].states": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type",
+                              "max": 1,
+                              "min": 1
+                            }
+                          ]
+                        },
+                        "$.calls[*].states[*]": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.interaction": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.routes": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type",
+                              "max": 1,
+                              "min": 1
+                            }
+                          ]
+                        },
+                        "$.routes[*]": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "index": 2,
+                      "rules": {
+                        "$.calls": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "arrayContains",
+                              "variants": [
+                                {
+                                  "index": 0,
+                                  "rules": {
+                                    "$.consumer": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type"
+                                        }
+                                      ]
+                                    },
+                                    "$.cycle": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type"
+                                        }
+                                      ]
+                                    },
+                                    "$.eventsRecorded": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type"
+                                        }
+                                      ]
+                                    },
+                                    "$.method": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type"
+                                        }
+                                      ]
+                                    },
+                                    "$.operationId": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type"
+                                        }
+                                      ]
+                                    },
+                                    "$.pactVersion": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type"
+                                        }
+                                      ]
+                                    },
+                                    "$.path": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type"
+                                        }
+                                      ]
+                                    },
+                                    "$.provider": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type"
+                                        }
+                                      ]
+                                    },
+                                    "$.states": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type",
+                                          "max": 1,
+                                          "min": 1
+                                        }
+                                      ]
+                                    },
+                                    "$.states[*]": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type"
+                                        }
+                                      ]
+                                    }
+                                  }
+                                },
+                                {
+                                  "index": 1,
+                                  "rules": {
+                                    "$.calls": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "arrayContains",
+                                          "variants": [
+                                            {
+                                              "index": 0,
+                                              "rules": {
+                                                "$.calls": {
+                                                  "combine": "AND",
+                                                  "matchers": [
+                                                    {
+                                                      "match": "type",
+                                                      "max": 1,
+                                                      "min": 1
+                                                    }
+                                                  ]
+                                                },
+                                                "$.calls[*].consumer": {
+                                                  "combine": "AND",
+                                                  "matchers": [
+                                                    {
+                                                      "match": "type"
+                                                    }
+                                                  ]
+                                                },
+                                                "$.calls[*].cycle": {
+                                                  "combine": "AND",
+                                                  "matchers": [
+                                                    {
+                                                      "match": "type"
+                                                    }
+                                                  ]
+                                                },
+                                                "$.calls[*].eventsRecorded": {
+                                                  "combine": "AND",
+                                                  "matchers": [
+                                                    {
+                                                      "match": "type"
+                                                    }
+                                                  ]
+                                                },
+                                                "$.calls[*].method": {
+                                                  "combine": "AND",
+                                                  "matchers": [
+                                                    {
+                                                      "match": "type"
+                                                    }
+                                                  ]
+                                                },
+                                                "$.calls[*].operationId": {
+                                                  "combine": "AND",
+                                                  "matchers": [
+                                                    {
+                                                      "match": "type"
+                                                    }
+                                                  ]
+                                                },
+                                                "$.calls[*].pactVersion": {
+                                                  "combine": "AND",
+                                                  "matchers": [
+                                                    {
+                                                      "match": "type"
+                                                    }
+                                                  ]
+                                                },
+                                                "$.calls[*].path": {
+                                                  "combine": "AND",
+                                                  "matchers": [
+                                                    {
+                                                      "match": "type"
+                                                    }
+                                                  ]
+                                                },
+                                                "$.calls[*].provider": {
+                                                  "combine": "AND",
+                                                  "matchers": [
+                                                    {
+                                                      "match": "type"
+                                                    }
+                                                  ]
+                                                },
+                                                "$.calls[*].states": {
+                                                  "combine": "AND",
+                                                  "matchers": [
+                                                    {
+                                                      "match": "type",
+                                                      "max": 1,
+                                                      "min": 1
+                                                    }
+                                                  ]
+                                                },
+                                                "$.calls[*].states[*]": {
+                                                  "combine": "AND",
+                                                  "matchers": [
+                                                    {
+                                                      "match": "type"
+                                                    }
+                                                  ]
+                                                },
+                                                "$.consumer": {
+                                                  "combine": "AND",
+                                                  "matchers": [
+                                                    {
+                                                      "match": "type"
+                                                    }
+                                                  ]
+                                                },
+                                                "$.cycle": {
+                                                  "combine": "AND",
+                                                  "matchers": [
+                                                    {
+                                                      "match": "type"
+                                                    }
+                                                  ]
+                                                },
+                                                "$.eventsRecorded": {
+                                                  "combine": "AND",
+                                                  "matchers": [
+                                                    {
+                                                      "match": "type"
+                                                    }
+                                                  ]
+                                                },
+                                                "$.method": {
+                                                  "combine": "AND",
+                                                  "matchers": [
+                                                    {
+                                                      "match": "type"
+                                                    }
+                                                  ]
+                                                },
+                                                "$.operationId": {
+                                                  "combine": "AND",
+                                                  "matchers": [
+                                                    {
+                                                      "match": "type"
+                                                    }
+                                                  ]
+                                                },
+                                                "$.pactVersion": {
+                                                  "combine": "AND",
+                                                  "matchers": [
+                                                    {
+                                                      "match": "type"
+                                                    }
+                                                  ]
+                                                },
+                                                "$.path": {
+                                                  "combine": "AND",
+                                                  "matchers": [
+                                                    {
+                                                      "match": "type"
+                                                    }
+                                                  ]
+                                                },
+                                                "$.provider": {
+                                                  "combine": "AND",
+                                                  "matchers": [
+                                                    {
+                                                      "match": "type"
+                                                    }
+                                                  ]
+                                                },
+                                                "$.states": {
+                                                  "combine": "AND",
+                                                  "matchers": [
+                                                    {
+                                                      "match": "type",
+                                                      "max": 1,
+                                                      "min": 1
+                                                    }
+                                                  ]
+                                                },
+                                                "$.states[*]": {
+                                                  "combine": "AND",
+                                                  "matchers": [
+                                                    {
+                                                      "match": "type"
+                                                    }
+                                                  ]
+                                                }
+                                              }
+                                            },
+                                            {
+                                              "index": 1,
+                                              "rules": {
+                                                "$.consumer": {
+                                                  "combine": "AND",
+                                                  "matchers": [
+                                                    {
+                                                      "match": "type"
+                                                    }
+                                                  ]
+                                                },
+                                                "$.cycle": {
+                                                  "combine": "AND",
+                                                  "matchers": [
+                                                    {
+                                                      "match": "type"
+                                                    }
+                                                  ]
+                                                },
+                                                "$.eventsRecorded": {
+                                                  "combine": "AND",
+                                                  "matchers": [
+                                                    {
+                                                      "match": "type"
+                                                    }
+                                                  ]
+                                                },
+                                                "$.method": {
+                                                  "combine": "AND",
+                                                  "matchers": [
+                                                    {
+                                                      "match": "type"
+                                                    }
+                                                  ]
+                                                },
+                                                "$.operationId": {
+                                                  "combine": "AND",
+                                                  "matchers": [
+                                                    {
+                                                      "match": "type"
+                                                    }
+                                                  ]
+                                                },
+                                                "$.pactVersion": {
+                                                  "combine": "AND",
+                                                  "matchers": [
+                                                    {
+                                                      "match": "type"
+                                                    }
+                                                  ]
+                                                },
+                                                "$.path": {
+                                                  "combine": "AND",
+                                                  "matchers": [
+                                                    {
+                                                      "match": "type"
+                                                    }
+                                                  ]
+                                                },
+                                                "$.provider": {
+                                                  "combine": "AND",
+                                                  "matchers": [
+                                                    {
+                                                      "match": "type"
+                                                    }
+                                                  ]
+                                                },
+                                                "$.states": {
+                                                  "combine": "AND",
+                                                  "matchers": [
+                                                    {
+                                                      "match": "type",
+                                                      "max": 1,
+                                                      "min": 1
+                                                    }
+                                                  ]
+                                                },
+                                                "$.states[*]": {
+                                                  "combine": "AND",
+                                                  "matchers": [
+                                                    {
+                                                      "match": "type"
+                                                    }
+                                                  ]
+                                                },
+                                                "$.unresolved": {
+                                                  "combine": "AND",
+                                                  "matchers": [
+                                                    {
+                                                      "match": "type"
+                                                    }
+                                                  ]
+                                                }
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    "$.consumer": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type"
+                                        }
+                                      ]
+                                    },
+                                    "$.cycle": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type"
+                                        }
+                                      ]
+                                    },
+                                    "$.eventsRecorded": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type"
+                                        }
+                                      ]
+                                    },
+                                    "$.method": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type"
+                                        }
+                                      ]
+                                    },
+                                    "$.operationId": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type"
+                                        }
+                                      ]
+                                    },
+                                    "$.pactVersion": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type"
+                                        }
+                                      ]
+                                    },
+                                    "$.path": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type"
+                                        }
+                                      ]
+                                    },
+                                    "$.provider": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type"
+                                        }
+                                      ]
+                                    },
+                                    "$.publishes": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "arrayContains",
+                                          "variants": [
+                                            {
+                                              "index": 0,
+                                              "rules": {
+                                                "$.cycle": {
+                                                  "combine": "AND",
+                                                  "matchers": [
+                                                    {
+                                                      "match": "type"
+                                                    }
+                                                  ]
+                                                },
+                                                "$.event": {
+                                                  "combine": "AND",
+                                                  "matchers": [
+                                                    {
+                                                      "match": "type"
+                                                    }
+                                                  ]
+                                                }
+                                              }
+                                            },
+                                            {
+                                              "index": 1,
+                                              "rules": {
+                                                "$.cycle": {
+                                                  "combine": "AND",
+                                                  "matchers": [
+                                                    {
+                                                      "match": "type"
+                                                    }
+                                                  ]
+                                                },
+                                                "$.event": {
+                                                  "combine": "AND",
+                                                  "matchers": [
+                                                    {
+                                                      "match": "type"
+                                                    }
+                                                  ]
+                                                },
+                                                "$.reactions": {
+                                                  "combine": "AND",
+                                                  "matchers": [
+                                                    {
+                                                      "match": "type",
+                                                      "max": 1,
+                                                      "min": 1
+                                                    }
+                                                  ]
+                                                },
+                                                "$.reactions[*].calls": {
+                                                  "combine": "AND",
+                                                  "matchers": [
+                                                    {
+                                                      "match": "type",
+                                                      "max": 1,
+                                                      "min": 1
+                                                    }
+                                                  ]
+                                                },
+                                                "$.reactions[*].calls[*].consumer": {
+                                                  "combine": "AND",
+                                                  "matchers": [
+                                                    {
+                                                      "match": "type"
+                                                    }
+                                                  ]
+                                                },
+                                                "$.reactions[*].calls[*].cycle": {
+                                                  "combine": "AND",
+                                                  "matchers": [
+                                                    {
+                                                      "match": "type"
+                                                    }
+                                                  ]
+                                                },
+                                                "$.reactions[*].calls[*].eventsRecorded": {
+                                                  "combine": "AND",
+                                                  "matchers": [
+                                                    {
+                                                      "match": "type"
+                                                    }
+                                                  ]
+                                                },
+                                                "$.reactions[*].calls[*].method": {
+                                                  "combine": "AND",
+                                                  "matchers": [
+                                                    {
+                                                      "match": "type"
+                                                    }
+                                                  ]
+                                                },
+                                                "$.reactions[*].calls[*].operationId": {
+                                                  "combine": "AND",
+                                                  "matchers": [
+                                                    {
+                                                      "match": "type"
+                                                    }
+                                                  ]
+                                                },
+                                                "$.reactions[*].calls[*].pactVersion": {
+                                                  "combine": "AND",
+                                                  "matchers": [
+                                                    {
+                                                      "match": "type"
+                                                    }
+                                                  ]
+                                                },
+                                                "$.reactions[*].calls[*].path": {
+                                                  "combine": "AND",
+                                                  "matchers": [
+                                                    {
+                                                      "match": "type"
+                                                    }
+                                                  ]
+                                                },
+                                                "$.reactions[*].calls[*].provider": {
+                                                  "combine": "AND",
+                                                  "matchers": [
+                                                    {
+                                                      "match": "type"
+                                                    }
+                                                  ]
+                                                },
+                                                "$.reactions[*].calls[*].states": {
+                                                  "combine": "AND",
+                                                  "matchers": [
+                                                    {
+                                                      "match": "type",
+                                                      "max": 1,
+                                                      "min": 1
+                                                    }
+                                                  ]
+                                                },
+                                                "$.reactions[*].calls[*].states[*]": {
+                                                  "combine": "AND",
+                                                  "matchers": [
+                                                    {
+                                                      "match": "type"
+                                                    }
+                                                  ]
+                                                },
+                                                "$.reactions[*].consumer": {
+                                                  "combine": "AND",
+                                                  "matchers": [
+                                                    {
+                                                      "match": "type"
+                                                    }
+                                                  ]
+                                                },
+                                                "$.reactions[*].cycle": {
+                                                  "combine": "AND",
+                                                  "matchers": [
+                                                    {
+                                                      "match": "type"
+                                                    }
+                                                  ]
+                                                },
+                                                "$.reactions[*].eventsRecorded": {
+                                                  "combine": "AND",
+                                                  "matchers": [
+                                                    {
+                                                      "match": "type"
+                                                    }
+                                                  ]
+                                                },
+                                                "$.reactions[*].method": {
+                                                  "combine": "AND",
+                                                  "matchers": [
+                                                    {
+                                                      "match": "type"
+                                                    }
+                                                  ]
+                                                },
+                                                "$.reactions[*].operationId": {
+                                                  "combine": "AND",
+                                                  "matchers": [
+                                                    {
+                                                      "match": "type"
+                                                    }
+                                                  ]
+                                                },
+                                                "$.reactions[*].pactVersion": {
+                                                  "combine": "AND",
+                                                  "matchers": [
+                                                    {
+                                                      "match": "type"
+                                                    }
+                                                  ]
+                                                },
+                                                "$.reactions[*].path": {
+                                                  "combine": "AND",
+                                                  "matchers": [
+                                                    {
+                                                      "match": "type"
+                                                    }
+                                                  ]
+                                                },
+                                                "$.reactions[*].provider": {
+                                                  "combine": "AND",
+                                                  "matchers": [
+                                                    {
+                                                      "match": "type"
+                                                    }
+                                                  ]
+                                                },
+                                                "$.reactions[*].states": {
+                                                  "combine": "AND",
+                                                  "matchers": [
+                                                    {
+                                                      "match": "type",
+                                                      "max": 1,
+                                                      "min": 1
+                                                    }
+                                                  ]
+                                                },
+                                                "$.reactions[*].states[*]": {
+                                                  "combine": "AND",
+                                                  "matchers": [
+                                                    {
+                                                      "match": "type"
+                                                    }
+                                                  ]
+                                                }
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    "$.states": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type",
+                                          "max": 2,
+                                          "min": 2
+                                        }
+                                      ]
+                                    },
+                                    "$.states[*]": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type"
+                                        },
+                                        {
+                                          "match": "type"
+                                        }
+                                      ]
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        "$.interaction": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.routes": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type",
+                              "max": 1,
+                              "min": 1
+                            }
+                          ]
+                        },
+                        "$.routes[*]": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            "$.unresolved": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$.unresolved[*]": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
     }
   ],
   "metadata": {

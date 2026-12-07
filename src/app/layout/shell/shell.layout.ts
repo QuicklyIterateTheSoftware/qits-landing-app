@@ -1128,7 +1128,8 @@ export class ShellLayout {
    * The repository sidebar's entries (qits-2492): each page with its exit and its `aria-current`
    * (Overview `page` on the repository's own page only, the others by `[qitsExit]`'s path rule, so
    * Contracts stays current on a state's page; Depends on on a bump's page, Dependents on a
-   * release's adoption page, qits-2489). Every entry shows for every repository: each page says
+   * release's adoption page, qits-2489; Docs on the userflow traces page, which its Userflows
+   * section links, qits-3318). Every entry shows for every repository: each page says
    * itself when the repository has nothing for it.
    */
   protected readonly repositoryLinks = computed(() => {
@@ -1146,7 +1147,7 @@ export class ShellLayout {
       { label: 'Code', exit: pages.code, current: undefined },
       { label: 'Commits', exit: pages.commits, current: undefined },
       { label: 'Artifacts', exit: pages.artifacts, current: undefined },
-      { label: 'Docs', exit: pages.docs, current: undefined },
+      { label: 'Docs', exit: pages.docs, current: below(USERFLOWS) },
       { label: 'Contracts', exit: pages.contracts, current: undefined },
       { label: 'Entities', exit: pages.entities, current: undefined },
       { label: 'UI builder', exit: pages.uiBuilder, current: undefined },
@@ -1442,6 +1443,9 @@ const BUMPS = 'bumps';
 
 /** A repository's releases' adoption segment, `<repo>/adoption/<version>`, below Dependents. */
 const ADOPTION = 'adoption';
+
+/** A repository's userflow traces' segment, `<repo>/userflows/traces`, below Docs (qits-3318). */
+const USERFLOWS = 'userflows';
 
 /** The UI builder's segment below a repository, the one page with a layer of its own (qits-2493). */
 const UI_BUILDER = 'ui-builder';

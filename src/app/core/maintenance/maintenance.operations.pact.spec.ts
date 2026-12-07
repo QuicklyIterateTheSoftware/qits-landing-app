@@ -29,6 +29,7 @@ import {
   MAINTENANCE_REPOSITORY_BUMPS,
   MAINTENANCE_REPOSITORY_DEPENDENTS,
   MAINTENANCE_REPOSITORY_DOWNSTREAM,
+  MAINTENANCE_USERFLOW_TRACES,
   PENDING_BUMPS_LIST,
 } from './maintenance.operations';
 
@@ -93,6 +94,14 @@ import {
  * the status cell both pages share) asks for one version's SBOM again (`ingestArtifactSbom`, the recorded
  * `{ ecosystem, name, version }`) in "manifests that pin artifacts": a 202, status only (the page
  * reads nothing of the body). A 403 has no recording: the plain specs cover it.
+ *
+ * A component's Traces page (qits-3318) reads what each of its UI interactions sets off
+ * (`listUserflowTraces?consumer=`, the consumer the golden master records; the page sends no
+ * `interaction` and opens one itself): "a consumer whose ui interaction reaches two providers and
+ * an event", three interactions whose calls reach two providers, an event with a reaction, calls
+ * and an event marked `cycle`, calls whose events are not recorded, an `unresolved` call and an
+ * unresolved pact at the top (from `@qits/maintenance-golden-masters` 2026.1207.134310 on; the
+ * interaction skips itself on an older pin). The calls are bound whole, as the page reads them.
  *
  * Each interaction comes from the operation itself (`OP.operationId`, `OP.consumes`; `OP.provider`
  * checked against the spec's literal provider), and each test runs the operation's own `fetch`
@@ -216,6 +225,15 @@ const ingestOf = (state: string) => {
     version: string;
   };
   return { body: { ecosystem: body.ecosystem, name: body.name, version: body.version } };
+};
+
+const TRACED = 'a consumer whose ui interaction reaches two providers and an event';
+
+/** The Traces page's request for the consumer `state` recorded the traces of. */
+const tracesOf = (state: string) => {
+  const { query, params } = masters.operation(state, MAINTENANCE_USERFLOW_TRACES.operationId);
+  const resolved = (value: string) => value.replace(/\{(\w+)}/g, (_, name: string) => params[name]);
+  return { query: { consumer: resolved(query['consumer']) } };
 };
 
 describe('qits-landing-app → qits-maintenance-service pact: the bumps menu’s operation', () => {
@@ -651,6 +669,25 @@ describe('qits-landing-app → qits-maintenance-service pact: the bumps menu’s
       expect(error).toBeUndefined();
       expect(response?.status).toBe(202);
     }));
+
+  it.skipIf(!isRecorded(TRACED, MAINTENANCE_USERFLOW_TRACES.operationId, masters))(
+    'show-userflow-traces: what each UI interaction of a consumer sets off',
+    () =>
+      given(MAINTENANCE_USERFLOW_TRACES, TRACED, 'show-userflow-traces').executeTest(
+        async (server) => {
+          const { data, error } = await at(server.url, () =>
+            MAINTENANCE_USERFLOW_TRACES.fetch(tracesOf(TRACED)),
+          );
+          expect(error).toBeUndefined();
+          const traces = data?.traces ?? [];
+          expect(traces.length).toBeGreaterThan(0);
+          expect(traces.every((trace) => !!trace.interaction)).toBe(true);
+          const calls = traces.flatMap((trace) => trace.calls ?? []);
+          expect(calls.some((call) => (call.publishes ?? []).length > 0)).toBe(true);
+          expect(data?.unresolved?.length).toBeGreaterThan(0);
+        },
+      ),
+  );
 
   it('show-npm-package: every released version with its SBOM status', () =>
     given(MAINTENANCE_ARTIFACT_VERSIONS, SEVERAL_VERSIONS, 'show-npm-package').executeTest(

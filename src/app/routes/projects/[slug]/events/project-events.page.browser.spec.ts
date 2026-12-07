@@ -95,6 +95,27 @@ describe('ProjectEventsPage (screenshots)', () => {
     await shootShellMenus(opened, 'populated');
   });
 
+  it('starts the list on the types ?name= names (the userflow traces page’s link, qits-3318)', async () => {
+    await page.viewport(1140, 900);
+    const opened = await openRoute(
+      (project) => `/projects/${project.slug}/events?name=ReleaseRequestStateChanged`,
+    );
+    http
+      .expectOne('/events/api/events/names')
+      .flush(await goldenMaster(NAMES, 'listEventNames', 'qits-events'));
+    const read = eventsRead();
+    expect(new URLSearchParams(read.request.urlWithParams.split('?')[1]).get('name')).toBe(
+      'ReleaseRequestStateChanged',
+    );
+    read.flush(await goldenMaster(FILTERED, 'listEvents', 'qits-events'));
+    await opened.settled();
+    const view = page.elementLocator(opened.page);
+    await expect
+      .element(view.getByRole('button', { name: 'ReleaseRequestStateChanged' }).first())
+      .toBeVisible();
+    expect(view.getByRole('listitem').elements()).toHaveLength(1);
+  });
+
   it('narrows the list to a chosen type, and opens a row to the whole event', async () => {
     const opened = await open(RECENT);
     const view = page.elementLocator(opened.page);

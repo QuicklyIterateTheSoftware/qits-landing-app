@@ -4,7 +4,7 @@ import { type HttpRequest, httpResource } from '@angular/common/http';
 
 import { client } from '../client.gen';
 import type { Options } from '../sdk.gen';
-import type { GetAdoptionByReleaseData, GetAdoptionByReleaseResponse, GetBumpData, GetBumpResponse, GetBumpStandingData, GetBumpStandingResponse, GetReleaseRequestMemoryData, GetReleaseRequestMemoryResponse, GetRepositoryData, GetRepositoryDownstreamData, GetRepositoryDownstreamResponse, GetRepositoryResponse, GetSbomCheckReportData, GetSbomCheckReportResponse, GetScanData, GetScanResponse, IngestArtifactSbomData, ListArtifactsData, ListArtifactsResponse, ListArtifactVersionsData, ListArtifactVersionsResponse, ListAutomationKindsData, ListAutomationKindsResponse, ListBumpsData, ListBumpsResponse, ListDependenciesData, ListDependenciesResponse, ListDependencyDependentsData, ListDependencyDependentsResponse, ListDependencyPinsData, ListDependencyPinsResponse, ListDeployedPactsData, ListDeployedPactsResponse, ListImagePinsData, ListImagePinsResponse, ListPendingBumpsData, ListPendingBumpsResponse, ListReleaseRequestAutomationsData, ListReleaseRequestAutomationsResponse, ListRepositoriesData, ListRepositoriesResponse, ListRepositoryDependentsData, ListRepositoryDependentsResponse, RequestScanData, RunReleaseRequestAutomationData, RunSbomCheckData, TriggerReleaseRequestAutomationsData, TriggerReleaseRequestAutomationsResponse } from '../types.gen';
+import type { GetAdoptionByReleaseData, GetAdoptionByReleaseResponse, GetBumpData, GetBumpResponse, GetBumpStandingData, GetBumpStandingResponse, GetReleaseRequestMemoryData, GetReleaseRequestMemoryResponse, GetRepositoryData, GetRepositoryDownstreamData, GetRepositoryDownstreamResponse, GetRepositoryResponse, GetSbomCheckReportData, GetSbomCheckReportResponse, GetScanData, GetScanResponse, IngestArtifactSbomData, ListArtifactsData, ListArtifactsResponse, ListArtifactVersionsData, ListArtifactVersionsResponse, ListAutomationKindsData, ListAutomationKindsResponse, ListBumpsData, ListBumpsResponse, ListDependenciesData, ListDependenciesResponse, ListDependencyChangesData, ListDependencyChangesResponse, ListDependencyDependentsData, ListDependencyDependentsResponse, ListDependencyPinsData, ListDependencyPinsResponse, ListDeployedPactInteractionsData, ListDeployedPactInteractionsResponse, ListDeployedPactsData, ListDeployedPactsResponse, ListImagePinsData, ListImagePinsResponse, ListPendingBumpsData, ListPendingBumpsResponse, ListReleaseRequestAutomationsData, ListReleaseRequestAutomationsResponse, ListRepositoriesData, ListRepositoriesResponse, ListRepositoryDependentsData, ListRepositoryDependentsResponse, ListUserflowTracesData, ListUserflowTracesResponse, RequestScanData, RunReleaseRequestAutomationData, RunSbomCheckData, TriggerReleaseRequestAutomationsData, TriggerReleaseRequestAutomationsResponse } from '../types.gen';
 
 /**
  * How far one released repository and version got
@@ -117,12 +117,32 @@ export const listDependencyDependentsRequest = <ThrowOnError extends boolean = f
 });
 
 /**
+ * What each bump commit moved, with the releases, requests and tickets it pulled in
+ */
+export const listDependencyChangesRequest = <ThrowOnError extends boolean = false>(options?: Options<ListDependencyChangesData, ThrowOnError>): HttpRequest<ListDependencyChangesResponse> => (options?.client ?? client).requestOptions<ListDependencyChangesResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/maintenance/api/dependency-changes',
+    ...options
+});
+
+/**
  * The consumer pact versions a provider's deployed consumers were built against
  */
 export const listDeployedPactsRequest = <ThrowOnError extends boolean = false>(options?: Options<ListDeployedPactsData, ThrowOnError>): HttpRequest<ListDeployedPactsResponse> => (options?.client ?? client).requestOptions<ListDeployedPactsResponse, ThrowOnError>({
     responseStyle: 'data',
     method: 'GET',
     url: '/maintenance/api/deployed-pacts',
+    ...options
+});
+
+/**
+ * The interactions each deployed consumer's pact holds against a provider, consumers that no longer declare the pact left out
+ */
+export const listDeployedPactInteractionsRequest = <ThrowOnError extends boolean = false>(options?: Options<ListDeployedPactInteractionsData, ThrowOnError>): HttpRequest<ListDeployedPactInteractionsResponse> => (options?.client ?? client).requestOptions<ListDeployedPactInteractionsResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/maintenance/api/deployed-pacts/interactions',
     ...options
 });
 
@@ -267,6 +287,16 @@ export const getScanRequest = <ThrowOnError extends boolean = false>(options: Op
 });
 
 /**
+ * Where a consumer's UI interactions reach: the calls, the events they publish, who reacts and what the providers call in turn
+ */
+export const listUserflowTracesRequest = <ThrowOnError extends boolean = false>(options?: Options<ListUserflowTracesData, ThrowOnError>): HttpRequest<ListUserflowTracesResponse> => (options?.client ?? client).requestOptions<ListUserflowTracesResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/maintenance/api/userflows/traces',
+    ...options
+});
+
+/**
  * How far one released repository and version got
  */
 export const getAdoptionByReleaseResource = <ThrowOnError extends boolean = false>(options?: () => Options<GetAdoptionByReleaseData, ThrowOnError> | undefined) => httpResource<GetAdoptionByReleaseResponse>(() => {
@@ -355,11 +385,27 @@ export const listDependencyDependentsResource = <ThrowOnError extends boolean = 
 });
 
 /**
+ * What each bump commit moved, with the releases, requests and tickets it pulled in
+ */
+export const listDependencyChangesResource = <ThrowOnError extends boolean = false>(options?: () => Options<ListDependencyChangesData, ThrowOnError> | undefined) => httpResource<ListDependencyChangesResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? listDependencyChangesRequest(opts) : undefined;
+});
+
+/**
  * The consumer pact versions a provider's deployed consumers were built against
  */
 export const listDeployedPactsResource = <ThrowOnError extends boolean = false>(options?: () => Options<ListDeployedPactsData, ThrowOnError> | undefined) => httpResource<ListDeployedPactsResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? listDeployedPactsRequest(opts) : undefined;
+});
+
+/**
+ * The interactions each deployed consumer's pact holds against a provider, consumers that no longer declare the pact left out
+ */
+export const listDeployedPactInteractionsResource = <ThrowOnError extends boolean = false>(options?: () => Options<ListDeployedPactInteractionsData, ThrowOnError> | undefined) => httpResource<ListDeployedPactInteractionsResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? listDeployedPactInteractionsRequest(opts) : undefined;
 });
 
 /**
@@ -472,4 +518,12 @@ export const requestScanResource = <ThrowOnError extends boolean = false>(option
 export const getScanResource = <ThrowOnError extends boolean = false>(options: () => Options<GetScanData, ThrowOnError> | undefined) => httpResource<GetScanResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? getScanRequest(opts) : undefined;
+});
+
+/**
+ * Where a consumer's UI interactions reach: the calls, the events they publish, who reacts and what the providers call in turn
+ */
+export const listUserflowTracesResource = <ThrowOnError extends boolean = false>(options?: () => Options<ListUserflowTracesData, ThrowOnError> | undefined) => httpResource<ListUserflowTracesResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? listUserflowTracesRequest(opts) : undefined;
 });

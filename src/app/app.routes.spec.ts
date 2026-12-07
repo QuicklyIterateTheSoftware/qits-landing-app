@@ -29,6 +29,7 @@ import { DocsReadRedirectPage } from './routes/projects/[slug]/docs/read/[site]/
 import { BumpRedirectPage } from './routes/projects/[slug]/maintenance/bumps/[bumpId]/bump-redirect.page';
 import { RepositoryDependsOnPage } from './routes/projects/[slug]/components/[repo]/depends-on/repository-depends-on.page';
 import { RepositoryDependentsPage } from './routes/projects/[slug]/components/[repo]/dependents/repository-dependents.page';
+import { UserflowTracesPage } from './routes/projects/[slug]/components/[repo]/userflows/traces/userflow-traces.page';
 import { RepositoryBumpPage } from './routes/projects/[slug]/components/[repo]/bumps/[bumpId]/repository-bump.page';
 import { RepositoryAdoptionPage } from './routes/projects/[slug]/components/[repo]/adoption/[version]/repository-adoption.page';
 import { DocsReaderPage } from './routes/projects/[slug]/components/[repo]/docs/[site]/docs-reader.page';
@@ -225,6 +226,15 @@ describe('agents and workspaces routes', () => {
     ['adoption/2026.1.1', RepositoryAdoptionPage],
   ])('opens a repository’s %s (qits-2489)', async (rest, page) => {
     expect(await opened(`/projects/x/components/r/${rest}`)).toEqual([page]);
+  });
+
+  it('opens a repository’s userflow traces, ?interaction= kept (qits-3318)', async () => {
+    expect(await opened('/projects/x/components/r/userflows/traces?interaction=show-run')).toEqual([
+      UserflowTracesPage,
+    ]);
+    expect(TestBed.inject(Router).url).toBe(
+      '/projects/x/components/r/userflows/traces?interaction=show-run',
+    );
   });
 
   it('opens the project’s agents at agents', async () => {

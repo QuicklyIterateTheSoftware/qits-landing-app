@@ -1378,6 +1378,31 @@ back to the repository (`leave-repository-docs`). `DOCS_CATALOG` and `PROJECT_RE
 the states the builder's and the cards' interactions are recorded in hold no `latestRepository`
 or `lastBackup`, and a path the recorded body lacks cannot be bound.
 
+A component's userflow traces (qits-3318, `projects/<slug>/components/<repo>/userflows/traces`,
+`UserflowTracesPage`) show what each of its UI interactions sets off, read from qits-maintenance's
+`listUserflowTraces?consumer=<repo>` (`MAINTENANCE_USERFLOW_TRACES`, interaction
+`show-userflow-traces`), which joins the deployed pacts and the providers' golden masters. One row
+per interaction (its `INTERACTIONS` title when `<repo>` is this app, `interactionTitle`; else the
+slug), its routes and what it reaches (`traceSummary`); a row opens its trace in place, and
+`?interaction=<slug>` is the one open (`replaceUrl`; the door's own `interaction` filter is never
+sent, the page reads every trace once). Each call is `li[app-userflow-call]`
+(`patterns/maintenance/userflow-call/`, recursive): method, provider, operationId, "<consumer>
+reacts" for a reaction, `via`, and the marks `cycle`, `events not recorded` (`eventsRecorded:
+false`: unknown, never none) and `unresolved` with the service's reason; its states link the
+provider's contract state page (`open-userflow-trace-link` `state`,
+`components/<provider>/contracts/<stateSlug(name)>`, the index's slug rule), its events the
+project's Events page at `?name=<event>` (`events`; the Events page starts its list on those types,
+`EventsList`'s `startTypes`), each with the calls reacting to it, then the calls it makes. The
+answer's top-level `unresolved` is listed under "Not read". The consumes bind `traces[].calls`
+whole: the tree is recursive and the page reads every level. Linked from the Docs page's
+Userflows section (its heading, and the empty line at `?section=userflows`) and the UI builder's
+header (`open-userflow-traces` `traces`, `core/maintenance/userflow-links.ts`); the repository
+sidebar keeps Docs current on it. No event announces deployed pacts or golden masters: Refresh
+reads again. The pact binds state `a consumer whose ui interaction reaches two providers and an
+event` (`@qits/maintenance-golden-masters` 2026.1207.134310 on; it skips itself on an older pin);
+no recording answers a consumer with no trace, so the browser spec's empty shot flushes an empty
+list of that recording.
+
 The docs reader (qits-2337, `projects/<slug>/repositories/<repo>/docs/<site>[/-/<version>]` since
 qits-2486, `DocsReaderPage` in `routes/projects/[slug]/repositories/[repo]/docs/[site]/`; `<repo>` is
 the address's, its back link's target) reads one site of qits-artifacts' public docs store,

@@ -1677,6 +1677,38 @@
       "route": "projects/:slug/components/:repo/ui-builder"
     }
   ],
+  "src/app/routes/projects/[slug]/components/[repo]/userflows/traces/userflow-traces.page.browser.spec.ts": [
+    {
+      "provider": "qits-maintenance-service",
+      "state": "a consumer whose ui interaction reaches two providers and an event",
+      "operationId": "listUserflowTraces",
+      "route": "projects/:slug/components/:repo/userflows/traces"
+    },
+    {
+      "provider": "qits-projects-service",
+      "state": "a project exists",
+      "operationId": "listProjects",
+      "route": "projects/:slug/components/:repo/userflows/traces"
+    },
+    {
+      "provider": "qits-projects-service",
+      "state": "a project with no release requests",
+      "operationId": "listProjectReleaseRequests",
+      "route": "projects/:slug/components/:repo/userflows/traces"
+    },
+    {
+      "provider": "qits-projects-service",
+      "state": "a project with no work",
+      "operationId": "listProjectWork",
+      "route": "projects/:slug/components/:repo/userflows/traces"
+    },
+    {
+      "provider": "qits-workspaces-service",
+      "state": "a work item with no workspaces",
+      "operationId": "listAgents",
+      "route": "projects/:slug/components/:repo/userflows/traces"
+    }
+  ],
   "src/app/routes/projects/[slug]/components/project-repositories.page.browser.spec.ts": [
     {
       "provider": "qits-projects-service",

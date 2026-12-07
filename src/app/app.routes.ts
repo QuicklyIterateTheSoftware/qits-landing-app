@@ -691,6 +691,14 @@ export const routes: Routes = [
           ),
       },
       {
+        // What each UI interaction of a component sets off (qits-3318), `?interaction=` opening one.
+        path: 'projects/:slug/components/:repo/userflows/traces',
+        loadComponent: () =>
+          import('./routes/projects/[slug]/components/[repo]/userflows/traces/userflow-traces.page').then(
+            (m) => m.UserflowTracesPage,
+          ),
+      },
+      {
         path: 'projects/:slug/components/:repo/contracts',
         loadComponent: () =>
           import('./routes/projects/[slug]/components/[repo]/contracts/contracts.page').then(

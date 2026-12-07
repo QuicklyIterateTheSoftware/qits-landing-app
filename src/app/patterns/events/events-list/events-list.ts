@@ -69,8 +69,10 @@ const NO_NAMES: EventNames = { names: [] };
  * project's slug it is under.
  *
  * The filters are the list's own state, and each change reads the list again from the top
- * (`eventsQuery`): the types (`name=A,B`; the choice is every stored name, `EVENT_NAMES`, and the
- * names the list shows), how far back (Any, 1 h, 24 h, 7 d: `since`), an optional "until" instant
+ * (`eventsQuery`); the mounting page may start it on some types (`startTypes`: the project's
+ * Events page's `?name=A,B`, which the userflow traces page links an event with, qits-3318): the
+ * types (`name=A,B`; the choice is every stored name, `EVENT_NAMES`, and the names the list
+ * shows), how far back (Any, 1 h, 24 h, 7 d: `since`), an optional "until" instant
  * (`cursor=<until>,ffffffff-…`), and a text box whose `key=value` tokens are `attr`s (at most seven
  * besides the project's) and whose other words are `q`. A project's first page is
  * `attr=projectid=<slug>&order=desc&limit=50`; every project's is `limit=20` (as qits-events records
@@ -346,6 +348,9 @@ export class EventsList {
   /** Whose events: a project's, every project's (`null`), or not known yet (`undefined`). */
   readonly scope = input.required<EventsScope | undefined>();
 
+  /** The types the list starts on (none: every type); a new value starts the filters over. */
+  readonly startTypes = input<readonly string[]>([]);
+
   /** A release request or a work item a row names: its page. */
   protected readonly opening = outcomes('open-project-event-subject', {
     releaseRequest: exit('projects/:slug/releases/requests/:requestId'),
@@ -378,7 +383,10 @@ export class EventsList {
   );
 
   /** The filters: each change reads the list again from the top. */
-  protected readonly filter = signal<ProjectEventsFilter>(NO_FILTER);
+  protected readonly filter = linkedSignal<ProjectEventsFilter>(() => {
+    const names = this.startTypes();
+    return names.length ? { ...NO_FILTER, names } : NO_FILTER;
+  });
 
   /** The scope, in the browser only: the reads wait for it. */
   private readonly scoped = computed(() => (this.browser ? this.scope() : undefined));
