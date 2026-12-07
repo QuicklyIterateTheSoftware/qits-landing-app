@@ -312,8 +312,13 @@ export default defineConfig({
   // `qits-angular screenshots --check` (after the run, in `test:browser`) finds the ones no test uses.
   // `freezes`: writes every passing screenshot as HTML to src/testing/browser/freezes/ (qits-1947; gitignored, committed as references under .baselines/, qits-3013),
   // naming the route only for the page specs (`*.page.browser.spec.ts`), as the route ledger does.
+  // `refs`: a screenshot whose file was never downloaded is matched by the hash in its `.baselines/` reference (qits-3418), so CI renders without pulling.
   // ledger.plugin: writes the route ledger at the end of the run (see `goldenMasterRoutes` above).
-  plugins: [chromiumFlags, screenshotReferences({ freezes: true }), ledger.plugin],
+  plugins: [
+    chromiumFlags,
+    screenshotReferences({ freezes: true, refs: '.baselines' }),
+    ledger.plugin,
+  ],
   test: {
     // Vitest 5 moved the default to .vitest/attachments; keep the ignored path the docs name.
     attachmentsDir: '.vitest-attachments',

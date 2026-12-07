@@ -11,7 +11,8 @@ Each `.ref` is one line, `sha256:<hex> <bytes>`.
 
 - References are written only by the `screenshot-baselines` automation
   (`qits release-request regenerate --kind screenshot-baselines`), which uploads the files and
-  commits the changed references. Never write or edit one by hand.
+  commits the changed references. Never write or edit one by hand. CI never downloads the files: it
+  renders, compares each file's hash with its reference and uploads only what changed (qits-3418).
 - To get the files locally run `npm run baselines:pull` (`qits artifacts baselines pull`). It
   downloads every referenced file not already present with that hash. `npm run test:browser` does
   this first in a compare run.

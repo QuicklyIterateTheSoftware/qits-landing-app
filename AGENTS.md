@@ -2313,9 +2313,13 @@ The reference PNGs under every `__screenshots__/` and the freezes under
 `src/testing/browser/freezes/` (HTML, `manifest.json`, fonts) are gitignored working-tree files. The
 blobs sit in qits-artifacts' `ci-baselines` repository and are never deleted. Git holds a mirrored
 tree, `.baselines/<path of the baseline>.ref`, one line `sha256:<hex> <bytes>` each, and that is what
-a review sees. Only the `screenshot-baselines` automation writes it (it pulls, runs
+a review sees. Only the `screenshot-baselines` automation writes it (it runs
 `UPDATE_SNAPSHOT=all npm run test:browser`, prunes, pushes and commits the changed references); never
-by hand. `npm run baselines:pull` downloads the files for your checkout, and a compare-mode `npm run
+by hand. CI downloads no baseline (qits-3418): `screenshotReferences({ refs: '.baselines' })` matches
+a screenshot whose file is missing by the hash in its reference, a passing full run writes every
+freeze and the manifest itself, `screenshots:prune` judges the references (`--refs .baselines`), and
+the push uploads only files whose hash changed and keeps the reference of a screenshot the run did
+not render (a test that skipped itself). `npm run baselines:pull` downloads the files for your checkout, and a compare-mode `npm run
 test:browser` pulls first (`scripts/pull-baselines.mjs`; `QITS_BASELINES_PULL=0` skips it offline; it
 needs a `qits` CLI with `artifacts baselines`, so `qits update`). A tag's baselines are retrievable by
 checking it out and pulling; history before this change still holds the old files. `styles.css`
