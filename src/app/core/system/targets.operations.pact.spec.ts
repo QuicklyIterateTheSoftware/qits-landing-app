@@ -82,12 +82,11 @@ import {
  * mirror" (`edit-target`, `{"gitMirror":true|false}`). Its Reset cache (qits-3248) resets the
  * git mirror cache in both, off and on (`reset-target-mirror`, `{"mirror":"git"}`, 202).
  *
- * The artifacts mirror (qits-3004): `TARGET_ROWS` binds `[].artifactsMirror` only where the list's
- * recording holds it (`rowsBoundIn`), the Edit's switch turns it on in "a target without an
- * artifacts mirror" and off in "a target keeping an artifacts mirror" (`edit-target`,
+ * The artifacts mirror (qits-3004): `TARGET_ROWS` binds `[].artifactsMirror` in every list (and
+ * `TARGET_SLOTS_RECALCULATE` its `artifactsMirror`), the Edit's switch turns it on in "a target
+ * without an artifacts mirror" and off in "a target keeping an artifacts mirror" (`edit-target`,
  * `{"artifactsMirror":true|false}`), and Reset artifacts cache resets it in both
- * (`reset-target-artifacts`, `{"mirror":"artifacts"}`, 202), each skipping itself until the pinned
- * golden masters record those states.
+ * (`reset-target-artifacts`, `{"mirror":"artifacts"}`, 202).
  */
 const CONSUMER = 'qits-landing-app';
 const PROVIDER = 'qits-system-service';
@@ -136,8 +135,6 @@ const given = (
 const LATE_FIELDS = [
   // qits-2940: every recording holds it from the pin that records qits-2940's states on.
   'slots',
-  // qits-3004: every recording holds it from the pin that records qits-3004's states on.
-  'artifactsMirror',
 ] as const;
 
 /** Whether `target`, one recorded target, holds `field`. */
@@ -146,9 +143,8 @@ const holds = (target: unknown, field: string): boolean =>
 
 /**
  * `TARGET_ROWS.consumes` as `state`'s `listTargets` recording can bind them: `[].slots`
- * (qits-2940) and `[].artifactsMirror` (qits-3004) only when every recorded target holds it, which
- * no pinned recording does before the pin that records that ticket's states. Once it does, every
- * row binds the whole list again.
+ * (qits-2940) only when every recorded target holds it, which no pinned recording does before the
+ * pin that records that ticket's states. Once it does, every row binds the whole list again.
  */
 const rowsBoundIn = (state: string): readonly string[] => {
   const body = masters.body(state, 'listTargets');
@@ -380,17 +376,14 @@ describe('qits-landing-app → qits-system-service pact: the targets', () => {
   }
 
   /*
-   * The artifacts mirror (qits-3004). Every interaction below waits for the
-   * `@qits/system-golden-masters` pin that records "a target without an artifacts mirror" and "a
-   * target keeping an artifacts mirror" (qits-system-service's qits-3004 release): until then each
-   * skips itself, and the committed pact holds none of them. Once the pin moves, regenerate the pact
-   * (`QITS_GOLDEN_UPDATE=true`).
+   * The artifacts mirror (qits-3004), recorded in "a target without an artifacts mirror" and "a
+   * target keeping an artifacts mirror" from qits-system-service's qits-3004 release on.
    */
   for (const [state, on] of [
     [WITHOUT_ARTIFACTS_MIRROR, true],
     [KEEPING_ARTIFACTS_MIRROR, false],
   ] as const) {
-    it.skipIf(!isRecorded(state, 'patchTarget', masters))(
+    it(
       `edit-target: Save turns the artifacts mirror ${on ? 'on' : 'off'} (qits-3004)`,
       () =>
         given(state, 'patchTarget', 'edit-target', STATUS_ONLY).executeTest(async (server) => {
@@ -405,7 +398,7 @@ describe('qits-landing-app → qits-system-service pact: the targets', () => {
         }),
     );
 
-    it.skipIf(!isRecorded(state, 'resetTargetNodeMirror', masters))(
+    it(
       `reset-target-artifacts: Reset artifacts cache resets it, the mirror ${on ? 'off' : 'on'} (qits-3004)`,
       () =>
         given(state, 'resetTargetNodeMirror', 'reset-target-artifacts', STATUS_ONLY).executeTest(
