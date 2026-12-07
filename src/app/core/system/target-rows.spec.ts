@@ -3,6 +3,7 @@ import {
   ceilingValid,
   draftOf,
   gitMirrorLine,
+  imageMirrorLine,
   loginCommandOf,
   loginOf,
   loginTone,
@@ -186,6 +187,7 @@ describe('targetPatch (qits-2351)', () => {
       nodeMemoryReserve: '',
       gitMirror: false,
       artifactsMirror: false,
+      imageMirror: false,
     });
   });
 
@@ -452,6 +454,60 @@ describe('a target’s artifacts mirror (qits-3004)', () => {
     expect(targetPatch(row, { ...draftOf(row), gitMirror: true, artifactsMirror: true })).toEqual({
       gitMirror: true,
       artifactsMirror: true,
+    });
+  });
+});
+
+describe('a target’s image mirror (qits-3005)', () => {
+  const reservations = { ci: 2, workspace: 2, desk: 1, agent: 0 };
+  /** `a target without an image mirror`: `imageMirror` false. */
+  const without = { description: 'the lab box', reservations, imageMirror: false };
+  /** `a target keeping an image mirror`: `imageMirror` true. */
+  const keeping = { description: 'the lab box', reservations, imageMirror: true };
+
+  it('says whether the node mirror caches container images, nothing from a service that does not say', () => {
+    expect(imageMirrorLine(keeping)).toBe(
+      'Image mirror: on · the builder here pulls base images through the node’s cache',
+    );
+    expect(imageMirrorLine(without)).toBe(
+      'Image mirror: off · base images are pulled from the platform',
+    );
+    expect(imageMirrorLine({})).toBeUndefined();
+  });
+
+  it('opens the switch as the target keeps it, off from a service that does not say', () => {
+    expect(draftOf(keeping).imageMirror).toBe(true);
+    expect(draftOf(without).imageMirror).toBe(false);
+    expect(draftOf({ description: '', reservations }).imageMirror).toBe(false);
+  });
+
+  it('turns it on, as `a target without an image mirror`’s recorded patch', () => {
+    expect(targetPatch(without, { ...draftOf(without), imageMirror: true })).toEqual({
+      imageMirror: true,
+    });
+  });
+
+  it('turns it off, as `a target keeping an image mirror`’s recorded patch', () => {
+    expect(targetPatch(keeping, { ...draftOf(keeping), imageMirror: false })).toEqual({
+      imageMirror: false,
+    });
+  });
+
+  it('sends nothing for an unchanged switch, and all three switches in the same patch', () => {
+    expect(targetPatch(keeping, draftOf(keeping))).toBeUndefined();
+    expect(targetPatch(without, draftOf(without))).toBeUndefined();
+    const row = { ...without, gitMirror: false, artifactsMirror: false };
+    expect(
+      targetPatch(row, {
+        ...draftOf(row),
+        gitMirror: true,
+        artifactsMirror: true,
+        imageMirror: true,
+      }),
+    ).toEqual({
+      gitMirror: true,
+      artifactsMirror: true,
+      imageMirror: true,
     });
   });
 });

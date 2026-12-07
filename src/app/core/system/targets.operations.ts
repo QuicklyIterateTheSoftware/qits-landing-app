@@ -83,9 +83,11 @@ export const TARGET_INSTALL_SCRIPT = qitsOperation({
  * `TARGET_PATCH`: a target's description, reservations, node memory reserve (qits-2939; null
  * clears it), slots setting (qits-2940, the ceiling on its total; null clears it, as
  * `qits targets update --target <t> --slots <n>|none` does), git mirror (qits-3019, `true` or
- * `false`, as `qits targets update --git-mirror on|off` does) and artifacts mirror (qits-3004,
- * `artifactsMirror`, `true` or `false`; 502 IDP_REFUSED or 503 COMMISSIONING_OFF when turning
- * either on cannot be commissioned); 409 RESERVATIONS_EXCEED_TOTAL (above
+ * `false`, as `qits targets update --git-mirror on|off` does), artifacts mirror (qits-3004,
+ * `artifactsMirror`, `true` or `false`) and image mirror (qits-3005, `imageMirror`, `true` or
+ * `false`, as `qits targets update --image-mirror on|off` does; 502 IDP_REFUSED or 503
+ * COMMISSIONING_OFF when turning any of the three on cannot be commissioned); 409
+ * RESERVATIONS_EXCEED_TOTAL (above
  * the effective total the patch leaves) or MAXIMUM_BELOW_RESERVATION, 400 SLOTS_EXCEED_MEMORY, a
  * reserve it cannot read or a slots setting outside 0..1024. The page reads the list again after
  * it.
@@ -149,7 +151,9 @@ export const TARGET_GREENLIGHT = qitsOperation({
  * clone starts from scratch. 202 with the target, its `mirrorResets` raised; 400 UNKNOWN_MIRROR, 404.
  * Asked whether the mirror is on or off. The artifacts cache's reset is the same door with
  * `{"mirror":"artifacts"}` (qits-3004): the node's artifacts cache is deleted, so the next builds
- * there fetch everything again. The page reads the list again after it.
+ * there fetch everything again. The image cache's reset is the same door with
+ * `{"mirror":"images"}` (qits-3005): the node's image cache is deleted, so the next build there
+ * pulls its base images from the platform again. The page reads the list again after it.
  */
 export const TARGET_MIRROR_RESET = qitsOperation({
   provider: 'qits-system-service',

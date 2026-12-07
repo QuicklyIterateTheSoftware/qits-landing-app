@@ -48,6 +48,10 @@ export type TargetEntry = Consumed<ListTargetsResponses[200], typeof LIST_TARGET
  * `artifactsMirror` (qits-3004): whether the node mirror caches artifacts, shown on the card and
  * switched in its Edit. The pinned `@qits/system-golden-masters` records it in no list yet, so the
  * pact spec binds it only where the recording holds it (`rowsBoundIn`, `rowBoundIn`).
+ *
+ * `imageMirror` (qits-3005): whether the node mirror caches container images, shown on the card
+ * and switched in its Edit. The pinned `@qits/system-golden-masters` records it in no list yet
+ * either, bound the same way (`rowsBoundIn`, `rowBoundIn`).
  */
 export const LIST_TARGET_ROWS = [
   '[].id',
@@ -74,6 +78,7 @@ export const LIST_TARGET_ROWS = [
   '[].memory',
   '[].gitMirror',
   '[].artifactsMirror',
+  '[].imageMirror',
 ] as const;
 
 /** One target, cut to what the Targets page reads. */
@@ -109,6 +114,7 @@ export const TARGET_ROW = [
   'memory',
   'gitMirror',
   'artifactsMirror',
+  'imageMirror',
 ] as const;
 
 /** A recalculated target, cut to what its card shows: a {@link TargetRow}. */

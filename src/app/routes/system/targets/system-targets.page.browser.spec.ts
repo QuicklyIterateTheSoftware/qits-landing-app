@@ -23,6 +23,7 @@ import {
   REGISTERED_RUNNER,
   SIZED_BY_MEMORY,
   WITHOUT_ARTIFACTS_MIRROR,
+  WITHOUT_IMAGE_MIRROR,
   WITHOUT_MIRROR,
 } from '../../../../testing/system-states';
 
@@ -74,6 +75,11 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
  * artifacts cache is asked and kept (`confirm-reset-artifacts`), resets with that state's reset,
  * and says a refusal on the card. The patch and the reset skip themselves until the pinned golden
  * masters record qits-3004's states.
+ * The image mirror (qits-3005), the same shape: the card says it once the recorded list does, the
+ * switch turns it on with "a target without an image mirror"'s patch (`edit-image-mirror`), and
+ * Reset image cache is asked and kept (`confirm-reset-images`), resets with that state's reset, and
+ * says a refusal on the card. The patch and the reset skip themselves until the pinned golden
+ * masters record qits-3005's states.
  *
  * The shell's outcomes are shot once (`shootShellMenus`). The live stream (`EVENT_SOURCE`, the
  * transport seam) is fed a `TargetConnectionChanged` and a `TargetLeaseChanged` by hand.
@@ -782,6 +788,118 @@ describe('SystemTargetsPage (screenshots)', () => {
     );
     await opened.settled();
     expect(reached()).toEqual(['ask-reset-target-artifacts:asked', 'reset-target-artifacts:sent']);
+    await expect
+      .element(card.getByRole('alert'))
+      .toHaveTextContent('qits-system has no reset for this mirror.');
+    expect(reads()).toHaveLength(0);
+  });
+
+  it('says whether the node mirror caches container images, once the recorded list says so (qits-3005)', async () => {
+    const { card } = await render(DECLARED);
+    const listed = (await goldenMaster(DECLARED, 'listTargets', SYSTEM)) as {
+      imageMirror?: boolean;
+    }[];
+    if (typeof listed[0]?.imageMirror === 'boolean') {
+      await expect
+        .element(card)
+        .toMatchTextContent('Image mirror: off · base images are pulled from the platform');
+    } else {
+      // A service that does not say: no line.
+      expect(card.getByText(/^Image mirror:/).elements()).toHaveLength(0);
+    }
+  });
+
+  it('edit-target sent: the image mirror is switched on, and the list is read again', async (context) => {
+    // qits-system records the image mirror's patch from qits-3005's release on.
+    if (!(await recorded(WITHOUT_IMAGE_MIRROR, 'patchTarget'))) context.skip();
+    const { opened, card } = await render(DECLARED);
+    await card.getByRole('button', { name: 'Edit', exact: true }).click();
+    const form = card.getByRole('form', { name: 'Edit lab' });
+    const mirror = form.getByRole('checkbox', { name: 'Image mirror on the node' });
+    await expect.element(mirror).not.toBeChecked();
+    await expect
+      .element(mirror)
+      .toHaveAccessibleDescription(
+        'The builder here pulls base images through the node’s cache. Only reads: image pushes still go straight to the registry. Turning it off keeps its cache.',
+      );
+    await expect.element(form.getByRole('button', { name: 'Save' })).toBeDisabled();
+    await mirror.click();
+    await expect.element(mirror).toBeChecked();
+    await opened.settled();
+    await shot(opened).toMatchScreenshot('edit-image-mirror', { kind: 'DATA' });
+    await form.getByRole('button', { name: 'Save' }).click();
+    await opened.idle();
+    const patch = one('PATCH', TARGET);
+    // `a target without an image mirror`'s recorded request: the switch alone.
+    expect(patch.request.body).toEqual({ imageMirror: true });
+    patch.flush(await goldenMaster(WITHOUT_IMAGE_MIRROR, 'patchTarget', SYSTEM));
+    await opened.idle();
+    await answer(opened, DECLARED);
+    expect(reached()).toEqual(['edit-target:sent']);
+    await expect.element(card.getByRole('status')).toMatchTextContent('Saved.');
+  });
+
+  it('ask-reset-target-images asked, kept: the first press asks, Keep image cache takes it back', async () => {
+    const { opened, card } = await render(DECLARED);
+    await card.getByRole('button', { name: 'Reset image cache…' }).click();
+    await card.getByRole('button', { name: 'Keep image cache' }).click();
+    await card.getByRole('button', { name: 'Reset image cache…' }).click();
+    await opened.settled();
+    expect(reached()).toEqual([
+      'ask-reset-target-images:asked',
+      'ask-reset-target-images:kept',
+      'ask-reset-target-images:asked',
+    ]);
+    http.expectNone((request) => request.method === 'POST');
+    await expect
+      .element(card.getByRole('group', { name: 'Reset the image cache of lab' }))
+      .toMatchTextContent(
+        'The node’s image cache is deleted, so the next build on this target pulls its base images from the platform again.',
+      );
+    // The git and artifacts caches' resets wait while this one is asked.
+    expect(card.getByRole('button', { name: 'Reset cache…' }).elements()).toHaveLength(0);
+    expect(card.getByRole('button', { name: 'Reset artifacts cache…' }).elements()).toHaveLength(0);
+    await shot(opened).toMatchScreenshot('confirm-reset-images', { kind: 'DATA' });
+  });
+
+  it('reset-target-images sent: the second press resets the image cache, and the list is read again', async (context) => {
+    // qits-system records the image cache's reset from qits-3005's release on.
+    if (!(await recorded(WITHOUT_IMAGE_MIRROR, 'resetTargetNodeMirror'))) context.skip();
+    const { opened, card } = await render(DECLARED);
+    await card.getByRole('button', { name: 'Reset image cache…' }).click();
+    await card.getByRole('button', { name: 'Reset image cache', exact: true }).click();
+    await opened.idle();
+    const reset = one('POST', `${TARGET}/node-mirror/reset`);
+    // `a target without an image mirror`'s recorded request: the images option.
+    expect(reset.request.body).toEqual({ mirror: 'images' });
+    reset.flush(await goldenMaster(WITHOUT_IMAGE_MIRROR, 'resetTargetNodeMirror', SYSTEM), {
+      status: 202,
+      statusText: 'Accepted',
+    });
+    await opened.idle();
+    await answer(opened, DECLARED);
+    expect(reached()).toEqual(['ask-reset-target-images:asked', 'reset-target-images:sent']);
+    await expect
+      .element(card.getByRole('status'))
+      .toMatchTextContent(
+        'Image cache reset: the next build pulls its base images from the platform again.',
+      );
+    await expect.element(card.getByRole('button', { name: 'Reset image cache…' })).toBeVisible();
+  });
+
+  it('reset-target-images sent: a refusal stays on the card', async () => {
+    const { opened, card } = await render(DECLARED);
+    await card.getByRole('button', { name: 'Reset image cache…' }).click();
+    await card.getByRole('button', { name: 'Reset image cache', exact: true }).click();
+    await opened.idle();
+    const reset = one('POST', `${TARGET}/node-mirror/reset`);
+    expect(reset.request.body).toEqual({ mirror: 'images' });
+    reset.flush(
+      { code: 'UNKNOWN_MIRROR', message: 'no node mirror option images' },
+      { status: 400, statusText: 'Bad Request' },
+    );
+    await opened.settled();
+    expect(reached()).toEqual(['ask-reset-target-images:asked', 'reset-target-images:sent']);
     await expect
       .element(card.getByRole('alert'))
       .toHaveTextContent('qits-system has no reset for this mirror.');

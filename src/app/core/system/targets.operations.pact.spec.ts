@@ -15,6 +15,7 @@ import {
   CONNECTED_WITH_LEASES,
   DECLARED,
   KEEPING_ARTIFACTS_MIRROR,
+  KEEPING_IMAGE_MIRROR,
   KEEPING_MIRROR,
   NO_TARGET,
   OWN_RESERVE,
@@ -23,6 +24,7 @@ import {
   SIZED_BY_MEMORY,
   SLOTS_SETTING,
   WITHOUT_ARTIFACTS_MIRROR,
+  WITHOUT_IMAGE_MIRROR,
   WITHOUT_MIRROR,
 } from '../../../testing/system-states';
 import type { InteractionSlug } from '../../interactions';
@@ -88,6 +90,13 @@ import {
  * `{"artifactsMirror":true|false}`), and Reset artifacts cache resets it in both
  * (`reset-target-artifacts`, `{"mirror":"artifacts"}`, 202), each skipping itself until the pinned
  * golden masters record those states.
+ *
+ * The image mirror (qits-3005), the same shape: `TARGET_ROWS` binds `[].imageMirror` only where
+ * the list's recording holds it, the Edit's switch turns it on in "a target without an image
+ * mirror" and off in "a target keeping an image mirror" (`edit-target`,
+ * `{"imageMirror":true|false}`), and Reset image cache resets it in both (`reset-target-images`,
+ * `{"mirror":"images"}`, 202), each skipping itself until the pinned golden masters record those
+ * states.
  */
 const CONSUMER = 'qits-landing-app';
 const PROVIDER = 'qits-system-service';
@@ -138,6 +147,8 @@ const LATE_FIELDS = [
   'slots',
   // qits-3004: every recording holds it from the pin that records qits-3004's states on.
   'artifactsMirror',
+  // qits-3005: every recording holds it from the pin that records qits-3005's states on.
+  'imageMirror',
 ] as const;
 
 /** Whether `target`, one recorded target, holds `field`. */
@@ -146,9 +157,9 @@ const holds = (target: unknown, field: string): boolean =>
 
 /**
  * `TARGET_ROWS.consumes` as `state`'s `listTargets` recording can bind them: `[].slots`
- * (qits-2940) and `[].artifactsMirror` (qits-3004) only when every recorded target holds it, which
- * no pinned recording does before the pin that records that ticket's states. Once it does, every
- * row binds the whole list again.
+ * (qits-2940), `[].artifactsMirror` (qits-3004) and `[].imageMirror` (qits-3005) only when every
+ * recorded target holds it, which no pinned recording does before the pin that records that
+ * ticket's states. Once it does, every row binds the whole list again.
  */
 const rowsBoundIn = (state: string): readonly string[] => {
   const body = masters.body(state, 'listTargets');
@@ -416,6 +427,53 @@ describe('qits-landing-app → qits-system-service pact: the targets', () => {
               'resetTargetNodeMirror',
             );
             expect(body).toEqual({ mirror: 'artifacts' });
+            const { response, error } = await at(server.url, () =>
+              TARGET_MIRROR_RESET.fetch({ path: { id }, body }),
+            );
+            expect(error).toBeUndefined();
+            expect(response?.status).toBe(202);
+          },
+        ),
+    );
+  }
+
+  /*
+   * The image mirror (qits-3005). Every interaction below waits for the
+   * `@qits/system-golden-masters` pin that records "a target without an image mirror" and "a
+   * target keeping an image mirror" (qits-system-service's qits-3005 release): until then each
+   * skips itself, and the committed pact holds none of them. Once the pin moves, regenerate the pact
+   * (`QITS_GOLDEN_UPDATE=true`).
+   */
+  for (const [state, on] of [
+    [WITHOUT_IMAGE_MIRROR, true],
+    [KEEPING_IMAGE_MIRROR, false],
+  ] as const) {
+    it.skipIf(!isRecorded(state, 'patchTarget', masters))(
+      `edit-target: Save turns the image mirror ${on ? 'on' : 'off'} (qits-3005)`,
+      () =>
+        given(state, 'patchTarget', 'edit-target', STATUS_ONLY).executeTest(async (server) => {
+          const id = param(state, 'patchTarget', 'targetId');
+          const body = sent<Parameters<typeof TARGET_PATCH.fetch>[0]['body']>(state, 'patchTarget');
+          expect(body).toEqual({ imageMirror: on });
+          const { response, error } = await at(server.url, () =>
+            TARGET_PATCH.fetch({ path: { id }, body }),
+          );
+          expect(error).toBeUndefined();
+          expect(response?.status).toBe(200);
+        }),
+    );
+
+    it.skipIf(!isRecorded(state, 'resetTargetNodeMirror', masters))(
+      `reset-target-images: Reset image cache resets it, the mirror ${on ? 'off' : 'on'} (qits-3005)`,
+      () =>
+        given(state, 'resetTargetNodeMirror', 'reset-target-images', STATUS_ONLY).executeTest(
+          async (server) => {
+            const id = param(state, 'resetTargetNodeMirror', 'targetId');
+            const body = sent<Parameters<typeof TARGET_MIRROR_RESET.fetch>[0]['body']>(
+              state,
+              'resetTargetNodeMirror',
+            );
+            expect(body).toEqual({ mirror: 'images' });
             const { response, error } = await at(server.url, () =>
               TARGET_MIRROR_RESET.fetch({ path: { id }, body }),
             );

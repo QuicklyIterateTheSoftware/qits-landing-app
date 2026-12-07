@@ -37,6 +37,7 @@ import {
   ceilingValid,
   draftOf,
   gitMirrorLine,
+  imageMirrorLine,
   loginCommandOf,
   loginOf,
   loginTone,
@@ -110,6 +111,12 @@ import { Spinner } from '$ui/components/spinner/spinner';
  *   git cache's, offered whether it is on or off: asked on the first press, saying the node's
  *   artifacts cache is deleted and the next builds there fetch everything again, sent on the
  *   second (`{"mirror":"artifacts"}`), never queued offline.
+ * - Image mirror (qits-3005): whether the node mirror caches the builder's base image pulls, on or
+ *   off, from a service that sends `imageMirror`, and **Reset image cache…**
+ *   (`ask-reset-target-images`, `reset-target-images`) beside the other two, offered whether it is
+ *   on or off: asked on the first press, saying the next build on this target pulls its base
+ *   images from the platform again, sent on the second (`{"mirror":"images"}`), never queued
+ *   offline.
  * - Leases: a disclosure reading this target's leases (`TARGET_LEASES`, `listLeases?targetId=`) on
  *   opening, again after a `TargetLeaseChanged` naming it.
  * - **Edit** (`edit-target`): the description, reservations, slots ceiling (qits-2940, the
@@ -117,9 +124,12 @@ import { Spinner } from '$ui/components/spinner/spinner';
  *   --target <t> --slots <n>|none` does), node memory reserve (qits-2939, a docker size; empty,
  *   or **Use global default**, follows the global one) and the git mirror (qits-3019, a checkbox;
  *   `gitMirror: true|false`, as `qits targets update --git-mirror on|off` does; turning it off
- *   keeps the node's cache) and the artifacts mirror (qits-3004, a checkbox beside it;
+ *   keeps the node’s cache), the artifacts mirror (qits-3004, a checkbox beside it;
  *   `artifactsMirror: true|false`; only reads go through it, publishing goes straight to
- *   qits-artifacts; turning it off keeps the cache), Save sends only what changed. A
+ *   qits-artifacts; turning it off keeps the cache) and the image mirror (qits-3005, a checkbox
+ *   beside that one; `imageMirror: true|false`, as `qits targets update --image-mirror on|off`
+ *   does; only reads go through it, image pushes still go straight to the registry; turning it off
+ *   keeps the cache), Save sends only what changed. A
  *   `SLOTS_EXCEED_MEMORY` refusal (qits-2581) is said under "Reserved slots"; a slots setting
  *   qits-system will not take, or `RESERVATIONS_EXCEED_TOTAL` after the ceiling moved, under the
  *   ceiling; a reserve that is no docker size, or one qits-system cannot read (a 400 with no code),
@@ -356,6 +366,11 @@ import { Spinner } from '$ui/components/spinner/spinner';
           {{ line }}
         </p>
       }
+      @if (imageMirror(); as line) {
+        <p class="m-0 text-sm text-fg-soft" [fieldOf]="row" [qitsField]="marks.imageMirror">
+          {{ line }}
+        </p>
+      }
       @switch (confirmingReset()) {
         @case ('git') {
           <div
@@ -389,10 +404,27 @@ import { Spinner } from '$ui/components/spinner/spinner';
             </div>
           </div>
         }
+        @case ('images') {
+          <div
+            class="flex flex-col gap-2 rounded-md border border-line bg-surface-muted p-3"
+            role="group"
+            [attr.aria-label]="'Reset the image cache of ' + row.name"
+          >
+            <p class="m-0 text-sm text-fg">
+              The node’s image cache is deleted, so the next build on this target pulls its base
+              images from the platform again.
+            </p>
+            <div class="flex flex-wrap gap-2">
+              <ui-action-button [action]="resetImagesAction()" />
+              <ui-action-button [action]="keepImagesCache()" />
+            </div>
+          </div>
+        }
         @default {
           <div class="flex flex-wrap gap-2">
             <ui-action-button [action]="askReset()" />
             <ui-action-button [action]="askResetArtifacts()" />
+            <ui-action-button [action]="askResetImages()" />
           </div>
         }
       }
@@ -591,6 +623,21 @@ import { Spinner } from '$ui/components/spinner/spinner';
             Builds, workspaces and CI here read maven and npm packages through the node’s cache.
             Only reads: publishing goes straight to qits-artifacts. Turning it off keeps its cache.
           </span>
+          <label class="flex items-center gap-2 text-sm text-fg">
+            <input
+              class="size-4 accent-accent"
+              type="checkbox"
+              name="imageMirror"
+              [checked]="draft.imageMirror"
+              [attr.aria-describedby]="imagesHintId()"
+              (change)="edit({ imageMirror: ticked($event) })"
+            />
+            Image mirror on the node
+          </label>
+          <span class="text-xs text-fg-soft" [id]="imagesHintId()">
+            The builder here pulls base images through the node’s cache. Only reads: image pushes
+            still go straight to the registry. Turning it off keeps its cache.
+          </span>
           <div class="flex flex-wrap gap-2">
             <ui-action-button [action]="saveAction()" [fieldOf]="row" [qitsField]="marks.save" />
             <ui-action-button [action]="cancelEdit()" />
@@ -691,6 +738,11 @@ export class TargetCard {
     kept: stay(),
   });
   protected readonly resettingArtifacts = outcomes('reset-target-artifacts', { sent: stay() });
+  protected readonly askingImagesReset = outcomes('ask-reset-target-images', {
+    asked: stay(),
+    kept: stay(),
+  });
+  protected readonly resettingImages = outcomes('reset-target-images', { sent: stay() });
   protected readonly checkingHealth = outcomes('request-target-health-check', { sent: stay() });
   protected readonly checkingLogin = outcomes('request-target-login-check', { sent: stay() });
   protected readonly recalculating = outcomes('recalculate-target-slots', { sent: stay() });
@@ -725,10 +777,10 @@ export class TargetCard {
   /** The install line the last rotation answered, shown once. */
   protected readonly installLine = signal<string | null>(null);
   /**
-   * Which mirror's reset waits for its second press: the git cache's Reset cache (qits-3248) or
-   * Reset artifacts cache (qits-3004); null while neither is asked.
+   * Which mirror's reset waits for its second press: the git cache's Reset cache (qits-3248),
+   * Reset artifacts cache (qits-3004) or Reset image cache (qits-3005); null while none is asked.
    */
-  protected readonly confirmingReset = signal<'git' | 'artifacts' | null>(null);
+  protected readonly confirmingReset = signal<'git' | 'artifacts' | 'images' | null>(null);
   /** Delete waits for its second press. */
   protected readonly confirmingDelete = signal(false);
   /** A write is on its way. */
@@ -767,6 +819,8 @@ export class TargetCard {
   protected readonly mirrorHintId = computed(() => `target-mirror-hint-${this.id()}`);
   /** The id the artifacts mirror's checkbox is described by: its hint (qits-3004). */
   protected readonly artifactsHintId = computed(() => `target-artifacts-hint-${this.id()}`);
+  /** The id the image mirror's checkbox is described by: its hint (qits-3005). */
+  protected readonly imagesHintId = computed(() => `target-images-hint-${this.id()}`);
 
   /** The last settled health check, read when Details open. */
   protected readonly healthRead = qitsResource(TARGET_HEALTH, () =>
@@ -833,6 +887,7 @@ export class TargetCard {
   protected readonly reserveSaid = computed(() => reserveLine(this.target()));
   protected readonly gitMirror = computed(() => gitMirrorLine(this.target()));
   protected readonly artifactsMirror = computed(() => artifactsMirrorLine(this.target()));
+  protected readonly imageMirror = computed(() => imageMirrorLine(this.target()));
 
   /** The empty reserve field's placeholder: the global default, as large as the service says. */
   protected readonly reservePlaceholder = computed(() => {
@@ -1088,6 +1143,43 @@ export class TargetCard {
     },
   }));
 
+  /**
+   * Reset image cache's first press (qits-3005): asks, saying the next build on this target pulls
+   * its base images from the platform again. Offered whether the mirror is on or off, like the
+   * other two caches'.
+   */
+  protected readonly askResetImages = computed((): Action => ({
+    label: 'Reset image cache…',
+    variant: 'muted',
+    disabled: this.busy(),
+    outcomes: [this.askingImagesReset.asked],
+    callback: () => {
+      this.confirmingReset.set('images');
+      this.refusal.set(null);
+      this.note.set(null);
+      this.askingImagesReset.asked.reach();
+    },
+  }));
+
+  protected readonly resetImagesAction = computed((): Action => ({
+    label: this.busy() ? 'Resetting…' : 'Reset image cache',
+    variant: 'danger',
+    disabled: this.busy(),
+    outcomes: [this.resettingImages.sent],
+    callback: () => void this.resetImages(),
+  }));
+
+  protected readonly keepImagesCache = computed((): Action => ({
+    label: 'Keep image cache',
+    variant: 'muted',
+    disabled: this.busy(),
+    outcomes: [this.askingImagesReset.kept],
+    callback: () => {
+      this.confirmingReset.set(null);
+      this.askingImagesReset.kept.reach();
+    },
+  }));
+
   /** What Save would send; undefined (nothing changed) or false (a count is wrong) disable it. */
   private readonly patch = computed(() => {
     const draft = this.editing();
@@ -1132,6 +1224,15 @@ export class TargetCard {
     await this.write(this.resettingArtifacts.sent, 'reset the artifacts cache', async () => {
       await this.resetRun.run({ path: { id: this.id() }, body: { mirror: 'artifacts' } });
       return 'Artifacts cache reset: the next builds fetch everything again.';
+    });
+    this.confirmingReset.set(null);
+  }
+
+  /** Reset image cache's second press (qits-3005): `{"mirror":"images"}`, on or off. */
+  private async resetImages(): Promise<void> {
+    await this.write(this.resettingImages.sent, 'reset the image cache', async () => {
+      await this.resetRun.run({ path: { id: this.id() }, body: { mirror: 'images' } });
+      return 'Image cache reset: the next build pulls its base images from the platform again.';
     });
     this.confirmingReset.set(null);
   }
@@ -1293,6 +1394,7 @@ const MARKS = {
   reserve: { derived: ['memory.nodeMemoryReserveBytes', 'memory.nodeMemoryReserveSource'] },
   gitMirror: { derived: ['gitMirror'] },
   artifactsMirror: { derived: ['artifactsMirror'] },
+  imageMirror: { derived: ['imageMirror'] },
   check: { derived: ['checks'] },
   leaseDetail: { derived: ['detail'] },
   save: {
@@ -1304,6 +1406,7 @@ const MARKS = {
       'memory.nodeMemoryReserveSource',
       'gitMirror',
       'artifactsMirror',
+      'imageMirror',
     ],
   },
   deleteLabel: { derived: ['name'] },

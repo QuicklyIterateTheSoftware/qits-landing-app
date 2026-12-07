@@ -954,10 +954,14 @@ off: asked first, saying the next clone starts from scratch, then `TARGET_MIRROR
 `Artifacts mirror: on` / `off`, `artifactsMirrorLine`) and Reset artifacts cache… beside Reset
 cache… (offered whether it is on or off: asked first, saying the node's artifacts cache is deleted
 and the next builds there fetch everything again, then `TARGET_MIRROR_RESET` with
-`{"mirror":"artifacts"}`); Leases reading `TARGET_LEASES` (`listLeases?targetId=`,
-`core/system/leases.operations.ts`) on opening ("This target holds no leases." when none); Edit
-(description, reservations, slots ceiling, node memory reserve, the Git mirror checkbox,
-`{"gitMirror": true|false}`, and the Artifacts mirror checkbox, `{"artifactsMirror": true|false}`,
+`{"mirror":"artifacts"}`); whether that mirror caches container images (`imageMirror`, qits-3005:
+`Image mirror: on` / `off`, `imageMirrorLine`) and Reset image cache… beside the other two (offered
+whether it is on or off: asked first, saying the next build on this target pulls its base images
+from the platform again, then `TARGET_MIRROR_RESET` with `{"mirror":"images"}`); Leases reading
+`TARGET_LEASES` (`listLeases?targetId=`, `core/system/leases.operations.ts`) on opening ("This
+target holds no leases." when none); Edit (description, reservations, slots ceiling, node memory
+reserve, the Git mirror checkbox, `{"gitMirror": true|false}`, the Artifacts mirror checkbox,
+`{"artifactsMirror": true|false}`, and the Image mirror checkbox, `{"imageMirror": true|false}`,
 in the same PATCH; Save sends only what changed, `targetPatch`), Rotate registration
 token (an optional slots total 0..1024, then the new one-time install line), and Delete, asked on
 the first press and sent on the second, never queued (`online-only`), a `TARGET_BUSY` refusal
