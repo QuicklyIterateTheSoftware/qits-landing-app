@@ -458,6 +458,130 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "edit-target",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "edit-target: patchTarget",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a target keeping an artifacts mirror",
+          "params": {
+            "targetId": "00000000-0000-4000-8000-000000000001"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "artifactsMirror": false
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "path": {
+            "expression": "/system/api/targets/${targetId}",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/system/api/targets/00000000-0000-4000-8000-000000000001$"
+              }
+            ]
+          }
+        },
+        "method": "PATCH",
+        "path": "/system/api/targets/00000000-0000-4000-8000-000000000001"
+      },
+      "response": {
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-system-service",
+            "operationId": "patchTarget"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "edit-target",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "edit-target: patchTarget",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a target keeping an image mirror",
+          "params": {
+            "targetId": "00000000-0000-4000-8000-000000000001"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "imageMirror": false
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "path": {
+            "expression": "/system/api/targets/${targetId}",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/system/api/targets/00000000-0000-4000-8000-000000000001$"
+              }
+            ]
+          }
+        },
+        "method": "PATCH",
+        "path": "/system/api/targets/00000000-0000-4000-8000-000000000001"
+      },
+      "response": {
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-system-service",
+            "operationId": "patchTarget"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "edit-target",
             "kind": "ui",
             "route": "system/targets"
           }
@@ -665,6 +789,132 @@
         "body": {
           "content": {
             "gitMirror": true
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "path": {
+            "expression": "/system/api/targets/${targetId}",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/system/api/targets/00000000-0000-4000-8000-000000000001$"
+              }
+            ]
+          }
+        },
+        "method": "PATCH",
+        "path": "/system/api/targets/00000000-0000-4000-8000-000000000001"
+      },
+      "response": {
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-system-service",
+            "operationId": "patchTarget"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "edit-target",
+            "kind": "ui",
+            "route": "system/targets"
+          }
+        }
+      },
+      "description": "edit-target: patchTarget",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a target without an artifacts mirror",
+          "params": {
+            "targetId": "00000000-0000-4000-8000-000000000001"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "artifactsMirror": true
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "path": {
+            "expression": "/system/api/targets/${targetId}",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/system/api/targets/00000000-0000-4000-8000-000000000001$"
+              }
+            ]
+          }
+        },
+        "method": "PATCH",
+        "path": "/system/api/targets/00000000-0000-4000-8000-000000000001"
+      },
+      "response": {
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-system-service",
+            "operationId": "patchTarget"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "edit-target",
+            "kind": "ui",
+            "route": "system/targets"
+          }
+        }
+      },
+      "description": "edit-target: patchTarget",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a target without an image mirror",
+          "params": {
+            "targetId": "00000000-0000-4000-8000-000000000001"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "imageMirror": true
           },
           "contentType": "application/json",
           "encoded": false
@@ -1076,12 +1326,14 @@
       "response": {
         "body": {
           "content": {
+            "artifactsMirror": false,
             "connected": false,
             "connectedSince": null,
             "description": "the lab box",
             "gitMirror": false,
             "hostname": "lab-host",
             "id": "00000000-0000-4000-8000-000000000001",
+            "imageMirror": false,
             "kimiLoginCommand": null,
             "lastHealthCheckAt": "2026-01-01T00:00:00Z",
             "lastHealthCheckOk": true,
@@ -1148,6 +1400,14 @@
         },
         "matchingRules": {
           "body": {
+            "$.artifactsMirror": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
             "$.connected": {
               "combine": "AND",
               "matchers": [
@@ -1186,6 +1446,14 @@
                 {
                   "match": "regex",
                   "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              ]
+            },
+            "$.imageMirror": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
                 }
               ]
             },
@@ -1695,6 +1963,256 @@
           }
         },
         "status": 409
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-system-service",
+            "operationId": "resetTargetNodeMirror"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "reset-target-artifacts",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "reset-target-artifacts: resetTargetNodeMirror",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a target keeping an artifacts mirror",
+          "params": {
+            "targetId": "00000000-0000-4000-8000-000000000001"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "mirror": "artifacts"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "path": {
+            "expression": "/system/api/targets/${targetId}/node-mirror/reset",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/system/api/targets/00000000-0000-4000-8000-000000000001/node-mirror/reset$"
+              }
+            ]
+          }
+        },
+        "method": "POST",
+        "path": "/system/api/targets/00000000-0000-4000-8000-000000000001/node-mirror/reset"
+      },
+      "response": {
+        "status": 202
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-system-service",
+            "operationId": "resetTargetNodeMirror"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "reset-target-artifacts",
+            "kind": "ui",
+            "route": "system/targets"
+          }
+        }
+      },
+      "description": "reset-target-artifacts: resetTargetNodeMirror",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a target without an artifacts mirror",
+          "params": {
+            "targetId": "00000000-0000-4000-8000-000000000001"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "mirror": "artifacts"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "path": {
+            "expression": "/system/api/targets/${targetId}/node-mirror/reset",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/system/api/targets/00000000-0000-4000-8000-000000000001/node-mirror/reset$"
+              }
+            ]
+          }
+        },
+        "method": "POST",
+        "path": "/system/api/targets/00000000-0000-4000-8000-000000000001/node-mirror/reset"
+      },
+      "response": {
+        "status": 202
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-system-service",
+            "operationId": "resetTargetNodeMirror"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "reset-target-images",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "reset-target-images: resetTargetNodeMirror",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a target keeping an image mirror",
+          "params": {
+            "targetId": "00000000-0000-4000-8000-000000000001"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "mirror": "images"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "path": {
+            "expression": "/system/api/targets/${targetId}/node-mirror/reset",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/system/api/targets/00000000-0000-4000-8000-000000000001/node-mirror/reset$"
+              }
+            ]
+          }
+        },
+        "method": "POST",
+        "path": "/system/api/targets/00000000-0000-4000-8000-000000000001/node-mirror/reset"
+      },
+      "response": {
+        "status": 202
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-system-service",
+            "operationId": "resetTargetNodeMirror"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "reset-target-images",
+            "kind": "ui",
+            "route": "system/targets"
+          }
+        }
+      },
+      "description": "reset-target-images: resetTargetNodeMirror",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a target without an image mirror",
+          "params": {
+            "targetId": "00000000-0000-4000-8000-000000000001"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "mirror": "images"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "path": {
+            "expression": "/system/api/targets/${targetId}/node-mirror/reset",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/system/api/targets/00000000-0000-4000-8000-000000000001/node-mirror/reset$"
+              }
+            ]
+          }
+        },
+        "method": "POST",
+        "path": "/system/api/targets/00000000-0000-4000-8000-000000000001/node-mirror/reset"
+      },
+      "response": {
+        "status": 202
       },
       "type": "Synchronous/HTTP"
     },
@@ -6806,12 +7324,14 @@
         "body": {
           "content": [
             {
+              "artifactsMirror": false,
               "connected": true,
               "connectedSince": "2026-01-01T00:00:00Z",
               "description": "the lab box",
               "gitMirror": false,
               "hostname": "node-1",
               "id": "00000000-0000-4000-8000-000000000001",
+              "imageMirror": false,
               "kimiLoginCommand": null,
               "lastHealthCheckAt": "2026-01-01T00:00:00Z",
               "lastHealthCheckOk": true,
@@ -6889,6 +7409,14 @@
                 }
               ]
             },
+            "$[*].artifactsMirror": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
             "$[*].connected": {
               "combine": "AND",
               "matchers": [
@@ -6936,6 +7464,14 @@
                 {
                   "match": "regex",
                   "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              ]
+            },
+            "$[*].imageMirror": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
                 }
               ]
             },
@@ -7168,12 +7704,14 @@
         "body": {
           "content": [
             {
+              "artifactsMirror": false,
               "connected": false,
               "connectedSince": null,
               "description": "the lab box",
               "gitMirror": false,
               "hostname": "lab-host",
               "id": "00000000-0000-4000-8000-000000000001",
+              "imageMirror": false,
               "kimiLoginCommand": null,
               "lastHealthCheckAt": "2026-01-01T00:00:00Z",
               "lastHealthCheckOk": true,
@@ -7251,6 +7789,14 @@
                 }
               ]
             },
+            "$[*].artifactsMirror": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
             "$[*].connected": {
               "combine": "AND",
               "matchers": [
@@ -7289,6 +7835,14 @@
                 {
                   "match": "regex",
                   "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              ]
+            },
+            "$[*].imageMirror": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
                 }
               ]
             },
@@ -7521,12 +8075,14 @@
         "body": {
           "content": [
             {
+              "artifactsMirror": false,
               "connected": false,
               "connectedSince": null,
               "description": "the lab box",
               "gitMirror": false,
               "hostname": "lab-host",
               "id": "00000000-0000-4000-8000-000000000001",
+              "imageMirror": false,
               "kimiLoginCommand": null,
               "lastHealthCheckAt": "2026-01-01T00:00:00Z",
               "lastHealthCheckOk": true,
@@ -7604,6 +8160,14 @@
                 }
               ]
             },
+            "$[*].artifactsMirror": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
             "$[*].connected": {
               "combine": "AND",
               "matchers": [
@@ -7642,6 +8206,14 @@
                 {
                   "match": "regex",
                   "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              ]
+            },
+            "$[*].imageMirror": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
                 }
               ]
             },
@@ -7891,12 +8463,14 @@
         "body": {
           "content": [
             {
+              "artifactsMirror": false,
               "connected": false,
               "connectedSince": null,
               "description": "the lab box",
               "gitMirror": false,
               "hostname": "lab-host",
               "id": "00000000-0000-4000-8000-000000000001",
+              "imageMirror": false,
               "kimiLoginCommand": null,
               "lastHealthCheckAt": "2026-01-01T00:00:00Z",
               "lastHealthCheckOk": true,
@@ -7974,6 +8548,14 @@
                 }
               ]
             },
+            "$[*].artifactsMirror": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
             "$[*].connected": {
               "combine": "AND",
               "matchers": [
@@ -8012,6 +8594,14 @@
                 {
                   "match": "regex",
                   "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              ]
+            },
+            "$[*].imageMirror": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
                 }
               ]
             },
