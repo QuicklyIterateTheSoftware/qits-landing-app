@@ -51,6 +51,7 @@ export type RoutePath =
   | 'projects/:slug/components/:repo/release-requests'
   | 'projects/:slug/components/:repo/release-requests/:requestId'
   | 'projects/:slug/components/:repo/ui-builder'
+  | 'projects/:slug/components/:repo/userflows/traces'
   | 'projects/:slug/deployments'
   | 'projects/:slug/deployments/requests'
   | 'projects/:slug/deployments/requests/:requestId'

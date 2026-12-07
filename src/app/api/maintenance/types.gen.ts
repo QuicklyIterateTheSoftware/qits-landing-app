@@ -120,6 +120,22 @@ export type BumpStandingDto = {
     refused?: Array<string>;
 };
 
+export type CallDto = {
+    consumer?: string;
+    provider?: string;
+    operationId?: string;
+    method?: string;
+    path?: string;
+    states?: Array<string>;
+    pactVersion?: string;
+    via?: string;
+    eventsRecorded?: boolean;
+    publishes?: Array<PublishedEventDto>;
+    calls?: Array<CallDto>;
+    unresolved?: string;
+    cycle?: boolean;
+};
+
 export type Change = {
     ecosystem?: string;
     manifestPath?: string;
@@ -127,6 +143,35 @@ export type Change = {
     from?: string;
     to?: string;
     location?: string;
+};
+
+export type ConsumerPactDto = {
+    consumerRepository?: string;
+    pactVersion?: string;
+    deployedVersions?: Array<string>;
+    interactions?: Array<InteractionDto>;
+};
+
+export type DependencyChangeDto = {
+    ecosystem?: string;
+    manifestPath?: string;
+    name?: string;
+    from?: string;
+    to?: string;
+    upstreamRepository?: string;
+    versions?: Array<SkippedVersionDto>;
+};
+
+export type DependencyChangesDto = {
+    commits?: Array<DependencyCommitDto>;
+};
+
+export type DependencyCommitDto = {
+    sha?: string;
+    bumpId?: string;
+    repository?: string;
+    branch?: string;
+    dependencies?: Array<DependencyChangeDto>;
 };
 
 export type DependencyDto = {
@@ -169,6 +214,11 @@ export type DeployedPactDto = {
     artifactId?: string;
     pactVersion?: string;
     deployedVersions?: Array<string>;
+};
+
+export type DeployedPactInteractionsDto = {
+    provider?: string;
+    pacts?: Array<ConsumerPactDto>;
 };
 
 export type DeployedPactsDto = {
@@ -229,6 +279,13 @@ export type IngestRequest = {
 
 export type Instant = string;
 
+export type InteractionDto = {
+    method?: string;
+    path?: string;
+    operationId?: string;
+    providerStates?: Array<ProviderStateDto>;
+};
+
 export type KindDto = {
     kind?: string;
     label?: string;
@@ -264,6 +321,19 @@ export type PinSourceDto = {
     generatedAt?: Instant;
     repositories?: Array<RepositoryStateDto>;
     pins?: Array<ArtifactPinDto>;
+};
+
+export type ProviderStateDto = {
+    name?: string;
+    params?: {
+        [key: string]: string;
+    };
+};
+
+export type PublishedEventDto = {
+    event?: string;
+    reactions?: Array<CallDto>;
+    cycle?: boolean;
 };
 
 export type ReleaseRequestAutomationsDto = {
@@ -352,6 +422,13 @@ export type ScanDto = {
     message?: string;
 };
 
+export type SkippedVersionDto = {
+    version?: string;
+    releaseRequestQualifiedId?: string;
+    tickets?: Array<string>;
+    ticketsRead?: boolean;
+};
+
 export type StandingChangeDto = {
     ecosystem?: string;
     name?: string;
@@ -386,6 +463,12 @@ export type TicketDto = {
     versions?: Array<string>;
 };
 
+export type TraceDto = {
+    interaction?: string;
+    routes?: Array<string>;
+    calls?: Array<CallDto>;
+};
+
 export type TransitiveDto = {
     ecosystem?: string;
     name?: string;
@@ -407,6 +490,12 @@ export type TriggerRequest = {
 };
 
 export type Uuid = string;
+
+export type UserflowTracesDto = {
+    consumer?: string;
+    traces?: Array<TraceDto>;
+    unresolved?: Array<string>;
+};
 
 export type GetAdoptionByReleaseData = {
     body?: never;
@@ -747,6 +836,39 @@ export type ListDependencyDependentsResponses = {
 
 export type ListDependencyDependentsResponse = ListDependencyDependentsResponses[keyof ListDependencyDependentsResponses];
 
+export type ListDependencyChangesData = {
+    body?: never;
+    path?: never;
+    query?: {
+        sha?: Array<string>;
+    };
+    url: '/maintenance/api/dependency-changes';
+};
+
+export type ListDependencyChangesErrors = {
+    /**
+     * No sha, more than 50, or one that is not a full 40-hex sha
+     */
+    400: unknown;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+};
+
+export type ListDependencyChangesResponses = {
+    /**
+     * The bump commits found among the shas
+     */
+    200: DependencyChangesDto;
+};
+
+export type ListDependencyChangesResponse = ListDependencyChangesResponses[keyof ListDependencyChangesResponses];
+
 export type ListDeployedPactsData = {
     body?: never;
     path?: never;
@@ -783,6 +905,47 @@ export type ListDeployedPactsResponses = {
 };
 
 export type ListDeployedPactsResponse = ListDeployedPactsResponses[keyof ListDeployedPactsResponses];
+
+export type ListDeployedPactInteractionsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        provider?: string;
+    };
+    url: '/maintenance/api/deployed-pacts/interactions';
+};
+
+export type ListDeployedPactInteractionsErrors = {
+    /**
+     * No provider named
+     */
+    400: unknown;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * A deployed consumer's pact jar could not be read
+     */
+    502: unknown;
+    /**
+     * The deployed versions could not be read from qits-deployments
+     */
+    503: unknown;
+};
+
+export type ListDeployedPactInteractionsResponses = {
+    /**
+     * The pacts; empty for an unknown provider
+     */
+    200: DeployedPactInteractionsDto;
+};
+
+export type ListDeployedPactInteractionsResponse = ListDeployedPactInteractionsResponses[keyof ListDeployedPactInteractionsResponses];
 
 export type ListDependencyPinsData = {
     body?: never;
@@ -1234,3 +1397,41 @@ export type GetScanResponses = {
 };
 
 export type GetScanResponse = GetScanResponses[keyof GetScanResponses];
+
+export type ListUserflowTracesData = {
+    body?: never;
+    path?: never;
+    query?: {
+        consumer?: string;
+        interaction?: string;
+    };
+    url: '/maintenance/api/userflows/traces';
+};
+
+export type ListUserflowTracesErrors = {
+    /**
+     * No consumer named
+     */
+    400: unknown;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * The deployed versions could not be read from qits-deployments
+     */
+    503: unknown;
+};
+
+export type ListUserflowTracesResponses = {
+    /**
+     * The traces; empty for a consumer that declares no pact
+     */
+    200: UserflowTracesDto;
+};
+
+export type ListUserflowTracesResponse = ListUserflowTracesResponses[keyof ListUserflowTracesResponses];

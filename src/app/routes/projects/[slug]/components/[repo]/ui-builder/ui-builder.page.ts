@@ -32,6 +32,7 @@ import {
 import { map } from 'rxjs';
 import { ThemePreferenceStore } from '$core/appearance/theme-preference';
 import { contractsPageOutcomes } from '$core/contracts/contracts-links';
+import { userflowTracesOutcomes } from '$core/maintenance/userflow-links';
 import { SelectedProject } from '$core/projects/selected-project';
 import { formatInstant } from '$core/release-requests/release-request-model';
 import { payloadField } from '$core/events/refresh-on';
@@ -552,6 +553,9 @@ interface EntityGroup {
  *   follows `PitchChanged`, says when a pitch was made against another manifest, and with Diff on
  *   marks what the pitch keeps, changes and adds (`drawDiff`) and lists what it removed.
  *
+ * - Userflow traces (qits-3318): the header links the repository's traces page
+ *   (`open-userflow-traces` `traces`), what each of its UI interactions sets off.
+ *
  * The data is read in the browser only (the server render holds no token).
  *
  * Staleness (qits-1270): `SCMRelease` of the repository → its bundle (`RoutesBundles.follow`):
@@ -585,6 +589,12 @@ interface EntityGroup {
           @if (scopeLabel(); as label) {
             <ui-chip class="scope self-center" [label]="label" />
           }
+          <a
+            class="userflow-traces text-sm font-semibold text-accent no-underline hover:underline"
+            [qitsExit]="tracing.traces"
+            [exitParams]="{ slug: slug() ?? '', repo: repo() }"
+            >Userflow traces →</a
+          >
         </div>
         <ui-spinner [state]="state()" class="min-h-48">
           @switch (bundle()?.status) {
@@ -3540,6 +3550,9 @@ export class UiBuilderPage {
 
   /** The provider repository's Contracts page, as a call's popover links it (qits-2337). */
   protected readonly toContracts = contractsPageOutcomes();
+
+  /** The header's link to what the frontend's UI interactions set off (qits-3318). */
+  protected readonly tracing = userflowTracesOutcomes();
 
   /**
    * The exit params of the provider repository's Contracts page (qits-2153; qits-2337 moved it

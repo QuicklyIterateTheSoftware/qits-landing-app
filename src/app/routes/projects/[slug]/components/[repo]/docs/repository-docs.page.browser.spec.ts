@@ -230,6 +230,21 @@ describe('RepositoryDocsPage (screenshots)', () => {
     expect(reached()).toEqual(['open-docs-site:open']);
   });
 
+  it('open-userflow-traces traces: the Userflows section opens the userflow traces (qits-3318)', async () => {
+    const opened = await render('qits-ci-service', '?section=userflows');
+    const view = page.elementLocator(opened.page);
+    await expect.element(view).toMatchTextContent('No docs site of qits-ci-service in Userflows.');
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('userflows', { kind: 'NO_DATA' });
+    await view.getByRole('link', { name: /Traces →/ }).click();
+    await leftFor(opened);
+    expect(TestBed.inject(Router).url).toBe(
+      `/projects/${opened.project.slug}/components/qits-ci-service/userflows/traces`,
+    );
+    expect(reached()).toEqual(['open-userflow-traces:traces']);
+  });
+
   it('leave-repository-docs repository: “← <repo>” opens the repository’s page', async () => {
     const opened = await render('qits-ci-service');
     await page.elementLocator(opened.page).getByRole('link', { name: '← qits-ci-service' }).click();

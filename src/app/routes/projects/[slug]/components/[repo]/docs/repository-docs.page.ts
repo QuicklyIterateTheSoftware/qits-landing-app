@@ -14,6 +14,7 @@ import {
 } from '@qits/angular';
 import { repositoryNamed } from '$core/ci/repository-ci';
 import { docBlocks, publishedBy, sectionOf, shortNameOf } from '$core/docs/doc-sections';
+import { userflowTracesOutcomes } from '$core/maintenance/userflow-links';
 import { SelectedProject } from '$core/projects/selected-project';
 import { formatInstant, formatRelativeTime } from '$core/release-requests/release-request-model';
 import { PROJECT_REPOSITORY_NAMES } from '$core/repositories/repositories.operations';
@@ -53,7 +54,9 @@ const NO_SITES: DocsCatalog = { sites: [] };
  * ignored): the docs app's old `/<slug>/<group>/<repository>/<section>` addresses land here so.
  *
  * A row opens the site's reader under the repository (`DocsReaderPage`, qits-2337, `open-docs-site`
- * `open`, without a version, so the newest of `main`).
+ * `open`, without a version, so the newest of `main`). The Userflows section links the
+ * repository's userflow traces (`open-userflow-traces` `traces`, qits-3318): in its heading, and
+ * under the empty line at `?section=userflows`.
  *
  * States: loading, a failed read (either) with Retry, the unknown repository (with a link back to
  * the project's Repositories, and no rows), a repository that published no site, and a `?section=`
@@ -165,6 +168,14 @@ const NO_SITES: DocsCatalog = { sites: [] };
                   <span class="text-xs text-fg-muted tabular-nums">{{
                     plural(block.sites.length, 'site')
                   }}</span>
+                  @if (block.section.kind === 'userflows') {
+                    <a
+                      class="text-xs font-semibold text-accent no-underline hover:underline"
+                      [qitsExit]="tracing.traces"
+                      [exitParams]="{ slug: slug(), repo: repo() }"
+                      >Traces →</a
+                    >
+                  }
                 </div>
                 <ul
                   class="m-0 flex list-none flex-col divide-y divide-line rounded-md border border-line bg-surface p-0"
@@ -242,6 +253,15 @@ const NO_SITES: DocsCatalog = { sites: [] };
               queryParamsHandling="merge"
               >Clear the filter</a
             >
+            @if (section()?.kind === 'userflows') {
+              <br />
+              <a
+                class="text-accent no-underline hover:underline"
+                [qitsExit]="tracing.traces"
+                [exitParams]="{ slug: slug(), repo: repo() }"
+                >What its UI interactions set off: Traces →</a
+              >
+            }
           </p>
         </ui-spinner>
       </app-page-layout>
@@ -276,6 +296,12 @@ export class RepositoryDocsPage {
   protected readonly opening = outcomes('open-docs-site', {
     open: exit('projects/:slug/components/:repo/docs/:site'),
   });
+
+  /**
+   * The Userflows section's link to the repository's userflow traces (qits-3318): in its block's
+   * heading, or, with `?section=userflows` and no userflows site, under the empty line.
+   */
+  protected readonly tracing = userflowTracesOutcomes();
 
   /** Back to the repository's page, or (an unknown name) the project's Repositories (qits-2486). */
   protected readonly leaving = outcomes('leave-repository-docs', {

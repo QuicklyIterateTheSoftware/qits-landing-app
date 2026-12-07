@@ -12,6 +12,7 @@ import {
   listDependencyDependents,
   listPendingBumps,
   listRepositoryDependents,
+  listUserflowTraces,
 } from '../../api/maintenance';
 import {
   ADOPTION,
@@ -27,6 +28,7 @@ import {
   REPOSITORY_BUMPS,
   REPOSITORY_DEPENDENTS,
   REPOSITORY_DOWNSTREAM,
+  USERFLOW_TRACES,
 } from './maintenance.consumes';
 
 /**
@@ -35,7 +37,7 @@ import {
  * published artifacts, qits-2478; its Depends on and Dependents, qits-2489, once qits-2334's
  * repository page; a bump, qits-2332; a release's adoption, qits-2333) and for the Mirror
  * section's package releases (qits-2488), and for the npm and maven package pages' SBOM status per
- * version and its re-read (qits-2490); `maintenance.operations.pact.spec.ts` binds each with
+ * version and its re-read (qits-2490), and for a component's userflow traces (qits-3318); `maintenance.operations.pact.spec.ts` binds each with
  * the same provider, operationId and `consumes`. The Maintenance section's listings that first
  * read them (qits-2317, qits-2330) are gone (qits-2489).
  */
@@ -201,4 +203,23 @@ export const MAINTENANCE_INGEST_SBOM = qitsOperation({
   method: 'POST',
   call: ingestArtifactSbom,
   consumes: INGEST_SBOM,
+});
+
+/**
+ * What each UI interaction of one consumer sets off (`listUserflowTraces`,
+ * `/maintenance/api/userflows/traces?consumer=`), the Traces page's one read (qits-3318): per
+ * interaction its calls, the events each publishes, the calls reacting to them and the calls each
+ * makes in turn, joined from the deployed pacts and the providers' golden masters. The page asks
+ * for every interaction of the consumer and opens one itself (`?interaction=`), so the door's own
+ * `interaction` filter is not sent. An unknown consumer answers no traces; a jar or index the
+ * service cannot read says so where the trace stops (`unresolved`), never as a failure. Staff
+ * roles and `qits:agent` may read it; anyone else gets a 403, and a 503 when qits-deployments
+ * cannot answer.
+ */
+export const MAINTENANCE_USERFLOW_TRACES = qitsOperation({
+  provider: 'qits-maintenance-service',
+  operationId: 'listUserflowTraces',
+  method: 'GET',
+  call: listUserflowTraces,
+  consumes: USERFLOW_TRACES,
 });

@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { GetAdoptionByReleaseData, GetAdoptionByReleaseErrors, GetAdoptionByReleaseResponses, GetBumpData, GetBumpErrors, GetBumpResponses, GetBumpStandingData, GetBumpStandingErrors, GetBumpStandingResponses, GetReleaseRequestMemoryData, GetReleaseRequestMemoryErrors, GetReleaseRequestMemoryResponses, GetRepositoryData, GetRepositoryDownstreamData, GetRepositoryDownstreamErrors, GetRepositoryDownstreamResponses, GetRepositoryErrors, GetRepositoryResponses, GetSbomCheckReportData, GetSbomCheckReportErrors, GetSbomCheckReportResponses, GetScanData, GetScanErrors, GetScanResponses, IngestArtifactSbomData, IngestArtifactSbomErrors, IngestArtifactSbomResponses, ListArtifactsData, ListArtifactsErrors, ListArtifactsResponses, ListArtifactVersionsData, ListArtifactVersionsErrors, ListArtifactVersionsResponses, ListAutomationKindsData, ListAutomationKindsErrors, ListAutomationKindsResponses, ListBumpsData, ListBumpsErrors, ListBumpsResponses, ListDependenciesData, ListDependenciesErrors, ListDependenciesResponses, ListDependencyDependentsData, ListDependencyDependentsErrors, ListDependencyDependentsResponses, ListDependencyPinsData, ListDependencyPinsErrors, ListDependencyPinsResponses, ListDeployedPactsData, ListDeployedPactsErrors, ListDeployedPactsResponses, ListImagePinsData, ListImagePinsErrors, ListImagePinsResponses, ListPendingBumpsData, ListPendingBumpsErrors, ListPendingBumpsResponses, ListReleaseRequestAutomationsData, ListReleaseRequestAutomationsErrors, ListReleaseRequestAutomationsResponses, ListRepositoriesData, ListRepositoriesErrors, ListRepositoriesResponses, ListRepositoryDependentsData, ListRepositoryDependentsErrors, ListRepositoryDependentsResponses, RequestScanData, RequestScanErrors, RequestScanResponses, RunReleaseRequestAutomationData, RunReleaseRequestAutomationErrors, RunReleaseRequestAutomationResponses, RunSbomCheckData, RunSbomCheckErrors, RunSbomCheckResponses, TriggerReleaseRequestAutomationsData, TriggerReleaseRequestAutomationsErrors, TriggerReleaseRequestAutomationsResponses } from './types.gen';
+import type { GetAdoptionByReleaseData, GetAdoptionByReleaseErrors, GetAdoptionByReleaseResponses, GetBumpData, GetBumpErrors, GetBumpResponses, GetBumpStandingData, GetBumpStandingErrors, GetBumpStandingResponses, GetReleaseRequestMemoryData, GetReleaseRequestMemoryErrors, GetReleaseRequestMemoryResponses, GetRepositoryData, GetRepositoryDownstreamData, GetRepositoryDownstreamErrors, GetRepositoryDownstreamResponses, GetRepositoryErrors, GetRepositoryResponses, GetSbomCheckReportData, GetSbomCheckReportErrors, GetSbomCheckReportResponses, GetScanData, GetScanErrors, GetScanResponses, IngestArtifactSbomData, IngestArtifactSbomErrors, IngestArtifactSbomResponses, ListArtifactsData, ListArtifactsErrors, ListArtifactsResponses, ListArtifactVersionsData, ListArtifactVersionsErrors, ListArtifactVersionsResponses, ListAutomationKindsData, ListAutomationKindsErrors, ListAutomationKindsResponses, ListBumpsData, ListBumpsErrors, ListBumpsResponses, ListDependenciesData, ListDependenciesErrors, ListDependenciesResponses, ListDependencyChangesData, ListDependencyChangesErrors, ListDependencyChangesResponses, ListDependencyDependentsData, ListDependencyDependentsErrors, ListDependencyDependentsResponses, ListDependencyPinsData, ListDependencyPinsErrors, ListDependencyPinsResponses, ListDeployedPactInteractionsData, ListDeployedPactInteractionsErrors, ListDeployedPactInteractionsResponses, ListDeployedPactsData, ListDeployedPactsErrors, ListDeployedPactsResponses, ListImagePinsData, ListImagePinsErrors, ListImagePinsResponses, ListPendingBumpsData, ListPendingBumpsErrors, ListPendingBumpsResponses, ListReleaseRequestAutomationsData, ListReleaseRequestAutomationsErrors, ListReleaseRequestAutomationsResponses, ListRepositoriesData, ListRepositoriesErrors, ListRepositoriesResponses, ListRepositoryDependentsData, ListRepositoryDependentsErrors, ListRepositoryDependentsResponses, ListUserflowTracesData, ListUserflowTracesErrors, ListUserflowTracesResponses, RequestScanData, RequestScanErrors, RequestScanResponses, RunReleaseRequestAutomationData, RunReleaseRequestAutomationErrors, RunReleaseRequestAutomationResponses, RunSbomCheckData, RunSbomCheckErrors, RunSbomCheckResponses, TriggerReleaseRequestAutomationsData, TriggerReleaseRequestAutomationsErrors, TriggerReleaseRequestAutomationsResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -122,11 +122,29 @@ export const listDependencyDependents = <ThrowOnError extends boolean = false>(o
 });
 
 /**
+ * What each bump commit moved, with the releases, requests and tickets it pulled in
+ */
+export const listDependencyChanges = <ThrowOnError extends boolean = false>(options?: Options<ListDependencyChangesData, ThrowOnError>): RequestResult<ListDependencyChangesResponses, ListDependencyChangesErrors, ThrowOnError> => (options?.client ?? client).get<ListDependencyChangesResponses, ListDependencyChangesErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/maintenance/api/dependency-changes',
+    ...options
+});
+
+/**
  * The consumer pact versions a provider's deployed consumers were built against
  */
 export const listDeployedPacts = <ThrowOnError extends boolean = false>(options?: Options<ListDeployedPactsData, ThrowOnError>): RequestResult<ListDeployedPactsResponses, ListDeployedPactsErrors, ThrowOnError> => (options?.client ?? client).get<ListDeployedPactsResponses, ListDeployedPactsErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/maintenance/api/deployed-pacts',
+    ...options
+});
+
+/**
+ * The interactions each deployed consumer's pact holds against a provider, consumers that no longer declare the pact left out
+ */
+export const listDeployedPactInteractions = <ThrowOnError extends boolean = false>(options?: Options<ListDeployedPactInteractionsData, ThrowOnError>): RequestResult<ListDeployedPactInteractionsResponses, ListDeployedPactInteractionsErrors, ThrowOnError> => (options?.client ?? client).get<ListDeployedPactInteractionsResponses, ListDeployedPactInteractionsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/maintenance/api/deployed-pacts/interactions',
     ...options
 });
 
@@ -265,5 +283,14 @@ export const requestScan = <ThrowOnError extends boolean = false>(options: Optio
 export const getScan = <ThrowOnError extends boolean = false>(options: Options<GetScanData, ThrowOnError>): RequestResult<GetScanResponses, GetScanErrors, ThrowOnError> => (options.client ?? client).get<GetScanResponses, GetScanErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/maintenance/api/scans/{id}',
+    ...options
+});
+
+/**
+ * Where a consumer's UI interactions reach: the calls, the events they publish, who reacts and what the providers call in turn
+ */
+export const listUserflowTraces = <ThrowOnError extends boolean = false>(options?: Options<ListUserflowTracesData, ThrowOnError>): RequestResult<ListUserflowTracesResponses, ListUserflowTracesErrors, ThrowOnError> => (options?.client ?? client).get<ListUserflowTracesResponses, ListUserflowTracesErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/maintenance/api/userflows/traces',
     ...options
 });

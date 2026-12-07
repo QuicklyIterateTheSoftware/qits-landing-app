@@ -397,6 +397,18 @@ describe('UiBuilderPage (screenshots)', () => {
     await expect.element(sidebar().getByRole('list', { name: 'Repository' })).toBeVisible();
   });
 
+  it('open-userflow-traces traces: the header opens the repository’s userflow traces (qits-3318)', async () => {
+    const { opened, sites } = await render('qits-landing-app');
+    await answerBundle(opened, sites);
+    await page.elementLocator(opened.page).getByRole('link', { name: 'Userflow traces →' }).click();
+    await commands.parkPointer();
+    await leftFor(opened);
+    expect(fired()).toEqual(['open-userflow-traces:traces']);
+    expect(TestBed.inject(Router).url).toBe(
+      `/projects/${opened.project.slug}/components/qits-landing-app/userflows/traces`,
+    );
+  });
+
   it('selects the route a link in the frozen page leads to', async () => {
     const { opened, sites } = await render('qits-landing-app');
     await answerBundle(opened, sites);

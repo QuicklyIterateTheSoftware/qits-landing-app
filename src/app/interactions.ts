@@ -1809,6 +1809,25 @@ export const INTERACTIONS = {
   'open-call-contract':
     'A call’s popover in the UI builder opens its provider state, an entity or the contracts',
   /**
+   * `userflow-traces.page.ts` via `MAINTENANCE_USERFLOW_TRACES` (qits-3318, qits-maintenance's
+   * `listUserflowTraces`): the Traces page lists a component's UI interactions, each with the
+   * calls, events, reactions and nested calls it sets off.
+   */
+  'show-userflow-traces': 'The Traces page shows what each UI interaction of a component sets off',
+  /**
+   * `repository-docs.page.ts` (its Userflows section) and `ui-builder.page.ts`: open the
+   * component's userflow traces (`traces`, qits-3318). Navigates only, and names no pact.
+   */
+  'open-userflow-traces':
+    'The Docs page’s Userflows section or the UI builder opens the Traces page',
+  /**
+   * `userflow-call.ts`: a call on the Traces page opens the provider's contract state page
+   * (`state`); an event opens the project's Events page filtered by its name (`events`,
+   * qits-3318). Navigates only, and names no pact.
+   */
+  'open-userflow-trace-link':
+    'A call on the Traces page opens its provider state, an event the project’s events of its name',
+  /**
    * `root.page.ts`: the root leaves for the project picker at once, replacing itself in the
    * history (`projects`). No element triggers it. Navigates only, and names no pact (epic
    * qits-2000).
