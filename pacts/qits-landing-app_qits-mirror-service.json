@@ -98,6 +98,41 @@
                 "name": "central",
                 "type": "maven-proxy",
                 "upstream": "https://repo1.maven.org/maven2"
+              },
+              {
+                "createdAt": "2026-01-01T00:00:00Z",
+                "evictionWindow": "P90D",
+                "name": "central",
+                "type": "maven-proxy",
+                "upstream": "https://repo1.maven.org/maven2"
+              },
+              {
+                "createdAt": "2026-01-01T00:00:00Z",
+                "evictionWindow": "P90D",
+                "name": "central",
+                "type": "maven-proxy",
+                "upstream": "https://repo1.maven.org/maven2"
+              },
+              {
+                "createdAt": "2026-01-01T00:00:00Z",
+                "evictionWindow": "P90D",
+                "name": "central",
+                "type": "maven-proxy",
+                "upstream": "https://repo1.maven.org/maven2"
+              },
+              {
+                "createdAt": "2026-01-01T00:00:00Z",
+                "evictionWindow": "P90D",
+                "name": "central",
+                "type": "maven-proxy",
+                "upstream": "https://repo1.maven.org/maven2"
+              },
+              {
+                "createdAt": "2026-01-01T00:00:00Z",
+                "evictionWindow": "P90D",
+                "name": "central",
+                "type": "maven-proxy",
+                "upstream": "https://repo1.maven.org/maven2"
               }
             ]
           },
@@ -126,12 +161,47 @@
                 {
                   "match": "regex",
                   "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                },
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                },
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                },
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                },
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                },
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
                 }
               ]
             },
             "$.repositories[*].evictionWindow": {
               "combine": "AND",
               "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
                 {
                   "match": "type"
                 }
@@ -142,6 +212,21 @@
               "matchers": [
                 {
                   "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
                 }
               ]
             },
@@ -150,12 +235,42 @@
               "matchers": [
                 {
                   "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
                 }
               ]
             },
             "$.repositories[*].upstream": {
               "combine": "AND",
               "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
                 {
                   "match": "type"
                 }
