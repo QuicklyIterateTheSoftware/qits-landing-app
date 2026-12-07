@@ -11,9 +11,10 @@
  * - After each spec file, the routes the guard saw its recorded answers shown on go to the route
  *   ledger, `src/testing/browser/routes.json`, which the pact specs read (`qits-trigger.route`).
  *   The Node side rewrites a spec's section at the end of the run, and only when every test in the
- *   file ran and passed (ticket qits-1966). The files share one page, so the guard clears its
- *   routes as each file starts and sends only the ones this file noted; a file that never sends
- *   keeps its section (ticket qits-2056).
+ *   file ran and passed (ticket qits-1966). The files share a page (two pages run side by side,
+ *   `maxWorkers` in vitest-browser.config.ts, qits-3360), so the guard clears its routes as each
+ *   file starts and sends only the ones this file noted; a file that never sends keeps its section
+ *   (ticket qits-2056).
  * - Every passing screenshot is also frozen as HTML (`freezeScreenshots`, ticket qits-1947): the
  *   element with its CSS, the route it was on and the recorded answers its test showed, written to
  *   `src/testing/browser/freezes/` with the app's route tree in its `manifest.json`. Every shot is
@@ -135,9 +136,9 @@ beforeEach(() => {
   });
 });
 
-// Every spec file runs in one shared page, and TestBed's root element sits directly in <body>: a
-// spec that styles `fixture.nativeElement.parentElement` (the menus make <body> a 25rem flex row)
-// styles <body> for every file after it. Which files come after it changes from run to run, so a
+// Spec files share a page (one of two, qits-3360), and TestBed's root element sits directly in
+// <body>: a spec that styles `fixture.nativeElement.parentElement` (the menus make <body> a 25rem
+// flex row) styles <body> for every file after it. Which files come after it changes from run to run, so a
 // leaked style turns into screenshots of a different size. Clear it after every test.
 afterEach(() => {
   document.body.removeAttribute('style');

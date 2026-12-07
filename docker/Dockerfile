@@ -16,6 +16,13 @@
 #   ARG QITS_DOMAIN             the platform's public domain (qits-731). The two npm roots — the
 #                               hosted registry serving the @qits scope and the npmjs cache — are
 #                               both code under it, derived in the RUN below.
+#   ARG QITS_NPM_REGISTRY_URL   the step's npm READ urls (qits-3004): the platform's two roots, or
+#   ARG QITS_NPM_PROXY_URL      the node's mirror when the runner routed the lease there. Empty on a
+#                               workstation, where the QITS_DOMAIN derivations stand in.
+#   ARG QITS_NPM_REPLACE_REGISTRY_HOST
+#                               `always` on a routed lease, `npmjs` otherwise (qits-3322): written
+#                               as npm's `replace-registry-host` so the lockfile's tarballs are read
+#                               through the node's mirror too. Empty writes nothing: npm's default.
 #   --secret id=qits-npm-token  a CREDENTIAL. A build arg is written into the image history and this
 #                               image is pullable, so a token passed that way would ship with it.
 #
@@ -64,13 +71,27 @@ COPY . .
 # npm-library.yml's header carries it). `#*:` strips the scheme whether it is http or https.
 #
 # THE MIRROR GETS THE TOKEN TOO: it no longer answers anonymous reads (2026-09-29).
+#
+# THE READS GO WHERE THE STEP'S OWN DO (qits-3322). The release step hands in its npm read urls,
+# which on a node with the artifacts mirror on name that node's mirror, and its decision for
+# `replace-registry-host`: `npm ci` fetches every tarball from the lockfile's `resolved` url, which
+# names the platform hosts, so routing the registries alone would still download each one from the
+# platform; `always` swaps each onto the default registry's host (the @qits scope's too) and the node
+# mirror answers by the lockfile's own path. The lockfile is not rewritten. The `_authToken` lines
+# stay keyed on the platform urls: the node mirror is plain http, needs no token (it reads upstream
+# with its own), and so is sent none. With no args — a workstation build — nothing changes.
+ARG QITS_NPM_REGISTRY_URL
+ARG QITS_NPM_PROXY_URL
+ARG QITS_NPM_REPLACE_REGISTRY_HOST
 RUN --mount=type=secret,id=qits-npm-token \
     hosted_url="https://registry.qits.$QITS_DOMAIN/artifacts/npm/npm/"; \
     proxy_url="https://mirror.qits.$QITS_DOMAIN/npm/npmjs/"; \
     token=$(cat /run/secrets/qits-npm-token 2>/dev/null || true); \
     ( umask 077; \
       printf 'registry=%s\n@qits:registry=%s\n' \
-        "$proxy_url" "$hosted_url" > ~/.npmrc; \
+        "${QITS_NPM_PROXY_URL:-$proxy_url}" "${QITS_NPM_REGISTRY_URL:-$hosted_url}" > ~/.npmrc; \
+      [ -n "$QITS_NPM_REPLACE_REGISTRY_HOST" ] && printf 'replace-registry-host=%s\n' \
+        "$QITS_NPM_REPLACE_REGISTRY_HOST" >> ~/.npmrc; \
       [ -n "$token" ] && printf '%s:_authToken=%s\n%s:_authToken=%s\n' \
         "${hosted_url#*:}" "$token" \
         "${proxy_url#*:}" "$token" >> ~/.npmrc; ) ; \

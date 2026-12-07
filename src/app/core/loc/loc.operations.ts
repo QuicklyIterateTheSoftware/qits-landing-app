@@ -10,7 +10,7 @@ import { LIST_LOC } from './loc.consumes';
 
 /** Every repository's lines of code (`listLoc` without a filter): one read for every card. */
 export const LOC_LIST = qitsOperation({
-  provider: 'qits-githost-service',
+  provider: 'qits-githost-goservice',
   operationId: 'listLoc',
   method: 'GET',
   call: listLoc,

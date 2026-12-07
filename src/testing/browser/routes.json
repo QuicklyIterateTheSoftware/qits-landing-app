@@ -713,25 +713,25 @@
   ],
   "src/app/routes/projects/[slug]/components/[repo]/code/repository-code.page.browser.spec.ts": [
     {
-      "provider": "qits-githost-service",
+      "provider": "qits-githost-goservice",
       "state": "a repository with a side branch",
       "operationId": "getRepository",
       "route": "projects/:slug/components/:repo/code"
     },
     {
-      "provider": "qits-githost-service",
+      "provider": "qits-githost-goservice",
       "state": "a repository with files on main",
       "operationId": "getRepositoryFile",
       "route": "projects/:slug/components/:repo/code"
     },
     {
-      "provider": "qits-githost-service",
+      "provider": "qits-githost-goservice",
       "state": "a repository with files on main",
       "operationId": "getRepositoryTree",
       "route": "projects/:slug/components/:repo/code"
     },
     {
-      "provider": "qits-githost-service",
+      "provider": "qits-githost-goservice",
       "state": "a repository with the release tag",
       "operationId": "listTags",
       "route": "projects/:slug/components/:repo/code"
@@ -813,7 +813,7 @@
   ],
   "src/app/routes/projects/[slug]/components/[repo]/commits/repository-commits.page.browser.spec.ts": [
     {
-      "provider": "qits-githost-service",
+      "provider": "qits-githost-goservice",
       "state": "a repository with a side branch",
       "operationId": "getRepository",
       "route": "projects/:slug/components/:repo/commits"
@@ -3239,7 +3239,7 @@
   ],
   "src/app/routes/projects/[slug]/setup/orphaned-repositories/orphaned-repositories.page.browser.spec.ts": [
     {
-      "provider": "qits-githost-service",
+      "provider": "qits-githost-goservice",
       "state": "two repositories",
       "operationId": "listRepositories",
       "route": "projects/:slug/setup/orphaned-repositories"

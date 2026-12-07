@@ -40,7 +40,7 @@ const pactWith = (repository: string) => `pacts/qits-landing-app_${repository}.j
  */
 const READERS = {
   'qits-projects': pactedGoldenMasters(projectsGoldenMasters, pactWith('qits-projects-service')),
-  'qits-githost': pactedGoldenMasters(githostGoldenMasters, pactWith('qits-githost-service')),
+  'qits-githost': pactedGoldenMasters(githostGoldenMasters, pactWith('qits-githost-goservice')),
   'qits-events': pactedGoldenMasters(eventsGoldenMasters, pactWith('qits-events-service')),
   'qits-maintenance': pactedGoldenMasters(
     maintenanceGoldenMasters,
@@ -310,13 +310,19 @@ const chromiumFlags: Plugin = {
 export default defineConfig({
   // screenshotReferences: records the reference screenshots each spec asks for, so
   // `qits-angular screenshots --check` (after the run, in `test:browser`) finds the ones no test uses.
-  // `freezes`: writes every passing screenshot as HTML to src/testing/browser/freezes/ (qits-1947),
+  // `freezes`: writes every passing screenshot as HTML to src/testing/browser/freezes/ (qits-1947; gitignored, committed as references under .baselines/, qits-3013),
   // naming the route only for the page specs (`*.page.browser.spec.ts`), as the route ledger does.
   // ledger.plugin: writes the route ledger at the end of the run (see `goldenMasterRoutes` above).
   plugins: [chromiumFlags, screenshotReferences({ freezes: true }), ledger.plugin],
   test: {
     // Vitest 5 moved the default to .vitest/attachments; keep the ignored path the docs name.
     attachmentsDir: '.vitest-attachments',
+    // Two browser pages run spec files side by side (qits-3360). Vitest's default is the CPU count
+    // minus one, which is 1 in a 2-CPU CI slot: every file ran after the other while the container
+    // used a third of its CPU, waiting on frames. With two pages the run uses about 1.2 CPUs and
+    // peaks at 4.8 GB of the slot's 6 GB; the references come out byte-identical. Each page is one
+    // file at a time (`isolate: false` shares it between files), as before.
+    maxWorkers: 2,
     browser: {
       commands: {
         goldenMaster,
@@ -329,7 +335,7 @@ export default defineConfig({
       },
       // Vitest 5 made text locators exact by default. The specs locate by substring, as in vitest 4.
       locators: { exact: false },
-      // No screenshot of every failed test: __screenshots__/ holds only the committed references. A
+      // No screenshot of every failed test: __screenshots__/ holds only the reference screenshots (gitignored, pulled from the blob store, qits-3013). A
       // reference that does not match writes its actual and diff images to .vitest-attachments/.
       screenshotFailures: false,
       expect: {

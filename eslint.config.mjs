@@ -3,7 +3,7 @@ import tseslint from 'typescript-eslint';
 import qits from '@qits/angular/eslint';
 
 export default tseslint.config(
-  { ignores: ['dist/', '.angular/', 'src/app/api/'] },
+  { ignores: ['dist/', '.angular/', 'src/app/api/', '.baselines/'] },
   { files: ['**/*.ts'], languageOptions: { parser: tseslint.parser } },
   ...qits.configs.recommended,
   {

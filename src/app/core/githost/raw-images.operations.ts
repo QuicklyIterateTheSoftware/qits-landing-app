@@ -10,7 +10,7 @@ import { GET_RAW } from './raw-images.consumes';
  * (`rawImageParams`). `raw-images.operations.pact.spec.ts` binds it.
  */
 export const RAW_FILE = qitsOperation({
-  provider: 'qits-githost-service',
+  provider: 'qits-githost-goservice',
   operationId: 'getRaw',
   method: 'GET',
   call: getRaw,

@@ -249,10 +249,18 @@ describe('SystemTerminalPage (screenshots)', () => {
 
   it('shows a socket that cannot attach as closed, and attaches again on the button', async () => {
     const { opened, view } = await render();
-    // Every attempt closes before it opens; the waits are the socket's own.
-    for (let attempt = 0; attempt < 6; attempt++) {
-      await expect.poll(() => sockets.length, { timeout: 15_000 }).toBe(attempt + 1);
-      sockets[attempt].serverClose(1006);
+    // Every attempt closes before it opens. The socket's own waits between them (0.5 to 4 s, 11.5 s
+    // in all) run on a fake clock, which the test moves past each one (qits-3360); the clock stays
+    // at NOW, so the screen shows the same times as before.
+    vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'], now: NOW });
+    try {
+      for (let attempt = 0; attempt < 6; attempt++) {
+        await expect.poll(() => sockets.length).toBe(attempt + 1);
+        sockets[attempt].serverClose(1006);
+        vi.runOnlyPendingTimers();
+      }
+    } finally {
+      vi.useFakeTimers({ toFake: ['Date'], now: NOW });
     }
     await opened.settled();
     await expect.element(linkLine(opened)).toMatchTextContent('Closed: could not attach.');
@@ -264,7 +272,7 @@ describe('SystemTerminalPage (screenshots)', () => {
     await again.click();
     await expect.poll(() => sockets.length).toBe(7);
     expect(sockets[6].url).toBe(SOCKET);
-  }, 30_000);
+  });
 
   it('terminate-system-terminal containers: Terminate ends it and goes back to the containers', async () => {
     const { opened, view } = await render();
