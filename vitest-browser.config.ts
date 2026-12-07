@@ -317,6 +317,12 @@ export default defineConfig({
   test: {
     // Vitest 5 moved the default to .vitest/attachments; keep the ignored path the docs name.
     attachmentsDir: '.vitest-attachments',
+    // Two browser pages run spec files side by side (qits-3360). Vitest's default is the CPU count
+    // minus one, which is 1 in a 2-CPU CI slot: every file ran after the other while the container
+    // used a third of its CPU, waiting on frames. With two pages the run uses about 1.2 CPUs and
+    // peaks at 4.8 GB of the slot's 6 GB; the references come out byte-identical. Each page is one
+    // file at a time (`isolate: false` shares it between files), as before.
+    maxWorkers: 2,
     browser: {
       commands: {
         goldenMaster,

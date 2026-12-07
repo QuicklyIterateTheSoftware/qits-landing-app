@@ -154,10 +154,18 @@ describe('AgentTerminalPage (screenshots)', () => {
 
   it('shows a socket that cannot attach as closed, with a way to try again', async () => {
     const { opened, element } = await render();
-    // Every attempt closes before it opens; the waits are the socket's own.
-    for (let attempt = 0; attempt < 6; attempt++) {
-      await expect.poll(() => sockets.length, { timeout: 15_000 }).toBe(attempt + 1);
-      sockets[attempt].serverClose(1006);
+    // Every attempt closes before it opens. The socket's own waits between them (0.5 to 4 s, 11.5 s
+    // in all) run on a fake clock, which the test moves past each one (qits-3360); the clock stays
+    // at NOW, so the screen shows the same times as before.
+    vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'], now: NOW });
+    try {
+      for (let attempt = 0; attempt < 6; attempt++) {
+        await expect.poll(() => sockets.length).toBe(attempt + 1);
+        sockets[attempt].serverClose(1006);
+        vi.runOnlyPendingTimers();
+      }
+    } finally {
+      vi.useFakeTimers({ toFake: ['Date'], now: NOW });
     }
     await opened.settled();
     const view = page.elementLocator(element);
@@ -166,7 +174,7 @@ describe('AgentTerminalPage (screenshots)', () => {
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('lost', { kind: 'ERROR' });
-  }, 30_000);
+  });
 
   /** The line under the screen that links the workspace's page. */
   const workspaceLine = (element: HTMLElement) =>
