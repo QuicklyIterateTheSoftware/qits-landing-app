@@ -391,40 +391,34 @@ describe('qits-landing-app → qits-system-service pact: the targets', () => {
     [WITHOUT_ARTIFACTS_MIRROR, true],
     [KEEPING_ARTIFACTS_MIRROR, false],
   ] as const) {
-    it(
-      `edit-target: Save turns the artifacts mirror ${on ? 'on' : 'off'} (qits-3004)`,
-      () =>
-        given(state, 'patchTarget', 'edit-target', STATUS_ONLY).executeTest(async (server) => {
-          const id = param(state, 'patchTarget', 'targetId');
-          const body = sent<Parameters<typeof TARGET_PATCH.fetch>[0]['body']>(state, 'patchTarget');
-          expect(body).toEqual({ artifactsMirror: on });
+    it(`edit-target: Save turns the artifacts mirror ${on ? 'on' : 'off'} (qits-3004)`, () =>
+      given(state, 'patchTarget', 'edit-target', STATUS_ONLY).executeTest(async (server) => {
+        const id = param(state, 'patchTarget', 'targetId');
+        const body = sent<Parameters<typeof TARGET_PATCH.fetch>[0]['body']>(state, 'patchTarget');
+        expect(body).toEqual({ artifactsMirror: on });
+        const { response, error } = await at(server.url, () =>
+          TARGET_PATCH.fetch({ path: { id }, body }),
+        );
+        expect(error).toBeUndefined();
+        expect(response?.status).toBe(200);
+      }));
+
+    it(`reset-target-artifacts: Reset artifacts cache resets it, the mirror ${on ? 'off' : 'on'} (qits-3004)`, () =>
+      given(state, 'resetTargetNodeMirror', 'reset-target-artifacts', STATUS_ONLY).executeTest(
+        async (server) => {
+          const id = param(state, 'resetTargetNodeMirror', 'targetId');
+          const body = sent<Parameters<typeof TARGET_MIRROR_RESET.fetch>[0]['body']>(
+            state,
+            'resetTargetNodeMirror',
+          );
+          expect(body).toEqual({ mirror: 'artifacts' });
           const { response, error } = await at(server.url, () =>
-            TARGET_PATCH.fetch({ path: { id }, body }),
+            TARGET_MIRROR_RESET.fetch({ path: { id }, body }),
           );
           expect(error).toBeUndefined();
-          expect(response?.status).toBe(200);
-        }),
-    );
-
-    it(
-      `reset-target-artifacts: Reset artifacts cache resets it, the mirror ${on ? 'off' : 'on'} (qits-3004)`,
-      () =>
-        given(state, 'resetTargetNodeMirror', 'reset-target-artifacts', STATUS_ONLY).executeTest(
-          async (server) => {
-            const id = param(state, 'resetTargetNodeMirror', 'targetId');
-            const body = sent<Parameters<typeof TARGET_MIRROR_RESET.fetch>[0]['body']>(
-              state,
-              'resetTargetNodeMirror',
-            );
-            expect(body).toEqual({ mirror: 'artifacts' });
-            const { response, error } = await at(server.url, () =>
-              TARGET_MIRROR_RESET.fetch({ path: { id }, body }),
-            );
-            expect(error).toBeUndefined();
-            expect(response?.status).toBe(202);
-          },
-        ),
-    );
+          expect(response?.status).toBe(202);
+        },
+      ));
   }
 
   /*
@@ -435,40 +429,34 @@ describe('qits-landing-app → qits-system-service pact: the targets', () => {
     [WITHOUT_IMAGE_MIRROR, true],
     [KEEPING_IMAGE_MIRROR, false],
   ] as const) {
-    it(
-      `edit-target: Save turns the image mirror ${on ? 'on' : 'off'} (qits-3005)`,
-      () =>
-        given(state, 'patchTarget', 'edit-target', STATUS_ONLY).executeTest(async (server) => {
-          const id = param(state, 'patchTarget', 'targetId');
-          const body = sent<Parameters<typeof TARGET_PATCH.fetch>[0]['body']>(state, 'patchTarget');
-          expect(body).toEqual({ imageMirror: on });
+    it(`edit-target: Save turns the image mirror ${on ? 'on' : 'off'} (qits-3005)`, () =>
+      given(state, 'patchTarget', 'edit-target', STATUS_ONLY).executeTest(async (server) => {
+        const id = param(state, 'patchTarget', 'targetId');
+        const body = sent<Parameters<typeof TARGET_PATCH.fetch>[0]['body']>(state, 'patchTarget');
+        expect(body).toEqual({ imageMirror: on });
+        const { response, error } = await at(server.url, () =>
+          TARGET_PATCH.fetch({ path: { id }, body }),
+        );
+        expect(error).toBeUndefined();
+        expect(response?.status).toBe(200);
+      }));
+
+    it(`reset-target-images: Reset image cache resets it, the mirror ${on ? 'off' : 'on'} (qits-3005)`, () =>
+      given(state, 'resetTargetNodeMirror', 'reset-target-images', STATUS_ONLY).executeTest(
+        async (server) => {
+          const id = param(state, 'resetTargetNodeMirror', 'targetId');
+          const body = sent<Parameters<typeof TARGET_MIRROR_RESET.fetch>[0]['body']>(
+            state,
+            'resetTargetNodeMirror',
+          );
+          expect(body).toEqual({ mirror: 'images' });
           const { response, error } = await at(server.url, () =>
-            TARGET_PATCH.fetch({ path: { id }, body }),
+            TARGET_MIRROR_RESET.fetch({ path: { id }, body }),
           );
           expect(error).toBeUndefined();
-          expect(response?.status).toBe(200);
-        }),
-    );
-
-    it(
-      `reset-target-images: Reset image cache resets it, the mirror ${on ? 'off' : 'on'} (qits-3005)`,
-      () =>
-        given(state, 'resetTargetNodeMirror', 'reset-target-images', STATUS_ONLY).executeTest(
-          async (server) => {
-            const id = param(state, 'resetTargetNodeMirror', 'targetId');
-            const body = sent<Parameters<typeof TARGET_MIRROR_RESET.fetch>[0]['body']>(
-              state,
-              'resetTargetNodeMirror',
-            );
-            expect(body).toEqual({ mirror: 'images' });
-            const { response, error } = await at(server.url, () =>
-              TARGET_MIRROR_RESET.fetch({ path: { id }, body }),
-            );
-            expect(error).toBeUndefined();
-            expect(response?.status).toBe(202);
-          },
-        ),
-    );
+          expect(response?.status).toBe(202);
+        },
+      ));
   }
 
   it.skipIf(!isRecorded(SIZED_BY_MEMORY, 'patchTarget', masters))(
