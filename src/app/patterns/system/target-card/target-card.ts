@@ -33,6 +33,7 @@ import {
   targetRefusalOf,
 } from '$core/system/target-refusals';
 import {
+  artifactsMirrorLine,
   ceilingValid,
   draftOf,
   gitMirrorLine,
@@ -103,6 +104,12 @@ import { Spinner } from '$ui/components/spinner/spinner';
  *   `reset-target-mirror`, qits-3248), offered whether the mirror is on or off: asked on the first
  *   press, saying the next clone starts from scratch, sent on the second (`{"mirror":"git"}`, as
  *   `qits targets reset-mirror` does), never queued offline.
+ * - Artifacts mirror (qits-3004): whether the node mirror caches maven and npm reads for the
+ *   builds, workspaces and CI there, on or off, from a service that sends `artifactsMirror`, and
+ *   **Reset artifacts cache…** (`ask-reset-target-artifacts`, `reset-target-artifacts`) beside the
+ *   git cache's, offered whether it is on or off: asked on the first press, saying the node's
+ *   artifacts cache is deleted and the next builds there fetch everything again, sent on the
+ *   second (`{"mirror":"artifacts"}`), never queued offline.
  * - Leases: a disclosure reading this target's leases (`TARGET_LEASES`, `listLeases?targetId=`) on
  *   opening, again after a `TargetLeaseChanged` naming it.
  * - **Edit** (`edit-target`): the description, reservations, slots ceiling (qits-2940, the
@@ -110,7 +117,9 @@ import { Spinner } from '$ui/components/spinner/spinner';
  *   --target <t> --slots <n>|none` does), node memory reserve (qits-2939, a docker size; empty,
  *   or **Use global default**, follows the global one) and the git mirror (qits-3019, a checkbox;
  *   `gitMirror: true|false`, as `qits targets update --git-mirror on|off` does; turning it off
- *   keeps the node's cache), Save sends only what changed. A
+ *   keeps the node's cache) and the artifacts mirror (qits-3004, a checkbox beside it;
+ *   `artifactsMirror: true|false`; only reads go through it, publishing goes straight to
+ *   qits-artifacts; turning it off keeps the cache), Save sends only what changed. A
  *   `SLOTS_EXCEED_MEMORY` refusal (qits-2581) is said under "Reserved slots"; a slots setting
  *   qits-system will not take, or `RESERVATIONS_EXCEED_TOTAL` after the ceiling moved, under the
  *   ceiling; a reserve that is no docker size, or one qits-system cannot read (a 400 with no code),
@@ -342,25 +351,50 @@ import { Spinner } from '$ui/components/spinner/spinner';
           {{ line }}
         </p>
       }
-      @if (confirmingReset()) {
-        <div
-          class="flex flex-col gap-2 rounded-md border border-line bg-surface-muted p-3"
-          role="group"
-          [attr.aria-label]="'Reset the git mirror cache of ' + row.name"
-        >
-          <p class="m-0 text-sm text-fg">
-            The node drops its git mirror cache, so the next clone on this target starts from
-            scratch.
-          </p>
-          <div class="flex flex-wrap gap-2">
-            <ui-action-button [action]="resetAction()" />
-            <ui-action-button [action]="keepCache()" />
+      @if (artifactsMirror(); as line) {
+        <p class="m-0 text-sm text-fg-soft" [fieldOf]="row" [qitsField]="marks.artifactsMirror">
+          {{ line }}
+        </p>
+      }
+      @switch (confirmingReset()) {
+        @case ('git') {
+          <div
+            class="flex flex-col gap-2 rounded-md border border-line bg-surface-muted p-3"
+            role="group"
+            [attr.aria-label]="'Reset the git mirror cache of ' + row.name"
+          >
+            <p class="m-0 text-sm text-fg">
+              The node drops its git mirror cache, so the next clone on this target starts from
+              scratch.
+            </p>
+            <div class="flex flex-wrap gap-2">
+              <ui-action-button [action]="resetAction()" />
+              <ui-action-button [action]="keepCache()" />
+            </div>
           </div>
-        </div>
-      } @else {
-        <div class="flex flex-wrap gap-2">
-          <ui-action-button [action]="askReset()" />
-        </div>
+        }
+        @case ('artifacts') {
+          <div
+            class="flex flex-col gap-2 rounded-md border border-line bg-surface-muted p-3"
+            role="group"
+            [attr.aria-label]="'Reset the artifacts cache of ' + row.name"
+          >
+            <p class="m-0 text-sm text-fg">
+              The node’s artifacts cache is deleted, so the next builds on this target fetch
+              everything again.
+            </p>
+            <div class="flex flex-wrap gap-2">
+              <ui-action-button [action]="resetArtifactsAction()" />
+              <ui-action-button [action]="keepArtifactsCache()" />
+            </div>
+          </div>
+        }
+        @default {
+          <div class="flex flex-wrap gap-2">
+            <ui-action-button [action]="askReset()" />
+            <ui-action-button [action]="askResetArtifacts()" />
+          </div>
+        }
       }
 
       <section class="flex flex-col gap-2" [attr.aria-label]="row.name + ' leases'">
@@ -542,6 +576,21 @@ import { Spinner } from '$ui/components/spinner/spinner';
             Leases here clone and fetch from the node’s mirror instead of qits-githost. Turning it
             off keeps its cache.
           </span>
+          <label class="flex items-center gap-2 text-sm text-fg">
+            <input
+              class="size-4 accent-accent"
+              type="checkbox"
+              name="artifactsMirror"
+              [checked]="draft.artifactsMirror"
+              [attr.aria-describedby]="artifactsHintId()"
+              (change)="edit({ artifactsMirror: ticked($event) })"
+            />
+            Artifacts mirror on the node
+          </label>
+          <span class="text-xs text-fg-soft" [id]="artifactsHintId()">
+            Builds, workspaces and CI here read maven and npm packages through the node’s cache.
+            Only reads: publishing goes straight to qits-artifacts. Turning it off keeps its cache.
+          </span>
           <div class="flex flex-wrap gap-2">
             <ui-action-button [action]="saveAction()" [fieldOf]="row" [qitsField]="marks.save" />
             <ui-action-button [action]="cancelEdit()" />
@@ -637,6 +686,11 @@ export class TargetCard {
     kept: stay(),
   });
   protected readonly resetting = outcomes('reset-target-mirror', { sent: stay() });
+  protected readonly askingArtifactsReset = outcomes('ask-reset-target-artifacts', {
+    asked: stay(),
+    kept: stay(),
+  });
+  protected readonly resettingArtifacts = outcomes('reset-target-artifacts', { sent: stay() });
   protected readonly checkingHealth = outcomes('request-target-health-check', { sent: stay() });
   protected readonly checkingLogin = outcomes('request-target-login-check', { sent: stay() });
   protected readonly recalculating = outcomes('recalculate-target-slots', { sent: stay() });
@@ -670,8 +724,11 @@ export class TargetCard {
   protected readonly rotateSlots = signal('');
   /** The install line the last rotation answered, shown once. */
   protected readonly installLine = signal<string | null>(null);
-  /** Reset cache waits for its second press (qits-3248). */
-  protected readonly confirmingReset = signal(false);
+  /**
+   * Which mirror's reset waits for its second press: the git cache's Reset cache (qits-3248) or
+   * Reset artifacts cache (qits-3004); null while neither is asked.
+   */
+  protected readonly confirmingReset = signal<'git' | 'artifacts' | null>(null);
   /** Delete waits for its second press. */
   protected readonly confirmingDelete = signal(false);
   /** A write is on its way. */
@@ -708,6 +765,8 @@ export class TargetCard {
   protected readonly ceilingProblemId = computed(() => `target-ceiling-problem-${this.id()}`);
   /** The id the git mirror's checkbox is described by: its hint. */
   protected readonly mirrorHintId = computed(() => `target-mirror-hint-${this.id()}`);
+  /** The id the artifacts mirror's checkbox is described by: its hint (qits-3004). */
+  protected readonly artifactsHintId = computed(() => `target-artifacts-hint-${this.id()}`);
 
   /** The last settled health check, read when Details open. */
   protected readonly healthRead = qitsResource(TARGET_HEALTH, () =>
@@ -773,6 +832,7 @@ export class TargetCard {
   protected readonly nodeMemory = computed(() => nodeMemoryLine(this.target()));
   protected readonly reserveSaid = computed(() => reserveLine(this.target()));
   protected readonly gitMirror = computed(() => gitMirrorLine(this.target()));
+  protected readonly artifactsMirror = computed(() => artifactsMirrorLine(this.target()));
 
   /** The empty reserve field's placeholder: the global default, as large as the service says. */
   protected readonly reservePlaceholder = computed(() => {
@@ -965,7 +1025,7 @@ export class TargetCard {
     disabled: this.busy(),
     outcomes: [this.askingReset.asked],
     callback: () => {
-      this.confirmingReset.set(true);
+      this.confirmingReset.set('git');
       this.refusal.set(null);
       this.note.set(null);
       this.askingReset.asked.reach();
@@ -986,8 +1046,45 @@ export class TargetCard {
     disabled: this.busy(),
     outcomes: [this.askingReset.kept],
     callback: () => {
-      this.confirmingReset.set(false);
+      this.confirmingReset.set(null);
       this.askingReset.kept.reach();
+    },
+  }));
+
+  /**
+   * Reset artifacts cache's first press (qits-3004): asks, saying the node's artifacts cache is
+   * deleted and the next builds there fetch everything again. Offered whether the mirror is on or
+   * off, like the git cache's.
+   */
+  protected readonly askResetArtifacts = computed((): Action => ({
+    label: 'Reset artifacts cache…',
+    variant: 'muted',
+    disabled: this.busy(),
+    outcomes: [this.askingArtifactsReset.asked],
+    callback: () => {
+      this.confirmingReset.set('artifacts');
+      this.refusal.set(null);
+      this.note.set(null);
+      this.askingArtifactsReset.asked.reach();
+    },
+  }));
+
+  protected readonly resetArtifactsAction = computed((): Action => ({
+    label: this.busy() ? 'Resetting…' : 'Reset artifacts cache',
+    variant: 'danger',
+    disabled: this.busy(),
+    outcomes: [this.resettingArtifacts.sent],
+    callback: () => void this.resetArtifacts(),
+  }));
+
+  protected readonly keepArtifactsCache = computed((): Action => ({
+    label: 'Keep artifacts cache',
+    variant: 'muted',
+    disabled: this.busy(),
+    outcomes: [this.askingArtifactsReset.kept],
+    callback: () => {
+      this.confirmingReset.set(null);
+      this.askingArtifactsReset.kept.reach();
     },
   }));
 
@@ -1027,7 +1124,16 @@ export class TargetCard {
       await this.resetRun.run({ path: { id: this.id() }, body: { mirror: 'git' } });
       return 'Cache reset: the next clone starts from scratch.';
     });
-    this.confirmingReset.set(false);
+    this.confirmingReset.set(null);
+  }
+
+  /** Reset artifacts cache's second press (qits-3004): `{"mirror":"artifacts"}`, on or off. */
+  private async resetArtifacts(): Promise<void> {
+    await this.write(this.resettingArtifacts.sent, 'reset the artifacts cache', async () => {
+      await this.resetRun.run({ path: { id: this.id() }, body: { mirror: 'artifacts' } });
+      return 'Artifacts cache reset: the next builds fetch everything again.';
+    });
+    this.confirmingReset.set(null);
   }
 
   private checkLogin(): Promise<void> {
@@ -1186,6 +1292,7 @@ const MARKS = {
   },
   reserve: { derived: ['memory.nodeMemoryReserveBytes', 'memory.nodeMemoryReserveSource'] },
   gitMirror: { derived: ['gitMirror'] },
+  artifactsMirror: { derived: ['artifactsMirror'] },
   check: { derived: ['checks'] },
   leaseDetail: { derived: ['detail'] },
   save: {
@@ -1196,6 +1303,7 @@ const MARKS = {
       'memory.nodeMemoryReserveBytes',
       'memory.nodeMemoryReserveSource',
       'gitMirror',
+      'artifactsMirror',
     ],
   },
   deleteLabel: { derived: ['name'] },

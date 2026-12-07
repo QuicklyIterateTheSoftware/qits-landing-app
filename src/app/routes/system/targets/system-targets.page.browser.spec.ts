@@ -22,6 +22,7 @@ import {
   QUARANTINED,
   REGISTERED_RUNNER,
   SIZED_BY_MEMORY,
+  WITHOUT_ARTIFACTS_MIRROR,
   WITHOUT_MIRROR,
 } from '../../../../testing/system-states';
 
@@ -68,6 +69,11 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
  * with the mirror on, and turning it off, are the plain and pact specs'. Reset cache (qits-3248) is
  * asked and kept (`confirm-mirror-reset`), resets with "a target without a node mirror"'s reset
  * (`mirror-reset`), and says an UNKNOWN_MIRROR refusal on the card (`mirror-reset-refused`).
+ * The artifacts mirror (qits-3004): the card says it once the recorded list does, the switch turns
+ * it on with "a target without an artifacts mirror"'s patch (`edit-artifacts-mirror`), and Reset
+ * artifacts cache is asked and kept (`confirm-reset-artifacts`), resets with that state's reset,
+ * and says a refusal on the card. The patch and the reset skip themselves until the pinned golden
+ * masters record qits-3004's states.
  *
  * The shell's outcomes are shot once (`shootShellMenus`). The live stream (`EVENT_SOURCE`, the
  * transport seam) is fed a `TargetConnectionChanged` and a `TargetLeaseChanged` by hand.
@@ -669,6 +675,117 @@ describe('SystemTargetsPage (screenshots)', () => {
       .toHaveTextContent('qits-system has no reset for this mirror.');
     expect(reads()).toHaveLength(0);
     await shot(opened).toMatchScreenshot('mirror-reset-refused', { kind: 'ERROR' });
+  });
+
+  it('says whether the node mirror caches artifacts, once the recorded list says so (qits-3004)', async () => {
+    const { card } = await render(DECLARED);
+    const listed = (await goldenMaster(DECLARED, 'listTargets', SYSTEM)) as {
+      artifactsMirror?: boolean;
+    }[];
+    if (typeof listed[0]?.artifactsMirror === 'boolean') {
+      await expect
+        .element(card)
+        .toMatchTextContent('Artifacts mirror: off · packages are read from qits-artifacts');
+    } else {
+      // A service that does not say: no line.
+      expect(card.getByText(/^Artifacts mirror:/).elements()).toHaveLength(0);
+    }
+  });
+
+  it('edit-target sent: the artifacts mirror is switched on, and the list is read again', async (context) => {
+    // qits-system records the artifacts mirror's patch from qits-3004's release on.
+    if (!(await recorded(WITHOUT_ARTIFACTS_MIRROR, 'patchTarget'))) context.skip();
+    const { opened, card } = await render(DECLARED);
+    await card.getByRole('button', { name: 'Edit', exact: true }).click();
+    const form = card.getByRole('form', { name: 'Edit lab' });
+    const mirror = form.getByRole('checkbox', { name: 'Artifacts mirror on the node' });
+    await expect.element(mirror).not.toBeChecked();
+    await expect
+      .element(mirror)
+      .toHaveAccessibleDescription(
+        'Builds, workspaces and CI here read maven and npm packages through the node’s cache. Only reads: publishing goes straight to qits-artifacts. Turning it off keeps its cache.',
+      );
+    await expect.element(form.getByRole('button', { name: 'Save' })).toBeDisabled();
+    await mirror.click();
+    await expect.element(mirror).toBeChecked();
+    await opened.settled();
+    await shot(opened).toMatchScreenshot('edit-artifacts-mirror', { kind: 'DATA' });
+    await form.getByRole('button', { name: 'Save' }).click();
+    await opened.idle();
+    const patch = one('PATCH', TARGET);
+    // `a target without an artifacts mirror`'s recorded request: the switch alone.
+    expect(patch.request.body).toEqual({ artifactsMirror: true });
+    patch.flush(await goldenMaster(WITHOUT_ARTIFACTS_MIRROR, 'patchTarget', SYSTEM));
+    await opened.idle();
+    await answer(opened, DECLARED);
+    expect(reached()).toEqual(['edit-target:sent']);
+    await expect.element(card.getByRole('status')).toMatchTextContent('Saved.');
+  });
+
+  it('ask-reset-target-artifacts asked, kept: the first press asks, Keep artifacts cache takes it back', async () => {
+    const { opened, card } = await render(DECLARED);
+    await card.getByRole('button', { name: 'Reset artifacts cache…' }).click();
+    await card.getByRole('button', { name: 'Keep artifacts cache' }).click();
+    await card.getByRole('button', { name: 'Reset artifacts cache…' }).click();
+    await opened.settled();
+    expect(reached()).toEqual([
+      'ask-reset-target-artifacts:asked',
+      'ask-reset-target-artifacts:kept',
+      'ask-reset-target-artifacts:asked',
+    ]);
+    http.expectNone((request) => request.method === 'POST');
+    await expect
+      .element(card.getByRole('group', { name: 'Reset the artifacts cache of lab' }))
+      .toMatchTextContent(
+        'The node’s artifacts cache is deleted, so the next builds on this target fetch everything again.',
+      );
+    // The git cache's Reset cache… waits while this one is asked.
+    expect(card.getByRole('button', { name: 'Reset cache…' }).elements()).toHaveLength(0);
+    await shot(opened).toMatchScreenshot('confirm-reset-artifacts', { kind: 'DATA' });
+  });
+
+  it('reset-target-artifacts sent: the second press resets the artifacts cache, and the list is read again', async (context) => {
+    // qits-system records the artifacts cache's reset from qits-3004's release on.
+    if (!(await recorded(WITHOUT_ARTIFACTS_MIRROR, 'resetTargetNodeMirror'))) context.skip();
+    const { opened, card } = await render(DECLARED);
+    await card.getByRole('button', { name: 'Reset artifacts cache…' }).click();
+    await card.getByRole('button', { name: 'Reset artifacts cache', exact: true }).click();
+    await opened.idle();
+    const reset = one('POST', `${TARGET}/node-mirror/reset`);
+    // `a target without an artifacts mirror`'s recorded request: the artifacts option.
+    expect(reset.request.body).toEqual({ mirror: 'artifacts' });
+    reset.flush(await goldenMaster(WITHOUT_ARTIFACTS_MIRROR, 'resetTargetNodeMirror', SYSTEM), {
+      status: 202,
+      statusText: 'Accepted',
+    });
+    await opened.idle();
+    await answer(opened, DECLARED);
+    expect(reached()).toEqual(['ask-reset-target-artifacts:asked', 'reset-target-artifacts:sent']);
+    await expect
+      .element(card.getByRole('status'))
+      .toMatchTextContent('Artifacts cache reset: the next builds fetch everything again.');
+    await expect
+      .element(card.getByRole('button', { name: 'Reset artifacts cache…' }))
+      .toBeVisible();
+  });
+
+  it('reset-target-artifacts sent: a refusal stays on the card', async () => {
+    const { opened, card } = await render(DECLARED);
+    await card.getByRole('button', { name: 'Reset artifacts cache…' }).click();
+    await card.getByRole('button', { name: 'Reset artifacts cache', exact: true }).click();
+    await opened.idle();
+    const reset = one('POST', `${TARGET}/node-mirror/reset`);
+    expect(reset.request.body).toEqual({ mirror: 'artifacts' });
+    reset.flush(
+      { code: 'UNKNOWN_MIRROR', message: 'no node mirror option artifacts' },
+      { status: 400, statusText: 'Bad Request' },
+    );
+    await opened.settled();
+    expect(reached()).toEqual(['ask-reset-target-artifacts:asked', 'reset-target-artifacts:sent']);
+    await expect
+      .element(card.getByRole('alert'))
+      .toHaveTextContent('qits-system has no reset for this mirror.');
+    expect(reads()).toHaveLength(0);
   });
 
   it('recalculate-target-slots sent: a refusal stays on the card', async () => {

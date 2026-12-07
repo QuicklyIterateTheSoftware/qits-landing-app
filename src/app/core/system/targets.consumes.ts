@@ -44,6 +44,10 @@ export type TargetEntry = Consumed<ListTargetsResponses[200], typeof LIST_TARGET
  *
  * `gitMirror` (qits-3019): whether the target keeps a git mirror on its node (qits-3003), shown
  * on the card and switched in its Edit; every pinned `listTargets` recording holds it.
+ *
+ * `artifactsMirror` (qits-3004): whether the node mirror caches artifacts, shown on the card and
+ * switched in its Edit. The pinned `@qits/system-golden-masters` records it in no list yet, so the
+ * pact spec binds it only where the recording holds it (`rowsBoundIn`, `rowBoundIn`).
  */
 export const LIST_TARGET_ROWS = [
   '[].id',
@@ -69,6 +73,7 @@ export const LIST_TARGET_ROWS = [
   '[].lastHealthCheckOk',
   '[].memory',
   '[].gitMirror',
+  '[].artifactsMirror',
 ] as const;
 
 /** One target, cut to what the Targets page reads. */
@@ -103,6 +108,7 @@ export const TARGET_ROW = [
   'lastHealthCheckOk',
   'memory',
   'gitMirror',
+  'artifactsMirror',
 ] as const;
 
 /** A recalculated target, cut to what its card shows: a {@link TargetRow}. */

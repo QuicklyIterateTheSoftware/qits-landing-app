@@ -405,6 +405,10 @@ export type PatchTargetRequest = {
      * Whether the target keeps a node mirror (qits-3003): a read-only git mirror its runner runs beside the leases, which workspaces there clone and fetch from instead of qits-githost. Turning it on commissions the mirror's client at qits-idp, turning it off gives it back; the runner is acked again either way and starts or stops the mirror without a reinstall. Absent or null leaves it
      */
     gitMirror?: boolean;
+    /**
+     * Whether the target's node mirror caches artifacts (qits-3004): the same mirror keeps a read-through cache of qits-artifacts' registry and qits-mirror, and the runner routes its leases' maven, npm and go reads through it while it is healthy. One client serves both options: the first option on commissions it, the last one off gives it back; the runner is acked again either way. Absent or null leaves it
+     */
+    artifactsMirror?: boolean;
 };
 
 export type RegisterTargetRequest = {
@@ -420,7 +424,7 @@ export type ReplaceLeaseSpecRequest = {
 
 export type ResetTargetNodeMirrorRequest = {
     /**
-     * The node mirror option whose cache to reset (qits-3021): git. The artifacts and image options join it as they land
+     * The node mirror option whose cache to reset: git (qits-3021) or artifacts (qits-3004). The image option joins them as it lands
      */
     mirror?: string;
 };
@@ -571,7 +575,11 @@ export type Target = {
      */
     gitMirror?: boolean;
     /**
-     * Each node mirror option's reset (qits-3021), by option: git. Asked by POST /system/api/targets/{id}/node-mirror/reset, applied by the runner at its next ack; the runner's nodeMirror health check reports the generation it applied
+     * Whether the target's node mirror caches artifacts (qits-3004): the same mirror keeps a read-through cache of qits-artifacts' registry and qits-mirror, and the runner routes its leases' maven, npm and go reads through it while it is healthy. Set by PATCH artifactsMirror
+     */
+    artifactsMirror?: boolean;
+    /**
+     * Each node mirror option's reset (qits-3021), by option: git, artifacts. Asked by POST /system/api/targets/{id}/node-mirror/reset, applied by the runner at its next ack; the runner's nodeMirror health check reports the generation it applied
      */
     mirrorResets?: {
         [key: string]: TargetMirrorReset;
@@ -1870,7 +1878,7 @@ export type PatchTargetErrors = {
      */
     502: unknown;
     /**
-     * COMMISSIONING_OFF: gitMirror turned on, and this service commissions nothing
+     * COMMISSIONING_OFF: gitMirror or artifactsMirror turned on, and this service commissions nothing
      */
     503: unknown;
 };
@@ -2323,7 +2331,7 @@ export type ResetTargetNodeMirrorData = {
 
 export type ResetTargetNodeMirrorErrors = {
     /**
-     * UNKNOWN_MIRROR: the body names no option there is a reset of (git)
+     * UNKNOWN_MIRROR: the body names no option there is a reset of (git, artifacts)
      */
     400: unknown;
     /**

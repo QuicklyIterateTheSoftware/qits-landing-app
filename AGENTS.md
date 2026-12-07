@@ -950,10 +950,15 @@ read by `target-health.ts`; a 204 is "No health check has settled yet.") on open
 memory, only while reported; whether it keeps a git mirror on its node (`gitMirror`, qits-3019:
 `Git mirror: on` / `off`, `gitMirrorLine`) and Reset cache… (qits-3248, offered whether it is on or
 off: asked first, saying the next clone starts from scratch, then `TARGET_MIRROR_RESET` with
-`{"mirror":"git"}`); Leases reading `TARGET_LEASES` (`listLeases?targetId=`,
+`{"mirror":"git"}`); whether that mirror caches artifacts (`artifactsMirror`, qits-3004:
+`Artifacts mirror: on` / `off`, `artifactsMirrorLine`) and Reset artifacts cache… beside Reset
+cache… (offered whether it is on or off: asked first, saying the node's artifacts cache is deleted
+and the next builds there fetch everything again, then `TARGET_MIRROR_RESET` with
+`{"mirror":"artifacts"}`); Leases reading `TARGET_LEASES` (`listLeases?targetId=`,
 `core/system/leases.operations.ts`) on opening ("This target holds no leases." when none); Edit
-(description, reservations, slots ceiling, node memory reserve and the Git mirror checkbox,
-`{"gitMirror": true|false}` in the same PATCH; Save sends only what changed, `targetPatch`), Rotate registration
+(description, reservations, slots ceiling, node memory reserve, the Git mirror checkbox,
+`{"gitMirror": true|false}`, and the Artifacts mirror checkbox, `{"artifactsMirror": true|false}`,
+in the same PATCH; Save sends only what changed, `targetPatch`), Rotate registration
 token (an optional slots total 0..1024, then the new one-time install line), and Delete, asked on
 the first press and sent on the second, never queued (`online-only`), a `TARGET_BUSY` refusal
 opening its leases. Below the cards, Declare a target (`patterns/system/declare-target/`: name,
@@ -985,7 +990,11 @@ declaring and the install script (status and media type: the recording holds the
 string, so no screenshot shows it) in "no target"; patch, delete (204) and health in "a declared
 target", the git mirror switched on in "a target without a node mirror" and off in "a target
 keeping a node mirror" (no recording lists a target keeping one, so the browser spec shows only the
-switch turned on), the git mirror cache reset (202) in both of those, with the two checks' 409 TARGET_UNAVAILABLE as refusal rows, and their 202s in "a connected
+switch turned on), the git mirror cache reset (202) in both of those, the artifacts mirror switched
+on in "a target without an artifacts mirror" and off in "a target keeping an artifacts mirror" and
+its cache reset (202, `reset-target-artifacts`) in both, `[].artifactsMirror` bound only where the
+list's recording holds it (those interactions skip themselves until the `@qits/system-golden-masters`
+pin records qits-3004's states), with the two checks' 409 TARGET_UNAVAILABLE as refusal rows, and their 202s in "a connected
 target"; greenlight in "a quarantined target"; a rotation in "a registered runner"; a sign-in
 started in "a connected target", and followed, given its code and cancelled in "a connected target
 with a claude sign-in awaiting its code"; a target's leases, `listLeases` with `targetId` as a

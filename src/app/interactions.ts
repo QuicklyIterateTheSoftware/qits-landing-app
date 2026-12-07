@@ -1172,6 +1172,20 @@ export const INTERACTIONS = {
   'reset-target-mirror':
     'Resetting a target’s git mirror cache makes its next clone start from scratch',
   /**
+   * `target-card.ts`: Reset artifacts cache's first press asks for the second, saying the node's
+   * artifacts cache is deleted and the next builds fetch everything again; Keep artifacts cache
+   * takes it back (qits-3004). No request, and names no pact.
+   */
+  'ask-reset-target-artifacts':
+    'A target’s Reset artifacts cache asks to be pressed again before it resets',
+  /**
+   * `target-card.ts` via `TARGET_MIRROR_RESET` (qits-3004): the second press resets the target's
+   * artifacts cache (`{"mirror":"artifacts"}`), whether the mirror is on or off; a refusal stays on
+   * the card.
+   */
+  'reset-target-artifacts':
+    'Resetting a target’s artifacts cache makes its next builds fetch everything again',
+  /**
    * `target-card.ts`: Delete's first press asks for the second, Keep takes it back (qits-2351). No
    * request, and names no pact.
    */
