@@ -107,11 +107,13 @@ contracts:
         deleteSetting: "qits deployments settings delete; qits-landing-app has no page for it yet"
         getDatabaseMove: "qits deployments database move-status; qits-landing-app has no page for it yet"
         getEgressGrants: "qits egress grants list; qits-landing-app has no page for it yet"
+        listApplications: "qits deployments redeploy; qits-landing-app has no page for it yet"
         listDatabaseMoves: "qits deployments database moves; qits-landing-app has no page for it yet"
         listSettings: "qits deployments settings list; qits-landing-app has no page for it yet"
         moveDatabase: "qits deployments database move; qits-landing-app has no page for it yet"
         previewSettings: "qits deployments settings preview; qits-landing-app has no page for it yet"
         putSetting: "qits deployments settings set; qits-landing-app has no page for it yet"
+        redeployApplication: "qits deployments redeploy; qits-landing-app has no page for it yet"
         rollbackApplication: "qits deployments rollback (qits-2779); qits-landing-app has no page for it yet"
       qits-idp-service:
         deleteUser: "qits users delete; qits-landing-app has no page for it yet: the idp frontend's own Users page deletes"
