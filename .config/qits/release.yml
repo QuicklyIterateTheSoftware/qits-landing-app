@@ -197,6 +197,8 @@ contracts:
         leaseLogs: "qits targets docker logs --lease; qits-landing-app has no page for it yet"
         listTargetContainers: "qits targets docker ps; qits-landing-app has no page for it yet"
         listTargetVolumes: "qits targets docker volumes; qits-landing-app has no page for it yet"
+        listWorkVolumes: "qits targets work-volumes list; qits-landing-app has no page for it yet"
+        purgeWorkVolumeAsOperator: "qits targets work-volumes purge; qits-landing-app has no page for it yet"
         removeTargetContainer: "qits targets docker rm; qits-landing-app has no page for it yet"
         stopTargetContainer: "qits targets docker stop; qits-landing-app has no page for it yet"
         targetAudit: "qits targets docker audit; qits-landing-app has no page for it yet"
