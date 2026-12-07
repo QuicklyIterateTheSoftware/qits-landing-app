@@ -1186,6 +1186,19 @@
                 }
               ],
               "slug": "toggles-smoke"
+            },
+            {
+              "declaredDefault": false,
+              "description": "New workspaces and agents are created on the Go workspaces service (epic qits-3328). Removed at the cutover, qits-3336.",
+              "lastUsedAt": null,
+              "removalTicket": null,
+              "rules": [
+                {
+                  "kind": "STATIC",
+                  "value": false
+                }
+              ],
+              "slug": "workspaces-go"
             }
           ],
           "contentType": "application/json",
@@ -1202,76 +1215,136 @@
               "combine": "AND",
               "matchers": [
                 {
-                  "match": "type",
-                  "max": 1,
-                  "min": 1
-                }
-              ]
-            },
-            "$[*].declaredDefault": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                }
-              ]
-            },
-            "$[*].description": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                }
-              ]
-            },
-            "$[*].lastUsedAt": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "regex",
-                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
-                }
-              ]
-            },
-            "$[*].removalTicket": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                }
-              ]
-            },
-            "$[*].rules": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type",
-                  "max": 1,
-                  "min": 1
-                }
-              ]
-            },
-            "$[*].rules[*].kind": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                }
-              ]
-            },
-            "$[*].rules[*].value": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                }
-              ]
-            },
-            "$[*].slug": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
+                  "match": "arrayContains",
+                  "variants": [
+                    {
+                      "index": 0,
+                      "rules": {
+                        "$.declaredDefault": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.description": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.lastUsedAt": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "regex",
+                              "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                            }
+                          ]
+                        },
+                        "$.removalTicket": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.rules": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type",
+                              "max": 1,
+                              "min": 1
+                            }
+                          ]
+                        },
+                        "$.rules[*].kind": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.rules[*].value": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.slug": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "index": 1,
+                      "rules": {
+                        "$.declaredDefault": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.description": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.rules": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type",
+                              "max": 1,
+                              "min": 1
+                            }
+                          ]
+                        },
+                        "$.rules[*].kind": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.rules[*].value": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.slug": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
                 }
               ]
             }
@@ -1362,6 +1435,19 @@
                 }
               ],
               "slug": "toggles-smoke"
+            },
+            {
+              "declaredDefault": false,
+              "description": "Smoke toggle of qits-toggles itself: proves evaluation and, since no pact uses it, retirement live.",
+              "lastUsedAt": null,
+              "removalTicket": null,
+              "rules": [
+                {
+                  "kind": "STATIC",
+                  "value": false
+                }
+              ],
+              "slug": "toggles-smoke"
             }
           ],
           "contentType": "application/json",
@@ -1379,8 +1465,8 @@
               "matchers": [
                 {
                   "match": "type",
-                  "max": 1,
-                  "min": 1
+                  "max": 2,
+                  "min": 2
                 }
               ]
             },
@@ -1389,12 +1475,18 @@
               "matchers": [
                 {
                   "match": "type"
+                },
+                {
+                  "match": "type"
                 }
               ]
             },
             "$[*].description": {
               "combine": "AND",
               "matchers": [
+                {
+                  "match": "type"
+                },
                 {
                   "match": "type"
                 }
@@ -1407,12 +1499,20 @@
                   "match": "type",
                   "max": 1,
                   "min": 1
+                },
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
                 }
               ]
             },
             "$[*].rules[*].kind": {
               "combine": "AND",
               "matchers": [
+                {
+                  "match": "type"
+                },
                 {
                   "match": "type"
                 }
@@ -1423,12 +1523,18 @@
               "matchers": [
                 {
                   "match": "type"
+                },
+                {
+                  "match": "type"
                 }
               ]
             },
             "$[*].slug": {
               "combine": "AND",
               "matchers": [
+                {
+                  "match": "type"
+                },
                 {
                   "match": "type"
                 }
