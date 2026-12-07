@@ -26,6 +26,7 @@ describe('artifact listings (qits-2316)', () => {
     ['docs', 'docs'],
     ['ci-screenshots', 'records'],
     ['ci-videos', 'records'],
+    ['ci-baselines', 'records'],
     ['sboms', undefined],
     [undefined, undefined],
   ])('reads %s through the %s listing', (type, kind) => {
@@ -53,6 +54,18 @@ describe('artifact listings (qits-2316)', () => {
   it('writes a record’s metadata as key=value pairs', () => {
     expect(metadataLine({ branch: 'main', sha: 'abc' })).toBe('branch=main · sha=abc');
     expect(metadataLine(undefined)).toBe('—');
+  });
+
+  it('counts a ci-baselines repository in records, its metadata as its two keys (qits-3013)', () => {
+    expect(plural(2, itemNoun('ci-baselines'))).toBe('2 records');
+    expect(
+      metadataLine({
+        'git.repository.name': 'qits-landing-app',
+        'qits.path': 'src/app/x/__screenshots__/x.browser.spec.ts/a-light-chromium-linux.png',
+      }),
+    ).toBe(
+      'git.repository.name=qits-landing-app · qits.path=src/app/x/__screenshots__/x.browser.spec.ts/a-light-chromium-linux.png',
+    );
   });
 
   it('says where a docs version came from, with the keys it carries (qits-2328)', () => {

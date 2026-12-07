@@ -34,6 +34,9 @@ export function listingOf(type: string | undefined): ListingKind | undefined {
       return 'docs';
     case 'ci-screenshots':
     case 'ci-videos':
+    // The screenshot baselines' bytes by sha256 (qits-3013): records like the other ci blob types,
+    // their metadata `git.repository.name` and `qits.path` drawn by `metadataLine`.
+    case 'ci-baselines':
       return 'records';
     default:
       return undefined;

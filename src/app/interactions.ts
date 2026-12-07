@@ -648,7 +648,8 @@ export const INTERACTIONS = {
   /**
    * `release-changes.ts` and `commit-changes.ts` via `RawImages` (`RAW_FILE`, qits-734,
    * qits-2146): a changed image, chosen on the Changes tab or in an opened commit, shows as the
-   * image before and after.
+   * image before and after. A screenshot baseline held as a store reference (`.baselines/….ref`,
+   * qits-3013) reads its reference through `RAW_FILE` and its bytes through `BASELINE_BLOB`.
    */
   'show-changed-image': 'Choosing a changed image on a release request shows it as an image',
   /**

@@ -3,6 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
 import { of } from 'rxjs';
+import { client as artifactsClient } from '../../../api/artifacts/client.gen';
 import { client as githostClient } from '../../../api/githost/client.gen';
 import { provideHeyApiClient } from '../../../api/projects/client/client.gen';
 import { client as projectsClient } from '../../../api/projects/client.gen';
@@ -49,6 +50,33 @@ function pinWithImage() {
 
 const png = (name: string) => new Blob([name], { type: 'image/png' });
 
+/** A baseline's reference (qits-3013) to `bytes` stored under `digest`, as git holds it. */
+const reference = (digest: string, bytes: Blob) =>
+  new Blob([`sha256:${digest} ${bytes.size}\n`], { type: 'text/plain' });
+
+/** The baseline the specs change: its image's path and its reference's path. */
+const BASELINE = 'src/app/x/__screenshots__/x.browser.spec.ts/a-light-chromium-linux.png';
+const BASELINE_REF = `.baselines/${BASELINE}.ref`;
+
+/**
+ * The recorded fold, its README (MODIFIED) renamed to a baseline reference (qits-3013), changed as
+ * `changeType` says (an added one has no old blob, a deleted one no new one).
+ */
+function foldWithBaseline(changeType = 'MODIFIED', path = BASELINE_REF) {
+  const changes = goldenMaster(STATE, 'listReleaseRequestChanges');
+  changes.files[0] = {
+    ...changes.files[0],
+    path,
+    changeType,
+    ...(changeType === 'ADDED' ? { oldSha: null } : {}),
+    ...(changeType === 'DELETED' ? { newSha: null } : {}),
+  };
+  return changes;
+}
+
+const BEFORE_DIGEST = 'a'.repeat(64);
+const AFTER_DIGEST = 'b'.repeat(64);
+
 describe('ReleaseChangesView', () => {
   let http: HttpTestingController;
   const original = { create: URL.createObjectURL, revoke: URL.revokeObjectURL };
@@ -80,6 +108,7 @@ describe('ReleaseChangesView', () => {
         provideHttpClientTesting(),
         provideHeyApiClient(projectsClient),
         provideHeyApiClient(githostClient),
+        provideHeyApiClient(artifactsClient),
         provideWorkReferences(),
       ],
     });
@@ -94,7 +123,10 @@ describe('ReleaseChangesView', () => {
       await settle();
       fixture.detectChanges();
     };
-    return { fixture, element: fixture.nativeElement as HTMLElement, step };
+    const steps = async (n: number) => {
+      for (let i = 0; i < n; i++) await step();
+    };
+    return { fixture, element: fixture.nativeElement as HTMLElement, step, steps };
   }
 
   /** The raw reads in flight, as `repoId@rev#path`. */
@@ -130,6 +162,9 @@ describe('ReleaseChangesView', () => {
       'After',
     ]);
     expect(panes.every((pane) => pane.querySelector('img'))).toBe(true);
+    // A real image in git (older history) is titled by its own path, with no store line.
+    expect(heading(element)).toEqual({ title: 'docs/shot.png', hint: undefined });
+    expect(blobReads()).toEqual([]);
   });
 
   it('shows an image inside a submodule pin, read in the sibling at the two pins', async () => {
@@ -157,6 +192,129 @@ describe('ReleaseChangesView', () => {
     expect(panes[0].querySelector('img')).not.toBeNull();
     expect(panes[1].textContent).toContain('The image is not in the repository at this revision.');
     expect(panes[1].querySelector('img')).toBeNull();
+  });
+
+  /** The artifact store's blob reads in flight, by digest. */
+  const blobReads = () =>
+    http
+      .match((req) => req.url.startsWith('/artifacts/api/repositories/ci-baselines/blobs/'))
+      .map((req) => ({ digest: req.request.url.split('/').pop() ?? '', req }));
+
+  /** The heading and the line under it, above the images. */
+  const heading = (element: HTMLElement) => ({
+    title: element.querySelector('section h3')?.textContent?.trim(),
+    hint: element.querySelector('section h3 + p')?.textContent?.trim(),
+  });
+
+  const captions = (element: HTMLElement) =>
+    [...element.querySelectorAll('ui-image-diff figure')].map((pane) =>
+      pane.querySelector('figcaption')?.textContent?.trim(),
+    );
+
+  it('shows a changed baseline reference as its image, before and after, from the store', async () => {
+    const { element, step, steps } = await render(BASELINE_REF);
+    const changes = foldWithBaseline();
+    http.expectOne(CHANGES).flush(changes);
+    await step();
+
+    // The reference itself, at the base release and at the fold, through the raw read.
+    const refs = rawReads();
+    expect(refs.map((r) => r.read)).toEqual([
+      `${request.repoId}@${changes.base}#${BASELINE_REF}`,
+      `${request.repoId}@${changes.mergedSha}#${BASELINE_REF}`,
+    ]);
+    http.expectNone((req) => req.url.endsWith('/changes/diff'));
+    const old = png('old baseline');
+    const now = png('the new baseline');
+    refs[0].req.flush(reference(BEFORE_DIGEST, old));
+    refs[1].req.flush(reference(AFTER_DIGEST, now));
+    await steps(4);
+
+    // Then each image it names, from ci-baselines by its digest, as a Blob (so it carries the bearer).
+    const blobs = blobReads();
+    expect(blobs.map((b) => b.digest)).toEqual([BEFORE_DIGEST, AFTER_DIGEST]);
+    expect(blobs.every((b) => b.req.request.responseType === 'blob')).toBe(true);
+    blobs[0].req.flush(old);
+    blobs[1].req.flush(now);
+    await step();
+    await step();
+
+    expect(element.querySelector('ui-diff-viewer')).toBeNull();
+    expect(captions(element)).toEqual(['Before', 'After']);
+    const images = [...element.querySelectorAll('ui-image-diff figure img')];
+    expect(images).toHaveLength(2);
+    expect(heading(element)).toEqual({
+      title: BASELINE,
+      hint: `Screenshot baseline from the artifact store; git holds its reference, ${BASELINE_REF}.`,
+    });
+    // The list names the image too; choosing it still rides the reference's path.
+    const row = element.querySelector('ui-change-list li button')!;
+    expect(row.textContent?.replace(/\s+/g, ' ').trim()).toBe(`M ${BASELINE}`);
+    expect(row.getAttribute('aria-current')).toBe('true');
+  });
+
+  it('shows an added baseline reference after only, from one read', async () => {
+    const { element, step, steps } = await render(BASELINE_REF);
+    const changes = foldWithBaseline('ADDED');
+    http.expectOne(CHANGES).flush(changes);
+    await step();
+
+    const refs = rawReads();
+    expect(refs.map((r) => r.read)).toEqual([
+      `${request.repoId}@${changes.mergedSha}#${BASELINE_REF}`,
+    ]);
+    const now = png('a new baseline');
+    refs[0].req.flush(reference(AFTER_DIGEST, now));
+    await steps(4);
+    http.expectOne(`/artifacts/api/repositories/ci-baselines/blobs/${AFTER_DIGEST}`).flush(now);
+    await step();
+    await step();
+
+    expect(captions(element)).toEqual(['After']);
+    expect(element.querySelector('ui-image-diff figure img')).not.toBeNull();
+  });
+
+  it('says so when the store does not hold a baseline, instead of a broken image', async () => {
+    const { element, step, steps } = await render(BASELINE_REF);
+    http.expectOne(CHANGES).flush(foldWithBaseline());
+    await step();
+    const old = png('old baseline');
+    const now = png('the new baseline');
+    const refs = rawReads();
+    refs[0].req.flush(reference(BEFORE_DIGEST, old));
+    refs[1].req.flush(reference(AFTER_DIGEST, now));
+    await steps(4);
+    const blobs = blobReads();
+    blobs[0].req.flush(old);
+    blobs[1].req.flush(null, { status: 404, statusText: 'Not Found' });
+    await step();
+    await step();
+
+    const panes = [...element.querySelectorAll('ui-image-diff figure')];
+    expect(captions(element)).toEqual(['Before', 'After']);
+    expect(panes[0].querySelector('img')).not.toBeNull();
+    expect(panes[1].querySelector('img')).toBeNull();
+    expect(panes[1].querySelector('[role="status"]')?.textContent?.trim()).toBe(
+      'The baseline image is not in the artifact store.',
+    );
+  });
+
+  it('keeps the text diff for a reference to no image', async () => {
+    const manifest = '.baselines/src/testing/browser/freezes/manifest.json.ref';
+    const { element, step } = await render(manifest);
+    http.expectOne(CHANGES).flush(foldWithBaseline('MODIFIED', manifest));
+    await step();
+    await step();
+    http
+      .expectOne(`${CHANGES}/diff?path=${encodeURIComponent(manifest)}`)
+      .flush(goldenMaster(STATE, 'getReleaseRequestChangeDiff'));
+    await step();
+    expect(rawReads()).toEqual([]);
+    expect(blobReads()).toEqual([]);
+    expect(element.querySelector('ui-image-diff')).toBeNull();
+    expect(element.querySelector('ui-diff-viewer li')).not.toBeNull();
+    const row = element.querySelector('ui-change-list li button')!;
+    expect(row.textContent?.replace(/\s+/g, ' ').trim()).toBe(`M ${manifest}`);
   });
 
   it('nests an expanded pin’s files directly after its row, relative to the submodule', async () => {

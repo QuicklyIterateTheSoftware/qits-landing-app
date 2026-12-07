@@ -49,7 +49,13 @@ import {
   isManifestPath,
   manifestDependencies,
 } from '$core/release-requests/release-changes';
-import { imageReads, isImagePath, type ImageChange } from '$core/githost/raw-image';
+import {
+  baselineHint,
+  baselineImagePath,
+  isShownAsImage,
+  withBaselineLabels,
+} from '$core/githost/baseline-ref';
+import { imageReads, type ImageChange } from '$core/githost/raw-image';
 import { RawImages } from '$core/githost/raw-images';
 import { loadState } from '$core/resources/load-state';
 import { ResourceFamily } from '$core/resources/resource-family';
@@ -80,7 +86,10 @@ import { Spinner } from '$ui/components/spinner/spinner';
  * An image (`isImagePath`, qits-734) shows as images instead of its diff, which would only say the
  * binary differs: the fold's own image read in the request's repository at the base release
  * (`base`) and at the fold (`mergedSha`), one inside a pin in the sibling (`repositoryId`) at the
- * two pins, through `RawImages`. Its text diff is not asked for.
+ * two pins, through `RawImages`. Its text diff is not asked for. A screenshot baseline held as a
+ * store reference (`.baselines/<image>.ref` in the repository holding it, qits-3013) is listed and
+ * shown as the image it stands for, read from the artifact store through `RawImages`, under a line
+ * saying git holds its reference; a reference to anything else keeps its text diff.
  *
  * A manifest the fold's dependency bumps moved (qits-2913: a `pom.xml` or `package.json` some
  * dependency's `manifestPath` names, through one `RELEASE_DEPENDENCY_CHANGES` read per fold) shows
@@ -260,7 +269,24 @@ import { Spinner } from '$ui/components/spinner/spinner';
           } @else if (path() && !inChangeSet()) {
             <p class="m-0 p-3 text-sm text-fg-muted">{{ path() }} is not changed by this fold.</p>
           } @else if (image(); as shown) {
-            <h3 class="m-0 mb-2 font-mono text-sm font-semibold break-all">{{ path() }}</h3>
+            @if (baseline(); as stored) {
+              <h3
+                class="m-0 font-mono text-sm font-semibold break-all"
+                [fieldOf]="set"
+                [qitsField]="{ derived: ['files'] }"
+              >
+                {{ stored }}
+              </h3>
+              <p
+                class="m-0 mb-2 text-xs break-all text-fg-muted"
+                [fieldOf]="set"
+                [qitsField]="{ derived: ['files'] }"
+              >
+                {{ hint(repoPath()) }}
+              </p>
+            } @else {
+              <h3 class="m-0 mb-2 font-mono text-sm font-semibold break-all">{{ path() }}</h3>
+            }
             <ui-image-diff
               [changeType]="shown.changeType"
               [before]="shown.before"
@@ -437,11 +463,26 @@ export class ReleaseChangesView {
   protected readonly pinNew = computed(() => this.expansion()?.newSha ?? this.pin()?.newSha);
 
   protected readonly entries = computed<readonly ChangeEntry[]>(() =>
-    changeRows(this.files(), this.expansions()),
+    withBaselineLabels(changeRows(this.files(), this.expansions())),
   );
 
   /** A file inside an expanded pin, as (pin, file); null for the fold's own files. */
   private readonly hoisted = computed(() => hoistedFile(this.path(), this.expansions()));
+
+  /** The chosen path in the repository holding it: inside a pin, relative to the submodule. */
+  protected readonly repoPath = computed(() => this.hoisted()?.file ?? this.path());
+
+  /**
+   * The image the chosen file stands for when it is a baseline reference (qits-3013), as the
+   * heading names it (under its pin's path inside one); null otherwise.
+   */
+  protected readonly baseline = computed(() => {
+    const image = baselineImagePath(this.repoPath());
+    const inside = this.hoisted();
+    return image && inside ? `${inside.gitlink}/${image}` : image;
+  });
+
+  protected readonly hint = baselineHint;
 
   protected readonly inChangeSet = computed(() => {
     const path = this.path();
@@ -466,7 +507,7 @@ export class ReleaseChangesView {
       !!path &&
       !this.pin() &&
       this.inChangeSet() &&
-      !isImagePath(path) &&
+      !isShownAsImage(this.repoPath()) &&
       this.dependenciesKnown() &&
       !this.dependencyView()
     );
@@ -520,7 +561,7 @@ export class ReleaseChangesView {
    */
   private readonly imageChange = computed(() => {
     const path = this.path();
-    if (!isImagePath(path) || this.pin()) return null;
+    if (!isShownAsImage(this.repoPath()) || this.pin()) return null;
     const inside = this.hoisted();
     if (inside) {
       const moved = this.expansions().get(inside.gitlink);

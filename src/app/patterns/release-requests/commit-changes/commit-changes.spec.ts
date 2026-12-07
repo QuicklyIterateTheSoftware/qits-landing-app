@@ -1,6 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { client as artifactsClient } from '../../../api/artifacts/client.gen';
 import { client as githostClient } from '../../../api/githost/client.gen';
 import { provideHeyApiClient } from '../../../api/projects/client/client.gen';
 import { client as projectsClient } from '../../../api/projects/client.gen';
@@ -30,6 +31,7 @@ describe('CommitChangesView', () => {
         provideHttpClientTesting(),
         provideHeyApiClient(projectsClient),
         provideHeyApiClient(githostClient),
+        provideHeyApiClient(artifactsClient),
       ],
     });
     http = TestBed.inject(HttpTestingController);
@@ -53,7 +55,10 @@ describe('CommitChangesView', () => {
       await settle();
       fixture.detectChanges();
     };
-    return { element: fixture.nativeElement as HTMLElement, step };
+    const steps = async (n: number) => {
+      for (let i = 0; i < n; i++) await step();
+    };
+    return { element: fixture.nativeElement as HTMLElement, step, steps };
   }
 
   it('shows an added image after only, read at the commit, and asks for no diff', async () => {
@@ -79,6 +84,9 @@ describe('CommitChangesView', () => {
       'After',
     ]);
     expect(panes[0].querySelector('img')?.getAttribute('src')).toBe('blob:1');
+    // A real image in git (older history) gets no baseline heading, and nothing from the store.
+    expect(element.querySelector('h3')).toBeNull();
+    http.expectNone((req) => req.url.startsWith('/artifacts/'));
   });
 
   it('reads a deleted image before at the parent the page names, as qits-projects names none', async () => {
@@ -121,5 +129,77 @@ describe('CommitChangesView', () => {
     await step();
     http.expectNone((req) => req.url.includes('/githost/'));
     expect(element.querySelector('ui-image-diff')).toBeNull();
+  });
+
+  describe('a screenshot baseline held as a store reference (qits-3013)', () => {
+    const IMAGE = 'src/app/x/__screenshots__/x.browser.spec.ts/a-light-chromium-linux.png';
+    const REF = `.baselines/${IMAGE}.ref`;
+    const DIGEST = 'c'.repeat(64);
+    const parent = 'a'.repeat(40);
+
+    /** The recorded commit, its one file a deleted baseline reference. */
+    function deletedBaseline() {
+      const changes = goldenMaster(STATE, 'listCommitChanges');
+      changes.parent = null;
+      changes.files[0] = {
+        ...changes.files[0],
+        path: REF,
+        changeType: 'DELETED',
+        oldSha: 'b'.repeat(40),
+        newSha: null,
+      };
+      return changes;
+    }
+
+    it('shows a deleted reference before only, its image read from the store', async () => {
+      const { element, step, steps } = await render(parent);
+      http.expectOne(CHANGES).flush(deletedBaseline());
+      await step();
+
+      const old = new Blob(['old baseline'], { type: 'image/png' });
+      http
+        .expectOne(
+          `/githost/api/repositories/${REPO}/raw?rev=${parent}&path=${encodeURIComponent(REF)}`,
+        )
+        .flush(new Blob([`sha256:${DIGEST} ${old.size}\n`]));
+      http.expectNone((req) => req.url.includes('/diff'));
+      await steps(4);
+      const blob = http.expectOne(`/artifacts/api/repositories/ci-baselines/blobs/${DIGEST}`);
+      expect(blob.request.responseType).toBe('blob');
+      blob.flush(old);
+      await step();
+      await step();
+
+      const panes = [...element.querySelectorAll('ui-image-diff figure')];
+      expect(panes.map((pane) => pane.querySelector('figcaption')?.textContent?.trim())).toEqual([
+        'Before',
+      ]);
+      expect(panes[0].querySelector('img')?.getAttribute('src')).toBe('blob:1');
+      expect(element.querySelector('h3')?.textContent?.trim()).toBe(IMAGE);
+      expect(element.querySelector('h3 + p')?.textContent?.trim()).toBe(
+        `Screenshot baseline from the artifact store; git holds its reference, ${REF}.`,
+      );
+      const row = element.querySelector('ui-change-list li button')!;
+      expect(row.textContent?.replace(/\s+/g, ' ').trim()).toBe(`D ${IMAGE}`);
+    });
+
+    it('says a malformed reference is malformed, and asks the store for nothing', async () => {
+      const { element, step, steps } = await render(parent);
+      http.expectOne(CHANGES).flush(deletedBaseline());
+      await step();
+      http
+        .expectOne(
+          `/githost/api/repositories/${REPO}/raw?rev=${parent}&path=${encodeURIComponent(REF)}`,
+        )
+        .flush(new Blob(['version https://git-lfs.github.com/spec/v1\n']));
+      await steps(4);
+
+      http.expectNone((req) => req.url.startsWith('/artifacts/'));
+      const pane = element.querySelector('ui-image-diff figure')!;
+      expect(pane.querySelector('img')).toBeNull();
+      expect(pane.querySelector('[role="status"]')?.textContent?.trim()).toBe(
+        'The baseline reference at this revision is malformed, so its image cannot be shown.',
+      );
+    });
   });
 });

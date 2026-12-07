@@ -11,7 +11,13 @@ import {
 import { QitsEntity, QitsEntityList, QitsField, qitsResource } from '@qits/angular';
 import type { CommitChanges, FileDiff } from '$core/release-requests/changes.consumes';
 import { COMMIT_CHANGES, COMMIT_FILE_DIFF } from '$core/release-requests/changes.operations';
-import { imageReads, isImagePath } from '$core/githost/raw-image';
+import {
+  baselineHint,
+  baselineImagePath,
+  isShownAsImage,
+  withBaselineLabels,
+} from '$core/githost/baseline-ref';
+import { imageReads } from '$core/githost/raw-image';
 import { RawImages } from '$core/githost/raw-images';
 import { loadState } from '$core/resources/load-state';
 import { ChangeList } from '$ui/components/change-list/change-list';
@@ -30,6 +36,10 @@ import { Spinner } from '$ui/components/spinner/spinner';
  * at the first parent and at the commit. Its text diff is not asked for. The first parent comes
  * from the page (`parent`, from the fold's commit list): qits-projects answers `parent` null
  * whenever none is asked for, so its own field names no commit to read the before side at.
+ *
+ * A screenshot baseline held as a store reference (`.baselines/<image>.ref`, qits-3013) is listed
+ * and shown as the image it stands for, read from the artifact store through `RawImages`, with a
+ * line saying git holds its reference; a reference to anything else keeps its text diff.
  *
  * Marks (qits-2141): the list is the commit's files (derived from its read's `files`), the patch
  * is the chosen file (`qitsEntity` by `path`, its own read), an image's sides derived from the
@@ -54,7 +64,7 @@ import { Spinner } from '$ui/components/spinner/spinner';
         [class.hidden]="files.length === 0"
       >
         <ui-change-list
-          [entries]="files"
+          [entries]="entries()"
           [selected]="selected()"
           [label]="'Files changed by ' + sha()"
           (select)="chosen.set($event)"
@@ -62,13 +72,39 @@ import { Spinner } from '$ui/components/spinner/spinner';
           [qitsField]="{ derived: ['files'] }"
         />
         @if (image(); as shown) {
-          <ui-image-diff
-            [changeType]="shown.changeType"
-            [before]="shown.before"
-            [after]="shown.after"
-            [fieldOf]="answer()"
-            [qitsField]="{ derived: ['files', 'parent', 'commit'] }"
-          />
+          @if (baseline(); as stored) {
+            <div class="min-w-0">
+              <h3
+                class="m-0 font-mono text-sm font-semibold break-all"
+                [fieldOf]="answer()"
+                [qitsField]="{ derived: ['files'] }"
+              >
+                {{ stored }}
+              </h3>
+              <p
+                class="m-0 mb-2 text-xs break-all text-fg-muted"
+                [fieldOf]="answer()"
+                [qitsField]="{ derived: ['files'] }"
+              >
+                {{ hint(selected()) }}
+              </p>
+              <ui-image-diff
+                [changeType]="shown.changeType"
+                [before]="shown.before"
+                [after]="shown.after"
+                [fieldOf]="answer()"
+                [qitsField]="{ derived: ['files', 'parent', 'commit'] }"
+              />
+            </div>
+          } @else {
+            <ui-image-diff
+              [changeType]="shown.changeType"
+              [before]="shown.before"
+              [after]="shown.after"
+              [fieldOf]="answer()"
+              [qitsField]="{ derived: ['files', 'parent', 'commit'] }"
+            />
+          }
         } @else {
           <ui-spinner [state]="diffState()" class="min-h-12">
             @let patch = diffAnswer();
@@ -116,12 +152,20 @@ export class CommitChangesView {
     () => this.chosen() ?? this.answer().files?.[0]?.path ?? '',
   );
 
-  /** The chosen file's patch, unless it is an image (read as bytes instead). */
+  /** The commit's files as listed: a baseline reference by the image it stands for (qits-3013). */
+  protected readonly entries = computed(() => withBaselineLabels(this.answer().files ?? []));
+
+  /** The image the chosen file stands for, when it is a baseline reference; null otherwise. */
+  protected readonly baseline = computed(() => baselineImagePath(this.selected()));
+
+  protected readonly hint = baselineHint;
+
+  /** The chosen file's patch, unless it is an image or a reference to one (read as bytes instead). */
   protected readonly diff = qitsResource(COMMIT_FILE_DIFF, () => {
     const repoId = this.repoId();
     const commitHash = this.sha();
     const path = this.selected();
-    return repoId && commitHash && path && !isImagePath(path)
+    return repoId && commitHash && path && !isShownAsImage(path)
       ? { path: { repoId, commitHash }, query: { path } }
       : undefined;
   });
@@ -139,7 +183,7 @@ export class CommitChangesView {
   /** Where each side of the chosen image is read; null when the chosen file is no image. */
   private readonly imageChange = computed(() => {
     const path = this.selected();
-    if (!isImagePath(path)) return null;
+    if (!isShownAsImage(path)) return null;
     const changes = this.answer();
     const file = changes.files?.find((entry) => entry.path === path);
     if (!file) return null;

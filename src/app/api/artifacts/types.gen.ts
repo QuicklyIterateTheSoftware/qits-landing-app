@@ -173,26 +173,6 @@ export type GcRepositoriesPlanResponse = {
     repositories?: Array<GcRepositoryPlanSummary>;
 };
 
-export type GcRepositoryPlanReport = {
-    repository?: string;
-    type?: string;
-    generatedAt?: Instant;
-    dryRun?: boolean;
-    graceWindow?: string;
-    executable?: boolean;
-    pinFailures?: Array<string>;
-    pins?: Array<GcPinSource>;
-    configuration?: GcTypeConfiguration;
-    strategy?: string;
-    note?: string;
-    error?: string;
-    dead?: Array<GcIdentity>;
-    kept?: Array<GcIdentity>;
-    sweep?: GcSweepPlan;
-    structural?: GcSweepPlan;
-    untouchable?: GcUntouchablePool;
-};
-
 export type GcRepositoryPlanSummary = {
     repository?: string;
     type?: string;
@@ -205,25 +185,6 @@ export type GcRepositoryPlanSummary = {
     reclaimableBytes?: number;
     withheldByGraceWindow?: number;
     withheldBytes?: number;
-};
-
-export type GcRepositorySweepReport = {
-    repository?: string;
-    type?: string;
-    executedAt?: Instant;
-    dryRun?: boolean;
-    graceWindow?: string;
-    aborted?: string;
-    pins?: Array<GcPinSource>;
-    strategy?: string;
-    note?: string;
-    error?: string;
-    deleted?: Array<GcIdentity>;
-    withheldByGraceWindow?: Array<GcIdentity>;
-    sweep?: GcSweepOutcome;
-    disk?: GcDiskReport;
-    untouchable?: GcUntouchablePool;
-    runId?: string;
 };
 
 export type GcSweepOutcome = {
@@ -362,6 +323,10 @@ export type ListNpmVersionsResponse = {
     versions?: Array<PackageVersionSummary>;
 };
 
+export type ListReleaseOriginsResponse = {
+    origins?: Array<ReleaseOriginSummary>;
+};
+
 export type ListRepositoriesResponse = {
     repositories?: Array<RepositorySummary>;
 };
@@ -404,6 +369,15 @@ export type PurgedPackage = {
     versions?: Array<string>;
 };
 
+export type ReleaseOriginSummary = {
+    packageType?: string;
+    packageName?: string;
+    version?: string;
+    releaseRequestQualifiedId?: string;
+    repositoryName?: string;
+    recordedAt?: Instant;
+};
+
 export type RepositorySummary = {
     name?: string;
     type?: string;
@@ -425,7 +399,13 @@ export type StoreSummary = {
     daemonBinaryBytes?: number;
     docsBytes?: number;
     sbomBytes?: number;
+    goModuleBytes?: number;
     diskTotalBytes?: number;
+};
+
+export type UploadResult = {
+    id?: string;
+    existing?: boolean;
 };
 
 export type ListDocsSitesData = {
@@ -727,7 +707,7 @@ export type PutDaemonResponses = {
 export type GetContentHashData = {
     body?: never;
     path: {
-        type: 'maven' | 'npm';
+        type: 'maven' | 'npm' | 'go';
         name: string;
         version: string;
     };
@@ -752,7 +732,7 @@ export type GetContentHashResponses = {
 export type GetNewestContentHashData = {
     body?: never;
     path: {
-        type: 'maven' | 'npm';
+        type: 'maven' | 'npm' | 'go';
         name: string;
     };
     query?: never;
@@ -1019,6 +999,81 @@ export type ListImageTagsResponses = {
     200: unknown;
 };
 
+export type ListGoModuleVersionsData = {
+    body?: never;
+    path: {
+        /**
+         * The module path, case-encoded (!x); its slashes stay literal.
+         */
+        module: string;
+    };
+    query?: never;
+    url: '/artifacts/go/go/{module}/@v/list';
+};
+
+export type ListGoModuleVersionsErrors = {
+    /**
+     * No version of the module is published.
+     */
+    404: unknown;
+};
+
+export type ListGoModuleVersionsResponses = {
+    /**
+     * text/plain, one version per line, in semver order.
+     */
+    200: unknown;
+};
+
+export type PutGoModuleModData = {
+    body: string;
+    path: {
+        /**
+         * The module path, case-encoded (!x); its slashes stay literal.
+         */
+        module: string;
+        /**
+         * v0.YYYYMMDD.HMMSS for a platform release.
+         */
+        version: string;
+    };
+    query?: never;
+    url: '/artifacts/go/go/{module}/@v/{version}.mod';
+};
+
+export type PutGoModuleModResponses = {
+    /**
+     * Stored (text/plain `stored`).
+     */
+    201: unknown;
+};
+
+export type PutGoModuleZipData = {
+    body: Blob | File;
+    headers?: {
+        'X-Artifacts-Content-Hash'?: string;
+    };
+    path: {
+        /**
+         * The module path, case-encoded (!x); its slashes stay literal.
+         */
+        module: string;
+        /**
+         * v0.YYYYMMDD.HMMSS for a platform release.
+         */
+        version: string;
+    };
+    query?: never;
+    url: '/artifacts/go/go/{module}/@v/{version}.zip';
+};
+
+export type PutGoModuleZipResponses = {
+    /**
+     * Stored (text/plain `stored`).
+     */
+    201: unknown;
+};
+
 export type PurgeApplicationData = {
     body?: {
         [key: string]: unknown;
@@ -1147,76 +1202,6 @@ export type PlanGcRepositoriesWithSuppliedPinsResponses = {
 
 export type PlanGcRepositoriesWithSuppliedPinsResponse = PlanGcRepositoriesWithSuppliedPinsResponses[keyof PlanGcRepositoriesWithSuppliedPinsResponses];
 
-export type PlanGcRepositoryWithSuppliedPinsData = {
-    body?: {
-        [key: string]: unknown;
-    };
-    path: {
-        repository: string;
-    };
-    query?: never;
-    url: '/artifacts/api/gc/repositories/{repository}/plan';
-};
-
-export type PlanGcRepositoryWithSuppliedPinsErrors = {
-    /**
-     * Bad Request
-     */
-    400: unknown;
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * Not Allowed
-     */
-    403: unknown;
-};
-
-export type PlanGcRepositoryWithSuppliedPinsResponses = {
-    /**
-     * OK
-     */
-    200: GcRepositoryPlanReport;
-};
-
-export type PlanGcRepositoryWithSuppliedPinsResponse = PlanGcRepositoryWithSuppliedPinsResponses[keyof PlanGcRepositoryWithSuppliedPinsResponses];
-
-export type SweepGcRepositoryData = {
-    body?: {
-        [key: string]: unknown;
-    };
-    path: {
-        repository: string;
-    };
-    query?: never;
-    url: '/artifacts/api/gc/repositories/{repository}/sweep';
-};
-
-export type SweepGcRepositoryErrors = {
-    /**
-     * Bad Request
-     */
-    400: unknown;
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * Not Allowed
-     */
-    403: unknown;
-};
-
-export type SweepGcRepositoryResponses = {
-    /**
-     * OK
-     */
-    200: GcRepositorySweepReport;
-};
-
-export type SweepGcRepositoryResponse = SweepGcRepositoryResponses[keyof SweepGcRepositoryResponses];
-
 export type SweepGcData = {
     body?: {
         [key: string]: unknown;
@@ -1249,6 +1234,46 @@ export type SweepGcResponses = {
 };
 
 export type SweepGcResponse = SweepGcResponses[keyof SweepGcResponses];
+
+export type ListReleaseOriginsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Registry-unqualified, as the release named it: qits/qits-ci, eu.wohlben.qits:qits-eventstream, @qits/ui-components
+         */
+        packageName?: string;
+        /**
+         * As qits-ci names it: maven, npm, docker, docs, go... (any case)
+         */
+        packageType?: string;
+        /**
+         * One version; absent lists every recorded version
+         */
+        version?: string;
+    };
+    url: '/artifacts/api/release-origins';
+};
+
+export type ListReleaseOriginsErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+};
+
+export type ListReleaseOriginsResponses = {
+    /**
+     * OK
+     */
+    200: ListReleaseOriginsResponse;
+};
+
+export type ListReleaseOriginsResponse2 = ListReleaseOriginsResponses[keyof ListReleaseOriginsResponses];
 
 export type ListRepositoriesData = {
     body?: never;
@@ -1313,6 +1338,109 @@ export type ListArtifactRecordsResponses = {
 };
 
 export type ListArtifactRecordsResponse = ListArtifactRecordsResponses[keyof ListArtifactRecordsResponses];
+
+export type UploadBlobData = {
+    body: Blob | File;
+    path: {
+        repo: string;
+    };
+    query?: never;
+    url: '/artifacts/api/repositories/{repo}/blobs';
+};
+
+export type UploadBlobErrors = {
+    /**
+     * A media type or a required metadata key the type refuses.
+     */
+    400: unknown;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * Past the repository type's size cap.
+     */
+    413: unknown;
+};
+
+export type UploadBlobResponses = {
+    /**
+     * Stored: {id, existing}.
+     */
+    201: UploadResult;
+};
+
+export type UploadBlobResponse = UploadBlobResponses[keyof UploadBlobResponses];
+
+export type GetBlobData = {
+    body?: never;
+    path: {
+        id: string;
+        repo: string;
+    };
+    query?: never;
+    url: '/artifacts/api/repositories/{repo}/blobs/{id}';
+};
+
+export type GetBlobErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * No record of the content id in the repository.
+     */
+    404: unknown;
+};
+
+export type GetBlobResponses = {
+    /**
+     * The bytes, typed as uploaded; Cache-Control immutable.
+     */
+    200: Blob | File;
+};
+
+export type GetBlobResponse = GetBlobResponses[keyof GetBlobResponses];
+
+export type HeadBlobData = {
+    body?: never;
+    path: {
+        id: string;
+        repo: string;
+    };
+    query?: never;
+    url: '/artifacts/api/repositories/{repo}/blobs/{id}';
+};
+
+export type HeadBlobErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * No record of the content id in the repository.
+     */
+    404: unknown;
+};
+
+export type HeadBlobResponses = {
+    /**
+     * Held: Content-Type and Content-Length as a GET answers.
+     */
+    200: unknown;
+};
 
 export type ListDaemonsData = {
     body?: never;

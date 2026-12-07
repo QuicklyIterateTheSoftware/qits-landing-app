@@ -3,6 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { provideHeyApiClient } from '../../api/githost/client/client.gen';
 import { client as githostClient } from '../../api/githost/client.gen';
+import { client as artifactsClient } from '../../api/artifacts/client.gen';
 import { githostGoldenMasters } from '../../../testing/golden-masters';
 import { rawImageKey, RawImages } from './raw-images';
 
@@ -31,6 +32,7 @@ describe('RawImages', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         provideHeyApiClient(githostClient),
+        provideHeyApiClient(artifactsClient),
       ],
     });
     http = TestBed.inject(HttpTestingController);
@@ -113,6 +115,123 @@ describe('RawImages', () => {
     expect(store.side({ repoId: REPO, rev: SHA, path: PATH })).toEqual({
       status: 'loaded',
       blob: PNG,
+    });
+  });
+
+  describe('a screenshot baseline held as a store reference (qits-3013)', () => {
+    const REF = `.baselines/${PATH}.ref`;
+    const DIGEST = '330cd821b065be158d5316ca02decbaed6f5534c0d0ab3cbcc75967834a2849f';
+    const BLOB = `/artifacts/api/repositories/ci-baselines/blobs/${DIGEST}`;
+    /** A reference as git holds it: one line naming the recorded PNG's digest and size. */
+    const refText = (size = PNG.size) =>
+      new Blob([`sha256:${DIGEST} ${size}\n`], { type: 'text/plain' });
+
+    /** The reference's raw read in flight: its own path at the commit, as a Blob. */
+    async function pendingRef() {
+      TestBed.tick();
+      await settle();
+      const request = http.expectOne((req) =>
+        req.urlWithParams.startsWith(`/githost/api/repositories/${REPO}/raw?`),
+      );
+      const query = new URL(request.request.urlWithParams, 'http://githost').searchParams;
+      expect(query.get('rev')).toBe(SHA);
+      expect(query.get('path')).toBe(REF);
+      expect(request.request.responseType).toBe('blob');
+      return request;
+    }
+
+    /** The side once it stops loading (or the last one seen). */
+    async function sideOnceSettled() {
+      const read = { repoId: REPO, rev: SHA, path: REF };
+      for (let i = 0; i < 10; i++) {
+        TestBed.tick();
+        const side = store.side(read);
+        if (side.status !== 'loading') return side;
+        await settle();
+      }
+      return store.side(read);
+    }
+
+    /** The blob read in flight, after the reference was read and parsed. */
+    async function pendingBlob() {
+      await sideOnceSettled();
+      TestBed.tick();
+      await settle();
+      const request = http.expectOne(BLOB);
+      expect(request.request.responseType).toBe('blob');
+      return request;
+    }
+
+    it('reads the reference, then the image it names from the store', async () => {
+      store.image(REPO, SHA, REF);
+      expect(store.side({ repoId: REPO, rev: SHA, path: REF })).toEqual({ status: 'loading' });
+      (await pendingRef()).flush(refText());
+      (await pendingBlob()).flush(PNG);
+      expect(await sideOnceSettled()).toEqual({ status: 'loaded', blob: PNG });
+
+      // Held: asking again reads nothing.
+      store.image(REPO, SHA, REF);
+      await settle();
+      http.expectNone(() => true);
+    });
+
+    it('says a malformed reference is malformed, and reads no blob', async () => {
+      store.image(REPO, SHA, REF);
+      (await pendingRef()).flush(new Blob([`sha256:${DIGEST.toUpperCase()} 33\n`]));
+      expect(await sideOnceSettled()).toEqual({
+        status: 'error',
+        message:
+          'The baseline reference at this revision is malformed, so its image cannot be shown.',
+      });
+      await settle();
+      http.expectNone(() => true);
+    });
+
+    it('says a blob the store does not hold is not in the store', async () => {
+      store.image(REPO, SHA, REF);
+      (await pendingRef()).flush(refText());
+      (await pendingBlob()).flush(null, { status: 404, statusText: 'Not Found' });
+      expect(await sideOnceSettled()).toEqual({
+        status: 'error',
+        message: 'The baseline image is not in the artifact store.',
+      });
+    });
+
+    it('says a failed blob read could not be loaded, and reads it again when asked again', async () => {
+      store.image(REPO, SHA, REF);
+      (await pendingRef()).flush(refText());
+      (await pendingBlob()).flush(null, { status: 500, statusText: 'Server Error' });
+      expect(await sideOnceSettled()).toEqual({
+        status: 'error',
+        message: 'The image could not be loaded.',
+      });
+      store.image(REPO, SHA, REF);
+      TestBed.tick();
+      await settle();
+      http.expectOne(BLOB).flush(PNG);
+      expect(await sideOnceSettled()).toEqual({ status: 'loaded', blob: PNG });
+    });
+
+    it('refuses a blob whose size differs from its reference', async () => {
+      store.image(REPO, SHA, REF);
+      (await pendingRef()).flush(refText(PNG.size + 1));
+      (await pendingBlob()).flush(PNG);
+      expect(await sideOnceSettled()).toEqual({
+        status: 'error',
+        message: 'The stored baseline image does not match its reference.',
+      });
+    });
+
+    it('says a reference not at the revision is missing, as for an image', async () => {
+      store.image(REPO, SHA, REF);
+      (await pendingRef()).flush(errorBody({ error: 'no-such-path' }), {
+        status: 404,
+        statusText: 'Not Found',
+      });
+      expect(await sideOnceSettled()).toEqual({
+        status: 'error',
+        message: 'The image is not in the repository at this revision.',
+      });
     });
   });
 });
