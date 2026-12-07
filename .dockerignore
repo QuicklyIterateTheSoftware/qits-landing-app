@@ -18,6 +18,14 @@ dist
 # contract names this exact hazard and offers exactly two ways out; this is one of them.
 .npmrc
 
+# The screenshot baselines (qits-3013) and their references. The image build runs `npm ci` and
+# `npm run build` only; the app tsconfig excludes src/testing/**, and styles.css names the freezes
+# and __screenshots__ in `@source not`, so no build step reads them. Withholding them keeps up to
+# ~500 MB of test output out of the builder upload.
+.baselines
+**/__screenshots__
+src/testing/browser/freezes
+
 .git
 .gitignore
 .vscode

@@ -1,0 +1,20 @@
+# .baselines
+
+References to the test baselines of this repository (qits-3013). The baselines themselves, the
+reference PNGs under every `__screenshots__/` directory and the HTML freezes with `manifest.json`
+and fonts under `src/testing/browser/freezes/`, are gitignored working-tree files. Git holds one
+small reference per baseline here, at the mirrored path:
+
+    .baselines/<path of the baseline>.ref
+
+Each `.ref` is one line, `sha256:<hex> <bytes>`.
+
+- References are written only by the `screenshot-baselines` automation
+  (`qits release-request regenerate --kind screenshot-baselines`), which uploads the files and
+  commits the changed references. Never write or edit one by hand.
+- To get the files locally run `npm run baselines:pull` (`qits artifacts baselines pull`). It
+  downloads every referenced file not already present with that hash. `npm run test:browser` does
+  this first in a compare run.
+- The blobs live in qits-artifacts' `ci-baselines` repository and are never deleted. A released
+  tag's baselines are retrievable: check out the tag and pull.
+- This directory is also the opt-in marker the platform looks for; it must exist in a checkout.

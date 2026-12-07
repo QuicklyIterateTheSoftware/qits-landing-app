@@ -27,5 +27,11 @@ pacts
 
 # The screenshot freezes (qits-1947): the browser run writes them byte for byte (one line of HTML
 # per freeze, `{` in text that prettier's HTML parser reads as Angular syntax), and QA compares
-# them to what the run writes. Reformatting would make every freeze stale.
+# them to what the run writes. Reformatting would make every freeze stale. Since qits-3013 they are
+# gitignored working-tree files pulled from the blob store; this entry keeps prettier off them when
+# they are present.
 src/testing/browser/freezes
+
+# The references to the baselines (qits-3013): the automation writes them, one `sha256:<hex> <bytes>`
+# line each.
+.baselines

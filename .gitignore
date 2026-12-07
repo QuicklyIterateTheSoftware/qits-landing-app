@@ -37,9 +37,17 @@ yarn-error.log
 /libpeerconnection.log
 testem.log
 /typings
-# Browser test output. The reference screenshots in __screenshots__/ are committed; failure
-# screenshots and mismatch diffs go here instead.
+# Browser test output. Failure screenshots and mismatch diffs go here.
 /.vitest-attachments/
+
+# The screenshot baselines (qits-3013): the reference PNGs in __screenshots__/ and the HTML freezes
+# with their manifest.json and fonts are working-tree files only. What git holds is one small
+# reference per baseline under .baselines/ (see .baselines/README.md); `npm run baselines:pull`
+# downloads the files. Both patterns are anchored under /src/ on purpose: .baselines/ mirrors those
+# paths (.baselines/src/app/x/__screenshots__/y.png.ref), and git cannot re-include a file whose
+# parent directory is excluded, so a bare `__screenshots__/` would hide the references too.
+/src/**/__screenshots__/
+/src/testing/browser/freezes/
 
 # System files
 .DS_Store

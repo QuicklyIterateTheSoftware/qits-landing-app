@@ -1,7 +1,12 @@
 @import 'tailwindcss';
-/* The docs reader's freezes embed swagger-ui's own stylesheet (qits-2337), whose `backdrop-*`
-   words Tailwind would read as utilities: every freeze would then carry new rules and go stale. */
-@source not './testing/browser/freezes/**/docs-reader.page.browser.spec.ts';
+/* The baselines are never class sources. The freezes embed other stylesheets (the docs reader's
+   swagger-ui, qits-2337, has `backdrop-*` words Tailwind would read as utilities) and would make
+   every freeze go stale. Since qits-3013 they are gitignored and pulled on demand, and Tailwind skips
+   gitignored files only when they exist: excluding them explicitly keeps the generated CSS the same
+   whether or not the baselines happen to be in the working tree. `.baselines` holds only hashes. */
+@source not './testing/browser/freezes';
+@source not './**/__screenshots__';
+@source not '../.baselines';
 /* The one qits look: palette, semantic tokens and their dark values, the `dark:` variant (qits-2085). */
 @import '@qits/ui-components/theme.css';
 /* The terminal screen's own layout (xterm.js, ui/components/terminal-screen). */
