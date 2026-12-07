@@ -4,8 +4,9 @@
 // references under `.baselines/` (qits-3013). A compare run needs the files, so this runs
 // `qits artifacts baselines pull`, which downloads every referenced file not already there.
 //
-// - With UPDATE_SNAPSHOT=all (the platform's generator, which has pulled already, and an update run
-//   rewrites every baseline it renders): do nothing.
+// - With UPDATE_SNAPSHOT=all (an update run, such as the platform's generator): do nothing. It
+//   needs no files: a screenshot is matched by the hash in its reference and every freeze is written
+//   anew (qits-3418), so CI never downloads a baseline.
 // - With QITS_BASELINES_PULL=0: do nothing. The opt-out for offline runs; the baselines already in
 //   the working tree are compared as they are.
 // - When `qits` is missing or its CLI has no `artifacts baselines` (older than qits-3013): refuse and
