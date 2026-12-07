@@ -4694,6 +4694,18 @@
     },
     {
       "provider": "qits-system-service",
+      "state": "a target without an image mirror",
+      "operationId": "patchTarget",
+      "route": "system/targets"
+    },
+    {
+      "provider": "qits-system-service",
+      "state": "a target without an image mirror",
+      "operationId": "resetTargetNodeMirror",
+      "route": "system/targets"
+    },
+    {
+      "provider": "qits-system-service",
       "state": "no target",
       "operationId": "createTarget",
       "route": "system/targets"

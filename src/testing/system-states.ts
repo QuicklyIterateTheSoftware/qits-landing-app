@@ -71,6 +71,21 @@ export const WITHOUT_ARTIFACTS_MIRROR = 'a target without an artifacts mirror';
  */
 export const KEEPING_ARTIFACTS_MIRROR = 'a target keeping an artifacts mirror';
 
+/**
+ * `lab` whose node mirror caches no container images (qits-3005): `patchTarget` turning it on
+ * (`{"imageMirror":true}`), and `resetTargetNodeMirror` resetting the image cache
+ * (`{"mirror":"images"}`, 202). Recorded from the `@qits/system-golden-masters` pin that carries
+ * qits-3005's states on; the specs reading it skip themselves before that.
+ */
+export const WITHOUT_IMAGE_MIRROR = 'a target without an image mirror';
+
+/**
+ * `lab` whose node mirror caches container images (qits-3005): `getTarget` with `imageMirror`
+ * true, `patchTarget` turning it off (`{"imageMirror":false}`), and `resetTargetNodeMirror`
+ * resetting the image cache (`{"mirror":"images"}`, 202). It records no `listTargets`.
+ */
+export const KEEPING_IMAGE_MIRROR = 'a target keeping an image mirror';
+
 /** A registered runner: `rotateTargetRegistrationToken` with a slots total. */
 export const REGISTERED_RUNNER = 'a registered runner';
 
