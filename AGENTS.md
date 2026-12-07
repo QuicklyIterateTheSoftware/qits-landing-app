@@ -2046,7 +2046,7 @@ app's routes at the page's URL; a layout spec's or a pattern spec's routes are n
 the `goldenMasterRoutes` command after each spec file, which rewrites the spec's section.
 `src/testing/golden-masters.ts` hands the ledger to `addGoldenInteraction` (`useRouteLookup`). `npm
 run test:browser` rewrites the ledger, and so does the screenshot-baselines automation, which
-commits it beside the references. A changed page spec or route changes the ledger, and a changed
+commits it beside the baseline references (`.baselines/`). The ledger itself stays committed. A changed page spec or route changes the ledger, and a changed
 ledger changes the pacts: regenerate them in the branch (`QITS_GOLDEN_UPDATE=true npm test`),
 because golden-recordings re-runs only when a golden-master pin moves. A run filtered to some tests
 (`-t`, `.only`) replaces a spec's section with what those tests showed, so run whole spec files
@@ -2064,10 +2064,11 @@ qits-1947): `freezeScreenshots({ routes })` in `setup.ts` and
 `screenshotReferences({ freezes: true })` in `vitest-browser.config.ts` keep every passing
 screenshot as an HTML file (the element, its CSS, the route and the recorded answers its test
 showed) under the spec's path, and `manifest.json` names the route tree, every freeze and the
-freezes of each route (page specs only, as in the ledger). `npm run test:browser` rewrites them, and the screenshot-baselines automation
-commits them beside the references. A changed page, component or style changes its freezes: QA
+freezes of each route (page specs only, as in the ledger). They are gitignored working-tree files
+since qits-3013: `npm run test:browser` rewrites them, and the screenshot-baselines automation
+uploads them and commits their references under `.baselines/`. A changed page, component or style changes its freezes: QA
 fails a freeze that differs from what the run writes as stale `screenshot-baselines`. Never edit a
-freeze by hand; run `qits release-request regenerate --kind screenshot-baselines`.
+freeze or its reference by hand; run `qits release-request regenerate --kind screenshot-baselines`.
 
 The UI builder (qits-1951, `projects/<slug>/components/<repo>/ui-builder`, linked from the cards
 of FRONTEND and APP repositories; its Routes, Entities and Outcomes in the shell's sidebar since
@@ -2180,7 +2181,8 @@ browser spec answers the index 404.
 Every release publishes the freezes as the docs site `@routes/qits-landing` (ticket qits-1948,
 `contracts.routes` in `.config/qits/release.yml`), only when they changed: the release step hashes
 the directory and prints `unchanged since <version>` when the newest version holds the same
-content. QA never publishes them. The docs frontend lists the site under Routes.
+content. The release pulls the freezes from the blob store first (they are not in git), so the tree
+it hashes and publishes is the one the references at the tag name. QA never publishes them. The docs frontend lists the site under Routes.
 
 ### Publishing: only when the pact changed
 
@@ -2257,18 +2259,20 @@ shell-menus.ts`) once, which shoots the page with each shell menu (the top bar's
   without `/etc/qits-renderer-provenance` (a workstation), a renderer that differs from
   `src/testing/browser/renderer.txt` (the one the references were made with), and a `playwright`
   package that is not the image's version. `playwright` is pinned exactly to that version.
-- **References** are in `__screenshots__/` beside the spec, named `<name>-chromium-linux.png`, and
-  are committed. QA checks them (qits-1179, qits-1178): the QA step of qits-ci's packaged `app`
+- **References** are in `__screenshots__/` beside the spec, named `<name>-chromium-linux.png`. The
+  PNGs are gitignored working-tree files (qits-3013); what is committed and reviewed is one
+  `.baselines/<path>.ref` line per PNG (see "Where the baselines live" below). QA checks them (qits-1179, qits-1178): the QA step of qits-ci's packaged `app`
   recipe declares `check-outputs: [screenshot-baselines]`, so after its script it runs the platform's own baselines job (`UPDATE_SNAPSHOT=all` on
   `test:browser`, then `screenshots:prune`). When that changes, adds or deletes any reference or
-  `renderer.txt`, QA fails with one line, `qits-ci: stale outputs: screenshot-baselines`, and the
+  `renderer.txt` or any reference line, QA fails with one line, `qits-ci: stale outputs: screenshot-baselines`, and the
   command to regenerate. A failing spec still fails QA as a test failure. Locally, a mismatch writes
   the actual image and the diff to `.vitest-attachments/` (ignored).
 - **References are made by the platform, never by hand.** Regenerate them for your release request
   with `qits release-request regenerate --kind screenshot-baselines` (plus `--project qits` and
   `--repository qits-landing-app`), or "run again" on the request page. The automation renders them
   (with `renderer.txt`) in the renderer image and commits them to `maintenance/automations/…`; the
-  request folds again, and QA runs again. Do not commit reference screenshots made anywhere else.
+  request folds again, and QA runs again. Do not commit reference screenshots made anywhere else,
+  and never write or edit a `.baselines/` reference by hand.
 - **No reference without a test.** Vitest never deletes a reference, so a deleted spec or a renamed
   screenshot leaves an orphan. `screenshotReferences()` (`@qits/angular/screenshots`, in
   `vitest-browser.config.ts`) records every reference each spec asks for during the run, and
@@ -2277,3 +2281,18 @@ shell-menus.ts`) once, which shoots the page with each shell menu (the top bar's
   lists them). The fix is never a hand deletion: the baselines job runs `npm run screenshots:prune`
   after its update run, so QA reports an orphan as stale and its regeneration deletes it. Trigger it
   as for a changed screenshot.
+
+### Where the baselines live (qits-3013)
+
+The reference PNGs under every `__screenshots__/` and the freezes under
+`src/testing/browser/freezes/` (HTML, `manifest.json`, fonts) are gitignored working-tree files. The
+blobs sit in qits-artifacts' `ci-baselines` repository and are never deleted. Git holds a mirrored
+tree, `.baselines/<path of the baseline>.ref`, one line `sha256:<hex> <bytes>` each, and that is what
+a review sees. Only the `screenshot-baselines` automation writes it (it pulls, runs
+`UPDATE_SNAPSHOT=all npm run test:browser`, prunes, pushes and commits the changed references); never
+by hand. `npm run baselines:pull` downloads the files for your checkout, and a compare-mode `npm run
+test:browser` pulls first (`scripts/pull-baselines.mjs`; `QITS_BASELINES_PULL=0` skips it offline; it
+needs a `qits` CLI with `artifacts baselines`, so `qits update`). A tag's baselines are retrievable by
+checking it out and pulling; history before this change still holds the old files. `styles.css`
+excludes the baselines from Tailwind's class sources explicitly, so the generated CSS does not depend
+on what has been pulled.

@@ -38,8 +38,9 @@
 # because the site is named by the same application and because the freezes record which provider
 # states each route was shown in. It is not an `artifacts:` entry: the release step publishes it with
 # `--if-changed`, so a release whose freezes are unchanged publishes no version, and an announcement
-# row could not say "nothing this time". QA never publishes it: the freezes are committed and
-# checked as screenshot-baselines, so the tree at the tag is the verified one.
+# row could not say "nothing this time". QA never publishes it: the freezes are checked as
+# screenshot-baselines (git holds their references under .baselines/, qits-3013), and the release
+# pulls them before publishing, so the tree published is the one the references name.
 archetype: app
 
 # THE SOURCE MAPS (qits-2767, qits-2689): `@sourcemaps/qits-landing` makes the `app` recipe export
