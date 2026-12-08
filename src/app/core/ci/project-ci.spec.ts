@@ -1,5 +1,5 @@
-import { ciGoldenMaster, goldenMaster } from '../../../testing/golden-masters';
-import type { RepositoryEntry } from '$core/repositories/repositories.consumes';
+import { ciGoldenMaster, githostGoldenMaster } from '../../../testing/golden-masters';
+import type { RepositoryEntry } from '$core/repositories/repository-records.consumes';
 import type { ActiveCiRun, CiRepositorySummary } from './ci-runs.consumes';
 import {
   ciRows,
@@ -11,13 +11,16 @@ import {
 } from './project-ci';
 
 /**
- * The CI page's join, order and filters (qits-2314), over qits-projects' "a project with 3
- * repositories" (the wrapper, contract-daemon, contract-frontend, contract-service) and qits-ci's
- * "a project whose repositories have runs", whose summaries name the same repository ids.
+ * The CI page's join, order and filters (qits-2314), over qits-githost's "a project with a wrapper
+ * repository" (qits-3387: contract-old-service `…0004`, the wrapper contract-qits `…0005`,
+ * qits-ci-service `…0003`) and qits-ci's "a project whose repositories have runs", whose summaries
+ * name the same frozen ids (and qits-ci's own names: `…0004` is its contract-frontend, `…0005` its
+ * contract-service, `…0003` its contract-daemon; `…0002`, its wrapper, is not the project's here).
  */
 const RUNS = 'a project whose repositories have runs';
 const entries = (): readonly RepositoryEntry[] =>
-  goldenMaster('a project with 3 repositories', 'listProjectRepositories').entries;
+  githostGoldenMaster('a project with a wrapper repository', 'listProjectRepositoryRecords')
+    .entries;
 const summaries = (): readonly CiRepositorySummary[] =>
   ciGoldenMaster(RUNS, 'listRepositorySummaries').repositories;
 
@@ -33,12 +36,11 @@ describe('ciRows', () => {
   it('gives one row per repository of the project, joined by repository id', () => {
     const rows = ciRows(entries(), summaries());
     expect(rows.map((row) => [row.name, row.lastRun?.status, row.lastMainRun?.status])).toEqual([
-      ['contract-00000001-contract-00000001', 'FAILED', 'FAILED'],
-      ['contract-daemon', 'SUCCESS', 'SUCCESS'],
-      ['contract-frontend', 'FAILED', 'SUCCESS'],
-      ['contract-service', 'RUNNING', 'RUNNING'],
+      ['contract-old-service', 'FAILED', 'SUCCESS'],
+      ['contract-qits', 'RUNNING', 'RUNNING'],
+      ['qits-ci-service', 'SUCCESS', 'SUCCESS'],
     ]);
-    expect(rows[2].lastRun?.branch).toBe('feature/csv-export');
+    expect(rows[0].lastRun?.branch).toBe('feature/csv-export');
   });
 
   it('joins on the repository id, never on the summary’s project, and drops other repositories', () => {
@@ -46,8 +48,8 @@ describe('ciRows', () => {
     const foreign = { ...recorded[0], repositoryId: 'another-repository' };
     const unclaimed = { ...recorded[1], projectId: undefined };
     const rows = ciRows(entries(), [foreign, unclaimed]);
-    expect(rows).toHaveLength(4);
-    expect(rows.filter((row) => row.lastRun).map((row) => row.name)).toEqual(['contract-daemon']);
+    expect(rows).toHaveLength(3);
+    expect(rows.filter((row) => row.lastRun).map((row) => row.name)).toEqual(['qits-ci-service']);
   });
 
   it('orders by the newest run, newest first, and lists repositories without a run last', () => {
@@ -59,15 +61,14 @@ describe('ciRows', () => {
       at(service, '2026-01-01T00:02:00Z'),
     ]);
     expect(rows.map((row) => row.name)).toEqual([
-      'contract-frontend',
-      'contract-service',
-      'contract-00000001-contract-00000001',
-      'contract-daemon',
+      'contract-old-service',
+      'contract-qits',
+      'qits-ci-service',
     ]);
-    expect(rows[3].lastRun).toBeUndefined();
+    expect(rows[2].lastRun).toBeUndefined();
   });
 
-  it('keeps qits-projects’ order between runs queued at the same instant', () => {
+  it('keeps the githost’s order between runs queued at the same instant', () => {
     expect(ciRows(entries(), summaries()).map((row) => row.name)).toEqual(
       entries().map((entry) => entry.repository?.name),
     );
@@ -76,7 +77,7 @@ describe('ciRows', () => {
   it('lists every repository without a run when qits-ci has none ("no runs recorded")', () => {
     const none = ciGoldenMaster('no runs recorded', 'listRepositorySummaries').repositories;
     const rows = ciRows(entries(), none);
-    expect(rows).toHaveLength(4);
+    expect(rows).toHaveLength(3);
     expect(rows.some((row) => row.lastRun)).toBe(false);
   });
 });
@@ -85,29 +86,29 @@ describe('filterCiRows', () => {
   const rows = () => ciRows(entries(), summaries());
 
   it('keeps every row without a filter', () => {
-    expect(filterCiRows(rows(), { repository: '', status: undefined })).toHaveLength(4);
+    expect(filterCiRows(rows(), { repository: '', status: undefined })).toHaveLength(3);
   });
 
   it('keeps the repositories whose name holds the text, in any case', () => {
     expect(
-      filterCiRows(rows(), { repository: ' FrontEnd ', status: undefined }).map((r) => r.name),
-    ).toEqual(['contract-frontend']);
+      filterCiRows(rows(), { repository: ' Old ', status: undefined }).map((r) => r.name),
+    ).toEqual(['contract-old-service']);
     expect(
       filterCiRows(rows(), { repository: 'contract-', status: undefined }).map((r) => r.name),
-    ).toHaveLength(4);
+    ).toHaveLength(2);
   });
 
   it('keeps the repositories whose newest run is in the status, not their newest main run', () => {
     expect(
       filterCiRows(rows(), { repository: '', status: 'FAILED' }).map((row) => row.name),
-    ).toEqual(['contract-00000001-contract-00000001', 'contract-frontend']);
+    ).toEqual(['contract-old-service']);
     expect(
       filterCiRows(rows(), { repository: '', status: 'SUCCESS' }).map((row) => row.name),
-    ).toEqual(['contract-daemon']);
+    ).toEqual(['qits-ci-service']);
   });
 
   it('applies both filters, and a status filter drops a repository without a run', () => {
-    expect(filterCiRows(rows(), { repository: 'daemon', status: 'FAILED' })).toEqual([]);
+    expect(filterCiRows(rows(), { repository: 'qits-ci', status: 'FAILED' })).toEqual([]);
     const none = ciRows(entries(), []);
     expect(filterCiRows(none, { repository: '', status: 'QUEUED' })).toEqual([]);
   });

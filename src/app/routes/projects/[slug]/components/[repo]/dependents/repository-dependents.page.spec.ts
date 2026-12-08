@@ -8,8 +8,13 @@ import { QITS_DOMAIN_EVENTS } from '@qits/angular';
 import { NEVER } from 'rxjs';
 import { client as maintenanceClient } from '../../../../../../api/maintenance/client.gen';
 import { client as projectsClient } from '../../../../../../api/projects/client.gen';
+import { client as githostClient } from '../../../../../../api/githost/client.gen';
 import { provideHeyApiClient } from '../../../../../../api/projects/client/client.gen';
-import { goldenMaster, maintenanceGoldenMaster } from '../../../../../../../testing/golden-masters';
+import {
+  githostGoldenMaster,
+  goldenMaster,
+  maintenanceGoldenMaster,
+} from '../../../../../../../testing/golden-masters';
 import { DomainEvents } from '$core/events/domain-events';
 import { RepositoryDependentsPage } from './repository-dependents.page';
 
@@ -24,7 +29,7 @@ import { RepositoryDependentsPage } from './repository-dependents.page';
  */
 const PINS_AND_BUMPS = 'a repository with pins and bumps';
 const NOTHING_PINNED = 'a repository with nothing pinned';
-const REPOSITORIES = 'a project with 3 repositories';
+const REPOSITORIES = 'a project with repository rows';
 const RELEASES = 'a repository with a release not merged to main';
 const ADOPTED = 'a release some consumers adopted';
 const REPO = 'contract-service';
@@ -39,7 +44,7 @@ describe('RepositoryDependentsPage', () => {
   let http: HttpTestingController;
   const list = goldenMaster('a project exists', 'listProjects');
   const project = list.entries[0].project;
-  const repositories = goldenMaster(REPOSITORIES, 'listProjectRepositories');
+  const repositories = githostGoldenMaster(REPOSITORIES, 'listProjectRepositoryRecords');
   const repoId = (name: string) =>
     repositories.entries.find(
       (entry: { repository?: { name?: string } }) => entry.repository?.name === name,
@@ -59,6 +64,7 @@ describe('RepositoryDependentsPage', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         provideHeyApiClient(projectsClient),
+        provideHeyApiClient(githostClient),
         provideHeyApiClient(maintenanceClient),
         { provide: QITS_DOMAIN_EVENTS, useExisting: DomainEvents },
         // No event moves what these tests show.
@@ -105,7 +111,7 @@ describe('RepositoryDependentsPage', () => {
       if (status === 200) read.flush(maintenanceGoldenMaster(state, operationId));
       else read.flush(null, { status, statusText: 'Error' });
     }
-    http.expectOne(`/projects/api/projects/${project.id}/repositories`).flush(repositories);
+    http.expectOne(`/githost/api/projects/${project.id}/repositories`).flush(repositories);
     await answered(harness);
     const element = harness.routeNativeElement as HTMLElement;
     return { harness, element };

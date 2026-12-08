@@ -1,4 +1,4 @@
-import type { RepositoryEntry } from '$core/repositories/repositories.consumes';
+import type { RepositoryEntry } from '$core/repositories/repository-records.consumes';
 import type { CiRun } from './ci-runs.consumes';
 import type { CiRunStatusName } from './project-ci';
 

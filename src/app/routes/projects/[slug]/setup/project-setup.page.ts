@@ -14,17 +14,14 @@ import {
 import { openProjectDetail } from '$core/projects/project-detail';
 import { PROJECT_DETAIL } from '$core/projects/projects.operations';
 import { SelectedProject } from '$core/projects/selected-project';
-import type {
-  BackupSync,
-  DeclaredEntry,
-  ReconcileReport,
-} from '$core/repositories/repositories.consumes';
+import type { BackupSync, ReconcileReport } from '$core/repositories/repositories.consumes';
+import type { DeclaredEntry } from '$core/repositories/repository-records.consumes';
 import {
   BACKUP_SYNC,
   DELETE_REPOSITORY,
   RECONCILE_REPOSITORIES,
-  SETUP_REPOSITORIES,
 } from '$core/repositories/repositories.operations';
+import { SETUP_REPOSITORIES } from '$core/repositories/repository-records.operations';
 import { loadState } from '$core/resources/load-state';
 import { ThemeChoices } from '$patterns/appearance/theme-choices/theme-choices';
 import type { Action } from '$ui/components/action-button/action';
@@ -263,7 +260,7 @@ export class ProjectSetupPage {
   /** The project's repositories, for the ones the wrapper does not name (qits-3087). */
   protected readonly repositories = qitsResource(SETUP_REPOSITORIES, () => {
     const projectId = this.projectId();
-    return projectId ? { path: { projectId } } : undefined;
+    return projectId ? { path: { project: projectId } } : undefined;
   });
 
   protected readonly repositoriesState = computed(() => loadState(this.repositories));

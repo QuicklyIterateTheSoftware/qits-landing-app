@@ -8,6 +8,7 @@ import { QITS_DOMAIN_EVENTS } from '@qits/angular';
 import { filter, Subject } from 'rxjs';
 import { client as deploymentsClient } from '../../../../../../../../api/deployments/client.gen';
 import { provideHeyApiClient as provideDeploymentsClient } from '../../../../../../../../api/deployments/client/client.gen';
+import { client as githostClient } from '../../../../../../../../api/githost/client.gen';
 import { client as projectsClient } from '../../../../../../../../api/projects/client.gen';
 import { provideHeyApiClient as provideProjectsClient } from '../../../../../../../../api/projects/client/client.gen';
 import { DomainEvents, type DomainEvent } from '$core/events/domain-events';
@@ -16,6 +17,7 @@ import { SelectedProject } from '$core/projects/selected-project';
 import {
   deploymentsGoldenMaster,
   deploymentsGoldenMasters,
+  githostGoldenMaster,
   goldenMaster,
   isRecorded,
 } from '../../../../../../../../../testing/golden-masters';
@@ -30,7 +32,7 @@ const settle = async () => {
 };
 
 const WITH_VARIANT = 'a release with a variant deployed';
-const REPOSITORIES = 'a project with 3 repositories';
+const REPOSITORIES = 'a project with repository rows';
 const REQUESTS = '/deployments/api/deployment-requests';
 
 /** A request of the recording, as far as the spec reads it. */
@@ -84,6 +86,7 @@ describe.skipIf(!isRecorded(WITH_VARIANT, 'listDeploymentRequests', deploymentsG
           provideHttpClientTesting(),
           provideDeploymentsClient(deploymentsClient),
           provideProjectsClient(projectsClient),
+          provideProjectsClient(githostClient),
           { provide: QITS_DOMAIN_EVENTS, useExisting: DomainEvents },
           {
             provide: DomainEvents,
@@ -124,8 +127,8 @@ describe.skipIf(!isRecorded(WITH_VARIANT, 'listDeploymentRequests', deploymentsG
       expect(query.get('includeVariants')).toBe('true');
       read.flush(body);
       http
-        .expectOne('/projects/api/projects/p1/repositories')
-        .flush(goldenMaster(REPOSITORIES, 'listProjectRepositories'));
+        .expectOne('/githost/api/projects/p1/repositories')
+        .flush(githostGoldenMaster(REPOSITORIES, 'listProjectRepositoryRecords'));
       await settle();
       harness.fixture.detectChanges();
       return { harness, element: () => harness.routeNativeElement as HTMLElement };
@@ -204,8 +207,8 @@ describe.skipIf(!isRecorded(WITH_VARIANT, 'listDeploymentRequests', deploymentsG
     });
 
     it('names the release by its repository when the project has it', async () => {
-      const repositories = goldenMaster(REPOSITORIES, 'listProjectRepositories');
-      const repository = repositories.entries[3].repository as { id: string; name: string };
+      const repositories = githostGoldenMaster(REPOSITORIES, 'listProjectRepositoryRecords');
+      const repository = repositories.entries[0].repository as { id: string; name: string };
       const { element } = await render(answer(), repository.id);
       expect(text(element().querySelector('h1'))).toBe(`${repository.name}@${params()['version']}`);
     });
@@ -217,7 +220,7 @@ describe.skipIf(!isRecorded(WITH_VARIANT, 'listDeploymentRequests', deploymentsG
       );
       await settle();
       reads()[0].flush(null, { status: 403, statusText: 'Forbidden' });
-      http.expectOne('/projects/api/projects/p1/repositories').flush(null, {
+      http.expectOne('/githost/api/projects/p1/repositories').flush(null, {
         status: 403,
         statusText: 'Forbidden',
       });

@@ -5,31 +5,45 @@ import { PactV4 } from '@pact-foundation/pact';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { client as projectsClient } from '../../api/projects/client.gen';
-import { provideHeyApiClient } from '../../api/projects/client/client.gen';
+import { client as githostClient } from '../../api/githost/client.gen';
+import { provideHeyApiClient } from '../../api/githost/client/client.gen';
 import type { InteractionSlug } from '../../interactions';
-import { addGoldenInteraction } from '@qits/angular/testing';
+import { addGoldenInteraction, exampleQuery } from '@qits/angular/testing';
 import { assertPactPart } from '../../../testing/pact-part';
-import { projectsGoldenMasters as masters } from '../../../testing/golden-masters';
-import { BRANCH_COMMITS, PLATFORM_REPOSITORIES } from './history.operations';
+import { githostGoldenMasters as masters, heldBy } from '../../../testing/golden-masters';
+import {
+  BRANCH_COMMITS,
+  COMMIT_CHANGES,
+  COMMIT_FILE_DIFF,
+  PLATFORM_REPOSITORIES,
+} from './history.operations';
 
 /**
- * The code pages' part of qits-landing-app's pact with qits-projects-service
- * (`history.operations.ts`, qits-3051), in `pacts/qits-landing-app_qits-projects-service.json`
- * beside the other parts: a branch's commits (state `a release request awaiting approval`, whose
- * recording reads its side branch) and every repository of every project (`a project with 3
- * repositories`). Each test runs the operation's own `fetch` against the pact mock server.
+ * The code pages' history part of qits-landing-app's pact with qits-githost-goservice
+ * (`history.operations.ts`; qits-3051, the githost's since qits-3387), in
+ * `pacts/qits-landing-app_qits-githost-goservice.json` beside the other parts: a branch's commits,
+ * one commit's files and one file's patch (state `a repository with a branch off main`, which
+ * records `feature/contract` two commits ahead of `main`), and every repository row of every
+ * project (`a project with a wrapper repository` and `a project with repository rows`). Each test
+ * runs the operation's own `fetch` against the pact mock server. A field a state records as null
+ * (every file's `submodule` here) is bound by the state that records it (`heldBy`); no state
+ * records a refusal, so the refusal (`HISTORY_REFUSAL`) is covered by plain specs only.
  */
 const CONSUMER = 'qits-landing-app';
-const PROVIDER = 'qits-projects-service';
+const PROVIDER = 'qits-githost-goservice';
 const COMMITTED = resolve(process.cwd(), `pacts/${CONSUMER}_${PROVIDER}.json`);
 
 const STATES = {
-  commits: 'a release request awaiting approval',
-  catalogue: 'a project with 3 repositories',
+  commits: 'a repository with a branch off main',
+  catalogue: ['a project with a wrapper repository', 'a project with repository rows'],
 } as const;
 
-const OPERATIONS = ['listBranchCommits', 'listRepositories'];
+const OPERATIONS = [
+  'listBranchCommits',
+  'listCommitChanges',
+  'getCommitFileDiff',
+  'listRepositoryRecords',
+];
 
 let dir = '';
 let pact: PactV4;
@@ -48,7 +62,7 @@ const given = (slug: InteractionSlug, state: string, op: Bound) => {
     state,
     operationId: op.operationId,
     trigger: { kind: 'ui', app: CONSUMER, interaction: slug },
-    consumes: op.consumes,
+    consumes: heldBy(masters, state, op.operationId, op.consumes),
   });
 };
 
@@ -58,21 +72,21 @@ function at<T>(url: string, call: () => Promise<T>): Promise<T> {
     providers: [
       { provide: PLATFORM_ID, useValue: 'server' },
       provideHttpClient(withFetch()),
-      provideHeyApiClient(projectsClient),
+      provideHeyApiClient(githostClient),
     ],
   });
-  projectsClient.setConfig({ baseUrl: url });
+  githostClient.setConfig({ baseUrl: url });
   return TestBed.runInInjectionContext(call);
 }
 
-describe('qits-landing-app → qits-projects-service pact: code history', () => {
+describe('qits-landing-app → qits-githost-goservice pact: code history', () => {
   beforeAll(() => {
     dir = mkdtempSync(join(tmpdir(), 'qits-landing-pact-'));
     pact = new PactV4({ consumer: CONSUMER, provider: PROVIDER, dir, logLevel: 'warn' });
   });
 
   afterAll(() => {
-    projectsClient.setConfig({ baseUrl: '' });
+    githostClient.setConfig({ baseUrl: '' });
     try {
       assertPactPart(
         join(dir, `${CONSUMER}-${PROVIDER}.json`),
@@ -88,21 +102,53 @@ describe('qits-landing-app → qits-projects-service pact: code history', () => 
   it('show-branch-commits: the Commits page lists a branch’s commits', () =>
     given('show-branch-commits', STATES.commits, BRANCH_COMMITS).executeTest(async (server) => {
       const op = masters.operation(STATES.commits, 'listBranchCommits');
-      const branch = op.query?.['branch'] ?? '';
+      const { branch } = exampleQuery(op);
       const { error, data } = await at(server.url, () =>
         BRANCH_COMMITS.fetch({ path: { repoId: op.params['repositoryId'] }, query: { branch } }),
       );
       expect(error).toBeUndefined();
       expect(data?.branch).toBe(branch);
       expect(data?.commits?.length).toBeGreaterThan(0);
+      expect(data?.truncated).toBe(false);
     }));
 
-  it('show-platform-repositories: the orphaned repositories page reads the catalogue', () =>
-    given('show-platform-repositories', STATES.catalogue, PLATFORM_REPOSITORIES).executeTest(
-      async (server) => {
-        const { error, data } = await at(server.url, () => PLATFORM_REPOSITORIES.fetch({}));
-        expect(error).toBeUndefined();
-        expect(data?.repositories?.length).toBeGreaterThan(0);
-      },
-    ));
+  it('show-commit-changes: a commit’s files', () =>
+    given('show-commit-changes', STATES.commits, COMMIT_CHANGES).executeTest(async (server) => {
+      const { params } = masters.operation(STATES.commits, 'listCommitChanges');
+      const { error, data } = await at(server.url, () =>
+        COMMIT_CHANGES.fetch({
+          path: { repoId: params['repositoryId'], commitHash: params['commit'] },
+        }),
+      );
+      expect(error).toBeUndefined();
+      expect(data?.files?.length).toBe(data?.total);
+      expect(data?.truncated).toBe(false);
+    }));
+
+  it('show-commit-changes: one file’s patch in a commit', () =>
+    given('show-commit-changes', STATES.commits, COMMIT_FILE_DIFF).executeTest(async (server) => {
+      const op = masters.operation(STATES.commits, 'getCommitFileDiff');
+      const { path } = exampleQuery(op);
+      const { error, data } = await at(server.url, () =>
+        COMMIT_FILE_DIFF.fetch({
+          path: { repoId: op.params['repositoryId'], commitHash: op.params['commit'] },
+          query: { path },
+        }),
+      );
+      expect(error).toBeUndefined();
+      expect(data?.path).toBe(path);
+      expect(data?.diff).toContain('@@');
+    }));
+
+  it.each(STATES.catalogue)(
+    'show-platform-repositories: the orphaned repositories page reads the catalogue (%s)',
+    (state) =>
+      given('show-platform-repositories', state, PLATFORM_REPOSITORIES).executeTest(
+        async (server) => {
+          const { error, data } = await at(server.url, () => PLATFORM_REPOSITORIES.fetch({}));
+          expect(error).toBeUndefined();
+          expect(data?.repositories?.length).toBeGreaterThan(0);
+        },
+      ),
+  );
 });

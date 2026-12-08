@@ -18,9 +18,10 @@ import { shootShellMenus } from '../../../../../../../testing/browser/shell-menu
  * Screenshots of the UI builder inside the shell (`openRoute`), answered with qits-artifacts'
  * recording of "a published routes bundle" (`@routes/qits-landing`, whose newest version names
  * `qits-landing-app`: a root redirect, `projects`, `projects/:slug/repositories` with two states, a
- * redirect and `**`) and qits-projects' recorded project and repositories. The project's
- * repositories do not list `qits-landing-app`, so its scope is not known and no chip shows; the
- * case without a site is `contract-frontend`, whose component is `contract`.
+ * redirect and `**`), qits-projects' recorded project and qits-githost's recorded repositories ("a
+ * project with a wrapper repository", qits-3387). The project's repositories do not list
+ * `qits-landing-app`, so its scope is not known and no chip shows; the case without a site is
+ * `qits-ci-service`, whose component is `qits-ci` (no githost recording holds a frontend).
  *
  * The `kinds-viewports` cases answer the bundle with "a published routes bundle with kinds and
  * viewports" (qits-2059: the same site at a newer version, whose `projects/:slug/repositories` has
@@ -108,9 +109,13 @@ describe('UiBuilderPage (screenshots)', () => {
       (project) => `/projects/${project.slug}/components/${repo}/ui-builder`,
     );
     http
-      .expectOne(`/projects/api/projects/${opened.project.id}/repositories`)
+      .expectOne(`/githost/api/projects/${opened.project.id}/repositories`)
       .flush(
-        await goldenMaster('a project with repositories in components', 'listProjectRepositories'),
+        await goldenMaster(
+          'a project with a wrapper repository',
+          'listProjectRepositoryRecords',
+          'qits-githost',
+        ),
       );
     return { opened, sites: http.expectOne('/artifacts/docs/docs') };
   }
@@ -572,21 +577,21 @@ describe('UiBuilderPage (screenshots)', () => {
   });
 
   it('says so when no frozen routes are published for the repository', async () => {
-    const { opened, sites } = await render('contract-frontend');
+    const { opened, sites } = await render('qits-ci-service');
     sites.flush(await goldenMaster('a published docs site', 'listDocsSites', 'qits-artifacts'));
     await opened.settled();
     const view = page.elementLocator(opened.page);
     await expect
       .element(view)
-      .toMatchTextContent('No frozen routes published for contract-frontend.');
-    await expect.element(view).toMatchTextContent('Scope: contract');
+      .toMatchTextContent('No frozen routes published for qits-ci-service.');
+    await expect.element(view).toMatchTextContent('Scope: qits-ci');
     // The trail is decided from the route, not from the sidebar the page holds (qits-2570): with
     // nothing published the repository sidebar stays, and the trail still ends with UI Builder.
     await expect.element(sidebar().getByRole('list', { name: 'Repository' })).toBeVisible();
     await expect
       .element(trail())
       .toMatchTextContent(
-        `qits›${opened.project.name ?? opened.project.slug}›contract-frontend›UI Builder`,
+        `qits›${opened.project.name ?? opened.project.slug}›qits-ci-service›UI Builder`,
       );
     await expect
       .element(page.elementLocator(opened.frame))

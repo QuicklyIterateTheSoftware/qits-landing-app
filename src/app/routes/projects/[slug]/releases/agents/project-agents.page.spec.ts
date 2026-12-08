@@ -6,20 +6,25 @@ import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { filter, Subject } from 'rxjs';
 import { client as projectsClient } from '../../../../../api/projects/client.gen';
+import { client as githostClient } from '../../../../../api/githost/client.gen';
 import { provideHeyApiClient } from '../../../../../api/projects/client/client.gen';
 import { client as workspacesClient } from '../../../../../api/workspaces/client.gen';
 import { QITS_DOMAIN_EVENTS } from '@qits/angular';
 import { DomainEvents, type DomainEvent } from '$core/events/domain-events';
 import { WORKSPACE_REFRESH_DEBOUNCE_MS } from '$core/workspaces/workspace-events';
 import { SelectedProject } from '$core/projects/selected-project';
-import { goldenMaster, workspacesGoldenMaster } from '../../../../../../testing/golden-masters';
+import {
+  githostGoldenMaster,
+  goldenMaster,
+  workspacesGoldenMaster,
+} from '../../../../../../testing/golden-masters';
 import { provideTestPlatformOrigins } from '../../../../../../testing/platform-origins';
 import { ProjectAgentsPage } from './project-agents.page';
 
 const settle = () => new Promise((resolve) => setTimeout(resolve));
 
 const SLOTS = 'a project with workspace slots hosting agents';
-const REPOSITORIES = 'a project with repositories in components';
+const REPOSITORIES = 'a project with a wrapper repository';
 const SLUG = 'contract-00000001';
 const PROJECT_ID = 'p-1';
 
@@ -42,6 +47,7 @@ describe('ProjectAgentsPage', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         provideHeyApiClient(projectsClient),
+        provideHeyApiClient(githostClient),
         provideHeyApiClient(workspacesClient),
         provideTestPlatformOrigins({}, { system: 'https://system.qits.example' }),
         {
@@ -104,8 +110,8 @@ describe('ProjectAgentsPage', () => {
         },
       ],
     });
-    const repositories = goldenMaster(REPOSITORIES, 'listProjectRepositories');
-    http.expectOne(`/projects/api/projects/${PROJECT_ID}/repositories`).flush(repositories);
+    const repositories = githostGoldenMaster(REPOSITORIES, 'listProjectRepositoryRecords');
+    http.expectOne(`/githost/api/projects/${PROJECT_ID}/repositories`).flush(repositories);
     await answered(harness);
     const wrapper = repositories.wrapper.repositoryId as string;
     http
@@ -150,7 +156,7 @@ describe('ProjectAgentsPage', () => {
     const active = `/workspaces/api/agents?projectId=${PROJECT_ID}&state=ACTIVE`;
     http.expectOne(active).flush({ agents: [] });
     http
-      .expectOne(`/projects/api/projects/${PROJECT_ID}/repositories`)
+      .expectOne(`/githost/api/projects/${PROJECT_ID}/repositories`)
       .flush(null, { status: 500, statusText: 'Server Error' });
     await answered(harness);
 
@@ -178,7 +184,7 @@ describe('ProjectAgentsPage', () => {
       .expectOne(`/workspaces/api/agents?projectId=${PROJECT_ID}&state=ACTIVE`)
       .flush({ agents: [] });
     http
-      .expectOne(`/projects/api/projects/${PROJECT_ID}/repositories`)
+      .expectOne(`/githost/api/projects/${PROJECT_ID}/repositories`)
       .flush(null, { status: 500, statusText: 'Server Error' });
     await answered(harness);
     const element = harness.routeNativeElement as HTMLElement;
@@ -205,7 +211,7 @@ describe('ProjectAgentsPage', () => {
       .expectOne(`/workspaces/api/agents?projectId=${PROJECT_ID}&state=ACTIVE`)
       .flush({ agents: [agent, { ...agent, agentId: 'a-3', entityId: `${SLUG}-13` }] });
     http
-      .expectOne(`/projects/api/projects/${PROJECT_ID}/repositories`)
+      .expectOne(`/githost/api/projects/${PROJECT_ID}/repositories`)
       .flush(null, { status: 500, statusText: 'Server Error' });
     http.expectOne(`/projects/api/projects/${PROJECT_ID}/work`).flush({
       entities: [

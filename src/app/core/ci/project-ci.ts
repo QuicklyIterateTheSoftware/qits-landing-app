@@ -1,5 +1,5 @@
 import type { ChipTone } from '$ui/components/chip/chip';
-import type { RepositoryEntry } from '$core/repositories/repositories.consumes';
+import type { RepositoryEntry } from '$core/repositories/repository-records.consumes';
 import type { ActiveCiRun, CiRepositorySummary, CiSummaryRun } from './ci-runs.consumes';
 
 /**

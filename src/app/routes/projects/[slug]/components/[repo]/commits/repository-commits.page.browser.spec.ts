@@ -12,19 +12,19 @@ import {
 } from '../../../../../../../testing/browser/app-route';
 import { shootShellMenus } from '../../../../../../../testing/browser/shell-menus';
 
-const REPOSITORIES = 'a project with 3 repositories';
+const REPOSITORIES = 'a project with repository rows';
 const BRANCHES = 'a repository with a side branch';
-/** qits-projects' recording of a side branch's commits (`?branch=docs/approval`). */
-const COMMITS = 'a release request awaiting approval';
-const BRANCH = 'docs/approval';
+/** qits-githost's recording of a side branch's commits (`?branch=feature/contract`). */
+const COMMITS = 'a repository with a branch off main';
+const BRANCH = 'feature/contract';
 const REPO = 'contract-service';
 
 /**
- * Screenshots of a repository's Commits page (qits-3051) inside the shell (`openRoute`): its
- * repositories from qits-projects' "a project with 3 repositories" (`contract-service`), its
- * branches from qits-githost's "a repository with a side branch", and the commits of `docs/approval`
- * from qits-projects' "a release request awaiting approval" (one commit not yet on `main`). The
- * providers' ids are unrelated: each answer is given under the project's id of the repository.
+ * Screenshots of a repository's Commits page (qits-3051) inside the shell (`openRoute`), every read
+ * from qits-githost (qits-3387): its repositories from "a project with repository rows"
+ * (`contract-service`), its branches from "a repository with a side branch", and the commits of
+ * `feature/contract` from "a repository with a branch off main" (two commits not yet on `main`).
+ * The project's id is the shell's: each answer is given under it.
  * Cases: the list (`commits`), the reads open (`loading`), and each outcome the page declares.
  */
 describe('RepositoryCommitsPage (screenshots)', () => {
@@ -45,7 +45,11 @@ describe('RepositoryCommitsPage (screenshots)', () => {
   /** The page of `BRANCH`'s commits, every read answered. */
   async function render(): Promise<OpenedRoute> {
     await page.viewport(1140, 900);
-    const repositories = await goldenMaster(REPOSITORIES, 'listProjectRepositories');
+    const repositories = await goldenMaster(
+      REPOSITORIES,
+      'listProjectRepositoryRecords',
+      'qits-githost',
+    );
     const id = repositories.entries.find(
       (entry: { repository?: { name?: string } }) => entry.repository?.name === REPO,
     )?.repository?.id;
@@ -53,15 +57,15 @@ describe('RepositoryCommitsPage (screenshots)', () => {
       (project) =>
         `/projects/${project.slug}/components/${REPO}/commits?branch=${encodeURIComponent(BRANCH)}`,
     );
-    http.expectOne(`/projects/api/projects/${opened.project.id}/repositories`).flush(repositories);
+    http.expectOne(`/githost/api/projects/${opened.project.id}/repositories`).flush(repositories);
     await opened.settled();
     http
       .expectOne(`/githost/api/repositories/${id}`)
       .flush(await goldenMaster(BRANCHES, 'getRepository', 'qits-githost'));
     await opened.settled();
     http
-      .expectOne(under(`/projects/api/repositories/${id}/commits`))
-      .flush(await goldenMaster(COMMITS, 'listBranchCommits'));
+      .expectOne(under(`/githost/api/repositories/${id}/commits`))
+      .flush(await goldenMaster(COMMITS, 'listBranchCommits', 'qits-githost'));
     await opened.settled();
     return opened;
   }
@@ -84,8 +88,8 @@ describe('RepositoryCommitsPage (screenshots)', () => {
     const view = page.elementLocator(opened.page);
     await expect.element(view.getByRole('heading', { level: 1 })).toHaveTextContent('Commits');
     await expect.element(view.getByRole('combobox', { name: 'Branch' })).toHaveValue(BRANCH);
-    await expect.element(view).toMatchTextContent('1 commit on docs/approval not yet on main.');
-    await expect.element(view).toMatchTextContent('Say who approves a suite release');
+    await expect.element(view).toMatchTextContent('2 commits on feature/contract not yet on main.');
+    await expect.element(view).toMatchTextContent('feat(contract-1): branch');
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('commits', { kind: 'DATA' });
@@ -108,11 +112,11 @@ describe('RepositoryCommitsPage (screenshots)', () => {
   it('open-repository-commit commit: a commit opens its page, remembering the branch', async () => {
     const opened = await render();
     await userEvent.click(
-      page.elementLocator(opened.page).getByRole('link', { name: /Say who approves/ }),
+      page.elementLocator(opened.page).getByRole('link', { name: /tidy up the notes/ }),
     );
     await leftFor(opened);
     expect(url()).toBe(
-      `/projects/${opened.project.slug}/components/${REPO}/commits/e447df8a0cabaeafedbf4c0235e013bb29697cd9?branch=docs%2Fapproval`,
+      `/projects/${opened.project.slug}/components/${REPO}/commits/0000000000000000000000000000000000000002?branch=feature%2Fcontract`,
     );
     expect(reached()).toEqual(['open-repository-commit:commit']);
   });
@@ -124,7 +128,7 @@ describe('RepositoryCommitsPage (screenshots)', () => {
     );
     await leftFor(opened);
     expect(url()).toBe(
-      `/projects/${opened.project.slug}/components/${REPO}/code?branch=docs%2Fapproval`,
+      `/projects/${opened.project.slug}/components/${REPO}/code?branch=feature%2Fcontract`,
     );
     expect(reached()).toEqual(['open-repository-code:files']);
   });

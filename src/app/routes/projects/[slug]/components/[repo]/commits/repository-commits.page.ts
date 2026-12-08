@@ -21,13 +21,15 @@ import type { BranchCommit } from '$core/code/history.consumes';
 import { BRANCH_COMMITS } from '$core/code/history.operations';
 import { payloadIds } from '$core/events/refresh-on';
 import { SelectedProject } from '$core/projects/selected-project';
-import { PROJECT_REPOSITORY_PAGE } from '$core/repositories/repositories.operations';
+import { PROJECT_REPOSITORY_PAGE } from '$core/repositories/repository-records.operations';
 import { movesWrapper } from '$core/repositories/wrapper-commits';
 import { loadState } from '$core/resources/load-state';
 import { PageLayoutComponent } from '$layout/page-layout/page-layout';
 import type { Action } from '$ui/components/action-button/action';
 import { LoadFailure } from '$ui/components/load-failure/load-failure';
 import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
+import { rereadAfterFollowLag } from '$core/events/reread-after-follow-lag';
+import { githostRefusal } from '$core/githost/githost-refusal';
 
 /**
  * A branch's commits, at `/projects/<slug>/components/<repo>/commits?branch=<name>` (qits-3051, the
@@ -39,7 +41,9 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
  *
  * Reads, in the browser only, each through its own `qitsResource`: the project's repositories
  * (`PROJECT_REPOSITORY_PAGE`, for the repository's id), its branches from qits-githost
- * (`REPOSITORY_BRANCHES`) and the branch's commits from qits-projects' mirror (`BRANCH_COMMITS`).
+ * (`REPOSITORY_BRANCHES`) and the branch's commits, also from qits-githost (`BRANCH_COMMITS`; from
+ * qits-projects' mirror before qits-3387). A cut list (`truncated`) says so under the lede; a
+ * refused read says the githost's reason (`githostRefusal`).
  *
  * Staleness (qits-1270): `SCMPublishCommit` naming the repository → its branches and the commits;
  * a wrapper commit → the project's repositories. Refresh reads them all again.
@@ -125,7 +129,7 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
               >
             </div>
             <ui-load-failure
-              message="This branch’s commits could not be read."
+              [message]="commitsFailure()"
               [class.hidden]="commitsState() !== 'error'"
               (retry)="commits.reload()"
             />
@@ -143,6 +147,15 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
                 data-lede
               >
                 {{ lede() }}
+              </p>
+              <p
+                class="mt-0 mb-3 text-xs text-fg-muted"
+                [class.hidden]="!commitLog.truncated"
+                [fieldOf]="commitLog"
+                qitsField="truncated"
+                data-truncated
+              >
+                The list was cut: the git host gives at most 1000 commits.
               </p>
               <ol class="m-0 flex list-none flex-col p-0" aria-label="Commits">
                 @for (commit of commitLog.commits ?? []; track commit.hash) {
@@ -251,7 +264,7 @@ export class RepositoryCommitsPage {
     PROJECT_REPOSITORY_PAGE,
     () => {
       const projectId = this.projectId();
-      return projectId ? { path: { projectId } } : undefined;
+      return projectId ? { path: { project: projectId } } : undefined;
     },
     {
       refreshOn: {
@@ -260,6 +273,12 @@ export class RepositoryCommitsPage {
       },
     },
   );
+
+  /** Staleness: repositories once more after the githost's follow lag (qits-3387). */
+  private readonly repositoriesFollowLag = rereadAfterFollowLag(this.repositories, {
+    names: ['SCMPublishCommit'],
+    when: (event) => this.commitsToWrapper(event),
+  });
 
   private readonly repositoryAnswer = computed(() =>
     this.repositories.hasValue() ? this.repositories.value() : undefined,
@@ -337,6 +356,12 @@ export class RepositoryCommitsPage {
   protected readonly repositoriesState = computed((): LoadState => loadState(this.repositories));
   protected readonly branchesState = computed((): LoadState => loadState(this.branches));
   protected readonly commitsState = computed((): LoadState => loadState(this.commits));
+
+  /** Why the commits could not be read, with the githost's reason when it gave one. */
+  protected readonly commitsFailure = computed(() => {
+    const reason = githostRefusal(this.commits.error());
+    return `This branch’s commits could not be read.${reason ? ` ${reason}` : ''}`;
+  });
 
   protected readonly pageState = computed((): LoadState => {
     const repositories = this.repositoriesState();

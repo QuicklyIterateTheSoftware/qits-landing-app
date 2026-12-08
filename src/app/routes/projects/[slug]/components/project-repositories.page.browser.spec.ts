@@ -8,13 +8,16 @@ import { openRoute, provideAppRoute } from '../../../../../testing/browser/app-r
 import { shootShellMenus } from '../../../../../testing/browser/shell-menus';
 
 /**
- * Screenshots of the Repositories page inside the shell (`openRoute`), answered with qits-projects'
- * recording of "a project with repositories in components": the wrapper on top,
- * `components/billing` and `components/contract` below, and every backup state. The open project is
- * the recorded one ("a project exists"), found by the URL's slug in the recorded project list.
+ * Screenshots of the Repositories page inside the shell (`openRoute`), answered with qits-githost's
+ * recordings (qits-3387): "a project with a wrapper repository" (the wrapper on top,
+ * `components/qits-ci` below, and a repository the wrapper does not name) and "a project with
+ * repository rows" (no wrapper; a row with no name). No githost recording holds a backup twin, so
+ * every card reads "No twin": the plain spec covers the backup states. The open project is the
+ * recorded one ("a project exists"), found by the URL's slug in the recorded project list.
  */
 
-const STATE = 'a project with repositories in components';
+const WRAPPER = 'a project with a wrapper repository';
+const ROWS = 'a project with repository rows';
 
 describe('ProjectRepositoriesPage (screenshots)', () => {
   let http: HttpTestingController;
@@ -36,19 +39,19 @@ describe('ProjectRepositoriesPage (screenshots)', () => {
     const opened = await openRoute((project) => `/projects/${project.slug}/components`);
     return {
       opened,
-      request: http.expectOne(`/projects/api/projects/${opened.project.id}/repositories`),
+      request: http.expectOne(`/githost/api/projects/${opened.project.id}/repositories`),
     };
   }
 
-  it('lays the repositories out like the wrapper, with every backup state', async () => {
+  it('lays the repositories out like the wrapper', async () => {
     const { opened, request } = await render();
-    request.flush(await goldenMaster(STATE, 'listProjectRepositories'));
+    request.flush(await goldenMaster(WRAPPER, 'listProjectRepositoryRecords', 'qits-githost'));
     await opened.settled();
     const view = page.elementLocator(opened.page);
     await expect.element(view.getByRole('heading', { name: 'components/' })).toBeVisible();
-    await expect.element(view.getByRole('heading', { name: 'contract/' })).toBeVisible();
-    await expect.element(view).toMatchTextContent('Succeeded');
-    await expect.element(view).toMatchTextContent('Auth needed');
+    await expect.element(view.getByRole('heading', { name: 'qits-ci/' })).toBeVisible();
+    await expect.element(view).toMatchTextContent('qits-ci-service');
+    await expect.element(view).toMatchTextContent('contract-old-service');
     await expect.element(view).toMatchTextContent('No twin');
     await expect
       .element(page.elementLocator(opened.frame))
@@ -56,9 +59,22 @@ describe('ProjectRepositoriesPage (screenshots)', () => {
     await shootShellMenus(opened, 'tree');
   });
 
+  it('lists every row outside the wrapper when the project has none, a nameless one too', async () => {
+    const { opened, request } = await render();
+    request.flush(await goldenMaster(ROWS, 'listProjectRepositoryRecords', 'qits-githost'));
+    await opened.settled();
+    const view = page.elementLocator(opened.page);
+    await expect.element(view).toMatchTextContent('Not in the wrapper');
+    await expect.element(view).toMatchTextContent('contract-service');
+    await expect.element(view).toMatchTextContent('Library');
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('rows', { kind: 'DATA' });
+  });
+
   it('shows a card’s clone URL, backup URL and main branch when opened', async () => {
     const { opened, request } = await render();
-    request.flush(await goldenMaster(STATE, 'listProjectRepositories'));
+    request.flush(await goldenMaster(WRAPPER, 'listProjectRepositoryRecords', 'qits-githost'));
     await opened.settled();
     await page
       .elementLocator(opened.page)
@@ -89,7 +105,7 @@ describe('ProjectRepositoriesPage (screenshots)', () => {
 
   it('open-repository page: a card’s name opens the repository’s page (qits-2478)', async () => {
     const { opened, request } = await render();
-    request.flush(await goldenMaster(STATE, 'listProjectRepositories'));
+    request.flush(await goldenMaster(ROWS, 'listProjectRepositoryRecords', 'qits-githost'));
     await opened.settled();
     await page
       .elementLocator(opened.page)
@@ -112,7 +128,7 @@ describe('ProjectRepositoriesPage (screenshots)', () => {
 
   it('open-components-repository-create create: New repository opens the new repository form', async () => {
     const { opened, request } = await render();
-    request.flush(await goldenMaster(STATE, 'listProjectRepositories'));
+    request.flush(await goldenMaster(WRAPPER, 'listProjectRepositoryRecords', 'qits-githost'));
     await opened.settled();
     await page.elementLocator(opened.page).getByRole('button', { name: 'New repository' }).click();
     await opened.settled();
