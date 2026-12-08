@@ -32,7 +32,7 @@ import {
 
 /** The wrapper's ACTIVE slots (`listWorkspaces?repositoryId=`), the page's Workspaces heading. */
 export const LIST_WRAPPER_SLOTS = qitsOperation({
-  provider: 'qits-workspaces-service',
+  provider: 'qits-workspaces-goservice',
   operationId: 'listWorkspaces',
   method: 'GET',
   call: listWorkspaces,
@@ -44,7 +44,7 @@ export const LIST_WRAPPER_SLOTS = qitsOperation({
  * removed: how many agents each slot hosts, and whose lifecycle events read the slots again.
  */
 export const LIST_WRAPPER_AGENTS = qitsOperation({
-  provider: 'qits-workspaces-service',
+  provider: 'qits-workspaces-goservice',
   operationId: 'listAgents',
   method: 'GET',
   call: listAgents,
@@ -57,7 +57,7 @@ export const LIST_WRAPPER_AGENTS = qitsOperation({
  * agents menu's (`ProjectActiveAgents`), made by the page on its own.
  */
 export const LIST_PROJECT_ACTIVE_AGENTS = qitsOperation({
-  provider: 'qits-workspaces-service',
+  provider: 'qits-workspaces-goservice',
   operationId: 'listAgents',
   method: 'GET',
   call: listAgents,
@@ -69,7 +69,7 @@ export const LIST_PROJECT_ACTIVE_AGENTS = qitsOperation({
  * state and slot its tabs follow (`OPEN_AGENT`). A 404 is an agent the service does not know.
  */
 export const AGENT_DETAIL = qitsOperation({
-  provider: 'qits-workspaces-service',
+  provider: 'qits-workspaces-goservice',
   operationId: 'getAgent',
   method: 'GET',
   call: getAgent,
@@ -81,7 +81,7 @@ export const AGENT_DETAIL = qitsOperation({
  * (`getAgentActiveProcess`, epic qits-1667): the agent page's starting log, while one is live.
  */
 export const AGENT_START = qitsOperation({
-  provider: 'qits-workspaces-service',
+  provider: 'qits-workspaces-goservice',
   operationId: 'getAgentActiveProcess',
   method: 'GET',
   call: getAgentActiveProcess,
@@ -90,7 +90,7 @@ export const AGENT_START = qitsOperation({
 
 /** One slot (`getWorkspace`): a slot's page and its status strip. A 404 is a slot that resolved. */
 export const SLOT_DETAIL = qitsOperation({
-  provider: 'qits-workspaces-service',
+  provider: 'qits-workspaces-goservice',
   operationId: 'getWorkspace',
   method: 'GET',
   call: getWorkspace,
@@ -99,7 +99,7 @@ export const SLOT_DETAIL = qitsOperation({
 
 /** The start bringing a slot's container up, if one is live (`getWorkspaceActiveProcess`). */
 export const SLOT_START = qitsOperation({
-  provider: 'qits-workspaces-service',
+  provider: 'qits-workspaces-goservice',
   operationId: 'getWorkspaceActiveProcess',
   method: 'GET',
   call: getWorkspaceActiveProcess,
@@ -108,7 +108,7 @@ export const SLOT_START = qitsOperation({
 
 /** The agents a slot hosts (`listWorkspaceAgents`, epic qits-1667): a slot's page lists them. */
 export const SLOT_AGENTS = qitsOperation({
-  provider: 'qits-workspaces-service',
+  provider: 'qits-workspaces-goservice',
   operationId: 'listWorkspaceAgents',
   method: 'GET',
   call: listWorkspaceAgents,
@@ -120,7 +120,7 @@ export const SLOT_AGENTS = qitsOperation({
  * old agent address (`work-agent.layout.ts`) leads.
  */
 export const ITEM_AGENTS = qitsOperation({
-  provider: 'qits-workspaces-service',
+  provider: 'qits-workspaces-goservice',
   operationId: 'listAgents',
   method: 'GET',
   call: listAgents,

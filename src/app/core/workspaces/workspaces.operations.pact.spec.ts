@@ -29,7 +29,7 @@ import { ACTIVE_AGENT_WORK, OPEN_WORKSPACES, WORK_ITEM_WORKSPACES } from './work
  * "… in detail" states.
  */
 const CONSUMER = 'qits-landing-app';
-const PROVIDER = 'qits-workspaces-service';
+const PROVIDER = 'qits-workspaces-goservice';
 const COMMITTED = resolve(process.cwd(), `pacts/${CONSUMER}_${PROVIDER}.json`);
 
 /**

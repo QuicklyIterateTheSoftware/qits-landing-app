@@ -47,7 +47,7 @@ const READERS = {
   ),
   'qits-workspaces': pactedGoldenMasters(
     workspacesGoldenMasters,
-    pactWith('qits-workspaces-service'),
+    pactWith('qits-workspaces-goservice'),
   ),
   'qits-ci': pactedGoldenMasters(ciGoldenMasters, pactWith('qits-ci-service')),
   'qits-workspace-daemon': pactedGoldenMasters(

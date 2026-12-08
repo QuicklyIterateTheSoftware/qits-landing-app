@@ -141,8 +141,8 @@ describe('ProjectAgentsPage', () => {
       e.getAttribute('data-qits-source'),
     );
     expect(sources).toEqual([
-      'qits-workspaces-service#listAgents',
-      'qits-workspaces-service#listWorkspaces',
+      'qits-workspaces-goservice#listAgents',
+      'qits-workspaces-goservice#listWorkspaces',
     ]);
     expect(element.querySelector('li[data-qits-item="agentId=a-1"]')).not.toBeNull();
     expect(slot?.closest('li')?.getAttribute('data-qits-item')).toMatch(/^id=\d+$/);

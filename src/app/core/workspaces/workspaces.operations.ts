@@ -13,7 +13,7 @@ import {
 
 /** The platform's ACTIVE workspaces bound to a work item (`listOpenWorkspaces`): their items. */
 export const OPEN_WORKSPACES = qitsOperation({
-  provider: 'qits-workspaces-service',
+  provider: 'qits-workspaces-goservice',
   operationId: 'listOpenWorkspaces',
   method: 'GET',
   call: listOpenWorkspaces,
@@ -22,7 +22,7 @@ export const OPEN_WORKSPACES = qitsOperation({
 
 /** The platform's ACTIVE agents (`listAgents?state=ACTIVE`): the items they work on. */
 export const ACTIVE_AGENT_WORK = qitsOperation({
-  provider: 'qits-workspaces-service',
+  provider: 'qits-workspaces-goservice',
   operationId: 'listAgents',
   method: 'GET',
   call: listAgents,
@@ -31,7 +31,7 @@ export const ACTIVE_AGENT_WORK = qitsOperation({
 
 /** One work item's workspaces in every state, newest first (`listWorkItemWorkspaces`). */
 export const WORK_ITEM_WORKSPACES = qitsOperation({
-  provider: 'qits-workspaces-service',
+  provider: 'qits-workspaces-goservice',
   operationId: 'listWorkItemWorkspaces',
   method: 'GET',
   call: listWorkItemWorkspaces,

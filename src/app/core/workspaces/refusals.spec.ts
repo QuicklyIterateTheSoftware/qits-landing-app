@@ -4,7 +4,7 @@ import { describeRefusal, outcomeOf, refusalOf, runRefusal } from './refusals';
 
 const LEFTOVER = 'an agent with leftover work';
 const DISCARD = {
-  provider: 'qits-workspaces-service',
+  provider: 'qits-workspaces-goservice',
   operationId: 'discardAgent',
   method: 'POST',
 } as const;

@@ -7,14 +7,13 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-workspaces-service",
+            "app": "qits-workspaces-goservice",
             "operationId": "listAgents"
           },
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "agents-menu",
-            "kind": "ui",
-            "route": "projects/:slug/releases/agents"
+            "kind": "ui"
           }
         }
       },
@@ -1569,7 +1568,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-workspaces-service",
+            "app": "qits-workspaces-goservice",
             "operationId": "listAgents"
           },
           "qits-trigger": {
@@ -2163,7 +2162,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-workspaces-service",
+            "app": "qits-workspaces-goservice",
             "operationId": "listAgents"
           },
           "qits-trigger": {
@@ -2696,7 +2695,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-workspaces-service",
+            "app": "qits-workspaces-goservice",
             "operationId": "discardAgent"
           },
           "qits-trigger": {
@@ -2794,7 +2793,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-workspaces-service",
+            "app": "qits-workspaces-goservice",
             "operationId": "discardAgent"
           },
           "qits-trigger": {
@@ -2902,7 +2901,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-workspaces-service",
+            "app": "qits-workspaces-goservice",
             "operationId": "discardAgent"
           },
           "qits-trigger": {
@@ -3010,7 +3009,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-workspaces-service",
+            "app": "qits-workspaces-goservice",
             "operationId": "deleteAgentPromptDraft"
           },
           "qits-trigger": {
@@ -3062,7 +3061,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-workspaces-service",
+            "app": "qits-workspaces-goservice",
             "operationId": "interruptAgent"
           },
           "qits-trigger": {
@@ -3158,7 +3157,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-workspaces-service",
+            "app": "qits-workspaces-goservice",
             "operationId": "recreateWorkspaceContainer"
           },
           "qits-trigger": {
@@ -3245,7 +3244,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-workspaces-service",
+            "app": "qits-workspaces-goservice",
             "operationId": "restartAgent"
           },
           "qits-trigger": {
@@ -3332,7 +3331,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-workspaces-service",
+            "app": "qits-workspaces-goservice",
             "operationId": "saveAgentPromptDraft"
           },
           "qits-trigger": {
@@ -3435,7 +3434,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-workspaces-service",
+            "app": "qits-workspaces-goservice",
             "operationId": "deleteAgentPromptDraft"
           },
           "qits-trigger": {
@@ -3487,7 +3486,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-workspaces-service",
+            "app": "qits-workspaces-goservice",
             "operationId": "promptAgent"
           },
           "qits-trigger": {
@@ -3623,14 +3622,13 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-workspaces-service",
+            "app": "qits-workspaces-goservice",
             "operationId": "getAgentPromptDraft"
           },
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-agent-chat",
-            "kind": "ui",
-            "route": "projects/:slug/releases/agents/:agentId/chat"
+            "kind": "ui"
           }
         }
       },
@@ -3723,7 +3721,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-workspaces-service",
+            "app": "qits-workspaces-goservice",
             "operationId": "getAgentPromptDraft"
           },
           "qits-trigger": {
@@ -3775,14 +3773,13 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-workspaces-service",
+            "app": "qits-workspaces-goservice",
             "operationId": "listAgents"
           },
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-agent-work",
-            "kind": "ui",
-            "route": "projects/:slug/work/in-progress"
+            "kind": "ui"
           }
         }
       },
@@ -3869,14 +3866,13 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-workspaces-service",
+            "app": "qits-workspaces-goservice",
             "operationId": "getAgent"
           },
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-agent",
-            "kind": "ui",
-            "route": "projects/:slug/releases/agents/:agentId/chat, projects/:slug/releases/agents/:agentId/files, projects/:slug/releases/agents/:agentId/terminal"
+            "kind": "ui"
           }
         }
       },
@@ -4071,7 +4067,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-workspaces-service",
+            "app": "qits-workspaces-goservice",
             "operationId": "getAgent"
           },
           "qits-trigger": {
@@ -4121,14 +4117,13 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-workspaces-service",
+            "app": "qits-workspaces-goservice",
             "operationId": "getAgentActiveProcess"
           },
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-agent",
-            "kind": "ui",
-            "route": "projects/:slug/releases/agents/:agentId/chat, projects/:slug/releases/agents/:agentId/files, projects/:slug/releases/agents/:agentId/terminal"
+            "kind": "ui"
           }
         }
       },
@@ -4208,14 +4203,13 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-workspaces-service",
+            "app": "qits-workspaces-goservice",
             "operationId": "listOpenWorkspaces"
           },
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-open-workspaces",
-            "kind": "ui",
-            "route": "projects/:slug/work/acceptance, projects/:slug/work/archive, projects/:slug/work/detail/:id, projects/:slug/work/in-progress, projects/:slug/work/refinement, projects/:slug/work/schedule"
+            "kind": "ui"
           }
         }
       },
@@ -4307,14 +4301,13 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-workspaces-service",
+            "app": "qits-workspaces-goservice",
             "operationId": "listOpenWorkspaces"
           },
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-open-workspaces",
-            "kind": "ui",
-            "route": "projects/:slug/work/detail/:id"
+            "kind": "ui"
           }
         }
       },
@@ -4374,14 +4367,13 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-workspaces-service",
+            "app": "qits-workspaces-goservice",
             "operationId": "listAgents"
           },
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-project-agents",
-            "kind": "ui",
-            "route": "projects/:slug/releases/agents"
+            "kind": "ui"
           }
         }
       },
@@ -5936,14 +5928,13 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-workspaces-service",
+            "app": "qits-workspaces-goservice",
             "operationId": "listAgents"
           },
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-project-workspaces",
-            "kind": "ui",
-            "route": "projects/:slug/releases/agents"
+            "kind": "ui"
           }
         }
       },
@@ -6306,14 +6297,13 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-workspaces-service",
+            "app": "qits-workspaces-goservice",
             "operationId": "listWorkspaces"
           },
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-project-workspaces",
-            "kind": "ui",
-            "route": "projects/:slug/releases/agents"
+            "kind": "ui"
           }
         }
       },
@@ -6469,14 +6459,13 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-workspaces-service",
+            "app": "qits-workspaces-goservice",
             "operationId": "listAgents"
           },
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-work-item-agent",
-            "kind": "ui",
-            "route": "projects/:slug, projects/:slug/components, projects/:slug/components/:repo, projects/:slug/components/:repo/adoption/:version, projects/:slug/components/:repo/artifacts, projects/:slug/components/:repo/artifacts/:store/daemons/:daemon, projects/:slug/components/:repo/artifacts/:store/docs/:site, projects/:slug/components/:repo/artifacts/:store/images/:image, projects/:slug/components/:repo/artifacts/:store/maven-packages/:coordinate, projects/:slug/components/:repo/artifacts/:store/packages/:package, projects/:slug/components/:repo/bumps/:bumpId, projects/:slug/components/:repo/code, projects/:slug/components/:repo/commits, projects/:slug/components/:repo/commits/:sha, projects/:slug/components/:repo/contracts, projects/:slug/components/:repo/contracts/:state, projects/:slug/components/:repo/dependents, projects/:slug/components/:repo/depends-on, projects/:slug/components/:repo/docs, projects/:slug/components/:repo/docs/:site, projects/:slug/components/:repo/docs/:site/-/:version, projects/:slug/components/:repo/entities, projects/:slug/components/:repo/entities/:entity, projects/:slug/components/:repo/release-requests, projects/:slug/components/:repo/release-requests/:requestId, projects/:slug/components/:repo/ui-builder, projects/:slug/components/:repo/userflows/traces, projects/:slug/deployments/requests, projects/:slug/deployments/requests/:requestId, projects/:slug/deployments/requests/by-release/:repoId/:version, projects/:slug/desk, projects/:slug/docs/read/**, projects/:slug/docs/read/:site, projects/:slug/events, projects/:slug/events/:id, projects/:slug/ideas, projects/:slug/ideas/create, projects/:slug/ideas/detail/:ideaId, projects/:slug/ideas/detail/:ideaId/edit, projects/:slug/maintenance/bumps/:bumpId, projects/:slug/observability/errors, projects/:slug/observability/errors/:fingerprint, projects/:slug/observability/logs, projects/:slug/observability/metrics, projects/:slug/observability/traces, projects/:slug/observability/traces/:traceId, projects/:slug/releases/ci, projects/:slug/releases/ci/:repo, projects/:slug/releases/ci/runs/:runId, projects/:slug/releases/requests, projects/:slug/releases/requests/:requestId, projects/:slug/setup, projects/:slug/setup/create-repository, projects/:slug/setup/orphaned-repositories, projects/:slug/work/acceptance, projects/:slug/work/archive, projects/:slug/work/create, projects/:slug/work/detail/:id, projects/:slug/work/detail/:id/refinement, projects/:slug/work/in-progress, projects/:slug/work/refinement, projects/:slug/work/schedule, projects/:slug/workspaces/:slotId"
+            "kind": "ui"
           }
         }
       },
@@ -6562,14 +6551,13 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-workspaces-service",
+            "app": "qits-workspaces-goservice",
             "operationId": "listAgents"
           },
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-work-item-agent",
-            "kind": "ui",
-            "route": "projects/:slug/releases/agents/:agentId/chat, projects/:slug/releases/agents/:agentId/files, projects/:slug/releases/agents/:agentId/terminal"
+            "kind": "ui"
           }
         }
       },
@@ -6686,14 +6674,13 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-workspaces-service",
+            "app": "qits-workspaces-goservice",
             "operationId": "listWorkItemWorkspaces"
           },
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-work-item-workspaces",
-            "kind": "ui",
-            "route": "projects/:slug/work/detail/:id"
+            "kind": "ui"
           }
         }
       },
@@ -6886,14 +6873,13 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-workspaces-service",
+            "app": "qits-workspaces-goservice",
             "operationId": "listWorkItemWorkspaces"
           },
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-work-item-workspaces",
-            "kind": "ui",
-            "route": "projects/:slug/work/detail/:id"
+            "kind": "ui"
           }
         }
       },
@@ -6970,14 +6956,13 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-workspaces-service",
+            "app": "qits-workspaces-goservice",
             "operationId": "getWorkspace"
           },
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-workspace-slot",
-            "kind": "ui",
-            "route": "projects/:slug/workspaces/:slotId"
+            "kind": "ui"
           }
         }
       },
@@ -7110,7 +7095,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-workspaces-service",
+            "app": "qits-workspaces-goservice",
             "operationId": "getWorkspace"
           },
           "qits-trigger": {
@@ -7243,14 +7228,13 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-workspaces-service",
+            "app": "qits-workspaces-goservice",
             "operationId": "getWorkspaceActiveProcess"
           },
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-workspace-slot",
-            "kind": "ui",
-            "route": "projects/:slug/workspaces/:slotId"
+            "kind": "ui"
           }
         }
       },
@@ -7330,7 +7314,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-workspaces-service",
+            "app": "qits-workspaces-goservice",
             "operationId": "getWorkspaceActiveProcess"
           },
           "qits-trigger": {
@@ -7421,14 +7405,13 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-workspaces-service",
+            "app": "qits-workspaces-goservice",
             "operationId": "listWorkspaceAgents"
           },
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-workspace-slot",
-            "kind": "ui",
-            "route": "projects/:slug/workspaces/:slotId"
+            "kind": "ui"
           }
         }
       },
@@ -7722,7 +7705,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-workspaces-service",
+            "app": "qits-workspaces-goservice",
             "operationId": "ensureWorkspaceContainer"
           },
           "qits-trigger": {
@@ -7810,7 +7793,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-workspaces-service",
+            "app": "qits-workspaces-goservice",
             "operationId": "stopAgent"
           },
           "qits-trigger": {
@@ -7896,7 +7879,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-workspaces-service",
+            "app": "qits-workspaces-goservice",
             "operationId": "stopWorkspaceContainer"
           },
           "qits-trigger": {

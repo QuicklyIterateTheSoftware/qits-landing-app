@@ -73,7 +73,7 @@ import {
  * apart, and each test runs the operation's own `fetch` against the mock server.
  */
 const CONSUMER = 'qits-landing-app';
-const PROVIDER = 'qits-workspaces-service';
+const PROVIDER = 'qits-workspaces-goservice';
 const COMMITTED = resolve(process.cwd(), `pacts/${CONSUMER}_${PROVIDER}.json`);
 
 const PROJECT = 'a project with workspace slots hosting agents';

@@ -127,15 +127,15 @@ describe('ProjectAgentsPage (screenshots)', () => {
           .filter((mark) => mark.source === source && mark.item?.startsWith(`${key}=`))
           .map((mark) => mark.item),
       );
-    expect(rows('qits-workspaces-service#listAgents', 'agentId')).toEqual(
+    expect(rows('qits-workspaces-goservice#listAgents', 'agentId')).toEqual(
       new Set(agents.agents.map((a: { agentId: string }) => `agentId=${a.agentId}`)),
     );
     const slots = await goldenMaster(WORKSPACES, 'listWorkspaces', 'qits-workspaces');
-    expect(rows('qits-workspaces-service#listWorkspaces', 'id')).toEqual(
+    expect(rows('qits-workspaces-goservice#listWorkspaces', 'id')).toEqual(
       new Set(slots.entries.map((e: { workspace: { id: number } }) => `id=${e.workspace.id}`)),
     );
     expect(marks).toContainEqual({
-      source: 'qits-workspaces-service#listWorkspaces',
+      source: 'qits-workspaces-goservice#listWorkspaces',
       item: `id=${slots.entries[0].workspace.id}`,
       field: 'workspaceId',
       derived: [],

@@ -42,7 +42,7 @@ import { refusalOf } from './refusals';
  * Ids in a path are the states' params, sent as provider-state expressions.
  */
 const CONSUMER = 'qits-landing-app';
-const PROVIDER = 'qits-workspaces-service';
+const PROVIDER = 'qits-workspaces-goservice';
 const COMMITTED = resolve(process.cwd(), `pacts/${CONSUMER}_${PROVIDER}.json`);
 
 const UNREACHABLE = 'an agent whose workspace daemon is not connected';

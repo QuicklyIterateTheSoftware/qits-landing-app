@@ -23,7 +23,7 @@ import {
 
 /** The saved draft (`getAgentPromptDraft`); a 404 is none, never one composed. */
 export const PROMPT_DRAFT = qitsOperation({
-  provider: 'qits-workspaces-service',
+  provider: 'qits-workspaces-goservice',
   operationId: 'getAgentPromptDraft',
   method: 'GET',
   call: getAgentPromptDraft,
@@ -35,7 +35,7 @@ export const PROMPT_DRAFT = qitsOperation({
  * would be handed. The answer's `updatedAt` is the composer's own echo on the `prompt-draft` hint.
  */
 export const PROMPT_DRAFT_SAVE = qitsOperation({
-  provider: 'qits-workspaces-service',
+  provider: 'qits-workspaces-goservice',
   operationId: 'saveAgentPromptDraft',
   method: 'PUT',
   call: saveAgentPromptDraft,
@@ -44,7 +44,7 @@ export const PROMPT_DRAFT_SAVE = qitsOperation({
 
 /** Throw the draft away (`deleteAgentPromptDraft`): a 204 whether or not there was one. */
 export const PROMPT_DRAFT_DELETE = qitsOperation({
-  provider: 'qits-workspaces-service',
+  provider: 'qits-workspaces-goservice',
   operationId: 'deleteAgentPromptDraft',
   method: 'DELETE',
   call: deleteAgentPromptDraft,
@@ -56,7 +56,7 @@ export const PROMPT_DRAFT_DELETE = qitsOperation({
  * which resumes a yielded or stopped agent to hear it: the browser never starts a harness itself.
  */
 export const AGENT_PROMPT = qitsOperation({
-  provider: 'qits-workspaces-service',
+  provider: 'qits-workspaces-goservice',
   operationId: 'promptAgent',
   method: 'POST',
   call: promptAgent,
