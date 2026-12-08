@@ -319,7 +319,7 @@
       "route": "projects/:slug/components/:repo/adoption/:version"
     },
     {
-      "provider": "qits-workspaces-service",
+      "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
       "route": "projects/:slug/components/:repo/adoption/:version"
@@ -357,7 +357,7 @@
       "route": "projects/:slug/components/:repo/artifacts/:store/daemons/:daemon"
     },
     {
-      "provider": "qits-workspaces-service",
+      "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
       "route": "projects/:slug/components/:repo/artifacts/:store/daemons/:daemon"
@@ -401,7 +401,7 @@
       "route": "projects/:slug/components/:repo/artifacts/:store/docs/:site"
     },
     {
-      "provider": "qits-workspaces-service",
+      "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
       "route": "projects/:slug/components/:repo/artifacts/:store/docs/:site"
@@ -499,7 +499,7 @@
       "route": "projects/:slug/components/:repo/artifacts/:store/images/:image"
     },
     {
-      "provider": "qits-workspaces-service",
+      "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
       "route": "projects/:slug/components/:repo/artifacts/:store/images/:image"
@@ -561,7 +561,7 @@
       "route": "projects/:slug/components/:repo/artifacts/:store/maven-packages/:coordinate"
     },
     {
-      "provider": "qits-workspaces-service",
+      "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
       "route": "projects/:slug/components/:repo/artifacts/:store/maven-packages/:coordinate"
@@ -623,7 +623,7 @@
       "route": "projects/:slug/components/:repo/artifacts/:store/packages/:package"
     },
     {
-      "provider": "qits-workspaces-service",
+      "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
       "route": "projects/:slug/components/:repo/artifacts/:store/packages/:package"
@@ -661,7 +661,7 @@
       "route": "projects/:slug/components/:repo/artifacts"
     },
     {
-      "provider": "qits-workspaces-service",
+      "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
       "route": "projects/:slug/components/:repo/artifacts"
@@ -705,7 +705,7 @@
       "route": "projects/:slug/components/:repo/bumps/:bumpId"
     },
     {
-      "provider": "qits-workspaces-service",
+      "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
       "route": "projects/:slug/components/:repo/bumps/:bumpId"
@@ -761,7 +761,7 @@
       "route": "projects/:slug/components/:repo/code"
     },
     {
-      "provider": "qits-workspaces-service",
+      "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
       "route": "projects/:slug/components/:repo/code"
@@ -805,7 +805,7 @@
       "route": "projects/:slug/components/:repo/commits/:sha"
     },
     {
-      "provider": "qits-workspaces-service",
+      "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
       "route": "projects/:slug/components/:repo/commits/:sha"
@@ -849,7 +849,7 @@
       "route": "projects/:slug/components/:repo/commits"
     },
     {
-      "provider": "qits-workspaces-service",
+      "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
       "route": "projects/:slug/components/:repo/commits"
@@ -911,7 +911,7 @@
       "route": "projects/:slug/components/:repo/contracts/:state"
     },
     {
-      "provider": "qits-workspaces-service",
+      "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
       "route": "projects/:slug/components/:repo/contracts/:state"
@@ -973,7 +973,7 @@
       "route": "projects/:slug/components/:repo/contracts"
     },
     {
-      "provider": "qits-workspaces-service",
+      "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
       "route": "projects/:slug/components/:repo/contracts"
@@ -1047,7 +1047,7 @@
       "route": "projects/:slug/components/:repo/dependents"
     },
     {
-      "provider": "qits-workspaces-service",
+      "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
       "route": "projects/:slug/components/:repo/dependents"
@@ -1103,7 +1103,7 @@
       "route": "projects/:slug/components/:repo/depends-on"
     },
     {
-      "provider": "qits-workspaces-service",
+      "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
       "route": "projects/:slug/components/:repo/depends-on"
@@ -1243,13 +1243,13 @@
       "route": "projects/:slug/components/:repo/docs/:site"
     },
     {
-      "provider": "qits-workspaces-service",
+      "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
       "route": "projects/:slug/components/:repo/docs/:site"
     },
     {
-      "provider": "qits-workspaces-service",
+      "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
       "route": "projects/:slug/components/:repo/docs/:site/-/:version"
@@ -1287,7 +1287,7 @@
       "route": "projects/:slug/components/:repo/docs"
     },
     {
-      "provider": "qits-workspaces-service",
+      "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
       "route": "projects/:slug/components/:repo/docs"
@@ -1355,7 +1355,7 @@
       "route": "projects/:slug/components/:repo/entities/:entity"
     },
     {
-      "provider": "qits-workspaces-service",
+      "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
       "route": "projects/:slug/components/:repo/entities/:entity"
@@ -1405,7 +1405,7 @@
       "route": "projects/:slug/components/:repo/entities"
     },
     {
-      "provider": "qits-workspaces-service",
+      "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
       "route": "projects/:slug/components/:repo/entities"
@@ -1461,7 +1461,7 @@
       "route": "projects/:slug/components/:repo/release-requests/:requestId"
     },
     {
-      "provider": "qits-workspaces-service",
+      "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
       "route": "projects/:slug/components/:repo/release-requests/:requestId"
@@ -1505,7 +1505,7 @@
       "route": "projects/:slug/components/:repo/release-requests"
     },
     {
-      "provider": "qits-workspaces-service",
+      "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
       "route": "projects/:slug/components/:repo/release-requests"
@@ -1555,7 +1555,7 @@
       "route": "projects/:slug/components/:repo"
     },
     {
-      "provider": "qits-workspaces-service",
+      "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
       "route": "projects/:slug/components/:repo"
@@ -1671,7 +1671,7 @@
       "route": "projects/:slug/components/:repo/ui-builder"
     },
     {
-      "provider": "qits-workspaces-service",
+      "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
       "route": "projects/:slug/components/:repo/ui-builder"
@@ -1703,7 +1703,7 @@
       "route": "projects/:slug/components/:repo/userflows/traces"
     },
     {
-      "provider": "qits-workspaces-service",
+      "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
       "route": "projects/:slug/components/:repo/userflows/traces"
@@ -1741,7 +1741,7 @@
       "route": "projects/:slug/components"
     },
     {
-      "provider": "qits-workspaces-service",
+      "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
       "route": "projects/:slug/components"
@@ -1791,7 +1791,7 @@
       "route": "projects/:slug/deployments/requests/:requestId"
     },
     {
-      "provider": "qits-workspaces-service",
+      "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
       "route": "projects/:slug/deployments/requests/:requestId"
@@ -1841,7 +1841,7 @@
       "route": "projects/:slug/deployments/requests/by-release/:repoId/:version"
     },
     {
-      "provider": "qits-workspaces-service",
+      "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
       "route": "projects/:slug/deployments/requests/by-release/:repoId/:version"
@@ -1879,7 +1879,7 @@
       "route": "projects/:slug/deployments/requests"
     },
     {
-      "provider": "qits-workspaces-service",
+      "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
       "route": "projects/:slug/deployments/requests"
@@ -1917,7 +1917,7 @@
       "route": "projects/:slug/desk"
     },
     {
-      "provider": "qits-workspaces-service",
+      "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
       "route": "projects/:slug/desk"
@@ -1973,13 +1973,13 @@
       "route": "projects/:slug/docs/read/:site"
     },
     {
-      "provider": "qits-workspaces-service",
+      "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
       "route": "projects/:slug/docs/read/**"
     },
     {
-      "provider": "qits-workspaces-service",
+      "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
       "route": "projects/:slug/docs/read/:site"
@@ -2035,7 +2035,7 @@
       "route": "projects/:slug/events/:id"
     },
     {
-      "provider": "qits-workspaces-service",
+      "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
       "route": "projects/:slug/events/:id"
@@ -2085,7 +2085,7 @@
       "route": "projects/:slug/events"
     },
     {
-      "provider": "qits-workspaces-service",
+      "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
       "route": "projects/:slug/events"
@@ -2123,7 +2123,7 @@
       "route": "projects/:slug/ideas/create"
     },
     {
-      "provider": "qits-workspaces-service",
+      "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
       "route": "projects/:slug/ideas/create"
@@ -2179,7 +2179,7 @@
       "route": "projects/:slug/ideas/detail/:ideaId/edit"
     },
     {
-      "provider": "qits-workspaces-service",
+      "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
       "route": "projects/:slug/ideas/detail/:ideaId/edit"
@@ -2217,7 +2217,7 @@
       "route": "projects/:slug/ideas/detail/:ideaId"
     },
     {
-      "provider": "qits-workspaces-service",
+      "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
       "route": "projects/:slug/ideas/detail/:ideaId"
@@ -2249,7 +2249,7 @@
       "route": "projects/:slug/ideas"
     },
     {
-      "provider": "qits-workspaces-service",
+      "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
       "route": "projects/:slug/ideas"
@@ -2281,7 +2281,7 @@
       "route": "projects/:slug/maintenance/bumps/:bumpId"
     },
     {
-      "provider": "qits-workspaces-service",
+      "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
       "route": "projects/:slug/maintenance/bumps/:bumpId"
@@ -2325,7 +2325,7 @@
       "route": "projects/:slug/observability/errors/:fingerprint"
     },
     {
-      "provider": "qits-workspaces-service",
+      "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
       "route": "projects/:slug/observability/errors/:fingerprint"
@@ -2357,7 +2357,7 @@
       "route": "projects/:slug/observability/errors"
     },
     {
-      "provider": "qits-workspaces-service",
+      "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
       "route": "projects/:slug/observability/errors"
@@ -2431,7 +2431,7 @@
       "route": "projects/:slug/observability/logs"
     },
     {
-      "provider": "qits-workspaces-service",
+      "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
       "route": "projects/:slug/observability/logs"
@@ -2475,7 +2475,7 @@
       "route": "projects/:slug/observability/metrics"
     },
     {
-      "provider": "qits-workspaces-service",
+      "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
       "route": "projects/:slug/observability/metrics"
@@ -2519,7 +2519,7 @@
       "route": "projects/:slug/observability/traces/:traceId"
     },
     {
-      "provider": "qits-workspaces-service",
+      "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
       "route": "projects/:slug/observability/traces/:traceId"
@@ -2563,7 +2563,7 @@
       "route": "projects/:slug/observability/traces"
     },
     {
-      "provider": "qits-workspaces-service",
+      "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
       "route": "projects/:slug/observability/traces"
@@ -2595,7 +2595,7 @@
       "route": "projects/:slug"
     },
     {
-      "provider": "qits-workspaces-service",
+      "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
       "route": "projects/:slug"
@@ -2627,25 +2627,25 @@
       "route": "projects/:slug/releases/agents/:agentId/chat"
     },
     {
-      "provider": "qits-workspaces-service",
+      "provider": "qits-workspaces-goservice",
       "state": "a workspace slot hosting agents",
       "operationId": "getAgentActiveProcess",
       "route": "projects/:slug/releases/agents/:agentId/chat"
     },
     {
-      "provider": "qits-workspaces-service",
+      "provider": "qits-workspaces-goservice",
       "state": "an agent whose workspace is starting",
       "operationId": "listAgents",
       "route": "projects/:slug/releases/agents/:agentId/chat"
     },
     {
-      "provider": "qits-workspaces-service",
+      "provider": "qits-workspaces-goservice",
       "state": "an agent with a saved prompt draft",
       "operationId": "getAgent",
       "route": "projects/:slug/releases/agents/:agentId/chat"
     },
     {
-      "provider": "qits-workspaces-service",
+      "provider": "qits-workspaces-goservice",
       "state": "an agent with a saved prompt draft",
       "operationId": "getAgentPromptDraft",
       "route": "projects/:slug/releases/agents/:agentId/chat"
@@ -2695,19 +2695,19 @@
       "route": "projects/:slug/releases/agents/:agentId/files"
     },
     {
-      "provider": "qits-workspaces-service",
+      "provider": "qits-workspaces-goservice",
       "state": "a workspace slot hosting agents",
       "operationId": "getAgentActiveProcess",
       "route": "projects/:slug/releases/agents/:agentId/files"
     },
     {
-      "provider": "qits-workspaces-service",
+      "provider": "qits-workspaces-goservice",
       "state": "an agent whose workspace is starting",
       "operationId": "listAgents",
       "route": "projects/:slug/releases/agents/:agentId/files"
     },
     {
-      "provider": "qits-workspaces-service",
+      "provider": "qits-workspaces-goservice",
       "state": "an agent with a saved prompt draft",
       "operationId": "getAgent",
       "route": "projects/:slug/releases/agents/:agentId/files"
@@ -2733,19 +2733,19 @@
       "route": "projects/:slug/releases/agents/:agentId/terminal"
     },
     {
-      "provider": "qits-workspaces-service",
+      "provider": "qits-workspaces-goservice",
       "state": "a workspace slot hosting agents",
       "operationId": "getAgentActiveProcess",
       "route": "projects/:slug/releases/agents/:agentId/terminal"
     },
     {
-      "provider": "qits-workspaces-service",
+      "provider": "qits-workspaces-goservice",
       "state": "an agent whose workspace is starting",
       "operationId": "listAgents",
       "route": "projects/:slug/releases/agents/:agentId/terminal"
     },
     {
-      "provider": "qits-workspaces-service",
+      "provider": "qits-workspaces-goservice",
       "state": "an agent with a saved prompt draft",
       "operationId": "getAgent",
       "route": "projects/:slug/releases/agents/:agentId/terminal"
@@ -2777,19 +2777,19 @@
       "route": "projects/:slug/releases/agents"
     },
     {
-      "provider": "qits-workspaces-service",
+      "provider": "qits-workspaces-goservice",
       "state": "a project with agents needing attention",
       "operationId": "listAgents",
       "route": "projects/:slug/releases/agents"
     },
     {
-      "provider": "qits-workspaces-service",
+      "provider": "qits-workspaces-goservice",
       "state": "a project with workspace slots hosting agents",
       "operationId": "listAgents",
       "route": "projects/:slug/releases/agents"
     },
     {
-      "provider": "qits-workspaces-service",
+      "provider": "qits-workspaces-goservice",
       "state": "a project with workspace slots hosting agents",
       "operationId": "listWorkspaces",
       "route": "projects/:slug/releases/agents"
@@ -2833,7 +2833,7 @@
       "route": "projects/:slug/releases/ci/:repo"
     },
     {
-      "provider": "qits-workspaces-service",
+      "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
       "route": "projects/:slug/releases/ci/:repo"
@@ -2889,7 +2889,7 @@
       "route": "projects/:slug/releases/ci"
     },
     {
-      "provider": "qits-workspaces-service",
+      "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
       "route": "projects/:slug/releases/ci"
@@ -2951,7 +2951,7 @@
       "route": "projects/:slug/releases/ci/runs/:runId"
     },
     {
-      "provider": "qits-workspaces-service",
+      "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
       "route": "projects/:slug/releases/ci/runs/:runId"
@@ -3169,7 +3169,7 @@
       "route": "projects/:slug/releases/requests/:requestId"
     },
     {
-      "provider": "qits-workspaces-service",
+      "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
       "route": "projects/:slug/releases/requests/:requestId"
@@ -3219,7 +3219,7 @@
       "route": "projects/:slug/releases/requests"
     },
     {
-      "provider": "qits-workspaces-service",
+      "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
       "route": "projects/:slug/releases/requests"
@@ -3269,7 +3269,7 @@
       "route": "projects/:slug/setup/create-repository"
     },
     {
-      "provider": "qits-workspaces-service",
+      "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
       "route": "projects/:slug/setup/create-repository"
@@ -3307,7 +3307,7 @@
       "route": "projects/:slug/setup/orphaned-repositories"
     },
     {
-      "provider": "qits-workspaces-service",
+      "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
       "route": "projects/:slug/setup/orphaned-repositories"
@@ -3357,7 +3357,7 @@
       "route": "projects/:slug/setup"
     },
     {
-      "provider": "qits-workspaces-service",
+      "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
       "route": "projects/:slug/setup"
@@ -3407,13 +3407,13 @@
       "route": "projects/:slug/work/acceptance"
     },
     {
-      "provider": "qits-workspaces-service",
+      "provider": "qits-workspaces-goservice",
       "state": "a project with workspaces bound to work items",
       "operationId": "listOpenWorkspaces",
       "route": "projects/:slug/work/acceptance"
     },
     {
-      "provider": "qits-workspaces-service",
+      "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
       "route": "projects/:slug/work/acceptance"
@@ -3445,13 +3445,13 @@
       "route": "projects/:slug/work/archive"
     },
     {
-      "provider": "qits-workspaces-service",
+      "provider": "qits-workspaces-goservice",
       "state": "a project with workspaces bound to work items",
       "operationId": "listOpenWorkspaces",
       "route": "projects/:slug/work/archive"
     },
     {
-      "provider": "qits-workspaces-service",
+      "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
       "route": "projects/:slug/work/archive"
@@ -3501,7 +3501,7 @@
       "route": "projects/:slug/work/create"
     },
     {
-      "provider": "qits-workspaces-service",
+      "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
       "route": "projects/:slug/work/create"
@@ -3593,7 +3593,7 @@
       "route": "projects/:slug/work/detail/:id/refinement"
     },
     {
-      "provider": "qits-workspaces-service",
+      "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
       "route": "projects/:slug/work/detail/:id/refinement"
@@ -4063,31 +4063,31 @@
       "route": "projects/:slug/work/detail/:id"
     },
     {
-      "provider": "qits-workspaces-service",
+      "provider": "qits-workspaces-goservice",
       "state": "a project with workspaces bound to work items",
       "operationId": "listOpenWorkspaces",
       "route": "projects/:slug/work/detail/:id"
     },
     {
-      "provider": "qits-workspaces-service",
+      "provider": "qits-workspaces-goservice",
       "state": "a project with workspaces bound to work items",
       "operationId": "listWorkItemWorkspaces",
       "route": "projects/:slug/work/detail/:id"
     },
     {
-      "provider": "qits-workspaces-service",
+      "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
       "route": "projects/:slug/work/detail/:id"
     },
     {
-      "provider": "qits-workspaces-service",
+      "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listWorkItemWorkspaces",
       "route": "projects/:slug/work/detail/:id"
     },
     {
-      "provider": "qits-workspaces-service",
+      "provider": "qits-workspaces-goservice",
       "state": "no work item has an open workspace",
       "operationId": "listOpenWorkspaces",
       "route": "projects/:slug/work/detail/:id"
@@ -4125,19 +4125,19 @@
       "route": "projects/:slug/work/in-progress"
     },
     {
-      "provider": "qits-workspaces-service",
+      "provider": "qits-workspaces-goservice",
       "state": "a project with agents bound to work items",
       "operationId": "listAgents",
       "route": "projects/:slug/work/in-progress"
     },
     {
-      "provider": "qits-workspaces-service",
+      "provider": "qits-workspaces-goservice",
       "state": "a project with workspaces bound to work items",
       "operationId": "listOpenWorkspaces",
       "route": "projects/:slug/work/in-progress"
     },
     {
-      "provider": "qits-workspaces-service",
+      "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
       "route": "projects/:slug/work/in-progress"
@@ -4169,13 +4169,13 @@
       "route": "projects/:slug/work/refinement"
     },
     {
-      "provider": "qits-workspaces-service",
+      "provider": "qits-workspaces-goservice",
       "state": "a project with workspaces bound to work items",
       "operationId": "listOpenWorkspaces",
       "route": "projects/:slug/work/refinement"
     },
     {
-      "provider": "qits-workspaces-service",
+      "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
       "route": "projects/:slug/work/refinement"
@@ -4219,13 +4219,13 @@
       "route": "projects/:slug/work/schedule"
     },
     {
-      "provider": "qits-workspaces-service",
+      "provider": "qits-workspaces-goservice",
       "state": "a project with workspaces bound to work items",
       "operationId": "listOpenWorkspaces",
       "route": "projects/:slug/work/schedule"
     },
     {
-      "provider": "qits-workspaces-service",
+      "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
       "route": "projects/:slug/work/schedule"
@@ -4269,25 +4269,25 @@
       "route": "projects/:slug/workspaces/:slotId"
     },
     {
-      "provider": "qits-workspaces-service",
+      "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
       "route": "projects/:slug/workspaces/:slotId"
     },
     {
-      "provider": "qits-workspaces-service",
+      "provider": "qits-workspaces-goservice",
       "state": "a workspace slot hosting agents",
       "operationId": "getWorkspace",
       "route": "projects/:slug/workspaces/:slotId"
     },
     {
-      "provider": "qits-workspaces-service",
+      "provider": "qits-workspaces-goservice",
       "state": "a workspace slot hosting agents",
       "operationId": "getWorkspaceActiveProcess",
       "route": "projects/:slug/workspaces/:slotId"
     },
     {
-      "provider": "qits-workspaces-service",
+      "provider": "qits-workspaces-goservice",
       "state": "a workspace slot hosting agents",
       "operationId": "listWorkspaceAgents",
       "route": "projects/:slug/workspaces/:slotId"
