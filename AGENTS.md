@@ -1289,8 +1289,8 @@ is first focused or typed in, never on a page render.
 A repository's page (qits-2478, `projects/<slug>/components/<repo>`, `RepositoryPage`, the
 index of the `[repo]` folder) is where a repository's own pages and the artifacts it publishes are
 reached. Three reads, each its own `qitsResource`, in the browser only: the project's repositories
-(`PROJECT_REPOSITORY_PAGE`, `listProjectRepositories` with consumes of its own, `REPOSITORY_PAGE`:
-names and archetypes; an unknown name says so), qits-maintenance's released artifacts
+(`PROJECT_REPOSITORY_PAGE`, qits-githost's `listProjectRepositoryRecords` with consumes of its own,
+`REPOSITORY_PAGE`: names and archetypes; an unknown name says so), qits-maintenance's released artifacts
 (`MAINTENANCE_ARTIFACTS`, `listArtifacts`, kept by `repository`: `repositoryArtifacts` in
 `core/repositories/repository-artifacts.ts`, images first; a 403 says the staff roles and leaves the
 rest) and the docs catalog (`DOCS_CATALOG`, `publishedBy`). Links: Contracts and Entities for a
@@ -1311,8 +1311,8 @@ Overview, Code, Commits, Artifacts, Docs, Contracts, Entities, UI builder, Relea
 Depends on and Dependents, below "← Components"
 (`leave-sidebar-repository` `components`), the way back to the project's sidebar; the project's sections are then
 not rendered (`shownLinks`). Every entry shows for every repository (each page says when it has
-nothing). Its pact interactions (`show-repository`) read "a project with 3 repositories" and
-"two projects exist", "released artifacts, some behind" and "no released artifacts", "a docs catalog
+nothing). Its pact interactions (`show-repository`) read qits-githost's "a project with repository
+rows" and "a project with a wrapper repository", "released artifacts, some behind" and "no released artifacts", "a docs catalog
 naming contract repositories" and "a docs catalog of every kind".
 
 A page of the repository with navigation of its own puts it in the sidebar instead
@@ -1335,9 +1335,12 @@ branch; a tag is asked for as `refs/tags/<tag>`), `?path=` and `?lines=12-20` (`
 `line-range.ts`). The Rev select (`pick-code-rev`) lists branches and tags; a file press is
 `open-code-file`; a 404 on the tree is a missing rev with a way to the default branch.
 `components/<repo>/commits` (`RepositoryCommitsPage`, `?branch=`) lists a branch's commits from
-qits-projects' mirror (`BRANCH_COMMITS`, `listBranchCommits`: the whole history on the default
-branch, else what the parent lacks), and `components/<repo>/commits/<sha>` (`RepositoryCommitPage`)
-shows one commit through `app-commit-changes`. The githost reads are `core/code/code.operations.ts`
+qits-githost (`BRANCH_COMMITS`, `listBranchCommits`: the whole history on the default branch, else
+what the parent lacks; at most 1000, a cut list says so), and `components/<repo>/commits/<sha>`
+(`RepositoryCommitPage`) shows one commit through `app-commit-changes` (qits-githost's
+`listCommitChanges`, at most 2000 files, and `getCommitFileDiff`, a patch over 1 MiB not shown;
+each says so). A githost refusal is `{error, detail}`: `githostRefusal`
+(`core/githost/githost-refusal.ts`) says its code in words and the detail after it. The githost reads are `core/code/code.operations.ts`
 (`getRepository`, `listTags`, `getRepositoryTree`, `getRepositoryFile`, by the repository's id, found by
 name in `PROJECT_REPOSITORY_PAGE`). qits-githost's OpenAPI document gives those four answers no
 schema, so the client types them `unknown` and `code.ts` checks them into `code.consumes.ts`' shapes
@@ -1345,9 +1348,19 @@ schema, so the client types them `unknown` and `code.ts` checks them into `code.
 released commit" open these pages (`open-release-code`); nothing in this app links
 qits-githost-frontend any more. `projects/<slug>/setup/orphaned-repositories`
 (`OrphanedRepositoriesPage`, from Setup's Git host section, `open-orphaned-repositories`) lists the
-repositories qits-githost stores (`STORED_REPOSITORIES`, `listRepositories`) that qits-projects names
-nowhere (`PLATFORM_REPOSITORIES`, its `listRepositories`); orphans are a fact of the whole git host,
-not of the project.
+repositories qits-githost stores (`STORED_REPOSITORIES`, `listRepositories`) that no repository row
+names (`PLATFORM_REPOSITORIES`, qits-githost's `listRepositoryRecords`); orphans are a fact of the
+whole git host, not of the project.
+
+The reads of a project's repositories and of commits are qits-githost's since qits-3387
+(`core/repositories/repository-records.operations.ts`, `core/code/history.operations.ts`); the
+repository writes stay on qits-projects until qits-3388 (`repositories.operations.ts`), and so does
+the docs reader's read (`DOCS_READER_REPOSITORIES`: no githost recording holds a repository that
+publishes a routes site, so its hand-off to the UI builder could not be shown from the githost's
+answers). The githost follows qits-projects' rows with up to a minute of lag. So every page that
+reads the rows on `SCMPublishCommit` to the wrapper's main also reads them once more a minute after
+the last such event (`rereadAfterFollowLag`, `core/events/reread-after-follow-lag.ts`: one delayed
+re-read per burst, no polling loop; `core/events/` is where timers may live).
 
 A new repository (qits-3054, from qits-projects-frontend): `projects/<slug>/setup/create-repository`
 (`CreateRepositoryPage`), reached from Setup's Repositories section (`open-repository-create`) and
@@ -1401,7 +1414,7 @@ finds the address's name in the project's repositories (`PROJECT_REPOSITORY_NAME
 repository addresses redirect to. Every repository card, the repository page and the repository
 sidebar link it (`open-repository-docs`, `open-sidebar-repository-page` `docs`); "← <repo>" leads
 back to the repository (`leave-repository-docs`). `DOCS_CATALOG` and `PROJECT_REPOSITORY_NAMES` are `listDocsSites` and
-`listProjectRepositories` with consumes of their own (`LIST_DOCS_CATALOG`, `REPOSITORY_NAMES`):
+qits-githost's `listProjectRepositoryRecords` with consumes of their own (`LIST_DOCS_CATALOG`, `REPOSITORY_NAMES`):
 the states the builder's and the cards' interactions are recorded in hold no `latestRepository`
 or `lastBackup`, and a path the recorded body lacks cannot be bound.
 
@@ -1448,7 +1461,8 @@ text; `core/docs/bundle-files.ts`), drawn by `ui-markdown` with each `mermaid` f
 swagger-ui (`swagger-ui-dist`, a lazy browser-only import; its stylesheet the non-injected global
 style `swagger-ui.css`, `angular.json`, served `no-cache`), `supportedSubmitMethods: []`. Contracts,
 routes sites read the catalog only (`DOCS_CATALOG`) and hand off (`open-docs-handoff`): the
-publisher's Contracts page or UI builder when it is the project's (`PROJECT_REPOSITORY_NAMES`).
+publisher's Contracts page or UI builder when it is the project's (`DOCS_READER_REPOSITORIES`,
+still qits-projects').
 Storybook sites (any site no scoped section claims) read the versions and the version's file list
 and frame its `index.html` from qits-docs-service (`PlatformOrigins.api('docs')` +
 `/docs/<site>/-/<version>/index.html`, the site's `/` kept, so relative assets resolve beside it;

@@ -11,13 +11,13 @@ import { shootShellMenus } from '../../../../../../testing/browser/shell-menus';
 
 /** qits-githost's recording of what it stores: two repositories, ids …01 and …02. */
 const STORED = 'two repositories';
-/** qits-projects' recording of every repository: ids …02 to …04, so …01 is orphaned. */
-const CATALOGUE = 'a project with 3 repositories';
+/** qits-githost's recording of every repository row: ids …02 and …03, so …01 is orphaned. */
+const CATALOGUE = 'a project with repository rows';
 
 /**
  * Screenshots of the orphaned repositories page (qits-3051) inside the shell (`openRoute`): what
- * qits-githost stores ("two repositories") against every repository qits-projects names ("a
- * project with 3 repositories"). The two recordings share the id `…02` only, so `…01` is the one
+ * qits-githost stores ("two repositories") against every repository row it holds ("a project with
+ * repository rows", qits-3387). The two recordings share the id `…02` only, so `…01` is the one
  * orphan. Cases: the list (`orphans`), the reads open (`loading`) and a failed read (`error`).
  */
 describe('OrphanedRepositoriesPage (screenshots)', () => {
@@ -43,8 +43,8 @@ describe('OrphanedRepositoriesPage (screenshots)', () => {
     const stored = await goldenMaster(STORED, 'listRepositories', 'qits-githost');
     http.expectOne('/githost/api/repositories').flush(stored);
     http
-      .expectOne('/projects/api/repositories')
-      .flush(await goldenMaster(CATALOGUE, 'listRepositories'));
+      .expectOne('/githost/api/repository-records')
+      .flush(await goldenMaster(CATALOGUE, 'listRepositoryRecords', 'qits-githost'));
     await opened.settled();
     const view = page.elementLocator(opened.page);
     await expect
@@ -66,7 +66,9 @@ describe('OrphanedRepositoriesPage (screenshots)', () => {
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('loading', { kind: 'PENDING' });
     http.expectOne('/githost/api/repositories').flush(null, { status: 500, statusText: 'Error' });
-    http.expectOne('/projects/api/repositories').flush(null, { status: 500, statusText: 'Error' });
+    http
+      .expectOne('/githost/api/repository-records')
+      .flush(null, { status: 500, statusText: 'Error' });
     await opened.settled();
   });
 
@@ -74,8 +76,8 @@ describe('OrphanedRepositoriesPage (screenshots)', () => {
     const opened = await open();
     http.expectOne('/githost/api/repositories').flush(null, { status: 500, statusText: 'Error' });
     http
-      .expectOne('/projects/api/repositories')
-      .flush(await goldenMaster(CATALOGUE, 'listRepositories'));
+      .expectOne('/githost/api/repository-records')
+      .flush(await goldenMaster(CATALOGUE, 'listRepositoryRecords', 'qits-githost'));
     await opened.settled();
     await expect
       .element(page.elementLocator(opened.page))

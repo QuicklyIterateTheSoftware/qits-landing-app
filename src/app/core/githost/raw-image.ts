@@ -63,7 +63,8 @@ export const NO_IMAGE: ImageSide = {
 /** A changed file, as far as its image sides go. */
 export interface ImageChange {
   readonly path?: string;
-  readonly oldPath?: string;
+  /** Null when the change has no old path (the githost's answer, qits-3387). */
+  readonly oldPath?: string | null;
   readonly changeType?: string;
   /** The blob before the change; null when there is none (an added file). */
   readonly oldSha?: string | null;

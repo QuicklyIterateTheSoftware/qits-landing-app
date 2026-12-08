@@ -11,25 +11,32 @@ import { QITS_DOMAIN_EVENTS } from '@qits/angular';
 import { filter, Subject } from 'rxjs';
 import { client as ciClient } from '../../../../../../api/ci/client.gen';
 import { client as projectsClient } from '../../../../../../api/projects/client.gen';
+import { client as githostClient } from '../../../../../../api/githost/client.gen';
 import { provideHeyApiClient } from '../../../../../../api/projects/client/client.gen';
-import { ciGoldenMaster, goldenMaster } from '../../../../../../../testing/golden-masters';
+import {
+  ciGoldenMaster,
+  githostGoldenMaster,
+  goldenMaster,
+} from '../../../../../../../testing/golden-masters';
 import { provideTestPlatformOrigins } from '../../../../../../../testing/platform-origins';
 import { DomainEvents, type DomainEvent } from '$core/events/domain-events';
 import { REFRESH_DEBOUNCE_MS } from '$core/events/refresh-on';
 import { CiRepositoryRunsPage } from './ci-repository-runs.page';
 
 /**
- * A repository's CI page (qits-2320), its reads answered with qits-projects' "a project with 3
- * repositories" and qits-ci's "a repository of the project with a run history" (contract-service,
- * `…0005`: six runs, newest first) or "a repository of the project with no runs". Covers the name
+ * A repository's CI page (qits-2320), its reads answered with qits-githost's "a project with
+ * repository rows" (contract-service is `…0002`) and qits-ci's "a repository of the project with a
+ * run history" (six runs of contract-service, newest first) or "a repository of the project with no runs". Covers the name
  * resolution, the filters (status, branch, trigger, and values the page does not know), the rows'
  * details, the empty, unknown and filtered-to-nothing states and the build events that read the
  * runs again.
  */
-const REPOSITORIES = 'a project with 3 repositories';
+const REPOSITORIES = 'a project with repository rows';
 const HISTORY = 'a repository of the project with a run history';
 const NONE = 'a repository of the project with no runs';
-const SERVICE_ID = '00000000-0000-4000-8000-000000000005';
+// qits-githost's id of contract-service in REPOSITORIES; qits-ci's recording names the same
+// repository …0005, and the page reads its runs by the githost's id.
+const SERVICE_ID = '00000000-0000-4000-8000-000000000002';
 
 /** The generated client builds its request after a few awaits; let them run. */
 const settle = () => new Promise((resolve) => setTimeout(resolve));
@@ -53,6 +60,7 @@ describe('CiRepositoryRunsPage', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         provideHeyApiClient(projectsClient),
+        provideHeyApiClient(githostClient),
         provideHeyApiClient(ciClient),
         provideTestPlatformOrigins({}, { ci: 'https://ci.example.test' }),
         { provide: QITS_DOMAIN_EVENTS, useExisting: DomainEvents },
@@ -90,8 +98,8 @@ describe('CiRepositoryRunsPage', () => {
     await navigated;
     await answered(harness);
     http
-      .expectOne(`/projects/api/projects/${project.id}/repositories`)
-      .flush(goldenMaster(REPOSITORIES, 'listProjectRepositories'));
+      .expectOne(`/githost/api/projects/${project.id}/repositories`)
+      .flush(githostGoldenMaster(REPOSITORIES, 'listProjectRepositoryRecords'));
     await answered(harness);
     const element = harness.routeNativeElement as HTMLElement;
     return { harness, element };
@@ -231,7 +239,7 @@ describe('CiRepositoryRunsPage', () => {
     });
     vi.useFakeTimers();
     try {
-      // contract-daemon, another repository of the project.
+      // The unnamed library, another repository of the project.
       events.next(build('00000000-0000-4000-8000-000000000003'));
       vi.advanceTimersByTime(REFRESH_DEBOUNCE_MS);
     } finally {
@@ -250,7 +258,7 @@ describe('CiRepositoryRunsPage', () => {
     // The rows stay on show while the read is out.
     expect(shown(element)).toHaveLength(6);
     http.expectOne(isRunsRead).flush(ciGoldenMaster(HISTORY, 'listRuns'));
-    http.expectNone(`/projects/api/projects/${project.id}/repositories`);
+    http.expectNone(`/githost/api/projects/${project.id}/repositories`);
   });
 });
 

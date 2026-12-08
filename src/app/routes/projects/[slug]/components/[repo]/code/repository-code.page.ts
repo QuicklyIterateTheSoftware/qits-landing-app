@@ -48,7 +48,7 @@ import { parseRange } from '$core/code/line-range';
 import { ancestorDirs, buildTree, flatten, type TreeRow } from '$core/code/tree-model';
 import { payloadIds } from '$core/events/refresh-on';
 import { SelectedProject } from '$core/projects/selected-project';
-import { PROJECT_REPOSITORY_PAGE } from '$core/repositories/repositories.operations';
+import { PROJECT_REPOSITORY_PAGE } from '$core/repositories/repository-records.operations';
 import { movesWrapper } from '$core/repositories/wrapper-commits';
 import { loadState } from '$core/resources/load-state';
 import { PageLayoutComponent } from '$layout/page-layout/page-layout';
@@ -57,6 +57,7 @@ import { FileTree } from '$ui/components/file-tree/file-tree';
 import { FileView } from '$ui/components/file-view/file-view';
 import { LoadFailure } from '$ui/components/load-failure/load-failure';
 import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
+import { rereadAfterFollowLag } from '$core/events/reread-after-follow-lag';
 
 /**
  * A repository's committed files, at `/projects/<slug>/components/<repo>/code` (qits-3051, the
@@ -351,7 +352,7 @@ export class RepositoryCodePage {
     PROJECT_REPOSITORY_PAGE,
     () => {
       const projectId = this.projectId();
-      return projectId ? { path: { projectId } } : undefined;
+      return projectId ? { path: { project: projectId } } : undefined;
     },
     {
       refreshOn: {
@@ -360,6 +361,12 @@ export class RepositoryCodePage {
       },
     },
   );
+
+  /** Staleness: repositories once more after the githost's follow lag (qits-3387). */
+  private readonly repositoriesFollowLag = rereadAfterFollowLag(this.repositories, {
+    names: ['SCMPublishCommit'],
+    when: (event) => this.commitsToWrapper(event),
+  });
 
   private readonly repositoryAnswer = computed(() =>
     this.repositories.hasValue() ? this.repositories.value() : undefined,

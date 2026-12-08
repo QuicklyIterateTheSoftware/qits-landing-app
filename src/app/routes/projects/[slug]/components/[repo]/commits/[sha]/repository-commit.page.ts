@@ -12,7 +12,7 @@ import {
 } from '@qits/angular';
 import { repositoryNamed } from '$core/ci/repository-ci';
 import { SelectedProject } from '$core/projects/selected-project';
-import { PROJECT_REPOSITORY_PAGE } from '$core/repositories/repositories.operations';
+import { PROJECT_REPOSITORY_PAGE } from '$core/repositories/repository-records.operations';
 import { movesWrapper } from '$core/repositories/wrapper-commits';
 import { loadState } from '$core/resources/load-state';
 import { PageLayoutComponent } from '$layout/page-layout/page-layout';
@@ -20,6 +20,7 @@ import { CommitChangesView } from '$patterns/release-requests/commit-changes/com
 import type { Action } from '$ui/components/action-button/action';
 import { LoadFailure } from '$ui/components/load-failure/load-failure';
 import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
+import { rereadAfterFollowLag } from '$core/events/reread-after-follow-lag';
 
 /**
  * One commit, at `/projects/<slug>/components/<repo>/commits/<sha>` (qits-3051, the commit page of
@@ -126,7 +127,7 @@ export class RepositoryCommitPage {
     PROJECT_REPOSITORY_PAGE,
     () => {
       const projectId = this.projectId();
-      return projectId ? { path: { projectId } } : undefined;
+      return projectId ? { path: { project: projectId } } : undefined;
     },
     {
       refreshOn: {
@@ -135,6 +136,13 @@ export class RepositoryCommitPage {
       },
     },
   );
+
+  /** Staleness: repositories once more after the githost's follow lag (qits-3387). */
+
+  private readonly repositoriesFollowLag = rereadAfterFollowLag(this.repositories, {
+    names: ['SCMPublishCommit'],
+    when: (event) => this.commitsToWrapper(event),
+  });
 
   private readonly repositoryAnswer = computed(() =>
     this.repositories.hasValue() ? this.repositories.value() : undefined,

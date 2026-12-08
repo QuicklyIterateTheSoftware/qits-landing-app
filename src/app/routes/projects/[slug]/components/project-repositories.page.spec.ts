@@ -4,13 +4,14 @@ import { PLATFORM_ID, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { client as projectsClient } from '../../../../api/projects/client.gen';
+import { client as githostClient } from '../../../../api/githost/client.gen';
 import { provideHeyApiClient } from '../../../../api/projects/client/client.gen';
 import { QITS_DOMAIN_EVENTS } from '@qits/angular';
 import { DomainEvents, EVENT_SOURCE } from '$core/events/domain-events';
 import { WEB_SOCKET, WEB_SOCKET_OPEN, type WebSocketLike } from '$core/platform/web-socket';
 import { SelectedProject } from '$core/projects/selected-project';
-import type { RepositoryEntry, WrapperView } from '$core/repositories/repositories.consumes';
-import { goldenMaster } from '../../../../../testing/golden-masters';
+import type { RepositoryEntry, WrapperView } from '$core/repositories/repository-records.consumes';
+import { githostGoldenMaster, goldenMaster } from '../../../../../testing/golden-masters';
 import { provideTestPlatformOrigins } from '../../../../../testing/platform-origins';
 import { ProjectRepositoriesPage } from './project-repositories.page';
 
@@ -47,7 +48,7 @@ const settle = () => new Promise((resolve) => setTimeout(resolve));
 
 /** The recorded project's id: every state seeds its project under this frozen id. */
 const ID = '00000000-0000-4000-8000-000000000001';
-const LIST = `/projects/api/projects/${ID}/repositories`;
+const LIST = `/githost/api/projects/${ID}/repositories`;
 const SYNC = `/projects/api/projects/${ID}/repositories/backup-sync`;
 const ORIGIN = 'https://projects.qits.example';
 /** qits-projects' answers to the sync: three scheduled, and its refusal of an unknown project. */
@@ -57,10 +58,41 @@ const SYNCED = goldenMaster<{ scheduled: number }>(
 );
 const REFUSED = goldenMaster('no project with the given id', 'backupSyncProject');
 
-/** Every backup state; billing-daemon's last backup is AUTH_REQUIRED. */
 type Answer = { entries: RepositoryEntry[]; wrapper: WrapperView };
-const recorded = () =>
-  goldenMaster<Answer>('a project with repositories in components', 'listProjectRepositories');
+
+/**
+ * qits-githost's rows of a project with a wrapper (qits-3387): contract-old-service (SERVICE, not
+ * mounted), the wrapper contract-qits and qits-ci-service (SERVICE), none with a backup remote. No
+ * githost recording holds a frontend or a backup, so two rows are changed here:
+ * contract-old-service gets a backup remote whose last backup is AUTH_REQUIRED, and qits-ci-service
+ * becomes a FRONTEND.
+ */
+const recorded = (): Answer => {
+  const answer = githostGoldenMaster<Answer>(
+    'a project with a wrapper repository',
+    'listProjectRepositoryRecords',
+  );
+  return {
+    ...answer,
+    entries: answer.entries.map((entry) => {
+      const repository = entry.repository!;
+      if (repository.name === 'contract-old-service') {
+        return {
+          ...entry,
+          repository: {
+            ...repository,
+            backupUrl: 'https://forge.example.test/contract/contract-old-service.git',
+            lastBackup: { outcome: 'AUTH_REQUIRED' as const },
+          },
+        };
+      }
+      if (repository.name === 'qits-ci-service') {
+        return { ...entry, repository: { ...repository, archetype: 'FRONTEND' as const } };
+      }
+      return entry;
+    }),
+  };
+};
 
 /** The recording with the wrapper given a backup remote (it has none), so it can sign in. */
 function withWrapperTwin(answer: Answer): Answer {
@@ -77,7 +109,7 @@ function withWrapperTwin(answer: Answer): Answer {
   };
 }
 
-/** The recording without its AUTH_REQUIRED outcome (billing-daemon reads "Never" instead). */
+/** The answer without its AUTH_REQUIRED outcome (contract-old-service reads "Never" instead). */
 function withoutAuthRequired(answer: Answer): Answer {
   return {
     ...answer,
@@ -102,6 +134,7 @@ describe('ProjectRepositoriesPage', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         provideHeyApiClient(projectsClient),
+        provideHeyApiClient(githostClient),
         provideTestPlatformOrigins({ projects: ORIGIN }),
         // The page follows the wrapper's commits (qits-1270); a stream that never delivers.
         {

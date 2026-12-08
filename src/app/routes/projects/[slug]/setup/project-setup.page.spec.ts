@@ -6,27 +6,30 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { QITS_DOMAIN_EVENTS } from '@qits/angular';
 import { EMPTY } from 'rxjs';
 import { client as projectsClient } from '../../../../api/projects/client.gen';
+import { client as githostClient } from '../../../../api/githost/client.gen';
 import { provideHeyApiClient } from '../../../../api/projects/client/client.gen';
-import { goldenMaster } from '../../../../../testing/golden-masters';
+import { githostGoldenMaster, goldenMaster } from '../../../../../testing/golden-masters';
 import { ProjectSetupPage, scheduledSentence } from './project-setup.page';
 
 /** The generated client builds its request after a few awaits; let them run. */
 const settle = () => new Promise((resolve) => setTimeout(resolve));
 
-/** Every repository of this state is named by its wrapper. */
-const DECLARED = 'a project with 3 repositories';
+/** The wrapper of this state names every repository but `contract-old-service`. */
+const RECORDED = 'a project with a wrapper repository';
+
+/** The recording as it is: `contract-old-service` is the one repository the wrapper does not name. */
+const withUndeclaredRepository = () =>
+  githostGoldenMaster(RECORDED, 'listProjectRepositoryRecords');
 
 /**
- * The same answer with `contract-daemon` no longer named by the wrapper: no recording holds an
- * undeclared repository, so this one is derived from {@link DECLARED}'s, `declared` flipped.
+ * The same answer with every repository named: no recording holds a project whose wrapper names
+ * all of them, so this one is derived from {@link RECORDED}'s, `declared` set on every row.
  */
-function withUndeclaredDaemon() {
-  const recorded = goldenMaster(DECLARED, 'listProjectRepositories');
+function allDeclared() {
+  const recorded = githostGoldenMaster(RECORDED, 'listProjectRepositoryRecords');
   return {
     ...recorded,
-    entries: recorded.entries.map((entry: { repository: { name: string } }) =>
-      entry.repository.name === 'contract-daemon' ? { ...entry, declared: false } : entry,
-    ),
+    entries: recorded.entries.map((entry: object) => ({ ...entry, declared: true })),
   };
 }
 
@@ -34,7 +37,7 @@ describe('ProjectSetupPage', () => {
   let http: HttpTestingController;
   const list = goldenMaster('a project exists', 'listProjects');
   const project = list.entries[0].project;
-  const repositoriesUrl = `/projects/api/projects/${project.id}/repositories`;
+  const repositoriesUrl = `/githost/api/projects/${project.id}/repositories`;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -43,6 +46,7 @@ describe('ProjectSetupPage', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         provideHeyApiClient(projectsClient),
+        provideHeyApiClient(githostClient),
         { provide: QITS_DOMAIN_EVENTS, useValue: { on: () => EMPTY } },
       ],
     });
@@ -80,7 +84,7 @@ describe('ProjectSetupPage', () => {
 
   it('says when the wrapper names every repository', async () => {
     const { element, refresh } = await render();
-    http.expectOne(repositoriesUrl).flush(goldenMaster(DECLARED, 'listProjectRepositories'));
+    http.expectOne(repositoriesUrl).flush(allDeclared());
     await refresh();
     const undeclared = element.querySelector('ul[aria-labelledby="setup-undeclared"]')!;
     expect(undeclared.querySelectorAll('li')).toHaveLength(0);
@@ -89,11 +93,11 @@ describe('ProjectSetupPage', () => {
 
   it('deletes a repository the wrapper does not name after a second press, then reads again', async () => {
     const { element, refresh, button } = await render();
-    http.expectOne(repositoriesUrl).flush(withUndeclaredDaemon());
+    http.expectOne(repositoriesUrl).flush(withUndeclaredRepository());
     await refresh();
     const rows = element.querySelectorAll('ul[aria-labelledby="setup-undeclared"] li');
     expect(rows).toHaveLength(1);
-    expect(rows[0].textContent).toContain('contract-daemon');
+    expect(rows[0].textContent).toContain('contract-old-service');
     expect(element.querySelector('[data-all-declared]')?.classList.contains('hidden')).toBe(true);
 
     button('Delete')!.click();
@@ -106,21 +110,21 @@ describe('ProjectSetupPage', () => {
 
     button('Confirm delete?')!.click();
     await refresh();
-    const daemonId = withUndeclaredDaemon().entries.find(
-      (entry: { repository: { name: string } }) => entry.repository.name === 'contract-daemon',
+    const undeclaredId = withUndeclaredRepository().entries.find(
+      (entry: { repository: { name: string } }) => entry.repository.name === 'contract-old-service',
     ).repository.id;
-    const call = http.expectOne(`/projects/api/repositories/${daemonId}`);
+    const call = http.expectOne(`/projects/api/repositories/${undeclaredId}`);
     expect(call.request.method).toBe('DELETE');
     call.flush(goldenMaster('a repository exists', 'deleteRepository'));
     await refresh();
-    http.expectOne(repositoriesUrl).flush(goldenMaster(DECLARED, 'listProjectRepositories'));
+    http.expectOne(repositoriesUrl).flush(allDeclared());
     await refresh();
     expect(element.querySelectorAll('ul[aria-labelledby="setup-undeclared"] li')).toHaveLength(0);
   });
 
   it('says why a delete was refused, on the row', async () => {
     const { element, refresh, button } = await render();
-    http.expectOne(repositoriesUrl).flush(withUndeclaredDaemon());
+    http.expectOne(repositoriesUrl).flush(withUndeclaredRepository());
     await refresh();
     button('Delete')!.click();
     await refresh();
@@ -137,7 +141,7 @@ describe('ProjectSetupPage', () => {
 
   it('Sync backups schedules the backups and says how many', async () => {
     const { element, refresh, button } = await render();
-    http.expectOne(repositoriesUrl).flush(goldenMaster(DECLARED, 'listProjectRepositories'));
+    http.expectOne(repositoriesUrl).flush(allDeclared());
     await refresh();
     button('Sync backups')!.click();
     await refresh();
@@ -153,7 +157,7 @@ describe('ProjectSetupPage', () => {
 
   it('says why Sync backups failed', async () => {
     const { element, refresh, button } = await render();
-    http.expectOne(repositoriesUrl).flush(goldenMaster(DECLARED, 'listProjectRepositories'));
+    http.expectOne(repositoriesUrl).flush(allDeclared());
     await refresh();
     button('Sync backups')!.click();
     await refresh();

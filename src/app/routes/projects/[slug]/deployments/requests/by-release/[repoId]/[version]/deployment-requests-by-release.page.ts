@@ -38,7 +38,7 @@ import {
 import type { ReleaseDeploymentRequestRow } from '$core/deployments/deployments.consumes';
 import { RELEASE_DEPLOYMENT_REQUESTS } from '$core/deployments/deployments.operations';
 import { SelectedProject } from '$core/projects/selected-project';
-import { PROJECT_REPOSITORIES } from '$core/repositories/repositories.operations';
+import { PROJECT_REPOSITORIES } from '$core/repositories/repository-records.operations';
 import { formatInstant, formatRelativeTime } from '$core/release-requests/release-request-model';
 import { loadState } from '$core/resources/load-state';
 import { PageLayoutComponent } from '$layout/page-layout/page-layout';
@@ -318,7 +318,7 @@ export class DeploymentRequestsByReleasePage {
   /** The open project's repositories, for the name of the release's. */
   protected readonly repositories = qitsResource(PROJECT_REPOSITORIES, () => {
     const projectId = this.projectId();
-    return projectId ? { path: { projectId } } : undefined;
+    return projectId ? { path: { project: projectId } } : undefined;
   });
 
   /** The answer's requests, newest first; none until it answered. */

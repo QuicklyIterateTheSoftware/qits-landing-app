@@ -9,7 +9,7 @@ import {
   qitsResource,
 } from '@qits/angular';
 import { SelectedProject } from '$core/projects/selected-project';
-import { PROJECT_REPOSITORY_NAMES } from '$core/repositories/repositories.operations';
+import { PROJECT_REPOSITORY_NAMES } from '$core/repositories/repository-records.operations';
 
 /** At most this many matches show below the field. */
 export const SEARCH_MATCHES = 10;
@@ -17,7 +17,8 @@ export const SEARCH_MATCHES = 10;
 /** A repository the search can open: its id (the entity's key) and its name. */
 export interface SearchedRepository {
   readonly id?: string;
-  readonly name?: string;
+  /** Null for a repository row the githost holds no name for yet. */
+  readonly name?: string | null;
 }
 
 /**
@@ -120,7 +121,7 @@ export class ComponentSearch {
   /** The project's repositories, from the first focus on. */
   protected readonly repositories = qitsResource(PROJECT_REPOSITORY_NAMES, () => {
     const projectId = this.selected.project()?.id;
-    return this.asked() && projectId ? { path: { projectId } } : undefined;
+    return this.asked() && projectId ? { path: { project: projectId } } : undefined;
   });
 
   /** What is typed. */

@@ -10,7 +10,8 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
  */
 export interface ChangeEntry {
   readonly path?: string;
-  readonly oldPath?: string;
+  /** Null when the change has no old path. */
+  readonly oldPath?: string | null;
   readonly changeType?: string;
   readonly label?: string;
   readonly oldLabel?: string;

@@ -7,8 +7,13 @@ import { QITS_DOMAIN_EVENTS } from '@qits/angular';
 import { filter, Subject } from 'rxjs';
 import { client as ciClient } from '../../../../../api/ci/client.gen';
 import { client as projectsClient } from '../../../../../api/projects/client.gen';
+import { client as githostClient } from '../../../../../api/githost/client.gen';
 import { provideHeyApiClient } from '../../../../../api/projects/client/client.gen';
-import { ciGoldenMaster, goldenMaster } from '../../../../../../testing/golden-masters';
+import {
+  ciGoldenMaster,
+  githostGoldenMaster,
+  goldenMaster,
+} from '../../../../../../testing/golden-masters';
 import { provideTestPlatformOrigins } from '../../../../../../testing/platform-origins';
 import { DomainEvents, type DomainEvent } from '$core/events/domain-events';
 import { REFRESH_DEBOUNCE_MS } from '$core/events/refresh-on';
@@ -21,7 +26,7 @@ import { CiRunsPage } from './ci-runs.page';
  * spec). Covers the join, the order, both filters, the empty and filtered-to-nothing messages and
  * the build events that read the runs again.
  */
-const REPOSITORIES = 'a project with 3 repositories';
+const REPOSITORIES = 'a project with a wrapper repository';
 const RUNS = 'a project whose repositories have runs';
 const NONE = 'no runs recorded';
 
@@ -42,6 +47,7 @@ describe('CiRunsPage', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         provideHeyApiClient(projectsClient),
+        provideHeyApiClient(githostClient),
         provideHeyApiClient(ciClient),
         provideTestPlatformOrigins({}, { ci: 'https://ci.example.test' }),
         { provide: QITS_DOMAIN_EVENTS, useExisting: DomainEvents },
@@ -77,8 +83,8 @@ describe('CiRunsPage', () => {
     await navigated;
     await answered(harness);
     http
-      .expectOne(`/projects/api/projects/${project.id}/repositories`)
-      .flush(goldenMaster(REPOSITORIES, 'listProjectRepositories'));
+      .expectOne(`/githost/api/projects/${project.id}/repositories`)
+      .flush(githostGoldenMaster(REPOSITORIES, 'listProjectRepositoryRecords'));
     http
       .expectOne('/ci/api/repositories/summary')
       .flush(ciGoldenMaster(runs, 'listRepositorySummaries'));
@@ -97,29 +103,24 @@ describe('CiRunsPage', () => {
 
   it('joins the project’s repositories to their newest runs, and shows the run in flight', async () => {
     const { element } = await render();
-    expect(names(element)).toEqual([
-      'contract-00000001-contract-00000001',
-      'contract-daemon',
-      'contract-frontend',
-      'contract-service',
-    ]);
+    expect(names(element)).toEqual(['contract-old-service', 'contract-qits', 'qits-ci-service']);
     const rows = element.querySelectorAll('[data-ci-row]');
-    expect(rows[2].querySelector('[data-last-run]')?.textContent).toContain('failed');
-    expect(rows[2].querySelector('[data-last-run]')?.textContent).toContain('feature/csv-export');
-    expect(rows[2].querySelector('[data-main-run]')?.textContent).toContain('success');
-    expect(rows[2].querySelector('[data-last-run]')?.getAttribute('href')).toBe(
+    expect(rows[0].querySelector('[data-last-run]')?.textContent).toContain('failed');
+    expect(rows[0].querySelector('[data-last-run]')?.textContent).toContain('feature/csv-export');
+    expect(rows[0].querySelector('[data-main-run]')?.textContent).toContain('success');
+    expect(rows[0].querySelector('[data-last-run]')?.getAttribute('href')).toBe(
       `/projects/${project.slug}/releases/ci/runs/00000000-0000-4000-8000-000000000009`,
     );
     // A repository's name opens its CI page here (qits-2320), the wrapper's like every other.
-    expect(rows[2].querySelector('a')?.getAttribute('href')).toBe(
-      `/projects/${project.slug}/releases/ci/contract-frontend`,
-    );
     expect(rows[0].querySelector('a')?.getAttribute('href')).toBe(
-      `/projects/${project.slug}/releases/ci/contract-00000001-contract-00000001`,
+      `/projects/${project.slug}/releases/ci/contract-old-service`,
+    );
+    expect(rows[1].querySelector('a')?.getAttribute('href')).toBe(
+      `/projects/${project.slug}/releases/ci/contract-qits`,
     );
     const running = element.querySelectorAll('[data-active-run]');
     expect(running).toHaveLength(1);
-    expect(running[0].textContent).toContain('contract-service');
+    expect(running[0].textContent).toContain('contract-qits');
     expect(running[0].closest('section')?.className).toContain('block');
     expect(shownText(element, 'No CI runs')?.className).toContain('hidden');
     expect(shownText(element, 'No repository matches')?.className).toContain('hidden');
@@ -127,7 +128,7 @@ describe('CiRunsPage', () => {
 
   it('says the project has no runs, lists every repository with "No runs yet", and hides Running now', async () => {
     const { element } = await render(NONE);
-    expect(names(element)).toHaveLength(4);
+    expect(names(element)).toHaveLength(3);
     for (const row of element.querySelectorAll('[data-ci-row]')) {
       expect(row.textContent).toContain('No runs yet');
     }
@@ -140,12 +141,12 @@ describe('CiRunsPage', () => {
 
   it('filters by ?repository= (any case) and ?status= together', async () => {
     const { element } = await render(RUNS, '?repository=CONTRACT-&status=FAILED');
-    expect(names(element)).toEqual(['contract-00000001-contract-00000001', 'contract-frontend']);
+    expect(names(element)).toEqual(['contract-old-service']);
   });
 
   it('ignores a ?status= that names no run status', async () => {
     const { element } = await render(RUNS, '?status=GREEN');
-    expect(names(element)).toHaveLength(4);
+    expect(names(element)).toHaveLength(3);
   });
 
   it('says no repository matches, with a link that clears the filters', async () => {
@@ -156,7 +157,7 @@ describe('CiRunsPage', () => {
     note!.querySelector('a')!.click();
     await answered(harness);
     expect(TestBed.inject(Router).url).toBe(`/projects/${project.slug}/releases/ci`);
-    expect(names(element)).toHaveLength(4);
+    expect(names(element)).toHaveLength(3);
   });
 
   it('writes the status filter into the URL', async () => {
@@ -166,7 +167,7 @@ describe('CiRunsPage', () => {
     select.dispatchEvent(new Event('change'));
     await answered(harness);
     expect(TestBed.inject(Router).url).toBe(`/projects/${project.slug}/releases/ci?status=SUCCESS`);
-    expect(names(element)).toEqual(['contract-daemon']);
+    expect(names(element)).toEqual(['qits-ci-service']);
   });
 
   it('reads the runs again after a build of one of the project’s repositories only', async () => {
@@ -197,6 +198,6 @@ describe('CiRunsPage', () => {
       .expectOne('/ci/api/repositories/summary')
       .flush(ciGoldenMaster(RUNS, 'listRepositorySummaries'));
     http.expectOne('/ci/api/runs/active').flush(ciGoldenMaster(RUNS, 'listActiveRuns'));
-    http.expectNone(`/projects/api/projects/${project.id}/repositories`);
+    http.expectNone(`/githost/api/projects/${project.id}/repositories`);
   });
 });

@@ -1,4 +1,4 @@
-import type { RepositoryEntry } from './repositories.consumes';
+import type { RepositoryEntry } from './repository-records.consumes';
 
 /**
  * qits-projects' sign-in terminal for a repository's backup remote, `WS

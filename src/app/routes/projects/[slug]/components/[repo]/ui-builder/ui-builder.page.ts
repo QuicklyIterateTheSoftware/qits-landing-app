@@ -36,7 +36,7 @@ import { userflowTracesOutcomes } from '$core/maintenance/userflow-links';
 import { SelectedProject } from '$core/projects/selected-project';
 import { formatInstant } from '$core/release-requests/release-request-model';
 import { payloadField } from '$core/events/refresh-on';
-import { PROJECT_REPOSITORIES } from '$core/repositories/repositories.operations';
+import { PROJECT_REPOSITORIES } from '$core/repositories/repository-records.operations';
 import { movesWrapper } from '$core/repositories/wrapper-commits';
 import { ContractsBundles } from '$core/contracts/contracts-bundles';
 import { callCardinality, joinEntities, type EntityUsage } from '$core/ui-builder/entity-map';
@@ -118,6 +118,7 @@ import { SidebarOutlet } from '$layout/shell/sidebar-outlet';
 import type { Action } from '$ui/components/action-button/action';
 import { Chip, type ChipTone } from '$ui/components/chip/chip';
 import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
+import { rereadAfterFollowLag } from '$core/events/reread-after-follow-lag';
 
 /** Which providers' calls the builder shows: every one, or those of one component. */
 type Scope = { readonly all: true } | { readonly all: false; readonly component: string };
@@ -2145,10 +2146,16 @@ export class UiBuilderPage {
     PROJECT_REPOSITORIES,
     () => {
       const projectId = this.browser ? this.selected.project()?.id : undefined;
-      return projectId ? { path: { projectId } } : undefined;
+      return projectId ? { path: { project: projectId } } : undefined;
     },
     { refreshOn: { names: ['SCMPublishCommit'], when: (event) => this.commitsToWrapper(event) } },
   );
+
+  /** Staleness: repositories once more after the githost's follow lag (qits-3387). */
+  private readonly repositoriesFollowLag = rereadAfterFollowLag(this.repositories, {
+    names: ['SCMPublishCommit'],
+    when: (event) => this.commitsToWrapper(event),
+  });
 
   /** The open project's slug, for the links to the entity and contracts pages (qits-1994). */
   protected readonly slug = this.selected.slug;

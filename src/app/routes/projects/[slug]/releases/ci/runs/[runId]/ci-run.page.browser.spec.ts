@@ -16,8 +16,9 @@ const CI = 'https://ci.example.test';
 
 /**
  * Screenshots of a CI run's page inside the shell (`openRoute`, qits-2321), answered with
- * qits-projects' "a project with 3 repositories" and qits-ci's runs of contract-service (…0005,
- * one of those repositories): "a finished run of the project" (FAILED: a truncated build, coloured
+ * qits-githost's "a project with a wrapper repository" (qits-3387) and qits-ci's runs of
+ * repository …0005 (the githost's frozen …0005 is the wrapper, contract-qits, so the run belongs
+ * to the project; its link reads qits-ci's own name for it, contract-service): "a finished run of the project" (FAILED: a truncated build, coloured
  * unit tests, integration tests killed by OOM with exit 137; one test-results report), "a running
  * run of the project" (a finished build and the live step) and "a queued run of the project"
  * (second in the queue). qits-ci records no payload for the finished run's report, so its full read
@@ -28,7 +29,7 @@ const CI = 'https://ci.example.test';
  * A run qits-ci does not have ("no run with the given id", 404) is the not-found state, reached as
  * a person reaches it: from the finished run's "Re-run of", whose run no recording holds.
  */
-const REPOSITORIES = 'a project with 3 repositories';
+const REPOSITORIES = 'a project with a wrapper repository';
 const FINISHED = 'a finished run of the project';
 const RUNNING = 'a running run of the project';
 const QUEUED = 'a queued run of the project';
@@ -63,8 +64,7 @@ describe('CiRunPage (screenshots)', () => {
     );
     return {
       opened,
-      repositories: () =>
-        http.expectOne(`/projects/api/projects/${opened.project.id}/repositories`),
+      repositories: () => http.expectOne(`/githost/api/projects/${opened.project.id}/repositories`),
       run: (id = runId) => http.expectOne(`/ci/api/runs/${id}`),
     };
   }
@@ -72,7 +72,9 @@ describe('CiRunPage (screenshots)', () => {
   /** The run's page at `query`, every read answered from the recordings of `state`. */
   async function render(state: string, query = '') {
     const reads = await open(query);
-    reads.repositories().flush(await goldenMaster(REPOSITORIES, 'listProjectRepositories'));
+    reads
+      .repositories()
+      .flush(await goldenMaster(REPOSITORIES, 'listProjectRepositoryRecords', 'qits-githost'));
     reads.run().flush(await goldenMaster(state, 'getRun', 'qits-ci'));
     await reads.opened.settled();
     if (state === FINISHED) await answerReports(reads.opened);
@@ -299,7 +301,9 @@ describe('CiRunPage (screenshots)', () => {
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('loading', { kind: 'PENDING' });
-    reads.repositories().flush(await goldenMaster(REPOSITORIES, 'listProjectRepositories'));
+    reads
+      .repositories()
+      .flush(await goldenMaster(REPOSITORIES, 'listProjectRepositoryRecords', 'qits-githost'));
     reads.run().flush(null, { status: 500, statusText: 'Server Error' });
     await opened.settled();
     await expect

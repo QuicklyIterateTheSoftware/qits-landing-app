@@ -8,10 +8,12 @@ import { QITS_DOMAIN_EVENTS } from '@qits/angular';
 import { filter, Subject } from 'rxjs';
 import { client as ciClient } from '../../../../../../../api/ci/client.gen';
 import { client as projectsClient } from '../../../../../../../api/projects/client.gen';
+import { client as githostClient } from '../../../../../../../api/githost/client.gen';
 import { provideHeyApiClient } from '../../../../../../../api/projects/client/client.gen';
 import {
   ciGoldenMaster,
   ciGoldenMasters,
+  githostGoldenMaster,
   goldenMaster,
 } from '../../../../../../../../testing/golden-masters';
 import { provideTestPlatformOrigins } from '../../../../../../../../testing/platform-origins';
@@ -30,7 +32,7 @@ import { CiRunPage } from './ci-run.page';
  * (404). Covers the default open step, `?step=`, the join, the events and the poll, Cancel and Run
  * again.
  */
-const REPOSITORIES = 'a project with 3 repositories';
+const REPOSITORIES = 'a project with a wrapper repository';
 const FINISHED = 'a finished run of the project';
 const RUNNING = 'a running run of the project';
 const QUEUED = 'a queued run of the project';
@@ -67,6 +69,7 @@ describe('CiRunPage', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         provideHeyApiClient(projectsClient),
+        provideHeyApiClient(githostClient),
         provideHeyApiClient(ciClient),
         provideTestPlatformOrigins({}, { ci: 'https://ci.example.test' }),
         { provide: QITS_DOMAIN_EVENTS, useExisting: DomainEvents },
@@ -115,8 +118,8 @@ describe('CiRunPage', () => {
     await navigated;
     await answered(harness);
     http
-      .expectOne(`/projects/api/projects/${project.id}/repositories`)
-      .flush(goldenMaster(REPOSITORIES, 'listProjectRepositories'));
+      .expectOne(`/githost/api/projects/${project.id}/repositories`)
+      .flush(githostGoldenMaster(REPOSITORIES, 'listProjectRepositoryRecords'));
     const read = http.expectOne(`/ci/api/runs/${runId}`);
     if (state === NO_RUN) {
       read.flush(ciGoldenMaster(NO_RUN, 'getRun'), { status: 404, statusText: 'Not Found' });

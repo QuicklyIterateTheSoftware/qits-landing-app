@@ -5,17 +5,24 @@ import { client as artifactsClient } from '../../../api/artifacts/client.gen';
 import { client as githostClient } from '../../../api/githost/client.gen';
 import { provideHeyApiClient } from '../../../api/projects/client/client.gen';
 import { client as projectsClient } from '../../../api/projects/client.gen';
-import { goldenMaster, projectsGoldenMasters } from '../../../../testing/golden-masters';
+import {
+  githostGoldenMaster as goldenMaster,
+  githostGoldenMasters,
+} from '../../../../testing/golden-masters';
 import { CommitChangesView } from './commit-changes';
 
 /** The generated client builds its request after a few awaits; let them run. */
 const settle = () => new Promise((resolve) => setTimeout(resolve));
 
-/** A root commit (`parent` null) that adds one file, `src/export.txt`. */
-const STATE = 'a released release request';
-const REPO = projectsGoldenMasters.operation(STATE, 'listCommitChanges').params['repositoryId'];
+/**
+ * The githost's recording of a commit (qits-3387): `pom.xml` modified and `src/Feature.java` added
+ * against its first parent, which the answer names.
+ */
+const STATE = 'a repository with a branch off main';
+const REPO = githostGoldenMasters.operation(STATE, 'listCommitChanges').params['repositoryId'];
 const SHA: string = goldenMaster(STATE, 'listCommitChanges').commit;
-const CHANGES = `/projects/api/repositories/${REPO}/commits/${SHA}/changes`;
+const PARENT: string = goldenMaster(STATE, 'listCommitChanges').parent;
+const CHANGES = `/githost/api/repositories/${REPO}/commits/${SHA}/changes`;
 
 describe('CommitChangesView', () => {
   let http: HttpTestingController;
@@ -63,13 +70,13 @@ describe('CommitChangesView', () => {
 
   it('shows an added image after only, read at the commit, and asks for no diff', async () => {
     const { element, step } = await render();
-    // The recorded commit, its one added file renamed to an image.
+    // The recorded commit, its added file renamed to an image and listed first.
     const changes = goldenMaster(STATE, 'listCommitChanges');
-    changes.files[0].path = 'docs/shot.png';
+    changes.files = [{ ...changes.files[1], path: 'docs/shot.png' }];
     http.expectOne(CHANGES).flush(changes);
     await step();
 
-    // A root commit has no parent, and an added image no before: one read, at the commit.
+    // An added image has no before: one read, at the commit.
     const read = http.expectOne(
       `/githost/api/repositories/${REPO}/raw?rev=${SHA}&path=docs%2Fshot.png`,
     );
@@ -89,12 +96,9 @@ describe('CommitChangesView', () => {
     http.expectNone((req) => req.url.startsWith('/artifacts/'));
   });
 
-  it('reads a deleted image before at the parent the page names, as qits-projects names none', async () => {
-    const parent = 'a'.repeat(40);
-    const { element, step } = await render(parent);
-    // qits-projects answers `parent` null when none is asked for, even for a commit that has one.
+  it('reads a deleted image before at the parent the answer names', async () => {
+    const { element, step } = await render('a'.repeat(40));
     const changes = goldenMaster(STATE, 'listCommitChanges');
-    changes.parent = null;
     changes.files[0] = {
       ...changes.files[0],
       path: 'docs/shot.png',
@@ -106,7 +110,7 @@ describe('CommitChangesView', () => {
     await step();
 
     http
-      .expectOne(`/githost/api/repositories/${REPO}/raw?rev=${parent}&path=docs%2Fshot.png`)
+      .expectOne(`/githost/api/repositories/${REPO}/raw?rev=${PARENT}&path=docs%2Fshot.png`)
       .flush(new Blob(['png'], { type: 'image/png' }));
     await step();
     await step();
@@ -118,17 +122,101 @@ describe('CommitChangesView', () => {
     expect(panes[0].querySelector('img')?.getAttribute('src')).toBe('blob:1');
   });
 
+  it('reads a deleted image before at the parent the page names, when the answer names none', async () => {
+    const parent = 'a'.repeat(40);
+    const { step } = await render(parent);
+    const changes = goldenMaster(STATE, 'listCommitChanges');
+    changes.parent = null;
+    changes.files = [
+      { ...changes.files[0], path: 'docs/shot.png', changeType: 'DELETED', newSha: null },
+    ];
+    http.expectOne(CHANGES).flush(changes);
+    await step();
+
+    http
+      .expectOne(`/githost/api/repositories/${REPO}/raw?rev=${parent}&path=docs%2Fshot.png`)
+      .flush(new Blob(['png'], { type: 'image/png' }));
+    await step();
+  });
+
   it('keeps the text diff for a file that is no image', async () => {
     const { element, step } = await render();
     http.expectOne(CHANGES).flush(goldenMaster(STATE, 'listCommitChanges'));
     await step();
     await step();
     http
-      .expectOne(`/projects/api/repositories/${REPO}/commits/${SHA}/diff?path=src%2Fexport.txt`)
+      .expectOne(`/githost/api/repositories/${REPO}/commits/${SHA}/diff?path=pom.xml`)
       .flush(goldenMaster(STATE, 'getCommitFileDiff'));
     await step();
-    http.expectNone((req) => req.url.includes('/githost/'));
+    http.expectNone((req) => req.url.includes('/raw'));
     expect(element.querySelector('ui-image-diff')).toBeNull();
+    expect(element.querySelector('ui-diff-viewer')?.textContent).toContain('1.1.0');
+    expect(element.querySelector('[data-truncated]')?.classList.contains('hidden')).toBe(true);
+    expect(element.querySelector('[data-diff-truncated]')?.classList.contains('hidden')).toBe(true);
+  });
+
+  it('says a commit with no files changes none', async () => {
+    const { element, step } = await render();
+    const changes = goldenMaster(STATE, 'listCommitChanges');
+    changes.files = [];
+    changes.total = 0;
+    http.expectOne(CHANGES).flush(changes);
+    await step();
+    http.expectNone((req) => req.url.includes('/diff'));
+    expect(element.textContent).toContain('This commit changes no files');
+  });
+
+  it('says a cut list is cut, and a patch over 1 MiB is not shown', async () => {
+    const { element, step } = await render();
+    const changes = goldenMaster(STATE, 'listCommitChanges');
+    changes.truncated = true;
+    changes.total = 2400;
+    http.expectOne(CHANGES).flush(changes);
+    await step();
+    await step();
+    const diff = goldenMaster(STATE, 'getCommitFileDiff');
+    http
+      .expectOne(`/githost/api/repositories/${REPO}/commits/${SHA}/diff?path=pom.xml`)
+      .flush({ ...diff, diff: '', truncated: true });
+    await step();
+    const cut = element.querySelector('[data-truncated]')!;
+    expect(cut.classList.contains('hidden')).toBe(false);
+    expect(cut.textContent?.trim()).toBe('The list was cut: 2 of 2400 files are shown.');
+    const big = element.querySelector('[data-diff-truncated]')!;
+    expect(big.classList.contains('hidden')).toBe(false);
+    expect(big.textContent?.trim()).toBe(
+      'This patch is over 1 MiB, so the git host does not show it.',
+    );
+  });
+
+  it('says why the githost refused the commit, in words', async () => {
+    const { element, step } = await render();
+    http
+      .expectOne(CHANGES)
+      .flush(
+        { error: 'no-such-rev', detail: 'no commit abc' },
+        { status: 404, statusText: 'Not Found' },
+      );
+    await step();
+    const refusal = element.querySelector('[data-refusal]')!;
+    expect(refusal.classList.contains('hidden')).toBe(false);
+    expect(refusal.textContent?.trim()).toBe(
+      'This commit’s files could not be read. The git host has no such branch, tag or commit. No commit abc.',
+    );
+  });
+
+  it('says why the githost refused a file’s patch', async () => {
+    const { element, step } = await render();
+    http.expectOne(CHANGES).flush(goldenMaster(STATE, 'listCommitChanges'));
+    await step();
+    await step();
+    http
+      .expectOne(`/githost/api/repositories/${REPO}/commits/${SHA}/diff?path=pom.xml`)
+      .flush({ error: 'no-such-repository' }, { status: 404, statusText: 'Not Found' });
+    await step();
+    expect(element.querySelector('[data-diff-refusal]')?.textContent?.trim()).toBe(
+      'This file’s patch could not be read. The git host has no such repository.',
+    );
   });
 
   describe('a screenshot baseline held as a store reference (qits-3013)', () => {

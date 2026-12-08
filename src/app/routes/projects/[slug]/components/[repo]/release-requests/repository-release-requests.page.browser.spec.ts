@@ -16,7 +16,7 @@ import {
 } from '../../../../../../../testing/browser/shadow-release';
 import { shootShellMenus } from '../../../../../../../testing/browser/shell-menus';
 
-const REPOSITORIES = 'a project with 3 repositories';
+const REPOSITORIES = 'a project with repository rows';
 /** contract-service's whole history: rr-3 withdrawn, rr-2 released, rr-1 finalized. */
 const ALL = 'a repository with a release not merged to main';
 /** contract-service's open requests: rr-2 and rr-1, both pending. */
@@ -54,8 +54,12 @@ describe('RepositoryReleaseRequestsPage (screenshots)', () => {
     const opened = await openRoute(
       (project) => `/projects/${project.slug}/components/contract-service/release-requests${query}`,
     );
-    const repositories = await goldenMaster(REPOSITORIES, 'listProjectRepositories');
-    http.expectOne(`/projects/api/projects/${opened.project.id}/repositories`).flush(repositories);
+    const repositories = await goldenMaster(
+      REPOSITORIES,
+      'listProjectRepositoryRecords',
+      'qits-githost',
+    );
+    http.expectOne(`/githost/api/projects/${opened.project.id}/repositories`).flush(repositories);
     await opened.settled();
     // The rows' mirrors in the new release service (qits-3380), one read of the repository's.
     await answerShadowPairs(http, GREEN_MIRROR);
