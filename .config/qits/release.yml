@@ -146,6 +146,7 @@ contracts:
         listReleaseRequestAutomations: "qits maintenance automations; qits-landing-app has no page for it yet"
         runReleaseRequestAutomation: "qits maintenance automation run; qits-landing-app has no page for it yet"
       qits-network-access-service:
+        claimPeer: "qits network-access up; the CLI marks its own tunnel peer as CLI-managed, a browser has no peer to claim"
         deletePrivateEdge: "qits network-access delete-edge; qits-landing-app has no page for it yet"
         getCompanion: "qits network-access up; the companion container is the CLI's, no page runs it"
         getPeer: "qits network-access up; the Network access page reads the whole peer list instead"
