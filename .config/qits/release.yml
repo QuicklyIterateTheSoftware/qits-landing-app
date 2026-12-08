@@ -121,6 +121,17 @@ contracts:
         redeployApplication: "qits deployments redeploy; qits-landing-app has no page for it yet"
         rollbackApplication: "qits deployments rollback (qits-2779); qits-landing-app has no page for it yet"
       qits-dns-service: "qits-landing-app calls no qits-dns-service door; CLI commands: qits dns records, qits dns shadow, qits dns targets set, qits dns targets delete"
+      # qits-3387: the CLI reads repositories from the githost. This app still reads them from
+      # qits-projects, because the githost reads bearers only and answers the deployed app's
+      # session cookie 401. They move when the githost admits the browser session.
+      qits-githost-goservice:
+        getCommitFileDiff: "qits repositories commit-diff; qits-landing-app reads it from qits-projects until the githost admits the browser session (qits-3387)"
+        listBranchCommits: "qits repositories commits; qits-landing-app reads it from qits-projects until the githost admits the browser session (qits-3387)"
+        listCommitChanges: "qits repositories commit-changes; qits-landing-app reads it from qits-projects until the githost admits the browser session (qits-3387)"
+        listProjectRepositoryRecords: "every --repository lookup and qits repositories list; qits-landing-app reads listProjectRepositories from qits-projects until the githost admits the browser session (qits-3387)"
+        listRepositoryBranches: "qits repositories branches; qits-landing-app has no page for it yet: its branches page reads getRepository"
+        listRepositoryRecords: "qits repositories list --all; qits-landing-app reads listRepositories from qits-projects until the githost admits the browser session (qits-3387)"
+        measureCommitSubjects: "qits repositories commit-subjects; qits-landing-app has no page for it yet"
       qits-idp-service:
         deleteUser: "qits users delete; qits-landing-app has no page for it yet: the idp frontend's own Users page deletes"
         getJwks: "the qits-platform-access-mcp-service oidc tenant at startup; qits-landing-app verifies no token itself"
