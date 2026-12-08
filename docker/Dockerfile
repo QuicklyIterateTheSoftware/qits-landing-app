@@ -185,7 +185,10 @@ ENV NODE_ENV=production
 # the three agree by arithmetic rather than by a key that can drift. Stated as ENV as well as in the
 # code so `docker inspect` answers the question too.
 ENV PORT=8080
-EXPOSE 8080
+# 443: HTTPS with the platform certificate, when the deployer hands it over (`tls: wildcard`,
+# qits-3260). The `node` user binds it: Docker 20.10 and later sets
+# `net.ipv4.ip_unprivileged_port_start=0` in a container with its own network namespace.
+EXPOSE 8080 443
 
 USER node
 

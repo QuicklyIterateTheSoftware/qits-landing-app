@@ -1483,7 +1483,7 @@ with `qits network-access up`.
 The app registers `sw.js` (`public/sw.js`), not `ngsw-worker.js`: its first `fetch` listener stops
 every request to another origin before ngsw sees it and does not answer it, then it
 `importScripts('ngsw-worker.js')`, so a cross-origin call is the page's own. `sw.js` is served
-`no-cache` (`UNHASHED`, `src/server.ts`) and kept out of ngsw's asset cache (`ngsw-config.json`);
+`no-cache` (`src/server/cache-control.ts`) and kept out of ngsw's asset cache (`ngsw-config.json`);
 `core/updates/service-worker.spec.ts` runs it against a fake worker scope.
 
 ## Signing in: cookie deployed, bearer under `ng serve`
