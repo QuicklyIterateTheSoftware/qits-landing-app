@@ -2555,7 +2555,7 @@
             "app": "qits-landing-app",
             "interaction": "show-runner-slots",
             "kind": "ui",
-            "route": "system/targets"
+            "route": "projects/:slug/releases/requests/:requestId, system/targets"
           }
         }
       },
@@ -2721,7 +2721,7 @@
             "app": "qits-landing-app",
             "interaction": "show-shadow-release-targets",
             "kind": "ui",
-            "route": "system/targets"
+            "route": "projects/:slug/releases/requests/:requestId, system/targets"
           }
         }
       },
@@ -7593,7 +7593,7 @@
             "app": "qits-landing-app",
             "interaction": "show-targets",
             "kind": "ui",
-            "route": "system/targets"
+            "route": "projects/:slug/releases/requests/:requestId, system/targets"
           }
         }
       },
