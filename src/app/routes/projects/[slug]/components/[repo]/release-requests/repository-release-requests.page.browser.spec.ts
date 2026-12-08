@@ -24,11 +24,11 @@ const OPEN = 'a frozen release request with a queued next request';
 const NOW = new Date('2026-01-01T02:00:00Z');
 
 /**
- * Screenshots of a repository's Release requests page (qits-2506): `contract-service` of
- * qits-projects' "a project with 3 repositories", its requests from "a repository with a release
- * not merged to main" (`state=all`, the default and the released and closed filters) and "a frozen
- * release request with a queued next request" (the open ones, no state). The repository's id is
- * the recorded listing's, answered by URL. A row opens the request under the repository
+ * Screenshots of a repository's Release requests page (qits-2506): `contract-service` of the
+ * githost's "a project with repository rows" (qits-3387), its requests from "a repository with a
+ * release not merged to main" (`state=all`, the default and the released and closed filters) and "a
+ * frozen release request with a queued next request" (the open ones, no state). The repository's
+ * id is the recorded listing's, answered by URL. A row opens the request under the repository
  * (`open-repository-release-request`); the sidebar's other entries are followed from here
  * (`open-sidebar-repository-page`).
  */
