@@ -1227,8 +1227,8 @@ Open link leads to the event's own page (`open-project-event`); the inline JSON 
 One event (qits-2338, `projects/<slug>/events/<id>`, `ProjectEventPage`, ported from
 qits-events-frontend's event page) reads the event through its own `qitsResource` over
 `PROJECT_EVENT` (`getEvent`) and shows it only when its payload names the project
-(`belongsToProject`, `payloadIds().projectIds`); a 404 or another project's event is "No event <id>
-in this project.". It shows the header (name, badge, `eventGist`'s repository · gist, the
+(`belongsToProject`, `payloadIds().projectIds`); a 404 or another project's event is "No such
+event in this project.". It shows the header (name, badge, `eventGist`'s repository · gist, the
 `eventSubjects` with a release request linked), the facts (cause linked,
 `open-related-project-event` `cause`), the payload (`renderPayload`: sorted keys, raw when not
 JSON) and the chain: `walkChain` (`core/events/event-chain.ts`, the old `ChainWalker`) walks up by
@@ -1238,6 +1238,22 @@ events, and `app-event-chain` (`patterns/events/event-chain/`) draws it, each ot
 project linking its page (`open-related-project-event` `chain`). The walk is an Angular `resource()`
 of its own, so its failure (with Retry) leaves the event on screen. A work item the event names is
 not linked here: no recording this page reads names one.
+
+No event view shows a UUID (epic qits-2909, qits-2959): not the Events lists, the event page with
+its payload, the chain or the notifications panel. A thing with a logical id is named by the
+readable twin its publisher carries beside the UUID (`repoName`, `releaseRequestQualifiedId`,
+`qualifiedId`, `workQualifiedId`, `environmentName`, `targetName`, `changedByName`, …), and a
+release request is linked by its qualified id, which its page takes. A thing with no logical id (an
+event, run, deployment, lease, session, command, agent, wait, comment, idea or peer) keeps a UUID
+that is never shown, by the owner's answer to the epic's first question. Events stored before the
+twins are not migrated, so the same rule hides their UUIDs rather than resolving them:
+`withoutIds` (`core/events/event-ids.ts`) leaves every value that is wholly a UUID out of a rendered
+payload (`renderPayload`, which counts them for the page's "N ids with no readable name left out.",
+and `eventDetail`, which also drops the envelope's `id` and `parentId`), `eventGist`'s fallback
+pairs and `eventDistinction` skip one, `eventSubjects` names no request without its qualified id
+and no agent without its `agentName`, and the event page names its cause by the cause's name.
+Text that merely contains a UUID (a `maintenance/automations/dependency-bump/<id>` branch, an
+`agent-<id>` commit author) is that thing's own name and is shown as it is.
 
 The project's Docs section (qits-2318) is gone (qits-2486): docs belong to the repository that
 publishes them. `projects/<slug>/docs` redirects to the Repositories, `docs/repositories/<repo>` to

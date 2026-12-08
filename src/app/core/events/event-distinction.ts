@@ -1,3 +1,4 @@
+import { isUuid } from './event-ids';
 import { payloadOf, type WithPayload } from './refresh-on';
 
 /**
@@ -44,14 +45,14 @@ const field = (name: string, more: Omit<FieldPart, 'field'> = {}): DistinctPart 
 const change = (from: string, to: string): DistinctPart => ({ from, to });
 const flag = (name: string, on: string, off: string): DistinctPart => ({ flag: name, on, off });
 const sha = (name: string): DistinctPart => field(name, { short: 7 });
-const run = field('runId', { short: 8, prefix: 'run ' });
 const workspace = field('workspaceId', { prefix: 'ws-' });
 const of = (...parts: DistinctPart[]): Distinction => ({ parts });
 
 /**
  * Every event name with a line of its own, and the payload fields that make it. A repository,
  * release request, branch or work item the payload names is not repeated here: the row shows those
- * already (`eventSubjects`).
+ * already (`eventSubjects`). No field here is an id without a logical one (a run's `runId`, an
+ * agent's `agentId`): epic qits-2909 shows none of those, not even cut short.
  */
 export const EVENT_DISTINCTIONS: Readonly<Record<string, Distinction>> = {
   AgentActivityChanged: of(field('activity')),
@@ -80,9 +81,9 @@ export const EVENT_DISTINCTIONS: Readonly<Record<string, Distinction>> = {
   ),
   ApprovalRequirementChanged: of(field('state'), field('reason')),
   BranchDeliveryChanged: of(field('step')),
-  BuildFailed: of(field('phase'), field('outcome'), run),
+  BuildFailed: of(field('phase'), field('outcome'), sha('commitSha')),
   BuildStatusChanged: of(change('previousStatus', 'status'), field('phase')),
-  BuildSuccessful: of(field('phase'), run),
+  BuildSuccessful: of(field('phase'), sha('commitSha')),
   DeploymentActive: of(field('applicationName'), field('version')),
   DeploymentFailed: of(field('applicationName'), field('version'), field('status')),
   DeploymentQueued: of(field('applicationName'), field('version')),
@@ -166,10 +167,13 @@ export const FALLBACK: readonly (readonly DistinctPart[])[] = [
 /** How long a value may be before it is cut with `…` (a label, a title). */
 const MAX_VALUE = 80;
 
-/** A payload value as text; undefined for an object, an array, null or an empty string. */
+/**
+ * A payload value as text; undefined for an object, an array, null, an empty string or a UUID (an
+ * older event's `authorName`, say: epic qits-2909 draws no UUID, so the field counts as absent).
+ */
 function textOf(value: unknown): string | undefined {
   if (typeof value === 'number' || typeof value === 'boolean') return String(value);
-  if (typeof value !== 'string' || value.trim().length === 0) return undefined;
+  if (typeof value !== 'string' || value.trim().length === 0 || isUuid(value)) return undefined;
   const text = value.trim();
   return text.length > MAX_VALUE ? `${text.slice(0, MAX_VALUE - 1)}…` : text;
 }

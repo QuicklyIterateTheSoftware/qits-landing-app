@@ -15,7 +15,13 @@ import { QitsBadge } from '@qits/ui-components';
 import { PROJECT_CHAIN_READER, walkChain, type Chain } from '$core/events/event-chain';
 import type { ProjectEventDetail } from '$core/events/events.consumes';
 import { PROJECT_EVENT } from '$core/events/events.operations';
-import { belongsToProject, eventGist, eventTone, renderPayload } from '$core/events/project-event';
+import {
+  belongsToProject,
+  eventGist,
+  eventTone,
+  renderPayload,
+  type RenderedPayload,
+} from '$core/events/project-event';
 import { eventSubjects, type EventSubject } from '$core/events/project-events';
 import { SelectedProject } from '$core/projects/selected-project';
 import { formatInstant } from '$core/release-requests/release-request-model';
@@ -52,9 +58,10 @@ const MARKS = {
  *   (`open-project-event-subject` `releaseRequest`). A work item is named, not linked: no recorded
  *   event this page reads names one, so no screenshot could follow that exit.
  * - Facts: Occurred (`formatInstant`, and the exact instant as it was stamped), Recorded
- *   (`createdAt`), Updated (`updatedAt`), Id, Publisher, Environment (else "Recorded before the
+ *   (`createdAt`), Updated (`updatedAt`), Publisher, Environment (else "Recorded before the
  *   platform stamped tiers."), Description (else "None") and Cause: the causing event's page
- *   (`open-related-project-event` `cause`), else "Nothing in the log caused this event."
+ *   (`open-related-project-event` `cause`), named by the cause's name once the chain has it, else
+ *   "The event that caused it"; with no cause, "Nothing in the log caused this event."
  * - Payload: the whole payload (`renderPayload`), pretty with its keys sorted, or the string as it
  *   arrived when it is not JSON (`ui-json-block`, with Copy); none is "This event carries no
  *   payload."
@@ -64,8 +71,13 @@ const MARKS = {
  *   (`open-related-project-event` `chain`). The walk is a panel of its own: loading, and a failure
  *   with Retry, while the header and payload stay on screen.
  *
+ * No UUID is shown (epic qits-2909): an event's id and its cause's have no logical id, so the page
+ * names neither (the address still carries the id); the payload leaves out every UUID value
+ * (`renderPayload`, `withoutIds`) and says how many it left out, the readable twin beside each
+ * (`repoName`, `releaseRequestQualifiedId`, `workQualifiedId`, …) naming the thing instead.
+ *
  * States: loading; a failed read with Retry; a 404, or an event whose payload names another
- * project (`belongsToProject`: `payloadIds().projectIds`), is "No event <id> in this project." with
+ * project (`belongsToProject`: `payloadIds().projectIds`), is "No such event in this project." with
  * a link back to the list.
  *
  * Reads, in the browser only (the server render has no session): the event through its own
@@ -113,7 +125,7 @@ const MARKS = {
         />
         @if (missing()) {
           <p class="m-0 px-3 py-8 text-center text-sm text-fg-muted" data-missing>
-            No event {{ eventId() }} in this project.
+            No such event in this project.
             <a
               class="text-accent no-underline hover:underline"
               [qitsExit]="leaving.back"
@@ -198,10 +210,6 @@ const MARKS = {
                 <dd class="m-0" [fieldOf]="event" [qitsField]="marks.updatedAt">
                   {{ instant(event.updatedAt) }}
                 </dd>
-                <dt class="text-fg-muted">Id</dt>
-                <dd class="m-0 font-mono text-xs break-all" [fieldOf]="event" qitsField="id">
-                  {{ event.id }}
-                </dd>
                 <dt class="text-fg-muted">Publisher</dt>
                 <dd class="m-0 font-mono text-xs break-all" [fieldOf]="event" qitsField="publisher">
                   {{ event.publisher ?? '—' }}
@@ -226,10 +234,10 @@ const MARKS = {
                 <dd class="m-0" [fieldOf]="event" [qitsField]="marks.parentId" data-cause>
                   @if (event.parentId) {
                     <a
-                      class="font-mono text-xs break-all text-accent no-underline hover:underline"
+                      class="text-accent no-underline hover:underline"
                       [qitsExit]="related.cause"
                       [exitParams]="{ slug: slug(), id: event.parentId }"
-                      >{{ event.parentId }}</a
+                      >{{ causeName() ?? 'The event that caused it' }}</a
                     >
                   } @else {
                     <span class="text-fg-muted">Nothing in the log caused this event.</span>
@@ -248,6 +256,11 @@ const MARKS = {
                         copyLabel="Copy payload"
                         [json]="payload.text"
                       />
+                      @if (hiddenText(payload); as hidden) {
+                        <p class="mt-1 mb-0 text-xs text-fg-muted" data-hidden-ids>
+                          {{ hidden }}
+                        </p>
+                      }
                     }
                     @case ('raw') {
                       <ui-json-block
@@ -373,6 +386,15 @@ export class ProjectEventPage {
       : undefined;
   });
 
+  /** The cause's name, once the walked chain holds it; undefined before, or with no cause. */
+  protected readonly causeName = computed((): string | undefined => {
+    const parentId = this.shown()?.parentId;
+    const row = parentId
+      ? this.walked()?.rows.find((one) => one.kind === 'event' && one.event.id === parentId)
+      : undefined;
+    return row?.kind === 'event' ? (row.event.name ?? undefined) : undefined;
+  });
+
   /** The chain panel's state: failed, walked, else walking. */
   protected readonly chainState = computed((): LoadState => {
     if (this.chain.status() === 'error') return 'error';
@@ -411,5 +433,11 @@ export class ProjectEventPage {
 
   protected payloadOf(event: ProjectEventDetail) {
     return renderPayload(event.payload);
+  }
+
+  /** The note under a payload some ids were left out of (`renderPayload`); empty when none was. */
+  protected hiddenText(payload: RenderedPayload): string {
+    const hidden = payload.kind === 'json' ? payload.hidden : 0;
+    return hidden ? `${hidden} ${hidden === 1 ? 'id' : 'ids'} with no readable name left out.` : '';
   }
 }

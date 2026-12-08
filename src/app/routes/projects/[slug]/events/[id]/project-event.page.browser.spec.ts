@@ -22,6 +22,9 @@ const CAUSE_ID = '00000000-0000-4000-8000-000000000002';
 const EFFECT_IDS = ['00000000-0000-4000-8000-000000000004', '00000000-0000-4000-8000-000000000007'];
 const MISSING_ID = '00000000-0000-4000-8000-000000000001';
 
+/** Any UUID: epic qits-2909 shows none, on the page or in its payload. */
+const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
+
 /** What each read of the chain is answered with: the recording of (state, operation). */
 const RECORDED: Readonly<Record<string, readonly [string, string]>> = {
   [`get ${EVENT_ID}`]: [WITH_CAUSE, 'getEvent'],
@@ -123,14 +126,18 @@ describe('ProjectEventPage (screenshots)', () => {
       expect.stringContaining('1 Jan 2026 00:00:00Z'),
       '1 Jan 2026 00:00:00Z',
       '1 Jan 2026 00:00:00Z',
-      EVENT_ID,
       'eu.wohlben.qits:qits-ci-service',
       'dev',
       'qits-ci-service main: VERIFY succeeded',
-      CAUSE_ID,
+      'ReleaseRequestStateChanged',
     ]);
-    await expect.element(view.getByRole('link', { name: CAUSE_ID })).toBeVisible();
+    await expect
+      .element(view.getByRole('link', { name: 'ReleaseRequestStateChanged' }))
+      .toBeVisible();
     await expect.element(view).toMatchTextContent('"phase": "VERIFY"');
+    // No UUID anywhere (epic qits-2909): not the event's id, its cause's, nor a payload value.
+    expect(opened.page.textContent).not.toMatch(UUID);
+    await expect.element(view).toMatchTextContent(/ids? with no readable name left out\./);
     const chain = view.getByRole('table', { name: 'Chain' });
     const rows = chain.getByRole('row');
     // The header row, then the cause, the event, and its two effects (…0007 before …0004: same
@@ -178,6 +185,7 @@ describe('ProjectEventPage (screenshots)', () => {
       .toMatchTextContent('ReleaseRequestStateChanged');
     await expect.element(view.getByRole('link', { name: 'qits-ci-service-rr-12' })).toBeVisible();
     await expect.element(view.getByText('Nothing in the log caused this event.')).toBeVisible();
+    expect(opened.page.textContent).not.toMatch(UUID);
     await expect
       .element(view.getByRole('table', { name: 'Chain' }))
       .toMatchTextContent('4 events · 5 requests');
@@ -196,7 +204,8 @@ describe('ProjectEventPage (screenshots)', () => {
       });
     await opened.settled();
     const view = page.elementLocator(opened.page);
-    await expect.element(view).toMatchTextContent(`No event ${MISSING_ID} in this project.`);
+    await expect.element(view).toMatchTextContent('No such event in this project.');
+    expect(opened.page.textContent).not.toMatch(UUID);
     await expect.element(view.getByText(/could not be read/)).not.toBeVisible();
     await expect
       .element(page.elementLocator(opened.frame))
@@ -261,7 +270,10 @@ describe('ProjectEventPage (screenshots)', () => {
 
   it('open-related-project-event cause: the cause opens its page', async () => {
     const opened = await render(EVENT_ID);
-    await page.elementLocator(opened.page).getByRole('link', { name: CAUSE_ID }).click();
+    await page
+      .elementLocator(opened.page)
+      .getByRole('link', { name: 'ReleaseRequestStateChanged' })
+      .click();
     await leftFor(opened);
     expect(reached()).toEqual(['open-related-project-event:cause']);
     expect(TestBed.inject(Router).url).toBe(`/projects/${opened.project.slug}/events/${CAUSE_ID}`);
@@ -281,16 +293,15 @@ describe('ProjectEventPage (screenshots)', () => {
 
   it('open-project-event-subject releaseRequest: a request the event names opens its page', async () => {
     const opened = await render(CAUSE_ID);
-    const cause = await goldenMaster(CAUSE, 'getEvent', 'qits-events');
-    const requestId = JSON.parse(cause.event.payload).releaseRequestId;
     await page
       .elementLocator(opened.page)
       .getByRole('link', { name: 'qits-ci-service-rr-12' })
       .click();
     await leftFor(opened);
     expect(reached()).toEqual(['open-project-event-subject:releaseRequest']);
+    // By its qualified id, never its UUID (epic qits-2909).
     expect(TestBed.inject(Router).url).toBe(
-      `/projects/${opened.project.slug}/releases/requests/${requestId}`,
+      `/projects/${opened.project.slug}/releases/requests/qits-ci-service-rr-12`,
     );
   });
 });

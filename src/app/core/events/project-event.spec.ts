@@ -31,6 +31,32 @@ describe('renderPayload', () => {
     expect(renderPayload('{"b":1,"a":{"d":null,"c":[3,1]}}')).toEqual({
       kind: 'json',
       text: '{\n  "a": {\n    "c": [\n      3,\n      1\n    ],\n    "d": null\n  },\n  "b": 1\n}',
+      hidden: 0,
+    });
+  });
+
+  it('leaves out every UUID value and counts them, its readable twins kept (epic qits-2909)', () => {
+    const rendered = renderPayload(
+      JSON.stringify({
+        projectId: PROJECT,
+        repoId: '208793c7-a3f6-4b8a-977f-7ac953fc1871',
+        repoName: 'qits-ci-service',
+        branch: 'maintenance/automations/dependency-bump/01a254f4-6a34-7267-b4b6-9877e98d9717',
+        entities: [{ entityId: '01a25090-07a0-75ab-8d72-a1a964a65ae7', qualifiedId: 'qits-3357' }],
+      }),
+    );
+    expect(rendered).toEqual({
+      kind: 'json',
+      text: JSON.stringify(
+        {
+          branch: 'maintenance/automations/dependency-bump/01a254f4-6a34-7267-b4b6-9877e98d9717',
+          entities: [{ qualifiedId: 'qits-3357' }],
+          repoName: 'qits-ci-service',
+        },
+        null,
+        2,
+      ),
+      hidden: 3,
     });
   });
 
@@ -94,6 +120,19 @@ describe('eventGist', () => {
       repository: 'r',
       summary: 'a=x · b=true · c=[1]',
     });
+  });
+
+  it('leaves every UUID out of the pairs (epic qits-2909)', () => {
+    const payload = JSON.stringify({
+      leaseId: '01a254ae-f5e4-72f0-bfe3-83e7d96ce95f',
+      ownerApp: 'qits-ci',
+      ownerRef: '01a254ae-f5b0-71e7-a2d3-04e6b732f569',
+      slotType: 'CI',
+      state: 'QUEUED',
+    });
+    expect(eventGist({ name: 'TargetLeaseChanged', payload }).summary).toBe(
+      'ownerApp=qits-ci · slotType=CI · state=QUEUED',
+    );
   });
 
   it('says a payload is not JSON, unless a description says more', () => {

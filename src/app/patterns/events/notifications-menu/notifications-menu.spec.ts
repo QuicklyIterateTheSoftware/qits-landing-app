@@ -133,6 +133,10 @@ describe('NotificationsMenu', () => {
     expect(rows[1]).toContain(`${SLUG}-42`);
     // What tells each apart from another of its name comes first (qits-2908).
     expect(rows[0]).toContain('89abcde · qits-ci-service · main');
+    // No UUID on any row (epic qits-2909), though every recorded payload carries several.
+    expect(panel.textContent).not.toMatch(
+      /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i,
+    );
     expect(rows[1]).toContain(`REPORTED → REFINED · ${SLUG}-42`);
     expect(rows[2]).toContain('BuildStatusChanged');
     expect(rows[2]).toContain('RUNNING → SUCCEEDED · VERIFY · qits-ci-service');

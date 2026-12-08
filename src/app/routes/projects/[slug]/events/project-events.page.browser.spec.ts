@@ -145,6 +145,10 @@ describe('ProjectEventsPage (screenshots)', () => {
       .element(view)
       .toMatchTextContent('"publisher": "eu.wohlben.qits:qits-projects-service"');
     await expect.element(view).toMatchTextContent('"state": "READY"');
+    // No UUID in the rows or the opened event (epic qits-2909).
+    expect(opened.page.textContent).not.toMatch(
+      /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i,
+    );
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('filtered-detail', { kind: 'DATA' });
@@ -202,7 +206,8 @@ describe('ProjectEventsPage (screenshots)', () => {
     const first = list.events[0].id;
     await page
       .elementLocator(opened.page)
-      .getByRole('link', { name: `Open event ${first}` })
+      .getByRole('link', { name: `Open event ${list.events[0].name}` })
+      .first()
       .click();
     await leftFor(opened);
     expect(reached()).toEqual(['open-project-event:event']);
@@ -211,19 +216,15 @@ describe('ProjectEventsPage (screenshots)', () => {
 
   it('open-project-event-subject releaseRequest: a request a row names opens its page', async () => {
     const opened = await open(RECENT);
-    const list = await goldenMaster(RECENT, 'listEvents', 'qits-events');
-    const event = list.events.find(
-      (e: { name: string }) => e.name === 'ReleaseRequestStateChanged',
-    );
-    const requestId = JSON.parse(event.payload).releaseRequestId;
     await page
       .elementLocator(opened.page)
       .getByRole('link', { name: 'qits-ci-service-rr-12' })
       .click();
     await leftFor(opened);
     expect(reached()).toEqual(['open-project-event-subject:releaseRequest']);
+    // By its qualified id, never its UUID (epic qits-2909).
     expect(TestBed.inject(Router).url).toBe(
-      `/projects/${opened.project.slug}/releases/requests/${requestId}`,
+      `/projects/${opened.project.slug}/releases/requests/qits-ci-service-rr-12`,
     );
   });
 
