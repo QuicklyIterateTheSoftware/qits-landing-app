@@ -102,8 +102,10 @@ contracts:
       qits-certificates-service: "qits-landing-app calls no qits-certificates-service door; CLI commands: qits certificate issue, qits certificate keep (a workload's own certificate, written to files in its container)"
       qits-ci-service:
         getRunBaseline: "qits ci report submit; qits-landing-app has no page for it yet"
+        getRunScreenshotRecord: "qits ci screenshot-record restore; qits-landing-app has no page for it yet"
         listRunBaselineReports: "qits ci report submit; qits-landing-app has no page for it yet"
         listRunGateReports: "qits artifacts publish changelog; qits-landing-app has no page for it yet"
+        putRunScreenshotRecord: "qits ci screenshot-record save; qits-landing-app has no page for it yet"
         putRunStepReport: "qits ci report submit; qits-landing-app has no page for it yet"
       qits-deployments-service:
         abortDatabaseMove: "qits deployments database abort; qits-landing-app has no page for it yet"
