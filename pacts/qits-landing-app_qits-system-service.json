@@ -7300,7 +7300,7 @@
               "detail": null,
               "grantedAt": "2026-01-01T00:00:00Z",
               "id": "00000000-0000-4000-8000-000000000004",
-              "ownerApp": "qits-workspaces",
+              "ownerApp": "qits-workspaces-goservice",
               "ownerRef": "17",
               "releaseMemory": null,
               "requestedAt": "2026-01-01T00:00:00Z",
