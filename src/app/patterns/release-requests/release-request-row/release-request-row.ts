@@ -18,6 +18,8 @@ import { attentionOf, lifecycleSummary } from '$core/release-requests/release-li
 import { Chip, chipClass } from '$ui/components/chip/chip';
 import { LifecycleLine } from '$ui/components/lifecycle-line/lifecycle-line';
 import { ReleaseWithdraw } from '$patterns/release-requests/release-withdraw/release-withdraw';
+import { ShadowChip } from '$patterns/release-requests/shadow-chip/shadow-chip';
+import type { ShadowPair } from '$core/release/shadow-release.consumes';
 
 /**
  * One row of the Release Requests page (`li[app-release-request-row]`, qits-2146): a request of
@@ -35,7 +37,8 @@ import { ReleaseWithdraw } from '$patterns/release-requests/release-withdraw/rel
  * ringed, with a link to that check. The logical id and each item's text link to the request's own
  * page, `releases/requests/<logical id>` (its uuid where it has no logical id). Every link is a
  * declared exit (`open-listed-release-request`, epic qits-2000). A request that can still be called
- * off has Withdraw.
+ * off has Withdraw. Beside the logical id, the new release service's mirror of it
+ * (`app-shadow-chip`, qits-3380), from the pair the page hands the row.
  *
  * The row is a component of its own so that what it shows is traced to the client's answer (its
  * `request` input is a `ReleaseRequestEntry`) and carries the data marks (qits-2141): the row is
@@ -44,7 +47,7 @@ import { ReleaseWithdraw } from '$patterns/release-requests/release-withdraw/rel
 @Component({
   selector: 'li[app-release-request-row]',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Chip, LifecycleLine, QitsEntity, QitsExit, QitsField, ReleaseWithdraw],
+  imports: [Chip, LifecycleLine, QitsEntity, QitsExit, QitsField, ReleaseWithdraw, ShadowChip],
   host: {
     class: 'rounded-md border px-3 py-2',
     '[class]':
@@ -106,6 +109,7 @@ import { ReleaseWithdraw } from '$patterns/release-requests/release-withdraw/rel
           [qitsField]="{ derived: ['qualifiedId', 'repoName'] }"
           >{{ row.qualifiedId ?? row.repoName }}</a
         >
+        <app-shadow-chip [pair]="shadow()" [loaded]="shadowLoaded()" />
         <span class="flex min-w-48 flex-1 flex-wrap items-baseline gap-x-3 gap-y-0.5">
           @for (item of items(row); track item.key) {
             <span
@@ -214,6 +218,10 @@ export class ReleaseRequestRow {
   readonly request = input.required<ReleaseRequestEntry>();
   /** The open project's slug, the links' param. */
   readonly slug = input.required<string>();
+  /** The new release service's pair of the request (qits-3380); undefined when it has none. */
+  readonly shadow = input<ShadowPair | undefined>(undefined);
+  /** Whether the list's shadow pairs are read: the chip shows nothing until then. */
+  readonly shadowLoaded = input(false);
 
   protected readonly summary = lifecycleSummary;
   /** What a request carries (`requestItems`): its items, else its source branches. */

@@ -46,6 +46,11 @@ import { LoadFailure } from '$ui/components/load-failure/load-failure';
 import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
 import { ReleaseWithdraw } from '$patterns/release-requests/release-withdraw/release-withdraw';
 
+import { pairsByJavaId } from '$core/release/shadow-release';
+import { aboutPairs, SHADOW_PAIR_EVENTS } from '$core/release/shadow-release-events';
+import { SHADOW_PAIRS } from '$core/release/shadow-release.operations';
+import { ShadowChip } from '$patterns/release-requests/shadow-chip/shadow-chip';
+
 /** No requests yet. */
 const NO_REQUESTS: RepositoryReleaseRequests = { requests: [] };
 
@@ -67,8 +72,13 @@ const NO_REQUESTS: RepositoryReleaseRequests = { requests: [] };
  * qits-projects-frontend's list): an optional reason, a second press to confirm, then the requests
  * are read again.
  *
+ * Each row also shows the new release service's mirror of its request (qits-3380,
+ * `app-shadow-chip`), from one read of the repository's shadow pairs (`SHADOW_PAIRS?repoId=`).
+ *
  * Staleness (qits-1270): `RELEASE_REQUEST_EVENTS` naming the repository (`payloadIds`'
- * `repositoryId`) → its requests, debounced; Refresh reads both again.
+ * `repositoryId`) → its requests, debounced; `SHADOW_PAIR_EVENTS` naming it, or naming no
+ * repository (a step of the new service) → its pairs (`aboutPairs`); Refresh reads all three
+ * again.
  */
 @Component({
   selector: 'app-repository-release-requests-page',
@@ -76,6 +86,7 @@ const NO_REQUESTS: RepositoryReleaseRequests = { requests: [] };
   imports: [
     Chip,
     LoadFailure,
+    ShadowChip,
     PageLayoutComponent,
     QitsEntity,
     QitsEntityList,
@@ -152,6 +163,12 @@ const NO_REQUESTS: RepositoryReleaseRequests = { requests: [] };
                   <span class="font-mono text-xs text-fg" [fieldOf]="request" qitsField="version">{{
                     request.version ?? ''
                   }}</span>
+                  <app-shadow-chip
+                    [pair]="shadowOf(request.id)"
+                    [loaded]="shadowLoaded()"
+                    [fieldOf]="request"
+                    [qitsField]="{ derived: ['id'] }"
+                  />
                 </span>
                 <span
                   class="min-w-0 truncate text-fg-soft"
@@ -279,6 +296,36 @@ export class RepositoryReleaseRequestsPage {
     },
   );
 
+  /**
+   * The new release service's pairs of the repository (qits-3380), one read for every row; read
+   * again after an event of either flow that names the repository, or a step of the new service.
+   */
+  private readonly shadowPairs = qitsResource(
+    SHADOW_PAIRS,
+    () => {
+      const repoId = this.repoId();
+      return repoId ? { query: { repoId } } : undefined;
+    },
+    {
+      refreshOn: {
+        names: SHADOW_PAIR_EVENTS,
+        when: (event) => !!this.repoId() && aboutPairs(event, this.repoId()),
+      },
+    },
+  );
+
+  private readonly pairs = computed(() =>
+    pairsByJavaId(this.shadowPairs.hasValue() ? this.shadowPairs.value()?.pairs : undefined),
+  );
+
+  /** Whether the pairs are read: the rows show their chips only then. */
+  protected readonly shadowLoaded = computed(() => this.shadowPairs.hasValue());
+
+  /** The pair of the request `id`; undefined when the run has none. */
+  protected shadowOf(id: string | undefined) {
+    return id ? this.pairs().get(id) : undefined;
+  }
+
   private readonly answer = computed(
     (): RepositoryReleaseRequests =>
       (this.requests.hasValue() ? this.requests.value() : undefined) ?? NO_REQUESTS,
@@ -307,6 +354,7 @@ export class RepositoryReleaseRequestsPage {
       callback: () => {
         this.repositories.reload();
         this.requests.reload();
+        this.shadowPairs.reload();
       },
     },
   ];

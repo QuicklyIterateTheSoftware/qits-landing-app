@@ -1,5 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
-import { sourceMark } from '@qits/angular';
+import { qitsResource, sourceMark } from '@qits/angular';
+import { pairsByJavaId } from '$core/release/shadow-release';
+import { aboutPairs, SHADOW_PAIR_EVENTS } from '$core/release/shadow-release-events';
+import { SHADOW_PAIRS } from '$core/release/shadow-release.operations';
 import { ProjectReleaseRequests } from '$core/projects/project-release-requests';
 import { PROJECT_RELEASE_REQUESTS } from '$core/projects/projects.operations';
 import { SelectedProject } from '$core/projects/selected-project';
@@ -23,7 +26,13 @@ import { ReleaseRequestRow } from '$patterns/release-requests/release-request-ro
  * attribute: the page holds no resource of its own to mark it with), and each row marks its
  * request, traced from the row's input.
  *
- * Staleness (qits-1270): `RELEASE_REQUEST_EVENTS` about the open project → its release requests,
+ * Each row also shows the new release service's mirror of its request (qits-3380,
+ * `app-shadow-chip`), from one read of the shadow run's newest pairs (`SHADOW_PAIRS`, no
+ * `repoId`), matched to the rows by the Java request's id. A failed read shows no chips.
+ *
+ * Staleness (qits-1270): the pairs → `SHADOW_PAIR_EVENTS` (the new service's `shadow.` events
+ * and the Java requests' own), the page's resource's `refreshOn`, at most once a second.
+ * `RELEASE_REQUEST_EVENTS` about the open project → its release requests,
  * the shell's resource's `refreshOn` (`ProjectReleaseRequests`, which lives at least as long as
  * the page). The page subscribes no second time: the same answer read twice per burst would only
  * double the call. A refresh keeps the rows on show (no spinner).
@@ -48,7 +57,13 @@ import { ReleaseRequestRow } from '$patterns/release-requests/release-request-ro
         <ui-spinner [state]="state()" class="min-h-48" [class.hidden]="state() === 'error'">
           <ul class="m-0 flex list-none flex-col gap-2 p-0" [attr.data-qits-source]="source">
             @for (request of requests(); track request.id) {
-              <li app-release-request-row [request]="request" [slug]="slug()"></li>
+              <li
+                app-release-request-row
+                [request]="request"
+                [slug]="slug()"
+                [shadow]="shadowOf(request.id)"
+                [shadowLoaded]="shadowLoaded()"
+              ></li>
             }
           </ul>
           <p
@@ -74,6 +89,23 @@ export class ReleaseRequestsPage {
   protected readonly requests = this.shared.requests;
 
   protected readonly state = this.shared.state;
+
+  /** The shadow run's newest pairs (qits-3380), one read for every row. */
+  private readonly shadowPairs = qitsResource(SHADOW_PAIRS, () => ({}), {
+    refreshOn: { names: SHADOW_PAIR_EVENTS, when: (event) => aboutPairs(event) },
+  });
+
+  private readonly pairs = computed(() =>
+    pairsByJavaId(this.shadowPairs.hasValue() ? this.shadowPairs.value()?.pairs : undefined),
+  );
+
+  /** Whether the pairs are read: the rows show their chips only then. */
+  protected readonly shadowLoaded = computed(() => this.shadowPairs.hasValue());
+
+  /** The pair of the request `id`; undefined when the run has none. */
+  protected shadowOf(id: string | undefined) {
+    return id ? this.pairs().get(id) : undefined;
+  }
 
   /** Reads the list again after a failed read. */
   protected retry(): void {

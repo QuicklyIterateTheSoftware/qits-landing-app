@@ -7,6 +7,8 @@ import { QITS_DOMAIN_EVENTS } from '@qits/angular';
 import { EMPTY } from 'rxjs';
 import { client as projectsClient } from '../../../../../api/projects/client.gen';
 import { provideHeyApiClient } from '../../../../../api/projects/client/client.gen';
+import { client as releaseClient } from '../../../../../api/release/client.gen';
+import { releaseGoldenMastersOfRun } from '../../../../../../testing/release-golden-masters';
 import { goldenMaster } from '../../../../../../testing/golden-masters';
 import { participantsOf, requestItems } from '$core/projects/release-requests';
 import { ReleaseRequestsPage } from './release-requests.page';
@@ -32,6 +34,7 @@ describe('ReleaseRequestsPage', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         provideHeyApiClient(projectsClient),
+        provideHeyApiClient(releaseClient),
         // The shell's requests (`ProjectReleaseRequests`) follow the domain events; none here.
         { provide: QITS_DOMAIN_EVENTS, useValue: { on: () => EMPTY } },
       ],
@@ -39,7 +42,13 @@ describe('ReleaseRequestsPage', () => {
     http = TestBed.inject(HttpTestingController);
   });
 
-  afterEach(() => http.verify());
+  afterEach(() => {
+    // The shadow run's pairs (qits-3380), where a test does not answer them: the service is down.
+    for (const call of http.match((r) => r.url.startsWith('/release/'))) {
+      call.flush(null, { status: 503, statusText: 'Service Unavailable' });
+    }
+    http.verify();
+  });
 
   /** The page of the recorded project; its request list asked for and returned unanswered. */
   async function render() {
@@ -97,6 +106,32 @@ describe('ReleaseRequestsPage', () => {
     expect(rows[4].querySelector('p')?.classList.contains('hidden')).toBe(false);
     expect(rows[0].querySelector('p')?.classList.contains('hidden')).toBe(true);
     expect(empty(element)?.classList.contains('hidden')).toBe(true);
+  });
+
+  it('shows each row’s mirror in the new release service from one read (qits-3380)', async () => {
+    const { element, request, answered } = await render();
+    request.flush(
+      goldenMaster('a project with release requests in every state', 'listProjectReleaseRequests'),
+    );
+    await answered();
+    // No chip while the pairs are not read.
+    expect(element.querySelector('[data-testid="shadow-chip"]')).toBeNull();
+    http
+      .expectOne('/release/api/shadow/requests')
+      .flush(
+        releaseGoldenMastersOfRun.body(
+          'a mirrored release request with a green build',
+          'listShadowPairs',
+        ),
+      );
+    await answered();
+    const chips = Array.from(element.querySelectorAll('[data-testid="shadow-chip"]')).map((chip) =>
+      chip.textContent?.trim(),
+    );
+    // The recorded contract-suite-app-rr-1 is mirrored as csa-rr-1, green; the others are not.
+    expect(chips[0]).toBe('new: csa-rr-1: green');
+    expect(chips.slice(1).every((chip) => chip === 'new: not mirrored')).toBe(true);
+    expect(chips.length).toBeGreaterThan(1);
   });
 
   it('marks a frozen request and links a queued one to the request it waits behind', async () => {
