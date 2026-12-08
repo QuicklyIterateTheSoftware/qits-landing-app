@@ -216,3 +216,13 @@ contracts:
         listAgentWaits: "qits wait list; qits-landing-app has no page for it yet"
         listProjectAgentWaits: "qits wait list, as a project's long-running agent (qits-2520); qits-landing-app has no page for it yet"
         yieldAgent: "qits agents yield; qits-landing-app has no page for it yet"
+      qits-workspaces-goservice:
+        cancelAgentWait: "qits wait cancel; qits-landing-app has no page for it yet"
+        cancelProjectAgentWait: "qits wait cancel, as a project's long-running agent (qits-2520); qits-landing-app has no page for it yet"
+        createAgentWait: "qits wait; qits-landing-app has no page for it yet"
+        createProjectAgentWait: "qits wait --work, as a project's long-running agent (qits-2520); qits-landing-app has no page for it yet"
+        getAgentTranscript: "qits agents transcript; qits-landing-app has no page for it yet"
+        listAgentSessions: "qits agents sessions; qits-landing-app has no page for it yet"
+        listAgentWaits: "qits wait list; qits-landing-app has no page for it yet"
+        listProjectAgentWaits: "qits wait list, as a project's long-running agent (qits-2520); qits-landing-app has no page for it yet"
+        yieldAgent: "qits agents yield; qits-landing-app has no page for it yet"
