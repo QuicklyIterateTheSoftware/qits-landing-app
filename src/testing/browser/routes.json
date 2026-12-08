@@ -1461,6 +1461,12 @@
       "route": "projects/:slug/components/:repo/release-requests/:requestId"
     },
     {
+      "provider": "qits-release-service",
+      "state": "no mirrored release request",
+      "operationId": "listShadowPairs",
+      "route": "projects/:slug/components/:repo/release-requests/:requestId"
+    },
+    {
       "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -1502,6 +1508,12 @@
       "provider": "qits-projects-service",
       "state": "a repository with a release not merged to main",
       "operationId": "listRepositoryReleaseRequests",
+      "route": "projects/:slug/components/:repo/release-requests"
+    },
+    {
+      "provider": "qits-release-service",
+      "state": "a mirrored release request with a green build",
+      "operationId": "listShadowPairs",
       "route": "projects/:slug/components/:repo/release-requests"
     },
     {
@@ -3169,6 +3181,30 @@
       "route": "projects/:slug/releases/requests/:requestId"
     },
     {
+      "provider": "qits-release-service",
+      "state": "a mirrored release request with a green build",
+      "operationId": "getReleaseRequest",
+      "route": "projects/:slug/releases/requests/:requestId"
+    },
+    {
+      "provider": "qits-release-service",
+      "state": "a mirrored release request with a green build",
+      "operationId": "listShadowPairs",
+      "route": "projects/:slug/releases/requests/:requestId"
+    },
+    {
+      "provider": "qits-release-service",
+      "state": "no mirrored release request",
+      "operationId": "listShadowPairs",
+      "route": "projects/:slug/releases/requests/:requestId"
+    },
+    {
+      "provider": "qits-system-service",
+      "state": "a connected target with leases",
+      "operationId": "listTargets",
+      "route": "projects/:slug/releases/requests/:requestId"
+    },
+    {
       "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -3219,10 +3255,54 @@
       "route": "projects/:slug/releases/requests"
     },
     {
+      "provider": "qits-release-service",
+      "state": "a mirrored release request with a green build",
+      "operationId": "listShadowPairs",
+      "route": "projects/:slug/releases/requests"
+    },
+    {
       "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
       "route": "projects/:slug/releases/requests"
+    }
+  ],
+  "src/app/routes/projects/[slug]/releases/shadow/shadow-run.page.browser.spec.ts": [
+    {
+      "provider": "qits-projects-service",
+      "state": "a project exists",
+      "operationId": "listProjects",
+      "route": "projects/:slug/releases/shadow"
+    },
+    {
+      "provider": "qits-projects-service",
+      "state": "a project with no release requests",
+      "operationId": "listProjectReleaseRequests",
+      "route": "projects/:slug/releases/shadow"
+    },
+    {
+      "provider": "qits-projects-service",
+      "state": "a project with no work",
+      "operationId": "listProjectWork",
+      "route": "projects/:slug/releases/shadow"
+    },
+    {
+      "provider": "qits-release-service",
+      "state": "a mirrored release request with a green build",
+      "operationId": "getShadowSummary",
+      "route": "projects/:slug/releases/shadow"
+    },
+    {
+      "provider": "qits-release-service",
+      "state": "a mirrored release request with a green build",
+      "operationId": "listShadowPairs",
+      "route": "projects/:slug/releases/shadow"
+    },
+    {
+      "provider": "qits-workspaces-goservice",
+      "state": "a work item with no workspaces",
+      "operationId": "listAgents",
+      "route": "projects/:slug/releases/shadow"
     }
   ],
   "src/app/routes/projects/[slug]/setup/create-repository/create-repository.page.browser.spec.ts": [
