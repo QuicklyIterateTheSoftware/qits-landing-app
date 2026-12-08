@@ -119,6 +119,7 @@ contracts:
         previewSettings: "qits deployments settings preview; qits-landing-app has no page for it yet"
         putSetting: "qits deployments settings set; qits-landing-app has no page for it yet"
         redeployApplication: "qits deployments redeploy; qits-landing-app has no page for it yet"
+        retireApplication: "qits deployments retire (qits-3261); qits-landing-app has no page for it yet"
         rollbackApplication: "qits deployments rollback (qits-2779); qits-landing-app has no page for it yet"
       qits-dns-service: "qits-landing-app calls no qits-dns-service door; CLI commands: qits dns records, qits dns shadow, qits dns targets set, qits dns targets delete"
       qits-githost-goservice:
