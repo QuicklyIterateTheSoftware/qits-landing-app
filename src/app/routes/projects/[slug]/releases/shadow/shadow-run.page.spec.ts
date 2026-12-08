@@ -73,6 +73,22 @@ describe('ShadowRunPage', () => {
     );
   });
 
+  it('takes the project’s slug as its id, as the deployed service answers it', async () => {
+    const { element, answered } = await render();
+    const recorded = run.body<{ pairs: { projectId: string }[] }>(GREEN, 'listShadowPairs');
+    http.expectOne('/release/api/shadow/requests').flush({
+      pairs: [
+        ...recorded.pairs.map((pair) => ({ ...pair, projectId: project.slug })),
+        ...recorded.pairs.map((pair) => ({ ...pair, projectId: 'another-project' })),
+      ],
+    });
+    http.expectOne('/release/api/shadow/summary').flush(run.body(GREEN, 'getShadowSummary'));
+    await answered();
+    expect(element.querySelectorAll('[data-testid="shadow-pairs"] tbody tr')).toHaveLength(
+      recorded.pairs.length,
+    );
+  });
+
   it('says so when the run mirrored nothing of the project', async () => {
     const { element, answered } = await render();
     http

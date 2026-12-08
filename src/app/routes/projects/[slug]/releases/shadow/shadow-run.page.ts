@@ -213,9 +213,9 @@ export class ShadowRunPage {
 
   /** This project's pairs; none until the project is known. */
   protected readonly pairs = computed((): readonly ShadowPair[] => {
-    const projectId = this.selected.project()?.id;
-    if (!projectId || !this.pairsRead.hasValue()) return [];
-    return (this.pairsRead.value()?.pairs ?? []).filter((pair) => pair.projectId === projectId);
+    const project = this.selected.project();
+    if (!project || !this.pairsRead.hasValue()) return [];
+    return (this.pairsRead.value()?.pairs ?? []).filter((pair) => ofProject(pair, project));
   });
 
   protected readonly projectSums = computed(() => pairSums(this.pairs()));
@@ -244,6 +244,14 @@ export class ShadowRunPage {
     if (this.pairsRead.status() === 'error') this.pairsRead.reload();
     if (this.summaryRead.status() === 'error') this.summaryRead.reload();
   }
+}
+
+/**
+ * Whether `pair` is of `project`. The deployed service (2026-12-08) answers the project's slug as
+ * `projectId`, its recordings the project's id: either counts.
+ */
+function ofProject(pair: ShadowPair, project: { readonly id: string; readonly slug?: string }) {
+  return pair.projectId === project.id || (!!project.slug && pair.projectId === project.slug);
 }
 
 /** The data marks (qits-2141) of the page: what each cell is derived from. */

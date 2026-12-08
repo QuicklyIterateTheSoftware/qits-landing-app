@@ -61,6 +61,9 @@ interface OpenedLog {
  * The service's document does not declare the request's own `buildVerdict` yet, so the verdict's
  * state comes from the pair (`release.buildState`) and its reason from the fold's steps.
  *
+ * The verdict's reason, a worktree's detail, a step's note and a gate's detail show two lines;
+ * the whole text is their tooltip, and a failed step's log is one click away.
+ *
  * Marks (qits-2141): the mirror's content is the mirror request (`qitsEntity` by `id`, its source
  * `MIRROR_REQUEST`); each line the panel works out of it names the fields it is derived from.
  *
@@ -117,9 +120,13 @@ interface OpenedLog {
                   [qitsField]="marks.verdict"
                 />
                 @if (verdict().reason; as reason) {
-                  <span class="text-fg-soft" [fieldOf]="request" [qitsField]="marks.verdict">{{
-                    reason
-                  }}</span>
+                  <span
+                    class="line-clamp-2 basis-full text-fg-soft"
+                    [title]="reason"
+                    [fieldOf]="request"
+                    [qitsField]="marks.verdict"
+                    >{{ reason }}</span
+                  >
                 }
               </div>
               <p
@@ -171,7 +178,9 @@ interface OpenedLog {
                       <span class="font-mono text-fg-soft">{{ line.commit }}</span>
                       <ui-chip [label]="line.badge.label" [tone]="line.badge.tone" />
                       @if (line.detail) {
-                        <span class="text-fg-soft">{{ line.detail }}</span>
+                        <span class="line-clamp-2 basis-full text-fg-soft" [title]="line.detail">{{
+                          line.detail
+                        }}</span>
                       }
                     </li>
                   }
@@ -227,7 +236,9 @@ interface OpenedLog {
                       </tr>
                       @if (line.note) {
                         <tr>
-                          <td colspan="6" class="pb-1 text-fg-soft">{{ line.note }}</td>
+                          <td colspan="6" class="pb-1 text-fg-soft">
+                            <span class="line-clamp-2" [title]="line.note">{{ line.note }}</span>
+                          </td>
                         </tr>
                       }
                       @if (openStep() === line.id) {
@@ -285,7 +296,9 @@ interface OpenedLog {
                       <span>{{ gate.label }}</span>
                       <ui-chip [label]="gate.badge.label" [tone]="gate.badge.tone" />
                       @if (gate.detail) {
-                        <span class="text-fg-soft">{{ gate.detail }}</span>
+                        <span class="line-clamp-2 basis-full text-fg-soft" [title]="gate.detail">{{
+                          gate.detail
+                        }}</span>
                       }
                     </li>
                   }
