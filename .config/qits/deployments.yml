@@ -113,5 +113,23 @@ health_path: /landing/health
 # QITS_RESOURCE_IDP_CLIENT_SECRET. The page and the renderer never see the token.
 resources: idp:client
 
+# TLS ON 443, AND THE CREDENTIAL CHECK, IN THE SERVER ITSELF (qits-3260): the private edge goes away.
+#
+# `tls: wildcard` makes the deployer hand the server the platform certificate
+# (QITS_TLS_CERT_FILE, QITS_TLS_KEY_FILE) and the names it serves (QITS_SERVED_HOSTS: the door,
+# `qits.<domain>`). The server then listens on 443 as well as 8080, answers 421 for any other name,
+# and checks every request itself, as qits-ingress-core does (`src/server/ingress/`): a live
+# `qits-session` cookie, or a bearer idp vouches for. It refuses to start without the files or
+# without the idp client above.
+#
+# `certificate_reload: restart`: the server reads the pair once, so the deployer redeploys it with a
+# renewed certificate.
+#
+# `ingress: direct` below is the cutover: qits-dns answers the door with this service's own
+# address instead of the private edge's. Until it is there, the edge still proxies to 8080, which
+# the same gate guards. Rollback is deleting that line.
+tls: wildcard
+certificate_reload: restart
+
 # NO `volumes:`. The page is static text compiled into the bundle; there is nothing to keep
 # between deployments.

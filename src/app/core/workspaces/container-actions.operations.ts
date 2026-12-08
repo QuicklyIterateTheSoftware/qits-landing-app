@@ -19,7 +19,7 @@ import { ENSURE_CONTAINER, RECREATE_CONTAINER, STOP_CONTAINER } from './containe
 
 /** Start: the start the call made (or joined). */
 export const CONTAINER_ENSURE = qitsOperation({
-  provider: 'qits-workspaces-service',
+  provider: 'qits-workspaces-goservice',
   operationId: 'ensureWorkspaceContainer',
   method: 'POST',
   call: ensureWorkspaceContainer,
@@ -29,7 +29,7 @@ export const CONTAINER_ENSURE = qitsOperation({
 
 /** Stop: the slot, its container now stopped, and the agents the stop affected. */
 export const CONTAINER_STOP = qitsOperation({
-  provider: 'qits-workspaces-service',
+  provider: 'qits-workspaces-goservice',
   operationId: 'stopWorkspaceContainer',
   method: 'POST',
   call: stopWorkspaceContainer,
@@ -39,7 +39,7 @@ export const CONTAINER_STOP = qitsOperation({
 
 /** Recreate: the new container's start, and the agents it affected; a refusal names no code. */
 export const CONTAINER_RECREATE = qitsOperation({
-  provider: 'qits-workspaces-service',
+  provider: 'qits-workspaces-goservice',
   operationId: 'recreateWorkspaceContainer',
   method: 'POST',
   call: recreateWorkspaceContainer,

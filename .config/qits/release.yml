@@ -60,7 +60,7 @@ contracts:
     qits-githost-goservice: { packages: [maven] }
     qits-events-service: { packages: [maven] }
     qits-maintenance-service: { packages: [maven] }
-    qits-workspaces-service: { packages: [maven] }
+    qits-workspaces-goservice: { packages: [maven] }
     qits-ci-service: { packages: [maven] }
     qits-workspace-daemon: { packages: [maven] }
     qits-projects-daemon: { packages: [maven] }
@@ -217,7 +217,8 @@ contracts:
         stopTargetContainer: "qits targets docker stop; qits-landing-app has no page for it yet"
         targetAudit: "qits targets docker audit; qits-landing-app has no page for it yet"
         targetContainerLogs: "qits targets docker logs; qits-landing-app has no page for it yet"
-      qits-workspaces-service:
+      qits-workspaces-service: "retired on 2026-12-08: this pact moved to qits-workspaces-goservice; the entry goes once both mirrors have released (qits-3336)"
+      qits-workspaces-goservice:
         cancelAgentWait: "qits wait cancel; qits-landing-app has no page for it yet"
         cancelProjectAgentWait: "qits wait cancel, as a project's long-running agent (qits-2520); qits-landing-app has no page for it yet"
         createAgentWait: "qits wait; qits-landing-app has no page for it yet"

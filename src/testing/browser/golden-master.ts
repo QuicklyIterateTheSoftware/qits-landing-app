@@ -7,7 +7,7 @@ const REPOSITORY = {
   'qits-githost': 'qits-githost-goservice',
   'qits-events': 'qits-events-service',
   'qits-maintenance': 'qits-maintenance-service',
-  'qits-workspaces': 'qits-workspaces-service',
+  'qits-workspaces': 'qits-workspaces-goservice',
   'qits-ci': 'qits-ci-service',
   'qits-workspace-daemon': 'qits-workspace-daemon',
   'qits-projects-daemon': 'qits-projects-daemon',

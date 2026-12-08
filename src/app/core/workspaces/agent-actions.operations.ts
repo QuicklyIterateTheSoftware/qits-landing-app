@@ -23,7 +23,7 @@ import {
  * still busy (`AGENT_BUSY`); the page then offers `force`.
  */
 export const AGENT_DISCARD = qitsOperation({
-  provider: 'qits-workspaces-service',
+  provider: 'qits-workspaces-goservice',
   operationId: 'discardAgent',
   method: 'POST',
   call: discardAgent,
@@ -36,7 +36,7 @@ export const AGENT_DISCARD = qitsOperation({
  * when there is no running terminal harness).
  */
 export const AGENT_INTERRUPT = qitsOperation({
-  provider: 'qits-workspaces-service',
+  provider: 'qits-workspaces-goservice',
   operationId: 'interruptAgent',
   method: 'POST',
   call: interruptAgent,
@@ -49,7 +49,7 @@ export const AGENT_INTERRUPT = qitsOperation({
  * container is never touched.
  */
 export const AGENT_STOP = qitsOperation({
-  provider: 'qits-workspaces-service',
+  provider: 'qits-workspaces-goservice',
   operationId: 'stopAgent',
   method: 'POST',
   call: stopAgent,
@@ -62,7 +62,7 @@ export const AGENT_STOP = qitsOperation({
  * stopped one handed back to the scheduler (409 for a queued or removed agent).
  */
 export const AGENT_RESTART = qitsOperation({
-  provider: 'qits-workspaces-service',
+  provider: 'qits-workspaces-goservice',
   operationId: 'restartAgent',
   method: 'POST',
   call: restartAgent,

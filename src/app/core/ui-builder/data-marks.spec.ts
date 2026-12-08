@@ -9,8 +9,8 @@ import {
 } from './data-marks';
 import { asManifest, type Freeze, type FreezeRecord } from './routes-manifest';
 
-const AGENTS = 'qits-workspaces-service#listAgents';
-const WORKSPACES = 'qits-workspaces-service#listWorkspaces';
+const AGENTS = 'qits-workspaces-goservice#listAgents';
+const WORKSPACES = 'qits-workspaces-goservice#listWorkspaces';
 
 /** A page shaped like the Agents route's marked shot (qits-2143), its joins and nested items. */
 const HTML = `
@@ -181,7 +181,7 @@ describe('valueAt (qits-2144)', () => {
 
 describe('recordFor (qits-2144)', () => {
   const ATTENTION: FreezeRecord = {
-    provider: 'qits-workspaces-service',
+    provider: 'qits-workspaces-goservice',
     state: 'a project with agents needing attention',
     operationId: 'listAgents',
   };

@@ -43,8 +43,12 @@ npm ci
 npm run lint          # prettier --check .
 npm test              # vitest, jsdom target (vitest-jsdom.config.mts: at most 4 workers)
 npm run build
-npm run serve:ssr     # node dist/qits-landing-app/server/server.mjs, on :8080
+QITS_INGRESS_AUTH_ENABLED=false npm run serve:ssr   # node dist/qits-landing-app/server/server.mjs, on :8080
 ```
+
+The server checks every caller itself (see "Reached directly" below). Without
+`QITS_INGRESS_AUTH_ENABLED=false` it needs `QITS_DOMAIN` and an idp client, and refuses to start
+without them.
 
 `npm ci` is the gate qits-ci runs (`.config/qits/release.yml`'s QA slot runs exactly these four).
 
@@ -102,6 +106,26 @@ have been `/landing/q/health/ready`, a Quarkus shape nothing here serves. It is 
 because a readiness answer must not depend on the renderer being able to render — which is the
 thing it exists to notice.
 
+## Reached directly (qits-3260)
+
+The private edge goes away: the server terminates TLS and checks credentials itself, with the rules
+of `qits-ingress-core` and `qits-integrations-golib`'s `auth` (`src/server/ingress/`).
+
+- **HTTPS on 443** from `QITS_TLS_CERT_FILE` and `QITS_TLS_KEY_FILE`, which the deployer sets for
+  `tls: wildcard`. A request for a name outside `QITS_SERVED_HOSTS` gets 421. Plain 8080 stays for
+  the deployer's health probe and for the edge until `ingress: direct` moves the name here.
+- **The gate**, on both ports, on every path but `/landing/health`. A request passes with a live
+  `qits-session` cookie (asked at idp's session introspection with this app's own idp client), a
+  bearer JWT idp signed for `qits-platform` (checked offline against idp's published keys), a
+  `qits_tok_` token (introspected at idp) or a Basic client id and secret (spent at idp). Without
+  one, a browser navigation goes to idp's login page and anything else gets 401. A write on the
+  cookie alone needs a page under the domain (403). idp out of reach is 503 for a credential.
+- **No open mode.** Only `QITS_INGRESS_AUTH_ENABLED=false` turns the gate off. Half a certificate
+  pair, a file that cannot be read, or a gate without `QITS_DOMAIN` and
+  `QITS_RESOURCE_IDP_CLIENT_ID` / `_SECRET` stops the server before it listens.
+- **Cache headers**: hashed build files `private, max-age=31536000, immutable`; every other file
+  and every rendered page `no-cache` (`src/server/cache-control.ts`).
+
 ## `security.allowedHosts: ["*"]`, and why
 
 Angular 22 validates the `Host` and `X-Forwarded-Host` headers of every SSR request against
@@ -111,9 +135,9 @@ unlisted. The scaffold ships `[]`, which refuses **every** host — measured: a 
 
 The set of hostnames this application legitimately answers on is unbounded by design: its own vhost
 per tier, plus `/landing` path-routed on **every** other vhost the edge serves, plus the per-project
-domains a later epic adds. There is no list to write. The edge is the trust boundary — nothing
-reaches this container except through it — so the check is delegated there and `*` is the honest
-value.
+domains a later epic adds. There is no list to write here. On TLS the server answers 421 for a name
+outside `QITS_SERVED_HOSTS` before Angular sees the request; on plain 8080 only the deployer's probe
+and the edge reach the container. So `*` is the honest value.
 
 `trustProxyHeaders` is deliberately left at its default (`false`). The application routes on the
 literal path and needs nothing out of `X-Forwarded-*`; enabling it would make

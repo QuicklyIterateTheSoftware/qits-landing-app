@@ -4,9 +4,14 @@ import {
   isMainModule,
   writeResponseToNodeResponse,
 } from '@angular/ssr/node';
-import express from 'express';
-import { basename, join } from 'node:path';
+import express, { type RequestHandler } from 'express';
+import { createServer } from 'node:http';
+import { join } from 'node:path';
+import { SSR_CACHE_CONTROL, staticCacheControl } from './server/cache-control';
 import { idpClient, IdpTokens, NO_AUTH, type AuthHeaders } from './server/idp-token';
+import { HEALTH_PATH, IngressConfigError, ingressSetup } from './server/ingress/config';
+import { ingressGate } from './server/ingress/gate';
+import { tlsServer } from './server/ingress/tls';
 import { telemetryTarget, type TelemetryTarget } from './server/otel-config';
 import { missingAssets } from './server/missing-assets';
 import { noSourceMaps } from './server/no-source-maps';
@@ -30,6 +35,23 @@ const browserDistFolder = join(import.meta.dirname, '../browser');
  */
 const DEFAULT_PORT = 8080;
 
+/** HTTPS, when the deployer hands over the platform certificate (`tls: wildcard`, qits-3260). */
+const TLS_PORT = 443;
+
+/**
+ * THE GATE IS DECIDED AT START, like telemetry below (qits-3260). It stays unset unless this module
+ * runs as the server, so `ng serve`, the build's route extraction and the unit tests run without
+ * it; the deployed server always starts it, or refuses to start. Every request meets it first,
+ * the health probe, the files and `/api/otel/*` included: ungated, the relay would carry this
+ * server's bearer for anybody.
+ */
+let gate: RequestHandler | null = null;
+
+const app = express();
+const angularApp = new AngularNodeAppEngine();
+
+app.use((req, res, next) => (gate ? gate(req, res, next) : next()));
+
 /**
  * WHAT THE DEPLOYER PROBES. `health_path: /landing/health` in `.config/qits/deployments.yml`, and
  * the two are one decision: the deployer curls this path INSIDE the container and rolls the
@@ -41,46 +63,26 @@ const DEFAULT_PORT = 8080;
  * inside the container and from nowhere else.
  *
  * It is an EXPRESS route rather than an Angular one: a readiness answer must not depend on the
- * renderer being able to render, which is the thing it is there to notice.
+ * renderer being able to render, which is the thing it is there to notice. The gate leaves it open
+ * (`HEALTH_PATH` in `server/ingress/config.ts`).
  */
-const HEALTH_PATH = '/landing/health';
-
-const app = express();
-const angularApp = new AngularNodeAppEngine();
-
 app.get(HEALTH_PATH, (_req, res) => {
   res.status(200).json({ status: 'UP' });
 });
-
-/**
- * Files whose name does not change between releases: the service worker (`sw.js`, the wrapper the
- * app registers, qits-2297, and the `ngsw-worker.js` it imports), its manifest and the html it
- * serves to an open tab. They must never come from a year-old cache. So is swagger-ui's
- * stylesheet, a non-injected global style the docs reader loads (qits-2337): `[name].css`.
- */
-const UNHASHED = new Set([
-  'sw.js',
-  'ngsw-worker.js',
-  'ngsw.json',
-  'safety-worker.js',
-  'index.csr.html',
-  'swagger-ui.css',
-]);
 
 /** No source map is ever served, even one that reached `browser/` (qits-2767). */
 app.use(noSourceMaps());
 
 /**
- * Serve static files from /browser. The hashed build files are cached for a year.
+ * Serve static files from /browser: the hashed build files for a year, the rest asked again every
+ * time (`server/cache-control.ts`).
  */
 app.use(
   express.static(browserDistFolder, {
-    maxAge: '1y',
+    cacheControl: false,
     index: false,
     redirect: false,
-    setHeaders: (res, path) => {
-      if (UNHASHED.has(basename(path))) res.setHeader('Cache-Control', 'no-cache');
-    },
+    setHeaders: (res, path) => res.setHeader('Cache-Control', staticCacheControl(path)),
   }),
 );
 
@@ -121,9 +123,12 @@ app.use(serverSpans());
 app.use((req, res, next) => {
   angularApp
     .handle(req)
-    .then(async (response) =>
-      response ? writeResponseToNodeResponse(await withTraceMeta(response), res) : next(),
-    )
+    .then(async (response) => {
+      if (!response) return next();
+      // A rendered page is asked again every time; a header the render set itself wins.
+      res.setHeader('Cache-Control', SSR_CACHE_CONTROL);
+      return writeResponseToNodeResponse(await withTraceMeta(response), res);
+    })
     .catch(next);
 });
 
@@ -143,6 +148,18 @@ async function withTraceMeta(response: Response): Promise<Response> {
  * Start the server if this module is the main entry point, or it is ran via PM2.
  */
 if (isMainModule(import.meta.url) || process.env['pm_id']) {
+  // Read before anything listens: a setup that cannot work stops the server here, with its reason.
+  let ingress;
+  try {
+    ingress = ingressSetup(process.env);
+  } catch (error) {
+    if (!(error instanceof IngressConfigError)) throw error;
+    console.error(`qits-landing refuses to start: ${error.message}`);
+    process.exit(1);
+  }
+  gate = ingress.gate ? ingressGate(ingress.gate) : null;
+  if (!gate) console.warn('qits-landing: the gate is off (QITS_INGRESS_AUTH_ENABLED=false)');
+
   telemetry = telemetryTarget(process.env);
   const client = telemetry ? idpClient(process.env) : null;
   const tokens = client ? new IdpTokens(client) : null;
@@ -158,18 +175,41 @@ if (isMainModule(import.meta.url) || process.env['pm_id']) {
     });
   }
 
-  const port = process.env['PORT'] || DEFAULT_PORT;
-  app.listen(port, (error) => {
-    if (error) {
-      throw error;
-    }
+  const fail = (error: Error) => {
+    console.error(`qits-landing could not listen: ${error.message}`);
+    process.exit(1);
+  };
+  const gated = gate ? 'gate on' : 'gate OFF';
 
-    console.log(
-      `qits-landing listening on http://0.0.0.0:${port} (health at ${HEALTH_PATH}, telemetry ${
-        telemetry ? `to ${telemetry.endpoint}${tokens ? ' with a bearer' : ''}` : 'off'
-      })`,
-    );
-  });
+  // Plain HTTP on 8080 stays: the deployer's health probe, and the edge until the name points here.
+  const port = Number(process.env['PORT'] || DEFAULT_PORT);
+  createServer(app)
+    .on('error', fail)
+    .listen(port, () => {
+      console.log(
+        `qits-landing listening on http://0.0.0.0:${port} (${gated}, health at ${HEALTH_PATH}, telemetry ${
+          telemetry ? `to ${telemetry.endpoint}${tokens ? ' with a bearer' : ''}` : 'off'
+        })`,
+      );
+    });
+
+  // HTTPS on 443 when the deployer handed over the certificate (`tls: wildcard`).
+  if (ingress.tls) {
+    let server;
+    try {
+      server = tlsServer(app, ingress.tls, ingress.servedHosts);
+    } catch (error) {
+      console.error(`qits-landing refuses to start: ${(error as Error).message}`);
+      process.exit(1);
+    }
+    server.on('error', fail).listen(TLS_PORT, () => {
+      console.log(
+        `qits-landing listening on https://0.0.0.0:${TLS_PORT} (${gated}, serving ${
+          ingress.servedHosts.length ? ingress.servedHosts.join(', ') : 'every name'
+        })`,
+      );
+    });
+  }
 }
 
 /**

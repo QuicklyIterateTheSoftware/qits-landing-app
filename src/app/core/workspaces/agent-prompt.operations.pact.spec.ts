@@ -41,7 +41,7 @@ import { draftText, promptDraftOf, promptParams, saveDraftParams } from './promp
  *   work item delivery door the tab used before (`deliverAgentTurn`) is no longer called.
  */
 const CONSUMER = 'qits-landing-app';
-const PROVIDER = 'qits-workspaces-service';
+const PROVIDER = 'qits-workspaces-goservice';
 const COMMITTED = resolve(process.cwd(), `pacts/${CONSUMER}_${PROVIDER}.json`);
 
 const SAVED = 'an agent with a saved prompt draft';

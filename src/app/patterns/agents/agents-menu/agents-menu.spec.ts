@@ -183,7 +183,7 @@ describe('AgentsMenu', () => {
     expect(links[0].textContent?.replace(/\s+/g, ' ').trim()).toBe(`${slug}-2 Item 2`);
     // The data marks (qits-2141): the list names its read, each row its agent.
     expect(panel.querySelector('ul')?.getAttribute('data-qits-source')).toBe(
-      'qits-workspaces-service#listAgents',
+      'qits-workspaces-goservice#listAgents',
     );
     expect(links[0].closest('li')?.getAttribute('data-qits-item')).toBe('agentId=agent-2');
     expect(links[0].querySelector('[data-qits-field="entityId"]')?.textContent).toBe(`${slug}-2`);

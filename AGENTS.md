@@ -1539,7 +1539,7 @@ with `qits network-access up`.
 The app registers `sw.js` (`public/sw.js`), not `ngsw-worker.js`: its first `fetch` listener stops
 every request to another origin before ngsw sees it and does not answer it, then it
 `importScripts('ngsw-worker.js')`, so a cross-origin call is the page's own. `sw.js` is served
-`no-cache` (`UNHASHED`, `src/server.ts`) and kept out of ngsw's asset cache (`ngsw-config.json`);
+`no-cache` (`src/server/cache-control.ts`) and kept out of ngsw's asset cache (`ngsw-config.json`);
 `core/updates/service-worker.spec.ts` runs it against a fake worker scope.
 
 ## Signing in: cookie deployed, bearer under `ng serve`
@@ -1945,7 +1945,7 @@ file in a folder of that provider's, and published as a jar the provider verifie
 | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- | ----------------------------------------------------------- |
 | qits-projects-service       | `core/*/*.operations*.ts`, `core/work/*.store*.ts`                                                                                 | `pacts/qits-landing-app_qits-projects-service.json`       | `@qits/projects-golden-masters`                             |
 | qits-githost-goservice      | `core/loc/loc.operations*.ts`, `core/githost/raw-images.operations*.ts`, `core/code/code.operations*.ts`                           | `pacts/qits-landing-app_qits-githost-goservice.json`      | `@qits/githost-golden-masters`                              |
-| qits-workspaces-service     | `core/workspaces/{workspaces,agents,agent-prompt,agent-actions,container-actions}.store*.ts`                                       | `pacts/qits-landing-app_qits-workspaces-service.json`     | `@qits/workspaces-golden-masters`                           |
+| qits-workspaces-goservice   | `core/workspaces/{workspaces,agents,agent-prompt,agent-actions,container-actions}.store*.ts`                                       | `pacts/qits-landing-app_qits-workspaces-goservice.json`   | `@qits/workspaces-golden-masters`                           |
 | qits-workspace-daemon       | `core/workspaces/{agent-chat,agent-files,agent-sign-in,agent-plugins}.store*.ts`                                                   | `pacts/qits-landing-app_qits-workspace-daemon.json`       | `@qits/workspace-daemon-golden-masters`                     |
 | qits-projects-daemon        | `core/refinement/room-sessions.operations*.ts`                                                                                     | `pacts/qits-landing-app_qits-projects-daemon.json`        | `@qits/projects-daemon-golden-masters`                      |
 | qits-system-service         | `core/system/{targets,swarm,swarm-service,leases,node-containers,node-images,node-volumes,node-networks,terminals}.operations*.ts` | `pacts/qits-landing-app_qits-system-service.json`         | `@qits/system-golden-masters`                               |

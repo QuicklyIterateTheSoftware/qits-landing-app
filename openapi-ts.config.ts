@@ -18,7 +18,7 @@ const services = [
   'qits-githost/qits-githost-goservice',
   'qits-events/qits-events-service',
   'qits-maintenance/qits-maintenance-service',
-  'qits-workspaces/qits-workspaces-service',
+  'qits-workspaces/qits-workspaces-goservice',
   'qits-ci/qits-ci-service',
   // The workspace daemon (epic qits-1230): its paths are its own (`/commands`), reached through
   // qits-workspaces' container proxy, so a call sets its `baseUrl` to the container's prefix.
