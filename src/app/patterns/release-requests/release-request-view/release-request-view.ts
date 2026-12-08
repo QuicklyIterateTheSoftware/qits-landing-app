@@ -91,6 +91,7 @@ import { currentFoldPhases } from '$core/release-requests/fold-truth';
 import { releaseTabOf, releaseTabs, type ReleaseTab } from '$core/release-requests/release-tabs';
 import { ReleaseLaneHeader } from '$patterns/release-requests/release-lane-header/release-lane-header';
 import { ReleaseWithdraw } from '$patterns/release-requests/release-withdraw/release-withdraw';
+import { ShadowRelease } from '$patterns/release-requests/shadow-release/shadow-release';
 import { ReleaseDeployHold } from '$patterns/release-requests/release-deploy-hold/release-deploy-hold';
 
 const PRIORITY_TITLE =
@@ -143,6 +144,8 @@ const UNATTENDED_TITLE =
  * threshold, frozen, and which level set it, or "off") and link the request it is queued behind,
  * or the one queued behind it; the commit graph marks each source counted toward it or joined past
  * it.
+ * Below the lifecycle, the new release service's mirror of the request (`app-shadow-release`,
+ * qits-3380): what qits-release-service does for it in shadow, read by the panel itself.
  * Above the lifecycle, the deploy hold (`app-release-deploy-hold`, qits-3087): whether the release's
  * deploy waits for a person, switched before the request releases, with who switched it and why.
  * Withdraw sits in the page's actions while the request can be called off. Each source's header
@@ -194,6 +197,7 @@ const UNATTENDED_TITLE =
     ReleaseRuns,
     ActiveRuns,
     RunReports,
+    ShadowRelease,
     ReleaseLaneHeader,
     ReleaseWithdraw,
     RouterLink,
@@ -920,6 +924,15 @@ const UNATTENDED_TITLE =
                 >
                   No finished build of this fold yet.
                 </p>
+                @if (request.id && request.repoId) {
+                  <app-shadow-release
+                    class="mt-4"
+                    [javaId]="request.id"
+                    [repoId]="request.repoId"
+                    [fieldOf]="request"
+                    [qitsField]="marks.shadow"
+                  />
+                }
               </ng-template>
             </div>
           }
@@ -1516,4 +1529,6 @@ const MARKS = {
   releaseLinks: { derived: ['repoId', 'repoName', 'version', 'releasedSha'] },
   /** An artifact's links (`artifactLinks`): its name and version, addressed by its type. */
   artifactLink: { derived: ['type', 'name', 'version'] },
+  /** The new release service's mirror of the request (qits-3380), found by its id and repository. */
+  shadow: { derived: ['id', 'repoId'] },
 } as const;

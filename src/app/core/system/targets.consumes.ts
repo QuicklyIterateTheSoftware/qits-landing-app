@@ -24,6 +24,12 @@ export const LIST_TARGETS = [
   '[].reservations',
 ] as const;
 
+/**
+ * `TARGET_NAMES` (qits-3380): every target's id, name and connection, for the release request
+ * page's shadow panel, which names the target its volume and steps sit on.
+ */
+export const LIST_TARGET_NAMES = ['[].id', '[].name', '[].connected'] as const;
+
 /** One target, cut to what the store reads. */
 export type TargetEntry = Consumed<ListTargetsResponses[200], typeof LIST_TARGETS>[number];
 

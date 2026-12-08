@@ -20,6 +20,7 @@ import {
 } from '../../api/system';
 import {
   GET_TARGET_HEALTH,
+  LIST_TARGET_NAMES,
   LIST_TARGET_ROWS,
   LIST_TARGETS,
   RELEASE_QUEUE,
@@ -41,6 +42,19 @@ export const TARGET_LIST = qitsOperation({
   method: 'GET',
   call: listTargets,
   consumes: LIST_TARGETS,
+});
+
+/**
+ * `TARGET_NAMES` (qits-3380): every target by id, name and connection, read by the release request
+ * page's shadow panel (`app-shadow-release`) to name the target of the new release service's
+ * volume and steps.
+ */
+export const TARGET_NAMES = qitsOperation({
+  provider: 'qits-system-service',
+  operationId: 'listTargets',
+  method: 'GET',
+  call: listTargets,
+  consumes: LIST_TARGET_NAMES,
 });
 
 /*

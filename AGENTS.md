@@ -1481,6 +1481,20 @@ reports and active-run chips. Its repository name opens that repository's CI pag
 run again every 10 s while the document is visible (`pollWhile` in `core/events/poll-while.ts`):
 the live step's output has no event. A queued or finished run is never polled.
 
+The new release service in shadow (epic qits-3367, feature qits-3380): the release request page's
+overview ends with the panel "New release service (shadow)" (`patterns/release-requests/shadow-release/`,
+`app-shadow-release`). It reads qits-release-service's pairs of the repository (`SHADOW_PAIRS`,
+`listShadowPairs?repoId=`), finds the Java request's pair by `java.id`, and then the mirror request
+with its standing checkout (`MIRROR_REQUEST`, `getReleaseRequest`) and qits-system's targets
+(`TARGET_NAMES`) to name them; a step's log is read on a press (`MIRROR_STEP_LOG`, paged by `next`).
+The rules are pure functions in `core/release/shadow-release.ts`. The service publishes its events
+under the prefix `shadow.` while it runs in shadow, and qits-events matches `?names=` exactly, so
+the panel asks for the prefixed names (`MIRROR_EVENTS`, `core/release/shadow-release-events.ts`): the
+mirror request follows the new service's events naming it (`aboutMirror`), the pair those and the
+Java request's own (`aboutPair`). The service publishes no golden masters yet:
+`src/testing/release-golden-masters.ts` stands in for them, in the same shape, and its provider
+states are the ones the service has to record before it can verify the pact.
+
 ## Backend origins
 
 Where each platform application answers comes from code, not from the network: inject
@@ -1515,6 +1529,11 @@ every request to another origin before ngsw sees it and does not answer it, then
 `core/updates/service-worker.spec.ts` runs it against a fake worker scope.
 
 ## Signing in: cookie deployed, bearer under `ng serve`
+
+**Out of date (found on qits-3380):** the deployed app no longer sends a cookie. It signs in with
+`@qits/angular`'s bearer sign-in (`provideQitsBearerSignIn`, the client `qits-spa`) and every call
+carries `Authorization: Bearer`, as `README.md` and `app.config.ts` say. What follows is the old
+design.
 
 `sessionGuard` asks `Session` (`core/auth/session.ts`). Deployed it is `CookieSession`: a cheap
 qits-projects read, and on 401 the idp's login page. The clients send the cookie
@@ -1908,23 +1927,24 @@ changes. Every screenshot is taken, and frozen, in both schemes (`colorSchemes` 
 This app is a consumer of several providers. What it relies on from each is written down as a Pact V4
 file in a folder of that provider's, and published as a jar the provider verifies in its own gate:
 
-| Provider                    | Store and pact spec                                                                                                                | Pact file                                                 | Golden masters                          |
-| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- | --------------------------------------- |
-| qits-projects-service       | `core/*/*.operations*.ts`, `core/work/*.store*.ts`                                                                                 | `pacts/qits-landing-app_qits-projects-service.json`       | `@qits/projects-golden-masters`         |
-| qits-githost-goservice      | `core/loc/loc.operations*.ts`, `core/githost/raw-images.operations*.ts`, `core/code/code.operations*.ts`                           | `pacts/qits-landing-app_qits-githost-goservice.json`      | `@qits/githost-golden-masters`          |
-| qits-workspaces-service     | `core/workspaces/{workspaces,agents,agent-prompt,agent-actions,container-actions}.store*.ts`                                       | `pacts/qits-landing-app_qits-workspaces-service.json`     | `@qits/workspaces-golden-masters`       |
-| qits-workspace-daemon       | `core/workspaces/{agent-chat,agent-files,agent-sign-in,agent-plugins}.store*.ts`                                                   | `pacts/qits-landing-app_qits-workspace-daemon.json`       | `@qits/workspace-daemon-golden-masters` |
-| qits-projects-daemon        | `core/refinement/room-sessions.operations*.ts`                                                                                     | `pacts/qits-landing-app_qits-projects-daemon.json`        | `@qits/projects-daemon-golden-masters`  |
-| qits-system-service         | `core/system/{targets,swarm,swarm-service,leases,node-containers,node-images,node-volumes,node-networks,terminals}.operations*.ts` | `pacts/qits-landing-app_qits-system-service.json`         | `@qits/system-golden-masters`           |
-| qits-artifacts-service      | `core/ui-builder/docs.operations*.ts`, `core/artifacts/artifacts.operations*.ts`                                                   | `pacts/qits-landing-app_qits-artifacts-service.json`      | `@qits/artifacts-golden-masters`        |
-| qits-network-access-service | `core/network-access/peers.operations*.ts`                                                                                         | `pacts/qits-landing-app_qits-network-access-service.json` | `@qits/network-access-golden-masters`   |
-| qits-observability-service  | `core/observability/observability.operations*.ts`                                                                                  | `pacts/qits-landing-app_qits-observability-service.json`  | `@qits/observability-golden-masters`    |
-| qits-deployments-service    | `core/deployments/deployments.operations*.ts`                                                                                      | `pacts/qits-landing-app_qits-deployments-service.json`    | `@qits/deployments-golden-masters`      |
-| qits-maintenance-service    | `core/maintenance/maintenance.operations*.ts`                                                                                      | `pacts/qits-landing-app_qits-maintenance-service.json`    | `@qits/maintenance-golden-masters`      |
-| qits-orchestrator-service   | `core/orchestrator/processes.operations*.ts`                                                                                       | `pacts/qits-landing-app_qits-orchestrator-service.json`   | `@qits/orchestrator-golden-masters`     |
-| qits-mirror-service         | `core/mirror/{upstreams,repositories,repository-packages}.operations*.ts`                                                          | `pacts/qits-landing-app_qits-mirror-service.json`         | `@qits/mirror-golden-masters`           |
-| qits-toggles-service        | `core/toggles/toggles.operations*.ts`                                                                                              | `pacts/qits-landing-app_qits-toggles-service.json`        | `@qits/toggles-golden-masters`          |
-| qits-idp-service            | `core/idp/user-subjects.operations*.ts`                                                                                            | `pacts/qits-landing-app_qits-idp-service.json`            | `@qits/idp-golden-masters`              |
+| Provider                    | Store and pact spec                                                                                                                | Pact file                                                 | Golden masters                                              |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- | ----------------------------------------------------------- |
+| qits-projects-service       | `core/*/*.operations*.ts`, `core/work/*.store*.ts`                                                                                 | `pacts/qits-landing-app_qits-projects-service.json`       | `@qits/projects-golden-masters`                             |
+| qits-githost-goservice      | `core/loc/loc.operations*.ts`, `core/githost/raw-images.operations*.ts`, `core/code/code.operations*.ts`                           | `pacts/qits-landing-app_qits-githost-goservice.json`      | `@qits/githost-golden-masters`                              |
+| qits-workspaces-service     | `core/workspaces/{workspaces,agents,agent-prompt,agent-actions,container-actions}.store*.ts`                                       | `pacts/qits-landing-app_qits-workspaces-service.json`     | `@qits/workspaces-golden-masters`                           |
+| qits-workspace-daemon       | `core/workspaces/{agent-chat,agent-files,agent-sign-in,agent-plugins}.store*.ts`                                                   | `pacts/qits-landing-app_qits-workspace-daemon.json`       | `@qits/workspace-daemon-golden-masters`                     |
+| qits-projects-daemon        | `core/refinement/room-sessions.operations*.ts`                                                                                     | `pacts/qits-landing-app_qits-projects-daemon.json`        | `@qits/projects-daemon-golden-masters`                      |
+| qits-system-service         | `core/system/{targets,swarm,swarm-service,leases,node-containers,node-images,node-volumes,node-networks,terminals}.operations*.ts` | `pacts/qits-landing-app_qits-system-service.json`         | `@qits/system-golden-masters`                               |
+| qits-artifacts-service      | `core/ui-builder/docs.operations*.ts`, `core/artifacts/artifacts.operations*.ts`                                                   | `pacts/qits-landing-app_qits-artifacts-service.json`      | `@qits/artifacts-golden-masters`                            |
+| qits-network-access-service | `core/network-access/peers.operations*.ts`                                                                                         | `pacts/qits-landing-app_qits-network-access-service.json` | `@qits/network-access-golden-masters`                       |
+| qits-observability-service  | `core/observability/observability.operations*.ts`                                                                                  | `pacts/qits-landing-app_qits-observability-service.json`  | `@qits/observability-golden-masters`                        |
+| qits-deployments-service    | `core/deployments/deployments.operations*.ts`                                                                                      | `pacts/qits-landing-app_qits-deployments-service.json`    | `@qits/deployments-golden-masters`                          |
+| qits-maintenance-service    | `core/maintenance/maintenance.operations*.ts`                                                                                      | `pacts/qits-landing-app_qits-maintenance-service.json`    | `@qits/maintenance-golden-masters`                          |
+| qits-orchestrator-service   | `core/orchestrator/processes.operations*.ts`                                                                                       | `pacts/qits-landing-app_qits-orchestrator-service.json`   | `@qits/orchestrator-golden-masters`                         |
+| qits-mirror-service         | `core/mirror/{upstreams,repositories,repository-packages}.operations*.ts`                                                          | `pacts/qits-landing-app_qits-mirror-service.json`         | `@qits/mirror-golden-masters`                               |
+| qits-toggles-service        | `core/toggles/toggles.operations*.ts`                                                                                              | `pacts/qits-landing-app_qits-toggles-service.json`        | `@qits/toggles-golden-masters`                              |
+| qits-idp-service            | `core/idp/user-subjects.operations*.ts`                                                                                            | `pacts/qits-landing-app_qits-idp-service.json`            | `@qits/idp-golden-masters`                                  |
+| qits-release-service        | `core/release/shadow-release.operations*.ts`                                                                                       | `pacts/qits-landing-app_qits-release-service.json`        | none yet: `src/testing/release-golden-masters.ts` stands in |
 
 The githost pact has one interaction per kind of list a card meets, each from its own provider
 state: a repository counted (the card's language table), one counted at an older commit (`STALE`,

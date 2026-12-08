@@ -2282,6 +2282,41 @@ export const INTERACTIONS = {
    * `listAgentSessions`): the Session tab lists the room's sessions, forks nested under their origin.
    */
   'show-refinement-sessions': 'The room’s Session tab lists the room’s sessions and their forks',
+  /**
+   * `shadow-release.ts` via `SHADOW_PAIRS` and `MIRROR_REQUEST` (qits-3380, qits-release-service):
+   * a release request's page shows what the new release service does for it in shadow: its mirror
+   * request, the volume and its target, the worktrees, the fold's steps, the verdict, the gates
+   * and how the two flows compare.
+   */
+  'show-shadow-release':
+    'A release request’s page shows the new release service’s mirror of it, with its checkout and verdict',
+  /**
+   * `shadow-release.ts` via `MIRROR_STEP_LOG` (qits-3380): opening a step of the mirror request
+   * reads its log, page by page; a failed step's is the tail the service kept.
+   */
+  'show-shadow-release-step-log': 'Opening a step of the mirror request shows its log',
+  /**
+   * `shadow-release-chip.ts` via `SHADOW_PAIRS` (qits-3380): a repository's release requests list
+   * shows each request's mirror state and verdict, from one read of the repository's pairs.
+   */
+  'show-shadow-release-chips':
+    'A repository’s release requests show the new release service’s state and verdict of each',
+  /**
+   * `release-requests.page.ts` via `SHADOW_PAIRS` (qits-3380): the project's release requests list
+   * shows each request's mirror state and verdict, from one read of the whole run's pairs.
+   */
+  'show-project-shadow-release-chips':
+    'The project’s release requests show the new release service’s state and verdict of each',
+  /**
+   * `shadow-run.page.ts` via `SHADOW_PAIRS` and `SHADOW_SUMMARY` (qits-3380): the Shadow run page
+   * compares the two flows per request and in sum.
+   */
+  'show-shadow-run': 'The Shadow run page compares the Java flow with the new release service',
+  /**
+   * `shadow-release.ts` via `TARGET_NAMES` (qits-3380, qits-system-service): the shadow panel
+   * names the target of the volume and of each step, and whether its runner is connected.
+   */
+  'show-shadow-release-targets': 'The shadow panel names the targets its volume and steps sit on',
 } as const;
 
 /** A slug from {@link INTERACTIONS}. A slug that is not in the catalog does not compile. */

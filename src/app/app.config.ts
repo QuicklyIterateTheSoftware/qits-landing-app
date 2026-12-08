@@ -123,6 +123,7 @@ export const appConfig: ApplicationConfig = {
     provideHeyApiClient(togglesClient),
     provideHeyApiClient(idpClient),
     provideHeyApiClient(edgeClient),
+    provideHeyApiClient(releaseClient),
     provideBackendOrigins(),
     // A `qitsResource`'s `refreshOn` (qits-2145) reads the app's one live stream (qits-1270): the
     // library opens none of its own.

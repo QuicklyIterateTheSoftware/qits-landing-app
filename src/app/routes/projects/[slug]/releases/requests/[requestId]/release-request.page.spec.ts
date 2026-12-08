@@ -7,6 +7,8 @@ import { QITS_DOMAIN_EVENTS } from '@qits/angular';
 import { client as projectsClient } from '../../../../../../api/projects/client.gen';
 import { provideHeyApiClient } from '../../../../../../api/projects/client/client.gen';
 import { client as ciClient } from '../../../../../../api/ci/client.gen';
+import { client as releaseClient } from '../../../../../../api/release/client.gen';
+import { client as systemClient } from '../../../../../../api/system/client.gen';
 import {
   DomainEvents,
   EVENT_SOURCE,
@@ -16,7 +18,16 @@ import {
 import { REFRESH_DEBOUNCE_MS } from '$core/events/refresh-on';
 import { ciGoldenMaster, goldenMaster } from '../../../../../../../testing/golden-masters';
 import { type AttributionFields, requestItems } from '$core/projects/release-requests';
+import {
+  JAVA_REQUEST_ID,
+  MIRROR_ID,
+  releaseGoldenMasters,
+  REPO_ID,
+} from '../../../../../../../testing/release-golden-masters';
 import { ReleaseRequestPage } from './release-request.page';
+
+/** The stand-in recording of a mirror with a green build (qits-3380). */
+const SHADOW_GREEN = 'a mirrored release request with a green build';
 
 /** Runs the effects a read starts on, then the generated client's few awaits. */
 const settle = () => {
@@ -89,6 +100,8 @@ describe('ReleaseRequestPage', () => {
         provideHttpClientTesting(),
         provideHeyApiClient(projectsClient),
         provideHeyApiClient(ciClient),
+        provideHeyApiClient(releaseClient),
+        provideHeyApiClient(systemClient),
         // The page's resources (qits-2146) follow the one stream through their `refreshOn`.
         { provide: QITS_DOMAIN_EVENTS, useExisting: DomainEvents },
         {
@@ -163,6 +176,45 @@ describe('ReleaseRequestPage', () => {
     http.expectOne(
       `/projects/api/repositories/${request.repoId}/release-requests/${request.id}/commits`,
     );
+  });
+
+  it('shows the new release service’s mirror of the request on its overview (qits-3380)', async () => {
+    const { element, answered } = await render(request.qualifiedId);
+    read(request.qualifiedId).flush(recorded);
+    await answered();
+    await answered();
+    // The stand-in recordings mirror this very request in its repository.
+    expect(request.id).toBe(JAVA_REQUEST_ID);
+    http
+      .expectOne(`/release/api/shadow/requests?repoId=${request.repoId}`)
+      .flush(releaseGoldenMasters.body(SHADOW_GREEN, 'listShadowPairs'));
+    await answered();
+    http
+      .expectOne(`/release/api/repositories/${REPO_ID}/release-requests/${MIRROR_ID}`)
+      .flush(releaseGoldenMasters.body(SHADOW_GREEN, 'getReleaseRequest'));
+    await answered();
+    const panel = element.querySelector('[data-testid="shadow-release"]');
+    expect(panel?.textContent).toContain('New release service (shadow)');
+    expect(panel?.textContent).toContain('csa-rr-1');
+    expect(panel?.querySelector('[data-testid="shadow-verdict"]')?.textContent?.trim()).toBe(
+      'green',
+    );
+  });
+
+  it('keeps the request on show when the new release service cannot be read', async () => {
+    const { element, answered } = await render(request.qualifiedId);
+    read(request.qualifiedId).flush(recorded);
+    await answered();
+    await answered();
+    http
+      .expectOne(`/release/api/shadow/requests?repoId=${request.repoId}`)
+      .flush(null, { status: 503, statusText: 'Service Unavailable' });
+    await answered();
+    const panel = element.querySelector('[data-testid="shadow-release"]');
+    expect(panel?.querySelector('ui-load-failure')?.classList.contains('hidden')).toBe(false);
+    expect(panel?.textContent).toContain('The new release service could not be read.');
+    expect(failure(element).classList.contains('hidden')).toBe(true);
+    expect(heading(element)).toEqual(expectedHeading(request));
   });
 
   it('reads a request by its uuid and names it by its logical id', async () => {

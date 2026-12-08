@@ -73,6 +73,10 @@ contracts:
     qits-mirror-service: { packages: [maven] }
     qits-toggles-service: { packages: [maven] }
     qits-idp-service: { packages: [maven] }
+    # qits-3380: the shadow run's reads. The provider publishes no golden masters yet, so the pact
+    # is built from the stand-in in src/testing/release-golden-masters.ts and its provider side
+    # cannot verify it until the service records those states.
+    qits-release-service: { packages: [maven] }
 
   # qits-2465: pact parity with qits-platform-access-monorepo (the CLI), checked by qits-ci on
   # every release request. An operation the CLI makes that this page does not must be listed here
