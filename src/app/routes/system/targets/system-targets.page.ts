@@ -9,10 +9,15 @@ import {
 } from '@angular/core';
 import { QitsApiError, QitsEntityList, QitsField, qitsResource } from '@qits/angular';
 import { plural } from '$core/artifacts/artifact-listings';
+import { payloadField } from '$core/events/refresh-on';
 import { loadState } from '$core/resources/load-state';
 import { TARGET_EVENTS } from '$core/system/target-events';
 import type { TargetAnswer, TargetRow } from '$core/system/targets.consumes';
-import { TARGET_INSTALL_SCRIPT, TARGET_ROWS } from '$core/system/targets.operations';
+import {
+  RELEASE_CAPACITY,
+  TARGET_INSTALL_SCRIPT,
+  TARGET_ROWS,
+} from '$core/system/targets.operations';
 import { PageLayoutComponent } from '$layout/page-layout/page-layout';
 import { DeclareTarget } from '$patterns/system/declare-target/declare-target';
 import { TargetCard } from '$patterns/system/target-card/target-card';
@@ -35,10 +40,13 @@ const TARGET_PAGE_EVENTS = [...TARGET_EVENTS, 'TargetDeleted', 'TargetOomKilled'
  * qits-system-frontend's `targets`, which followed no event ("reload the page to see the answer"),
  * hid fields the service sends (`maximums`, `hostname`, `memory`) and polled on a scheduler.
  *
- * **Load budget: 1, then reads on a press.** `TARGET_ROWS` (`listTargets`) is the page, one card
- * per target in the server's order (`app-target-card`); a card's health Details, its Leases and the
- * install script are read only when opened. The read is made in the browser only (the server
- * render has no session).
+ * **Load budget: 2, then reads on a press.** `TARGET_ROWS` (`listTargets`) is the page, one card
+ * per target in the server's order (`app-target-card`); `RELEASE_CAPACITY`
+ * (`getTargetCapacity?slotType=RELEASE`, qits-3532) counts the RELEASE leases queued for release
+ * memory, which have no target until granted, for every card's release row (a failed read leaves
+ * the count out, never the cards); a card's health Details, its Leases and the install script are
+ * read only when opened. The reads are made in the browser only (the server render has no
+ * session).
  *
  * - Header: "Targets", Refresh, and "N targets".
  * - Each card: header, connection, quarantine and Greenlight, slots, sign-in per harness, health,
@@ -56,8 +64,10 @@ const TARGET_PAGE_EVENTS = [...TARGET_EVENTS, 'TargetDeleted', 'TargetOomKilled'
  *
  * Staleness (qits-1270): the resource's `refreshOn`, `TARGET_EVENTS` (`TargetLeaseChanged`,
  * `TargetLoginChanged`, `TargetConnectionChanged`), `TargetDeleted` and `TargetOomKilled` → the
- * whole list, debounced 1 s; a card's open Leases follow `TargetLeaseChanged` naming it. Creating,
- * patching, greenlighting a target, rotating its token and a health check's result publish no
+ * whole list, debounced 1 s (a RELEASE lease granted or ended moves a target's `releaseMemory`
+ * too); the queued count follows `TargetLeaseChanged` of a RELEASE lease (`slotType`), debounced
+ * 1 s; a card's open Leases follow `TargetLeaseChanged` naming it. Creating,
+ * patching (release memory included, qits-3532), greenlighting a target, rotating its token and a health check's result publish no
  * event, so the page reads the list again after each of its own writes (a slots recalculation,
  * qits-2940, answers the target, which replaces its row instead), and Refresh covers a
  * change made elsewhere (the CLI, another person). A running sign-in, which no event announces
@@ -113,6 +123,7 @@ const TARGET_PAGE_EVENTS = [...TARGET_EVENTS, 'TargetDeleted', 'TargetOomKilled'
                     <li
                       app-target-card
                       [target]="row"
+                      [releaseQueued]="releaseQueued()"
                       (changed)="targets.reload()"
                       (answered)="put($event)"
                     ></li>
@@ -164,6 +175,29 @@ export class SystemTargetsPage {
   /** The targets; read again after a target event, and after each write of the page's own. */
   protected readonly targets = qitsResource(TARGET_ROWS, () => (this.browser ? {} : undefined), {
     refreshOn: { names: TARGET_PAGE_EVENTS, debounceMs: 1_000 },
+  });
+
+  /**
+   * The RELEASE leases queued for release memory (qits-3532), read again after a RELEASE lease
+   * changed: one count for the platform, since a queued lease has no target yet.
+   */
+  protected readonly releaseCapacity = qitsResource(
+    RELEASE_CAPACITY,
+    () => (this.browser ? { query: { slotType: 'RELEASE' } } : undefined),
+    {
+      refreshOn: {
+        names: ['TargetLeaseChanged'],
+        when: (event) => payloadField(event, 'slotType') === 'RELEASE',
+        debounceMs: 1_000,
+      },
+    },
+  );
+
+  /** The queued count, or undefined while it is not read (or could not be). */
+  protected readonly releaseQueued = computed((): number | undefined => {
+    if (!this.releaseCapacity.hasValue()) return undefined;
+    const queued = this.releaseCapacity.value()?.queued;
+    return typeof queued === 'number' ? queued : undefined;
   });
 
   /** The install script is open: it is read. */

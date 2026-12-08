@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { CancelTargetSignInData, CancelTargetSignInErrors, CancelTargetSignInResponses, CheckTargetRegistrationData, CheckTargetRegistrationErrors, CheckTargetRegistrationResponses, CloseTerminalData, CloseTerminalErrors, CloseTerminalResponses, CreateLeaseData, CreateLeaseErrors, CreateLeaseResponses, CreateTargetData, CreateTargetErrors, CreateTargetResponses, DeleteTargetData, DeleteTargetErrors, DeleteTargetResponses, EndLeaseData, EndLeaseErrors, EndLeaseResponses, ExecInTargetContainerData, ExecInTargetContainerErrors, ExecInTargetContainerResponses, GetContainerLogsData, GetContainerLogsErrors, GetContainerLogsResponses, GetLeaseData, GetLeaseErrors, GetLeaseResponses, GetNodeContainerData, GetNodeContainerErrors, GetNodeContainerResponses, GetOverviewData, GetOverviewErrors, GetOverviewResponses, GetSwarmConfigData, GetSwarmConfigErrors, GetSwarmConfigResponses, GetSwarmNodeData, GetSwarmNodeErrors, GetSwarmNodeResponses, GetSwarmServiceData, GetSwarmServiceErrors, GetSwarmServiceResponses, GetTargetCapacityData, GetTargetCapacityErrors, GetTargetCapacityResponses, GetTargetData, GetTargetErrors, GetTargetHealthData, GetTargetHealthErrors, GetTargetHealthResponses, GetTargetInstallScriptData, GetTargetInstallScriptErrors, GetTargetInstallScriptResponses, GetTargetResponses, GetTargetSignInData, GetTargetSignInErrors, GetTargetSignInResponses, GetTerminalData, GetTerminalErrors, GetTerminalResponses, GreenlightTargetData, GreenlightTargetErrors, GreenlightTargetResponses, InspectTargetContainerData, InspectTargetContainerErrors, InspectTargetContainerResponses, InspectTargetVolumeData, InspectTargetVolumeErrors, InspectTargetVolumeResponses, LeaseLogsData, LeaseLogsErrors, LeaseLogsResponses, ListLeasesData, ListLeasesErrors, ListLeasesResponses, ListNodeContainersData, ListNodeContainersErrors, ListNodeContainersResponses, ListNodeImagesData, ListNodeImagesErrors, ListNodeImagesResponses, ListNodeNetworksData, ListNodeNetworksErrors, ListNodeNetworksResponses, ListNodeVolumesData, ListNodeVolumesErrors, ListNodeVolumesResponses, ListSwarmConfigsData, ListSwarmConfigsErrors, ListSwarmConfigsResponses, ListSwarmNodesData, ListSwarmNodesErrors, ListSwarmNodesResponses, ListSwarmNodeTasksData, ListSwarmNodeTasksErrors, ListSwarmNodeTasksResponses, ListSwarmSecretsData, ListSwarmSecretsErrors, ListSwarmSecretsResponses, ListSwarmServicesData, ListSwarmServicesErrors, ListSwarmServicesResponses, ListTargetContainersData, ListTargetContainersErrors, ListTargetContainersResponses, ListTargetsData, ListTargetsErrors, ListTargetsResponses, ListTargetVolumesData, ListTargetVolumesErrors, ListTargetVolumesResponses, ListTerminalsData, ListTerminalsErrors, ListTerminalsResponses, ListWarmImagesData, ListWarmImagesErrors, ListWarmImagesResponses, OpenTerminalData, OpenTerminalErrors, OpenTerminalResponses, PatchTargetData, PatchTargetErrors, PatchTargetResponses, PurgeWorkVolumeData, PurgeWorkVolumeErrors, PurgeWorkVolumeResponses, RecalculateTargetSlotsData, RecalculateTargetSlotsErrors, RecalculateTargetSlotsResponses, RefreshLeaseData, RefreshLeaseErrors, RefreshLeaseResponses, RegisterTargetData, RegisterTargetErrors, RegisterTargetResponses, RemoveTargetContainerData, RemoveTargetContainerErrors, RemoveTargetContainerResponses, ReplaceLeaseSpecData, ReplaceLeaseSpecErrors, ReplaceLeaseSpecResponses, RequestTargetHealthCheckData, RequestTargetHealthCheckErrors, RequestTargetHealthCheckResponses, RequestTargetLoginCheckData, RequestTargetLoginCheckErrors, RequestTargetLoginCheckResponses, ResetTargetNodeMirrorData, ResetTargetNodeMirrorErrors, ResetTargetNodeMirrorResponses, RotateTargetRegistrationTokenData, RotateTargetRegistrationTokenErrors, RotateTargetRegistrationTokenResponses, StartTargetSignInData, StartTargetSignInErrors, StartTargetSignInResponses, StopTargetContainerData, StopTargetContainerErrors, StopTargetContainerResponses, SubmitTargetSignInCodeData, SubmitTargetSignInCodeErrors, SubmitTargetSignInCodeResponses, TargetAuditData, TargetAuditErrors, TargetAuditResponses, TargetContainerLogsData, TargetContainerLogsErrors, TargetContainerLogsResponses } from './types.gen';
+import type { CancelTargetSignInData, CancelTargetSignInErrors, CancelTargetSignInResponses, CheckTargetRegistrationData, CheckTargetRegistrationErrors, CheckTargetRegistrationResponses, CloseTerminalData, CloseTerminalErrors, CloseTerminalResponses, CreateLeaseData, CreateLeaseErrors, CreateLeaseResponses, CreateTargetData, CreateTargetErrors, CreateTargetResponses, DeleteTargetData, DeleteTargetErrors, DeleteTargetResponses, EndLeaseData, EndLeaseErrors, EndLeaseResponses, ExecInTargetContainerData, ExecInTargetContainerErrors, ExecInTargetContainerResponses, GetContainerLogsData, GetContainerLogsErrors, GetContainerLogsResponses, GetLeaseData, GetLeaseErrors, GetLeaseResponses, GetNodeContainerData, GetNodeContainerErrors, GetNodeContainerResponses, GetOverviewData, GetOverviewErrors, GetOverviewResponses, GetSwarmConfigData, GetSwarmConfigErrors, GetSwarmConfigResponses, GetSwarmNodeData, GetSwarmNodeErrors, GetSwarmNodeResponses, GetSwarmServiceData, GetSwarmServiceErrors, GetSwarmServiceResponses, GetTargetCapacityData, GetTargetCapacityErrors, GetTargetCapacityResponses, GetTargetData, GetTargetErrors, GetTargetHealthData, GetTargetHealthErrors, GetTargetHealthResponses, GetTargetInstallScriptData, GetTargetInstallScriptErrors, GetTargetInstallScriptResponses, GetTargetResponses, GetTargetSignInData, GetTargetSignInErrors, GetTargetSignInResponses, GetTerminalData, GetTerminalErrors, GetTerminalResponses, GreenlightTargetData, GreenlightTargetErrors, GreenlightTargetResponses, HoldWorkVolumeData, HoldWorkVolumeErrors, HoldWorkVolumeResponses, InspectTargetContainerData, InspectTargetContainerErrors, InspectTargetContainerResponses, InspectTargetVolumeData, InspectTargetVolumeErrors, InspectTargetVolumeResponses, LeaseLogPageData, LeaseLogPageErrors, LeaseLogPageResponses, LeaseLogsData, LeaseLogsErrors, LeaseLogsResponses, ListLeasesData, ListLeasesErrors, ListLeasesResponses, ListNodeContainersData, ListNodeContainersErrors, ListNodeContainersResponses, ListNodeImagesData, ListNodeImagesErrors, ListNodeImagesResponses, ListNodeNetworksData, ListNodeNetworksErrors, ListNodeNetworksResponses, ListNodeVolumesData, ListNodeVolumesErrors, ListNodeVolumesResponses, ListSwarmConfigsData, ListSwarmConfigsErrors, ListSwarmConfigsResponses, ListSwarmNodesData, ListSwarmNodesErrors, ListSwarmNodesResponses, ListSwarmNodeTasksData, ListSwarmNodeTasksErrors, ListSwarmNodeTasksResponses, ListSwarmSecretsData, ListSwarmSecretsErrors, ListSwarmSecretsResponses, ListSwarmServicesData, ListSwarmServicesErrors, ListSwarmServicesResponses, ListTargetContainersData, ListTargetContainersErrors, ListTargetContainersResponses, ListTargetsData, ListTargetsErrors, ListTargetsResponses, ListTargetVolumesData, ListTargetVolumesErrors, ListTargetVolumesResponses, ListTerminalsData, ListTerminalsErrors, ListTerminalsResponses, ListWarmImagesData, ListWarmImagesErrors, ListWarmImagesResponses, ListWorkVolumesData, ListWorkVolumesErrors, ListWorkVolumesResponses, OpenTerminalData, OpenTerminalErrors, OpenTerminalResponses, PatchTargetData, PatchTargetErrors, PatchTargetResponses, PurgeWorkVolumeAsOperatorData, PurgeWorkVolumeAsOperatorErrors, PurgeWorkVolumeAsOperatorResponses, PurgeWorkVolumeData, PurgeWorkVolumeErrors, PurgeWorkVolumeResponses, RecalculateTargetSlotsData, RecalculateTargetSlotsErrors, RecalculateTargetSlotsResponses, RefreshLeaseData, RefreshLeaseErrors, RefreshLeaseResponses, RegisterTargetData, RegisterTargetErrors, RegisterTargetResponses, RemoveTargetContainerData, RemoveTargetContainerErrors, RemoveTargetContainerResponses, ReplaceLeaseSpecData, ReplaceLeaseSpecErrors, ReplaceLeaseSpecResponses, RequestTargetHealthCheckData, RequestTargetHealthCheckErrors, RequestTargetHealthCheckResponses, RequestTargetLoginCheckData, RequestTargetLoginCheckErrors, RequestTargetLoginCheckResponses, ResetTargetNodeMirrorData, ResetTargetNodeMirrorErrors, ResetTargetNodeMirrorResponses, RotateTargetRegistrationTokenData, RotateTargetRegistrationTokenErrors, RotateTargetRegistrationTokenResponses, StartTargetSignInData, StartTargetSignInErrors, StartTargetSignInResponses, StopTargetContainerData, StopTargetContainerErrors, StopTargetContainerResponses, SubmitTargetSignInCodeData, SubmitTargetSignInCodeErrors, SubmitTargetSignInCodeResponses, TargetAuditData, TargetAuditErrors, TargetAuditResponses, TargetContainerLogsData, TargetContainerLogsErrors, TargetContainerLogsResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -57,6 +57,15 @@ export const endLease = <ThrowOnError extends boolean = false>(options: Options<
 export const getLease = <ThrowOnError extends boolean = false>(options: Options<GetLeaseData, ThrowOnError>): RequestResult<GetLeaseResponses, GetLeaseErrors, ThrowOnError> => (options.client ?? client).get<GetLeaseResponses, GetLeaseErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/system/api/leases/{id}',
+    ...options
+});
+
+/**
+ * One page of a RELEASE lease's step log: the lines after `after`, at most 1 MiB. Its owner reads its own lease; an operator any (qits-3408)
+ */
+export const leaseLogPage = <ThrowOnError extends boolean = false>(options: Options<LeaseLogPageData, ThrowOnError>): RequestResult<LeaseLogPageResponses, LeaseLogPageErrors, ThrowOnError> => (options.client ?? client).get<LeaseLogPageResponses, LeaseLogPageErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/system/api/leases/{id}/log-page',
     ...options
 });
 
@@ -250,6 +259,8 @@ export const createTarget = <ThrowOnError extends boolean = false>(options: Opti
 
 /**
  * How many more leases of a slot type the targets can grant now
+ *
+ * For RELEASE (qits-3371) the figures are MB of release memory, not leases: held is the MB its leases take, grantable the MB still free once the queue is placed; queued still counts leases
  */
 export const getTargetCapacity = <ThrowOnError extends boolean = false>(options?: Options<GetTargetCapacityData, ThrowOnError>): RequestResult<GetTargetCapacityResponses, GetTargetCapacityErrors, ThrowOnError> => (options?.client ?? client).get<GetTargetCapacityResponses, GetTargetCapacityErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -294,7 +305,7 @@ export const getTarget = <ThrowOnError extends boolean = false>(options: Options
 });
 
 /**
- * Change a target's description, reservations, maximums, node memory reserve, slots setting or node mirror
+ * Change a target's description, reservations, maximums, node memory reserve, slots setting, node mirror or release memory
  */
 export const patchTarget = <ThrowOnError extends boolean = false>(options: Options<PatchTargetData, ThrowOnError>): RequestResult<PatchTargetResponses, PatchTargetErrors, ThrowOnError> => (options.client ?? client).patch<PatchTargetResponses, PatchTargetErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -579,9 +590,36 @@ export const getTerminal = <ThrowOnError extends boolean = false>(options: Optio
 });
 
 /**
+ * Every work volume, ordered by owner then work key; an operator's read (qits:admin, qits:admin-agent, qits:desk-admin)
+ */
+export const listWorkVolumes = <ThrowOnError extends boolean = false>(options?: Options<ListWorkVolumesData, ThrowOnError>): RequestResult<ListWorkVolumesResponses, ListWorkVolumesErrors, ThrowOnError> => (options?.client ?? client).get<ListWorkVolumesResponses, ListWorkVolumesErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/system/api/work-volumes',
+    ...options
+});
+
+/**
+ * Purge any owner's work volume: the same mark and refusals as the owner's purge, and a target_audit row (WORK_VOLUME_PURGE) for every call. An operator's door (qits:admin, qits:admin-agent, qits:desk-admin); there is no re-pin, a purge is the un-pin
+ */
+export const purgeWorkVolumeAsOperator = <ThrowOnError extends boolean = false>(options: Options<PurgeWorkVolumeAsOperatorData, ThrowOnError>): RequestResult<PurgeWorkVolumeAsOperatorResponses, PurgeWorkVolumeAsOperatorErrors, ThrowOnError> => (options.client ?? client).delete<PurgeWorkVolumeAsOperatorResponses, PurgeWorkVolumeAsOperatorErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/system/api/work-volumes/{ownerApp}/{workKey}',
+    ...options
+});
+
+/**
  * Purge the caller's work volume on its target
  */
 export const purgeWorkVolume = <ThrowOnError extends boolean = false>(options: Options<PurgeWorkVolumeData, ThrowOnError>): RequestResult<PurgeWorkVolumeResponses, PurgeWorkVolumeErrors, ThrowOnError> => (options.client ?? client).delete<PurgeWorkVolumeResponses, PurgeWorkVolumeErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/system/api/work-volumes/{workKey}',
+    ...options
+});
+
+/**
+ * Hold the caller's work volume with no lease (qits-3371): a RELEASE tenant's volume for a release request, kept until the caller purges it. Placed on the available target with the most free release memory; every lease of that work is pinned there. An existing volume is answered as it is
+ */
+export const holdWorkVolume = <ThrowOnError extends boolean = false>(options: Options<HoldWorkVolumeData, ThrowOnError>): RequestResult<HoldWorkVolumeResponses, HoldWorkVolumeErrors, ThrowOnError> => (options.client ?? client).put<HoldWorkVolumeResponses, HoldWorkVolumeErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/system/api/work-volumes/{workKey}',
     ...options

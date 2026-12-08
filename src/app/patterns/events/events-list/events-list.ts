@@ -64,7 +64,9 @@ const NO_NAMES: EventNames = { names: [] };
  * payload (`eventSubjects`: the repository, the release request, the work
  * items as `<slug>-<number>`, the branch, the agent), and, scoped to a project, links the
  * request's and the items' pages. Opening a row shows the whole event below it (`ui-json-block`:
- * the envelope's fields and the payload parsed from its JSON string). Across projects nothing is
+ * the envelope's fields and the payload parsed from its JSON string). No UUID is shown (epic
+ * qits-2909): not the event's id nor its cause's, and no UUID value of the payload (`eventDetail`);
+ * each subject is named, and linked, by its logical id. Across projects nothing is
  * linked and no work item is named: those pages are a project's, and an event does not say which
  * project's slug it is under.
  *
@@ -262,7 +264,7 @@ const NO_NAMES: EventNames = { names: [] };
                   class="text-xs font-semibold text-accent no-underline hover:underline"
                   [qitsExit]="viewing.event"
                   [exitParams]="{ slug, id: event.id ?? '' }"
-                  [attr.aria-label]="'Open event ' + event.id"
+                  [attr.aria-label]="'Open event ' + event.name"
                   >Open</a
                 >
               }
@@ -365,7 +367,7 @@ export class EventsList {
   /** The marks over values a helper derives from the event (class constants, which the rule trusts). */
   protected readonly subjectMark = { derived: ['payload'] } as const;
   protected readonly detailMark = {
-    derived: ['id', 'name', 'occurredAt', 'publisher', 'environment', 'parentId', 'payload'],
+    derived: ['name', 'occurredAt', 'publisher', 'environment', 'payload'],
   } as const;
 
   protected readonly presets = SINCE_PRESETS;

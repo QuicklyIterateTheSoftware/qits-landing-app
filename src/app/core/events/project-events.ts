@@ -1,5 +1,6 @@
 import type { ListEventsData } from '../../api/events';
 import { PROJECT_EVENTS_PAGE, RECENT_EVENTS } from './events.consumes';
+import { isUuid, withoutIds } from './event-ids';
 import { repositoryEntry } from './project-event';
 import { namesProject } from './project-ref';
 import { payloadOf, type WithPayload } from './refresh-on';
@@ -212,7 +213,11 @@ export function matchesProjectEvents(
   return text.attrs.every((attr) => holders.some((holder) => hasAttr(holder, attr)));
 }
 
-/** A landing page an event's subject leads to. */
+/**
+ * A landing page an event's subject leads to, by the subject's logical id (epic qits-2909): a
+ * release request by its qualified id (`<repository>-rr-<n>`, which its page takes as well as its
+ * UUID), a work item by its qualified id.
+ */
 export type SubjectLink =
   | { readonly exit: 'releaseRequest'; readonly requestId: string }
   | { readonly exit: 'workItem'; readonly id: string };
@@ -230,13 +235,36 @@ function workId(projectSlug: string, number: unknown): string | undefined {
   return n && /^\d+$/.test(n) ? `${projectSlug}-${n}` : undefined;
 }
 
+/** `value` when it is a work item's qualified id in the project (`<slug>-<number>`), else undefined. */
+function workQualifiedId(projectSlug: string, value: unknown): string | undefined {
+  const id = textOf(value);
+  return projectSlug &&
+    id?.startsWith(`${projectSlug}-`) &&
+    /^\d+$/.test(id.slice(projectSlug.length + 1))
+    ? id
+    : undefined;
+}
+
+/** A release request's qualified id, `<repository>-rr-<n>`. */
+const REQUEST_QUALIFIED_ID = /^.+-rr-\d+$/;
+
+/** A value as a name a screen may draw: text that is not a UUID (epic qits-2909); else undefined. */
+const nameOf = (value: unknown): string | undefined => {
+  const text = textOf(value);
+  return text && !isUuid(text) ? text : undefined;
+};
+
 /**
- * What `event` concerns, from its payload, in this order: the repository (`repositoryEntry` from
- * `project-event.ts`: `repoName`, else `repositoryName`, else `repository`, a UUID-shaped value not
- * counting as a name; qits-2408), the release request (`releaseRequestQualifiedId`, leading to its
- * page by `releaseRequestId`), the work items (`EntityTransitioned`'s `entities[]`,
- * `EntityCommented`'s own `number`, each `<project slug>-<number>`, leading to its page), the
- * branch and the agent (`agentId`). None when the payload names none of them, or is not JSON.
+ * What `event` concerns, from its payload, each by its logical id and never by a UUID (epic
+ * qits-2909), in this order: the repository (`repositoryEntry` from `project-event.ts`: `repoName`,
+ * else `repositoryName`, else `repository`, a UUID-shaped value not counting as a name; qits-2408),
+ * the release request (`releaseRequestQualifiedId`, else a `BranchDeliveryChanged`'s `qualifiedId`
+ * of the form `<repository>-rr-<n>`, leading to its page by that qualified id; an older event that
+ * names its request only by `releaseRequestId` names none), the work items (`EntityTransitioned`'s
+ * `entities[]`, `EntityCommented`'s own `number`, each `<project slug>-<number>`, then the
+ * payload's `qualifiedId` or `workQualifiedId` of that form, each once, leading to its page), the
+ * branch and the agent by its name (`agentName`; an agent known only by its `agentId` has no
+ * logical id and is not named). None when the payload names none of them, or is not JSON.
  */
 export function eventSubjects(
   event: WithPayload & { readonly name?: string },
@@ -247,16 +275,18 @@ export function eventSubjects(
   const subjects: EventSubject[] = [];
   const repository = repositoryEntry(payload)?.name ?? null;
   if (repository) subjects.push({ kind: 'repository', label: repository });
-  const request = textOf(payload['releaseRequestQualifiedId']);
-  const requestId = textOf(payload['releaseRequestId']);
-  if (request || requestId) {
+  const qualified = nameOf(payload['qualifiedId']);
+  const request =
+    nameOf(payload['releaseRequestQualifiedId']) ??
+    (qualified && REQUEST_QUALIFIED_ID.test(qualified) ? qualified : undefined);
+  if (request) {
     subjects.push({
       kind: 'release-request',
-      label: request ?? requestId ?? '',
-      link: requestId ? { exit: 'releaseRequest', requestId } : undefined,
+      label: request,
+      link: { exit: 'releaseRequest', requestId: request },
     });
   }
-  const items =
+  const items: (string | undefined)[] =
     event.name === 'EntityTransitioned'
       ? attrHolders(payload)
           .slice(1)
@@ -264,45 +294,47 @@ export function eventSubjects(
       : event.name === 'EntityCommented'
         ? [workId(projectSlug, payload['number'])]
         : [];
+  items.push(
+    workQualifiedId(projectSlug, payload['qualifiedId']),
+    workQualifiedId(projectSlug, payload['workQualifiedId']),
+  );
   for (const id of new Set(items)) {
     if (id) subjects.push({ kind: 'work-item', label: id, link: { exit: 'workItem', id } });
   }
-  const branch = textOf(payload['branch']);
+  const branch = nameOf(payload['branch']);
   if (branch) subjects.push({ kind: 'branch', label: branch });
-  const agent = textOf(payload['agentId']);
-  if (agent) subjects.push({ kind: 'agent', label: agent.slice(0, 8) });
+  const agent = nameOf(payload['agentName']);
+  if (agent) subjects.push({ kind: 'agent', label: agent });
   return subjects;
 }
 
 /**
  * An event as its detail shows it: the envelope's fields, and the payload parsed from its JSON
- * string (kept as the string when it is not JSON), pretty-printed.
+ * string (kept as the string when it is not JSON), pretty-printed. No UUID is in it (epic
+ * qits-2909): the envelope's `id` and `parentId` are an event's ids, which have no logical id and
+ * are never shown, and every UUID in the payload is left out (`withoutIds`).
  */
 export function eventDetail(event: {
-  readonly id?: string;
   readonly name?: string;
   readonly occurredAt?: string;
   readonly publisher?: string;
   readonly environment?: string;
-  readonly parentId?: string;
   readonly payload?: string;
 }): string {
   let payload: unknown = event.payload ?? null;
   if (typeof event.payload === 'string') {
     try {
-      payload = JSON.parse(event.payload);
+      payload = withoutIds(JSON.parse(event.payload)).value ?? null;
     } catch {
       payload = event.payload;
     }
   }
   return JSON.stringify(
     {
-      id: event.id ?? null,
       name: event.name ?? null,
       occurredAt: event.occurredAt ?? null,
       publisher: event.publisher ?? null,
       environment: event.environment ?? null,
-      parentId: event.parentId ?? null,
       payload,
     },
     null,

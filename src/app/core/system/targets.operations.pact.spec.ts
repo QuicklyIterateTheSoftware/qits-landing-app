@@ -1,5 +1,5 @@
 import { PLATFORM_ID } from '@angular/core';
-import { provideHttpClient, withFetch } from '@angular/common/http';
+import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { PactV4 } from '@pact-foundation/pact';
 import { mkdtempSync, rmSync } from 'node:fs';
@@ -21,18 +21,21 @@ import {
   OWN_RESERVE,
   QUARANTINED,
   REGISTERED_RUNNER,
+  RUNNING_RELEASE_LEASE,
   SIZED_BY_MEMORY,
   SLOTS_SETTING,
   WITHOUT_ARTIFACTS_MIRROR,
   WITHOUT_IMAGE_MIRROR,
   WITHOUT_MIRROR,
 } from '../../../testing/system-states';
+import { signInAs, stateBearer } from '../../../testing/state-bearer';
 import type { InteractionSlug } from '../../interactions';
 import { isTerminal } from './sign-in';
 import { targetHealthOf } from './target-health';
 import { targetOf } from './targets';
 import { STATUS_ONLY, TARGET_REFUSAL } from './targets.consumes';
 import {
+  RELEASE_CAPACITY,
   TARGET_CREATE,
   TARGET_DELETE,
   TARGET_GREENLIGHT,
@@ -95,6 +98,13 @@ import {
  * without an image mirror" and off in "a target keeping an image mirror" (`edit-target`,
  * `{"imageMirror":true|false}`), and Reset image cache resets it in both (`reset-target-images`,
  * `{"mirror":"images"}`, 202).
+ *
+ * Release memory (qits-3532): `TARGET_ROWS` binds `[].releaseMemory` in every list (and
+ * `TARGET_SLOTS_RECALCULATE` its `releaseMemory`); every pinned recording holds it null, as no
+ * state lists a target offering release memory yet. The queued count (`show-release-queue`,
+ * `getTargetCapacity?slotType=RELEASE`) is read in "a running release lease", with that state's
+ * bearer (the release tenant's; `signInAs`). No pinned state records `patchTarget` setting or
+ * clearing `releaseMemory`, so Save's release memory has no interaction yet.
  */
 const CONSUMER = 'qits-landing-app';
 const PROVIDER = 'qits-system-service';
@@ -118,6 +128,7 @@ const OPERATIONS = [
   'cancelTargetSignIn',
   'recalculateTargetSlots',
   'resetTargetNodeMirror',
+  'getTargetCapacity',
 ];
 
 /** A state's param, as the recording names it. */
@@ -186,7 +197,7 @@ function at<T>(url: string, call: () => Promise<T>): Promise<T> {
   TestBed.configureTestingModule({
     providers: [
       { provide: PLATFORM_ID, useValue: 'server' },
-      provideHttpClient(withFetch()),
+      provideHttpClient(withFetch(), withInterceptors([stateBearer])),
       provideHeyApiClient(systemClient),
     ],
   });
@@ -236,6 +247,7 @@ describe('qits-landing-app → qits-system-service pact: the targets', () => {
 
   it('declares the Targets page’s operations on the same provider', () => {
     for (const operation of [
+      RELEASE_CAPACITY,
       TARGET_ROWS,
       TARGET_CREATE,
       TARGET_INSTALL_SCRIPT,
@@ -274,6 +286,29 @@ describe('qits-landing-app → qits-system-service pact: the targets', () => {
       expect(target.maximums?.ci).toBeNull();
       expect(target.gitMirror).toBe(false);
     }));
+
+  it('show-release-queue: the Targets page counts the RELEASE leases queued for release memory', () => {
+    signInAs(masters, RUNNING_RELEASE_LEASE, 'getTargetCapacity');
+    return given(
+      RUNNING_RELEASE_LEASE,
+      'getTargetCapacity',
+      'show-release-queue',
+      RELEASE_CAPACITY.consumes,
+    ).executeTest(async (server) => {
+      const query = masters.operation(RUNNING_RELEASE_LEASE, 'getTargetCapacity').query;
+      expect(query).toEqual({ slotType: 'RELEASE' });
+      try {
+        const { data, error } = await at(server.url, () =>
+          RELEASE_CAPACITY.fetch({ query: { slotType: 'RELEASE' } }),
+        );
+        expect(error).toBeUndefined();
+        expect(data?.queued).toBe(0);
+      } finally {
+        // The calls after it carry no bearer, as their states hand out none.
+        signInAs(masters, CONNECTED_WITH_LEASES, 'listTargets');
+      }
+    });
+  });
 
   it('show-targets: a declared target that is not connected', () =>
     given(DECLARED, 'listTargets', 'show-targets', rowsBoundIn(DECLARED)).executeTest(

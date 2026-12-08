@@ -940,7 +940,11 @@ in the server's order (`li[app-target-card]`, `patterns/system/target-card/`, th
 input): name, description and hostname; Connected / Disconnected, since when or last seen
 (`formatRelativeTime`), the runner's version; a Quarantined chip with its reason and time and
 Greenlight, only while quarantined; slots used of the total, and per type used, reserved and
-maximum (`—`: no ceiling; `core/system/target-rows.ts`); each harness's sign-in (PRESENT / ABSENT
+maximum (`—`: no ceiling; `core/system/target-rows.ts`), then the release row (qits-3532,
+`core/system/release-memory.ts`): the release memory the target offers to RELEASE leases, as memory
+(`4000 / 8000 MB leased · 4000 MB free`, then `· 2 leases wait for release memory` from the page's
+one `RELEASE_CAPACITY` read, `getTargetCapacity?slotType=RELEASE`, since a queued lease has no target
+until granted), or a quiet `none`; each harness's sign-in (PRESENT / ABSENT
 / UNKNOWN, when checked), Check sign-in, the harness's sign-in flow (`app-target-sign-in`,
 `patterns/system/target-sign-in/`) and its manual `loginCommand` / `kimiLoginCommand` behind a
 disclosure with Copy (`app-copy-text`, `patterns/workspaces/copy-text/`); the last health check and
@@ -958,8 +962,11 @@ and the next builds there fetch everything again, then `TARGET_MIRROR_RESET` wit
 whether it is on or off: asked first, saying the next build on this target pulls its base images
 from the platform again, then `TARGET_MIRROR_RESET` with `{"mirror":"images"}`); Leases reading
 `TARGET_LEASES` (`listLeases?targetId=`, `core/system/leases.operations.ts`) on opening ("This
-target holds no leases." when none); Edit (description, reservations, slots ceiling, node memory
-reserve, the Git mirror checkbox, `{"gitMirror": true|false}`, the Artifacts mirror checkbox,
+target holds no leases." when none; its RELEASE leases in a table of their own, Release leases:
+work key, step `ownerRef`, the MB held, state as a chip, a QUEUED one "Queued · waits for release
+memory", and age from the grant or, queued, the request); Edit (description, reservations, slots
+ceiling, node memory reserve, release memory in whole MB, `{"releaseMemory": n}`, emptied, 0 or
+**Offer none** `null`, the Git mirror checkbox, `{"gitMirror": true|false}`, the Artifacts mirror checkbox,
 `{"artifactsMirror": true|false}`, and the Image mirror checkbox, `{"imageMirror": true|false}`,
 in the same PATCH; Save sends only what changed, `targetPatch`), Rotate registration
 token (an optional slots total 0..1024, then the new one-time install line), and Delete, asked on
@@ -977,13 +984,15 @@ Every write is an outcome of its own (`declare-target`, `edit-target`, `rotate-t
 `request-target-login-check`, `start-target-sign-in`, `submit-target-sign-in-code`,
 `cancel-target-sign-in`), and a refusal stays on the card in the page's words
 (`core/system/target-refusals.ts`: `TARGET_NAME_TAKEN`, `RESERVATIONS_EXCEED_TOTAL`,
-`MAXIMUM_BELOW_RESERVATION`, `TARGET_BUSY`, `TARGET_UNAVAILABLE`, `SIGN_IN_RUNNING`,
+`MAXIMUM_BELOW_RESERVATION`, `RELEASE_MEMORY_EXCEEDS_MEMORY` and a release memory it cannot read,
+said verbatim under the release memory, `TARGET_BUSY`, `TARGET_UNAVAILABLE`, `SIGN_IN_RUNNING`,
 `SIGN_IN_NOT_AWAITING_CODE`, `SIGN_IN_NOT_FOUND`, a 403's admin role, a 503's commissioning).
 `[]` is "No targets are declared yet." with the form still shown; a 403 names the read roles; any
 other failure says the targets could not be read, with Retry. Staleness: the list's `refreshOn`,
 `TARGET_EVENTS`, `TargetDeleted` and `TargetOomKilled` → the whole list, debounced 1 s; an open
-Leases follows `TargetLeaseChanged` naming its target (`payloadField(event, 'targetId')`). A
-created, patched or greenlit target, a rotated token and a health check's result publish no event:
+Leases follows `TargetLeaseChanged` naming its target (`payloadField(event, 'targetId')`); the
+queued release count follows `TargetLeaseChanged` of a RELEASE lease (`slotType`). A
+created, patched (release memory included) or greenlit target, a rotated token and a health check's result publish no event:
 the page reads the list again after each of its own writes, and Refresh covers a change made
 elsewhere (the CLI, another person). A sign-in that has not settled is read again every 2 s
 (`pollWhile`, above), never otherwise. The pact (`targets.operations.pact.spec.ts`, beside the
@@ -998,7 +1007,10 @@ on in "a target without an artifacts mirror" and off in "a target keeping an art
 its cache reset (202, `reset-target-artifacts`) in both, `[].artifactsMirror` bound only where the
 list's recording holds it (those interactions skip themselves until the `@qits/system-golden-masters`
 pin records qits-3004's states), with the two checks' 409 TARGET_UNAVAILABLE as refusal rows, and their 202s in "a connected
-target"; greenlight in "a quarantined target"; a rotation in "a registered runner"; a sign-in
+target"; `[].releaseMemory` bound in every list, null in every pinned recording, and the queued
+release count (`show-release-queue`) in "a running release lease" with its bearer; no pinned state
+lists a target offering release memory, patches it, or lists a RELEASE lease by `targetId`, so
+those are the plain spec's (`target-card.spec.ts`); greenlight in "a quarantined target"; a rotation in "a registered runner"; a sign-in
 started in "a connected target", and followed, given its code and cancelled in "a connected target
 with a claude sign-in awaiting its code"; a target's leases, `listLeases` with `targetId` as a
 query, in "a connected target with leases" (recorded as the index's `query` from
@@ -1226,8 +1238,8 @@ Open link leads to the event's own page (`open-project-event`); the inline JSON 
 One event (qits-2338, `projects/<slug>/events/<id>`, `ProjectEventPage`, ported from
 qits-events-frontend's event page) reads the event through its own `qitsResource` over
 `PROJECT_EVENT` (`getEvent`) and shows it only when its payload names the project
-(`belongsToProject`, `payloadIds().projectIds`); a 404 or another project's event is "No event <id>
-in this project.". It shows the header (name, badge, `eventGist`'s repository · gist, the
+(`belongsToProject`, `payloadIds().projectIds`); a 404 or another project's event is "No such
+event in this project.". It shows the header (name, badge, `eventGist`'s repository · gist, the
 `eventSubjects` with a release request linked), the facts (cause linked,
 `open-related-project-event` `cause`), the payload (`renderPayload`: sorted keys, raw when not
 JSON) and the chain: `walkChain` (`core/events/event-chain.ts`, the old `ChainWalker`) walks up by
@@ -1237,6 +1249,22 @@ events, and `app-event-chain` (`patterns/events/event-chain/`) draws it, each ot
 project linking its page (`open-related-project-event` `chain`). The walk is an Angular `resource()`
 of its own, so its failure (with Retry) leaves the event on screen. A work item the event names is
 not linked here: no recording this page reads names one.
+
+No event view shows a UUID (epic qits-2909, qits-2959): not the Events lists, the event page with
+its payload, the chain or the notifications panel. A thing with a logical id is named by the
+readable twin its publisher carries beside the UUID (`repoName`, `releaseRequestQualifiedId`,
+`qualifiedId`, `workQualifiedId`, `environmentName`, `targetName`, `changedByName`, …), and a
+release request is linked by its qualified id, which its page takes. A thing with no logical id (an
+event, run, deployment, lease, session, command, agent, wait, comment, idea or peer) keeps a UUID
+that is never shown, by the owner's answer to the epic's first question. Events stored before the
+twins are not migrated, so the same rule hides their UUIDs rather than resolving them:
+`withoutIds` (`core/events/event-ids.ts`) leaves every value that is wholly a UUID out of a rendered
+payload (`renderPayload`, which counts them for the page's "N ids with no readable name left out.",
+and `eventDetail`, which also drops the envelope's `id` and `parentId`), `eventGist`'s fallback
+pairs and `eventDistinction` skip one, `eventSubjects` names no request without its qualified id
+and no agent without its `agentName`, and the event page names its cause by the cause's name.
+Text that merely contains a UUID (a `maintenance/automations/dependency-bump/<id>` branch, an
+`agent-<id>` commit author) is that thing's own name and is shown as it is.
 
 The project's Docs section (qits-2318) is gone (qits-2486): docs belong to the repository that
 publishes them. `projects/<slug>/docs` redirects to the Repositories, `docs/repositories/<repo>` to

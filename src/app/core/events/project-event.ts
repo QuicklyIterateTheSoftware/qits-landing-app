@@ -1,4 +1,5 @@
 import { NONE } from '$core/release-requests/release-request-model';
+import { isUuid, withoutIds } from './event-ids';
 import { namesProject, type ProjectRef } from './project-ref';
 import { payloadOf } from './refresh-on';
 
@@ -30,12 +31,13 @@ export function belongsToProject(event: EventLike, project: ProjectRef | undefin
  *
  * - `none`: no payload, or an empty one;
  * - `json`: it parsed; `text` is the value pretty-printed (two spaces) with every object's keys
- *   sorted (an array keeps its order) and its nulls kept;
+ *   sorted (an array keeps its order) and its nulls kept, and every UUID left out (`withoutIds`,
+ *   epic qits-2909: no screen shows one); `hidden` counts the UUIDs left out;
  * - `raw`: it did not parse; `text` is the string exactly as it arrived.
  */
 export type RenderedPayload =
   | { readonly kind: 'none' }
-  | { readonly kind: 'json'; readonly text: string }
+  | { readonly kind: 'json'; readonly text: string; readonly hidden: number }
   | { readonly kind: 'raw'; readonly text: string };
 
 /** The same value with every object's keys in sorted order; arrays keep theirs. */
@@ -54,7 +56,8 @@ function sortKeys(value: unknown): unknown {
 export function renderPayload(payload: string | null | undefined): RenderedPayload {
   if (payload == null || payload.trim().length === 0) return { kind: 'none' };
   try {
-    return { kind: 'json', text: JSON.stringify(sortKeys(JSON.parse(payload)), null, 2) };
+    const { value, hidden } = withoutIds(JSON.parse(payload));
+    return { kind: 'json', text: JSON.stringify(sortKeys(value ?? null), null, 2), hidden };
   } catch {
     return { kind: 'raw', text: payload };
   }
@@ -87,15 +90,12 @@ function at(payload: Readonly<Record<string, unknown>>, key: string): string | n
   return drawn.length > 0 ? drawn : null;
 }
 
-/** A value shaped like a UUID: never a repository name, even found under a repository key. */
-const UUID_SHAPED = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
 /**
  * The keys a payload names its repository by, in the order tried: `repoName` (`SoftwareRelease`),
  * `repositoryName` (`SCMRelease`), `repository` (`BranchDeliveryChanged`, already a name). Shared by
  * {@link eventGist} and `eventSubjects` (`project-events.ts`) so the two cannot drift (qits-2408):
  * `SCMRelease` and `SoftwareRelease` also carry the repository's UUID under `repository`, so a
- * UUID-shaped value (`UUID_SHAPED`) at any key is skipped in favour of the next one; none yielding a
+ * UUID-shaped value (`isUuid`) at any key is skipped in favour of the next one; none yielding a
  * non-UUID value means the payload names no repository.
  */
 export const REPOSITORY_KEYS = ['repoName', 'repositoryName', 'repository'] as const;
@@ -106,7 +106,7 @@ export function repositoryEntry(
 ): { readonly key: (typeof REPOSITORY_KEYS)[number]; readonly name: string } | null {
   for (const key of REPOSITORY_KEYS) {
     const value = at(payload, key);
-    if (value !== null && !UUID_SHAPED.test(value)) return { key, name: value };
+    if (value !== null && !isUuid(value)) return { key, name: value };
   }
   return null;
 }
@@ -122,7 +122,7 @@ function join(parts: readonly (string | null)[]): string {
  * a line of their own: `BuildSuccessful` (branch · short commit), `SCMRelease` (version · branch)
  * and `SoftwareRelease` (version · package type and name). Any other name reads its `description`
  * when it has one, else the first three `key=value` pairs of its payload by key (the repository's
- * own key, if any, left out). A payload that is not a JSON object reads the description, else says
+ * own key, if any, and every UUID left out: `withoutIds`, epic qits-2909). A payload that is not a JSON object reads the description, else says
  * it is not JSON.
  */
 export function eventGist(event: EventLike): EventGist {
@@ -153,11 +153,12 @@ export function eventGist(event: EventLike): EventGist {
     }
     default: {
       if (description) return { repository, summary: description };
-      const pairs = Object.keys(payload)
+      const shown = withoutIds(payload).value as Record<string, unknown>;
+      const pairs = Object.keys(shown)
         .sort()
         .filter((candidate) => candidate !== entry?.key)
         .slice(0, FALLBACK_PAIRS)
-        .map((candidate) => `${candidate}=${text(payload[candidate])}`);
+        .map((candidate) => `${candidate}=${text(shown[candidate])}`);
       return { repository, summary: pairs.length ? pairs.join(' · ') : NONE };
     }
   }

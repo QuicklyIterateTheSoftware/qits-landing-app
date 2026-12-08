@@ -1369,6 +1369,7 @@
             "quarantineReason": null,
             "quarantined": false,
             "quarantinedAt": null,
+            "releaseMemory": null,
             "reservations": {
               "agent": 0,
               "ci": 1,
@@ -2416,6 +2417,109 @@
         "matchingRules": {
           "body": {
             "$.installLine": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-system-service",
+            "operationId": "getTargetCapacity"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-release-queue",
+            "kind": "ui",
+            "route": "system/targets"
+          }
+        }
+      },
+      "description": "show-release-queue: getTargetCapacity",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a running release lease",
+          "params": {
+            "authorization": "Bearer qits_tok_contract-qits-release",
+            "leaseId": "00000000-0000-4000-8000-000000000002",
+            "ownerRef": "rr-1-build",
+            "targetId": "00000000-0000-4000-8000-000000000001",
+            "workKey": "rel-rr-1"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer qits_tok_contract-qits-release"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          }
+        },
+        "method": "GET",
+        "path": "/system/api/targets/capacity",
+        "query": {
+          "slotType": [
+            "RELEASE"
+          ]
+        }
+      },
+      "response": {
+        "body": {
+          "content": {
+            "queued": 0
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.queued": {
               "combine": "AND",
               "matchers": [
                 {
@@ -7182,19 +7286,27 @@
           "content": [
             {
               "detail": null,
+              "grantedAt": "2026-01-01T00:00:00Z",
               "id": "00000000-0000-4000-8000-000000000003",
               "ownerApp": "qits-ci",
               "ownerRef": "run-1",
+              "releaseMemory": null,
+              "requestedAt": "2026-01-01T00:00:00Z",
               "slotType": "CI",
-              "state": "RUNNING"
+              "state": "RUNNING",
+              "workKey": null
             },
             {
               "detail": null,
-              "id": "00000000-0000-4000-8000-000000000003",
-              "ownerApp": "qits-ci",
-              "ownerRef": "run-1",
-              "slotType": "CI",
-              "state": "RUNNING"
+              "grantedAt": "2026-01-01T00:00:00Z",
+              "id": "00000000-0000-4000-8000-000000000004",
+              "ownerApp": "qits-workspaces",
+              "ownerRef": "17",
+              "releaseMemory": null,
+              "requestedAt": "2026-01-01T00:00:00Z",
+              "slotType": "WORKSPACE",
+              "state": "RUNNING",
+              "workKey": "ws-17"
             }
           ],
           "contentType": "application/json",
@@ -7211,66 +7323,145 @@
               "combine": "AND",
               "matchers": [
                 {
-                  "match": "type",
-                  "max": 2,
-                  "min": 2
-                }
-              ]
-            },
-            "$[*].id": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "regex",
-                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-                },
-                {
-                  "match": "regex",
-                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-                }
-              ]
-            },
-            "$[*].ownerApp": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                }
-              ]
-            },
-            "$[*].ownerRef": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                }
-              ]
-            },
-            "$[*].slotType": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                }
-              ]
-            },
-            "$[*].state": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
+                  "match": "arrayContains",
+                  "variants": [
+                    {
+                      "index": 0,
+                      "rules": {
+                        "$.grantedAt": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "regex",
+                              "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                            }
+                          ]
+                        },
+                        "$.id": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "regex",
+                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                            }
+                          ]
+                        },
+                        "$.ownerApp": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.ownerRef": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.requestedAt": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "regex",
+                              "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                            }
+                          ]
+                        },
+                        "$.slotType": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.state": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "index": 1,
+                      "rules": {
+                        "$.grantedAt": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "regex",
+                              "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                            }
+                          ]
+                        },
+                        "$.id": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "regex",
+                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                            }
+                          ]
+                        },
+                        "$.ownerApp": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.ownerRef": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.requestedAt": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "regex",
+                              "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                            }
+                          ]
+                        },
+                        "$.slotType": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.state": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.workKey": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
                 }
               ]
             }
@@ -7367,6 +7558,7 @@
               "quarantineReason": null,
               "quarantined": false,
               "quarantinedAt": null,
+              "releaseMemory": null,
               "reservations": {
                 "agent": 0,
                 "ci": 2,
@@ -7747,6 +7939,7 @@
               "quarantineReason": null,
               "quarantined": false,
               "quarantinedAt": null,
+              "releaseMemory": null,
               "reservations": {
                 "agent": 0,
                 "ci": 2,
@@ -8118,6 +8311,7 @@
               "quarantineReason": "health check failed",
               "quarantined": true,
               "quarantinedAt": "2026-01-01T00:00:00Z",
+              "releaseMemory": null,
               "reservations": {
                 "agent": 0,
                 "ci": 2,
@@ -8506,6 +8700,7 @@
               "quarantineReason": null,
               "quarantined": false,
               "quarantinedAt": null,
+              "releaseMemory": null,
               "reservations": {
                 "agent": 0,
                 "ci": 2,

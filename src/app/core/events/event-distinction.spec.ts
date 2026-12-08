@@ -55,8 +55,8 @@ const LIVE: readonly (readonly [string, object, object])[] = [
   ],
   [
     'BuildFailed',
-    { branch: 'main', outcome: 'FAILED', runId: 'f751129b-c2c9-498c-99cc-547902b6b61e' },
-    { branch: 'main', outcome: 'FAILED', runId: 'd0e73647-37f7-40fc-9e23-6c195f3fed60' },
+    { branch: 'main', outcome: 'FAILED', commitSha: 'dc006454a338da649f48e72d45e691fdd4995d9b' },
+    { branch: 'main', outcome: 'FAILED', commitSha: '59b2551bff93949b6fe8b59dc0ae4d4c6abef1d2' },
   ],
   [
     'EntityTransitioned',
@@ -168,13 +168,40 @@ describe('eventDistinction', () => {
       '89abcde',
     );
     expect(
-      eventDistinction(event('BuildSuccessful', { runId: 'f751129b-c2c9-498c-99cc-547902b6b61e' })),
-    ).toBe('run f751129b');
+      eventDistinction(
+        event('BuildSuccessful', {
+          commitSha: 'd5cf92df0a50a5e6a10e727dc1b40ab3f7cf2177',
+          runId: 'f751129b-c2c9-498c-99cc-547902b6b61e',
+        }),
+      ),
+    ).toBe('d5cf92d');
     expect(eventDistinction(event('EntityBlockChanged', { blocked: false }))).toBe('unblocked');
     expect(eventDistinction(event('AgentNudged', { reason: 'IDLE', nudgeCount: 2 }))).toBe(
       'IDLE · #2',
     );
     expect(eventDistinction(event('AgentYielded', { agentId: 'a' }))).toBeUndefined();
+  });
+
+  it('shows no id, whole or cut short (epic qits-2909)', () => {
+    const uuid = /[0-9a-f]{8}-[0-9a-f]{4}-|run [0-9a-f]{8}/i;
+    expect(
+      eventDistinction(event('BuildFailed', { runId: 'f751129b-c2c9-498c-99cc-547902b6b61e' })),
+    ).toBeUndefined();
+    // An older event's `authorName` held the author's UUID: it counts as absent.
+    expect(
+      eventDistinction(
+        event('EntityCommented', { authorName: 'ab9c11c9-c970-4068-9016-fdba1978eb04' }),
+      ),
+    ).toBeUndefined();
+    expect(eventDistinction(event('EntityCommented', { authorName: 'wohlben' }))).toBe('wohlben');
+    for (const name of Object.keys(EVENT_DISTINCTIONS)) {
+      const ids = Object.fromEntries(
+        ['runId', 'agentId', 'workspaceId', 'leaseId', 'stoppedBy', 'authorName', 'sessionId'].map(
+          (key) => [key, 'f751129b-c2c9-498c-99cc-547902b6b61e'],
+        ),
+      );
+      expect(eventDistinction(event(name, ids)) ?? '', name).not.toMatch(uuid);
+    }
   });
 
   it('cuts a long value', () => {

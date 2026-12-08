@@ -1,6 +1,7 @@
 import { formatBytes } from '$core/artifacts/artifact-listings';
 import type { ChipTone } from '$ui/components/chip/chip';
 import type { PatchTargetRequest } from '../../api/system';
+import { releaseMemoryChange, releaseMemoryDraft, releaseMemoryValid } from './release-memory';
 import type { TargetRow } from './targets.consumes';
 
 /** The slot types a target's card lists, in this order (qits-system's `SlotCounts`). */
@@ -249,8 +250,9 @@ export function optionalSlots(value: string): number | undefined | false {
 /**
  * What a target's Edit holds: its description, each type's reservation, its slots ceiling
  * (qits-2940; empty: none, the memory's figure decides), its node memory reserve (empty: the
- * global default), as typed, whether it keeps a git mirror (qits-3019) and whether that mirror
- * caches artifacts (qits-3004) or container images (qits-3005).
+ * global default), as typed, whether it keeps a git mirror (qits-3019), whether that mirror
+ * caches artifacts (qits-3004) or container images (qits-3005), and its release memory in MB
+ * (qits-3532; empty: it offers none).
  */
 export interface TargetDraft {
   readonly description: string;
@@ -260,11 +262,17 @@ export interface TargetDraft {
   readonly gitMirror: boolean;
   readonly artifactsMirror: boolean;
   readonly imageMirror: boolean;
+  readonly releaseMemory: string;
 }
 
 /** A target's row as its Edit reads it. */
 type EditedRow = Pick<TargetRow, 'description' | 'reservations'> &
-  Partial<Pick<TargetRow, 'memory' | 'slots' | 'gitMirror' | 'artifactsMirror' | 'imageMirror'>>;
+  Partial<
+    Pick<
+      TargetRow,
+      'memory' | 'slots' | 'gitMirror' | 'artifactsMirror' | 'imageMirror' | 'releaseMemory'
+    >
+  >;
 
 /**
  * The Edit a target opens with: what it has now. The slots ceiling is the operator's setting, empty
@@ -288,6 +296,7 @@ export function draftOf(row: EditedRow): TargetDraft {
     gitMirror: row.gitMirror === true,
     artifactsMirror: row.artifactsMirror === true,
     imageMirror: row.imageMirror === true,
+    releaseMemory: releaseMemoryDraft(row),
   };
 }
 
@@ -304,6 +313,7 @@ export interface TargetPatch {
   readonly gitMirror?: boolean;
   readonly artifactsMirror?: boolean;
   readonly imageMirror?: boolean;
+  readonly releaseMemory?: number | null;
 }
 
 /**
@@ -314,9 +324,11 @@ export interface TargetPatch {
  * (qits-2940) the same way: the typed number when it differs, null when the setting was emptied
  * (no ceiling), absent otherwise. The git mirror (qits-3019) when the switch differs from what the
  * target keeps, absent otherwise, and the artifacts mirror (qits-3004) and the image mirror
- * (qits-3005) the same way. `false` when a reservation or the ceiling is not a whole number
- * from 0 to 1024 or the reserve is no docker size (the card says so and sends nothing), undefined
- * when nothing changed.
+ * (qits-3005) the same way. The release memory (qits-3532) as typed, in MB, when it differs, null
+ * when it was emptied (the target offers none), absent otherwise. `false` when a reservation or the
+ * ceiling is not a whole number from 0 to 1024, the reserve is no docker size or the release
+ * memory no whole number of MB (the card says so and sends nothing), undefined when nothing
+ * changed.
  */
 export function targetPatch(row: EditedRow, draft: TargetDraft): TargetPatch | undefined | false {
   const reservations: Partial<Record<SlotType, number>> = {};
@@ -326,6 +338,7 @@ export function targetPatch(row: EditedRow, draft: TargetDraft): TargetPatch | u
     if (count !== (row.reservations?.[type] ?? 0)) reservations[type] = count;
   }
   if (!reserveValid(draft.nodeMemoryReserve)) return false;
+  if (!releaseMemoryValid(draft.releaseMemory)) return false;
   const ceiling = optionalSlots(draft.slots);
   if (ceiling === false) return false;
   const description = draft.description !== (row.description ?? '') ? draft.description : undefined;
@@ -337,6 +350,7 @@ export function targetPatch(row: EditedRow, draft: TargetDraft): TargetPatch | u
     draft.artifactsMirror !== (row.artifactsMirror === true) ? draft.artifactsMirror : undefined;
   const imageMirror =
     draft.imageMirror !== (row.imageMirror === true) ? draft.imageMirror : undefined;
+  const releaseMemory = releaseMemoryChange(releaseMemoryDraft(row), draft.releaseMemory);
   if (
     description === undefined &&
     !changed &&
@@ -344,7 +358,8 @@ export function targetPatch(row: EditedRow, draft: TargetDraft): TargetPatch | u
     reserve === undefined &&
     gitMirror === undefined &&
     artifactsMirror === undefined &&
-    imageMirror === undefined
+    imageMirror === undefined &&
+    releaseMemory === undefined
   ) {
     return undefined;
   }
@@ -356,6 +371,7 @@ export function targetPatch(row: EditedRow, draft: TargetDraft): TargetPatch | u
     ...(gitMirror === undefined ? {} : { gitMirror }),
     ...(artifactsMirror === undefined ? {} : { artifactsMirror }),
     ...(imageMirror === undefined ? {} : { imageMirror }),
+    ...(releaseMemory === undefined ? {} : { releaseMemory }),
   };
 }
 
@@ -381,7 +397,7 @@ function reserveChange(opened: string, typed: string): string | null | undefined
 
 /**
  * A patch as `patchTarget`'s body. The OpenAPI document types `nodeMemoryReserve` a string and
- * `slots` an integer, but qits-system reads an explicit null as "back to the global default"
- * (qits-2939) and "no ceiling" (qits-2940).
+ * `slots` and `releaseMemory` integers, but qits-system reads an explicit null as "back to the
+ * global default" (qits-2939), "no ceiling" (qits-2940) and "offers no release memory" (qits-3532).
  */
 export const patchBody = (patch: TargetPatch): PatchTargetRequest => patch as PatchTargetRequest;

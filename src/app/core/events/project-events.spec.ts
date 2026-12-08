@@ -231,14 +231,42 @@ describe('eventSubjects', () => {
     ]);
   });
 
-  it('links a release request by its id, named by its qualified id', () => {
+  it('names and links a release request by its qualified id, never its UUID (epic qits-2909)', () => {
     expect(eventSubjects(request, 'qits')).toEqual([
       { kind: 'repository', label: 'qits-ci-service' },
       {
         kind: 'release-request',
         label: 'qits-ci-service-rr-12',
-        link: { exit: 'releaseRequest', requestId: 'rr-id' },
+        link: { exit: 'releaseRequest', requestId: 'qits-ci-service-rr-12' },
       },
+    ]);
+    // An older event naming its request only by its UUID names none.
+    const older = {
+      name: 'ReleaseRequestStateChanged',
+      payload: JSON.stringify({ releaseRequestId: '01a254a1-4c10-717a-918d-09f742d1853e' }),
+    };
+    expect(eventSubjects(older, 'qits')).toEqual([]);
+  });
+
+  it('reads a BranchDeliveryChanged’s request from its `qualifiedId`', () => {
+    const delivery = {
+      name: 'BranchDeliveryChanged',
+      payload: JSON.stringify({
+        branch: 'ticket/qits-3464',
+        qualifiedId: 'qits-projects-goservice-rr-10',
+        repoId: '01a25134-fee1-74ac-8e82-e04de91ecb40',
+        repository: 'qits-projects-goservice',
+        requestId: '01a2545e-fb07-77e6-b08e-3456ab8030cf',
+      }),
+    };
+    expect(eventSubjects(delivery, 'qits')).toEqual([
+      { kind: 'repository', label: 'qits-projects-goservice' },
+      {
+        kind: 'release-request',
+        label: 'qits-projects-goservice-rr-10',
+        link: { exit: 'releaseRequest', requestId: 'qits-projects-goservice-rr-10' },
+      },
+      { kind: 'branch', label: 'ticket/qits-3464' },
     ]);
   });
 
@@ -258,14 +286,50 @@ describe('eventSubjects', () => {
     ]);
   });
 
-  it('names an agent without a link, and a `repository` when there is no `repoName`', () => {
-    const event = {
-      name: 'AgentStarted',
-      payload: JSON.stringify({ agentId: '0123456789abcdef', repository: 'qits-landing-app' }),
+  it('names an agent by its name only, and a `repository` when there is no `repoName`', () => {
+    const named = {
+      name: 'NamedAgentStateChanged',
+      payload: JSON.stringify({ agentName: 'ui-builder', repository: 'qits-landing-app' }),
     };
-    expect(eventSubjects(event, 'qits')).toEqual([
+    expect(eventSubjects(named, 'qits')).toEqual([
       { kind: 'repository', label: 'qits-landing-app' },
-      { kind: 'agent', label: '01234567' },
+      { kind: 'agent', label: 'ui-builder' },
+    ]);
+  });
+
+  it('names a workspace agent’s work item, not the agent’s id (epic qits-2909)', () => {
+    const started = {
+      name: 'AgentStarted',
+      payload: JSON.stringify({
+        agentId: '01a254c6-4744-7643-8573-8c7c75f826d5',
+        repoName: 'qits-qits',
+        repositoryId: '5ca0e7e9-7dd8-4128-bbdd-58aa40d9b397',
+        workId: '01a25034-4c7e-70f9-939a-9724d6890340',
+        workQualifiedId: 'qits-3323',
+      }),
+    };
+    expect(eventSubjects(started, 'qits')).toEqual([
+      { kind: 'repository', label: 'qits-qits' },
+      { kind: 'work-item', label: 'qits-3323', link: { exit: 'workItem', id: 'qits-3323' } },
+    ]);
+    // Across projects (no slug) no work item is named.
+    expect(eventSubjects(started, '')).toEqual([{ kind: 'repository', label: 'qits-qits' }]);
+  });
+
+  it('names a created item by its `qualifiedId`, once beside its number', () => {
+    const commented = {
+      name: 'EntityCommented',
+      payload: JSON.stringify({ number: 7, qualifiedId: 'qits-7', entityId: PROJECT }),
+    };
+    expect(eventSubjects(commented, 'qits')).toEqual([
+      { kind: 'work-item', label: 'qits-7', link: { exit: 'workItem', id: 'qits-7' } },
+    ]);
+    const created = {
+      name: 'EntityCreated',
+      payload: JSON.stringify({ number: 3495, qualifiedId: 'qits-3495' }),
+    };
+    expect(eventSubjects(created, 'qits')).toEqual([
+      { kind: 'work-item', label: 'qits-3495', link: { exit: 'workItem', id: 'qits-3495' } },
     ]);
   });
 
@@ -297,7 +361,7 @@ describe('eventSubjects', () => {
 });
 
 describe('eventDetail', () => {
-  it('shows the envelope with the payload parsed', () => {
+  it('shows the envelope with the payload parsed, and no UUID (epic qits-2909)', () => {
     const detail = JSON.parse(
       eventDetail({
         ...commit,
@@ -307,18 +371,18 @@ describe('eventDetail', () => {
       }),
     );
     expect(detail).toEqual({
-      id: 'e1',
       name: 'SCMPublishCommit',
       occurredAt: '2026-01-01T00:00:00Z',
       publisher: 'p',
       environment: 'dev',
-      parentId: null,
-      payload: { branch: 'main', projectId: PROJECT, repoName: 'qits-ci-service' },
+      payload: { branch: 'main', repoName: 'qits-ci-service' },
     });
+    const withIds = eventDetail({ ...commit, id: PROJECT, parentId: PROJECT } as typeof commit);
+    expect(withIds).not.toMatch(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i);
   });
 
   it('keeps a payload that is not JSON as its string', () => {
-    expect(JSON.parse(eventDetail({ id: 'x', payload: 'plain' })).payload).toBe('plain');
+    expect(JSON.parse(eventDetail({ payload: 'plain' })).payload).toBe('plain');
   });
 });
 

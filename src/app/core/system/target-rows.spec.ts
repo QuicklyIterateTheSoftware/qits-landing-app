@@ -188,6 +188,7 @@ describe('targetPatch (qits-2351)', () => {
       gitMirror: false,
       artifactsMirror: false,
       imageMirror: false,
+      releaseMemory: '',
     });
   });
 
@@ -509,5 +510,52 @@ describe('a target’s image mirror (qits-3005)', () => {
       artifactsMirror: true,
       imageMirror: true,
     });
+  });
+});
+
+describe('targetPatch: release memory (qits-3532)', () => {
+  const reservations = { ci: 0, workspace: 0, desk: 0, agent: 0 };
+  const none = { description: '', reservations, releaseMemory: null };
+  const offering = {
+    description: '',
+    reservations,
+    releaseMemory: { total: 8000, used: 4000, free: 4000 },
+  };
+
+  it('opens with the MB the target offers, empty while it offers none', () => {
+    expect(draftOf(offering as never).releaseMemory).toBe('8000');
+    expect(draftOf(none as never).releaseMemory).toBe('');
+  });
+
+  it('sends a valid figure that changed, in MB', () => {
+    expect(
+      targetPatch(none as never, { ...draftOf(none as never), releaseMemory: ' 8000 ' }),
+    ).toEqual({ releaseMemory: 8000 });
+    expect(
+      targetPatch(offering as never, { ...draftOf(offering as never), releaseMemory: '6000' }),
+    ).toEqual({ releaseMemory: 6000 });
+  });
+
+  it('clears it with an explicit null when emptied or set to 0', () => {
+    for (const typed of ['', ' ', '0']) {
+      expect(
+        targetPatch(offering as never, { ...draftOf(offering as never), releaseMemory: typed }),
+      ).toEqual({ releaseMemory: null });
+    }
+  });
+
+  it('sends nothing when it did not change', () => {
+    expect(targetPatch(offering as never, draftOf(offering as never))).toBeUndefined();
+    expect(
+      targetPatch(none as never, { ...draftOf(none as never), releaseMemory: '0' }),
+    ).toBeUndefined();
+  });
+
+  it('refuses a figure that is no whole number of MB, 0 or more', () => {
+    for (const typed of ['-1', '8 GB', '1.5', '2147483648']) {
+      expect(targetPatch(none as never, { ...draftOf(none as never), releaseMemory: typed })).toBe(
+        false,
+      );
+    }
   });
 });
