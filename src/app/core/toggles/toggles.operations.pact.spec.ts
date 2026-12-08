@@ -7,9 +7,14 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { client as togglesClient } from '../../api/toggles/client.gen';
 import { provideHeyApiClient } from '../../api/toggles/client/client.gen';
-import { addGoldenInteraction, assertPactPart } from '@qits/angular/testing';
+import {
+  addGoldenInteraction,
+  assertPactPart,
+  type GoldenInteraction,
+  type GoldenMasters,
+} from '@qits/angular/testing';
 import type { InteractionSlug } from '../../interactions';
-import { togglesGoldenMasters as masters } from '../../../testing/golden-masters';
+import { togglesGoldenMasters as recorded } from '../../../testing/golden-masters';
 import { signInAs, stateBearer } from '../../../testing/state-bearer';
 import { STATUS_ONLY, TOGGLE_REFUSAL } from './toggles.consumes';
 import { TOGGLE_DETAIL, TOGGLE_LIST, TOGGLE_RULES_SAVE } from './toggles.operations';
@@ -32,6 +37,11 @@ import { TOGGLE_DETAIL, TOGGLE_LIST, TOGGLE_RULES_SAVE } from './toggles.operati
  *
  * Each test runs the operation's own `fetch`, sending the recorded request; the slug in a path is
  * the state's param, sent as a provider-state expression.
+ *
+ * The list (`getToggles`) belongs to the provider, which adds and removes toggles: the pact binds
+ * only the smoke toggle, which the provider keeps as its example (qits-3355). In the admin state, at
+ * least one toggle, each like it (`lists`); in the removal-ticket state, where other toggles have no
+ * ticket and so differ from it, a list that holds it (`listFilteredTo`). Neither fixes the length.
  */
 const CONSUMER = 'qits-landing-app';
 const PROVIDER = 'qits-toggles-service';
@@ -47,6 +57,29 @@ const STALE = "a toggle's rules changed since an admin read them";
 const UNDECLARED = 'a toggle slug is not declared';
 const RETIRING = 'a toggle has an open removal ticket, asked by an admin';
 
+/** The toggle every list interaction binds. */
+const SMOKE = 'toggles-smoke';
+
+/**
+ * qits-toggles' recordings, each recorded list narrowed to the smoke toggle, so no other toggle
+ * reaches the pact; the removal-ticket state's list marked as filtered (`listFilteredTo`).
+ */
+const masters: GoldenMasters = {
+  operation(state, operationId) {
+    const op = recorded.operation(state, operationId);
+    return operationId === 'getToggles' && state === RETIRING ? { ...op, listFilteredTo: '$' } : op;
+  },
+  body<T>(state: string, operationId: string): T {
+    const body = recorded.body(state, operationId);
+    return (
+      operationId === 'getToggles'
+        ? (body as { slug: string }[]).filter((toggle) => toggle.slug === SMOKE)
+        : body
+    ) as T;
+  },
+  text: (state, operationId) => recorded.text(state, operationId),
+};
+
 /** A state's param, as the recording names it. */
 const param = (state: string, operationId: string, name: string): string =>
   masters.operation(state, operationId).params[name];
@@ -61,6 +94,7 @@ const given = (
   operationId: string,
   slug: InteractionSlug,
   consumes: readonly string[],
+  lists?: GoldenInteraction['lists'],
 ) => {
   signInAs(masters, state, operationId);
   return addGoldenInteraction(pact, masters, {
@@ -69,6 +103,7 @@ const given = (
     operationId,
     trigger: { kind: 'ui', app: CONSUMER, interaction: slug },
     consumes,
+    lists,
   });
 };
 
@@ -112,13 +147,15 @@ describe('qits-landing-app → qits-toggles-service pact: the toggles', () => {
   });
 
   it('show-toggles: the Toggles page lists the declared toggles and their rules', () =>
-    given(ADMIN, 'getToggles', 'show-toggles', TOGGLE_LIST.consumes).executeTest(async (server) => {
+    given(ADMIN, 'getToggles', 'show-toggles', TOGGLE_LIST.consumes, {
+      $: 'atLeastOne',
+    }).executeTest(async (server) => {
       const { data, error } = await at(server.url, () => TOGGLE_LIST.fetch({}));
       expect(error).toBeUndefined();
-      // The recording lists every declared toggle, and the pact's example repeats its first row,
-      // so that row is whichever toggle sorts first, not always the smoke toggle.
+      // At least one toggle, each like the smoke toggle; the mock answers that one.
+      expect(data).toHaveLength(1);
       const smoke = data?.[0];
-      expect(smoke?.slug).toMatch(/^[a-z][a-z0-9-]+$/);
+      expect(smoke?.slug).toBe(SMOKE);
       expect(smoke?.rules?.map((rule) => rule.kind)).toEqual(['STATIC']);
       expect(smoke?.lastUsedAt).toBeNull();
       expect(smoke?.removalTicket).toBeNull();
@@ -143,8 +180,8 @@ describe('qits-landing-app → qits-toggles-service pact: the toggles', () => {
       async (server) => {
         const { data, error } = await at(server.url, () => TOGGLE_LIST.fetch({}));
         expect(error).toBeUndefined();
-        const smoke = data?.find((toggle) => toggle.slug === 'toggles-smoke');
-        expect(smoke?.slug).toBe('toggles-smoke');
+        const smoke = data?.find((toggle) => toggle.slug === SMOKE);
+        expect(smoke?.slug).toBe(SMOKE);
         expect(smoke?.lastUsedAt).toBe('2026-01-01T00:00:00Z');
         expect(smoke?.removalTicket).toBe('qits-1');
       },
