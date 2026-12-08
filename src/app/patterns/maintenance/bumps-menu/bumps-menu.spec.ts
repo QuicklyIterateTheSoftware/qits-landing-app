@@ -5,41 +5,16 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { QITS_DOMAIN_EVENTS } from '@qits/angular';
 import { Subject } from 'rxjs';
-import { client as edgeClient } from '../../../api/edge/client.gen';
 import { client as maintenanceClient } from '../../../api/maintenance/client.gen';
 import { client as projectsClient } from '../../../api/projects/client.gen';
 import { provideHeyApiClient } from '../../../api/maintenance/client/client.gen';
 import { DomainEvents, type DomainEvent } from '$core/events/domain-events';
 import { PENDING_BUMPS } from '$core/maintenance/maintenance.consumes';
-import type { UpstreamPoolEntry } from '$core/edge/edge.consumes';
-import {
-  edgeGoldenMaster,
-  goldenMaster,
-  maintenanceGoldenMaster,
-} from '../../../../testing/golden-masters';
+import { goldenMaster, maintenanceGoldenMaster } from '../../../../testing/golden-masters';
 import { BUMP_EVENTS, BumpsMenu, REFRESH_DEBOUNCE_MS } from './bumps-menu';
 
 /** The generated client builds its request after a few awaits; let them run. */
 const settle = () => new Promise((resolve) => setTimeout(resolve));
-
-/** Where the edge answers its pools: the page's own origin (`UPSTREAM_POOLS`, qits-2220). */
-const POOLS = '/upstream-pools';
-
-/** The pools the edge recorded: one ordinary pool to one origin. */
-const RECORDED: readonly UpstreamPoolEntry[] = edgeGoldenMaster(
-  'an open upstream pool',
-  'getUpstreamPools',
-);
-
-/**
- * Both pools to the recorded origin, derived from the recording: the recorded (ordinary) pool, and
- * a copy of it as the stream pool with fewer connections open, after it as the edge sorts them
- * (fullest first). The edge records no state with a stream pool open.
- */
-const BOTH_POOLS: readonly UpstreamPoolEntry[] = [
-  RECORDED[0],
-  { ...RECORDED[0], pool: 'stream', open: 0 },
-];
 
 /** Where a bump's link leads, and the open project's page: they render nothing. */
 @Component({ template: '' })
@@ -62,7 +37,6 @@ describe('BumpsMenu', () => {
           { path: 'projects/:slug/components/:repo/bumps/:bumpId', component: Stub },
         ]),
         provideHeyApiClient(maintenanceClient),
-        provideHeyApiClient(edgeClient),
         provideHeyApiClient(projectsClient),
         {
           provide: DomainEvents,
@@ -91,32 +65,17 @@ describe('BumpsMenu', () => {
     return { fixture, button, panel };
   }
 
-  /**
-   * Opens the panel and flushes the bumps request. The pools request (`/upstream-pools`) is
-   * flushed too, so every test leaves nothing outstanding for `http.verify()`: `pools` defaults to
-   * an empty answer for tests that have nothing to say about the pools section, and `poolsOpts`
-   * lets a pools-focused test answer with a non-2xx status.
-   */
-  async function opened(
-    pools: readonly UpstreamPoolEntry[] | null = [],
-    poolsOpts?: { status: number; statusText: string },
-  ) {
+  /** Opens the panel and flushes the bumps request. */
+  async function opened() {
     const rendered = render();
     rendered.button.click();
     rendered.fixture.detectChanges();
     await settle();
     http.expectOne(LIST).flush(maintenanceGoldenMaster('pending bumps', 'listPendingBumps'));
-    http.expectOne(POOLS).flush(pools, poolsOpts);
     await settle();
     rendered.fixture.detectChanges();
     return rendered;
   }
-
-  /** Each pool row: its name (and pool) and its `open/max`. */
-  const poolRows = (panel: HTMLElement) =>
-    [...panel.querySelectorAll('ui-spinner ~ ul > li')].map((li) =>
-      [...li.children].map((span) => span.textContent?.replace(/\s+/g, ' ').trim()),
-    );
 
   /** Closes the open panel (its trigger again), then opens it again. */
   async function reopen(rendered: ReturnType<typeof render>) {
@@ -199,57 +158,17 @@ describe('BumpsMenu', () => {
     ).toContain('No pending version bumps');
   });
 
-  it('fetches the pools when the panel opens, and again on every later opening', async () => {
+  it('reads nothing before the first opening, and nothing more once the bumps loaded', async () => {
     const rendered = render();
     await settle();
-    http.expectNone(POOLS);
+    http.expectNone(LIST);
     rendered.button.click();
     rendered.fixture.detectChanges();
     await settle();
     http.expectOne(LIST).flush(maintenanceGoldenMaster('pending bumps', 'listPendingBumps'));
-    http.expectOne(POOLS).flush(RECORDED);
     await settle();
     await reopen(rendered);
-    http.expectOne(POOLS).flush(RECORDED);
     // The bumps loaded: an opening reads them only after a failure.
     http.expectNone(LIST);
-  });
-
-  it('lists the recorded pool below the bumps, name and open/max', async () => {
-    const { panel } = await opened(RECORDED);
-    expect(poolRows(panel)).toEqual([['qits-artifacts', '1/256']]);
-    const row = panel.querySelector('ui-spinner ~ ul > li')!;
-    expect(row.getAttribute('data-qits-item')).toBe('origin=dev-qits-artifacts:8080');
-    expect(row.parentElement!.getAttribute('data-qits-source')).toBe(
-      'qits-edge-service#getUpstreamPools',
-    );
-  });
-
-  it('lists both pools of one origin, in the order received, the stream pool named', async () => {
-    const { panel } = await opened(BOTH_POOLS);
-    expect(poolRows(panel)).toEqual([
-      ['qits-artifacts', '1/256'],
-      ['qits-artifacts · stream', '0/256'],
-    ]);
-  });
-
-  it('renders nothing for the pools section on a non-2xx answer', async () => {
-    const { panel } = await opened(null, { status: 500, statusText: 'Server Error' });
-    expect(panel.querySelectorAll('ui-spinner ~ ul > li')).toHaveLength(0);
-  });
-
-  it('renders nothing for the pools section once a later read fails', async () => {
-    const rendered = await opened(RECORDED);
-    expect(poolRows(rendered.panel)).toHaveLength(1);
-    await reopen(rendered);
-    http.expectOne(POOLS).flush(null, { status: 401, statusText: 'Unauthorized' });
-    await settle();
-    rendered.fixture.detectChanges();
-    expect(poolRows(rendered.panel)).toHaveLength(0);
-  });
-
-  it('renders nothing for the pools section on an empty answer', async () => {
-    const { panel } = await opened([]);
-    expect(panel.querySelectorAll('ui-spinner ~ ul > li')).toHaveLength(0);
   });
 });

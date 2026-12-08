@@ -30,7 +30,6 @@ import { BoardCard } from '$ui/components/board/board-card';
 import { ShellLayout } from './shell.layout';
 import { SidebarOutlet } from './sidebar-outlet';
 import { goldenMaster } from '../../../testing/browser/golden-master';
-import { noPools, UPSTREAM_POOLS_PATH } from '../../../testing/browser/upstream-pools';
 import { provideTestPlatformOrigins } from '../../../testing/platform-origins';
 
 /** The generated client builds its request after a few awaits; let them run. */
@@ -2085,8 +2084,6 @@ describe('ShellLayout (screenshots)', () => {
         http
           .expectOne(`/maintenance/api/bumps/pending?limit=${PENDING_BUMPS}`)
           .flush(await goldenMaster('pending bumps', 'listPendingBumps', 'qits-maintenance'));
-        // No upstream pools below the bumps (refused): the bumps menu's own spec draws them.
-        noPools(http.expectOne(UPSTREAM_POOLS_PATH));
       },
     },
     {
