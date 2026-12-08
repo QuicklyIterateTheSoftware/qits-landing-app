@@ -52,6 +52,10 @@ export type TargetEntry = Consumed<ListTargetsResponses[200], typeof LIST_TARGET
  * `imageMirror` (qits-3005): whether the node mirror caches container images, shown on the card
  * and switched in its Edit; every pinned `listTargets` recording holds it too, and so does the
  * recalculated target.
+ *
+ * `releaseMemory` (qits-3532): the MB of release memory the target offers to RELEASE leases
+ * (qits-3371), what they lease and what is free, read whole; null while it offers none. Shown as
+ * the release row of the card's slots and set in its Edit. Every pinned recording holds it, null.
  */
 export const LIST_TARGET_ROWS = [
   '[].id',
@@ -79,6 +83,7 @@ export const LIST_TARGET_ROWS = [
   '[].gitMirror',
   '[].artifactsMirror',
   '[].imageMirror',
+  '[].releaseMemory',
 ] as const;
 
 /** One target, cut to what the Targets page reads. */
@@ -115,6 +120,7 @@ export const TARGET_ROW = [
   'gitMirror',
   'artifactsMirror',
   'imageMirror',
+  'releaseMemory',
 ] as const;
 
 /** A recalculated target, cut to what its card shows: a {@link TargetRow}. */
@@ -170,6 +176,13 @@ export const TARGET_SIGN_IN = [
 
 /** A sign-in, cut to what the page reads. */
 export type TargetSignInState = Consumed<GetTargetSignInResponses[200], typeof TARGET_SIGN_IN>;
+
+/**
+ * `RELEASE_CAPACITY` (qits-3532): how many RELEASE leases are queued for release memory on the
+ * platform. A queued lease has no target until it is granted, so the Targets page reads the count
+ * once for every card (`getTargetCapacity?slotType=RELEASE`).
+ */
+export const RELEASE_QUEUE = ['queued'] as const;
 
 /** The writes whose answer the page does not read (it reads the list again): the status only. */
 export const STATUS_ONLY = [] as const;

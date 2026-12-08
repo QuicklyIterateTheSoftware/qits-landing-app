@@ -4678,6 +4678,12 @@
     },
     {
       "provider": "qits-system-service",
+      "state": "a running release lease",
+      "operationId": "getTargetCapacity",
+      "route": "system/targets"
+    },
+    {
+      "provider": "qits-system-service",
       "state": "a target sized by its memory",
       "operationId": "patchTarget",
       "route": "system/targets"

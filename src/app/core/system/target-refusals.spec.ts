@@ -2,9 +2,11 @@ import { QitsApiError, QitsOfflineError } from '@qits/angular';
 import {
   explainTargetRefusal,
   isCeilingRefusal,
+  isReleaseMemoryRefusal,
   isReserveRefusal,
   isSlotsSettingRefusal,
   isSlotsRefusal,
+  RELEASE_MEMORY_EXCEEDS_MEMORY,
   SLOTS_EXCEED_MEMORY,
   targetRefusalOf,
   targetRefusalText,
@@ -118,6 +120,30 @@ describe('explainTargetRefusal (qits-2351)', () => {
       'The reservations add up to more slots than the target has.',
     );
     expect(isCeilingRefusal({ status: 400, code: SLOTS_EXCEED_MEMORY }, true)).toBe(false);
+  });
+
+  it('says refused release memory in the service’s own words, which name the limit (qits-3532)', () => {
+    const above = {
+      status: 400,
+      code: RELEASE_MEMORY_EXCEEDS_MEMORY,
+      message:
+        'Target lab holds at most 7000 MB of release memory (its memory less its node memory reserve), not 8000',
+    };
+    expect(isReleaseMemoryRefusal(above)).toBe(true);
+    expect(explainTargetRefusal(above, 'save the target')).toBe(above.message);
+    expect(explainTargetRefusal({ status: 400, code: RELEASE_MEMORY_EXCEEDS_MEMORY }, 'save')).toBe(
+      'The target’s memory cannot hold this much release memory.',
+    );
+    const unreadable = {
+      status: 400,
+      message: 'A release memory is a whole number of MB, or null for none; not "8g"',
+    };
+    expect(isReleaseMemoryRefusal(unreadable)).toBe(true);
+    expect(explainTargetRefusal(unreadable, 'save the target')).toBe(unreadable.message);
+    expect(isReleaseMemoryRefusal({ status: 400, message: 'A node memory reserve is …' })).toBe(
+      false,
+    );
+    expect(isReleaseMemoryRefusal({ status: 403 })).toBe(false);
   });
 
   it('says a 403 needs an admin role', () => {

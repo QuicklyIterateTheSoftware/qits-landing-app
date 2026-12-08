@@ -21,7 +21,11 @@ import { TARGET_LEASES } from './leases.operations';
  * A target's card on the Targets page lists its leases (`show-target-leases`,
  * `listLeases?targetId=`) in "a connected target with leases" (a CI and a WORKSPACE lease, both
  * RUNNING), which skips itself until the `@qits/system-golden-masters` pin records the filtered
- * read. The test runs the operation's own `fetch`.
+ * read. The test runs the operation's own `fetch`. It binds each lease's work key, release memory,
+ * request and grant too (qits-3532: the card's Release leases table); the recording's leases are
+ * CI and WORKSPACE, so `releaseMemory` is bound as their recorded null. The release states ("a
+ * running release lease", "a queued release lease") record only the release tenant's own unfiltered
+ * read, which this app never sends, so no interaction holds a RELEASE lease in a target's list yet.
  */
 const CONSUMER = 'qits-landing-app';
 const PROVIDER = 'qits-system-service';

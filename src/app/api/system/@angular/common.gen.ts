@@ -4,7 +4,7 @@ import { type HttpRequest, httpResource } from '@angular/common/http';
 
 import { client } from '../client.gen';
 import type { Options } from '../sdk.gen';
-import type { CancelTargetSignInData, CancelTargetSignInResponse, CheckTargetRegistrationData, CheckTargetRegistrationResponse, CloseTerminalData, CloseTerminalResponse, CreateLeaseData, CreateLeaseResponse, CreateTargetData, CreateTargetResponse, DeleteTargetData, DeleteTargetResponse, EndLeaseData, EndLeaseResponse, ExecInTargetContainerData, ExecInTargetContainerResponse, GetContainerLogsData, GetContainerLogsResponse, GetLeaseData, GetLeaseResponse, GetNodeContainerData, GetNodeContainerResponse, GetOverviewData, GetOverviewResponse, GetSwarmConfigData, GetSwarmConfigResponse, GetSwarmNodeData, GetSwarmNodeResponse, GetSwarmServiceData, GetSwarmServiceResponse, GetTargetCapacityData, GetTargetCapacityResponse, GetTargetData, GetTargetHealthData, GetTargetHealthResponse, GetTargetInstallScriptData, GetTargetInstallScriptResponse, GetTargetResponse, GetTargetSignInData, GetTargetSignInResponse, GetTerminalData, GetTerminalResponse, GreenlightTargetData, GreenlightTargetResponse, InspectTargetContainerData, InspectTargetContainerResponse, InspectTargetVolumeData, InspectTargetVolumeResponse, LeaseLogsData, ListLeasesData, ListLeasesResponse, ListNodeContainersData, ListNodeContainersResponse, ListNodeImagesData, ListNodeImagesResponse, ListNodeNetworksData, ListNodeNetworksResponse, ListNodeVolumesData, ListNodeVolumesResponse, ListSwarmConfigsData, ListSwarmConfigsResponse, ListSwarmNodesData, ListSwarmNodesResponse, ListSwarmNodeTasksData, ListSwarmNodeTasksResponse, ListSwarmSecretsData, ListSwarmSecretsResponse, ListSwarmServicesData, ListSwarmServicesResponse, ListTargetContainersData, ListTargetContainersResponse, ListTargetsData, ListTargetsResponse, ListTargetVolumesData, ListTargetVolumesResponse, ListTerminalsData, ListTerminalsResponse, ListWarmImagesData, ListWarmImagesResponse, OpenTerminalData, OpenTerminalResponse, PatchTargetData, PatchTargetResponse, PurgeWorkVolumeData, PurgeWorkVolumeResponse, RecalculateTargetSlotsData, RecalculateTargetSlotsResponse, RefreshLeaseData, RefreshLeaseResponse, RegisterTargetData, RegisterTargetResponse, RemoveTargetContainerData, RemoveTargetContainerResponse, ReplaceLeaseSpecData, ReplaceLeaseSpecResponse, RequestTargetHealthCheckData, RequestTargetHealthCheckResponse, RequestTargetLoginCheckData, ResetTargetNodeMirrorData, ResetTargetNodeMirrorResponse, RotateTargetRegistrationTokenData, RotateTargetRegistrationTokenResponse, StartTargetSignInData, StartTargetSignInResponse, StopTargetContainerData, StopTargetContainerResponse, SubmitTargetSignInCodeData, SubmitTargetSignInCodeResponse, TargetAuditData, TargetAuditResponse, TargetContainerLogsData } from '../types.gen';
+import type { CancelTargetSignInData, CancelTargetSignInResponse, CheckTargetRegistrationData, CheckTargetRegistrationResponse, CloseTerminalData, CloseTerminalResponse, CreateLeaseData, CreateLeaseResponse, CreateTargetData, CreateTargetResponse, DeleteTargetData, DeleteTargetResponse, EndLeaseData, EndLeaseResponse, ExecInTargetContainerData, ExecInTargetContainerResponse, GetContainerLogsData, GetContainerLogsResponse, GetLeaseData, GetLeaseResponse, GetNodeContainerData, GetNodeContainerResponse, GetOverviewData, GetOverviewResponse, GetSwarmConfigData, GetSwarmConfigResponse, GetSwarmNodeData, GetSwarmNodeResponse, GetSwarmServiceData, GetSwarmServiceResponse, GetTargetCapacityData, GetTargetCapacityResponse, GetTargetData, GetTargetHealthData, GetTargetHealthResponse, GetTargetInstallScriptData, GetTargetInstallScriptResponse, GetTargetResponse, GetTargetSignInData, GetTargetSignInResponse, GetTerminalData, GetTerminalResponse, GreenlightTargetData, GreenlightTargetResponse, HoldWorkVolumeData, HoldWorkVolumeResponse, InspectTargetContainerData, InspectTargetContainerResponse, InspectTargetVolumeData, InspectTargetVolumeResponse, LeaseLogPageData, LeaseLogPageResponse, LeaseLogsData, ListLeasesData, ListLeasesResponse, ListNodeContainersData, ListNodeContainersResponse, ListNodeImagesData, ListNodeImagesResponse, ListNodeNetworksData, ListNodeNetworksResponse, ListNodeVolumesData, ListNodeVolumesResponse, ListSwarmConfigsData, ListSwarmConfigsResponse, ListSwarmNodesData, ListSwarmNodesResponse, ListSwarmNodeTasksData, ListSwarmNodeTasksResponse, ListSwarmSecretsData, ListSwarmSecretsResponse, ListSwarmServicesData, ListSwarmServicesResponse, ListTargetContainersData, ListTargetContainersResponse, ListTargetsData, ListTargetsResponse, ListTargetVolumesData, ListTargetVolumesResponse, ListTerminalsData, ListTerminalsResponse, ListWarmImagesData, ListWarmImagesResponse, ListWorkVolumesData, ListWorkVolumesResponse, OpenTerminalData, OpenTerminalResponse, PatchTargetData, PatchTargetResponse, PurgeWorkVolumeAsOperatorData, PurgeWorkVolumeAsOperatorResponse, PurgeWorkVolumeData, PurgeWorkVolumeResponse, RecalculateTargetSlotsData, RecalculateTargetSlotsResponse, RefreshLeaseData, RefreshLeaseResponse, RegisterTargetData, RegisterTargetResponse, RemoveTargetContainerData, RemoveTargetContainerResponse, ReplaceLeaseSpecData, ReplaceLeaseSpecResponse, RequestTargetHealthCheckData, RequestTargetHealthCheckResponse, RequestTargetLoginCheckData, ResetTargetNodeMirrorData, ResetTargetNodeMirrorResponse, RotateTargetRegistrationTokenData, RotateTargetRegistrationTokenResponse, StartTargetSignInData, StartTargetSignInResponse, StopTargetContainerData, StopTargetContainerResponse, SubmitTargetSignInCodeData, SubmitTargetSignInCodeResponse, TargetAuditData, TargetAuditResponse, TargetContainerLogsData } from '../types.gen';
 
 /**
  * Leases, oldest first; a service sees its own
@@ -45,6 +45,16 @@ export const getLeaseRequest = <ThrowOnError extends boolean = false>(options: O
     responseStyle: 'data',
     method: 'GET',
     url: '/system/api/leases/{id}',
+    ...options
+});
+
+/**
+ * One page of a RELEASE lease's step log: the lines after `after`, at most 1 MiB. Its owner reads its own lease; an operator any (qits-3408)
+ */
+export const leaseLogPageRequest = <ThrowOnError extends boolean = false>(options: Options<LeaseLogPageData, ThrowOnError>): HttpRequest<LeaseLogPageResponse> => (options?.client ?? client).requestOptions<LeaseLogPageResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/system/api/leases/{id}/log-page',
     ...options
 });
 
@@ -250,6 +260,8 @@ export const createTargetRequest = <ThrowOnError extends boolean = false>(option
 
 /**
  * How many more leases of a slot type the targets can grant now
+ *
+ * For RELEASE (qits-3371) the figures are MB of release memory, not leases: held is the MB its leases take, grantable the MB still free once the queue is placed; queued still counts leases
  */
 export const getTargetCapacityRequest = <ThrowOnError extends boolean = false>(options?: Options<GetTargetCapacityData, ThrowOnError>): HttpRequest<GetTargetCapacityResponse> => (options?.client ?? client).requestOptions<GetTargetCapacityResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -299,7 +311,7 @@ export const getTargetRequest = <ThrowOnError extends boolean = false>(options: 
 });
 
 /**
- * Change a target's description, reservations, maximums, node memory reserve, slots setting or node mirror
+ * Change a target's description, reservations, maximums, node memory reserve, slots setting, node mirror or release memory
  */
 export const patchTargetRequest = <ThrowOnError extends boolean = false>(options: Options<PatchTargetData, ThrowOnError>): HttpRequest<PatchTargetResponse> => (options?.client ?? client).requestOptions<PatchTargetResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -575,11 +587,41 @@ export const getTerminalRequest = <ThrowOnError extends boolean = false>(options
 });
 
 /**
+ * Every work volume, ordered by owner then work key; an operator's read (qits:admin, qits:admin-agent, qits:desk-admin)
+ */
+export const listWorkVolumesRequest = <ThrowOnError extends boolean = false>(options?: Options<ListWorkVolumesData, ThrowOnError>): HttpRequest<ListWorkVolumesResponse> => (options?.client ?? client).requestOptions<ListWorkVolumesResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/system/api/work-volumes',
+    ...options
+});
+
+/**
+ * Purge any owner's work volume: the same mark and refusals as the owner's purge, and a target_audit row (WORK_VOLUME_PURGE) for every call. An operator's door (qits:admin, qits:admin-agent, qits:desk-admin); there is no re-pin, a purge is the un-pin
+ */
+export const purgeWorkVolumeAsOperatorRequest = <ThrowOnError extends boolean = false>(options: Options<PurgeWorkVolumeAsOperatorData, ThrowOnError>): HttpRequest<PurgeWorkVolumeAsOperatorResponse> => (options?.client ?? client).requestOptions<PurgeWorkVolumeAsOperatorResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'DELETE',
+    url: '/system/api/work-volumes/{ownerApp}/{workKey}',
+    ...options
+});
+
+/**
  * Purge the caller's work volume on its target
  */
 export const purgeWorkVolumeRequest = <ThrowOnError extends boolean = false>(options: Options<PurgeWorkVolumeData, ThrowOnError>): HttpRequest<PurgeWorkVolumeResponse> => (options?.client ?? client).requestOptions<PurgeWorkVolumeResponse, ThrowOnError>({
     responseStyle: 'data',
     method: 'DELETE',
+    url: '/system/api/work-volumes/{workKey}',
+    ...options
+});
+
+/**
+ * Hold the caller's work volume with no lease (qits-3371): a RELEASE tenant's volume for a release request, kept until the caller purges it. Placed on the available target with the most free release memory; every lease of that work is pinned there. An existing volume is answered as it is
+ */
+export const holdWorkVolumeRequest = <ThrowOnError extends boolean = false>(options: Options<HoldWorkVolumeData, ThrowOnError>): HttpRequest<HoldWorkVolumeResponse> => (options?.client ?? client).requestOptions<HoldWorkVolumeResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'PUT',
     url: '/system/api/work-volumes/{workKey}',
     ...options
 });
@@ -616,6 +658,14 @@ export const endLeaseResource = <ThrowOnError extends boolean = false>(options: 
 export const getLeaseResource = <ThrowOnError extends boolean = false>(options: () => Options<GetLeaseData, ThrowOnError> | undefined) => httpResource<GetLeaseResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? getLeaseRequest(opts) : undefined;
+});
+
+/**
+ * One page of a RELEASE lease's step log: the lines after `after`, at most 1 MiB. Its owner reads its own lease; an operator any (qits-3408)
+ */
+export const leaseLogPageResource = <ThrowOnError extends boolean = false>(options: () => Options<LeaseLogPageData, ThrowOnError> | undefined) => httpResource<LeaseLogPageResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? leaseLogPageRequest(opts) : undefined;
 });
 
 /**
@@ -780,6 +830,8 @@ export const createTargetResource = <ThrowOnError extends boolean = false>(optio
 
 /**
  * How many more leases of a slot type the targets can grant now
+ *
+ * For RELEASE (qits-3371) the figures are MB of release memory, not leases: held is the MB its leases take, grantable the MB still free once the queue is placed; queued still counts leases
  */
 export const getTargetCapacityResource = <ThrowOnError extends boolean = false>(options?: () => Options<GetTargetCapacityData, ThrowOnError> | undefined) => httpResource<GetTargetCapacityResponse>(() => {
     const opts = options ? options() : undefined;
@@ -819,7 +871,7 @@ export const getTargetResource = <ThrowOnError extends boolean = false>(options:
 });
 
 /**
- * Change a target's description, reservations, maximums, node memory reserve, slots setting or node mirror
+ * Change a target's description, reservations, maximums, node memory reserve, slots setting, node mirror or release memory
  */
 export const patchTargetResource = <ThrowOnError extends boolean = false>(options: () => Options<PatchTargetData, ThrowOnError> | undefined) => httpResource<PatchTargetResponse>(() => {
     const opts = options ? options() : undefined;
@@ -1041,9 +1093,33 @@ export const getTerminalResource = <ThrowOnError extends boolean = false>(option
 });
 
 /**
+ * Every work volume, ordered by owner then work key; an operator's read (qits:admin, qits:admin-agent, qits:desk-admin)
+ */
+export const listWorkVolumesResource = <ThrowOnError extends boolean = false>(options?: () => Options<ListWorkVolumesData, ThrowOnError> | undefined) => httpResource<ListWorkVolumesResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? listWorkVolumesRequest(opts) : undefined;
+});
+
+/**
+ * Purge any owner's work volume: the same mark and refusals as the owner's purge, and a target_audit row (WORK_VOLUME_PURGE) for every call. An operator's door (qits:admin, qits:admin-agent, qits:desk-admin); there is no re-pin, a purge is the un-pin
+ */
+export const purgeWorkVolumeAsOperatorResource = <ThrowOnError extends boolean = false>(options: () => Options<PurgeWorkVolumeAsOperatorData, ThrowOnError> | undefined) => httpResource<PurgeWorkVolumeAsOperatorResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? purgeWorkVolumeAsOperatorRequest(opts) : undefined;
+});
+
+/**
  * Purge the caller's work volume on its target
  */
 export const purgeWorkVolumeResource = <ThrowOnError extends boolean = false>(options: () => Options<PurgeWorkVolumeData, ThrowOnError> | undefined) => httpResource<PurgeWorkVolumeResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? purgeWorkVolumeRequest(opts) : undefined;
+});
+
+/**
+ * Hold the caller's work volume with no lease (qits-3371): a RELEASE tenant's volume for a release request, kept until the caller purges it. Placed on the available target with the most free release memory; every lease of that work is pinned there. An existing volume is answered as it is
+ */
+export const holdWorkVolumeResource = <ThrowOnError extends boolean = false>(options: () => Options<HoldWorkVolumeData, ThrowOnError> | undefined) => httpResource<HoldWorkVolumeResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? holdWorkVolumeRequest(opts) : undefined;
 });

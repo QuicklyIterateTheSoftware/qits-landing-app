@@ -3,6 +3,7 @@ import {
   cancelTargetSignIn,
   createTarget,
   deleteTarget,
+  getTargetCapacity,
   getTargetHealth,
   getTargetInstallScript,
   getTargetSignIn,
@@ -21,6 +22,7 @@ import {
   GET_TARGET_HEALTH,
   LIST_TARGET_ROWS,
   LIST_TARGETS,
+  RELEASE_QUEUE,
   STATUS_ONLY,
   TARGET_REFUSAL,
   TARGET_REGISTRATION,
@@ -60,6 +62,20 @@ export const TARGET_ROWS = qitsOperation({
   consumes: LIST_TARGET_ROWS,
 });
 
+/**
+ * `RELEASE_CAPACITY` (qits-3532): the RELEASE slot type's capacity, `getTargetCapacity?slotType=
+ * RELEASE`, read once by the Targets page for the count of RELEASE leases queued for release
+ * memory. A queued lease has no target until it is granted, so the count is the platform's, shown
+ * on every card's release row. Its readers are the targets' (an agent and a desk may too).
+ */
+export const RELEASE_CAPACITY = qitsOperation({
+  provider: 'qits-system-service',
+  operationId: 'getTargetCapacity',
+  method: 'GET',
+  call: getTargetCapacity,
+  consumes: RELEASE_QUEUE,
+});
+
 /** `TARGET_CREATE`: declares a target; 201 with its one-time install line, 409 TARGET_NAME_TAKEN. */
 export const TARGET_CREATE = qitsOperation({
   provider: 'qits-system-service',
@@ -86,11 +102,13 @@ export const TARGET_INSTALL_SCRIPT = qitsOperation({
  * `false`, as `qits targets update --git-mirror on|off` does), artifacts mirror (qits-3004,
  * `artifactsMirror`, `true` or `false`) and image mirror (qits-3005, `imageMirror`, `true` or
  * `false`, as `qits targets update --image-mirror on|off` does; 502 IDP_REFUSED or 503
- * COMMISSIONING_OFF when turning any of the three on cannot be commissioned); 409
+ * COMMISSIONING_OFF when turning any of the three on cannot be commissioned) and release memory
+ * (qits-3532, `releaseMemory` in MB for RELEASE leases; null or 0 offers none); 409
  * RESERVATIONS_EXCEED_TOTAL (above
- * the effective total the patch leaves) or MAXIMUM_BELOW_RESERVATION, 400 SLOTS_EXCEED_MEMORY, a
- * reserve it cannot read or a slots setting outside 0..1024. The page reads the list again after
- * it.
+ * the effective total the patch leaves) or MAXIMUM_BELOW_RESERVATION, 400 SLOTS_EXCEED_MEMORY,
+ * RELEASE_MEMORY_EXCEEDS_MEMORY (more than the target's memory less its node memory reserve), a
+ * reserve it cannot read or a slots setting outside 0..1024. It publishes no event: the page reads
+ * the list again after it.
  */
 export const TARGET_PATCH = qitsOperation({
   provider: 'qits-system-service',

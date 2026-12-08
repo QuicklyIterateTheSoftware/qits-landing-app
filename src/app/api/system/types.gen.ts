@@ -79,7 +79,7 @@ export type ContainerSummary = {
 
 export type CreateLeaseRequest = {
     /**
-     * CI, WORKSPACE, DESK or AGENT; must be the caller's
+     * CI, WORKSPACE, DESK, AGENT or RELEASE; must be the caller's
      */
     slotType: string;
     /**
@@ -88,7 +88,7 @@ export type CreateLeaseRequest = {
     ownerRef: string;
     projectId?: Uuid;
     /**
-     * ws-<rowId>, desk-<deskId> or agent-<agentId>: the work volume, kept between leases
+     * ws-<rowId>, desk-<deskId>, agent-<agentId>, or rel-<request>: the work volume, kept between leases. Required on a RELEASE lease, and there it must start with rel- (qits-3408)
      */
     workKey?: string;
     /**
@@ -117,6 +117,10 @@ export type CreateLeaseRequest = {
      * The lease sends image builds to the target's shared builder (qits-2568); placement caps such leases per target at the builder gate's width plus one. Kept only on a CI lease; default false
      */
     builds?: boolean;
+    /**
+     * The MB of release memory a RELEASE lease takes (qits-3371); required on one, refused on any other type. Its container's memory limit becomes this many MB. 0 is a checkout or dependency step: it takes no release memory and runs under the fixed qits.system.targets.release.checkout-memory limit
+     */
+    releaseMemory?: number;
 };
 
 export type CreateTargetRequest = {
@@ -298,6 +302,29 @@ export type Lease = {
      * The refresh counter: each refresh raises it by one and the runner recreates the container, keeping its work volume; 0 is never refreshed
      */
     generation?: number;
+    /**
+     * The MB of release memory a RELEASE lease takes (qits-3371); 0 is a checkout or dependency step, which takes none. Null on every other type
+     */
+    releaseMemory?: number;
+};
+
+export type LeaseLogPage = {
+    /**
+     * The lease
+     */
+    leaseId: string;
+    /**
+     * The page's lines, each ending in a newline and starting with docker's RFC 3339 timestamp (nanoseconds) and a space; stderr is joined to stdout. Secret values are redacted. Empty when no line is after `after`
+     */
+    text: string;
+    /**
+     * More of the log is there now: ask again with after = next. False: the page reaches the end of the log so far
+     */
+    truncated: boolean;
+    /**
+     * The `after` of the next page: the last line's timestamp, else the `after` asked (null when none was). A full page of lines that all share the asked instant moves it on by one nanosecond, so a reader is never stuck
+     */
+    next?: string;
 };
 
 export type LogChunk = {
@@ -413,6 +440,10 @@ export type PatchTargetRequest = {
      * Whether the target's node mirror caches container images (qits-3005): the same mirror keeps a pull-through cache of qits-artifacts' registry and qits-mirror's image mirror, and the node's builder pulls through it first (reads only; pushes still go to the registry). One client serves every option: the first option on commissions it, the last one off gives it back; the runner is acked again either way. Absent or null leaves it
      */
     imageMirror?: boolean;
+    /**
+     * The release memory the target offers to RELEASE leases, in MB (qits-3371): a whole number, at most the target's memory less its node memory reserve. Held back from the memory of every other lease. Absent leaves it, an explicit null or 0 offers none
+     */
+    releaseMemory?: number;
 };
 
 export type RegisterTargetRequest = {
@@ -499,7 +530,7 @@ export type SlotCounts = {
     agent?: number;
 };
 
-export type SlotType = 'CI' | 'WORKSPACE' | 'DESK' | 'AGENT';
+export type SlotType = 'CI' | 'WORKSPACE' | 'DESK' | 'AGENT' | 'RELEASE';
 
 export type StartTargetSignInRequest = {
     /**
@@ -592,6 +623,10 @@ export type Target = {
     mirrorResets?: {
         [key: string]: TargetMirrorReset;
     };
+    /**
+     * The release memory the target offers to RELEASE leases, in MB (qits-3371); null when it offers none. Set by PATCH releaseMemory
+     */
+    releaseMemory?: TargetReleaseMemory;
 };
 
 export type TargetAuditRow = {
@@ -751,6 +786,21 @@ export type TargetRegistrationCheckRequest = {
      * Compared to the target's live registration token's subject
      */
     subject: string;
+};
+
+export type TargetReleaseMemory = {
+    /**
+     * The MB it offers; held back from the memory of every other lease
+     */
+    total?: number;
+    /**
+     * The MB its GRANTED, RUNNING and ENDING RELEASE leases take
+     */
+    used?: number;
+    /**
+     * total less used, never below 0
+     */
+    free?: number;
 };
 
 export type TargetSignIn = {
@@ -924,7 +974,7 @@ export type CreateLeaseData = {
 
 export type CreateLeaseErrors = {
     /**
-     * A malformed request, or IMAGE_NOT_ALLOWED
+     * A malformed request, IMAGE_NOT_ALLOWED, or NOT_A_RELEASE_WORK_KEY: a RELEASE lease's work key does not start with rel-
      */
     400: unknown;
     /**
@@ -1024,6 +1074,60 @@ export type GetLeaseResponses = {
 };
 
 export type GetLeaseResponse = GetLeaseResponses[keyof GetLeaseResponses];
+
+export type LeaseLogPageData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: {
+        /**
+         * An RFC 3339 instant, the `next` of the page before; absent reads from the start
+         */
+        after?: string;
+    };
+    url: '/system/api/leases/{id}/log-page';
+};
+
+export type LeaseLogPageErrors = {
+    /**
+     * `after` is not an RFC 3339 instant
+     */
+    400: unknown;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * DOCKER_REFUSED: the runner refused the page (a runner before qits-3372)
+     */
+    403: unknown;
+    /**
+     * No such lease, not the caller's, on no target yet, or its container is not there
+     */
+    404: unknown;
+    /**
+     * NOT_A_RELEASE_LEASE: the lease is not RELEASE; TARGET_UNAVAILABLE: its target's runner is not connected
+     */
+    409: unknown;
+    /**
+     * DOCKER_FAILED: docker on the target failed
+     */
+    502: unknown;
+    /**
+     * DOCKER_TIMEOUT: the runner did not answer
+     */
+    504: unknown;
+};
+
+export type LeaseLogPageResponses = {
+    /**
+     * The page
+     */
+    200: LeaseLogPage;
+};
+
+export type LeaseLogPageResponse = LeaseLogPageResponses[keyof LeaseLogPageResponses];
 
 export type LeaseLogsData = {
     body?: never;
@@ -1862,7 +1966,7 @@ export type PatchTargetData = {
 
 export type PatchTargetErrors = {
     /**
-     * A malformed description, reservation, maximum, node memory reserve or slots setting; SLOTS_EXCEED_MEMORY: the target's reported memory can never hold the maximum or the reservations, and the message names the limit
+     * A malformed description, reservation, maximum, node memory reserve, slots setting or release memory; SLOTS_EXCEED_MEMORY: the target's reported memory can never hold the maximum or the reservations, and the message names the limit; RELEASE_MEMORY_EXCEEDS_MEMORY: the release memory is above the target's memory less its node memory reserve
      */
     400: unknown;
     /**
@@ -2816,6 +2920,84 @@ export type GetTerminalResponses = {
 
 export type GetTerminalResponse = GetTerminalResponses[keyof GetTerminalResponses];
 
+export type ListWorkVolumesData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Only this owner's volumes (qits-workspaces, qits-projects, qits-agents)
+         */
+        ownerApp?: string;
+        /**
+         * Only the volumes on this target (its UUID)
+         */
+        targetId?: string;
+    };
+    url: '/system/api/work-volumes';
+};
+
+export type ListWorkVolumesErrors = {
+    /**
+     * targetId is not a UUID
+     */
+    400: unknown;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+};
+
+export type ListWorkVolumesResponses = {
+    /**
+     * The work volumes the filter names
+     */
+    200: Array<WorkVolume>;
+};
+
+export type ListWorkVolumesResponse = ListWorkVolumesResponses[keyof ListWorkVolumesResponses];
+
+export type PurgeWorkVolumeAsOperatorData = {
+    body?: never;
+    path: {
+        ownerApp: string;
+        workKey: string;
+    };
+    query?: never;
+    url: '/system/api/work-volumes/{ownerApp}/{workKey}';
+};
+
+export type PurgeWorkVolumeAsOperatorErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * That owner has no such work volume
+     */
+    404: unknown;
+    /**
+     * WORK_VOLUME_IN_USE: a lease of that work is GRANTED, RUNNING, EXITED, FAILED or ENDING; a QUEUED one does not hold it
+     */
+    409: unknown;
+};
+
+export type PurgeWorkVolumeAsOperatorResponses = {
+    /**
+     * Marked; the runner removes it with the next estate. A volume on an offline target stays marked until its runner reports
+     */
+    202: WorkVolume;
+};
+
+export type PurgeWorkVolumeAsOperatorResponse = PurgeWorkVolumeAsOperatorResponses[keyof PurgeWorkVolumeAsOperatorResponses];
+
 export type PurgeWorkVolumeData = {
     body?: never;
     path: {
@@ -2839,7 +3021,7 @@ export type PurgeWorkVolumeErrors = {
      */
     404: unknown;
     /**
-     * WORK_VOLUME_IN_USE: a live lease uses it
+     * WORK_VOLUME_IN_USE: a lease of that work is GRANTED, RUNNING, EXITED, FAILED or ENDING; a QUEUED one does not hold it
      */
     409: unknown;
 };
@@ -2852,3 +3034,44 @@ export type PurgeWorkVolumeResponses = {
 };
 
 export type PurgeWorkVolumeResponse = PurgeWorkVolumeResponses[keyof PurgeWorkVolumeResponses];
+
+export type HoldWorkVolumeData = {
+    body?: never;
+    path: {
+        workKey: string;
+    };
+    query?: never;
+    url: '/system/api/work-volumes/{workKey}';
+};
+
+export type HoldWorkVolumeErrors = {
+    /**
+     * A malformed work key, or NOT_A_RELEASE_WORK_KEY: it does not start with rel- (qits-3408)
+     */
+    400: unknown;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * NOT_A_TENANT, or SLOT_TYPE_NOT_YOURS: not a RELEASE tenant
+     */
+    403: unknown;
+    /**
+     * WORK_VOLUME_PURGING: the volume is being purged; NO_RELEASE_TARGET: no available target offers release memory
+     */
+    409: unknown;
+};
+
+export type HoldWorkVolumeResponses = {
+    /**
+     * Already held
+     */
+    200: WorkVolume;
+    /**
+     * Held; the target's runner makes it with its next estate
+     */
+    201: WorkVolume;
+};
+
+export type HoldWorkVolumeResponse = HoldWorkVolumeResponses[keyof HoldWorkVolumeResponses];

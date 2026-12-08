@@ -80,11 +80,28 @@ export const isCeilingRefusal = (refusal: TargetRefusal, ceilingSent: boolean): 
   isSlotsSettingRefusal(refusal) || (ceilingSent && refusal.code === 'RESERVATIONS_EXCEED_TOTAL');
 
 /**
+ * qits-system's refusal of release memory above the target's memory less its node memory reserve
+ * (qits-3532, on qits-3371's 400). Its message names the limit (`Target lab holds at most 7000 MB
+ * of release memory (its memory less its node memory reserve), not 8000`), so it is said verbatim
+ * under the Edit form's release memory.
+ */
+export const RELEASE_MEMORY_EXCEEDS_MEMORY = 'RELEASE_MEMORY_EXCEEDS_MEMORY';
+
+/**
+ * Whether `refusal` is about the release memory a Save sent (qits-3532): above the target's memory
+ * (`RELEASE_MEMORY_EXCEEDS_MEMORY`), or a value qits-system will not read (a 400 with no code,
+ * `A release memory is a whole number of MB, or null for none; not …`).
+ */
+export const isReleaseMemoryRefusal = (refusal: TargetRefusal): boolean =>
+  refusal.code === RELEASE_MEMORY_EXCEEDS_MEMORY ||
+  (refusal.status === 400 && !refusal.code && /release memory/i.test(refusal.message ?? ''));
+
+/**
  * A refusal, said for a person (qits-2351), `doing` naming the write ("declare the target"):
  *
  * - `SLOTS_EXCEED_MEMORY` (qits-2581): the service's message verbatim, since it names the limit;
- * - an unreadable node memory reserve (qits-2939) or a slots setting out of range (qits-2940):
- *   the service's message verbatim;
+ * - an unreadable node memory reserve (qits-2939), a slots setting out of range (qits-2940) or
+ *   release memory qits-system refuses (qits-3532): the service's message verbatim;
  * - a code qits-system names (`TARGET_NAME_TAKEN`, `RESERVATIONS_EXCEED_TOTAL`,
  *   `MAXIMUM_BELOW_RESERVATION`, `TARGET_BUSY`, `TARGET_UNAVAILABLE`, `SIGN_IN_RUNNING`,
  *   `SIGN_IN_NOT_AWAITING_CODE`, `SIGN_IN_NOT_FOUND`, `UNKNOWN_MIRROR`): its own sentence;
@@ -101,6 +118,9 @@ export function explainTargetRefusal(refusal: TargetRefusal, doing: string): str
   }
   if (isReserveRefusal(refusal) && refusal.message) return refusal.message;
   if (isSlotsSettingRefusal(refusal) && refusal.message) return refusal.message;
+  if (isReleaseMemoryRefusal(refusal)) {
+    return refusal.message ?? 'The target’s memory cannot hold this much release memory.';
+  }
   const known = refusal.code ? CODES[refusal.code] : undefined;
   if (known) return known;
   if (refusal.status === 403) return 'This needs an admin role.';
