@@ -34,6 +34,7 @@ import { client as workspacesClient } from './api/workspaces/client.gen';
 import { client as workspaceDaemonClient } from './api/workspace-daemon/client.gen';
 import { provideHeyApiClient } from './api/projects/client/client.gen';
 import { routes } from './app.routes';
+import { gateSessionInterceptor, provideGateSession } from '$core/auth/gate-session';
 import { DomainEvents } from '$core/events/domain-events';
 import { PlatformOrigins, type PlatformApp } from '$core/platform/platform-origins';
 import { provideAppUpdates } from '$core/updates/app-updates';
@@ -101,7 +102,13 @@ export const appConfig: ApplicationConfig = {
       platformDomain: environment.platformDomain,
       callbackRoute: false,
     }),
-    provideHttpClient(withFetch(), withInterceptors([qitsBearerInterceptor])),
+    // A call the door's session gate refused renews the session silently and goes once more; the
+    // gate is asked on its own at start, on a shown tab and on navigation (qits-3506).
+    provideHttpClient(
+      withFetch(),
+      withInterceptors([qitsBearerInterceptor, gateSessionInterceptor]),
+    ),
+    provideGateSession(),
     // Each generated client sends its calls through this app's HttpClient.
     provideHeyApiClient(projectsClient),
     provideHeyApiClient(githostClient),
