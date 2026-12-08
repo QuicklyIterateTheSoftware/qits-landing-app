@@ -85,6 +85,9 @@ describe('NetworkAccessPage', () => {
   const button = (label: string, within: ParentNode = element()) =>
     Array.from(within.querySelectorAll('button')).find((b) => b.textContent?.trim() === label);
   const rows = () => Array.from(element().querySelectorAll('tbody tr'));
+  /** The rows of one list (qits-3503): PLATFORM, CLI or MANUAL. */
+  const rowsOf = (management: string) =>
+    Array.from(element().querySelectorAll(`[data-peer-list="${management}"] tbody tr`));
 
   async function render(edge: 'recorded' | 404 = 'recorded') {
     fixture = TestBed.createComponent(NetworkAccessPage);
@@ -99,23 +102,69 @@ describe('NetworkAccessPage', () => {
     await redraw();
   }
 
-  it('lists the peers with their kind, tunnel IP, owner, status and created', async () => {
+  it('lists the peers in three lists, with tunnel IP, owner, status, config and created', async () => {
     await render();
-    const [device, node] = rows();
     expect(rows()).toHaveLength(2);
+    const [node] = rowsOf('PLATFORM');
+    const [device] = rowsOf('MANUAL');
+    expect(rowsOf('PLATFORM')).toHaveLength(1);
+    expect(rowsOf('CLI')).toHaveLength(0);
+    expect(rowsOf('MANUAL')).toHaveLength(1);
+    expect(element().querySelector('[data-peer-list="CLI"]')?.textContent).toContain(
+      'No peers match this filter.',
+    );
     expect(device.textContent).toContain('laptop');
-    expect(device.textContent).toContain('Device');
     expect(device.textContent).toContain('100.96.0.10');
     expect(device.textContent).toContain('operator');
     expect(device.querySelector('ui-chip')?.textContent?.trim()).toBe('active');
+    expect(device.querySelector('[data-config-state]')?.textContent).toContain('current');
     expect(device.textContent).toContain('2026-01-01 00:00 UTC');
-    expect(node.textContent).toContain('Node');
     expect(node.textContent).toContain('node-a');
-    // A device row downloads its config; a node row does not.
+    // A row managed by hand downloads its config; a node row does not.
     expect(button('Download WireGuard config', device)).toBeTruthy();
     expect(button('Download WireGuard config', node)).toBeUndefined();
     expect(button('Revoke', device)).toBeTruthy();
     expect(button('Revoke', node)).toBeTruthy();
+  });
+
+  it('asks for a download again only on a row managed by hand (qits-3503)', async () => {
+    fixture = TestBed.createComponent(NetworkAccessPage);
+    fixture.detectChanges();
+    await settle();
+    const [recorded] = networkAccessGoldenMaster<Record<string, unknown>[]>(DEVICE, 'getPeers');
+    const stale = { ...recorded, configCurrent: false };
+    http.expectOne(PEERS).flush([
+      { ...stale, id: '00000000-0000-4000-8000-00000000000a', name: 'phone', management: 'MANUAL' },
+      { ...stale, id: '00000000-0000-4000-8000-00000000000b', name: 'desk', management: 'CLI' },
+      {
+        ...stale,
+        id: '00000000-0000-4000-8000-00000000000c',
+        name: 'node-b',
+        kind: 'NODE',
+        management: 'PLATFORM',
+      },
+    ]);
+    http.expectOne(NODES).flush([]);
+    http.expectOne(PRIVATE_EDGE).flush(networkAccessGoldenMaster(EDGE, 'getPrivateEdge'));
+    await redraw();
+
+    const hint = (row: Element) => row.querySelector('[data-config-hint]')?.textContent?.trim();
+    const [manual] = rowsOf('MANUAL');
+    const [cli] = rowsOf('CLI');
+    const [node] = rowsOf('PLATFORM');
+    expect(manual.querySelector('[data-config-state] ui-chip')?.textContent?.trim()).toBe(
+      'not current',
+    );
+    expect(hint(manual)).toBe('Download the config again.');
+    expect(hint(cli)).toBe('The CLI on that machine brings it up to date.');
+    expect(hint(node)).toBe('Its runner brings it up to date.');
+    expect(
+      element().textContent?.match(/download it again|Download the config again/gi),
+    ).toHaveLength(2);
+    // Only the row managed by hand offers its config: the CLI and the runners fetch their own.
+    expect(button('Download WireGuard config', manual)).toBeTruthy();
+    expect(button('Download WireGuard config', cli)).toBeUndefined();
+    expect(button('Download WireGuard config', node)).toBeUndefined();
   });
 
   it('shows the private edge, or says none announced itself', async () => {
@@ -155,36 +204,33 @@ describe('NetworkAccessPage', () => {
     expect(element().textContent).toContain('automatic proxy configuration URL');
   });
 
-  it('narrows the list by filter, and reads Mine with owner=me', async () => {
+  it('narrows the lists by filter, and reads Mine with owner=me', async () => {
     await render();
-    button('Nodes')?.click();
-    await redraw();
-    expect(rows()).toHaveLength(1);
-    expect(rows()[0].textContent).toContain('Node');
     button('Revoked')?.click();
     await redraw();
     expect(rows()).toHaveLength(0);
-    expect(element().textContent).toContain('No peers match this filter.');
-    button('Devices')?.click();
+    expect(element().querySelectorAll('[data-no-peers]')).toHaveLength(3);
+    button('All')?.click();
     await redraw();
-    expect(rows()).toHaveLength(1);
+    expect(rows()).toHaveLength(2);
 
     button('Mine')?.click();
     await redraw();
     http.expectOne(`${PEERS}?owner=me`).flush(networkAccessGoldenMaster(DEVICE, 'getPeers'));
     await redraw();
     expect(rows()).toHaveLength(1);
+    expect(rowsOf('MANUAL')).toHaveLength(1);
     expect(button('Mine')?.getAttribute('aria-pressed')).toBe('true');
   });
 
   it('revokes an ACTIVE peer after a confirmation, then reads the lists again', async () => {
     await render();
-    const [device] = rows();
+    const [device] = rowsOf('MANUAL');
     button('Revoke', device)?.click();
     await redraw();
-    expect(button('Confirm revoke?', rows()[0])).toBeTruthy();
+    expect(button('Confirm revoke?', rowsOf('MANUAL')[0])).toBeTruthy();
     http.expectNone(`${PEERS}/00000000-0000-4000-8000-000000000001/revoke`);
-    button('Confirm revoke?', rows()[0])?.click();
+    button('Confirm revoke?', rowsOf('MANUAL')[0])?.click();
     await redraw();
     http
       .expectOne(`${PEERS}/00000000-0000-4000-8000-000000000001/revoke`)
@@ -195,15 +241,15 @@ describe('NetworkAccessPage', () => {
     http.expectOne(NODES).flush(networkAccessGoldenMaster(NODE, 'getNodes'));
     await redraw();
     expect(rows()).toHaveLength(1);
-    expect(rows()[0].querySelector('ui-chip')?.textContent?.trim()).toBe('revoked');
-    expect(button('Revoke', rows()[0])).toBeUndefined();
+    expect(rowsOf('MANUAL')[0].querySelector('ui-chip')?.textContent?.trim()).toBe('revoked');
+    expect(button('Revoke', rowsOf('MANUAL')[0])).toBeUndefined();
   });
 
   it('says the credential may not revoke peers on a 403', async () => {
     await render();
-    button('Revoke', rows()[0])?.click();
+    button('Revoke', rowsOf('MANUAL')[0])?.click();
     await redraw();
-    button('Confirm revoke?', rows()[0])?.click();
+    button('Confirm revoke?', rowsOf('MANUAL')[0])?.click();
     await redraw();
     http
       .expectOne(`${PEERS}/00000000-0000-4000-8000-000000000001/revoke`)
@@ -223,7 +269,7 @@ describe('NetworkAccessPage', () => {
       clicks.push(this);
     });
     try {
-      button('Download WireGuard config', rows()[0])?.click();
+      button('Download WireGuard config', rowsOf('MANUAL')[0])?.click();
       await redraw();
       http
         .expectOne(`${PEERS}/00000000-0000-4000-8000-000000000001/config`)

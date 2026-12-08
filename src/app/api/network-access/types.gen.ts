@@ -14,6 +14,7 @@ export type CompanionDto = {
 export type CreatePeerRequest = {
     name?: string;
     publicKey?: string;
+    management?: string;
 };
 
 export type EdgeDto = {
@@ -24,6 +25,20 @@ export type EdgeDto = {
     tunnelCidr?: string;
     mtu?: number;
     domain?: string;
+    routedCidrs?: Array<string>;
+};
+
+export type EdgePeerDto = {
+    peerId?: Uuid;
+    kind?: string;
+    name?: string;
+    publicKey?: string;
+    tunnelIp?: string;
+};
+
+export type EdgePeersDto = {
+    revision?: string;
+    peers?: Array<EdgePeerDto>;
 };
 
 export type Instant = string;
@@ -45,6 +60,7 @@ export type NodeDto = {
 export type PeerDto = {
     id?: Uuid;
     kind?: string;
+    management?: string;
     name?: string;
     publicKey?: string;
     tunnelIp?: string;
@@ -56,6 +72,7 @@ export type PeerDto = {
     revokedAt?: Instant;
     revokedBy?: string;
     revokeReason?: string;
+    configCurrent?: boolean;
 };
 
 export type PrivateEdgeDto = {
@@ -69,6 +86,20 @@ export type PrivateEdgeDto = {
     mtu?: number;
     domain?: string;
     announcedAt?: Instant;
+    routedCidrs?: Array<string>;
+};
+
+export type PrivateEdgeReport = {
+    publicKey?: string;
+    publicAddress?: string;
+    listenPort?: number;
+    tunnelAddress?: string;
+    tunnelCidr?: string;
+    dnsAddress?: string;
+    mtu?: number;
+    domain?: string;
+    routedCidrs?: Array<string>;
+    reportedAt?: Instant;
 };
 
 export type TunnelDto = {
@@ -238,11 +269,53 @@ export type JoinNodeResponses = {
 
 export type JoinNodeResponse = JoinNodeResponses[keyof JoinNodeResponses];
 
+export type GetNodeTunnelAnswerData = {
+    body?: never;
+    path: {
+        targetId: Uuid;
+    };
+    query?: never;
+    url: '/network-access/api/nodes/{targetId}/tunnel';
+};
+
+export type GetNodeTunnelAnswerErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * A registration token or a runner's bearer that is not this target's
+     */
+    403: unknown;
+    /**
+     * No such node, or it has no active peer
+     */
+    404: unknown;
+    /**
+     * No private edge has announced itself
+     */
+    409: unknown;
+    /**
+     * qits-system could not be asked
+     */
+    503: unknown;
+};
+
+export type GetNodeTunnelAnswerResponses = {
+    /**
+     * The tunnel parameters
+     */
+    200: TunnelDto;
+};
+
+export type GetNodeTunnelAnswerResponse = GetNodeTunnelAnswerResponses[keyof GetNodeTunnelAnswerResponses];
+
 export type GetPeersData = {
     body?: never;
     path?: never;
     query?: {
         kind?: string;
+        management?: string;
         owner?: string;
         status?: string;
     };
@@ -251,7 +324,7 @@ export type GetPeersData = {
 
 export type GetPeersErrors = {
     /**
-     * An unknown kind or status
+     * An unknown kind, management or status
      */
     400: unknown;
     /**
@@ -282,7 +355,7 @@ export type CreatePeerData = {
 
 export type CreatePeerErrors = {
     /**
-     * A bad name or public key
+     * A bad name, public key or management
      */
     400: unknown;
     /**
@@ -375,6 +448,43 @@ export type GetPeerAppConfigResponses = {
 };
 
 export type GetPeerAppConfigResponse = GetPeerAppConfigResponses[keyof GetPeerAppConfigResponses];
+
+export type ClaimPeerData = {
+    body?: never;
+    path: {
+        peerId: Uuid;
+    };
+    query?: never;
+    url: '/network-access/api/peers/{peerId}/claim';
+};
+
+export type ClaimPeerErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Another person's device
+     */
+    403: unknown;
+    /**
+     * No such peer
+     */
+    404: unknown;
+    /**
+     * A node, or a revoked peer
+     */
+    409: unknown;
+};
+
+export type ClaimPeerResponses = {
+    /**
+     * The peer, managed by CLI
+     */
+    200: PeerDto;
+};
+
+export type ClaimPeerResponse = ClaimPeerResponses[keyof ClaimPeerResponses];
 
 export type GetPeerConfigData = {
     body?: never;
@@ -513,3 +623,109 @@ export type GetPrivateEdgeResponses = {
 };
 
 export type GetPrivateEdgeResponse = GetPrivateEdgeResponses[keyof GetPrivateEdgeResponses];
+
+export type DeletePrivateEdgeData = {
+    body?: never;
+    path: {
+        application: string;
+    };
+    query?: never;
+    url: '/network-access/api/private-edges/{application}';
+};
+
+export type DeletePrivateEdgeErrors = {
+    /**
+     * The application is not a DNS label
+     */
+    400: unknown;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * No row for this application
+     */
+    404: unknown;
+};
+
+export type DeletePrivateEdgeResponses = {
+    /**
+     * Deleted
+     */
+    204: void;
+};
+
+export type DeletePrivateEdgeResponse = DeletePrivateEdgeResponses[keyof DeletePrivateEdgeResponses];
+
+export type ReportPrivateEdgeData = {
+    body: PrivateEdgeReport;
+    path: {
+        application: string;
+    };
+    query?: never;
+    url: '/network-access/api/private-edges/{application}';
+};
+
+export type ReportPrivateEdgeErrors = {
+    /**
+     * A field missing or wrong
+     */
+    400: unknown;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * The caller is not the application's own service client, or acts for another
+     */
+    403: unknown;
+};
+
+export type ReportPrivateEdgeResponses = {
+    /**
+     * Stored
+     */
+    204: void;
+};
+
+export type ReportPrivateEdgeResponse = ReportPrivateEdgeResponses[keyof ReportPrivateEdgeResponses];
+
+export type GetEdgePeersData = {
+    body?: never;
+    path: {
+        application: string;
+    };
+    query?: {
+        after?: string;
+        wait?: string;
+    };
+    url: '/network-access/api/private-edges/{application}/peers';
+};
+
+export type GetEdgePeersErrors = {
+    /**
+     * A bad application or wait
+     */
+    400: unknown;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+};
+
+export type GetEdgePeersResponses = {
+    /**
+     * The peers and their revision; the same revision after the wait is no change
+     */
+    200: EdgePeersDto;
+};
+
+export type GetEdgePeersResponse = GetEdgePeersResponses[keyof GetEdgePeersResponses];

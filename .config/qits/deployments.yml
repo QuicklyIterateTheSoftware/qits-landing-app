@@ -130,6 +130,7 @@ resources: idp:client
 # the same gate guards. Rollback is deleting that line.
 tls: wildcard
 certificate_reload: restart
+ingress: direct
 
 # NO `volumes:`. The page is static text compiled into the bundle; there is nothing to keep
 # between deployments.

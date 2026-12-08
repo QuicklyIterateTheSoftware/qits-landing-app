@@ -63,7 +63,9 @@ describe('NetworkAccessPage (screenshots)', () => {
   it('lists the peers, the private edge and the connect line', async () => {
     const opened = await render('announced');
     const view = page.elementLocator(opened.page);
-    await expect.element(view.getByRole('table', { name: 'Peers' })).toMatchTextContent('laptop');
+    await expect
+      .element(view.getByRole('table', { name: 'Managed by hand' }))
+      .toMatchTextContent('laptop');
     await expect.element(view).toMatchTextContent('46.224.171.33:47812');
     await expect.element(view).toMatchTextContent('qits network-access up');
     await expect

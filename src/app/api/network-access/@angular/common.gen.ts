@@ -4,7 +4,7 @@ import { type HttpRequest, httpResource } from '@angular/common/http';
 
 import { client } from '../client.gen';
 import type { Options } from '../sdk.gen';
-import type { CreatePeerData, GetCompanionData, GetCompanionResponse, GetNodeData, GetNodeResponse, GetNodesData, GetNodesResponse, GetNodeTunnelData, GetNodeTunnelResponse, GetPeerAppConfigData, GetPeerAppConfigResponse, GetPeerConfigData, GetPeerConfigResponse, GetPeerData, GetPeerResponse, GetPeersData, GetPeersResponse, GetPeerTunnelData, GetPeerTunnelResponse, GetPrivateEdgeData, GetPrivateEdgeResponse, JoinNodeData, JoinNodeResponse, RevokePeerData, RevokePeerResponse } from '../types.gen';
+import type { ClaimPeerData, ClaimPeerResponse, CreatePeerData, DeletePrivateEdgeData, DeletePrivateEdgeResponse, GetCompanionData, GetCompanionResponse, GetEdgePeersData, GetEdgePeersResponse, GetNodeData, GetNodeResponse, GetNodesData, GetNodesResponse, GetNodeTunnelAnswerData, GetNodeTunnelAnswerResponse, GetNodeTunnelData, GetNodeTunnelResponse, GetPeerAppConfigData, GetPeerAppConfigResponse, GetPeerConfigData, GetPeerConfigResponse, GetPeerData, GetPeerResponse, GetPeersData, GetPeersResponse, GetPeerTunnelData, GetPeerTunnelResponse, GetPrivateEdgeData, GetPrivateEdgeResponse, JoinNodeData, JoinNodeResponse, ReportPrivateEdgeData, ReportPrivateEdgeResponse, RevokePeerData, RevokePeerResponse } from '../types.gen';
 
 /**
  * How to run the companion: image, version, entrypoint, user
@@ -57,6 +57,16 @@ export const joinNodeRequest = <ThrowOnError extends boolean = false>(options: O
 });
 
 /**
+ * The node's tunnel parameters, as its join answered them, for its tunnel.json to follow
+ */
+export const getNodeTunnelAnswerRequest = <ThrowOnError extends boolean = false>(options: Options<GetNodeTunnelAnswerData, ThrowOnError>): HttpRequest<GetNodeTunnelAnswerResponse> => (options?.client ?? client).requestOptions<GetNodeTunnelAnswerResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/network-access/api/nodes/{targetId}/tunnel',
+    ...options
+});
+
+/**
  * The peers, newest first
  */
 export const getPeersRequest = <ThrowOnError extends boolean = false>(options?: Options<GetPeersData, ThrowOnError>): HttpRequest<GetPeersResponse> => (options?.client ?? client).requestOptions<GetPeersResponse, ThrowOnError>({
@@ -93,6 +103,16 @@ export const getPeerAppConfigRequest = <ThrowOnError extends boolean = false>(op
     responseStyle: 'data',
     method: 'GET',
     url: '/network-access/api/peers/{peerId}/app-config',
+    ...options
+});
+
+/**
+ * Mark the caller's device as a CLI connection; idempotent on one
+ */
+export const claimPeerRequest = <ThrowOnError extends boolean = false>(options: Options<ClaimPeerData, ThrowOnError>): HttpRequest<ClaimPeerResponse> => (options?.client ?? client).requestOptions<ClaimPeerResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'POST',
+    url: '/network-access/api/peers/{peerId}/claim',
     ...options
 });
 
@@ -137,6 +157,36 @@ export const getPrivateEdgeRequest = <ThrowOnError extends boolean = false>(opti
 });
 
 /**
+ * Delete an edge's row; configs then render against the remaining edge (the rollback of the gateway cutover deletes qits-gateway)
+ */
+export const deletePrivateEdgeRequest = <ThrowOnError extends boolean = false>(options: Options<DeletePrivateEdgeData, ThrowOnError>): HttpRequest<DeletePrivateEdgeResponse> => (options?.client ?? client).requestOptions<DeletePrivateEdgeResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'DELETE',
+    url: '/network-access/api/private-edges/{application}',
+    ...options
+});
+
+/**
+ * An edge reports its key, endpoint, tunnel and routed networks; a qits-gateway report wins over every other edge
+ */
+export const reportPrivateEdgeRequest = <ThrowOnError extends boolean = false>(options: Options<ReportPrivateEdgeData, ThrowOnError>): HttpRequest<ReportPrivateEdgeResponse> => (options?.client ?? client).requestOptions<ReportPrivateEdgeResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'PUT',
+    url: '/network-access/api/private-edges/{application}',
+    ...options
+});
+
+/**
+ * The ACTIVE peers an edge must hold, and their revision; with after=<revision>, waits up to wait (at most 30s) for the set to change
+ */
+export const getEdgePeersRequest = <ThrowOnError extends boolean = false>(options: Options<GetEdgePeersData, ThrowOnError>): HttpRequest<GetEdgePeersResponse> => (options?.client ?? client).requestOptions<GetEdgePeersResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/network-access/api/private-edges/{application}/peers',
+    ...options
+});
+
+/**
  * How to run the companion: image, version, entrypoint, user
  */
 export const getCompanionResource = <ThrowOnError extends boolean = false>(options?: () => Options<GetCompanionData, ThrowOnError> | undefined) => httpResource<GetCompanionResponse>(() => {
@@ -177,6 +227,14 @@ export const joinNodeResource = <ThrowOnError extends boolean = false>(options: 
 });
 
 /**
+ * The node's tunnel parameters, as its join answered them, for its tunnel.json to follow
+ */
+export const getNodeTunnelAnswerResource = <ThrowOnError extends boolean = false>(options: () => Options<GetNodeTunnelAnswerData, ThrowOnError> | undefined) => httpResource<GetNodeTunnelAnswerResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? getNodeTunnelAnswerRequest(opts) : undefined;
+});
+
+/**
  * The peers, newest first
  */
 export const getPeersResource = <ThrowOnError extends boolean = false>(options?: () => Options<GetPeersData, ThrowOnError> | undefined) => httpResource<GetPeersResponse>(() => {
@@ -209,6 +267,14 @@ export const getPeerAppConfigResource = <ThrowOnError extends boolean = false>(o
 });
 
 /**
+ * Mark the caller's device as a CLI connection; idempotent on one
+ */
+export const claimPeerResource = <ThrowOnError extends boolean = false>(options: () => Options<ClaimPeerData, ThrowOnError> | undefined) => httpResource<ClaimPeerResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? claimPeerRequest(opts) : undefined;
+});
+
+/**
  * The peer's wg-quick config, with a literal <PRIVATE_KEY> placeholder
  */
 export const getPeerConfigResource = <ThrowOnError extends boolean = false>(options: () => Options<GetPeerConfigData, ThrowOnError> | undefined) => httpResource<GetPeerConfigResponse>(() => {
@@ -238,4 +304,28 @@ export const getPeerTunnelResource = <ThrowOnError extends boolean = false>(opti
 export const getPrivateEdgeResource = <ThrowOnError extends boolean = false>(options?: () => Options<GetPrivateEdgeData, ThrowOnError> | undefined) => httpResource<GetPrivateEdgeResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? getPrivateEdgeRequest(opts) : undefined;
+});
+
+/**
+ * Delete an edge's row; configs then render against the remaining edge (the rollback of the gateway cutover deletes qits-gateway)
+ */
+export const deletePrivateEdgeResource = <ThrowOnError extends boolean = false>(options: () => Options<DeletePrivateEdgeData, ThrowOnError> | undefined) => httpResource<DeletePrivateEdgeResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? deletePrivateEdgeRequest(opts) : undefined;
+});
+
+/**
+ * An edge reports its key, endpoint, tunnel and routed networks; a qits-gateway report wins over every other edge
+ */
+export const reportPrivateEdgeResource = <ThrowOnError extends boolean = false>(options: () => Options<ReportPrivateEdgeData, ThrowOnError> | undefined) => httpResource<ReportPrivateEdgeResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? reportPrivateEdgeRequest(opts) : undefined;
+});
+
+/**
+ * The ACTIVE peers an edge must hold, and their revision; with after=<revision>, waits up to wait (at most 30s) for the set to change
+ */
+export const getEdgePeersResource = <ThrowOnError extends boolean = false>(options: () => Options<GetEdgePeersData, ThrowOnError> | undefined) => httpResource<GetEdgePeersResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? getEdgePeersRequest(opts) : undefined;
 });

@@ -21,13 +21,18 @@ import {
   AS_TEXT,
   asCreatedPeer,
   CONFIG_FORBIDDEN,
+  configState,
   DEVICE_NAME_RULE,
   filterPeers,
   isDeviceName,
+  managementOf,
   networkAccessRefusal,
   PEER_FILTERS,
+  PEER_LISTS,
+  peersOf,
   REVOKE_FORBIDDEN,
   type PeerFilter,
+  type PeerManagement,
 } from '$core/network-access/peers';
 import type { PeerEntry, PrivateEdgeEntry } from '$core/network-access/peers.consumes';
 import {
@@ -61,8 +66,6 @@ export const PAC_URL = 'http://127.0.0.1:47813/proxy.pac';
 const FILTER_LABELS: Readonly<Record<PeerFilter, string>> = {
   all: 'All',
   mine: 'Mine',
-  devices: 'Devices',
-  nodes: 'Nodes',
   revoked: 'Revoked',
 };
 
@@ -108,14 +111,17 @@ type PrivateEdgeRead =
  * operations in `peers.operations.ts`, in the browser only (the server render has no session to
  * send, so every params stays `undefined` there):
  *
- * - The peers (`peers`, `PEER_LIST`): name, kind, tunnel IP, owner (a DEVICE's user, a NODE's
- *   joined node, `nodes`, `NODE_LIST`), status and created, newest first. The filters All,
- *   Devices, Nodes and Revoked narrow the one list; Mine reads the visitor's own peers (`mine`,
- *   `PEER_LIST` with `owner=me`), from its first choosing on.
+ * - The peers (`peers`, `PEER_LIST`) in three lists, never merged (qits-3503): platform managed
+ *   (nodes), CLI connections and managed by hand (`PEER_LISTS`, by `management`). Each row: name,
+ *   tunnel IP, owner (a DEVICE's user, a NODE's joined node, `nodes`, `NODE_LIST`), status, config
+ *   state (current or not, and who brings it up to date: only a row managed by hand asks a person
+ *   to download it again) and created, newest first. The filters All and Revoked narrow every
+ *   list; Mine reads the visitor's own peers (`mine`, `PEER_LIST` with `owner=me`), from its first
+ *   choosing on.
  * - Revoke on an ACTIVE row asks first ("Confirm revoke?"), then `revoking` (`PEER_REVOKE`), which
  *   reads the lists again; a refusal shows under the table in the service's terms (a 403: the
  *   visitor's credential may not revoke peers).
- * - Download WireGuard config on an ACTIVE DEVICE row reads the peer's `wg-quick` text
+ * - Download WireGuard config on an ACTIVE row managed by hand reads the peer's `wg-quick` text
  *   (`PEER_CONFIG`'s `fetch`: a read on a press, not something the pane shows) and saves it as
  *   `qits.conf`, the `<PRIVATE_KEY>` placeholder kept: an existing device's key is not the pane's.
  * - Add device's heading carries a standing note (`data-keepalive-note`, qits-2398) that configs no
@@ -165,7 +171,8 @@ type PrivateEdgeRead =
     <div class="mx-auto max-w-[72rem] px-6 pt-8 pb-12">
       <app-page-layout title="Network access">
         <p class="mt-0 mb-4 text-sm text-fg-soft">
-          The devices and nodes on the platform’s private network, newest first.
+          The peers on the platform’s private network, newest first, in three lists by who keeps
+          each one’s config up to date.
         </p>
 
         <section
@@ -176,15 +183,16 @@ type PrivateEdgeRead =
             Connect this machine
           </h2>
           <p class="mt-0 mb-2 text-sm text-fg-soft">
-            Run this with the qits CLI. It registers this machine as a device of yours and runs the
-            network-access companion container, so it needs Docker.
+            Run this with the qits CLI. It registers this machine as a CLI connection of yours and
+            runs the network-access companion container, so it needs Docker. The CLI keeps its
+            config up to date.
           </p>
           <app-copy-text [text]="connectCommand" label="Copy" />
           <p class="mt-2 mb-0 text-xs text-fg-muted">
             For a phone, or a laptop without the CLI, use Add device below: it makes the device’s
-            keys in this browser and shows its WireGuard config once. A device row’s Download
-            WireGuard config gives its <code>wg-quick</code> file without the key; put your own
-            private key in place of <code>&lt;PRIVATE_KEY&gt;</code>.
+            keys in this browser and shows its WireGuard config once. Download WireGuard config, on
+            a row managed by hand, gives its <code>wg-quick</code> file without the key; put your
+            own private key in place of <code>&lt;PRIVATE_KEY&gt;</code>.
           </p>
 
           <h3 class="mt-3 mb-1 text-sm font-semibold text-fg">Browsers</h3>
@@ -339,91 +347,131 @@ type PrivateEdgeRead =
           (retry)="retry()"
         />
         <ui-spinner [state]="state()" class="min-h-32" [class.hidden]="state() === 'error'">
-          <div class="overflow-x-auto">
-            <table class="w-full border-collapse text-left text-sm" aria-label="Peers">
-              <thead>
-                <tr class="border-b border-line text-xs text-fg-muted">
-                  <th class="py-1.5 pr-3 font-semibold">Name</th>
-                  <th class="py-1.5 pr-3 font-semibold">Kind</th>
-                  <th class="py-1.5 pr-3 font-semibold">Tunnel IP</th>
-                  <th class="py-1.5 pr-3 font-semibold">Owner</th>
-                  <th class="py-1.5 pr-3 font-semibold">Status</th>
-                  <th class="py-1.5 pr-3 font-semibold">Created</th>
-                  <th class="py-1.5 font-semibold"><span class="sr-only">Actions</span></th>
-                </tr>
-              </thead>
-              <tbody>
-                @for (peer of shown(); track peer.id) {
-                  <tr
-                    class="border-b border-line-subtle align-top"
-                    [attr.data-peer]="peer.id"
-                    [qitsEntity]="peer"
-                    entityKey="id"
-                    [entitySource]="listRead()"
-                  >
-                    <td class="py-1.5 pr-3 font-medium text-fg" [fieldOf]="peer" qitsField="name">
-                      {{ peer.name }}
-                    </td>
-                    <td class="py-1.5 pr-3" [fieldOf]="peer" [qitsField]="{ derived: ['kind'] }">
-                      {{ kindLabel(peer) }}
-                    </td>
-                    <td class="py-1.5 pr-3 font-mono" [fieldOf]="peer" qitsField="tunnelIp">
-                      {{ peer.tunnelIp }}
-                    </td>
-                    <td
-                      class="py-1.5 pr-3"
-                      [fieldOf]="peer"
-                      [qitsField]="{ derived: ['kind', 'ownerUserId', 'id', 'name'] }"
+          @for (list of lists; track list.management) {
+            <section
+              class="mb-6"
+              [attr.aria-labelledby]="'peers-' + list.management"
+              [attr.data-peer-list]="list.management"
+            >
+              <h2
+                [id]="'peers-' + list.management"
+                class="m-0 mb-1 text-base font-semibold text-fg"
+              >
+                {{ list.heading }}
+              </h2>
+              <p class="mt-0 mb-2 text-xs text-fg-muted">{{ list.note }}</p>
+              @let peers = grouped()[list.management];
+              @if (peers) {
+                @if (peers.length > 0) {
+                  <div class="overflow-x-auto">
+                    <table
+                      class="w-full border-collapse text-left text-sm"
+                      [attr.aria-label]="list.heading"
                     >
-                      {{ owner(peer) }}
-                    </td>
-                    <td class="py-1.5 pr-3">
-                      <ui-chip
-                        [label]="statusLabel(peer)"
-                        [tone]="tone(peer)"
-                        [fieldOf]="peer"
-                        [qitsField]="{ derived: ['status'] }"
-                      />
-                    </td>
-                    <td
-                      class="py-1.5 pr-3 whitespace-nowrap text-fg-soft"
-                      [fieldOf]="peer"
-                      [qitsField]="{ derived: ['createdAt'] }"
-                    >
-                      {{ when(peer.createdAt) }}
-                    </td>
-                    <td class="py-1.5">
-                      <div class="flex flex-wrap justify-end gap-1">
-                        @if (downloadable(peer)) {
-                          <ui-action-button
-                            [action]="downloadAction(peer)"
-                            [fieldOf]="peer"
-                            [qitsField]="{ derived: ['id', 'name'] }"
-                          />
+                      <thead>
+                        <tr class="border-b border-line text-xs text-fg-muted">
+                          <th class="py-1.5 pr-3 font-semibold">Name</th>
+                          <th class="py-1.5 pr-3 font-semibold">Tunnel IP</th>
+                          <th class="py-1.5 pr-3 font-semibold">Owner</th>
+                          <th class="py-1.5 pr-3 font-semibold">Status</th>
+                          <th class="py-1.5 pr-3 font-semibold">Config</th>
+                          <th class="py-1.5 pr-3 font-semibold">Created</th>
+                          <th class="py-1.5 font-semibold"><span class="sr-only">Actions</span></th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        @for (peer of peers; track peer.id) {
+                          <tr
+                            class="border-b border-line-subtle align-top"
+                            [attr.data-peer]="peer.id"
+                            [qitsEntity]="peer"
+                            entityKey="id"
+                            [entitySource]="listRead()"
+                          >
+                            <td
+                              class="py-1.5 pr-3 font-medium text-fg"
+                              [fieldOf]="peer"
+                              qitsField="name"
+                            >
+                              {{ peer.name }}
+                            </td>
+                            <td class="py-1.5 pr-3 font-mono" [fieldOf]="peer" qitsField="tunnelIp">
+                              {{ peer.tunnelIp }}
+                            </td>
+                            <td
+                              class="py-1.5 pr-3"
+                              [fieldOf]="peer"
+                              [qitsField]="{ derived: ['kind', 'ownerUserId', 'id', 'name'] }"
+                            >
+                              {{ owner(peer) }}
+                            </td>
+                            <td class="py-1.5 pr-3">
+                              <ui-chip
+                                [label]="statusLabel(peer)"
+                                [tone]="tone(peer)"
+                                [fieldOf]="peer"
+                                [qitsField]="{ derived: ['status'] }"
+                              />
+                            </td>
+                            <td
+                              class="py-1.5 pr-3"
+                              data-config-state
+                              [fieldOf]="peer"
+                              [qitsField]="{ derived: ['configCurrent', 'management', 'status'] }"
+                            >
+                              @if (config(peer); as config) {
+                                <ui-chip
+                                  [label]="config.current ? 'current' : 'not current'"
+                                  [tone]="config.current ? 'ok' : 'waiting'"
+                                />
+                                @if (config.hint) {
+                                  <p class="mt-1 mb-0 text-xs text-fg-muted" data-config-hint>
+                                    {{ config.hint }}
+                                  </p>
+                                }
+                              }
+                            </td>
+                            <td
+                              class="py-1.5 pr-3 whitespace-nowrap text-fg-soft"
+                              [fieldOf]="peer"
+                              [qitsField]="{ derived: ['createdAt'] }"
+                            >
+                              {{ when(peer.createdAt) }}
+                            </td>
+                            <td class="py-1.5">
+                              <div class="flex flex-wrap justify-end gap-1">
+                                @if (downloadable(peer)) {
+                                  <ui-action-button
+                                    [action]="downloadAction(peer)"
+                                    [fieldOf]="peer"
+                                    [qitsField]="{ derived: ['id', 'name'] }"
+                                  />
+                                }
+                                @if (peer.status === 'ACTIVE') {
+                                  <ui-action-button
+                                    [action]="revokeAction(peer)"
+                                    [fieldOf]="peer"
+                                    [qitsField]="{ derived: ['id'] }"
+                                  />
+                                  @if (confirming() === peer.id) {
+                                    <ui-action-button [action]="cancel" />
+                                  }
+                                }
+                              </div>
+                            </td>
+                          </tr>
                         }
-                        @if (peer.status === 'ACTIVE') {
-                          <ui-action-button
-                            [action]="revokeAction(peer)"
-                            [fieldOf]="peer"
-                            [qitsField]="{ derived: ['id'] }"
-                          />
-                          @if (confirming() === peer.id) {
-                            <ui-action-button [action]="cancel" />
-                          }
-                        }
-                      </div>
-                    </td>
-                  </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                } @else {
+                  <p class="m-0 px-3 py-4 text-sm text-fg-muted" data-no-peers>
+                    No peers match this filter.
+                  </p>
                 }
-              </tbody>
-            </table>
-          </div>
-          <p
-            class="m-0 px-3 py-8 text-center text-sm text-fg-muted"
-            [class]="state() === 'loaded' && shown().length === 0 ? 'block' : 'hidden'"
-          >
-            No peers match this filter.
-          </p>
+              }
+            </section>
+          }
         </ui-spinner>
         @if (failure(); as failure) {
           <p class="mt-2 mb-0 text-sm text-danger" role="alert" data-refusal>
@@ -442,6 +490,7 @@ export class NetworkAccessPage {
   protected readonly connectCommand = CONNECT_COMMAND;
   protected readonly pacUrl = PAC_URL;
   protected readonly filters = PEER_FILTERS;
+  protected readonly lists = PEER_LISTS;
   protected readonly filter = signal<PeerFilter>('all');
   /** The row whose Revoke waits for its confirmation. */
   protected readonly confirming = signal<string | null>(null);
@@ -563,6 +612,21 @@ export class NetworkAccessPage {
     return filterPeers(this.peers.hasValue() ? (this.peers.value() ?? []) : [], filter);
   });
 
+  /** The shown peers, by list. */
+  protected readonly grouped = computed(
+    (): Readonly<Record<PeerManagement, readonly PeerEntry[]>> => {
+      const shown = this.shown();
+      return {
+        PLATFORM: peersOf(shown, 'PLATFORM'),
+        CLI: peersOf(shown, 'CLI'),
+        MANUAL: peersOf(shown, 'MANUAL'),
+      };
+    },
+  );
+
+  /** The peer's config state, for its row. */
+  protected readonly config = configState;
+
   /** Each node's name, by the id of its peer. */
   private readonly nodeNames = computed(
     () =>
@@ -591,10 +655,6 @@ export class NetworkAccessPage {
     if (filter === 'mine') this.mineAsked.set(true);
   }
 
-  protected kindLabel(peer: PeerEntry): string {
-    return peer.kind === 'DEVICE' ? 'Device' : peer.kind === 'NODE' ? 'Node' : (peer.kind ?? '');
-  }
-
   protected statusLabel(peer: PeerEntry): string {
     return (peer.status ?? '').toLowerCase();
   }
@@ -609,8 +669,9 @@ export class NetworkAccessPage {
     return peer.ownerUserId ?? '';
   }
 
+  /** Only a peer managed by hand downloads its config: the CLI and the runners fetch their own. */
   protected downloadable(peer: PeerEntry): boolean {
-    return peer.kind === 'DEVICE' && peer.status === 'ACTIVE';
+    return managementOf(peer) === 'MANUAL' && peer.status === 'ACTIVE';
   }
 
   protected downloadAction(peer: PeerEntry): Action {
