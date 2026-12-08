@@ -1158,10 +1158,15 @@ qits-2262) is its exit, marked current on the page. The page reads through `qits
 writes through `qitsMutation` (qits-2146), over `core/network-access/peers.operations.ts`:
 qits-network-access' peers (`getPeers`), nodes (`getNodes`, naming a NODE peer's target) and
 private edge (`getPrivateEdge`; its 404 is "No private edge has announced itself yet."). The
-filters All, Devices, Nodes and Revoked narrow the one list; Mine reads `getPeers?owner=me`, which
-no recording holds, so it has no pact interaction yet. Revoke on an ACTIVE row is confirmed, then
-`revokePeer` (a 403 reads "Your credential may not revoke peers."), then the lists are read again.
-An ACTIVE DEVICE row's Download WireGuard config reads `getPeerConfig` as text and saves it as
+peers show as three lists, never one (qits-3503, `PEER_LISTS` in `core/network-access/peers.ts`):
+platform managed (nodes), CLI connections and managed by hand, by each peer's `management` (an
+older service's answer without it: a NODE is the platform's, anything else a person's). Each row
+shows its config state (`configCurrent`) and who brings it up to date; only a row managed by hand
+asks a person to download the config again. The filters All and Revoked narrow every list; Mine
+reads `getPeers?owner=me`, which no recording holds, so it has no pact interaction yet. Revoke on an
+ACTIVE row is confirmed, then `revokePeer` (a 403 reads "Your credential may not revoke peers."),
+then the lists are read again. An ACTIVE row managed by hand has Download WireGuard config, which
+reads `getPeerConfig` as text and saves it as
 `qits.conf` through an `application/octet-stream` `data:` link, `<PRIVATE_KEY>` kept. "Connect
 this machine" shows the copyable `qits network-access up` and the companion's PAC URL, and points a
 phone or a laptop without the CLI at Add device (qits-2262), whose heading carries a note that

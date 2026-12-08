@@ -3,7 +3,10 @@ import {
   ADD_FORBIDDEN,
   addDeviceRefusal,
   asCreatedPeer,
+  configState,
   filterPeers,
+  managementOf,
+  peersOf,
   isDeviceName,
   networkAccessRefusal,
   REVOKE_FORBIDDEN,
@@ -21,11 +24,39 @@ describe('filterPeers', () => {
   const revoked = networkAccessGoldenMaster<PeerEntry>(DEVICE, 'revokePeer');
   const peers = [device, node, revoked];
 
-  it('narrows by kind and by status', () => {
+  it('narrows by status', () => {
     expect(filterPeers(peers, 'all')).toEqual(peers);
-    expect(filterPeers(peers, 'devices')).toEqual([device, revoked]);
-    expect(filterPeers(peers, 'nodes')).toEqual([node]);
     expect(filterPeers(peers, 'revoked')).toEqual([revoked]);
+  });
+
+  it('splits into the three lists by management (qits-3503)', () => {
+    expect(peersOf(peers, 'PLATFORM')).toEqual([node]);
+    expect(peersOf(peers, 'MANUAL')).toEqual([device, revoked]);
+    expect(peersOf([{ ...device, management: 'CLI' }], 'CLI')).toHaveLength(1);
+  });
+});
+
+describe('managementOf', () => {
+  it('reads management, else a NODE is the platform’s and any other peer a person’s', () => {
+    expect(managementOf({ kind: 'DEVICE', management: 'CLI' })).toBe('CLI');
+    expect(managementOf({ kind: 'NODE' })).toBe('PLATFORM');
+    expect(managementOf({ kind: 'DEVICE' })).toBe('MANUAL');
+  });
+});
+
+describe('configState', () => {
+  it('asks a person to download again only for a peer managed by hand', () => {
+    const stale = { status: 'ACTIVE', configCurrent: false };
+    expect(configState({ ...stale, management: 'MANUAL' })?.hint).toBe(
+      'Download the config again.',
+    );
+    expect(configState({ ...stale, management: 'CLI' })?.hint).not.toMatch(/download/i);
+    expect(configState({ ...stale, kind: 'NODE' })?.hint).not.toMatch(/download/i);
+    expect(configState({ status: 'ACTIVE', configCurrent: true })).toEqual({
+      current: true,
+      hint: '',
+    });
+    expect(configState({ status: 'REVOKED', configCurrent: false })).toBeUndefined();
   });
 });
 

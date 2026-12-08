@@ -494,9 +494,11 @@
         "body": {
           "content": [
             {
+              "configCurrent": true,
               "createdAt": "2026-01-01T00:00:00Z",
               "id": "00000000-0000-4000-8000-000000000001",
               "kind": "DEVICE",
+              "management": "MANUAL",
               "name": "laptop",
               "ownerUserId": "operator",
               "status": "ACTIVE",
@@ -523,6 +525,14 @@
                 }
               ]
             },
+            "$[*].configCurrent": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
             "$[*].createdAt": {
               "combine": "AND",
               "matchers": [
@@ -542,6 +552,14 @@
               ]
             },
             "$[*].kind": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].management": {
               "combine": "AND",
               "matchers": [
                 {

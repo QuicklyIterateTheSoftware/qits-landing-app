@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { CreatePeerData, CreatePeerErrors, CreatePeerResponses, GetCompanionData, GetCompanionErrors, GetCompanionResponses, GetNodeData, GetNodeErrors, GetNodeResponses, GetNodesData, GetNodesErrors, GetNodesResponses, GetNodeTunnelData, GetNodeTunnelErrors, GetNodeTunnelResponses, GetPeerAppConfigData, GetPeerAppConfigErrors, GetPeerAppConfigResponses, GetPeerConfigData, GetPeerConfigErrors, GetPeerConfigResponses, GetPeerData, GetPeerErrors, GetPeerResponses, GetPeersData, GetPeersErrors, GetPeersResponses, GetPeerTunnelData, GetPeerTunnelErrors, GetPeerTunnelResponses, GetPrivateEdgeData, GetPrivateEdgeErrors, GetPrivateEdgeResponses, JoinNodeData, JoinNodeErrors, JoinNodeResponses, RevokePeerData, RevokePeerErrors, RevokePeerResponses } from './types.gen';
+import type { ClaimPeerData, ClaimPeerErrors, ClaimPeerResponses, CreatePeerData, CreatePeerErrors, CreatePeerResponses, DeletePrivateEdgeData, DeletePrivateEdgeErrors, DeletePrivateEdgeResponses, GetCompanionData, GetCompanionErrors, GetCompanionResponses, GetEdgePeersData, GetEdgePeersErrors, GetEdgePeersResponses, GetNodeData, GetNodeErrors, GetNodeResponses, GetNodesData, GetNodesErrors, GetNodesResponses, GetNodeTunnelAnswerData, GetNodeTunnelAnswerErrors, GetNodeTunnelAnswerResponses, GetNodeTunnelData, GetNodeTunnelErrors, GetNodeTunnelResponses, GetPeerAppConfigData, GetPeerAppConfigErrors, GetPeerAppConfigResponses, GetPeerConfigData, GetPeerConfigErrors, GetPeerConfigResponses, GetPeerData, GetPeerErrors, GetPeerResponses, GetPeersData, GetPeersErrors, GetPeersResponses, GetPeerTunnelData, GetPeerTunnelErrors, GetPeerTunnelResponses, GetPrivateEdgeData, GetPrivateEdgeErrors, GetPrivateEdgeResponses, JoinNodeData, JoinNodeErrors, JoinNodeResponses, ReportPrivateEdgeData, ReportPrivateEdgeErrors, ReportPrivateEdgeResponses, RevokePeerData, RevokePeerErrors, RevokePeerResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -68,6 +68,15 @@ export const joinNode = <ThrowOnError extends boolean = false>(options: Options<
 });
 
 /**
+ * The node's tunnel parameters, as its join answered them, for its tunnel.json to follow
+ */
+export const getNodeTunnelAnswer = <ThrowOnError extends boolean = false>(options: Options<GetNodeTunnelAnswerData, ThrowOnError>): RequestResult<GetNodeTunnelAnswerResponses, GetNodeTunnelAnswerErrors, ThrowOnError> => (options.client ?? client).get<GetNodeTunnelAnswerResponses, GetNodeTunnelAnswerErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/network-access/api/nodes/{targetId}/tunnel',
+    ...options
+});
+
+/**
  * The peers, newest first
  */
 export const getPeers = <ThrowOnError extends boolean = false>(options?: Options<GetPeersData, ThrowOnError>): RequestResult<GetPeersResponses, GetPeersErrors, ThrowOnError> => (options?.client ?? client).get<GetPeersResponses, GetPeersErrors, ThrowOnError>({
@@ -108,6 +117,15 @@ export const getPeerAppConfig = <ThrowOnError extends boolean = false>(options: 
 });
 
 /**
+ * Mark the caller's device as a CLI connection; idempotent on one
+ */
+export const claimPeer = <ThrowOnError extends boolean = false>(options: Options<ClaimPeerData, ThrowOnError>): RequestResult<ClaimPeerResponses, ClaimPeerErrors, ThrowOnError> => (options.client ?? client).post<ClaimPeerResponses, ClaimPeerErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/network-access/api/peers/{peerId}/claim',
+    ...options
+});
+
+/**
  * The peer's wg-quick config, with a literal <PRIVATE_KEY> placeholder
  */
 export const getPeerConfig = <ThrowOnError extends boolean = false>(options: Options<GetPeerConfigData, ThrowOnError>): RequestResult<GetPeerConfigResponses, GetPeerConfigErrors, ThrowOnError> => (options.client ?? client).get<GetPeerConfigResponses, GetPeerConfigErrors, ThrowOnError>({
@@ -140,5 +158,36 @@ export const getPeerTunnel = <ThrowOnError extends boolean = false>(options: Opt
 export const getPrivateEdge = <ThrowOnError extends boolean = false>(options?: Options<GetPrivateEdgeData, ThrowOnError>): RequestResult<GetPrivateEdgeResponses, GetPrivateEdgeErrors, ThrowOnError> => (options?.client ?? client).get<GetPrivateEdgeResponses, GetPrivateEdgeErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/network-access/api/private-edge',
+    ...options
+});
+
+/**
+ * Delete an edge's row; configs then render against the remaining edge (the rollback of the gateway cutover deletes qits-gateway)
+ */
+export const deletePrivateEdge = <ThrowOnError extends boolean = false>(options: Options<DeletePrivateEdgeData, ThrowOnError>): RequestResult<DeletePrivateEdgeResponses, DeletePrivateEdgeErrors, ThrowOnError> => (options.client ?? client).delete<DeletePrivateEdgeResponses, DeletePrivateEdgeErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/network-access/api/private-edges/{application}',
+    ...options
+});
+
+/**
+ * An edge reports its key, endpoint, tunnel and routed networks; a qits-gateway report wins over every other edge
+ */
+export const reportPrivateEdge = <ThrowOnError extends boolean = false>(options: Options<ReportPrivateEdgeData, ThrowOnError>): RequestResult<ReportPrivateEdgeResponses, ReportPrivateEdgeErrors, ThrowOnError> => (options.client ?? client).put<ReportPrivateEdgeResponses, ReportPrivateEdgeErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/network-access/api/private-edges/{application}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * The ACTIVE peers an edge must hold, and their revision; with after=<revision>, waits up to wait (at most 30s) for the set to change
+ */
+export const getEdgePeers = <ThrowOnError extends boolean = false>(options: Options<GetEdgePeersData, ThrowOnError>): RequestResult<GetEdgePeersResponses, GetEdgePeersErrors, ThrowOnError> => (options.client ?? client).get<GetEdgePeersResponses, GetEdgePeersErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/network-access/api/private-edges/{application}/peers',
     ...options
 });

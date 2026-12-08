@@ -6,8 +6,11 @@ import type { CreatedPeer, PeerEntry } from './peers.consumes';
  * pane reads through `qitsResource` and writes through `qitsMutation`.
  */
 
-/** The pane's filters: `mine` asks the service (`owner=me`), the others narrow the whole list. */
-export const PEER_FILTERS = ['all', 'mine', 'devices', 'nodes', 'revoked'] as const;
+/**
+ * The pane's filters, over all three lists: `mine` asks the service (`owner=me`), `revoked`
+ * narrows what was read.
+ */
+export const PEER_FILTERS = ['all', 'mine', 'revoked'] as const;
 
 /** One of {@link PEER_FILTERS}. */
 export type PeerFilter = (typeof PEER_FILTERS)[number];
@@ -88,19 +91,82 @@ function refusedWithout(httpStatus: number | undefined): string {
     : 'The service is unreachable.';
 }
 
-/** The peers `filter` keeps of the whole list (`mine` is its own read, `owner=me`). */
+/** The peers `filter` keeps (`mine` is its own read, `owner=me`). */
 export function filterPeers(
   peers: readonly PeerEntry[],
   filter: Exclude<PeerFilter, 'mine'>,
 ): readonly PeerEntry[] {
-  switch (filter) {
-    case 'devices':
-      return peers.filter((peer) => peer.kind === 'DEVICE');
-    case 'nodes':
-      return peers.filter((peer) => peer.kind === 'NODE');
-    case 'revoked':
-      return peers.filter((peer) => peer.status === 'REVOKED');
+  return filter === 'revoked' ? peers.filter((peer) => peer.status === 'REVOKED') : peers;
+}
+
+/** Who keeps a peer's config current (qits-3503); each has its own list, never merged. */
+export type PeerManagement = 'PLATFORM' | 'CLI' | 'MANUAL';
+
+/** One of the pane's three lists: which peers it holds, its heading and what it says. */
+export interface PeerList {
+  readonly management: PeerManagement;
+  readonly heading: string;
+  readonly note: string;
+}
+
+/** The three lists, in the order the pane shows them. */
+export const PEER_LISTS: readonly PeerList[] = [
+  {
+    management: 'PLATFORM',
+    heading: 'Platform managed',
+    note: 'Runner nodes. Each node’s runner brings its config up to date by itself.',
+  },
+  {
+    management: 'CLI',
+    heading: 'CLI connections',
+    note:
+      'Machines connected with qits network-access up. The qits CLI on each machine brings its ' +
+      'config up to date at its next up or status.',
+  },
+  {
+    management: 'MANUAL',
+    heading: 'Managed by hand',
+    note:
+      'Configs a person downloaded, for example for a phone. When a config is not current, ' +
+      'download it again.',
+  },
+];
+
+/**
+ * Who keeps `peer`'s config current: its `management`, or for a service older than qits-3503, a
+ * NODE the platform and any other peer a person.
+ */
+export function managementOf(peer: PeerEntry): PeerManagement {
+  const management = peer.management;
+  if (management === 'PLATFORM' || management === 'CLI' || management === 'MANUAL') {
+    return management;
+  }
+  return peer.kind === 'NODE' ? 'PLATFORM' : 'MANUAL';
+}
+
+/** The peers of one list. */
+export function peersOf(
+  peers: readonly PeerEntry[],
+  management: PeerManagement,
+): readonly PeerEntry[] {
+  return peers.filter((peer) => managementOf(peer) === management);
+}
+
+/**
+ * A peer's config state, for its row. A revoked peer has none. `hint` says who acts when the
+ * config is not current; only a peer managed by hand asks a person to download it again.
+ */
+export function configState(
+  peer: PeerEntry,
+): { readonly current: boolean; readonly hint: string } | undefined {
+  if (peer.status !== 'ACTIVE') return undefined;
+  if (peer.configCurrent !== false) return { current: true, hint: '' };
+  switch (managementOf(peer)) {
+    case 'PLATFORM':
+      return { current: false, hint: 'Its runner brings it up to date.' };
+    case 'CLI':
+      return { current: false, hint: 'The CLI on that machine brings it up to date.' };
     default:
-      return peers;
+      return { current: false, hint: 'Download the config again.' };
   }
 }
