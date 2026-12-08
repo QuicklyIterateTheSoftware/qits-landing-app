@@ -240,6 +240,64 @@
           },
           "qits-trigger": {
             "app": "qits-landing-app",
+            "interaction": "show-project-shadow-release-chips",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "show-project-shadow-release-chips: listShadowPairs",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "no mirrored release request",
+          "params": {
+            "repoId": "00000000-0000-4000-8000-000000000002"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "path": "/release/api/shadow/requests"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "pairs": []
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-release-service",
+            "operationId": "listShadowPairs"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
             "interaction": "show-shadow-release-chips",
             "kind": "ui"
           }

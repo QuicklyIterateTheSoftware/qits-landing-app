@@ -9,6 +9,11 @@ import {
   provideAppRoute,
   type OpenedRoute,
 } from '../../../../../../../testing/browser/app-route';
+import {
+  answerShadowPairs,
+  failShadow,
+  GREEN_MIRROR,
+} from '../../../../../../../testing/browser/shadow-release';
 import { shootShellMenus } from '../../../../../../../testing/browser/shell-menus';
 
 const REPOSITORIES = 'a project with 3 repositories';
@@ -37,6 +42,7 @@ describe('RepositoryReleaseRequestsPage (screenshots)', () => {
   });
 
   afterEach(async () => {
+    failShadow(http);
     http.verify();
     vi.useRealTimers();
     await page.viewport(800, 600);
@@ -51,6 +57,8 @@ describe('RepositoryReleaseRequestsPage (screenshots)', () => {
     const repositories = await goldenMaster(REPOSITORIES, 'listProjectRepositories');
     http.expectOne(`/projects/api/projects/${opened.project.id}/repositories`).flush(repositories);
     await opened.settled();
+    // The rows' mirrors in the new release service (qits-3380), one read of the repository's.
+    await answerShadowPairs(http, GREEN_MIRROR);
     const repoId = repositories.entries.find(
       (entry: { repository?: { name?: string } }) => entry.repository?.name === 'contract-service',
     ).repository.id;

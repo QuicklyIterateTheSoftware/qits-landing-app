@@ -233,6 +233,19 @@ describe('qits-landing-app → qits-release-service pact', () => {
       expect(data?.pairs).toHaveLength(1);
     }));
 
+  it('show-project-shadow-release-chips: a run with no mirror yet', () =>
+    given(
+      NONE,
+      'listShadowPairs',
+      'show-project-shadow-release-chips',
+      SHADOW_PAIRS.consumes,
+      run,
+    ).executeTest(async (server) => {
+      const { data, error } = await at(server.url, () => SHADOW_PAIRS.fetch({}));
+      expect(error).toBeUndefined();
+      expect(data?.pairs).toEqual([]);
+    }));
+
   it('show-shadow-run: the Shadow run page reads the whole run’s pairs', () =>
     given(GREEN, 'listShadowPairs', 'show-shadow-run', SHADOW_PAIRS.consumes, run).executeTest(
       async (server) => {

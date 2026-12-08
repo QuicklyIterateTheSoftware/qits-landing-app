@@ -20,6 +20,10 @@ const REPOSITORY = {
   'qits-mirror': 'qits-mirror-service',
   'qits-toggles': 'qits-toggles-service',
   'qits-idp': 'qits-idp-service',
+  // qits-3380: the new release service's stand-in recordings (`src/testing/release-golden-masters.ts`),
+  // a repository's pairs; `qits-release-run` answers the whole run's pairs (no `repoId`).
+  'qits-release': 'qits-release-service',
+  'qits-release-run': 'qits-release-service',
 } as const;
 
 /** A provider whose golden masters the browser specs read. */

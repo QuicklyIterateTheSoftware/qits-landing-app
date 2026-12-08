@@ -264,7 +264,8 @@ const STATES: readonly State[] = [
   {
     name: 'no mirrored release request',
     params: { repoId: REPO_ID },
-    operations: [pairsOf([])],
+    // The repository's pairs, and the whole run's (no `repoId`).
+    operations: [pairsOf([]), { ...pairsOf([]), query: {} }],
   },
   {
     name: 'a release request the shadow run could not mirror',

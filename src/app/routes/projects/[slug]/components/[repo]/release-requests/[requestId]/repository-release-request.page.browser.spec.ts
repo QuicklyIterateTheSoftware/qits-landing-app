@@ -10,6 +10,10 @@ import {
   provideAppRoute,
   type OpenedRoute,
 } from '../../../../../../../../testing/browser/app-route';
+import {
+  answerShadowPairs,
+  failShadow,
+} from '../../../../../../../../testing/browser/shadow-release';
 import { shootShellMenus } from '../../../../../../../../testing/browser/shell-menus';
 
 /** An obsolete request, superseded mid-publish (qits-2039). */
@@ -43,6 +47,7 @@ describe('RepositoryReleaseRequestPage (screenshots)', () => {
   afterEach(async () => {
     vi.useRealTimers();
     failCi();
+    failShadow(http);
     http.verify();
     await page.viewport(800, 600);
   });
@@ -76,6 +81,7 @@ describe('RepositoryReleaseRequestPage (screenshots)', () => {
         call.flush(null, { status: 404, statusText: 'Not Found' });
       }
       failCi();
+      await answerShadowPairs(http);
     }
     await opened.settled();
     await page.viewport(1140, 1600);

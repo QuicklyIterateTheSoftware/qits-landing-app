@@ -10,6 +10,12 @@ import {
   provideAppRoute,
   type OpenedRoute,
 } from '../../../../../../../testing/browser/app-route';
+import {
+  answerMirror,
+  answerShadowPairs,
+  failShadow,
+  GREEN_MIRROR,
+} from '../../../../../../../testing/browser/shadow-release';
 import { shootShellMenus } from '../../../../../../../testing/browser/shell-menus';
 
 /**
@@ -85,6 +91,7 @@ describe('ReleaseRequestPage (screenshots)', () => {
     vi.useRealTimers();
     // A run's reports are read again after an error, so one such call is always open.
     failCi();
+    failShadow(http);
     http.verify();
     await page.viewport(800, 600);
   });
@@ -102,7 +109,13 @@ describe('ReleaseRequestPage (screenshots)', () => {
    * released, what it published. qits-ci's runs answer with its recording when `ciRuns` is set,
    * else with an error, as its reports always do.
    */
-  async function shown(state: string, tab?: string, width = 1140, ciRuns = false) {
+  async function shown(
+    state: string,
+    tab?: string,
+    width = 1140,
+    ciRuns = false,
+    mirrored = false,
+  ) {
     vi.useFakeTimers({ toFake: ['Date'], now: NOW });
     // The project's answer, from the state's own recording of the request (see above).
     const recorded = await goldenMaster(state, 'getReleaseRequest');
@@ -110,6 +123,12 @@ describe('ReleaseRequestPage (screenshots)', () => {
     const { opened, read } = await render(id, width, tab);
     read.flush(recorded);
     await opened.settled();
+    // The new release service's mirror (qits-3380): none, unless a test answers it itself.
+    await answerShadowPairs(http, mirrored ? GREEN_MIRROR : undefined);
+    if (mirrored) {
+      await opened.settled();
+      await answerMirror(http);
+    }
     const base = `/projects/api/repositories/${repoId}/release-requests/${id}`;
     // A request whose fold carries approval requirements has the page read what the viewer may
     // approve (epic qits-1038); the state records that read beside the request.
@@ -185,6 +204,7 @@ describe('ReleaseRequestPage (screenshots)', () => {
         call.flush(null, { status: 404, statusText: 'Not Found' });
       }
       failCi();
+      await answerShadowPairs(http);
     }
     await opened.settled();
     await page.viewport(1140, 1600);
@@ -478,6 +498,25 @@ describe('ReleaseRequestPage (screenshots)', () => {
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('pending', { kind: 'DATA' });
+  });
+
+  it('shows what the new release service does for the request in shadow (qits-3380)', async () => {
+    const { opened, view } = await shown(
+      'a release request awaiting approval',
+      undefined,
+      1140,
+      false,
+      true,
+    );
+    const panel = view.getByTestId('shadow-release');
+    await expect.element(panel).toMatchTextContent('New release service (shadow)');
+    await expect.element(panel).toMatchTextContent('csa-rr-1');
+    await expect.element(panel.getByTestId('shadow-verdict')).toHaveTextContent('green');
+    await expect.element(panel.getByTestId('shadow-volume')).toMatchTextContent('on lab');
+    await expect.element(panel).toMatchTextContent('The verdicts agree.');
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('pending-mirrored', { kind: 'DATA' });
   });
 
   it('offers Approve and Decline while a person must approve', async () => {

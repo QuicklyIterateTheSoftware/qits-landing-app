@@ -28,6 +28,10 @@ import {
   workspaceDaemonGoldenMasters,
   workspacesGoldenMasters,
 } from './src/testing/golden-masters';
+import {
+  releaseGoldenMasters,
+  releaseGoldenMastersOfRun,
+} from './src/testing/release-golden-masters';
 
 /** The pact this app holds with `repository`, the provider whose golden masters a reader reads. */
 const pactWith = (repository: string) => `pacts/qits-landing-app_${repository}.json`;
@@ -78,6 +82,13 @@ const READERS = {
   ),
   'qits-mirror': pactedGoldenMasters(mirrorGoldenMasters, pactWith('qits-mirror-service')),
   'qits-toggles': pactedGoldenMasters(togglesGoldenMasters, pactWith('qits-toggles-service')),
+  // qits-3380: qits-release publishes no golden masters yet; its stand-in, gated by the pact like
+  // the others.
+  'qits-release': pactedGoldenMasters(releaseGoldenMasters, pactWith('qits-release-service')),
+  'qits-release-run': pactedGoldenMasters(
+    releaseGoldenMastersOfRun,
+    pactWith('qits-release-service'),
+  ),
   // The one reader no pact of this app gates (qits-2044): the sign-in's code swap (`issueToken`)
   // is `@qits/angular`'s `QitsTokens` calling the idp through `QITS_SIGN_IN_FETCH`, not a store of
   // this app, and qits-idp records no authorization code issued to this app's client (`qits-spa`,
