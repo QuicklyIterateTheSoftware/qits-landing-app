@@ -451,6 +451,14 @@ export const routes: Routes = [
               ),
           },
           {
+            // qits-3380: the new release service beside the Java flow.
+            path: 'shadow',
+            loadComponent: () =>
+              import('./routes/projects/[slug]/releases/shadow/shadow-run.page').then(
+                (m) => m.ShadowRunPage,
+              ),
+          },
+          {
             path: 'agents',
             loadComponent: () =>
               import('./routes/projects/[slug]/releases/agents/project-agents.page').then(

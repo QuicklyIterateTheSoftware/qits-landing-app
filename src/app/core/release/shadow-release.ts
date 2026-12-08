@@ -444,3 +444,41 @@ export function pairLines(pairs: readonly ShadowPair[]): readonly PairLine[] {
     };
   });
 }
+
+/** The shadow run's pairs of one project in sum, as the Shadow run page heads its table. */
+export interface PairSums {
+  /** Java requests the run saw. */
+  readonly pairs: number;
+  /** Pairs where both flows reached a verdict. */
+  readonly bothVerdicts: number;
+  readonly sameVerdict: number;
+  readonly differentVerdict: number;
+  /** The median time to verdict of each side, over the pairs where that side has one. */
+  readonly javaMedian: string;
+  readonly releaseMedian: string;
+}
+
+/** The middle of `values` (the mean of the two middle ones for an even count); undefined for none. */
+function median(values: readonly number[]): number | undefined {
+  if (values.length === 0) return undefined;
+  const sorted = [...values].sort((a, b) => a - b);
+  const middle = Math.floor(sorted.length / 2);
+  return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
+}
+
+/** `pairs` in sum: how many, how many agree or differ, and each side's median time to verdict. */
+export function pairSums(pairs: readonly ShadowPair[]): PairSums {
+  const seconds = (side: 'java' | 'release') =>
+    pairs
+      .map((pair) => pair[side].secondsToVerdict as number | null | undefined)
+      .filter((value): value is number => typeof value === 'number');
+  const same = pairs.map((pair) => pair.same as boolean | null | undefined);
+  return {
+    pairs: pairs.length,
+    bothVerdicts: same.filter((value) => value !== null && value !== undefined).length,
+    sameVerdict: same.filter((value) => value === true).length,
+    differentVerdict: same.filter((value) => value === false).length,
+    javaMedian: formatSeconds(median(seconds('java'))),
+    releaseMedian: formatSeconds(median(seconds('release'))),
+  };
+}

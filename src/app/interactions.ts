@@ -537,6 +537,16 @@ export const INTERACTIONS = {
    * page at that check's anchor), or the work item an item names. Navigates only, and names no
    * pact (epic qits-2000).
    */
+  /**
+   * `shadow-run.page.ts` (qits-3380): a row of the Shadow run page opens the Java request's page.
+   * Navigates only, and names no pact.
+   */
+  'open-shadow-run-request': 'A row on the Shadow run page opens the Java release request',
+  /**
+   * `release-requests.page.ts` (qits-3380): the Release Requests page opens the Shadow run page.
+   * Navigates only, and names no pact.
+   */
+  'open-shadow-run': 'The Release Requests page opens the Shadow run page',
   'open-listed-release-request':
     'A row on the Release Requests page opens the request, its queue, its check or its work item',
   /**

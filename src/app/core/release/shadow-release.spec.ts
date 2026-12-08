@@ -7,6 +7,7 @@ import {
   TARGET_ID,
 } from '../../../testing/release-golden-masters';
 import {
+  pairSums,
   comparisonLine,
   foldSteps,
   formatSeconds,
@@ -257,5 +258,33 @@ describe('the shadow run’s events', () => {
     expect(aboutPairs(event('ReleaseRequestChanged', { repoId: REPO_ID }), REPO_ID)).toBe(true);
     expect(aboutPairs(event('ReleaseRequestChanged', { repoId: 'other' }), REPO_ID)).toBe(false);
     expect(aboutPairs(event('shadow.ReleaseRequestStepChanged', {}), REPO_ID)).toBe(true);
+  });
+});
+
+describe('pairSums (qits-3380)', () => {
+  const side = (verdict: string | null, seconds: number | null) => ({
+    verdict,
+    secondsToVerdict: seconds,
+  });
+  const pair = (same: boolean | null, java: number | null, release: number | null) =>
+    ({
+      same,
+      java: side(java === null ? null : 'GREEN', java),
+      release: side(release === null ? null : 'GREEN', release),
+    }) as unknown as ShadowPair;
+
+  it('counts agreement and takes each side’s median time to verdict', () => {
+    expect(pairSums([pair(true, 60, 30), pair(false, 120, 90), pair(null, 300, null)])).toEqual({
+      pairs: 3,
+      bothVerdicts: 2,
+      sameVerdict: 1,
+      differentVerdict: 1,
+      javaMedian: '2m 0s',
+      releaseMedian: '1m 0s',
+    });
+  });
+
+  it('has no median without verdicts', () => {
+    expect(pairSums([])).toMatchObject({ pairs: 0, javaMedian: '–', releaseMedian: '–' });
   });
 });

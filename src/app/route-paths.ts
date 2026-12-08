@@ -84,6 +84,7 @@ export type RoutePath =
   | 'projects/:slug/releases/ci/runs/:runId'
   | 'projects/:slug/releases/requests'
   | 'projects/:slug/releases/requests/:requestId'
+  | 'projects/:slug/releases/shadow'
   | 'projects/:slug/setup'
   | 'projects/:slug/setup/create-repository'
   | 'projects/:slug/setup/orphaned-repositories'

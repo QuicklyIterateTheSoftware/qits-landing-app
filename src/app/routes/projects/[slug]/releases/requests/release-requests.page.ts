@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
-import { qitsResource, sourceMark } from '@qits/angular';
+import { exit, outcomes, QitsExit, qitsResource, sourceMark } from '@qits/angular';
 import { pairsByJavaId } from '$core/release/shadow-release';
 import { aboutPairs, SHADOW_PAIR_EVENTS } from '$core/release/shadow-release-events';
 import { SHADOW_PAIRS } from '$core/release/shadow-release.operations';
@@ -40,7 +40,7 @@ import { ReleaseRequestRow } from '$patterns/release-requests/release-request-ro
 @Component({
   selector: 'app-release-requests-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [LoadFailure, PageLayoutComponent, ReleaseRequestRow, Spinner],
+  imports: [LoadFailure, PageLayoutComponent, QitsExit, ReleaseRequestRow, Spinner],
   host: { class: 'block' },
   template: `
     <div class="mx-auto max-w-[72rem] px-6 pt-8 pb-12">
@@ -48,6 +48,12 @@ import { ReleaseRequestRow } from '$patterns/release-requests/release-request-ro
         <p class="mt-0 mb-4 text-sm text-fg-soft">
           The open requests plus the last finalized ones, across all of this project’s repositories.
           A request stays open until its release is finalized.
+          <a
+            class="text-accent no-underline hover:underline"
+            [qitsExit]="opening.shadow"
+            [exitParams]="{ slug: slug() }"
+            >Compare with the new release service</a
+          >
         </p>
         <ui-load-failure
           message="This project’s release requests could not be read."
@@ -106,6 +112,11 @@ export class ReleaseRequestsPage {
   protected shadowOf(id: string | undefined) {
     return id ? this.pairs().get(id) : undefined;
   }
+
+  /** The Shadow run page (qits-3380). */
+  protected readonly opening = outcomes('open-shadow-run', {
+    shadow: exit('projects/:slug/releases/shadow'),
+  });
 
   /** Reads the list again after a failed read. */
   protected retry(): void {
