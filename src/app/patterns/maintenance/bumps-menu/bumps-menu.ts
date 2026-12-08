@@ -9,8 +9,6 @@ import {
   qitsResource,
 } from '@qits/angular';
 import { BUMP_EVENTS } from '$core/maintenance/bump-events';
-import type { UpstreamPoolEntry } from '$core/edge/edge.consumes';
-import { UPSTREAM_POOLS } from '$core/edge/edge.operations';
 import { PENDING_BUMPS, type BumpEntry } from '$core/maintenance/maintenance.consumes';
 import { PENDING_BUMPS_LIST } from '$core/maintenance/maintenance.operations';
 import { SelectedProject } from '$core/projects/selected-project';
@@ -64,15 +62,6 @@ export function bumpState(bump: BumpEntry): { label: string; tone: keyof typeof 
  * closing the menu. Bumps are the platform's, so a bump of another project's repository is linked
  * in the open one too: its page reads the bump by id alone. With no project open, the rows are not
  * links.
- *
- * Below the bumps, a compact list of the edge's upstream connection pools (qits-1065): its own
- * `qitsResource` over `UPSTREAM_POOLS` (the edge's `getUpstreamPools`, on the page's own origin;
- * qits-2220, pacted with qits-edge-service), read on the first opening and again on every later
- * one. One row per pool and origin, in the edge's order (fullest first); a `stream` pool's row says
- * so beside the name. A refused or failed read (a failed re-read too) and an empty array render
- * nothing for that section: it is not something gone wrong, just nothing to show, so it carries no
- * error state of its own. Its marks are the bumps' kind: the list its read, each row its pool (by
- * `origin`), each value its field.
  */
 @Component({
   selector: 'app-bumps-menu',
@@ -192,31 +181,6 @@ export function bumpState(bump: BumpEntry): { label: string; tone: keyof typeof 
             No pending version bumps
           </p>
         </ui-spinner>
-        @if (pools().length > 0) {
-          <ul
-            class="m-0 list-none border-t border-line-subtle p-0"
-            [qitsEntityList]="upstreamPools"
-          >
-            @for (pool of pools(); track pool.origin + '|' + pool.pool) {
-              <li
-                class="flex items-center justify-between gap-2 px-3 py-1.5 text-[0.8125rem] text-fg-soft"
-                [qitsEntity]="pool"
-                entityKey="origin"
-              >
-                <span class="truncate text-fg"
-                  ><span [fieldOf]="pool" qitsField="name">{{ pool.name }}</span>
-                  @if (pool.pool === 'stream') {
-                    <span [fieldOf]="pool" qitsField="pool"> · stream</span>
-                  }
-                </span>
-                <span class="shrink-0 text-fg-muted"
-                  ><span [fieldOf]="pool" qitsField="open">{{ pool.open }}</span
-                  >/<span [fieldOf]="pool" qitsField="max">{{ pool.max }}</span></span
-                >
-              </li>
-            }
-          </ul>
-        }
       </div>
     </ui-dropdown>
   `,
@@ -252,25 +216,9 @@ export class BumpsMenu {
 
   protected readonly state = computed((): LoadState => loadState(this.bumps));
 
-  /** The edge's upstream pools, from the first opening on; read again on every later opening. */
-  protected readonly upstreamPools = qitsResource(UPSTREAM_POOLS, () =>
-    this.asked() ? {} : undefined,
-  );
-
   /**
-   * The pools shown below the bumps; none until read, and none after a refused or failed read
-   * (a failed re-read keeps the resource's value, but the section shows nothing, as for a first
-   * failure): never an error of its own.
-   */
-  protected readonly pools = computed((): readonly UpstreamPoolEntry[] =>
-    this.upstreamPools.hasValue() && !this.upstreamPools.reloadError()
-      ? (this.upstreamPools.value() ?? [])
-      : [],
-  );
-
-  /**
-   * Each time the panel opens: the bumps (the first opening reads them, one after a failure reads
-   * them again), and the pools (the first opening reads them, every later one reads them again).
+   * Each time the panel opens: the first opening reads the bumps, one after a failure reads them
+   * again.
    */
   protected opened(): void {
     if (!this.asked()) {
@@ -278,7 +226,6 @@ export class BumpsMenu {
       return;
     }
     if (this.bumps.status() === 'error') this.bumps.reload();
-    this.upstreamPools.reload();
   }
 
   protected shown(bump: BumpEntry) {

@@ -13,7 +13,6 @@ import {
   artifactsGoldenMasters,
   ciGoldenMasters,
   deploymentsGoldenMasters,
-  edgeGoldenMasters,
   eventsGoldenMasters,
   githostGoldenMasters,
   idpGoldenMasters,
@@ -65,7 +64,6 @@ const READERS = {
     networkAccessGoldenMasters,
     pactWith('qits-network-access-service'),
   ),
-  'qits-edge': pactedGoldenMasters(edgeGoldenMasters, pactWith('qits-edge-service')),
   'qits-observability': pactedGoldenMasters(
     observabilityGoldenMasters,
     pactWith('qits-observability-service'),

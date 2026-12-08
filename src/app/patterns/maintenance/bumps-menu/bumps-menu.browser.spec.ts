@@ -6,7 +6,6 @@ import { provideRouter, Router } from '@angular/router';
 import { QITS_DOMAIN_EVENTS } from '@qits/angular';
 import { outcomeRecords } from '@qits/angular/testing/browser';
 import { page, userEvent } from 'vitest/browser';
-import { client as edgeClient } from '../../../api/edge/client.gen';
 import { client as maintenanceClient } from '../../../api/maintenance/client.gen';
 import { provideHeyApiClient } from '../../../api/maintenance/client/client.gen';
 import { client as projectsClient } from '../../../api/projects/client.gen';
@@ -14,13 +13,10 @@ import { DomainEvents, EVENT_SOURCE } from '$core/events/domain-events';
 import { PENDING_BUMPS } from '$core/maintenance/maintenance.consumes';
 import { BumpsMenu } from './bumps-menu';
 import { goldenMaster } from '../../../../testing/browser/golden-master';
-import { noPools, UPSTREAM_POOLS_PATH } from '../../../../testing/browser/upstream-pools';
 
 /**
  * Screenshots of the top bar's bumps menu, its bumps answered from qits-maintenance's golden
- * masters and the upstream pools below them (qits-1065) from the edge's (`an open upstream pool`,
- * qits-2220). A screenshot that is not about the pools refuses their read (`noPools`), which shows
- * nothing, as an empty answer would.
+ * masters.
  *
  * With a project open (qits-projects' "a project exists"), each row's repository links the bump's
  * page in that project (`open-menu-bump`, qits-2332), followed once to a stub of the page.
@@ -47,7 +43,6 @@ describe('BumpsMenu (screenshots)', () => {
           { path: 'projects/:slug/components/:repo/bumps/:bumpId', component: TestPage },
         ]),
         provideHeyApiClient(maintenanceClient),
-        provideHeyApiClient(edgeClient),
         provideHeyApiClient(projectsClient),
         // No live stream in a screenshot: the real DomainEvents, on a stream that never connects.
         {
@@ -74,20 +69,13 @@ describe('BumpsMenu (screenshots)', () => {
     return { fixture, frame: page.elementLocator(element.parentElement!) };
   }
 
-  /**
-   * Opens the panel. `withPools` answers the pools request that fires alongside the bumps one with
-   * the edge's recording; without it the read is refused, for every test not about the pools.
-   */
-  async function opened(withPools = false) {
+  /** Opens the panel. */
+  async function opened() {
     const rendered = await render();
     await page.getByRole('button', { name: 'Version bumps' }).click();
     rendered.fixture.detectChanges();
     await settle();
     const list = http.expectOne(LIST);
-    const pools = http.expectOne(UPSTREAM_POOLS_PATH);
-    if (withPools) {
-      pools.flush(await goldenMaster('an open upstream pool', 'getUpstreamPools', 'qits-edge'));
-    } else noPools(pools);
     return { ...rendered, list };
   }
 
@@ -102,8 +90,8 @@ describe('BumpsMenu (screenshots)', () => {
     await expect.element(frame).toMatchScreenshot('closed', { kind: 'DATA' });
   });
 
-  it('lists the pending version bumps, and the upstream pools below them', async () => {
-    const { fixture, frame, list } = await opened(true);
+  it('lists the pending version bumps', async () => {
+    const { fixture, frame, list } = await opened();
     list.flush(await goldenMaster('pending bumps', 'listPendingBumps', 'qits-maintenance'));
     await answered(fixture);
     await expect.element(frame).toMatchScreenshot('open', { kind: 'DATA' });

@@ -23,7 +23,6 @@ declare module 'vitest/browser' {
         | 'qits-system'
         | 'qits-artifacts'
         | 'qits-network-access'
-        | 'qits-edge'
         | 'qits-observability'
         | 'qits-deployments'
         | 'qits-orchestrator'

@@ -111,9 +111,6 @@ export const networkAccessGoldenMasters = goldenMasters(
   'qits-network-access',
 );
 
-/** qits-edge's golden masters (qits-2220: its upstream pools), from its npm package. */
-export const edgeGoldenMasters = goldenMasters('@qits/edge-golden-masters', 'qits-edge');
-
 /** qits-observability's golden masters (qits-2313: the telemetry buffer), from its npm package. */
 export const observabilityGoldenMasters = goldenMasters(
   '@qits/observability-golden-masters',
@@ -214,10 +211,6 @@ export const systemGoldenMaster = <T = any>(state: string, operationId: string):
 /** The body qits-network-access recorded for `operationId` in `state`, for a spec to `flush(...)`. */
 export const networkAccessGoldenMaster = <T = any>(state: string, operationId: string): T =>
   networkAccessGoldenMasters.body<T>(state, operationId);
-
-/** The body qits-edge recorded for `operationId` in `state`, for a spec to `flush(...)`. */
-export const edgeGoldenMaster = <T = any>(state: string, operationId: string): T =>
-  edgeGoldenMasters.body<T>(state, operationId);
 
 /** The body qits-deployments recorded for `operationId` in `state`, for a spec to `flush(...)`. */
 export const deploymentsGoldenMaster = <T = any>(state: string, operationId: string): T =>

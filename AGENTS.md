@@ -229,10 +229,9 @@ and drops the old project's arrivals; with no project open it reads the newest 2
 (`eventSubjects`). The bumps menu (the
 lighthouse, `patterns/maintenance/bumps-menu/`) reads qits-maintenance's pending bumps
 (`listPendingBumps`) through its own `qitsResource` on its first opening and again after
-`BUMP_EVENTS` (`ReleaseRequestStateChanged` among them), at most once a second. Below them it
-reads the edge's upstream pools (`getUpstreamPools`, `core/edge/edge.operations.ts`, on the page's
-own origin; pact on qits-edge-service in state `an open upstream pool`, qits-2220) on every
-opening; a refusal shows nothing.
+`BUMP_EVENTS` (`ReleaseRequestStateChanged` among them), at most once a second. It does not
+read the edge's upstream pools: only the edge answers `/upstream-pools`, and the page is to be
+reached without the edge (qits-3289).
 The lightning menu's top line (`patterns/system/runner-slots/`, its own `qitsResource` over
 `TARGET_LIST`, qits-2146) reads qits-system's targets on each opening until it loads, and again after `TARGET_EVENTS` (`TargetLeaseChanged`,
 `TargetLoginChanged`, `TargetConnectionChanged`: a runner connecting or dropping). A person whose
