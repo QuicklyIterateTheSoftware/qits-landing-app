@@ -1,17 +1,14 @@
 import { qitsOperation } from '@qits/angular';
 import {
-  getCommitFileDiff,
   getReleaseRequestChangeDiff,
   getReleaseRequestSubmoduleChangeDiff,
   getReleaseRequestSubmoduleChanges,
-  listCommitChanges,
   listReleaseRequestChanges,
   listReleaseRequestDependencyChanges,
 } from '../../api/projects';
 import {
   GET_FILE_DIFF,
   GET_SUBMODULE_CHANGES,
-  LIST_COMMIT_CHANGES,
   LIST_RELEASE_REQUEST_CHANGES,
   LIST_RELEASE_REQUEST_DEPENDENCY_CHANGES,
 } from './changes.consumes';
@@ -70,23 +67,5 @@ export const SUBMODULE_FILE_DIFF = qitsOperation({
   operationId: 'getReleaseRequestSubmoduleChangeDiff',
   method: 'GET',
   call: getReleaseRequestSubmoduleChangeDiff,
-  consumes: GET_FILE_DIFF,
-});
-
-/** The files one commit changes against its first parent. */
-export const COMMIT_CHANGES = qitsOperation({
-  provider: 'qits-projects-service',
-  operationId: 'listCommitChanges',
-  method: 'GET',
-  call: listCommitChanges,
-  consumes: LIST_COMMIT_CHANGES,
-});
-
-/** One file's patch in one commit. */
-export const COMMIT_FILE_DIFF = qitsOperation({
-  provider: 'qits-projects-service',
-  operationId: 'getCommitFileDiff',
-  method: 'GET',
-  call: getCommitFileDiff,
   consumes: GET_FILE_DIFF,
 });

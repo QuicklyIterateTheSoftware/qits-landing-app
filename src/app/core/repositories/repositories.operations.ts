@@ -10,61 +10,35 @@ import {
   BACKUP_SYNC_PROJECT,
   CREATE_PROJECT_REPOSITORY,
   CREATE_REPOSITORY_REFUSAL,
-  LIST_PROJECT_REPOSITORIES,
-  PROJECT_WRAPPER,
+  DOCS_READER_NAMES,
   RECONCILE_PROJECT_REPOSITORIES,
-  REPOSITORY_NAMES,
-  REPOSITORY_PAGE,
-  UNDECLARED_REPOSITORIES,
 } from './repositories.consumes';
 
 /**
- * qits-projects' repository reads and writes declared as operations (qits-2145), for the pages
- * that read through `qitsResource` (qits-2143, qits-2146);
+ * qits-projects' repository writes declared as operations (qits-2145);
  * `repositories.operations.pact.spec.ts` binds each with the same provider, operationId and
- * `consumes`.
+ * `consumes`. They stay on qits-projects until the githost becomes the writer of repositories
+ * (qits-3388); the reads moved to the githost (`repository-records.operations.ts`, qits-3387), but
+ * the docs reader's (`DOCS_READER_REPOSITORIES`).
  */
 
 /**
- * The project's repositories (`listProjectRepositories`), as far as the Agents page and a project
- * card read them (`PROJECT_WRAPPER`): which one is the wrapper, and its main branch (whose commits
- * read the list again), and each repository's id (the card counts them and sums their lines).
+ * The project's repositories (`listProjectRepositories`), as far as the docs reader reads them
+ * (`DOCS_READER_NAMES`): each one's name, and the wrapper and its main branch. The one read of a
+ * project's repositories left on qits-projects (qits-3387): see `DOCS_READER_NAMES`.
  */
-export const LIST_PROJECT_WRAPPER = qitsOperation({
+export const DOCS_READER_REPOSITORIES = qitsOperation({
   provider: 'qits-projects-service',
   operationId: 'listProjectRepositories',
   method: 'GET',
   call: listProjectRepositories,
-  consumes: PROJECT_WRAPPER,
-});
-
-/**
- * The project's repositories (`listProjectRepositories`) whole (`LIST_PROJECT_REPOSITORIES`): the
- * Repositories page's cards and tree, and the UI builder's scope (each repository's component).
- */
-export const PROJECT_REPOSITORIES = qitsOperation({
-  provider: 'qits-projects-service',
-  operationId: 'listProjectRepositories',
-  method: 'GET',
-  call: listProjectRepositories,
-  consumes: LIST_PROJECT_REPOSITORIES,
-});
-
-/**
- * The project's repositories (`listProjectRepositories`), as far as the Docs pages read them
- * (`REPOSITORY_NAMES`, qits-2336): each one's name, and the wrapper and its main branch.
- */
-export const PROJECT_REPOSITORY_NAMES = qitsOperation({
-  provider: 'qits-projects-service',
-  operationId: 'listProjectRepositories',
-  method: 'GET',
-  call: listProjectRepositories,
-  consumes: REPOSITORY_NAMES,
+  consumes: DOCS_READER_NAMES,
 });
 
 /**
  * Pushes every repository of the project to its backup remote (`backupSyncProject`): the
  * Repositories page's nudge after the backup sign-in ends, which reads how many were scheduled.
+ * A write: stays on qits-projects until qits-3388.
  */
 export const BACKUP_SYNC = qitsOperation({
   provider: 'qits-projects-service',
@@ -75,21 +49,10 @@ export const BACKUP_SYNC = qitsOperation({
 });
 
 /**
- * The project's repositories (`listProjectRepositories`), as far as a repository's page reads them
- * (`REPOSITORY_PAGE`, qits-2478): each one's name and archetype, and the wrapper and its main branch.
- */
-export const PROJECT_REPOSITORY_PAGE = qitsOperation({
-  provider: 'qits-projects-service',
-  operationId: 'listProjectRepositories',
-  method: 'GET',
-  call: listProjectRepositories,
-  consumes: REPOSITORY_PAGE,
-});
-
-/**
  * Adds a repository to the project (`createProjectRepository`, qits-3054): born blank on the git
  * host (`name`) or attached from a clone url (`url`), never both, with its archetype and an
- * optional component. A 400 carries the service's reason as `message`.
+ * optional component. A 400 carries the service's reason as `message`. A write: stays on
+ * qits-projects until qits-3388.
  */
 export const CREATE_REPOSITORY = qitsOperation({
   provider: 'qits-projects-service',
@@ -101,21 +64,9 @@ export const CREATE_REPOSITORY = qitsOperation({
 });
 
 /**
- * The project's repositories (`listProjectRepositories`), as Setup reads them for the ones its
- * wrapper does not name (`UNDECLARED_REPOSITORIES`, qits-3087).
- */
-export const SETUP_REPOSITORIES = qitsOperation({
-  provider: 'qits-projects-service',
-  operationId: 'listProjectRepositories',
-  method: 'GET',
-  call: listProjectRepositories,
-  consumes: UNDECLARED_REPOSITORIES,
-});
-
-/**
  * Deletes a repository (`deleteRepository`, qits-3087): its row, workspaces, mirror, wrapper entry
  * and its bare repository on the git host. Setup offers it only for a repository the wrapper does
- * not name. Nothing of the answer is read.
+ * not name. Nothing of the answer is read. A write: stays on qits-projects until qits-3388.
  */
 export const DELETE_REPOSITORY = qitsOperation({
   provider: 'qits-projects-service',
@@ -129,7 +80,7 @@ export const DELETE_REPOSITORY = qitsOperation({
  * Reconciles the project's repositories with its wrapper's `.gitmodules`
  * (`reconcileProjectRepositories`, qits-3054): adopts, creates and re-classifies, and reports each
  * entry. A per-entry failure is still a 200; it deletes nothing (a repository the wrapper does not
- * name comes back UNDECLARED).
+ * name comes back UNDECLARED). A write: stays on qits-projects until qits-3388.
  */
 export const RECONCILE_REPOSITORIES = qitsOperation({
   provider: 'qits-projects-service',

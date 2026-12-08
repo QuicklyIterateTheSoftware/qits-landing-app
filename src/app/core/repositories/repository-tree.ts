@@ -1,4 +1,4 @@
-import type { RepositoryEntry, WrapperView } from './repositories.consumes';
+import type { RepositoryEntry, WrapperView } from './repository-records.consumes';
 
 /** A repository at its place in the tree. */
 export interface RepositoryNode {

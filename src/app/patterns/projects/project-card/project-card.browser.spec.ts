@@ -17,9 +17,10 @@ import { goldenMaster } from '../../../../testing/browser/golden-master';
  * Screenshots of the project card in a real browser. qits-projects' and qits-githost's golden
  * masters are the backends' answers, read on the Node side through the `goldenMaster` command.
  *
- * The lines of code are qits-githost's recordings as they are: its listLoc states freeze their
- * repository ids to the ids of qits-projects' "a project with 3 repositories", so the card matches
- * them as it matches the live answers.
+ * The repositories are qits-githost's "a project with repository rows" (qits-3387). The lines of
+ * code are qits-githost's recordings as they are: its listLoc states freeze their repository ids to
+ * the ids of qits-projects' "a project with 3 repositories", so the card matches the ones the two
+ * rows share (`…0002`, `…0003`) as it matches the live answers.
  *
  * The card's name is a declared exit (`open-project-card` `project`, epic qits-2000), shown by
  * `collapsed` and followed once, to a stub of the project's page.
@@ -62,7 +63,7 @@ describe('ProjectCard (screenshots)', () => {
     await settle();
     TestBed.tick();
     const work = http.expectOne(`/projects/api/projects/${project.id}/work`);
-    const repositories = http.expectOne(`/projects/api/projects/${project.id}/repositories`);
+    const repositories = http.expectOne(`/githost/api/projects/${project.id}/repositories`);
     // The lines are not requested until the languages section opens.
     http.expectNone('/githost/api/loc');
     return { fixture, work, repositories };
@@ -97,7 +98,11 @@ describe('ProjectCard (screenshots)', () => {
     const { fixture, work, repositories } = await render();
     work.flush(await goldenMaster(workState, 'listProjectWork'));
     repositories.flush(
-      await goldenMaster('a project with 3 repositories', 'listProjectRepositories'),
+      await goldenMaster(
+        'a project with repository rows',
+        'listProjectRepositoryRecords',
+        'qits-githost',
+      ),
     );
     await answered(fixture);
     if (open) {
@@ -119,7 +124,7 @@ describe('ProjectCard (screenshots)', () => {
   it('shows the component count and the lines of counted repositories', async () => {
     const card = await shown('a repository with counted lines');
     await expect.element(card).toMatchTextContent('Work 3');
-    await expect.element(card).toMatchTextContent('Components 4');
+    await expect.element(card).toMatchTextContent('Components 2');
     await expect.element(card).toMatchTextContent('Java');
     await expect.element(card).toMatchScreenshot('loaded', { kind: 'DATA' });
   });

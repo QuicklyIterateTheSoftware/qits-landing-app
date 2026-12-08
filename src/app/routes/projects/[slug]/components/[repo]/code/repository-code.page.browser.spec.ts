@@ -12,7 +12,7 @@ import {
 } from '../../../../../../../testing/browser/app-route';
 import { shootShellMenus } from '../../../../../../../testing/browser/shell-menus';
 
-const REPOSITORIES = 'a project with 3 repositories';
+const REPOSITORIES = 'a project with repository rows';
 const BRANCHES = 'a repository with a side branch';
 const TAGS = 'a repository with the release tag';
 const FILES = 'a repository with files on main';
@@ -58,12 +58,16 @@ describe('RepositoryCodePage (screenshots)', () => {
   /** The page at `query`, its repositories, branches and tags answered. */
   async function open(query = '', repo = REPO) {
     await page.viewport(1140, 900);
-    const repositories = await goldenMaster(REPOSITORIES, 'listProjectRepositories');
+    const repositories = await goldenMaster(
+      REPOSITORIES,
+      'listProjectRepositoryRecords',
+      'qits-githost',
+    );
     const base = await githostBase(repositories);
     const opened = await openRoute(
       (project) => `/projects/${project.slug}/components/${repo}/code${query}`,
     );
-    http.expectOne(`/projects/api/projects/${opened.project.id}/repositories`).flush(repositories);
+    http.expectOne(`/githost/api/projects/${opened.project.id}/repositories`).flush(repositories);
     await opened.settled();
     return { opened, base };
   }
@@ -167,7 +171,7 @@ describe('RepositoryCodePage (screenshots)', () => {
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('loading', { kind: 'PENDING' });
     http
-      .expectOne(`/projects/api/projects/${opened.project.id}/repositories`)
+      .expectOne(`/githost/api/projects/${opened.project.id}/repositories`)
       .flush(null, { status: 404, statusText: 'Not Found' });
     await leftFor(opened);
   });

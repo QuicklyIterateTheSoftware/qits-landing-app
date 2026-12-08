@@ -55,16 +55,19 @@ describe('ProjectPickerPage', () => {
       name: 'Other',
       slug: 'other',
     };
-    const repositories = goldenMaster('a project with 3 repositories', 'listProjectRepositories');
+    const repositories = githostGoldenMaster(
+      'a project with repository rows',
+      'listProjectRepositoryRecords',
+    );
     http.expectOne('/projects/api/projects').flush({ entries: [{ project }, { project: other }] });
     // Render the cards, which ask the store for their repositories. The store's client builds each
     // request after a few awaits.
     await new Promise((resolve) => setTimeout(resolve));
     TestBed.tick();
     await new Promise((resolve) => setTimeout(resolve));
-    http.expectOne(`/projects/api/projects/${project.id}/repositories`).flush(repositories);
+    http.expectOne(`/githost/api/projects/${project.id}/repositories`).flush(repositories);
     http
-      .expectOne(`/projects/api/projects/${other.id}/repositories`)
+      .expectOne(`/githost/api/projects/${other.id}/repositories`)
       .flush({ ...repositories, entries: repositories.entries.slice(0, 1) });
     // Work: the first project's tree has three REFINED entities, the other has none.
     http
@@ -128,12 +131,16 @@ describe('ProjectPickerPage', () => {
     const http = TestBed.inject(HttpTestingController);
     await new Promise((resolve) => setTimeout(resolve));
     const project = goldenMaster('a project exists', 'listProjects').entries[0].project;
-    const repositories = goldenMaster('a project with 3 repositories', 'listProjectRepositories');
+    // qits-githost's rows of a project with three: the copies below go under their ids.
+    const repositories = githostGoldenMaster(
+      'a project with a wrapper repository',
+      'listProjectRepositoryRecords',
+    );
     http.expectOne('/projects/api/projects').flush({ entries: [{ project }] });
     await new Promise((resolve) => setTimeout(resolve));
     TestBed.tick();
     await new Promise((resolve) => setTimeout(resolve));
-    http.expectOne(`/projects/api/projects/${project.id}/repositories`).flush(repositories);
+    http.expectOne(`/githost/api/projects/${project.id}/repositories`).flush(repositories);
     http
       .expectOne(`/projects/api/projects/${project.id}/work`)
       .flush(goldenMaster('a project with refined work', 'listProjectWork'));

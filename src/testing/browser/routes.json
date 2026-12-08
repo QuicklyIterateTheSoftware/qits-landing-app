@@ -714,6 +714,12 @@
   "src/app/routes/projects/[slug]/components/[repo]/code/repository-code.page.browser.spec.ts": [
     {
       "provider": "qits-githost-goservice",
+      "state": "a project with repository rows",
+      "operationId": "listProjectRepositoryRecords",
+      "route": "projects/:slug/components/:repo/code"
+    },
+    {
+      "provider": "qits-githost-goservice",
       "state": "a repository with a side branch",
       "operationId": "getRepository",
       "route": "projects/:slug/components/:repo/code"
@@ -744,12 +750,6 @@
     },
     {
       "provider": "qits-projects-service",
-      "state": "a project with 3 repositories",
-      "operationId": "listProjectRepositories",
-      "route": "projects/:slug/components/:repo/code"
-    },
-    {
-      "provider": "qits-projects-service",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
       "route": "projects/:slug/components/:repo/code"
@@ -769,15 +769,27 @@
   ],
   "src/app/routes/projects/[slug]/components/[repo]/commits/[sha]/repository-commit.page.browser.spec.ts": [
     {
-      "provider": "qits-projects-service",
-      "state": "a project exists",
-      "operationId": "listProjects",
+      "provider": "qits-githost-goservice",
+      "state": "a project with repository rows",
+      "operationId": "listProjectRepositoryRecords",
+      "route": "projects/:slug/components/:repo/commits/:sha"
+    },
+    {
+      "provider": "qits-githost-goservice",
+      "state": "a repository with a branch off main",
+      "operationId": "getCommitFileDiff",
+      "route": "projects/:slug/components/:repo/commits/:sha"
+    },
+    {
+      "provider": "qits-githost-goservice",
+      "state": "a repository with a branch off main",
+      "operationId": "listCommitChanges",
       "route": "projects/:slug/components/:repo/commits/:sha"
     },
     {
       "provider": "qits-projects-service",
-      "state": "a project with 3 repositories",
-      "operationId": "listProjectRepositories",
+      "state": "a project exists",
+      "operationId": "listProjects",
       "route": "projects/:slug/components/:repo/commits/:sha"
     },
     {
@@ -793,18 +805,6 @@
       "route": "projects/:slug/components/:repo/commits/:sha"
     },
     {
-      "provider": "qits-projects-service",
-      "state": "a released release request",
-      "operationId": "getCommitFileDiff",
-      "route": "projects/:slug/components/:repo/commits/:sha"
-    },
-    {
-      "provider": "qits-projects-service",
-      "state": "a released release request",
-      "operationId": "listCommitChanges",
-      "route": "projects/:slug/components/:repo/commits/:sha"
-    },
-    {
       "provider": "qits-workspaces-service",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -812,6 +812,18 @@
     }
   ],
   "src/app/routes/projects/[slug]/components/[repo]/commits/repository-commits.page.browser.spec.ts": [
+    {
+      "provider": "qits-githost-goservice",
+      "state": "a project with repository rows",
+      "operationId": "listProjectRepositoryRecords",
+      "route": "projects/:slug/components/:repo/commits"
+    },
+    {
+      "provider": "qits-githost-goservice",
+      "state": "a repository with a branch off main",
+      "operationId": "listBranchCommits",
+      "route": "projects/:slug/components/:repo/commits"
+    },
     {
       "provider": "qits-githost-goservice",
       "state": "a repository with a side branch",
@@ -826,12 +838,6 @@
     },
     {
       "provider": "qits-projects-service",
-      "state": "a project with 3 repositories",
-      "operationId": "listProjectRepositories",
-      "route": "projects/:slug/components/:repo/commits"
-    },
-    {
-      "provider": "qits-projects-service",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
       "route": "projects/:slug/components/:repo/commits"
@@ -840,12 +846,6 @@
       "provider": "qits-projects-service",
       "state": "a project with no work",
       "operationId": "listProjectWork",
-      "route": "projects/:slug/components/:repo/commits"
-    },
-    {
-      "provider": "qits-projects-service",
-      "state": "a release request awaiting approval",
-      "operationId": "listBranchCommits",
       "route": "projects/:slug/components/:repo/commits"
     },
     {
@@ -981,6 +981,12 @@
   ],
   "src/app/routes/projects/[slug]/components/[repo]/dependents/repository-dependents.page.browser.spec.ts": [
     {
+      "provider": "qits-githost-goservice",
+      "state": "a project with repository rows",
+      "operationId": "listProjectRepositoryRecords",
+      "route": "projects/:slug/components/:repo/dependents"
+    },
+    {
       "provider": "qits-maintenance-service",
       "state": "a release some consumers adopted",
       "operationId": "getAdoptionByRelease",
@@ -1020,12 +1026,6 @@
       "provider": "qits-projects-service",
       "state": "a project exists",
       "operationId": "listProjects",
-      "route": "projects/:slug/components/:repo/dependents"
-    },
-    {
-      "provider": "qits-projects-service",
-      "state": "a project with 3 repositories",
-      "operationId": "listProjectRepositories",
       "route": "projects/:slug/components/:repo/dependents"
     },
     {
@@ -1263,6 +1263,12 @@
       "route": "projects/:slug/components/:repo/docs"
     },
     {
+      "provider": "qits-githost-goservice",
+      "state": "a project with a wrapper repository",
+      "operationId": "listProjectRepositoryRecords",
+      "route": "projects/:slug/components/:repo/docs"
+    },
+    {
       "provider": "qits-projects-service",
       "state": "a project exists",
       "operationId": "listProjects",
@@ -1278,12 +1284,6 @@
       "provider": "qits-projects-service",
       "state": "a project with no work",
       "operationId": "listProjectWork",
-      "route": "projects/:slug/components/:repo/docs"
-    },
-    {
-      "provider": "qits-projects-service",
-      "state": "two projects exist",
-      "operationId": "listProjectRepositories",
       "route": "projects/:slug/components/:repo/docs"
     },
     {
@@ -1413,6 +1413,12 @@
   ],
   "src/app/routes/projects/[slug]/components/[repo]/release-requests/[requestId]/repository-release-request.page.browser.spec.ts": [
     {
+      "provider": "qits-githost-goservice",
+      "state": "a project with repository rows",
+      "operationId": "listProjectRepositoryRecords",
+      "route": "projects/:slug/components/:repo/release-requests/:requestId"
+    },
+    {
       "provider": "qits-projects-service",
       "state": "a frozen release request with a queued next request",
       "operationId": "getProjectReleaseRequest",
@@ -1434,12 +1440,6 @@
       "provider": "qits-projects-service",
       "state": "a project exists",
       "operationId": "listProjects",
-      "route": "projects/:slug/components/:repo/release-requests/:requestId"
-    },
-    {
-      "provider": "qits-projects-service",
-      "state": "a project with 3 repositories",
-      "operationId": "listProjectRepositories",
       "route": "projects/:slug/components/:repo/release-requests/:requestId"
     },
     {
@@ -1469,6 +1469,12 @@
   ],
   "src/app/routes/projects/[slug]/components/[repo]/release-requests/repository-release-requests.page.browser.spec.ts": [
     {
+      "provider": "qits-githost-goservice",
+      "state": "a project with repository rows",
+      "operationId": "listProjectRepositoryRecords",
+      "route": "projects/:slug/components/:repo/release-requests"
+    },
+    {
       "provider": "qits-projects-service",
       "state": "a frozen release request with a queued next request",
       "operationId": "listRepositoryReleaseRequests",
@@ -1478,12 +1484,6 @@
       "provider": "qits-projects-service",
       "state": "a project exists",
       "operationId": "listProjects",
-      "route": "projects/:slug/components/:repo/release-requests"
-    },
-    {
-      "provider": "qits-projects-service",
-      "state": "a project with 3 repositories",
-      "operationId": "listProjectRepositories",
       "route": "projects/:slug/components/:repo/release-requests"
     },
     {
@@ -1519,6 +1519,12 @@
       "route": "projects/:slug/components/:repo"
     },
     {
+      "provider": "qits-githost-goservice",
+      "state": "a project with repository rows",
+      "operationId": "listProjectRepositoryRecords",
+      "route": "projects/:slug/components/:repo"
+    },
+    {
       "provider": "qits-maintenance-service",
       "state": "no released artifacts",
       "operationId": "listArtifacts",
@@ -1534,12 +1540,6 @@
       "provider": "qits-projects-service",
       "state": "a project exists",
       "operationId": "listProjects",
-      "route": "projects/:slug/components/:repo"
-    },
-    {
-      "provider": "qits-projects-service",
-      "state": "a project with 3 repositories",
-      "operationId": "listProjectRepositories",
       "route": "projects/:slug/components/:repo"
     },
     {
@@ -1629,6 +1629,12 @@
       "route": "projects/:slug/components/:repo/ui-builder"
     },
     {
+      "provider": "qits-githost-goservice",
+      "state": "a project with a wrapper repository",
+      "operationId": "listProjectRepositoryRecords",
+      "route": "projects/:slug/components/:repo/ui-builder"
+    },
+    {
       "provider": "qits-projects-service",
       "state": "a project exists",
       "operationId": "listProjects",
@@ -1662,12 +1668,6 @@
       "provider": "qits-projects-service",
       "state": "a project with no work",
       "operationId": "listProjectWork",
-      "route": "projects/:slug/components/:repo/ui-builder"
-    },
-    {
-      "provider": "qits-projects-service",
-      "state": "a project with repositories in components",
-      "operationId": "listProjectRepositories",
       "route": "projects/:slug/components/:repo/ui-builder"
     },
     {
@@ -1711,6 +1711,18 @@
   ],
   "src/app/routes/projects/[slug]/components/project-repositories.page.browser.spec.ts": [
     {
+      "provider": "qits-githost-goservice",
+      "state": "a project with a wrapper repository",
+      "operationId": "listProjectRepositoryRecords",
+      "route": "projects/:slug/components"
+    },
+    {
+      "provider": "qits-githost-goservice",
+      "state": "a project with repository rows",
+      "operationId": "listProjectRepositoryRecords",
+      "route": "projects/:slug/components"
+    },
+    {
       "provider": "qits-projects-service",
       "state": "a project exists",
       "operationId": "listProjects",
@@ -1726,12 +1738,6 @@
       "provider": "qits-projects-service",
       "state": "a project with no work",
       "operationId": "listProjectWork",
-      "route": "projects/:slug/components"
-    },
-    {
-      "provider": "qits-projects-service",
-      "state": "a project with repositories in components",
-      "operationId": "listProjectRepositories",
       "route": "projects/:slug/components"
     },
     {
@@ -1811,15 +1817,15 @@
       "route": "projects/:slug/deployments/requests/by-release/:repoId/:version"
     },
     {
-      "provider": "qits-projects-service",
-      "state": "a project exists",
-      "operationId": "listProjects",
+      "provider": "qits-githost-goservice",
+      "state": "a project with repository rows",
+      "operationId": "listProjectRepositoryRecords",
       "route": "projects/:slug/deployments/requests/by-release/:repoId/:version"
     },
     {
       "provider": "qits-projects-service",
-      "state": "a project with 3 repositories",
-      "operationId": "listProjectRepositories",
+      "state": "a project exists",
+      "operationId": "listProjects",
       "route": "projects/:slug/deployments/requests/by-release/:repoId/:version"
     },
     {
@@ -2747,6 +2753,12 @@
   ],
   "src/app/routes/projects/[slug]/releases/agents/project-agents.page.browser.spec.ts": [
     {
+      "provider": "qits-githost-goservice",
+      "state": "a project with a wrapper repository",
+      "operationId": "listProjectRepositoryRecords",
+      "route": "projects/:slug/releases/agents"
+    },
+    {
       "provider": "qits-projects-service",
       "state": "a project exists",
       "operationId": "listProjects",
@@ -2756,12 +2768,6 @@
       "provider": "qits-projects-service",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
-      "route": "projects/:slug/releases/agents"
-    },
-    {
-      "provider": "qits-projects-service",
-      "state": "a project with repositories in components",
-      "operationId": "listProjectRepositories",
       "route": "projects/:slug/releases/agents"
     },
     {
@@ -2803,15 +2809,15 @@
       "route": "projects/:slug/releases/ci/:repo"
     },
     {
-      "provider": "qits-projects-service",
-      "state": "a project exists",
-      "operationId": "listProjects",
+      "provider": "qits-githost-goservice",
+      "state": "a project with repository rows",
+      "operationId": "listProjectRepositoryRecords",
       "route": "projects/:slug/releases/ci/:repo"
     },
     {
       "provider": "qits-projects-service",
-      "state": "a project with 3 repositories",
-      "operationId": "listProjectRepositories",
+      "state": "a project exists",
+      "operationId": "listProjects",
       "route": "projects/:slug/releases/ci/:repo"
     },
     {
@@ -2859,15 +2865,15 @@
       "route": "projects/:slug/releases/ci"
     },
     {
-      "provider": "qits-projects-service",
-      "state": "a project exists",
-      "operationId": "listProjects",
+      "provider": "qits-githost-goservice",
+      "state": "a project with a wrapper repository",
+      "operationId": "listProjectRepositoryRecords",
       "route": "projects/:slug/releases/ci"
     },
     {
       "provider": "qits-projects-service",
-      "state": "a project with 3 repositories",
-      "operationId": "listProjectRepositories",
+      "state": "a project exists",
+      "operationId": "listProjects",
       "route": "projects/:slug/releases/ci"
     },
     {
@@ -2921,15 +2927,15 @@
       "route": "projects/:slug/releases/ci/runs/:runId"
     },
     {
-      "provider": "qits-projects-service",
-      "state": "a project exists",
-      "operationId": "listProjects",
+      "provider": "qits-githost-goservice",
+      "state": "a project with a wrapper repository",
+      "operationId": "listProjectRepositoryRecords",
       "route": "projects/:slug/releases/ci/runs/:runId"
     },
     {
       "provider": "qits-projects-service",
-      "state": "a project with 3 repositories",
-      "operationId": "listProjectRepositories",
+      "state": "a project exists",
+      "operationId": "listProjects",
       "route": "projects/:slug/releases/ci/runs/:runId"
     },
     {
@@ -2956,6 +2962,12 @@
       "provider": "qits-ci-service",
       "state": "a repository with the runs of a release request",
       "operationId": "listRuns",
+      "route": "projects/:slug/releases/requests/:requestId"
+    },
+    {
+      "provider": "qits-githost-goservice",
+      "state": "a project with repository rows",
+      "operationId": "listProjectRepositoryRecords",
       "route": "projects/:slug/releases/requests/:requestId"
     },
     {
@@ -2992,12 +3004,6 @@
       "provider": "qits-projects-service",
       "state": "a project exists",
       "operationId": "listProjects",
-      "route": "projects/:slug/releases/requests/:requestId"
-    },
-    {
-      "provider": "qits-projects-service",
-      "state": "a project with 3 repositories",
-      "operationId": "listProjectRepositories",
       "route": "projects/:slug/releases/requests/:requestId"
     },
     {
@@ -3221,6 +3227,18 @@
   ],
   "src/app/routes/projects/[slug]/setup/create-repository/create-repository.page.browser.spec.ts": [
     {
+      "provider": "qits-githost-goservice",
+      "state": "a project with a wrapper repository",
+      "operationId": "listProjectRepositoryRecords",
+      "route": "projects/:slug/components"
+    },
+    {
+      "provider": "qits-githost-goservice",
+      "state": "a project with a wrapper repository",
+      "operationId": "listProjectRepositoryRecords",
+      "route": "projects/:slug/setup"
+    },
+    {
       "provider": "qits-projects-service",
       "state": "a project exists",
       "operationId": "getProject",
@@ -3240,12 +3258,6 @@
     },
     {
       "provider": "qits-projects-service",
-      "state": "a project with 3 repositories",
-      "operationId": "listProjectRepositories",
-      "route": "projects/:slug/setup"
-    },
-    {
-      "provider": "qits-projects-service",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
       "route": "projects/:slug/setup/create-repository"
@@ -3257,12 +3269,6 @@
       "route": "projects/:slug/setup/create-repository"
     },
     {
-      "provider": "qits-projects-service",
-      "state": "a project with repositories in components",
-      "operationId": "listProjectRepositories",
-      "route": "projects/:slug/components"
-    },
-    {
       "provider": "qits-workspaces-service",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -3270,6 +3276,12 @@
     }
   ],
   "src/app/routes/projects/[slug]/setup/orphaned-repositories/orphaned-repositories.page.browser.spec.ts": [
+    {
+      "provider": "qits-githost-goservice",
+      "state": "a project with repository rows",
+      "operationId": "listRepositoryRecords",
+      "route": "projects/:slug/setup/orphaned-repositories"
+    },
     {
       "provider": "qits-githost-goservice",
       "state": "two repositories",
@@ -3280,12 +3292,6 @@
       "provider": "qits-projects-service",
       "state": "a project exists",
       "operationId": "listProjects",
-      "route": "projects/:slug/setup/orphaned-repositories"
-    },
-    {
-      "provider": "qits-projects-service",
-      "state": "a project with 3 repositories",
-      "operationId": "listRepositories",
       "route": "projects/:slug/setup/orphaned-repositories"
     },
     {
@@ -3309,6 +3315,12 @@
   ],
   "src/app/routes/projects/[slug]/setup/project-setup.page.browser.spec.ts": [
     {
+      "provider": "qits-githost-goservice",
+      "state": "a project with repository rows",
+      "operationId": "listProjectRepositoryRecords",
+      "route": "projects/:slug/setup"
+    },
+    {
       "provider": "qits-projects-service",
       "state": "a project exists",
       "operationId": "getProject",
@@ -3318,12 +3330,6 @@
       "provider": "qits-projects-service",
       "state": "a project exists",
       "operationId": "listProjects",
-      "route": "projects/:slug/setup"
-    },
-    {
-      "provider": "qits-projects-service",
-      "state": "a project with 3 repositories",
-      "operationId": "listProjectRepositories",
       "route": "projects/:slug/setup"
     },
     {
@@ -4289,6 +4295,18 @@
   ],
   "src/app/routes/projects/project-picker.page.browser.spec.ts": [
     {
+      "provider": "qits-githost-goservice",
+      "state": "a project with a wrapper repository",
+      "operationId": "listProjectRepositoryRecords",
+      "route": "projects"
+    },
+    {
+      "provider": "qits-githost-goservice",
+      "state": "a project with repository rows",
+      "operationId": "listProjectRepositoryRecords",
+      "route": "projects"
+    },
+    {
       "provider": "qits-projects-service",
       "state": "a project with no work",
       "operationId": "listProjectWork",
@@ -4296,20 +4314,8 @@
     },
     {
       "provider": "qits-projects-service",
-      "state": "a project with one repository",
-      "operationId": "listProjectRepositories",
-      "route": "projects"
-    },
-    {
-      "provider": "qits-projects-service",
       "state": "no projects exist",
       "operationId": "listProjects",
-      "route": "projects"
-    },
-    {
-      "provider": "qits-projects-service",
-      "state": "two projects exist",
-      "operationId": "listProjectRepositories",
       "route": "projects"
     },
     {

@@ -11,7 +11,7 @@ import {
 } from '../../../../../../../testing/browser/app-route';
 import { shootShellMenus } from '../../../../../../../testing/browser/shell-menus';
 
-const REPOSITORIES = 'two projects exist';
+const REPOSITORIES = 'a project with a wrapper repository';
 const EVERY_KIND = 'a docs catalog of every kind';
 /** A few days after the recorded catalog's newest publication, so "how long ago" is stable. */
 const NOW = new Date('2026-01-20T00:00:00Z');
@@ -19,11 +19,12 @@ const NOW = new Date('2026-01-20T00:00:00Z');
 /**
  * Screenshots of a repository's Docs page (qits-2336) inside the shell (`openRoute`), at the
  * recorded project's slug (qits-projects' "a project exists"), its repositories answered with
- * qits-projects' "two projects exist" (`qits-ci-service`, `qits-ci-frontend` and the wrapper) and
+ * qits-githost's "a project with a wrapper repository" (qits-3387: `qits-ci-service`,
+ * `contract-old-service` and the wrapper) and
  * the catalog with qits-artifacts' "a docs catalog of every kind", whose newest versions name their
  * repositories (`latestRepository`): `qits-ci-service` published three sites in three sections
  * (`@apidocs/qits-ci`, `@contracts/qits-ci`, `@changelog/qits-ci-service`; `populated`, and
- * `filtered` at `?section=contracts`), `qits-ci-frontend` none (`empty`); a name the project does
+ * `filtered` at `?section=contracts`), `contract-old-service` none (`empty`); a name the project does
  * not hold (`unknown`); a read still open (`loading`) or failed (`error`). The two providers' ids
  * are unrelated: the repositories are answered under the open project's id.
  *
@@ -58,7 +59,7 @@ describe('RepositoryDocsPage (screenshots)', () => {
     return {
       opened,
       repositories: (): TestRequest =>
-        http.expectOne(`/projects/api/projects/${opened.project.id}/repositories`),
+        http.expectOne(`/githost/api/projects/${opened.project.id}/repositories`),
       catalog: (): TestRequest => http.expectOne('/artifacts/docs/docs'),
     };
   }
@@ -66,7 +67,9 @@ describe('RepositoryDocsPage (screenshots)', () => {
   /** `repo`'s page at `query`, both reads answered from the recordings. */
   async function render(repo: string, query = ''): Promise<OpenedRoute> {
     const reads = await open(repo, query);
-    reads.repositories().flush(await goldenMaster(REPOSITORIES, 'listProjectRepositories'));
+    reads
+      .repositories()
+      .flush(await goldenMaster(REPOSITORIES, 'listProjectRepositoryRecords', 'qits-githost'));
     reads.catalog().flush(await goldenMaster(EVERY_KIND, 'listDocsSites', 'qits-artifacts'));
     await reads.opened.settled();
     return reads.opened;
@@ -160,12 +163,12 @@ describe('RepositoryDocsPage (screenshots)', () => {
   });
 
   it('says a repository that published no site has none yet', async () => {
-    const opened = await render('qits-ci-frontend');
+    const opened = await render('contract-old-service');
     const view = page.elementLocator(opened.page);
     await expect
       .element(view)
       .toMatchTextContent(
-        'qits-ci-frontend has published no docs site yet. A release declares { type: docs } to publish here.',
+        'contract-old-service has published no docs site yet. A release declares { type: docs } to publish here.',
       );
     expect(shown(opened)).toEqual([]);
     await expect
@@ -198,7 +201,9 @@ describe('RepositoryDocsPage (screenshots)', () => {
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('loading', { kind: 'PENDING' });
-    reads.repositories().flush(await goldenMaster(REPOSITORIES, 'listProjectRepositories'));
+    reads
+      .repositories()
+      .flush(await goldenMaster(REPOSITORIES, 'listProjectRepositoryRecords', 'qits-githost'));
     catalog.flush(null, { status: 500, statusText: 'Server Error' });
     await opened.settled();
     await expect

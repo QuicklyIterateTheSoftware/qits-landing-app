@@ -19,7 +19,7 @@ import {
 } from '@qits/angular';
 import { LinesOfCode, type LanguageLines } from '$core/loc/lines-of-code';
 import type { Project } from '$core/projects/selected-project';
-import { LIST_PROJECT_WRAPPER } from '$core/repositories/repositories.operations';
+import { LIST_PROJECT_WRAPPER } from '$core/repositories/repository-records.operations';
 import { movesWrapper } from '$core/repositories/wrapper-commits';
 import { loadState } from '$core/resources/load-state';
 import { countsAsWork } from '$core/work/work.consumes';
@@ -28,6 +28,7 @@ import { CardBody, CardExpandable, CardHeader } from '$ui/components/card/base-c
 import { CardSilent } from '$ui/components/card/card-silent';
 import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
 import { Stat } from '$ui/components/stat/stat';
+import { rereadAfterFollowLag } from '$core/events/reread-after-follow-lag';
 
 /** How many languages the card names before it sums the rest as "Other". */
 export const LANGUAGES_SHOWN = 4;
@@ -220,10 +221,16 @@ export class ProjectCard {
     LIST_PROJECT_WRAPPER,
     () => {
       const projectId = this.projectId();
-      return projectId ? { path: { projectId } } : undefined;
+      return projectId ? { path: { project: projectId } } : undefined;
     },
     { refreshOn: { names: ['SCMPublishCommit'], when: (event) => this.commitsToWrapper(event) } },
   );
+
+  /** Staleness: repositories once more after the githost's follow lag (qits-3387). */
+  private readonly repositoriesFollowLag = rereadAfterFollowLag(this.repositories, {
+    names: ['SCMPublishCommit'],
+    when: (event) => this.commitsToWrapper(event),
+  });
 
   /** The project's planning tree, read once. */
   protected readonly work = qitsResource(PROJECT_CARD_WORK, () => {

@@ -23,7 +23,7 @@ const CI = 'https://ci.example.test';
  * project is the recorded one ("a project exists"), found by the URL's slug in the recorded
  * project list.
  */
-const REPOSITORIES = 'a project with 3 repositories';
+const REPOSITORIES = 'a project with repository rows';
 const HISTORY = 'a repository of the project with a run history';
 const NONE = 'a repository of the project with no runs';
 
@@ -54,8 +54,7 @@ describe('CiRepositoryRunsPage (screenshots)', () => {
     );
     return {
       opened,
-      repositories: () =>
-        http.expectOne(`/projects/api/projects/${opened.project.id}/repositories`),
+      repositories: () => http.expectOne(`/githost/api/projects/${opened.project.id}/repositories`),
       runs: () => http.expectOne(isRunsRead),
     };
   }
@@ -63,7 +62,9 @@ describe('CiRepositoryRunsPage (screenshots)', () => {
   /** contract-service's page at `query`, every read answered from the recordings. */
   async function render(query = '', runs = HISTORY) {
     const reads = await open(query);
-    reads.repositories().flush(await goldenMaster(REPOSITORIES, 'listProjectRepositories'));
+    reads
+      .repositories()
+      .flush(await goldenMaster(REPOSITORIES, 'listProjectRepositoryRecords', 'qits-githost'));
     await reads.opened.settled();
     reads.runs().flush(await goldenMaster(runs, 'listRuns', 'qits-ci'));
     await reads.opened.settled();
@@ -163,7 +164,9 @@ describe('CiRepositoryRunsPage (screenshots)', () => {
 
   it('says the project has no repository of an unknown name, and reads no runs', async () => {
     const reads = await open('', 'no-such-repository');
-    reads.repositories().flush(await goldenMaster(REPOSITORIES, 'listProjectRepositories'));
+    reads
+      .repositories()
+      .flush(await goldenMaster(REPOSITORIES, 'listProjectRepositoryRecords', 'qits-githost'));
     await reads.opened.settled();
     http.expectNone(isRunsRead);
     const view = page.elementLocator(reads.opened.page);
@@ -194,7 +197,9 @@ describe('CiRepositoryRunsPage (screenshots)', () => {
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('loading', { kind: 'PENDING' });
-    reads.repositories().flush(await goldenMaster(REPOSITORIES, 'listProjectRepositories'));
+    reads
+      .repositories()
+      .flush(await goldenMaster(REPOSITORIES, 'listProjectRepositoryRecords', 'qits-githost'));
     await opened.settled();
     reads.runs().flush(null, { status: 500, statusText: 'Server Error' });
     await opened.settled();

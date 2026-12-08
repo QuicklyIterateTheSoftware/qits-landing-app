@@ -12,8 +12,6 @@ import { addGoldenInteraction } from '@qits/angular/testing';
 import { assertPactPart } from '../../../testing/pact-part';
 import { heldBy, projectsGoldenMasters as masters } from '../../../testing/golden-masters';
 import {
-  COMMIT_CHANGES,
-  COMMIT_FILE_DIFF,
   RELEASE_CHANGES,
   RELEASE_DEPENDENCY_CHANGES,
   RELEASE_FILE_DIFF,
@@ -24,8 +22,8 @@ import {
 /**
  * The change operations' part of qits-landing-app's pact with qits-projects-service
  * (`changes.operations.ts`), in `pacts/qits-landing-app_qits-projects-service.json` beside the
- * other parts: the Changes tab's list, what the fold's dependency bumps moved, a file's patch, a moved pin and a file inside it, and a
- * commit's files and one file's patch.
+ * other parts: the Changes tab's list, what the fold's dependency bumps moved, a file's patch, a moved pin and a file inside it. A
+ * commit's files and one file's patch are the githost's since qits-3387 (`history.operations.pact.spec.ts`).
  *
  * Moved here from `ChangesStore`'s pact spec when the store went (qits-2146), unchanged: the same
  * descriptions, states, requests and bound fields. Each test runs the operation's own `fetch`
@@ -39,7 +37,6 @@ const COMMITTED = resolve(process.cwd(), `pacts/${CONSUMER}_${PROVIDER}.json`);
 const STATES = {
   fold: 'a release request awaiting approval',
   wrapper: 'a release request awaiting approval',
-  commit: 'a released release request',
   bump: 'a release request whose fold carries a dependency bump',
 } as const;
 
@@ -49,8 +46,6 @@ const OPERATIONS = [
   'getReleaseRequestChangeDiff',
   'getReleaseRequestSubmoduleChanges',
   'getReleaseRequestSubmoduleChangeDiff',
-  'listCommitChanges',
-  'getCommitFileDiff',
 ];
 
 let dir = '';
@@ -87,9 +82,6 @@ function at<T>(url: string, call: () => Promise<T>): Promise<T> {
   projectsClient.setConfig({ baseUrl: url });
   return TestBed.runInInjectionContext(call);
 }
-
-/** The commit a recorded commit path names: the recording writes its sha into the path. */
-const commitOf = (path: string) => /\/commits\/([0-9a-f]{40})\//.exec(path)![1];
 
 describe('qits-landing-app → qits-projects-service pact: changes', () => {
   beforeAll(() => {
@@ -191,29 +183,4 @@ describe('qits-landing-app → qits-projects-service pact: changes', () => {
         expect(data).toBeTruthy();
       },
     ));
-
-  it('show-commit-changes: a commit’s files', () =>
-    given('show-commit-changes', STATES.commit, COMMIT_CHANGES).executeTest(async (server) => {
-      const { params, path } = masters.operation(STATES.commit, 'listCommitChanges');
-      const { error, data } = await at(server.url, () =>
-        COMMIT_CHANGES.fetch({
-          path: { repoId: params['repositoryId'], commitHash: commitOf(path) },
-        }),
-      );
-      expect(error).toBeUndefined();
-      expect(Array.isArray(data?.files)).toBe(true);
-    }));
-
-  it('show-commit-changes: one file’s patch in a commit', () =>
-    given('show-commit-changes', STATES.commit, COMMIT_FILE_DIFF).executeTest(async (server) => {
-      const { params, path, query } = masters.operation(STATES.commit, 'getCommitFileDiff');
-      const { error, data } = await at(server.url, () =>
-        COMMIT_FILE_DIFF.fetch({
-          path: { repoId: params['repositoryId'], commitHash: commitOf(path) },
-          query: { path: query['path'] },
-        }),
-      );
-      expect(error).toBeUndefined();
-      expect(data).toBeTruthy();
-    }));
 });

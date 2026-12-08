@@ -1,8 +1,11 @@
-import { goldenMaster } from '../../../testing/golden-masters';
-import type { RepositoryEntry } from './repositories.consumes';
+import { githostGoldenMaster } from '../../../testing/golden-masters';
 import { repositoryTree, type TreeNode } from './repository-tree';
 
-const STATE = 'a project with repositories in components';
+/** qits-githost's rows of a project with a wrapper: it mounts qits-ci-service, not contract-old-service. */
+const WRAPPER = 'a project with a wrapper repository';
+/** qits-githost's rows of a project without a wrapper. */
+const ROWS = 'a project with repository rows';
+const recorded = (state: string) => githostGoldenMaster(state, 'listProjectRepositoryRecords');
 
 /** The tree as text: `dir/` for a directory, the name for a repository, indented by depth. */
 function outline(nodes: readonly TreeNode[], depth = 0): string[] {
@@ -15,35 +18,23 @@ function outline(nodes: readonly TreeNode[], depth = 0): string[] {
 
 describe('repositoryTree', () => {
   it('lays the repositories out the way the wrapper mounts them, the wrapper on top', () => {
-    const answer = goldenMaster(STATE, 'listProjectRepositories');
+    const answer = recorded(WRAPPER);
     const tree = repositoryTree(answer.entries, answer.wrapper);
     expect(tree.wrapper?.repository?.archetype).toBe('PROJECT');
-    expect(outline(tree.nodes)).toEqual([
-      'components/',
-      '  billing/',
-      '    billing-daemon',
-      '    billing-javalib',
-      '  contract/',
-      '    contract-frontend',
-      '    contract-service',
-    ]);
-    expect(tree.other).toEqual([]);
+    expect(tree.wrapper?.repository?.name).toBe('contract-qits');
+    expect(outline(tree.nodes)).toEqual(['components/', '  qits-ci/', '    qits-ci-service']);
   });
 
   it('puts a repository the wrapper does not mount into other', () => {
-    // Derived from the recording: one more repository under a new id, which no wrapper entry
-    // names. qits-projects records no state with an undeclared repository.
-    const answer = goldenMaster(STATE, 'listProjectRepositories');
-    const undeclared: RepositoryEntry = {
-      repository: { ...answer.entries[0].repository, id: 'undeclared-id', name: 'loose-cli' },
-    };
-    const tree = repositoryTree([...answer.entries, undeclared], answer.wrapper);
-    expect(tree.other.map((entry) => entry.repository?.name)).toEqual(['loose-cli']);
+    const answer = recorded(WRAPPER);
+    const tree = repositoryTree(answer.entries, answer.wrapper);
+    expect(tree.other.map((entry) => entry.repository?.name)).toEqual(['contract-old-service']);
   });
 
-  it('without a wrapper view, every repository is other', () => {
-    const answer = goldenMaster(STATE, 'listProjectRepositories');
-    const tree = repositoryTree(answer.entries, undefined);
+  it('without a wrapper, every repository is other', () => {
+    const answer = recorded(ROWS);
+    expect(answer.wrapper).toBeNull();
+    const tree = repositoryTree(answer.entries, answer.wrapper ?? undefined);
     expect(tree.wrapper).toBeUndefined();
     expect(tree.nodes).toEqual([]);
     expect(tree.other).toHaveLength(answer.entries.length);

@@ -35,7 +35,7 @@ import { SelectedProject } from '$core/projects/selected-project';
 import { formatInstant, formatRelativeTime } from '$core/release-requests/release-request-model';
 import type { RepositoryReleaseRequest } from '$core/release-requests/repository-release-requests.consumes';
 import { REPOSITORY_RELEASE_REQUESTS } from '$core/release-requests/repository-release-requests.operations';
-import { PROJECT_REPOSITORY_PAGE } from '$core/repositories/repositories.operations';
+import { PROJECT_REPOSITORY_PAGE } from '$core/repositories/repository-records.operations';
 import { loadState } from '$core/resources/load-state';
 import { PageLayoutComponent } from '$layout/page-layout/page-layout';
 import type { Action } from '$ui/components/action-button/action';
@@ -420,7 +420,7 @@ export class RepositoryDependentsPage {
   /** The project's repositories, for the address's repository's id. */
   protected readonly repositories = qitsResource(PROJECT_REPOSITORY_PAGE, () => {
     const projectId = this.projectId();
-    return projectId ? { path: { projectId } } : undefined;
+    return projectId ? { path: { project: projectId } } : undefined;
   });
 
   private readonly found = computed(() =>

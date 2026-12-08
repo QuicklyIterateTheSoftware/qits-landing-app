@@ -61,7 +61,8 @@ export const BASELINE_MESSAGES = {
 /** The fields of a changed-file row that `withBaselineLabels` relabels. */
 interface Labelled {
   readonly path?: string;
-  readonly oldPath?: string;
+  /** Null when the change has no old path (the githost's answer, qits-3387). */
+  readonly oldPath?: string | null;
   readonly label?: string;
   readonly oldLabel?: string;
 }
@@ -75,7 +76,7 @@ export function withBaselineLabels<T extends Labelled>(rows: readonly T[]): read
   return rows.map((row) => {
     const image = baselineImagePath(row.label ?? row.path);
     if (!image) return row;
-    const old = row.oldLabel ?? row.oldPath;
+    const old = row.oldLabel ?? row.oldPath ?? undefined;
     return { ...row, label: image, oldLabel: (old && baselineImagePath(old)) || old };
   });
 }

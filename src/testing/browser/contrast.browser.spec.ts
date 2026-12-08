@@ -151,8 +151,14 @@ const CASES: Case[] = [
         { releaseRequests: 'a project with pending release requests' },
       );
       http
-        .expectOne(`/projects/api/projects/${opened.project.id}/repositories`)
-        .flush(await goldenMaster('a project with 3 repositories', 'listProjectRepositories'));
+        .expectOne(`/githost/api/projects/${opened.project.id}/repositories`)
+        .flush(
+          await goldenMaster(
+            'a project with repository rows',
+            'listProjectRepositoryRecords',
+            'qits-githost',
+          ),
+        );
       await opened.settled();
       http
         .expectOne(`/projects/api/projects/${opened.project.id}/release-requests/${id}`)
@@ -202,8 +208,14 @@ const CASES: Case[] = [
           `/projects/${project.slug}/releases/requests/${encodeURIComponent(id)}?tab=commits`,
       );
       http
-        .expectOne(`/projects/api/projects/${opened.project.id}/repositories`)
-        .flush(await goldenMaster('a project with 3 repositories', 'listProjectRepositories'));
+        .expectOne(`/githost/api/projects/${opened.project.id}/repositories`)
+        .flush(
+          await goldenMaster(
+            'a project with repository rows',
+            'listProjectRepositoryRecords',
+            'qits-githost',
+          ),
+        );
       await opened.settled();
       http
         .expectOne(`/projects/api/projects/${opened.project.id}/release-requests/${id}`)
@@ -234,11 +246,12 @@ const CASES: Case[] = [
         (project) => `/projects/${project.slug}/components/qits-landing-app/ui-builder`,
       );
       http
-        .expectOne(`/projects/api/projects/${opened.project.id}/repositories`)
+        .expectOne(`/githost/api/projects/${opened.project.id}/repositories`)
         .flush(
           await goldenMaster(
-            'a project with repositories in components',
-            'listProjectRepositories',
+            'a project with a wrapper repository',
+            'listProjectRepositoryRecords',
+            'qits-githost',
           ),
         );
       http

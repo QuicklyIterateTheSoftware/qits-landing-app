@@ -9,6 +9,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { client as artifactsClient } from '../../../../../../api/artifacts/client.gen';
 import { provideHeyApiClient as provideArtifactsClient } from '../../../../../../api/artifacts/client/client.gen';
 import { client as projectsClient } from '../../../../../../api/projects/client.gen';
+import { client as githostClient } from '../../../../../../api/githost/client.gen';
 import { provideHeyApiClient } from '../../../../../../api/projects/client/client.gen';
 import { ThemePreferenceStore } from '$core/appearance/theme-preference';
 import { SidebarOutlet } from '$layout/shell/sidebar-outlet';
@@ -28,6 +29,7 @@ import type {
 import {
   artifactsGoldenMasters as artifacts,
   ENTITY_MAP_STATE as CONTRACTS,
+  githostGoldenMaster,
   goldenMaster,
 } from '../../../../../../../testing/golden-masters';
 import { provideTestPlatformOrigins } from '../../../../../../../testing/platform-origins';
@@ -51,6 +53,33 @@ const settle = async () => {
 
 /** The recorded project's id: every state seeds its project under this frozen id. */
 const ID = '00000000-0000-4000-8000-000000000001';
+
+/**
+ * The project's repositories: qits-githost's "a project with a wrapper repository" (qits-3387),
+ * its `contract-old-service` row made the frontend this spec opens (`contract-frontend`, FRONTEND,
+ * component `contract`): no githost recording holds a frontend.
+ */
+const PROJECT_REPOSITORIES = (() => {
+  const answer = githostGoldenMaster<{
+    entries: { repository: Record<string, unknown> & { id: string; name: string } }[];
+  }>('a project with a wrapper repository', 'listProjectRepositoryRecords');
+  return {
+    ...answer,
+    entries: answer.entries.map((entry) =>
+      entry.repository.name === 'contract-old-service'
+        ? {
+            ...entry,
+            repository: {
+              ...entry.repository,
+              name: 'contract-frontend',
+              archetype: 'FRONTEND',
+              component: 'contract',
+            },
+          }
+        : entry,
+    ),
+  };
+})();
 const BUNDLE = 'a published routes bundle';
 const { site: SITE, version: VERSION } = artifacts.operation(BUNDLE, 'getDocsFile').params;
 const SITES_URL = '/artifacts/docs/docs';
@@ -253,6 +282,7 @@ describe('UiBuilderPage', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         provideHeyApiClient(projectsClient),
+        provideHeyApiClient(githostClient),
         provideArtifactsClient(artifactsClient),
         provideTestPlatformOrigins({}),
         {
@@ -319,9 +349,7 @@ describe('UiBuilderPage', () => {
       .componentInstance as UiBuilderPage;
     harness.detectChanges();
     await settle();
-    http
-      .expectOne(`/projects/api/projects/${ID}/repositories`)
-      .flush(goldenMaster('a project with repositories in components', 'listProjectRepositories'));
+    http.expectOne(`/githost/api/projects/${ID}/repositories`).flush(PROJECT_REPOSITORIES);
     return { harness, page, fixture: harness.fixture };
   }
 
@@ -1841,10 +1869,8 @@ describe('UiBuilderPage', () => {
     const PITCHED = 'a project with a pitch';
     /** A frontend of the recorded project, so the open repository has an id to match pitches on. */
     const REPO = 'contract-frontend';
-    const REPO_ID = goldenMaster<{ entries: { repository: { id: string; name: string } }[] }>(
-      'a project with repositories in components',
-      'listProjectRepositories',
-    ).entries.find((entry) => entry.repository.name === REPO)!.repository.id;
+    const REPO_ID = PROJECT_REPOSITORIES.entries.find((entry) => entry.repository.name === REPO)!
+      .repository.id;
     const RECORDED = goldenMaster<{ pitches: (Record<string, unknown> & { id: string })[] }>(
       PITCHED,
       'listPitches',

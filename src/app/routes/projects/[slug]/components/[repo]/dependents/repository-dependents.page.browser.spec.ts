@@ -26,7 +26,7 @@ import { shootShellMenus } from '../../../../../../../testing/browser/shell-menu
  */
 const PINS_AND_BUMPS = 'a repository with pins and bumps';
 const NOTHING_PINNED = 'a repository with nothing pinned';
-const REPOSITORIES = 'a project with 3 repositories';
+const REPOSITORIES = 'a project with repository rows';
 const RELEASES = 'a repository with a release not merged to main';
 /** contract-service's open requests only: two pending, none released yet. */
 const UNRELEASED = 'a frozen release request with a queued next request';
@@ -53,8 +53,12 @@ describe('RepositoryDependentsPage (screenshots)', () => {
     const opened = await openRoute(
       (project) => `/projects/${project.slug}/components/${REPO}/dependents`,
     );
-    const repositories = await goldenMaster(REPOSITORIES, 'listProjectRepositories');
-    http.expectOne(`/projects/api/projects/${opened.project.id}/repositories`).flush(repositories);
+    const repositories = await goldenMaster(
+      REPOSITORIES,
+      'listProjectRepositoryRecords',
+      'qits-githost',
+    );
+    http.expectOne(`/githost/api/projects/${opened.project.id}/repositories`).flush(repositories);
     await opened.settled();
     const repoId = repositories.entries.find(
       (entry: { repository?: { name?: string } }) => entry.repository?.name === REPO,

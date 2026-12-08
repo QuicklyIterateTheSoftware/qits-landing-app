@@ -20,7 +20,10 @@ const NOW = new Date('2026-01-20T00:00:00Z');
  * Screenshots of a repository's Artifacts page (qits-2492) inside the shell, with the repository
  * sidebar open: `contract-service`'s artifacts from qits-maintenance's "released artifacts, some
  * behind" and its docs site from qits-artifacts' "a docs catalog naming contract repositories".
- * The sidebar's entries and its way back are followed once each.
+ * The sidebar's entries and its way back are followed once each. The same recordings give
+ * `contract-frontend`'s npm package and `contract-daemon`'s daemon (`frontend`, `daemon`): this
+ * page reads no repository rows, so it shows them where the repository's page cannot (no githost
+ * recording holds a frontend or a daemon, qits-3387).
  */
 describe('RepositoryArtifactsPage (screenshots)', () => {
   let http: HttpTestingController;
@@ -37,10 +40,10 @@ describe('RepositoryArtifactsPage (screenshots)', () => {
     await page.viewport(800, 600);
   });
 
-  async function render(): Promise<OpenedRoute> {
+  async function render(repo = 'contract-service'): Promise<OpenedRoute> {
     await page.viewport(1140, 900);
     const opened = await openRoute(
-      (project) => `/projects/${project.slug}/components/contract-service/artifacts`,
+      (project) => `/projects/${project.slug}/components/${repo}/artifacts`,
     );
     http
       .expectOne('/maintenance/api/artifacts')
@@ -100,6 +103,63 @@ describe('RepositoryArtifactsPage (screenshots)', () => {
       .toMatchScreenshot('populated', { kind: 'DATA' });
     await shootShellMenus(opened, 'populated');
   });
+
+  it('lists a frontend’s npm package and its routes site', async () => {
+    const opened = await render('contract-frontend');
+    const view = page.elementLocator(opened.page);
+    await expect
+      .element(view.getByRole('link', { name: '@qits/contract-ui' }))
+      .toHaveAttribute(
+        'href',
+        `/projects/${opened.project.slug}/components/contract-frontend/artifacts/npm/packages/@qits%2Fcontract-ui`,
+      );
+    await expect
+      .element(view.getByRole('link', { name: '@routes/contract-frontend' }))
+      .toBeVisible();
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('frontend', { kind: 'DATA' });
+  });
+
+  it('lists a daemon’s daemon artifact', async () => {
+    const opened = await render('contract-daemon');
+    await expect
+      .element(
+        page
+          .elementLocator(opened.page)
+          .getByRole('link', { name: 'contract-daemon', exact: true }),
+      )
+      .toHaveAttribute(
+        'href',
+        `/projects/${opened.project.slug}/components/contract-daemon/artifacts/daemons/daemons/contract-daemon`,
+      );
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('daemon', { kind: 'DATA' });
+  });
+
+  it.each([
+    [
+      'contract-frontend',
+      '@qits/contract-ui',
+      'npm',
+      '/artifacts/npm/packages/@qits%2Fcontract-ui',
+    ],
+    ['contract-daemon', 'contract-daemon', 'daemon', '/artifacts/daemons/daemons/contract-daemon'],
+  ])(
+    'open-repository-artifact: %s’s %s opens its page below the repository (%s)',
+    async (repo, name, key, to) => {
+      const opened = await render(repo);
+      await userEvent.click(
+        page.elementLocator(opened.page).getByRole('link', { name, exact: true }),
+      );
+      await leftFor(opened);
+      expect(TestBed.inject(Router).url).toBe(
+        `/projects/${opened.project.slug}/components/${repo}${to}`,
+      );
+      expect(reached()).toEqual([`open-repository-artifact:${key}`]);
+    },
+  );
 
   it('open-sidebar-repository-page overview: Overview opens the repository’s page', async () => {
     const opened = await render();

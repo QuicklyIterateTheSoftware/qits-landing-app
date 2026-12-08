@@ -21,8 +21,8 @@ import {
 } from '@qits/angular';
 import { repositoryNamed } from '$core/ci/repository-ci';
 import { SelectedProject } from '$core/projects/selected-project';
-import type { RepositoryEntry } from '$core/repositories/repositories.consumes';
-import { PROJECT_REPOSITORY_PAGE } from '$core/repositories/repositories.operations';
+import type { RepositoryEntry } from '$core/repositories/repository-records.consumes';
+import { PROJECT_REPOSITORY_PAGE } from '$core/repositories/repository-records.operations';
 import { movesWrapper } from '$core/repositories/wrapper-commits';
 import { loadState } from '$core/resources/load-state';
 import { RepositoryPublished } from '$patterns/repositories/repository-published/repository-published';
@@ -30,6 +30,7 @@ import { PageLayoutComponent } from '$layout/page-layout/page-layout';
 import type { Action } from '$ui/components/action-button/action';
 import { LoadFailure } from '$ui/components/load-failure/load-failure';
 import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
+import { rereadAfterFollowLag } from '$core/events/reread-after-follow-lag';
 
 /** No repository found (yet). */
 const NO_REPOSITORY: NonNullable<RepositoryEntry['repository']> = {};
@@ -201,7 +202,7 @@ export class RepositoryPage {
     PROJECT_REPOSITORY_PAGE,
     () => {
       const projectId = this.projectId();
-      return projectId ? { path: { projectId } } : undefined;
+      return projectId ? { path: { project: projectId } } : undefined;
     },
     {
       refreshOn: {
@@ -210,6 +211,12 @@ export class RepositoryPage {
       },
     },
   );
+
+  /** Staleness: repositories once more after the githost's follow lag (qits-3387). */
+  private readonly repositoriesFollowLag = rereadAfterFollowLag(this.repositories, {
+    names: ['SCMPublishCommit'],
+    when: (event) => this.commitsToWrapper(event),
+  });
 
   /** The repositories' answer, once there. */
   private readonly repositoryAnswer = computed(() =>

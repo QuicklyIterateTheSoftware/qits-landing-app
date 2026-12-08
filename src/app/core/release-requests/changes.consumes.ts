@@ -1,6 +1,5 @@
 import type {
-  ListCommitChangesResponses,
-  GetCommitFileDiffResponses,
+  GetReleaseRequestChangeDiffResponses,
   ListReleaseRequestChangesResponses,
   ListReleaseRequestDependencyChangesResponses,
   GetReleaseRequestSubmoduleChangesResponses,
@@ -9,7 +8,8 @@ import type { Consumed } from '@qits/angular';
 
 /**
  * What the app reads from qits-projects' answers about changed files: a release request's fold, a
- * submodule pin it moves, and a single commit. `changes.operations.ts` declares these lists as its
+ * submodule pin it moves (a single commit's are the githost's, `core/code/history.consumes.ts`,
+ * qits-3387). `changes.operations.ts` declares these lists as its
  * operations' `consumes`, and their pact spec binds exactly them.
  */
 
@@ -71,7 +71,7 @@ export const LIST_RELEASE_REQUEST_DEPENDENCY_CHANGES = [
   'detail',
 ] as const;
 
-/** One file's patch: the fold's, a submodule's, or a commit's. */
+/** One file's patch: the fold's or a submodule's. */
 export const GET_FILE_DIFF = ['path', 'changeType', 'diff'] as const;
 
 /**
@@ -93,12 +93,6 @@ export const GET_SUBMODULE_CHANGES = [
   'detail',
 ] as const;
 
-/**
- * The files one commit changes, against its first parent (`parent`, null for a root commit); a
- * changed image is read at the two.
- */
-export const LIST_COMMIT_CHANGES = ['commit', 'parent', ...files(FILE_WITH_PIN)] as const;
-
 /** The fold's changes. */
 export type ReleaseChanges = Consumed<
   ListReleaseRequestChangesResponses[200],
@@ -115,13 +109,10 @@ export type ReleaseDependencyChanges = Consumed<
 export type ChangedFile = NonNullable<ReleaseChanges['files']>[number];
 
 /** A file's patch. */
-export type FileDiff = Consumed<GetCommitFileDiffResponses[200], typeof GET_FILE_DIFF>;
+export type FileDiff = Consumed<GetReleaseRequestChangeDiffResponses[200], typeof GET_FILE_DIFF>;
 
 /** A submodule pin move, expanded. */
 export type SubmoduleChanges = Consumed<
   GetReleaseRequestSubmoduleChangesResponses[200],
   typeof GET_SUBMODULE_CHANGES
 >;
-
-/** A commit's changes. */
-export type CommitChanges = Consumed<ListCommitChangesResponses[200], typeof LIST_COMMIT_CHANGES>;

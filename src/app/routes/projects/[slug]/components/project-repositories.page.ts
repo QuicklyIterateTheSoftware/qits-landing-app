@@ -18,7 +18,8 @@ import {
 } from '@qits/angular';
 import { SelectedProject } from '$core/projects/selected-project';
 import { needsBackupSignIn, signInRepositoryId } from '$core/repositories/remote-login';
-import { BACKUP_SYNC, PROJECT_REPOSITORIES } from '$core/repositories/repositories.operations';
+import { BACKUP_SYNC } from '$core/repositories/repositories.operations';
+import { PROJECT_REPOSITORIES } from '$core/repositories/repository-records.operations';
 import { movesWrapper } from '$core/repositories/wrapper-commits';
 import { loadState } from '$core/resources/load-state';
 import { repositoryTree } from '$core/repositories/repository-tree';
@@ -29,6 +30,7 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
 import { TreeFolder } from '$ui/components/tree-folder/tree-folder';
 import { RemoteLoginPanel } from '$patterns/repositories/remote-login-panel/remote-login-panel';
 import { RepositoryCard } from '$patterns/repositories/repository-card/repository-card';
+import { rereadAfterFollowLag } from '$core/events/reread-after-follow-lag';
 
 /**
  * A project's repositories, at `/projects/<slug>/repositories`, laid out like the wrapper's
@@ -186,10 +188,16 @@ export class ProjectRepositoriesPage {
     PROJECT_REPOSITORIES,
     () => {
       const projectId = this.projectId();
-      return projectId ? { path: { projectId } } : undefined;
+      return projectId ? { path: { project: projectId } } : undefined;
     },
     { refreshOn: { names: ['SCMPublishCommit'], when: (event) => this.commitsToWrapper(event) } },
   );
+
+  /** Staleness: repositories once more after the githost's follow lag (qits-3387). */
+  private readonly repositoriesFollowLag = rereadAfterFollowLag(this.repositories, {
+    names: ['SCMPublishCommit'],
+    when: (event) => this.commitsToWrapper(event),
+  });
 
   /** Nudges every backup after the sign-in. */
   private readonly sync = qitsMutation(BACKUP_SYNC);
@@ -214,7 +222,7 @@ export class ProjectRepositoriesPage {
 
   protected readonly tree = computed(() => {
     const repositories = this.answer();
-    return repositoryTree(repositories?.entries ?? [], repositories?.wrapper);
+    return repositoryTree(repositories?.entries ?? [], repositories?.wrapper ?? undefined);
   });
 
   /** Whether any repository's last backup asked for a sign-in. */
