@@ -19,7 +19,8 @@ export type PlatformApp =
   | 'observability'
   | 'orchestrator'
   | 'mirror'
-  | 'toggles';
+  | 'toggles'
+  | 'release';
 
 /**
  * Each application's host label: it answers at `https://<label>.<domain>` (epic qits-528). The one
@@ -42,6 +43,7 @@ export const HOST_LABELS: Readonly<Record<PlatformApp, string>> = {
   orchestrator: 'orchestrator',
   mirror: 'mirror',
   toggles: 'toggles',
+  release: 'release',
 };
 
 /** `https://<label of app>.<domain>`. */

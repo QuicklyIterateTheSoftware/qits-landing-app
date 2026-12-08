@@ -28,6 +28,7 @@ import { client as observabilityClient } from './api/observability/client.gen';
 import { client as orchestratorClient } from './api/orchestrator/client.gen';
 import { client as projectsClient } from './api/projects/client.gen';
 import { client as projectsDaemonClient } from './api/projects-daemon/client.gen';
+import { client as releaseClient } from './api/release/client.gen';
 import { client as systemClient } from './api/system/client.gen';
 import { client as togglesClient } from './api/toggles/client.gen';
 import { client as workspacesClient } from './api/workspaces/client.gen';
@@ -68,6 +69,7 @@ const CLIENTS = [
   [mirrorClient, 'mirror'],
   [togglesClient, 'toggles'],
   [idpClient, 'idp'],
+  [releaseClient, 'release'],
 ] as const satisfies readonly (readonly [unknown, PlatformApp])[];
 
 /**

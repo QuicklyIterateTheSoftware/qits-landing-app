@@ -46,7 +46,15 @@ const services = [
   'qits-toggles/qits-toggles-service',
   // The Toggles rule editor's person picker (qits-2725): the idp's user subjects.
   'qits-idp/qits-idp-service',
+  // The Go release service (epic qits-3367, qits-3380): the shadow run's mirror requests, their
+  // standing checkouts and the comparison with the Java flow. Its document is still
+  // `docs/planned/openapi.yml` (no golden masters yet, so it publishes none under `docs/`).
+  'qits-release/qits-release-service',
 ];
+
+/** The service's document: `docs/openapi.yml`, or the planned one where that is all there is. */
+const document = (service: string) =>
+  service === 'qits-release/qits-release-service' ? 'docs/planned/openapi.yml' : 'docs/openapi.yml';
 
 /** `src/app/api/<component without qits->`, or `<x>-daemon` for a daemon. */
 const output = (service: string) =>
@@ -58,7 +66,7 @@ const output = (service: string) =>
 
 export default defineConfig(
   services.map((service) => ({
-    input: `${siblings}/${service}/docs/openapi.yml`,
+    input: `${siblings}/${service}/${document(service)}`,
     output: `src/app/api/${output(service)}`,
     plugins: ['@hey-api/client-angular', '@hey-api/typescript', '@hey-api/sdk', '@angular/common'],
   })),
