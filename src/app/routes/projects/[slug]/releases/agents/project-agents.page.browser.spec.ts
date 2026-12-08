@@ -23,7 +23,8 @@ const WORK_WITH_NEEDS = 'a ticket that needs another';
  * is idle. The project is qits-projects' recorded one ("a project exists", slug
  * `contract-00000001`), which the state's entity ids name (the two providers' frozen ids are
  * unrelated). The "Workspaces" heading stays on the older recording, "a project with workspace
- * slots hosting agents" (its wrapper the one "a project with repositories in components" names):
+ * slots hosting agents", asked for by the wrapper qits-githost's "a project with a wrapper
+ * repository" names (qits-3387; the two providers' frozen ids are unrelated):
  * one slot on runner `localhost`, hosting the bug ticket's and the epic's agents, the improvement
  * ticket's queued.
  *
@@ -42,7 +43,7 @@ const WORK_WITH_NEEDS = 'a ticket that needs another';
 
 const NEEDING_ATTENTION = 'a project with agents needing attention';
 const WORKSPACES = 'a project with workspace slots hosting agents';
-const REPOSITORIES = 'a project with repositories in components';
+const REPOSITORIES = 'a project with a wrapper repository';
 const NOW = new Date('2026-01-01T00:04:00Z');
 
 describe('ProjectAgentsPage (screenshots)', () => {
@@ -74,8 +75,12 @@ describe('ProjectAgentsPage (screenshots)', () => {
   /** Answers the wrapper, then its slots and their agents. */
   async function answerSlots(opened: Awaited<ReturnType<typeof render>>) {
     const projectId = opened.project.id;
-    const repositories = await goldenMaster(REPOSITORIES, 'listProjectRepositories');
-    http.expectOne(`/projects/api/projects/${projectId}/repositories`).flush(repositories);
+    const repositories = await goldenMaster(
+      REPOSITORIES,
+      'listProjectRepositoryRecords',
+      'qits-githost',
+    );
+    http.expectOne(`/githost/api/projects/${projectId}/repositories`).flush(repositories);
     await opened.settled();
     const wrapper = repositories.wrapper.repositoryId as string;
     http
@@ -195,7 +200,7 @@ describe('ProjectAgentsPage (screenshots)', () => {
       read.flush(null, { status: 500, statusText: 'Server Error' });
     }
     http
-      .expectOne(`/projects/api/projects/${project.id}/repositories`)
+      .expectOne(`/githost/api/projects/${project.id}/repositories`)
       .flush(null, { status: 500, statusText: 'Server Error' });
     await opened.settled();
     await expect.element(view.getByRole('img', { name: 'Failed to load' }).first()).toBeVisible();

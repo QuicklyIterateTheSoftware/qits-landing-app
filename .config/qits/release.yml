@@ -119,18 +119,11 @@ contracts:
         previewSettings: "qits deployments settings preview; qits-landing-app has no page for it yet"
         putSetting: "qits deployments settings set; qits-landing-app has no page for it yet"
         redeployApplication: "qits deployments redeploy; qits-landing-app has no page for it yet"
+        retireApplication: "qits deployments retire (qits-3261); qits-landing-app has no page for it yet"
         rollbackApplication: "qits deployments rollback (qits-2779); qits-landing-app has no page for it yet"
       qits-dns-service: "qits-landing-app calls no qits-dns-service door; CLI commands: qits dns records, qits dns shadow, qits dns targets set, qits dns targets delete"
-      # qits-3387: the CLI reads repositories from the githost. This app still reads them from
-      # qits-projects, because the githost reads bearers only and answers the deployed app's
-      # session cookie 401. They move when the githost admits the browser session.
       qits-githost-goservice:
-        getCommitFileDiff: "qits repositories commit-diff; qits-landing-app reads it from qits-projects until the githost admits the browser session (qits-3387)"
-        listBranchCommits: "qits repositories commits; qits-landing-app reads it from qits-projects until the githost admits the browser session (qits-3387)"
-        listCommitChanges: "qits repositories commit-changes; qits-landing-app reads it from qits-projects until the githost admits the browser session (qits-3387)"
-        listProjectRepositoryRecords: "every --repository lookup and qits repositories list; qits-landing-app reads listProjectRepositories from qits-projects until the githost admits the browser session (qits-3387)"
         listRepositoryBranches: "qits repositories branches; qits-landing-app has no page for it yet: its branches page reads getRepository"
-        listRepositoryRecords: "qits repositories list --all; qits-landing-app reads listRepositories from qits-projects until the githost admits the browser session (qits-3387)"
         measureCommitSubjects: "qits repositories commit-subjects; qits-landing-app has no page for it yet"
       qits-idp-service:
         deleteUser: "qits users delete; qits-landing-app has no page for it yet: the idp frontend's own Users page deletes"
@@ -174,6 +167,7 @@ contracts:
         ensureRefinementContainer: "qits work refinement open; qits-landing-app has no page for it yet"
         getAgentLastAnswer: "qits projects agents answer; qits-landing-app has no page for it yet"
         getBranchDeliveries: "qits wait branch; qits-landing-app has no page for it yet"
+        getCommitFileDiff: "qits repositories commit-diff, until the CLI reads it from the githost (qits-3387); qits-landing-app reads it from qits-githost-goservice since qits-3387"
         getDevelopmentGuide: "qits help guide; qits-landing-app has no page for it yet"
         getFrontDeskLastAnswer: "qits projects desk answer; qits-landing-app has no page for it yet"
         getRefinementDesign: "qits work design get; qits-landing-app has no page for it yet"
@@ -182,9 +176,11 @@ contracts:
         getWorkRefinement: "qits work design get; qits-landing-app has no page for it yet"
         inlineWorkDossierAsset: "qits work dossier inline; qits-landing-app has no page for it yet"
         listAgentMcpCredentials: "qits agent-mcp credentials list; qits-landing-app has no page for it yet"
-        listBranchCommits: "qits repositories commits; qits-landing-app has no page for it yet"
+        listBranchCommits: "qits repositories commits, until the CLI reads it from the githost (qits-3387); qits-landing-app reads it from qits-githost-goservice since qits-3387"
+        listCommitChanges: "qits repositories commit-changes, until the CLI reads it from the githost (qits-3387); qits-landing-app reads it from qits-githost-goservice since qits-3387"
         listDevelopmentGuideVariants: "qits help guide; qits-landing-app has no page for it yet"
         listRefinementDesigns: "qits work design list; qits-landing-app has no page for it yet"
+        listRepositories: "qits repositories list --all, until the CLI reads it from the githost (qits-3387); qits-landing-app reads listRepositoryRecords from qits-githost-goservice since qits-3387"
         listRepositoryBranches: "qits repositories branches; qits-landing-app has no page for it yet"
         listWorkChildren: "qits work details; qits-landing-app has no page for it yet"
         measureCommitSubjects: "qits repositories commit-subjects; qits-landing-app has no page for it yet"

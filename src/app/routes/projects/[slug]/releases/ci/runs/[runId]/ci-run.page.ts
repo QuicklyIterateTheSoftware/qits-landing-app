@@ -52,7 +52,7 @@ import {
   shortShaOrNone,
 } from '$core/release-requests/release-request-model';
 import { refusedBy } from '$core/release-requests/release-request-writes';
-import { PROJECT_REPOSITORIES } from '$core/repositories/repositories.operations';
+import { PROJECT_REPOSITORIES } from '$core/repositories/repository-records.operations';
 import { isMissing } from '$core/resources/resource-family';
 import { loadState } from '$core/resources/load-state';
 import { PageLayoutComponent } from '$layout/page-layout/page-layout';
@@ -622,7 +622,7 @@ export class CiRunPage {
   /** The open project's repositories: the run belongs to the page only when it is of one of them. */
   protected readonly repositories = qitsResource(PROJECT_REPOSITORIES, () => {
     const projectId = this.projectId();
-    return projectId ? { path: { projectId } } : undefined;
+    return projectId ? { path: { project: projectId } } : undefined;
   });
 
   private readonly cancel_ = qitsMutation(CANCEL_RUN);

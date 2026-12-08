@@ -1,12 +1,31 @@
-import { goldenMaster } from '../../../testing/golden-masters';
+import { githostGoldenMaster } from '../../../testing/golden-masters';
 import { needsBackupSignIn, remoteLoginSocketUrl, signInRepositoryId } from './remote-login';
-import type { RepositoryEntry, WrapperView } from './repositories.consumes';
+import type { RepositoryEntry, WrapperView } from './repository-records.consumes';
 
-/** Every backup state, the wrapper without a backup remote, billing-daemon `AUTH_REQUIRED`. */
-const ANSWER = goldenMaster<{ entries: RepositoryEntry[]; wrapper: WrapperView }>(
-  'a project with repositories in components',
-  'listProjectRepositories',
+/**
+ * qits-githost's rows of a project with a wrapper (qits-3387), none with a backup remote. No githost
+ * recording holds a backup that asked for a sign-in, so `contract-old-service` is given one here:
+ * a backup remote and a last backup `AUTH_REQUIRED` (the outcome qits-projects records).
+ */
+const RECORDED = githostGoldenMaster<{ entries: RepositoryEntry[]; wrapper: WrapperView }>(
+  'a project with a wrapper repository',
+  'listProjectRepositoryRecords',
 );
+const ANSWER = {
+  ...RECORDED,
+  entries: RECORDED.entries.map((entry) =>
+    entry.repository?.name === 'contract-old-service'
+      ? {
+          ...entry,
+          repository: {
+            ...entry.repository,
+            backupUrl: 'https://forge.example.test/contract/contract-old-service.git',
+            lastBackup: { outcome: 'AUTH_REQUIRED' as const },
+          },
+        }
+      : entry,
+  ),
+};
 const AUTH_REQUIRED = ANSWER.entries.find(
   (entry) => entry.repository?.lastBackup?.outcome === 'AUTH_REQUIRED',
 )!;
@@ -33,7 +52,7 @@ describe('needsBackupSignIn', () => {
 
 describe('signInRepositoryId', () => {
   it('signs in through the wrapper when it has a backup remote', () => {
-    // The recording's wrapper has no backup remote; this one is given the frontend's.
+    // The recording's wrapper has no backup remote; this one is given one.
     const wrapperId = ANSWER.wrapper.repositoryId;
     const entries = ANSWER.entries.map((entry) =>
       entry.repository?.id === wrapperId

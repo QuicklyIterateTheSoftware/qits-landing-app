@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { exit, outcomes, QitsEntity, QitsExit, QitsField } from '@qits/angular';
-import type { RepositoryEntry } from '$core/repositories/repositories.consumes';
+import type { RepositoryEntry } from '$core/repositories/repository-records.consumes';
 import { CardBody, CardExpandable, CardHeader } from '$ui/components/card/base-card';
 import { CardSilent } from '$ui/components/card/card-silent';
 import { Stat } from '$ui/components/stat/stat';

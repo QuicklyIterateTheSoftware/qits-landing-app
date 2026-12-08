@@ -162,8 +162,14 @@ describe('ReleaseRequestPage (screenshots)', () => {
         (tab ? `?tab=${tab}` : ''),
     );
     http
-      .expectOne(`/projects/api/projects/${opened.project.id}/repositories`)
-      .flush(await goldenMaster('a project with 3 repositories', 'listProjectRepositories'));
+      .expectOne(`/githost/api/projects/${opened.project.id}/repositories`)
+      .flush(
+        await goldenMaster(
+          'a project with repository rows',
+          'listProjectRepositoryRecords',
+          'qits-githost',
+        ),
+      );
     await opened.settled();
     const read = http.expectOne(
       `/projects/api/projects/${opened.project.id}/release-requests/${ref}`,

@@ -13,6 +13,7 @@ import { provideRouter, Router } from '@angular/router';
 import { QITS_DOMAIN_EVENTS, QITS_LEAVE_APP } from '@qits/angular';
 import { outcomeRecords } from '@qits/angular/testing/browser';
 import { page, userEvent } from 'vitest/browser';
+import { client as githostClient } from '../../api/githost/client.gen';
 import { client as projectsClient } from '../../api/projects/client.gen';
 import { provideHeyApiClient } from '../../api/projects/client/client.gen';
 import { client as workspacesClient } from '../../api/workspaces/client.gen';
@@ -231,6 +232,7 @@ describe('ShellLayout (screenshots)', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         provideHeyApiClient(projectsClient),
+        provideHeyApiClient(githostClient),
         provideHeyApiClient(workspacesClient),
         provideHeyApiClient(maintenanceClient),
         provideHeyApiClient(eventsClient),
@@ -852,10 +854,12 @@ describe('ShellLayout (screenshots)', () => {
       .getByRole('combobox', { name: 'Search components' });
     await userEvent.click(field);
     await settle();
-    const repositories = await goldenMaster('two projects exist', 'listProjectRepositories');
-    http
-      .expectOne(`/projects/api/projects/${rendered.project.id}/repositories`)
-      .flush(repositories);
+    const repositories = await goldenMaster(
+      'a project with a wrapper repository',
+      'listProjectRepositoryRecords',
+      'qits-githost',
+    );
+    http.expectOne(`/githost/api/projects/${rendered.project.id}/repositories`).flush(repositories);
     await settle();
     rendered.fixture.detectChanges();
     const entries = (repositories as { entries?: { repository?: { name?: string } }[] }).entries;

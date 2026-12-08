@@ -5,6 +5,7 @@ import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { QITS_DOMAIN_EVENTS } from '@qits/angular';
 import { client as projectsClient } from '../../../../../../api/projects/client.gen';
+import { client as githostClient } from '../../../../../../api/githost/client.gen';
 import { provideHeyApiClient } from '../../../../../../api/projects/client/client.gen';
 import { client as ciClient } from '../../../../../../api/ci/client.gen';
 import {
@@ -14,7 +15,11 @@ import {
   type EventSourceLike,
 } from '$core/events/domain-events';
 import { REFRESH_DEBOUNCE_MS } from '$core/events/refresh-on';
-import { ciGoldenMaster, goldenMaster } from '../../../../../../../testing/golden-masters';
+import {
+  ciGoldenMaster,
+  githostGoldenMaster,
+  goldenMaster,
+} from '../../../../../../../testing/golden-masters';
 import { type AttributionFields, requestItems } from '$core/projects/release-requests';
 import { ReleaseRequestPage } from './release-request.page';
 
@@ -88,6 +93,7 @@ describe('ReleaseRequestPage', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         provideHeyApiClient(projectsClient),
+        provideHeyApiClient(githostClient),
         provideHeyApiClient(ciClient),
         // The page's resources (qits-2146) follow the one stream through their `refreshOn`.
         { provide: QITS_DOMAIN_EVENTS, useExisting: DomainEvents },
@@ -135,8 +141,8 @@ describe('ReleaseRequestPage', () => {
     };
     await answered();
     http
-      .expectOne(`/projects/api/projects/${project.id}/repositories`)
-      .flush(goldenMaster('a project with 3 repositories', 'listProjectRepositories'));
+      .expectOne(`/githost/api/projects/${project.id}/repositories`)
+      .flush(githostGoldenMaster('a project with repository rows', 'listProjectRepositoryRecords'));
     await answered();
     return { element: harness.routeNativeElement as HTMLElement, answered };
   }

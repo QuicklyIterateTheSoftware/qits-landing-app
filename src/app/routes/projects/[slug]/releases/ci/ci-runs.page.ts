@@ -32,13 +32,14 @@ import {
   formatRelativeTime,
   shortShaOrNone,
 } from '$core/release-requests/release-request-model';
-import { PROJECT_REPOSITORIES } from '$core/repositories/repositories.operations';
+import { PROJECT_REPOSITORIES } from '$core/repositories/repository-records.operations';
 import { movesWrapper } from '$core/repositories/wrapper-commits';
 import { loadState } from '$core/resources/load-state';
 import { PageLayoutComponent } from '$layout/page-layout/page-layout';
 import { Chip } from '$ui/components/chip/chip';
 import { LoadFailure } from '$ui/components/load-failure/load-failure';
 import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
+import { rereadAfterFollowLag } from '$core/events/reread-after-follow-lag';
 
 /**
  * The open project's CI, at `/projects/<slug>/ci` (qits-2314): one row per repository of the
@@ -298,7 +299,7 @@ export class CiRunsPage {
     PROJECT_REPOSITORIES,
     () => {
       const projectId = this.projectId();
-      return projectId ? { path: { projectId } } : undefined;
+      return projectId ? { path: { project: projectId } } : undefined;
     },
     {
       refreshOn: {
@@ -307,6 +308,12 @@ export class CiRunsPage {
       },
     },
   );
+
+  /** Staleness: repositories once more after the githost's follow lag (qits-3387). */
+  private readonly repositoriesFollowLag = rereadAfterFollowLag(this.repositories, {
+    names: ['SCMPublishCommit'],
+    when: (event) => this.commitsToWrapper(event),
+  });
 
   /** Every repository's newest runs, read again after a build of one of the project's. */
   protected readonly summaries = qitsResource(

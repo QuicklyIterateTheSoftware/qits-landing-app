@@ -12,14 +12,15 @@ import {
 import { shootShellMenus } from '../../../../../../testing/browser/shell-menus';
 
 const CREATE = 'a project to create a repository in';
-const COMPONENTS = 'a project with repositories in components';
+const COMPONENTS = 'a project with a wrapper repository';
 
 /**
  * Screenshots of the new repository form (qits-3054) inside the shell, for the recorded project
  * ("a project exists"). Add it to the project sends what qits-projects' recording "a project to
  * create a repository in" sent (a blank SERVICE `contract-service` in component `contract`) and is
- * answered with its recording; the page then opens the Components page, answered with "a project
- * with repositories in components". A refusal is a 400 and the service's `message`.
+ * answered with its recording (the write stays on qits-projects until qits-3388); the page then
+ * opens the Components page, answered with qits-githost's "a project with a wrapper repository"
+ * (qits-3387). A refusal is a 400 and the service's `message`.
  */
 describe('CreateRepositoryPage (screenshots)', () => {
   let http: HttpTestingController;
@@ -86,8 +87,8 @@ describe('CreateRepositoryPage (screenshots)', () => {
     post.flush(await goldenMaster(CREATE, 'createProjectRepository'));
     await opened.idle();
     http
-      .expectOne(`/projects/api/projects/${opened.project.id}/repositories`)
-      .flush(await goldenMaster(COMPONENTS, 'listProjectRepositories'));
+      .expectOne(`/githost/api/projects/${opened.project.id}/repositories`)
+      .flush(await goldenMaster(COMPONENTS, 'listProjectRepositoryRecords', 'qits-githost'));
     await opened.settled();
     expect(TestBed.inject(Router).url).toBe(`/projects/${opened.project.slug}/components`);
     expect(outcomeRecords().map((r) => `${r.interaction}:${r.outcome}`)).toEqual([
@@ -132,8 +133,8 @@ describe('CreateRepositoryPage (screenshots)', () => {
     await opened.settled();
     // Setup then reads the project's repositories, for the ones its wrapper does not name.
     http
-      .expectOne(`/projects/api/projects/${opened.project.id}/repositories`)
-      .flush(await goldenMaster('a project with 3 repositories', 'listProjectRepositories'));
+      .expectOne(`/githost/api/projects/${opened.project.id}/repositories`)
+      .flush(await goldenMaster(COMPONENTS, 'listProjectRepositoryRecords', 'qits-githost'));
     await opened.settled();
     expect(TestBed.inject(Router).url).toBe(`/projects/${opened.project.slug}/setup`);
     expect(outcomeRecords().map((r) => `${r.interaction}:${r.outcome}`)).toEqual([

@@ -18,8 +18,10 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
  * branch is protected. Cleaning one up is qits-projects' work; this page only shows them.
  *
  * Reads, in the browser only: every stored repository (qits-githost's `STORED_REPOSITORIES`) and
- * every repository the platform names (qits-projects' `PLATFORM_REPOSITORIES`); an orphan is a
- * stored id the second does not hold.
+ * every repository the platform names (`PLATFORM_REPOSITORIES`, the githost's copy of qits-projects'
+ * rows since qits-3387); an orphan is a stored id the second does not hold. The copy follows
+ * qits-projects' rows with up to a minute of lag, so a repository created in that minute can show
+ * as orphaned until Refresh.
  *
  * Staleness (qits-1270): no event says a repository was stored or forgotten; Refresh reads both
  * again.

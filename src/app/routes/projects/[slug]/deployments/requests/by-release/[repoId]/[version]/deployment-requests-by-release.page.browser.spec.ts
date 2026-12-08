@@ -17,7 +17,7 @@ import { provideTestPlatformOrigins } from '../../../../../../../../../testing/p
 const WITH_VARIANT = 'a release with a variant deployed';
 const WITHOUT_REQUESTS = 'a release with no deployment requests';
 const WITH_ONE = 'a release with one deployment request';
-const REPOSITORIES = 'a project with 3 repositories';
+const REPOSITORIES = 'a project with repository rows';
 const LIST = '/deployments/api/deployment-requests';
 
 /**
@@ -79,8 +79,8 @@ describe('DeploymentRequestsByReleasePage (screenshots)', () => {
   /** Answers the project's repositories, which name the release's repository when they hold it. */
   async function answerRepositories(opened: OpenedRoute) {
     http
-      .expectOne(`/projects/api/projects/${opened.project.id}/repositories`)
-      .flush(await goldenMaster(REPOSITORIES, 'listProjectRepositories'));
+      .expectOne(`/githost/api/projects/${opened.project.id}/repositories`)
+      .flush(await goldenMaster(REPOSITORIES, 'listProjectRepositoryRecords', 'qits-githost'));
     await opened.settled();
   }
 

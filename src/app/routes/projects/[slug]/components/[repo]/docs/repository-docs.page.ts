@@ -17,7 +17,7 @@ import { docBlocks, publishedBy, sectionOf, shortNameOf } from '$core/docs/doc-s
 import { userflowTracesOutcomes } from '$core/maintenance/userflow-links';
 import { SelectedProject } from '$core/projects/selected-project';
 import { formatInstant, formatRelativeTime } from '$core/release-requests/release-request-model';
-import { PROJECT_REPOSITORY_NAMES } from '$core/repositories/repositories.operations';
+import { PROJECT_REPOSITORY_NAMES } from '$core/repositories/repository-records.operations';
 import { movesWrapper } from '$core/repositories/wrapper-commits';
 import { loadState } from '$core/resources/load-state';
 import {
@@ -30,6 +30,7 @@ import { PageLayoutComponent } from '$layout/page-layout/page-layout';
 import type { Action } from '$ui/components/action-button/action';
 import { LoadFailure } from '$ui/components/load-failure/load-failure';
 import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
+import { rereadAfterFollowLag } from '$core/events/reread-after-follow-lag';
 
 /** No sites yet. */
 const NO_SITES: DocsCatalog = { sites: [] };
@@ -333,7 +334,7 @@ export class RepositoryDocsPage {
     PROJECT_REPOSITORY_NAMES,
     () => {
       const projectId = this.projectId();
-      return projectId ? { path: { projectId } } : undefined;
+      return projectId ? { path: { project: projectId } } : undefined;
     },
     {
       refreshOn: {
@@ -342,6 +343,12 @@ export class RepositoryDocsPage {
       },
     },
   );
+
+  /** Staleness: repositories once more after the githost's follow lag (qits-3387). */
+  private readonly repositoriesFollowLag = rereadAfterFollowLag(this.repositories, {
+    names: ['SCMPublishCommit'],
+    when: (event) => this.commitsToWrapper(event),
+  });
 
   /** Every docs site, in the browser only (the server render has no session). */
   protected readonly sites = qitsResource(DOCS_CATALOG, () =>

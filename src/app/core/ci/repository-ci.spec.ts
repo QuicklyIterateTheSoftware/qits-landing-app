@@ -1,5 +1,5 @@
-import { ciGoldenMaster, goldenMaster } from '../../../testing/golden-masters';
-import type { RepositoryEntry } from '$core/repositories/repositories.consumes';
+import { ciGoldenMaster, githostGoldenMaster } from '../../../testing/golden-masters';
+import type { RepositoryEntry } from '$core/repositories/repository-records.consumes';
 import type { CiRun } from './ci-runs.consumes';
 import {
   filterRepositoryRuns,
@@ -13,14 +13,14 @@ import {
 } from './repository-ci';
 
 /**
- * A repository's CI page's helpers (qits-2320), over qits-projects' "a project with 3
- * repositories" and qits-ci's "a repository of the project with a run history" (contract-service's
+ * A repository's CI page's helpers (qits-2320), over qits-githost's "a project with repository
+ * rows" (qits-3387) and qits-ci's "a repository of the project with a run history" (contract-service's
  * runs, newest first: RUNNING, SUCCESS and SUCCESS (a push) on main, FAILED on main, CANCELLED
  * (deduped by the FAILED one), FAILED on `feature/csv-export`).
  */
 const HISTORY = 'a repository of the project with a run history';
 const entries = (): readonly RepositoryEntry[] =>
-  goldenMaster('a project with 3 repositories', 'listProjectRepositories').entries;
+  githostGoldenMaster('a project with repository rows', 'listProjectRepositoryRecords').entries;
 const runs = (): readonly CiRun[] => ciGoldenMaster(HISTORY, 'listRuns').runs;
 const ids = (list: readonly CiRun[]) => list.map((run) => run.id?.slice(-2));
 const ANY = { status: undefined, branch: '', trigger: undefined } as const;
@@ -28,7 +28,7 @@ const ANY = { status: undefined, branch: '', trigger: undefined } as const;
 describe('repositoryNamed', () => {
   it('finds the project’s repository by its exact name', () => {
     expect(repositoryNamed(entries(), 'contract-service')?.id).toBe(
-      '00000000-0000-4000-8000-000000000005',
+      '00000000-0000-4000-8000-000000000002',
     );
     expect(repositoryNamed(entries(), 'Contract-Service')).toBeUndefined();
     expect(repositoryNamed(entries(), 'contract')).toBeUndefined();

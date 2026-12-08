@@ -12,17 +12,18 @@ import {
 } from '../../../../../../../../testing/browser/app-route';
 import { shootShellMenus } from '../../../../../../../../testing/browser/shell-menus';
 
-const REPOSITORIES = 'a project with 3 repositories';
-/** qits-projects' recording of one commit's files and patch. */
-const COMMIT = 'a released release request';
-const SHA = '019f0d272475dfef0ace655cc6d8672c8cd9c80c';
+const REPOSITORIES = 'a project with repository rows';
+/** qits-githost's recording of one commit's files and patch. */
+const COMMIT = 'a repository with a branch off main';
+const SHA = '0000000000000000000000000000000000000001';
 const REPO = 'contract-service';
 
 /**
- * Screenshots of one commit's page (qits-3051) inside the shell (`openRoute`): the repositories
- * from qits-projects' "a project with 3 repositories" (`contract-service`), and the commit's files
- * and the first file's patch from "a released release request" (its released commit adds
- * `src/export.txt`), given under the project's id of the repository. Cases: the commit (`commit`),
+ * Screenshots of one commit's page (qits-3051) inside the shell (`openRoute`), every read from
+ * qits-githost (qits-3387): the repositories from "a project with repository rows"
+ * (`contract-service`), and the commit's files and the first file's patch from "a repository with
+ * a branch off main" (its commit changes `pom.xml` and adds `src/Feature.java`), given under the
+ * shell project's id. Cases: the commit (`commit`),
  * the reads open (`loading`), and each outcome the page declares.
  */
 describe('RepositoryCommitPage (screenshots)', () => {
@@ -43,19 +44,27 @@ describe('RepositoryCommitPage (screenshots)', () => {
   /** The commit's page, every read answered. */
   async function render(query = ''): Promise<OpenedRoute> {
     await page.viewport(1140, 900);
-    const repositories = await goldenMaster(REPOSITORIES, 'listProjectRepositories');
+    const repositories = await goldenMaster(
+      REPOSITORIES,
+      'listProjectRepositoryRecords',
+      'qits-githost',
+    );
     const id = repositories.entries.find(
       (entry: { repository?: { name?: string } }) => entry.repository?.name === REPO,
     )?.repository?.id;
     const opened = await openRoute(
       (project) => `/projects/${project.slug}/components/${REPO}/commits/${SHA}${query}`,
     );
-    http.expectOne(`/projects/api/projects/${opened.project.id}/repositories`).flush(repositories);
+    http.expectOne(`/githost/api/projects/${opened.project.id}/repositories`).flush(repositories);
     await opened.settled();
-    const commit = `/projects/api/repositories/${id}/commits/${SHA}`;
-    http.expectOne(`${commit}/changes`).flush(await goldenMaster(COMMIT, 'listCommitChanges'));
+    const commit = `/githost/api/repositories/${id}/commits/${SHA}`;
+    http
+      .expectOne(`${commit}/changes`)
+      .flush(await goldenMaster(COMMIT, 'listCommitChanges', 'qits-githost'));
     await opened.settled();
-    http.expectOne(under(`${commit}/diff`)).flush(await goldenMaster(COMMIT, 'getCommitFileDiff'));
+    http
+      .expectOne(under(`${commit}/diff`))
+      .flush(await goldenMaster(COMMIT, 'getCommitFileDiff', 'qits-githost'));
     await opened.settled();
     return opened;
   }
@@ -79,7 +88,7 @@ describe('RepositoryCommitPage (screenshots)', () => {
     await expect
       .element(view.getByRole('heading', { level: 1 }))
       .toHaveTextContent(`Commit ${SHA.slice(0, 10)}`);
-    await expect.element(view).toMatchTextContent('src/export.txt');
+    await expect.element(view).toMatchTextContent('src/Feature.java');
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('commit', { kind: 'DATA' });

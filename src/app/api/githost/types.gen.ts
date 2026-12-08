@@ -133,9 +133,511 @@ export type MergeRequest = {
     gitlinkPins?: boolean;
 };
 
+export type Branch = {
+    name?: string;
+    canCleanup?: boolean;
+    parent?: string | null;
+    ahead?: number | null;
+    behind?: number | null;
+};
+
+export type BranchList = {
+    branches?: Array<Branch>;
+};
+
+/**
+ * qits-projects' CommitDto. date is the committer date (git %cI); message the first line; files empty for a merge; fold always false here.
+ */
+export type Commit = {
+    hash?: string;
+    shortHash?: string;
+    author?: string;
+    email?: string;
+    date?: string;
+    message?: string;
+    files?: Array<string>;
+    parents?: Array<string>;
+    fold?: boolean;
+};
+
+export type CommitLog = {
+    branch?: string;
+    parent?: string | null;
+    commits?: Array<Commit>;
+    truncated?: boolean;
+};
+
+/**
+ * qits-projects' CommitFileChangeDto. A side that does not exist has null mode and sha. submodule is set on a gitlink (mode 160000 on either side), null on every other file.
+ */
+export type CommitFileChange = {
+    path?: string;
+    oldPath?: string | null;
+    changeType?: 'ADDED' | 'MODIFIED' | 'DELETED' | 'RENAMED' | 'COPIED' | 'TYPE_CHANGED';
+    oldMode?: string | null;
+    newMode?: string | null;
+    oldSha?: string | null;
+    newSha?: string | null;
+    submodule?: SubmoduleRef | null;
+};
+
+/**
+ * qits-projects' SubmoduleRefDto, as its release request labels a fold's gitlinks: the commit's .gitmodules names the submodule, the superproject's project resolves the name. detail is null when both sides are gitlinks of a repository of the project; otherwise it says why the change cannot be expanded: The fold does not declare this path as a submodule; The fold's manifest gives this submodule no name to resolve; This submodule is not a repository of this project; Added by this release; Removed by this release.
+ */
+export type SubmoduleRef = {
+    repositoryId?: string | null;
+    name?: string | null;
+    oldSha?: string | null;
+    newSha?: string | null;
+    detail?: string | null;
+};
+
+export type CommitChanges = {
+    commit?: string;
+    /**
+     * The base as given, else the first parent's sha; null for a root commit
+     */
+    parent?: string | null;
+    files?: Array<CommitFileChange>;
+    truncated?: boolean;
+    total?: number;
+};
+
+export type CommitFileDiff = {
+    path?: string;
+    changeType?: string;
+    diff?: string;
+    truncated?: boolean;
+};
+
+export type CommitSubjectCounts = {
+    total?: number;
+    merge?: number;
+    bump?: number;
+    release?: number;
+    platform?: number;
+    subject?: number;
+    nonComplying?: number;
+};
+
+export type NonComplyingCommit = {
+    hash?: string;
+    shortHash?: string;
+    subject?: string;
+    authorName?: string;
+    authorEmail?: string;
+    date?: string;
+};
+
+export type CommitSubjects = {
+    repositoryId?: string;
+    branch?: string;
+    limit?: number;
+    counts?: CommitSubjectCounts;
+    nonComplying?: Array<NonComplyingCommit>;
+    qualifiedIds?: Array<string>;
+};
+
+/**
+ * qits-projects' SubmoduleChangesDto. repositoryId, name and the shas are null where the chain stopped before them; detail is null only for a full, plain answer.
+ */
+export type SubmoduleChanges = {
+    path?: string;
+    repositoryId?: string | null;
+    name?: string | null;
+    oldSha?: string | null;
+    newSha?: string | null;
+    commits?: Array<Commit>;
+    files?: Array<CommitFileChange>;
+    truncated?: boolean;
+    detail?: string | null;
+};
+
+/**
+ * A backup of one repository was queued (qits-projects' BackupSyncRequest.Response).
+ */
+export type BackupScheduled = {
+    repositoryId?: string;
+    scheduled?: boolean;
+};
+
+/**
+ * Backups of a project's repositories were queued (qits-projects' BackupSyncProjectRequest.Response).
+ */
+export type ProjectBackupScheduled = {
+    projectId?: string;
+    /**
+     * How many repositories with a backup twin were queued
+     */
+    scheduled?: number;
+};
+
+/**
+ * Why the backup twin's main may be replaced.
+ */
+export type BackupResetRequest = {
+    reason?: string;
+};
+
+/**
+ * One reset of a repository's backup twin (qits-projects' RepositoryBackupResetDto).
+ */
+export type RepositoryBackupReset = {
+    repositoryId?: string;
+    kind?: 'FAST_FORWARD' | 'UNRELATED_RESET';
+    /**
+     * The twin's main before the reset; null when it had none
+     */
+    twinShaBefore?: string | null;
+    pushedSha?: string;
+    decidedBy?: string;
+    decidedAt?: string;
+    reason?: string;
+};
+
+/**
+ * A repository's backup twin resets, newest first.
+ */
+export type RepositoryBackupResets = {
+    resets?: Array<RepositoryBackupReset>;
+};
+
+/**
+ * How the repository's main stands against its backup twin's (qits-projects' SyncStatusDto).
+ */
+export type SyncStatus = {
+    branch?: string;
+    remoteReachable?: boolean;
+    remoteExists?: boolean;
+    /**
+     * Commits main has that the twin's has not; null when they could not be counted
+     */
+    ahead?: number | null;
+    /**
+     * Commits the twin's main has that ours has not; null when they could not be counted
+     */
+    behind?: number | null;
+};
+
+/**
+ * What an archive or unarchive did (qits-projects' RepositoryArchiveDto).
+ */
+export type RepositoryArchive = {
+    outcome?: 'requested' | 'unchanged';
+    archived?: boolean;
+    branch?: string | null;
+    commit?: string | null;
+    releaseRequestId?: string | null;
+    qualifiedId?: string | null;
+    detail?: string;
+};
+
+export type CollectTagsRequest = {
+    /**
+     * false deletes; anything else only judges
+     */
+    dryRun?: boolean;
+    pins: TagCollectionPinSources;
+};
+
+/**
+ * Each the whole answer of its source, an object or an array; every release version anywhere in it is pinned.
+ */
+export type TagCollectionPinSources = {
+    /**
+     * GET /deployments/api/pins
+     */
+    deployments: unknown;
+    /**
+     * GET /ci/api/daemon
+     */
+    ciDaemon: unknown;
+    /**
+     * GET /maintenance/api/pins
+     */
+    dependencies: unknown;
+    /**
+     * GET /workspaces/api/pins
+     */
+    workspaceLaunches: unknown;
+    /**
+     * GET /projects/api/pins
+     */
+    projectLaunches: unknown;
+};
+
+export type TagCollectionReport = {
+    dryRun?: boolean;
+    repositories?: number;
+    examined?: number;
+    deleted?: Array<DeletedTag>;
+    kept?: KeptTags;
+    errors?: Array<string>;
+};
+
+export type DeletedTag = {
+    repository?: string;
+    tag?: string;
+    host?: boolean;
+    twin?: boolean;
+};
+
+export type KeptTags = {
+    newest?: number;
+    pinnedVersion?: number;
+    gitlink?: number;
+    inFlight?: number;
+    young?: number;
+};
+
 export type PrimitiveError = {
     error?: string;
     detail?: string;
+};
+
+/**
+ * A repository row: qits-projects' RepositoryDto, then what the githost adds (qits-3383).
+ */
+export type RepositoryRow = {
+    id?: string;
+    /**
+     * The name the repository is shown by; null when it has none
+     */
+    name?: string | null;
+    backupUrl?: string | null;
+    mainBranch?: string | null;
+    archetype?: 'PROJECT' | 'SERVICE' | 'DAEMON' | 'LIBRARY' | 'FRONTEND' | 'APP' | 'CLI' | 'IMAGE' | 'SERVICE_TEMPLATE' | 'FORK' | 'AGENT_CONFIG' | null;
+    component?: string | null;
+    projectId?: string;
+    lastBackup?: RepositoryRowLastBackup | null;
+    /**
+     * <git host>/git/<project slug>/<name>; null without a public origin, a project slug or a name
+     */
+    cloneUrl?: string | null;
+    projectSlug?: string | null;
+    /**
+     * Unique on the platform; null until set
+     */
+    shortSlug?: string | null;
+    archived?: boolean;
+    configWarning?: string | null;
+    /**
+     * Every name the repository answers to, sorted
+     */
+    names?: Array<string>;
+    /**
+     * The name set's revision; -1 when nobody stated one
+     */
+    namesRevision?: number;
+};
+
+export type RepositoryRowLastBackup = {
+    outcome?: 'SUCCEEDED' | 'AUTH_REQUIRED' | 'UNREACHABLE' | 'FAILED';
+    at?: string | null;
+    detail?: string | null;
+};
+
+/**
+ * The follow of qits-projects' repository rows (qits-3384)
+ */
+export type RepositoryFollow = {
+    enabled?: boolean;
+    /**
+     * When the last reconcile went through; null before the first
+     */
+    lastSuccessAt?: string | null;
+    lastAttemptAt?: string | null;
+    /**
+     * The last reconcile's error; null after a success
+     */
+    lastError?: string | null;
+    /**
+     * What the last successful reconcile did
+     */
+    last?: {
+        created?: number;
+        changed?: number;
+        deleted?: number;
+        unchanged?: number;
+        shortSlugs?: number;
+    } | null;
+};
+
+export type RepositoryRowList = {
+    repositories?: Array<RepositoryRow & {
+        /**
+         * Whether the project's wrapper .gitmodules names this repository (qits-projects' listRepositories declared). True for the wrapper itself, for archetypes that are not components of their project, for a project without a wrapper, for a wrapper that declares nothing and while the catalog cannot be read
+         */
+        declared?: boolean;
+    }>;
+};
+
+/**
+ * A project's rows, then the same rows as qits-projects' project list answers them: each with whether the wrapper declares it, and the wrapper's catalog (qits-3385).
+ */
+export type ProjectRepositoryList = {
+    repositories?: Array<RepositoryRow>;
+    entries?: Array<{
+        repository?: RepositoryRow;
+        /**
+         * False only for a repository that belongs in the wrapper (not a fork, template or agent configuration) and that no entry names; true while the catalog cannot be read
+         */
+        declared?: boolean;
+    }>;
+    wrapper?: WrapperView | null;
+};
+
+/**
+ * The wrapper's .gitmodules at its main branch
+ */
+export type WrapperView = {
+    repositoryId?: string;
+    branch?: string;
+    entries?: Array<{
+        path?: string;
+        name?: string;
+        /**
+         * The <component> of components/<component>/<name>; null for any other path
+         */
+        component?: string | null;
+        url?: string | null;
+        branch?: string | null;
+        /**
+         * The repository the entry's name addresses; null when none
+         */
+        repositoryId?: string | null;
+    }>;
+};
+
+/**
+ * A blank repository, seeded from the repository template. Attaching an existing remote (url) is refused.
+ */
+export type CreateProjectRepository = {
+    name: string;
+    /**
+     * The wrapper's components/<component>/ directory; the name when absent
+     */
+    component?: string | null;
+    /**
+     * Any archetype but PROJECT, SERVICE_TEMPLATE, FORK and AGENT_CONFIG
+     */
+    archetype?: string | null;
+};
+
+export type ProjectRepositoryCreated = {
+    repository?: RepositoryRow;
+    projectId?: string;
+    wrapperPath?: string;
+};
+
+export type AdoptProjectRepository = {
+    repositoryId: string;
+    name: string;
+    /**
+     * The backup url: relative (../<name>.git, folded against the wrapper's backup url and kept in its forge organisation) or absolute on the wrapper's own scheme and host, with no credentials, query or fragment
+     */
+    url?: string | null;
+    archetype?: string | null;
+};
+
+export type ProjectRepositoryAdopted = {
+    repository?: RepositoryRow;
+    projectId?: string;
+};
+
+/**
+ * qits-projects' reconcile answer without its configuration part
+ */
+export type RepositoryReconcile = {
+    projectId?: string;
+    wrapperRepositoryId?: string;
+    branch?: string;
+    entries?: Array<{
+        path?: string | null;
+        name?: string | null;
+        repositoryId?: string | null;
+        archetype?: string | null;
+        component?: string | null;
+        outcome?: 'ADOPTED' | 'KEPT' | 'COMPONENT_UPDATED' | 'SYNC_TARGET_UPDATED' | 'UNDECLARED' | 'SKIPPED';
+        warning?: string | null;
+    }>;
+};
+
+export type RenameProjectRepository = {
+    name: string;
+};
+
+export type ProjectRepositoryRenamed = {
+    repository?: RepositoryRow;
+    previousName?: string | null;
+    changed?: boolean;
+};
+
+export type SetMainBranch = {
+    branch: string;
+};
+
+export type ProjectWrapperRequest = {
+    /**
+     * The project's slug; the wrapper is named <slug>-<slug>
+     */
+    slug: string;
+    /**
+     * Refused when given; this host makes blank wrappers only
+     */
+    upstream?: string | null;
+};
+
+export type ProjectRepositoriesDeleteRequest = {
+    /**
+     * The project's slug, to confirm
+     */
+    confirm: string;
+};
+
+export type ProjectRepositoriesDeleted = {
+    /**
+     * The ids deleted, the wrapper last
+     */
+    deleted?: Array<string>;
+};
+
+export type ProjectRepositoryDeleted = {
+    success?: boolean;
+};
+
+export type RepositoryRowAnswer = {
+    repository?: RepositoryRow;
+};
+
+export type RepositoryRowResolved = {
+    repositoryId?: string;
+    repository?: RepositoryRow;
+};
+
+/**
+ * A whole row. Absent and null fields are written as null; the short slug is kept. names, with namesRevision, is the whole name set, applied only when namesRevision is newer than the one held; without names the names stay.
+ */
+export type RepositoryRowWrite = {
+    projectId: string;
+    projectSlug: string;
+    /**
+     * A valid name, and one of names when names is given
+     */
+    name?: string | null;
+    mainBranch?: string | null;
+    archetype?: string | null;
+    component?: string | null;
+    backupUrl?: string | null;
+    archived?: boolean;
+    configWarning?: string | null;
+    lastBackup?: RepositoryRowLastBackup | null;
+    names?: Array<string>;
+    namesRevision?: number;
+};
+
+export type ShortSlugRequest = {
+    shortSlug: string;
 };
 
 export type RepositoriesResponse = {
@@ -542,6 +1044,361 @@ export type ListLocResponses = {
 
 export type ListLocResponse = ListLocResponses[keyof ListLocResponses];
 
+export type DeleteProjectRepositoriesData = {
+    body: ProjectRepositoriesDeleteRequest;
+    path: {
+        /**
+         * The project's id or slug
+         */
+        project: string;
+    };
+    query?: never;
+    url: '/githost/api/projects/{project}/repositories';
+};
+
+export type DeleteProjectRepositoriesErrors = {
+    /**
+     * A malformed body (bad-request), or confirm is not the project's slug (confirmation-mismatch)
+     */
+    400: PrimitiveError;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * No such project (no-such-project)
+     */
+    404: PrimitiveError;
+    /**
+     * Something still uses one of them (still-referenced), or the follow is on (githost-follows)
+     */
+    409: PrimitiveError;
+};
+
+export type DeleteProjectRepositoriesError = DeleteProjectRepositoriesErrors[keyof DeleteProjectRepositoriesErrors];
+
+export type DeleteProjectRepositoriesResponses = {
+    /**
+     * Deleted
+     */
+    200: ProjectRepositoriesDeleted;
+};
+
+export type DeleteProjectRepositoriesResponse = DeleteProjectRepositoriesResponses[keyof DeleteProjectRepositoriesResponses];
+
+export type ListProjectRepositoryRecordsData = {
+    body?: never;
+    path: {
+        /**
+         * The project's id or slug
+         */
+        project: string;
+    };
+    query?: never;
+    url: '/githost/api/projects/{project}/repositories';
+};
+
+export type ListProjectRepositoryRecordsErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+};
+
+export type ListProjectRepositoryRecordsResponses = {
+    /**
+     * OK
+     */
+    200: ProjectRepositoryList;
+};
+
+export type ListProjectRepositoryRecordsResponse = ListProjectRepositoryRecordsResponses[keyof ListProjectRepositoryRecordsResponses];
+
+export type CreateProjectRepositoryData = {
+    body: CreateProjectRepository;
+    path: {
+        /**
+         * The project's id or slug
+         */
+        project: string;
+    };
+    query?: never;
+    url: '/githost/api/projects/{project}/repositories';
+};
+
+export type CreateProjectRepositoryErrors = {
+    /**
+     * A malformed body, no wrapper repository, the backup twin refused (backup-twin-refused), or a name reserved for the wrapper (<slug>-<slug>) or the agent configuration (qits-agent-config) (reserved-name)
+     */
+    400: PrimitiveError;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * No such project (no-such-project)
+     */
+    404: PrimitiveError;
+    /**
+     * The name is taken (name-taken), the wrapper already declares the name or path (wrapper-entry-taken), its main kept moving (wrapper-moved) or has no commit (wrapper-without-branch), or the follow is on (githost-follows)
+     */
+    409: PrimitiveError;
+    /**
+     * The wrapper's .gitmodules does not parse (malformed-gitmodules)
+     */
+    422: PrimitiveError;
+};
+
+export type CreateProjectRepositoryError = CreateProjectRepositoryErrors[keyof CreateProjectRepositoryErrors];
+
+export type CreateProjectRepositoryResponses = {
+    /**
+     * OK
+     */
+    200: ProjectRepositoryCreated;
+};
+
+export type CreateProjectRepositoryResponse = CreateProjectRepositoryResponses[keyof CreateProjectRepositoryResponses];
+
+export type AdoptProjectRepositoryData = {
+    body: AdoptProjectRepository;
+    path: {
+        /**
+         * The project's id or slug
+         */
+        project: string;
+    };
+    query?: never;
+    url: '/githost/api/projects/{project}/repositories/adopt';
+};
+
+export type AdoptProjectRepositoryErrors = {
+    /**
+     * A malformed body (bad-request), a url that is not on the wrapper's forge (backup-url-refused), or a name reserved for the wrapper or the agent configuration (reserved-name)
+     */
+    400: PrimitiveError;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * No such project (no-such-project), or no bare with that id (no-such-repository)
+     */
+    404: PrimitiveError;
+    /**
+     * The name is taken (name-taken), or the follow is on (githost-follows)
+     */
+    409: PrimitiveError;
+};
+
+export type AdoptProjectRepositoryError = AdoptProjectRepositoryErrors[keyof AdoptProjectRepositoryErrors];
+
+export type AdoptProjectRepositoryResponses = {
+    /**
+     * OK
+     */
+    200: ProjectRepositoryAdopted;
+};
+
+export type AdoptProjectRepositoryResponse = AdoptProjectRepositoryResponses[keyof AdoptProjectRepositoryResponses];
+
+export type EnsureAgentConfigRepositoryData = {
+    body?: never;
+    path: {
+        /**
+         * The project's id or slug
+         */
+        project: string;
+    };
+    query?: never;
+    url: '/githost/api/projects/{project}/agent-config-repository';
+};
+
+export type EnsureAgentConfigRepositoryErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed, or a desk outside its own project (forbidden)
+     */
+    403: unknown;
+    /**
+     * No such project (no-such-project)
+     */
+    404: PrimitiveError;
+    /**
+     * The follow is on (githost-follows), or a repository that is not an agent configuration repository holds the name (agent-config-name-taken)
+     */
+    409: PrimitiveError;
+};
+
+export type EnsureAgentConfigRepositoryError = EnsureAgentConfigRepositoryErrors[keyof EnsureAgentConfigRepositoryErrors];
+
+export type EnsureAgentConfigRepositoryResponses = {
+    /**
+     * The project already had it
+     */
+    200: RepositoryRow;
+    /**
+     * Created and seeded
+     */
+    201: RepositoryRow;
+};
+
+export type EnsureAgentConfigRepositoryResponse = EnsureAgentConfigRepositoryResponses[keyof EnsureAgentConfigRepositoryResponses];
+
+export type CreateProjectWrapperRepositoryData = {
+    body: ProjectWrapperRequest;
+    path: {
+        /**
+         * The new project's id
+         */
+        project: string;
+    };
+    query?: never;
+    url: '/githost/api/projects/{project}/wrapper-repository';
+};
+
+export type CreateProjectWrapperRepositoryErrors = {
+    /**
+     * A malformed id or body, or an upstream (bad-request)
+     */
+    400: PrimitiveError;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * The project is known under another slug (slug-mismatch), another project with repositories holds the slug (slug-taken), the project has a wrapper of another name (wrapper-exists), a repository holds <slug>-<slug> (name-taken), or the follow is on (githost-follows)
+     */
+    409: PrimitiveError;
+};
+
+export type CreateProjectWrapperRepositoryError = CreateProjectWrapperRepositoryErrors[keyof CreateProjectWrapperRepositoryErrors];
+
+export type CreateProjectWrapperRepositoryResponses = {
+    /**
+     * The project already has this wrapper
+     */
+    200: RepositoryRow;
+    /**
+     * Created and seeded
+     */
+    201: RepositoryRow;
+};
+
+export type CreateProjectWrapperRepositoryResponse = CreateProjectWrapperRepositoryResponses[keyof CreateProjectWrapperRepositoryResponses];
+
+export type ReconcileProjectRepositoriesData = {
+    body?: never;
+    path: {
+        /**
+         * The project's id or slug
+         */
+        project: string;
+    };
+    query?: never;
+    url: '/githost/api/projects/{project}/repositories/reconcile';
+};
+
+export type ReconcileProjectRepositoriesErrors = {
+    /**
+     * The project has no wrapper repository on this host
+     */
+    400: PrimitiveError;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * No such project (no-such-project)
+     */
+    404: PrimitiveError;
+    /**
+     * The follow of qits-projects is on (githost-follows): qits-projects still owns repositories and the githost follows it. Other 409s are named in the error.
+     */
+    409: PrimitiveError;
+    /**
+     * The wrapper's .gitmodules does not parse (malformed-gitmodules)
+     */
+    422: PrimitiveError;
+};
+
+export type ReconcileProjectRepositoriesError = ReconcileProjectRepositoriesErrors[keyof ReconcileProjectRepositoriesErrors];
+
+export type ReconcileProjectRepositoriesResponses = {
+    /**
+     * OK
+     */
+    200: RepositoryReconcile;
+};
+
+export type ReconcileProjectRepositoriesResponse = ReconcileProjectRepositoriesResponses[keyof ReconcileProjectRepositoriesResponses];
+
+export type ResolveRepositoryRecordNameData = {
+    body?: never;
+    path: {
+        /**
+         * The project's id or slug
+         */
+        project: string;
+        repoName: string;
+    };
+    query?: never;
+    url: '/githost/api/projects/{project}/repositories/{repoName}';
+};
+
+export type ResolveRepositoryRecordNameErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * No such project, or no repository by that name
+     */
+    404: PrimitiveError;
+};
+
+export type ResolveRepositoryRecordNameError = ResolveRepositoryRecordNameErrors[keyof ResolveRepositoryRecordNameErrors];
+
+export type ResolveRepositoryRecordNameResponses = {
+    /**
+     * OK
+     */
+    200: RepositoryRowResolved;
+};
+
+export type ResolveRepositoryRecordNameResponse = ResolveRepositoryRecordNameResponses[keyof ResolveRepositoryRecordNameResponses];
+
 export type ListRepositoriesData = {
     body?: never;
     path?: never;
@@ -558,6 +1415,55 @@ export type ListRepositoriesResponses = {
 
 export type ListRepositoriesResponse = ListRepositoriesResponses[keyof ListRepositoriesResponses];
 
+export type DeleteProjectRepositoryData = {
+    body?: never;
+    path: {
+        repoId: string;
+    };
+    query?: {
+        removeFromWrapper?: boolean;
+    };
+    url: '/githost/api/repositories/{repoId}';
+};
+
+export type DeleteProjectRepositoryErrors = {
+    /**
+     * The wrapper repository
+     */
+    400: PrimitiveError;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * No such repository row (no-such-repository)
+     */
+    404: PrimitiveError;
+    /**
+     * The wrapper still declares it (still-declared), its main kept moving (wrapper-moved), or the follow is on (githost-follows)
+     */
+    409: PrimitiveError;
+    /**
+     * The wrapper's .gitmodules does not parse (malformed-gitmodules)
+     */
+    422: PrimitiveError;
+};
+
+export type DeleteProjectRepositoryError = DeleteProjectRepositoryErrors[keyof DeleteProjectRepositoryErrors];
+
+export type DeleteProjectRepositoryResponses = {
+    /**
+     * OK
+     */
+    200: ProjectRepositoryDeleted;
+};
+
+export type DeleteProjectRepositoryResponse = DeleteProjectRepositoryResponses[keyof DeleteProjectRepositoryResponses];
+
 export type GetRepositoryData = {
     body?: never;
     path: {
@@ -573,6 +1479,141 @@ export type GetRepositoryResponses = {
      */
     200: unknown;
 };
+
+export type RenameProjectRepositoryData = {
+    body: RenameProjectRepository;
+    path: {
+        repoId: string;
+    };
+    query?: never;
+    url: '/githost/api/repositories/{repoId}';
+};
+
+export type RenameProjectRepositoryErrors = {
+    /**
+     * A malformed name, the wrapper or the agent configuration repository, or a name reserved for either (reserved-name)
+     */
+    400: PrimitiveError;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * No such repository row (no-such-repository)
+     */
+    404: PrimitiveError;
+    /**
+     * The name is taken (name-taken), the wrapper declares the new name or path (wrapper-entry-taken) or kept moving (wrapper-moved), or the follow is on (githost-follows)
+     */
+    409: PrimitiveError;
+    /**
+     * The wrapper's .gitmodules does not parse (malformed-gitmodules)
+     */
+    422: PrimitiveError;
+};
+
+export type RenameProjectRepositoryError = RenameProjectRepositoryErrors[keyof RenameProjectRepositoryErrors];
+
+export type RenameProjectRepositoryResponses = {
+    /**
+     * OK
+     */
+    200: ProjectRepositoryRenamed;
+};
+
+export type RenameProjectRepositoryResponse = RenameProjectRepositoryResponses[keyof RenameProjectRepositoryResponses];
+
+export type DeleteRepositoryBranchData = {
+    body?: never;
+    path: {
+        repoId: string;
+    };
+    query: {
+        branch: string;
+    };
+    url: '/githost/api/repositories/{repoId}/branches';
+};
+
+export type DeleteRepositoryBranchErrors = {
+    /**
+     * Not declared by the wrapper or not a branch name (bad-request), a workspace forks from it (has-child-workspaces), or the main branch (protected-branch)
+     */
+    400: PrimitiveError;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * No such repository (no-such-repository) or branch (no-such-branch)
+     */
+    404: PrimitiveError;
+    /**
+     * The branch moved during the delete (ref-moved), or the follow is on (githost-follows)
+     */
+    409: PrimitiveError;
+    /**
+     * This host cannot ask qits-workspaces yet (workspaces-unavailable)
+     */
+    503: PrimitiveError;
+};
+
+export type DeleteRepositoryBranchError = DeleteRepositoryBranchErrors[keyof DeleteRepositoryBranchErrors];
+
+export type DeleteRepositoryBranchResponses = {
+    /**
+     * OK
+     */
+    200: ProjectRepositoryDeleted;
+};
+
+export type DeleteRepositoryBranchResponse = DeleteRepositoryBranchResponses[keyof DeleteRepositoryBranchResponses];
+
+export type ListRepositoryBranchesData = {
+    body?: never;
+    path: {
+        repoId: string;
+    };
+    query?: never;
+    url: '/githost/api/repositories/{repoId}/branches';
+};
+
+export type ListRepositoryBranchesErrors = {
+    /**
+     * Bad Request
+     */
+    400: ErrorBody;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * No such repository (no-such-repository) or revision (no-such-rev)
+     */
+    404: ErrorBody;
+};
+
+export type ListRepositoryBranchesError = ListRepositoryBranchesErrors[keyof ListRepositoryBranchesErrors];
+
+export type ListRepositoryBranchesResponses = {
+    /**
+     * OK
+     */
+    200: BranchList;
+};
+
+export type ListRepositoryBranchesResponse = ListRepositoryBranchesResponses[keyof ListRepositoryBranchesResponses];
 
 export type DeleteBranchData = {
     body?: never;
@@ -634,6 +1675,106 @@ export type GetBranchResponses = {
     200: unknown;
 };
 
+export type MeasureCommitSubjectsData = {
+    body?: never;
+    path: {
+        repoId: string;
+    };
+    query?: {
+        /**
+         * The branch; the main branch when absent
+         */
+        branch?: string;
+        /**
+         * How many of the newest commits; default 100, 1 to 1000
+         */
+        limit?: number;
+    };
+    url: '/githost/api/repositories/{repoId}/commit-subjects';
+};
+
+export type MeasureCommitSubjectsErrors = {
+    /**
+     * Bad Request
+     */
+    400: ErrorBody;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * No such repository (no-such-repository) or revision (no-such-rev)
+     */
+    404: ErrorBody;
+};
+
+export type MeasureCommitSubjectsError = MeasureCommitSubjectsErrors[keyof MeasureCommitSubjectsErrors];
+
+export type MeasureCommitSubjectsResponses = {
+    /**
+     * OK
+     */
+    200: CommitSubjects;
+};
+
+export type MeasureCommitSubjectsResponse = MeasureCommitSubjectsResponses[keyof MeasureCommitSubjectsResponses];
+
+export type ListBranchCommitsData = {
+    body?: never;
+    path: {
+        repoId: string;
+    };
+    query: {
+        /**
+         * A branch, a tag or a sha
+         */
+        branch: string;
+        /**
+         * The base of the range; the main branch when absent. Without a base that resolves, or when branch is the main branch, the whole history.
+         */
+        parent?: string;
+        /**
+         * The most commits; default and at most 1000
+         */
+        limit?: number;
+    };
+    url: '/githost/api/repositories/{repoId}/commits';
+};
+
+export type ListBranchCommitsErrors = {
+    /**
+     * Bad Request
+     */
+    400: ErrorBody;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * No such repository (no-such-repository) or revision (no-such-rev)
+     */
+    404: ErrorBody;
+};
+
+export type ListBranchCommitsError = ListBranchCommitsErrors[keyof ListBranchCommitsErrors];
+
+export type ListBranchCommitsResponses = {
+    /**
+     * OK
+     */
+    200: CommitLog;
+};
+
+export type ListBranchCommitsResponse = ListBranchCommitsResponses[keyof ListBranchCommitsResponses];
+
 export type CommitFilesData = {
     body: CommitRequest;
     path: {
@@ -670,6 +1811,214 @@ export type CommitFilesResponses = {
      */
     200: unknown;
 };
+
+export type ListCommitChangesData = {
+    body?: never;
+    path: {
+        repoId: string;
+        /**
+         * The commit: a branch, a tag or a sha
+         */
+        commitHash: string;
+    };
+    query?: {
+        /**
+         * The base: a commit, or the empty tree 4b825dc642cb6eb9a060e54bf8d69288fbee4904. Without it, the commit's first parent; a root commit reads against the empty tree.
+         */
+        parent?: string;
+    };
+    url: '/githost/api/repositories/{repoId}/commits/{commitHash}/changes';
+};
+
+export type ListCommitChangesErrors = {
+    /**
+     * Bad Request
+     */
+    400: ErrorBody;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * No such repository (no-such-repository) or revision (no-such-rev)
+     */
+    404: ErrorBody;
+};
+
+export type ListCommitChangesError = ListCommitChangesErrors[keyof ListCommitChangesErrors];
+
+export type ListCommitChangesResponses = {
+    /**
+     * OK
+     */
+    200: CommitChanges;
+};
+
+export type ListCommitChangesResponse = ListCommitChangesResponses[keyof ListCommitChangesResponses];
+
+export type GetCommitFileDiffData = {
+    body?: never;
+    path: {
+        repoId: string;
+        /**
+         * The commit: a branch, a tag or a sha
+         */
+        commitHash: string;
+    };
+    query: {
+        /**
+         * The base: a commit, or the empty tree 4b825dc642cb6eb9a060e54bf8d69288fbee4904. Without it, the commit's first parent; a root commit reads against the empty tree.
+         */
+        parent?: string;
+        /**
+         * A repository-relative file path
+         */
+        path: string;
+    };
+    url: '/githost/api/repositories/{repoId}/commits/{commitHash}/diff';
+};
+
+export type GetCommitFileDiffErrors = {
+    /**
+     * Bad Request
+     */
+    400: ErrorBody;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * No such repository (no-such-repository) or revision (no-such-rev)
+     */
+    404: ErrorBody;
+};
+
+export type GetCommitFileDiffError = GetCommitFileDiffErrors[keyof GetCommitFileDiffErrors];
+
+export type GetCommitFileDiffResponses = {
+    /**
+     * OK
+     */
+    200: CommitFileDiff;
+};
+
+export type GetCommitFileDiffResponse = GetCommitFileDiffResponses[keyof GetCommitFileDiffResponses];
+
+export type GetSubmoduleChangesData = {
+    body?: never;
+    path: {
+        repoId: string;
+        /**
+         * The commit: a branch, a tag or a sha
+         */
+        commitHash: string;
+    };
+    query: {
+        /**
+         * The base: a commit, or the empty tree 4b825dc642cb6eb9a060e54bf8d69288fbee4904. Without it, the commit's first parent; a root commit reads against the empty tree.
+         */
+        parent?: string;
+        /**
+         * The submodule's path in this repository
+         */
+        path: string;
+    };
+    url: '/githost/api/repositories/{repoId}/commits/{commitHash}/submodule';
+};
+
+export type GetSubmoduleChangesErrors = {
+    /**
+     * Bad Request
+     */
+    400: ErrorBody;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * No such repository (no-such-repository) or revision (no-such-rev)
+     */
+    404: ErrorBody;
+};
+
+export type GetSubmoduleChangesError = GetSubmoduleChangesErrors[keyof GetSubmoduleChangesErrors];
+
+export type GetSubmoduleChangesResponses = {
+    /**
+     * OK
+     */
+    200: SubmoduleChanges;
+};
+
+export type GetSubmoduleChangesResponse = GetSubmoduleChangesResponses[keyof GetSubmoduleChangesResponses];
+
+export type GetSubmoduleFileDiffData = {
+    body?: never;
+    path: {
+        repoId: string;
+        /**
+         * The commit: a branch, a tag or a sha
+         */
+        commitHash: string;
+    };
+    query: {
+        /**
+         * The base: a commit, or the empty tree 4b825dc642cb6eb9a060e54bf8d69288fbee4904. Without it, the commit's first parent; a root commit reads against the empty tree.
+         */
+        parent?: string;
+        /**
+         * The submodule's path in this repository
+         */
+        path: string;
+        /**
+         * A file path inside the submodule
+         */
+        file: string;
+    };
+    url: '/githost/api/repositories/{repoId}/commits/{commitHash}/submodule/diff';
+};
+
+export type GetSubmoduleFileDiffErrors = {
+    /**
+     * Bad Request
+     */
+    400: ErrorBody;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * No such repository (no-such-repository) or revision (no-such-rev)
+     */
+    404: ErrorBody;
+};
+
+export type GetSubmoduleFileDiffError = GetSubmoduleFileDiffErrors[keyof GetSubmoduleFileDiffErrors];
+
+export type GetSubmoduleFileDiffResponses = {
+    /**
+     * OK
+     */
+    200: CommitFileDiff;
+};
+
+export type GetSubmoduleFileDiffResponse = GetSubmoduleFileDiffResponses[keyof GetSubmoduleFileDiffResponses];
 
 export type ContainsCommitData = {
     body?: never;
@@ -748,6 +2097,49 @@ export type GetLocResponses = {
 };
 
 export type GetLocResponse = GetLocResponses[keyof GetLocResponses];
+
+export type SetProjectRepositoryMainBranchData = {
+    body: SetMainBranch;
+    path: {
+        repoId: string;
+    };
+    query?: never;
+    url: '/githost/api/repositories/{repoId}/main-branch';
+};
+
+export type SetProjectRepositoryMainBranchErrors = {
+    /**
+     * A malformed branch name, or a branch the repository does not have (unknown-branch)
+     */
+    400: PrimitiveError;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * No such repository row, or no bare (no-such-repository)
+     */
+    404: PrimitiveError;
+    /**
+     * The follow of qits-projects is on (githost-follows): qits-projects still owns repositories and the githost follows it. Other 409s are named in the error.
+     */
+    409: PrimitiveError;
+};
+
+export type SetProjectRepositoryMainBranchError = SetProjectRepositoryMainBranchErrors[keyof SetProjectRepositoryMainBranchErrors];
+
+export type SetProjectRepositoryMainBranchResponses = {
+    /**
+     * OK
+     */
+    200: RepositoryRowAnswer;
+};
+
+export type SetProjectRepositoryMainBranchResponse = SetProjectRepositoryMainBranchResponses[keyof SetProjectRepositoryMainBranchResponses];
 
 export type MergeBranchesData = {
     body: MergeRequest;
@@ -881,3 +2273,582 @@ export type GetRepositoryTreeResponses = {
      */
     200: unknown;
 };
+
+export type BackupSyncRepositoryData = {
+    body?: never;
+    path: {
+        repoId: string;
+    };
+    query?: never;
+    url: '/githost/api/repositories/{repoId}/backup-sync';
+};
+
+export type BackupSyncRepositoryErrors = {
+    /**
+     * A malformed repository id
+     */
+    400: PrimitiveError;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * No such repository (no-such-repository)
+     */
+    404: PrimitiveError;
+    /**
+     * The follow of qits-projects is on (githost-follows): qits-projects still owns repositories and makes the backups.
+     */
+    409: PrimitiveError;
+};
+
+export type BackupSyncRepositoryError = BackupSyncRepositoryErrors[keyof BackupSyncRepositoryErrors];
+
+export type BackupSyncRepositoryResponses = {
+    /**
+     * Queued
+     */
+    202: BackupScheduled;
+};
+
+export type BackupSyncRepositoryResponse = BackupSyncRepositoryResponses[keyof BackupSyncRepositoryResponses];
+
+export type BackupSyncProjectRepositoriesData = {
+    body?: never;
+    path: {
+        /**
+         * The project's id or slug
+         */
+        project: string;
+    };
+    query?: never;
+    url: '/githost/api/projects/{project}/repositories/backup-sync';
+};
+
+export type BackupSyncProjectRepositoriesErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * No such project (no-such-project)
+     */
+    404: PrimitiveError;
+    /**
+     * The follow of qits-projects is on (githost-follows): qits-projects still owns repositories and makes the backups.
+     */
+    409: PrimitiveError;
+};
+
+export type BackupSyncProjectRepositoriesError = BackupSyncProjectRepositoriesErrors[keyof BackupSyncProjectRepositoriesErrors];
+
+export type BackupSyncProjectRepositoriesResponses = {
+    /**
+     * Queued; the body says how many
+     */
+    202: ProjectBackupScheduled;
+};
+
+export type BackupSyncProjectRepositoriesResponse = BackupSyncProjectRepositoriesResponses[keyof BackupSyncProjectRepositoriesResponses];
+
+export type BackupResetRepositoryData = {
+    body: BackupResetRequest;
+    path: {
+        repoId: string;
+    };
+    query?: never;
+    url: '/githost/api/repositories/{repoId}/backup-reset';
+};
+
+export type BackupResetRepositoryErrors = {
+    /**
+     * A missing or blank reason, or a malformed body (bad-request)
+     */
+    400: PrimitiveError;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Neither a verified person, this project's delivery desk nor qits:system (forbidden)
+     */
+    403: PrimitiveError;
+    /**
+     * No such repository (no-such-repository)
+     */
+    404: PrimitiveError;
+    /**
+     * The follow of qits-projects is on (githost-follows); no backup twin (no-backup-twin); a twin url this host does not push to (no-backup-target); no main on this host (no-main); the twin is ahead (twin-ahead) or diverged (twin-diverged), nothing pushed; or the twin moved between the read and the push (twin-moved).
+     */
+    409: PrimitiveError;
+    /**
+     * The twin could not be read (twin-unreadable) or the push failed (push-failed)
+     */
+    502: PrimitiveError;
+};
+
+export type BackupResetRepositoryError = BackupResetRepositoryErrors[keyof BackupResetRepositoryErrors];
+
+export type BackupResetRepositoryResponses = {
+    /**
+     * The twin's main is ours now
+     */
+    200: RepositoryBackupReset;
+};
+
+export type BackupResetRepositoryResponse = BackupResetRepositoryResponses[keyof BackupResetRepositoryResponses];
+
+export type ListRepositoryBackupResetsData = {
+    body?: never;
+    path: {
+        repoId: string;
+    };
+    query?: never;
+    url: '/githost/api/repositories/{repoId}/backup-resets';
+};
+
+export type ListRepositoryBackupResetsErrors = {
+    /**
+     * A malformed repository id
+     */
+    400: PrimitiveError;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * No such repository (no-such-repository)
+     */
+    404: PrimitiveError;
+};
+
+export type ListRepositoryBackupResetsError = ListRepositoryBackupResetsErrors[keyof ListRepositoryBackupResetsErrors];
+
+export type ListRepositoryBackupResetsResponses = {
+    /**
+     * The resets
+     */
+    200: RepositoryBackupResets;
+};
+
+export type ListRepositoryBackupResetsResponse = ListRepositoryBackupResetsResponses[keyof ListRepositoryBackupResetsResponses];
+
+export type GetRepositorySyncStatusData = {
+    body?: never;
+    path: {
+        repoId: string;
+    };
+    query?: never;
+    url: '/githost/api/repositories/{repoId}/sync-status';
+};
+
+export type GetRepositorySyncStatusErrors = {
+    /**
+     * A malformed repository id
+     */
+    400: PrimitiveError;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * No such repository (no-such-repository)
+     */
+    404: PrimitiveError;
+};
+
+export type GetRepositorySyncStatusError = GetRepositorySyncStatusErrors[keyof GetRepositorySyncStatusErrors];
+
+export type GetRepositorySyncStatusResponses = {
+    /**
+     * OK
+     */
+    200: SyncStatus;
+};
+
+export type GetRepositorySyncStatusResponse = GetRepositorySyncStatusResponses[keyof GetRepositorySyncStatusResponses];
+
+export type ArchiveRepositoryData = {
+    body?: never;
+    path: {
+        repoId: string;
+    };
+    query?: never;
+    url: '/githost/api/repositories/{repoId}/archive';
+};
+
+export type ArchiveRepositoryErrors = {
+    /**
+     * A malformed repository id
+     */
+    400: PrimitiveError;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * The delivery desk naming another project's repository
+     */
+    403: PrimitiveError;
+    /**
+     * No such repository (no-such-repository)
+     */
+    404: PrimitiveError;
+    /**
+     * The follow of qits-projects is on (githost-follows); the repository has no name (no-name) or a main branch git does not take (bad-main-branch); the branch diverged from main (branch-diverged) or moved during the write (branch-moved).
+     */
+    409: PrimitiveError;
+    /**
+     * The file cannot be edited safely; nothing was written (ARCHIVE_EDIT_REFUSED)
+     */
+    422: PrimitiveError;
+    /**
+     * The git host has no main (no-main), or the release request could not be asked for (release-request-failed)
+     */
+    502: PrimitiveError;
+    /**
+     * This host cannot ask for release requests yet (release-requests-unavailable); nothing was written
+     */
+    503: PrimitiveError;
+};
+
+export type ArchiveRepositoryError = ArchiveRepositoryErrors[keyof ArchiveRepositoryErrors];
+
+export type ArchiveRepositoryResponses = {
+    /**
+     * main already says repository.archived: true; nothing was opened
+     */
+    200: RepositoryArchive;
+    /**
+     * The edit is committed on the branch and the branch is on a release request
+     */
+    202: RepositoryArchive;
+};
+
+export type ArchiveRepositoryResponse = ArchiveRepositoryResponses[keyof ArchiveRepositoryResponses];
+
+export type UnarchiveRepositoryData = {
+    body?: never;
+    path: {
+        repoId: string;
+    };
+    query?: never;
+    url: '/githost/api/repositories/{repoId}/unarchive';
+};
+
+export type UnarchiveRepositoryErrors = {
+    /**
+     * A malformed repository id
+     */
+    400: PrimitiveError;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * The delivery desk naming another project's repository
+     */
+    403: PrimitiveError;
+    /**
+     * No such repository (no-such-repository)
+     */
+    404: PrimitiveError;
+    /**
+     * The follow of qits-projects is on (githost-follows); the repository has no name (no-name) or a main branch git does not take (bad-main-branch); the branch diverged from main (branch-diverged) or moved during the write (branch-moved).
+     */
+    409: PrimitiveError;
+    /**
+     * The file cannot be edited safely; nothing was written (ARCHIVE_EDIT_REFUSED)
+     */
+    422: PrimitiveError;
+    /**
+     * The git host has no main (no-main), or the release request could not be asked for (release-request-failed)
+     */
+    502: PrimitiveError;
+    /**
+     * This host cannot ask for release requests yet (release-requests-unavailable); nothing was written
+     */
+    503: PrimitiveError;
+};
+
+export type UnarchiveRepositoryError = UnarchiveRepositoryErrors[keyof UnarchiveRepositoryErrors];
+
+export type UnarchiveRepositoryResponses = {
+    /**
+     * main does not say repository.archived: true; nothing was opened
+     */
+    200: RepositoryArchive;
+    /**
+     * The edit is committed on the branch and the branch is on a release request
+     */
+    202: RepositoryArchive;
+};
+
+export type UnarchiveRepositoryResponse = UnarchiveRepositoryResponses[keyof UnarchiveRepositoryResponses];
+
+export type CollectTagsData = {
+    body: CollectTagsRequest;
+    path?: never;
+    query?: never;
+    url: '/githost/api/gc/tags';
+};
+
+export type CollectTagsErrors = {
+    /**
+     * The body is not JSON (bad-request), or a pin source is missing or not an object or array (bad-pins); nothing was judged
+     */
+    400: PrimitiveError;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * The follow of qits-projects is on and the body asks for deletes (githost-follows)
+     */
+    409: PrimitiveError;
+    /**
+     * The body is larger than 4 MiB (too-large)
+     */
+    413: PrimitiveError;
+    /**
+     * The repositories could not be listed (database)
+     */
+    500: PrimitiveError;
+};
+
+export type CollectTagsError = CollectTagsErrors[keyof CollectTagsErrors];
+
+export type CollectTagsResponses = {
+    /**
+     * What was judged, deleted, kept and failed
+     */
+    200: TagCollectionReport;
+};
+
+export type CollectTagsResponse = CollectTagsResponses[keyof CollectTagsResponses];
+
+export type ListRepositoryRecordsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/githost/api/repository-records';
+};
+
+export type ListRepositoryRecordsErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+};
+
+export type ListRepositoryRecordsResponses = {
+    /**
+     * OK
+     */
+    200: RepositoryRowList;
+};
+
+export type ListRepositoryRecordsResponse = ListRepositoryRecordsResponses[keyof ListRepositoryRecordsResponses];
+
+export type DeleteRepositoryRecordData = {
+    body?: never;
+    path: {
+        repoId: string;
+    };
+    query?: never;
+    url: '/githost/api/repository-records/{repoId}';
+};
+
+export type DeleteRepositoryRecordErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * No such repository row
+     */
+    404: PrimitiveError;
+};
+
+export type DeleteRepositoryRecordError = DeleteRepositoryRecordErrors[keyof DeleteRepositoryRecordErrors];
+
+export type DeleteRepositoryRecordResponses = {
+    /**
+     * The row is gone
+     */
+    204: void;
+};
+
+export type DeleteRepositoryRecordResponse = DeleteRepositoryRecordResponses[keyof DeleteRepositoryRecordResponses];
+
+export type GetRepositoryRecordData = {
+    body?: never;
+    path: {
+        repoId: string;
+    };
+    query?: never;
+    url: '/githost/api/repository-records/{repoId}';
+};
+
+export type GetRepositoryRecordErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * No such repository row
+     */
+    404: PrimitiveError;
+};
+
+export type GetRepositoryRecordError = GetRepositoryRecordErrors[keyof GetRepositoryRecordErrors];
+
+export type GetRepositoryRecordResponses = {
+    /**
+     * OK
+     */
+    200: RepositoryRowAnswer;
+};
+
+export type GetRepositoryRecordResponse = GetRepositoryRecordResponses[keyof GetRepositoryRecordResponses];
+
+export type PutRepositoryRecordData = {
+    body: RepositoryRowWrite;
+    path: {
+        repoId: string;
+    };
+    query?: never;
+    url: '/githost/api/repository-records/{repoId}';
+};
+
+export type PutRepositoryRecordErrors = {
+    /**
+     * A malformed row
+     */
+    400: PrimitiveError;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+};
+
+export type PutRepositoryRecordError = PutRepositoryRecordErrors[keyof PutRepositoryRecordErrors];
+
+export type PutRepositoryRecordResponses = {
+    /**
+     * OK
+     */
+    200: RepositoryRowAnswer;
+    /**
+     * The row is new
+     */
+    201: RepositoryRowAnswer;
+};
+
+export type PutRepositoryRecordResponse = PutRepositoryRecordResponses[keyof PutRepositoryRecordResponses];
+
+export type SetRepositoryShortSlugData = {
+    body: ShortSlugRequest;
+    path: {
+        repoId: string;
+    };
+    query?: never;
+    url: '/githost/api/repository-records/{repoId}/short-slug';
+};
+
+export type SetRepositoryShortSlugErrors = {
+    /**
+     * A malformed short slug
+     */
+    400: PrimitiveError;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * No such repository row
+     */
+    404: PrimitiveError;
+    /**
+     * Another repository holds the short slug
+     */
+    409: PrimitiveError;
+};
+
+export type SetRepositoryShortSlugError = SetRepositoryShortSlugErrors[keyof SetRepositoryShortSlugErrors];
+
+export type SetRepositoryShortSlugResponses = {
+    /**
+     * OK
+     */
+    200: RepositoryRowAnswer;
+};
+
+export type SetRepositoryShortSlugResponse = SetRepositoryShortSlugResponses[keyof SetRepositoryShortSlugResponses];
+
+export type GetRepositoryFollowData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/githost/api/repository-follow';
+};
+
+export type GetRepositoryFollowErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+};
+
+export type GetRepositoryFollowResponses = {
+    /**
+     * OK
+     */
+    200: RepositoryFollow;
+};
+
+export type GetRepositoryFollowResponse = GetRepositoryFollowResponses[keyof GetRepositoryFollowResponses];

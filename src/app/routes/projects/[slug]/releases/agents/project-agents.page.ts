@@ -22,7 +22,7 @@ import {
 import { payloadIds } from '$core/events/refresh-on';
 import { SelectedProject } from '$core/projects/selected-project';
 import { SelectedWork } from '$core/work/selected-work';
-import { LIST_PROJECT_WRAPPER } from '$core/repositories/repositories.operations';
+import { LIST_PROJECT_WRAPPER } from '$core/repositories/repository-records.operations';
 import { movesWrapper } from '$core/repositories/wrapper-commits';
 import { placementNote, runtimeLabel } from '$core/workspaces/agent-labels';
 import {
@@ -43,6 +43,7 @@ import { AgentStatus } from '$patterns/agents/agent-status/agent-status';
 import { AgentRow } from '$patterns/workspaces/agent-row/agent-row';
 import { Chip } from '$ui/components/chip/chip';
 import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
+import { rereadAfterFollowLag } from '$core/events/reread-after-follow-lag';
 
 /** What a resource's spinner shows: failed, loaded (a quiet reload included), else loading. */
 function loadState(read: { status(): string; hasValue(): boolean }): LoadState {
@@ -232,7 +233,7 @@ export class ProjectAgentsPage {
     LIST_PROJECT_WRAPPER,
     () => {
       const projectId = this.projectId();
-      return projectId ? { path: { projectId } } : undefined;
+      return projectId ? { path: { project: projectId } } : undefined;
     },
     {
       refreshOn: {
@@ -242,6 +243,13 @@ export class ProjectAgentsPage {
       },
     },
   );
+
+  /** Staleness: repositories once more after the githost's follow lag (qits-3387). */
+  private readonly repositoriesFollowLag = rereadAfterFollowLag(this.repositories, {
+    names: ['SCMPublishCommit'],
+    when: (event) => this.commitsToWrapper(event),
+    debounceMs: WORKSPACE_REFRESH_DEBOUNCE_MS,
+  });
 
   /** The project's wrapper repository, once qits-projects named it. */
   protected readonly wrapperId = computed(() =>

@@ -6,9 +6,9 @@ import { payloadField, type WithPayload } from '$core/events/refresh-on';
  */
 export interface WrapperBranches {
   readonly entries?: readonly {
-    readonly repository?: { readonly id?: string; readonly mainBranch?: string };
+    readonly repository?: { readonly id?: string; readonly mainBranch?: string | null };
   }[];
-  readonly wrapper?: { readonly repositoryId?: string };
+  readonly wrapper?: { readonly repositoryId?: string } | null;
 }
 
 /**
@@ -17,7 +17,9 @@ export interface WrapperBranches {
  *
  * Staleness (qits-1270): the wrapper's `.gitmodules` on main is what places a repository in the
  * tree (`wrapper.entries`, `declared`), and qits-projects commits there when it creates or adopts
- * one, so that commit is the one event that moves a project's list of repositories. Gaps:
+ * one, so that commit is the one event that moves a project's list of repositories. The list is
+ * the githost's (qits-3387), which follows qits-projects' rows within a minute until qits-3388, so
+ * a list that follows this event reads once more after that lag (`rereadAfterFollowLag`). Gaps:
  * qits-projects emits no repository-created, -renamed or -deleted event (a repository created
  * without a wrapper commit shows only on the next load), and none for a backup's outcome
  * (`lastBackup`) or a changed `mainBranch`/`backupUrl`.

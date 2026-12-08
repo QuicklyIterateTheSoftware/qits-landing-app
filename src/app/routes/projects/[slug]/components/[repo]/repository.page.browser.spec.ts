@@ -11,7 +11,7 @@ import {
 } from '../../../../../../testing/browser/app-route';
 import { shootShellMenus } from '../../../../../../testing/browser/shell-menus';
 
-const REPOSITORIES = 'a project with 3 repositories';
+const REPOSITORIES = 'a project with repository rows';
 const RELEASED = 'released artifacts, some behind';
 const NOTHING_RELEASED = 'no released artifacts';
 const CATALOG = 'a docs catalog naming contract repositories';
@@ -20,15 +20,15 @@ const NOW = new Date('2026-01-20T00:00:00Z');
 
 /**
  * Screenshots of a repository's page (qits-2478) inside the shell (`openRoute`), at the recorded
- * project's slug, its repositories answered with qits-projects' "a project with 3 repositories"
- * (`contract-service`, a SERVICE; `contract-frontend`, a FRONTEND; `contract-daemon`), the
- * artifacts with qits-maintenance's "released artifacts, some behind" (whose repositories are the
- * same `contract-*` names: `contract-service` publishes an image and a maven client) and the docs
- * catalog with qits-artifacts' "a docs catalog naming contract repositories"
- * (`@contracts/contract-service`, `@routes/contract-frontend`). Cases: a service (`service`), a
- * frontend (`frontend`), nothing released (`nothing`), the artifacts refused (`refused`), an
- * unknown name (`unknown`) and the reads open (`loading`). The providers' ids are unrelated: the
- * repositories are answered under the open project's id.
+ * project's slug, its repositories answered with qits-githost's "a project with repository rows"
+ * (qits-3387: `contract-service`, a SERVICE), the artifacts with qits-maintenance's "released
+ * artifacts, some behind" (whose repositories are `contract-*` names: `contract-service`
+ * publishes an image and a maven client) and the docs catalog with qits-artifacts' "a docs catalog
+ * naming contract repositories" (`@contracts/contract-service`). Cases: a service (`service`),
+ * nothing released (`nothing`), the artifacts refused (`refused`), an unknown name (`unknown`) and
+ * the reads open (`loading`). No githost recording holds a frontend or a daemon: the Artifacts
+ * page's spec shows their artifacts, and the repository card's spec a frontend's UI builder link.
+ * The repositories are answered under the open project's id.
  */
 describe('RepositoryPage (screenshots)', () => {
   let http: HttpTestingController;
@@ -52,7 +52,7 @@ describe('RepositoryPage (screenshots)', () => {
     return {
       opened,
       repositories: (): TestRequest =>
-        http.expectOne(`/projects/api/projects/${opened.project.id}/repositories`),
+        http.expectOne(`/githost/api/projects/${opened.project.id}/repositories`),
       artifacts: (): TestRequest => http.expectOne('/maintenance/api/artifacts'),
       catalog: (): TestRequest => http.expectOne('/artifacts/docs/docs'),
     };
@@ -61,7 +61,9 @@ describe('RepositoryPage (screenshots)', () => {
   /** `repo`'s page with every read answered; the artifacts from `released`. */
   async function render(repo: string, released = RELEASED): Promise<OpenedRoute> {
     const reads = await open(repo);
-    reads.repositories().flush(await goldenMaster(REPOSITORIES, 'listProjectRepositories'));
+    reads
+      .repositories()
+      .flush(await goldenMaster(REPOSITORIES, 'listProjectRepositoryRecords', 'qits-githost'));
     reads.artifacts().flush(await goldenMaster(released, 'listArtifacts', 'qits-maintenance'));
     reads.catalog().flush(await goldenMaster(CATALOG, 'listDocsSites', 'qits-artifacts'));
     await reads.opened.settled();
@@ -130,47 +132,12 @@ describe('RepositoryPage (screenshots)', () => {
     await shootShellMenus(opened, 'service');
   });
 
-  it('shows a frontend: its UI builder, its npm package', async () => {
-    const opened = await render('contract-frontend');
-    const view = page.elementLocator(opened.page);
-    const pages = view.getByRole('navigation', { name: 'Repository pages' });
-    await expect.element(pages.getByRole('link', { name: 'UI builder →' })).toBeVisible();
-    expect(pages.getByRole('link', { name: 'Contracts →' }).query()).toBeNull();
-    await expect
-      .element(view.getByRole('link', { name: '@qits/contract-ui' }))
-      .toHaveAttribute(
-        'href',
-        `/projects/${opened.project.slug}/components/contract-frontend/artifacts/npm/packages/@qits%2Fcontract-ui`,
-      );
-    expect(names(opened, 'Docs sites')).toEqual(['@routes/contract-frontend']);
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('frontend', { kind: 'DATA' });
-  });
-
-  it('shows a daemon: its daemon artifact', async () => {
-    const opened = await render('contract-daemon');
-    const view = page.elementLocator(opened.page);
-    await expect
-      .element(view.getByRole('link', { name: 'contract-daemon', exact: true }))
-      .toHaveAttribute(
-        'href',
-        `/projects/${opened.project.slug}/components/contract-daemon/artifacts/daemons/daemons/contract-daemon`,
-      );
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('daemon', { kind: 'DATA' });
-  });
-
   it('says a repository that released nothing has no artifact yet', async () => {
-    const opened = await render('contract-daemon', NOTHING_RELEASED);
+    const opened = await render('contract-service', NOTHING_RELEASED);
     const view = page.elementLocator(opened.page);
     await expect
       .element(view)
-      .toMatchTextContent('contract-daemon has published no image, package or daemon yet.');
-    await expect
-      .element(view)
-      .toMatchTextContent('contract-daemon has published no docs site yet.');
+      .toMatchTextContent('contract-service has published no image, package or daemon yet.');
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('nothing', { kind: 'NO_DATA' });
@@ -178,7 +145,9 @@ describe('RepositoryPage (screenshots)', () => {
 
   it('says reading artifacts needs a staff role, and keeps the rest', async () => {
     const reads = await open('contract-service');
-    reads.repositories().flush(await goldenMaster(REPOSITORIES, 'listProjectRepositories'));
+    reads
+      .repositories()
+      .flush(await goldenMaster(REPOSITORIES, 'listProjectRepositoryRecords', 'qits-githost'));
     reads.artifacts().flush(null, { status: 403, statusText: 'Forbidden' });
     reads.catalog().flush(await goldenMaster(CATALOG, 'listDocsSites', 'qits-artifacts'));
     await reads.opened.settled();
@@ -210,7 +179,9 @@ describe('RepositoryPage (screenshots)', () => {
     await expect
       .element(page.elementLocator(reads.opened.frame))
       .toMatchScreenshot('loading', { kind: 'PENDING' });
-    reads.repositories().flush(await goldenMaster(REPOSITORIES, 'listProjectRepositories'));
+    reads
+      .repositories()
+      .flush(await goldenMaster(REPOSITORIES, 'listProjectRepositoryRecords', 'qits-githost'));
     reads.artifacts().flush(await goldenMaster(RELEASED, 'listArtifacts', 'qits-maintenance'));
     reads.catalog().flush(await goldenMaster(CATALOG, 'listDocsSites', 'qits-artifacts'));
     await reads.opened.settled();
@@ -259,13 +230,6 @@ describe('RepositoryPage (screenshots)', () => {
       'maven',
       '/artifacts/maven/maven-packages/eu.wohlben.qits:contract-service-client',
     ],
-    [
-      'contract-frontend',
-      '@qits/contract-ui',
-      'npm',
-      '/artifacts/npm/packages/@qits%2Fcontract-ui',
-    ],
-    ['contract-daemon', 'contract-daemon', 'daemon', '/artifacts/daemons/daemons/contract-daemon'],
   ])(
     'open-repository-artifact: %s’s %s opens its page below the repository (%s)',
     async (repo, name, key, to) => {
@@ -281,18 +245,18 @@ describe('RepositoryPage (screenshots)', () => {
     },
   );
 
-  it.each([
-    ['contract-service', 'Entities →', 'open-repository-pages:entities', '/entities'],
-    ['contract-frontend', 'UI builder →', 'open-repository-pages:uiBuilder', '/ui-builder'],
-  ])('%s: “%s” opens the repository’s page (%s)', async (repo, label, outcome, rest) => {
-    const opened = await render(repo);
-    await userEvent.click(page.elementLocator(opened.page).getByRole('link', { name: label }));
-    await leftFor(opened);
-    expect(TestBed.inject(Router).url).toBe(
-      `/projects/${opened.project.slug}/components/${repo}${rest}`,
-    );
-    expect(reached()).toEqual([outcome]);
-  });
+  it.each([['contract-service', 'Entities →', 'open-repository-pages:entities', '/entities']])(
+    '%s: “%s” opens the repository’s page (%s)',
+    async (repo, label, outcome, rest) => {
+      const opened = await render(repo);
+      await userEvent.click(page.elementLocator(opened.page).getByRole('link', { name: label }));
+      await leftFor(opened);
+      expect(TestBed.inject(Router).url).toBe(
+        `/projects/${opened.project.slug}/components/${repo}${rest}`,
+      );
+      expect(reached()).toEqual([outcome]);
+    },
+  );
 
   it('open-repository-docs repository: “Docs →” opens the repository’s Docs page', async () => {
     const opened = await render('contract-service');

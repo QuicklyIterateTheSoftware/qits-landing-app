@@ -54,7 +54,7 @@ import {
   requestItems,
 } from '$core/projects/release-requests';
 import { SelectedProject } from '$core/projects/selected-project';
-import { PROJECT_REPOSITORIES } from '$core/repositories/repositories.operations';
+import { PROJECT_REPOSITORIES } from '$core/repositories/repository-records.operations';
 import { movesWrapper } from '$core/repositories/wrapper-commits';
 import type {
   ReleaseArtifact,
@@ -92,6 +92,7 @@ import { releaseTabOf, releaseTabs, type ReleaseTab } from '$core/release-reques
 import { ReleaseLaneHeader } from '$patterns/release-requests/release-lane-header/release-lane-header';
 import { ReleaseWithdraw } from '$patterns/release-requests/release-withdraw/release-withdraw';
 import { ReleaseDeployHold } from '$patterns/release-requests/release-deploy-hold/release-deploy-hold';
+import { rereadAfterFollowLag } from '$core/events/reread-after-follow-lag';
 
 const PRIORITY_TITLE =
   'The highest priority among this request’s branches. Nothing is reordered by it yet.';
@@ -1121,7 +1122,7 @@ export class ReleaseRequestView implements OpenReleaseRequest {
     PROJECT_REPOSITORIES,
     () => {
       const projectId = this.projectId();
-      return projectId ? { path: { projectId } } : undefined;
+      return projectId ? { path: { project: projectId } } : undefined;
     },
     {
       refreshOn: {
@@ -1130,6 +1131,12 @@ export class ReleaseRequestView implements OpenReleaseRequest {
       },
     },
   );
+
+  /** Staleness: repositories once more after the githost's follow lag (qits-3387). */
+  private readonly repositoriesFollowLag = rereadAfterFollowLag(this.repositories, {
+    names: ['SCMPublishCommit'],
+    when: (event): boolean => movesWrapper(event, this.projectRepositories()),
+  });
 
   private readonly projectRepositories = computed(() =>
     this.repositories.hasValue() ? this.repositories.value() : undefined,

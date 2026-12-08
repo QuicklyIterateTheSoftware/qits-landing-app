@@ -190,7 +190,8 @@ ENV PORT=8080
 # `net.ipv4.ip_unprivileged_port_start=0` in a container with its own network namespace.
 EXPOSE 8080 443
 
-USER node
+# The node user (1000) with the root group: the platform mounts the certificate secrets as root:root 0440.
+USER 1000:0
 
 # `server/server.mjs` is what `outputMode: server` emits, under the angular.json project name. The
 # path is spelled a second time in package.json's `serve:ssr` script; they move together.
