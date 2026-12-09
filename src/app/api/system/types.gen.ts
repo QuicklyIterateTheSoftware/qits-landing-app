@@ -582,6 +582,22 @@ export type Target = {
     loginCommand?: string;
     kimiLoginCommand?: string;
     connected?: boolean;
+    /**
+     * The runner's connection (qits-3630): CONNECTED takes new leases; UPGRADING is online but drains (it finishes its leases, takes no new ones) before its successor starts at the pinned version; DISCONNECTED has no session
+     */
+    connectionState?: 'CONNECTED' | 'UPGRADING' | 'DISCONNECTED';
+    /**
+     * The runner version the target upgrades from; null unless UPGRADING
+     */
+    upgradingFrom?: string;
+    /**
+     * The pinned runner version the target upgrades to; null unless UPGRADING
+     */
+    upgradingTo?: string;
+    /**
+     * Since when the runner drains for its upgrade; null unless UPGRADING
+     */
+    upgradingSince?: Instant;
     connectedSince?: Instant;
     quarantined?: boolean;
     quarantineReason?: string;

@@ -1,5 +1,6 @@
 import { durationBetween, formatDuration } from '$core/ci/ci-run';
 import type { ReleaseBadge } from '$core/release-requests/release-request-model';
+import { connectionStateOf, type ConnectionState } from '$core/system/target-connection';
 import type { MirrorRequest, ShadowPair } from './shadow-release.consumes';
 
 /**
@@ -11,11 +12,15 @@ import type { MirrorRequest, ShadowPair } from './shadow-release.consumes';
  * the generated types call them strings. Every rule here reads them as possibly missing.
  */
 
-/** A target as the shadow panel names it: its id, name and whether its runner is connected. */
+/**
+ * A target as the shadow panel names it: its id, name and its runner's connection (`connected`,
+ * and `connectionState` from a qits-system that tells an upgrading runner apart, qits-3630).
+ */
 export interface TargetName {
   readonly id?: string | null;
   readonly name?: string | null;
   readonly connected?: boolean | null;
+  readonly connectionState?: string | null;
 }
 
 /** One step run of the mirror request's checkout. */
@@ -237,8 +242,11 @@ export interface VolumeLine {
   readonly workKey: string;
   readonly badge: ReleaseBadge;
   readonly target: string;
-  /** Whether the target's runner is connected; null while it is not placed or not known. */
-  readonly connected: boolean | null;
+  /**
+   * The target's runner: connected, upgrading (online, finishing its leases; qits-3630) or
+   * disconnected; null while the volume is not placed or its target not known.
+   */
+  readonly connection: ConnectionState | null;
   readonly detail: string | null;
 }
 
@@ -266,7 +274,7 @@ export function volumeLine(
     workKey: volume.workKey ?? '',
     badge: { label: state.toLowerCase(), tone: VOLUME_TONES[state] ?? 'neutral' },
     target: volume.targetId ? (target?.name ?? volume.targetId) : 'not placed yet',
-    connected: target ? target.connected === true : null,
+    connection: target ? connectionStateOf(target) : null,
     detail: volume.detail?.trim() || null,
   };
 }

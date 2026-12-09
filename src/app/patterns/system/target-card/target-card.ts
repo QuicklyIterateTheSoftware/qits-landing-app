@@ -33,6 +33,7 @@ import {
   slotLeases,
 } from '$core/system/release-memory';
 import { HARNESSES } from '$core/system/sign-in';
+import { connectionChip, connectionLine } from '$core/system/target-connection';
 import { targetHealthOf } from '$core/system/target-health';
 import {
   explainTargetRefusal,
@@ -92,7 +93,9 @@ import { Spinner } from '$ui/components/spinner/spinner';
  * fields it is derived from, `MARKS`).
  *
  * - Header: name, description, the runner's hostname.
- * - Connection: Connected / Disconnected, since when or when last seen, the runner's version.
+ * - Connection: Connected / Upgrading / Disconnected (qits-3630), since when or when last seen, the
+ *   runner's version; while upgrading, from which version to which, and that it finishes its
+ *   leases first and takes no new ones.
  * - Quarantine: a Quarantined chip with its reason and time, and **Greenlight**
  *   (`greenlight-target`), drawn only while quarantined.
  * - Slots: used of the effective total, the total and which figure it is (qits-2940: `3 slots · by
@@ -190,11 +193,13 @@ import { Spinner } from '$ui/components/spinner/spinner';
         <h2 class="m-0 text-base font-semibold text-fg" [fieldOf]="row" qitsField="name">
           {{ row.name }}
         </h2>
+        @let chip = connectionChip(row);
         <ui-chip
-          [label]="row.connected ? 'Connected' : 'Disconnected'"
-          [tone]="row.connected ? 'ok' : 'neutral'"
+          [label]="chip.label"
+          [tone]="chip.tone"
           [fieldOf]="row"
           [qitsField]="marks.connected"
+          data-connection
         />
         @if (row.quarantined) {
           <ui-chip
@@ -213,7 +218,12 @@ import { Spinner } from '$ui/components/spinner/spinner';
           {{ row.description }}
         </p>
       }
-      <p class="m-0 text-sm text-fg-soft" [fieldOf]="row" [qitsField]="marks.connection">
+      <p
+        class="m-0 text-sm text-fg-soft"
+        [fieldOf]="row"
+        [qitsField]="marks.connection"
+        data-connection-line
+      >
         {{ connection() }}
       </p>
 
@@ -902,6 +912,7 @@ export class TargetCard {
   protected readonly harnesses = HARNESSES;
   protected readonly slotTypes = SLOT_TYPES;
   protected readonly marks = MARKS;
+  protected readonly connectionChip = connectionChip;
   protected readonly loginOf = loginOf;
   protected readonly loginTone = loginTone;
   protected readonly commandOf = loginCommandOf;
@@ -1029,14 +1040,7 @@ export class TargetCard {
       : 'loading';
   });
 
-  protected readonly connection = computed(() => {
-    const row = this.target();
-    const version = row.runnerVersion ? ` · runner ${row.runnerVersion}` : '';
-    if (row.connected) return `Connected since ${formatRelativeTime(row.connectedSince)}${version}`;
-    return row.lastSeenAt
-      ? `Last seen ${formatRelativeTime(row.lastSeenAt)}${version}`
-      : `Never connected${version}`;
-  });
+  protected readonly connection = computed(() => connectionLine(this.target()));
 
   protected readonly quarantine = computed(() => {
     const row = this.target();
@@ -1558,10 +1562,21 @@ export class TargetCard {
 
 /** The data marks of what the card derives (each a class constant, as the rule reads). */
 const MARKS = {
-  connected: { derived: ['connected'] },
+  connected: { derived: ['connected', 'connectionState'] },
   quarantined: { derived: ['quarantined'] },
   hostname: { derived: ['hostname'] },
-  connection: { derived: ['connected', 'connectedSince', 'lastSeenAt', 'runnerVersion'] },
+  connection: {
+    derived: [
+      'connected',
+      'connectionState',
+      'connectedSince',
+      'lastSeenAt',
+      'runnerVersion',
+      'upgradingFrom',
+      'upgradingTo',
+      'upgradingSince',
+    ],
+  },
   quarantine: { derived: ['quarantineReason', 'quarantinedAt'] },
   inUse: { derived: ['used', 'slotsTotal'] },
   total: { derived: ['slotsTotal', 'slots'] },

@@ -22,6 +22,7 @@ import {
   targetName,
   volumeLine,
   worktreeLines,
+  type TargetName,
 } from './shadow-release';
 import { aboutMirror, aboutPair, aboutPairs, MIRROR_EVENTS } from './shadow-release-events';
 import type { MirrorRequest, ShadowPair } from './shadow-release.consumes';
@@ -131,20 +132,24 @@ describe('the shadow run’s rules', () => {
     expect(targetName(null, TARGETS)).toBe('–');
   });
 
-  it('says the volume, with its target named and connected or not', () => {
+  it('says the volume, with its target named and its runner connected, upgrading or not', () => {
     expect(volumeLine(undefined, TARGETS)).toBeNull();
     expect(volumeLine(mirrorIn(COMMISSIONING), TARGETS)).toEqual({
       workKey: 'rel-csa-rr-1',
       badge: { label: 'commissioning', tone: 'waiting' },
       target: 'not placed yet',
-      connected: null,
+      connection: null,
       detail: 'No target has room for the volume yet.',
     });
-    expect(volumeLine(mirrorIn(GREEN), TARGETS)?.connected).toBe(true);
-    expect(volumeLine(mirrorIn(GREEN), [{ ...TARGETS[0], connected: false }])?.connected).toBe(
-      false,
+    const at = (target: TargetName) => volumeLine(mirrorIn(GREEN), [target])?.connection;
+    expect(at(TARGETS[0])).toBe('CONNECTED');
+    expect(at({ ...TARGETS[0], connected: false })).toBe('DISCONNECTED');
+    // qits-3630: a runner draining for its upgrade takes no new leases, but is not disconnected.
+    expect(at({ ...TARGETS[0], connected: false, connectionState: 'UPGRADING' })).toBe('UPGRADING');
+    expect(at({ ...TARGETS[0], connected: false, connectionState: 'DISCONNECTED' })).toBe(
+      'DISCONNECTED',
     );
-    expect(volumeLine(mirrorIn(GREEN), [])).toMatchObject({ target: TARGET_ID, connected: null });
+    expect(volumeLine(mirrorIn(GREEN), [])).toMatchObject({ target: TARGET_ID, connection: null });
   });
 
   it('lists the worktrees fold first, and the gates', () => {

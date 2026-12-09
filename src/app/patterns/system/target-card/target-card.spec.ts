@@ -14,6 +14,7 @@ import {
   DECLARED,
   RUNNING_RELEASE_LEASE,
 } from '../../../../testing/system-states';
+import { chipClass } from '$ui/components/chip/chip';
 import { TargetCard } from './target-card';
 
 /** The generated client builds its request after a few awaits; let them run. */
@@ -283,5 +284,79 @@ describe('TargetCard: release memory (qits-3532)', () => {
     // The draft stays open; nothing was changed.
     expect(element.querySelector('form')).toBeTruthy();
     expect(changed).not.toHaveBeenCalled();
+  });
+});
+
+/**
+ * A target's card on its connection (qits-3630): a runner draining before its upgrade shows as
+ * Upgrading, from which version to which, not as Disconnected. No pinned state records a target
+ * upgrading yet, so the recorded connected target is given the fields qits-system sends.
+ */
+describe('TargetCard: connection (qits-3630)', () => {
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: PLATFORM_ID, useValue: 'browser' },
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideHeyApiClient(systemClient),
+        { provide: QITS_DOMAIN_EVENTS, useValue: { on: () => NEVER } },
+      ],
+    });
+  });
+
+  afterEach(() => TestBed.inject(HttpTestingController).verify());
+
+  const text = (element: Element | null | undefined) =>
+    element?.textContent?.replace(/\s+/g, ' ').trim() ?? '';
+
+  function render(row: TargetRow) {
+    const fixture = TestBed.createComponent(TargetCard);
+    fixture.componentRef.setInput('target', row);
+    fixture.detectChanges();
+    const element = fixture.nativeElement as HTMLElement;
+    const chip = element.querySelector('[data-connection]');
+    const line = text(element.querySelector('[data-connection-line]'));
+    return { chip: text(chip), tone: chip?.className ?? '', line };
+  }
+
+  it('shows a connected target as Connected', () => {
+    const { chip, tone } = render({ ...recorded(), connectionState: 'CONNECTED' });
+    expect(chip).toBe('Connected');
+    expect(tone).toContain(chipClass('ok'));
+  });
+
+  it('shows an upgrading target as Upgrading, from and to which version, finishing its leases', () => {
+    const { chip, tone, line } = render({
+      ...recorded(),
+      connected: false,
+      connectionState: 'UPGRADING',
+      upgradingFrom: '2026.1208.1',
+      upgradingTo: '2026.1209.1',
+      upgradingSince: undefined,
+    });
+    expect(chip).toBe('Upgrading');
+    expect(tone).toContain(chipClass('waiting'));
+    expect(line).toBe(
+      'Upgrading runner from 2026.1208.1 to 2026.1209.1 · finishes its leases first, takes no new ones',
+    );
+  });
+
+  it('shows a disconnected target as Disconnected', () => {
+    const { chip, tone, line } = render({
+      ...recorded(),
+      connected: false,
+      connectionState: 'DISCONNECTED',
+    });
+    expect(chip).toBe('Disconnected');
+    expect(tone).toContain(chipClass('neutral'));
+    expect(line).toMatch(/^Last seen /);
+  });
+
+  it('falls back to connected from a service that sends no connectionState', () => {
+    const { connectionState, ...row } = recorded();
+    expect(connectionState).toBeUndefined();
+    expect(render(row).chip).toBe('Connected');
+    expect(render({ ...row, connected: false }).chip).toBe('Disconnected');
   });
 });

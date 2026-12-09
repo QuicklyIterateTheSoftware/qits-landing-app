@@ -108,11 +108,15 @@ describe('ShadowRelease', () => {
     return { fixture, element: fixture.nativeElement as HTMLElement, answered };
   }
 
-  /** The panel of a mirrored request in `state`, its mirror and the targets answered. */
-  async function mirrored(state: string) {
+  /**
+   * The panel of a mirrored request in `state`, its mirror and the targets answered, each recorded
+   * target with `extra` (qits-3630: no pinned state records an upgrading target yet).
+   */
+  async function mirrored(state: string, extra: Record<string, unknown> = {}) {
     const rendered = await render(state);
     http.expectOne(MIRROR).flush(masters.body(state, 'getReleaseRequest'));
-    http.expectOne(TARGETS).flush(systemGoldenMasters.body(TARGETS_STATE, 'listTargets'));
+    const targets = systemGoldenMasters.body(TARGETS_STATE, 'listTargets') as object[];
+    http.expectOne(TARGETS).flush(targets.map((target) => ({ ...target, ...extra })));
     await rendered.answered();
     return rendered;
   }
@@ -142,6 +146,14 @@ describe('ShadowRelease', () => {
     expect(element.textContent).toContain('No worktree yet.');
     expect(element.textContent).toContain('No step has run on the fold yet.');
     expect(words(testId(element, 'shadow-verdict'))).toBe('pending');
+  });
+
+  it('shows a volume on an upgrading target as upgrading, not as not connected (qits-3630)', async () => {
+    const { element } = await mirrored('a mirrored release request building on release memory', {
+      connected: false,
+      connectionState: 'UPGRADING',
+    });
+    expect(words(testId(element, 'shadow-volume'))).toBe('held on lab upgrading');
   });
 
   it('shows the volume on its named, connected target, the worktrees and the fold’s steps in order', async () => {
