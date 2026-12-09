@@ -89,6 +89,7 @@ contracts:
       qits-artifacts-service:
         getContentHash: "qits artifacts publish contract; qits-landing-app has no page for it yet"
         getMavenFile: "qits artifacts fetch deployed-pacts; qits-landing-app has no page for it yet"
+        getMavenMetadata: "qits changelog bump-message (qits-3431); qits-landing-app has no page for it yet"
         getNewestContentHash: "qits artifacts publish contract; qits-landing-app has no page for it yet"
         getNpmPackument: "qits artifacts publish contract; qits-landing-app has no page for it yet"
         headBlob: "qits artifacts baselines push; qits-landing-app has no page for it yet"
