@@ -354,8 +354,9 @@ describe('TargetCard: connection (qits-3630)', () => {
   });
 
   it('falls back to connected from a service that sends no connectionState', () => {
-    const { connectionState, ...row } = recorded();
-    expect(connectionState).toBeUndefined();
+    // The recording with its `connectionState` taken out: newer recordings carry one (qits-3661).
+    const { connectionState: _sent, ...row } = recorded();
+    expect('connectionState' in row).toBe(false);
     expect(render(row).chip).toBe('Connected');
     expect(render({ ...row, connected: false }).chip).toBe('Disconnected');
   });
