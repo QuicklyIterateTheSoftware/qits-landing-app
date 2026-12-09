@@ -2082,18 +2082,28 @@
         "body": {
           "content": [
             {
+              "ecosystem": "npm",
+              "name": "@qits/contract-ui",
               "repository": "contract-frontend"
             },
             {
+              "ecosystem": "npm",
+              "name": "@qits/contract-ui",
               "repository": "contract-frontend"
             },
             {
+              "ecosystem": "npm",
+              "name": "@qits/contract-ui",
               "repository": "contract-frontend"
             },
             {
+              "ecosystem": "npm",
+              "name": "@qits/contract-ui",
               "repository": "contract-frontend"
             },
             {
+              "ecosystem": "npm",
+              "name": "@qits/contract-ui",
               "repository": "contract-frontend"
             }
           ],
@@ -2114,6 +2124,46 @@
                   "match": "type",
                   "max": 5,
                   "min": 5
+                }
+              ]
+            },
+            "$[*].ecosystem": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].name": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
                 }
               ]
             },

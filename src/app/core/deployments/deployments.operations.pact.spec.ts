@@ -347,6 +347,7 @@ describe('qits-landing-app → qits-deployments-service pact: the Deployments se
       expect(error).toBeUndefined();
       const [application] = data?.applications ?? [];
       expect(application?.id).toBeTruthy();
+      expect(application?.name).toBeTruthy();
       expect(application?.repoId).toBeTruthy();
       expect(application?.environmentId).toBeTruthy();
     }));

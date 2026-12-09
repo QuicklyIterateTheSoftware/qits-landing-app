@@ -67,4 +67,42 @@ describe('repositoryServices', () => {
     );
     expect(found.map((service) => service.name)).toEqual([SERVICE]);
   });
+
+  describe('an application whose row names no repository (an older row)', () => {
+    /** The recorded application as an older row: its own name as `repoId`. */
+    const OLD_ROW = APPLICATIONS.map((application) => ({
+      ...application,
+      repoId: application.name,
+    }));
+    const NAME = APPLICATIONS[0].name!;
+    const services = [{ name: SERVICE, replicas: '1/1' }];
+    const owner = { id: 'repository-id', name: 'contract-app-service' };
+
+    it('is the repository’s that publishes the image of the application’s name', () => {
+      const clues = {
+        images: new Map([[NAME, new Set(['contract-app-service'])]]),
+        repositories: new Set(['repository-id', 'contract-app-service']),
+      };
+      expect(repositoryServices(owner, OLD_ROW, DEPLOYMENTS, services, clues)).toEqual([
+        { name: SERVICE, state: { label: 'Running', tone: 'ok' } },
+      ]);
+    });
+
+    it('is nobody’s when the artifacts are unknown (qits-maintenance refused)', () => {
+      const clues = { repositories: new Set(['repository-id', 'contract-app-service']) };
+      expect(repositoryServices(owner, OLD_ROW, DEPLOYMENTS, services, clues)).toEqual([]);
+    });
+
+    it('never takes a row that names another repository, whatever image it publishes', () => {
+      const named = APPLICATIONS.map((application) => ({
+        ...application,
+        repoId: 'other-service',
+      }));
+      const clues = {
+        images: new Map([[NAME, new Set(['contract-app-service'])]]),
+        repositories: new Set(['repository-id', 'contract-app-service', 'other-service']),
+      };
+      expect(repositoryServices(owner, named, DEPLOYMENTS, services, clues)).toEqual([]);
+    });
+  });
 });

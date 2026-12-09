@@ -125,6 +125,7 @@ export const LIST_ENVIRONMENTS = ['environments[].id', 'environments[].name'] as
  */
 export const LIST_APPLICATIONS = [
   'applications[].id',
+  'applications[].name',
   'applications[].repoId',
   'applications[].environmentId',
 ] as const;

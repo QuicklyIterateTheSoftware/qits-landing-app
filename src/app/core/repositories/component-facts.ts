@@ -28,7 +28,7 @@ import { PROJECT_RELEASES } from '$core/release/shadow-release.operations';
 import { ResourceFamily } from '$core/resources/resource-family';
 import { SWARM_SERVICE_STATES } from '$core/system/swarm.operations';
 import { DEPLOYMENT_EVENTS } from '$core/updates/app-updates';
-import { artifactCounts } from './repository-artifacts';
+import { artifactCounts, imagePublishers } from './repository-artifacts';
 
 /** What a Components tile shows of its repository beside the repository's row (qits-3653). */
 export interface RepositoryFacts {
@@ -65,7 +65,8 @@ const DEPLOYMENT_DEBOUNCE_MS = 1_000;
  * - Deployment: qits-deployments' applications (`DEPLOYED_APPLICATIONS`, which repository builds
  *   each), each of their tiers' deployments (`APPLICATION_CONTAINERS`, one read per tier, which
  *   swarm service each application runs as) and qits-system's services (`SWARM_SERVICE_STATES`),
- *   joined by `repositoryServices`.
+ *   joined by `repositoryServices`; an application whose row names no repository is found by its
+ *   image among the artifacts (`imagePublishers`), unless those are refused.
  * - Release: qits-release-service's requests of the project (`PROJECT_RELEASES`, the new release
  *   model, in shadow), the newest released one per repository (`lastRelease`).
  *
@@ -87,6 +88,8 @@ export class ComponentFacts {
 
   /** The page's repositories' ids, which the release events are narrowed to. */
   private repositoryIds: Signal<ReadonlySet<string>> = computed(() => new Set<string>());
+  /** The page's repositories' ids and names, which tell a `repoId` naming a repository. */
+  private repositoryKeys: Signal<ReadonlySet<string>> = computed(() => new Set<string>());
 
   /** The open project's id, in the browser only: the releases' read waits for it. */
   private readonly projectId = computed(() =>
@@ -141,9 +144,16 @@ export class ComponentFacts {
     });
   }
 
-  /** Narrows the release events to the page's repositories. */
-  follow(repositoryIds: Signal<ReadonlySet<string>>): void {
+  /**
+   * Narrows the release events to the page's repositories (`repositoryIds`), and tells the
+   * deployment join which `repoId`s name a repository (`repositoryKeys`: ids and names).
+   */
+  follow(
+    repositoryIds: Signal<ReadonlySet<string>>,
+    repositoryKeys: Signal<ReadonlySet<string>>,
+  ): void {
     this.repositoryIds = repositoryIds;
+    this.repositoryKeys = repositoryKeys;
   }
 
   /** The tiers the applications run in. */
@@ -157,6 +167,11 @@ export class ComponentFacts {
   /** Released artifacts by repository name, once read. */
   private readonly counts = computed(() =>
     this.artifacts.hasValue() ? artifactCounts(this.artifacts.value() ?? []) : undefined,
+  );
+
+  /** The repositories publishing each image, once the artifacts are read. */
+  private readonly images = computed(() =>
+    this.artifacts.hasValue() ? imagePublishers(this.artifacts.value() ?? []) : undefined,
   );
 
   /** What `repositoryServices` joins, or undefined until the applications and services are read. */
@@ -190,6 +205,7 @@ export class ComponentFacts {
             deployed.applications,
             deployed.deployments,
             deployed.services,
+            { images: this.images(), repositories: this.repositoryKeys() },
           )
         : [],
       release: lastRelease(requests, repository.id),

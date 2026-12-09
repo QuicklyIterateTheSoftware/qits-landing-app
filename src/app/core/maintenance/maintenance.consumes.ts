@@ -118,10 +118,13 @@ export const DEPENDENTS_REFUSAL = ['message'] as const;
 
 /**
  * `ARTIFACT_PUBLISHERS` (qits-3653): which repository publishes each released artifact, so a
- * Components tile counts its repository's (`artifactCounts`). A part of `LIST_ARTIFACTS`, so its
+ * Components tile counts its repository's (`artifactCounts`), and each image's name, so a tile
+ * finds the application that deploys it (`imagePublishers`). A part of `LIST_ARTIFACTS`, so its
  * pact interaction binds only this.
  */
 export const ARTIFACT_REPOSITORIES = [
+  '[].ecosystem',
+  '[].name',
   '[].repository',
 ] as const satisfies readonly (typeof LIST_ARTIFACTS)[number][];
 

@@ -283,13 +283,17 @@ describe('qits-landing-app → qits-maintenance-service pact: the bumps menu’s
       },
     ));
 
-  it('show-component-facts: the released artifacts, counted by the repository publishing them', () =>
+  it('show-component-facts: the released artifacts, counted by repository, images by name', () =>
     given(ARTIFACT_PUBLISHERS, RELEASED, 'show-component-facts').executeTest(async (server) => {
       const { data, error } = await at(server.url, () => ARTIFACT_PUBLISHERS.fetch({}));
       expect(error).toBeUndefined();
       const artifacts = data ?? [];
       const repository = artifacts[0]?.repository ?? '';
       expect(artifactCounts(artifacts).get(repository)).toBeGreaterThan(0);
+      // Each row's ecosystem and name, which `imagePublishers` reads an image from (the mock
+      // serves the first row only; the unit spec reads the recorded image).
+      expect(artifacts[0]?.ecosystem).toBeTruthy();
+      expect(artifacts[0]?.name).toBeTruthy();
     }));
 
   it('show-bump: a bump that sent a change and was released', () =>

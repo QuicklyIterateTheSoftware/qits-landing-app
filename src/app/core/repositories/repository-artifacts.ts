@@ -43,7 +43,9 @@ export function kindLabel(artifact: RepositoryArtifact): string {
  * store, an npm package in `npm`, a maven coordinate in `maven`, a daemon in `daemons`. Undefined
  * for an ecosystem the store has no page for, or an image name without a namespace.
  */
-export function placeOf(artifact: ArtifactEntry): ArtifactPlace | undefined {
+export function placeOf(
+  artifact: Pick<ArtifactEntry, 'ecosystem' | 'name'>,
+): ArtifactPlace | undefined {
   const name = artifact.name ?? '';
   if (!name) return undefined;
   switch (artifact.ecosystem) {
@@ -92,4 +94,24 @@ export function artifactCounts(
     if (repository) counts.set(repository, (counts.get(repository) ?? 0) + 1);
   }
   return counts;
+}
+
+/**
+ * The repositories publishing each image, by the image's name without its namespace (qits-3653):
+ * `qits/qits-agents` published by `qits-agents-service` gives `qits-agents → {qits-agents-service}`.
+ * The namespace is cut as `placeOf` cuts it, never assumed. An application is deployed from the
+ * image of its own name, so this finds the repository of an application whose row names none.
+ */
+export function imagePublishers(
+  artifacts: readonly Pick<ArtifactEntry, 'ecosystem' | 'name' | 'repository'>[],
+): ReadonlyMap<string, ReadonlySet<string>> {
+  const publishers = new Map<string, Set<string>>();
+  for (const artifact of artifacts) {
+    const place = placeOf(artifact);
+    if (place?.kind !== 'image' || !artifact.repository) continue;
+    const repositories = publishers.get(place.name) ?? new Set<string>();
+    repositories.add(artifact.repository);
+    publishers.set(place.name, repositories);
+  }
+  return publishers;
 }
