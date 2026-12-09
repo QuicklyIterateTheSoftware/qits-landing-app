@@ -269,7 +269,10 @@ describe('qits-landing-app → qits-system-service pact: the targets', () => {
     ).executeTest(async (server) => {
       const { data, error } = await at(server.url, () => TARGET_NAMES.fetch({}));
       expect(error).toBeUndefined();
-      expect(data).toEqual([{ id: expect.any(String), name: 'lab', connected: true }]);
+      expect(data).toHaveLength(1);
+      expect(data?.[0]).toMatchObject({ id: expect.any(String), name: 'lab', connected: true });
+      // Older recordings send no `connectionState`, newer ones `CONNECTED` (qits-3661).
+      expect([undefined, 'CONNECTED']).toContain(data?.[0]?.connectionState);
     }));
 
   it('declares the Targets page’s operations on the same provider', () => {
