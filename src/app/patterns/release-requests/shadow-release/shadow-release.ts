@@ -52,7 +52,7 @@ interface OpenedLog {
  * its standing checkout (`MIRROR_REQUEST`, `getReleaseRequest`) and qits-system's targets
  * (`TARGET_NAMES`) to name them, and shows: the mirror's id and state; the build verdict of its
  * fold (green, red, blocked or pending, with the reason the steps give); how the two flows compare;
- * the volume (state, target and whether its runner is connected); the worktrees (source or
+ * the volume (state, target and whether its runner is connected, upgrading or not connected); the worktrees (source or
  * automation, commit, state); the fold's steps in order (state, memory leased, target, duration),
  * each opening its log (`MIRROR_STEP_LOG`, page by page; a failed step's is the tail the service
  * kept); and the fold's gates. A read that fails says so in the panel, with Retry; the Java
@@ -148,10 +148,16 @@ interface OpenedLog {
                 >
                   <ui-chip [label]="line.badge.label" [tone]="line.badge.tone" />
                   <span>on {{ line.target }}</span>
-                  @if (line.connected === true) {
-                    <ui-chip label="connected" tone="ok" />
-                  } @else if (line.connected === false) {
-                    <ui-chip label="not connected" tone="failed" />
+                  @switch (line.connection) {
+                    @case ('CONNECTED') {
+                      <ui-chip label="connected" tone="ok" />
+                    }
+                    @case ('UPGRADING') {
+                      <ui-chip label="upgrading" tone="waiting" />
+                    }
+                    @case ('DISCONNECTED') {
+                      <ui-chip label="not connected" tone="failed" />
+                    }
                   }
                   @if (line.detail) {
                     <span class="text-fg-soft">{{ line.detail }}</span>

@@ -26,9 +26,15 @@ export const LIST_TARGETS = [
 
 /**
  * `TARGET_NAMES` (qits-3380): every target's id, name and connection, for the release request
- * page's shadow panel, which names the target its volume and steps sit on.
+ * page's shadow panel, which names the target its volume and steps sit on. `connectionState`
+ * (qits-3630) shows an upgrading runner as upgrading, not as not connected.
  */
-export const LIST_TARGET_NAMES = ['[].id', '[].name', '[].connected'] as const;
+export const LIST_TARGET_NAMES = [
+  '[].id',
+  '[].name',
+  '[].connected',
+  '[].connectionState',
+] as const;
 
 /** One target, cut to what the store reads. */
 export type TargetEntry = Consumed<ListTargetsResponses[200], typeof LIST_TARGETS>[number];

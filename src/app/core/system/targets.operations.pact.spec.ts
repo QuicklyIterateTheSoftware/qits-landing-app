@@ -102,7 +102,8 @@ import {
  *
  * The connection state (qits-3630): `TARGET_ROWS` and `TARGET_SLOTS_RECALCULATE` read
  * `connectionState`, `upgradingFrom`, `upgradingTo` and `upgradingSince`, late fields like `slots`:
- * bound only where the pinned recording holds them, none yet.
+ * bound only where the pinned recording holds them, none yet; `TARGET_NAMES` reads
+ * `connectionState` the same way.
  *
  * Release memory (qits-3532): `TARGET_ROWS` binds `[].releaseMemory` in every list (and
  * `TARGET_SLOTS_RECALCULATE` its `releaseMemory`); every pinned recording holds it null, as no
@@ -176,12 +177,15 @@ const holds = (target: unknown, field: string): boolean =>
  * (qits-2940) only when every recorded target holds it, which no pinned recording does before the
  * pin that records that ticket's states. Once it does, every row binds the whole list again.
  */
-const rowsBoundIn = (state: string): readonly string[] => {
+const rowsBoundIn = (
+  state: string,
+  consumes: readonly string[] = TARGET_ROWS.consumes,
+): readonly string[] => {
   const body = masters.body(state, 'listTargets');
   const missing = LATE_FIELDS.filter(
     (field) => !Array.isArray(body) || !body.every((target) => holds(target, field)),
   ).map((field) => `[].${field}`);
-  return TARGET_ROWS.consumes.filter((path) => !missing.includes(path));
+  return consumes.filter((path) => !missing.includes(path));
 };
 
 /** `consumes` of one recorded target (`TARGET_ROW`), without the late fields it does not hold. */
@@ -261,7 +265,7 @@ describe('qits-landing-app → qits-system-service pact: the targets', () => {
       CONNECTED_WITH_LEASES,
       'listTargets',
       'show-shadow-release-targets',
-      TARGET_NAMES.consumes,
+      rowsBoundIn(CONNECTED_WITH_LEASES, TARGET_NAMES.consumes),
     ).executeTest(async (server) => {
       const { data, error } = await at(server.url, () => TARGET_NAMES.fetch({}));
       expect(error).toBeUndefined();
