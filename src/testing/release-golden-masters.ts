@@ -260,7 +260,69 @@ const GREEN_PAIR = pair(
   true,
 );
 
+/** qits-projects' frozen project id: the project of the Java request's repository. */
+export const PROJECT_ID = '00000000-0000-4000-8000-000000000001';
+
+/**
+ * `listProjectReleaseRequests?state=all` of the project (qits-3653): a FINALIZED request of the
+ * repository, opened at 10:00, its build verdict at 10:10, approved at 10:40 and on main at 11:00
+ * (an hour, half of it waiting on the approval), and an open one with no version yet.
+ */
+const projectRequests: Recorded = {
+  operationId: 'listProjectReleaseRequests',
+  path: '/release/api/projects/{projectId}/release-requests',
+  query: { state: 'all' },
+  status: 200,
+  body: {
+    requests: [
+      {
+        id: '00000000-0000-4000-8000-000000000012',
+        qualifiedId: 'contract-rr-2',
+        repoId: REPO_ID,
+        state: 'READY',
+        version: null,
+        createdAt: '2026-12-09T12:00:00Z',
+        buildVerdict: null,
+        approvalRequired: true,
+        approvedAt: null,
+        mergedToMainAt: null,
+      },
+      {
+        id: MIRROR_ID,
+        qualifiedId: 'contract-rr-1',
+        repoId: REPO_ID,
+        state: 'FINALIZED',
+        version: '2026.1209.104500',
+        createdAt: '2026-12-09T10:00:00Z',
+        buildVerdict: {
+          sha: FOLD,
+          state: 'GREEN',
+          reason: null,
+          stepRunId: 105,
+          detail: null,
+          updatedAt: '2026-12-09T10:10:00Z',
+        },
+        approvalRequired: true,
+        approvedAt: '2026-12-09T10:40:00Z',
+        mergedToMainAt: '2026-12-09T11:00:00Z',
+      },
+    ],
+  },
+  ids: ['$.requests[*].id', '$.requests[*].repoId'],
+  instants: [
+    '$.requests[*].createdAt',
+    '$.requests[*].buildVerdict.updatedAt',
+    '$.requests[*].approvedAt',
+    '$.requests[*].mergedToMainAt',
+  ],
+};
+
 const STATES: readonly State[] = [
+  {
+    name: 'a project with a finalized release request',
+    params: { projectId: PROJECT_ID, repoId: REPO_ID },
+    operations: [projectRequests],
+  },
   {
     name: 'no mirrored release request',
     params: { repoId: REPO_ID },

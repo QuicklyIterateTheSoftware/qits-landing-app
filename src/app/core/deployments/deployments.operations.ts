@@ -3,6 +3,7 @@ import {
   approveDeploymentRequest,
   declineDeploymentRequest,
   getDeploymentRequest,
+  listApplications,
   listDeploymentRequests,
   listDeployments,
   listEnvironments,
@@ -10,6 +11,8 @@ import {
 import {
   CHANGED_DEPLOYMENT_REQUEST,
   GET_DEPLOYMENT_REQUEST,
+  LIST_APPLICATION_CONTAINERS,
+  LIST_APPLICATIONS,
   LIST_ENVIRONMENTS,
   LIST_PROJECT_DEPLOYMENT_REQUESTS,
   LIST_RELEASE_DEPLOYMENT_REQUESTS,
@@ -70,6 +73,30 @@ export const TIER_DEPLOYMENTS = qitsOperation({
   method: 'GET',
   call: listDeployments,
   consumes: LIST_TIER_DEPLOYMENTS,
+});
+
+/**
+ * Every application in every tier (`listApplications`, qits-3653), for which repository builds it:
+ * the Components page's deployment lines.
+ */
+export const DEPLOYED_APPLICATIONS = qitsOperation({
+  provider: 'qits-deployments-service',
+  operationId: 'listApplications',
+  method: 'GET',
+  call: listApplications,
+  consumes: LIST_APPLICATIONS,
+});
+
+/**
+ * One tier's deployments (`listDeployments?environmentId=`, qits-3653), for the swarm service each
+ * application runs as: the Components page's deployment lines.
+ */
+export const APPLICATION_CONTAINERS = qitsOperation({
+  provider: 'qits-deployments-service',
+  operationId: 'listDeployments',
+  method: 'GET',
+  call: listDeployments,
+  consumes: LIST_APPLICATION_CONTAINERS,
 });
 
 /** Every tier (`listEnvironments`), for the name of the one a request names by id. */

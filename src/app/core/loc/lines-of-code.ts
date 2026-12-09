@@ -56,6 +56,50 @@ export function lineTotals(
   return { main, test, uncounted, languages };
 }
 
+/** How many languages a lines table names before it sums the rest as "Other". */
+export const LANGUAGES_SHOWN = 4;
+
+/**
+ * The rows of a lines table: the largest `shown` languages as they are, and the rest summed as one
+ * "Other" row. Fewer languages than `shown + 1` are all shown, so "Other" never stands for one.
+ */
+export function languageRows(
+  languages: readonly LanguageLines[],
+  shown = LANGUAGES_SHOWN,
+): readonly LanguageLines[] {
+  if (languages.length <= shown) return languages;
+  const rest = languages.slice(shown);
+  return [
+    ...languages.slice(0, shown),
+    {
+      language: 'Other',
+      main: rest.reduce((sum, row) => sum + row.main, 0),
+      test: rest.reduce((sum, row) => sum + row.test, 0),
+    },
+  ];
+}
+
+/** How many languages a tech stack names at most. */
+export const STACK_SIZE = 3;
+
+/** The smallest share of the code lines (main and test) a language needs to be in a tech stack. */
+export const STACK_SHARE = 0.1;
+
+/**
+ * A repository's tech stack (qits-3653): the names of its largest CODE languages, at most
+ * {@link STACK_SIZE}, largest first, each holding at least {@link STACK_SHARE} of all its code lines
+ * (main and test). A smaller language is left out, so a few build scripts do not make a Java
+ * repository a Shell one. No lines: no stack.
+ */
+export function techStack(lines: LineTotals): readonly string[] {
+  const total = lines.main + lines.test;
+  if (total <= 0) return [];
+  return lines.languages
+    .filter((row) => (row.main + row.test) / total >= STACK_SHARE)
+    .slice(0, STACK_SIZE)
+    .map((row) => row.language);
+}
+
 /**
  * The lines of code of every repository, from qits-githost, in ONE read for the whole app: a
  * `qitsResource` over `LOC_LIST` (qits-2146; it was `LocStore`'s), `listLoc` without a filter,
@@ -64,7 +108,8 @@ export function lineTotals(
  *
  * - `load()` starts the read, in the browser only (the server render has no session to send), and
  *   reads again after a failure. Nothing calls it on its own: a project card does, the first time
- *   its languages section opens.
+ *   its languages section opens; the Components page and a repository's page do when they open,
+ *   as their tiles show each repository's tech stack (qits-3653).
  * - A repository whose tip qits-githost has not counted yet comes back `STALE`, with the count of
  *   an older commit: it counts like `COUNTED`. Rough and slightly outdated beats nothing. A
  *   repository never counted at all (`PENDING`) adds nothing; nothing asks again.

@@ -4,7 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideHeyApiClient } from '../../api/githost/client/client.gen';
 import { client as githostClient } from '../../api/githost/client.gen';
 import { githostGoldenMaster, githostGoldenMasters } from '../../../testing/golden-masters';
-import { LinesOfCode } from './lines-of-code';
+import { languageRows, LinesOfCode, techStack, type LineTotals } from './lines-of-code';
 
 /** The generated client builds its request after a few awaits; let them run. */
 const settle = () => new Promise((resolve) => setTimeout(resolve));
@@ -173,5 +173,62 @@ describe('LinesOfCode', () => {
     await settle();
     expect(store.status()).toBe('error');
     expect(store.totals([param(COUNTED)])).toBeUndefined();
+  });
+});
+
+/** Totals over `languages`, each `[name, main, test]`, as `lineTotals` sorts them. */
+function totals(...languages: [string, number, number][]): LineTotals {
+  const rows = languages.map(([language, main, test]) => ({ language, main, test }));
+  return {
+    main: rows.reduce((sum, row) => sum + row.main, 0),
+    test: rows.reduce((sum, row) => sum + row.test, 0),
+    uncounted: false,
+    languages: rows,
+  };
+}
+
+describe('techStack', () => {
+  it('names the largest languages, at most three', () => {
+    const lines = totals(['Java', 40, 10], ['TypeScript', 20, 5], ['Go', 15, 0], ['Kotlin', 10, 0]);
+    expect(techStack(lines)).toEqual(['Java', 'TypeScript', 'Go']);
+  });
+
+  it('leaves out a language under a tenth of the code lines, main and test together', () => {
+    const lines = totals(['Java', 80, 11], ['Shell', 5, 4]);
+    expect(techStack(lines)).toEqual(['Java']);
+  });
+
+  it('keeps a language at exactly a tenth', () => {
+    expect(techStack(totals(['Go', 9, 0], ['Shell', 1, 0]))).toEqual(['Go', 'Shell']);
+  });
+
+  it('names nothing without lines', () => {
+    expect(techStack(totals())).toEqual([]);
+    expect(techStack(totals(['Java', 0, 0]))).toEqual([]);
+  });
+});
+
+describe('languageRows', () => {
+  it('shows up to four languages as they are', () => {
+    const lines = totals(['Java', 4, 1], ['Go', 3, 0], ['Shell', 2, 0], ['SQL', 1, 0]);
+    expect(languageRows(lines.languages)).toEqual(lines.languages);
+  });
+
+  it('sums the languages after the fourth as Other', () => {
+    const lines = totals(
+      ['A', 9, 1],
+      ['B', 8, 0],
+      ['C', 7, 0],
+      ['D', 6, 0],
+      ['E', 2, 1],
+      ['F', 1, 2],
+    );
+    expect(languageRows(lines.languages).map((row) => [row.language, row.main, row.test])).toEqual([
+      ['A', 9, 1],
+      ['B', 8, 0],
+      ['C', 7, 0],
+      ['D', 6, 0],
+      ['Other', 3, 3],
+    ]);
   });
 });

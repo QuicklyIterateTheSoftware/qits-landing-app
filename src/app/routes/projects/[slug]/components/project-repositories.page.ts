@@ -17,11 +17,13 @@ import {
   type QitsDomainEvent,
 } from '@qits/angular';
 import { SelectedProject } from '$core/projects/selected-project';
+import { ComponentFacts, type RepositoryFacts } from '$core/repositories/component-facts';
 import { needsBackupSignIn, signInRepositoryId } from '$core/repositories/remote-login';
 import { BACKUP_SYNC } from '$core/repositories/repositories.operations';
 import { PROJECT_REPOSITORIES } from '$core/repositories/repository-records.operations';
 import { movesWrapper } from '$core/repositories/wrapper-commits';
 import { loadState } from '$core/resources/load-state';
+import type { RepositoryEntry } from '$core/repositories/repository-records.consumes';
 import { repositoryTree } from '$core/repositories/repository-tree';
 import { PageLayoutComponent } from '$layout/page-layout/page-layout';
 import type { Action } from '$ui/components/action-button/action';
@@ -52,7 +54,10 @@ import { rereadAfterFollowLag } from '$core/events/reread-after-follow-lag';
  *
  * It reads the open project's repositories through its own `qitsResource` over
  * `PROJECT_REPOSITORIES` (qits-2146), in the browser only (the server render has no session), and
- * marks them (qits-2141): the tree lists that read, each card marks its repository.
+ * marks them (qits-2141): the tree lists that read, each card marks its repository. What each tile
+ * shows beside its repository's row (tech stack, lines of code, artifacts, deployment, last
+ * release; qits-3653) is `ComponentFacts`, read once for the page and joined per tile; its doc
+ * comment holds those reads' staleness.
  *
  * Staleness (qits-1270): `SCMPublishCommit` to the open project's wrapper on its main branch → the
  * project's repositories (the resource's `refreshOn`, narrowed by `movesWrapper`; see
@@ -75,6 +80,7 @@ import { rereadAfterFollowLag } from '$core/events/reread-after-follow-lag';
     RepositoryCard,
   ],
   host: { class: 'block' },
+  providers: [ComponentFacts],
   template: `
     <div class="mx-auto max-w-[72rem] px-6 pt-8 pb-12">
       <app-page-layout title="Components" [actions]="headerActions()">
@@ -121,7 +127,12 @@ import { rereadAfterFollowLag } from '$core/events/reread-after-follow-lag';
           <div class="flex flex-col gap-6" [qitsEntityList]="repositories">
             <section aria-label="Wrapper" [class]="tree().wrapper ? 'block' : 'hidden'">
               @if (tree().wrapper; as wrapper) {
-                <app-repository-card class="max-w-[24rem]" [entry]="wrapper" [slug]="slug()" />
+                <app-repository-card
+                  class="max-w-[24rem]"
+                  [entry]="wrapper"
+                  [slug]="slug()"
+                  [facts]="factsOf(wrapper)"
+                />
               }
             </section>
 
@@ -131,7 +142,11 @@ import { rereadAfterFollowLag } from '$core/events/reread-after-follow-lag';
               >
                 @for (node of nodes; track $index) {
                   @if (node.kind === 'repository') {
-                    <app-repository-card [entry]="node.entry" [slug]="slug()" />
+                    <app-repository-card
+                      [entry]="node.entry"
+                      [slug]="slug()"
+                      [facts]="factsOf(node.entry)"
+                    />
                   }
                 }
               </div>
@@ -164,7 +179,7 @@ import { rereadAfterFollowLag } from '$core/events/reread-after-follow-lag';
               </h2>
               <div class="grid grid-cols-[repeat(auto-fill,minmax(16rem,1fr))] gap-x-4 gap-y-6">
                 @for (entry of tree().other; track entry.repository?.id) {
-                  <app-repository-card [entry]="entry" [slug]="slug()" />
+                  <app-repository-card [entry]="entry" [slug]="slug()" [facts]="factsOf(entry)" />
                 }
               </div>
             </section>
@@ -199,6 +214,9 @@ export class ProjectRepositoriesPage {
     when: (event) => this.commitsToWrapper(event),
   });
 
+  /** What the tiles show beside each repository's row (qits-3653), read once for the page. */
+  private readonly facts = inject(ComponentFacts);
+
   /** Nudges every backup after the sign-in. */
   private readonly sync = qitsMutation(BACKUP_SYNC);
 
@@ -219,6 +237,37 @@ export class ProjectRepositoriesPage {
     item: null,
     derived: 'wrapper.entries',
   } as const;
+
+  /** The page's repositories' ids, which the facts' release events are narrowed to. */
+  private readonly repositoryIds = computed(
+    (): ReadonlySet<string> =>
+      new Set((this.answer()?.entries ?? []).flatMap((entry) => entry.repository?.id ?? [])),
+  );
+
+  /** The page's repositories' ids and names: a deployment's `repoId` among them names one. */
+  private readonly repositoryKeys = computed(
+    (): ReadonlySet<string> =>
+      new Set(
+        (this.answer()?.entries ?? []).flatMap((entry) =>
+          [entry.repository?.id, entry.repository?.name].filter((key): key is string => !!key),
+        ),
+      ),
+  );
+
+  /** Each repository's facts, by its id. */
+  private readonly factsById = computed((): ReadonlyMap<string, RepositoryFacts> => {
+    const entries = this.answer()?.entries ?? [];
+    return new Map(
+      entries.flatMap((entry) =>
+        entry.repository?.id ? [[entry.repository.id, this.facts.of(entry.repository)]] : [],
+      ),
+    );
+  });
+
+  /** A tile's facts: its repository's, by id. */
+  protected factsOf(entry: RepositoryEntry): RepositoryFacts | undefined {
+    return this.factsById().get(entry.repository?.id ?? '');
+  }
 
   protected readonly tree = computed(() => {
     const repositories = this.answer();
@@ -289,6 +338,10 @@ export class ProjectRepositoriesPage {
   protected readonly syncNote = signal('');
 
   protected readonly state = computed((): LoadState => loadState(this.repositories));
+
+  constructor() {
+    this.facts.follow(this.repositoryIds, this.repositoryKeys);
+  }
 
   /** Whether a commit is to the wrapper's main branch, as the repositories read names them. */
   private commitsToWrapper(event: QitsDomainEvent): boolean {

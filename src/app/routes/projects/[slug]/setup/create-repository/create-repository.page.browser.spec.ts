@@ -20,7 +20,9 @@ const COMPONENTS = 'a project with a wrapper repository';
  * create a repository in" sent (a blank SERVICE `contract-service` in component `contract`) and is
  * answered with its recording (the write stays on qits-projects until qits-3388); the page then
  * opens the Components page, answered with qits-githost's "a project with a wrapper repository"
- * (qits-3387). A refusal is a 400 and the service's `message`.
+ * (qits-3387), its tiles' facts (qits-3653: lines, artifacts, deployments, swarm services, releases)
+ * answered 404, as this spec shows the form, not the tiles. A refusal is a 400 and the service's
+ * `message`.
  */
 describe('CreateRepositoryPage (screenshots)', () => {
   let http: HttpTestingController;
@@ -41,6 +43,16 @@ describe('CreateRepositoryPage (screenshots)', () => {
   async function open(): Promise<OpenedRoute> {
     await page.viewport(1140, 900);
     return openRoute((project) => `/projects/${project.slug}/setup/create-repository`);
+  }
+
+  /** Answers the Components page's facts reads (qits-3653) with 404, until none is left open. */
+  async function withoutFacts(opened: OpenedRoute) {
+    for (let round = 0; round < 5; round++) {
+      const pending = http.match(() => true).filter((request) => !request.cancelled);
+      if (!pending.length) return;
+      for (const request of pending) request.flush(null, { status: 404, statusText: 'Not Found' });
+      await opened.settled();
+    }
   }
 
   /** Fills the form as the recording's request: a blank service with a component. */
@@ -90,6 +102,7 @@ describe('CreateRepositoryPage (screenshots)', () => {
       .expectOne(`/githost/api/projects/${opened.project.id}/repositories`)
       .flush(await goldenMaster(COMPONENTS, 'listProjectRepositoryRecords', 'qits-githost'));
     await opened.settled();
+    await withoutFacts(opened);
     expect(TestBed.inject(Router).url).toBe(`/projects/${opened.project.slug}/components`);
     expect(outcomeRecords().map((r) => `${r.interaction}:${r.outcome}`)).toEqual([
       'create-repository:created',

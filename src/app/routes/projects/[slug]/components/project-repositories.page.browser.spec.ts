@@ -14,6 +14,14 @@ import { shootShellMenus } from '../../../../../testing/browser/shell-menus';
  * repository rows" (no wrapper; a row with no name). No githost recording holds a backup twin, so
  * every card reads "No twin": the plain spec covers the backup states. The open project is the
  * recorded one ("a project exists"), found by the URL's slug in the recorded project list.
+ *
+ * The tiles' facts (qits-3653) are answered from each provider's recordings: qits-githost's
+ * "a repository with counted lines", qits-maintenance's "released artifacts, some behind",
+ * qits-deployments' "an application running in an environment" and "an application deployed in an
+ * environment", qits-system's "a single-node swarm" and qits-release's stand-in "a project with a
+ * finalized release request". The lines, the artifacts and the release name contract-service of
+ * "a project with repository rows", so its tile shows them; no recording's application is built
+ * from a recorded repository, so no tile shows a deployment (the plain spec does).
  */
 
 const WRAPPER = 'a project with a wrapper repository';
@@ -33,10 +41,49 @@ describe('ProjectRepositoriesPage (screenshots)', () => {
     await page.viewport(800, 600);
   });
 
+  /** The read whose path is `path`, its query aside. */
+  const read = (path: string) => http.expectOne((r) => r.url.split('?')[0] === path);
+
+  /** Answers the tiles' facts from the recordings, the tier's deployments once asked for. */
+  async function answerFacts(opened: Awaited<ReturnType<typeof openRoute>>) {
+    read('/githost/api/loc').flush(
+      await goldenMaster('a repository with counted lines', 'listLoc', 'qits-githost'),
+    );
+    read('/maintenance/api/artifacts').flush(
+      await goldenMaster('released artifacts, some behind', 'listArtifacts', 'qits-maintenance'),
+    );
+    read('/system/api/swarm/services').flush(
+      await goldenMaster('a single-node swarm', 'listSwarmServices', 'qits-system'),
+    );
+    read(`/release/api/projects/${opened.project.id}/release-requests`).flush(
+      await goldenMaster(
+        'a project with a finalized release request',
+        'listProjectReleaseRequests',
+        'qits-release',
+      ),
+    );
+    read('/deployments/api/applications').flush(
+      await goldenMaster(
+        'an application running in an environment',
+        'listApplications',
+        'qits-deployments',
+      ),
+    );
+    await opened.idle();
+    read('/deployments/api/deployments').flush(
+      await goldenMaster(
+        'an application deployed in an environment',
+        'listDeployments',
+        'qits-deployments',
+      ),
+    );
+  }
+
   async function render() {
     // Tall enough for the whole tree: a screenshot shows only what is in the viewport.
     await page.viewport(1140, 1200);
     const opened = await openRoute((project) => `/projects/${project.slug}/components`);
+    await answerFacts(opened);
     return {
       opened,
       request: http.expectOne(`/githost/api/projects/${opened.project.id}/repositories`),
@@ -67,6 +114,10 @@ describe('ProjectRepositoriesPage (screenshots)', () => {
     await expect.element(view).toMatchTextContent('Not in the wrapper');
     await expect.element(view).toMatchTextContent('contract-service');
     await expect.element(view).toMatchTextContent('Library');
+    // contract-service's facts (qits-3653): its stack, its two artifacts and its last release.
+    await expect.element(view.getByLabelText('Tech stack')).toMatchTextContent(/Java\s*TypeScript/);
+    await expect.element(view).toMatchTextContent('Artifacts: 2');
+    await expect.element(view).toMatchTextContent('2026.1209.104500');
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('rows', { kind: 'DATA' });

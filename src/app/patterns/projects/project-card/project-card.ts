@@ -17,21 +17,19 @@ import {
   qitsResource,
   type QitsDomainEvent,
 } from '@qits/angular';
-import { LinesOfCode, type LanguageLines } from '$core/loc/lines-of-code';
+import { languageRows, LinesOfCode, type LanguageLines } from '$core/loc/lines-of-code';
 import type { Project } from '$core/projects/selected-project';
 import { LIST_PROJECT_WRAPPER } from '$core/repositories/repository-records.operations';
 import { movesWrapper } from '$core/repositories/wrapper-commits';
 import { loadState } from '$core/resources/load-state';
 import { countsAsWork } from '$core/work/work.consumes';
 import { PROJECT_CARD_WORK } from '$core/work/work.operations';
+import { LanguageLinesTable } from '$patterns/loc/language-lines/language-lines';
 import { CardBody, CardExpandable, CardHeader } from '$ui/components/card/base-card';
 import { CardSilent } from '$ui/components/card/card-silent';
 import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
 import { Stat } from '$ui/components/stat/stat';
 import { rereadAfterFollowLag } from '$core/events/reread-after-follow-lag';
-
-/** How many languages the card names before it sums the rest as "Other". */
-export const LANGUAGES_SHOWN = 4;
 
 /**
  * One project in the picker: its name, and facts about it read from its repositories. The name
@@ -42,8 +40,9 @@ export const LANGUAGES_SHOWN = 4;
  * - Every repository counts as one component. The list answer carries
  *   the project's wrapper in a field of its own, so it is not counted.
  * - Its lines of code per language, summed over its repositories, main and test lines apart,
- *   largest first: the first {@link LANGUAGES_SHOWN} by name, and the rest summed as "Other"
- *   (`LinesOfCode`, one request for all cards). No grand total: the rows say it.
+ *   largest first: the first `LANGUAGES_SHOWN` by name, and the rest summed as "Other"
+ *   (`languageRows`; `LinesOfCode`, one request for all cards), drawn by `app-language-lines`. No
+ *   grand total: the rows say it.
  * - A repository qits-githost counts only at an older commit (`STALE`) shows that count; one never
  *   counted is left out. The table shows its loading spinner only while nothing at all is counted.
  *
@@ -71,6 +70,7 @@ export const LANGUAGES_SHOWN = 4;
     CardHeader,
     CardBody,
     CardExpandable,
+    LanguageLinesTable,
     Spinner,
     Stat,
   ],
@@ -131,73 +131,7 @@ export const LANGUAGES_SHOWN = 4;
             [fieldOf]="repositoriesShown()"
             [qitsField]="{ derived: ['entries'] }"
           >
-            <table
-              class="languages w-full border-collapse text-[0.8125rem] tabular-nums"
-              data-qits-source="qits-githost-service#listLoc"
-            >
-              <thead class="text-[0.5417rem] text-fg-muted">
-                <tr>
-                  <th
-                    scope="col"
-                    class="pt-[calc(0.40625rem+1px)] pb-px pr-6 pl-2 text-left font-normal"
-                  >
-                    Language
-                  </th>
-                  <th
-                    scope="col"
-                    class="px-2 pt-[calc(0.40625rem+1px)] pb-px text-right font-normal"
-                  >
-                    Main
-                  </th>
-                  <th
-                    scope="col"
-                    class="pt-[calc(0.40625rem+1px)] pb-px pr-2 pl-4 text-right font-normal"
-                  >
-                    Tests
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                @if (!languageRows().length) {
-                  <!-- No rows to show: one cell four rows tall, any message in its middle. -->
-                  <tr>
-                    <td
-                      colspan="3"
-                      class="lines h-[calc(4*(1.21875rem+2px))] text-center align-middle text-fg-muted"
-                    >
-                      {{ linesState() === 'loaded' ? 'No lines yet' : '' }}
-                    </td>
-                  </tr>
-                } @else {
-                  @for (row of languageRows(); track row.language) {
-                    <tr class="even:bg-surface-muted" [qitsEntity]="row" entityKey="language">
-                      <th
-                        scope="row"
-                        class="py-px pr-6 pl-2 text-left font-normal"
-                        [fieldOf]="row"
-                        qitsField="language"
-                      >
-                        {{ row.language }}
-                      </th>
-                      <td
-                        class="px-2 py-px text-right"
-                        [fieldOf]="row"
-                        [qitsField]="{ derived: ['main'] }"
-                      >
-                        {{ format(row.main) }}
-                      </td>
-                      <td
-                        class="py-px pr-2 pl-4 text-right"
-                        [fieldOf]="row"
-                        [qitsField]="{ derived: ['test'] }"
-                      >
-                        {{ format(row.test) }}
-                      </td>
-                    </tr>
-                  }
-                }
-              </tbody>
-            </table>
+            <app-language-lines [rows]="languageRows()" [loaded]="linesState() === 'loaded'" />
           </ui-spinner>
         </card-expandable>
       </ui-card-silent>
@@ -280,31 +214,15 @@ export class ProjectCard {
     return 'loaded';
   });
 
-  /** The lines per language: the largest {@link LANGUAGES_SHOWN}, then the rest as "Other". */
+  /** The lines per language: the largest `LANGUAGES_SHOWN`, then the rest as "Other". */
   protected readonly languageRows = computed((): readonly LanguageLines[] => {
     const lines = this.lines();
-    if (!lines || lines === 'error') return [];
-    const all = lines.languages;
-    if (all.length <= LANGUAGES_SHOWN) return all;
-    const rest = all.slice(LANGUAGES_SHOWN);
-    return [
-      ...all.slice(0, LANGUAGES_SHOWN),
-      {
-        language: 'Other',
-        main: rest.reduce((sum, row) => sum + row.main, 0),
-        test: rest.reduce((sum, row) => sum + row.test, 0),
-      },
-    ];
+    return !lines || lines === 'error' ? [] : languageRows(lines.languages);
   });
 
   /** The lines are loaded on first opening only (one request for every card, then shared). */
   protected loadLines(): void {
     this.loc.load();
-  }
-
-  /** Thousands separated with commas, the same on every machine. */
-  protected format(value: number): string {
-    return value.toLocaleString('en-US');
   }
 
   /** Whether a commit is to the wrapper's main branch, as the repositories read names them. */

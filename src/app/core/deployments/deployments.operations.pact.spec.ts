@@ -26,6 +26,8 @@ import {
   DECLINE_DEPLOYMENT_REQUEST,
   DEPLOYMENT_REQUEST,
   ENVIRONMENTS,
+  APPLICATION_CONTAINERS,
+  DEPLOYED_APPLICATIONS,
   PROJECT_DEPLOYMENT_REQUESTS,
   RELEASE_DEPLOYMENT_REQUESTS,
   TIER_DEPLOYMENTS,
@@ -69,6 +71,7 @@ const HELD = 'a deployment request held for approval';
 const HELD_FOR_DECLINE = 'a deployment request held for decline';
 const IN_TIER = 'an application deployed in an environment';
 const AN_ENVIRONMENT = 'an environment';
+const RUNNING = 'an application running in an environment';
 const WITHOUT_REQUESTS = 'a project with no deployment requests';
 const RELEASE_WITH_VARIANT = 'a release with a variant deployed';
 const RELEASE_WITHOUT_REQUESTS = 'a release with no deployment requests';
@@ -337,4 +340,29 @@ describe('qits-landing-app → qits-deployments-service pact: the Deployments se
         expect(tier?.name).toBeTruthy();
       }),
   );
+
+  it('show-component-facts: every application, with the repository it is built from', () =>
+    given(DEPLOYED_APPLICATIONS, RUNNING, 'show-component-facts').executeTest(async (server) => {
+      const { data, error } = await at(server.url, () => DEPLOYED_APPLICATIONS.fetch({}));
+      expect(error).toBeUndefined();
+      const [application] = data?.applications ?? [];
+      expect(application?.id).toBeTruthy();
+      expect(application?.name).toBeTruthy();
+      expect(application?.repoId).toBeTruthy();
+      expect(application?.environmentId).toBeTruthy();
+    }));
+
+  it('show-component-facts: the tier’s deployments, with the swarm service each runs as', () =>
+    given(APPLICATION_CONTAINERS, IN_TIER, 'show-component-facts').executeTest(async (server) => {
+      const environmentId = masters.operation(IN_TIER, APPLICATION_CONTAINERS.operationId).params[
+        'environmentId'
+      ];
+      const { data, error } = await at(server.url, () =>
+        APPLICATION_CONTAINERS.fetch({ query: { environmentId } }),
+      );
+      expect(error).toBeUndefined();
+      const [deployment] = data?.deployments ?? [];
+      expect(deployment?.applicationId).toBeTruthy();
+      expect(deployment?.containerName).toBeTruthy();
+    }));
 });

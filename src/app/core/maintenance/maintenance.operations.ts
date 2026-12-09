@@ -16,6 +16,7 @@ import {
 } from '../../api/maintenance';
 import {
   ADOPTION,
+  ARTIFACT_REPOSITORIES,
   ARTIFACT_VERSIONS,
   BUMP,
   INGEST_SBOM,
@@ -72,6 +73,18 @@ export const MAINTENANCE_ARTIFACTS = qitsOperation({
   method: 'GET',
   call: listArtifacts,
   consumes: LIST_ARTIFACTS,
+});
+
+/**
+ * Every released artifact, cut to the repository publishing it (`listArtifacts`, qits-3653): the
+ * Components page counts each repository's. Only staff roles may read it; anyone else gets a 403.
+ */
+export const ARTIFACT_PUBLISHERS = qitsOperation({
+  provider: 'qits-maintenance-service',
+  operationId: 'listArtifacts',
+  method: 'GET',
+  call: listArtifacts,
+  consumes: ARTIFACT_REPOSITORIES,
 });
 
 /**

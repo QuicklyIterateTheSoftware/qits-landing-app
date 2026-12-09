@@ -2054,6 +2054,161 @@
         "references": {
           "qits-call": {
             "app": "qits-maintenance-service",
+            "operationId": "listArtifacts"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-component-facts",
+            "kind": "ui",
+            "route": "projects/:slug/components, projects/:slug/components/:repo, projects/:slug/components/:repo/artifacts"
+          }
+        }
+      },
+      "description": "show-component-facts: listArtifacts",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "released artifacts, some behind",
+          "params": {
+            "projectId": "00000000-0000-4000-8000-000000000001"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "path": "/maintenance/api/artifacts"
+      },
+      "response": {
+        "body": {
+          "content": [
+            {
+              "ecosystem": "npm",
+              "name": "@qits/contract-ui",
+              "repository": "contract-frontend"
+            },
+            {
+              "ecosystem": "npm",
+              "name": "@qits/contract-ui",
+              "repository": "contract-frontend"
+            },
+            {
+              "ecosystem": "npm",
+              "name": "@qits/contract-ui",
+              "repository": "contract-frontend"
+            },
+            {
+              "ecosystem": "npm",
+              "name": "@qits/contract-ui",
+              "repository": "contract-frontend"
+            },
+            {
+              "ecosystem": "npm",
+              "name": "@qits/contract-ui",
+              "repository": "contract-frontend"
+            }
+          ],
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 5,
+                  "min": 5
+                }
+              ]
+            },
+            "$[*].ecosystem": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].name": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].repository": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-maintenance-service",
             "operationId": "listArtifactVersions"
           },
           "qits-trigger": {
@@ -5833,7 +5988,7 @@
             "app": "qits-landing-app",
             "interaction": "show-repository",
             "kind": "ui",
-            "route": "projects/:slug/components/:repo, projects/:slug/components/:repo/artifacts"
+            "route": "projects/:slug/components, projects/:slug/components/:repo, projects/:slug/components/:repo/artifacts"
           }
         }
       },

@@ -3,6 +3,7 @@ import type {
   GetReleaseRequestResponses,
   GetReleaseRequestStepLogResponses,
   GetShadowSummaryResponses,
+  ListProjectReleaseRequestsResponses,
   ListShadowPairsResponses,
 } from '../../api/release';
 
@@ -118,3 +119,26 @@ export type MirrorStepLog = Consumed<
   GetReleaseRequestStepLogResponses[200],
   typeof GET_MIRROR_STEP_LOG
 >;
+
+/**
+ * `PROJECT_RELEASES` (`listProjectReleaseRequests?state=all`, qits-3653): every request of the
+ * project, from which a Components tile shows its repository's last release (`last-release.ts`):
+ * its repository, state and version, and the times its working time is made of: opened, build
+ * verdict set, approved, and merged to main.
+ */
+export const LIST_PROJECT_RELEASES = [
+  'requests[].id',
+  'requests[].repoId',
+  'requests[].state',
+  'requests[].version',
+  'requests[].createdAt',
+  'requests[].buildVerdict.updatedAt',
+  'requests[].approvalRequired',
+  'requests[].approvedAt',
+  'requests[].mergedToMainAt',
+] as const;
+
+/** One request of the project, cut to what a tile reads. */
+export type ProjectRelease = NonNullable<
+  Consumed<ListProjectReleaseRequestsResponses[200], typeof LIST_PROJECT_RELEASES>['requests']
+>[number];

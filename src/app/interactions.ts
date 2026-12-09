@@ -1299,6 +1299,21 @@ export const INTERACTIONS = {
    */
   'open-repository-docs': 'A repository’s card or page opens its Docs page',
   /**
+   * `repository-card.ts`: a tile's `Artifacts: <n>` opens the repository's Artifacts page, its
+   * deployment's state the swarm service's page, its release the repository's release requests
+   * (qits-3653). Navigates only, and names no pact.
+   */
+  'open-repository-facts':
+    'A repository’s tile opens its Artifacts, its swarm service or its release requests',
+  /**
+   * `component-facts.ts` via `LOC_LIST`, `ARTIFACT_PUBLISHERS`, `DEPLOYED_APPLICATIONS`,
+   * `APPLICATION_CONTAINERS`, `SWARM_SERVICE_STATES` and `PROJECT_RELEASES`, and
+   * `repository.page.ts` via `LOC_LIST` (qits-3653): each repository's tech stack and lines of code,
+   * how many artifacts it publishes, its swarm service's state and its last release.
+   */
+  'show-component-facts':
+    'A repository’s tile and page show its tech stack, artifacts, deployment and last release',
+  /**
    * `repository-docs.page.ts`: “← <repo>” on a repository's Docs page goes back to the
    * repository's page, the link beside an unknown repository to the Components (qits-2336,
    * qits-2486). Navigates only, and names no pact (epic qits-2000).

@@ -28,7 +28,8 @@ const NOW = new Date('2026-01-20T00:00:00Z');
  * nothing released (`nothing`), the artifacts refused (`refused`), an unknown name (`unknown`) and
  * the reads open (`loading`). No githost recording holds a frontend or a daemon: the Artifacts
  * page's spec shows their artifacts, and the repository card's spec a frontend's UI builder link.
- * The repositories are answered under the open project's id.
+ * The repositories are answered under the open project's id. The tech stack (qits-3653) comes from
+ * qits-githost's "a repository with counted lines", whose counted repository is `contract-service`.
  */
 describe('RepositoryPage (screenshots)', () => {
   let http: HttpTestingController;
@@ -49,6 +50,9 @@ describe('RepositoryPage (screenshots)', () => {
   async function open(repo: string) {
     await page.viewport(1140, 900);
     const opened = await openRoute((project) => `/projects/${project.slug}/components/${repo}`);
+    http
+      .expectOne('/githost/api/loc')
+      .flush(await goldenMaster('a repository with counted lines', 'listLoc', 'qits-githost'));
     return {
       opened,
       repositories: (): TestRequest =>
@@ -95,6 +99,7 @@ describe('RepositoryPage (screenshots)', () => {
       .element(view.getByRole('heading', { level: 1 }))
       .toHaveTextContent('contract-service');
     await expect.element(view).toMatchTextContent('Service');
+    await expect.element(view.getByLabelText('Tech stack')).toMatchTextContent(/Java\s*TypeScript/);
     const pages = view.getByRole('navigation', { name: 'Repository pages' });
     await expect.element(pages.getByRole('link', { name: 'Contracts →' })).toBeVisible();
     await expect.element(pages.getByRole('link', { name: 'Entities →' })).toBeVisible();
