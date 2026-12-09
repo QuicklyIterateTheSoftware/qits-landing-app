@@ -79,3 +79,17 @@ export function repositoryArtifacts(
     }))
     .sort((a, b) => rank(a) - rank(b) || (a.name ?? '').localeCompare(b.name ?? ''));
 }
+
+/**
+ * How many released artifacts each repository publishes, by repository name (qits-3653): one per
+ * row of qits-maintenance's `listArtifacts`, as a repository's page lists them.
+ */
+export function artifactCounts(
+  artifacts: readonly { readonly repository?: string | null }[],
+): ReadonlyMap<string, number> {
+  const counts = new Map<string, number>();
+  for (const { repository } of artifacts) {
+    if (repository) counts.set(repository, (counts.get(repository) ?? 0) + 1);
+  }
+  return counts;
+}

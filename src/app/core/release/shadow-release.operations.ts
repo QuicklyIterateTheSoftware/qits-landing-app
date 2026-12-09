@@ -3,12 +3,14 @@ import {
   getReleaseRequest,
   getReleaseRequestStepLog,
   getShadowSummary,
+  listProjectReleaseRequests,
   listShadowPairs,
 } from '../../api/release';
 import {
   GET_MIRROR_REQUEST,
   GET_MIRROR_STEP_LOG,
   GET_SHADOW_SUMMARY,
+  LIST_PROJECT_RELEASES,
   LIST_SHADOW_PAIRS,
 } from './shadow-release.consumes';
 
@@ -56,4 +58,16 @@ export const MIRROR_STEP_LOG = qitsOperation({
   method: 'GET',
   call: getReleaseRequestStepLog,
   consumes: GET_MIRROR_STEP_LOG,
+});
+
+/**
+ * Every request of one project (`listProjectReleaseRequests?state=all`, qits-3653), for each
+ * repository's last release on the Components page.
+ */
+export const PROJECT_RELEASES = qitsOperation({
+  provider: 'qits-release-service',
+  operationId: 'listProjectReleaseRequests',
+  method: 'GET',
+  call: listProjectReleaseRequests,
+  consumes: LIST_PROJECT_RELEASES,
 });

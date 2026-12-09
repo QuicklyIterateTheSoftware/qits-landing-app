@@ -1,4 +1,4 @@
-import { repositoryArtifacts } from '$core/repositories/repository-artifacts';
+import { artifactCounts, repositoryArtifacts } from '$core/repositories/repository-artifacts';
 import { PLATFORM_ID } from '@angular/core';
 import { provideHttpClient, withFetch } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
@@ -18,6 +18,7 @@ import {
 } from '../../../testing/golden-masters';
 import { PENDING_BUMPS, REPOSITORY_BUMPS_LIMIT } from './maintenance.consumes';
 import {
+  ARTIFACT_PUBLISHERS,
   MAINTENANCE_ADOPTION,
   MAINTENANCE_ARTIFACT_VERSIONS,
   MAINTENANCE_ARTIFACTS,
@@ -281,6 +282,15 @@ describe('qits-landing-app → qits-maintenance-service pact: the bumps menu’s
         expect(data).toEqual([]);
       },
     ));
+
+  it('show-component-facts: the released artifacts, counted by the repository publishing them', () =>
+    given(ARTIFACT_PUBLISHERS, RELEASED, 'show-component-facts').executeTest(async (server) => {
+      const { data, error } = await at(server.url, () => ARTIFACT_PUBLISHERS.fetch({}));
+      expect(error).toBeUndefined();
+      const artifacts = data ?? [];
+      const repository = artifacts[0]?.repository ?? '';
+      expect(artifactCounts(artifacts).get(repository)).toBeGreaterThan(0);
+    }));
 
   it('show-bump: a bump that sent a change and was released', () =>
     given(MAINTENANCE_BUMP, 'pending bumps', 'show-bump').executeTest(async (server) => {

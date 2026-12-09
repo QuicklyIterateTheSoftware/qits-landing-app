@@ -37,6 +37,22 @@ export type SwarmService = Consumed<
 >[number];
 
 /**
+ * `SWARM_SERVICE_STATES` (qits-3653): each service's name and replicas, from which a Components
+ * tile shows its repository's service state (`swarmServiceState`). A part of
+ * `LIST_SWARM_SERVICES`, so its pact interaction binds only these.
+ */
+export const SWARM_SERVICE_NAMES = [
+  '[].name',
+  '[].replicas',
+] as const satisfies readonly (typeof LIST_SWARM_SERVICES)[number][];
+
+/** One swarm service, cut to its name and replicas. */
+export type SwarmServiceReplicas = Consumed<
+  ListSwarmServicesResponses[200],
+  typeof SWARM_SERVICE_NAMES
+>[number];
+
+/**
  * `SWARM_NODE_LIST` (qits-2346): the swarm's nodes, for the System section's nodes page. Not
  * `address`: the list door always answers it `null` (`docker node ls` prints no address; only a
  * node's own detail fills it).

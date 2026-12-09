@@ -1,6 +1,6 @@
 import { maintenanceGoldenMasters } from '../../../testing/golden-masters';
 import type { ArtifactEntry } from '$core/maintenance/maintenance.consumes';
-import { kindLabel, placeOf, repositoryArtifacts } from './repository-artifacts';
+import { artifactCounts, kindLabel, placeOf, repositoryArtifacts } from './repository-artifacts';
 
 /** qits-maintenance's "released artifacts, some behind": five artifacts of four repositories. */
 const released = (): ArtifactEntry[] =>
@@ -52,5 +52,20 @@ describe('placeOf', () => {
       store: 'qits',
       name: 'build-images/node',
     });
+  });
+});
+
+describe('artifactCounts', () => {
+  it('counts each repository’s released artifacts, one per row', () => {
+    const counts = artifactCounts(released());
+    expect(counts.get('contract-service')).toBe(
+      repositoryArtifacts(released(), 'contract-service').length,
+    );
+    expect([...counts.values()].reduce((sum, n) => sum + n, 0)).toBe(released().length);
+    expect(counts.get('no-such-repository')).toBeUndefined();
+  });
+
+  it('leaves out a row naming no repository', () => {
+    expect(artifactCounts([{ repository: null }, { repository: '' }]).size).toBe(0);
   });
 });

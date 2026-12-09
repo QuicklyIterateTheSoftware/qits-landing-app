@@ -4,7 +4,7 @@ import { type HttpRequest, httpResource } from '@angular/common/http';
 
 import { client } from '../client.gen';
 import type { Options } from '../sdk.gen';
-import type { AddReleaseRequestSourceData, AddReleaseRequestSourceResponse, ApproveReleaseRequestData, ApproveReleaseRequestResponse, CreateReleaseRequestData, CreateReleaseRequestResponse, DeclineReleaseRequestData, DeclineReleaseRequestResponse, GetBranchDeliveriesData, GetBranchDeliveriesResponse, GetProjectReleaseRequestData, GetProjectReleaseRequestResponse, GetReleaseRequestApprovalEligibilityData, GetReleaseRequestApprovalEligibilityResponse, GetReleaseRequestArtifactsData, GetReleaseRequestArtifactsResponse, GetReleaseRequestChangeDiffData, GetReleaseRequestChangeDiffResponse, GetReleaseRequestCheckoutData, GetReleaseRequestCheckoutResponse, GetReleaseRequestData, GetReleaseRequestResponse, GetReleaseRequestStepLogData, GetReleaseRequestStepLogResponse, GetReleaseRequestStepsData, GetReleaseRequestStepsResponse, GetReleaseRequestSubmoduleChangeDiffData, GetReleaseRequestSubmoduleChangeDiffResponse, GetReleaseRequestSubmoduleChangesData, GetReleaseRequestSubmoduleChangesResponse, GetShadowSummaryData, GetShadowSummaryResponse, ListProjectReleaseRequestsData, ListProjectReleaseRequestsResponse, ListReleaseRequestApprovalsData, ListReleaseRequestApprovalsResponse, ListReleaseRequestAutomationsData, ListReleaseRequestAutomationsResponse, ListReleaseRequestChangesData, ListReleaseRequestChangesResponse, ListReleaseRequestCommitsData, ListReleaseRequestCommitsResponse, ListReleaseRequestDependencyChangesData, ListReleaseRequestDependencyChangesResponse, ListRepositoryReleaseRequestsData, ListRepositoryReleaseRequestsResponse, ListShadowPairsData, ListShadowPairsResponse, MoveReleaseRequestSourceData, MoveReleaseRequestSourceResponse2, OverrideReleaseRequestUpstreamData, OverrideReleaseRequestUpstreamResponse, RerunReleasePipelinePhaseData, RerunReleasePipelinePhaseResponse, RerunReleaseRequestAutomationData, SetReleaseRequestDeployHoldData, SetReleaseRequestDeployHoldResponse2, SetReleaseSourcePriorityData, SetReleaseSourcePriorityResponse, WaiveReleaseRequestAutomationsData, WaiveReleaseRequestAutomationsResponse, WithdrawReleaseRequestData, WithdrawReleaseRequestResponse } from '../types.gen';
+import type { AddReleaseRequestSourceData, AddReleaseRequestSourceResponse, ApproveReleaseRequestData, ApproveReleaseRequestResponse, CreateReleaseRequestData, CreateReleaseRequestResponse, DeclineReleaseRequestData, DeclineReleaseRequestResponse, GetBranchDeliveriesData, GetBranchDeliveriesResponse, GetProjectReleaseRequestData, GetProjectReleaseRequestResponse, GetReleaseRequestApprovalEligibilityData, GetReleaseRequestApprovalEligibilityResponse, GetReleaseRequestArtifactsData, GetReleaseRequestArtifactsResponse, GetReleaseRequestChangeDiffData, GetReleaseRequestChangeDiffResponse, GetReleaseRequestCheckoutData, GetReleaseRequestCheckoutResponse, GetReleaseRequestData, GetReleaseRequestPipelinesData, GetReleaseRequestPipelinesResponse, GetReleaseRequestResponse, GetReleaseRequestStepLogData, GetReleaseRequestStepLogResponse, GetReleaseRequestStepsData, GetReleaseRequestStepsResponse, GetReleaseRequestSubmoduleChangeDiffData, GetReleaseRequestSubmoduleChangeDiffResponse, GetReleaseRequestSubmoduleChangesData, GetReleaseRequestSubmoduleChangesResponse, GetShadowSummaryData, GetShadowSummaryResponse, ListProjectReleaseRequestsData, ListProjectReleaseRequestsResponse, ListReleaseRequestApprovalsData, ListReleaseRequestApprovalsResponse, ListReleaseRequestAutomationsData, ListReleaseRequestAutomationsResponse, ListReleaseRequestChangesData, ListReleaseRequestChangesResponse, ListReleaseRequestCommitsData, ListReleaseRequestCommitsResponse, ListReleaseRequestDependencyChangesData, ListReleaseRequestDependencyChangesResponse, ListRepositoryReleaseRequestsData, ListRepositoryReleaseRequestsResponse, ListShadowPairsData, ListShadowPairsResponse, MoveReleaseRequestSourceData, MoveReleaseRequestSourceResponse2, OverrideReleaseRequestUpstreamData, OverrideReleaseRequestUpstreamResponse, RerunReleasePipelinePhaseData, RerunReleasePipelinePhaseResponse, RerunReleaseRequestAutomationData, SetReleaseRequestDeployHoldData, SetReleaseRequestDeployHoldResponse2, SetReleaseSourcePriorityData, SetReleaseSourcePriorityResponse, WaiveReleaseRequestAutomationsData, WaiveReleaseRequestAutomationsResponse, WithdrawReleaseRequestData, WithdrawReleaseRequestResponse } from '../types.gen';
 
 /**
  * Where a branch stands on its way to production, in each repository
@@ -207,6 +207,18 @@ export const getReleaseRequestCheckoutRequest = <ThrowOnError extends boolean = 
     responseStyle: 'data',
     method: 'GET',
     url: '/release/api/repositories/{repoId}/release-requests/{requestId}/checkout',
+    ...options
+});
+
+/**
+ * The pipelines of the request, with their jobs and steps
+ *
+ * One pipeline per move of a worktree, newest first, at most 200: its jobs in order, each with its steps in order. A job is a run of consecutive steps in one place: PREPARER (the target's standing preparer) or CONTAINER (the request's own container). The steps are those of getReleaseRequestSteps, which stays as it is. New with qits-3601.
+ */
+export const getReleaseRequestPipelinesRequest = <ThrowOnError extends boolean = false>(options: Options<GetReleaseRequestPipelinesData, ThrowOnError>): HttpRequest<GetReleaseRequestPipelinesResponse> => (options?.client ?? client).requestOptions<GetReleaseRequestPipelinesResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/release/api/repositories/{repoId}/release-requests/{requestId}/pipelines',
     ...options
 });
 
@@ -558,6 +570,16 @@ export const getReleaseRequestSubmoduleChangesResource = <ThrowOnError extends b
 export const getReleaseRequestCheckoutResource = <ThrowOnError extends boolean = false>(options: () => Options<GetReleaseRequestCheckoutData, ThrowOnError> | undefined) => httpResource<GetReleaseRequestCheckoutResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? getReleaseRequestCheckoutRequest(opts) : undefined;
+});
+
+/**
+ * The pipelines of the request, with their jobs and steps
+ *
+ * One pipeline per move of a worktree, newest first, at most 200: its jobs in order, each with its steps in order. A job is a run of consecutive steps in one place: PREPARER (the target's standing preparer) or CONTAINER (the request's own container). The steps are those of getReleaseRequestSteps, which stays as it is. New with qits-3601.
+ */
+export const getReleaseRequestPipelinesResource = <ThrowOnError extends boolean = false>(options: () => Options<GetReleaseRequestPipelinesData, ThrowOnError> | undefined) => httpResource<GetReleaseRequestPipelinesResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? getReleaseRequestPipelinesRequest(opts) : undefined;
 });
 
 /**

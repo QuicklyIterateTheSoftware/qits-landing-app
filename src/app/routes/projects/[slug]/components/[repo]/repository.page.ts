@@ -20,6 +20,7 @@ import {
   type QitsDomainEvent,
 } from '@qits/angular';
 import { repositoryNamed } from '$core/ci/repository-ci';
+import { LinesOfCode, techStack } from '$core/loc/lines-of-code';
 import { SelectedProject } from '$core/projects/selected-project';
 import type { RepositoryEntry } from '$core/repositories/repository-records.consumes';
 import { PROJECT_REPOSITORY_PAGE } from '$core/repositories/repository-records.operations';
@@ -30,6 +31,7 @@ import { PageLayoutComponent } from '$layout/page-layout/page-layout';
 import type { Action } from '$ui/components/action-button/action';
 import { LoadFailure } from '$ui/components/load-failure/load-failure';
 import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
+import { Tag } from '$ui/components/tag/tag';
 import { rereadAfterFollowLag } from '$core/events/reread-after-follow-lag';
 
 /** No repository found (yet). */
@@ -46,8 +48,12 @@ const NO_REPOSITORY: NonNullable<RepositoryEntry['repository']> = {};
  * Repositories page) and its archetype read, which decides the links. What the repository
  * publishes is `app-repository-published`, which reads it itself.
  *
+ * Its tech stack (qits-3653) follows the name: its largest code languages (`techStack`), from
+ * `LinesOfCode` (root, one read for the whole app), loaded when the page opens.
+ *
  * Staleness (qits-1270): `SCMPublishCommit` to the wrapper's main branch (`movesWrapper`) → the
- * project's repositories. Refresh reads them and what the repository publishes again.
+ * project's repositories. Refresh reads them and what the repository publishes again. The lines of
+ * code are read once: qits-githost sends no event when it counted a commit.
  */
 @Component({
   selector: 'app-repository-page',
@@ -61,6 +67,7 @@ const NO_REPOSITORY: NonNullable<RepositoryEntry['repository']> = {};
     QitsExit,
     QitsField,
     Spinner,
+    Tag,
   ],
   host: { class: 'block' },
   template: `
@@ -85,6 +92,18 @@ const NO_REPOSITORY: NonNullable<RepositoryEntry['repository']> = {};
           >
             · {{ archetype() }}</span
           >
+          <span
+            class="stack ml-2 inline-flex flex-wrap gap-1 align-middle"
+            aria-label="Tech stack"
+            [qitsEntity]="shown()"
+            entityKey="id"
+            [fieldOf]="shown()"
+            [qitsField]="{ derived: ['id'] }"
+          >
+            @for (language of stack(); track language) {
+              <ui-tag [label]="language" />
+            }
+          </span>
         </p>
         <ui-load-failure
           message="This project’s repositories could not be read."
@@ -173,6 +192,19 @@ export class RepositoryPage {
   private readonly projectId = computed(() =>
     this.browser ? this.selected.project()?.id : undefined,
   );
+
+  private readonly loc = inject(LinesOfCode);
+
+  /** The repository's largest code languages, once its lines are read. */
+  protected readonly stack = computed((): readonly string[] => {
+    const id = this.found()?.id;
+    const lines = id ? this.loc.totals([id]) : undefined;
+    return lines ? techStack(lines) : [];
+  });
+
+  constructor() {
+    if (this.browser) this.loc.load();
+  }
 
   /** The repository's own pages, as its card links them (epic qits-2000). */
   protected readonly pages = outcomes('open-repository-pages', {

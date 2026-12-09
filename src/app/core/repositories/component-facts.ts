@@ -1,0 +1,198 @@
+import { isPlatformBrowser } from '@angular/common';
+import {
+  computed,
+  effect,
+  inject,
+  Injectable,
+  Injector,
+  PLATFORM_ID,
+  untracked,
+  type Signal,
+} from '@angular/core';
+import { qitsResource } from '@qits/angular';
+import { repositoryServices, type RepositoryService } from '$core/deployments/repository-services';
+import {
+  APPLICATION_CONTAINERS,
+  DEPLOYED_APPLICATIONS,
+} from '$core/deployments/deployments.operations';
+import { LinesOfCode, techStack, type LineTotals } from '$core/loc/lines-of-code';
+import { ARTIFACT_PUBLISHERS } from '$core/maintenance/maintenance.operations';
+import { SelectedProject } from '$core/projects/selected-project';
+import {
+  lastRelease,
+  movesLastRelease,
+  RELEASE_STATE_EVENTS,
+  type LastRelease,
+} from '$core/release/last-release';
+import { PROJECT_RELEASES } from '$core/release/shadow-release.operations';
+import { ResourceFamily } from '$core/resources/resource-family';
+import { SWARM_SERVICE_STATES } from '$core/system/swarm.operations';
+import { DEPLOYMENT_EVENTS } from '$core/updates/app-updates';
+import { artifactCounts } from './repository-artifacts';
+
+/** What a Components tile shows of its repository beside the repository's row (qits-3653). */
+export interface RepositoryFacts {
+  /** Its lines of code; `error` when qits-githost failed, undefined until read. */
+  readonly lines: LineTotals | 'error' | undefined;
+  /** Its largest code languages (`techStack`); none until the lines are read. */
+  readonly stack: readonly string[];
+  /** How many artifacts it publishes; undefined while unknown (unread, refused or failed). */
+  readonly artifacts: number | undefined;
+  /** The swarm services it runs as; none while unknown. */
+  readonly services: readonly RepositoryService[];
+  /** Its last release; undefined while unknown, or when it has none. */
+  readonly release: LastRelease | undefined;
+}
+
+/** A repository as the facts are found for it: by id, and by name. */
+export interface FactsKey {
+  readonly id?: string;
+  readonly name?: string | null;
+}
+
+/** Debounce for the deployment events: a release deploys several applications at once. */
+const DEPLOYMENT_DEBOUNCE_MS = 1_000;
+
+/**
+ * The facts every tile of the Components page shows beside its repository's row (qits-3653), read
+ * ONCE for the page and joined per tile (`of`), in the browser only (the server render has no
+ * session). Provided by the page, so it lives as long as the page.
+ *
+ * - Lines of code and the tech stack: `LinesOfCode` (root, one read for the whole app), loaded
+ *   when the page opens.
+ * - Artifacts: qits-maintenance's released artifacts (`ARTIFACT_PUBLISHERS`), counted by the
+ *   repository publishing them (`artifactCounts`).
+ * - Deployment: qits-deployments' applications (`DEPLOYED_APPLICATIONS`, which repository builds
+ *   each), each of their tiers' deployments (`APPLICATION_CONTAINERS`, one read per tier, which
+ *   swarm service each application runs as) and qits-system's services (`SWARM_SERVICE_STATES`),
+ *   joined by `repositoryServices`.
+ * - Release: qits-release-service's requests of the project (`PROJECT_RELEASES`, the new release
+ *   model, in shadow), the newest released one per repository (`lastRelease`).
+ *
+ * A read that fails, or that the viewer's roles refuse, leaves only its own part out: each fact is
+ * unknown (undefined or none) until its read answers.
+ *
+ * Staleness (qits-1270): `DEPLOYMENT_EVENTS` (`DeploymentActive`, `DeploymentFailed`) → the
+ * applications, each tier's deployments and the swarm's services, debounced 1 s; a service changed
+ * outside a deployment is not followed. `shadow.ReleaseRequestStateChanged` of one of the page's
+ * repositories (`movesLastRelease`) → the project's requests. No event says a release published an
+ * artifact, nor that qits-githost counted a commit, so the artifacts and the lines are read once.
+ */
+@Injectable()
+export class ComponentFacts {
+  private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
+  private readonly selected = inject(SelectedProject);
+  private readonly injector = inject(Injector);
+  private readonly loc = inject(LinesOfCode);
+
+  /** The page's repositories' ids, which the release events are narrowed to. */
+  private repositoryIds: Signal<ReadonlySet<string>> = computed(() => new Set<string>());
+
+  /** The open project's id, in the browser only: the releases' read waits for it. */
+  private readonly projectId = computed(() =>
+    this.browser ? this.selected.project()?.id : undefined,
+  );
+
+  /** Every released artifact's repository. */
+  readonly artifacts = qitsResource(ARTIFACT_PUBLISHERS, () => (this.browser ? {} : undefined));
+
+  /** Every application and the repository it is built from. */
+  readonly applications = qitsResource(
+    DEPLOYED_APPLICATIONS,
+    () => (this.browser ? {} : undefined),
+    { refreshOn: { names: DEPLOYMENT_EVENTS, debounceMs: DEPLOYMENT_DEBOUNCE_MS } },
+  );
+
+  /** Each tier's deployments, by tier id, read once the applications name the tier. */
+  private readonly containers = new ResourceFamily(APPLICATION_CONTAINERS, this.injector, {
+    names: DEPLOYMENT_EVENTS,
+    debounceMs: DEPLOYMENT_DEBOUNCE_MS,
+  });
+
+  /** The swarm's services, by name and replicas. */
+  readonly services = qitsResource(SWARM_SERVICE_STATES, () => (this.browser ? {} : undefined), {
+    refreshOn: { names: DEPLOYMENT_EVENTS, debounceMs: DEPLOYMENT_DEBOUNCE_MS },
+  });
+
+  /** The project's release requests (the new release model), all states. */
+  readonly releases = qitsResource(
+    PROJECT_RELEASES,
+    () => {
+      const projectId = this.projectId();
+      return projectId ? { path: { projectId }, query: { state: 'all' } } : undefined;
+    },
+    {
+      refreshOn: {
+        names: RELEASE_STATE_EVENTS,
+        when: (event) => movesLastRelease(event, this.repositoryIds()),
+      },
+    },
+  );
+
+  constructor() {
+    if (this.browser) this.loc.load();
+    effect(() => {
+      const tiers = this.tierIds();
+      untracked(() => {
+        for (const environmentId of tiers) {
+          this.containers.read(environmentId, { query: { environmentId } });
+        }
+      });
+    });
+  }
+
+  /** Narrows the release events to the page's repositories. */
+  follow(repositoryIds: Signal<ReadonlySet<string>>): void {
+    this.repositoryIds = repositoryIds;
+  }
+
+  /** The tiers the applications run in. */
+  private readonly tierIds = computed((): readonly string[] => {
+    const applications = this.applications.hasValue()
+      ? (this.applications.value()?.applications ?? [])
+      : [];
+    return [...new Set(applications.flatMap((app) => app.environmentId ?? []))].sort();
+  });
+
+  /** Released artifacts by repository name, once read. */
+  private readonly counts = computed(() =>
+    this.artifacts.hasValue() ? artifactCounts(this.artifacts.value() ?? []) : undefined,
+  );
+
+  /** What `repositoryServices` joins, or undefined until the applications and services are read. */
+  private readonly deployed = computed(() => {
+    if (!this.applications.hasValue() || !this.services.hasValue()) return undefined;
+    const deployments = [...this.containers.all().values()].flatMap((read) =>
+      read.hasValue() ? (read.value()?.deployments ?? []) : [],
+    );
+    return {
+      applications: this.applications.value()?.applications ?? [],
+      deployments,
+      services: this.services.value() ?? [],
+    };
+  });
+
+  /** The facts of `repository`. */
+  of(repository: FactsKey): RepositoryFacts {
+    const lines =
+      this.loc.status() === 'error'
+        ? 'error'
+        : this.loc.totals(repository.id ? [repository.id] : []);
+    const deployed = this.deployed();
+    const requests = this.releases.hasValue() ? (this.releases.value()?.requests ?? []) : [];
+    return {
+      lines,
+      stack: lines && lines !== 'error' ? techStack(lines) : [],
+      artifacts: this.counts()?.get(repository.name ?? '') ?? (this.counts() ? 0 : undefined),
+      services: deployed
+        ? repositoryServices(
+            repository,
+            deployed.applications,
+            deployed.deployments,
+            deployed.services,
+          )
+        : [],
+      release: lastRelease(requests, repository.id),
+    };
+  }
+}

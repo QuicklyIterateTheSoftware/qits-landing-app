@@ -1,5 +1,6 @@
 import type {
   GetDeploymentRequestResponses,
+  ListApplicationsResponses,
   ListDeploymentRequestsResponses,
   ListDeploymentsResponses,
   ListEnvironmentsResponses,
@@ -117,6 +118,27 @@ export const LIST_TIER_DEPLOYMENTS = [
 /** `listEnvironments`: every tier, for the name of the one a request names by id. */
 export const LIST_ENVIRONMENTS = ['environments[].id', 'environments[].name'] as const;
 
+/**
+ * `listApplications` (qits-3653): every application in every tier, for which repository builds it
+ * (`repoId`, the repository's id) and the tier it runs in. A Components tile finds its
+ * repository's applications by it.
+ */
+export const LIST_APPLICATIONS = [
+  'applications[].id',
+  'applications[].repoId',
+  'applications[].environmentId',
+] as const;
+
+/**
+ * `listDeployments?environmentId=` (qits-3653): which swarm service each of the tier's applications
+ * runs as (`containerName`, newest deployment first). A Components tile finds its repository's
+ * swarm service by it.
+ */
+export const LIST_APPLICATION_CONTAINERS = [
+  'deployments[].applicationId',
+  'deployments[].containerName',
+] as const;
+
 /** One deployment request and its deployment, cut to what the request's page reads. */
 export type DeploymentRequestAnswer = Consumed<
   GetDeploymentRequestResponses[200],
@@ -137,4 +159,14 @@ export type TierDeployment = NonNullable<
 /** One tier, cut to its id and name. */
 export type TierEnvironment = NonNullable<
   Consumed<ListEnvironmentsResponses[200], typeof LIST_ENVIRONMENTS>['environments']
+>[number];
+
+/** One application, cut to its repository and tier. */
+export type DeployedApplication = NonNullable<
+  Consumed<ListApplicationsResponses[200], typeof LIST_APPLICATIONS>['applications']
+>[number];
+
+/** One deployment, cut to its application and swarm service. */
+export type ApplicationContainer = NonNullable<
+  Consumed<ListDeploymentsResponses[200], typeof LIST_APPLICATION_CONTAINERS>['deployments']
 >[number];

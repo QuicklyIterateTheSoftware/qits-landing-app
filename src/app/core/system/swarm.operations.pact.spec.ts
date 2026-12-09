@@ -18,6 +18,7 @@ import {
   SWARM_NODE_TASKS,
   SWARM_SECRET_LIST,
   SWARM_SERVICE_LIST,
+  SWARM_SERVICE_STATES,
 } from './swarm.operations';
 
 /**
@@ -185,6 +186,23 @@ describe('qits-landing-app → qits-system-service pact: the swarm', () => {
         expect(data).toEqual([]);
       }),
   );
+
+  it('show-component-facts: each service’s name and replicas, for a tile’s deployment state', () =>
+    addGoldenInteraction(pact, masters, {
+      provider: PROVIDER,
+      state: SWARM,
+      operationId: SWARM_SERVICE_STATES.operationId,
+      trigger: { kind: 'ui', app: CONSUMER, interaction: 'show-component-facts' },
+      consumes: SWARM_SERVICE_STATES.consumes,
+    }).executeTest(async (server) => {
+      const { data, error } = await at(server.url, () => SWARM_SERVICE_STATES.fetch({}));
+      expect(error).toBeUndefined();
+      const services = data ?? [];
+      expect(services.every((service) => !!service.name)).toBe(true);
+      expect(services.map((service) => swarmServiceState(service.replicas).label)).toContain(
+        'Running',
+      );
+    }));
 
   it('show-swarm-nodes: the page lists the swarm’s nodes, the one qits-system runs on marked', () =>
     addGoldenInteraction(pact, masters, {

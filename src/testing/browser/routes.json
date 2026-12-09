@@ -1537,6 +1537,12 @@
       "route": "projects/:slug/components/:repo"
     },
     {
+      "provider": "qits-githost-goservice",
+      "state": "a repository with counted lines",
+      "operationId": "listLoc",
+      "route": "projects/:slug/components/:repo"
+    },
+    {
       "provider": "qits-maintenance-service",
       "state": "no released artifacts",
       "operationId": "listArtifacts",
@@ -1723,6 +1729,18 @@
   ],
   "src/app/routes/projects/[slug]/components/project-repositories.page.browser.spec.ts": [
     {
+      "provider": "qits-deployments-service",
+      "state": "an application deployed in an environment",
+      "operationId": "listDeployments",
+      "route": "projects/:slug/components"
+    },
+    {
+      "provider": "qits-deployments-service",
+      "state": "an application running in an environment",
+      "operationId": "listApplications",
+      "route": "projects/:slug/components"
+    },
+    {
       "provider": "qits-githost-goservice",
       "state": "a project with a wrapper repository",
       "operationId": "listProjectRepositoryRecords",
@@ -1732,6 +1750,18 @@
       "provider": "qits-githost-goservice",
       "state": "a project with repository rows",
       "operationId": "listProjectRepositoryRecords",
+      "route": "projects/:slug/components"
+    },
+    {
+      "provider": "qits-githost-goservice",
+      "state": "a repository with counted lines",
+      "operationId": "listLoc",
+      "route": "projects/:slug/components"
+    },
+    {
+      "provider": "qits-maintenance-service",
+      "state": "released artifacts, some behind",
+      "operationId": "listArtifacts",
       "route": "projects/:slug/components"
     },
     {
@@ -1750,6 +1780,18 @@
       "provider": "qits-projects-service",
       "state": "a project with no work",
       "operationId": "listProjectWork",
+      "route": "projects/:slug/components"
+    },
+    {
+      "provider": "qits-release-service",
+      "state": "a project with a finalized release request",
+      "operationId": "listProjectReleaseRequests",
+      "route": "projects/:slug/components"
+    },
+    {
+      "provider": "qits-system-service",
+      "state": "a single-node swarm",
+      "operationId": "listSwarmServices",
       "route": "projects/:slug/components"
     },
     {

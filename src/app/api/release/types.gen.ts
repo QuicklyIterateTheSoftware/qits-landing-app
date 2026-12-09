@@ -144,6 +144,10 @@ export type ReleaseStepRunDto = {
     state: 'QUEUED' | 'STARTING' | 'LEASED' | 'RUNNING' | 'ENDING' | 'SUCCEEDED' | 'FAILED' | 'SKIPPED' | 'SUPERSEDED' | 'OWED';
     attempt: number;
     leaseId?: string;
+    /**
+     * The job the step belongs to (qits-3601); null for a step planned before jobs were.
+     */
+    jobId?: number;
     memoryMb?: number;
     targetId?: string;
     exitCode?: number;
@@ -152,6 +156,33 @@ export type ReleaseStepRunDto = {
     createdAt: string;
     startedAt?: string;
     finishedAt?: string;
+};
+
+export type ReleaseCheckoutPipelinesDto = {
+    pipelines: Array<ReleaseCheckoutPipelineDto>;
+};
+
+/**
+ * One move of a worktree (its generation): its jobs in order.
+ */
+export type ReleaseCheckoutPipelineDto = {
+    id: number;
+    worktreeId: number;
+    generation: number;
+    sha: string;
+    createdAt: string;
+    jobs: Array<ReleaseCheckoutJobDto>;
+};
+
+/**
+ * A run of consecutive steps in one place: PREPARER, the target's standing preparer (the platform's steps, which may hold a credential), or CONTAINER, the request's own container (every step that runs repository code; no credential).
+ */
+export type ReleaseCheckoutJobDto = {
+    id: number;
+    position: number;
+    name: string;
+    place: 'PREPARER' | 'CONTAINER';
+    steps: Array<ReleaseStepRunDto>;
 };
 
 /**
@@ -510,6 +541,7 @@ export type ReleaseRequestDto = {
     unattended?: boolean;
     gateTicketId?: string;
     detail?: string;
+    buildVerdict?: ReleaseBuildVerdictDto;
     approvalRequired?: boolean;
     approvalState?: string;
     approvedBy?: string;
@@ -545,6 +577,18 @@ export type ReleaseRequestDto = {
     deployHoldBy?: string;
     deployHoldAt?: Instant;
     deployHoldReason?: string;
+};
+
+/**
+ * The build verdict of the request's fold (new; Java reads qits-ci's): the fold commit, GREEN or RED, why, the step run that decided it, and when it was last set. Null until the fold has a verdict.
+ */
+export type ReleaseBuildVerdictDto = {
+    sha: string;
+    state: string;
+    reason?: string;
+    stepRunId?: number;
+    detail?: string;
+    updatedAt: Instant;
 };
 
 export type ReleaseRequestItemDto = {
@@ -1229,6 +1273,40 @@ export type GetReleaseRequestCheckoutResponses = {
 };
 
 export type GetReleaseRequestCheckoutResponse = GetReleaseRequestCheckoutResponses[keyof GetReleaseRequestCheckoutResponses];
+
+export type GetReleaseRequestPipelinesData = {
+    body?: never;
+    path: {
+        repoId: string;
+        requestId: string;
+    };
+    query?: never;
+    url: '/release/api/repositories/{repoId}/release-requests/{requestId}/pipelines';
+};
+
+export type GetReleaseRequestPipelinesErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * No such request in the repository
+     */
+    404: unknown;
+};
+
+export type GetReleaseRequestPipelinesResponses = {
+    /**
+     * OK
+     */
+    200: ReleaseCheckoutPipelinesDto;
+};
+
+export type GetReleaseRequestPipelinesResponse = GetReleaseRequestPipelinesResponses[keyof GetReleaseRequestPipelinesResponses];
 
 export type GetReleaseRequestStepsData = {
     body?: never;

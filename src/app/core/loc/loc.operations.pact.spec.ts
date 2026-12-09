@@ -10,7 +10,7 @@ import { provideHeyApiClient } from '../../api/githost/client/client.gen';
 import { addGoldenInteraction } from '@qits/angular/testing';
 import { assertPactPart } from '../../../testing/pact-part';
 import { githostGoldenMasters as masters } from '../../../testing/golden-masters';
-import { lineTotals } from './lines-of-code';
+import { lineTotals, techStack } from './lines-of-code';
 import { LOC_LIST } from './loc.operations';
 
 /**
@@ -21,7 +21,8 @@ import { LOC_LIST } from './loc.operations';
  * This spec owns the file's `listLoc` interactions; `raw-images.operations.pact.spec.ts` owns the raw
  * read's (qits-734). It has one interaction per kind of list the cards meet, each from its own provider state: a repository
  * counted, one counted at an older commit (STALE), one never counted, one without a commit, and a
- * list mixing counted and never counted.
+ * list mixing counted and never counted. The Components page and a repository's page read the same
+ * list for each repository's tech stack (`show-component-facts`, qits-3653), from the counted one.
  * Each binds only `LOC_LIST.consumes`, the list the read narrows its answer to. See
  * `src/testing/pact-part.ts` for how the file is written and compared.
  *
@@ -37,13 +38,16 @@ const COMMITTED = resolve(process.cwd(), `pacts/${CONSUMER}_${PROVIDER}.json`);
 const dir = mkdtempSync(join(tmpdir(), 'qits-landing-pact-'));
 const pact = new PactV4({ consumer: CONSUMER, provider: PROVIDER, dir, logLevel: 'warn' });
 
-const given = (state: string) => {
+const given = (
+  state: string,
+  interaction: 'show-project-loc' | 'show-component-facts' = 'show-project-loc',
+) => {
   if (LOC_LIST.provider !== PROVIDER) throw new Error('LOC_LIST is not ours');
   return addGoldenInteraction(pact, masters, {
     provider: PROVIDER,
     state,
     operationId: LOC_LIST.operationId,
-    trigger: { kind: 'ui', app: CONSUMER, interaction: 'show-project-loc' },
+    trigger: { kind: 'ui', app: CONSUMER, interaction },
     consumes: LOC_LIST.consumes,
   });
 };
@@ -130,5 +134,12 @@ describe('qits-landing-app → qits-githost-service pact', () => {
       expect(both?.uncounted).toBe(true);
       expect(both?.main).toBeGreaterThan(0);
       expect(store.totals([counted])).toEqual({ ...both, uncounted: false });
+    }));
+
+  it('show-component-facts: a counted repository has a tech stack', () =>
+    given('a repository with counted lines', 'show-component-facts').executeTest(async (server) => {
+      const store = await readAt(server.url);
+      const totals = store.totals([param('a repository with counted lines', 'repositoryId')]);
+      expect(techStack(totals).length).toBeGreaterThan(0);
     }));
 });

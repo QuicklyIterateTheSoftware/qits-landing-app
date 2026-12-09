@@ -12,16 +12,19 @@ import '../../../testing/golden-masters';
 import {
   JAVA_REQUEST_ID,
   MIRROR_ID,
+  PROJECT_ID,
   releaseGoldenMasters as masters,
   releaseGoldenMastersOfRun as run,
   REPO_ID,
 } from '../../../testing/release-golden-masters';
 import type { InteractionSlug } from '../../interactions';
 import type { MirrorRequest, ShadowPair } from './shadow-release.consumes';
+import { lastRelease } from './last-release';
 import { foldSteps, mirrorVerdict, pairOf, shadowChip, volumeLine } from './shadow-release';
 import {
   MIRROR_REQUEST,
   MIRROR_STEP_LOG,
+  PROJECT_RELEASES,
   SHADOW_PAIRS,
   SHADOW_SUMMARY,
 } from './shadow-release.operations';
@@ -40,7 +43,9 @@ import {
  * commissioning, a build running, a build waiting for release memory, a red build, a blocked one
  * and a green one. A failed step's log (`show-shadow-release-step-log`) is its stored tail. The
  * lists (`show-shadow-release-chips`) read the repository's pairs, or the whole run's; the Shadow
- * run page (`show-shadow-run`) the whole run's pairs and the summary.
+ * run page (`show-shadow-run`) the whole run's pairs and the summary. The Components page
+ * (`show-component-facts`, qits-3653) reads the project's requests, all states, for each
+ * repository's last release and its release time.
  */
 const CONSUMER = 'qits-landing-app';
 const PROVIDER = 'qits-release-service';
@@ -111,7 +116,13 @@ describe('qits-landing-app → qits-release-service pact', () => {
   });
 
   it('declares the provider this spec binds', () => {
-    for (const operation of [SHADOW_PAIRS, SHADOW_SUMMARY, MIRROR_REQUEST, MIRROR_STEP_LOG]) {
+    for (const operation of [
+      SHADOW_PAIRS,
+      SHADOW_SUMMARY,
+      MIRROR_REQUEST,
+      MIRROR_STEP_LOG,
+      PROJECT_RELEASES,
+    ]) {
       expect(operation.provider).toBe(PROVIDER);
     }
   });
@@ -264,4 +275,21 @@ describe('qits-landing-app → qits-release-service pact', () => {
         expect(data?.release.medianSecondsToVerdict).toBe(310);
       },
     ));
+
+  it('show-component-facts: the project’s requests give a repository’s last release', () =>
+    given(
+      'a project with a finalized release request',
+      'listProjectReleaseRequests',
+      'show-component-facts',
+      PROJECT_RELEASES.consumes,
+    ).executeTest(async (server) => {
+      const { data, error } = await at(server.url, () =>
+        PROJECT_RELEASES.fetch({ path: { projectId: PROJECT_ID }, query: { state: 'all' } }),
+      );
+      expect(error).toBeUndefined();
+      // The mock answers each row with the recorded first one's types; the FINALIZED row's values
+      // are checked against the recording in `last-release.spec.ts`.
+      expect(data?.requests?.length).toBe(2);
+      expect(lastRelease(data?.requests ?? [], 'no-such-repository')).toBeUndefined();
+    }));
 });

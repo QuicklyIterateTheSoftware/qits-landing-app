@@ -16,6 +16,7 @@ import {
   LIST_SWARM_NODES,
   LIST_SWARM_SECRETS,
   LIST_SWARM_SERVICES,
+  SWARM_SERVICE_NAMES,
 } from './swarm.consumes';
 
 /**
@@ -31,6 +32,18 @@ export const SWARM_SERVICE_LIST = qitsOperation({
   method: 'GET',
   call: listSwarmServices,
   consumes: LIST_SWARM_SERVICES,
+});
+
+/**
+ * `SWARM_SERVICE_STATES` (qits-3653): the same `docker service ls`, cut to each service's name and
+ * replicas, for the Components page's deployment lines.
+ */
+export const SWARM_SERVICE_STATES = qitsOperation({
+  provider: 'qits-system-service',
+  operationId: 'listSwarmServices',
+  method: 'GET',
+  call: listSwarmServices,
+  consumes: SWARM_SERVICE_NAMES,
 });
 
 /**

@@ -116,6 +116,21 @@ export const LIST_DEPENDENCY_DEPENDENTS = [
  */
 export const DEPENDENTS_REFUSAL = ['message'] as const;
 
+/**
+ * `ARTIFACT_PUBLISHERS` (qits-3653): which repository publishes each released artifact, so a
+ * Components tile counts its repository's (`artifactCounts`). A part of `LIST_ARTIFACTS`, so its
+ * pact interaction binds only this.
+ */
+export const ARTIFACT_REPOSITORIES = [
+  '[].repository',
+] as const satisfies readonly (typeof LIST_ARTIFACTS)[number][];
+
+/** One released artifact, cut to the repository publishing it. */
+export type ArtifactPublisher = Consumed<
+  ListArtifactsResponses[200],
+  typeof ARTIFACT_REPOSITORIES
+>[number];
+
 /** One released artifact, cut to what the Artifacts page reads. */
 export type ArtifactEntry = Consumed<ListArtifactsResponses[200], typeof LIST_ARTIFACTS>[number];
 

@@ -1,0 +1,100 @@
+import { releaseGoldenMasters, REPO_ID } from '../../../testing/release-golden-masters';
+import type { ProjectRelease } from './shadow-release.consumes';
+import { lastRelease, movesLastRelease, releaseSeconds } from './last-release';
+
+/** A request of repository `r`, opened at 10:00 and on main at 11:00, with no approval. */
+const request = (fields: Partial<ProjectRelease> = {}): ProjectRelease => ({
+  id: 'a',
+  repoId: 'r',
+  state: 'FINALIZED',
+  version: '2026.1209.100000',
+  createdAt: '2026-12-09T10:00:00Z',
+  approvalRequired: false,
+  mergedToMainAt: '2026-12-09T11:00:00Z',
+  ...fields,
+});
+
+describe('releaseSeconds', () => {
+  it('counts from opening to main when nobody had to approve', () => {
+    expect(releaseSeconds(request())).toBe(3600);
+  });
+
+  it('leaves out the wait from the build verdict to the approval', () => {
+    const approved = request({
+      approvalRequired: true,
+      buildVerdict: { updatedAt: '2026-12-09T10:10:00Z' },
+      approvedAt: '2026-12-09T10:40:00Z',
+    });
+    expect(releaseSeconds(approved)).toBe(1800);
+  });
+
+  it('leaves nothing out for an approval given before the verdict', () => {
+    const early = request({
+      approvalRequired: true,
+      buildVerdict: { updatedAt: '2026-12-09T10:30:00Z' },
+      approvedAt: '2026-12-09T10:05:00Z',
+    });
+    expect(releaseSeconds(early)).toBe(3600);
+  });
+
+  it('leaves nothing out when no approval was required', () => {
+    const unneeded = request({
+      buildVerdict: { updatedAt: '2026-12-09T10:10:00Z' },
+      approvedAt: '2026-12-09T10:40:00Z',
+    });
+    expect(releaseSeconds(unneeded)).toBe(3600);
+  });
+
+  it('has no time before the release reached main', () => {
+    expect(
+      releaseSeconds(request({ state: 'RELEASED', mergedToMainAt: undefined })),
+    ).toBeUndefined();
+  });
+});
+
+describe('lastRelease', () => {
+  it('takes the repository’s newest released request', () => {
+    const requests = [
+      request({ id: 'old', version: '1', createdAt: '2026-12-01T10:00:00Z' }),
+      request({ id: 'new', version: '2', state: 'RELEASED', mergedToMainAt: undefined }),
+      request({
+        id: 'open',
+        version: undefined,
+        state: 'READY',
+        createdAt: '2026-12-10T10:00:00Z',
+      }),
+      request({ id: 'other', repoId: 'x', version: '3', createdAt: '2026-12-11T10:00:00Z' }),
+    ];
+    expect(lastRelease(requests, 'r')).toEqual({ version: '2', seconds: undefined });
+  });
+
+  it('is none for a repository with no released request', () => {
+    expect(lastRelease([request({ state: 'WITHDRAWN' })], 'r')).toBeUndefined();
+    expect(lastRelease([request()], undefined)).toBeUndefined();
+  });
+});
+
+describe('lastRelease of the recorded project', () => {
+  it('is the FINALIZED request, its approval wait left out', () => {
+    const { requests } = releaseGoldenMasters.body(
+      'a project with a finalized release request',
+      'listProjectReleaseRequests',
+    ) as { requests: ProjectRelease[] };
+    expect(lastRelease(requests, REPO_ID)).toEqual({ version: '2026.1209.104500', seconds: 1800 });
+  });
+});
+
+describe('movesLastRelease', () => {
+  const event = (name: string, payload: object) => ({ name, payload: JSON.stringify(payload) });
+
+  it('follows the new service’s state moves of the page’s repositories', () => {
+    const ids = new Set(['r']);
+    expect(movesLastRelease(event('shadow.ReleaseRequestStateChanged', { repoId: 'r' }), ids)).toBe(
+      true,
+    );
+    expect(movesLastRelease(event('shadow.ReleaseRequestStateChanged', { repoId: 'x' }), ids)).toBe(
+      false,
+    );
+    expect(movesLastRelease(event('ReleaseRequestStateChanged', { repoId: 'r' }), ids)).toBe(false);
+  });
+});
