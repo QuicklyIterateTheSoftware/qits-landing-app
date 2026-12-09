@@ -100,6 +100,10 @@ import {
  * `{"imageMirror":true|false}`), and Reset image cache resets it in both (`reset-target-images`,
  * `{"mirror":"images"}`, 202).
  *
+ * The connection state (qits-3630): `TARGET_ROWS` and `TARGET_SLOTS_RECALCULATE` read
+ * `connectionState`, `upgradingFrom`, `upgradingTo` and `upgradingSince`, late fields like `slots`:
+ * bound only where the pinned recording holds them, none yet.
+ *
  * Release memory (qits-3532): `TARGET_ROWS` binds `[].releaseMemory` in every list (and
  * `TARGET_SLOTS_RECALCULATE` its `releaseMemory`); every pinned recording holds it null, as no
  * state lists a target offering release memory yet. The queued count (`show-release-queue`,
@@ -155,6 +159,12 @@ const given = (
 const LATE_FIELDS = [
   // qits-2940: every recording holds it from the pin that records qits-2940's states on.
   'slots',
+  // qits-3630: the runner's connection state and its upgrade. qits-system releases them before
+  // this app; they bind once the pinned recordings hold them, so an older provider still verifies.
+  'connectionState',
+  'upgradingFrom',
+  'upgradingTo',
+  'upgradingSince',
 ] as const;
 
 /** Whether `target`, one recorded target, holds `field`. */

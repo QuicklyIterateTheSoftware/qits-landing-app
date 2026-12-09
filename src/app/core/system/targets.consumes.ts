@@ -62,6 +62,12 @@ export type TargetEntry = Consumed<ListTargetsResponses[200], typeof LIST_TARGET
  * `releaseMemory` (qits-3532): the MB of release memory the target offers to RELEASE leases
  * (qits-3371), what they lease and what is free, read whole; null while it offers none. Shown as
  * the release row of the card's slots and set in its Edit. Every pinned recording holds it, null.
+ *
+ * `connectionState`, `upgradingFrom`, `upgradingTo`, `upgradingSince` (qits-3630): whether the
+ * runner is connected, upgrading (online, finishing its leases before its successor starts) or
+ * disconnected, and the versions of an upgrade. `connected` keeps its meaning (takes new leases),
+ * and the card falls back to it from a service that does not send `connectionState`. No pinned
+ * recording holds them yet, so the pact spec binds them only where one does (`LATE_FIELDS`).
  */
 export const LIST_TARGET_ROWS = [
   '[].id',
@@ -77,6 +83,10 @@ export const LIST_TARGET_ROWS = [
   '[].loginCommand',
   '[].kimiLoginCommand',
   '[].connected',
+  '[].connectionState',
+  '[].upgradingFrom',
+  '[].upgradingTo',
+  '[].upgradingSince',
   '[].connectedSince',
   '[].lastSeenAt',
   '[].runnerVersion',
@@ -114,6 +124,10 @@ export const TARGET_ROW = [
   'loginCommand',
   'kimiLoginCommand',
   'connected',
+  'connectionState',
+  'upgradingFrom',
+  'upgradingTo',
+  'upgradingSince',
   'connectedSince',
   'lastSeenAt',
   'runnerVersion',
