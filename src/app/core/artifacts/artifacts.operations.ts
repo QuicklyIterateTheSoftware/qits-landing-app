@@ -41,7 +41,7 @@ import {
 
 /** An `oci-images` repository's images (`listImages`). */
 export const ARTIFACT_IMAGES = qitsOperation({
-  provider: 'qits-artifacts-service',
+  provider: 'qits-artifacts-goservice',
   operationId: 'listImages',
   method: 'GET',
   call: listImages,
@@ -53,7 +53,7 @@ export const ARTIFACT_IMAGES = qitsOperation({
  * that holds no images, an empty list for an image it does not hold.
  */
 export const ARTIFACT_IMAGE_TAGS = qitsOperation({
-  provider: 'qits-artifacts-service',
+  provider: 'qits-artifacts-goservice',
   operationId: 'listImageTagSummaries',
   method: 'GET',
   call: listImageTagSummaries,
@@ -62,7 +62,7 @@ export const ARTIFACT_IMAGE_TAGS = qitsOperation({
 
 /** One image's manifests (`listImageManifestSummaries`, qits-2324), answering as the tags do. */
 export const ARTIFACT_IMAGE_MANIFESTS = qitsOperation({
-  provider: 'qits-artifacts-service',
+  provider: 'qits-artifacts-goservice',
   operationId: 'listImageManifestSummaries',
   method: 'GET',
   call: listImageManifestSummaries,
@@ -74,7 +74,7 @@ export const ARTIFACT_IMAGE_MANIFESTS = qitsOperation({
  * repository, 400 for one that holds no daemons, an empty list for a daemon it does not hold.
  */
 export const ARTIFACT_DAEMON_VERSIONS = qitsOperation({
-  provider: 'qits-artifacts-service',
+  provider: 'qits-artifacts-goservice',
   operationId: 'listDaemonVersions',
   method: 'GET',
   call: listDaemonVersions,
@@ -88,7 +88,7 @@ export const ARTIFACT_DAEMON_VERSIONS = qitsOperation({
  * and saves it; a navigation would carry no bearer.
  */
 export const ARTIFACT_DAEMON_DOWNLOAD = qitsOperation({
-  provider: 'qits-artifacts-service',
+  provider: 'qits-artifacts-goservice',
   operationId: 'getDaemon',
   method: 'GET',
   call: getDaemon,
@@ -111,7 +111,7 @@ export const daemonDownloadParams = (daemon: string, version: string) => ({
  * `/artifacts/api/` door takes it encoded, as every artifacts door does.
  */
 export const ARTIFACT_DOCS_VERSIONS = qitsOperation({
-  provider: 'qits-artifacts-service',
+  provider: 'qits-artifacts-goservice',
   operationId: 'listDocsVersionSummaries',
   method: 'GET',
   call: listDocsVersionSummaries,
@@ -124,7 +124,7 @@ export const ARTIFACT_DOCS_VERSIONS = qitsOperation({
  * it does not hold.
  */
 export const ARTIFACT_MAVEN_VERSIONS = qitsOperation({
-  provider: 'qits-artifacts-service',
+  provider: 'qits-artifacts-goservice',
   operationId: 'listMavenVersionSummaries',
   method: 'GET',
   call: listMavenVersionSummaries,
@@ -138,7 +138,7 @@ export const ARTIFACT_MAVEN_VERSIONS = qitsOperation({
  * `/artifacts/api/` door takes it encoded.
  */
 export const ARTIFACT_NPM_VERSIONS = qitsOperation({
-  provider: 'qits-artifacts-service',
+  provider: 'qits-artifacts-goservice',
   operationId: 'listNpmVersionSummaries',
   method: 'GET',
   call: listNpmVersionSummaries,
@@ -152,7 +152,7 @@ export const ARTIFACT_NPM_VERSIONS = qitsOperation({
  * (`eu.wohlben.qits%3Aqits-eventstream`, `%40qits%2Fangular`), which the store reads (qits-2409).
  */
 export const ARTIFACT_SBOM_VERSIONS = qitsOperation({
-  provider: 'qits-artifacts-service',
+  provider: 'qits-artifacts-goservice',
   operationId: 'listSbomVersions',
   method: 'GET',
   call: listSbomVersions,
@@ -165,7 +165,7 @@ export const ARTIFACT_SBOM_VERSIONS = qitsOperation({
  * encoded, as the list's.
  */
 export const ARTIFACT_SBOM = qitsOperation({
-  provider: 'qits-artifacts-service',
+  provider: 'qits-artifacts-goservice',
   operationId: 'getSbom',
   method: 'GET',
   call: getSbom,

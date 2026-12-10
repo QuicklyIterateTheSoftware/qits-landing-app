@@ -49,7 +49,7 @@ import { blobDataUrl, routesSiteOf, type BundleVersion } from './routes-bundles'
 import { asManifest, hasViewports, routeStates } from './routes-manifest';
 
 /**
- * qits-landing-app's pact with qits-artifacts-service (qits-1950, qits-1951, qits-1994, qits-1999),
+ * qits-landing-app's pact with qits-artifacts-goservice (qits-1950, qits-1951, qits-1994, qits-1999),
  * the docs store's operations (`docs.operations.ts`, qits-2146): one part per reader, each in a
  * block of its own, as each was its store's own spec before (`entity-map.store.pact.spec.ts`,
  * `routes-bundle.store.pact.spec.ts`, `contracts-bundle.store.pact.spec.ts`,
@@ -62,7 +62,7 @@ import { asManifest, hasViewports, routeStates } from './routes-manifest';
 
 it('declares the provider these parts bind', () => {
   for (const op of [DOCS_SITES, DOCS_CATALOG, DOCS_VERSIONS, DOCS_VERSION, DOCS_FILE]) {
-    expect(op.provider).toBe('qits-artifacts-service');
+    expect(op.provider).toBe('qits-artifacts-goservice');
   }
 });
 
@@ -178,8 +178,8 @@ async function dataUrlFound(bundle: BundleVersion, path: string): Promise<string
 
 {
   /**
-   * qits-landing-app's pact with qits-artifacts-service, the entity map's part (qits-1950):
-   * `pacts/qits-landing-app_qits-artifacts-service.json`, shared with the routes bundle's part.
+   * qits-landing-app's pact with qits-artifacts-goservice, the entity map's part (qits-1950):
+   * `pacts/qits-landing-app_qits-artifacts-goservice.json`, shared with the routes bundle's part.
    * This spec owns the docs-store operations' interactions for `show-ui-builder-entities` alone.
    *
    * Against a pact mock server answering with qits-artifacts' recording of `a published contracts
@@ -195,7 +195,7 @@ async function dataUrlFound(bundle: BundleVersion, path: string): Promise<string
    * (`NonJsonResponse`), its example body the recorded map.
    */
   const CONSUMER = 'qits-landing-app';
-  const PROVIDER = 'qits-artifacts-service';
+  const PROVIDER = 'qits-artifacts-goservice';
   const COMMITTED = resolve(process.cwd(), `pacts/${CONSUMER}_${PROVIDER}.json`);
   const SLUG: InteractionSlug = 'show-ui-builder-entities';
   const OPERATIONS: readonly OwnedOperation[] = [
@@ -232,7 +232,7 @@ async function dataUrlFound(bundle: BundleVersion, path: string): Promise<string
   let dir = '';
   let pact: PactV4;
 
-  describe('qits-landing-app → qits-artifacts-service pact: entity maps', () => {
+  describe('qits-landing-app → qits-artifacts-goservice pact: entity maps', () => {
     beforeAll(() => {
       dir = mkdtempSync(join(tmpdir(), 'qits-landing-artifacts-entities-pact-'));
       pact = new PactV4({ consumer: CONSUMER, provider: PROVIDER, dir, logLevel: 'warn' });
@@ -291,8 +291,8 @@ async function dataUrlFound(bundle: BundleVersion, path: string): Promise<string
 
 {
   /**
-   * qits-landing-app's pact with qits-artifacts-service (qits-1951):
-   * `pacts/qits-landing-app_qits-artifacts-service.json`, written by this spec's four parts.
+   * qits-landing-app's pact with qits-artifacts-goservice (qits-1951):
+   * `pacts/qits-landing-app_qits-artifacts-goservice.json`, written by this spec's four parts.
    *
    * The UI builder's reads, against a pact mock server answering with qits-artifacts' golden masters:
    *
@@ -321,7 +321,7 @@ async function dataUrlFound(bundle: BundleVersion, path: string): Promise<string
    * what the UI builder's browser spec shows, read as text).
    */
   const CONSUMER = 'qits-landing-app';
-  const PROVIDER = 'qits-artifacts-service';
+  const PROVIDER = 'qits-artifacts-goservice';
   const COMMITTED = resolve(process.cwd(), `pacts/${CONSUMER}_${PROVIDER}.json`);
   /**
    * The docs-store operations' interactions for the routes and the states. The entity maps' part
@@ -387,7 +387,7 @@ async function dataUrlFound(bundle: BundleVersion, path: string): Promise<string
     version: params(state, operationId)['version'],
   });
 
-  describe('qits-landing-app → qits-artifacts-service pact: routes bundle', () => {
+  describe('qits-landing-app → qits-artifacts-goservice pact: routes bundle', () => {
     afterAll(() => {
       artifactsClient.setConfig({ baseUrl: '' });
       try {
@@ -504,8 +504,8 @@ async function dataUrlFound(bundle: BundleVersion, path: string): Promise<string
 
 {
   /**
-   * qits-landing-app's pact with qits-artifacts-service, the contracts and entities pages' part
-   * (qits-1994): `pacts/qits-landing-app_qits-artifacts-service.json`, shared with the UI builder's
+   * qits-landing-app's pact with qits-artifacts-goservice, the contracts and entities pages' part
+   * (qits-1994): `pacts/qits-landing-app_qits-artifacts-goservice.json`, shared with the UI builder's
    * specs (`core/ui-builder/*.pact.spec.ts`). This spec owns the docs operations' interactions for
    * the four pages' slugs alone.
    *
@@ -540,7 +540,7 @@ async function dataUrlFound(bundle: BundleVersion, path: string): Promise<string
    * `entities.json`, whose GitProject projects qits-projects' Project).
    */
   const CONSUMER = 'qits-landing-app';
-  const PROVIDER = 'qits-artifacts-service';
+  const PROVIDER = 'qits-artifacts-goservice';
   const COMMITTED = resolve(process.cwd(), `pacts/${CONSUMER}_${PROVIDER}.json`);
   const SLUGS: readonly InteractionSlug[] = [
     'show-repository-contracts',
@@ -635,7 +635,7 @@ async function dataUrlFound(bundle: BundleVersion, path: string): Promise<string
   let dir = '';
   let pact: PactV4;
 
-  describe('qits-landing-app → qits-artifacts-service pact: contracts and entities pages', () => {
+  describe('qits-landing-app → qits-artifacts-goservice pact: contracts and entities pages', () => {
     beforeAll(() => {
       dir = mkdtempSync(join(tmpdir(), 'qits-landing-artifacts-contracts-pact-'));
       pact = new PactV4({ consumer: CONSUMER, provider: PROVIDER, dir, logLevel: 'warn' });
@@ -799,8 +799,8 @@ async function dataUrlFound(bundle: BundleVersion, path: string): Promise<string
 
 {
   /**
-   * qits-landing-app's pact with qits-artifacts-service, the call popover's part (qits-1999):
-   * `pacts/qits-landing-app_qits-artifacts-service.json`, shared with the entity maps'
+   * qits-landing-app's pact with qits-artifacts-goservice, the call popover's part (qits-1999):
+   * `pacts/qits-landing-app_qits-artifacts-goservice.json`, shared with the entity maps'
    * and the routes bundle's parts. This spec owns `getDocsFile`'s interaction for
    * `show-ui-builder-call-details` alone.
    *
@@ -813,7 +813,7 @@ async function dataUrlFound(bundle: BundleVersion, path: string): Promise<string
    * whose index the popover reads too.
    */
   const CONSUMER = 'qits-landing-app';
-  const PROVIDER = 'qits-artifacts-service';
+  const PROVIDER = 'qits-artifacts-goservice';
   const COMMITTED = resolve(process.cwd(), `pacts/${CONSUMER}_${PROVIDER}.json`);
   const SLUG: InteractionSlug = 'show-ui-builder-call-details';
   const OPERATIONS: readonly OwnedOperation[] = [
@@ -856,7 +856,7 @@ async function dataUrlFound(bundle: BundleVersion, path: string): Promise<string
   let dir = '';
   let pact: PactV4;
 
-  describe('qits-landing-app → qits-artifacts-service pact: call details', () => {
+  describe('qits-landing-app → qits-artifacts-goservice pact: call details', () => {
     beforeAll(() => {
       dir = mkdtempSync(join(tmpdir(), 'qits-landing-artifacts-call-details-pact-'));
       pact = new PactV4({ consumer: CONSUMER, provider: PROVIDER, dir, logLevel: 'warn' });
@@ -924,7 +924,7 @@ async function dataUrlFound(bundle: BundleVersion, path: string): Promise<string
 
 {
   /**
-   * qits-landing-app's pact with qits-artifacts-service, the Docs pages' parts: `ProjectDocsPage`
+   * qits-landing-app's pact with qits-artifacts-goservice, the Docs pages' parts: `ProjectDocsPage`
    * (qits-2318) lists the whole catalog (`DOCS_CATALOG`) and groups it by section (`docBlocks`),
    * naming each site's publisher when the project holds it; `RepositoryDocsPage` (qits-2336) keeps
    * the sites whose newest version the repository published (`latestRepository`, `publishedBy`).
@@ -942,7 +942,7 @@ async function dataUrlFound(bundle: BundleVersion, path: string): Promise<string
    * qits-2336 on; on an older pin the interactions skip themselves until qits-maintenance bumps it.
    */
   const CONSUMER = 'qits-landing-app';
-  const PROVIDER = 'qits-artifacts-service';
+  const PROVIDER = 'qits-artifacts-goservice';
   const COMMITTED = resolve(process.cwd(), `pacts/${CONSUMER}_${PROVIDER}.json`);
 
   const EVERY_KIND = 'a docs catalog of every kind';
@@ -1016,7 +1016,7 @@ async function dataUrlFound(bundle: BundleVersion, path: string): Promise<string
         consumes: LIST_DOCS_CATALOG,
       });
 
-    describe(`qits-landing-app → qits-artifacts-service pact: ${title}`, () => {
+    describe(`qits-landing-app → qits-artifacts-goservice pact: ${title}`, () => {
       beforeAll(() => {
         dir = mkdtempSync(join(tmpdir(), `qits-landing-artifacts-${slug}-pact-`));
         pact = new PactV4({ consumer: CONSUMER, provider: PROVIDER, dir, logLevel: 'warn' });
@@ -1094,7 +1094,7 @@ async function dataUrlFound(bundle: BundleVersion, path: string): Promise<string
 
 {
   /**
-   * qits-landing-app's pact with qits-artifacts-service, the docs reader's part (qits-2337,
+   * qits-landing-app's pact with qits-artifacts-goservice, the docs reader's part (qits-2337,
    * `DocsReaderPage`): it owns `listDocsVersions`', `getDocsVersion`'s and `getDocsFile`'s
    * interactions for `show-docs-site`. The reader reads a site's versions (`DOCS_VERSIONS`), the
    * version's file list (`DOCS_VERSION`) and each file it draws (`DOCS_FILE`, as text, or an image
@@ -1117,7 +1117,7 @@ async function dataUrlFound(bundle: BundleVersion, path: string): Promise<string
    * yet skips its interactions, until qits-maintenance bumps `@qits/artifacts-golden-masters`.
    */
   const CONSUMER = 'qits-landing-app';
-  const PROVIDER = 'qits-artifacts-service';
+  const PROVIDER = 'qits-artifacts-goservice';
   const COMMITTED = resolve(process.cwd(), `pacts/${CONSUMER}_${PROVIDER}.json`);
   const SLUG: InteractionSlug = 'show-docs-site';
   const OPERATIONS: readonly OwnedOperation[] = [
@@ -1221,7 +1221,7 @@ async function dataUrlFound(bundle: BundleVersion, path: string): Promise<string
       }),
     );
 
-  describe('qits-landing-app → qits-artifacts-service pact: the docs reader', () => {
+  describe('qits-landing-app → qits-artifacts-goservice pact: the docs reader', () => {
     beforeAll(() => {
       dir = mkdtempSync(join(tmpdir(), 'qits-landing-artifacts-reader-pact-'));
       pact = new PactV4({ consumer: CONSUMER, provider: PROVIDER, dir, logLevel: 'warn' });

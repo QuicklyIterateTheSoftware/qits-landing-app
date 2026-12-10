@@ -508,7 +508,7 @@ describe('UiBuilderPage', () => {
   it('marks what it shows of the manifest by the file’s own keys (qits-2220)', async () => {
     const { fixture, element } = await render('qits-landing-app');
     const nav = element.querySelector('nav[aria-label="Routes"]')!;
-    expect(nav.getAttribute('data-qits-source')).toBe('qits-artifacts-service#getDocsFile');
+    expect(nav.getAttribute('data-qits-source')).toBe('qits-artifacts-goservice#getDocsFile');
     expect(nav.getAttribute('data-qits-derived')).toBe('routes');
     expect(
       [...nav.querySelectorAll('.route-row')].map((row) => row.getAttribute('data-qits-item')),
@@ -3576,7 +3576,7 @@ describe('UiBuilderPage', () => {
     });
 
     describe('a docs file read twice (qits-2220)', () => {
-      const ARTIFACTS = 'qits-artifacts-service';
+      const ARTIFACTS = 'qits-artifacts-goservice';
       const DOCS = `${ARTIFACTS}#getDocsFile`;
       const MANIFEST_STATE = 'a published routes bundle';
       const MAP_STATE = 'a published contracts bundle with an entity map';
@@ -3607,7 +3607,7 @@ describe('UiBuilderPage', () => {
       }
 
       /**
-       * The recorded contracts site, its newest version naming qits-artifacts-service, so its
+       * The recorded contracts site, its newest version naming qits-artifacts-goservice, so its
        * golden masters answer the docs reads.
        */
       const artifactsSite = answerContracts(

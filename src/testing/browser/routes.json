@@ -327,13 +327,13 @@
   ],
   "src/app/routes/projects/[slug]/components/[repo]/artifacts/[store]/daemons/[daemon]/artifacts-daemon.page.browser.spec.ts": [
     {
-      "provider": "qits-artifacts-service",
+      "provider": "qits-artifacts-goservice",
       "state": "a daemon nothing has published",
       "operationId": "listDaemonVersions",
       "route": "projects/:slug/components/:repo/artifacts/:store/daemons/:daemon"
     },
     {
-      "provider": "qits-artifacts-service",
+      "provider": "qits-artifacts-goservice",
       "state": "a daemon with two versions",
       "operationId": "listDaemonVersions",
       "route": "projects/:slug/components/:repo/artifacts/:store/daemons/:daemon"
@@ -365,19 +365,19 @@
   ],
   "src/app/routes/projects/[slug]/components/[repo]/artifacts/[store]/docs/[site]/artifacts-docs-site.page.browser.spec.ts": [
     {
-      "provider": "qits-artifacts-service",
+      "provider": "qits-artifacts-goservice",
       "state": "a docs site published by two releases",
       "operationId": "listDocsVersionSummaries",
       "route": "projects/:slug/components/:repo/artifacts/:store/docs/:site"
     },
     {
-      "provider": "qits-artifacts-service",
+      "provider": "qits-artifacts-goservice",
       "state": "a store holding one artifact of every kind",
       "operationId": "listDocsVersionSummaries",
       "route": "projects/:slug/components/:repo/artifacts/:store/docs/:site"
     },
     {
-      "provider": "qits-artifacts-service",
+      "provider": "qits-artifacts-goservice",
       "state": "a store with nothing published",
       "operationId": "listDocsVersionSummaries",
       "route": "projects/:slug/components/:repo/artifacts/:store/docs/:site"
@@ -409,73 +409,73 @@
   ],
   "src/app/routes/projects/[slug]/components/[repo]/artifacts/[store]/images/[image]/artifacts-image.page.browser.spec.ts": [
     {
-      "provider": "qits-artifacts-service",
+      "provider": "qits-artifacts-goservice",
       "state": "a store holding one artifact of every kind",
       "operationId": "listImageManifestSummaries",
       "route": "artifacts/repositories/:store/images/:image"
     },
     {
-      "provider": "qits-artifacts-service",
+      "provider": "qits-artifacts-goservice",
       "state": "a store holding one artifact of every kind",
       "operationId": "listImageManifestSummaries",
       "route": "projects/:slug/components/:repo/artifacts/:store/images/:image"
     },
     {
-      "provider": "qits-artifacts-service",
+      "provider": "qits-artifacts-goservice",
       "state": "a store holding one artifact of every kind",
       "operationId": "listImageTagSummaries",
       "route": "artifacts/repositories/:store/images/:image"
     },
     {
-      "provider": "qits-artifacts-service",
+      "provider": "qits-artifacts-goservice",
       "state": "a store holding one artifact of every kind",
       "operationId": "listImageTagSummaries",
       "route": "projects/:slug/components/:repo/artifacts/:store/images/:image"
     },
     {
-      "provider": "qits-artifacts-service",
+      "provider": "qits-artifacts-goservice",
       "state": "a store holding one artifact of every kind",
       "operationId": "listImages",
       "route": "artifacts/repositories/:store/images/:image"
     },
     {
-      "provider": "qits-artifacts-service",
+      "provider": "qits-artifacts-goservice",
       "state": "a store holding one artifact of every kind",
       "operationId": "listImages",
       "route": "projects/:slug/components/:repo/artifacts/:store/images/:image"
     },
     {
-      "provider": "qits-artifacts-service",
+      "provider": "qits-artifacts-goservice",
       "state": "a store with nothing published",
       "operationId": "listImageManifestSummaries",
       "route": "projects/:slug/components/:repo/artifacts/:store/images/:image"
     },
     {
-      "provider": "qits-artifacts-service",
+      "provider": "qits-artifacts-goservice",
       "state": "a store with nothing published",
       "operationId": "listImageTagSummaries",
       "route": "projects/:slug/components/:repo/artifacts/:store/images/:image"
     },
     {
-      "provider": "qits-artifacts-service",
+      "provider": "qits-artifacts-goservice",
       "state": "a store with nothing published",
       "operationId": "listImages",
       "route": "projects/:slug/components/:repo/artifacts/:store/images/:image"
     },
     {
-      "provider": "qits-artifacts-service",
+      "provider": "qits-artifacts-goservice",
       "state": "an image with a manifest no tag names",
       "operationId": "listImageManifestSummaries",
       "route": "projects/:slug/components/:repo/artifacts/:store/images/:image"
     },
     {
-      "provider": "qits-artifacts-service",
+      "provider": "qits-artifacts-goservice",
       "state": "an image with a manifest no tag names",
       "operationId": "listImageTagSummaries",
       "route": "projects/:slug/components/:repo/artifacts/:store/images/:image"
     },
     {
-      "provider": "qits-artifacts-service",
+      "provider": "qits-artifacts-goservice",
       "state": "an image with a manifest no tag names",
       "operationId": "listImages",
       "route": "projects/:slug/components/:repo/artifacts/:store/images/:image"
@@ -507,31 +507,31 @@
   ],
   "src/app/routes/projects/[slug]/components/[repo]/artifacts/[store]/maven-packages/[coordinate]/artifacts-maven-package.page.browser.spec.ts": [
     {
-      "provider": "qits-artifacts-service",
+      "provider": "qits-artifacts-goservice",
       "state": "a maven coordinate with an sbom on one of two versions",
       "operationId": "getSbom",
       "route": "projects/:slug/components/:repo/artifacts/:store/maven-packages/:coordinate"
     },
     {
-      "provider": "qits-artifacts-service",
+      "provider": "qits-artifacts-goservice",
       "state": "a maven coordinate with an sbom on one of two versions",
       "operationId": "listMavenVersionSummaries",
       "route": "projects/:slug/components/:repo/artifacts/:store/maven-packages/:coordinate"
     },
     {
-      "provider": "qits-artifacts-service",
+      "provider": "qits-artifacts-goservice",
       "state": "a maven coordinate with an sbom on one of two versions",
       "operationId": "listSbomVersions",
       "route": "projects/:slug/components/:repo/artifacts/:store/maven-packages/:coordinate"
     },
     {
-      "provider": "qits-artifacts-service",
+      "provider": "qits-artifacts-goservice",
       "state": "a store holding one artifact of every kind",
       "operationId": "listMavenVersionSummaries",
       "route": "projects/:slug/components/:repo/artifacts/:store/maven-packages/:coordinate"
     },
     {
-      "provider": "qits-artifacts-service",
+      "provider": "qits-artifacts-goservice",
       "state": "a store with nothing published",
       "operationId": "listMavenVersionSummaries",
       "route": "projects/:slug/components/:repo/artifacts/:store/maven-packages/:coordinate"
@@ -569,31 +569,31 @@
   ],
   "src/app/routes/projects/[slug]/components/[repo]/artifacts/[store]/packages/[package]/artifacts-npm-package.page.browser.spec.ts": [
     {
-      "provider": "qits-artifacts-service",
+      "provider": "qits-artifacts-goservice",
       "state": "a scoped npm package with an sbom on one of two versions",
       "operationId": "getSbom",
       "route": "projects/:slug/components/:repo/artifacts/:store/packages/:package"
     },
     {
-      "provider": "qits-artifacts-service",
+      "provider": "qits-artifacts-goservice",
       "state": "a scoped npm package with an sbom on one of two versions",
       "operationId": "listNpmVersionSummaries",
       "route": "projects/:slug/components/:repo/artifacts/:store/packages/:package"
     },
     {
-      "provider": "qits-artifacts-service",
+      "provider": "qits-artifacts-goservice",
       "state": "a scoped npm package with an sbom on one of two versions",
       "operationId": "listSbomVersions",
       "route": "projects/:slug/components/:repo/artifacts/:store/packages/:package"
     },
     {
-      "provider": "qits-artifacts-service",
+      "provider": "qits-artifacts-goservice",
       "state": "a store holding one artifact of every kind",
       "operationId": "listNpmVersionSummaries",
       "route": "projects/:slug/components/:repo/artifacts/:store/packages/:package"
     },
     {
-      "provider": "qits-artifacts-service",
+      "provider": "qits-artifacts-goservice",
       "state": "a store with nothing published",
       "operationId": "listNpmVersionSummaries",
       "route": "projects/:slug/components/:repo/artifacts/:store/packages/:package"
@@ -631,7 +631,7 @@
   ],
   "src/app/routes/projects/[slug]/components/[repo]/artifacts/repository-artifacts.page.browser.spec.ts": [
     {
-      "provider": "qits-artifacts-service",
+      "provider": "qits-artifacts-goservice",
       "state": "a docs catalog naming contract repositories",
       "operationId": "listDocsSites",
       "route": "projects/:slug/components/:repo/artifacts"
@@ -857,37 +857,37 @@
   ],
   "src/app/routes/projects/[slug]/components/[repo]/contracts/[state]/contract-state.page.browser.spec.ts": [
     {
-      "provider": "qits-artifacts-service",
+      "provider": "qits-artifacts-goservice",
       "state": "a published contracts bundle a dependency points into",
       "operationId": "getDocsFile",
       "route": "projects/:slug/components/:repo/contracts/:state"
     },
     {
-      "provider": "qits-artifacts-service",
+      "provider": "qits-artifacts-goservice",
       "state": "a published contracts bundle with a golden-master index",
       "operationId": "getDocsFile",
       "route": "projects/:slug/components/:repo/contracts/:state"
     },
     {
-      "provider": "qits-artifacts-service",
+      "provider": "qits-artifacts-goservice",
       "state": "a published contracts bundle with a golden-master index",
       "operationId": "listDocsSites",
       "route": "projects/:slug/components/:repo/contracts/:state"
     },
     {
-      "provider": "qits-artifacts-service",
+      "provider": "qits-artifacts-goservice",
       "state": "a published contracts bundle with a golden-master index",
       "operationId": "listDocsVersions",
       "route": "projects/:slug/components/:repo/contracts/:state"
     },
     {
-      "provider": "qits-artifacts-service",
+      "provider": "qits-artifacts-goservice",
       "state": "a published contracts bundle with an entity map",
       "operationId": "listDocsSites",
       "route": "projects/:slug/components/:repo/contracts/:state"
     },
     {
-      "provider": "qits-artifacts-service",
+      "provider": "qits-artifacts-goservice",
       "state": "a published contracts bundle with an entity map",
       "operationId": "listDocsVersions",
       "route": "projects/:slug/components/:repo/contracts/:state"
@@ -919,37 +919,37 @@
   ],
   "src/app/routes/projects/[slug]/components/[repo]/contracts/contracts.page.browser.spec.ts": [
     {
-      "provider": "qits-artifacts-service",
+      "provider": "qits-artifacts-goservice",
       "state": "a published contracts bundle with a golden-master index",
       "operationId": "getDocsFile",
       "route": "projects/:slug/components/:repo/contracts"
     },
     {
-      "provider": "qits-artifacts-service",
+      "provider": "qits-artifacts-goservice",
       "state": "a published contracts bundle with a golden-master index",
       "operationId": "listDocsSites",
       "route": "projects/:slug/components/:repo/contracts"
     },
     {
-      "provider": "qits-artifacts-service",
+      "provider": "qits-artifacts-goservice",
       "state": "a published contracts bundle with a golden-master index",
       "operationId": "listDocsVersions",
       "route": "projects/:slug/components/:repo/contracts"
     },
     {
-      "provider": "qits-artifacts-service",
+      "provider": "qits-artifacts-goservice",
       "state": "a published contracts bundle with an entity map",
       "operationId": "listDocsSites",
       "route": "projects/:slug/components/:repo/contracts"
     },
     {
-      "provider": "qits-artifacts-service",
+      "provider": "qits-artifacts-goservice",
       "state": "a published contracts bundle with an entity map",
       "operationId": "listDocsVersions",
       "route": "projects/:slug/components/:repo/contracts"
     },
     {
-      "provider": "qits-artifacts-service",
+      "provider": "qits-artifacts-goservice",
       "state": "a published docs site",
       "operationId": "listDocsSites",
       "route": "projects/:slug/components/:repo/contracts"
@@ -1111,85 +1111,85 @@
   ],
   "src/app/routes/projects/[slug]/components/[repo]/docs/[site]/docs-reader.page.browser.spec.ts": [
     {
-      "provider": "qits-artifacts-service",
+      "provider": "qits-artifacts-goservice",
       "state": "a docs catalog naming contract repositories",
       "operationId": "listDocsSites",
       "route": "projects/:slug/components/:repo/docs/:site"
     },
     {
-      "provider": "qits-artifacts-service",
+      "provider": "qits-artifacts-goservice",
       "state": "a docs catalog of every kind",
       "operationId": "listDocsSites",
       "route": "projects/:slug/components/:repo/docs/:site"
     },
     {
-      "provider": "qits-artifacts-service",
+      "provider": "qits-artifacts-goservice",
       "state": "a published apidocs bundle",
       "operationId": "getDocsFile",
       "route": "projects/:slug/components/:repo/docs/:site"
     },
     {
-      "provider": "qits-artifacts-service",
+      "provider": "qits-artifacts-goservice",
       "state": "a published apidocs bundle",
       "operationId": "getDocsVersion",
       "route": "projects/:slug/components/:repo/docs/:site"
     },
     {
-      "provider": "qits-artifacts-service",
+      "provider": "qits-artifacts-goservice",
       "state": "a published apidocs bundle",
       "operationId": "listDocsVersions",
       "route": "projects/:slug/components/:repo/docs/:site"
     },
     {
-      "provider": "qits-artifacts-service",
+      "provider": "qits-artifacts-goservice",
       "state": "a published docs site",
       "operationId": "getDocsVersion",
       "route": "projects/:slug/components/:repo/docs/:site"
     },
     {
-      "provider": "qits-artifacts-service",
+      "provider": "qits-artifacts-goservice",
       "state": "a published docs site",
       "operationId": "listDocsVersions",
       "route": "projects/:slug/components/:repo/docs/:site"
     },
     {
-      "provider": "qits-artifacts-service",
+      "provider": "qits-artifacts-goservice",
       "state": "a published markdown docs bundle",
       "operationId": "getDocsFile",
       "route": "projects/:slug/components/:repo/docs/:site"
     },
     {
-      "provider": "qits-artifacts-service",
+      "provider": "qits-artifacts-goservice",
       "state": "a published markdown docs bundle",
       "operationId": "getDocsVersion",
       "route": "projects/:slug/components/:repo/docs/:site"
     },
     {
-      "provider": "qits-artifacts-service",
+      "provider": "qits-artifacts-goservice",
       "state": "a published markdown docs bundle",
       "operationId": "listDocsVersions",
       "route": "projects/:slug/components/:repo/docs/:site"
     },
     {
-      "provider": "qits-artifacts-service",
+      "provider": "qits-artifacts-goservice",
       "state": "a published markdown docs bundle",
       "operationId": "listDocsVersions",
       "route": "projects/:slug/components/:repo/docs/:site/-/:version"
     },
     {
-      "provider": "qits-artifacts-service",
+      "provider": "qits-artifacts-goservice",
       "state": "a repository with published changelogs",
       "operationId": "getDocsFile",
       "route": "projects/:slug/components/:repo/docs/:site"
     },
     {
-      "provider": "qits-artifacts-service",
+      "provider": "qits-artifacts-goservice",
       "state": "a repository with published changelogs",
       "operationId": "getDocsVersion",
       "route": "projects/:slug/components/:repo/docs/:site"
     },
     {
-      "provider": "qits-artifacts-service",
+      "provider": "qits-artifacts-goservice",
       "state": "a repository with published changelogs",
       "operationId": "listDocsVersions",
       "route": "projects/:slug/components/:repo/docs/:site"
@@ -1257,7 +1257,7 @@
   ],
   "src/app/routes/projects/[slug]/components/[repo]/docs/repository-docs.page.browser.spec.ts": [
     {
-      "provider": "qits-artifacts-service",
+      "provider": "qits-artifacts-goservice",
       "state": "a docs catalog of every kind",
       "operationId": "listDocsSites",
       "route": "projects/:slug/components/:repo/docs"
@@ -1295,43 +1295,43 @@
   ],
   "src/app/routes/projects/[slug]/components/[repo]/entities/[entity]/entity.page.browser.spec.ts": [
     {
-      "provider": "qits-artifacts-service",
+      "provider": "qits-artifacts-goservice",
       "state": "a published contracts bundle with a golden-master index",
       "operationId": "getDocsFile",
       "route": "projects/:slug/components/:repo/entities/:entity"
     },
     {
-      "provider": "qits-artifacts-service",
+      "provider": "qits-artifacts-goservice",
       "state": "a published contracts bundle with a golden-master index",
       "operationId": "listDocsSites",
       "route": "projects/:slug/components/:repo/entities/:entity"
     },
     {
-      "provider": "qits-artifacts-service",
+      "provider": "qits-artifacts-goservice",
       "state": "a published contracts bundle with a golden-master index",
       "operationId": "listDocsVersions",
       "route": "projects/:slug/components/:repo/entities/:entity"
     },
     {
-      "provider": "qits-artifacts-service",
+      "provider": "qits-artifacts-goservice",
       "state": "a published contracts bundle with a projection entity",
       "operationId": "getDocsFile",
       "route": "projects/:slug/components/:repo/entities/:entity"
     },
     {
-      "provider": "qits-artifacts-service",
+      "provider": "qits-artifacts-goservice",
       "state": "a published contracts bundle with an entity map",
       "operationId": "getDocsFile",
       "route": "projects/:slug/components/:repo/entities/:entity"
     },
     {
-      "provider": "qits-artifacts-service",
+      "provider": "qits-artifacts-goservice",
       "state": "a published contracts bundle with an entity map",
       "operationId": "listDocsSites",
       "route": "projects/:slug/components/:repo/entities/:entity"
     },
     {
-      "provider": "qits-artifacts-service",
+      "provider": "qits-artifacts-goservice",
       "state": "a published contracts bundle with an entity map",
       "operationId": "listDocsVersions",
       "route": "projects/:slug/components/:repo/entities/:entity"
@@ -1363,25 +1363,25 @@
   ],
   "src/app/routes/projects/[slug]/components/[repo]/entities/entities.page.browser.spec.ts": [
     {
-      "provider": "qits-artifacts-service",
+      "provider": "qits-artifacts-goservice",
       "state": "a published contracts bundle with an entity map",
       "operationId": "getDocsFile",
       "route": "projects/:slug/components/:repo/entities"
     },
     {
-      "provider": "qits-artifacts-service",
+      "provider": "qits-artifacts-goservice",
       "state": "a published contracts bundle with an entity map",
       "operationId": "listDocsSites",
       "route": "projects/:slug/components/:repo/entities"
     },
     {
-      "provider": "qits-artifacts-service",
+      "provider": "qits-artifacts-goservice",
       "state": "a published contracts bundle with an entity map",
       "operationId": "listDocsVersions",
       "route": "projects/:slug/components/:repo/entities"
     },
     {
-      "provider": "qits-artifacts-service",
+      "provider": "qits-artifacts-goservice",
       "state": "a published docs site",
       "operationId": "listDocsSites",
       "route": "projects/:slug/components/:repo/entities"
@@ -1525,7 +1525,7 @@
   ],
   "src/app/routes/projects/[slug]/components/[repo]/repository.page.browser.spec.ts": [
     {
-      "provider": "qits-artifacts-service",
+      "provider": "qits-artifacts-goservice",
       "state": "a docs catalog naming contract repositories",
       "operationId": "listDocsSites",
       "route": "projects/:slug/components/:repo"
@@ -1581,67 +1581,67 @@
   ],
   "src/app/routes/projects/[slug]/components/[repo]/ui-builder/ui-builder.page.browser.spec.ts": [
     {
-      "provider": "qits-artifacts-service",
+      "provider": "qits-artifacts-goservice",
       "state": "a published contracts bundle with an entity map",
       "operationId": "getDocsFile",
       "route": "projects/:slug/components/:repo/ui-builder"
     },
     {
-      "provider": "qits-artifacts-service",
+      "provider": "qits-artifacts-goservice",
       "state": "a published contracts bundle with an entity map",
       "operationId": "listDocsSites",
       "route": "projects/:slug/components/:repo/ui-builder"
     },
     {
-      "provider": "qits-artifacts-service",
+      "provider": "qits-artifacts-goservice",
       "state": "a published contracts bundle with an entity map",
       "operationId": "listDocsVersions",
       "route": "projects/:slug/components/:repo/ui-builder"
     },
     {
-      "provider": "qits-artifacts-service",
+      "provider": "qits-artifacts-goservice",
       "state": "a published docs site",
       "operationId": "listDocsSites",
       "route": "projects/:slug/components/:repo/ui-builder"
     },
     {
-      "provider": "qits-artifacts-service",
+      "provider": "qits-artifacts-goservice",
       "state": "a published routes bundle",
       "operationId": "getDocsFile",
       "route": "projects/:slug/components/:repo/ui-builder"
     },
     {
-      "provider": "qits-artifacts-service",
+      "provider": "qits-artifacts-goservice",
       "state": "a published routes bundle",
       "operationId": "listDocsSites",
       "route": "projects/:slug/components/:repo/ui-builder"
     },
     {
-      "provider": "qits-artifacts-service",
+      "provider": "qits-artifacts-goservice",
       "state": "a published routes bundle",
       "operationId": "listDocsVersions",
       "route": "projects/:slug/components/:repo/ui-builder"
     },
     {
-      "provider": "qits-artifacts-service",
+      "provider": "qits-artifacts-goservice",
       "state": "a published routes bundle freeze",
       "operationId": "getDocsFile",
       "route": "projects/:slug/components/:repo/ui-builder"
     },
     {
-      "provider": "qits-artifacts-service",
+      "provider": "qits-artifacts-goservice",
       "state": "a published routes bundle with kinds and viewports",
       "operationId": "getDocsFile",
       "route": "projects/:slug/components/:repo/ui-builder"
     },
     {
-      "provider": "qits-artifacts-service",
+      "provider": "qits-artifacts-goservice",
       "state": "a published routes bundle with kinds and viewports",
       "operationId": "listDocsSites",
       "route": "projects/:slug/components/:repo/ui-builder"
     },
     {
-      "provider": "qits-artifacts-service",
+      "provider": "qits-artifacts-goservice",
       "state": "a published routes bundle with kinds and viewports",
       "operationId": "listDocsVersions",
       "route": "projects/:slug/components/:repo/ui-builder"
@@ -1991,13 +1991,13 @@
   ],
   "src/app/routes/projects/[slug]/docs/read/[site]/docs-read-redirect.page.browser.spec.ts": [
     {
-      "provider": "qits-artifacts-service",
+      "provider": "qits-artifacts-goservice",
       "state": "a docs catalog of every kind",
       "operationId": "listDocsSites",
       "route": "projects/:slug/docs/read/**"
     },
     {
-      "provider": "qits-artifacts-service",
+      "provider": "qits-artifacts-goservice",
       "state": "a docs catalog of every kind",
       "operationId": "listDocsSites",
       "route": "projects/:slug/docs/read/:site"

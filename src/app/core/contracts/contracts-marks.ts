@@ -14,7 +14,7 @@ import type { MappedEntity } from '$core/ui-builder/entity-map';
  */
 export const CONTRACTS_MARKS = {
   /** `sourceMark(DOCS_FILE)`, written out: the templates bind it as a constant. */
-  source: 'qits-artifacts-service#getDocsFile',
+  source: 'qits-artifacts-goservice#getDocsFile',
   state: (state: Pick<GoldenState, 'slug'>): string | null => itemMark('slug', state.slug),
   entity: (entity: Pick<MappedEntity, 'entity'>): string | null =>
     itemMark('entity', entity.entity),

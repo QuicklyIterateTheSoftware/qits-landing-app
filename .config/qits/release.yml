@@ -65,7 +65,7 @@ contracts:
     qits-workspace-daemon: { packages: [maven] }
     qits-projects-daemon: { packages: [maven] }
     qits-system-service: { packages: [maven] }
-    qits-artifacts-service: { packages: [maven] }
+    qits-artifacts-goservice: { packages: [maven] }
     qits-network-access-service: { packages: [maven] }
     qits-observability-service: { packages: [maven] }
     qits-deployments-service: { packages: [maven] }
@@ -85,8 +85,7 @@ contracts:
     framework: pact-js
     excluded:
       qits-agents-service: "qits-landing-app calls no qits-agents-service door; CLI commands: qits work list --assigned-to-me"
-      qits-artifacts-goservice: "until the next release: the CLI moves its artifacts pact to this provider first, this app follows and then lists the CLI-only calls again (qits-3560)"
-      qits-artifacts-service:
+      qits-artifacts-goservice:
         getContentHash: "qits artifacts publish contract; qits-landing-app has no page for it yet"
         getMavenFile: "qits artifacts fetch deployed-pacts; qits-landing-app has no page for it yet"
         getMavenMetadata: "qits changelog bump-message (qits-3431); qits-landing-app has no page for it yet"

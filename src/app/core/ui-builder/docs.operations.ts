@@ -21,7 +21,7 @@ import {
 
 /** Every docs site of a docs repository (`listDocsSites`). */
 export const DOCS_SITES = qitsOperation({
-  provider: 'qits-artifacts-service',
+  provider: 'qits-artifacts-goservice',
   operationId: 'listDocsSites',
   method: 'GET',
   call: listDocsSites,
@@ -33,7 +33,7 @@ export const DOCS_SITES = qitsOperation({
  * the project's Docs page and a repository's.
  */
 export const DOCS_CATALOG = qitsOperation({
-  provider: 'qits-artifacts-service',
+  provider: 'qits-artifacts-goservice',
   operationId: 'listDocsSites',
   method: 'GET',
   call: listDocsSites,
@@ -42,7 +42,7 @@ export const DOCS_CATALOG = qitsOperation({
 
 /** A site's versions, newest first, each with its metadata (`listDocsVersions`). */
 export const DOCS_VERSIONS = qitsOperation({
-  provider: 'qits-artifacts-service',
+  provider: 'qits-artifacts-goservice',
   operationId: 'listDocsVersions',
   method: 'GET',
   call: listDocsVersions,
@@ -51,7 +51,7 @@ export const DOCS_VERSIONS = qitsOperation({
 
 /** A version's file paths (`getDocsVersion`). */
 export const DOCS_VERSION = qitsOperation({
-  provider: 'qits-artifacts-service',
+  provider: 'qits-artifacts-goservice',
   operationId: 'getDocsVersion',
   method: 'GET',
   call: getDocsVersion,
@@ -63,7 +63,7 @@ export const DOCS_VERSION = qitsOperation({
  * params ask for it (`responseType`).
  */
 export const DOCS_FILE = qitsOperation({
-  provider: 'qits-artifacts-service',
+  provider: 'qits-artifacts-goservice',
   operationId: 'getDocsFile',
   method: 'GET',
   call: getDocsFile,

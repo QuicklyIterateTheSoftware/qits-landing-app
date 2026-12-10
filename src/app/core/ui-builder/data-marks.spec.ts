@@ -255,9 +255,9 @@ describe('recordFor (qits-2144)', () => {
 });
 
 describe('recordFor without an item (qits-2220)', () => {
-  const DOCS = 'qits-artifacts-service#getDocsFile';
+  const DOCS = 'qits-artifacts-goservice#getDocsFile';
   const MANIFEST: FreezeRecord = {
-    provider: 'qits-artifacts-service',
+    provider: 'qits-artifacts-goservice',
     state: 'a published routes bundle',
     operationId: 'getDocsFile',
   };

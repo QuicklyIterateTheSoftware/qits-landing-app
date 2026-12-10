@@ -14,7 +14,7 @@ export const BASELINE_REPOSITORY = 'ci-baselines';
  * a bare `<img src>` at the door would be a 401. `baseline-blobs.operations.pact.spec.ts` binds it.
  */
 export const BASELINE_BLOB = qitsOperation({
-  provider: 'qits-artifacts-service',
+  provider: 'qits-artifacts-goservice',
   operationId: 'getBlob',
   method: 'GET',
   call: getBlob,

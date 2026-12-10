@@ -13,8 +13,8 @@ import { assertPactPart } from '../../../testing/pact-part';
 import { BASELINE_BLOB, baselineBlobParams } from './baseline-blobs.operations';
 
 /**
- * `BASELINE_BLOB`'s part of qits-landing-app's pact with qits-artifacts-service (qits-3013), in
- * `pacts/qits-landing-app_qits-artifacts-service.json` beside the artifact pages' and the docs
+ * `BASELINE_BLOB`'s part of qits-landing-app's pact with qits-artifacts-goservice (qits-3013), in
+ * `pacts/qits-landing-app_qits-artifacts-goservice.json` beside the artifact pages' and the docs
  * store's parts: a screenshot baseline's bytes, which `RawImages` reads for a changed
  * `.baselines/….png.ref` on the Changes tab and in an opened commit. The test runs the operation's
  * own `fetch` with the params `RawImages` sends.
@@ -31,7 +31,7 @@ import { BASELINE_BLOB, baselineBlobParams } from './baseline-blobs.operations';
  * run and `QITS_GOLDEN_UPDATE=true npm test` writes their part into the committed file.
  */
 const CONSUMER = 'qits-landing-app';
-const PROVIDER = 'qits-artifacts-service';
+const PROVIDER = 'qits-artifacts-goservice';
 const COMMITTED = resolve(process.cwd(), `pacts/${CONSUMER}_${PROVIDER}.json`);
 
 const HOLDING = 'a ci-baselines repository holding a blob';
@@ -67,7 +67,7 @@ const blobOf = (state: string) => {
   return { repo: params['repository'], id: params['id'] };
 };
 
-describe('qits-landing-app → qits-artifacts-service pact: baseline blobs', () => {
+describe('qits-landing-app → qits-artifacts-goservice pact: baseline blobs', () => {
   beforeAll(() => {
     dir = mkdtempSync(join(tmpdir(), 'qits-landing-baseline-blobs-pact-'));
     pact = new PactV4({ consumer: CONSUMER, provider: PROVIDER, dir, logLevel: 'warn' });

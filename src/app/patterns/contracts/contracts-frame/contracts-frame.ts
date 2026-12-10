@@ -54,7 +54,7 @@ import type { ValueMarks } from '$ui/dom/value-marks';
             @if (site(); as s) {
               <span
                 class="site font-mono text-xs text-fg-soft"
-                data-qits-source="qits-artifacts-service#listDocsVersions"
+                data-qits-source="qits-artifacts-goservice#listDocsVersions"
                 data-qits-derived="versions"
                 >{{ s.site }} {{ s.version }}</span
               >

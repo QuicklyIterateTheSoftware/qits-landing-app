@@ -28,9 +28,9 @@ import {
 import { SBOM_MEDIA_TYPE, sbomParams } from './sbom-download';
 
 /**
- * qits-landing-app's pact with qits-artifacts-service, the artifact pages' part (qits-2316; the
+ * qits-landing-app's pact with qits-artifacts-goservice, the artifact pages' part (qits-2316; the
  * store repository page and its listings are gone, qits-2477):
- * `pacts/qits-landing-app_qits-artifacts-service.json`, shared with the docs store's parts
+ * `pacts/qits-landing-app_qits-artifacts-goservice.json`, shared with the docs store's parts
  * (`core/ui-builder/docs.operations.pact.spec.ts`). This spec owns every interaction of the
  * artifact pages' operations (`artifacts.operations.ts`): the image page's (qits-2324):
  * `listImageTagSummaries` and `listImageManifestSummaries`, with `listImages` for the image's own
@@ -100,7 +100,7 @@ import { SBOM_MEDIA_TYPE, sbomParams } from './sbom-download';
  */
 
 const CONSUMER = 'qits-landing-app';
-const PROVIDER = 'qits-artifacts-service';
+const PROVIDER = 'qits-artifacts-goservice';
 const COMMITTED = resolve(process.cwd(), `pacts/${CONSUMER}_${PROVIDER}.json`);
 
 /** The populated store. */
@@ -219,7 +219,7 @@ const sbomPackageOf = (state: string) => ({
   packageName: paramOf(state, 'listSbomVersions', 'packageName'),
 });
 
-describe('qits-landing-app → qits-artifacts-service pact: the store repository page', () => {
+describe('qits-landing-app → qits-artifacts-goservice pact: the store repository page', () => {
   afterAll(() => {
     artifactsClient.setConfig({ baseUrl: '' });
     try {

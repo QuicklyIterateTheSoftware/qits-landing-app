@@ -28,7 +28,7 @@ const services = [
   'qits-projects/qits-projects-daemon',
   'qits-system/qits-system-service',
   // The docs store (qits-1951): the UI builder reads a frontend's frozen routes, `@routes/<app>`.
-  'qits-artifacts/qits-artifacts-service',
+  'qits-artifacts/qits-artifacts-goservice',
   // The Network access page (qits-3060, back from qits-network-access' own frontend): peers, nodes
   // and the private edge.
   'qits-network-access/qits-network-access-service',

@@ -12,7 +12,7 @@ const REPOSITORY = {
   'qits-workspace-daemon': 'qits-workspace-daemon',
   'qits-projects-daemon': 'qits-projects-daemon',
   'qits-system': 'qits-system-service',
-  'qits-artifacts': 'qits-artifacts-service',
+  'qits-artifacts': 'qits-artifacts-goservice',
   'qits-network-access': 'qits-network-access-service',
   'qits-observability': 'qits-observability-service',
   'qits-deployments': 'qits-deployments-service',
