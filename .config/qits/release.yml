@@ -85,6 +85,7 @@ contracts:
     framework: pact-js
     excluded:
       qits-agents-service: "qits-landing-app calls no qits-agents-service door; CLI commands: qits work list --assigned-to-me"
+      qits-artifacts-goservice: "until the next release: the CLI moves its artifacts pact to this provider first, this app follows and then lists the CLI-only calls again (qits-3560)"
       qits-artifacts-service:
         getContentHash: "qits artifacts publish contract; qits-landing-app has no page for it yet"
         getMavenFile: "qits artifacts fetch deployed-pacts; qits-landing-app has no page for it yet"
