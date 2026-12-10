@@ -578,7 +578,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "open-metric-rule",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "projects/:slug/observability/rules/:repositoryId/:ruleId"
           }
         }
       },
@@ -994,7 +995,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-metric-history",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "projects/:slug/observability/metrics"
           }
         }
       },
@@ -1345,7 +1347,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-metric-rules",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "projects/:slug/observability/rules"
           }
         }
       },
@@ -3211,7 +3214,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-telemetry-metrics",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "projects/:slug/observability/metrics"
           }
         }
       },
