@@ -75,8 +75,8 @@ export type Author = {
 export type Category = 'CODE' | 'DATA' | 'DOCS';
 
 export type CommitRequest = {
-    ref?: string;
-    message?: string;
+    ref: string;
+    message: string;
     files?: {
         [key: string]: string;
     };
@@ -87,8 +87,14 @@ export type CommitRequest = {
     author?: Author;
     projectId?: string;
     repoName?: string;
+    /**
+     * The commit to build on, a full 40-hex sha. Without it, expectedOld. Required when expectedOld is 40 zeros.
+     */
     parent?: string;
-    expectedOld?: string;
+    /**
+     * Where the caller read the ref (qits-3550): its full 40-hex sha, or 40 zeros for a ref that must not exist yet, which is then created on parent. The ref moves as a compare-and-swap from it; a ref elsewhere is a 409 ref-moved. Required (qits-3588): a commit without it is a 400.
+     */
+    expectedOld: string;
 };
 
 export type ErrorBody = {
@@ -121,8 +127,8 @@ export type LocResponse = {
 export type LocStatus = 'COUNTED' | 'STALE' | 'PENDING' | 'EMPTY';
 
 export type MergeRequest = {
-    target?: string;
-    sources?: Array<string>;
+    target: string;
+    sources: Array<string>;
     message?: string;
     author?: Author;
     resolutions?: Array<Resolution>;
@@ -131,6 +137,10 @@ export type MergeRequest = {
     versionPins?: boolean;
     rebuild?: boolean;
     gitlinkPins?: boolean;
+    /**
+     * Where the caller read the target (qits-3551): its full 40-hex sha, or 40 zeros for a target that must not exist yet. A target elsewhere is a 409 ref-moved and nothing is written. Required (qits-3589): a merge without it is a 400.
+     */
+    expectedTargetSha: string;
 };
 
 export type Branch = {
@@ -205,6 +215,10 @@ export type CommitChanges = {
 
 export type CommitFileDiff = {
     path?: string;
+    /**
+     * The rename's source; present only when the request named oldPath and the file was renamed or copied
+     */
+    oldPath?: string;
     changeType?: string;
     diff?: string;
     truncated?: boolean;
@@ -435,6 +449,14 @@ export type RepositoryRowLastBackup = {
     outcome?: 'SUCCEEDED' | 'AUTH_REQUIRED' | 'UNREACHABLE' | 'FAILED';
     at?: string | null;
     detail?: string | null;
+    /**
+     * When a backup last succeeded; kept through later failures. Null when none did.
+     */
+    readonly succeededAt?: string | null;
+    /**
+     * How many commits of the main branch the backup twin misses, counted from the main the last successful backup pushed. 0 after a success; null when no backup succeeded, the count is unknown or there is no twin.
+     */
+    readonly unsyncedCommits?: number | null;
 };
 
 /**
@@ -666,6 +688,119 @@ export type TagRequest = {
 export type TooLargeBody = {
     error?: string;
     size?: number;
+};
+
+/**
+ * A repository row: qits-projects' RepositoryDto, then what the githost adds (qits-3383).
+ */
+export type RepositoryRowWritable = {
+    id?: string;
+    /**
+     * The name the repository is shown by; null when it has none
+     */
+    name?: string | null;
+    backupUrl?: string | null;
+    mainBranch?: string | null;
+    archetype?: 'PROJECT' | 'SERVICE' | 'DAEMON' | 'LIBRARY' | 'FRONTEND' | 'APP' | 'CLI' | 'IMAGE' | 'SERVICE_TEMPLATE' | 'FORK' | 'AGENT_CONFIG' | null;
+    component?: string | null;
+    projectId?: string;
+    lastBackup?: RepositoryRowLastBackupWritable | null;
+    /**
+     * <git host>/git/<project slug>/<name>; null without a public origin, a project slug or a name
+     */
+    cloneUrl?: string | null;
+    projectSlug?: string | null;
+    /**
+     * Unique on the platform; null until set
+     */
+    shortSlug?: string | null;
+    archived?: boolean;
+    configWarning?: string | null;
+    /**
+     * Every name the repository answers to, sorted
+     */
+    names?: Array<string>;
+    /**
+     * The name set's revision; -1 when nobody stated one
+     */
+    namesRevision?: number;
+};
+
+export type RepositoryRowLastBackupWritable = {
+    outcome?: 'SUCCEEDED' | 'AUTH_REQUIRED' | 'UNREACHABLE' | 'FAILED';
+    at?: string | null;
+    detail?: string | null;
+};
+
+export type RepositoryRowListWritable = {
+    repositories?: Array<RepositoryRowWritable & {
+        /**
+         * Whether the project's wrapper .gitmodules names this repository (qits-projects' listRepositories declared). True for the wrapper itself, for archetypes that are not components of their project, for a project without a wrapper, for a wrapper that declares nothing and while the catalog cannot be read
+         */
+        declared?: boolean;
+    }>;
+};
+
+/**
+ * A project's rows, then the same rows as qits-projects' project list answers them: each with whether the wrapper declares it, and the wrapper's catalog (qits-3385).
+ */
+export type ProjectRepositoryListWritable = {
+    repositories?: Array<RepositoryRowWritable>;
+    entries?: Array<{
+        repository?: RepositoryRowWritable;
+        /**
+         * False only for a repository that belongs in the wrapper (not a fork, template or agent configuration) and that no entry names; true while the catalog cannot be read
+         */
+        declared?: boolean;
+    }>;
+    wrapper?: WrapperView | null;
+};
+
+export type ProjectRepositoryCreatedWritable = {
+    repository?: RepositoryRowWritable;
+    projectId?: string;
+    wrapperPath?: string;
+};
+
+export type ProjectRepositoryAdoptedWritable = {
+    repository?: RepositoryRowWritable;
+    projectId?: string;
+};
+
+export type ProjectRepositoryRenamedWritable = {
+    repository?: RepositoryRowWritable;
+    previousName?: string | null;
+    changed?: boolean;
+};
+
+export type RepositoryRowAnswerWritable = {
+    repository?: RepositoryRowWritable;
+};
+
+export type RepositoryRowResolvedWritable = {
+    repositoryId?: string;
+    repository?: RepositoryRowWritable;
+};
+
+/**
+ * A whole row. Absent and null fields are written as null; the short slug is kept. names, with namesRevision, is the whole name set, applied only when namesRevision is newer than the one held; without names the names stay.
+ */
+export type RepositoryRowWriteWritable = {
+    projectId: string;
+    projectSlug: string;
+    /**
+     * A valid name, and one of names when names is given
+     */
+    name?: string | null;
+    mainBranch?: string | null;
+    archetype?: string | null;
+    component?: string | null;
+    backupUrl?: string | null;
+    archived?: boolean;
+    configWarning?: string | null;
+    lastBackup?: RepositoryRowLastBackupWritable | null;
+    names?: Array<string>;
+    namesRevision?: number;
 };
 
 export type RepoId = string;
@@ -1786,7 +1921,7 @@ export type CommitFilesData = {
 
 export type CommitFilesErrors = {
     /**
-     * Bad Request
+     * Bad Request, among them a commit without expectedOld
      */
     400: unknown;
     /**
@@ -1797,6 +1932,14 @@ export type CommitFilesErrors = {
      * Not Allowed
      */
     403: unknown;
+    /**
+     * No such repository (no-such-repository) or parent (no-such-commit)
+     */
+    404: ErrorBody;
+    /**
+     * The ref is not at expectedOld, or exists where expectedOld said 40 zeros (ref-moved); nothing was written
+     */
+    409: ErrorBody;
     /**
      * The message matches no accepted commit-message form; nothing was written
      */
@@ -1878,6 +2021,10 @@ export type GetCommitFileDiffData = {
          * A repository-relative file path
          */
         path: string;
+        /**
+         * The file's path in the base, when it was renamed. Given and different from path, both paths are diffed so a rename is paired (changeType RENAMED, oldPath answered) and the patch holds only its edits; without it a renamed file reads as ADDED. Validated like path.
+         */
+        oldPath?: string;
     };
     url: '/githost/api/repositories/{repoId}/commits/{commitHash}/diff';
 };
@@ -2152,7 +2299,7 @@ export type MergeBranchesData = {
 
 export type MergeBranchesErrors = {
     /**
-     * Bad Request
+     * Bad Request, among them a merge without expectedTargetSha
      */
     400: unknown;
     /**
@@ -2163,7 +2310,17 @@ export type MergeBranchesErrors = {
      * Not Allowed
      */
     403: unknown;
+    /**
+     * No such repository (no-such-repository) or source (no-such-source)
+     */
+    404: ErrorBody;
+    /**
+     * A conflict (merge-conflict), or the target is not at expectedTargetSha or moved during the fold (ref-moved); no ref moved
+     */
+    409: unknown;
 };
+
+export type MergeBranchesError = MergeBranchesErrors[keyof MergeBranchesErrors];
 
 export type MergeBranchesResponses = {
     /**
@@ -2745,7 +2902,7 @@ export type GetRepositoryRecordResponses = {
 export type GetRepositoryRecordResponse = GetRepositoryRecordResponses[keyof GetRepositoryRecordResponses];
 
 export type PutRepositoryRecordData = {
-    body: RepositoryRowWrite;
+    body: RepositoryRowWriteWritable;
     path: {
         repoId: string;
     };

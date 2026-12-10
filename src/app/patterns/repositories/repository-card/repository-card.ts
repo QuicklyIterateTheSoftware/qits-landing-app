@@ -4,14 +4,15 @@ import { REPOSITORY_SUMMARIES } from '$core/ci/ci.operations';
 import { APPLICATION_CONTAINERS } from '$core/deployments/deployments.operations';
 import { languageRows, type LanguageLines, type LineTotals } from '$core/loc/lines-of-code';
 import { LOC_LIST } from '$core/loc/loc.operations';
-import { ARTIFACT_PUBLISHERS } from '$core/maintenance/maintenance.operations';
+import { ARTIFACT_PUBLISHERS, LIBRARY_ADOPTION } from '$core/maintenance/maintenance.operations';
+import { formatInstant, formatRelativeTime } from '$core/release-requests/release-request-model';
 import { formatSeconds } from '$core/release/shadow-release';
 import { PROJECT_RELEASES } from '$core/release/shadow-release.operations';
 import type { RepositoryFacts } from '$core/repositories/component-facts';
 import type { RepositoryEntry } from '$core/repositories/repository-records.consumes';
 import { SWARM_SERVICE_STATES } from '$core/system/swarm.operations';
 import { LanguageLinesTable } from '$patterns/loc/language-lines/language-lines';
-import { CardBody, CardExpandable, CardHeader } from '$ui/components/card/base-card';
+import { CardBody, CardExpandable, CardFooter, CardHeader } from '$ui/components/card/base-card';
 import { CardSilent } from '$ui/components/card/card-silent';
 import { Chip } from '$ui/components/chip/chip';
 import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
@@ -30,38 +31,58 @@ const NO_FACTS: RepositoryFacts = {
   artifacts: undefined,
   services: [],
   release: undefined,
+  adoption: undefined,
 };
 
-/** How a repository's last backup reads on its card, and the colour it reads in. */
+/** A tone of the tile's texts: on its way or done, waiting, stuck, or other. */
+type Tone = 'ok' | 'waiting' | 'failed' | 'neutral';
+
+/** The text colour of each tone, written out in full so Tailwind finds them. */
+const TONE_TEXT: Readonly<Record<Tone, string>> = {
+  ok: 'text-success',
+  waiting: 'text-warning-strong',
+  failed: 'text-danger',
+  neutral: 'text-fg-soft',
+};
+
+/** How a repository's backup reads in its tile's corner, its colour, and its tooltip. */
 interface Backup {
   readonly label: string;
-  readonly tone: 'ok' | 'failed' | 'neutral';
+  readonly tone: Tone;
+  readonly title: string;
 }
 
 /**
  * One repository of the Components page (qits-3653): its name, with a badge set into each corner of
- * the tile, then a 50/50 row of its backup state (left, mirrored) and its deployment (right).
+ * the tile, then a 50/50 row: its release request (left, mirrored) and its deployment, or for a
+ * library its adoption (right).
  *
- * - Top left: `Artifacts <n>`, how many artifacts it publishes, linking its Artifacts page
- *   (`open-repository-facts` `artifacts`).
+ * - Top left: its backup (`backupOf`): "Backup 3h ago" when one last succeeded, "Backup 3 unsynced"
+ *   when the last one failed and qits-githost counted the commits of main its twin misses, else
+ *   the failure ("Backup unreachable"); "No twin" without a backup URL, "Backup never" before the
+ *   first one. Coloured by outcome; the tooltip says when.
  * - Top right: its CI pipeline, the release archetype its `release.yml` names (`app`,
  *   `java-service`, …), linking its CI runs (`open-repository-facts` `ci`).
  * - Bottom left: `loc <n>k`, its main lines of code; bottom right: `test loc <n>k`, its test lines.
- *   Always in thousands, rounded (`thousands`), so 400 lines read `0k` and 1.2 million `1200k`.
+ *   Always in thousands, rounded (`thousands`), so 400 lines read `0k` and 1.2 million `1200k`. They
+ *   sit in the card's footer, below the expandable section, so they stay at the tile's bottom edge
+ *   when it opens.
  *
  * A badge sits in the very corner: square where it meets the tile's edges, whose clip rounds the
  * outer corner, and rounded on the one inner corner (the Stat tab's shape).
  *
- * The backup state: "No twin" without a forge twin (no backup URL), "Never" for a twin never backed
- * up, else the last outcome: Succeeded (the success tone), Failed / Unreachable / Auth needed (the
- * danger tone). The deployment: the state of each swarm service it runs as, as the System
- * section's services page words it, linking the service's page (`service`); "–" when it runs as
- * none. Its last release, when the new release model has one, follows the row: its version and
- * release time, waits on people left out (`releaseSeconds`), linking its release requests
- * (`releases`).
+ * The release (`lastRelease`, the new release model): its open request, by version, or by its short
+ * id (`rr-4`) while it has none; else its last released one, by version, with its release time
+ * (waits on people left out) below. Coloured by the request's state (`requestTone`), linking its
+ * release requests (`releases`). The deployment: the state of each swarm service it runs as, as
+ * the System section's services page words it, linking the service's page (`service`); "–" when
+ * it runs as none. A library (`library`) counts instead how many of the downstream repositories
+ * consuming its newest release adopted it (`Adopted 1/2`, in the success colour once all did),
+ * linking that release's adoption page (`adoption`).
  *
  * The expandable section holds its clone URL, backup URL and main branch, each selectable as a
- * whole for copying, and its lines of code per language, main and test apart (`app-language-lines`,
+ * whole for copying, `Artifacts <n> →`, how many artifacts it publishes, linking its Artifacts page
+ * (`artifacts`), and its lines of code per language, main and test apart (`app-language-lines`,
  * the project card's table, with its "Other" rule). Its pages (contracts, entities, UI builder,
  * docs) are linked from the repository's own page, which its name opens (`open-repository` `page`,
  * qits-2478).
@@ -71,8 +92,8 @@ interface Backup {
  * the page's reads, joined per repository, so they carry plain marks naming their read (`marks`).
  *
  * It marks what it shows (qits-2146): the card is the repository (`qitsEntity`, by `id`), its name,
- * clone URL, backup URL and main branch are fields, and the backup state is marked derived from the
- * fields it reads. The entry is typed from the consumed client answer (`RepositoryEntry`,
+ * clone URL, backup URL and main branch are fields, and the backup corner is marked derived from
+ * the fields it reads. The entry is typed from the consumed client answer (`RepositoryEntry`,
  * `PROJECT_REPOSITORIES`).
  */
 @Component({
@@ -83,6 +104,7 @@ interface Backup {
     CardHeader,
     CardBody,
     CardExpandable,
+    CardFooter,
     Chip,
     LanguageLinesTable,
     Spinner,
@@ -98,19 +120,26 @@ interface Backup {
     @let lines = totals();
     <ui-card-silent [qitsEntity]="repository" entityKey="id">
       <card-header class="relative bg-surface-muted px-3 pt-6 pb-2 text-center font-mono text-fg">
-        @if (known.artifacts !== undefined) {
-          <a
-            class="artifacts corner absolute top-0 left-0 rounded-br-lg"
-            [qitsExit]="factLinks.artifacts"
-            [exitParams]="params()"
-            [attr.data-qits-source]="marks.artifacts"
-            data-qits-derived="repository"
-            >Artifacts {{ known.artifacts }}</a
-          >
-        }
+        @let backup = backupOf(repository);
+        <span
+          class="backup corner absolute top-0 left-0 rounded-br-lg"
+          [class]="toneText[backup.tone]"
+          [title]="backup.title"
+          [fieldOf]="repository"
+          [qitsField]="{
+            derived: [
+              'backupUrl',
+              'lastBackup.outcome',
+              'lastBackup.at',
+              'lastBackup.succeededAt',
+              'lastBackup.unsyncedCommits',
+            ],
+          }"
+          >{{ backup.label }}</span
+        >
         @if (known.pipeline; as pipeline) {
           <a
-            class="pipeline corner absolute top-0 right-0 rounded-bl-lg"
+            class="pipeline corner absolute top-0 right-0 rounded-bl-lg text-fg"
             title="CI pipeline"
             [qitsExit]="factLinks.ci"
             [exitParams]="params()"
@@ -129,76 +158,83 @@ interface Backup {
         >
       </card-header>
       <card-body flush>
-        <div class="grid grid-cols-2">
-          <ui-stat class="backup w-full" label="Backup" mirrored>
-            @let backup = backupOf(repository);
+        <!-- The stats' background also under the shorter one, when the release takes two lines. -->
+        <div class="grid grid-cols-2 bg-surface-muted">
+          <ui-stat class="release w-full" label="Release" mirrored>
             <span
-              class="whitespace-nowrap"
-              [class]="
-                backup.tone === 'ok'
-                  ? 'text-success'
-                  : backup.tone === 'failed'
-                    ? 'text-danger'
-                    : 'text-fg-soft'
-              "
-              [fieldOf]="repository"
-              [qitsField]="{ derived: ['backupUrl', 'lastBackup.outcome'] }"
-              >{{ backup.label }}</span
+              class="flex min-w-0 flex-col leading-tight"
+              [attr.data-qits-source]="marks.release"
+              data-qits-derived="requests"
             >
-          </ui-stat>
-          <ui-stat
-            class="deployment w-full [&_dt]:border-l-[0.5px] [&_dt]:border-line-strong"
-            label="Deployment"
-          >
-            <span
-              class="flex flex-wrap justify-end gap-1"
-              [attr.data-qits-source]="marks.services"
-              data-qits-derived="replicas"
-            >
-              @for (service of known.services; track service.name) {
+              @if (known.release; as release) {
                 <a
-                  class="no-underline"
-                  [title]="service.name"
-                  [qitsExit]="factLinks.service"
-                  [exitParams]="{ id: service.name }"
-                  ><ui-chip [label]="service.state.label" [tone]="service.state.tone"
-                /></a>
-              } @empty {
+                  class="truncate font-mono text-xs no-underline hover:underline"
+                  [class]="toneText[release.tone]"
+                  [qitsExit]="factLinks.releases"
+                  [exitParams]="params()"
+                  >{{ release.label }}</a
+                >
+                @if (release.seconds !== undefined) {
+                  <span class="release-time text-xs font-normal text-fg-soft">{{
+                    duration(release.seconds)
+                  }}</span>
+                }
+              } @else {
                 <span class="text-fg-soft">–</span>
               }
             </span>
           </ui-stat>
-        </div>
-        @if (known.release; as release) {
-          <div
-            class="release truncate border-t-[0.5px] border-line-strong px-2 py-1 text-xs"
-            [attr.data-qits-source]="marks.release"
-            data-qits-derived="requests"
-          >
-            <span class="text-fg-soft">Release </span>
-            <a
-              class="font-mono text-fg no-underline hover:underline"
-              [qitsExit]="factLinks.releases"
-              [exitParams]="params()"
-              >{{ release.version }}</a
+          @if (library()) {
+            <ui-stat
+              class="adoption w-full [&_dt]:border-l-[0.5px] [&_dt]:border-line-strong"
+              label="Adopted"
             >
-            @if (release.seconds !== undefined) {
-              <span class="text-fg-soft"> · {{ duration(release.seconds) }}</span>
-            }
-          </div>
-        }
-        <div
-          class="relative h-5 border-t-[0.5px] border-line-strong"
-          [attr.data-qits-source]="marks.lines"
-          data-qits-derived="entries.languages"
-        >
-          @if (lines) {
-            <span class="loc corner absolute bottom-0 left-0 rounded-tr-lg"
-              >loc {{ thousands(lines.main) }}</span
+              <span
+                class="block text-right"
+                [attr.data-qits-source]="marks.adoption"
+                data-qits-derived="repositories.adopted repositories.adopters"
+              >
+                @if (known.adoption; as adoption) {
+                  <a
+                    class="no-underline hover:underline"
+                    [class]="adoption.adopted === adoption.adopters ? 'text-success' : 'text-fg'"
+                    [title]="'Of the repositories consuming ' + adoption.version"
+                    [qitsExit]="factLinks.adoption"
+                    [exitParams]="{
+                      slug: slug(),
+                      repo: repository.name ?? '',
+                      version: adoption.version,
+                    }"
+                    >{{ adoption.adopted }}/{{ adoption.adopters }}</a
+                  >
+                } @else {
+                  <span class="text-fg-soft">–</span>
+                }
+              </span>
+            </ui-stat>
+          } @else {
+            <ui-stat
+              class="deployment w-full [&_dt]:border-l-[0.5px] [&_dt]:border-line-strong"
+              label="Deployment"
             >
-            <span class="test-loc corner absolute right-0 bottom-0 rounded-tl-lg"
-              >test loc {{ thousands(lines.test) }}</span
-            >
+              <span
+                class="flex flex-wrap justify-end gap-1"
+                [attr.data-qits-source]="marks.services"
+                data-qits-derived="replicas"
+              >
+                @for (service of known.services; track service.name) {
+                  <a
+                    class="no-underline"
+                    [title]="service.name"
+                    [qitsExit]="factLinks.service"
+                    [exitParams]="{ id: service.name }"
+                    ><ui-chip [label]="service.state.label" [tone]="service.state.tone"
+                  /></a>
+                } @empty {
+                  <span class="text-fg-soft">–</span>
+                }
+              </span>
+            </ui-stat>
           }
         </div>
       </card-body>
@@ -229,10 +265,36 @@ interface Backup {
             {{ repository.mainBranch ?? '–' }}
           </dd>
         </dl>
+        @if (known.artifacts !== undefined) {
+          <p class="m-0 px-3 pt-2 text-[0.8125rem]">
+            <a
+              class="artifacts font-semibold text-accent no-underline hover:underline"
+              [qitsExit]="factLinks.artifacts"
+              [exitParams]="params()"
+              [attr.data-qits-source]="marks.artifacts"
+              data-qits-derived="repository"
+              >Artifacts {{ known.artifacts }} →</a
+            >
+          </p>
+        }
         <ui-spinner class="mt-2" [state]="linesState()">
           <app-language-lines [rows]="languageRows()" [loaded]="linesState() === 'loaded'" />
         </ui-spinner>
       </card-expandable>
+      <card-footer
+        class="relative h-5 border-t-[0.5px] border-line-strong"
+        [attr.data-qits-source]="marks.lines"
+        data-qits-derived="entries.languages"
+      >
+        @if (lines) {
+          <span class="loc corner absolute bottom-0 left-0 rounded-tr-lg text-fg"
+            >loc {{ thousands(lines.main) }}</span
+          >
+          <span class="test-loc corner absolute right-0 bottom-0 rounded-tl-lg text-fg"
+            >test loc {{ thousands(lines.test) }}</span
+          >
+        }
+      </card-footer>
     </ui-card-silent>
   `,
   styles: `
@@ -243,7 +305,6 @@ interface Backup {
       font-size: 0.75rem;
       line-height: 1rem;
       font-weight: 600;
-      color: var(--color-fg);
       text-decoration: none;
       white-space: nowrap;
     }
@@ -268,6 +329,7 @@ export class RepositoryCard {
     pipeline: sourceMark(REPOSITORY_SUMMARIES),
     services: `${sourceMark(APPLICATION_CONTAINERS)} ${sourceMark(SWARM_SERVICE_STATES)}`,
     release: sourceMark(PROJECT_RELEASES),
+    adoption: sourceMark(LIBRARY_ADOPTION),
   } as const;
 
   /** The facts' links: Artifacts, CI runs, the swarm service's page, the release requests. */
@@ -276,6 +338,7 @@ export class RepositoryCard {
     ci: exit('projects/:slug/releases/ci/:repo'),
     service: exit('system/swarm/services/:id'),
     releases: exit('projects/:slug/components/:repo/release-requests'),
+    adoption: exit('projects/:slug/components/:repo/adoption/:version'),
   });
 
   /** The lines, once read; undefined while unread or failed. */
@@ -307,6 +370,16 @@ export class RepositoryCard {
     return formatSeconds(seconds);
   }
 
+  /**
+   * A library, whose tile counts its adoption instead of a deployment: its CI pipeline is a
+   * library's (`maven-library`, `npm-library`, `go-library`), or, before qits-ci named one, its row
+   * declares one.
+   */
+  protected readonly library = computed(() => {
+    const pipeline = this.facts()?.pipeline;
+    return pipeline ? pipeline.endsWith('-library') : this.shown().archetype === 'LIBRARY';
+  });
+
   /** The repository the entry holds; an empty one without. */
   protected readonly shown = computed(() => this.entry().repository ?? NO_REPOSITORY);
 
@@ -321,20 +394,43 @@ export class RepositoryCard {
   /** The repository's pages' exit params. */
   protected readonly params = computed(() => ({ slug: this.slug(), repo: this.name() }));
 
-  /** How the repository's last backup reads. */
+  /** The text colour of each tone. */
+  protected readonly toneText = TONE_TEXT;
+
+  /**
+   * How the repository's backup reads: when a backup last succeeded ("Backup 3h ago"); after a
+   * failure, how many commits of main its twin misses ("Backup 3 unsynced"), or the failure when
+   * nothing counted them ("Backup unreachable"); "No twin" without a backup URL; "Backup never" before
+   * the first one.
+   */
   protected backupOf(repository: Repository): Backup {
-    if (!repository.backupUrl) return { label: 'No twin', tone: 'neutral' };
-    switch (repository.lastBackup?.outcome) {
-      case undefined:
-        return { label: 'Never', tone: 'neutral' };
-      case 'SUCCEEDED':
-        return { label: 'Succeeded', tone: 'ok' };
-      case 'FAILED':
-        return { label: 'Failed', tone: 'failed' };
-      case 'UNREACHABLE':
-        return { label: 'Unreachable', tone: 'failed' };
-      case 'AUTH_REQUIRED':
-        return { label: 'Auth needed', tone: 'failed' };
+    if (!repository.backupUrl) {
+      return { label: 'No twin', tone: 'neutral', title: 'No backup twin' };
     }
+    const last = repository.lastBackup;
+    if (!last?.outcome) return { label: 'Backup never', tone: 'neutral', title: 'Never backed up' };
+    const succeeded = last.succeededAt ?? (last.outcome === 'SUCCEEDED' ? last.at : undefined);
+    const since = succeeded ? `last succeeded ${formatInstant(succeeded)}` : 'never succeeded';
+    if (last.outcome === 'SUCCEEDED') {
+      return {
+        label: `Backup ${formatRelativeTime(succeeded)}`,
+        tone: 'ok',
+        title: `Backup ${since}`,
+      };
+    }
+    const failure = FAILURES[last.outcome] ?? 'failed';
+    const unsynced = last.unsyncedCommits;
+    return {
+      label: unsynced ? `Backup ${unsynced} unsynced` : `Backup ${failure}`,
+      tone: 'failed',
+      title: `Last backup ${failure} ${formatInstant(last.at)}; ${since}`,
+    };
   }
 }
+
+/** A failed backup's outcome, as its tile words it. */
+const FAILURES: Readonly<Record<string, string>> = {
+  FAILED: 'failed',
+  UNREACHABLE: 'unreachable',
+  AUTH_REQUIRED: 'needs auth',
+};

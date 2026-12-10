@@ -12,6 +12,7 @@ import { BaseCard } from './base-card';
       <ng-content select="card-header" ngProjectAs="card-header" />
       <ng-content select="card-body" ngProjectAs="card-body" />
       <ng-content select="card-expandable" ngProjectAs="card-expandable" />
+      <ng-content select="card-footer" ngProjectAs="card-footer" />
     </ui-base-card>
   `,
 })

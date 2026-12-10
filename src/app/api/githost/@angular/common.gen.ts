@@ -346,6 +346,8 @@ export const listBranchCommitsRequest = <ThrowOnError extends boolean = false>(o
 
 /**
  * Commit file changes onto a branch
+ *
+ * One commit with one parent, written only while the ref stands at expectedOld, which every commit sends. A tree equal to the parent's writes nothing and answers outcome unchanged.
  */
 export const commitFilesRequest = <ThrowOnError extends boolean = false>(options: Options<CommitFilesData, ThrowOnError>): HttpRequest<unknown> => (options?.client ?? client).requestOptions<unknown, ThrowOnError>({
     responseStyle: 'data',
@@ -444,6 +446,8 @@ export const setProjectRepositoryMainBranchRequest = <ThrowOnError extends boole
 
 /**
  * Fold branches into a target branch
+ *
+ * One fold, written only while the target stands at expectedTargetSha, which every merge sends: the target's full 40-hex sha, or 40 zeros for a target that must not exist yet.
  */
 export const mergeBranchesRequest = <ThrowOnError extends boolean = false>(options: Options<MergeBranchesData, ThrowOnError>): HttpRequest<unknown> => (options?.client ?? client).requestOptions<unknown, ThrowOnError>({
     responseStyle: 'data',
@@ -936,6 +940,8 @@ export const listBranchCommitsResource = <ThrowOnError extends boolean = false>(
 
 /**
  * Commit file changes onto a branch
+ *
+ * One commit with one parent, written only while the ref stands at expectedOld, which every commit sends. A tree equal to the parent's writes nothing and answers outcome unchanged.
  */
 export const commitFilesResource = <ThrowOnError extends boolean = false>(options: () => Options<CommitFilesData, ThrowOnError> | undefined) => httpResource<unknown>(() => {
     const opts = options ? options() : undefined;
@@ -1016,6 +1022,8 @@ export const setProjectRepositoryMainBranchResource = <ThrowOnError extends bool
 
 /**
  * Fold branches into a target branch
+ *
+ * One fold, written only while the target stands at expectedTargetSha, which every merge sends: the target's full 40-hex sha, or 40 zeros for a target that must not exist yet.
  */
 export const mergeBranchesResource = <ThrowOnError extends boolean = false>(options: () => Options<MergeBranchesData, ThrowOnError> | undefined) => httpResource<unknown>(() => {
     const opts = options ? options() : undefined;

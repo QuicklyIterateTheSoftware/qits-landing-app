@@ -301,6 +301,8 @@ export const listBranchCommits = <ThrowOnError extends boolean = false>(options:
 
 /**
  * Commit file changes onto a branch
+ *
+ * One commit with one parent, written only while the ref stands at expectedOld, which every commit sends. A tree equal to the parent's writes nothing and answers outcome unchanged.
  */
 export const commitFiles = <ThrowOnError extends boolean = false>(options: Options<CommitFilesData, ThrowOnError>): RequestResult<CommitFilesResponses, CommitFilesErrors, ThrowOnError> => (options.client ?? client).post<CommitFilesResponses, CommitFilesErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -390,6 +392,8 @@ export const setProjectRepositoryMainBranch = <ThrowOnError extends boolean = fa
 
 /**
  * Fold branches into a target branch
+ *
+ * One fold, written only while the target stands at expectedTargetSha, which every merge sends: the target's full 40-hex sha, or 40 zeros for a target that must not exist yet.
  */
 export const mergeBranches = <ThrowOnError extends boolean = false>(options: Options<MergeBranchesData, ThrowOnError>): RequestResult<MergeBranchesResponses, MergeBranchesErrors, ThrowOnError> => (options.client ?? client).post<MergeBranchesResponses, MergeBranchesErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],

@@ -11,8 +11,8 @@ import type { Consumed } from '@qits/angular';
  *
  * `PROJECT_REPOSITORIES` (`repository-records.operations.ts`, qits-2146; the release request page
  * too):
- * - the Repositories page shows each repository as a card (name, archetype, backup state; clone URL, backup URL
- *   and main branch in its expandable section), placed in a tree by the wrapper's paths
+ * - the Repositories page shows each repository as a card (name, archetype, backup state, when the
+ *   last backup ran and last succeeded, and how many commits its twin misses after a failure; clone URL, backup URL and main branch in its expandable section), placed in a tree by the wrapper's paths
  *   (`components/<component>/<name>`), the wrapper itself at the top;
  * - the UI builder (qits-1951) reads each repository's `component`: a frontend other than the
  *   project's landing app shows only the calls to providers of its own component.
@@ -26,6 +26,9 @@ export const LIST_PROJECT_REPOSITORIES = [
   'entries[].repository.backupUrl',
   'entries[].repository.cloneUrl',
   'entries[].repository.lastBackup.outcome',
+  'entries[].repository.lastBackup.at',
+  'entries[].repository.lastBackup.succeededAt',
+  'entries[].repository.lastBackup.unsyncedCommits',
   'wrapper.repositoryId',
   'wrapper.entries[].path',
   'wrapper.entries[].repositoryId',

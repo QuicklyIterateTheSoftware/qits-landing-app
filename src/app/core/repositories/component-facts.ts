@@ -17,7 +17,8 @@ import {
   DEPLOYED_APPLICATIONS,
 } from '$core/deployments/deployments.operations';
 import { LinesOfCode, type LineTotals } from '$core/loc/lines-of-code';
-import { ARTIFACT_PUBLISHERS } from '$core/maintenance/maintenance.operations';
+import { ADOPTION_EVENTS } from '$core/maintenance/adoption-events';
+import { ARTIFACT_PUBLISHERS, LIBRARY_ADOPTION } from '$core/maintenance/maintenance.operations';
 import { SelectedProject } from '$core/projects/selected-project';
 import {
   lastRelease,
@@ -44,8 +45,23 @@ export interface RepositoryFacts {
   readonly artifacts: number | undefined;
   /** The swarm services it runs as; none while unknown. */
   readonly services: readonly RepositoryService[];
-  /** Its last release; undefined while unknown, or when it has none. */
+  /** Its open release request, else its last released one; undefined while unknown, or none. */
   readonly release: LastRelease | undefined;
+  /**
+   * How far its newest release got adopted downstream; undefined while unknown, or when nobody
+   * consumes its newest release.
+   */
+  readonly adoption: Adoption | undefined;
+}
+
+/** How far a repository's newest release got adopted (qits-3653). */
+export interface Adoption {
+  /** The release's version. */
+  readonly version: string;
+  /** The downstream repositories that carry it. */
+  readonly adopted: number;
+  /** Every downstream repository that consumes it. */
+  readonly adopters: number;
 }
 
 /** A repository as the facts are found for it: by id, and by name. */
@@ -73,7 +89,11 @@ const DEPLOYMENT_DEBOUNCE_MS = 1_000;
  *   joined by `repositoryServices`; an application whose row names no repository is found by its
  *   image among the artifacts (`imagePublishers`), unless those are refused.
  * - Release: qits-release-service's requests of the project (`PROJECT_RELEASES`, the new release
- *   model, in shadow), the newest released one per repository (`lastRelease`).
+ *   model, in shadow), per repository its open request, else its newest released one
+ *   (`lastRelease`).
+ * - Adoption: qits-maintenance's count of the downstream repositories that adopted each
+ *   repository's newest release (`LIBRARY_ADOPTION`), read again after a downstream release
+ *   (`ADOPTION_EVENTS`).
  *
  * A read that fails, or that the viewer's roles refuse, leaves only its own part out: each fact is
  * unknown (undefined or none) until its read answers.
@@ -141,6 +161,16 @@ export class ComponentFacts {
     },
   );
 
+  /** How far each repository's newest release got adopted downstream, in the open project. */
+  readonly adoption = qitsResource(
+    LIBRARY_ADOPTION,
+    () => {
+      const projectId = this.projectId();
+      return projectId ? { query: { project: projectId } } : undefined;
+    },
+    { refreshOn: { names: ADOPTION_EVENTS } },
+  );
+
   constructor() {
     if (this.browser) this.loc.load();
     effect(() => {
@@ -177,6 +207,22 @@ export class ComponentFacts {
   private readonly counts = computed(() =>
     this.artifacts.hasValue() ? artifactCounts(this.artifacts.value() ?? []) : undefined,
   );
+
+  /** Each repository's adoption, by its id and by its name, once qits-maintenance answered. */
+  private readonly adoptions = computed(() => {
+    const entries = this.adoption.hasValue() ? (this.adoption.value()?.repositories ?? []) : [];
+    const byKey = new Map<string, Adoption>();
+    for (const entry of entries) {
+      const adoption: Adoption = {
+        version: entry.version ?? '',
+        adopted: entry.adopted ?? 0,
+        adopters: entry.adopters ?? 0,
+      };
+      if (entry.catalogId) byKey.set(entry.catalogId, adoption);
+      if (entry.repository) byKey.set(entry.repository, adoption);
+    }
+    return byKey;
+  });
 
   /** The release archetype by repository id, once qits-ci answered. */
   private readonly pipelines = computed(() => {
@@ -230,6 +276,9 @@ export class ComponentFacts {
           )
         : [],
       release: lastRelease(requests, repository.id),
+      adoption:
+        (repository.id ? this.adoptions().get(repository.id) : undefined) ??
+        this.adoptions().get(repository.name ?? ''),
     };
   }
 }

@@ -11,7 +11,7 @@ import { RepositoryCard } from './repository-card';
 /** The generated client builds its request after a few awaits; let them run. */
 const settle = () => new Promise((resolve) => setTimeout(resolve));
 
-const REPOSITORIES = 'a project with repository rows';
+const REPOSITORIES = 'a project whose components back up to twins';
 
 /** What the Components page knows of `contract-service` beside its row (qits-3653). */
 const FACTS: RepositoryFacts = {
@@ -27,34 +27,47 @@ const FACTS: RepositoryFacts = {
   pipeline: 'java-service',
   artifacts: 3,
   services: [{ name: 'qits-contract-service', state: { label: 'Running', tone: 'ok' } }],
-  release: { version: '2026.1209.104500', seconds: 1800 },
+  release: { label: '2026.1209.104500', tone: 'ok', seconds: 1800 },
+  adoption: undefined,
+};
+
+/** A library's facts: its pipeline, an open request by its id, and its newest release's adoption. */
+const LIBRARY_FACTS: RepositoryFacts = {
+  lines: { main: 800, test: 1_400, uncounted: false, languages: [] },
+  pipeline: 'npm-library',
+  artifacts: 1,
+  services: [],
+  release: { label: 'rr-4', tone: 'waiting', seconds: undefined },
+  adoption: { version: '2026.905.1', adopted: 1, adopters: 2 },
 };
 
 /**
- * Screenshots of repository cards, 40rem wide, from qits-githost's "a project with repository
- * rows" (`listProjectRepositoryRecords`, qits-3387): `contract-service` with every fact the
- * Components page shows (`FACTS`: its artifacts and pipeline in the top corners, its lines of code
- * in the bottom ones, its deployment beside its backup, its last release), and `contract-frontend`,
- * derived from the same row (its id, name and archetype changed), with no facts known. The cards
- * are inputs, not answers, so the golden-master guard does not see them. The slug is the recorded
- * project's ("a project exists").
+ * Screenshots of repository cards, 40rem wide, from qits-githost's "a project whose components back
+ * up to twins" (`listProjectRepositoryRecords`, qits-3653): `qits-ci-service`, backed up, with every
+ * fact a service's tile shows (`FACTS`: its backup and pipeline in the top corners, its release and
+ * deployment in the row, its lines of code in the bottom corners); `qits-release-service`, whose
+ * last backup failed 3 commits behind, with no facts known; and `contract-ui-jslib`, a library
+ * derived from that row (its id, name and archetype changed), counting its adoption where a
+ * service shows its deployment (`LIBRARY_FACTS`). The cards and facts are inputs, not answers, so
+ * the golden-master guard does not see them. The slug is the recorded project's ("a project
+ * exists").
  *
- * The badges' links are declared exits (`open-repository-facts`, qits-3653), followed once each to
- * a stub of the page they open.
+ * The links are declared exits (`open-repository-facts`, qits-3653), followed once each to a stub
+ * of the page they open.
  */
 @Component({
   imports: [RepositoryCard],
   host: { class: 'grid w-[40rem] grid-cols-2 gap-4 p-4' },
   template: `
-    @for (entry of entries(); track entry.repository?.id; let first = $first) {
-      <app-repository-card [entry]="entry" [slug]="slug()" [facts]="first ? facts : undefined" />
+    @for (entry of entries(); track entry.repository?.id; let index = $index) {
+      <app-repository-card [entry]="entry" [slug]="slug()" [facts]="facts[index]" />
     }
   `,
 })
 class Cards {
   readonly entries = input.required<readonly RepositoryEntry[]>();
   readonly slug = input.required<string>();
-  protected readonly facts = FACTS;
+  protected readonly facts = [FACTS, undefined, LIBRARY_FACTS];
 }
 
 describe('RepositoryCard (screenshots)', () => {
@@ -67,28 +80,29 @@ describe('RepositoryCard (screenshots)', () => {
         provideRouter([
           { path: 'projects/:slug/components/:repo/artifacts', children: [] },
           { path: 'projects/:slug/releases/ci/:repo', children: [] },
+          { path: 'projects/:slug/components/:repo/adoption/:version', children: [] },
         ]),
       ],
     });
   });
 
-  /** The cards of the recorded service, with its facts, and a frontend without. */
+  /** The recorded components' cards, and a library derived from the one behind. */
   async function shown() {
     const listed = await goldenMaster(REPOSITORIES, 'listProjectRepositoryRecords', 'qits-githost');
-    const service = listed.entries.find(
-      (e: RepositoryEntry) => e.repository?.name === 'contract-service',
-    ) as RepositoryEntry;
-    const frontend: RepositoryEntry = {
-      ...service,
+    const named = (name: string) =>
+      listed.entries.find((e: RepositoryEntry) => e.repository?.name === name) as RepositoryEntry;
+    const behind = named('qits-release-service');
+    const library: RepositoryEntry = {
+      ...behind,
       repository: {
-        ...service.repository,
+        ...behind.repository,
         id: '00000000-0000-4000-8000-000000000009',
-        name: 'contract-frontend',
-        archetype: 'FRONTEND',
+        name: 'contract-ui-jslib',
+        archetype: 'LIBRARY',
       },
     };
     const fixture = TestBed.createComponent(Cards);
-    fixture.componentRef.setInput('entries', [service, frontend]);
+    fixture.componentRef.setInput('entries', [named('qits-ci-service'), behind, library]);
     fixture.componentRef.setInput('slug', slug);
     fixture.detectChanges();
     await fixture.whenStable();
@@ -100,20 +114,35 @@ describe('RepositoryCard (screenshots)', () => {
 
   it('facts', async () => {
     const locator = await shown();
-    await expect.element(locator.getByRole('link', { name: 'Artifacts 3' })).toBeVisible();
     await expect.element(locator.getByRole('link', { name: 'java-service' })).toBeVisible();
+    await expect.element(locator.getByRole('link', { name: '2026.1209.104500' })).toBeVisible();
     await expect.element(locator.getByText('loc 152k', { exact: true })).toBeVisible();
     await expect.element(locator.getByText('test loc 160k', { exact: true })).toBeVisible();
+    await expect.element(locator.getByText('Backup 1 Jan 2026', { exact: true })).toBeVisible();
+    await expect
+      .element(locator.getByText('Backup 3 unsynced', { exact: true }).first())
+      .toBeVisible();
+    await expect.element(locator.getByRole('link', { name: '1/2' })).toBeVisible();
     await commands.parkPointer();
     await expect.element(locator).toMatchScreenshot('facts', { kind: 'DATA' });
   });
 
-  it('open-repository-facts artifacts: the top left badge opens the Artifacts page', async () => {
+  it('opened: the expandable section opens above the bottom badges', async () => {
     const locator = await shown();
-    await userEvent.click(locator.getByRole('link', { name: 'Artifacts 3' }));
+    await userEvent.click(locator.getByRole('button', { name: 'Show more' }).first());
+    await expect.element(locator.getByRole('link', { name: 'Artifacts 3 →' })).toBeVisible();
+    await expect.element(locator.getByText('loc 152k', { exact: true })).toBeVisible();
+    await commands.parkPointer();
+    await expect.element(locator).toMatchScreenshot('opened', { kind: 'DATA' });
+  });
+
+  it('open-repository-facts artifacts: the opened section’s link opens the Artifacts page', async () => {
+    const locator = await shown();
+    await userEvent.click(locator.getByRole('button', { name: 'Show more' }).first());
+    await userEvent.click(locator.getByRole('link', { name: 'Artifacts 3 →' }));
     await settle();
     expect(TestBed.inject(Router).url).toBe(
-      `/projects/${slug}/components/contract-service/artifacts`,
+      `/projects/${slug}/components/qits-ci-service/artifacts`,
     );
     expect(fired()).toEqual(['open-repository-facts:artifacts']);
   });
@@ -122,7 +151,17 @@ describe('RepositoryCard (screenshots)', () => {
     const locator = await shown();
     await userEvent.click(locator.getByRole('link', { name: 'java-service' }));
     await settle();
-    expect(TestBed.inject(Router).url).toBe(`/projects/${slug}/releases/ci/contract-service`);
+    expect(TestBed.inject(Router).url).toBe(`/projects/${slug}/releases/ci/qits-ci-service`);
     expect(fired()).toEqual(['open-repository-facts:ci']);
+  });
+
+  it('open-repository-facts adoption: a library’s count opens its newest release’s adoption', async () => {
+    const locator = await shown();
+    await userEvent.click(locator.getByRole('link', { name: '1/2' }));
+    await settle();
+    expect(TestBed.inject(Router).url).toBe(
+      `/projects/${slug}/components/contract-ui-jslib/adoption/2026.905.1`,
+    );
+    expect(fired()).toEqual(['open-repository-facts:adoption']);
   });
 });

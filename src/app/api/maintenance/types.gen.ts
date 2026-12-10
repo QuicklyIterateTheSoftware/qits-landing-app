@@ -229,10 +229,18 @@ export type DeployedPactsDto = {
 export type DownstreamDto = {
     repository?: string;
     catalogId?: string;
-    downstream?: Array<EntryDto>;
+    downstream?: Array<EntryDto1>;
 };
 
 export type EntryDto = {
+    repository?: string;
+    catalogId?: string;
+    version?: string;
+    adopted?: number;
+    adopters?: number;
+};
+
+export type EntryDto1 = {
     repository?: string;
     catalogId?: string;
     archetype?: string;
@@ -240,7 +248,7 @@ export type EntryDto = {
     via?: Array<string>;
 };
 
-export type EntryDto1 = {
+export type EntryDto2 = {
     project?: string;
     repository?: string;
     ecosystem?: string;
@@ -291,6 +299,10 @@ export type KindDto = {
     label?: string;
     committablePaths?: Array<string>;
     approvalRoles?: Array<string>;
+};
+
+export type LatestAdoptionDto = {
+    repositories?: Array<EntryDto>;
 };
 
 export type PackageDto = {
@@ -406,7 +418,7 @@ export type RunRequest = {
 export type SbomCheckReportDto = {
     ranAt?: Instant;
     filed?: boolean;
-    entries?: Array<EntryDto1>;
+    entries?: Array<EntryDto2>;
     warnings?: Array<string>;
     tickets?: Array<TicketDto>;
 };
@@ -530,6 +542,35 @@ export type GetAdoptionByReleaseResponses = {
 };
 
 export type GetAdoptionByReleaseResponse = GetAdoptionByReleaseResponses[keyof GetAdoptionByReleaseResponses];
+
+export type ListLatestAdoptionData = {
+    body?: never;
+    path?: never;
+    query?: {
+        project?: string;
+    };
+    url: '/maintenance/api/adoption/latest';
+};
+
+export type ListLatestAdoptionErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+};
+
+export type ListLatestAdoptionResponses = {
+    /**
+     * One entry per released repository
+     */
+    200: LatestAdoptionDto;
+};
+
+export type ListLatestAdoptionResponse = ListLatestAdoptionResponses[keyof ListLatestAdoptionResponses];
 
 export type ListArtifactsData = {
     body?: never;

@@ -53,35 +53,77 @@ describe('releaseSeconds', () => {
 });
 
 describe('lastRelease', () => {
-  it('takes the repository’s newest released request', () => {
+  it('takes the repository’s newest released request when none is open', () => {
     const requests = [
       request({ id: 'old', version: '1', createdAt: '2026-12-01T10:00:00Z' }),
       request({ id: 'new', version: '2', state: 'RELEASED', mergedToMainAt: undefined }),
-      request({
-        id: 'open',
-        version: undefined,
-        state: 'READY',
-        createdAt: '2026-12-10T10:00:00Z',
-      }),
-      request({ id: 'other', repoId: 'x', version: '3', createdAt: '2026-12-11T10:00:00Z' }),
+      request({ id: 'gone', state: 'WITHDRAWN', createdAt: '2026-12-10T10:00:00Z' }),
+      request({ id: 'other', repoId: 'x', state: 'READY', createdAt: '2026-12-11T10:00:00Z' }),
     ];
-    expect(lastRelease(requests, 'r')).toEqual({ version: '2', seconds: undefined });
+    expect(lastRelease(requests, 'r')).toEqual({ label: '2', tone: 'ok', seconds: undefined });
   });
 
-  it('is none for a repository with no released request', () => {
+  it('takes an open request over a released one, by its id while it has no version', () => {
+    const requests = [
+      request({ id: 'done', version: '1' }),
+      request({
+        id: 'open',
+        qualifiedId: 'r-rr-2',
+        version: undefined,
+        state: 'PENDING',
+        createdAt: '2026-12-10T10:00:00Z',
+      }),
+    ];
+    expect(lastRelease(requests, 'r')).toEqual({
+      label: 'rr-2',
+      tone: 'waiting',
+      seconds: undefined,
+    });
+  });
+
+  it('shows a rejected request, which a push brings back, in the failed tone', () => {
+    const requests = [
+      request({ id: 'done', version: '1' }),
+      request({
+        id: 'stuck',
+        version: '2',
+        state: 'REJECTED',
+        createdAt: '2026-12-10T10:00:00Z',
+      }),
+    ];
+    expect(lastRelease(requests, 'r')).toEqual({ label: '2', tone: 'failed', seconds: undefined });
+  });
+
+  it('is none for a repository with no open or released request', () => {
     expect(lastRelease([request({ state: 'WITHDRAWN' })], 'r')).toBeUndefined();
     expect(lastRelease([request()], undefined)).toBeUndefined();
   });
 });
 
 describe('lastRelease of the recorded project', () => {
-  it('is the FINALIZED request', () => {
-    const { requests } = releaseGoldenMasters.body(
+  const recorded = () =>
+    releaseGoldenMasters.body(
       'a project with a finalized release request',
       'listProjectReleaseRequests',
     ) as { requests: ProjectRelease[] };
+
+  it('is the open request, by its id: it has no version yet', () => {
+    const shown = lastRelease(recorded().requests, REPO_ID);
+    expect(shown?.tone).toBe('waiting');
+    expect(shown?.seconds).toBeUndefined();
+    const id = recorded().requests.find((request) => request.state === 'PENDING')?.qualifiedId;
+    expect(id?.endsWith(`-${shown?.label}`)).toBe(true);
+    expect(shown?.label).toMatch(/^rr-\d+$/);
+  });
+
+  it('is the FINALIZED request once none is open', () => {
+    const released = recorded().requests.filter((request) => request.state === 'FINALIZED');
     // The recording freezes every instant to one, so its release took no time.
-    expect(lastRelease(requests, REPO_ID)).toEqual({ version: '2026.1209.104500', seconds: 0 });
+    expect(lastRelease(released, REPO_ID)).toEqual({
+      label: '2026.1209.104500',
+      tone: 'ok',
+      seconds: 0,
+    });
   });
 });
 

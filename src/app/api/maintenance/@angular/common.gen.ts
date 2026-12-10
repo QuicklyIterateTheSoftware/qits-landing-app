@@ -4,7 +4,7 @@ import { type HttpRequest, httpResource } from '@angular/common/http';
 
 import { client } from '../client.gen';
 import type { Options } from '../sdk.gen';
-import type { GetAdoptionByReleaseData, GetAdoptionByReleaseResponse, GetBumpData, GetBumpResponse, GetBumpStandingData, GetBumpStandingResponse, GetReleaseRequestMemoryData, GetReleaseRequestMemoryResponse, GetRepositoryData, GetRepositoryDownstreamData, GetRepositoryDownstreamResponse, GetRepositoryResponse, GetSbomCheckReportData, GetSbomCheckReportResponse, GetScanData, GetScanResponse, IngestArtifactSbomData, ListArtifactsData, ListArtifactsResponse, ListArtifactVersionsData, ListArtifactVersionsResponse, ListAutomationKindsData, ListAutomationKindsResponse, ListBumpsData, ListBumpsResponse, ListDependenciesData, ListDependenciesResponse, ListDependencyChangesData, ListDependencyChangesResponse, ListDependencyDependentsData, ListDependencyDependentsResponse, ListDependencyPinsData, ListDependencyPinsResponse, ListDeployedPactInteractionsData, ListDeployedPactInteractionsResponse, ListDeployedPactsData, ListDeployedPactsResponse, ListImagePinsData, ListImagePinsResponse, ListPendingBumpsData, ListPendingBumpsResponse, ListReleaseRequestAutomationsData, ListReleaseRequestAutomationsResponse, ListRepositoriesData, ListRepositoriesResponse, ListRepositoryDependentsData, ListRepositoryDependentsResponse, ListUserflowTracesData, ListUserflowTracesResponse, RequestScanData, RunReleaseRequestAutomationData, RunSbomCheckData, TriggerReleaseRequestAutomationsData, TriggerReleaseRequestAutomationsResponse } from '../types.gen';
+import type { GetAdoptionByReleaseData, GetAdoptionByReleaseResponse, GetBumpData, GetBumpResponse, GetBumpStandingData, GetBumpStandingResponse, GetReleaseRequestMemoryData, GetReleaseRequestMemoryResponse, GetRepositoryData, GetRepositoryDownstreamData, GetRepositoryDownstreamResponse, GetRepositoryResponse, GetSbomCheckReportData, GetSbomCheckReportResponse, GetScanData, GetScanResponse, IngestArtifactSbomData, ListArtifactsData, ListArtifactsResponse, ListArtifactVersionsData, ListArtifactVersionsResponse, ListAutomationKindsData, ListAutomationKindsResponse, ListBumpsData, ListBumpsResponse, ListDependenciesData, ListDependenciesResponse, ListDependencyChangesData, ListDependencyChangesResponse, ListDependencyDependentsData, ListDependencyDependentsResponse, ListDependencyPinsData, ListDependencyPinsResponse, ListDeployedPactInteractionsData, ListDeployedPactInteractionsResponse, ListDeployedPactsData, ListDeployedPactsResponse, ListImagePinsData, ListImagePinsResponse, ListLatestAdoptionData, ListLatestAdoptionResponse, ListPendingBumpsData, ListPendingBumpsResponse, ListReleaseRequestAutomationsData, ListReleaseRequestAutomationsResponse, ListRepositoriesData, ListRepositoriesResponse, ListRepositoryDependentsData, ListRepositoryDependentsResponse, ListUserflowTracesData, ListUserflowTracesResponse, RequestScanData, RunReleaseRequestAutomationData, RunSbomCheckData, TriggerReleaseRequestAutomationsData, TriggerReleaseRequestAutomationsResponse } from '../types.gen';
 
 /**
  * How far one released repository and version got
@@ -13,6 +13,16 @@ export const getAdoptionByReleaseRequest = <ThrowOnError extends boolean = false
     responseStyle: 'data',
     method: 'GET',
     url: '/maintenance/api/adoption/by-release',
+    ...options
+});
+
+/**
+ * How far each repository's newest release got adopted
+ */
+export const listLatestAdoptionRequest = <ThrowOnError extends boolean = false>(options?: Options<ListLatestAdoptionData, ThrowOnError>): HttpRequest<ListLatestAdoptionResponse> => (options?.client ?? client).requestOptions<ListLatestAdoptionResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/maintenance/api/adoption/latest',
     ...options
 });
 
@@ -302,6 +312,14 @@ export const listUserflowTracesRequest = <ThrowOnError extends boolean = false>(
 export const getAdoptionByReleaseResource = <ThrowOnError extends boolean = false>(options?: () => Options<GetAdoptionByReleaseData, ThrowOnError> | undefined) => httpResource<GetAdoptionByReleaseResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? getAdoptionByReleaseRequest(opts) : undefined;
+});
+
+/**
+ * How far each repository's newest release got adopted
+ */
+export const listLatestAdoptionResource = <ThrowOnError extends boolean = false>(options?: () => Options<ListLatestAdoptionData, ThrowOnError> | undefined) => httpResource<ListLatestAdoptionResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? listLatestAdoptionRequest(opts) : undefined;
 });
 
 /**

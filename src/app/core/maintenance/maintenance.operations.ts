@@ -4,6 +4,7 @@ import {
   getBump,
   getRepository,
   getRepositoryDownstream,
+  listLatestAdoption,
   ingestArtifactSbom,
   listArtifacts,
   listArtifactVersions,
@@ -20,6 +21,7 @@ import {
   ARTIFACT_VERSIONS,
   BUMP,
   INGEST_SBOM,
+  LATEST_ADOPTION,
   DEPENDENTS_REFUSAL,
   LIST_ARTIFACTS,
   LIST_DEPENDENCIES,
@@ -85,6 +87,18 @@ export const ARTIFACT_PUBLISHERS = qitsOperation({
   method: 'GET',
   call: listArtifacts,
   consumes: ARTIFACT_REPOSITORIES,
+});
+
+/**
+ * How far each library's newest release got adopted, for the project's repositories
+ * (`listLatestAdoption?project=`, qits-3653): a library's Components tile shows its count.
+ */
+export const LIBRARY_ADOPTION = qitsOperation({
+  provider: 'qits-maintenance-service',
+  operationId: 'listLatestAdoption',
+  method: 'GET',
+  call: listLatestAdoption,
+  consumes: LATEST_ADOPTION,
 });
 
 /**

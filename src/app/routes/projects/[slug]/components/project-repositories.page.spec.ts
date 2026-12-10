@@ -146,6 +146,7 @@ interface Facts {
   readonly deployments: object | number;
   readonly services: object | number;
   readonly releases: object | number;
+  readonly adoption: object | number;
 }
 
 /** Every facts read refused (403): the tiles show their rows alone. */
@@ -157,6 +158,7 @@ const refusedFacts = (): Facts => ({
   deployments: 403,
   services: 403,
   releases: 403,
+  adoption: 403,
 });
 
 /**
@@ -168,7 +170,8 @@ const refusedFacts = (): Facts => ({
  * its deployment ("an application running in an environment", "an application deployed in an
  * environment"), qits-system's first service ("a single-node swarm", `1/1`) renamed to the
  * deployment's `containerName`, and qits-release's FINALIZED request ("a project with a finalized
- * release request", its instants frozen to one, so it took no time).
+ * release request", its instants frozen to one, so it took no time). qits-maintenance's adoption
+ * ("released libraries, some adopted") names other repositories: a test moves one onto a library.
  */
 function answeredFacts(): Facts {
   const loc = githostGoldenMaster('a repository with counted lines', 'listLoc');
@@ -201,7 +204,11 @@ function answeredFacts(): Facts {
     'listProjectReleaseRequests',
   ) as { requests: { repoId: string }[] };
   for (const request of releases.requests) request.repoId = CI_SERVICE;
-  return { loc, ci, artifacts, applications, deployments, services, releases };
+  const adoption = maintenanceGoldenMaster(
+    'released libraries, some adopted',
+    'listLatestAdoption',
+  );
+  return { loc, ci, artifacts, applications, deployments, services, releases, adoption };
 }
 
 describe('ProjectRepositoriesPage', () => {
@@ -271,6 +278,7 @@ describe('ProjectRepositoriesPage', () => {
     reply('/maintenance/api/artifacts', facts.artifacts);
     reply('/system/api/swarm/services', facts.services);
     reply(`/release/api/projects/${ID}/release-requests`, facts.releases);
+    reply('/maintenance/api/adoption/latest', facts.adoption);
     reply('/deployments/api/applications', facts.applications);
     await settle();
     TestBed.tick();
@@ -427,12 +435,12 @@ describe('ProjectRepositoriesPage', () => {
       (card) => card.querySelector('a.name')?.textContent?.trim() === name,
     ) as HTMLElement;
 
-  it('shows a tile’s corner badges, deployment and last release (qits-3653)', async () => {
+  it('shows a tile’s corner badges, release, deployment and artifacts (qits-3653)', async () => {
     const { fixture, element } = await render(recorded(), answeredFacts());
     fixture.detectChanges();
     const ci = tile(element, 'qits-ci-service');
     const artifacts = ci.querySelector<HTMLAnchorElement>('a.artifacts');
-    expect(artifacts?.textContent?.trim()).toBe('Artifacts 2');
+    expect(artifacts?.textContent?.trim()).toBe('Artifacts 2 →');
     expect(artifacts?.getAttribute('href')).toBe(
       '/projects/p/components/qits-ci-service/artifacts',
     );
@@ -447,16 +455,92 @@ describe('ProjectRepositoriesPage', () => {
     expect(deployment?.getAttribute('href')).toBe(
       '/system/swarm/services/contract-00000001-contract-app-00000001',
     );
-    const release = ci.querySelector('.release');
-    expect(release?.textContent?.replace(/\s+/g, ' ').trim()).toBe('Release 2026.1209.104500 · 0s');
-    expect(release?.querySelector('a')?.getAttribute('href')).toBe(
+    // The recording's open request, by its short id (it has no version yet), in the waiting colour.
+    const release = ci.querySelector<HTMLAnchorElement>('.release a');
+    expect(release?.textContent?.trim()).toMatch(/^rr-\d+$/);
+    expect(release?.classList).toContain('text-warning-strong');
+    expect(release?.getAttribute('href')).toBe(
       '/projects/p/components/qits-ci-service/release-requests',
     );
-    // Another tile: no artifacts is a count; no service a dash; no release no line.
+    // Another tile: no artifacts is a count; no service and no release a dash.
     const other = tile(element, 'contract-old-service');
-    expect(other.querySelector('a.artifacts')?.textContent?.trim()).toBe('Artifacts 0');
+    expect(other.querySelector('a.artifacts')?.textContent?.trim()).toBe('Artifacts 0 →');
     expect(other.querySelector('.deployment dd')?.textContent?.trim()).toBe('–');
-    expect(other.querySelector('.release')).toBeNull();
+    expect(other.querySelector('.release dd')?.textContent?.trim()).toBe('–');
+  });
+
+  /** `facts` with `repoId`'s CI pipeline a library's (`maven-library`). */
+  function libraryPipeline(facts: Facts, repoId: string | undefined): Facts {
+    const ci = facts.ci as { repositories: { repositoryId?: string; archetypeName?: string }[] };
+    ci.repositories = [
+      ...ci.repositories.filter((row) => row.repositoryId !== repoId),
+      { ...ci.repositories[0], repositoryId: repoId, archetypeName: 'maven-library' },
+    ];
+    return facts;
+  }
+
+  it('counts a library’s adoption where another tile shows its deployment (qits-3653)', async () => {
+    const OLD = 'contract-old-service';
+    const answer = recorded();
+    const old = answer.entries.find((entry) => entry.repository?.name === OLD)!;
+    old.repository = { ...old.repository, archetype: 'LIBRARY' };
+    const facts = libraryPipeline(answeredFacts(), old.repository.id);
+    const adoption = facts.adoption as { repositories: { catalogId?: string; version?: string }[] };
+    // contract-ui-jslib's entry (1 of 2 adopted), moved onto the library's id.
+    const entry = adoption.repositories.find((row) => row.catalogId?.endsWith('3'))!;
+    entry.catalogId = old.repository.id;
+    const { fixture, element } = await render(answer, facts);
+    fixture.detectChanges();
+    const library = tile(element, OLD);
+    expect(library.querySelector('.deployment')).toBeNull();
+    const adopted = library.querySelector<HTMLAnchorElement>('.adoption a');
+    expect(adopted?.textContent?.trim()).toBe('1/2');
+    expect(adopted?.getAttribute('href')).toBe(
+      `/projects/p/components/${OLD}/adoption/${entry.version}`,
+    );
+    // A service still shows its deployment, and no adoption.
+    expect(tile(element, 'qits-ci-service').querySelector('.adoption')).toBeNull();
+  });
+
+  it('says a library nobody consumes has no adoption count', async () => {
+    const answer = recorded();
+    const old = answer.entries.find((entry) => entry.repository?.name === 'contract-old-service')!;
+    old.repository = { ...old.repository, archetype: 'LIBRARY' };
+    const facts = libraryPipeline(answeredFacts(), old.repository.id);
+    const { fixture, element } = await render(answer, facts);
+    fixture.detectChanges();
+    const library = tile(element, 'contract-old-service');
+    expect(library.querySelector('.adoption dd')?.textContent?.trim()).toBe('–');
+  });
+
+  it('says when a backup last succeeded, and how many commits a failed one left behind', async () => {
+    const answer = githostGoldenMaster<Answer>(
+      'a project whose components back up to twins',
+      'listProjectRepositoryRecords',
+    );
+    const { fixture, element } = await render(answer);
+    fixture.detectChanges();
+    const backup = (name: string) => tile(element, name).querySelector<HTMLElement>('.backup');
+    // The recording freezes every instant to 2026-01-01: more than 30 days ago, so a date.
+    expect(backup('qits-ci-service')?.textContent?.trim()).toBe('Backup 1 Jan 2026');
+    expect(backup('qits-ci-service')?.classList).toContain('text-success');
+    expect(backup('qits-release-service')?.textContent?.trim()).toBe('Backup 3 unsynced');
+    expect(backup('qits-release-service')?.classList).toContain('text-danger');
+    expect(backup('qits-release-service')?.title).toContain('unreachable');
+    expect(backup('contract-qits')?.textContent?.trim()).toBe('No twin');
+  });
+
+  it('names a failed backup nothing counted, and one that never ran', async () => {
+    const { fixture, element } = await render(recorded());
+    fixture.detectChanges();
+    // contract-old-service: AUTH_REQUIRED with no count; the wrapper has no twin.
+    const backup = (name: string) => tile(element, name).querySelector('.backup')?.textContent;
+    expect(backup('contract-old-service')?.trim()).toBe('Backup needs auth');
+    const { fixture: never, element: neverElement } = await render(withoutAuthRequired(recorded()));
+    never.detectChanges();
+    expect(
+      tile(neverElement, 'contract-old-service').querySelector('.backup')?.textContent?.trim(),
+    ).toBe('Backup never');
   });
 
   it('lists a tile’s lines of code per language in its expandable section', async () => {
@@ -480,6 +564,6 @@ describe('ProjectRepositoriesPage', () => {
     expect(ci.querySelector('a.pipeline')).toBeNull();
     expect(ci.querySelector('.deployment dd')?.textContent?.trim()).toBe('–');
     expect(ci.querySelector('.loc')?.textContent?.trim()).toBe('loc 0k');
-    expect(ci.querySelector('.release')).not.toBeNull();
+    expect(ci.querySelector('.release a')).not.toBeNull();
   });
 });

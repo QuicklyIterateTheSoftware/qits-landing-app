@@ -64,6 +64,8 @@ const OPERATION = 'listProjectRepositoryRecords';
 
 const WRAPPER = 'a project with a wrapper repository';
 const ROWS = 'a project with repository rows';
+/** Two components with backup twins: one backed up, one 3 commits behind (qits-3653). */
+const TWINS = 'a project whose components back up to twins';
 
 const dir = mkdtempSync(join(tmpdir(), 'qits-landing-repository-records-pact-'));
 const pact = new PactV4({ consumer: CONSUMER, provider: PROVIDER, dir, logLevel: 'warn' });
@@ -176,6 +178,19 @@ describe('qits-landing-app → qits-githost-goservice pact: the repository rows'
         );
         expect(data?.wrapper ?? null).toBeNull();
         expect(data?.entries?.[0]?.repository?.lastBackup?.outcome).toBe('SUCCEEDED');
+      },
+    ));
+
+  it('show-project-repositories-tree: components backed up to twins, one behind', () =>
+    given(PROJECT_REPOSITORIES, TWINS, 'show-project-repositories-tree').executeTest(
+      async (server) => {
+        const { data } = await at(server.url, () =>
+          PROJECT_REPOSITORIES.fetch({ path: { project: projectOf(TWINS) } }),
+        );
+        // The mock answers each row with the recorded first one's types: the wrapper, which has
+        // no twin. The page spec reads the backed-up rows from the recording itself.
+        expect(data?.entries?.length).toBeGreaterThan(0);
+        expect(data?.wrapper?.entries?.length).toBeGreaterThan(0);
       },
     ));
 

@@ -67,6 +67,7 @@
                 "createdAt": "2026-01-01T00:00:00Z",
                 "id": "00000000-0000-4000-8000-000000000012",
                 "mergedToMainAt": null,
+                "qualifiedId": "csa-rr-2",
                 "repoId": "00000000-0000-4000-8000-000000000002",
                 "state": "PENDING",
                 "version": null
@@ -80,6 +81,7 @@
                 "createdAt": "2026-01-01T00:00:00Z",
                 "id": "00000000-0000-4000-8000-000000000011",
                 "mergedToMainAt": "2026-01-01T00:00:00Z",
+                "qualifiedId": "csa-rr-1",
                 "repoId": "00000000-0000-4000-8000-000000000002",
                 "state": "FINALIZED",
                 "version": "2026.1209.104500"
@@ -128,6 +130,14 @@
                             {
                               "match": "regex",
                               "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                            }
+                          ]
+                        },
+                        "$.qualifiedId": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
                             }
                           ]
                         },
@@ -203,6 +213,14 @@
                             {
                               "match": "regex",
                               "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                            }
+                          ]
+                        },
+                        "$.qualifiedId": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
                             }
                           ]
                         },

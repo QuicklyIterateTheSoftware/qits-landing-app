@@ -371,3 +371,17 @@ export type UserflowTraces = Consumed<ListUserflowTracesResponses[200], typeof U
 
 /** One UI interaction's trace, as the Traces page lists it. */
 export type UserflowTrace = NonNullable<UserflowTraces['traces']>[number];
+
+/**
+ * `LIBRARY_ADOPTION` (`listLatestAdoption?project=`, qits-3653): per repository whose newest
+ * release somebody consumes, that version and how many of its downstream repositories adopted it
+ * of all of them, so a library's Components tile reads `Adopted <adopted>/<adopters>`. Joined to
+ * a tile by the repository's id (`catalogId`), else its name.
+ */
+export const LATEST_ADOPTION = [
+  'repositories[].repository',
+  'repositories[].catalogId',
+  'repositories[].version',
+  'repositories[].adopted',
+  'repositories[].adopters',
+] as const;

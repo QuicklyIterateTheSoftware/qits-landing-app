@@ -19,6 +19,7 @@ import {
 import { PENDING_BUMPS, REPOSITORY_BUMPS_LIMIT } from './maintenance.consumes';
 import {
   ARTIFACT_PUBLISHERS,
+  LIBRARY_ADOPTION,
   MAINTENANCE_ADOPTION,
   MAINTENANCE_ARTIFACT_VERSIONS,
   MAINTENANCE_ARTIFACTS,
@@ -295,6 +296,27 @@ describe('qits-landing-app → qits-maintenance-service pact: the bumps menu’s
       expect(artifacts[0]?.ecosystem).toBeTruthy();
       expect(artifacts[0]?.name).toBeTruthy();
     }));
+
+  it('show-component-facts: how far each library’s newest release got adopted', () =>
+    given(LIBRARY_ADOPTION, 'released libraries, some adopted', 'show-component-facts').executeTest(
+      async (server) => {
+        const { params } = masters.operation(
+          'released libraries, some adopted',
+          LIBRARY_ADOPTION.operationId,
+        );
+        const { data, error } = await at(server.url, () =>
+          LIBRARY_ADOPTION.fetch({ query: { project: params['projectId'] } }),
+        );
+        expect(error).toBeUndefined();
+        // The mock answers each entry with the recorded first one's types.
+        const entry = data?.repositories?.[0];
+        expect(entry?.repository).toBeTruthy();
+        expect(entry?.catalogId).toBeTruthy();
+        expect(entry?.version).toBeTruthy();
+        expect(typeof entry?.adopted).toBe('number');
+        expect(typeof entry?.adopters).toBe('number');
+      },
+    ));
 
   it('show-bump: a bump that sent a change and was released', () =>
     given(MAINTENANCE_BUMP, 'pending bumps', 'show-bump').executeTest(async (server) => {

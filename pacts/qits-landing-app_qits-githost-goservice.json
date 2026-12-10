@@ -2170,6 +2170,318 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-project-repositories-tree",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "show-project-repositories-tree: listProjectRepositoryRecords",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a project whose components back up to twins",
+          "params": {
+            "failedRepositoryId": "00000000-0000-4000-8000-000000000001",
+            "projectId": "00000000-0000-4000-8000-000000000002",
+            "projectSlug": "contract",
+            "repositoryId": "00000000-0000-4000-8000-000000000003",
+            "wrapperRepositoryId": "00000000-0000-4000-8000-000000000004"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "path": {
+            "expression": "/githost/api/projects/${projectId}/repositories",
+            "type": "ProviderState"
+          }
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/githost/api/projects/00000000-0000-4000-8000-000000000002/repositories$"
+              }
+            ]
+          }
+        },
+        "method": "GET",
+        "path": "/githost/api/projects/00000000-0000-4000-8000-000000000002/repositories"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "entries": [
+              {
+                "repository": {
+                  "archetype": "PROJECT",
+                  "backupUrl": null,
+                  "cloneUrl": "https://githost.example.test/git/contract/contract-qits",
+                  "component": null,
+                  "id": "00000000-0000-4000-8000-000000000004",
+                  "lastBackup": null,
+                  "mainBranch": "main",
+                  "name": "contract-qits"
+                }
+              },
+              {
+                "repository": {
+                  "archetype": "SERVICE",
+                  "backupUrl": "https://forge.example.test/contract/qits-ci-service.git",
+                  "cloneUrl": "https://githost.example.test/git/contract/qits-ci-service",
+                  "component": "qits-ci",
+                  "id": "00000000-0000-4000-8000-000000000003",
+                  "lastBackup": {
+                    "at": "2026-01-01T00:00:00Z",
+                    "outcome": "SUCCEEDED",
+                    "succeededAt": "2026-01-01T00:00:00Z",
+                    "unsyncedCommits": 0
+                  },
+                  "mainBranch": "main",
+                  "name": "qits-ci-service"
+                }
+              }
+            ],
+            "wrapper": {
+              "entries": [
+                {
+                  "path": "components/qits-ci/qits-ci-service",
+                  "repositoryId": "00000000-0000-4000-8000-000000000003"
+                },
+                {
+                  "path": "components/qits-ci/qits-ci-service",
+                  "repositoryId": "00000000-0000-4000-8000-000000000003"
+                }
+              ],
+              "repositoryId": "00000000-0000-4000-8000-000000000004"
+            }
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.entries": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "arrayContains",
+                  "variants": [
+                    {
+                      "index": 0,
+                      "rules": {
+                        "$.repository.archetype": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.repository.cloneUrl": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.repository.id": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.repository.mainBranch": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.repository.name": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "index": 1,
+                      "rules": {
+                        "$.repository.archetype": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.repository.backupUrl": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.repository.cloneUrl": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.repository.component": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.repository.id": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.repository.lastBackup.at": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.repository.lastBackup.outcome": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.repository.lastBackup.succeededAt": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.repository.lastBackup.unsyncedCommits": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.repository.mainBranch": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.repository.name": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            "$.wrapper.entries": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 2,
+                  "min": 2
+                }
+              ]
+            },
+            "$.wrapper.entries[*].path": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.wrapper.entries[*].repositoryId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.wrapper.repositoryId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-githost-goservice",
+            "operationId": "listProjectRepositoryRecords"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-project-repositories-tree",
             "kind": "ui",
             "route": "projects, projects/:slug/components, projects/:slug/components/:repo/docs, projects/:slug/components/:repo/ui-builder, projects/:slug/releases/agents, projects/:slug/releases/ci, projects/:slug/releases/ci/runs/:runId, projects/:slug/setup"
           }
@@ -2479,7 +2791,10 @@
                   "component": "contract",
                   "id": "00000000-0000-4000-8000-000000000002",
                   "lastBackup": {
-                    "outcome": "SUCCEEDED"
+                    "at": "2026-01-01T00:00:00Z",
+                    "outcome": "SUCCEEDED",
+                    "succeededAt": "2026-01-01T00:00:00Z",
+                    "unsyncedCommits": null
                   },
                   "mainBranch": "main",
                   "name": "contract-service"
@@ -2550,7 +2865,23 @@
                             }
                           ]
                         },
+                        "$.repository.lastBackup.at": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
                         "$.repository.lastBackup.outcome": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.repository.lastBackup.succeededAt": {
                           "combine": "AND",
                           "matchers": [
                             {

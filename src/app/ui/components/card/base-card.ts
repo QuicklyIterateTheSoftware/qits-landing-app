@@ -39,6 +39,18 @@ export class CardBody {
 let nextExpandableId = 0;
 
 /**
+ * The card's last row, below its expandable content: it stays at the card's bottom edge whether
+ * the content is open or closed. Optional: a card without one ends with its body or expandable.
+ */
+@Component({
+  selector: 'card-footer',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'block' },
+  template: `<ng-content />`,
+})
+export class CardFooter {}
+
+/**
  * More content, hidden until asked for. Collapsed, the card ends right below its body; a round
  * button with a caret straddles the card's bottom edge, centred and half outside. The button opens
  * the content downwards with a short animation, and closes it again.
@@ -94,8 +106,8 @@ export class CardExpandable {
 }
 
 /**
- * A bordered, rounded box with three slots: `<card-header>`, `<card-body>` and, optionally,
- * `<card-expandable>`.
+ * A bordered, rounded box with four slots: `<card-header>`, `<card-body>` and, optionally,
+ * `<card-expandable>` and `<card-footer>` (the last row, below the expandable content).
  *
  * ```html
  * <ui-base-card>
@@ -121,10 +133,11 @@ export class CardExpandable {
       <ng-content select="card-header" />
       <ng-content select="card-body" />
       <ng-content select="card-expandable" />
+      <ng-content select="card-footer" />
     </div>
   `,
 })
 export class BaseCard {}
 
 /** Everything a template needs to use a card. */
-export const CARD = [BaseCard, CardHeader, CardBody, CardExpandable] as const;
+export const CARD = [BaseCard, CardHeader, CardBody, CardExpandable, CardFooter] as const;

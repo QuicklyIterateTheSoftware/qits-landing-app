@@ -122,12 +122,13 @@ export type MirrorStepLog = Consumed<
 
 /**
  * `PROJECT_RELEASES` (`listProjectReleaseRequests?state=all`, qits-3653): every request of the
- * project, from which a Components tile shows its repository's last release (`last-release.ts`):
- * its repository, state and version, and the times its working time is made of: opened, build
- * verdict set, approved, and merged to main.
+ * project, from which a Components tile shows its repository's open or last released request
+ * (`last-release.ts`): its repository, state, version and id (shown while it has no version), and
+ * the times its working time is made of: opened, build verdict set, approved, and merged to main.
  */
 export const LIST_PROJECT_RELEASES = [
   'requests[].id',
+  'requests[].qualifiedId',
   'requests[].repoId',
   'requests[].state',
   'requests[].version',
