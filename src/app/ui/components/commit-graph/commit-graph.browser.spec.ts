@@ -7,6 +7,7 @@ import { goldenMaster } from '../../../../testing/browser/golden-master';
 import { branchGraph, type BranchCommit } from '$core/release-requests/branch-graph';
 import { layoutGraph } from '$core/release-requests/commit-graph';
 import { CommitGraphView, type GraphEntry } from './commit-graph';
+import { testWorkLink } from '../../../../testing/work-link';
 
 /**
  * Screenshots of the commit graph, on synthetic commits: an octopus fold of main and two branches,
@@ -254,6 +255,7 @@ describe('CommitGraphView with work references (browser)', () => {
       providers: [
         provideRouter([]),
         // The briefs as qits-projects recorded them, without the HTTP read `workBriefSource` makes.
+        testWorkLink,
         provideQitsWorkBriefs(async (_project, ids) =>
           briefs.filter((brief) => ids.includes(brief.qualifiedId)),
         ),

@@ -19,8 +19,7 @@ import { WORK_BRIEFS } from './work-briefs.operations';
  * `<qits-commit-message>`: qits-projects' `listProjectWorkBriefs` (`WORK_BRIEFS`, qits-2146: the
  * library calls this function, not a resource, so it runs the operation's `fetch`), through this
  * app's generated client (so on qits-projects' origin from `PlatformOrigins`, with the bearer), instead of the
- * library's default read, which looks qits-projects up in a `/main-navigation` this app does not
- * read.
+ * library's default read.
  *
  * `QitsWorkBriefs` (the library's, root) batches every id one view renders into one call per
  * project and keeps every answer, so this is called once per project and batch; it asks nothing

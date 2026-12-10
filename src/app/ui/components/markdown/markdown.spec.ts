@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { QITS_SIGN_IN, QitsBearerFetch } from '@qits/angular';
 import { provideQitsWorkBriefs, type QitsWorkBrief } from '@qits/ui-components';
 import { Markdown } from './markdown';
+import { testWorkLink } from '../../../../testing/work-link';
 
 @Component({
   imports: [Markdown],
@@ -82,7 +83,7 @@ describe('Markdown', () => {
 
     beforeEach(() => {
       source.mockClear();
-      TestBed.configureTestingModule({ providers: [provideQitsWorkBriefs(source)] });
+      TestBed.configureTestingModule({ providers: [testWorkLink, provideQitsWorkBriefs(source)] });
     });
 
     const container = (element: HTMLElement) => element.querySelectorAll('div')[0];

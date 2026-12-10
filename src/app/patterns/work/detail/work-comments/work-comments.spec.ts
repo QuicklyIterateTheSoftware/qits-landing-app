@@ -11,6 +11,7 @@ import { resourceStub } from '../../../../../testing/resource-stub';
 import { goldenMaster, projectsGoldenMasters } from '../../../../../testing/golden-masters';
 import { provideTestPlatformOrigins } from '../../../../../testing/platform-origins';
 import { WorkComments } from './work-comments';
+import { testWorkLink } from '../../../../../testing/work-link';
 
 /** The generated client builds its request after a few awaits; let them run. */
 const settle = () => new Promise((resolve) => setTimeout(resolve));
@@ -42,6 +43,7 @@ describe('WorkComments', () => {
         provideHttpClientTesting(),
         provideHeyApiClient(projectsClient),
         provideTestPlatformOrigins(),
+        testWorkLink,
         provideQitsWorkBriefs(async (project, ids) => {
           asked.push([project, ids]);
           return [];
