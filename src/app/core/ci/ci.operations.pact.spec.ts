@@ -167,6 +167,24 @@ describe('qits-landing-app → qits-ci-service pact', () => {
       }
     }));
 
+  it('show-component-facts: the Components tiles read each repository’s pipeline', () =>
+    given(PROJECT_STATE, REPOSITORY_SUMMARIES, 'show-component-facts').executeTest(
+      async (server) => {
+        const { data, error } = await at(server.url, () => REPOSITORY_SUMMARIES.fetch({}));
+        expect(error).toBeUndefined();
+        const recorded = masters.body<{
+          repositories: { repositoryId: string; archetypeName: string | null }[];
+        }>(PROJECT_STATE, 'listRepositorySummaries');
+        const pipelines = recorded.repositories.map((row) => [row.repositoryId, row.archetypeName]);
+        expect(data?.repositories?.some((row) => row.archetypeName)).toBe(true);
+        for (const row of data?.repositories ?? []) {
+          if (row.archetypeName) {
+            expect(pipelines).toContainEqual([row.repositoryId, row.archetypeName]);
+          }
+        }
+      },
+    ));
+
   it('show-project-ci: the CI page reads the runs in flight, with their repositories', () =>
     given(PROJECT_STATE, ACTIVE_RUNS, 'show-project-ci').executeTest(async (server) => {
       const { data } = await at(server.url, () => ACTIVE_RUNS.fetch({}));

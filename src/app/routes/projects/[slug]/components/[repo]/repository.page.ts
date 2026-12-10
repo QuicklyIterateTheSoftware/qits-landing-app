@@ -26,6 +26,7 @@ import type { RepositoryEntry } from '$core/repositories/repository-records.cons
 import { PROJECT_REPOSITORY_PAGE } from '$core/repositories/repository-records.operations';
 import { movesWrapper } from '$core/repositories/wrapper-commits';
 import { loadState } from '$core/resources/load-state';
+import { RepositoryPages } from '$patterns/repositories/repository-pages/repository-pages';
 import { RepositoryPublished } from '$patterns/repositories/repository-published/repository-published';
 import { PageLayoutComponent } from '$layout/page-layout/page-layout';
 import type { Action } from '$ui/components/action-button/action';
@@ -61,6 +62,7 @@ const NO_REPOSITORY: NonNullable<RepositoryEntry['repository']> = {};
   imports: [
     LoadFailure,
     PageLayoutComponent,
+    RepositoryPages,
     RepositoryPublished,
     QitsEntity,
     QitsEntityList,
@@ -134,34 +136,11 @@ const NO_REPOSITORY: NonNullable<RepositoryEntry['repository']> = {};
               [qitsEntity]="shown()"
               entityKey="id"
             >
-              @if (service()) {
-                <a
-                  class="rounded-md border border-line bg-surface px-3 py-1.5 text-sm font-semibold text-fg no-underline hover:bg-surface-muted"
-                  [qitsExit]="pages.contracts"
-                  [exitParams]="params()"
-                  >Contracts →</a
-                >
-                <a
-                  class="rounded-md border border-line bg-surface px-3 py-1.5 text-sm font-semibold text-fg no-underline hover:bg-surface-muted"
-                  [qitsExit]="pages.entities"
-                  [exitParams]="params()"
-                  >Entities →</a
-                >
-              }
-              @if (frontend()) {
-                <a
-                  class="rounded-md border border-line bg-surface px-3 py-1.5 text-sm font-semibold text-fg no-underline hover:bg-surface-muted"
-                  [qitsExit]="pages.uiBuilder"
-                  [exitParams]="params()"
-                  >UI builder →</a
-                >
-              }
-              <a
-                class="rounded-md border border-line bg-surface px-3 py-1.5 text-sm font-semibold text-fg no-underline hover:bg-surface-muted"
-                [qitsExit]="docs.repository"
-                [exitParams]="params()"
-                >Docs →</a
-              >
+              <app-repository-pages
+                [slug]="slug()"
+                [repo]="repo()"
+                [archetype]="shown()?.archetype"
+              />
             </nav>
 
             <app-repository-published [repo]="repo()" [slug]="slug()" />
@@ -206,18 +185,6 @@ export class RepositoryPage {
     if (this.browser) this.loc.load();
   }
 
-  /** The repository's own pages, as its card links them (epic qits-2000). */
-  protected readonly pages = outcomes('open-repository-pages', {
-    uiBuilder: exit('projects/:slug/components/:repo/ui-builder'),
-    contracts: exit('projects/:slug/components/:repo/contracts'),
-    entities: exit('projects/:slug/components/:repo/entities'),
-  });
-
-  /** The repository's Docs page (qits-2336). */
-  protected readonly docs = outcomes('open-repository-docs', {
-    repository: exit('projects/:slug/components/:repo/docs'),
-  });
-
   /** Back to the project's Components page. */
   protected readonly leaving = outcomes('leave-repository', {
     repositories: exit('projects/:slug/components'),
@@ -225,9 +192,6 @@ export class RepositoryPage {
 
   /** What the repository publishes, for Refresh. */
   private readonly published = viewChild(RepositoryPublished);
-
-  /** The repository's pages' exit params. */
-  protected readonly params = computed(() => ({ slug: this.slug(), repo: this.repo() }));
 
   /** The open project's repositories, read again after a commit to its wrapper's main branch. */
   protected readonly repositories = qitsResource(
@@ -271,15 +235,6 @@ export class RepositoryPage {
     const archetype = this.shown()?.archetype;
     return archetype ? archetype.charAt(0) + archetype.slice(1).toLowerCase() : '';
   });
-
-  /** A frontend or an app, whose routes the UI builder shows (never judged by its name). */
-  protected readonly frontend = computed(() => {
-    const archetype = this.shown()?.archetype;
-    return archetype === 'FRONTEND' || archetype === 'APP';
-  });
-
-  /** A service, whose contracts and entities have pages. */
-  protected readonly service = computed(() => this.shown()?.archetype === 'SERVICE');
 
   protected readonly repositoriesState = computed((): LoadState => loadState(this.repositories));
 

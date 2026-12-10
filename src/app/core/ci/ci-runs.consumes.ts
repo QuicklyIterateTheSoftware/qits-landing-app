@@ -82,6 +82,8 @@ export const LIST_REPOSITORY_SUMMARIES = [
   'repositories[].lastMainRun.commitSha',
   'repositories[].lastMainRun.createdAt',
   'repositories[].lastMainRun.finishedAt',
+  // The Components tiles' pipeline (qits-3653).
+  'repositories[].archetypeName',
 ] as const;
 
 /** One repository's summary, cut to what the CI page reads. */

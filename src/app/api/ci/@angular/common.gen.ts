@@ -4,7 +4,7 @@ import { type HttpRequest, httpResource } from '@angular/common/http';
 
 import { client } from '../client.gen';
 import type { Options } from '../sdk.gen';
-import type { CancelReleaseRequestRunsData, CancelReleaseRequestRunsResponse2, CancelRunData, GetCiApiRepositoriesData, GetCiApiRepositoriesResponse, GetCiApiRunsFinishedData, GetCiApiRunsFinishedResponse, GetDaemonPinData, GetDaemonPinResponse, GetReleasePhaseData, GetReleasePhaseResponse, GetRunBaselineData, GetRunBaselineResponse, GetRunData, GetRunQueueData, GetRunQueueResponse, GetRunReportData, GetRunReportResponse, GetRunResponse, ListActiveRunsData, ListActiveRunsResponse, ListReleaseArtifactsData, ListReleaseArtifactsResponse, ListRepositorySummariesData, ListRepositorySummariesResponse2, ListRunBaselineReportsData, ListRunBaselineReportsResponse, ListRunGateReportsData, ListRunGateReportsResponse, ListRunReportsData, ListRunReportsResponse, ListRunsData, ListRunsResponse2, PutRunStepReportData, PutRunStepReportResponse, RerunReleaseRequestPhaseData, RerunReleaseRequestPhaseResponse, RetryRunData, RetryRunResponse2, TriggerEventData, TriggerEventResponse } from '../types.gen';
+import type { CancelReleaseRequestRunsData, CancelReleaseRequestRunsResponse2, CancelRunData, GetCiApiRepositoriesData, GetCiApiRepositoriesResponse, GetCiApiRunsFinishedData, GetCiApiRunsFinishedResponse, GetDaemonPinData, GetDaemonPinResponse, GetReleasePhaseData, GetReleasePhaseResponse, GetRunBaselineData, GetRunBaselineResponse, GetRunData, GetRunQueueData, GetRunQueueResponse, GetRunReportData, GetRunReportResponse, GetRunResponse, GetRunScreenshotRecordData, GetRunScreenshotRecordResponse, ListActiveRunsData, ListActiveRunsResponse, ListReleaseArtifactsData, ListReleaseArtifactsResponse, ListRepositorySummariesData, ListRepositorySummariesResponse2, ListRunBaselineReportsData, ListRunBaselineReportsResponse, ListRunGateReportsData, ListRunGateReportsResponse, ListRunReportsData, ListRunReportsResponse, ListRunsData, ListRunsResponse2, PutRunScreenshotRecordData, PutRunScreenshotRecordResponse, PutRunStepReportData, PutRunStepReportResponse, RerunReleaseRequestPhaseData, RerunReleaseRequestPhaseResponse, RetryRunData, RetryRunResponse2, TriggerEventData, TriggerEventResponse } from '../types.gen';
 
 /**
  * The daemon binary this instance is configured to launch
@@ -209,6 +209,26 @@ export const retryRunRequest = <ThrowOnError extends boolean = false>(options: O
 });
 
 /**
+ * The recorded outputs of a screenshot render for the run's repository and release request, a sources key and the run's renderer image (a run's own ci-run token only)
+ */
+export const getRunScreenshotRecordRequest = <ThrowOnError extends boolean = false>(options: Options<GetRunScreenshotRecordData, ThrowOnError>): HttpRequest<GetRunScreenshotRecordResponse> => (options?.client ?? client).requestOptions<GetRunScreenshotRecordResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/ci/api/runs/{runId}/screenshot-records/{key}',
+    ...options
+});
+
+/**
+ * Record the outputs of a complete screenshot render for a sources key (a run's own ci-run token only)
+ */
+export const putRunScreenshotRecordRequest = <ThrowOnError extends boolean = false>(options: Options<PutRunScreenshotRecordData, ThrowOnError>): HttpRequest<PutRunScreenshotRecordResponse> => (options?.client ?? client).requestOptions<PutRunScreenshotRecordResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'PUT',
+    url: '/ci/api/runs/{runId}/screenshot-records/{key}',
+    ...options
+});
+
+/**
  * Submit a step's release report of one kind (a run's own ci-run token only)
  */
 export const putRunStepReportRequest = <ThrowOnError extends boolean = false>(options: Options<PutRunStepReportData, ThrowOnError>): HttpRequest<PutRunStepReportResponse> => (options?.client ?? client).requestOptions<PutRunStepReportResponse, ThrowOnError>({
@@ -378,6 +398,22 @@ export const getRunReportResource = <ThrowOnError extends boolean = false>(optio
 export const retryRunResource = <ThrowOnError extends boolean = false>(options: () => Options<RetryRunData, ThrowOnError> | undefined) => httpResource<RetryRunResponse2>(() => {
     const opts = options ? options() : undefined;
     return opts ? retryRunRequest(opts) : undefined;
+});
+
+/**
+ * The recorded outputs of a screenshot render for the run's repository and release request, a sources key and the run's renderer image (a run's own ci-run token only)
+ */
+export const getRunScreenshotRecordResource = <ThrowOnError extends boolean = false>(options: () => Options<GetRunScreenshotRecordData, ThrowOnError> | undefined) => httpResource<GetRunScreenshotRecordResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? getRunScreenshotRecordRequest(opts) : undefined;
+});
+
+/**
+ * Record the outputs of a complete screenshot render for a sources key (a run's own ci-run token only)
+ */
+export const putRunScreenshotRecordResource = <ThrowOnError extends boolean = false>(options: () => Options<PutRunScreenshotRecordData, ThrowOnError> | undefined) => httpResource<PutRunScreenshotRecordResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? putRunScreenshotRecordRequest(opts) : undefined;
 });
 
 /**

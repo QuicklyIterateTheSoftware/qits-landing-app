@@ -10,12 +10,13 @@ import {
   type Signal,
 } from '@angular/core';
 import { qitsResource } from '@qits/angular';
+import { REPOSITORY_SUMMARIES } from '$core/ci/ci.operations';
 import { repositoryServices, type RepositoryService } from '$core/deployments/repository-services';
 import {
   APPLICATION_CONTAINERS,
   DEPLOYED_APPLICATIONS,
 } from '$core/deployments/deployments.operations';
-import { LinesOfCode, techStack, type LineTotals } from '$core/loc/lines-of-code';
+import { LinesOfCode, type LineTotals } from '$core/loc/lines-of-code';
 import { ARTIFACT_PUBLISHERS } from '$core/maintenance/maintenance.operations';
 import { SelectedProject } from '$core/projects/selected-project';
 import {
@@ -34,8 +35,11 @@ import { artifactCounts, imagePublishers } from './repository-artifacts';
 export interface RepositoryFacts {
   /** Its lines of code; `error` when qits-githost failed, undefined until read. */
   readonly lines: LineTotals | 'error' | undefined;
-  /** Its largest code languages (`techStack`); none until the lines are read. */
-  readonly stack: readonly string[];
+  /**
+   * The CI pipeline it is built with: the release archetype its `release.yml` names (`app`,
+   * `java-service`, …), as qits-ci last composed one; undefined while unknown, or when it names none.
+   */
+  readonly pipeline: string | undefined;
   /** How many artifacts it publishes; undefined while unknown (unread, refused or failed). */
   readonly artifacts: number | undefined;
   /** The swarm services it runs as; none while unknown. */
@@ -58,8 +62,9 @@ const DEPLOYMENT_DEBOUNCE_MS = 1_000;
  * ONCE for the page and joined per tile (`of`), in the browser only (the server render has no
  * session). Provided by the page, so it lives as long as the page.
  *
- * - Lines of code and the tech stack: `LinesOfCode` (root, one read for the whole app), loaded
- *   when the page opens.
+ * - Lines of code: `LinesOfCode` (root, one read for the whole app), loaded when the page opens.
+ * - Pipeline: qits-ci's repository summaries (`REPOSITORY_SUMMARIES`), each repository's newest
+ *   release archetype (`archetypeName`).
  * - Artifacts: qits-maintenance's released artifacts (`ARTIFACT_PUBLISHERS`), counted by the
  *   repository publishing them (`artifactCounts`).
  * - Deployment: qits-deployments' applications (`DEPLOYED_APPLICATIONS`, which repository builds
@@ -77,7 +82,8 @@ const DEPLOYMENT_DEBOUNCE_MS = 1_000;
  * applications, each tier's deployments and the swarm's services, debounced 1 s; a service changed
  * outside a deployment is not followed. `shadow.ReleaseRequestStateChanged` of one of the page's
  * repositories (`movesLastRelease`) → the project's requests. No event says a release published an
- * artifact, nor that qits-githost counted a commit, so the artifacts and the lines are read once.
+ * artifact, nor that qits-githost counted a commit, so the artifacts and the lines are read once. A
+ * pipeline changes only with a repository's `release.yml`, so the summaries are read once too.
  */
 @Injectable()
 export class ComponentFacts {
@@ -98,6 +104,9 @@ export class ComponentFacts {
 
   /** Every released artifact's repository. */
   readonly artifacts = qitsResource(ARTIFACT_PUBLISHERS, () => (this.browser ? {} : undefined));
+
+  /** Each repository qits-ci ran, with its newest release archetype. */
+  readonly ci = qitsResource(REPOSITORY_SUMMARIES, () => (this.browser ? {} : undefined));
 
   /** Every application and the repository it is built from. */
   readonly applications = qitsResource(
@@ -169,6 +178,18 @@ export class ComponentFacts {
     this.artifacts.hasValue() ? artifactCounts(this.artifacts.value() ?? []) : undefined,
   );
 
+  /** The release archetype by repository id, once qits-ci answered. */
+  private readonly pipelines = computed(() => {
+    const summaries = this.ci.hasValue() ? (this.ci.value()?.repositories ?? []) : [];
+    return new Map(
+      summaries.flatMap((summary) =>
+        summary.repositoryId && summary.archetypeName
+          ? [[summary.repositoryId, summary.archetypeName] as const]
+          : [],
+      ),
+    );
+  });
+
   /** The repositories publishing each image, once the artifacts are read. */
   private readonly images = computed(() =>
     this.artifacts.hasValue() ? imagePublishers(this.artifacts.value() ?? []) : undefined,
@@ -197,7 +218,7 @@ export class ComponentFacts {
     const requests = this.releases.hasValue() ? (this.releases.value()?.requests ?? []) : [];
     return {
       lines,
-      stack: lines && lines !== 'error' ? techStack(lines) : [],
+      pipeline: repository.id ? this.pipelines().get(repository.id) : undefined,
       artifacts: this.counts()?.get(repository.name ?? '') ?? (this.counts() ? 0 : undefined),
       services: deployed
         ? repositoryServices(

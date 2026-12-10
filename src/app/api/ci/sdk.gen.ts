@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { CancelReleaseRequestRunsData, CancelReleaseRequestRunsErrors, CancelReleaseRequestRunsResponses, CancelRunData, CancelRunErrors, CancelRunResponses, GetCiApiRepositoriesData, GetCiApiRepositoriesErrors, GetCiApiRepositoriesResponses, GetCiApiRunsFinishedData, GetCiApiRunsFinishedErrors, GetCiApiRunsFinishedResponses, GetDaemonPinData, GetDaemonPinErrors, GetDaemonPinResponses, GetReleasePhaseData, GetReleasePhaseErrors, GetReleasePhaseResponses, GetRunBaselineData, GetRunBaselineErrors, GetRunBaselineResponses, GetRunData, GetRunErrors, GetRunQueueData, GetRunQueueErrors, GetRunQueueResponses, GetRunReportData, GetRunReportErrors, GetRunReportResponses, GetRunResponses, ListActiveRunsData, ListActiveRunsErrors, ListActiveRunsResponses, ListReleaseArtifactsData, ListReleaseArtifactsErrors, ListReleaseArtifactsResponses, ListRepositorySummariesData, ListRepositorySummariesErrors, ListRepositorySummariesResponses, ListRunBaselineReportsData, ListRunBaselineReportsErrors, ListRunBaselineReportsResponses, ListRunGateReportsData, ListRunGateReportsErrors, ListRunGateReportsResponses, ListRunReportsData, ListRunReportsErrors, ListRunReportsResponses, ListRunsData, ListRunsErrors, ListRunsResponses, PutRunStepReportData, PutRunStepReportErrors, PutRunStepReportResponses, RerunReleaseRequestPhaseData, RerunReleaseRequestPhaseErrors, RerunReleaseRequestPhaseResponses, RetryRunData, RetryRunErrors, RetryRunResponses, TriggerEventData, TriggerEventErrors, TriggerEventResponses } from './types.gen';
+import type { CancelReleaseRequestRunsData, CancelReleaseRequestRunsErrors, CancelReleaseRequestRunsResponses, CancelRunData, CancelRunErrors, CancelRunResponses, GetCiApiRepositoriesData, GetCiApiRepositoriesErrors, GetCiApiRepositoriesResponses, GetCiApiRunsFinishedData, GetCiApiRunsFinishedErrors, GetCiApiRunsFinishedResponses, GetDaemonPinData, GetDaemonPinErrors, GetDaemonPinResponses, GetReleasePhaseData, GetReleasePhaseErrors, GetReleasePhaseResponses, GetRunBaselineData, GetRunBaselineErrors, GetRunBaselineResponses, GetRunData, GetRunErrors, GetRunQueueData, GetRunQueueErrors, GetRunQueueResponses, GetRunReportData, GetRunReportErrors, GetRunReportResponses, GetRunResponses, GetRunScreenshotRecordData, GetRunScreenshotRecordErrors, GetRunScreenshotRecordResponses, ListActiveRunsData, ListActiveRunsErrors, ListActiveRunsResponses, ListReleaseArtifactsData, ListReleaseArtifactsErrors, ListReleaseArtifactsResponses, ListRepositorySummariesData, ListRepositorySummariesErrors, ListRepositorySummariesResponses, ListRunBaselineReportsData, ListRunBaselineReportsErrors, ListRunBaselineReportsResponses, ListRunGateReportsData, ListRunGateReportsErrors, ListRunGateReportsResponses, ListRunReportsData, ListRunReportsErrors, ListRunReportsResponses, ListRunsData, ListRunsErrors, ListRunsResponses, PutRunScreenshotRecordData, PutRunScreenshotRecordErrors, PutRunScreenshotRecordResponses, PutRunStepReportData, PutRunStepReportErrors, PutRunStepReportResponses, RerunReleaseRequestPhaseData, RerunReleaseRequestPhaseErrors, RerunReleaseRequestPhaseResponses, RetryRunData, RetryRunErrors, RetryRunResponses, TriggerEventData, TriggerEventErrors, TriggerEventResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -214,6 +214,28 @@ export const retryRun = <ThrowOnError extends boolean = false>(options: Options<
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/ci/api/runs/{runId}/retry',
     ...options
+});
+
+/**
+ * The recorded outputs of a screenshot render for the run's repository and release request, a sources key and the run's renderer image (a run's own ci-run token only)
+ */
+export const getRunScreenshotRecord = <ThrowOnError extends boolean = false>(options: Options<GetRunScreenshotRecordData, ThrowOnError>): RequestResult<GetRunScreenshotRecordResponses, GetRunScreenshotRecordErrors, ThrowOnError> => (options.client ?? client).get<GetRunScreenshotRecordResponses, GetRunScreenshotRecordErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/ci/api/runs/{runId}/screenshot-records/{key}',
+    ...options
+});
+
+/**
+ * Record the outputs of a complete screenshot render for a sources key (a run's own ci-run token only)
+ */
+export const putRunScreenshotRecord = <ThrowOnError extends boolean = false>(options: Options<PutRunScreenshotRecordData, ThrowOnError>): RequestResult<PutRunScreenshotRecordResponses, PutRunScreenshotRecordErrors, ThrowOnError> => (options.client ?? client).put<PutRunScreenshotRecordResponses, PutRunScreenshotRecordErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/ci/api/runs/{runId}/screenshot-records/{key}',
+    ...options,
+    headers: {
+        'Content-Type': '*/*',
+        ...options.headers
+    }
 });
 
 /**

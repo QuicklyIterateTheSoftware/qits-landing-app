@@ -1299,17 +1299,18 @@ export const INTERACTIONS = {
    */
   'open-repository-docs': 'A repository’s card or page opens its Docs page',
   /**
-   * `repository-card.ts`: a tile's `Artifacts: <n>` opens the repository's Artifacts page, its
-   * deployment's state the swarm service's page, its release the repository's release requests
-   * (qits-3653). Navigates only, and names no pact.
+   * `repository-card.ts`: a tile's `Artifacts <n>` opens the repository's Artifacts page, its
+   * pipeline its CI runs, its deployment's state the swarm service's page, its release the
+   * repository's release requests (qits-3653). Navigates only, and names no pact.
    */
   'open-repository-facts':
-    'A repository’s tile opens its Artifacts, its swarm service or its release requests',
+    'A repository’s tile opens its Artifacts, its CI runs, its swarm service or its release requests',
   /**
-   * `component-facts.ts` via `LOC_LIST`, `ARTIFACT_PUBLISHERS`, `DEPLOYED_APPLICATIONS`,
-   * `APPLICATION_CONTAINERS`, `SWARM_SERVICE_STATES` and `PROJECT_RELEASES`, and
-   * `repository.page.ts` via `LOC_LIST` (qits-3653): each repository's tech stack and lines of code,
-   * how many artifacts it publishes, its swarm service's state and its last release.
+   * `component-facts.ts` via `LOC_LIST`, `REPOSITORY_SUMMARIES`, `ARTIFACT_PUBLISHERS`,
+   * `DEPLOYED_APPLICATIONS`, `APPLICATION_CONTAINERS`, `SWARM_SERVICE_STATES` and
+   * `PROJECT_RELEASES`, and `repository.page.ts` via `LOC_LIST` (qits-3653): each repository's
+   * lines of code, CI pipeline, how many artifacts it publishes, its swarm service's state and its
+   * last release; the repository page's tech stack.
    */
   'show-component-facts':
     'A repository’s tile and page show its tech stack, artifacts, deployment and last release',

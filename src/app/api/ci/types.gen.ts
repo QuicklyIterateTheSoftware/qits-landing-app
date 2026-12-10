@@ -166,6 +166,35 @@ export type CiRunReportsDto = {
 
 export type CiRunStatus = 'QUEUED' | 'RUNNING' | 'SUCCESS' | 'FAILED' | 'CANCELLED' | 'CONFIG_ERROR' | 'TIMED_OUT';
 
+export type CiScreenshotRecordDto = {
+    key?: string;
+    rendererImage?: string;
+    releaseBranch?: string;
+    sourcesTree?: string;
+    scriptSha256?: string;
+    contentSha256?: string;
+    writers?: Array<Writer>;
+    references?: Array<Reference>;
+    files?: Array<File>;
+};
+
+export type CiScreenshotRecordStoredDto = {
+    key?: string;
+    contentSha256?: string;
+    commitSha?: string;
+    rendererImage?: string;
+    runId?: string;
+    references?: number;
+    files?: number;
+};
+
+export type CiScreenshotRecordSubmission = {
+    sourcesTree?: string;
+    scriptSha256?: string;
+    references?: Array<Reference>;
+    files?: Array<File>;
+};
+
 export type CiStepDto = {
     stepIndex?: number;
     image?: string;
@@ -186,6 +215,11 @@ export type DaemonPinDto = {
     daemonVersion?: string;
     previousDaemonVersion?: string;
     source?: string;
+};
+
+export type File = {
+    path?: string;
+    content?: string;
 };
 
 export type Instant = string;
@@ -235,6 +269,12 @@ export type QueueResponse = {
     queued?: Array<CiRunDto>;
 };
 
+export type Reference = {
+    path?: string;
+    sha256?: string;
+    size?: number;
+};
+
 export type ReleaseArtifactsResponse = {
     repository?: string;
     version?: string;
@@ -264,6 +304,7 @@ export type RepositorySummaryDto = {
     repoName?: string;
     lastRun?: CiRunDto;
     lastMainRun?: CiRunDto;
+    archetypeName?: string;
 };
 
 export type RerunReleaseRequestPhaseRequest = {
@@ -279,6 +320,10 @@ export type RerunReleaseRequestPhaseRequest = {
      * Which phase of the release to re-fire: RELEASE_REQUEST (QA) or RELEASE (publish)
      */
     phase: 'RELEASE_REQUEST' | 'RELEASE';
+    /**
+     * Only start a publish run that is missing (qits-3655): with phase RELEASE and no publish run, the release's recorded SCMRelease is replayed as without it; any existing publish run, whatever its status, is a 409 and nothing is retried. RELEASE only — with RELEASE_REQUEST it is a 400. Absent or false is the ordinary rerun
+     */
+    onlyIfMissing?: boolean;
 };
 
 export type RetryRunResponse = {
@@ -316,6 +361,13 @@ export type TriggerEventResult = {
 };
 
 export type Uuid = string;
+
+export type Writer = {
+    runId?: string;
+    commitSha?: string;
+    sourcesTree?: string;
+    recordedAt?: Instant;
+};
 
 export type GetDaemonPinData = {
     body?: never;
@@ -516,7 +568,7 @@ export type ListRunsData = {
     path?: never;
     query: {
         /**
-         * Return only the newest n runs; omit for all of them
+         * Return only the newest n runs; omitted or above 500, the newest 500
          */
         limit?: number;
         /**
@@ -681,7 +733,7 @@ export type RerunReleaseRequestPhaseData = {
 
 export type RerunReleaseRequestPhaseErrors = {
     /**
-     * The repository id, the release request id or the phase is missing or invalid
+     * The repository id, the release request id or the phase is missing or invalid, or onlyIfMissing was set with a phase other than RELEASE
      */
     400: unknown;
     /**
@@ -697,9 +749,13 @@ export type RerunReleaseRequestPhaseErrors = {
      */
     404: unknown;
     /**
-     * That phase has no run yet, its newest run is still going, or it succeeded — a succeeded phase has nothing to ask again
+     * That phase has no run yet, its newest run is still going, or it succeeded — a succeeded phase has nothing to ask again. A RELEASE phase with no run is first asked for from the release's own SCMRelease, and is refused only when qits-ci recorded no release for the request or the release declares no publish pipeline. With onlyIfMissing, any existing publish run is a 409, whatever its status
      */
     409: unknown;
+    /**
+     * A RELEASE phase with no run could not be started, because what the release declares could not be read, or a step image's digest could not be resolved; ask again
+     */
+    503: unknown;
 };
 
 export type RerunReleaseRequestPhaseResponses = {
@@ -997,6 +1053,94 @@ export type RetryRunResponses = {
 };
 
 export type RetryRunResponse2 = RetryRunResponses[keyof RetryRunResponses];
+
+export type GetRunScreenshotRecordData = {
+    body?: never;
+    path: {
+        key: string;
+        runId: string;
+    };
+    query?: never;
+    url: '/ci/api/runs/{runId}/screenshot-records/{key}';
+};
+
+export type GetRunScreenshotRecordErrors = {
+    /**
+     * A bad key
+     */
+    400: unknown;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * The token is not this run's
+     */
+    403: unknown;
+    /**
+     * No such run, no release request or renderer digest on the run, no record of these sources in the request, a record whose sources could not be verified, or records are switched off
+     */
+    404: unknown;
+    /**
+     * The run is not RUNNING, or the records of these sources disagree
+     */
+    409: unknown;
+};
+
+export type GetRunScreenshotRecordResponses = {
+    /**
+     * The record, with every run that wrote it; each writer's commit has these sources
+     */
+    200: CiScreenshotRecordDto;
+};
+
+export type GetRunScreenshotRecordResponse = GetRunScreenshotRecordResponses[keyof GetRunScreenshotRecordResponses];
+
+export type PutRunScreenshotRecordData = {
+    body: CiScreenshotRecordSubmission;
+    path: {
+        key: string;
+        runId: string;
+    };
+    query?: never;
+    url: '/ci/api/runs/{runId}/screenshot-records/{key}';
+};
+
+export type PutRunScreenshotRecordErrors = {
+    /**
+     * A bad key or body, a key that is not derived from sourcesTree and scriptSha256, or a path outside the allowed outputs
+     */
+    400: unknown;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * The token is not this run's, or the run is not a screenshot-baselines automation
+     */
+    403: unknown;
+    /**
+     * No such run
+     */
+    404: unknown;
+    /**
+     * The run is not RUNNING, names no repository or release request, pinned no renderer digest, or records are switched off; or the record was stored but other outputs are recorded for the key in this release request
+     */
+    409: unknown;
+    /**
+     * The body is larger than 16 MiB
+     */
+    413: unknown;
+};
+
+export type PutRunScreenshotRecordResponses = {
+    /**
+     * Stored, replacing this run's earlier record of the key
+     */
+    200: CiScreenshotRecordStoredDto;
+};
+
+export type PutRunScreenshotRecordResponse = PutRunScreenshotRecordResponses[keyof PutRunScreenshotRecordResponses];
 
 export type PutRunStepReportData = {
     body: CiReportSubmission;
