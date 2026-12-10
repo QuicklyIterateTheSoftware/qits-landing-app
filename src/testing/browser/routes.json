@@ -1771,6 +1771,12 @@
       "route": "projects/:slug/components"
     },
     {
+      "provider": "qits-maintenance-service",
+      "state": "released libraries, some adopted",
+      "operationId": "listLatestAdoption",
+      "route": "projects/:slug/components"
+    },
+    {
       "provider": "qits-projects-service",
       "state": "a project exists",
       "operationId": "listProjects",
