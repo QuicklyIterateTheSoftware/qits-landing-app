@@ -40,7 +40,7 @@
     "@opentelemetry/sdk-trace-node": "^2.11.0",
     "@opentelemetry/semantic-conventions": "^1.43.0",
     "@qits/angular": "2026.1207.182220",
-    "@qits/ui-components": "^2026.1210.2827",
+    "@qits/ui-components": "^2026.1210.31836",
     "@xterm/addon-fit": "0.11.0",
     "@xterm/xterm": "6.0.0",
     "express": "^5.1.0",
