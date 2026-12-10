@@ -73,9 +73,8 @@ contracts:
     qits-mirror-service: { packages: [maven] }
     qits-toggles-service: { packages: [maven] }
     qits-idp-service: { packages: [maven] }
-    # qits-3380: the shadow run's reads. The provider publishes no golden masters yet, so the pact
-    # is built from the stand-in in src/testing/release-golden-masters.ts and its provider side
-    # cannot verify it until the service records those states.
+    # qits-3380: the shadow run's reads. The pact is built from the provider's published
+    # golden masters, @qits/release-golden-masters.
     qits-release-service: { packages: [maven] }
 
   # qits-2465: pact parity with qits-platform-access-monorepo (the CLI), checked by qits-ci on
@@ -209,7 +208,9 @@ contracts:
       qits-release-service:
         addReleaseRequestThreadComment: "qits release-request comments create (qits-3639, qits-3669); qits-landing-app has no page for review threads yet"
         editReleaseRequestThreadComment: "qits release-request comments update (qits-3639, qits-3669); qits-landing-app has no page for review threads yet"
+        getProjectReleaseRequest: "qits release-request comments (qits-3639, qits-3669): finds a qits-release request by its logical id; qits-landing-app reads qits-projects' requests and has no page for qits-release's own yet"
         listReleaseRequestThreads: "qits release-request comments (qits-3639, qits-3669); qits-landing-app has no page for review threads yet"
+        listRepositoryReleaseRequests: "qits release-request comments --repository (qits-3639, qits-3669): finds a qits-release request; qits-landing-app reads qits-projects' requests and has no page for qits-release's own yet"
         setReleaseRequestThreadResolved: "qits release-request comments resolve, qits release-request comments unresolve (qits-3639, qits-3669); qits-landing-app has no page for review threads yet"
         startReleaseRequestThread: "qits release-request comments create (qits-3639, qits-3669); qits-landing-app has no page for review threads yet"
       qits-system-service:
