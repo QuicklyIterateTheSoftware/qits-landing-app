@@ -1593,7 +1593,7 @@
             "app": "qits-landing-app",
             "interaction": "show-component-facts",
             "kind": "ui",
-            "route": "projects/:slug/releases/ci"
+            "route": "projects/:slug/components, projects/:slug/releases/ci"
           }
         }
       },
@@ -2241,7 +2241,7 @@
             "app": "qits-landing-app",
             "interaction": "show-project-ci",
             "kind": "ui",
-            "route": "projects/:slug/releases/ci"
+            "route": "projects/:slug/components, projects/:slug/releases/ci"
           }
         }
       },
