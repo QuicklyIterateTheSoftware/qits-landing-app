@@ -32,8 +32,6 @@ const services = [
   // The Network access page (qits-3060, back from qits-network-access' own frontend): peers, nodes
   // and the private edge.
   'qits-network-access/qits-network-access-service',
-  // The edge's own documents (qits-2220): the bumps menu's upstream pools.
-  'qits-edge/qits-edge-service',
   // The Observability section (qits-2313): the telemetry buffer's sources and logs.
   'qits-observability/qits-observability-service',
   // The Deployments section (qits-2315): a project's deployment requests.

@@ -5,6 +5,7 @@ import { provideQitsWorkBriefs, type QitsWorkBrief } from '@qits/ui-components';
 import { layoutGraph } from '$core/release-requests/commit-graph';
 import { goldenMaster } from '../../../../testing/golden-masters';
 import { CommitGraphView, type GraphEntry } from './commit-graph';
+import { testWorkLink } from '../../../../testing/work-link';
 
 /** The briefs qits-projects recorded: a ticket and an epic of the project `contract-00000001`. */
 const BRIEFS: readonly QitsWorkBrief[] = goldenMaster(
@@ -51,6 +52,7 @@ describe('CommitGraphView', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
+        testWorkLink,
         provideQitsWorkBriefs(async (_project, ids) => {
           asked.push(ids);
           return BRIEFS.filter((brief) => ids.includes(brief.qualifiedId));

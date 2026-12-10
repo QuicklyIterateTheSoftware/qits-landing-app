@@ -38,7 +38,6 @@ import { QITS_DOMAIN_EVENTS, QitsSession } from '@qits/angular';
 import { routes } from '../../app/app.routes';
 import { client as artifactsClient } from '../../app/api/artifacts/client.gen';
 import { client as ciClient } from '../../app/api/ci/client.gen';
-import { client as edgeClient } from '../../app/api/edge/client.gen';
 import { client as deploymentsClient } from '../../app/api/deployments/client.gen';
 import { client as eventsClient } from '../../app/api/events/client.gen';
 import { client as githostClient } from '../../app/api/githost/client.gen';
@@ -105,7 +104,6 @@ export function provideAppRoute(): (Provider | EnvironmentProviders)[] {
     provideHeyApiClient(releaseClient),
     provideHeyApiClient(togglesClient),
     provideHeyApiClient(idpClient),
-    provideHeyApiClient(edgeClient),
     // The idp's page origin, so the IdP admin section's frames (qits-2481) have an address, as
     // they do deployed; the old artifacts explorer's, so the store
     // repository page's rows link their detail pages there (qits-2316).

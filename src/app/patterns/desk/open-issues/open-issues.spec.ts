@@ -9,6 +9,7 @@ import { client as projectsClient } from '../../../api/projects/client.gen';
 import { provideHeyApiClient } from '../../../api/projects/client/client.gen';
 import { openIssues } from '$core/work/open-issues';
 import { OpenIssues } from './open-issues';
+import { testWorkLink } from '../../../../testing/work-link';
 
 const settle = () => new Promise((resolve) => setTimeout(resolve));
 
@@ -42,6 +43,7 @@ describe('OpenIssues', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
+        testWorkLink,
         provideQitsWorkBriefs(async (project, ids) => {
           asked.push([project, ids]);
           return [];

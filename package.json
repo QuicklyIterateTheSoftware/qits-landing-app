@@ -1,6 +1,6 @@
 {
   "name": "qits-landing-app",
-  "version": "2026.1210.5720",
+  "version": "2026.1210.103619",
   "scripts": {
     "ng": "ng",
     "start": "ng serve",

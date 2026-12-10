@@ -185,8 +185,8 @@ given the project's `slug` as `project`) and a pin's commits on the Changes tab
 (`app-release-changes`, `slug`) draw each subject with `@qits/ui-components`' `<qits-commit-message>`,
 so every `<slug>-<n>` in it is a work reference with the item's brief in a popover (hover or focus;
 on a finger or a pen a tap, which neither presses the row nor follows a link around it). The briefs
-come through this app's own projects client, not the library's default read (which needs a
-`/main-navigation`): `workBriefSource` (`core/work/work-briefs.ts`, `listProjectWorkBriefs`,
+come through this app's own projects client, not the library's default read:
+`workBriefSource` (`core/work/work-briefs.ts`, `listProjectWorkBriefs`,
 the ids comma-separated in one `id`, `LIST_PROJECT_WORK_BRIEFS`), provided with `QITS_WORK_LINK` (`workLink`:
 the exit `open-work-ref:opened` to `projects/:slug/work/detail/:id`, rendered through `QitsExit`,
 so the link has a real `href`, records the outcome and carries `data-qits-outcome`; qits-2042) by
@@ -1519,8 +1519,7 @@ qits-3669). Every state records the repository's pairs (`?repoId=`); the whole r
 ## Backend origins
 
 Where each platform application answers comes from code, not from the network: inject
-`PlatformOrigins` (`core/platform/platform-origins.ts`). The app reads `/main-navigation` for one
-thing only: which applications are on the private network (below), never for an address.
+`PlatformOrigins` (`core/platform/platform-origins.ts`). The app reads no `/main-navigation`.
 
 - `api(app)`: the origin of calls, the event stream and the idp's sign-in pages. `app.config.ts`
   gives each generated client its `baseUrl` from it, synchronously, and, deployed,

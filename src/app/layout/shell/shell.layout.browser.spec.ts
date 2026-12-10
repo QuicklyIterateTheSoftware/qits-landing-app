@@ -21,7 +21,6 @@ import { client as maintenanceClient } from '../../api/maintenance/client.gen';
 import { client as eventsClient } from '../../api/events/client.gen';
 import { client as systemClient } from '../../api/system/client.gen';
 import { client as ciClient } from '../../api/ci/client.gen';
-import { client as edgeClient } from '../../api/edge/client.gen';
 import { DomainEvents, EVENT_SOURCE } from '$core/events/domain-events';
 import { hostOrigin } from '$core/platform/platform-origins';
 import { PENDING_BUMPS } from '$core/maintenance/maintenance.consumes';
@@ -238,7 +237,6 @@ describe('ShellLayout (screenshots)', () => {
         provideHeyApiClient(eventsClient),
         provideHeyApiClient(systemClient),
         provideHeyApiClient(ciClient),
-        provideHeyApiClient(edgeClient),
         provideTestPlatformOrigins(
           {},
           {
