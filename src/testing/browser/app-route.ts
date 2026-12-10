@@ -57,6 +57,8 @@ import { client as workspaceDaemonClient } from '../../app/api/workspace-daemon/
 import { client as workspacesClient } from '../../app/api/workspaces/client.gen';
 import { DomainEvents, EVENT_SOURCE } from '$core/events/domain-events';
 import { provideTestPlatformOrigins } from '../platform-origins';
+import { testWorkLink } from '../work-link';
+import { provideQitsWorkBriefs } from '@qits/ui-components';
 import { finalize } from 'rxjs';
 import { goldenMaster } from './golden-master';
 
@@ -114,6 +116,10 @@ export function provideAppRoute(): (Provider | EnvironmentProviders)[] {
         artifacts: 'https://registry.qits.example.test',
       },
     ),
+    // Work references: no briefs, links to the bare path. The library's defaults need platform
+    // origins, which this app does not provide (`app.config.ts` replaces them as well).
+    testWorkLink,
+    provideQitsWorkBriefs(async () => []),
     // The live stream never connects: no event reaches a screenshot.
     {
       provide: EVENT_SOURCE,

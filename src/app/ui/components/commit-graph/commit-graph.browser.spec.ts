@@ -71,6 +71,15 @@ class Graph {
   more = '';
 }
 
+// A commit subject's work references: no briefs, links to the bare path. The library's defaults
+// need platform origins, which this app does not provide; the work references block below answers
+// its own briefs.
+beforeEach(() => {
+  TestBed.configureTestingModule({
+    providers: [testWorkLink, provideQitsWorkBriefs(async () => [])],
+  });
+});
+
 describe('CommitGraphView (screenshots)', () => {
   it('draws one lane per line of history, merged at the fold', async () => {
     const fixture = TestBed.createComponent(Graph);

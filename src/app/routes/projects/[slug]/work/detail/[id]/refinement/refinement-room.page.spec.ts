@@ -3,11 +3,13 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
+import { provideQitsWorkBriefs } from '@qits/ui-components';
 import { client as projectsClient } from '../../../../../../../api/projects/client.gen';
 import { provideHeyApiClient } from '../../../../../../../api/projects/client/client.gen';
 import { EVENT_SOURCE } from '$core/events/domain-events';
 import { goldenMaster } from '../../../../../../../../testing/golden-masters';
 import { fakeRoomEvents, pastDebounce } from '../../../../../../../../testing/room-events';
+import { testWorkLink } from '../../../../../../../../testing/work-link';
 import { RefinementRoomPage } from './refinement-room.page';
 
 /**
@@ -52,6 +54,10 @@ describe('RefinementRoomPage', () => {
         // The resources' `refreshOn` (the room's `RefinementRoomChanged`, qits-3088); the page's
         // own `DomainEvents` subscriptions ride a source that never speaks.
         events.provider,
+        // Work references in the room: no briefs, links to the bare path. The library's defaults
+        // need platform origins, which this app does not provide.
+        testWorkLink,
+        provideQitsWorkBriefs(async () => []),
       ],
     });
     http = TestBed.inject(HttpTestingController);

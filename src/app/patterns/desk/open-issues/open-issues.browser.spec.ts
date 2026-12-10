@@ -10,6 +10,8 @@ import { provideHeyApiClient } from '../../../api/projects/client/client.gen';
 import { DomainEvents, EVENT_SOURCE } from '$core/events/domain-events';
 import { goldenMaster } from '../../../../testing/browser/golden-master';
 import { provideTestPlatformOrigins } from '../../../../testing/platform-origins';
+import { provideQitsWorkBriefs } from '@qits/ui-components';
+import { testWorkLink } from '../../../../testing/work-link';
 import { OpenIssues } from './open-issues';
 
 /** The generated client builds its request after a few awaits; let them run. */
@@ -36,6 +38,10 @@ describe('OpenIssues (screenshots)', () => {
         provideHttpClientTesting(),
         provideHeyApiClient(projectsClient),
         provideTestPlatformOrigins(),
+        // Work references in the issues: no briefs, links to the bare path. The library's defaults
+        // need platform origins, which this app does not provide.
+        testWorkLink,
+        provideQitsWorkBriefs(async () => []),
         // No live stream in a screenshot: the real DomainEvents, on a stream that never connects.
         {
           provide: EVENT_SOURCE,

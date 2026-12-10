@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { QITS_DOMAIN_EVENTS } from '@qits/angular';
+import { provideQitsWorkBriefs } from '@qits/ui-components';
 import { client as projectsClient } from '../../../../../../api/projects/client.gen';
 import { provideHeyApiClient } from '../../../../../../api/projects/client/client.gen';
 import { client as workspacesClient } from '../../../../../../api/workspaces/client.gen';
@@ -14,6 +15,7 @@ import {
   type DomainEvent,
   type EventSourceLike,
 } from '$core/events/domain-events';
+import { testWorkLink } from '../../../../../../../testing/work-link';
 import { REFRESH_DEBOUNCE_MS } from '$core/events/refresh-on';
 import {
   goldenMaster,
@@ -89,6 +91,10 @@ describe('WorkItemPage', () => {
         },
         // The inspiration's resources (qits-2146) follow the app's one stream.
         { provide: QITS_DOMAIN_EVENTS, useExisting: DomainEvents },
+        // Work references in the item's text: no briefs, links to the bare path. The library's
+        // defaults need platform origins, which this app does not provide.
+        testWorkLink,
+        provideQitsWorkBriefs(async () => []),
       ],
     });
     http = TestBed.inject(HttpTestingController);
