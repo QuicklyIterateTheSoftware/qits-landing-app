@@ -1,14 +1,20 @@
 import { formatBytes } from '$core/artifacts/artifact-listings';
-import type { TelemetryMetricPoint } from './observability.consumes';
+import type { ChartPoint } from '$ui/components/line-chart/line-chart';
+import type {
+  TelemetryMetricHistory,
+  TelemetryMetricHistoryPoint,
+  TelemetryMetricPoint,
+} from './observability.consumes';
 
 /**
  * The Metrics page's shaping, as pure functions over the answer (qits-2340, ported from the retired
  * qits-observability-frontend's `metric-series.ts`). The interesting cases are the ones a careless
  * rendering gets plausibly wrong, each asserted directly in the spec:
  *
- * - **One point per series, and nothing behind it.** The buffer keeps the latest point of each
- *   series and replaces it in place, so the answer is a snapshot of latest values: there is no
- *   history to chart, and none is gathered across reads.
+ * - **The latest point per series on the cards, the history on demand.** `listTelemetryMetrics`
+ *   answers the latest point of each series; the points behind it (a bounded ring per series,
+ *   qits-3215) are `listTelemetryMetricSeries`', read for one name when its History is opened, and
+ *   drawn by its type ({@link historyPoints}). Nothing is gathered across reads.
  * - **A series is its name and its attributes.** The service keys it as the name plus the attribute
  *   set sorted by key, `name|k=v|k=v` ({@link seriesKey}), the reporting service not in it. That key
  *   is unique within an answer, so it is the row's `track` and its sort key.
@@ -221,4 +227,102 @@ function cardOf(name: string, points: readonly TelemetryMetricPoint[]): MetricCa
     chart: series.length >= 2,
     latestEpochNanos: newestEpochNanos(points) ?? 0,
   };
+}
+
+/** How a series is graphed, by its type and temporality (qits-3215). */
+export type HistoryMode = 'value' | 'rate' | 'per-point' | 'mean';
+
+/**
+ * How a series of `type` and `temporality` is graphed: a cumulative COUNTER as its rate per second
+ * between consecutive points (the running total itself only ever climbs), a delta COUNTER as each
+ * point's value (the increase in that point's interval), a HISTOGRAM or EXPONENTIAL_HISTOGRAM as its
+ * mean (`value`, the service's sum over count), and a GAUGE or UP_DOWN_COUNTER (or anything else)
+ * as its value.
+ */
+export function historyMode(
+  type: string | undefined,
+  temporality: string | undefined,
+): HistoryMode {
+  switch (type) {
+    case 'COUNTER':
+      return temporality === 'DELTA' ? 'per-point' : 'rate';
+    case 'HISTOGRAM':
+    case 'EXPONENTIAL_HISTOGRAM':
+      return 'mean';
+    default:
+      return 'value';
+  }
+}
+
+/** What the graph of a mode shows, for its caption. */
+export function historyModeText(mode: HistoryMode, unit: string | undefined): string {
+  const of = unit ? ` (${unit})` : '';
+  switch (mode) {
+    case 'rate':
+      return `rate per second between points${unit ? ` (${unit}/s)` : ''}`;
+    case 'per-point':
+      return `increase per point${of}`;
+    case 'mean':
+      return `mean per point${of}`;
+    default:
+      return `value${of}`;
+  }
+}
+
+/** A point's stamp in milliseconds. */
+const millisOf = (point: TelemetryMetricHistoryPoint) => (point.epochNanos ?? Number.NaN) / 1e6;
+
+/**
+ * A series' points as the chart's, by its {@link historyMode}. A rate is the increase over the
+ * seconds between a point and the one before it, so the first point has none; a counter that went
+ * down was restarted, so its rate counts from zero (the new total over the interval), never
+ * negative; two points at the same instant give no rate. Every other mode draws each point's
+ * `value` as it is; a missing value is a gap.
+ */
+export function historyPoints(series: TelemetryMetricHistory): ChartPoint[] {
+  const points = series.points ?? [];
+  const mode = historyMode(series.type, series.temporality);
+  if (mode !== 'rate') {
+    return points.map((point) => ({ x: millisOf(point), y: finite(point.value) }));
+  }
+  const rates: ChartPoint[] = [];
+  for (let i = 1; i < points.length; i++) {
+    const before = points[i - 1];
+    const now = points[i];
+    const seconds = (millisOf(now) - millisOf(before)) / 1000;
+    const total = finite(now.value);
+    const previous = finite(before.value);
+    if (total === null || previous === null || !(seconds > 0)) {
+      rates.push({ x: millisOf(now), y: null });
+      continue;
+    }
+    const increase = total >= previous ? total - previous : total;
+    rates.push({ x: millisOf(now), y: increase / seconds });
+  }
+  return rates;
+}
+
+/** The newest `count` of a histogram series, or undefined for any other. */
+export function latestCount(series: TelemetryMetricHistory): number | undefined {
+  if (historyMode(series.type, series.temporality) !== 'mean') return undefined;
+  const points = series.points ?? [];
+  return points.length ? (points[points.length - 1].count ?? undefined) : undefined;
+}
+
+/** A series' title on the history panel: its attributes, `k=v, k=v`, or `no attributes`. */
+export function historyLabel(series: TelemetryMetricHistory): string {
+  return attributeLabel(attributePairs(series.attributes));
+}
+
+/** The series of a history answer sorted by their key, as the card's bars are. */
+export function sortedHistory(
+  series: readonly TelemetryMetricHistory[] | undefined,
+): TelemetryMetricHistory[] {
+  const keyOf = (one: TelemetryMetricHistory) =>
+    seriesKey(one.name ?? '', attributePairs(one.attributes));
+  return [...(series ?? [])].sort((left, right) => byCodepoint(keyOf(left), keyOf(right)));
+}
+
+function finite(value: number | null | undefined): number | null {
+  return value !== undefined && value !== null && Number.isFinite(value) ? value : null;
 }

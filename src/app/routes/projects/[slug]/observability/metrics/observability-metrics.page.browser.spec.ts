@@ -19,6 +19,12 @@ import { shootShellMenus } from '../../../../../../testing/browser/shell-menus';
  * filter nothing matches, so the bars and those empty states are the plain spec's
  * (`observability-metrics.page.spec.ts`) and `metric-series.spec.ts`'s. A refusal is a 403 with no
  * body, as the service answers a credential without a telemetry role.
+ *
+ * History (qits-3215): "metric history from one platform service" records a source's latest point
+ * of every type (GAUGE, COUNTER, UP_DOWN_COUNTER, HISTOGRAM, EXPONENTIAL_HISTOGRAM) and
+ * `http.server.request.duration`'s two series with their buffered points (one and three), which
+ * History draws as their mean with their count. Those tests skip themselves until the
+ * `@qits/observability-golden-masters` pin records the state.
  */
 describe('ObservabilityMetricsPage (screenshots)', () => {
   let http: HttpTestingController;
@@ -38,6 +44,15 @@ describe('ObservabilityMetricsPage (screenshots)', () => {
   const EMPTY = 'an empty telemetry buffer';
   const SOURCES = '/observability/api/telemetry/sources';
   const METRICS = '/observability/api/telemetry/metrics';
+  const HISTORY = 'metric history from one platform service';
+  const SERIES = '/observability/api/telemetry/metrics/series';
+
+  /** Whether the pinned golden masters record the history state (else the reader refuses it). */
+  const historyRecorded = () =>
+    goldenMaster(HISTORY, 'listTelemetryMetricSeries', 'qits-observability').then(
+      () => true,
+      () => false,
+    );
 
   /** The open reads of `url`. */
   const reads = (url: string): TestRequest[] =>
@@ -95,9 +110,7 @@ describe('ObservabilityMetricsPage (screenshots)', () => {
       .toMatchTextContent('qits-example');
     await expect
       .element(view)
-      .toMatchTextContent(
-        'The buffer keeps only the latest value per series, so there is no history to chart.',
-      );
+      .toMatchTextContent('A metric’s History graphs the recent points the buffer keeps');
     await expect
       .element(metrics)
       .toMatchTextContent(
@@ -201,5 +214,41 @@ describe('ObservabilityMetricsPage (screenshots)', () => {
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('refused', { kind: 'ERROR' });
+  });
+  it('graphs a metric’s history, each series by its type', async (context) => {
+    if (!(await historyRecorded())) context.skip();
+    const source = await recordedSource();
+    const { opened, view } = await render(`?source=${encodeURIComponent(source)}`);
+    await answerSources();
+    const open = reads(METRICS);
+    expect(open).toHaveLength(1);
+    open[0].flush(await goldenMaster(HISTORY, 'listTelemetryMetrics', 'qits-observability'));
+    await opened.settled();
+    const metrics = view.getByRole('region', { name: 'Metrics' });
+    const duration = metrics.getByRole('listitem', { name: 'http.server.request.duration' });
+    await expect.element(duration).toMatchTextContent('HISTOGRAM');
+    await expect
+      .element(metrics.getByRole('listitem', { name: 'db.pool.connections.used' }))
+      .toMatchTextContent('UP_DOWN_COUNTER');
+    await duration.getByRole('button', { name: 'History of http.server.request.duration' }).click();
+    await opened.idle();
+    const series = reads(SERIES);
+    expect(series).toHaveLength(1);
+    expect(param(series[0], 'source')).toBe(source);
+    expect(param(series[0], 'name')).toBe('http.server.request.duration');
+    series[0].flush(await goldenMaster(HISTORY, 'listTelemetryMetricSeries', 'qits-observability'));
+    await opened.settled();
+    expect(TestBed.inject(Router).url).toContain('history=http.server.request.duration');
+    const history = view.getByRole('region', { name: 'History' });
+    const invoices = history.getByRole('listitem', { name: 'http.route=/invoices' });
+    await expect.element(invoices).toMatchTextContent('CUMULATIVE');
+    await expect.element(invoices).toMatchTextContent('mean per point (s)');
+    await expect.element(invoices).toMatchTextContent('count 21');
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('history', { kind: 'DATA' });
+    await history.getByRole('button', { name: 'Close' }).click();
+    await opened.settled();
+    expect(TestBed.inject(Router).url).not.toContain('history=');
   });
 });

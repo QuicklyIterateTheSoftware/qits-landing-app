@@ -2,9 +2,12 @@ import { qitsOperation } from '@qits/angular';
 import {
   dismissErrorIssue,
   getErrorIssue,
+  getMetricRule,
   getTelemetryStore,
   getTelemetryTrace,
   listErrorIssues,
+  listMetricRules,
+  listTelemetryMetricSeries,
   listTelemetryMetrics,
   listTelemetrySources,
   listTelemetryTraces,
@@ -16,7 +19,10 @@ import {
   ERROR_ISSUE_ROWS,
   GET_TELEMETRY_STORE,
   GET_TELEMETRY_TRACE,
+  LIST_TELEMETRY_METRIC_SERIES,
   LIST_TELEMETRY_METRICS,
+  METRIC_RULE_DETAIL,
+  METRIC_RULE_ROWS,
   LIST_TELEMETRY_SOURCES,
   LIST_TELEMETRY_TRACES,
   SEARCH_TELEMETRY_LOGS,
@@ -89,8 +95,9 @@ export const DISMISS_ERROR_ISSUE = qitsOperation({
 });
 
 /**
- * A source's metric series, the latest point of each (qits-2340): the buffer keeps no history, so
- * this is a snapshot, not a time series.
+ * A source's metric series, the latest point of each (qits-2340), each with its type (qits-3215:
+ * GAUGE, COUNTER, UP_DOWN_COUNTER, HISTOGRAM, EXPONENTIAL_HISTOGRAM). The points behind it are
+ * `TELEMETRY_METRIC_SERIES`'.
  */
 export const TELEMETRY_METRICS = qitsOperation({
   provider: 'qits-observability-service',
@@ -137,4 +144,43 @@ export const TELEMETRY_TRACES = qitsOperation({
   method: 'GET',
   call: listTelemetryTraces,
   consumes: LIST_TELEMETRY_TRACES,
+});
+
+/**
+ * The buffered points of a source's series of one metric name (qits-3215), oldest first, each
+ * series with its type and temporality: the Metrics page's history graph, read on History. The
+ * buffer keeps a bounded ring of points per series, so this is recent history, not all of it.
+ */
+export const TELEMETRY_METRIC_SERIES = qitsOperation({
+  provider: 'qits-observability-service',
+  operationId: 'listTelemetryMetricSeries',
+  method: 'GET',
+  call: listTelemetryMetricSeries,
+  consumes: LIST_TELEMETRY_METRIC_SERIES,
+});
+
+/**
+ * The metric rules qits-observability read from the repositories' released
+ * `.config/qits/observability.yml` (qits-3215), with their states: not OK first (CRIT, WARN,
+ * NO_DATA, INVALID, then OK), narrowed by `project` (the project's id), `repositoryId` and `state`.
+ */
+export const METRIC_RULES = qitsOperation({
+  provider: 'qits-observability-service',
+  operationId: 'listMetricRules',
+  method: 'GET',
+  call: listMetricRules,
+  consumes: METRIC_RULE_ROWS,
+});
+
+/**
+ * One metric rule by its repository and rule id (qits-3215): its definition and state, its state
+ * transitions, and its window's aggregated points over as far back as they are kept. An unknown
+ * rule is a 404.
+ */
+export const METRIC_RULE = qitsOperation({
+  provider: 'qits-observability-service',
+  operationId: 'getMetricRule',
+  method: 'GET',
+  call: getMetricRule,
+  consumes: METRIC_RULE_DETAIL,
 });

@@ -51,6 +51,12 @@ export type ErrorIssueHourDto = {
     count?: number;
 };
 
+export type GetMetricRuleResponse = {
+    rule?: MetricRuleDto;
+    transitions?: Array<MetricRuleTransitionDto>;
+    points?: Array<MetricRuleValueDto>;
+};
+
 export type GetTelemetryTraceResponse = {
     trace?: TelemetryTraceDto;
 };
@@ -61,6 +67,10 @@ export type ListErrorIssuesResponse = {
     issues?: Array<ErrorIssueDto>;
     total?: number;
     truncated?: boolean;
+};
+
+export type ListMetricRulesResponse = {
+    rules?: Array<MetricRuleDto>;
 };
 
 export type ListSlowSpansResponse = {
@@ -75,6 +85,10 @@ export type ListTelemetryErrorsResponse = {
     truncated?: boolean;
 };
 
+export type ListTelemetryMetricSeriesResponse = {
+    series?: Array<TelemetryMetricSeries>;
+};
+
 export type ListTelemetryMetricsResponse = {
     metrics?: Array<TelemetryMetricDto>;
 };
@@ -87,6 +101,47 @@ export type ListTelemetryTracesResponse = {
     traces?: Array<TelemetryTraceSummary>;
     total?: number;
     truncated?: boolean;
+};
+
+export type MetricRuleDto = {
+    repositoryId?: string;
+    projectId?: string;
+    repoName?: string;
+    application?: string;
+    ruleId?: string;
+    description?: string;
+    metric?: string;
+    where?: {
+        [key: string]: string;
+    };
+    aggregation?: string;
+    window?: string;
+    warn?: number;
+    crit?: number;
+    direction?: string;
+    state?: string;
+    since?: Instant;
+    value?: number;
+    warmingUp?: boolean;
+    coveredFrom?: Instant;
+    error?: string;
+    note?: string;
+    version?: string;
+    commitSha?: string;
+    openIssue?: string;
+};
+
+export type MetricRuleTransitionDto = {
+    at?: Instant;
+    from?: string;
+    to?: string;
+    value?: number;
+};
+
+export type MetricRuleValueDto = {
+    at?: Instant;
+    value?: number;
+    state?: string;
 };
 
 export type SearchTelemetryLogsResponse = {
@@ -140,6 +195,11 @@ export type TelemetryErrorGroupDto = {
     errorLogs?: Array<TelemetryLogDto>;
 };
 
+export type TelemetryExponentialBuckets = {
+    offset?: number;
+    counts?: Array<number>;
+};
+
 export type TelemetryLogDto = {
     epochNanos?: number;
     severityNumber?: number;
@@ -162,6 +222,7 @@ export type TelemetryMetricDto = {
     description?: string;
     unit?: string;
     type?: string;
+    temporality?: string;
     value?: number;
     epochNanos?: number;
     serviceName?: string;
@@ -171,6 +232,44 @@ export type TelemetryMetricDto = {
     resourceAttributes?: {
         [key: string]: string;
     };
+    count?: number;
+    sum?: number;
+    min?: number;
+    max?: number;
+    bounds?: Array<number>;
+    counts?: Array<number>;
+    scale?: number;
+    zeroCount?: number;
+    positive?: TelemetryExponentialBuckets;
+    negative?: TelemetryExponentialBuckets;
+};
+
+export type TelemetryMetricSeries = {
+    name?: string;
+    description?: string;
+    unit?: string;
+    type?: string;
+    temporality?: string;
+    serviceName?: string;
+    attributes?: {
+        [key: string]: string;
+    };
+    points?: Array<TelemetryMetricSeriesPoint>;
+};
+
+export type TelemetryMetricSeriesPoint = {
+    epochNanos?: number;
+    value?: number;
+    count?: number;
+    sum?: number;
+    min?: number;
+    max?: number;
+    bounds?: Array<number>;
+    counts?: Array<number>;
+    scale?: number;
+    zeroCount?: number;
+    positive?: TelemetryExponentialBuckets;
+    negative?: TelemetryExponentialBuckets;
 };
 
 /**
@@ -225,6 +324,7 @@ export type TelemetryStoreCaps = {
     spansPerSource?: number;
     logsPerSource?: number;
     metricSeriesPerSource?: number;
+    pointsPerSeries?: number;
 };
 
 /**
@@ -240,6 +340,7 @@ export type TelemetryStoreState = {
     evictedSpans?: number;
     evictedLogs?: number;
     droppedMetricSeries?: number;
+    evictedMetricPoints?: number;
 };
 
 export type TelemetryStreamFrame = {
@@ -363,6 +464,67 @@ export type DismissErrorIssueResponses = {
 
 export type DismissErrorIssueResponse = DismissErrorIssueResponses[keyof DismissErrorIssueResponses];
 
+export type ListMetricRulesData = {
+    body?: never;
+    path?: never;
+    query?: {
+        project?: string;
+        repositoryId?: string;
+        state?: string;
+    };
+    url: '/observability/api/rules';
+};
+
+export type ListMetricRulesErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+};
+
+export type ListMetricRulesResponses = {
+    /**
+     * OK
+     */
+    200: ListMetricRulesResponse;
+};
+
+export type ListMetricRulesResponse2 = ListMetricRulesResponses[keyof ListMetricRulesResponses];
+
+export type GetMetricRuleData = {
+    body?: never;
+    path: {
+        repositoryId: string;
+        ruleId: string;
+    };
+    query?: never;
+    url: '/observability/api/rules/{repositoryId}/{ruleId}';
+};
+
+export type GetMetricRuleErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+};
+
+export type GetMetricRuleResponses = {
+    /**
+     * OK
+     */
+    200: GetMetricRuleResponse;
+};
+
+export type GetMetricRuleResponse2 = GetMetricRuleResponses[keyof GetMetricRuleResponses];
+
 export type ListTelemetryErrorsData = {
     body?: never;
     path?: never;
@@ -467,6 +629,40 @@ export type ListTelemetryMetricsResponses = {
 };
 
 export type ListTelemetryMetricsResponse2 = ListTelemetryMetricsResponses[keyof ListTelemetryMetricsResponses];
+
+export type ListTelemetryMetricSeriesData = {
+    body?: never;
+    path?: never;
+    query?: {
+        attr?: Array<string>;
+        name?: string;
+        repositoryId?: string;
+        service?: string;
+        source?: string;
+        workspaceId?: string;
+    };
+    url: '/observability/api/telemetry/metrics/series';
+};
+
+export type ListTelemetryMetricSeriesErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+};
+
+export type ListTelemetryMetricSeriesResponses = {
+    /**
+     * OK
+     */
+    200: ListTelemetryMetricSeriesResponse;
+};
+
+export type ListTelemetryMetricSeriesResponse2 = ListTelemetryMetricSeriesResponses[keyof ListTelemetryMetricSeriesResponses];
 
 export type SearchTelemetryRecordsData = {
     body: SearchTelemetryRecordsRequest;

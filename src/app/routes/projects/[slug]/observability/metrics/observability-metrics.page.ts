@@ -4,25 +4,42 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { QitsEntity, QitsEntityList, QitsField, qitsResource } from '@qits/angular';
 import {
+  formatMetricValue,
+  historyLabel,
+  historyMode,
+  historyModeText,
+  historyPoints,
+  latestCount,
   metricCards,
   newestEpochNanos,
   seriesCount,
+  sortedHistory,
   type MetricCard,
 } from '$core/observability/metric-series';
-import { TELEMETRY_METRICS, TELEMETRY_SOURCES } from '$core/observability/observability.operations';
+import type { TelemetryMetricHistory } from '$core/observability/observability.consumes';
+import {
+  TELEMETRY_METRIC_SERIES,
+  TELEMETRY_METRICS,
+  TELEMETRY_SOURCES,
+} from '$core/observability/observability.operations';
 import { lineTime, refused } from '$core/observability/telemetry';
 import { loadState } from '$core/resources/load-state';
 import { PageLayoutComponent } from '$layout/page-layout/page-layout';
 import { TelemetrySourcePicker } from '$patterns/observability/source-picker/source-picker';
 import type { Action } from '$ui/components/action-button/action';
 import { Chip } from '$ui/components/chip/chip';
+import { LineChart } from '$ui/components/line-chart/line-chart';
 import { LoadFailure } from '$ui/components/load-failure/load-failure';
 import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
 
-/** What the page reads of the URL's query (`?source=&name=`, the old frontend's names). */
+/**
+ * What the page reads of the URL's query (`?source=&name=`, the old frontend's names; `history`,
+ * the metric name whose history is open, qits-3215).
+ */
 interface MetricsQuery {
   readonly source: string | undefined;
   readonly name: string | undefined;
+  readonly history: string | undefined;
 }
 
 /**
@@ -32,13 +49,13 @@ interface MetricsQuery {
  *
  * On top, the source picker (`app-telemetry-source-picker`, shared with the Logs and Errors pages);
  * the chosen source's key is `?source=`. Below, its series (`TELEMETRY_METRICS`,
- * `listTelemetryMetrics`, by `source` alone), read only once a source is chosen. The buffer keeps
- * one point per series, the latest, and no history, so the page says so and charts nothing over
- * time; it gathers no points across reads either.
+ * `listTelemetryMetrics`, by `source` alone), read only once a source is chosen: the latest point
+ * of each series. It gathers no points across reads.
  *
  * One card per metric name, sorted by name (`metric-series.ts`, ported from the old
- * `metric-series.ts`): the name, its type (shown only: memory arrives as COUNTER, so nothing is
- * drawn by it), its unit with a gloss, its description and when its newest point was stamped. A
+ * `metric-series.ts`): the name, its type (GAUGE, COUNTER, UP_DOWN_COUNTER, HISTOGRAM,
+ * EXPONENTIAL_HISTOGRAM; qits-3215), its unit with a gloss, its description and when its newest
+ * point was stamped. A
  * name with two or more series is a bar per series, sorted by the series key (`name|k=v|k=v`),
  * labelled by its attributes and its value, its length the value over the card's largest; the
  * series are never summed (`jvm.thread.count`'s attribute sets overlap). A name with one series is
@@ -46,6 +63,14 @@ interface MetricsQuery {
  * as integers, six significant digits, exponential under 1e-4). `?name=` narrows the cards to the
  * names holding it, in any case, in the browser: the door's own `name` is an exact, case-sensitive
  * match and is never sent.
+ *
+ * History (qits-3215, `show-metric-history`): a card's History puts its name in `?history=`, which
+ * reads `TELEMETRY_METRIC_SERIES` (`listTelemetryMetricSeries`, by `source` and `name`, the points
+ * the buffer keeps of each series of that name, oldest first) and draws one line chart per series
+ * (`ui-line-chart`), sorted by series key, each titled by its attributes with its type, temporality
+ * and what is drawn (`historyPoints`): a cumulative counter as its rate per second between points,
+ * a delta counter per point, a histogram as its mean per point (with its latest count), a gauge or
+ * up-down counter as its value. Close clears it.
  *
  * Both reads run in the browser only (the server has no session), through `qitsResource`. A refusal
  * (403: only `qits:admin`, `qits:admin-agent`, `qits:desk-admin` and `qits:agent` may read
@@ -61,6 +86,7 @@ interface MetricsQuery {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     Chip,
+    LineChart,
     LoadFailure,
     PageLayoutComponent,
     QitsEntity,
@@ -74,8 +100,8 @@ interface MetricsQuery {
     <div class="mx-auto max-w-[72rem] px-6 pt-8 pb-12">
       <app-page-layout title="Metrics" [actions]="actions">
         <p class="mt-0 mb-4 text-sm text-fg-soft">
-          The latest value of each metric series a source reported. The buffer keeps only the latest
-          value per series, so there is no history to chart.
+          The latest value of each metric series a source reported. A metric’s History graphs the
+          recent points the buffer keeps of each of its series.
         </p>
         <p
           class="m-0 mb-4 rounded-md border border-line bg-surface-muted px-3 py-2 text-sm text-fg"
@@ -133,6 +159,106 @@ interface MetricsQuery {
             >
               {{ summary() }}
             </p>
+            <section
+              class="mb-4 flex flex-col gap-3 rounded-md border border-line bg-surface px-3 py-2"
+              aria-label="History"
+              [class.hidden]="!query().history"
+              data-history
+            >
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h3 class="m-0 min-w-0 font-mono text-sm font-semibold break-all text-fg">
+                  {{ query().history }} history
+                </h3>
+                <button
+                  type="button"
+                  class="cursor-pointer rounded border-0 bg-surface-muted px-2 py-0.5 text-xs font-semibold text-fg-soft hover:bg-surface-active"
+                  (click)="setQuery({ history: null })"
+                >
+                  Close
+                </button>
+              </div>
+              <ui-load-failure
+                message="This metric’s history could not be read."
+                [class.hidden]="historyState() !== 'error'"
+                (retry)="history.reload()"
+              />
+              <ui-spinner
+                [state]="historyState()"
+                class="min-h-16"
+                [class.hidden]="historyState() === 'error'"
+              >
+                <ol class="m-0 flex list-none flex-col gap-4 p-0" [qitsEntityList]="history">
+                  @for (series of historySeries(); track $index) {
+                    <li
+                      class="flex flex-col gap-1 text-sm"
+                      [qitsEntity]="series"
+                      entityKey="name"
+                      [attr.aria-label]="seriesLabel(series)"
+                      data-history-series
+                    >
+                      <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                        <span
+                          class="min-w-0 font-mono text-xs break-all text-fg-soft"
+                          [fieldOf]="series"
+                          [qitsField]="marks.label"
+                          >{{ seriesLabel(series) }}</span
+                        >
+                        <ui-chip
+                          [label]="series.type || 'UNSPECIFIED'"
+                          [fieldOf]="series"
+                          [qitsField]="{ derived: ['type'] }"
+                        />
+                        @if (series.temporality) {
+                          <ui-chip
+                            [label]="series.temporality"
+                            [fieldOf]="series"
+                            [qitsField]="{ derived: ['temporality'] }"
+                            data-temporality
+                          />
+                        }
+                        <span
+                          class="text-xs text-fg-muted"
+                          [fieldOf]="series"
+                          [qitsField]="marks.mode"
+                          data-mode
+                          >{{ modeText(series) }}</span
+                        >
+                        @if (countOf(series) !== undefined) {
+                          <span
+                            class="text-xs text-fg-muted"
+                            [fieldOf]="series"
+                            [qitsField]="marks.count"
+                            data-count
+                            >count {{ countOf(series) }}</span
+                          >
+                        }
+                      </div>
+                      <ui-line-chart
+                        [label]="(query().history ?? '') + ' ' + seriesLabel(series)"
+                        [points]="chartOf(series)"
+                        [formatValue]="valueFormat(series)"
+                        [height]="120"
+                        [empty]="emptyChart(series)"
+                        [fieldOf]="series"
+                        [qitsField]="marks.points"
+                      />
+                    </li>
+                  }
+                </ol>
+                <p
+                  class="m-0 text-sm text-fg-muted"
+                  [class]="
+                    historyState() === 'loaded' && historySeries().length === 0 ? 'block' : 'hidden'
+                  "
+                  [qitsEntityList]="history"
+                  [fieldOf]="historyValue()"
+                  [qitsField]="{ derived: ['series'] }"
+                  data-no-history
+                >
+                  The buffer holds no points of this metric.
+                </p>
+              </ui-spinner>
+            </section>
             <ol
               class="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(20rem,1fr))] gap-3 p-0"
               [class.hidden]="cards().length === 0"
@@ -159,6 +285,16 @@ interface MetricsQuery {
                       [fieldOf]="card.series[0].point"
                       [qitsField]="{ derived: ['type'] }"
                     />
+                    <button
+                      type="button"
+                      class="ml-auto cursor-pointer border-0 bg-transparent p-0 text-xs text-accent hover:underline"
+                      [attr.aria-pressed]="query().history === card.name"
+                      [attr.aria-label]="'History of ' + card.name"
+                      (click)="setQuery({ history: card.name })"
+                      data-history-open
+                    >
+                      History
+                    </button>
                   </div>
                   <p
                     class="m-0 mt-0.5 text-xs text-fg-muted"
@@ -272,6 +408,7 @@ export class ObservabilityMetricsPage {
   protected readonly query = computed((): MetricsQuery => ({
     source: this.params()?.get('source') || undefined,
     name: this.params()?.get('name')?.trim() || undefined,
+    history: this.params()?.get('history') || undefined,
   }));
 
   /** The buffer's sources, in the browser only (the server has no session). */
@@ -288,6 +425,32 @@ export class ObservabilityMetricsPage {
     if (!this.browser || !source) return undefined;
     return { query: { source } };
   });
+
+  /** The metric name whose history is open, with its source: what the history read is asked by. */
+  private readonly historyOf = computed(
+    () => {
+      const source = this.source();
+      const name = this.query().history;
+      return source && name ? { source, name } : undefined;
+    },
+    { equal: (a, b) => a?.source === b?.source && a?.name === b?.name },
+  );
+
+  /** The open metric's series with their buffered points; nothing until History is opened. */
+  protected readonly history = qitsResource(TELEMETRY_METRIC_SERIES, () => {
+    const of = this.historyOf();
+    if (!this.browser || !of) return undefined;
+    return { query: of };
+  });
+
+  protected readonly historyValue = computed(() =>
+    this.history.hasValue() ? (this.history.value() ?? {}) : {},
+  );
+
+  /** The open metric's series, sorted by key as the card's bars are. */
+  protected readonly historySeries = computed(() => sortedHistory(this.historyValue().series));
+
+  protected readonly historyState = computed((): LoadState => loadState(this.history));
 
   protected readonly sourcesValue = computed(() =>
     this.sources.hasValue() ? (this.sources.value() ?? {}) : {},
@@ -331,6 +494,7 @@ export class ObservabilityMetricsPage {
       callback: () => {
         this.sources.reload();
         this.metrics.reload();
+        if (this.historyOf()) this.history.reload();
       },
     },
   ];
@@ -340,6 +504,28 @@ export class ObservabilityMetricsPage {
     const unit = card.unit ? `unit ${card.unit}${card.gloss ? ` (${card.gloss})` : ''}` : 'no unit';
     const at = lineTime(card.latestEpochNanos || undefined);
     return at ? `${unit} · as of ${at} UTC` : unit;
+  }
+
+  protected readonly seriesLabel = historyLabel;
+  protected readonly chartOf = historyPoints;
+  protected readonly countOf = latestCount;
+
+  /** What a series' graph draws, by its type and temporality. */
+  protected modeText(series: TelemetryMetricHistory): string {
+    return historyModeText(historyMode(series.type, series.temporality), series.unit);
+  }
+
+  /** A series' values written for its unit (a rate keeps the unit's spelling off: it is per second). */
+  protected valueFormat(series: TelemetryMetricHistory): (value: number) => string {
+    const unit = historyMode(series.type, series.temporality) === 'rate' ? undefined : series.unit;
+    return (value) => formatMetricValue(value, unit);
+  }
+
+  /** What an empty graph says: a rate needs two points. */
+  protected emptyChart(series: TelemetryMetricHistory): string {
+    return historyMode(series.type, series.temporality) === 'rate'
+      ? 'A rate needs two points; the buffer holds one.'
+      : 'No value to draw yet.';
   }
 
   protected value(event: Event): string {
@@ -360,4 +546,7 @@ export class ObservabilityMetricsPage {
 const MARKS = {
   label: { derived: ['attributes'] },
   value: { derived: ['value', 'unit'] },
+  mode: { derived: ['type', 'temporality', 'unit'] },
+  count: { derived: ['type', 'points'] },
+  points: { derived: ['points', 'type', 'temporality', 'unit'] },
 } as const;

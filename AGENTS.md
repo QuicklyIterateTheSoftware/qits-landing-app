@@ -1612,10 +1612,33 @@ the server's bearer). Each rendered page
 carries `<meta name="traceparent">`, so the browser's page load joins the render's trace.
 
 The Observability section (qits-2313): `projects/<slug>/observability` is a parent route with no
-component whose pages are its children, one route per view (logs, errors and one error issue, metrics, traces and
-one trace; the old `slow-spans` redirects to traces, qits-2536); its own address redirects to `logs` by a relative
-`redirectTo`, which keeps the query. The sidebar's Observability entry lists the section's pages
-below it while one is open (`open-sidebar-observability-page`). `observability/logs`
+component whose pages are its children, one route per view (rules and one rule, logs, errors and one error issue, metrics, traces and
+one trace; the old `slow-spans` redirects to traces, qits-2536); its own address opens `rules` (qits-3215), or `logs`
+when its query narrows the logs (an old `?source=` link), the query kept (`observabilityLanding`). The
+section answers a project's id in place of its slug (`projectIdToSlug`, `core/projects/project-id-redirect.ts`,
+a `canActivate` on the parent): qits-observability links its ISSUEs to `/projects/<projectId>/observability/rules/…`
+because it cannot read the slug; for a `:slug` that is a uuid the guard reads the project list once and
+replaces a project's id with its slug (`replaceUrl`), and leaves anything else alone. The sidebar's
+Observability entry lists the section's pages below it while one is open, Rules first
+(`open-sidebar-observability-page`).
+`observability/rules` (`ObservabilityRulesPage`, qits-3215) lists the open project's metric rules
+(`METRIC_RULES`, `listMetricRules?project=<project id>`), worst state first (CRIT, WARN, NO_DATA,
+INVALID, OK; `byStateOrder` in `core/observability/metric-rules.ts`): state, description, repository and
+rule id, what it reads, the value against the thresholds in its direction (`warn > 0.5 · crit > 1`),
+since when, and where set the warming-up note, the error, the note (not when it repeats the error)
+and the open issue; a row opens `observability/rules/<repositoryId>/<ruleId>` (`open-metric-rule`). No
+rule says a rule is declared in a repository's `.config/qits/observability.yml` and read at its release.
+The rule page (`ObservabilityRulePage`) reads `METRIC_RULE` (`getMetricRule`) by the path alone: the
+rule, its points as a line chart (`ui-line-chart`, `ui/components/line-chart/`: a small SVG chart, no
+chart library; WARN and CRIT drawn as dashed lines, each point marked in its state's colour, a point with
+no data a gap, points spaced by order when their instants do not spread, as the frozen recording's),
+its definition, its transitions and its open issue, linking the work item (`open-metric-rule-issue`); a
+404 says no such rule is declared. Both follow `RuleStateChanged` (`RULE_EVENTS`; the list by its
+`projectId`, the rule by `repositoryId` and `ruleId`) and Refresh. The pact reads `listMetricRules`
+unfiltered, as "metric rules of a deployed repository" records it (the page sends `project`, which the
+recording does not hold), and `getMetricRule` in the same state; both, the rule pages' plain specs and
+their screenshots skip themselves until the `@qits/observability-golden-masters` pin records the state.
+`observability/logs`
 (`ObservabilityLogsPage`) reads qits-observability's telemetry buffer through `qitsResource` over
 `core/observability/observability.operations.ts` (`TELEMETRY_SOURCES`, `listTelemetrySources`;
 `TELEMETRY_LOGS`, `searchTelemetryLogs`), on the `observability` host: every source's lines merged
@@ -1679,11 +1702,20 @@ sample trace are the plain specs'. `listTelemetryErrors` is excluded from the CL
 (`.config/qits/release.yml`): `qits observe errors` still calls it, this app no longer does.
 `observability/metrics` (`ObservabilityMetricsPage`, qits-2340, the retired frontend's `metrics`)
 reads `TELEMETRY_METRICS` (`listTelemetryMetrics`) by `source` alone, never before a source is
-chosen: one latest point per series and no history, which the page says, so nothing is charted over
-time and no points are gathered across reads. One card per metric name, sorted by name; a name with
+chosen: one latest point per series; no points are gathered across reads. One card per metric name,
+sorted by name; a name with
 two or more series is a bar per series (sorted by the series key `name|k=v|k=v`, labelled by its
 attributes and value, its length the value over the card's largest; series are never summed), one
-series is its value as a large figure; the type (GAUGE, COUNTER) is shown, never drawn by. The
+series is its value as a large figure; the type (GAUGE, COUNTER, UP_DOWN_COUNTER, HISTOGRAM,
+EXPONENTIAL_HISTOGRAM, qits-3215) is shown. A card's History (qits-3215, `show-metric-history`) puts its
+name in `?history=` and reads `TELEMETRY_METRIC_SERIES` (`listTelemetryMetricSeries` by `source` and
+`name`, the points the buffer keeps of each series, oldest first): one line chart per series with its
+type and temporality, drawn by `historyPoints` (a cumulative counter as its rate per second between
+points, a restart counted from zero; a delta counter per point; a histogram as its mean, with its latest
+count; a gauge or up-down counter as its value). `temporality` is read from the series, not the cards:
+`listTelemetryMetrics`' `temporality` and histogram fields join `LIST_TELEMETRY_METRICS` only once the pin
+records them (a consumed path the recording lacks fails the pact). The history's pact interaction, plain
+cases and screenshot skip themselves until the pin records "metric history from one platform service". The
 grouping, bar geometry and value formatting (`By` in binary units, integers as integers, six
 significant digits, exponential under 1e-4; `unitGloss`) are `core/observability/metric-series.ts`,
 ported from the old `metric-series.ts`. `?name=` narrows the cards by a case-insensitive substring

@@ -5,11 +5,17 @@ import {
   barFraction,
   barWidth,
   formatMetricValue,
+  historyLabel,
+  historyMode,
+  historyModeText,
+  historyPoints,
+  latestCount,
   metricCards,
   nameMatches,
   newestEpochNanos,
   seriesCount,
   seriesKey,
+  sortedHistory,
   unitGloss,
 } from './metric-series';
 import type { TelemetryMetricPoint, TelemetryMetrics } from './observability.consumes';
@@ -170,5 +176,71 @@ describe('metric series', () => {
     const later = { ...memory(), epochNanos: (memory().epochNanos ?? 0) + 1e9 };
     expect(newestEpochNanos([...recorded(), later])).toBe(later.epochNanos);
     expect(newestEpochNanos([])).toBeUndefined();
+  });
+});
+
+describe('metric history (qits-3215)', () => {
+  /** Points one every ten seconds from 2026-01-01T00:00:10Z, valued `values`. */
+  const at = (...values: (number | undefined)[]) =>
+    values.map((value, i) => ({ epochNanos: (1767225610 + 10 * i) * 1e9, value, count: i + 1 }));
+  const millis = (i: number) => (1767225610 + 10 * i) * 1000;
+
+  it('graphs each type its own way', () => {
+    expect(historyMode('GAUGE', undefined)).toBe('value');
+    expect(historyMode('UP_DOWN_COUNTER', 'CUMULATIVE')).toBe('value');
+    expect(historyMode('COUNTER', 'CUMULATIVE')).toBe('rate');
+    expect(historyMode('COUNTER', undefined)).toBe('rate');
+    expect(historyMode('COUNTER', 'DELTA')).toBe('per-point');
+    expect(historyMode('HISTOGRAM', 'CUMULATIVE')).toBe('mean');
+    expect(historyMode('EXPONENTIAL_HISTOGRAM', 'DELTA')).toBe('mean');
+    expect(historyModeText('rate', '{request}')).toBe(
+      'rate per second between points ({request}/s)',
+    );
+    expect(historyModeText('mean', 's')).toBe('mean per point (s)');
+    expect(historyModeText('value', '')).toBe('value');
+  });
+
+  it('draws a cumulative counter as its rate, a restart counted from zero, never negative', () => {
+    const points = historyPoints({
+      type: 'COUNTER',
+      temporality: 'CUMULATIVE',
+      points: at(10, 30, 5, 25),
+    });
+    expect(points).toEqual([
+      { x: millis(1), y: 2 },
+      // Down from 30 to 5: the process restarted, so 5 is what it counted since.
+      { x: millis(2), y: 0.5 },
+      { x: millis(3), y: 2 },
+    ]);
+    expect(historyPoints({ type: 'COUNTER', points: at(3) })).toEqual([]);
+  });
+
+  it('draws a delta counter, a gauge and a histogram’s mean point by point, a missing value a gap', () => {
+    expect(historyPoints({ type: 'COUNTER', temporality: 'DELTA', points: at(4, 6) })).toEqual([
+      { x: millis(0), y: 4 },
+      { x: millis(1), y: 6 },
+    ]);
+    expect(historyPoints({ type: 'GAUGE', points: at(1.5, undefined) })).toEqual([
+      { x: millis(0), y: 1.5 },
+      { x: millis(1), y: null },
+    ]);
+    const histogram = { type: 'HISTOGRAM', temporality: 'CUMULATIVE', points: at(0.25, 0.3) };
+    expect(historyPoints(histogram).map((point) => point.y)).toEqual([0.25, 0.3]);
+    expect(latestCount(histogram)).toBe(2);
+    expect(latestCount({ type: 'GAUGE', points: at(1) })).toBeUndefined();
+  });
+
+  it('labels and orders the series as the card’s bars', () => {
+    const series: { name: string; attributes: Record<string, string> }[] = [
+      { name: 'm', attributes: { route: '/b' } },
+      { name: 'm', attributes: { route: '/a' } },
+      { name: 'm', attributes: {} },
+    ];
+    expect(sortedHistory(series).map(historyLabel)).toEqual([
+      'no attributes',
+      'route=/a',
+      'route=/b',
+    ]);
+    expect(sortedHistory(undefined)).toEqual([]);
   });
 });

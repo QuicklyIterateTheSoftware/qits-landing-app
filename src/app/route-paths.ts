@@ -71,6 +71,8 @@ export type RoutePath =
   | 'projects/:slug/observability/errors/:fingerprint'
   | 'projects/:slug/observability/logs'
   | 'projects/:slug/observability/metrics'
+  | 'projects/:slug/observability/rules'
+  | 'projects/:slug/observability/rules/:repositoryId/:ruleId'
   | 'projects/:slug/observability/traces'
   | 'projects/:slug/observability/traces/:traceId'
   | 'projects/:slug/releases'
