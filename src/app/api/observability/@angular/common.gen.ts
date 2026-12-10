@@ -4,7 +4,7 @@ import { type HttpRequest, httpResource } from '@angular/common/http';
 
 import { client } from '../client.gen';
 import type { Options } from '../sdk.gen';
-import type { DismissErrorIssueData, DismissErrorIssueResponse, GetErrorIssueData, GetErrorIssueResponse, GetTelemetryStoreData, GetTelemetryStoreResponse, GetTelemetryTraceData, GetTelemetryTraceResponse2, ListErrorIssuesData, ListErrorIssuesResponse2, ListSlowSpansData, ListSlowSpansResponse2, ListTelemetryErrorsData, ListTelemetryErrorsResponse2, ListTelemetryMetricsData, ListTelemetryMetricsResponse2, ListTelemetrySourcesData, ListTelemetrySourcesResponse2, ListTelemetryTracesData, ListTelemetryTracesResponse2, SearchTelemetryLogsData, SearchTelemetryLogsResponse2, SearchTelemetryRecordsData, SearchTelemetryRecordsResponse2 } from '../types.gen';
+import type { DismissErrorIssueData, DismissErrorIssueResponse, GetErrorIssueData, GetErrorIssueResponse, GetMetricRuleData, GetMetricRuleResponse2, GetTelemetryStoreData, GetTelemetryStoreResponse, GetTelemetryTraceData, GetTelemetryTraceResponse2, ListErrorIssuesData, ListErrorIssuesResponse2, ListMetricRulesData, ListMetricRulesResponse2, ListSlowSpansData, ListSlowSpansResponse2, ListTelemetryErrorsData, ListTelemetryErrorsResponse2, ListTelemetryMetricsData, ListTelemetryMetricSeriesData, ListTelemetryMetricSeriesResponse2, ListTelemetryMetricsResponse2, ListTelemetrySourcesData, ListTelemetrySourcesResponse2, ListTelemetryTracesData, ListTelemetryTracesResponse2, SearchTelemetryLogsData, SearchTelemetryLogsResponse2, SearchTelemetryRecordsData, SearchTelemetryRecordsResponse2 } from '../types.gen';
 
 /**
  * List
@@ -37,6 +37,26 @@ export const dismissErrorIssueRequest = <ThrowOnError extends boolean = false>(o
 });
 
 /**
+ * List
+ */
+export const listMetricRulesRequest = <ThrowOnError extends boolean = false>(options?: Options<ListMetricRulesData, ThrowOnError>): HttpRequest<ListMetricRulesResponse2> => (options?.client ?? client).requestOptions<ListMetricRulesResponse2, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/observability/api/rules',
+    ...options
+});
+
+/**
+ * Get
+ */
+export const getMetricRuleRequest = <ThrowOnError extends boolean = false>(options: Options<GetMetricRuleData, ThrowOnError>): HttpRequest<GetMetricRuleResponse2> => (options?.client ?? client).requestOptions<GetMetricRuleResponse2, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/observability/api/rules/{repositoryId}/{ruleId}',
+    ...options
+});
+
+/**
  * Errors
  */
 export const listTelemetryErrorsRequest = <ThrowOnError extends boolean = false>(options?: Options<ListTelemetryErrorsData, ThrowOnError>): HttpRequest<ListTelemetryErrorsResponse2> => (options?.client ?? client).requestOptions<ListTelemetryErrorsResponse2, ThrowOnError>({
@@ -63,6 +83,16 @@ export const listTelemetryMetricsRequest = <ThrowOnError extends boolean = false
     responseStyle: 'data',
     method: 'GET',
     url: '/observability/api/telemetry/metrics',
+    ...options
+});
+
+/**
+ * Metric Series
+ */
+export const listTelemetryMetricSeriesRequest = <ThrowOnError extends boolean = false>(options?: Options<ListTelemetryMetricSeriesData, ThrowOnError>): HttpRequest<ListTelemetryMetricSeriesResponse2> => (options?.client ?? client).requestOptions<ListTelemetryMetricSeriesResponse2, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/observability/api/telemetry/metrics/series',
     ...options
 });
 
@@ -151,6 +181,22 @@ export const dismissErrorIssueResource = <ThrowOnError extends boolean = false>(
 });
 
 /**
+ * List
+ */
+export const listMetricRulesResource = <ThrowOnError extends boolean = false>(options?: () => Options<ListMetricRulesData, ThrowOnError> | undefined) => httpResource<ListMetricRulesResponse2>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? listMetricRulesRequest(opts) : undefined;
+});
+
+/**
+ * Get
+ */
+export const getMetricRuleResource = <ThrowOnError extends boolean = false>(options: () => Options<GetMetricRuleData, ThrowOnError> | undefined) => httpResource<GetMetricRuleResponse2>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? getMetricRuleRequest(opts) : undefined;
+});
+
+/**
  * Errors
  */
 export const listTelemetryErrorsResource = <ThrowOnError extends boolean = false>(options?: () => Options<ListTelemetryErrorsData, ThrowOnError> | undefined) => httpResource<ListTelemetryErrorsResponse2>(() => {
@@ -172,6 +218,14 @@ export const searchTelemetryLogsResource = <ThrowOnError extends boolean = false
 export const listTelemetryMetricsResource = <ThrowOnError extends boolean = false>(options?: () => Options<ListTelemetryMetricsData, ThrowOnError> | undefined) => httpResource<ListTelemetryMetricsResponse2>(() => {
     const opts = options ? options() : undefined;
     return opts ? listTelemetryMetricsRequest(opts) : undefined;
+});
+
+/**
+ * Metric Series
+ */
+export const listTelemetryMetricSeriesResource = <ThrowOnError extends boolean = false>(options?: () => Options<ListTelemetryMetricSeriesData, ThrowOnError> | undefined) => httpResource<ListTelemetryMetricSeriesResponse2>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? listTelemetryMetricSeriesRequest(opts) : undefined;
 });
 
 /**

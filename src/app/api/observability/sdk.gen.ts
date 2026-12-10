@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { DismissErrorIssueData, DismissErrorIssueErrors, DismissErrorIssueResponses, GetErrorIssueData, GetErrorIssueErrors, GetErrorIssueResponses, GetTelemetryStoreData, GetTelemetryStoreErrors, GetTelemetryStoreResponses, GetTelemetryTraceData, GetTelemetryTraceErrors, GetTelemetryTraceResponses, ListErrorIssuesData, ListErrorIssuesErrors, ListErrorIssuesResponses, ListSlowSpansData, ListSlowSpansErrors, ListSlowSpansResponses, ListTelemetryErrorsData, ListTelemetryErrorsErrors, ListTelemetryErrorsResponses, ListTelemetryMetricsData, ListTelemetryMetricsErrors, ListTelemetryMetricsResponses, ListTelemetrySourcesData, ListTelemetrySourcesErrors, ListTelemetrySourcesResponses, ListTelemetryTracesData, ListTelemetryTracesErrors, ListTelemetryTracesResponses, SearchTelemetryLogsData, SearchTelemetryLogsErrors, SearchTelemetryLogsResponses, SearchTelemetryRecordsData, SearchTelemetryRecordsErrors, SearchTelemetryRecordsResponses } from './types.gen';
+import type { DismissErrorIssueData, DismissErrorIssueErrors, DismissErrorIssueResponses, GetErrorIssueData, GetErrorIssueErrors, GetErrorIssueResponses, GetMetricRuleData, GetMetricRuleErrors, GetMetricRuleResponses, GetTelemetryStoreData, GetTelemetryStoreErrors, GetTelemetryStoreResponses, GetTelemetryTraceData, GetTelemetryTraceErrors, GetTelemetryTraceResponses, ListErrorIssuesData, ListErrorIssuesErrors, ListErrorIssuesResponses, ListMetricRulesData, ListMetricRulesErrors, ListMetricRulesResponses, ListSlowSpansData, ListSlowSpansErrors, ListSlowSpansResponses, ListTelemetryErrorsData, ListTelemetryErrorsErrors, ListTelemetryErrorsResponses, ListTelemetryMetricsData, ListTelemetryMetricSeriesData, ListTelemetryMetricSeriesErrors, ListTelemetryMetricSeriesResponses, ListTelemetryMetricsErrors, ListTelemetryMetricsResponses, ListTelemetrySourcesData, ListTelemetrySourcesErrors, ListTelemetrySourcesResponses, ListTelemetryTracesData, ListTelemetryTracesErrors, ListTelemetryTracesResponses, SearchTelemetryLogsData, SearchTelemetryLogsErrors, SearchTelemetryLogsResponses, SearchTelemetryRecordsData, SearchTelemetryRecordsErrors, SearchTelemetryRecordsResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -46,6 +46,24 @@ export const dismissErrorIssue = <ThrowOnError extends boolean = false>(options:
 });
 
 /**
+ * List
+ */
+export const listMetricRules = <ThrowOnError extends boolean = false>(options?: Options<ListMetricRulesData, ThrowOnError>): RequestResult<ListMetricRulesResponses, ListMetricRulesErrors, ThrowOnError> => (options?.client ?? client).get<ListMetricRulesResponses, ListMetricRulesErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/observability/api/rules',
+    ...options
+});
+
+/**
+ * Get
+ */
+export const getMetricRule = <ThrowOnError extends boolean = false>(options: Options<GetMetricRuleData, ThrowOnError>): RequestResult<GetMetricRuleResponses, GetMetricRuleErrors, ThrowOnError> => (options.client ?? client).get<GetMetricRuleResponses, GetMetricRuleErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/observability/api/rules/{repositoryId}/{ruleId}',
+    ...options
+});
+
+/**
  * Errors
  */
 export const listTelemetryErrors = <ThrowOnError extends boolean = false>(options?: Options<ListTelemetryErrorsData, ThrowOnError>): RequestResult<ListTelemetryErrorsResponses, ListTelemetryErrorsErrors, ThrowOnError> => (options?.client ?? client).get<ListTelemetryErrorsResponses, ListTelemetryErrorsErrors, ThrowOnError>({
@@ -69,6 +87,15 @@ export const searchTelemetryLogs = <ThrowOnError extends boolean = false>(option
 export const listTelemetryMetrics = <ThrowOnError extends boolean = false>(options?: Options<ListTelemetryMetricsData, ThrowOnError>): RequestResult<ListTelemetryMetricsResponses, ListTelemetryMetricsErrors, ThrowOnError> => (options?.client ?? client).get<ListTelemetryMetricsResponses, ListTelemetryMetricsErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/observability/api/telemetry/metrics',
+    ...options
+});
+
+/**
+ * Metric Series
+ */
+export const listTelemetryMetricSeries = <ThrowOnError extends boolean = false>(options?: Options<ListTelemetryMetricSeriesData, ThrowOnError>): RequestResult<ListTelemetryMetricSeriesResponses, ListTelemetryMetricSeriesErrors, ThrowOnError> => (options?.client ?? client).get<ListTelemetryMetricSeriesResponses, ListTelemetryMetricSeriesErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/observability/api/telemetry/metrics/series',
     ...options
 });
 
