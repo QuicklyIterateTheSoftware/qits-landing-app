@@ -70,7 +70,7 @@
     "@qits/projects-daemon-golden-masters": "2026.1129.204100",
     "@qits/projects-golden-masters": "2026.1209.200940",
     "@qits/release-golden-masters": "2026.1210.35821",
-    "@qits/system-golden-masters": "2026.1210.195944",
+    "@qits/system-golden-masters": "2026.1210.232024",
     "@qits/toggles-golden-masters": "2026.1208.131621",
     "@qits/workspace-daemon-golden-masters": "2026.1111.190934",
     "@qits/workspaces-golden-masters": "2026.1126.230805",
