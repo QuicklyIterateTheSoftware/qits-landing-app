@@ -31,10 +31,6 @@
     "!/auth/**",
     "!/events/**",
     "!/landing/**",
-    "!/q/**",
-    "!/main-navigation",
-    "!/main-navigation/**",
-    "!/upstream-pools",
-    "!/upstream-pools/**"
+    "!/q/**"
   ]
 }

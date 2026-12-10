@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { provideQitsWorkBriefs } from '@qits/ui-components';
 import { WorkFields, type WorkField } from './work-fields';
+import { testWorkLink } from '../../../../../testing/work-link';
 
 describe('WorkFields', () => {
   /** The briefs the values' work ids ask for, by project. */
@@ -12,6 +13,7 @@ describe('WorkFields', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
+        testWorkLink,
         provideQitsWorkBriefs(async (project, ids) => {
           asked.push([project, ids]);
           return [];
