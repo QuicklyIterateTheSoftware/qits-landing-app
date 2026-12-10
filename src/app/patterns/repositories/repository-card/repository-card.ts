@@ -196,7 +196,7 @@ interface Backup {
               >
                 @if (known.adoption; as adoption) {
                   <a
-                    class="no-underline hover:underline"
+                    class="font-mono text-xs no-underline hover:underline"
                     [class]="adoption.adopted === adoption.adopters ? 'text-success' : 'text-fg'"
                     [title]="'Of the repositories consuming ' + adoption.version"
                     [qitsExit]="factLinks.adoption"
