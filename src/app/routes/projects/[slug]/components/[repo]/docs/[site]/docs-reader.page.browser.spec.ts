@@ -183,8 +183,10 @@ describe('DocsReaderPage (screenshots)', () => {
         /\/artifacts\/docs\/docs\/%40userflows%2Fcontract-userflows\/-\/[0-9a-f]+\/alpha%2Ffirst-story%2Fscreenshot\.png$/,
       ),
     );
-    await vi.waitFor(() =>
-      expect(opened.page.querySelector('qits-mermaid-diagram svg')).not.toBeNull(),
+    // mermaid loads lazily on the first diagram, then draws it: slower than the default second.
+    await vi.waitFor(
+      () => expect(opened.page.querySelector('qits-mermaid-diagram svg')).not.toBeNull(),
+      { timeout: 10_000 },
     );
     // The sidebar's Docs entry stays current.
     await expect
@@ -209,6 +211,11 @@ describe('DocsReaderPage (screenshots)', () => {
       .toHaveAttribute('aria-current', 'true');
     // One story: no legend.
     expect(opened.page.querySelector('nav[aria-label="Stories"]')).toBeNull();
+    // The story's diagram, drawn by the lazily loaded mermaid, before the screenshot.
+    await vi.waitFor(
+      () => expect(opened.page.querySelector('qits-mermaid-diagram svg')).not.toBeNull(),
+      { timeout: 10_000 },
+    );
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('category', { kind: 'DATA' });
