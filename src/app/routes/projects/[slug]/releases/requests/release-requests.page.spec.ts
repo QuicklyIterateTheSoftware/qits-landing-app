@@ -8,8 +8,11 @@ import { EMPTY } from 'rxjs';
 import { client as projectsClient } from '../../../../../api/projects/client.gen';
 import { provideHeyApiClient } from '../../../../../api/projects/client/client.gen';
 import { client as releaseClient } from '../../../../../api/release/client.gen';
-import { releaseGoldenMastersOfRun } from '../../../../../../testing/release-golden-masters';
-import { goldenMaster } from '../../../../../../testing/golden-masters';
+import {
+  goldenMaster,
+  releaseGoldenMasters,
+  SHADOW_RUN_GREEN,
+} from '../../../../../../testing/golden-masters';
 import { participantsOf, requestItems } from '$core/projects/release-requests';
 import { ReleaseRequestsPage } from './release-requests.page';
 
@@ -118,12 +121,7 @@ describe('ReleaseRequestsPage', () => {
     expect(element.querySelector('[data-testid="shadow-chip"]')).toBeNull();
     http
       .expectOne('/release/api/shadow/requests')
-      .flush(
-        releaseGoldenMastersOfRun.body(
-          'a mirrored release request with a green build',
-          'listShadowPairs',
-        ),
-      );
+      .flush(releaseGoldenMasters.body(SHADOW_RUN_GREEN, 'listShadowPairs'));
     await answered();
     const chips = Array.from(element.querySelectorAll('[data-testid="shadow-chip"]')).map((chip) =>
       chip.textContent?.trim(),

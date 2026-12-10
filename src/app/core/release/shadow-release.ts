@@ -208,8 +208,13 @@ export function stepLines(
     const targetId = step.targetId as string | null | undefined;
     const startedAt = step.startedAt as string | null | undefined;
     const finishedAt = step.finishedAt as string | null | undefined;
+    // Asking qits-system for its lease (STARTING), or holding one still queued for a target with
+    // room (LEASED with no target yet, qits-3669): either way it waits for its release memory.
     const waitingForMemory =
-      typeof memoryMb === 'number' && memoryMb > 0 && !targetId && step.state === 'STARTING';
+      typeof memoryMb === 'number' &&
+      memoryMb > 0 &&
+      !targetId &&
+      (step.state === 'STARTING' || step.state === 'LEASED');
     const detail = (step.detail as string | null | undefined)?.trim() || null;
     let note: string | null = null;
     if (waitingForMemory) note = `Waiting for ${memoryMb} MB of release memory.`;
@@ -283,6 +288,7 @@ const WORKTREE_TONES: Readonly<Record<string, ReleaseBadge['tone']>> = {
   WAITING: 'neutral',
   CHECKOUT: 'waiting',
   DEPENDENCIES: 'waiting',
+  BUILD: 'waiting',
   READY: 'ok',
   FAILED: 'failed',
   LEFT: 'neutral',

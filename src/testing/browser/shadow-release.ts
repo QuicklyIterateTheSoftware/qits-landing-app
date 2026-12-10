@@ -4,8 +4,8 @@ import { goldenMaster } from './golden-master';
 /**
  * The new release service's reads (qits-3380) in a page spec: the shadow run's pairs, the mirror
  * request and the targets that name it. A page that shows a release request, or a list of them,
- * now makes them; these helpers answer them from qits-release's stand-in recordings
- * (`src/testing/release-golden-masters.ts`), registered like any golden master.
+ * now makes them; these helpers answer them from qits-release's golden masters
+ * (`@qits/release-golden-masters`, qits-3669), registered like any golden master.
  */
 
 /** No mirror: the repository's pairs, empty. */
@@ -13,11 +13,21 @@ export const NO_MIRROR = 'no mirrored release request';
 /** A mirror with a green build, of qits-projects' "a project with release requests in every state". */
 export const GREEN_MIRROR = 'a mirrored release request with a green build';
 
+/**
+ * The state that records the whole run's pairs (no `repoId`) for each state of the repository's:
+ * qits-release records the two forms in states of their own.
+ */
+const WHOLE_RUN: Readonly<Record<string, string>> = {
+  [NO_MIRROR]: 'a shadow run with no mirrored release request',
+  [GREEN_MIRROR]: 'a shadow run with a mirrored release request with a green build',
+};
+
 const PAIRS = '/release/api/shadow/requests';
 
 /**
  * Answers every open read of the shadow run's pairs with `state`'s recording: a repository's
- * (`?repoId=`) with its own, the whole run's with `qits-release-run`'s. How many it answered.
+ * (`?repoId=`) with its own, the whole run's with its whole-run state's ({@link WHOLE_RUN}). How
+ * many it answered.
  */
 export async function answerShadowPairs(
   http: HttpTestingController,
@@ -27,9 +37,9 @@ export async function answerShadowPairs(
   const calls = http.match((r) => r.url === PAIRS || r.url.startsWith(`${PAIRS}?`));
   for (const call of calls) {
     const whole = !call.request.urlWithParams.includes('repoId=');
-    call.flush(
-      await goldenMaster(state, 'listShadowPairs', whole ? 'qits-release-run' : 'qits-release'),
-    );
+    const recorded = whole ? WHOLE_RUN[state] : state;
+    if (!recorded) throw new Error(`qits-release records no whole-run pairs for '${state}'`);
+    call.flush(await goldenMaster(recorded, 'listShadowPairs', 'qits-release'));
   }
   return calls.length;
 }

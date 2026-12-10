@@ -2,10 +2,10 @@ import {
   JAVA_REQUEST_ID,
   MIRROR_ID,
   releaseGoldenMasters as masters,
-  releaseGoldenMastersOfRun as run,
   REPO_ID,
+  SHADOW_RUN_GREEN,
   TARGET_ID,
-} from '../../../testing/release-golden-masters';
+} from '../../../testing/golden-masters';
 import {
   pairSums,
   comparisonLine,
@@ -41,7 +41,8 @@ const pairIn = (state: string): ShadowPair | undefined =>
 const mirrorIn = (state: string): MirrorRequest =>
   masters.body<MirrorRequest>(state, 'getReleaseRequest');
 const TARGETS = [{ id: TARGET_ID, name: 'lab', connected: true }];
-const NOW = '2026-12-08T16:53:05Z';
+/** Two minutes after the recordings' frozen instants. */
+const NOW = '2026-01-01T00:02:00Z';
 
 describe('the shadow run’s rules', () => {
   it('finds a Java request’s pair, and the mirror it names', () => {
@@ -51,7 +52,7 @@ describe('the shadow run’s rules', () => {
     expect(unmirrored).toBeDefined();
     expect(mirrorAddress(unmirrored)).toBeUndefined();
     expect(mirrorAddress(pairIn(GREEN))).toEqual({ repoId: REPO_ID, requestId: MIRROR_ID });
-    const pairs = run.body<{ pairs: ShadowPair[] }>(GREEN, 'listShadowPairs').pairs;
+    const pairs = masters.body<{ pairs: ShadowPair[] }>(SHADOW_RUN_GREEN, 'listShadowPairs').pairs;
     expect([...pairsByJavaId([...pairs, ...pairs]).keys()]).toEqual([JAVA_REQUEST_ID]);
     expect(pairsByJavaId(undefined).size).toBe(0);
   });
@@ -116,13 +117,27 @@ describe('the shadow run’s rules', () => {
     expect(
       lines.map((line) => [line.name, line.badge.label, line.memory, line.target, line.duration]),
     ).toEqual([
-      ['checkout', 'succeeded', 'no lease', 'lab', '1m 10s'],
-      ['npm ci', 'succeeded', 'no lease', 'lab', '1m 10s'],
+      ['checkout', 'succeeded', 'no lease', 'lab', '0s'],
+      ['npm ci', 'succeeded', 'no lease', 'lab', '0s'],
       ['npm test', 'running', '2048 MB', 'lab', '2m 0s'],
       ['submit reports', 'queued', '–', '–', '–'],
     ]);
+    // qits-3669: a step whose lease is still queued for a target with room is LEASED, with no
+    // target and no start yet.
     const [waiting] = stepLines(foldSteps(mirrorIn(MEMORY)).slice(2), TARGETS, NOW);
+    expect([waiting.badge.label, waiting.memory, waiting.target, waiting.duration]).toEqual([
+      'leased',
+      '4096 MB',
+      '–',
+      '–',
+    ]);
     expect(waiting.note).toBe('Waiting for 4096 MB of release memory.');
+    const asking = { ...foldSteps(mirrorIn(MEMORY))[2], state: 'STARTING' as const };
+    expect(stepLines([asking], TARGETS, NOW)[0].note).toBe(
+      'Waiting for 4096 MB of release memory.',
+    );
+    const placed = { ...foldSteps(mirrorIn(MEMORY))[2], targetId: TARGET_ID };
+    expect(stepLines([placed], TARGETS, NOW)[0].note).toBeNull();
     const [failed] = stepLines(foldSteps(mirrorIn(RED)).slice(2), TARGETS, NOW);
     expect(failed.note).toBe('Stopped for using more than its 2048 MB.');
     expect(failed.failed).toBe(true);
@@ -139,7 +154,8 @@ describe('the shadow run’s rules', () => {
       badge: { label: 'commissioning', tone: 'waiting' },
       target: 'not placed yet',
       connection: null,
-      detail: 'No target has room for the volume yet.',
+      detail:
+        'qits-system did not hold the volume; it is asked again: no target has room for the volume',
     });
     const at = (target: TargetName) => volumeLine(mirrorIn(GREEN), [target])?.connection;
     expect(at(TARGETS[0])).toBe('CONNECTED');
@@ -156,16 +172,23 @@ describe('the shadow run’s rules', () => {
     expect(
       worktreeLines(mirrorIn(GREEN)).map((line) => [line.kind, line.name, line.commit]),
     ).toEqual([
-      ['fold', 'fold', 'a1b2c3d4'],
-      ['source', 'ticket/qits-12', 'f00dfeed'],
+      ['fold', 'fold', '00000000'],
+      ['source', 'ticket/qits-12', '00000000'],
     ]);
     expect(worktreeLines(undefined)).toEqual([]);
+    // qits-3669: a fold whose build step is next or runs is in BUILD, under way like its checkout.
+    expect(worktreeLines(mirrorIn(BUILDING))[0].badge).toEqual({ label: 'build', tone: 'waiting' });
+    // Every fold has its four gates, each with its sentence, in the service's order.
     expect(
       gateLines(mirrorIn(RED)).map((gate) => [gate.label, gate.badge.label, gate.detail]),
     ).toEqual([
-      ['Automations', 'passed', null],
-      ['Build', 'failed', 'npm test failed: MEMORY'],
+      ['Automations', 'passed', 'No automation is owed on this fold.'],
+      ['Upstream releases', 'passed', 'No upstream release is in flight.'],
+      ['Build', 'failed', expect.stringContaining('build/npm test failed')],
+      ['Approval', 'pending', 'Waits for the gates before it.'],
     ]);
+    // A request with no fold yet has no gate.
+    expect(gateLines(mirrorIn(COMMISSIONING))).toEqual([]);
   });
 
   it('compares the two flows', () => {
@@ -181,8 +204,8 @@ describe('the shadow run’s rules', () => {
 
   it('gives a list row its chip: not mirrored, or the mirror’s id and verdict', () => {
     expect(shadowChip(undefined)).toMatchObject({ label: 'not mirrored', tone: 'neutral' });
-    expect(shadowChip(pairIn(UNMIRRORED)).title).toBe(
-      'The repository has no short slug yet (NO_SHORT_SLUG).',
+    expect(shadowChip(pairIn(UNMIRRORED)).title).toContain(
+      'Repository contract-suite-app has no short slug yet',
     );
     const unmirrored = pairIn(UNMIRRORED) as ShadowPair;
     expect(shadowChip({ ...unmirrored, detail: '' as never }).title).toBe(
@@ -216,7 +239,7 @@ describe('the shadow run’s rules', () => {
       ['csa-rr-1', 'no verdict', 'no verdict', 'open'],
       ['–', 'no verdict', 'no verdict', 'open'],
     ]);
-    expect(pairLines(pairs)[3].detail).toContain('NO_SHORT_SLUG');
+    expect(pairLines(pairs)[3].detail).toContain('no short slug');
   });
 });
 

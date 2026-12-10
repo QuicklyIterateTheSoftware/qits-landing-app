@@ -21,17 +21,15 @@ import {
   ciGoldenMaster,
   githostGoldenMaster,
   goldenMaster,
-} from '../../../../../../../testing/golden-masters';
-import { type AttributionFields, requestItems } from '$core/projects/release-requests';
-import {
   JAVA_REQUEST_ID,
   MIRROR_ID,
   releaseGoldenMasters,
   REPO_ID,
-} from '../../../../../../../testing/release-golden-masters';
+} from '../../../../../../../testing/golden-masters';
+import { type AttributionFields, requestItems } from '$core/projects/release-requests';
 import { ReleaseRequestPage } from './release-request.page';
 
-/** The stand-in recording of a mirror with a green build (qits-3380). */
+/** qits-release's recording of a mirror with a green build (qits-3380). */
 const SHADOW_GREEN = 'a mirrored release request with a green build';
 
 /** Runs the effects a read starts on, then the generated client's few awaits. */
@@ -189,7 +187,7 @@ describe('ReleaseRequestPage', () => {
     read(request.qualifiedId).flush(recorded);
     await answered();
     await answered();
-    // The stand-in recordings mirror this very request in its repository.
+    // qits-release's recordings mirror this very request in its repository.
     expect(request.id).toBe(JAVA_REQUEST_ID);
     http
       .expectOne(`/release/api/shadow/requests?repoId=${request.repoId}`)

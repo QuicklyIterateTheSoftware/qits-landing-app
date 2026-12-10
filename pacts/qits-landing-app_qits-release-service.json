@@ -25,7 +25,8 @@
           "name": "a project with a finalized release request",
           "params": {
             "projectId": "00000000-0000-4000-8000-000000000001",
-            "repoId": "00000000-0000-4000-8000-000000000002"
+            "repoId": "00000000-0000-4000-8000-000000000002",
+            "requestId": "00000000-0000-4000-8000-000000000011"
           }
         }
       ],
@@ -60,25 +61,25 @@
           "content": {
             "requests": [
               {
-                "approvalRequired": true,
+                "approvalRequired": false,
                 "approvedAt": null,
                 "buildVerdict": null,
-                "createdAt": "2026-12-09T12:00:00Z",
+                "createdAt": "2026-01-01T00:00:00Z",
                 "id": "00000000-0000-4000-8000-000000000012",
                 "mergedToMainAt": null,
                 "repoId": "00000000-0000-4000-8000-000000000002",
-                "state": "READY",
+                "state": "PENDING",
                 "version": null
               },
               {
                 "approvalRequired": true,
-                "approvedAt": "2026-12-09T10:40:00Z",
+                "approvedAt": "2026-01-01T00:00:00Z",
                 "buildVerdict": {
-                  "updatedAt": "2026-12-09T10:10:00Z"
+                  "updatedAt": "2026-01-01T00:00:00Z"
                 },
-                "createdAt": "2026-12-09T10:00:00Z",
+                "createdAt": "2026-01-01T00:00:00Z",
                 "id": "00000000-0000-4000-8000-000000000011",
-                "mergedToMainAt": "2026-12-09T11:00:00Z",
+                "mergedToMainAt": "2026-01-01T00:00:00Z",
                 "repoId": "00000000-0000-4000-8000-000000000002",
                 "state": "FINALIZED",
                 "version": "2026.1209.104500"
@@ -263,8 +264,7 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-project-shadow-release-chips",
-            "kind": "ui",
-            "route": "projects/:slug/components/:repo/release-requests, projects/:slug/releases/requests, projects/:slug/releases/requests/:requestId, projects/:slug/releases/shadow"
+            "kind": "ui"
           }
         }
       },
@@ -272,9 +272,10 @@
       "pending": false,
       "providerStates": [
         {
-          "name": "a mirrored release request with a green build",
+          "name": "a shadow run with a mirrored release request with a green build",
           "params": {
             "javaRequestId": "00000000-0000-4000-8000-000000000003",
+            "projectId": "00000000-0000-4000-8000-000000000001",
             "repoId": "00000000-0000-4000-8000-000000000002",
             "requestId": "00000000-0000-4000-8000-000000000011"
           }
@@ -297,7 +298,7 @@
                   "state": "PENDING",
                   "verdict": "GREEN"
                 },
-                "openedAt": "2026-12-08T16:50:00Z",
+                "openedAt": "2026-01-01T00:00:00Z",
                 "projectId": "00000000-0000-4000-8000-000000000001",
                 "release": {
                   "buildState": "GREEN",
@@ -387,7 +388,8 @@
               "combine": "AND",
               "matchers": [
                 {
-                  "match": "type"
+                  "match": "regex",
+                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                 }
               ]
             },
@@ -492,8 +494,7 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-project-shadow-release-chips",
-            "kind": "ui",
-            "route": "projects/:slug/components/:repo/release-requests/:requestId, projects/:slug/releases/requests/:requestId"
+            "kind": "ui"
           }
         }
       },
@@ -501,10 +502,7 @@
       "pending": false,
       "providerStates": [
         {
-          "name": "no mirrored release request",
-          "params": {
-            "repoId": "00000000-0000-4000-8000-000000000002"
-          }
+          "name": "a shadow run with no mirrored release request"
         }
       ],
       "request": {
@@ -563,12 +561,34 @@
           "name": "a mirrored release request with a green build",
           "params": {
             "javaRequestId": "00000000-0000-4000-8000-000000000003",
+            "projectId": "00000000-0000-4000-8000-000000000001",
             "repoId": "00000000-0000-4000-8000-000000000002",
             "requestId": "00000000-0000-4000-8000-000000000011"
           }
         }
       ],
       "request": {
+        "generators": {
+          "query": {
+            "repoId": {
+              "expression": "${repoId}",
+              "type": "ProviderState"
+            }
+          }
+        },
+        "matchingRules": {
+          "query": {
+            "repoId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^00000000-0000-4000-8000-000000000002$"
+                }
+              ]
+            }
+          }
+        },
         "method": "GET",
         "path": "/release/api/shadow/requests",
         "query": {
@@ -590,7 +610,7 @@
                   "state": "PENDING",
                   "verdict": "GREEN"
                 },
-                "openedAt": "2026-12-08T16:50:00Z",
+                "openedAt": "2026-01-01T00:00:00Z",
                 "projectId": "00000000-0000-4000-8000-000000000001",
                 "release": {
                   "buildState": "GREEN",
@@ -680,7 +700,8 @@
               "combine": "AND",
               "matchers": [
                 {
-                  "match": "type"
+                  "match": "regex",
+                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                 }
               ]
             },
@@ -796,6 +817,7 @@
           "name": "a mirrored release request whose build failed",
           "params": {
             "javaRequestId": "00000000-0000-4000-8000-000000000003",
+            "projectId": "00000000-0000-4000-8000-000000000001",
             "repoId": "00000000-0000-4000-8000-000000000002",
             "requestId": "00000000-0000-4000-8000-000000000011",
             "stepRunId": "104"
@@ -826,9 +848,9 @@
       "response": {
         "body": {
           "content": {
-            "next": "2026-12-08T16:55:40.000000000Z",
+            "next": "",
             "source": "STORED",
-            "text": "2026-12-08T16:53:01.000000000Z > npm test\n2026-12-08T16:55:40.000000000Z Killed\n",
+            "text": "2026-01-01T00:00:00Z > npm test\n2026-01-01T00:00:00Z Killed\n",
             "truncated": false
           },
           "contentType": "application/json",
@@ -911,6 +933,7 @@
           "name": "a mirrored release request blocked by a step it cannot run",
           "params": {
             "javaRequestId": "00000000-0000-4000-8000-000000000003",
+            "projectId": "00000000-0000-4000-8000-000000000001",
             "repoId": "00000000-0000-4000-8000-000000000002",
             "requestId": "00000000-0000-4000-8000-000000000011"
           }
@@ -963,14 +986,14 @@
                   "attempt": 1,
                   "detail": null,
                   "exitCode": 0,
-                  "finishedAt": "2026-12-08T16:52:15Z",
+                  "finishedAt": "2026-01-01T00:00:00Z",
                   "generation": 2,
                   "id": 103,
                   "memoryMb": 0,
                   "oomKilled": false,
                   "phase": "dependencies",
                   "position": 1,
-                  "startedAt": "2026-12-08T16:51:05Z",
+                  "startedAt": "2026-01-01T00:00:00Z",
                   "state": "SUCCEEDED",
                   "step": "npm ci",
                   "targetId": "00000000-0000-4000-8000-000000000001",
@@ -978,12 +1001,12 @@
                 }
               ],
               "volume": {
-                "attempts": 1,
+                "attempts": 0,
                 "detail": null,
                 "state": "HELD",
-                "syncedSha": "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678",
+                "syncedSha": "0000000000000000000000000000000000000003",
                 "targetId": "00000000-0000-4000-8000-000000000001",
-                "updatedAt": "2026-12-08T16:50:00Z",
+                "updatedAt": "2026-01-01T00:00:00Z",
                 "workKey": "rel-csa-rr-1"
               },
               "worktrees": [
@@ -993,8 +1016,8 @@
                   "generation": 2,
                   "id": 11,
                   "kind": "FOLD",
-                  "name": "fold",
-                  "sha": "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678",
+                  "name": "rel/csa-rr-1/fold",
+                  "sha": "0000000000000000000000000000000000000003",
                   "state": "READY"
                 },
                 {
@@ -1003,27 +1026,39 @@
                   "generation": 2,
                   "id": 11,
                   "kind": "FOLD",
-                  "name": "fold",
-                  "sha": "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678",
+                  "name": "rel/csa-rr-1/fold",
+                  "sha": "0000000000000000000000000000000000000003",
                   "state": "READY"
                 }
               ]
             },
             "request": {
-              "detail": null,
+              "detail": "The build of a1b2c3d4e5 is blocked: build/build image: Building images needs BuildKit and a credential, which a build step does not get yet.",
               "id": "00000000-0000-4000-8000-000000000011",
-              "mergedSha": "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678",
+              "mergedSha": "0000000000000000000000000000000000000003",
               "qualifiedId": "csa-rr-1",
               "qualityGates": [
                 {
-                  "detail": null,
-                  "kind": "AUTOMATIONS",
+                  "detail": "No automation is owed on this fold.",
+                  "kind": "automations",
                   "label": "Automations",
                   "state": "PASSED"
                 },
                 {
-                  "detail": null,
-                  "kind": "AUTOMATIONS",
+                  "detail": "No automation is owed on this fold.",
+                  "kind": "automations",
+                  "label": "Automations",
+                  "state": "PASSED"
+                },
+                {
+                  "detail": "No automation is owed on this fold.",
+                  "kind": "automations",
+                  "label": "Automations",
+                  "state": "PASSED"
+                },
+                {
+                  "detail": "No automation is owed on this fold.",
+                  "kind": "automations",
                   "label": "Automations",
                   "state": "PASSED"
                 }
@@ -1229,7 +1264,8 @@
                           "combine": "AND",
                           "matchers": [
                             {
-                              "match": "type"
+                              "match": "regex",
+                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                             }
                           ]
                         },
@@ -1275,7 +1311,8 @@
               "combine": "AND",
               "matchers": [
                 {
-                  "match": "type"
+                  "match": "regex",
+                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                 }
               ]
             },
@@ -1383,6 +1420,14 @@
                 }
               ]
             },
+            "$.request.detail": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
             "$.request.id": {
               "combine": "AND",
               "matchers": [
@@ -1413,14 +1458,37 @@
               "matchers": [
                 {
                   "match": "type",
-                  "max": 2,
-                  "min": 2
+                  "max": 4,
+                  "min": 4
+                }
+              ]
+            },
+            "$.request.qualityGates[*].detail": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
                 }
               ]
             },
             "$.request.qualityGates[*].kind": {
               "combine": "AND",
               "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
                 {
                   "match": "type"
                 },
@@ -1437,12 +1505,24 @@
                 },
                 {
                   "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
                 }
               ]
             },
             "$.request.qualityGates[*].state": {
               "combine": "AND",
               "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
                 {
                   "match": "type"
                 },
@@ -1497,6 +1577,7 @@
           "name": "a mirrored release request building on release memory",
           "params": {
             "javaRequestId": "00000000-0000-4000-8000-000000000003",
+            "projectId": "00000000-0000-4000-8000-000000000001",
             "repoId": "00000000-0000-4000-8000-000000000002",
             "requestId": "00000000-0000-4000-8000-000000000011"
           }
@@ -1556,7 +1637,7 @@
                   "oomKilled": null,
                   "phase": "build",
                   "position": 2,
-                  "startedAt": "2026-12-08T16:51:05Z",
+                  "startedAt": "2026-01-01T00:00:00Z",
                   "state": "RUNNING",
                   "step": "npm test",
                   "targetId": "00000000-0000-4000-8000-000000000001",
@@ -1566,14 +1647,14 @@
                   "attempt": 1,
                   "detail": null,
                   "exitCode": 0,
-                  "finishedAt": "2026-12-08T16:52:15Z",
+                  "finishedAt": "2026-01-01T00:00:00Z",
                   "generation": 2,
                   "id": 103,
                   "memoryMb": 0,
                   "oomKilled": false,
                   "phase": "dependencies",
                   "position": 1,
-                  "startedAt": "2026-12-08T16:51:05Z",
+                  "startedAt": "2026-01-01T00:00:00Z",
                   "state": "SUCCEEDED",
                   "step": "npm ci",
                   "targetId": "00000000-0000-4000-8000-000000000001",
@@ -1581,12 +1662,12 @@
                 }
               ],
               "volume": {
-                "attempts": 1,
+                "attempts": 0,
                 "detail": null,
                 "state": "HELD",
-                "syncedSha": "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678",
+                "syncedSha": "0000000000000000000000000000000000000003",
                 "targetId": "00000000-0000-4000-8000-000000000001",
-                "updatedAt": "2026-12-08T16:50:00Z",
+                "updatedAt": "2026-01-01T00:00:00Z",
                 "workKey": "rel-csa-rr-1"
               },
               "worktrees": [
@@ -1596,9 +1677,9 @@
                   "generation": 2,
                   "id": 11,
                   "kind": "FOLD",
-                  "name": "fold",
-                  "sha": "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678",
-                  "state": "READY"
+                  "name": "rel/csa-rr-1/fold",
+                  "sha": "0000000000000000000000000000000000000003",
+                  "state": "BUILD"
                 },
                 {
                   "branch": "rel/csa-rr-1/fold",
@@ -1606,27 +1687,39 @@
                   "generation": 2,
                   "id": 11,
                   "kind": "FOLD",
-                  "name": "fold",
-                  "sha": "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678",
-                  "state": "READY"
+                  "name": "rel/csa-rr-1/fold",
+                  "sha": "0000000000000000000000000000000000000003",
+                  "state": "BUILD"
                 }
               ]
             },
             "request": {
-              "detail": null,
+              "detail": "Building a1b2c3d4e5.",
               "id": "00000000-0000-4000-8000-000000000011",
-              "mergedSha": "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678",
+              "mergedSha": "0000000000000000000000000000000000000003",
               "qualifiedId": "csa-rr-1",
               "qualityGates": [
                 {
-                  "detail": null,
-                  "kind": "AUTOMATIONS",
+                  "detail": "No automation is owed on this fold.",
+                  "kind": "automations",
                   "label": "Automations",
                   "state": "PASSED"
                 },
                 {
-                  "detail": null,
-                  "kind": "AUTOMATIONS",
+                  "detail": "No automation is owed on this fold.",
+                  "kind": "automations",
+                  "label": "Automations",
+                  "state": "PASSED"
+                },
+                {
+                  "detail": "No automation is owed on this fold.",
+                  "kind": "automations",
+                  "label": "Automations",
+                  "state": "PASSED"
+                },
+                {
+                  "detail": "No automation is owed on this fold.",
+                  "kind": "automations",
                   "label": "Automations",
                   "state": "PASSED"
                 }
@@ -1799,7 +1892,8 @@
                           "combine": "AND",
                           "matchers": [
                             {
-                              "match": "type"
+                              "match": "regex",
+                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                             }
                           ]
                         },
@@ -1918,7 +2012,8 @@
                           "combine": "AND",
                           "matchers": [
                             {
-                              "match": "type"
+                              "match": "regex",
+                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                             }
                           ]
                         },
@@ -1964,7 +2059,8 @@
               "combine": "AND",
               "matchers": [
                 {
-                  "match": "type"
+                  "match": "regex",
+                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                 }
               ]
             },
@@ -2072,6 +2168,14 @@
                 }
               ]
             },
+            "$.request.detail": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
             "$.request.id": {
               "combine": "AND",
               "matchers": [
@@ -2102,14 +2206,37 @@
               "matchers": [
                 {
                   "match": "type",
-                  "max": 2,
-                  "min": 2
+                  "max": 4,
+                  "min": 4
+                }
+              ]
+            },
+            "$.request.qualityGates[*].detail": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
                 }
               ]
             },
             "$.request.qualityGates[*].kind": {
               "combine": "AND",
               "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
                 {
                   "match": "type"
                 },
@@ -2126,12 +2253,24 @@
                 },
                 {
                   "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
                 }
               ]
             },
             "$.request.qualityGates[*].state": {
               "combine": "AND",
               "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
                 {
                   "match": "type"
                 },
@@ -2186,6 +2325,7 @@
           "name": "a mirrored release request waiting for its volume",
           "params": {
             "javaRequestId": "00000000-0000-4000-8000-000000000003",
+            "projectId": "00000000-0000-4000-8000-000000000001",
             "repoId": "00000000-0000-4000-8000-000000000002",
             "requestId": "00000000-0000-4000-8000-000000000011"
           }
@@ -2219,11 +2359,11 @@
               "steps": [],
               "volume": {
                 "attempts": 2,
-                "detail": "No target has room for the volume yet.",
+                "detail": "qits-system did not hold the volume; it is asked again: no target has room for the volume",
                 "state": "COMMISSIONING",
                 "syncedSha": null,
                 "targetId": null,
-                "updatedAt": "2026-12-08T16:50:00Z",
+                "updatedAt": "2026-01-01T00:00:00Z",
                 "workKey": "rel-csa-rr-1"
               },
               "worktrees": []
@@ -2351,6 +2491,7 @@
           "name": "a mirrored release request waiting for release memory",
           "params": {
             "javaRequestId": "00000000-0000-4000-8000-000000000003",
+            "projectId": "00000000-0000-4000-8000-000000000001",
             "repoId": "00000000-0000-4000-8000-000000000002",
             "requestId": "00000000-0000-4000-8000-000000000011"
           }
@@ -2393,8 +2534,8 @@
                   "oomKilled": null,
                   "phase": "build",
                   "position": 2,
-                  "startedAt": "2026-12-08T16:51:05Z",
-                  "state": "STARTING",
+                  "startedAt": null,
+                  "state": "LEASED",
                   "step": "npm test",
                   "targetId": null,
                   "worktreeId": 11
@@ -2403,14 +2544,14 @@
                   "attempt": 1,
                   "detail": null,
                   "exitCode": 0,
-                  "finishedAt": "2026-12-08T16:52:15Z",
+                  "finishedAt": "2026-01-01T00:00:00Z",
                   "generation": 2,
                   "id": 103,
                   "memoryMb": 0,
                   "oomKilled": false,
                   "phase": "dependencies",
                   "position": 1,
-                  "startedAt": "2026-12-08T16:51:05Z",
+                  "startedAt": "2026-01-01T00:00:00Z",
                   "state": "SUCCEEDED",
                   "step": "npm ci",
                   "targetId": "00000000-0000-4000-8000-000000000001",
@@ -2418,12 +2559,12 @@
                 }
               ],
               "volume": {
-                "attempts": 1,
+                "attempts": 0,
                 "detail": null,
                 "state": "HELD",
-                "syncedSha": "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678",
+                "syncedSha": "0000000000000000000000000000000000000003",
                 "targetId": "00000000-0000-4000-8000-000000000001",
-                "updatedAt": "2026-12-08T16:50:00Z",
+                "updatedAt": "2026-01-01T00:00:00Z",
                 "workKey": "rel-csa-rr-1"
               },
               "worktrees": [
@@ -2433,9 +2574,9 @@
                   "generation": 2,
                   "id": 11,
                   "kind": "FOLD",
-                  "name": "fold",
-                  "sha": "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678",
-                  "state": "READY"
+                  "name": "rel/csa-rr-1/fold",
+                  "sha": "0000000000000000000000000000000000000003",
+                  "state": "BUILD"
                 },
                 {
                   "branch": "rel/csa-rr-1/fold",
@@ -2443,27 +2584,39 @@
                   "generation": 2,
                   "id": 11,
                   "kind": "FOLD",
-                  "name": "fold",
-                  "sha": "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678",
-                  "state": "READY"
+                  "name": "rel/csa-rr-1/fold",
+                  "sha": "0000000000000000000000000000000000000003",
+                  "state": "BUILD"
                 }
               ]
             },
             "request": {
-              "detail": null,
+              "detail": "Building a1b2c3d4e5.",
               "id": "00000000-0000-4000-8000-000000000011",
-              "mergedSha": "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678",
+              "mergedSha": "0000000000000000000000000000000000000003",
               "qualifiedId": "csa-rr-1",
               "qualityGates": [
                 {
-                  "detail": null,
-                  "kind": "AUTOMATIONS",
+                  "detail": "No automation is owed on this fold.",
+                  "kind": "automations",
                   "label": "Automations",
                   "state": "PASSED"
                 },
                 {
-                  "detail": null,
-                  "kind": "AUTOMATIONS",
+                  "detail": "No automation is owed on this fold.",
+                  "kind": "automations",
+                  "label": "Automations",
+                  "state": "PASSED"
+                },
+                {
+                  "detail": "No automation is owed on this fold.",
+                  "kind": "automations",
+                  "label": "Automations",
+                  "state": "PASSED"
+                },
+                {
+                  "detail": "No automation is owed on this fold.",
+                  "kind": "automations",
                   "label": "Automations",
                   "state": "PASSED"
                 }
@@ -2535,15 +2688,6 @@
                           "matchers": [
                             {
                               "match": "type"
-                            }
-                          ]
-                        },
-                        "$.startedAt": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
                             }
                           ]
                         },
@@ -2678,7 +2822,8 @@
                           "combine": "AND",
                           "matchers": [
                             {
-                              "match": "type"
+                              "match": "regex",
+                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                             }
                           ]
                         },
@@ -2724,7 +2869,8 @@
               "combine": "AND",
               "matchers": [
                 {
-                  "match": "type"
+                  "match": "regex",
+                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                 }
               ]
             },
@@ -2832,6 +2978,14 @@
                 }
               ]
             },
+            "$.request.detail": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
             "$.request.id": {
               "combine": "AND",
               "matchers": [
@@ -2862,14 +3016,37 @@
               "matchers": [
                 {
                   "match": "type",
-                  "max": 2,
-                  "min": 2
+                  "max": 4,
+                  "min": 4
+                }
+              ]
+            },
+            "$.request.qualityGates[*].detail": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
                 }
               ]
             },
             "$.request.qualityGates[*].kind": {
               "combine": "AND",
               "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
                 {
                   "match": "type"
                 },
@@ -2886,12 +3063,24 @@
                 },
                 {
                   "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
                 }
               ]
             },
             "$.request.qualityGates[*].state": {
               "combine": "AND",
               "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
                 {
                   "match": "type"
                 },
@@ -2946,6 +3135,7 @@
           "name": "a mirrored release request whose build failed",
           "params": {
             "javaRequestId": "00000000-0000-4000-8000-000000000003",
+            "projectId": "00000000-0000-4000-8000-000000000001",
             "repoId": "00000000-0000-4000-8000-000000000002",
             "requestId": "00000000-0000-4000-8000-000000000011",
             "stepRunId": "104"
@@ -2982,14 +3172,14 @@
                   "attempt": 1,
                   "detail": "The kernel stopped the step: it used more than 2048 MB.",
                   "exitCode": 137,
-                  "finishedAt": "2026-12-08T16:52:15Z",
+                  "finishedAt": "2026-01-01T00:00:00Z",
                   "generation": 2,
                   "id": 104,
                   "memoryMb": 2048,
                   "oomKilled": true,
                   "phase": "build",
                   "position": 2,
-                  "startedAt": "2026-12-08T16:51:05Z",
+                  "startedAt": "2026-01-01T00:00:00Z",
                   "state": "FAILED",
                   "step": "npm test",
                   "targetId": "00000000-0000-4000-8000-000000000001",
@@ -2999,14 +3189,14 @@
                   "attempt": 1,
                   "detail": null,
                   "exitCode": 0,
-                  "finishedAt": "2026-12-08T16:52:15Z",
+                  "finishedAt": "2026-01-01T00:00:00Z",
                   "generation": 2,
                   "id": 103,
                   "memoryMb": 0,
                   "oomKilled": false,
                   "phase": "dependencies",
                   "position": 1,
-                  "startedAt": "2026-12-08T16:51:05Z",
+                  "startedAt": "2026-01-01T00:00:00Z",
                   "state": "SUCCEEDED",
                   "step": "npm ci",
                   "targetId": "00000000-0000-4000-8000-000000000001",
@@ -3014,54 +3204,66 @@
                 }
               ],
               "volume": {
-                "attempts": 1,
+                "attempts": 0,
                 "detail": null,
                 "state": "HELD",
-                "syncedSha": "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678",
+                "syncedSha": "0000000000000000000000000000000000000003",
                 "targetId": "00000000-0000-4000-8000-000000000001",
-                "updatedAt": "2026-12-08T16:50:00Z",
+                "updatedAt": "2026-01-01T00:00:00Z",
                 "workKey": "rel-csa-rr-1"
               },
               "worktrees": [
                 {
                   "branch": "rel/csa-rr-1/fold",
-                  "detail": null,
+                  "detail": "build/npm test failed: The kernel stopped the step: it used more than 2048 MB.",
                   "generation": 2,
                   "id": 11,
                   "kind": "FOLD",
-                  "name": "fold",
-                  "sha": "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678",
-                  "state": "READY"
+                  "name": "rel/csa-rr-1/fold",
+                  "sha": "0000000000000000000000000000000000000003",
+                  "state": "FAILED"
                 },
                 {
-                  "branch": "rel/csa-rr-1/fold",
+                  "branch": "ticket/qits-12",
                   "detail": null,
-                  "generation": 2,
-                  "id": 11,
-                  "kind": "FOLD",
-                  "name": "fold",
-                  "sha": "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678",
+                  "generation": 1,
+                  "id": 12,
+                  "kind": "SOURCE",
+                  "name": "ticket/qits-12",
+                  "sha": "0000000000000000000000000000000000000002",
                   "state": "READY"
                 }
               ]
             },
             "request": {
-              "detail": null,
+              "detail": "The build of a1b2c3d4e5 failed (MEMORY): build/npm test failed: The kernel stopped the step: it used more than 2048 MB.",
               "id": "00000000-0000-4000-8000-000000000011",
-              "mergedSha": "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678",
+              "mergedSha": "0000000000000000000000000000000000000003",
               "qualifiedId": "csa-rr-1",
               "qualityGates": [
                 {
-                  "detail": null,
-                  "kind": "AUTOMATIONS",
+                  "detail": "No automation is owed on this fold.",
+                  "kind": "automations",
                   "label": "Automations",
                   "state": "PASSED"
                 },
                 {
-                  "detail": "npm test failed: MEMORY",
-                  "kind": "BUILD",
-                  "label": "Build",
-                  "state": "FAILED"
+                  "detail": "No automation is owed on this fold.",
+                  "kind": "automations",
+                  "label": "Automations",
+                  "state": "PASSED"
+                },
+                {
+                  "detail": "No automation is owed on this fold.",
+                  "kind": "automations",
+                  "label": "Automations",
+                  "state": "PASSED"
+                },
+                {
+                  "detail": "No automation is owed on this fold.",
+                  "kind": "automations",
+                  "label": "Automations",
+                  "state": "PASSED"
                 }
               ],
               "state": "REJECTED"
@@ -3196,7 +3398,8 @@
                           "combine": "AND",
                           "matchers": [
                             {
-                              "match": "type"
+                              "match": "regex",
+                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                             }
                           ]
                         },
@@ -3315,7 +3518,8 @@
                           "combine": "AND",
                           "matchers": [
                             {
-                              "match": "type"
+                              "match": "regex",
+                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                             }
                           ]
                         },
@@ -3361,7 +3565,8 @@
               "combine": "AND",
               "matchers": [
                 {
-                  "match": "type"
+                  "match": "regex",
+                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                 }
               ]
             },
@@ -3386,84 +3591,145 @@
               "combine": "AND",
               "matchers": [
                 {
-                  "match": "type",
-                  "max": 2,
-                  "min": 2
+                  "match": "arrayContains",
+                  "variants": [
+                    {
+                      "index": 0,
+                      "rules": {
+                        "$.branch": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.detail": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.generation": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.id": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.kind": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.name": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.sha": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.state": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "index": 1,
+                      "rules": {
+                        "$.branch": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.generation": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.id": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.kind": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.name": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.sha": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.state": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
                 }
               ]
             },
-            "$.checkout.worktrees[*].branch": {
+            "$.request.detail": {
               "combine": "AND",
               "matchers": [
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                }
-              ]
-            },
-            "$.checkout.worktrees[*].generation": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                }
-              ]
-            },
-            "$.checkout.worktrees[*].id": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                }
-              ]
-            },
-            "$.checkout.worktrees[*].kind": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                }
-              ]
-            },
-            "$.checkout.worktrees[*].name": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                }
-              ]
-            },
-            "$.checkout.worktrees[*].sha": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                }
-              ]
-            },
-            "$.checkout.worktrees[*].state": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                },
                 {
                   "match": "type"
                 }
@@ -3498,75 +3764,77 @@
               "combine": "AND",
               "matchers": [
                 {
-                  "match": "arrayContains",
-                  "variants": [
-                    {
-                      "index": 0,
-                      "rules": {
-                        "$.kind": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.label": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.state": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        }
-                      }
-                    },
-                    {
-                      "index": 1,
-                      "rules": {
-                        "$.detail": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.kind": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.label": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.state": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        }
-                      }
-                    }
-                  ]
+                  "match": "type",
+                  "max": 4,
+                  "min": 4
+                }
+              ]
+            },
+            "$.request.qualityGates[*].detail": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.qualityGates[*].kind": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.qualityGates[*].label": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.qualityGates[*].state": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
                 }
               ]
             },
@@ -3617,6 +3885,7 @@
           "name": "a mirrored release request with a green build",
           "params": {
             "javaRequestId": "00000000-0000-4000-8000-000000000003",
+            "projectId": "00000000-0000-4000-8000-000000000001",
             "repoId": "00000000-0000-4000-8000-000000000002",
             "requestId": "00000000-0000-4000-8000-000000000011"
           }
@@ -3652,14 +3921,14 @@
                   "attempt": 1,
                   "detail": null,
                   "exitCode": 0,
-                  "finishedAt": "2026-12-08T16:52:15Z",
+                  "finishedAt": "2026-01-01T00:00:00Z",
                   "generation": 2,
                   "id": 105,
                   "memoryMb": 0,
                   "oomKilled": false,
                   "phase": "build",
                   "position": 3,
-                  "startedAt": "2026-12-08T16:51:05Z",
+                  "startedAt": "2026-01-01T00:00:00Z",
                   "state": "SUCCEEDED",
                   "step": "submit reports",
                   "targetId": "00000000-0000-4000-8000-000000000001",
@@ -3669,14 +3938,14 @@
                   "attempt": 1,
                   "detail": null,
                   "exitCode": 0,
-                  "finishedAt": "2026-12-08T16:52:15Z",
+                  "finishedAt": "2026-01-01T00:00:00Z",
                   "generation": 2,
                   "id": 105,
                   "memoryMb": 0,
                   "oomKilled": false,
                   "phase": "build",
                   "position": 3,
-                  "startedAt": "2026-12-08T16:51:05Z",
+                  "startedAt": "2026-01-01T00:00:00Z",
                   "state": "SUCCEEDED",
                   "step": "submit reports",
                   "targetId": "00000000-0000-4000-8000-000000000001",
@@ -3686,14 +3955,14 @@
                   "attempt": 1,
                   "detail": null,
                   "exitCode": 0,
-                  "finishedAt": "2026-12-08T16:52:15Z",
+                  "finishedAt": "2026-01-01T00:00:00Z",
                   "generation": 2,
                   "id": 105,
                   "memoryMb": 0,
                   "oomKilled": false,
                   "phase": "build",
                   "position": 3,
-                  "startedAt": "2026-12-08T16:51:05Z",
+                  "startedAt": "2026-01-01T00:00:00Z",
                   "state": "SUCCEEDED",
                   "step": "submit reports",
                   "targetId": "00000000-0000-4000-8000-000000000001",
@@ -3703,14 +3972,14 @@
                   "attempt": 1,
                   "detail": null,
                   "exitCode": 0,
-                  "finishedAt": "2026-12-08T16:52:15Z",
+                  "finishedAt": "2026-01-01T00:00:00Z",
                   "generation": 2,
                   "id": 105,
                   "memoryMb": 0,
                   "oomKilled": false,
                   "phase": "build",
                   "position": 3,
-                  "startedAt": "2026-12-08T16:51:05Z",
+                  "startedAt": "2026-01-01T00:00:00Z",
                   "state": "SUCCEEDED",
                   "step": "submit reports",
                   "targetId": "00000000-0000-4000-8000-000000000001",
@@ -3720,14 +3989,14 @@
                   "attempt": 1,
                   "detail": null,
                   "exitCode": 0,
-                  "finishedAt": "2026-12-08T16:52:15Z",
+                  "finishedAt": "2026-01-01T00:00:00Z",
                   "generation": 2,
                   "id": 105,
                   "memoryMb": 0,
                   "oomKilled": false,
                   "phase": "build",
                   "position": 3,
-                  "startedAt": "2026-12-08T16:51:05Z",
+                  "startedAt": "2026-01-01T00:00:00Z",
                   "state": "SUCCEEDED",
                   "step": "submit reports",
                   "targetId": "00000000-0000-4000-8000-000000000001",
@@ -3735,12 +4004,12 @@
                 }
               ],
               "volume": {
-                "attempts": 1,
+                "attempts": 0,
                 "detail": null,
                 "state": "HELD",
-                "syncedSha": "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678",
+                "syncedSha": "0000000000000000000000000000000000000003",
                 "targetId": "00000000-0000-4000-8000-000000000001",
-                "updatedAt": "2026-12-08T16:50:00Z",
+                "updatedAt": "2026-01-01T00:00:00Z",
                 "workKey": "rel-csa-rr-1"
               },
               "worktrees": [
@@ -3750,8 +4019,8 @@
                   "generation": 2,
                   "id": 11,
                   "kind": "FOLD",
-                  "name": "fold",
-                  "sha": "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678",
+                  "name": "rel/csa-rr-1/fold",
+                  "sha": "0000000000000000000000000000000000000003",
                   "state": "READY"
                 },
                 {
@@ -3760,8 +4029,8 @@
                   "generation": 2,
                   "id": 11,
                   "kind": "FOLD",
-                  "name": "fold",
-                  "sha": "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678",
+                  "name": "rel/csa-rr-1/fold",
+                  "sha": "0000000000000000000000000000000000000003",
                   "state": "READY"
                 }
               ]
@@ -3769,24 +4038,30 @@
             "request": {
               "detail": null,
               "id": "00000000-0000-4000-8000-000000000011",
-              "mergedSha": "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678",
+              "mergedSha": "0000000000000000000000000000000000000003",
               "qualifiedId": "csa-rr-1",
               "qualityGates": [
                 {
-                  "detail": null,
-                  "kind": "AUTOMATIONS",
+                  "detail": "No automation is owed on this fold.",
+                  "kind": "automations",
                   "label": "Automations",
                   "state": "PASSED"
                 },
                 {
-                  "detail": null,
-                  "kind": "AUTOMATIONS",
+                  "detail": "No automation is owed on this fold.",
+                  "kind": "automations",
                   "label": "Automations",
                   "state": "PASSED"
                 },
                 {
-                  "detail": null,
-                  "kind": "AUTOMATIONS",
+                  "detail": "No automation is owed on this fold.",
+                  "kind": "automations",
+                  "label": "Automations",
+                  "state": "PASSED"
+                },
+                {
+                  "detail": "No automation is owed on this fold.",
+                  "kind": "automations",
                   "label": "Automations",
                   "state": "PASSED"
                 }
@@ -4068,19 +4343,24 @@
               "combine": "AND",
               "matchers": [
                 {
-                  "match": "type"
+                  "match": "regex",
+                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                 },
                 {
-                  "match": "type"
+                  "match": "regex",
+                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                 },
                 {
-                  "match": "type"
+                  "match": "regex",
+                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                 },
                 {
-                  "match": "type"
+                  "match": "regex",
+                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                 },
                 {
-                  "match": "type"
+                  "match": "regex",
+                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                 }
               ]
             },
@@ -4132,7 +4412,8 @@
               "combine": "AND",
               "matchers": [
                 {
-                  "match": "type"
+                  "match": "regex",
+                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                 }
               ]
             },
@@ -4270,14 +4551,34 @@
               "matchers": [
                 {
                   "match": "type",
-                  "max": 3,
-                  "min": 3
+                  "max": 4,
+                  "min": 4
+                }
+              ]
+            },
+            "$.request.qualityGates[*].detail": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
                 }
               ]
             },
             "$.request.qualityGates[*].kind": {
               "combine": "AND",
               "matchers": [
+                {
+                  "match": "type"
+                },
                 {
                   "match": "type"
                 },
@@ -4300,12 +4601,18 @@
                 },
                 {
                   "match": "type"
+                },
+                {
+                  "match": "type"
                 }
               ]
             },
             "$.request.qualityGates[*].state": {
               "combine": "AND",
               "matchers": [
+                {
+                  "match": "type"
+                },
                 {
                   "match": "type"
                 },
@@ -4363,12 +4670,34 @@
           "name": "a mirrored release request blocked by a step it cannot run",
           "params": {
             "javaRequestId": "00000000-0000-4000-8000-000000000003",
+            "projectId": "00000000-0000-4000-8000-000000000001",
             "repoId": "00000000-0000-4000-8000-000000000002",
             "requestId": "00000000-0000-4000-8000-000000000011"
           }
         }
       ],
       "request": {
+        "generators": {
+          "query": {
+            "repoId": {
+              "expression": "${repoId}",
+              "type": "ProviderState"
+            }
+          }
+        },
+        "matchingRules": {
+          "query": {
+            "repoId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^00000000-0000-4000-8000-000000000002$"
+                }
+              ]
+            }
+          }
+        },
         "method": "GET",
         "path": "/release/api/shadow/requests",
         "query": {
@@ -4390,7 +4719,7 @@
                   "state": "PENDING",
                   "verdict": "GREEN"
                 },
-                "openedAt": "2026-12-08T16:50:00Z",
+                "openedAt": "2026-01-01T00:00:00Z",
                 "projectId": "00000000-0000-4000-8000-000000000001",
                 "release": {
                   "buildState": "BLOCKED",
@@ -4480,7 +4809,8 @@
               "combine": "AND",
               "matchers": [
                 {
-                  "match": "type"
+                  "match": "regex",
+                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                 }
               ]
             },
@@ -4572,12 +4902,34 @@
           "name": "a mirrored release request building on release memory",
           "params": {
             "javaRequestId": "00000000-0000-4000-8000-000000000003",
+            "projectId": "00000000-0000-4000-8000-000000000001",
             "repoId": "00000000-0000-4000-8000-000000000002",
             "requestId": "00000000-0000-4000-8000-000000000011"
           }
         }
       ],
       "request": {
+        "generators": {
+          "query": {
+            "repoId": {
+              "expression": "${repoId}",
+              "type": "ProviderState"
+            }
+          }
+        },
+        "matchingRules": {
+          "query": {
+            "repoId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^00000000-0000-4000-8000-000000000002$"
+                }
+              ]
+            }
+          }
+        },
         "method": "GET",
         "path": "/release/api/shadow/requests",
         "query": {
@@ -4599,7 +4951,7 @@
                   "state": "PENDING",
                   "verdict": null
                 },
-                "openedAt": "2026-12-08T16:50:00Z",
+                "openedAt": "2026-01-01T00:00:00Z",
                 "projectId": "00000000-0000-4000-8000-000000000001",
                 "release": {
                   "buildState": "RUNNING",
@@ -4673,7 +5025,8 @@
               "combine": "AND",
               "matchers": [
                 {
-                  "match": "type"
+                  "match": "regex",
+                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                 }
               ]
             },
@@ -4765,12 +5118,34 @@
           "name": "a mirrored release request waiting for its volume",
           "params": {
             "javaRequestId": "00000000-0000-4000-8000-000000000003",
+            "projectId": "00000000-0000-4000-8000-000000000001",
             "repoId": "00000000-0000-4000-8000-000000000002",
             "requestId": "00000000-0000-4000-8000-000000000011"
           }
         }
       ],
       "request": {
+        "generators": {
+          "query": {
+            "repoId": {
+              "expression": "${repoId}",
+              "type": "ProviderState"
+            }
+          }
+        },
+        "matchingRules": {
+          "query": {
+            "repoId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^00000000-0000-4000-8000-000000000002$"
+                }
+              ]
+            }
+          }
+        },
         "method": "GET",
         "path": "/release/api/shadow/requests",
         "query": {
@@ -4792,10 +5167,10 @@
                   "state": "PENDING",
                   "verdict": null
                 },
-                "openedAt": "2026-12-08T16:50:00Z",
+                "openedAt": "2026-01-01T00:00:00Z",
                 "projectId": "00000000-0000-4000-8000-000000000001",
                 "release": {
-                  "buildState": "WAITING",
+                  "buildState": null,
                   "id": "00000000-0000-4000-8000-000000000011",
                   "qualifiedId": "csa-rr-1",
                   "secondsToVerdict": null,
@@ -4866,15 +5241,8 @@
               "combine": "AND",
               "matchers": [
                 {
-                  "match": "type"
-                }
-              ]
-            },
-            "$.pairs[*].release.buildState": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
+                  "match": "regex",
+                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                 }
               ]
             },
@@ -4958,12 +5326,34 @@
           "name": "a mirrored release request waiting for release memory",
           "params": {
             "javaRequestId": "00000000-0000-4000-8000-000000000003",
+            "projectId": "00000000-0000-4000-8000-000000000001",
             "repoId": "00000000-0000-4000-8000-000000000002",
             "requestId": "00000000-0000-4000-8000-000000000011"
           }
         }
       ],
       "request": {
+        "generators": {
+          "query": {
+            "repoId": {
+              "expression": "${repoId}",
+              "type": "ProviderState"
+            }
+          }
+        },
+        "matchingRules": {
+          "query": {
+            "repoId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^00000000-0000-4000-8000-000000000002$"
+                }
+              ]
+            }
+          }
+        },
         "method": "GET",
         "path": "/release/api/shadow/requests",
         "query": {
@@ -4985,7 +5375,7 @@
                   "state": "PENDING",
                   "verdict": null
                 },
-                "openedAt": "2026-12-08T16:50:00Z",
+                "openedAt": "2026-01-01T00:00:00Z",
                 "projectId": "00000000-0000-4000-8000-000000000001",
                 "release": {
                   "buildState": "RUNNING",
@@ -5059,7 +5449,8 @@
               "combine": "AND",
               "matchers": [
                 {
-                  "match": "type"
+                  "match": "regex",
+                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                 }
               ]
             },
@@ -5151,6 +5542,7 @@
           "name": "a mirrored release request whose build failed",
           "params": {
             "javaRequestId": "00000000-0000-4000-8000-000000000003",
+            "projectId": "00000000-0000-4000-8000-000000000001",
             "repoId": "00000000-0000-4000-8000-000000000002",
             "requestId": "00000000-0000-4000-8000-000000000011",
             "stepRunId": "104"
@@ -5158,6 +5550,27 @@
         }
       ],
       "request": {
+        "generators": {
+          "query": {
+            "repoId": {
+              "expression": "${repoId}",
+              "type": "ProviderState"
+            }
+          }
+        },
+        "matchingRules": {
+          "query": {
+            "repoId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^00000000-0000-4000-8000-000000000002$"
+                }
+              ]
+            }
+          }
+        },
         "method": "GET",
         "path": "/release/api/shadow/requests",
         "query": {
@@ -5179,7 +5592,7 @@
                   "state": "PENDING",
                   "verdict": "GREEN"
                 },
-                "openedAt": "2026-12-08T16:50:00Z",
+                "openedAt": "2026-01-01T00:00:00Z",
                 "projectId": "00000000-0000-4000-8000-000000000001",
                 "release": {
                   "buildState": "RED",
@@ -5269,7 +5682,8 @@
               "combine": "AND",
               "matchers": [
                 {
-                  "match": "type"
+                  "match": "regex",
+                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                 }
               ]
             },
@@ -5386,12 +5800,34 @@
           "name": "a mirrored release request with a green build",
           "params": {
             "javaRequestId": "00000000-0000-4000-8000-000000000003",
+            "projectId": "00000000-0000-4000-8000-000000000001",
             "repoId": "00000000-0000-4000-8000-000000000002",
             "requestId": "00000000-0000-4000-8000-000000000011"
           }
         }
       ],
       "request": {
+        "generators": {
+          "query": {
+            "repoId": {
+              "expression": "${repoId}",
+              "type": "ProviderState"
+            }
+          }
+        },
+        "matchingRules": {
+          "query": {
+            "repoId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^00000000-0000-4000-8000-000000000002$"
+                }
+              ]
+            }
+          }
+        },
         "method": "GET",
         "path": "/release/api/shadow/requests",
         "query": {
@@ -5413,7 +5849,7 @@
                   "state": "PENDING",
                   "verdict": "GREEN"
                 },
-                "openedAt": "2026-12-08T16:50:00Z",
+                "openedAt": "2026-01-01T00:00:00Z",
                 "projectId": "00000000-0000-4000-8000-000000000001",
                 "release": {
                   "buildState": "GREEN",
@@ -5503,7 +5939,8 @@
               "combine": "AND",
               "matchers": [
                 {
-                  "match": "type"
+                  "match": "regex",
+                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                 }
               ]
             },
@@ -5619,11 +6056,33 @@
           "name": "a release request the shadow run could not mirror",
           "params": {
             "javaRequestId": "00000000-0000-4000-8000-000000000003",
+            "projectId": "00000000-0000-4000-8000-000000000001",
             "repoId": "00000000-0000-4000-8000-000000000002"
           }
         }
       ],
       "request": {
+        "generators": {
+          "query": {
+            "repoId": {
+              "expression": "${repoId}",
+              "type": "ProviderState"
+            }
+          }
+        },
+        "matchingRules": {
+          "query": {
+            "repoId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^00000000-0000-4000-8000-000000000002$"
+                }
+              ]
+            }
+          }
+        },
         "method": "GET",
         "path": "/release/api/shadow/requests",
         "query": {
@@ -5637,7 +6096,7 @@
           "content": {
             "pairs": [
               {
-                "detail": "The repository has no short slug yet (NO_SHORT_SLUG).",
+                "detail": "open with ticket/qits-12: 409 Repository contract-suite-app has no short slug yet, so its requests have no name. Set one in the githost (PUT /githost/api/repository-records/00000000-0000-4000-8000-000000000002/short-slug), then ask again.",
                 "java": {
                   "id": "00000000-0000-4000-8000-000000000003",
                   "qualifiedId": "contract-suite-app-rr-1",
@@ -5645,7 +6104,7 @@
                   "state": "PENDING",
                   "verdict": null
                 },
-                "openedAt": "2026-12-08T16:50:00Z",
+                "openedAt": "2026-01-01T00:00:00Z",
                 "projectId": "00000000-0000-4000-8000-000000000001",
                 "release": {
                   "buildState": null,
@@ -5727,7 +6186,8 @@
               "combine": "AND",
               "matchers": [
                 {
-                  "match": "type"
+                  "match": "regex",
+                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                 }
               ]
             },
@@ -5786,11 +6246,33 @@
         {
           "name": "no mirrored release request",
           "params": {
+            "projectId": "00000000-0000-4000-8000-000000000001",
             "repoId": "00000000-0000-4000-8000-000000000002"
           }
         }
       ],
       "request": {
+        "generators": {
+          "query": {
+            "repoId": {
+              "expression": "${repoId}",
+              "type": "ProviderState"
+            }
+          }
+        },
+        "matchingRules": {
+          "query": {
+            "repoId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^00000000-0000-4000-8000-000000000002$"
+                }
+              ]
+            }
+          }
+        },
         "method": "GET",
         "path": "/release/api/shadow/requests",
         "query": {
@@ -5851,6 +6333,7 @@
           "name": "a mirrored release request with a green build",
           "params": {
             "javaRequestId": "00000000-0000-4000-8000-000000000003",
+            "projectId": "00000000-0000-4000-8000-000000000001",
             "repoId": "00000000-0000-4000-8000-000000000002",
             "requestId": "00000000-0000-4000-8000-000000000011"
           }
@@ -5968,8 +6451,7 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-shadow-run",
-            "kind": "ui",
-            "route": "projects/:slug/components/:repo/release-requests, projects/:slug/releases/requests, projects/:slug/releases/requests/:requestId, projects/:slug/releases/shadow"
+            "kind": "ui"
           }
         }
       },
@@ -5977,9 +6459,10 @@
       "pending": false,
       "providerStates": [
         {
-          "name": "a mirrored release request with a green build",
+          "name": "a shadow run with a mirrored release request with a green build",
           "params": {
             "javaRequestId": "00000000-0000-4000-8000-000000000003",
+            "projectId": "00000000-0000-4000-8000-000000000001",
             "repoId": "00000000-0000-4000-8000-000000000002",
             "requestId": "00000000-0000-4000-8000-000000000011"
           }
@@ -6002,7 +6485,7 @@
                   "state": "PENDING",
                   "verdict": "GREEN"
                 },
-                "openedAt": "2026-12-08T16:50:00Z",
+                "openedAt": "2026-01-01T00:00:00Z",
                 "projectId": "00000000-0000-4000-8000-000000000001",
                 "release": {
                   "buildState": "GREEN",
@@ -6092,7 +6575,8 @@
               "combine": "AND",
               "matchers": [
                 {
-                  "match": "type"
+                  "match": "regex",
+                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                 }
               ]
             },

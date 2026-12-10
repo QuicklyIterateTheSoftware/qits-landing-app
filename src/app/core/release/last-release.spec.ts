@@ -1,4 +1,4 @@
-import { releaseGoldenMasters, REPO_ID } from '../../../testing/release-golden-masters';
+import { releaseGoldenMasters, REPO_ID } from '../../../testing/golden-masters';
 import type { ProjectRelease } from './shadow-release.consumes';
 import { lastRelease, movesLastRelease, releaseSeconds } from './last-release';
 
@@ -75,12 +75,13 @@ describe('lastRelease', () => {
 });
 
 describe('lastRelease of the recorded project', () => {
-  it('is the FINALIZED request, its approval wait left out', () => {
+  it('is the FINALIZED request', () => {
     const { requests } = releaseGoldenMasters.body(
       'a project with a finalized release request',
       'listProjectReleaseRequests',
     ) as { requests: ProjectRelease[] };
-    expect(lastRelease(requests, REPO_ID)).toEqual({ version: '2026.1209.104500', seconds: 1800 });
+    // The recording freezes every instant to one, so its release took no time.
+    expect(lastRelease(requests, REPO_ID)).toEqual({ version: '2026.1209.104500', seconds: 0 });
   });
 });
 

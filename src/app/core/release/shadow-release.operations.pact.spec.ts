@@ -7,16 +7,16 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { client as releaseClient } from '../../api/release/client.gen';
 import { provideHeyApiClient } from '../../api/release/client/client.gen';
-import { addGoldenInteraction, assertPactFile, type GoldenMasters } from '@qits/angular/testing';
-import '../../../testing/golden-masters';
+import { addGoldenInteraction, assertPactFile } from '@qits/angular/testing';
 import {
   JAVA_REQUEST_ID,
   MIRROR_ID,
   PROJECT_ID,
   releaseGoldenMasters as masters,
-  releaseGoldenMastersOfRun as run,
   REPO_ID,
-} from '../../../testing/release-golden-masters';
+  SHADOW_RUN_EMPTY,
+  SHADOW_RUN_GREEN,
+} from '../../../testing/golden-masters';
 import type { InteractionSlug } from '../../interactions';
 import type { MirrorRequest, ShadowPair } from './shadow-release.consumes';
 import { lastRelease } from './last-release';
@@ -33,10 +33,9 @@ import {
  * qits-landing-app's pact with qits-release-service (epic qits-3367, feature qits-3380), in
  * `pacts/qits-landing-app_qits-release-service.json`: the shadow run's reads, every one.
  *
- * The service publishes no golden masters yet, so the answers come from the stand-in in
- * `src/testing/release-golden-masters.ts`, under the same matchers `addGoldenInteraction` builds
- * from any provider's recordings. Its provider states are not recorded by the service yet, so its
- * side cannot verify this pact until it records them.
+ * The answers are the service's golden masters (`@qits/release-golden-masters`, qits-3669). Every
+ * state records the repository's pairs (`?repoId=`); the whole run's are recorded in states of
+ * their own, `SHADOW_RUN_GREEN` and `SHADOW_RUN_EMPTY`.
  *
  * The panel on a release request (`show-shadow-release`) reads the repository's pairs and the
  * mirror request: no mirror, one the shadow run could not open (its `detail`), a volume still
@@ -69,9 +68,8 @@ const given = (
   operationId: string,
   slug: InteractionSlug,
   consumes: readonly string[],
-  from: GoldenMasters = masters,
 ) =>
-  addGoldenInteraction(pact, from, {
+  addGoldenInteraction(pact, masters, {
     provider: PROVIDER,
     state,
     operationId,
@@ -139,7 +137,7 @@ describe('qits-landing-app → qits-release-service pact', () => {
       async (server) => {
         const pair = await panelIn(server.url);
         expect(pair?.release.id).toBeNull();
-        expect(shadowChip(pair).title).toContain('NO_SHORT_SLUG');
+        expect(shadowChip(pair).title).toContain('has no short slug yet');
       },
     ));
 
@@ -163,9 +161,12 @@ describe('qits-landing-app → qits-release-service pact', () => {
     [
       MEMORY,
       (answer) => {
+        // Its lease is queued for a target with room: LEASED, with no target and no start yet.
         const waiting = foldSteps(answer).at(-1);
+        expect(waiting?.state).toBe('LEASED');
         expect(waiting?.memoryMb).toBe(4096);
         expect(waiting?.targetId).toBeNull();
+        expect(waiting?.startedAt).toBeNull();
       },
     ],
     [
@@ -233,11 +234,10 @@ describe('qits-landing-app → qits-release-service pact', () => {
 
   it('show-project-shadow-release-chips: the project’s list reads the whole run once', () =>
     given(
-      GREEN,
+      SHADOW_RUN_GREEN,
       'listShadowPairs',
       'show-project-shadow-release-chips',
       SHADOW_PAIRS.consumes,
-      run,
     ).executeTest(async (server) => {
       const { data, error } = await at(server.url, () => SHADOW_PAIRS.fetch({}));
       expect(error).toBeUndefined();
@@ -246,11 +246,10 @@ describe('qits-landing-app → qits-release-service pact', () => {
 
   it('show-project-shadow-release-chips: a run with no mirror yet', () =>
     given(
-      NONE,
+      SHADOW_RUN_EMPTY,
       'listShadowPairs',
       'show-project-shadow-release-chips',
       SHADOW_PAIRS.consumes,
-      run,
     ).executeTest(async (server) => {
       const { data, error } = await at(server.url, () => SHADOW_PAIRS.fetch({}));
       expect(error).toBeUndefined();
@@ -258,13 +257,16 @@ describe('qits-landing-app → qits-release-service pact', () => {
     }));
 
   it('show-shadow-run: the Shadow run page reads the whole run’s pairs', () =>
-    given(GREEN, 'listShadowPairs', 'show-shadow-run', SHADOW_PAIRS.consumes, run).executeTest(
-      async (server) => {
-        const { data, error } = await at(server.url, () => SHADOW_PAIRS.fetch({}));
-        expect(error).toBeUndefined();
-        expect(data?.pairs[0].same).toBe(true);
-      },
-    ));
+    given(
+      SHADOW_RUN_GREEN,
+      'listShadowPairs',
+      'show-shadow-run',
+      SHADOW_PAIRS.consumes,
+    ).executeTest(async (server) => {
+      const { data, error } = await at(server.url, () => SHADOW_PAIRS.fetch({}));
+      expect(error).toBeUndefined();
+      expect(data?.pairs[0].same).toBe(true);
+    }));
 
   it('show-shadow-run: the Shadow run page reads the summary', () =>
     given(GREEN, 'getShadowSummary', 'show-shadow-run', SHADOW_SUMMARY.consumes).executeTest(

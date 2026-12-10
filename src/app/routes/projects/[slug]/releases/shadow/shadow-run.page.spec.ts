@@ -8,8 +8,12 @@ import { NEVER } from 'rxjs';
 import { client as projectsClient } from '../../../../../api/projects/client.gen';
 import { provideHeyApiClient } from '../../../../../api/projects/client/client.gen';
 import { client as releaseClient } from '../../../../../api/release/client.gen';
-import { goldenMaster } from '../../../../../../testing/golden-masters';
-import { releaseGoldenMastersOfRun as run } from '../../../../../../testing/release-golden-masters';
+import {
+  goldenMaster,
+  releaseGoldenMasters as run,
+  SHADOW_RUN_EMPTY,
+  SHADOW_RUN_GREEN,
+} from '../../../../../../testing/golden-masters';
 import { ShadowRunPage } from './shadow-run.page';
 
 const settle = () => new Promise((resolve) => setTimeout(resolve));
@@ -55,7 +59,9 @@ describe('ShadowRunPage', () => {
 
   it('compares the project’s requests in both flows, with the sums', async () => {
     const { element, answered } = await render();
-    http.expectOne('/release/api/shadow/requests').flush(run.body(GREEN, 'listShadowPairs'));
+    http
+      .expectOne('/release/api/shadow/requests')
+      .flush(run.body(SHADOW_RUN_GREEN, 'listShadowPairs'));
     http.expectOne('/release/api/shadow/summary').flush(run.body(GREEN, 'getShadowSummary'));
     await answered();
     const rows = element.querySelectorAll('[data-testid="shadow-pairs"] tbody tr');
@@ -75,7 +81,10 @@ describe('ShadowRunPage', () => {
 
   it('takes the project’s slug as its id, as the deployed service answers it', async () => {
     const { element, answered } = await render();
-    const recorded = run.body<{ pairs: { projectId: string }[] }>(GREEN, 'listShadowPairs');
+    const recorded = run.body<{ pairs: { projectId: string }[] }>(
+      SHADOW_RUN_GREEN,
+      'listShadowPairs',
+    );
     http.expectOne('/release/api/shadow/requests').flush({
       pairs: [
         ...recorded.pairs.map((pair) => ({ ...pair, projectId: project.slug })),
@@ -93,7 +102,7 @@ describe('ShadowRunPage', () => {
     const { element, answered } = await render();
     http
       .expectOne('/release/api/shadow/requests')
-      .flush(run.body('no mirrored release request', 'listShadowPairs'));
+      .flush(run.body(SHADOW_RUN_EMPTY, 'listShadowPairs'));
     http.expectOne('/release/api/shadow/summary').flush(run.body(GREEN, 'getShadowSummary'));
     await answered();
     expect(element.querySelector('[data-empty]')?.textContent).toContain(
@@ -114,7 +123,9 @@ describe('ShadowRunPage', () => {
     expect(failure?.classList.contains('hidden')).toBe(false);
     (failure?.querySelector('button') as HTMLButtonElement).click();
     await answered();
-    http.expectOne('/release/api/shadow/requests').flush(run.body(GREEN, 'listShadowPairs'));
+    http
+      .expectOne('/release/api/shadow/requests')
+      .flush(run.body(SHADOW_RUN_GREEN, 'listShadowPairs'));
     http.expectOne('/release/api/shadow/summary').flush(run.body(GREEN, 'getShadowSummary'));
     await answered();
     expect(element.querySelector('ui-load-failure')?.classList.contains('hidden')).toBe(true);

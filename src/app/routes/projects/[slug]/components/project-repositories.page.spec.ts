@@ -20,9 +20,9 @@ import {
   githostGoldenMaster,
   goldenMaster,
   maintenanceGoldenMaster,
+  releaseGoldenMasters,
   systemGoldenMaster,
 } from '../../../../../testing/golden-masters';
-import { releaseGoldenMasters } from '../../../../../testing/release-golden-masters';
 import { provideTestPlatformOrigins } from '../../../../../testing/platform-origins';
 import { ProjectRepositoriesPage } from './project-repositories.page';
 
@@ -162,8 +162,8 @@ const refusedFacts = (): Facts => ({
  * of contract-service ("released artifacts, some behind": two), qits-deployments' application and
  * its deployment ("an application running in an environment", "an application deployed in an
  * environment"), qits-system's first service ("a single-node swarm", `1/1`) renamed to the
- * deployment's `containerName`, and the stand-in's FINALIZED request ("a project with a finalized
- * release request": an hour, half of it waiting on the approval).
+ * deployment's `containerName`, and qits-release's FINALIZED request ("a project with a finalized
+ * release request", its instants frozen to one, so it took no time).
  */
 function answeredFacts(): Facts {
   const loc = githostGoldenMaster('a repository with counted lines', 'listLoc');
@@ -454,7 +454,7 @@ describe('ProjectRepositoriesPage', () => {
       '/system/swarm/services/contract-00000001-contract-app-00000001',
     );
     const release = ci.querySelector('.release');
-    expect(release?.textContent?.replace(/\s+/g, ' ').trim()).toBe('2026.1209.104500 · 30m 0s');
+    expect(release?.textContent?.replace(/\s+/g, ' ').trim()).toBe('2026.1209.104500 · 0s');
     expect(release?.querySelector('a')?.getAttribute('href')).toBe(
       '/projects/p/components/qits-ci-service/release-requests',
     );

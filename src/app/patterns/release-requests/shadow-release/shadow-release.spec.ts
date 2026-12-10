@@ -12,13 +12,13 @@ import {
   type EventSourceLike,
 } from '$core/events/domain-events';
 import { REFRESH_DEBOUNCE_MS } from '$core/events/refresh-on';
-import { systemGoldenMasters } from '../../../../testing/golden-masters';
 import {
   JAVA_REQUEST_ID,
   MIRROR_ID,
   releaseGoldenMasters as masters,
   REPO_ID,
-} from '../../../../testing/release-golden-masters';
+  systemGoldenMasters,
+} from '../../../../testing/golden-masters';
 import { ShadowRelease } from './shadow-release';
 
 /** Runs the effects a read starts on, then the generated client's few awaits. */
@@ -132,16 +132,19 @@ describe('ShadowRelease', () => {
 
   it('says why the shadow run could not mirror a request', async () => {
     const { element } = await render('a release request the shadow run could not mirror');
-    expect(words(testId(element, 'shadow-not-mirrored'))).toBe(
-      'Not mirrored. The repository has no short slug yet (NO_SHORT_SLUG).',
-    );
+    const detail = masters.body<{ pairs: { detail: string }[] }>(
+      'a release request the shadow run could not mirror',
+      'listShadowPairs',
+    ).pairs[0].detail;
+    expect(detail).toContain('has no short slug yet');
+    expect(words(testId(element, 'shadow-not-mirrored'))).toBe(`Not mirrored. ${detail}`);
   });
 
   it('shows a volume still commissioning, with no target, and no steps yet', async () => {
     const { element } = await mirrored('a mirrored release request waiting for its volume');
     expect(element.textContent).toContain('csa-rr-1');
     expect(words(testId(element, 'shadow-volume'))).toBe(
-      'commissioning on not placed yet No target has room for the volume yet.',
+      'commissioning on not placed yet qits-system did not hold the volume; it is asked again: no target has room for the volume',
     );
     expect(element.textContent).toContain('No worktree yet.');
     expect(element.textContent).toContain('No step has run on the fold yet.');
@@ -161,8 +164,8 @@ describe('ShadowRelease', () => {
     expect(words(testId(element, 'shadow-volume'))).toBe('held on lab connected');
     const worktrees = Array.from(testId(element, 'shadow-worktrees')?.querySelectorAll('li') ?? []);
     expect(worktrees.map(words)).toEqual([
-      'fold fold a1b2c3d4 ready',
-      'source ticket/qits-12 f00dfeed ready',
+      'fold fold 00000000 build',
+      'source ticket/qits-12 00000000 ready',
     ]);
     const rows = Array.from(element.querySelectorAll('tr[data-step]'));
     expect(rows.map((row) => row.getAttribute('data-step'))).toEqual([
@@ -176,20 +179,29 @@ describe('ShadowRelease', () => {
     expect(words(running[2])).toBe('2048 MB');
     expect(words(running[3])).toBe('lab');
     expect(words(rows[0].querySelectorAll('td')[2])).toBe('no lease');
-    expect(words(rows[0].querySelectorAll('td')[4])).toBe('1m 10s');
+    expect(words(rows[0].querySelectorAll('td')[4])).toBe('0s');
     expect(words(rows[3].querySelectorAll('td')[2])).toBe('–');
     expect(words(testId(element, 'shadow-verdict'))).toBe('pending');
     expect(element.textContent).toContain('The build is running.');
-    expect(words(testId(element, 'shadow-gates'))).toBe('Automations passed Build pending');
+    // qits-3669: every fold has its four gates, each with its sentence.
+    const gates = Array.from(testId(element, 'shadow-gates')?.querySelectorAll('li') ?? []);
+    expect(gates.map(words)).toEqual([
+      'Automations passed No automation is owed on this fold.',
+      'Upstream releases passed No upstream release is in flight.',
+      'Build pending Building a1b2c3d4e5.',
+      'Approval pending Waits for the gates before it.',
+    ]);
   });
 
   it('says a step waits for release memory', async () => {
     const { element } = await mirrored('a mirrored release request waiting for release memory');
     const rows = Array.from(element.querySelectorAll('tr[data-step]'));
     const waiting = rows[2].querySelectorAll('td');
-    expect(words(waiting[1])).toBe('starting');
+    // qits-3669: its lease is queued at qits-system for a target with room: LEASED, not placed.
+    expect(words(waiting[1])).toBe('leased');
     expect(words(waiting[2])).toBe('4096 MB');
     expect(words(waiting[3])).toBe('–');
+    expect(words(waiting[4])).toBe('–');
     expect(element.textContent).toContain('Waiting for 4096 MB of release memory.');
   });
 

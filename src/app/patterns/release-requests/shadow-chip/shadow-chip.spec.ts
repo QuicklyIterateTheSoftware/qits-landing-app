@@ -4,7 +4,7 @@ import { pairOf } from '$core/release/shadow-release';
 import {
   JAVA_REQUEST_ID,
   releaseGoldenMasters as masters,
-} from '../../../../testing/release-golden-masters';
+} from '../../../../testing/golden-masters';
 import { ShadowChip } from './shadow-chip';
 
 const pairIn = (state: string) =>
@@ -41,6 +41,6 @@ describe('ShadowChip', () => {
   it('gives the reason a request could not be mirrored', () => {
     const chip = render(pairIn('a release request the shadow run could not mirror'), true);
     expect(chip?.textContent?.trim()).toBe('new: not mirrored');
-    expect(chip?.getAttribute('title')).toContain('NO_SHORT_SLUG');
+    expect(chip?.getAttribute('title')).toContain('has no short slug yet');
   });
 });

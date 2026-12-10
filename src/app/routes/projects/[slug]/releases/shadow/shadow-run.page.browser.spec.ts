@@ -5,7 +5,10 @@ import { openRoute, provideAppRoute } from '../../../../../../testing/browser/ap
 import { goldenMaster } from '../../../../../../testing/browser/golden-master';
 import { failShadow, GREEN_MIRROR } from '../../../../../../testing/browser/shadow-release';
 
-/** The Shadow run page (qits-3380), its reads answered from qits-release's stand-in recordings. */
+/** The whole run's pairs, one mirror with a green build. */
+const SHADOW_RUN_GREEN = 'a shadow run with a mirrored release request with a green build';
+
+/** The Shadow run page (qits-3380), its reads answered from qits-release's golden masters. */
 describe('ShadowRunPage (screenshots)', () => {
   let http: HttpTestingController;
 
@@ -25,10 +28,10 @@ describe('ShadowRunPage (screenshots)', () => {
     const opened = await openRoute((project) => `/projects/${project.slug}/releases/shadow`);
     http
       .expectOne('/release/api/shadow/requests')
-      .flush(await goldenMaster(GREEN_MIRROR, 'listShadowPairs', 'qits-release-run'));
+      .flush(await goldenMaster(SHADOW_RUN_GREEN, 'listShadowPairs', 'qits-release'));
     http
       .expectOne('/release/api/shadow/summary')
-      .flush(await goldenMaster(GREEN_MIRROR, 'getShadowSummary', 'qits-release-run'));
+      .flush(await goldenMaster(GREEN_MIRROR, 'getShadowSummary', 'qits-release'));
     await opened.settled();
     const view = page.elementLocator(opened.page);
     await expect.element(view.getByTestId('shadow-pairs')).toMatchTextContent('csa-rr-1');

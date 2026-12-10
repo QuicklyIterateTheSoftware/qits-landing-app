@@ -29,7 +29,6 @@ declare module 'vitest/browser' {
         | 'qits-mirror'
         | 'qits-toggles'
         | 'qits-release'
-        | 'qits-release-run'
         | 'qits-idp',
     ) => Promise<T>;
     /**
