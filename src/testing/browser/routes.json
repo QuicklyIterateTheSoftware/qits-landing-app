@@ -1729,6 +1729,12 @@
   ],
   "src/app/routes/projects/[slug]/components/project-repositories.page.browser.spec.ts": [
     {
+      "provider": "qits-ci-service",
+      "state": "a project whose repositories have runs",
+      "operationId": "listRepositorySummaries",
+      "route": "projects/:slug/components"
+    },
+    {
       "provider": "qits-deployments-service",
       "state": "an application deployed in an environment",
       "operationId": "listDeployments",
