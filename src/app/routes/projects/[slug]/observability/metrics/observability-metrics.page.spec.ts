@@ -8,8 +8,9 @@ import { provideHeyApiClient } from '../../../../../api/observability/client/cli
 import type {
   TelemetryMetricPoint,
   TelemetryMetrics,
+  TelemetryMetricSeriesList,
 } from '$core/observability/observability.consumes';
-import { observabilityGoldenMasters } from '../../../../../../testing/golden-masters';
+import { isRecorded, observabilityGoldenMasters } from '../../../../../../testing/golden-masters';
 import { ObservabilityMetricsPage } from './observability-metrics.page';
 
 /** The generated client builds its request after a few awaits; let them run. */
@@ -18,6 +19,15 @@ const settle = () => new Promise((resolve) => setTimeout(resolve));
 const ONE_SERVICE = 'telemetry from one platform service';
 const SOURCES = '/observability/api/telemetry/sources';
 const METRICS = '/observability/api/telemetry/metrics';
+const SERIES = '/observability/api/telemetry/metrics/series';
+const HISTORY = 'metric history from one platform service';
+
+/**
+ * The recorded history: `http.server.request.duration`, a cumulative HISTOGRAM, its `/health`
+ * series one point and its `/invoices` series three (counts 6, 13, 21, ten seconds apart).
+ */
+const recordedHistory = (): TelemetryMetricSeriesList =>
+  observabilityGoldenMasters.body<TelemetryMetricSeriesList>(HISTORY, 'listTelemetryMetricSeries');
 
 /** The recorded answer: `http.server.requests` (3, no attributes) and `jvm.memory.used{pool=heap}`. */
 const recorded = (): TelemetryMetrics =>
@@ -148,4 +158,90 @@ describe('ObservabilityMetricsPage', () => {
       'No metric name contains “nothing”.',
     );
   });
+  /**
+   * The page at `?history=` of the recorded name, its metrics and its history answered; History's
+   * series derived from the recorded ones where a case needs another type (qits-3215).
+   */
+  async function withHistory(series: TelemetryMetricSeriesList) {
+    const name = 'http.server.request.duration';
+    await TestBed.inject(Router).navigateByUrl(
+      `/?source=_service%2Fqits-example&history=${encodeURIComponent(name)}`,
+    );
+    const fixture = TestBed.createComponent(ObservabilityMetricsPage);
+    fixture.detectChanges();
+    await ticked();
+    http.expectOne(SOURCES).flush(null, { status: 404, statusText: 'Not Found' });
+    http.expectOne((request) => request.url.split('?')[0] === METRICS).flush(recorded());
+    const reads = http.match((request) => request.url.split('?')[0] === SERIES);
+    expect(reads).toHaveLength(1);
+    const sent = new URL(reads[0].request.urlWithParams, 'http://x').searchParams;
+    expect([...sent.entries()]).toEqual([
+      ['source', '_service/qits-example'],
+      ['name', name],
+    ]);
+    reads[0].flush(series);
+    await ticked();
+    fixture.detectChanges();
+    const element = fixture.nativeElement as HTMLElement;
+    return [...element.querySelectorAll<HTMLElement>('[data-history-series]')];
+  }
+
+  it.skipIf(!isRecorded(HISTORY, 'listTelemetryMetricSeries', observabilityGoldenMasters))(
+    'graphs a histogram’s mean with its count, and a cumulative counter as its rate',
+    async () => {
+      const [health, invoices] = recordedHistory().series ?? [];
+      const rows = await withHistory({
+        series: [
+          invoices,
+          // A counter derived from the recorded `/health` series: its three points' counts as a
+          // running total, so the graph is its rate.
+          {
+            ...health,
+            type: 'COUNTER',
+            temporality: 'CUMULATIVE',
+            unit: '{request}',
+            points: (invoices.points ?? []).map((point) => ({ ...point, value: point.count })),
+          },
+        ],
+      });
+      expect(rows.map((row) => row.getAttribute('aria-label'))).toEqual([
+        'http.route=/health',
+        'http.route=/invoices',
+      ]);
+      const [counter, histogram] = rows;
+      expect(counter.querySelector('[data-mode]')?.textContent).toBe(
+        'rate per second between points ({request}/s)',
+      );
+      expect(counter.querySelector('[data-count]')).toBeNull();
+      // Three totals give two rates.
+      expect(counter.querySelectorAll('[data-point]')).toHaveLength(2);
+      expect(histogram.querySelector('[data-mode]')?.textContent).toBe('mean per point (s)');
+      expect(histogram.querySelector('[data-temporality]')?.textContent?.trim()).toBe('CUMULATIVE');
+      expect(histogram.querySelector('[data-count]')?.textContent).toBe('count 21');
+      expect(histogram.querySelectorAll('[data-point]')).toHaveLength(3);
+    },
+  );
+
+  it.skipIf(!isRecorded(HISTORY, 'listTelemetryMetricSeries', observabilityGoldenMasters))(
+    'says a cumulative counter of one point has no rate yet',
+    async () => {
+      const [health] = recordedHistory().series ?? [];
+      const [row] = await withHistory({
+        series: [{ ...health, type: 'COUNTER', temporality: 'CUMULATIVE' }],
+      });
+      expect(row.querySelector('[data-empty]')?.textContent).toBe(
+        'A rate needs two points; the buffer holds one.',
+      );
+    },
+  );
+
+  it.skipIf(!isRecorded(HISTORY, 'listTelemetryMetricSeries', observabilityGoldenMasters))(
+    'says the buffer holds no points of a metric with no series',
+    async () => {
+      const rows = await withHistory({ ...recordedHistory(), series: [] });
+      expect(rows).toHaveLength(0);
+      const element = document.querySelector('[data-no-history]');
+      expect(element?.classList).toContain('block');
+    },
+  );
 });

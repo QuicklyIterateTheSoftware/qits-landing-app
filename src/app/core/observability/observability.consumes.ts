@@ -1,9 +1,12 @@
 import type {
   DismissErrorIssueResponses,
   GetErrorIssueResponses,
+  GetMetricRuleResponses,
   GetTelemetryStoreResponses,
   GetTelemetryTraceResponses,
   ListErrorIssuesResponses,
+  ListMetricRulesResponses,
+  ListTelemetryMetricSeriesResponses,
   ListTelemetryMetricsResponses,
   ListTelemetrySourcesResponses,
   ListTelemetryTracesResponses,
@@ -116,6 +119,91 @@ export const LIST_TELEMETRY_METRICS = [
   'metrics[].epochNanos',
   'metrics[].serviceName',
   'metrics[].attributes',
+] as const;
+
+/**
+ * `listTelemetryMetricSeries` (qits-3215): the points the buffer keeps of each series of one metric
+ * name, oldest first, for the Metrics page's history graph: each series' name, unit, type and
+ * temporality (which say how it is graphed: a cumulative counter as its rate, a delta counter per
+ * point, a histogram as its mean), the service and its attributes (read whole, keys with dots), and
+ * each point's stamp, value (a histogram's mean) and count (a histogram's).
+ */
+export const LIST_TELEMETRY_METRIC_SERIES = [
+  'series[].name',
+  'series[].unit',
+  'series[].type',
+  'series[].temporality',
+  'series[].serviceName',
+  'series[].attributes',
+  'series[].points[].epochNanos',
+  'series[].points[].value',
+  'series[].points[].count',
+] as const;
+
+/**
+ * `listMetricRules` (qits-3215): each rule of the project as the Rules page lists it: its
+ * repository (id and name) and rule id (the rule page's address), what it reads (metric,
+ * aggregation, window), its thresholds and direction, its state, since when, its value, whether it
+ * is still warming up and from when its data covers the window, its error and note, and its open
+ * issue.
+ */
+export const METRIC_RULE_ROWS = [
+  'rules[].repositoryId',
+  'rules[].repoName',
+  'rules[].ruleId',
+  'rules[].description',
+  'rules[].metric',
+  'rules[].aggregation',
+  'rules[].window',
+  'rules[].warn',
+  'rules[].crit',
+  'rules[].direction',
+  'rules[].state',
+  'rules[].since',
+  'rules[].value',
+  'rules[].warmingUp',
+  'rules[].coveredFrom',
+  'rules[].error',
+  'rules[].note',
+  'rules[].openIssue',
+] as const;
+
+/**
+ * `getMetricRule` (qits-3215): the rule's row as the list carries it, plus the application it reads,
+ * its `where` (read whole: attribute keys with dots) and the release it was read from (version and
+ * commit); its state transitions (when, from, to, at what value) and the window's aggregated
+ * points (when, value, state) the graph draws.
+ */
+export const METRIC_RULE_DETAIL = [
+  'rule.repositoryId',
+  'rule.repoName',
+  'rule.application',
+  'rule.ruleId',
+  'rule.description',
+  'rule.metric',
+  'rule.where',
+  'rule.aggregation',
+  'rule.window',
+  'rule.warn',
+  'rule.crit',
+  'rule.direction',
+  'rule.state',
+  'rule.since',
+  'rule.value',
+  'rule.warmingUp',
+  'rule.coveredFrom',
+  'rule.error',
+  'rule.note',
+  'rule.version',
+  'rule.commitSha',
+  'rule.openIssue',
+  'transitions[].at',
+  'transitions[].from',
+  'transitions[].to',
+  'transitions[].value',
+  'points[].at',
+  'points[].value',
+  'points[].state',
 ] as const;
 
 /**
@@ -234,3 +322,33 @@ export type TelemetryTraceLog = NonNullable<NonNullable<TelemetryTrace['trace']>
 
 /** The buffer's own state, cut to what the trace page reads. */
 export type TelemetryStore = Consumed<GetTelemetryStoreResponses[200], typeof GET_TELEMETRY_STORE>;
+
+/** One metric name's series with their buffered points, cut to what the history graph reads. */
+export type TelemetryMetricSeriesList = Consumed<
+  ListTelemetryMetricSeriesResponses[200],
+  typeof LIST_TELEMETRY_METRIC_SERIES
+>;
+
+/** One series of a metric with its buffered points. */
+export type TelemetryMetricHistory = NonNullable<TelemetryMetricSeriesList['series']>[number];
+
+/** One buffered point of a series. */
+export type TelemetryMetricHistoryPoint = NonNullable<TelemetryMetricHistory['points']>[number];
+
+/** The project's metric rules, cut to what the Rules page reads. */
+export type MetricRules = Consumed<ListMetricRulesResponses[200], typeof METRIC_RULE_ROWS>;
+
+/** One metric rule, as a row of the Rules page. */
+export type MetricRuleRow = NonNullable<MetricRules['rules']>[number];
+
+/** One metric rule with its transitions and points, cut to what the rule page reads. */
+export type MetricRuleDetail = Consumed<GetMetricRuleResponses[200], typeof METRIC_RULE_DETAIL>;
+
+/** One rule's definition and state, as the rule page reads it. */
+export type MetricRuleOfDetail = NonNullable<MetricRuleDetail['rule']>;
+
+/** One state transition of a rule. */
+export type MetricRuleTransition = NonNullable<MetricRuleDetail['transitions']>[number];
+
+/** One aggregated point of a rule's window. */
+export type MetricRulePoint = NonNullable<MetricRuleDetail['points']>[number];

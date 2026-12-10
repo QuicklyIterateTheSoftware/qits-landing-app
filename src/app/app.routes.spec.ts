@@ -203,6 +203,19 @@ describe('agents and workspaces routes', () => {
   });
 
   it.each([
+    ['', '/projects/x/observability/rules'],
+    ['?y=1', '/projects/x/observability/rules?y=1'],
+    ['?source=_service%2Fqits-ci', '/projects/x/observability/logs?source=_service%2Fqits-ci'],
+    ['?level=ERROR&fingerprint=f', '/projects/x/observability/logs?level=ERROR&fingerprint=f'],
+  ])(
+    'opens the Observability section%s at %s: Rules, or Logs for a link narrowing the logs (qits-3215)',
+    async (q, to) => {
+      await opened(`/projects/x/observability${q}`);
+      expect(TestBed.inject(Router).url).toBe(to);
+    },
+  );
+
+  it.each([
     '/projects/x/maintenance',
     '/projects/x/maintenance?behind=true',
     '/projects/x/maintenance/dependencies?behind=true&name=a*',

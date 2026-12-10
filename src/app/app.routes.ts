@@ -1,6 +1,7 @@
 import { inject } from '@angular/core';
 import { RedirectFunction, Router, Routes } from '@angular/router';
 import { qitsAuthCallbackRoute, qitsSignedInGuard } from '@qits/angular';
+import { projectIdToSlug } from '$core/projects/project-id-redirect';
 
 /**
  * Routes live on the filesystem: `routes/` mirrors the URL. A route's full path (its parents'
@@ -87,9 +88,14 @@ import { qitsAuthCallbackRoute, qitsSignedInGuard } from '@qits/angular';
  * a detail page with no sidebar entry of its own.
  *
  * The Observability section (qits-2313): `projects/<slug>/observability` is a parent with no
- * component, its pages its children; `/observability` opens `logs` (`ObservabilityLogsPage`, the
- * telemetry buffer's log lines, every source merged, qits-2534) by a relative `redirectTo`, which
- * keeps the query, so `/observability?source=_service/qits-ci` lands on that source's logs. `errors`
+ * component, its pages its children; `/observability` opens `rules` (`ObservabilityRulesPage`,
+ * qits-3215: the project's metric rules, what is not OK first), unless its query narrows the logs
+ * (an old `/observability?source=_service/qits-ci` link), which lands on `logs`
+ * (`ObservabilityLogsPage`, the telemetry buffer's log lines, every source merged, qits-2534) with
+ * the query kept (`observabilityLanding`). `rules/<repositoryId>/<ruleId>`
+ * (`ObservabilityRulePage`) is one rule. The section answers a project's id in place of its slug
+ * (`projectIdToSlug`): qits-observability links its ISSUEs to `/projects/<projectId>/observability/
+ * rules/…`, and the guard replaces the id with the slug. `errors`
  * (`ObservabilityErrorsPage`, qits-2538) is the stored error issues, `errors/<fingerprint>`
  * (`ObservabilityErrorPage`) one of them;
  * `metrics` (`ObservabilityMetricsPage`, qits-2340) the latest value of each of its metric series;
@@ -291,6 +297,22 @@ export const slowSpansToTraces: RedirectFunction = ({ params, queryParams }) => 
   return inject(Router).createUrlTree(
     ['/projects', String(params['slug']), 'observability', 'traces'],
     { queryParams: kept },
+  );
+};
+
+/** The query names the Logs page reads: an old Observability link carrying one lands there. */
+const LOGS_QUERY = ['source', 'service', 'level', 'q', 'since', 'traceId', 'fingerprint'];
+
+/**
+ * The Observability section's own address (qits-3215): the Rules page, its landing, or the Logs
+ * page when the query narrows the logs (the section's landing until qits-3215, so an old
+ * `/observability?source=…` link still shows that source's logs). The query is kept either way.
+ */
+export const observabilityLanding: RedirectFunction = ({ params, queryParams, fragment }) => {
+  const logs = LOGS_QUERY.some((key) => queryParams[key] !== undefined);
+  return inject(Router).createUrlTree(
+    ['/projects', String(params['slug']), 'observability', logs ? 'logs' : 'rules'],
+    { queryParams, fragment: fragment ?? undefined },
   );
 };
 
@@ -807,9 +829,27 @@ export const routes: Routes = [
       {
         // The Observability section (qits-2313): no layout of its own, one page per view.
         path: 'projects/:slug/observability',
+        // A project's id in place of its slug (qits-observability's ISSUE links) is replaced.
+        canActivate: [projectIdToSlug],
         children: [
-          // Relative, so the query (`?source=…`) rides along: see "The Observability section".
-          { path: '', pathMatch: 'full', redirectTo: 'logs' },
+          // Rules, or Logs for an old link narrowing the logs: see "The Observability section".
+          { path: '', pathMatch: 'full', redirectTo: observabilityLanding },
+          {
+            // The project's metric rules (qits-3215), the section's landing.
+            path: 'rules',
+            loadComponent: () =>
+              import('./routes/projects/[slug]/observability/rules/observability-rules.page').then(
+                (m) => m.ObservabilityRulesPage,
+              ),
+          },
+          {
+            // One metric rule (qits-3215), a detail page: the sidebar keeps Rules current.
+            path: 'rules/:repositoryId/:ruleId',
+            loadComponent: () =>
+              import('./routes/projects/[slug]/observability/rules/[repositoryId]/[ruleId]/observability-rule.page').then(
+                (m) => m.ObservabilityRulePage,
+              ),
+          },
           {
             path: 'logs',
             loadComponent: () =>

@@ -79,6 +79,7 @@ type ProjectPageExit = ExitOutcome<`projects/:slug/${
   | 'deployments'
   | 'deployments/requests'
   | 'observability'
+  | 'observability/rules'
   | 'observability/logs'
   | 'observability/errors'
   | 'observability/metrics'
@@ -665,10 +666,11 @@ export class ShellLayout {
 
   /**
    * The Observability pages below Observability in the sidebar, one exit per page (qits-2313;
-   * Errors, qits-2339, the stored error issues since qits-2538, an issue page keeping it current; Metrics, qits-2340; Traces, qits-2342). Slow spans is no page of its own any
+   * Rules first, qits-3215, the section's landing, a rule's page keeping it current; Errors, qits-2339, the stored error issues since qits-2538, an issue page keeping it current; Metrics, qits-2340; Traces, qits-2342). Slow spans is no page of its own any
    * more but the Traces page's duration floor (qits-2536).
    */
   private readonly observabilityPages = outcomes('open-sidebar-observability-page', {
+    rules: exit('projects/:slug/observability/rules'),
     logs: exit('projects/:slug/observability/logs'),
     errors: exit('projects/:slug/observability/errors'),
     metrics: exit('projects/:slug/observability/metrics'),
@@ -1091,6 +1093,11 @@ export class ShellLayout {
       {
         ...link('observability', 'Observability', sections.observability),
         children: [
+          {
+            label: 'Rules',
+            exit: this.observabilityPages.rules,
+            path: this.observabilityPages.rules.url(params),
+          },
           {
             label: 'Logs',
             exit: this.observabilityPages.logs,

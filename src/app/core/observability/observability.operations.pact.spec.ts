@@ -10,13 +10,21 @@ import { addGoldenInteraction, assertPactFile } from '@qits/angular/testing';
 import { client as observabilityClient } from '../../api/observability/client.gen';
 import { provideHeyApiClient } from '../../api/observability/client/client.gen';
 import type { InteractionSlug } from '../../interactions';
-import type { ErrorIssues, TelemetryTraces } from './observability.consumes';
+import type {
+  ErrorIssues,
+  MetricRules,
+  TelemetryMetricSeriesList,
+  TelemetryTraces,
+} from './observability.consumes';
 import { isRecorded, observabilityGoldenMasters as masters } from '../../../testing/golden-masters';
 import {
   DISMISS_ERROR_ISSUE,
   GET_ERROR_ISSUE,
   LIST_ERROR_ISSUES,
+  METRIC_RULE,
+  METRIC_RULES,
   TELEMETRY_LOGS,
+  TELEMETRY_METRIC_SERIES,
   TELEMETRY_METRICS,
   TELEMETRY_SOURCES,
   TELEMETRY_STORE,
@@ -55,6 +63,16 @@ import {
  * that fingerprint as the issue page's Show log lines opens them (`fingerprint` alone), each line
  * carrying the `qits.error.fingerprint` attribute the Logs page's issue link reads.
  *
+ * Metric history and rules (qits-3215, from the `@qits/observability-golden-masters` release that
+ * records `metric history from one platform service` and `metric rules of a deployed repository`;
+ * each skips itself on an older pin): a source's latest points of every type (GAUGE, COUNTER,
+ * UP_DOWN_COUNTER, HISTOGRAM, EXPONENTIAL_HISTOGRAM) as the Metrics page asks for them, one metric
+ * name's series with their buffered points as History asks for them (`source` and `name`), the
+ * rules as the Rules page lists them, and one rule by its repository and id as the rule page asks
+ * for it (the path alone). The rules' recording is the unfiltered list: the Rules page sends its
+ * project's id as `project`, which the recording does not hold, so the interaction binds the list
+ * without it (the provider filters; the page does not).
+ *
  * Each interaction comes from the operation itself (`OP.operationId`, `OP.consumes`; `OP.provider`
  * checked against the spec's literal provider), and each test runs the operation's own `fetch`.
  */
@@ -67,9 +85,14 @@ const ONE_SERVICE = 'telemetry from one platform service';
 const EVERY_KIND = 'telemetry records of every kind';
 const TWO_SERVICES = 'telemetry from two platform services';
 const STORED = 'stored error issues';
+const HISTORY = 'metric history from one platform service';
+const RULES = 'metric rules of a deployed repository';
 
 /** Whether the installed golden masters record `operationId` in the stored issues' state. */
 const stored = (operationId: string) => isRecorded(STORED, operationId, masters);
+
+/** Whether the installed golden masters record `operationId` in `state` (qits-3215's states). */
+const recorded = (state: string, operationId: string) => isRecorded(state, operationId, masters);
 
 const dir = mkdtempSync(join(tmpdir(), 'qits-landing-observability-operations-pact-'));
 const pact = new PactV4({ consumer: CONSUMER, provider: PROVIDER, dir, logLevel: 'warn' });
@@ -423,4 +446,115 @@ describe('qits-landing-app → qits-observability-service pact: the Observabilit
         recorded.some((trace) => (trace.errorSpanCount ?? 0) > 0 && trace.hasException === true),
       ).toBe(true);
     }));
+  it.skipIf(!recorded(HISTORY, 'listTelemetryMetrics'))(
+    'show-telemetry-metrics: a source’s latest points of every metric type',
+    () =>
+      given(TELEMETRY_METRICS, HISTORY, 'show-telemetry-metrics').executeTest(async (server) => {
+        const source = masters.operation(HISTORY, 'listTelemetryMetrics').params['source'];
+        const { data, error } = await at(server.url, () =>
+          TELEMETRY_METRICS.fetch({ query: { source } }),
+        );
+        expect(error).toBeUndefined();
+        expect(data?.metrics?.length).toBeGreaterThan(0);
+        // The mock answers the array with its recorded shapes; the recording itself holds every type.
+        const recordedTypes = (
+          masters.body<{ metrics: { type: string }[] }>(HISTORY, 'listTelemetryMetrics').metrics ??
+          []
+        ).map((metric) => metric.type);
+        expect(new Set(recordedTypes)).toEqual(
+          new Set(['GAUGE', 'COUNTER', 'UP_DOWN_COUNTER', 'HISTOGRAM', 'EXPONENTIAL_HISTOGRAM']),
+        );
+      }),
+  );
+
+  it.skipIf(!recorded(HISTORY, 'listTelemetryMetricSeries'))(
+    'show-metric-history: one metric name’s series with their buffered points, oldest first',
+    () =>
+      given(TELEMETRY_METRIC_SERIES, HISTORY, 'show-metric-history').executeTest(async (server) => {
+        const { source, name } = masters.operation(HISTORY, 'listTelemetryMetricSeries').params;
+        const { data, error } = await at(server.url, () =>
+          TELEMETRY_METRIC_SERIES.fetch({ query: { source, name } }),
+        );
+        expect(error).toBeUndefined();
+        const series = data?.series ?? [];
+        expect(series.length).toBeGreaterThan(0);
+        for (const one of series) {
+          expect(one.name).toBe(name);
+          expect(one.type).toBe('HISTOGRAM');
+          expect(one.temporality).toBe('CUMULATIVE');
+          expect(one.serviceName).toBeTruthy();
+          expect(one.attributes?.['http.route']).toBeTruthy();
+          for (const point of one.points ?? []) {
+            expect(point.epochNanos).toBeGreaterThan(0);
+            expect(typeof point.value).toBe('number');
+            expect(point.count).toBeGreaterThan(0);
+          }
+        }
+        // The recording itself: a series with several points, oldest first, counts climbing.
+        const recordedSeries =
+          masters.body<TelemetryMetricSeriesList>(HISTORY, 'listTelemetryMetricSeries').series ??
+          [];
+        const longest = recordedSeries.reduce((a, b) =>
+          (b.points?.length ?? 0) > (a.points?.length ?? 0) ? b : a,
+        );
+        const stamps = (longest.points ?? []).map((point) => point.epochNanos ?? 0);
+        expect(stamps.length).toBeGreaterThan(1);
+        expect(stamps).toEqual([...stamps].sort((a, b) => a - b));
+      }),
+  );
+
+  it.skipIf(!recorded(RULES, 'listMetricRules'))(
+    'show-metric-rules: the rules with their states, what is not OK first',
+    () =>
+      given(METRIC_RULES, RULES, 'show-metric-rules').executeTest(async (server) => {
+        const { data, error } = await at(server.url, () => METRIC_RULES.fetch({ query: {} }));
+        expect(error).toBeUndefined();
+        const rules = data?.rules ?? [];
+        expect(rules.length).toBeGreaterThan(0);
+        for (const rule of rules) {
+          expect(rule.repositoryId).toBeTruthy();
+          expect(rule.repoName).toBeTruthy();
+          expect(rule.ruleId).toBeTruthy();
+          expect(rule.state).toBeTruthy();
+          expect(rule.since).toBeTruthy();
+        }
+        // The recording itself: worst state first, and one rule of each kind the page tells apart.
+        const recordedRules = masters.body<MetricRules>(RULES, 'listMetricRules').rules ?? [];
+        expect(recordedRules.map((rule) => rule.state)).toEqual([
+          'CRIT',
+          'NO_DATA',
+          'INVALID',
+          'OK',
+        ]);
+        expect(recordedRules.find((rule) => rule.state === 'CRIT')?.warmingUp).toBe(true);
+        expect(recordedRules.find((rule) => rule.state === 'INVALID')?.error).toBeTruthy();
+        expect(recordedRules.find((rule) => rule.state === 'NO_DATA')?.note).toBe(
+          'repository deploys nothing',
+        );
+      }),
+  );
+
+  it.skipIf(!recorded(RULES, 'getMetricRule'))(
+    'open-metric-rule: one rule by its repository and id, with its transitions and points',
+    () =>
+      given(METRIC_RULE, RULES, 'open-metric-rule').executeTest(async (server) => {
+        const { repositoryId, ruleId } = masters.operation(RULES, 'getMetricRule').params;
+        const { data, error } = await at(server.url, () =>
+          METRIC_RULE.fetch({ path: { repositoryId, ruleId } }),
+        );
+        expect(error).toBeUndefined();
+        expect(data?.rule?.repositoryId).toBe(repositoryId);
+        expect(data?.rule?.ruleId).toBe(ruleId);
+        expect(data?.rule?.state).toBe('CRIT');
+        expect(data?.rule?.warn).toBeLessThan(data?.rule?.crit ?? 0);
+        expect(data?.rule?.where?.['http.route']).toBeTruthy();
+        expect(data?.transitions?.length).toBeGreaterThan(0);
+        expect(data?.points?.length).toBeGreaterThan(0);
+        for (const transition of data?.transitions ?? []) expect(transition.to).toBeTruthy();
+        for (const point of data?.points ?? []) {
+          expect(point.at).toBeTruthy();
+          expect(point.state).toBeTruthy();
+        }
+      }),
+  );
 });

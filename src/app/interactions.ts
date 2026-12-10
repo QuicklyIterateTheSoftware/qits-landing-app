@@ -272,6 +272,27 @@ export const INTERACTIONS = {
   'show-telemetry-metrics':
     'The Metrics page shows the latest value of each of a source’s buffered metric series',
   /**
+   * `observability-metrics.page.ts` via `TELEMETRY_METRIC_SERIES` (qits-3215): History on a metric's
+   * card graphs each of its series over the points the buffer keeps, oldest first.
+   */
+  'show-metric-history': 'History on a metric’s card graphs its series over the buffered points',
+  /**
+   * `observability-rules.page.ts` via `METRIC_RULES` (qits-3215): the Rules page, the Observability
+   * section's landing, lists the project's metric rules with their states, what is not OK first.
+   */
+  'show-metric-rules': 'The Rules page lists the project’s metric rules, what is not OK first',
+  /**
+   * `observability-rules.page.ts` (qits-3215): a rule's row opens the rule's page.
+   * `observability-rule.page.ts` reads it via `METRIC_RULE`: its definition, its value over time
+   * and its transitions.
+   */
+  'open-metric-rule': 'A rule’s row on the Rules page opens the rule’s page',
+  /**
+   * `observability-rule.page.ts` (qits-3215): the rule's open issue (the ISSUE qits-observability
+   * opened when it went CRIT) opens that work item's page. Navigates only, and names no pact.
+   */
+  'open-metric-rule-issue': 'The open issue on a rule’s page opens that work item’s page',
+  /**
    * `observability-traces.page.ts` via `TELEMETRY_TRACES` (qits-2342): the Traces page shows the
    * chosen source's buffered traces, grouped by path or one row each, newest or slowest first.
    */
@@ -1925,8 +1946,8 @@ export const INTERACTIONS = {
   'open-sidebar-work-page': 'A work page below Work in the sidebar opens that page',
   /**
    * `shell.layout.ts`: an Observability page listed below Observability in the sidebar opens it,
-   * one exit per page (qits-2313: Logs; qits-2339: Errors; qits-2340: Metrics; qits-2341: Slow
-   * spans; qits-2342: Traces). Navigates only, and names no pact.
+   * one exit per page (qits-3215: Rules; qits-2313: Logs; qits-2339: Errors; qits-2340: Metrics;
+   * qits-2341: Slow spans; qits-2342: Traces). Navigates only, and names no pact.
    */
   'open-sidebar-observability-page':
     'An Observability page below Observability in the sidebar opens that page',
