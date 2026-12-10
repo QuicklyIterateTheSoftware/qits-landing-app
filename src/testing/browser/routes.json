@@ -2506,6 +2506,18 @@
     },
     {
       "provider": "qits-observability-service",
+      "state": "metric history from one platform service",
+      "operationId": "listTelemetryMetricSeries",
+      "route": "projects/:slug/observability/metrics"
+    },
+    {
+      "provider": "qits-observability-service",
+      "state": "metric history from one platform service",
+      "operationId": "listTelemetryMetrics",
+      "route": "projects/:slug/observability/metrics"
+    },
+    {
+      "provider": "qits-observability-service",
       "state": "telemetry from one platform service",
       "operationId": "listTelemetryMetrics",
       "route": "projects/:slug/observability/metrics"
@@ -2539,6 +2551,100 @@
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
       "route": "projects/:slug/observability/metrics"
+    }
+  ],
+  "src/app/routes/projects/[slug]/observability/rules/[repositoryId]/[ruleId]/observability-rule.page.browser.spec.ts": [
+    {
+      "provider": "qits-observability-service",
+      "state": "metric rules of a deployed repository",
+      "operationId": "getMetricRule",
+      "route": "projects/:slug/observability/rules/:repositoryId/:ruleId"
+    },
+    {
+      "provider": "qits-observability-service",
+      "state": "metric rules of a deployed repository",
+      "operationId": "listMetricRules",
+      "route": "projects/:slug/observability/rules"
+    },
+    {
+      "provider": "qits-projects-service",
+      "state": "a project exists",
+      "operationId": "listProjects",
+      "route": "projects/:slug/observability/rules"
+    },
+    {
+      "provider": "qits-projects-service",
+      "state": "a project exists",
+      "operationId": "listProjects",
+      "route": "projects/:slug/observability/rules/:repositoryId/:ruleId"
+    },
+    {
+      "provider": "qits-projects-service",
+      "state": "a project with no release requests",
+      "operationId": "listProjectReleaseRequests",
+      "route": "projects/:slug/observability/rules"
+    },
+    {
+      "provider": "qits-projects-service",
+      "state": "a project with no release requests",
+      "operationId": "listProjectReleaseRequests",
+      "route": "projects/:slug/observability/rules/:repositoryId/:ruleId"
+    },
+    {
+      "provider": "qits-projects-service",
+      "state": "a project with no work",
+      "operationId": "listProjectWork",
+      "route": "projects/:slug/observability/rules"
+    },
+    {
+      "provider": "qits-projects-service",
+      "state": "a project with no work",
+      "operationId": "listProjectWork",
+      "route": "projects/:slug/observability/rules/:repositoryId/:ruleId"
+    },
+    {
+      "provider": "qits-workspaces-goservice",
+      "state": "a work item with no workspaces",
+      "operationId": "listAgents",
+      "route": "projects/:slug/observability/rules"
+    },
+    {
+      "provider": "qits-workspaces-goservice",
+      "state": "a work item with no workspaces",
+      "operationId": "listAgents",
+      "route": "projects/:slug/observability/rules/:repositoryId/:ruleId"
+    }
+  ],
+  "src/app/routes/projects/[slug]/observability/rules/observability-rules.page.browser.spec.ts": [
+    {
+      "provider": "qits-observability-service",
+      "state": "metric rules of a deployed repository",
+      "operationId": "listMetricRules",
+      "route": "projects/:slug/observability/rules"
+    },
+    {
+      "provider": "qits-projects-service",
+      "state": "a project exists",
+      "operationId": "listProjects",
+      "route": "projects/:slug/observability/rules"
+    },
+    {
+      "provider": "qits-projects-service",
+      "state": "a project with no release requests",
+      "operationId": "listProjectReleaseRequests",
+      "route": "projects/:slug/observability/rules"
+    },
+    {
+      "provider": "qits-projects-service",
+      "state": "a project with no work",
+      "operationId": "listProjectWork",
+      "route": "projects/:slug/observability/rules"
+    },
+    {
+      "provider": "qits-workspaces-goservice",
+      "state": "a work item with no workspaces",
+      "operationId": "listAgents",
+      "route": "projects/:slug/observability/rules"
     }
   ],
   "src/app/routes/projects/[slug]/observability/traces/[traceId]/observability-trace.page.browser.spec.ts": [
