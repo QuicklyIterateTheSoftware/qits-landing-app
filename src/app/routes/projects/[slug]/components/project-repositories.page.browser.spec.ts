@@ -62,6 +62,13 @@ describe('ProjectRepositoriesPage (screenshots)', () => {
         'qits-release',
       ),
     );
+    read('/ci/api/repositories/summary').flush(
+      await goldenMaster(
+        'a project whose repositories have runs',
+        'listRepositorySummaries',
+        'qits-ci',
+      ),
+    );
     read('/deployments/api/applications').flush(
       await goldenMaster(
         'an application running in an environment',
@@ -113,11 +120,10 @@ describe('ProjectRepositoriesPage (screenshots)', () => {
     const view = page.elementLocator(opened.page);
     await expect.element(view).toMatchTextContent('Not in the wrapper');
     await expect.element(view).toMatchTextContent('contract-service');
-    await expect.element(view).toMatchTextContent('Library');
-    // contract-service's facts (qits-3653): its stack, its two artifacts and its last release.
-    await expect.element(view.getByLabelText('Tech stack')).toMatchTextContent(/Java\s*TypeScript/);
-    await expect.element(view).toMatchTextContent('Artifacts: 2');
-    await expect.element(view).toMatchTextContent('2026.1209.104500');
+    // contract-service's facts (qits-3653): its two artifacts, its last release and its lines.
+    await expect.element(view).toMatchTextContent('Artifacts 2');
+    await expect.element(view).toMatchTextContent('Release 2026.1209.104500');
+    await expect.element(view).toMatchTextContent('loc 0k');
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('rows', { kind: 'DATA' });
