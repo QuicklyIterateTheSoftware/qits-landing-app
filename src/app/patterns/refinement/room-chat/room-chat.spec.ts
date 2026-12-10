@@ -1,5 +1,9 @@
 import { provideHttpClient } from '@angular/common/http';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import {
+  HttpTestingController,
+  provideHttpClientTesting,
+  type TestRequest,
+} from '@angular/common/http/testing';
 import { Component, PLATFORM_ID, signal } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { qitsResource } from '@qits/angular';
@@ -250,8 +254,15 @@ describe('RoomChat', () => {
     Object.defineProperty(paste, 'clipboardData', { value: { files: [file] } });
     box().dispatchEvent(paste);
     expect(paste.defaultPrevented).toBe(true);
-    await wait(20);
-    const add = http.expectOne(`${ROOM}/prompt-attachments`);
+    // The image is read with a FileReader first, which takes longer on a busy CI node: wait for the
+    // request, up to two seconds, rather than for a fixed time.
+    let sent: TestRequest[] = [];
+    for (let waited = 0; sent.length === 0 && waited < 2000; waited += 10) {
+      await wait(10);
+      sent = http.match(`${ROOM}/prompt-attachments`);
+    }
+    expect(sent).toHaveLength(1);
+    const [add] = sent;
     expect(add.request.method).toBe('POST');
     expect(add.request.body).toEqual({
       label: 'Pasted screenshot',
