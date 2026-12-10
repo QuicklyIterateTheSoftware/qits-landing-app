@@ -206,6 +206,12 @@ contracts:
         transitionWork: "qits work transition; qits-landing-app has no page for it yet"
         unarchiveRepository: "qits repositories unarchive; qits-landing-app has no page for it yet"
         updateRefinementDesign: "qits work design put; qits-landing-app has no page for it yet"
+      qits-release-service:
+        addReleaseRequestThreadComment: "qits release-request comments create (qits-3639, qits-3669); qits-landing-app has no page for review threads yet"
+        editReleaseRequestThreadComment: "qits release-request comments update (qits-3639, qits-3669); qits-landing-app has no page for review threads yet"
+        listReleaseRequestThreads: "qits release-request comments (qits-3639, qits-3669); qits-landing-app has no page for review threads yet"
+        setReleaseRequestThreadResolved: "qits release-request comments resolve, qits release-request comments unresolve (qits-3639, qits-3669); qits-landing-app has no page for review threads yet"
+        startReleaseRequestThread: "qits release-request comments create (qits-3639, qits-3669); qits-landing-app has no page for review threads yet"
       qits-system-service:
         endLease: "qits targets leases end; qits-landing-app has no page for it yet"
         execInTargetContainer: "qits targets docker exec; qits-landing-app has no page for it yet"
