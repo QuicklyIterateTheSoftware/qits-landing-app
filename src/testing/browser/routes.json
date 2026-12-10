@@ -3298,7 +3298,7 @@
     },
     {
       "provider": "qits-release-service",
-      "state": "a mirrored release request with a green build",
+      "state": "a shadow run with a mirrored release request with a green build",
       "operationId": "listShadowPairs",
       "route": "projects/:slug/releases/requests"
     },
@@ -3336,7 +3336,7 @@
     },
     {
       "provider": "qits-release-service",
-      "state": "a mirrored release request with a green build",
+      "state": "a shadow run with a mirrored release request with a green build",
       "operationId": "listShadowPairs",
       "route": "projects/:slug/releases/shadow"
     },
