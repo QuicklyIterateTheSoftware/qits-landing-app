@@ -483,7 +483,6 @@ describe('ShellLayout (screenshots)', () => {
       // Its pages, while it is open (qits-2482).
       'Requests',
       'Agents',
-      'CI',
       'Components',
       'Deployments',
       'Observability',

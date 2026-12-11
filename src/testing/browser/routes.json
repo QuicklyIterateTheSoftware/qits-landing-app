@@ -3125,12 +3125,6 @@
       "route": "projects/:slug/releases/requests/:requestId"
     },
     {
-      "provider": "qits-system-service",
-      "state": "a connected target with leases",
-      "operationId": "listTargets",
-      "route": "projects/:slug/releases/requests/:requestId"
-    },
-    {
       "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",

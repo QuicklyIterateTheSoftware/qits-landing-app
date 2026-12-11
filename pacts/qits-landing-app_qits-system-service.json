@@ -2670,7 +2670,7 @@
             "app": "qits-landing-app",
             "interaction": "show-runner-slots",
             "kind": "ui",
-            "route": "projects/:slug/releases/requests/:requestId, system/targets"
+            "route": "system/targets"
           }
         }
       },
@@ -7608,7 +7608,7 @@
             "app": "qits-landing-app",
             "interaction": "show-targets",
             "kind": "ui",
-            "route": "projects/:slug/releases/requests/:requestId, system/targets"
+            "route": "system/targets"
           }
         }
       },

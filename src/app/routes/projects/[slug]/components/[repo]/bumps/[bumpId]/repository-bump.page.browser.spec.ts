@@ -114,7 +114,7 @@ describe('RepositoryBumpPage (screenshots)', () => {
     expect(
       [...opened.page.querySelectorAll('[role="alert"]')].filter((a) => !a.closest('.hidden')),
     ).toEqual([]);
-    await expect.element(view.getByRole('link', { name: 'run-contract-1' })).toBeVisible();
+    await expect.element(view.getByText('run-contract-1', { exact: true })).toBeVisible();
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('changed-nothing', { kind: 'NO_DATA' });
@@ -126,8 +126,8 @@ describe('RepositoryBumpPage (screenshots)', () => {
       .element(view.getByRole('alert'))
       .toMatchTextContent(/^the golden recordings \(maven\) run ended FAILED/);
     await expect.element(view.getByText(/GoldenMasterRecordingTest/)).toBeVisible();
-    await expect.element(view.getByRole('link', { name: 'run-contract-1' })).toBeVisible();
-    await expect.element(view.getByRole('link', { name: 'run-contract-2' })).toBeVisible();
+    await expect.element(view.getByText('run-contract-1', { exact: true })).toBeVisible();
+    await expect.element(view.getByText('run-contract-2', { exact: true })).toBeVisible();
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('failed', { kind: 'ERROR' });

@@ -38,15 +38,18 @@ const pactWith = (repository: string) => `pacts/qits-landing-app_${repository}.j
  * screenshot specs still answer with the rich states recorded in `@qits/projects-golden-masters`
  * while the wire contract is verified by `pacts/qits-landing-app_qits-release-service.json`.
  */
-const releasePactOps = new Set<string>(
-  (
+const releasePactOps = new Set<string>([
+  ...((
     JSON.parse(readFileSync(pactWith('qits-release-service'), 'utf8')) as {
       interactions?: { comments?: { references?: { 'qits-call'?: { operationId?: string } } } }[];
     }
   ).interactions
     ?.map((i) => i.comments?.references?.['qits-call']?.operationId)
-    .filter((id): id is string => typeof id === 'string') ?? [],
-);
+    .filter((id): id is string => typeof id === 'string') ?? []),
+  // Same `{ request }` shape as `getProjectReleaseRequest` (verified by `qits-release-service`):
+  // screenshot specs read per-state recordings under `getReleaseRequest` in projects-golden-masters.
+  'getReleaseRequest',
+]);
 const pactedProjects = pactedGoldenMasters(
   projectsGoldenMasters,
   pactWith('qits-projects-service'),
