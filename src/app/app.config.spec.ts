@@ -12,18 +12,22 @@ import { firstValueFrom } from 'rxjs';
 import { EVENT_SOURCE } from '$core/events/domain-events';
 import { client as artifactsClient } from './api/artifacts/client.gen';
 import { client as ciClient } from './api/ci/client.gen';
+import { client as deploymentsClient } from './api/deployments/client.gen';
 import { client as eventsClient } from './api/events/client.gen';
 import { client as githostClient } from './api/githost/client.gen';
 import { client as idpClient } from './api/idp/client.gen';
 import { client as maintenanceClient } from './api/maintenance/client.gen';
 import { client as mirrorClient } from './api/mirror/client.gen';
 import { client as networkAccessClient } from './api/network-access/client.gen';
+import { client as observabilityClient } from './api/observability/client.gen';
+import { client as orchestratorClient } from './api/orchestrator/client.gen';
 import { client as projectsClient } from './api/projects/client.gen';
+import { client as projectsDaemonClient } from './api/projects-daemon/client.gen';
+import { client as releaseClient } from './api/release/client.gen';
 import { client as systemClient } from './api/system/client.gen';
 import { client as togglesClient } from './api/toggles/client.gen';
 import { client as workspacesClient } from './api/workspaces/client.gen';
 import { client as workspaceDaemonClient } from './api/workspace-daemon/client.gen';
-import { client as projectsDaemonClient } from './api/projects-daemon/client.gen';
 import { appConfig } from './app.config';
 
 /** Under `ng test` the environment is the development one (`environment.development.ts`). */
@@ -49,14 +53,18 @@ describe('appConfig', () => {
     for (const client of [
       artifactsClient,
       ciClient,
+      deploymentsClient,
       eventsClient,
       githostClient,
       idpClient,
       maintenanceClient,
       mirrorClient,
       networkAccessClient,
+      observabilityClient,
+      orchestratorClient,
       projectsClient,
       projectsDaemonClient,
+      releaseClient,
       systemClient,
       togglesClient,
       workspacesClient,
