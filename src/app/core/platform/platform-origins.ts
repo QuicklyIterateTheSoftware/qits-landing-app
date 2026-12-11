@@ -10,7 +10,6 @@ export type PlatformApp =
   | 'maintenance'
   | 'idp'
   | 'workspaces'
-  | 'ci'
   | 'deployments'
   | 'docs'
   | 'artifacts'
@@ -33,7 +32,6 @@ export const HOST_LABELS: Readonly<Record<PlatformApp, string>> = {
   maintenance: 'maintenance',
   idp: 'idp',
   workspaces: 'workspaces',
-  ci: 'ci',
   deployments: 'deployments',
   docs: 'docs',
   artifacts: 'registry',

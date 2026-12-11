@@ -61,7 +61,6 @@ contracts:
     qits-events-service: { packages: [maven] }
     qits-maintenance-service: { packages: [maven] }
     qits-workspaces-goservice: { packages: [maven] }
-    qits-ci-service: { packages: [maven] }
     qits-workspace-daemon: { packages: [maven] }
     qits-projects-daemon: { packages: [maven] }
     qits-system-service: { packages: [maven] }
@@ -73,8 +72,7 @@ contracts:
     qits-mirror-service: { packages: [maven] }
     qits-toggles-service: { packages: [maven] }
     qits-idp-service: { packages: [maven] }
-    # qits-3380: the shadow run's reads. The pact is built from the provider's published
-    # golden masters, @qits/release-golden-masters.
+    # qits-3381: release requests and project releases, from @qits/release-golden-masters.
     qits-release-service: { packages: [maven] }
 
   # qits-2465: pact parity with qits-platform-access-monorepo (the CLI), checked by qits-ci on
@@ -104,13 +102,6 @@ contracts:
         putSbom: "qits artifacts publish sbom submit; qits-landing-app has no page for it yet"
         uploadBlob: "qits artifacts baselines push; qits-landing-app has no page for it yet"
       qits-certificates-service: "qits-landing-app calls no qits-certificates-service door; CLI commands: qits certificate issue, qits certificate keep (a workload's own certificate, written to files in its container)"
-      qits-ci-service:
-        getRunBaseline: "qits ci report submit; qits-landing-app has no page for it yet"
-        getRunScreenshotRecord: "qits ci screenshot-record restore; qits-landing-app has no page for it yet"
-        listRunBaselineReports: "qits ci report submit; qits-landing-app has no page for it yet"
-        listRunGateReports: "qits artifacts publish changelog; qits-landing-app has no page for it yet"
-        putRunScreenshotRecord: "qits ci screenshot-record save; qits-landing-app has no page for it yet"
-        putRunStepReport: "qits ci report submit; qits-landing-app has no page for it yet"
       qits-deployments-service:
         abortDatabaseMove: "qits deployments database abort; qits-landing-app has no page for it yet"
         alignResolvers: "qits deployments resolver-drift align (qits-3508); qits-landing-app has no page for it yet"
@@ -129,6 +120,7 @@ contracts:
         redeployApplication: "qits deployments redeploy; qits-landing-app has no page for it yet"
         retireApplication: "qits deployments retire (qits-3261); qits-landing-app has no page for it yet"
         rollbackApplication: "qits deployments rollback (qits-2779); qits-landing-app has no page for it yet"
+      qits-ci-service: "qits-ci is retired (qits-3382); CLI removal follows"
       qits-dns-service: "qits-landing-app calls no qits-dns-service door; CLI commands: qits dns records, qits dns shadow, qits dns targets set, qits dns targets delete"
       qits-githost-goservice:
         listRepositoryBranches: "qits repositories branches; qits-landing-app has no page for it yet: its branches page reads getRepository"
@@ -147,8 +139,8 @@ contracts:
         revokeRememberedDevice: "qits remembered-devices revoke; qits-landing-app has no page for it yet: the idp frontend's own page revokes"
       qits-maintenance-service:
         listDeployedPacts: "qits artifacts fetch deployed-pacts; qits-landing-app has no page for it yet"
-        listReleaseRequestAutomations: "qits maintenance automations; qits-landing-app has no page for it yet"
-        runReleaseRequestAutomation: "qits maintenance automation run; qits-landing-app has no page for it yet"
+        listReleaseRequestAutomations: "qits maintenance automations; retired in qits-3382, CLI removal follows"
+        runReleaseRequestAutomation: "qits maintenance automation run; retired in qits-3382, CLI removal follows"
       qits-network-access-service:
         claimPeer: "qits network-access up; the CLI marks its own tunnel peer as CLI-managed, a browser has no peer to claim"
         deletePrivateEdge: "qits network-access delete-edge; qits-landing-app has no page for it yet"
@@ -219,7 +211,11 @@ contracts:
         createReleaseRequest: "qits release-request create (qits-3381); qits-landing-app has no page for opening a release request yet"
         editReleaseRequestThreadComment: "qits release-request comments update (qits-3639, qits-3669); qits-landing-app has no page for review threads yet"
         getBranchDeliveries: "qits wait branch (qits-3381); qits-landing-app has no page for branch deliveries yet"
+        getReleaseRequest: "qits release-request shadow show; retired in qits-3382, CLI removal follows"
+        getReleaseRequestStepLog: "qits release-request shadow step-log; retired in qits-3382, CLI removal follows"
+        getShadowSummary: "qits release-request shadow summary; retired in qits-3382, CLI removal follows"
         listReleaseRequestThreads: "qits release-request comments (qits-3639, qits-3669); qits-landing-app has no page for review threads yet"
+        listShadowPairs: "qits release-request shadow list; retired in qits-3382, CLI removal follows"
         setReleaseRequestThreadResolved: "qits release-request comments resolve, qits release-request comments unresolve (qits-3639, qits-3669); qits-landing-app has no page for review threads yet"
         startReleaseRequestThread: "qits release-request comments create (qits-3639, qits-3669); qits-landing-app has no page for review threads yet"
       qits-system-service:

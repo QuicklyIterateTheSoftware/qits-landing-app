@@ -10,7 +10,7 @@ import {
   qitsResource,
   type QitsDomainEvent,
 } from '@qits/angular';
-import { repositoryNamed } from '$core/ci/repository-ci';
+import { repositoryNamed } from '$core/repositories/repository-named';
 import { SelectedProject } from '$core/projects/selected-project';
 import { PROJECT_REPOSITORY_PAGE } from '$core/repositories/repository-records.operations';
 import { movesWrapper } from '$core/repositories/wrapper-commits';

@@ -1,8 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
-import { exit, outcomes, QitsExit, qitsResource, sourceMark } from '@qits/angular';
-import { pairsByJavaId } from '$core/release/shadow-release';
-import { aboutPairs, SHADOW_PAIR_EVENTS } from '$core/release/shadow-release-events';
-import { SHADOW_PAIRS } from '$core/release/shadow-release.operations';
+import { sourceMark } from '@qits/angular';
 import { ProjectReleaseRequests } from '$core/projects/project-release-requests';
 import { PROJECT_RELEASE_REQUESTS } from '$core/projects/projects.operations';
 import { SelectedProject } from '$core/projects/selected-project';
@@ -40,7 +37,7 @@ import { ReleaseRequestRow } from '$patterns/release-requests/release-request-ro
 @Component({
   selector: 'app-release-requests-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [LoadFailure, PageLayoutComponent, QitsExit, ReleaseRequestRow, Spinner],
+  imports: [LoadFailure, PageLayoutComponent, ReleaseRequestRow, Spinner],
   host: { class: 'block' },
   template: `
     <div class="mx-auto max-w-[72rem] px-6 pt-8 pb-12">
@@ -48,12 +45,6 @@ import { ReleaseRequestRow } from '$patterns/release-requests/release-request-ro
         <p class="mt-0 mb-4 text-sm text-fg-soft">
           The open requests plus the last finalized ones, across all of this project’s repositories.
           A request stays open until its release is finalized.
-          <a
-            class="text-accent no-underline hover:underline"
-            [qitsExit]="opening.shadow"
-            [exitParams]="{ slug: slug() }"
-            >Compare with the new release service</a
-          >
         </p>
         <ui-load-failure
           message="This project’s release requests could not be read."
@@ -63,13 +54,7 @@ import { ReleaseRequestRow } from '$patterns/release-requests/release-request-ro
         <ui-spinner [state]="state()" class="min-h-48" [class.hidden]="state() === 'error'">
           <ul class="m-0 flex list-none flex-col gap-2 p-0" [attr.data-qits-source]="source">
             @for (request of requests(); track request.id) {
-              <li
-                app-release-request-row
-                [request]="request"
-                [slug]="slug()"
-                [shadow]="shadowOf(request.id)"
-                [shadowLoaded]="shadowLoaded()"
-              ></li>
+              <li app-release-request-row [request]="request" [slug]="slug()"></li>
             }
           </ul>
           <p
@@ -95,28 +80,6 @@ export class ReleaseRequestsPage {
   protected readonly requests = this.shared.requests;
 
   protected readonly state = this.shared.state;
-
-  /** The shadow run's newest pairs (qits-3380), one read for every row. */
-  private readonly shadowPairs = qitsResource(SHADOW_PAIRS, () => ({}), {
-    refreshOn: { names: SHADOW_PAIR_EVENTS, when: (event) => aboutPairs(event) },
-  });
-
-  private readonly pairs = computed(() =>
-    pairsByJavaId(this.shadowPairs.hasValue() ? this.shadowPairs.value()?.pairs : undefined),
-  );
-
-  /** Whether the pairs are read: the rows show their chips only then. */
-  protected readonly shadowLoaded = computed(() => this.shadowPairs.hasValue());
-
-  /** The pair of the request `id`; undefined when the run has none. */
-  protected shadowOf(id: string | undefined) {
-    return id ? this.pairs().get(id) : undefined;
-  }
-
-  /** The Shadow run page (qits-3380). */
-  protected readonly opening = outcomes('open-shadow-run', {
-    shadow: exit('projects/:slug/releases/shadow'),
-  });
 
   /** Reads the list again after a failed read. */
   protected retry(): void {

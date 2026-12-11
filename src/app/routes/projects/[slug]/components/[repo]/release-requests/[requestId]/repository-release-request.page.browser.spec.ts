@@ -10,10 +10,6 @@ import {
   provideAppRoute,
   type OpenedRoute,
 } from '../../../../../../../../testing/browser/app-route';
-import {
-  answerShadowPairs,
-  failShadow,
-} from '../../../../../../../../testing/browser/shadow-release';
 import { shootShellMenus } from '../../../../../../../../testing/browser/shell-menus';
 
 /** An obsolete request, superseded mid-publish (qits-2039). */
@@ -39,24 +35,16 @@ describe('RepositoryReleaseRequestPage (screenshots)', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [provideAppRoute(), provideTestPlatformOrigins({}, { ci: 'https://ci.test' })],
+      providers: [provideAppRoute(), provideTestPlatformOrigins()],
     });
     http = TestBed.inject(HttpTestingController);
   });
 
   afterEach(async () => {
     vi.useRealTimers();
-    failCi();
-    failShadow(http);
     http.verify();
     await page.viewport(800, 600);
   });
-
-  function failCi(): number {
-    const calls = http.match((r) => r.url.startsWith('/ci/'));
-    for (const call of calls) call.flush(null, { status: 500, statusText: 'Server Error' });
-    return calls.length;
-  }
 
   /** The request `ref` under contract-service, read with `state`'s `operationId` recording. */
   async function shown(state: string, operationId: string, ref: string, tab?: string) {
@@ -90,8 +78,6 @@ describe('RepositoryReleaseRequestPage (screenshots)', () => {
       )) {
         call.flush(null, { status: 404, statusText: 'Not Found' });
       }
-      failCi();
-      await answerShadowPairs(http);
     }
     await opened.settled();
     await page.viewport(1140, 1600);
@@ -235,7 +221,6 @@ describe('RepositoryReleaseRequestPage (screenshots)', () => {
       )) {
         call.flush(null, { status: 404, statusText: 'Not Found' });
       }
-      failCi();
     }
     await view
       .getByRole('navigation', { name: 'Release request views' })

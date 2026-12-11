@@ -114,7 +114,7 @@ describe('RepositoryBumpPage (screenshots)', () => {
     expect(
       [...opened.page.querySelectorAll('[role="alert"]')].filter((a) => !a.closest('.hidden')),
     ).toEqual([]);
-    await expect.element(view.getByRole('link', { name: 'run-contract-1' })).toBeVisible();
+    await expect.element(view.getByText('run-contract-1', { exact: true })).toBeVisible();
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('changed-nothing', { kind: 'NO_DATA' });
@@ -126,8 +126,8 @@ describe('RepositoryBumpPage (screenshots)', () => {
       .element(view.getByRole('alert'))
       .toMatchTextContent(/^the golden recordings \(maven\) run ended FAILED/);
     await expect.element(view.getByText(/GoldenMasterRecordingTest/)).toBeVisible();
-    await expect.element(view.getByRole('link', { name: 'run-contract-1' })).toBeVisible();
-    await expect.element(view.getByRole('link', { name: 'run-contract-2' })).toBeVisible();
+    await expect.element(view.getByText('run-contract-1', { exact: true })).toBeVisible();
+    await expect.element(view.getByText('run-contract-2', { exact: true })).toBeVisible();
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('failed', { kind: 'ERROR' });
@@ -214,14 +214,5 @@ describe('RepositoryBumpPage (screenshots)', () => {
       `/projects/${opened.project.slug}/components/${RELEASED_REPO}/bumps/${RELEASED_ID}`,
     );
     expect(reached()).toEqual(['follow-bump-repository:bump']);
-  });
-
-  it('opens a run of the bump on its page', async () => {
-    const { opened, view } = await render(FAILED, AUTOMATION_ID, AUTOMATION_REPO);
-    await view.getByRole('link', { name: 'run-contract-2' }).click();
-    await leftFor(opened);
-    expect(TestBed.inject(Router).url).toBe(
-      `/projects/${opened.project.slug}/releases/ci/runs/run-contract-2`,
-    );
   });
 });

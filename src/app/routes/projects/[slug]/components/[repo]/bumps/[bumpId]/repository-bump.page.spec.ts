@@ -60,7 +60,6 @@ describe('RepositoryBumpPage', () => {
             component: RepositoryBumpPage,
           },
           { path: 'projects/:slug/releases/requests/:requestId', component: Stub },
-          { path: 'projects/:slug/releases/ci/runs/:runId', component: Stub },
         ]),
         provideHttpClient(),
         provideHttpClientTesting(),
@@ -172,10 +171,8 @@ describe('RepositoryBumpPage', () => {
     expect(alerts(element)).toEqual([]);
     expect(text(element, '[data-no-changes]')).toBe(`This bump sent no changes. ${bump.message}`);
     expect(element.querySelectorAll('[data-message]')).toHaveLength(1);
-    const runs = [...element.querySelectorAll<HTMLAnchorElement>('[data-runs] a')];
-    expect(runs.map((a) => a.getAttribute('href'))).toEqual([
-      `/projects/${project.slug}/releases/ci/runs/run-contract-1`,
-    ]);
+    const runs = [...element.querySelectorAll<HTMLElement>('[data-runs] span.font-mono')];
+    expect(runs.map((span) => span.textContent?.trim())).toEqual(['run-contract-1']);
     expect(text(element, '[data-run-status]')).toBe('SUCCESS');
     // No release state recorded: none, and nothing flagged.
     expect(text(element, '[data-release-state]')).toBe('none');
@@ -197,8 +194,8 @@ describe('RepositoryBumpPage', () => {
       bump.failure.image,
       String(bump.failure.exitCode),
     ]);
-    const runs = [...element.querySelectorAll<HTMLAnchorElement>('[data-runs] a')];
-    expect(runs.map((a) => a.textContent?.trim())).toEqual(bump.ciRunIds);
+    const runs = [...element.querySelectorAll<HTMLElement>('[data-runs] span.font-mono')];
+    expect(runs.map((span) => span.textContent?.trim())).toEqual(bump.ciRunIds);
     // The message is the alert alone: the no-changes text does not repeat it.
     expect(text(element, '[data-no-changes]')).toBe('This bump sent no changes.');
   });

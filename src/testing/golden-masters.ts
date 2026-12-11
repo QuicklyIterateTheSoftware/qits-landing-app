@@ -74,9 +74,6 @@ export const projectsDaemonGoldenMasters = goldenMasters(
   'qits-projects-daemon',
 );
 
-/** qits-ci's golden masters (epic qits-112), from its npm package. */
-export const ciGoldenMasters = goldenMasters('@qits/ci-golden-masters', 'qits-ci');
-
 /** qits-system's golden masters (epic qits-112), from its npm package. */
 export const systemGoldenMasters = goldenMasters('@qits/system-golden-masters', 'qits-system');
 
@@ -136,32 +133,14 @@ export const mirrorGoldenMasters = goldenMasters('@qits/mirror-golden-masters', 
 export const togglesGoldenMasters = goldenMasters('@qits/toggles-golden-masters', 'qits-toggles');
 
 /**
- * qits-release's golden masters (epic qits-3367, qits-3669): the new release service's shadow run,
- * from its npm package. Every state records the repository's `listShadowPairs` (`?repoId=`); the
- * whole run's (no `repoId`) is recorded in its own states, {@link SHADOW_RUN_GREEN} and
- * {@link SHADOW_RUN_EMPTY}, because a state holds one recording per operation.
- *
- * The ids are the other providers' frozen ids where the views meet: the Java request and its
- * repository are qits-projects' "a project with release requests in every state" (request `…0003`,
- * repository `…0002`), the target is qits-system's "a connected target with leases" (`…0001`, named
- * `lab`), so a page shows them together.
+ * qits-release's golden masters (epic qits-3367, qits-3669), from its npm package.
  */
 export const releaseGoldenMasters = goldenMasters('@qits/release-golden-masters', 'qits-release');
 
-/** The Java request every recorded pair mirrors, and its repository (qits-projects' frozen ids). */
-export const JAVA_REQUEST_ID = '00000000-0000-4000-8000-000000000003';
+/** qits-projects' frozen repository id in the recorded release states. */
 export const REPO_ID = '00000000-0000-4000-8000-000000000002';
-/** The mirror request (qits-release's own id). */
-export const MIRROR_ID = '00000000-0000-4000-8000-000000000011';
-/** qits-system's recorded target (`lab`). */
-export const TARGET_ID = '00000000-0000-4000-8000-000000000001';
-/** qits-projects' frozen project id: the project of the Java request's repository. */
+/** qits-projects' frozen project id in the recorded release states. */
 export const PROJECT_ID = '00000000-0000-4000-8000-000000000001';
-
-/** The whole shadow run's pairs (no `repoId`): one pair, its mirror's build green. */
-export const SHADOW_RUN_GREEN = 'a shadow run with a mirrored release request with a green build';
-/** The whole shadow run's pairs (no `repoId`): none. */
-export const SHADOW_RUN_EMPTY = 'a shadow run with no mirrored release request';
 
 /**
  * qits-idp's golden masters (qits-2044), from its npm package. The browser spec of the sign-in
@@ -255,10 +234,6 @@ export const mirrorGoldenMaster = <T = any>(state: string, operationId: string):
 /** The body qits-toggles recorded for `operationId` in `state`, for a spec to `flush(...)`. */
 export const togglesGoldenMaster = <T = any>(state: string, operationId: string): T =>
   togglesGoldenMasters.body<T>(state, operationId);
-
-/** The body qits-ci recorded for `operationId` in `state`, for a spec to `flush(...)`. */
-export const ciGoldenMaster = <T = any>(state: string, operationId: string): T =>
-  ciGoldenMasters.body<T>(state, operationId);
 
 /**
  * The paths of `consumes` that the recording of `operationId` in `state` holds. A field under a

@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { percentText, pointsDelta, type Coverage } from '$core/ci/reports';
+import { percentText, pointsDelta, type Coverage } from '$core/reports/reports';
 
 /**
  * A coverage report (ported from `@qits/ui-components`' `qits-coverage-report`): the total line

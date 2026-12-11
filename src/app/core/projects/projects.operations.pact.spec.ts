@@ -32,6 +32,7 @@ const PROJECTS_COMMITTED = resolve(process.cwd(), `pacts/${CONSUMER}_${PROJECTS_
 const PROJECTS_OPERATIONS: readonly OwnedOperation[] = [
   'listProjects',
   'getProject',
+  'listCommitBuilds',
   {
     operationId: 'listProjectReleaseRequests',
     interactions: ['open-release-requests', 'show-project-release-requests'],

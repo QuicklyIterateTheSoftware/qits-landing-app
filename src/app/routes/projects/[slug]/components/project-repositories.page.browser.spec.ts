@@ -62,13 +62,6 @@ describe('ProjectRepositoriesPage (screenshots)', () => {
         'qits-release',
       ),
     );
-    read('/ci/api/repositories/summary').flush(
-      await goldenMaster(
-        'a project whose repositories have runs',
-        'listRepositorySummaries',
-        'qits-ci',
-      ),
-    );
     read('/maintenance/api/adoption/latest').flush(
       await goldenMaster(
         'released libraries, some adopted',

@@ -21,7 +21,6 @@ import { client as workspacesClient } from '../../api/workspaces/client.gen';
 import { client as maintenanceClient } from '../../api/maintenance/client.gen';
 import { client as eventsClient } from '../../api/events/client.gen';
 import { client as systemClient } from '../../api/system/client.gen';
-import { client as ciClient } from '../../api/ci/client.gen';
 import { DomainEvents, EVENT_SOURCE } from '$core/events/domain-events';
 import { hostOrigin } from '$core/platform/platform-origins';
 import { PENDING_BUMPS } from '$core/maintenance/maintenance.consumes';
@@ -209,8 +208,6 @@ describe('ShellLayout (screenshots)', () => {
           { path: 'projects/:slug/releases/agents/:agentId', component: TestPage },
           { path: 'projects/:slug/releases/requests', component: TestPage },
           { path: 'projects/:slug/releases/requests/:requestId', component: TestPage },
-          { path: 'projects/:slug/releases/ci', component: TestPage },
-          { path: 'projects/:slug/releases/ci/runs/:runId', component: TestPage },
           { path: 'projects/:slug/desk', component: TestPage },
           { path: 'projects/:slug/components', component: TestPage },
           { path: 'projects/:slug/components/:repo', component: TestPage },
@@ -238,7 +235,6 @@ describe('ShellLayout (screenshots)', () => {
         provideHeyApiClient(maintenanceClient),
         provideHeyApiClient(eventsClient),
         provideHeyApiClient(systemClient),
-        provideHeyApiClient(ciClient),
         provideTestPlatformOrigins(
           {},
           {
@@ -487,7 +483,6 @@ describe('ShellLayout (screenshots)', () => {
       // Its pages, while it is open (qits-2482).
       'Requests',
       'Agents',
-      'CI',
       'Components',
       'Deployments',
       'Observability',
@@ -798,9 +793,8 @@ describe('ShellLayout (screenshots)', () => {
 
   /** The Releases pages below Releases in the sidebar (qits-2482), with their segment and outcome. */
   const RELEASES_PAGES = [
-    { label: 'Requests', segment: 'requests', from: '/releases/ci' },
+    { label: 'Requests', segment: 'requests', from: '/releases/agents' },
     { label: 'Agents', segment: 'agents', from: '/releases/requests' },
-    { label: 'CI', segment: 'ci', from: '/releases/requests' },
   ] as const;
 
   for (const releases of RELEASES_PAGES) {
@@ -1917,7 +1911,6 @@ describe('ShellLayout (screenshots)', () => {
     { path: '/releases/requests/contract-frontend-rr-1', marked: 'Requests', current: 'location' },
     { path: '/releases/agents', marked: 'Agents', current: 'location' },
     { path: '/workspaces/3', marked: 'Agents', current: 'location' },
-    { path: '/releases/ci/runs/r-1', marked: 'CI', current: 'location' },
     { path: '/components', marked: 'Components', current: 'location' },
     { path: '/deployments/requests', marked: 'Requests', current: 'location' },
     { path: '/observability/logs', marked: 'Logs', current: 'location' },
@@ -2118,9 +2111,6 @@ describe('ShellLayout (screenshots)', () => {
           .flush(
             await goldenMaster('a connected target with leases', 'listTargets', 'qits-system'),
           );
-        http
-          .expectOne('/ci/api/runs/active')
-          .flush(await goldenMaster('a commit with a run in flight', 'listActiveRuns', 'qits-ci'));
       },
     },
   ];

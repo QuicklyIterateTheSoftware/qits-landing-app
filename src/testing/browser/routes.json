@@ -1461,12 +1461,6 @@
       "route": "projects/:slug/components/:repo/release-requests/:requestId"
     },
     {
-      "provider": "qits-release-service",
-      "state": "no mirrored release request",
-      "operationId": "listShadowPairs",
-      "route": "projects/:slug/components/:repo/release-requests/:requestId"
-    },
-    {
       "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -1508,12 +1502,6 @@
       "provider": "qits-projects-service",
       "state": "a repository with a release not merged to main",
       "operationId": "listRepositoryReleaseRequests",
-      "route": "projects/:slug/components/:repo/release-requests"
-    },
-    {
-      "provider": "qits-release-service",
-      "state": "a mirrored release request with a green build",
-      "operationId": "listShadowPairs",
       "route": "projects/:slug/components/:repo/release-requests"
     },
     {
@@ -1728,12 +1716,6 @@
     }
   ],
   "src/app/routes/projects/[slug]/components/project-repositories.page.browser.spec.ts": [
-    {
-      "provider": "qits-ci-service",
-      "state": "a project whose repositories have runs",
-      "operationId": "listRepositorySummaries",
-      "route": "projects/:slug/components"
-    },
     {
       "provider": "qits-deployments-service",
       "state": "an application deployed in an environment",
@@ -2967,175 +2949,7 @@
       "route": "projects/:slug/releases/agents"
     }
   ],
-  "src/app/routes/projects/[slug]/releases/ci/[repo]/ci-repository-runs.page.browser.spec.ts": [
-    {
-      "provider": "qits-ci-service",
-      "state": "a repository of the project with a run history",
-      "operationId": "listRuns",
-      "route": "projects/:slug/releases/ci/:repo"
-    },
-    {
-      "provider": "qits-ci-service",
-      "state": "a repository of the project with no runs",
-      "operationId": "listRuns",
-      "route": "projects/:slug/releases/ci/:repo"
-    },
-    {
-      "provider": "qits-githost-goservice",
-      "state": "a project with repository rows",
-      "operationId": "listProjectRepositoryRecords",
-      "route": "projects/:slug/releases/ci/:repo"
-    },
-    {
-      "provider": "qits-projects-service",
-      "state": "a project exists",
-      "operationId": "listProjects",
-      "route": "projects/:slug/releases/ci/:repo"
-    },
-    {
-      "provider": "qits-projects-service",
-      "state": "a project with no release requests",
-      "operationId": "listProjectReleaseRequests",
-      "route": "projects/:slug/releases/ci/:repo"
-    },
-    {
-      "provider": "qits-projects-service",
-      "state": "a project with no work",
-      "operationId": "listProjectWork",
-      "route": "projects/:slug/releases/ci/:repo"
-    },
-    {
-      "provider": "qits-workspaces-goservice",
-      "state": "a work item with no workspaces",
-      "operationId": "listAgents",
-      "route": "projects/:slug/releases/ci/:repo"
-    }
-  ],
-  "src/app/routes/projects/[slug]/releases/ci/ci-runs.page.browser.spec.ts": [
-    {
-      "provider": "qits-ci-service",
-      "state": "a project whose repositories have runs",
-      "operationId": "listActiveRuns",
-      "route": "projects/:slug/releases/ci"
-    },
-    {
-      "provider": "qits-ci-service",
-      "state": "a project whose repositories have runs",
-      "operationId": "listRepositorySummaries",
-      "route": "projects/:slug/releases/ci"
-    },
-    {
-      "provider": "qits-ci-service",
-      "state": "runs only of repositories outside the project",
-      "operationId": "listActiveRuns",
-      "route": "projects/:slug/releases/ci"
-    },
-    {
-      "provider": "qits-ci-service",
-      "state": "runs only of repositories outside the project",
-      "operationId": "listRepositorySummaries",
-      "route": "projects/:slug/releases/ci"
-    },
-    {
-      "provider": "qits-githost-goservice",
-      "state": "a project with a wrapper repository",
-      "operationId": "listProjectRepositoryRecords",
-      "route": "projects/:slug/releases/ci"
-    },
-    {
-      "provider": "qits-projects-service",
-      "state": "a project exists",
-      "operationId": "listProjects",
-      "route": "projects/:slug/releases/ci"
-    },
-    {
-      "provider": "qits-projects-service",
-      "state": "a project with no release requests",
-      "operationId": "listProjectReleaseRequests",
-      "route": "projects/:slug/releases/ci"
-    },
-    {
-      "provider": "qits-projects-service",
-      "state": "a project with no work",
-      "operationId": "listProjectWork",
-      "route": "projects/:slug/releases/ci"
-    },
-    {
-      "provider": "qits-workspaces-goservice",
-      "state": "a work item with no workspaces",
-      "operationId": "listAgents",
-      "route": "projects/:slug/releases/ci"
-    }
-  ],
-  "src/app/routes/projects/[slug]/releases/ci/runs/[runId]/ci-run.page.browser.spec.ts": [
-    {
-      "provider": "qits-ci-service",
-      "state": "a finished run of the project",
-      "operationId": "getRun",
-      "route": "projects/:slug/releases/ci/runs/:runId"
-    },
-    {
-      "provider": "qits-ci-service",
-      "state": "a finished run of the project",
-      "operationId": "listRunReports",
-      "route": "projects/:slug/releases/ci/runs/:runId"
-    },
-    {
-      "provider": "qits-ci-service",
-      "state": "a finished run of the project",
-      "operationId": "retryRun",
-      "route": "projects/:slug/releases/ci/runs/:runId"
-    },
-    {
-      "provider": "qits-ci-service",
-      "state": "a queued run of the project",
-      "operationId": "getRun",
-      "route": "projects/:slug/releases/ci/runs/:runId"
-    },
-    {
-      "provider": "qits-ci-service",
-      "state": "a running run of the project",
-      "operationId": "getRun",
-      "route": "projects/:slug/releases/ci/runs/:runId"
-    },
-    {
-      "provider": "qits-githost-goservice",
-      "state": "a project with a wrapper repository",
-      "operationId": "listProjectRepositoryRecords",
-      "route": "projects/:slug/releases/ci/runs/:runId"
-    },
-    {
-      "provider": "qits-projects-service",
-      "state": "a project exists",
-      "operationId": "listProjects",
-      "route": "projects/:slug/releases/ci/runs/:runId"
-    },
-    {
-      "provider": "qits-projects-service",
-      "state": "a project with no release requests",
-      "operationId": "listProjectReleaseRequests",
-      "route": "projects/:slug/releases/ci/runs/:runId"
-    },
-    {
-      "provider": "qits-projects-service",
-      "state": "a project with no work",
-      "operationId": "listProjectWork",
-      "route": "projects/:slug/releases/ci/runs/:runId"
-    },
-    {
-      "provider": "qits-workspaces-goservice",
-      "state": "a work item with no workspaces",
-      "operationId": "listAgents",
-      "route": "projects/:slug/releases/ci/runs/:runId"
-    }
-  ],
   "src/app/routes/projects/[slug]/releases/requests/[requestId]/release-request.page.browser.spec.ts": [
-    {
-      "provider": "qits-ci-service",
-      "state": "a repository with the runs of a release request",
-      "operationId": "listRuns",
-      "route": "projects/:slug/releases/requests/:requestId"
-    },
     {
       "provider": "qits-githost-goservice",
       "state": "a project with repository rows",
@@ -3205,12 +3019,6 @@
     {
       "provider": "qits-projects-service",
       "state": "a refolded release request",
-      "operationId": "listCommitBuilds",
-      "route": "projects/:slug/releases/requests/:requestId"
-    },
-    {
-      "provider": "qits-projects-service",
-      "state": "a refolded release request",
       "operationId": "listReleaseRequestCommits",
       "route": "projects/:slug/releases/requests/:requestId"
     },
@@ -3224,12 +3032,6 @@
       "provider": "qits-projects-service",
       "state": "a release request awaiting approval",
       "operationId": "getReleaseRequestApprovalEligibility",
-      "route": "projects/:slug/releases/requests/:requestId"
-    },
-    {
-      "provider": "qits-projects-service",
-      "state": "a release request awaiting approval",
-      "operationId": "listCommitBuilds",
       "route": "projects/:slug/releases/requests/:requestId"
     },
     {
@@ -3254,12 +3056,6 @@
       "provider": "qits-projects-service",
       "state": "a release request rejected by its build",
       "operationId": "getReleaseRequest",
-      "route": "projects/:slug/releases/requests/:requestId"
-    },
-    {
-      "provider": "qits-projects-service",
-      "state": "a release request rejected by its build",
-      "operationId": "listCommitBuilds",
       "route": "projects/:slug/releases/requests/:requestId"
     },
     {
@@ -3301,12 +3097,6 @@
     {
       "provider": "qits-projects-service",
       "state": "a released release request",
-      "operationId": "listCommitBuilds",
-      "route": "projects/:slug/releases/requests/:requestId"
-    },
-    {
-      "provider": "qits-projects-service",
-      "state": "a released release request",
       "operationId": "listReleaseRequestCommits",
       "route": "projects/:slug/releases/requests/:requestId"
     },
@@ -3325,12 +3115,6 @@
     {
       "provider": "qits-projects-service",
       "state": "a released release request that published an image",
-      "operationId": "listCommitBuilds",
-      "route": "projects/:slug/releases/requests/:requestId"
-    },
-    {
-      "provider": "qits-projects-service",
-      "state": "a released release request that published an image",
       "operationId": "listReleaseRequestCommits",
       "route": "projects/:slug/releases/requests/:requestId"
     },
@@ -3338,30 +3122,6 @@
       "provider": "qits-projects-service",
       "state": "a repository with a tagged release whose request went obsolete mid-publish",
       "operationId": "getProjectReleaseRequest",
-      "route": "projects/:slug/releases/requests/:requestId"
-    },
-    {
-      "provider": "qits-release-service",
-      "state": "a mirrored release request with a green build",
-      "operationId": "getReleaseRequest",
-      "route": "projects/:slug/releases/requests/:requestId"
-    },
-    {
-      "provider": "qits-release-service",
-      "state": "a mirrored release request with a green build",
-      "operationId": "listShadowPairs",
-      "route": "projects/:slug/releases/requests/:requestId"
-    },
-    {
-      "provider": "qits-release-service",
-      "state": "no mirrored release request",
-      "operationId": "listShadowPairs",
-      "route": "projects/:slug/releases/requests/:requestId"
-    },
-    {
-      "provider": "qits-system-service",
-      "state": "a connected target with leases",
-      "operationId": "listTargets",
       "route": "projects/:slug/releases/requests/:requestId"
     },
     {
@@ -3415,54 +3175,10 @@
       "route": "projects/:slug/releases/requests"
     },
     {
-      "provider": "qits-release-service",
-      "state": "a shadow run with a mirrored release request with a green build",
-      "operationId": "listShadowPairs",
-      "route": "projects/:slug/releases/requests"
-    },
-    {
       "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
       "route": "projects/:slug/releases/requests"
-    }
-  ],
-  "src/app/routes/projects/[slug]/releases/shadow/shadow-run.page.browser.spec.ts": [
-    {
-      "provider": "qits-projects-service",
-      "state": "a project exists",
-      "operationId": "listProjects",
-      "route": "projects/:slug/releases/shadow"
-    },
-    {
-      "provider": "qits-projects-service",
-      "state": "a project with no release requests",
-      "operationId": "listProjectReleaseRequests",
-      "route": "projects/:slug/releases/shadow"
-    },
-    {
-      "provider": "qits-projects-service",
-      "state": "a project with no work",
-      "operationId": "listProjectWork",
-      "route": "projects/:slug/releases/shadow"
-    },
-    {
-      "provider": "qits-release-service",
-      "state": "a mirrored release request with a green build",
-      "operationId": "getShadowSummary",
-      "route": "projects/:slug/releases/shadow"
-    },
-    {
-      "provider": "qits-release-service",
-      "state": "a shadow run with a mirrored release request with a green build",
-      "operationId": "listShadowPairs",
-      "route": "projects/:slug/releases/shadow"
-    },
-    {
-      "provider": "qits-workspaces-goservice",
-      "state": "a work item with no workspaces",
-      "operationId": "listAgents",
-      "route": "projects/:slug/releases/shadow"
     }
   ],
   "src/app/routes/projects/[slug]/setup/create-repository/create-repository.page.browser.spec.ts": [

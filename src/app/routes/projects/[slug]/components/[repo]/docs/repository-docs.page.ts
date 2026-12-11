@@ -12,7 +12,7 @@ import {
   qitsResource,
   type QitsDomainEvent,
 } from '@qits/angular';
-import { repositoryNamed } from '$core/ci/repository-ci';
+import { repositoryNamed } from '$core/repositories/repository-named';
 import { docBlocks, publishedBy, sectionOf, shortNameOf } from '$core/docs/doc-sections';
 import { userflowTracesOutcomes } from '$core/maintenance/userflow-links';
 import { SelectedProject } from '$core/projects/selected-project';

@@ -10,7 +10,6 @@ import {
   movedFold,
   phaseRerunnable,
   terminalLine,
-  verdictWord,
 } from './release-pipeline';
 
 // Pure rules, so hand-built requests (ported from qits-projects-frontend's pipeline, gates and
@@ -313,12 +312,6 @@ describe('release pipeline', () => {
       expect(automationsName([{ state: 'FRESH' }, { state: 'DEFERRED' }])).toBe('✓ Automations');
       expect(automationsName([{ state: 'FAILED' }, { state: 'RUNNING' }])).toBe('✗ Automations');
       expect(automationsName([{ state: 'RUNNING' }])).toBe('Automations');
-    });
-
-    it('draws a verdict this build has never heard of as itself', () => {
-      expect(verdictWord({ status: 'SUCCESS' })).toBe('success');
-      expect(verdictWord({ status: 'TIMED_OUT' })).toBe('timed out');
-      expect(verdictWord({})).toBe('unknown');
     });
 
     it('lists names as a sentence', () => {

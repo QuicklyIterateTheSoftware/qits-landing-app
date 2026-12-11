@@ -137,7 +137,7 @@ const CASES: Case[] = [
     // As release-request.page.browser.spec.ts's `pending`: head, facts, Approve and Decline.
     name: 'a release request awaiting approval',
     clock: true,
-    providers: [provideTestPlatformOrigins({}, { ci: 'https://ci.test' })],
+    providers: [provideTestPlatformOrigins()],
     async show(http) {
       await page.viewport(1140, 2400);
       const state = 'a release request awaiting approval';
@@ -171,14 +171,6 @@ const CASES: Case[] = [
       http
         .expectOne(`${base}/commits`)
         .flush(await goldenMaster(state, 'listReleaseRequestCommits'));
-      if (recorded.request.mergedSha) {
-        http
-          .expectOne(
-            `/projects/api/repositories/${repoId}/commits/${recorded.request.mergedSha}/builds`,
-          )
-          .flush(await goldenMaster(state, 'listCommitBuilds'));
-      }
-      // qits-ci's runs and reports: an error, as the page's own spec answers them.
       await failTheRest(http, opened);
       // The note renders below the Releases entry: the coverage this case
       // exists for cannot silently vanish (qits-2086).
@@ -197,7 +189,7 @@ const CASES: Case[] = [
     // As release-request.page.browser.spec.ts's `refolded-graph`: the fold's commit graph.
     name: 'a refolded release request’s commit graph',
     clock: true,
-    providers: [provideTestPlatformOrigins({}, { ci: 'https://ci.test' })],
+    providers: [provideTestPlatformOrigins()],
     async show(http) {
       await page.viewport(1140, 2400);
       const state = 'a refolded release request';
@@ -225,13 +217,6 @@ const CASES: Case[] = [
       http
         .expectOne(`${base}/commits`)
         .flush(await goldenMaster(state, 'listReleaseRequestCommits'));
-      if (recorded.request.mergedSha) {
-        http
-          .expectOne(
-            `/projects/api/repositories/${repoId}/commits/${recorded.request.mergedSha}/builds`,
-          )
-          .flush(await goldenMaster(state, 'listCommitBuilds'));
-      }
       await failTheRest(http, opened);
       return opened;
     },

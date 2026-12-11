@@ -12,7 +12,7 @@ import { provideHeyApiClient } from '../../api/githost/client/client.gen';
 import type { InteractionSlug } from '../../interactions';
 import { githostGoldenMasters as masters, heldBy } from '../../../testing/golden-masters';
 import { assertPactPart } from '../../../testing/pact-part';
-import { repositoryNamed } from '$core/ci/repository-ci';
+import { repositoryNamed } from './repository-named';
 import {
   LIST_PROJECT_WRAPPER,
   PROJECT_REPOSITORIES,

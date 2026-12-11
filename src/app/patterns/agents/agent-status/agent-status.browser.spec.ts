@@ -63,12 +63,11 @@ describe('AgentStatus (screenshots)', () => {
           { path: 'projects/:slug/releases/requests/:requestId', children: [] },
           { path: 'projects/:slug/work/detail/:id', children: [] },
           { path: 'projects/:slug/releases/agents/:agentId/chat', children: [] },
-          { path: 'projects/:slug/releases/ci/runs/:runId', children: [] },
         ]),
         provideHttpClient(),
         provideHttpClientTesting(),
         provideHeyApiClient(projectsClient),
-        provideTestPlatformOrigins({}, { ci: 'https://ci.test' }),
+        provideTestPlatformOrigins(),
         // No live stream in a screenshot: the real DomainEvents, on a stream that never connects.
         {
           provide: EVENT_SOURCE,
@@ -130,12 +129,7 @@ describe('AgentStatus (screenshots)', () => {
     await expect
       .element(agent('contract-00000001-9').getByRole('link', { name: 'contract-qits-rr-368' }))
       .toHaveAttribute('href', `/projects/${slug}/releases/requests/contract-qits-rr-368`);
-    await expect
-      .element(agent('contract-00000001-4').getByRole('link', { name: 'CI run 00000000' }).first())
-      .toHaveAttribute(
-        'href',
-        `/projects/${slug}/releases/ci/runs/00000000-0000-4000-8000-0000000000c2`,
-      );
+    await expect.element(agent('contract-00000001-4')).toMatchTextContent('CI run 00000000');
     await expect
       .element(agent('contract-00000001-10').getByRole('link', { name: 'contract-00000001-4' }))
       .toBeVisible();

@@ -31,10 +31,7 @@ import type { ScreenshotKind } from '@qits/angular/testing/browser';
 import type { OpenedRoute } from './app-route';
 
 /** The reads a menu makes on opening that no frame read answers: refused. */
-const REFUSED_ON_OPENING = [
-  (url: string) => url === '/system/api/targets',
-  (url: string) => url === '/ci/api/runs/active',
-];
+const REFUSED_ON_OPENING = [(url: string) => url === '/system/api/targets'];
 
 /** A shell menu (the top bar's, the sidebar's): its button, and the panel the button controls. */
 interface ShellMenu {

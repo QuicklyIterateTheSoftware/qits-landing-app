@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { elapsed, type TestFailure, type TestResults } from '$core/ci/reports';
+import { elapsed, type TestFailure, type TestResults } from '$core/reports/reports';
 
 /**
  * A test results report (ported from `@qits/ui-components`' `qits-test-results-report`): the

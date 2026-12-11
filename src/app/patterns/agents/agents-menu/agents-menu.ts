@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { exit, outcomes, QitsEntity, QitsEntityList, QitsExit, QitsField } from '@qits/angular';
-import { CiRunLinks } from '$core/ci/ci-run-links';
 import { ProjectReleaseRequests } from '$core/projects/project-release-requests';
 import { SelectedProject } from '$core/projects/selected-project';
 import { requestTone } from '$core/projects/release-requests';
@@ -351,17 +350,6 @@ interface AgentMenuRow {
                               >{{ wait.subject.text }}</a
                             >
                           }
-                          @case ('CI_RUN') {
-                            <a
-                              class="text-fg"
-                              [qitsExit]="runs.opening.run"
-                              [exitParams]="runs.params(wait.subject.id)"
-                              (click)="choose(menu)"
-                              [fieldOf]="source"
-                              [qitsField]="marks.run"
-                              >{{ wait.subject.text }}</a
-                            >
-                          }
                           @default {
                             <span class="text-fg" [fieldOf]="source" [qitsField]="marks.run">{{
                               wait.subject.text
@@ -464,20 +452,6 @@ interface AgentMenuRow {
                             data-action
                             >{{ action.label }}</a
                           >
-                        } @else if (
-                          slug() && action.subject.kind === 'CI_RUN' && action.subject.id;
-                          as runId
-                        ) {
-                          <a
-                            class="font-semibold text-fg"
-                            [qitsExit]="runs.opening.run"
-                            [exitParams]="runs.params(runId)"
-                            (click)="choose(menu)"
-                            [fieldOf]="agent"
-                            [qitsField]="marks.prompt"
-                            data-action
-                            >{{ action.label }}</a
-                          >
                         }
                       }
                     }
@@ -528,8 +502,6 @@ export class AgentsMenu {
   private readonly selected = inject(SelectedProject);
   private readonly releaseRequests = inject(ProjectReleaseRequests);
   private readonly waits = inject(OpenProjectWaits);
-  /** A run's page in this app, the app-wide `open-ci-run` exit (qits-2321, qits-3040). */
-  protected readonly runs = inject(CiRunLinks);
 
   /** The open project's id, once the list holds it. */
   protected readonly projectId = computed(() => this.selected.project()?.id);

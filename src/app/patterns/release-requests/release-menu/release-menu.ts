@@ -4,22 +4,10 @@ import {
   computed,
   inject,
   input,
-  signal,
   untracked,
   viewChild,
 } from '@angular/core';
-import {
-  exit,
-  outcomes,
-  QitsEntity,
-  QitsEntityList,
-  QitsExit,
-  QitsField,
-  qitsResource,
-} from '@qits/angular';
-import { activeRunsOf } from '$core/ci/active-runs';
-import { buildOfRepository, BUILD_EVENTS } from '$core/ci/build-events';
-import { ACTIVE_RUNS } from '$core/ci/ci.operations';
+import { exit, outcomes, QitsEntity, QitsEntityList, QitsExit, QitsField } from '@qits/angular';
 import type { ProjectReleaseRequests } from '$core/projects/project-release-requests';
 import type { ReleaseRequestEntry } from '$core/projects/projects.consumes';
 import { isPendingRelease } from '$core/projects/projects.consumes';
@@ -31,7 +19,6 @@ import { chipClass, type ChipTone } from '$ui/components/chip/chip';
 import { Dropdown } from '$ui/components/dropdown/dropdown';
 import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
 import { RunnerSlots } from '$patterns/system/runner-slots/runner-slots';
-import { ActiveRuns } from '$patterns/release-requests/active-runs/active-runs';
 
 /** How long a burst of domain events waits before the requests are fetched again. */
 export { REFRESH_DEBOUNCE_MS } from '$core/events/refresh-on';
@@ -75,7 +62,6 @@ export { REFRESH_DEBOUNCE_MS } from '$core/events/refresh-on';
   selector: 'app-release-menu',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    ActiveRuns,
     Dropdown,
     LifecycleLine,
     QitsEntity,
@@ -177,7 +163,6 @@ export { REFRESH_DEBOUNCE_MS } from '$core/events/refresh-on';
                   [qitsField]="marks.lifecycle"
                 />
               </a>
-              <app-active-runs class="-mt-1 px-3 pb-2" [runs]="row.active" />
             </li>
           }
         </ul>
@@ -226,39 +211,15 @@ export class ReleaseMenu {
     (this.answer().requests ?? []).filter(isPendingRelease),
   );
 
-  /** The menu was opened once: the active runs are read from then on. */
-  private readonly opened = signal(false);
-
-  /**
-   * Every queued or running CI run, once the menu opened; read again after a build event of a
-   * pending request's repository, once read.
-   */
-  private readonly active = qitsResource(ACTIVE_RUNS, () => (this.opened() ? {} : undefined), {
-    refreshOn: {
-      names: BUILD_EVENTS,
-      when: (event): boolean =>
-        this.active.hasValue() &&
-        buildOfRepository(
-          event,
-          this.pending().map((request) => request.repoId),
-        ),
-    },
-  });
-
   /**
    * The pending requests with their lifecycle line and what in them needs a person; the ones
    * needing someone first, the rest in the answer's order.
    */
   protected readonly rows = computed(() => {
-    const active = this.active.hasValue() ? this.active.value()?.runs : undefined;
     const rows = this.pending().map((request) => ({
       request,
       summary: lifecycleSummary(request),
       attention: attentionOf(request),
-      active: activeRunsOf(request.id, active, [
-        ...(request.pipeline?.phases ?? []).map((phase) => phase.runId),
-        ...(request.qualityGates ?? []).map((gate) => gate.runId),
-      ]),
     }));
     return [
       ...rows.filter((row) => row.attention.length),
@@ -281,14 +242,12 @@ export class ReleaseMenu {
   }
 
   /**
-   * On each opening: the targets for the runners and slots line and the active CI runs (each once,
-   * and again after a failure), and the open project's requests again after a failed read.
+   * On each opening: the targets for the runners and slots line (once, and again after a failure),
+   * and the open project's requests again after a failed read.
    */
   protected load(): void {
     this.slots()?.load();
     untracked(() => {
-      if (!this.opened()) this.opened.set(true);
-      else if (this.active.status() === 'error') this.active.reload();
       const requests = this.requests();
       if (requests.status() === 'error') requests.reload();
     });

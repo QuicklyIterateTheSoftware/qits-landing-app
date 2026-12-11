@@ -11,7 +11,6 @@ import { client as projectsClient } from '../../../api/projects/client.gen';
 import { provideHeyApiClient } from '../../../api/projects/client/client.gen';
 import { client as releaseClient } from '../../../api/release/client.gen';
 import { client as systemClient } from '../../../api/system/client.gen';
-import { client as ciClient } from '../../../api/ci/client.gen';
 import { DomainEvents, EVENT_SOURCE } from '$core/events/domain-events';
 import { ProjectReleaseRequests } from '$core/projects/project-release-requests';
 import { ReleaseMenu } from './release-menu';
@@ -66,7 +65,6 @@ describe('ReleaseMenu (screenshots)', () => {
         provideHeyApiClient(projectsClient),
         provideHeyApiClient(releaseClient),
         provideHeyApiClient(systemClient),
-        provideHeyApiClient(ciClient),
         // No live stream in a screenshot: the real DomainEvents, on a stream that never connects.
         {
           provide: EVENT_SOURCE,
@@ -120,9 +118,6 @@ describe('ReleaseMenu (screenshots)', () => {
     http
       .expectOne('/system/api/targets')
       .flush(await goldenMaster('a connected target with leases', 'listTargets', 'qits-system'));
-    http
-      .expectOne('/ci/api/runs/active')
-      .flush(await goldenMaster('a commit with a run in flight', 'listActiveRuns', 'qits-ci'));
     await settle();
     fixture.detectChanges();
   }

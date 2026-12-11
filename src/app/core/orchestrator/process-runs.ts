@@ -1,5 +1,5 @@
 import { QitsOfflineError } from '@qits/angular';
-import { formatDuration } from '$core/ci/ci-run';
+import { formatDuration } from '$core/time/duration';
 import { describeRefusal, NONE } from '$core/release-requests/release-request-model';
 import { refusedBy } from '$core/release-requests/release-request-writes';
 import type { ChipTone } from '$ui/components/chip/chip';
