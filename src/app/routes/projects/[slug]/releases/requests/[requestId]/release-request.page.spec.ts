@@ -508,6 +508,31 @@ describe('ReleaseRequestPage', () => {
       expect(contract).toContain('not the request’s authors');
     });
 
+    it("draws qits-release's list detail as one line per path, and an empty list as none (qits-3755)", async () => {
+      const CONFIG = {
+        id: 'config-directory',
+        reason: 'changes .config/qits/, which decides how the repository releases',
+        admits: ['person'],
+        excludesAuthors: false,
+        detail: ['.config/qits/release-steps.yml', '.config/qits/release.yml'],
+        satisfied: false,
+        satisfiedBy: null,
+      };
+      const { element, eligibility, answered } = await shownWith(
+        awaiting([CONFIG, { ...MANUAL_REVIEW, detail: [] }]),
+      );
+      eligibility()[0].flush({ eligibility: { eligibleRequirementIds: [] } });
+      await answered();
+      const config = element.querySelector('[data-requirement="config-directory"]')!;
+      expect(
+        Array.from(config.querySelectorAll('[aria-label="Detail"] li')).map((li) =>
+          li.textContent?.trim(),
+        ),
+      ).toEqual(['.config/qits/release-steps.yml', '.config/qits/release.yml']);
+      const manual = element.querySelector('[data-requirement="manual-review"]')!;
+      expect(manual.querySelector('[aria-label="Detail"]')).toBeNull();
+    });
+
     it('offers Approve and Decline when the viewer may satisfy an open requirement', async () => {
       const { element, eligibility, answered } = await shownWith(awaiting([MANUAL_REVIEW]));
       eligibility()[0].flush({ eligibility: { eligibleRequirementIds: ['manual-review'] } });
