@@ -95,6 +95,7 @@ contracts:
         headDaemon: "qits artifacts publish daemon submit; qits-landing-app has no page for it yet"
         headSbom: "qits artifacts publish exists; qits-landing-app has no page for it yet"
         listDaemons: "qits update; qits-landing-app has no page for it yet"
+        listReleaseOrigins: "qits artifacts publish --if-changed reads it in CI; no page shows release origins"
         putDaemon: "qits artifacts publish daemon submit; qits-landing-app has no page for it yet"
         putDocs: "qits artifacts publish changelog; qits-landing-app has no page for it yet"
         putMavenFile: "qits artifacts publish contract; qits-landing-app has no page for it yet"
