@@ -60,7 +60,10 @@ const READERS = {
     pactWith('qits-projects-daemon'),
   ),
   'qits-system': pactedGoldenMasters(systemGoldenMasters, pactWith('qits-system-service')),
-  'qits-artifacts': pactedGoldenMasters(artifactsGoldenMasters, pactWith('qits-artifacts-goservice')),
+  'qits-artifacts': pactedGoldenMasters(
+    artifactsGoldenMasters,
+    pactWith('qits-artifacts-goservice'),
+  ),
   'qits-network-access': pactedGoldenMasters(
     networkAccessGoldenMasters,
     pactWith('qits-network-access-service'),
