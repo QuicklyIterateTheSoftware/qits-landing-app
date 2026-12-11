@@ -8,6 +8,7 @@ import { outcomeRecords } from '@qits/angular/testing/browser';
 import { commands, page, userEvent } from 'vitest/browser';
 import { client as projectsClient } from '../../../api/projects/client.gen';
 import { provideHeyApiClient } from '../../../api/projects/client/client.gen';
+import { client as releaseClient } from '../../../api/release/client.gen';
 import { client as workspacesClient } from '../../../api/workspaces/client.gen';
 import { DomainEvents, EVENT_SOURCE } from '$core/events/domain-events';
 import { loadState } from '$core/resources/load-state';
@@ -89,6 +90,7 @@ describe('AgentsMenu (screenshots)', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         provideHeyApiClient(projectsClient),
+        provideHeyApiClient(releaseClient),
         provideHeyApiClient(workspacesClient),
         provideTestPlatformOrigins({}, { ci: 'https://ci.test' }),
         // No live stream in a screenshot: the real DomainEvents, on a stream that never connects.
@@ -126,7 +128,7 @@ describe('AgentsMenu (screenshots)', () => {
     await settle();
     const agents = http.expectOne(`/workspaces/api/agents?projectId=${projectId}&state=ACTIVE`);
     http
-      .expectOne(`/projects/api/projects/${projectId}/release-requests`)
+      .expectOne(`/release/api/projects/${projectId}/release-requests`)
       .flush(
         await goldenMaster('a project with no release requests', 'listProjectReleaseRequests'),
       );

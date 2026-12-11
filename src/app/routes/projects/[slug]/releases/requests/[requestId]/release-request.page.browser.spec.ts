@@ -129,7 +129,7 @@ describe('ReleaseRequestPage (screenshots)', () => {
       await opened.settled();
       await answerMirror(http);
     }
-    const base = `/projects/api/repositories/${repoId}/release-requests/${id}`;
+    const base = `/release/api/repositories/${repoId}/release-requests/${id}`;
     // A request whose fold carries approval requirements has the page read what the viewer may
     // approve (epic qits-1038); the state records that read beside the request.
     if (recorded.request.approvalRequirements?.length) {
@@ -191,7 +191,7 @@ describe('ReleaseRequestPage (screenshots)', () => {
       );
     await opened.settled();
     const read = http.expectOne(
-      `/projects/api/projects/${opened.project.id}/release-requests/${ref}`,
+      `/release/api/projects/${opened.project.id}/release-requests/${ref}`,
     );
     return { opened, element: opened.page, read };
   }
@@ -206,7 +206,11 @@ describe('ReleaseRequestPage (screenshots)', () => {
     read.flush(await goldenMaster(state, operationId));
     for (let round = 0; round < 3; round++) {
       await opened.settled();
-      for (const call of http.match((r) => r.url.startsWith('/projects/api/repositories/'))) {
+      for (const call of http.match(
+        (r) =>
+          r.url.startsWith('/projects/api/repositories/') ||
+          r.url.startsWith('/release/api/repositories/'),
+      )) {
         call.flush(null, { status: 404, statusText: 'Not Found' });
       }
       failCi();
@@ -376,12 +380,16 @@ describe('ReleaseRequestPage (screenshots)', () => {
     await opened.settled();
     http
       .expectOne(
-        `/projects/api/repositories/${request.repoId}/release-requests/${request.id}/sources/move`,
+        `/release/api/repositories/${request.repoId}/release-requests/${request.id}/sources/move`,
       )
       .flush(await goldenMaster(FROZEN, 'moveReleaseRequestSource'));
     for (let round = 0; round < 3; round++) {
       await opened.settled();
-      for (const call of http.match((r) => r.url.startsWith('/projects/api/repositories/'))) {
+      for (const call of http.match(
+        (r) =>
+          r.url.startsWith('/projects/api/repositories/') ||
+          r.url.startsWith('/release/api/repositories/'),
+      )) {
         call.flush(null, { status: 404, statusText: 'Not Found' });
       }
       failCi();
@@ -545,7 +553,7 @@ describe('ReleaseRequestPage (screenshots)', () => {
       .fill('Waiting for a person to try the export first.');
     await hold.getByRole('checkbox', { name: 'Hold deploy for approval' }).click();
     const call = http.expectOne(
-      `/projects/api/repositories/${request.repoId}/release-requests/${request.id}/deploy-hold`,
+      `/release/api/repositories/${request.repoId}/release-requests/${request.id}/deploy-hold`,
     );
     expect(call.request.body).toEqual({
       hold: true,
@@ -573,12 +581,16 @@ describe('ReleaseRequestPage (screenshots)', () => {
       .toMatchScreenshot('deploy-hold-on', { kind: 'DATA' });
     await hold.getByRole('checkbox', { name: 'Hold deploy for approval' }).click();
     const call = http.expectOne(
-      `/projects/api/repositories/${request.repoId}/release-requests/${request.id}/deploy-hold`,
+      `/release/api/repositories/${request.repoId}/release-requests/${request.id}/deploy-hold`,
     );
     expect(call.request.body).toEqual({ hold: false });
     call.flush(await goldenMaster(HELD, 'setReleaseRequestDeployHold'));
     await opened.settled();
-    for (const open of http.match((r) => r.url.startsWith('/projects/api/repositories/'))) {
+    for (const open of http.match(
+      (r) =>
+        r.url.startsWith('/projects/api/repositories/') ||
+        r.url.startsWith('/release/api/repositories/'),
+    )) {
       open.flush(null, { status: 404, statusText: 'Not Found' });
     }
     failCi();
@@ -735,7 +747,7 @@ describe('ReleaseRequestPage (screenshots)', () => {
     const PENDING = 'a release request awaiting approval';
     const { request } = await goldenMaster(PENDING, 'getReleaseRequest');
     const shownTab = await shown(PENDING, `changes&path=${encodeURIComponent(path)}`);
-    const base = `/projects/api/repositories/${request.repoId}/release-requests/${request.id}`;
+    const base = `/release/api/repositories/${request.repoId}/release-requests/${request.id}`;
     http
       .expectOne(`${base}/changes`)
       .flush(await goldenMaster(PENDING, 'listReleaseRequestChanges'));

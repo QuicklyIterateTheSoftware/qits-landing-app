@@ -4,7 +4,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { qitsResource } from '@qits/angular';
-import { client as projectsClient } from '../../../api/projects/client.gen';
+import { client as releaseClient } from '../../../api/release/client.gen';
 import { provideHeyApiClient } from '../../../api/projects/client/client.gen';
 import { RELEASE_DEPENDENCY_CHANGES } from '$core/release-requests/changes.operations';
 import { goldenMaster, projectsGoldenMasters } from '../../../../testing/golden-masters';
@@ -22,7 +22,7 @@ const settle = () => new Promise((resolve) => setTimeout(resolve));
 const STATE = 'a release request whose fold carries a dependency bump';
 const OP = 'listReleaseRequestDependencyChanges';
 const { params } = projectsGoldenMasters.operation(STATE, OP);
-const URL = `/projects/api/repositories/${params['repositoryId']}/release-requests/${params['requestId']}/dependency-changes`;
+const URL = `/release/api/repositories/${params['repositoryId']}/release-requests/${params['requestId']}/dependency-changes`;
 
 /** The tab's side: the read, and the view of the manifest at `path`. */
 @Component({
@@ -50,7 +50,7 @@ describe('ReleaseDependencyChangesView', () => {
         provideRouter([]),
         provideHttpClient(),
         provideHttpClientTesting(),
-        provideHeyApiClient(projectsClient),
+        provideHeyApiClient(releaseClient),
       ],
     });
     http = TestBed.inject(HttpTestingController);

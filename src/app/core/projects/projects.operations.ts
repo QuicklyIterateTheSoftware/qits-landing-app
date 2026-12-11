@@ -1,5 +1,6 @@
 import { qitsOperation } from '@qits/angular';
-import { getProject, listProjectReleaseRequests, listProjects } from '../../api/projects';
+import { getProject, listProjects } from '../../api/projects';
+import { listProjectReleaseRequests } from '../../api/release';
 import { GET_PROJECT, LIST_PROJECT_RELEASE_REQUESTS, LIST_PROJECTS } from './projects.consumes';
 
 /**
@@ -35,7 +36,7 @@ export const PROJECT_DETAIL = qitsOperation({
  * holds them for the shell: the sidebar's Release Requests line and the agents' waits on a request.
  */
 export const PROJECT_RELEASE_REQUESTS = qitsOperation({
-  provider: 'qits-projects-service',
+  provider: 'qits-release-service',
   operationId: 'listProjectReleaseRequests',
   method: 'GET',
   call: listProjectReleaseRequests,

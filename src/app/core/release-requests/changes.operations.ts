@@ -5,7 +5,7 @@ import {
   getReleaseRequestSubmoduleChanges,
   listReleaseRequestChanges,
   listReleaseRequestDependencyChanges,
-} from '../../api/projects';
+} from '../../api/release';
 import {
   GET_FILE_DIFF,
   GET_SUBMODULE_CHANGES,
@@ -14,17 +14,16 @@ import {
 } from './changes.consumes';
 
 /**
- * qits-projects' change reads declared as operations (qits-2145): what a release request's fold
- * changes and what one commit changes, read by the Changes tab (`app-release-changes`) and a
- * commit's changeset (`app-commit-changes`) through their own `qitsResource`s (qits-2146;
- * `ChangesStore` read them before). `changes.operations.pact.spec.ts` binds each with the same
- * provider, operationId and `consumes`. Each answer is a fact about a fold or a commit, so no event
- * reads one again: a re-fold is a new fold, so new params.
+ * qits-release's change reads declared as operations (qits-2145, qits-3381): what a release
+ * request's fold changes, read by the Changes tab (`app-release-changes`) through its own
+ * `qitsResource`s. `changes.operations.pact.spec.ts` binds each with the same provider,
+ * operationId and `consumes`. Each answer is a fact about a fold, so no event reads one again: a
+ * re-fold is a new fold, so new params.
  */
 
 /** The files the fold changes against the newest release tag not holding it. */
 export const RELEASE_CHANGES = qitsOperation({
-  provider: 'qits-projects-service',
+  provider: 'qits-release-service',
   operationId: 'listReleaseRequestChanges',
   method: 'GET',
   call: listReleaseRequestChanges,
@@ -36,7 +35,7 @@ export const RELEASE_CHANGES = qitsOperation({
  * moved pins, with the upstream releases and tickets they pull in, instead of its text diff.
  */
 export const RELEASE_DEPENDENCY_CHANGES = qitsOperation({
-  provider: 'qits-projects-service',
+  provider: 'qits-release-service',
   operationId: 'listReleaseRequestDependencyChanges',
   method: 'GET',
   call: listReleaseRequestDependencyChanges,
@@ -45,7 +44,7 @@ export const RELEASE_DEPENDENCY_CHANGES = qitsOperation({
 
 /** One file's patch in the fold (`?path=`). */
 export const RELEASE_FILE_DIFF = qitsOperation({
-  provider: 'qits-projects-service',
+  provider: 'qits-release-service',
   operationId: 'getReleaseRequestChangeDiff',
   method: 'GET',
   call: getReleaseRequestChangeDiff,
@@ -54,7 +53,7 @@ export const RELEASE_FILE_DIFF = qitsOperation({
 
 /** A submodule pin the fold moves: the two pins and the sibling's commits between them. */
 export const SUBMODULE_CHANGES = qitsOperation({
-  provider: 'qits-projects-service',
+  provider: 'qits-release-service',
   operationId: 'getReleaseRequestSubmoduleChanges',
   method: 'GET',
   call: getReleaseRequestSubmoduleChanges,
@@ -63,7 +62,7 @@ export const SUBMODULE_CHANGES = qitsOperation({
 
 /** One file's patch inside a moved pin, in the sibling. */
 export const SUBMODULE_FILE_DIFF = qitsOperation({
-  provider: 'qits-projects-service',
+  provider: 'qits-release-service',
   operationId: 'getReleaseRequestSubmoduleChangeDiff',
   method: 'GET',
   call: getReleaseRequestSubmoduleChangeDiff,

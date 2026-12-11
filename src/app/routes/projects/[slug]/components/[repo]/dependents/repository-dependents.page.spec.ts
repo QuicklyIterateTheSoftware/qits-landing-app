@@ -8,6 +8,7 @@ import { QITS_DOMAIN_EVENTS } from '@qits/angular';
 import { NEVER } from 'rxjs';
 import { client as maintenanceClient } from '../../../../../../api/maintenance/client.gen';
 import { client as projectsClient } from '../../../../../../api/projects/client.gen';
+import { client as releaseClient } from '../../../../../../api/release/client.gen';
 import { client as githostClient } from '../../../../../../api/githost/client.gen';
 import { provideHeyApiClient } from '../../../../../../api/projects/client/client.gen';
 import {
@@ -64,6 +65,7 @@ describe('RepositoryDependentsPage', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         provideHeyApiClient(projectsClient),
+        provideHeyApiClient(releaseClient),
         provideHeyApiClient(githostClient),
         provideHeyApiClient(maintenanceClient),
         { provide: QITS_DOMAIN_EVENTS, useExisting: DomainEvents },
@@ -122,7 +124,7 @@ describe('RepositoryDependentsPage', () => {
     const opened = await open(REPO, state);
     const requests = goldenMaster(RELEASES, 'listRepositoryReleaseRequests');
     http
-      .expectOne(`/projects/api/repositories/${repoId(REPO)}/release-requests?state=all`)
+      .expectOne(`/release/api/repositories/${repoId(REPO)}/release-requests?state=all`)
       .flush(requests);
     await answered(opened.harness);
     http
@@ -196,7 +198,7 @@ describe('RepositoryDependentsPage', () => {
   it('says each section is empty for a repository nothing embeds and with no release', async () => {
     const opened = await open(REPO, NOTHING_PINNED);
     http
-      .expectOne(`/projects/api/repositories/${repoId(REPO)}/release-requests?state=all`)
+      .expectOne(`/release/api/repositories/${repoId(REPO)}/release-requests?state=all`)
       .flush({ requests: [] });
     await answered(opened.harness);
     const { element } = opened;
@@ -219,7 +221,7 @@ describe('RepositoryDependentsPage', () => {
   it('says a refusal needs a staff role on a 403', async () => {
     const opened = await open(REPO, PINS_AND_BUMPS, 403);
     http
-      .expectOne(`/projects/api/repositories/${repoId(REPO)}/release-requests?state=all`)
+      .expectOne(`/release/api/repositories/${repoId(REPO)}/release-requests?state=all`)
       .flush({ requests: [] });
     await answered(opened.harness);
     const [alert] = alerts(opened.element);

@@ -7,6 +7,7 @@ import { QITS_DOMAIN_EVENTS } from '@qits/angular';
 import { filter, Subject } from 'rxjs';
 import { client as projectsClient } from '../../../api/projects/client.gen';
 import { provideHeyApiClient } from '../../../api/projects/client/client.gen';
+import { client as releaseClient } from '../../../api/release/client.gen';
 import { client as workspacesClient } from '../../../api/workspaces/client.gen';
 import { goldenMaster } from '../../../../testing/golden-masters';
 import { DomainEvents, type DomainEvent } from '$core/events/domain-events';
@@ -51,7 +52,7 @@ describe('AgentsMenu', () => {
   const recorded = goldenMaster('a project exists', 'getProject').project;
   const slug = recorded.slug;
   const agentsUrl = `/workspaces/api/agents?projectId=${recorded.id}&state=ACTIVE`;
-  const requestsUrl = `/projects/api/projects/${recorded.id}/release-requests`;
+  const requestsUrl = `/release/api/projects/${recorded.id}/release-requests`;
   const noRequests = { requests: [] };
   const requestsAnswer = goldenMaster(
     'a project with pending release requests',
@@ -68,6 +69,7 @@ describe('AgentsMenu', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         provideHeyApiClient(projectsClient),
+        provideHeyApiClient(releaseClient),
         provideHeyApiClient(workspacesClient),
         {
           provide: DomainEvents,

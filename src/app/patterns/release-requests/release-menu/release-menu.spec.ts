@@ -7,6 +7,7 @@ import { provideRouter } from '@angular/router';
 import { QITS_DOMAIN_EVENTS } from '@qits/angular';
 import { client as projectsClient } from '../../../api/projects/client.gen';
 import { provideHeyApiClient } from '../../../api/projects/client/client.gen';
+import { client as releaseClient } from '../../../api/release/client.gen';
 import { client as systemClient } from '../../../api/system/client.gen';
 import { client as ciClient } from '../../../api/ci/client.gen';
 import { provideTestPlatformOrigins } from '../../../../testing/platform-origins';
@@ -57,6 +58,7 @@ describe('ReleaseMenu', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         provideHeyApiClient(projectsClient),
+        provideHeyApiClient(releaseClient),
         provideHeyApiClient(systemClient),
         provideHeyApiClient(ciClient),
         provideTestPlatformOrigins({}, { ci: 'https://ci.example' }),
@@ -100,7 +102,7 @@ describe('ReleaseMenu', () => {
     const { element } = render();
     expect(element.classList.contains('hidden')).toBe(true);
     await settle();
-    http.expectNone(`/projects/api/projects/${recorded.id}/release-requests`);
+    http.expectNone(`/release/api/projects/${recorded.id}/release-requests`);
   });
 
   it('fetches the requests as soon as a project is open, and counts those needing a person', async () => {
@@ -109,7 +111,7 @@ describe('ReleaseMenu', () => {
     expect(panel.classList.contains('hidden')).toBe(true);
     await settle();
     http
-      .expectOne(`/projects/api/projects/${recorded.id}/release-requests`)
+      .expectOne(`/release/api/projects/${recorded.id}/release-requests`)
       .flush(goldenMaster('a project with pending release requests', 'listProjectReleaseRequests'));
     await settle();
     fixture.detectChanges();
@@ -120,7 +122,7 @@ describe('ReleaseMenu', () => {
     button.click(); // opens, from what the shell's read holds
     fixture.detectChanges();
     await settle();
-    http.expectNone(`/projects/api/projects/${recorded.id}/release-requests`);
+    http.expectNone(`/release/api/projects/${recorded.id}/release-requests`);
     expect(panel.classList.contains('hidden')).toBe(false);
     expect(panel.querySelectorAll('li')).toHaveLength(5);
   });
@@ -132,7 +134,7 @@ describe('ReleaseMenu', () => {
       'a project with pending release requests',
       'listProjectReleaseRequests',
     ) as { requests: ReleaseRequestEntry[] };
-    http.expectOne(`/projects/api/projects/${recorded.id}/release-requests`).flush(answer);
+    http.expectOne(`/release/api/projects/${recorded.id}/release-requests`).flush(answer);
     await settle();
     button.click();
     fixture.detectChanges();
@@ -163,7 +165,7 @@ describe('ReleaseMenu', () => {
     const { fixture } = render();
     await settle();
     http
-      .expectOne(`/projects/api/projects/${recorded.id}/release-requests`)
+      .expectOne(`/release/api/projects/${recorded.id}/release-requests`)
       .flush(goldenMaster('a project with no release requests', 'listProjectReleaseRequests'));
     await settle();
     vi.useFakeTimers();
@@ -177,7 +179,7 @@ describe('ReleaseMenu', () => {
     vi.useRealTimers();
     await settle();
     http
-      .expectOne(`/projects/api/projects/${recorded.id}/release-requests`)
+      .expectOne(`/release/api/projects/${recorded.id}/release-requests`)
       .flush(goldenMaster('a project with pending release requests', 'listProjectReleaseRequests'));
     await settle();
     fixture.detectChanges();
@@ -190,7 +192,7 @@ describe('ReleaseMenu', () => {
     const { fixture, button, panel } = render();
     await settle();
     http
-      .expectOne(`/projects/api/projects/${recorded.id}/release-requests`)
+      .expectOne(`/release/api/projects/${recorded.id}/release-requests`)
       .flush(goldenMaster('a project with no release requests', 'listProjectReleaseRequests'));
     button.click();
     fixture.detectChanges();
@@ -210,7 +212,7 @@ describe('ReleaseMenu', () => {
     const { fixture, button, panel } = render();
     await settle();
     http
-      .expectOne(`/projects/api/projects/${recorded.id}/release-requests`)
+      .expectOne(`/release/api/projects/${recorded.id}/release-requests`)
       .flush(goldenMaster('a project with no release requests', 'listProjectReleaseRequests'));
     await settle();
     expect(panel.querySelector('app-runner-slots')?.textContent?.trim()).toBe('');
@@ -240,7 +242,7 @@ describe('ReleaseMenu', () => {
     async function opened() {
       const rendered = render();
       await settle();
-      http.expectOne(`/projects/api/projects/${recorded.id}/release-requests`).flush(requests);
+      http.expectOne(`/release/api/projects/${recorded.id}/release-requests`).flush(requests);
       await settle();
       rendered.button.click();
       rendered.fixture.detectChanges();
@@ -316,7 +318,7 @@ describe('ReleaseMenu', () => {
       fixture.detectChanges();
       expect(panel.querySelector('[data-active-run]')?.textContent?.trim()).toBe('CI running');
       // A build event may also move the requests; that read is not this test's subject.
-      for (const read of http.match(`/projects/api/projects/${recorded.id}/release-requests`))
+      for (const read of http.match(`/release/api/projects/${recorded.id}/release-requests`))
         read.flush(requests);
     });
   });

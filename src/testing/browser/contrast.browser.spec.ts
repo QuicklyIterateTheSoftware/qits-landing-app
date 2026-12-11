@@ -161,10 +161,10 @@ const CASES: Case[] = [
         );
       await opened.settled();
       http
-        .expectOne(`/projects/api/projects/${opened.project.id}/release-requests/${id}`)
+        .expectOne(`/release/api/projects/${opened.project.id}/release-requests/${id}`)
         .flush(recorded);
       await opened.settled();
-      const base = `/projects/api/repositories/${repoId}/release-requests/${id}`;
+      const base = `/release/api/repositories/${repoId}/release-requests/${id}`;
       http
         .expectOne(`${base}/approval-eligibility`)
         .flush(await goldenMaster(state, 'getReleaseRequestApprovalEligibility'));
@@ -218,10 +218,10 @@ const CASES: Case[] = [
         );
       await opened.settled();
       http
-        .expectOne(`/projects/api/projects/${opened.project.id}/release-requests/${id}`)
+        .expectOne(`/release/api/projects/${opened.project.id}/release-requests/${id}`)
         .flush(recorded);
       await opened.settled();
-      const base = `/projects/api/repositories/${repoId}/release-requests/${id}`;
+      const base = `/release/api/repositories/${repoId}/release-requests/${id}`;
       http
         .expectOne(`${base}/commits`)
         .flush(await goldenMaster(state, 'listReleaseRequestCommits'));

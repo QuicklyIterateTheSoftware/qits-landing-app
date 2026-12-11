@@ -49,7 +49,9 @@ export async function answerMirror(
   http: HttpTestingController,
   state: string = GREEN_MIRROR,
 ): Promise<void> {
-  for (const call of http.match((r) => r.url.startsWith('/release/api/repositories/'))) {
+  for (const call of http.match((r) =>
+    /^\/release\/api\/repositories\/[^/]+\/release-requests\/[^/]+$/.test(r.url),
+  )) {
     call.flush(await goldenMaster(state, 'getReleaseRequest', 'qits-release'));
   }
   for (const call of http.match((r) => r.url === '/system/api/targets')) {
@@ -59,7 +61,7 @@ export async function answerMirror(
 
 /** Answers every open read of the new release service with an error: the service is down. */
 export function failShadow(http: HttpTestingController): number {
-  const calls = http.match((r) => r.url.startsWith('/release/'));
+  const calls = http.match((r) => r.url.startsWith('/release/api/shadow/'));
   for (const call of calls) call.flush(null, { status: 503, statusText: 'Service Unavailable' });
   return calls.length;
 }

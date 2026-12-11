@@ -2,7 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { PLATFORM_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { client as projectsClient } from '../../../api/projects/client.gen';
+import { client as releaseClient } from '../../../api/release/client.gen';
 import { provideHeyApiClient } from '../../../api/projects/client/client.gen';
 import { goldenMaster } from '../../../../testing/golden-masters';
 import type { BranchLane } from '$core/release-requests/branch-graph';
@@ -41,7 +41,7 @@ describe('ReleaseLaneHeader', () => {
         { provide: OPEN_RELEASE_REQUEST, useValue: open },
         provideHttpClient(),
         provideHttpClientTesting(),
-        provideHeyApiClient(projectsClient),
+        provideHeyApiClient(releaseClient),
       ],
     });
     http = TestBed.inject(HttpTestingController);
@@ -92,7 +92,7 @@ describe('ReleaseLaneHeader', () => {
   });
 
   describe('Move to next request (qits-1665)', () => {
-    const MOVE = `/projects/api/repositories/${frozen.repoId}/release-requests/${frozen.id}/sources/move`;
+    const MOVE = `/release/api/repositories/${frozen.repoId}/release-requests/${frozen.id}/sources/move`;
 
     function header(request: ReleaseRequest, label: string, mainBranch?: string) {
       const fixture = TestBed.createComponent(ReleaseLaneHeader);

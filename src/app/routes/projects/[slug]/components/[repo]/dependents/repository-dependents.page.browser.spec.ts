@@ -68,7 +68,7 @@ describe('RepositoryDependentsPage (screenshots)', () => {
       downstream: () => http.expectOne(`/maintenance/api/repositories/${REPO}/downstream`),
       requests: () =>
         http.expectOne(
-          (r) => r.url.split('?')[0] === `/projects/api/repositories/${repoId}/release-requests`,
+          (r) => r.url.split('?')[0] === `/release/api/repositories/${repoId}/release-requests`,
         ),
       adoption: () =>
         http.expectOne((r) => r.url.split('?')[0] === '/maintenance/api/adoption/by-release'),

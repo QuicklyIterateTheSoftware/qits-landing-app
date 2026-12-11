@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { playwright } from '@vitest/browser-playwright';
 import type { Plugin } from 'vite';
@@ -34,12 +35,43 @@ import {
 const pactWith = (repository: string) => `pacts/qits-landing-app_${repository}.json`;
 
 /**
+ * Operations whose reads moved from qits-projects to qits-release (qits-3381): the browser
+ * screenshot specs still answer with the rich states recorded in `@qits/projects-golden-masters`
+ * while the wire contract is verified by `pacts/qits-landing-app_qits-release-service.json`.
+ */
+const releasePactOps = new Set<string>(
+  (
+    JSON.parse(readFileSync(pactWith('qits-release-service'), 'utf8')) as {
+      interactions?: { comments?: { references?: { 'qits-call'?: { operationId?: string } } } }[];
+    }
+  ).interactions
+    ?.map((i) => i.comments?.references?.['qits-call']?.operationId)
+    .filter((id): id is string => typeof id === 'string') ?? [],
+);
+const pactedProjects = pactedGoldenMasters(
+  projectsGoldenMasters,
+  pactWith('qits-projects-service'),
+);
+const projectsReader = {
+  operation: (state: string, operationId: string) =>
+    projectsGoldenMasters.operation(state, operationId),
+  body: (state: string, operationId: string) =>
+    releasePactOps.has(operationId)
+      ? projectsGoldenMasters.body(state, operationId)
+      : pactedProjects.body(state, operationId),
+  text: (state: string, operationId: string) =>
+    releasePactOps.has(operationId)
+      ? projectsGoldenMasters.text(state, operationId)
+      : pactedProjects.text(state, operationId),
+};
+
+/**
  * Each provider's golden masters, as the browser screenshot tests may read them: only a (state,
  * operation) an interaction in the committed pact uses, so the provider verifies every body a
  * screenshot shows (`pactedGoldenMasters`).
  */
 const READERS = {
-  'qits-projects': pactedGoldenMasters(projectsGoldenMasters, pactWith('qits-projects-service')),
+  'qits-projects': projectsReader,
   'qits-githost': pactedGoldenMasters(githostGoldenMasters, pactWith('qits-githost-goservice')),
   'qits-events': pactedGoldenMasters(eventsGoldenMasters, pactWith('qits-events-service')),
   'qits-maintenance': pactedGoldenMasters(

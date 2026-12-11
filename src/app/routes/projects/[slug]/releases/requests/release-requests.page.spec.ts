@@ -47,7 +47,7 @@ describe('ReleaseRequestsPage', () => {
 
   afterEach(() => {
     // The shadow run's pairs (qits-3380), where a test does not answer them: the service is down.
-    for (const call of http.match((r) => r.url.startsWith('/release/'))) {
+    for (const call of http.match((r) => r.url.startsWith('/release/api/shadow/'))) {
       call.flush(null, { status: 503, statusText: 'Service Unavailable' });
     }
     http.verify();
@@ -64,7 +64,7 @@ describe('ReleaseRequestsPage', () => {
     await settle();
     TestBed.tick();
     await settle();
-    const request = http.expectOne(`/projects/api/projects/${project.id}/release-requests`);
+    const request = http.expectOne(`/release/api/projects/${project.id}/release-requests`);
     const answered = async () => {
       await settle();
       harness.fixture.detectChanges();
@@ -268,7 +268,7 @@ describe('ReleaseRequestsPage', () => {
     expect(element.querySelector('ui-spinner')?.classList.contains('hidden')).toBe(true);
     failure.querySelector('button')!.click();
     await settle();
-    const again = http.expectOne(`/projects/api/projects/${project.id}/release-requests`);
+    const again = http.expectOne(`/release/api/projects/${project.id}/release-requests`);
     again.flush(
       goldenMaster('a project with pending release requests', 'listProjectReleaseRequests'),
     );

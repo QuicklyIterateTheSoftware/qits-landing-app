@@ -112,15 +112,18 @@ function newest(requests: readonly ProjectRelease[]): ProjectRelease | undefined
   );
 }
 
-/** The new service's state move, the one event that can cut a release or bring it to main. */
-export const RELEASE_STATE_EVENTS = [`${SHADOW_PREFIX}ReleaseRequestStateChanged`] as const;
+/** State moves that can cut a release or bring it to main (prefixed before cutover, bare after). */
+export const RELEASE_STATE_EVENTS = [
+  `${SHADOW_PREFIX}ReleaseRequestStateChanged`,
+  'ReleaseRequestStateChanged',
+] as const;
 
 /**
- * Whether `event` can move the last release of one of `repoIds`: the new service's state move of
- * a request in one of them, or one naming no repository.
+ * Whether `event` can move the last release of one of `repoIds`: a release state move of a
+ * request in one of them, or one naming no repository.
  */
 export function movesLastRelease(event: WithPayload, repoIds: ReadonlySet<string>): boolean {
-  if (!isShadowEvent(event)) return false;
+  if (!isShadowEvent(event) && event.name !== 'ReleaseRequestStateChanged') return false;
   const repoId = payloadField(event, 'repoId');
   return repoId === undefined || repoIds.has(repoId);
 }

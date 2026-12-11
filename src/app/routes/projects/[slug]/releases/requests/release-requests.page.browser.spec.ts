@@ -188,7 +188,7 @@ describe('ReleaseRequestsPage (screenshots)', () => {
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('loading', { kind: 'PENDING' });
-    for (const read of http.match(`/projects/api/projects/${opened.project.id}/release-requests`)) {
+    for (const read of http.match(`/release/api/projects/${opened.project.id}/release-requests`)) {
       read.flush(null, { status: 500, statusText: 'Server Error' });
     }
     await opened.settled();

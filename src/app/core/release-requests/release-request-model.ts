@@ -61,6 +61,7 @@ export function isChangeable(request: Pick<ReleaseRequest, 'state'>): boolean {
  */
 const DEPLOY_HOLD_SETTABLE: ReadonlySet<string> = new Set([
   'PENDING',
+  'FOLDED',
   'READY',
   'REJECTED',
   'CONFLICTED',
@@ -85,7 +86,9 @@ export function approvalOutstanding(request: ReleaseRequest): boolean {
 
 /** The request waits for a person's approval (it is PENDING and the approval is outstanding). */
 export function awaitingApproval(request: ReleaseRequest): boolean {
-  return request.state === 'PENDING' && approvalOutstanding(request);
+  return (
+    (request.state === 'PENDING' || request.state === 'FOLDED') && approvalOutstanding(request)
+  );
 }
 
 /**
@@ -120,6 +123,7 @@ export function canPrioritiseSource(source: ReleaseSource): boolean {
 /** The states in which a source may move to the request queued after this one (qits-1665). */
 const MOVABLE_STATES: ReadonlySet<string> = new Set([
   'PENDING',
+  'FOLDED',
   'READY',
   'FAILED',
   'REJECTED',

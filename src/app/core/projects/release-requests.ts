@@ -9,6 +9,7 @@ export function gateTone(state: string | undefined): ReleaseTone {
     case 'PASSED':
       return 'ok';
     case 'PENDING':
+    case 'FOLDED':
       return 'waiting';
     case 'FAILED':
       return 'failed';
@@ -25,6 +26,7 @@ export function requestTone(state: string | undefined): ReleaseTone {
     case 'FINALIZED':
       return 'ok';
     case 'PENDING':
+    case 'FOLDED':
       return 'waiting';
     case 'REJECTED':
     case 'FAILED':
@@ -42,7 +44,7 @@ export function requestBadge(request: ReleaseRequestEntry): {
 } {
   const approval = request.approvalState;
   if (
-    request.state === 'PENDING' &&
+    (request.state === 'PENDING' || request.state === 'FOLDED') &&
     request.approvalRequired === true &&
     approval !== 'APPROVED' &&
     approval !== 'DECLINED'

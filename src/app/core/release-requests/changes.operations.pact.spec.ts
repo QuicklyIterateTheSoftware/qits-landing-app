@@ -5,12 +5,12 @@ import { PactV4 } from '@pact-foundation/pact';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { client as projectsClient } from '../../api/projects/client.gen';
-import { provideHeyApiClient } from '../../api/projects/client/client.gen';
+import { client as releaseClient } from '../../api/release/client.gen';
+import { provideHeyApiClient } from '../../api/release/client/client.gen';
 import type { InteractionSlug } from '../../interactions';
 import { addGoldenInteraction } from '@qits/angular/testing';
 import { assertPactPart } from '../../../testing/pact-part';
-import { heldBy, projectsGoldenMasters as masters } from '../../../testing/golden-masters';
+import { heldBy, releaseGoldenMasters as masters } from '../../../testing/golden-masters';
 import {
   RELEASE_CHANGES,
   RELEASE_DEPENDENCY_CHANGES,
@@ -20,24 +20,17 @@ import {
 } from './changes.operations';
 
 /**
- * The change operations' part of qits-landing-app's pact with qits-projects-service
- * (`changes.operations.ts`), in `pacts/qits-landing-app_qits-projects-service.json` beside the
- * other parts: the Changes tab's list, what the fold's dependency bumps moved, a file's patch, a moved pin and a file inside it. A
- * commit's files and one file's patch are the githost's since qits-3387 (`history.operations.pact.spec.ts`).
- *
- * Moved here from `ChangesStore`'s pact spec when the store went (qits-2146), unchanged: the same
- * descriptions, states, requests and bound fields. Each test runs the operation's own `fetch`
- * against a pact mock server answering with qits-projects' golden master; each interaction's
- * `operationId` and `consumes` are the operation's.
+ * The change operations' part of qits-landing-app's pact with qits-release-service
+ * (`changes.operations.ts`, qits-3381), in `pacts/qits-landing-app_qits-release-service.json`.
  */
 const CONSUMER = 'qits-landing-app';
-const PROVIDER = 'qits-projects-service';
+const PROVIDER = 'qits-release-service';
 const COMMITTED = resolve(process.cwd(), `pacts/${CONSUMER}_${PROVIDER}.json`);
 
 const STATES = {
-  fold: 'a release request awaiting approval',
-  wrapper: 'a release request awaiting approval',
-  bump: 'a release request whose fold carries a dependency bump',
+  fold: 'a folded release request with two branches',
+  wrapper: 'a folded release request with two branches',
+  bump: 'a release request carrying a dependency bump',
 } as const;
 
 const OPERATIONS = [
@@ -51,7 +44,6 @@ const OPERATIONS = [
 let dir = '';
 let pact: PactV4;
 
-/** What an interaction takes of an operation: its provider, operationId and `consumes`. */
 interface Bound {
   readonly provider: string;
   readonly operationId: string;
@@ -65,32 +57,30 @@ const given = (slug: InteractionSlug, state: string, op: Bound) => {
     state,
     operationId: op.operationId,
     trigger: { kind: 'ui', app: CONSUMER, interaction: slug },
-    // A field under a recorded `null` (a file that is no submodule pin) is bound where it is set.
     consumes: heldBy(masters, state, op.operationId, op.consumes),
   });
 };
 
-/** Runs `call` with the client pointed at the mock server at `url`, in an injection context. */
 function at<T>(url: string, call: () => Promise<T>): Promise<T> {
   TestBed.configureTestingModule({
     providers: [
       { provide: PLATFORM_ID, useValue: 'server' },
       provideHttpClient(withFetch()),
-      provideHeyApiClient(projectsClient),
+      provideHeyApiClient(releaseClient),
     ],
   });
-  projectsClient.setConfig({ baseUrl: url });
+  releaseClient.setConfig({ baseUrl: url });
   return TestBed.runInInjectionContext(call);
 }
 
-describe('qits-landing-app → qits-projects-service pact: changes', () => {
+describe('qits-landing-app → qits-release-service pact: changes', () => {
   beforeAll(() => {
     dir = mkdtempSync(join(tmpdir(), 'qits-landing-pact-'));
     pact = new PactV4({ consumer: CONSUMER, provider: PROVIDER, dir, logLevel: 'warn' });
   });
 
   afterAll(() => {
-    projectsClient.setConfig({ baseUrl: '' });
+    releaseClient.setConfig({ baseUrl: '' });
     try {
       assertPactPart(
         join(dir, `${CONSUMER}-${PROVIDER}.json`),
@@ -109,7 +99,7 @@ describe('qits-landing-app → qits-projects-service pact: changes', () => {
         const { params } = masters.operation(STATES.fold, 'listReleaseRequestChanges');
         const { error, data } = await at(server.url, () =>
           RELEASE_CHANGES.fetch({
-            path: { repoId: params['repositoryId'], requestId: params['requestId'] },
+            path: { repoId: params['repoId'], requestId: params['requestId'] },
           }),
         );
         expect(error).toBeUndefined();
@@ -123,13 +113,11 @@ describe('qits-landing-app → qits-projects-service pact: changes', () => {
         const { params } = masters.operation(STATES.bump, 'listReleaseRequestDependencyChanges');
         const { error, data } = await at(server.url, () =>
           RELEASE_DEPENDENCY_CHANGES.fetch({
-            path: { repoId: params['repositoryId'], requestId: params['requestId'] },
+            path: { repoId: params['repoId'], requestId: params['requestId'] },
           }),
         );
         expect(error).toBeUndefined();
-        expect(data?.dependencies?.map((dependency) => dependency.manifestPath)).toContain(
-          'pom.xml',
-        );
+        expect((data?.dependencies ?? []).length).toBeGreaterThan(0);
       },
     ));
 
@@ -139,7 +127,7 @@ describe('qits-landing-app → qits-projects-service pact: changes', () => {
         const { params, query } = masters.operation(STATES.fold, 'getReleaseRequestChangeDiff');
         const { error, data } = await at(server.url, () =>
           RELEASE_FILE_DIFF.fetch({
-            path: { repoId: params['repositoryId'], requestId: params['requestId'] },
+            path: { repoId: params['repoId'], requestId: params['requestId'] },
             query: { path: query['path'] },
           }),
         );
@@ -157,7 +145,7 @@ describe('qits-landing-app → qits-projects-service pact: changes', () => {
         );
         const { error, data } = await at(server.url, () =>
           SUBMODULE_CHANGES.fetch({
-            path: { repoId: params['repositoryId'], requestId: params['requestId'] },
+            path: { repoId: params['repoId'], requestId: params['requestId'] },
             query: { path: query['path'] },
           }),
         );
@@ -175,7 +163,7 @@ describe('qits-landing-app → qits-projects-service pact: changes', () => {
         );
         const { error, data } = await at(server.url, () =>
           SUBMODULE_FILE_DIFF.fetch({
-            path: { repoId: params['repositoryId'], requestId: params['requestId'] },
+            path: { repoId: params['repoId'], requestId: params['requestId'] },
             query: { path: query['path'], file: query['file'] },
           }),
         );

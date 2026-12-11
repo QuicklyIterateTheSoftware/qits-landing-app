@@ -79,11 +79,15 @@ describe('RepositoryReleaseRequestPage (screenshots)', () => {
       );
     await opened.settled();
     http
-      .expectOne(`/projects/api/projects/${opened.project.id}/release-requests/${ref}`)
+      .expectOne(`/release/api/projects/${opened.project.id}/release-requests/${ref}`)
       .flush(await goldenMaster(state, operationId));
     for (let round = 0; round < 3; round++) {
       await opened.settled();
-      for (const call of http.match((r) => r.url.startsWith('/projects/api/repositories/'))) {
+      for (const call of http.match(
+        (r) =>
+          r.url.startsWith('/projects/api/repositories/') ||
+          r.url.startsWith('/release/api/repositories/'),
+      )) {
         call.flush(null, { status: 404, statusText: 'Not Found' });
       }
       failCi();
@@ -219,12 +223,16 @@ describe('RepositoryReleaseRequestPage (screenshots)', () => {
     await opened.settled();
     http
       .expectOne(
-        `/projects/api/repositories/${request.repoId}/release-requests/${request.id}/sources/move`,
+        `/release/api/repositories/${request.repoId}/release-requests/${request.id}/sources/move`,
       )
       .flush(await goldenMaster(FROZEN, 'moveReleaseRequestSource'));
     for (let round = 0; round < 3; round++) {
       await opened.settled();
-      for (const call of http.match((r) => r.url.startsWith('/projects/api/repositories/'))) {
+      for (const call of http.match(
+        (r) =>
+          r.url.startsWith('/projects/api/repositories/') ||
+          r.url.startsWith('/release/api/repositories/'),
+      )) {
         call.flush(null, { status: 404, statusText: 'Not Found' });
       }
       failCi();

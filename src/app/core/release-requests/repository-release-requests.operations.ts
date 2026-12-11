@@ -1,5 +1,5 @@
 import { qitsOperation } from '@qits/angular';
-import { listRepositoryReleaseRequests } from '../../api/projects';
+import { listRepositoryReleaseRequests } from '../../api/release';
 import { LIST_REPOSITORY_RELEASE_REQUESTS } from './repository-release-requests.consumes';
 
 /**
@@ -8,7 +8,7 @@ import { LIST_REPOSITORY_RELEASE_REQUESTS } from './repository-release-requests.
  * only those. Newest first.
  */
 export const REPOSITORY_RELEASE_REQUESTS = qitsOperation({
-  provider: 'qits-projects-service',
+  provider: 'qits-release-service',
   operationId: 'listRepositoryReleaseRequests',
   method: 'GET',
   call: listRepositoryReleaseRequests,

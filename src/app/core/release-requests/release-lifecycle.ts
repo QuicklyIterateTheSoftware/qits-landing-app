@@ -244,8 +244,8 @@ function approvalStep(request: ReleaseRequest, gate: Step | undefined): Step {
     checks: gate?.checks ?? [],
     runId: gate?.runId ?? null,
     kind: 'approval',
-    asks: required && request.state === 'PENDING' && !decided,
-    attention: required && request.state === 'PENDING' && !decided,
+    asks: required && (request.state === 'PENDING' || request.state === 'FOLDED') && !decided,
+    attention: required && (request.state === 'PENDING' || request.state === 'FOLDED') && !decided,
   };
 }
 

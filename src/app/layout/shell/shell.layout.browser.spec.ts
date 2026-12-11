@@ -16,6 +16,7 @@ import { page, userEvent } from 'vitest/browser';
 import { client as githostClient } from '../../api/githost/client.gen';
 import { client as projectsClient } from '../../api/projects/client.gen';
 import { provideHeyApiClient } from '../../api/projects/client/client.gen';
+import { client as releaseClient } from '../../api/release/client.gen';
 import { client as workspacesClient } from '../../api/workspaces/client.gen';
 import { client as maintenanceClient } from '../../api/maintenance/client.gen';
 import { client as eventsClient } from '../../api/events/client.gen';
@@ -231,6 +232,7 @@ describe('ShellLayout (screenshots)', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         provideHeyApiClient(projectsClient),
+        provideHeyApiClient(releaseClient),
         provideHeyApiClient(githostClient),
         provideHeyApiClient(workspacesClient),
         provideHeyApiClient(maintenanceClient),
@@ -374,7 +376,7 @@ describe('ShellLayout (screenshots)', () => {
     const answer = await goldenMaster(requests, 'listProjectReleaseRequests');
     const workAnswer = await goldenMaster(work, 'listProjectWork');
     for (let round = 0; round < 2; round++) {
-      for (const read of http.match(`/projects/api/projects/${project.id}/release-requests`)) {
+      for (const read of http.match(`/release/api/projects/${project.id}/release-requests`)) {
         read.flush(answer);
       }
       for (const read of http.match(`/projects/api/projects/${project.id}/work`)) {
