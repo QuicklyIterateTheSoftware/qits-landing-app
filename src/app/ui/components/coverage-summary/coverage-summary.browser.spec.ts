@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { page } from 'vitest/browser';
-import { coverageOf } from '$core/ci/reports';
+import { coverageOf } from '$core/reports/reports';
 import { CoverageSummary } from './coverage-summary';
 
 /** Screenshots of a coverage report, on a synthetic payload with a diff against its baseline. */

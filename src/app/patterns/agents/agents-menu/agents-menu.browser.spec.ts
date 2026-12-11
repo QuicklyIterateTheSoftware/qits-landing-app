@@ -85,14 +85,13 @@ describe('AgentsMenu (screenshots)', () => {
           { path: 'projects/:slug/releases/agents/:agentId/chat', component: TestPage },
           { path: 'projects/:slug/releases/requests/:requestId', component: TestPage },
           { path: 'projects/:slug/work/detail/:id', component: TestPage },
-          { path: 'projects/:slug/releases/ci/runs/:runId', component: TestPage },
         ]),
         provideHttpClient(),
         provideHttpClientTesting(),
         provideHeyApiClient(projectsClient),
         provideHeyApiClient(releaseClient),
         provideHeyApiClient(workspacesClient),
-        provideTestPlatformOrigins({}, { ci: 'https://ci.test' }),
+        provideTestPlatformOrigins(),
         // No live stream in a screenshot: the real DomainEvents, on a stream that never connects.
         {
           provide: EVENT_SOURCE,
@@ -177,12 +176,7 @@ describe('AgentsMenu (screenshots)', () => {
         `/projects/${slug}/releases/agents/00000000-0000-4000-8000-0000000000a6`,
       );
     await expect.element(panel).toMatchTextContent('Blocked 50 min by contract-person');
-    await expect
-      .element(panel.getByRole('link', { name: 'CI run 00000000' }).first())
-      .toHaveAttribute(
-        'href',
-        `/projects/${slug}/releases/ci/runs/00000000-0000-4000-8000-0000000000c2`,
-      );
+    await expect.element(panel).toMatchTextContent('CI run 00000000');
     await expect.element(panel.getByRole('link', { name: 'Open item' })).toBeVisible();
     await expect.element(panel.getByRole('link', { name: 'Prompt agent' }).first()).toBeVisible();
     await expect.element(frame).toMatchScreenshot('open', { kind: 'DATA' });

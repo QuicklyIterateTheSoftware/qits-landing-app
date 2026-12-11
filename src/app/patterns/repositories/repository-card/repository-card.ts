@@ -1,13 +1,12 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { exit, outcomes, QitsEntity, QitsExit, QitsField, sourceMark } from '@qits/angular';
-import { REPOSITORY_SUMMARIES } from '$core/ci/ci.operations';
 import { APPLICATION_CONTAINERS } from '$core/deployments/deployments.operations';
 import { languageRows, type LanguageLines, type LineTotals } from '$core/loc/lines-of-code';
 import { LOC_LIST } from '$core/loc/loc.operations';
 import { ARTIFACT_PUBLISHERS, LIBRARY_ADOPTION } from '$core/maintenance/maintenance.operations';
 import { formatInstant, formatRelativeTime } from '$core/release-requests/release-request-model';
-import { formatSeconds } from '$core/release/shadow-release';
-import { PROJECT_RELEASES } from '$core/release/shadow-release.operations';
+import { formatSeconds } from '$core/time/duration';
+import { PROJECT_RELEASES } from '$core/release/project-releases.operations';
 import type { RepositoryFacts } from '$core/repositories/component-facts';
 import type { RepositoryEntry } from '$core/repositories/repository-records.consumes';
 import { SWARM_SERVICE_STATES } from '$core/system/swarm.operations';
@@ -27,7 +26,6 @@ const NO_REPOSITORY: Repository = {};
 /** What the card shows before (or without) the page's facts: nothing known yet. */
 const NO_FACTS: RepositoryFacts = {
   lines: undefined,
-  pipeline: undefined,
   artifacts: undefined,
   services: [],
   release: undefined,
@@ -137,17 +135,6 @@ interface Backup {
           }"
           >{{ backup.label }}</span
         >
-        @if (known.pipeline; as pipeline) {
-          <a
-            class="pipeline corner absolute top-0 right-0 rounded-bl-lg text-fg"
-            title="CI pipeline"
-            [qitsExit]="factLinks.ci"
-            [exitParams]="params()"
-            [attr.data-qits-source]="marks.pipeline"
-            data-qits-derived="repositories.archetypeName"
-            >{{ pipeline }}</a
-          >
-        }
         <a
           class="name text-fg no-underline hover:underline"
           [qitsExit]="opening.page"
@@ -326,16 +313,14 @@ export class RepositoryCard {
   protected readonly marks = {
     artifacts: sourceMark(ARTIFACT_PUBLISHERS),
     lines: sourceMark(LOC_LIST),
-    pipeline: sourceMark(REPOSITORY_SUMMARIES),
     services: `${sourceMark(APPLICATION_CONTAINERS)} ${sourceMark(SWARM_SERVICE_STATES)}`,
     release: sourceMark(PROJECT_RELEASES),
     adoption: sourceMark(LIBRARY_ADOPTION),
   } as const;
 
-  /** The facts' links: Artifacts, CI runs, the swarm service's page, the release requests. */
+  /** The facts' links: Artifacts, the swarm service's page, the release requests. */
   protected readonly factLinks = outcomes('open-repository-facts', {
     artifacts: exit('projects/:slug/components/:repo/artifacts'),
-    ci: exit('projects/:slug/releases/ci/:repo'),
     service: exit('system/swarm/services/:id'),
     releases: exit('projects/:slug/components/:repo/release-requests'),
     adoption: exit('projects/:slug/components/:repo/adoption/:version'),
@@ -370,15 +355,8 @@ export class RepositoryCard {
     return formatSeconds(seconds);
   }
 
-  /**
-   * A library, whose tile counts its adoption instead of a deployment: its CI pipeline is a
-   * library's (`maven-library`, `npm-library`, `go-library`), or, before qits-ci named one, its row
-   * declares one.
-   */
-  protected readonly library = computed(() => {
-    const pipeline = this.facts()?.pipeline;
-    return pipeline ? pipeline.endsWith('-library') : this.shown().archetype === 'LIBRARY';
-  });
+  /** A library, whose tile counts its adoption instead of a deployment. */
+  protected readonly library = computed(() => this.shown().archetype === 'LIBRARY');
 
   /** The repository the entry holds; an empty one without. */
   protected readonly shown = computed(() => this.entry().repository ?? NO_REPOSITORY);

@@ -1,5 +1,5 @@
 import { releaseGoldenMasters, REPO_ID } from '../../../testing/golden-masters';
-import type { ProjectRelease } from './shadow-release.consumes';
+import type { ProjectRelease } from './project-releases.consumes';
 import { lastRelease, movesLastRelease, releaseSeconds } from './last-release';
 
 /** A request of repository `r`, opened at 10:00 and on main at 11:00, with no approval. */
@@ -130,14 +130,8 @@ describe('lastRelease of the recorded project', () => {
 describe('movesLastRelease', () => {
   const event = (name: string, payload: object) => ({ name, payload: JSON.stringify(payload) });
 
-  it('follows release state moves of the page’s repositories, shadowed or bare', () => {
+  it('follows release state moves of the page’s repositories', () => {
     const ids = new Set(['r']);
-    expect(movesLastRelease(event('shadow.ReleaseRequestStateChanged', { repoId: 'r' }), ids)).toBe(
-      true,
-    );
-    expect(movesLastRelease(event('shadow.ReleaseRequestStateChanged', { repoId: 'x' }), ids)).toBe(
-      false,
-    );
     expect(movesLastRelease(event('ReleaseRequestStateChanged', { repoId: 'r' }), ids)).toBe(true);
     expect(movesLastRelease(event('ReleaseRequestStateChanged', { repoId: 'x' }), ids)).toBe(false);
     expect(movesLastRelease(event('BuildSuccessful', { repoId: 'r' }), ids)).toBe(false);

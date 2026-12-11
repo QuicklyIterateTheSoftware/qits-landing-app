@@ -1,5 +1,4 @@
 import type {
-  ListCommitBuildsResponses,
   GetReleaseRequestArtifactsResponses,
   ListReleaseRequestCommitsResponses,
   GetReleaseRequestResponses,
@@ -173,14 +172,6 @@ export const LIST_RELEASE_REQUEST_COMMITS = [
   'detail',
 ] as const;
 
-/** The CI verdicts on the fold's commit, newest first: what the build gate decides on. */
-export const LIST_COMMIT_BUILDS = [
-  'builds[].runId',
-  'builds[].status',
-  'builds[].branch',
-  'builds[].finishedAt',
-] as const;
-
 /** What the release published and whether anything deploys it; read once a tag is cut. */
 export const GET_RELEASE_ARTIFACTS = [
   'deployable',
@@ -252,11 +243,6 @@ export type ReleaseCommits = Consumed<
   ListReleaseRequestCommitsResponses[200],
   typeof LIST_RELEASE_REQUEST_COMMITS
 >;
-
-/** One CI verdict on a commit. */
-export type CommitBuild = NonNullable<
-  Consumed<ListCommitBuildsResponses[200], typeof LIST_COMMIT_BUILDS>['builds']
->[number];
 
 /** The artifacts answer. */
 export type ReleaseArtifacts = Consumed<

@@ -19,7 +19,7 @@ import {
   qitsResource,
   type QitsDomainEvent,
 } from '@qits/angular';
-import { repositoryNamed } from '$core/ci/repository-ci';
+import { repositoryNamed } from '$core/repositories/repository-named';
 import { LinesOfCode, techStack } from '$core/loc/lines-of-code';
 import { SelectedProject } from '$core/projects/selected-project';
 import type { RepositoryEntry } from '$core/repositories/repository-records.consumes';

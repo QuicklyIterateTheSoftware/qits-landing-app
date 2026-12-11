@@ -11,7 +11,6 @@ import {
 import { firstValueFrom } from 'rxjs';
 import { EVENT_SOURCE } from '$core/events/domain-events';
 import { client as artifactsClient } from './api/artifacts/client.gen';
-import { client as ciClient } from './api/ci/client.gen';
 import { client as deploymentsClient } from './api/deployments/client.gen';
 import { client as eventsClient } from './api/events/client.gen';
 import { client as githostClient } from './api/githost/client.gen';
@@ -52,7 +51,6 @@ describe('appConfig', () => {
     // the relative URLs they expect.
     for (const client of [
       artifactsClient,
-      ciClient,
       deploymentsClient,
       eventsClient,
       githostClient,

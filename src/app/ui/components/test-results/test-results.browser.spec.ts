@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { page } from 'vitest/browser';
-import { testResultsOf } from '$core/ci/reports';
+import { testResultsOf } from '$core/reports/reports';
 import { TestResultsView } from './test-results';
 
 /** Screenshots of a test results report, on a synthetic payload with one failing test. */

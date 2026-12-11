@@ -1,27 +1,20 @@
 import { PLATFORM_ID } from '@angular/core';
 import { provideHttpClient, withFetch } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
-import { PactV4 } from '@pact-foundation/pact';
+import { MatchersV3, PactV4 } from '@pact-foundation/pact';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { client as projectsClient } from '../../api/projects/client.gen';
-import { provideHeyApiClient as provideProjectsClient } from '../../api/projects/client/client.gen';
 import { client as releaseClient } from '../../api/release/client.gen';
 import { provideHeyApiClient as provideReleaseClient } from '../../api/release/client/client.gen';
 import type { InteractionSlug } from '../../interactions';
-import { addGoldenInteraction } from '@qits/angular/testing';
+import { addGoldenInteraction, type GoldenMasters } from '@qits/angular/testing';
 import { assertPactPart, type OwnedOperation } from '../../../testing/pact-part';
-import {
-  heldBy,
-  projectsGoldenMasters,
-  releaseGoldenMasters as masters,
-} from '../../../testing/golden-masters';
+import { heldBy, releaseGoldenMasters } from '../../../testing/golden-masters';
 import { UNBOUND_RELEASE_REQUEST } from './release-request.consumes';
 import {
   APPROVAL_ELIGIBILITY,
   APPROVE_RELEASE,
-  COMMIT_BUILDS,
   DECLINE_RELEASE,
   MOVE_SOURCE,
   OVERRIDE_UPSTREAM,
@@ -49,14 +42,11 @@ import {
 
 /**
  * The release request operations' part of qits-landing-app's pact with qits-release-service
- * (`release-request.operations.ts`, qits-3381), plus `listCommitBuilds` on qits-projects-service
- * until qits-ci retires (qits-3382).
+ * (`release-request.operations.ts`, qits-3381).
  */
 const CONSUMER = 'qits-landing-app';
 const RELEASE_PROVIDER = 'qits-release-service';
 const RELEASE_COMMITTED = resolve(process.cwd(), `pacts/${CONSUMER}_${RELEASE_PROVIDER}.json`);
-const PROJECTS_PROVIDER = 'qits-projects-service';
-const PROJECTS_COMMITTED = resolve(process.cwd(), `pacts/${CONSUMER}_${PROJECTS_PROVIDER}.json`);
 
 const STATES = {
   folded: 'a folded release request with two branches',
@@ -82,35 +72,6 @@ const RELEASE_OPERATIONS: readonly OwnedOperation[] = [
   'waiveReleaseRequestAutomations',
   'overrideReleaseRequestUpstream',
   'moveReleaseRequestSource',
-];
-
-/**
- * Owns `listCommitBuilds` in `pacts/qits-landing-app_qits-projects-service.json` and strips the
- * operations that moved to `qits-release-service` (qits-3381).
- */
-const PROJECTS_OPERATIONS: readonly OwnedOperation[] = [
-  'listCommitBuilds',
-  'getReleaseRequestApprovalEligibility',
-  'getProjectReleaseRequest',
-  'getReleaseRequest',
-  'listReleaseRequestCommits',
-  'getReleaseRequestArtifacts',
-  'setReleaseSourcePriority',
-  'setReleaseRequestDeployHold',
-  'approveReleaseRequest',
-  'declineReleaseRequest',
-  'withdrawReleaseRequest',
-  'rerunReleasePipelinePhase',
-  'rerunReleaseRequestAutomation',
-  'waiveReleaseRequestAutomations',
-  'overrideReleaseRequestUpstream',
-  'moveReleaseRequestSource',
-  'listRepositoryReleaseRequests',
-  'listReleaseRequestChanges',
-  'listReleaseRequestDependencyChanges',
-  'getReleaseRequestChangeDiff',
-  'getReleaseRequestSubmoduleChanges',
-  'getReleaseRequestSubmoduleChangeDiff',
 ];
 
 const UNBOUND: ReadonlySet<string> = new Set(
@@ -175,25 +136,44 @@ function atRelease<T>(url: string, call: () => Promise<T>): Promise<T> {
   return TestBed.runInInjectionContext(call);
 }
 
-function atProjects<T>(url: string, call: () => Promise<T>): Promise<T> {
-  TestBed.configureTestingModule({
-    providers: [
-      { provide: PLATFORM_ID, useValue: 'server' },
-      provideHttpClient(withFetch()),
-      provideProjectsClient(projectsClient),
-    ],
-  });
-  projectsClient.setConfig({ baseUrl: url });
-  return TestBed.runInInjectionContext(call);
-}
+/**
+ * Expands `{param}` placeholders in recorded request bodies from `op.params` into Pact
+ * `ProviderState` generators (`${param}` with the recorded example), so the pact sends real
+ * examples to the mock server and provider verification substitutes the runtime state values.
+ */
+const masters: GoldenMasters = {
+  operation(state, operationId) {
+    const op = releaseGoldenMasters.operation(state, operationId);
+    if (!op.body || typeof op.body !== 'object' || Array.isArray(op.body)) return op;
+    const body = Object.fromEntries(
+      Object.entries(op.body as Record<string, unknown>).map(([key, value]) => {
+        if (typeof value !== 'string' || !/\{\w+}/.test(value)) return [key, value];
+        const example = value.replace(/\{(\w+)}/g, (_, name: string) => op.params[name]);
+        return [key, MatchersV3.fromProviderState(value.replace(/\{(\w+)}/g, '$${$1}'), example)];
+      }),
+    );
+    return { ...op, body: body as typeof op.body };
+  },
+  body: (state, operationId) => releaseGoldenMasters.body(state, operationId),
+  text: (state, operationId) => releaseGoldenMasters.text(state, operationId),
+};
 
 function recorded(state: string, operationId: string) {
-  const op = masters.operation(state, operationId);
+  const op = releaseGoldenMasters.operation(state, operationId);
+  const raw = (op.body ?? {}) as Record<string, string>;
+  const body = Object.fromEntries(
+    Object.entries(raw).map(([key, value]) => [
+      key,
+      typeof value === 'string'
+        ? value.replace(/\{(\w+)}/g, (_, name: string) => op.params[name])
+        : value,
+    ]),
+  );
   return {
     repoId: op.params['repoId'],
     requestId: op.params['requestId'],
     path: op.path,
-    body: (op.body ?? {}) as Record<string, string>,
+    body,
   };
 }
 
@@ -395,58 +375,4 @@ describe('qits-landing-app → qits-release-service pact: one release request', 
         expect(data?.request?.id).toBe(requestId);
       },
     ));
-});
-
-describe('qits-landing-app → qits-projects-service pact: commit builds', () => {
-  let dir = '';
-  let pact: PactV4;
-
-  beforeAll(() => {
-    dir = mkdtempSync(join(tmpdir(), 'qits-landing-commit-builds-pact-'));
-    pact = new PactV4({ consumer: CONSUMER, provider: PROJECTS_PROVIDER, dir, logLevel: 'warn' });
-  });
-
-  afterAll(() => {
-    projectsClient.setConfig({ baseUrl: '' });
-    try {
-      assertPactPart(
-        join(dir, `${CONSUMER}-${PROJECTS_PROVIDER}.json`),
-        PROJECTS_COMMITTED,
-        PROJECTS_OPERATIONS,
-        'QITS_GOLDEN_UPDATE',
-      );
-    } finally {
-      rmSync(dir, { recursive: true, force: true });
-    }
-  });
-
-  for (const state of [
-    'a release request awaiting approval',
-    'a refolded release request',
-    'a released release request',
-    'a released release request that published an image',
-    'a release request rejected by its build',
-  ]) {
-    it(`show-release-request: the CI verdicts on a fold (${state})`, () =>
-      addGoldenInteraction(pact, projectsGoldenMasters, {
-        provider: PROJECTS_PROVIDER,
-        state,
-        operationId: COMMIT_BUILDS.operationId,
-        trigger: { kind: 'ui', app: CONSUMER, interaction: 'show-release-request' },
-        consumes: heldBy(
-          projectsGoldenMasters,
-          state,
-          COMMIT_BUILDS.operationId,
-          COMMIT_BUILDS.consumes,
-        ),
-      }).executeTest(async (server) => {
-        const op = projectsGoldenMasters.operation(state, 'listCommitBuilds');
-        const { data } = await atProjects(server.url, () =>
-          COMMIT_BUILDS.fetch({
-            path: { repoId: op.params['repositoryId'], commitHash: op.params['mergedSha'] },
-          }),
-        );
-        expect(Array.isArray(data?.builds)).toBe(true);
-      }));
-  }
 });

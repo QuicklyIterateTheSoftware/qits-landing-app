@@ -12,7 +12,6 @@ import {
 } from '@qits/angular/testing';
 import {
   artifactsGoldenMasters,
-  ciGoldenMasters,
   deploymentsGoldenMasters,
   eventsGoldenMasters,
   githostGoldenMasters,
@@ -82,7 +81,6 @@ const READERS = {
     workspacesGoldenMasters,
     pactWith('qits-workspaces-goservice'),
   ),
-  'qits-ci': pactedGoldenMasters(ciGoldenMasters, pactWith('qits-ci-service')),
   'qits-workspace-daemon': pactedGoldenMasters(
     workspaceDaemonGoldenMasters,
     pactWith('qits-workspace-daemon'),

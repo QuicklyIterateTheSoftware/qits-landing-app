@@ -215,13 +215,4 @@ describe('RepositoryBumpPage (screenshots)', () => {
     );
     expect(reached()).toEqual(['follow-bump-repository:bump']);
   });
-
-  it('opens a run of the bump on its page', async () => {
-    const { opened, view } = await render(FAILED, AUTOMATION_ID, AUTOMATION_REPO);
-    await view.getByRole('link', { name: 'run-contract-2' }).click();
-    await leftFor(opened);
-    expect(TestBed.inject(Router).url).toBe(
-      `/projects/${opened.project.slug}/releases/ci/runs/run-contract-2`,
-    );
-  });
 });

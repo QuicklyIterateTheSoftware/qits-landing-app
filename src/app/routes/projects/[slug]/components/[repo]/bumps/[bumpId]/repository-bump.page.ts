@@ -18,8 +18,7 @@ import {
   QitsField,
   qitsResource,
 } from '@qits/angular';
-import { durationBetween, elapsedSince } from '$core/ci/ci-run';
-import { CiRunLinks } from '$core/ci/ci-run-links';
+import { durationBetween, elapsedSince } from '$core/time/duration';
 import { BUMP_EVENTS } from '$core/maintenance/bump-events';
 import {
   bumpStatusLabel,
@@ -339,12 +338,7 @@ function refused(read: { status(): string; error(): unknown }): boolean {
                   data-runs
                 >
                   @for (runId of runIds(bump); track runId) {
-                    <a
-                      class="font-mono text-xs text-accent no-underline hover:underline"
-                      [qitsExit]="runs.opening.run"
-                      [exitParams]="runs.params(runId)"
-                      >{{ runId }}</a
-                    >
+                    <span class="font-mono text-xs text-fg">{{ runId }}</span>
                   } @empty {
                     <span class="text-fg-muted">No CI run.</span>
                   }
@@ -479,7 +473,6 @@ export class RepositoryBumpPage {
   private readonly selected = inject(SelectedProject);
   private readonly route = inject(ActivatedRoute);
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
-  protected readonly runs = inject(CiRunLinks);
   /** The bump's repository links its Depends on page. */
   protected readonly repositoryLinks = inject(MaintenanceRepositoryLinks);
 

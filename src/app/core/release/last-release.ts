@@ -1,7 +1,6 @@
 import { payloadField, type WithPayload } from '$core/events/refresh-on';
 import { requestTone, type ReleaseTone } from '$core/projects/release-requests';
-import type { ProjectRelease } from './shadow-release.consumes';
-import { isShadowEvent, SHADOW_PREFIX } from './shadow-release-events';
+import type { ProjectRelease } from './project-releases.consumes';
 
 /** The states of a request whose release is cut: RELEASED (tagged), FINALIZED (on main). */
 const RELEASED_STATES: ReadonlySet<string> = new Set(['RELEASED', 'FINALIZED']);
@@ -112,18 +111,15 @@ function newest(requests: readonly ProjectRelease[]): ProjectRelease | undefined
   );
 }
 
-/** State moves that can cut a release or bring it to main (prefixed before cutover, bare after). */
-export const RELEASE_STATE_EVENTS = [
-  `${SHADOW_PREFIX}ReleaseRequestStateChanged`,
-  'ReleaseRequestStateChanged',
-] as const;
+/** State moves that can cut a release or bring it to main. */
+export const RELEASE_STATE_EVENTS = ['ReleaseRequestStateChanged'] as const;
 
 /**
  * Whether `event` can move the last release of one of `repoIds`: a release state move of a
  * request in one of them, or one naming no repository.
  */
 export function movesLastRelease(event: WithPayload, repoIds: ReadonlySet<string>): boolean {
-  if (!isShadowEvent(event) && event.name !== 'ReleaseRequestStateChanged') return false;
+  if (event.name !== 'ReleaseRequestStateChanged') return false;
   const repoId = payloadField(event, 'repoId');
   return repoId === undefined || repoIds.has(repoId);
 }

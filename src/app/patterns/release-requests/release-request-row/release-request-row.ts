@@ -18,8 +18,6 @@ import { attentionOf, lifecycleSummary } from '$core/release-requests/release-li
 import { Chip, chipClass } from '$ui/components/chip/chip';
 import { LifecycleLine } from '$ui/components/lifecycle-line/lifecycle-line';
 import { ReleaseWithdraw } from '$patterns/release-requests/release-withdraw/release-withdraw';
-import { ShadowChip } from '$patterns/release-requests/shadow-chip/shadow-chip';
-import type { ShadowPair } from '$core/release/shadow-release.consumes';
 
 /**
  * One row of the Release Requests page (`li[app-release-request-row]`, qits-2146): a request of
@@ -47,7 +45,7 @@ import type { ShadowPair } from '$core/release/shadow-release.consumes';
 @Component({
   selector: 'li[app-release-request-row]',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Chip, LifecycleLine, QitsEntity, QitsExit, QitsField, ReleaseWithdraw, ShadowChip],
+  imports: [Chip, LifecycleLine, QitsEntity, QitsExit, QitsField, ReleaseWithdraw],
   host: {
     class: 'rounded-md border px-3 py-2',
     '[class]':
@@ -109,7 +107,6 @@ import type { ShadowPair } from '$core/release/shadow-release.consumes';
           [qitsField]="{ derived: ['qualifiedId', 'repoName'] }"
           >{{ row.qualifiedId ?? row.repoName }}</a
         >
-        <app-shadow-chip [pair]="shadow()" [loaded]="shadowLoaded()" />
         <span class="flex min-w-48 flex-1 flex-wrap items-baseline gap-x-3 gap-y-0.5">
           @for (item of items(row); track item.key) {
             <span
@@ -218,10 +215,6 @@ export class ReleaseRequestRow {
   readonly request = input.required<ReleaseRequestEntry>();
   /** The open project's slug, the links' param. */
   readonly slug = input.required<string>();
-  /** The new release service's pair of the request (qits-3380); undefined when it has none. */
-  readonly shadow = input<ShadowPair | undefined>(undefined);
-  /** Whether the list's shadow pairs are read: the chip shows nothing until then. */
-  readonly shadowLoaded = input(false);
 
   protected readonly summary = lifecycleSummary;
   /** What a request carries (`requestItems`): its items, else its source branches. */

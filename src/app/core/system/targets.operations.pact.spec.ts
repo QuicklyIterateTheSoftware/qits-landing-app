@@ -44,7 +44,6 @@ import {
   TARGET_INSTALL_SCRIPT,
   TARGET_LIST,
   TARGET_LOGIN_CHECK,
-  TARGET_NAMES,
   TARGET_MIRROR_RESET,
   TARGET_PATCH,
   TARGET_ROWS,
@@ -102,8 +101,7 @@ import {
  *
  * The connection state (qits-3630): `TARGET_ROWS` and `TARGET_SLOTS_RECALCULATE` read
  * `connectionState`, `upgradingFrom`, `upgradingTo` and `upgradingSince`, late fields like `slots`:
- * bound only where the pinned recording holds them, none yet; `TARGET_NAMES` reads
- * `connectionState` the same way.
+ * bound only where the pinned recording holds them, none yet.
  *
  * Release memory (qits-3532): `TARGET_ROWS` binds `[].releaseMemory` in every list (and
  * `TARGET_SLOTS_RECALCULATE` its `releaseMemory`); every pinned recording holds it null, as no
@@ -260,24 +258,8 @@ describe('qits-landing-app → qits-system-service pact: the targets', () => {
       ]);
     }));
 
-  it('show-shadow-release-targets: the shadow panel names the targets', () =>
-    given(
-      CONNECTED_WITH_LEASES,
-      'listTargets',
-      'show-shadow-release-targets',
-      rowsBoundIn(CONNECTED_WITH_LEASES, TARGET_NAMES.consumes),
-    ).executeTest(async (server) => {
-      const { data, error } = await at(server.url, () => TARGET_NAMES.fetch({}));
-      expect(error).toBeUndefined();
-      expect(data).toHaveLength(1);
-      expect(data?.[0]).toMatchObject({ id: expect.any(String), name: 'lab', connected: true });
-      // Older recordings send no `connectionState`, newer ones `CONNECTED` (qits-3661).
-      expect([undefined, 'CONNECTED']).toContain(data?.[0]?.connectionState);
-    }));
-
   it('declares the Targets page’s operations on the same provider', () => {
     for (const operation of [
-      TARGET_NAMES,
       RELEASE_CAPACITY,
       TARGET_ROWS,
       TARGET_CREATE,

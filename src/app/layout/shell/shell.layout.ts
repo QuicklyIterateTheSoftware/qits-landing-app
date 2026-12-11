@@ -73,7 +73,6 @@ type ProjectPageExit = ExitOutcome<`projects/:slug/${
   | 'releases'
   | 'releases/requests'
   | 'releases/agents'
-  | 'releases/ci'
   | 'desk'
   | 'components'
   | 'deployments'
@@ -656,7 +655,6 @@ export class ShellLayout {
   private readonly releasesPages = outcomes('open-sidebar-releases-page', {
     requests: exit('projects/:slug/releases/requests'),
     agents: exit('projects/:slug/releases/agents'),
-    ci: exit('projects/:slug/releases/ci'),
   });
 
   /** The Deployments pages below Deployments in the sidebar, one exit per page (qits-2315). */
@@ -1071,11 +1069,6 @@ export class ShellLayout {
             exit: this.releasesPages.agents,
             path: this.releasesPages.agents.url(params),
             alsoOn: [`/projects/${slug}/${WORKSPACES}`],
-          },
-          {
-            label: 'CI',
-            exit: this.releasesPages.ci,
-            path: this.releasesPages.ci.url(params),
           },
         ],
       },

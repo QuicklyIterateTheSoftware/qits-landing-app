@@ -13,7 +13,7 @@ import {
   QitsField,
   qitsResource,
 } from '@qits/angular';
-import { repositoryNamed } from '$core/ci/repository-ci';
+import { repositoryNamed } from '$core/repositories/repository-named';
 import { payloadIds } from '$core/events/refresh-on';
 import type { Currency } from '$core/maintenance/currency';
 import type { AdoptionJourney, RepositoryDownstream } from '$core/maintenance/maintenance.consumes';

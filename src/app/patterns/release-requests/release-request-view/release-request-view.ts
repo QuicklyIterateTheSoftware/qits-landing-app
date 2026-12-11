@@ -23,9 +23,6 @@ import {
   qitsResource,
 } from '@qits/angular';
 import { map } from 'rxjs';
-import { activeRunsOf } from '$core/ci/active-runs';
-import { buildOfRepository, BUILD_EVENTS } from '$core/ci/build-events';
-import { REPOSITORY_RUNS, RUNS_LIMIT } from '$core/ci/ci.operations';
 import type { EligibilityRead } from '$core/release-requests/approval-requirements';
 import {
   OPEN_RELEASE_REQUEST,
@@ -33,7 +30,6 @@ import {
 } from '$core/release-requests/open-release-request';
 import {
   APPROVAL_ELIGIBILITY,
-  COMMIT_BUILDS,
   RELEASE_ARTIFACTS,
   RELEASE_COMMITS,
   RELEASE_REQUEST,
@@ -83,15 +79,9 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
 import { CommitChangesView } from '$patterns/release-requests/commit-changes/commit-changes';
 import { ReleaseChangesView } from '$patterns/release-requests/release-changes/release-changes';
 import { ReleaseLifecycle } from '$patterns/release-requests/release-lifecycle/release-lifecycle';
-import { ReleaseRuns } from '$patterns/release-requests/release-runs/release-runs';
-import { ActiveRuns } from '$patterns/release-requests/active-runs/active-runs';
-import { RunReports } from '$patterns/release-requests/run-reports/run-reports';
-import { requestRuns } from '$core/release-requests/release-runs';
-import { currentFoldPhases } from '$core/release-requests/fold-truth';
 import { releaseTabOf, releaseTabs, type ReleaseTab } from '$core/release-requests/release-tabs';
 import { ReleaseLaneHeader } from '$patterns/release-requests/release-lane-header/release-lane-header';
 import { ReleaseWithdraw } from '$patterns/release-requests/release-withdraw/release-withdraw';
-import { ShadowRelease } from '$patterns/release-requests/shadow-release/shadow-release';
 import { ReleaseDeployHold } from '$patterns/release-requests/release-deploy-hold/release-deploy-hold';
 import { rereadAfterFollowLag } from '$core/events/reread-after-follow-lag';
 
@@ -195,10 +185,6 @@ const UNATTENDED_TITLE =
     ReleaseChangesView,
     ReleaseDeployHold,
     ReleaseLifecycle,
-    ReleaseRuns,
-    ActiveRuns,
-    RunReports,
-    ShadowRelease,
     ReleaseLaneHeader,
     ReleaseWithdraw,
     RouterLink,
@@ -300,7 +286,6 @@ const UNATTENDED_TITLE =
                 @if (unattended(request)) {
                   <ui-chip label="nobody watching" tone="waiting" [title]="unattendedTitle" />
                 }
-                <app-active-runs [runs]="activeRuns()" />
                 <span
                   class="font-semibold break-all text-fg"
                   [fieldOf]="request"
@@ -456,14 +441,6 @@ const UNATTENDED_TITLE =
                     </p>
                   </ui-spinner>
                 </section>
-              } @else if (tab() === 'runs') {
-                <app-release-runs
-                  class="mt-4"
-                  [request]="request"
-                  [builds]="foldBuilds()"
-                  [runs]="runs().runs"
-                  [state]="runs().status"
-                />
               } @else if (tab() === 'changes') {
                 <app-release-changes class="mt-4" [request]="request" [slug]="slug()" />
               } @else {
@@ -912,28 +889,10 @@ const UNATTENDED_TITLE =
                 <app-release-deploy-hold class="mt-4" [request]="request" />
                 <app-release-lifecycle
                   class="mt-4"
-                  [request]="current() ?? request"
+                  [request]="request"
                   [slug]="slug()"
                   [eligibility]="eligibility()"
                 />
-                @for (run of reportRuns(); track run.runId) {
-                  <app-run-reports class="mt-4" [runId]="run.runId" [title]="run.title" />
-                }
-                <p
-                  class="mt-4 mb-0 rounded-md border border-line bg-surface px-3 py-2 text-sm text-fg-soft"
-                  [class]="noFinishedBuild() ? 'block' : 'hidden'"
-                >
-                  No finished build of this fold yet.
-                </p>
-                @if (request.id && request.repoId) {
-                  <app-shadow-release
-                    class="mt-4"
-                    [javaId]="request.id"
-                    [repoId]="request.repoId"
-                    [fieldOf]="request"
-                    [qitsField]="marks.shadow"
-                  />
-                }
               </ng-template>
             </div>
           }
@@ -982,13 +941,7 @@ export class ReleaseRequestView implements OpenReleaseRequest {
   /** The tabs, each with a count where it is known. */
   protected readonly tabs = computed(() => {
     const commits = this.commitsAnswer()?.commits;
-    const runs = this.runs();
-    const request = this.row();
-    const runCount =
-      runs.status === 'loaded' && request
-        ? requestRuns(request, this.foldBuilds(), runs.runs).length
-        : undefined;
-    return releaseTabs({ commits: commits?.length, runs: runCount });
+    return releaseTabs({ commits: commits?.length });
   });
 
   /** The request id in the URL: its uuid or its logical id (`<repository>-rr-<n>`). */
@@ -1058,13 +1011,6 @@ export class ReleaseRequestView implements OpenReleaseRequest {
     this.commits.hasValue() ? this.commits.value() : undefined,
   );
 
-  /** The CI verdicts on the fold, read once per fold; none while nothing is folded. */
-  private readonly builds = qitsResource(COMMIT_BUILDS, () => {
-    const repoId = this.address.repoId();
-    const commitHash = this.fold();
-    return repoId && commitHash ? { path: { repoId, commitHash } } : undefined;
-  });
-
   /** The request was released: a tag is cut, so what it published is read, once. */
   private readonly tagCut = computed(() => {
     const request = this.row();
@@ -1114,21 +1060,6 @@ export class ReleaseRequestView implements OpenReleaseRequest {
     const value = read.value()?.eligibility;
     return value ? { status: 'loaded', value } : { status: 'error' };
   });
-
-  /** The repository's newest CI runs, where the request's runs are found. */
-  private readonly repositoryRuns = qitsResource(
-    REPOSITORY_RUNS,
-    () => {
-      const repositoryId = this.address.repoId();
-      return repositoryId ? { query: { repositoryId, limit: RUNS_LIMIT } } : undefined;
-    },
-    {
-      refreshOn: {
-        names: BUILD_EVENTS,
-        when: (event): boolean => buildOfRepository(event, [this.address.repoId()]),
-      },
-    },
-  );
 
   /** The project's repositories: where each is mounted in the wrapper, and their main branches. */
   private readonly repositories = qitsResource(
@@ -1253,84 +1184,6 @@ export class ReleaseRequestView implements OpenReleaseRequest {
   }
 
   protected readonly commitsState = computed((): LoadState => loadState(this.commits));
-
-  /**
-   * The request as the page shows it: only its current fold (`mergedSha`). A QA phase that names a
-   * run of an earlier fold (a race in qits-projects, fixed but not yet released) is replaced from
-   * qits-ci's runs (`currentFoldPhases`).
-   */
-  protected readonly current = computed(() => {
-    const request = this.row();
-    const runs = this.runs();
-    return request
-      ? currentFoldPhases(request, runs.status === 'loaded' ? runs.runs : undefined)
-      : undefined;
-  });
-
-  /** The CI verdicts on the request's current fold; none while nothing is folded. */
-  protected readonly foldBuilds = computed(() =>
-    this.fold() && this.builds.hasValue() ? (this.builds.value()?.builds ?? []) : [],
-  );
-
-  /**
-   * The runs whose reports the overview shows, all of the current fold: its test run; while that
-   * still runs, the newest finished build of the same commit (`foldBuilds`); then the release run.
-   */
-  protected readonly reportRuns = computed(() => {
-    const phases = this.current()?.pipeline?.phases ?? [];
-    const phaseOf = (phase: string) => phases.find((entry) => entry.phase === phase);
-    const qa = phaseOf('QA');
-    const runs: { runId: string; title: string }[] = [];
-    if (qa?.runId) runs.push({ runId: qa.runId, title: 'Test run reports' });
-    if (this.testRunning()) {
-      const finished = this.foldBuilds().find(
-        (build) => !!build.runId && build.runId !== qa?.runId,
-      );
-      if (finished?.runId) {
-        runs.push({
-          runId: finished.runId,
-          title: `Last finished build of this fold (${(finished.status ?? '').toLowerCase()})`,
-        });
-      }
-    }
-    const publish = phaseOf('PUBLISH')?.runId;
-    if (publish) runs.push({ runId: publish, title: 'Release run reports' });
-    return runs;
-  });
-
-  /** The fold's test run has not finished (or not started). */
-  private readonly testRunning = computed(() => {
-    const qa = this.current()?.pipeline?.phases?.find((phase) => phase.phase === 'QA');
-    return !qa || qa.state === 'RUNNING' || qa.state === 'PENDING';
-  });
-
-  /** The fold's test run still runs and no build of this fold has finished yet. */
-  protected readonly noFinishedBuild = computed(
-    () => !!this.row()?.mergedSha && this.testRunning() && this.foldBuilds().length === 0,
-  );
-
-  /**
-   * The request's queued or running CI runs, one per kind, from the repository's newest runs: the
-   * head links them.
-   */
-  protected readonly activeRuns = computed(() => {
-    const request = this.row();
-    const runs = this.runs();
-    if (!request || runs.status !== 'loaded') return [];
-    const named = requestRuns(request, this.foldBuilds(), runs.runs);
-    return activeRunsOf(
-      request.id,
-      runs.runs,
-      named.map((entry) => entry.id),
-    );
-  });
-
-  /** The repository's newest CI runs, as the Builds tab and the head's chips take them. */
-  protected readonly runs = computed(() => {
-    const read = this.repositoryRuns;
-    const runs = read.hasValue() ? (read.value()?.runs ?? []) : [];
-    return { status: loadState(read), runs };
-  });
 
   protected readonly artifactsState = computed((): LoadState => loadState(this.artifacts));
 
@@ -1536,6 +1389,4 @@ const MARKS = {
   releaseLinks: { derived: ['repoId', 'repoName', 'version', 'releasedSha'] },
   /** An artifact's links (`artifactLinks`): its name and version, addressed by its type. */
   artifactLink: { derived: ['type', 'name', 'version'] },
-  /** The new release service's mirror of the request (qits-3380), found by its id and repository. */
-  shadow: { derived: ['id', 'repoId'] },
 } as const;

@@ -14,7 +14,7 @@ import {
   QitsTriggers,
   type QitsDomainEvent,
 } from '@qits/angular';
-import { repositoryNamed } from '$core/ci/repository-ci';
+import { repositoryNamed } from '$core/repositories/repository-named';
 import { asBranches } from '$core/code/code';
 import { REPOSITORY_BRANCHES } from '$core/code/code.operations';
 import type { BranchCommit } from '$core/code/history.consumes';

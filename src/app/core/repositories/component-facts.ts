@@ -10,7 +10,6 @@ import {
   type Signal,
 } from '@angular/core';
 import { qitsResource } from '@qits/angular';
-import { REPOSITORY_SUMMARIES } from '$core/ci/ci.operations';
 import { repositoryServices, type RepositoryService } from '$core/deployments/repository-services';
 import {
   APPLICATION_CONTAINERS,
@@ -26,7 +25,7 @@ import {
   RELEASE_STATE_EVENTS,
   type LastRelease,
 } from '$core/release/last-release';
-import { PROJECT_RELEASES } from '$core/release/shadow-release.operations';
+import { PROJECT_RELEASES } from '$core/release/project-releases.operations';
 import { ResourceFamily } from '$core/resources/resource-family';
 import { SWARM_SERVICE_STATES } from '$core/system/swarm.operations';
 import { DEPLOYMENT_EVENTS } from '$core/updates/app-updates';
@@ -36,11 +35,6 @@ import { artifactCounts, imagePublishers } from './repository-artifacts';
 export interface RepositoryFacts {
   /** Its lines of code; `error` when qits-githost failed, undefined until read. */
   readonly lines: LineTotals | 'error' | undefined;
-  /**
-   * The CI pipeline it is built with: the release archetype its `release.yml` names (`app`,
-   * `java-service`, …), as qits-ci last composed one; undefined while unknown, or when it names none.
-   */
-  readonly pipeline: string | undefined;
   /** How many artifacts it publishes; undefined while unknown (unread, refused or failed). */
   readonly artifacts: number | undefined;
   /** The swarm services it runs as; none while unknown. */
@@ -124,9 +118,6 @@ export class ComponentFacts {
 
   /** Every released artifact's repository. */
   readonly artifacts = qitsResource(ARTIFACT_PUBLISHERS, () => (this.browser ? {} : undefined));
-
-  /** Each repository qits-ci ran, with its newest release archetype. */
-  readonly ci = qitsResource(REPOSITORY_SUMMARIES, () => (this.browser ? {} : undefined));
 
   /** Every application and the repository it is built from. */
   readonly applications = qitsResource(
@@ -224,18 +215,6 @@ export class ComponentFacts {
     return byKey;
   });
 
-  /** The release archetype by repository id, once qits-ci answered. */
-  private readonly pipelines = computed(() => {
-    const summaries = this.ci.hasValue() ? (this.ci.value()?.repositories ?? []) : [];
-    return new Map(
-      summaries.flatMap((summary) =>
-        summary.repositoryId && summary.archetypeName
-          ? [[summary.repositoryId, summary.archetypeName] as const]
-          : [],
-      ),
-    );
-  });
-
   /** The repositories publishing each image, once the artifacts are read. */
   private readonly images = computed(() =>
     this.artifacts.hasValue() ? imagePublishers(this.artifacts.value() ?? []) : undefined,
@@ -264,7 +243,6 @@ export class ComponentFacts {
     const requests = this.releases.hasValue() ? (this.releases.value()?.requests ?? []) : [];
     return {
       lines,
-      pipeline: repository.id ? this.pipelines().get(repository.id) : undefined,
       artifacts: this.counts()?.get(repository.name ?? '') ?? (this.counts() ? 0 : undefined),
       services: deployed
         ? repositoryServices(

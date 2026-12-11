@@ -1,5 +1,4 @@
 import { NOTHING, qitsOperation } from '@qits/angular';
-import { listCommitBuilds } from '../../api/projects';
 import {
   approveReleaseRequest,
   declineReleaseRequest,
@@ -21,7 +20,6 @@ import {
   GET_APPROVAL_ELIGIBILITY,
   GET_PROJECT_RELEASE_REQUEST,
   GET_RELEASE_ARTIFACTS,
-  LIST_COMMIT_BUILDS,
   LIST_RELEASE_REQUEST_COMMITS,
   MOVED_RELEASE_REQUEST_SOURCE,
 } from './release-request.consumes';
@@ -29,8 +27,7 @@ import {
 /**
  * qits-release's doors about one release request, declared as operations (qits-2145, qits-3381):
  * the release request page's reads, which it makes through its own `qitsResource`s, and the
- * changes a person makes on it, made through `qitsMutation`. `COMMIT_BUILDS` stays on
- * qits-projects until qits-ci retires (qits-3382).
+ * changes a person makes on it, made through `qitsMutation`.
  */
 
 /**
@@ -52,15 +49,6 @@ export const RELEASE_COMMITS = qitsOperation({
   method: 'GET',
   call: listReleaseRequestCommits,
   consumes: LIST_RELEASE_REQUEST_COMMITS,
-});
-
-/** The CI verdicts on the fold's commit (`listCommitBuilds`): the Builds tab and the reports. */
-export const COMMIT_BUILDS = qitsOperation({
-  provider: 'qits-projects-service',
-  operationId: 'listCommitBuilds',
-  method: 'GET',
-  call: listCommitBuilds,
-  consumes: LIST_COMMIT_BUILDS,
 });
 
 /** What the release published (`getReleaseRequestArtifacts`), read once a tag is cut. */

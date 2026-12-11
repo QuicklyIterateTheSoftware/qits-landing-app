@@ -8,11 +8,6 @@ import {
   provideAppRoute,
   type OpenedRoute,
 } from '../../../../../../testing/browser/app-route';
-import {
-  answerShadowPairs,
-  failShadow,
-  GREEN_MIRROR,
-} from '../../../../../../testing/browser/shadow-release';
 import { shootShellMenus } from '../../../../../../testing/browser/shell-menus';
 
 /**
@@ -43,7 +38,6 @@ describe('ReleaseRequestsPage (screenshots)', () => {
   });
 
   afterEach(async () => {
-    failShadow(http);
     http.verify();
     // Back to the configured viewport, so the next spec file renders as it always does.
     await page.viewport(800, 600);
@@ -57,8 +51,6 @@ describe('ReleaseRequestsPage (screenshots)', () => {
     const opened = await openRoute((project) => `/projects/${project.slug}/releases/requests`, {
       releaseRequests,
     });
-    // The rows' mirrors in the new release service (qits-3380), one read of the whole run.
-    await answerShadowPairs(http, GREEN_MIRROR);
     await opened.settled();
     return opened;
   }

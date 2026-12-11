@@ -24,7 +24,6 @@ const FACTS: RepositoryFacts = {
       { language: 'TypeScript', main: 12_400, test: 5_300 },
     ],
   },
-  pipeline: 'java-service',
   artifacts: 3,
   services: [{ name: 'qits-contract-service', state: { label: 'Running', tone: 'ok' } }],
   release: { label: '2026.1209.104500', tone: 'ok', seconds: 1800 },
@@ -34,7 +33,6 @@ const FACTS: RepositoryFacts = {
 /** A library's facts: its pipeline, an open request by its id, and its newest release's adoption. */
 const LIBRARY_FACTS: RepositoryFacts = {
   lines: { main: 800, test: 1_400, uncounted: false, languages: [] },
-  pipeline: 'npm-library',
   artifacts: 1,
   services: [],
   release: { label: 'rr-4', tone: 'waiting', seconds: undefined },
@@ -79,7 +77,6 @@ describe('RepositoryCard (screenshots)', () => {
       providers: [
         provideRouter([
           { path: 'projects/:slug/components/:repo/artifacts', children: [] },
-          { path: 'projects/:slug/releases/ci/:repo', children: [] },
           { path: 'projects/:slug/components/:repo/adoption/:version', children: [] },
         ]),
       ],
@@ -114,7 +111,6 @@ describe('RepositoryCard (screenshots)', () => {
 
   it('facts', async () => {
     const locator = await shown();
-    await expect.element(locator.getByRole('link', { name: 'java-service' })).toBeVisible();
     await expect.element(locator.getByRole('link', { name: '2026.1209.104500' })).toBeVisible();
     await expect.element(locator.getByText('loc 152k', { exact: true })).toBeVisible();
     await expect.element(locator.getByText('test loc 160k', { exact: true })).toBeVisible();
@@ -145,14 +141,6 @@ describe('RepositoryCard (screenshots)', () => {
       `/projects/${slug}/components/qits-ci-service/artifacts`,
     );
     expect(fired()).toEqual(['open-repository-facts:artifacts']);
-  });
-
-  it('open-repository-facts ci: the top right badge opens the repository’s CI runs', async () => {
-    const locator = await shown();
-    await userEvent.click(locator.getByRole('link', { name: 'java-service' }));
-    await settle();
-    expect(TestBed.inject(Router).url).toBe(`/projects/${slug}/releases/ci/qits-ci-service`);
-    expect(fired()).toEqual(['open-repository-facts:ci']);
   });
 
   it('open-repository-facts adoption: a library’s count opens its newest release’s adoption', async () => {

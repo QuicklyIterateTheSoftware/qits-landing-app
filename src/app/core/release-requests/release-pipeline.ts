@@ -1,5 +1,4 @@
 import type {
-  CommitBuild,
   ReleaseAutomation,
   ReleasePipelineGate,
   ReleaseRequest,
@@ -335,11 +334,6 @@ export function movedFold(
     ? `The fold changed while this was being read — this request is on ${shortShaOrNone(now)} ` +
         `now, not ${shortShaOrNone(sent)}. ${nothing}; look at the new fold.`
     : (message ?? refused);
-}
-
-/** A CI verdict's word: `success`, `failed`, `unknown`. */
-export function verdictWord(build: CommitBuild): string {
-  return (build.status || 'unknown').toLowerCase().replace(/_/g, ' ');
 }
 
 /** Automation states after which the gate holds nothing back. */

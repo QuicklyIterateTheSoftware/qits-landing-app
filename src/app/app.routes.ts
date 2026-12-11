@@ -473,14 +473,6 @@ export const routes: Routes = [
               ),
           },
           {
-            // qits-3380: the new release service beside the Java flow.
-            path: 'shadow',
-            loadComponent: () =>
-              import('./routes/projects/[slug]/releases/shadow/shadow-run.page').then(
-                (m) => m.ShadowRunPage,
-              ),
-          },
-          {
             path: 'agents',
             loadComponent: () =>
               import('./routes/projects/[slug]/releases/agents/project-agents.page').then(
@@ -519,25 +511,6 @@ export const routes: Routes = [
               },
             ],
           },
-          {
-            path: 'ci/runs/:runId',
-            loadComponent: () =>
-              import('./routes/projects/[slug]/releases/ci/runs/[runId]/ci-run.page').then(
-                (m) => m.CiRunPage,
-              ),
-          },
-          {
-            path: 'ci',
-            loadComponent: () =>
-              import('./routes/projects/[slug]/releases/ci/ci-runs.page').then((m) => m.CiRunsPage),
-          },
-          {
-            path: 'ci/:repo',
-            loadComponent: () =>
-              import('./routes/projects/[slug]/releases/ci/[repo]/ci-repository-runs.page').then(
-                (m) => m.CiRepositoryRunsPage,
-              ),
-          },
         ],
       },
       // The old addresses before the Releases section (qits-2482): one redirect per depth, so
@@ -551,7 +524,6 @@ export const routes: Routes = [
         ':agentId',
         ':agentId/:tab',
       ]),
-      ...redirects('projects/:slug/ci', 'projects/:slug/releases/ci', ['', 'runs/:runId', ':repo']),
       // The section was Workspaces before epic qits-1681; its slots are now on the Agents page.
       {
         path: 'projects/:slug/workspaces',

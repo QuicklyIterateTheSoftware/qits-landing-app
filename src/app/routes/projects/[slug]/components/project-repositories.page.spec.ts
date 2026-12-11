@@ -9,7 +9,6 @@ import { client as maintenanceClient } from '../../../../api/maintenance/client.
 import { client as deploymentsClient } from '../../../../api/deployments/client.gen';
 import { client as systemClient } from '../../../../api/system/client.gen';
 import { client as releaseClient } from '../../../../api/release/client.gen';
-import { client as ciClient } from '../../../../api/ci/client.gen';
 import { provideHeyApiClient } from '../../../../api/projects/client/client.gen';
 import { QITS_DOMAIN_EVENTS } from '@qits/angular';
 import { DomainEvents, EVENT_SOURCE } from '$core/events/domain-events';
@@ -17,7 +16,6 @@ import { WEB_SOCKET, WEB_SOCKET_OPEN, type WebSocketLike } from '$core/platform/
 import { SelectedProject } from '$core/projects/selected-project';
 import type { RepositoryEntry, WrapperView } from '$core/repositories/repository-records.consumes';
 import {
-  ciGoldenMaster,
   deploymentsGoldenMaster,
   githostGoldenMaster,
   goldenMaster,
@@ -140,7 +138,6 @@ const CI_SERVICE = '00000000-0000-4000-8000-000000000003';
 /** One answer per facts read (qits-3653): a body, or an error status. */
 interface Facts {
   readonly loc: object | number;
-  readonly ci: object | number;
   readonly artifacts: object | number;
   readonly applications: object | number;
   readonly deployments: object | number;
@@ -152,7 +149,6 @@ interface Facts {
 /** Every facts read refused (403): the tiles show their rows alone. */
 const refusedFacts = (): Facts => ({
   loc: 403,
-  ci: 403,
   artifacts: 403,
   applications: 403,
   deployments: 403,
@@ -176,14 +172,6 @@ const refusedFacts = (): Facts => ({
 function answeredFacts(): Facts {
   const loc = githostGoldenMaster('a repository with counted lines', 'listLoc');
   loc.entries[0].repositoryId = CI_SERVICE;
-  const ci = ciGoldenMaster('a project whose repositories have runs', 'listRepositorySummaries');
-  const piped = ci.repositories.find((row: { archetypeName?: string }) => row.archetypeName);
-  // The recording shares qits-projects' ids, so another row may already carry qits-ci-service's.
-  ci.repositories = ci.repositories.filter(
-    (row: { repositoryId?: string }) => row === piped || row.repositoryId !== CI_SERVICE,
-  );
-  piped.repositoryId = CI_SERVICE;
-  piped.archetypeName = 'java-service';
   const artifacts = maintenanceGoldenMaster('released artifacts, some behind', 'listArtifacts');
   for (const artifact of artifacts) {
     if (artifact.repository === 'contract-service') artifact.repository = 'qits-ci-service';
@@ -208,7 +196,7 @@ function answeredFacts(): Facts {
     'released libraries, some adopted',
     'listLatestAdoption',
   );
-  return { loc, ci, artifacts, applications, deployments, services, releases, adoption };
+  return { loc, artifacts, applications, deployments, services, releases, adoption };
 }
 
 describe('ProjectRepositoriesPage', () => {
@@ -229,7 +217,6 @@ describe('ProjectRepositoriesPage', () => {
         provideHeyApiClient(deploymentsClient),
         provideHeyApiClient(systemClient),
         provideHeyApiClient(releaseClient),
-        provideHeyApiClient(ciClient),
         provideTestPlatformOrigins({ projects: ORIGIN }),
         // The page follows the wrapper's commits (qits-1270); a stream that never delivers.
         {
@@ -274,7 +261,6 @@ describe('ProjectRepositoriesPage', () => {
     TestBed.tick();
     await settle();
     reply('/githost/api/loc', facts.loc);
-    reply('/ci/api/repositories/summary', facts.ci);
     reply('/maintenance/api/artifacts', facts.artifacts);
     reply('/system/api/swarm/services', facts.services);
     reply(`/release/api/projects/${ID}/release-requests`, facts.releases);
@@ -444,9 +430,6 @@ describe('ProjectRepositoriesPage', () => {
     expect(artifacts?.getAttribute('href')).toBe(
       '/projects/p/components/qits-ci-service/artifacts',
     );
-    const pipeline = ci.querySelector<HTMLAnchorElement>('a.pipeline');
-    expect(pipeline?.textContent?.trim()).toBe('java-service');
-    expect(pipeline?.getAttribute('href')).toBe('/projects/p/releases/ci/qits-ci-service');
     // Java 3 + TypeScript 4 main lines, 2 + 1 test lines: always whole thousands.
     expect(ci.querySelector('.loc')?.textContent?.trim()).toBe('loc 0k');
     expect(ci.querySelector('.test-loc')?.textContent?.trim()).toBe('test loc 0k');
@@ -469,22 +452,12 @@ describe('ProjectRepositoriesPage', () => {
     expect(other.querySelector('.release dd')?.textContent?.trim()).toBe('–');
   });
 
-  /** `facts` with `repoId`'s CI pipeline a library's (`maven-library`). */
-  function libraryPipeline(facts: Facts, repoId: string | undefined): Facts {
-    const ci = facts.ci as { repositories: { repositoryId?: string; archetypeName?: string }[] };
-    ci.repositories = [
-      ...ci.repositories.filter((row) => row.repositoryId !== repoId),
-      { ...ci.repositories[0], repositoryId: repoId, archetypeName: 'maven-library' },
-    ];
-    return facts;
-  }
-
   it('counts a library’s adoption where another tile shows its deployment (qits-3653)', async () => {
     const OLD = 'contract-old-service';
     const answer = recorded();
     const old = answer.entries.find((entry) => entry.repository?.name === OLD)!;
     old.repository = { ...old.repository, archetype: 'LIBRARY' };
-    const facts = libraryPipeline(answeredFacts(), old.repository.id);
+    const facts = answeredFacts();
     const adoption = facts.adoption as { repositories: { catalogId?: string; version?: string }[] };
     // contract-ui-jslib's entry (1 of 2 adopted), moved onto the library's id.
     const entry = adoption.repositories.find((row) => row.catalogId?.endsWith('3'))!;
@@ -506,7 +479,7 @@ describe('ProjectRepositoriesPage', () => {
     const answer = recorded();
     const old = answer.entries.find((entry) => entry.repository?.name === 'contract-old-service')!;
     old.repository = { ...old.repository, archetype: 'LIBRARY' };
-    const facts = libraryPipeline(answeredFacts(), old.repository.id);
+    const facts = answeredFacts();
     const { fixture, element } = await render(answer, facts);
     fixture.detectChanges();
     const library = tile(element, 'contract-old-service');
@@ -556,12 +529,11 @@ describe('ProjectRepositoriesPage', () => {
   });
 
   it('hides only the part of a tile whose read was refused', async () => {
-    const facts = { ...answeredFacts(), artifacts: 403, services: 503, ci: 403 };
+    const facts = { ...answeredFacts(), artifacts: 403, services: 503 };
     const { fixture, element } = await render(recorded(), facts);
     fixture.detectChanges();
     const ci = tile(element, 'qits-ci-service');
     expect(ci.querySelector('a.artifacts')).toBeNull();
-    expect(ci.querySelector('a.pipeline')).toBeNull();
     expect(ci.querySelector('.deployment dd')?.textContent?.trim()).toBe('–');
     expect(ci.querySelector('.loc')?.textContent?.trim()).toBe('loc 0k');
     expect(ci.querySelector('.release a')).not.toBeNull();

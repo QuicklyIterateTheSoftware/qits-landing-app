@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { exit, outcomes, QitsEntity, QitsExit, QitsField, qitsMutation } from '@qits/angular';
-import { CiRunLinks } from '$core/ci/ci-run-links';
 import { OPEN_RELEASE_REQUEST } from '$core/release-requests/open-release-request';
 import {
   lifecycleSummary,
@@ -195,14 +194,6 @@ const RAIL: Readonly<Record<StepState, string>> = {
                     @if (step.word) {
                       <ui-chip [label]="step.word" [tone]="tone(step.state)" />
                     }
-                    @if (step.runId && slug()) {
-                      <a
-                        class="text-accent no-underline hover:underline"
-                        [qitsExit]="links.opening.run"
-                        [exitParams]="{ slug: slug(), runId: step.runId }"
-                        >the run in CI</a
-                      >
-                    }
                     @if (step.deploymentRequestId; as requestId) {
                       <a
                         class="text-accent no-underline hover:underline"
@@ -282,7 +273,6 @@ const RAIL: Readonly<Record<StepState, string>> = {
 export class ReleaseLifecycle {
   private readonly open = inject(OPEN_RELEASE_REQUEST, { optional: true });
   private readonly rerunningPhase = qitsMutation(RERUN_PHASE);
-  protected readonly links = inject(CiRunLinks);
 
   readonly request = input.required<ReleaseRequest>();
   /** The project's slug, for the deployment request's page. */

@@ -392,52 +392,12 @@ export const INTERACTIONS = {
   'open-release-deployment-requests':
     '“The deployment of this release” on a release request opens its deployment requests',
   /**
-   * `release-request.page.ts` via `RELEASE_REQUEST`, `RELEASE_COMMITS`, `COMMIT_BUILDS`,
+   * `release-request.page.ts` via `RELEASE_REQUEST`, `RELEASE_COMMITS`,
    * `RELEASE_ARTIFACTS` and `APPROVAL_ELIGIBILITY` (qits-2146): a request's page reads the request,
-   * the commits its fold brought in, the CI verdicts on the fold, once released what it published,
+   * the commits its fold brought in, once released what it published,
    * and what the viewer may approve.
    */
   'show-release-request': 'A release request’s page shows the request, its fold and its release',
-  /**
-   * `release-request.page.ts` via `REPOSITORY_RUNS` (qits-2146): a request's page reads its
-   * repository's newest CI runs, to link the runs of the request.
-   */
-  'show-release-request-runs': 'A release request’s page links the CI runs of the request',
-  /**
-   * `release-menu.ts` via `ACTIVE_RUNS` (qits-2146): the lightning menu reads every queued or
-   * running CI run, to mark each pending request that has one and link it.
-   */
-  'show-release-request-active-runs': 'The lightning menu marks the requests with an active CI run',
-  /**
-   * `ci-run.page.ts` via `RUN` and, through `app-run-reports`, `RUN_REPORTS` (qits-2321): the run
-   * page reads one run with its steps and the live step's output, again after each build event of
-   * the run and, while it runs, every 10 s; and the run's reports.
-   */
-  'show-ci-run': 'A CI run’s page shows the run, its steps with their output, and its reports',
-  /**
-   * `ci-run.page.ts` via `CANCEL_RUN` (qits-2321): Cancel, confirmed, on a queued or running run;
-   * the page stays, saying the cancel was asked, or why it was refused.
-   */
-  'cancel-ci-run': 'Cancel on a CI run’s page, confirmed, stops the run',
-  /**
-   * `ci-run.page.ts` via `RETRY_RUN` (qits-2321): Run again on a finished run opens the new run's
-   * page, or stays, saying why it was refused.
-   */
-  'retry-ci-run': 'Run again on a finished CI run’s page queues a new run and opens it',
-  /**
-   * `ci-run-links.ts` (`CiRunLinks`, qits-2321): a run anywhere in the app (the project's CI page,
-   * a release request's builds, lifecycle, automations and reports, the active-run chips, the run
-   * page's own links to another run, an agent's wait on a run and its overdue action, qits-3040)
-   * opens the run's page. Navigates only, and names no pact (epic
-   * qits-2000).
-   */
-  'open-ci-run': 'A CI run, wherever it is linked, opens the run’s page',
-  /**
-   * `release-runs.ts`: "All runs of <repository> in CI" below a release request's builds opens the
-   * repository's CI page in this app, `projects/:slug/releases/ci/:repo` (qits-3040; it was
-   * qits-ci's own page). Navigates only, and names no pact.
-   */
-  'open-release-repository-ci': 'A release request’s builds open all runs of its repository',
   /**
    * `release-request-view.ts`: an image, npm or Maven package under "What it published" opens its
    * page below the request's repository, `projects/:slug/components/:repo/artifacts/:store/…`
@@ -445,54 +405,10 @@ export const INTERACTIONS = {
    */
   'open-release-artifact': 'A release request’s published artifact opens its page',
   /**
-   * `ci-run.page.ts`: "← CI" on a run's page (and the link beside a run not in the project) goes
-   * back to the project's CI page; the run's repository opens it filtered to that repository
-   * (qits-2321). Navigates only, and names no pact (epic qits-2000).
-   */
-  'leave-ci-run': '“← CI” or the repository on a CI run’s page goes back to the project’s CI page',
-  /**
-   * `ci-run.page.ts`: the release request a run was for opens the request's page (qits-2321).
-   * Navigates only, and names no pact (epic qits-2000).
-   */
-  'open-ci-run-release-request': 'The release request on a CI run’s page opens the request',
-  /**
-   * `ci-runs.page.ts` via `REPOSITORY_SUMMARIES` and `ACTIVE_RUNS` (qits-2314): the project's CI
-   * page lists each repository's newest runs, and the project's runs in flight above them.
-   */
-  'show-project-ci':
-    'A project’s CI page lists each repository’s newest runs and the runs in flight',
-  /**
-   * `ci-repository-runs.page.ts` via `REPOSITORY_RUNS` (qits-2320): a repository's CI page lists
-   * its newest runs, again after each build event of that repository.
-   */
-  'show-repository-ci': 'A repository’s CI page lists its newest runs, newest first',
-  /**
-   * `ci-repository-runs.page.ts` via `REPOSITORY_RUNS` (qits-2320): a repository's CI page reads a
-   * repository that has no run yet, and says so.
-   */
-  'show-repository-ci-empty': 'A repository’s CI page says the repository has no run yet',
-  /**
-   * `ci-runs.page.ts`: a repository's name on the project's CI page opens the repository's CI page
-   * (`repository`, qits-2320). Navigates only, and names no pact (epic qits-2000).
-   */
-  'open-ci-repository': 'A repository’s name on the project’s CI page opens its CI page',
-  /**
-   * `ci-repository-runs.page.ts`: "← CI" on a repository's CI page (and the link beside an unknown
-   * repository) goes back to the project's CI page (qits-2320). Navigates only, and names no pact
-   * (epic qits-2000).
-   */
-  'leave-ci-repository': '“← CI” on a repository’s CI page goes back to the project’s CI page',
-  /**
    * `commit-changes.ts` via `COMMIT_CHANGES` and `COMMIT_FILE_DIFF` (qits-2146): a commit under
    * "What this release folds in", opened: its changed files and one file's patch.
    */
   'show-commit-changes': 'Opening a commit on a release request shows the files it changed',
-  /**
-   * `run-reports.ts` via `RUN_REPORTS` and `RUN_REPORT` (qits-2146): the Overview of a release
-   * request shows the reports of its test run (and its release run): tests with the failing ones
-   * first, coverage, and the rest by their highlights.
-   */
-  'show-release-request-reports': 'A release request’s overview shows its test and release reports',
   /** `release-lane-header.ts` via `SET_SOURCE_PRIORITY`: a branch's priority select. */
   'set-release-source-priority': 'Choosing a branch’s priority on a release request sets it',
   /** `release-approval.ts` via `APPROVE_RELEASE`: Approve on a request awaiting a person. */
@@ -558,16 +474,6 @@ export const INTERACTIONS = {
    * page at that check's anchor), or the work item an item names. Navigates only, and names no
    * pact (epic qits-2000).
    */
-  /**
-   * `shadow-run.page.ts` (qits-3380): a row of the Shadow run page opens the Java request's page.
-   * Navigates only, and names no pact.
-   */
-  'open-shadow-run-request': 'A row on the Shadow run page opens the Java release request',
-  /**
-   * `release-requests.page.ts` (qits-3380): the Release Requests page opens the Shadow run page.
-   * Navigates only, and names no pact.
-   */
-  'open-shadow-run': 'The Release Requests page opens the Shadow run page',
   'open-listed-release-request':
     'A row on the Release Requests page opens the request, its queue, its check or its work item',
   /**
@@ -2331,41 +2237,6 @@ export const INTERACTIONS = {
    * `listAgentSessions`): the Session tab lists the room's sessions, forks nested under their origin.
    */
   'show-refinement-sessions': 'The room’s Session tab lists the room’s sessions and their forks',
-  /**
-   * `shadow-release.ts` via `SHADOW_PAIRS` and `MIRROR_REQUEST` (qits-3380, qits-release-service):
-   * a release request's page shows what the new release service does for it in shadow: its mirror
-   * request, the volume and its target, the worktrees, the fold's steps, the verdict, the gates
-   * and how the two flows compare.
-   */
-  'show-shadow-release':
-    'A release request’s page shows the new release service’s mirror of it, with its checkout and verdict',
-  /**
-   * `shadow-release.ts` via `MIRROR_STEP_LOG` (qits-3380): opening a step of the mirror request
-   * reads its log, page by page; a failed step's is the tail the service kept.
-   */
-  'show-shadow-release-step-log': 'Opening a step of the mirror request shows its log',
-  /**
-   * `shadow-release-chip.ts` via `SHADOW_PAIRS` (qits-3380): a repository's release requests list
-   * shows each request's mirror state and verdict, from one read of the repository's pairs.
-   */
-  'show-shadow-release-chips':
-    'A repository’s release requests show the new release service’s state and verdict of each',
-  /**
-   * `release-requests.page.ts` via `SHADOW_PAIRS` (qits-3380): the project's release requests list
-   * shows each request's mirror state and verdict, from one read of the whole run's pairs.
-   */
-  'show-project-shadow-release-chips':
-    'The project’s release requests show the new release service’s state and verdict of each',
-  /**
-   * `shadow-run.page.ts` via `SHADOW_PAIRS` and `SHADOW_SUMMARY` (qits-3380): the Shadow run page
-   * compares the two flows per request and in sum.
-   */
-  'show-shadow-run': 'The Shadow run page compares the Java flow with the new release service',
-  /**
-   * `shadow-release.ts` via `TARGET_NAMES` (qits-3380, qits-system-service): the shadow panel
-   * names the target of the volume and of each step, and whether its runner is connected.
-   */
-  'show-shadow-release-targets': 'The shadow panel names the targets its volume and steps sit on',
 } as const;
 
 /** A slug from {@link INTERACTIONS}. A slug that is not in the catalog does not compile. */

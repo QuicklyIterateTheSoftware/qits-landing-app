@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
-import { QitsEntity, QitsExit, QitsField, qitsMutation } from '@qits/angular';
-import { CiRunLinks } from '$core/ci/ci-run-links';
+import { QitsEntity, QitsField, qitsMutation } from '@qits/angular';
 import { OPEN_RELEASE_REQUEST } from '$core/release-requests/open-release-request';
 import { requestTitle } from '$core/projects/release-requests';
 import type {
@@ -53,7 +52,7 @@ export const ASKED =
 @Component({
   selector: 'app-release-automations',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ActionButton, QitsEntity, QitsExit, QitsField],
+  imports: [ActionButton, QitsEntity, QitsField],
   host: { class: 'block' },
   template: `
     @if (rows().length === 0) {
@@ -81,14 +80,6 @@ export const ASKED =
                 [qitsField]="{ derived: ['state', 'detail'] }"
                 >{{ sentence(row) }}</span
               >
-              @if (row.runId && links.slug()) {
-                <a
-                  class="text-accent no-underline hover:underline"
-                  [qitsExit]="links.opening.run"
-                  [exitParams]="links.params(row.runId)"
-                  >the run in CI</a
-                >
-              }
               @if (rerunnable(row)) {
                 <ui-action-button
                   [action]="rerunAction(row)"
@@ -169,7 +160,6 @@ export class ReleaseAutomations {
   private readonly open = inject(OPEN_RELEASE_REQUEST, { optional: true });
   private readonly rerunning_ = qitsMutation(RERUN_AUTOMATION);
   private readonly waiver = qitsMutation(WAIVE_AUTOMATIONS);
-  protected readonly links = inject(CiRunLinks);
 
   readonly request = input.required<ReleaseRequest>();
 

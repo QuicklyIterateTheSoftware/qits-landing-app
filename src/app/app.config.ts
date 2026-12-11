@@ -15,7 +15,6 @@ import {
 } from '@qits/angular';
 import { provideQitsMermaid } from '@qits/ui-components/mermaid';
 import { client as artifactsClient } from './api/artifacts/client.gen';
-import { client as ciClient } from './api/ci/client.gen';
 import { client as deploymentsClient } from './api/deployments/client.gen';
 import { client as eventsClient } from './api/events/client.gen';
 import { client as githostClient } from './api/githost/client.gen';
@@ -58,7 +57,6 @@ const CLIENTS = [
   [workspacesClient, 'workspaces'],
   [workspaceDaemonClient, 'workspaces'],
   [projectsDaemonClient, 'projects'],
-  [ciClient, 'ci'],
   [systemClient, 'system'],
   [artifactsClient, 'artifacts'],
   [networkAccessClient, 'network-access'],
@@ -117,7 +115,6 @@ export const appConfig: ApplicationConfig = {
     provideHeyApiClient(workspacesClient),
     provideHeyApiClient(workspaceDaemonClient),
     provideHeyApiClient(projectsDaemonClient),
-    provideHeyApiClient(ciClient),
     provideHeyApiClient(systemClient),
     provideHeyApiClient(artifactsClient),
     provideHeyApiClient(networkAccessClient),

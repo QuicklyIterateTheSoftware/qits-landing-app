@@ -1,5 +1,5 @@
 /** A release request page's tabs, in `?tab=`, in order. */
-export const RELEASE_TABS = ['overview', 'commits', 'runs', 'changes'] as const;
+export const RELEASE_TABS = ['overview', 'commits', 'changes'] as const;
 
 /** One of the page's tabs. */
 export type ReleaseTab = (typeof RELEASE_TABS)[number];
@@ -16,15 +16,11 @@ export function releaseTabOf(value: string | null | undefined): ReleaseTab {
   return RELEASE_TABS.includes(value as ReleaseTab) ? (value as ReleaseTab) : 'overview';
 }
 
-/** The tab strip: commits and runs counted when they are known (the runs once read). */
-export function releaseTabs(counts: {
-  readonly commits?: number;
-  readonly runs?: number;
-}): readonly ReleaseTabEntry[] {
+/** The tab strip: commits counted when known. */
+export function releaseTabs(counts: { readonly commits?: number }): readonly ReleaseTabEntry[] {
   return [
     { key: 'overview', label: 'Overview' },
     { key: 'commits', label: 'Commits', count: counts.commits },
-    { key: 'runs', label: 'Builds', count: counts.runs },
     { key: 'changes', label: 'Changes' },
   ];
 }

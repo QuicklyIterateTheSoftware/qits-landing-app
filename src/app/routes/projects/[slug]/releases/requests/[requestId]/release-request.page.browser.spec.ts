@@ -10,12 +10,6 @@ import {
   provideAppRoute,
   type OpenedRoute,
 } from '../../../../../../../testing/browser/app-route';
-import {
-  answerMirror,
-  answerShadowPairs,
-  failShadow,
-  GREEN_MIRROR,
-} from '../../../../../../../testing/browser/shadow-release';
 import { shootShellMenus } from '../../../../../../../testing/browser/shell-menus';
 
 /**
@@ -55,9 +49,6 @@ import { shootShellMenus } from '../../../../../../../testing/browser/shell-menu
 /** The state whose recorded project answers the read of one of its requests. */
 const EVERY_STATE = 'a project with release requests in every state';
 
-/** qits-ci's recorded runs of a repository: a release request's QA, release and automation runs. */
-const CI_RUNS = 'a repository with the runs of a release request';
-
 /** An obsolete request, superseded mid-publish, whose item names a work item (qits-2039). */
 const OBSOLETE = 'a repository with a tagged release whose request went obsolete mid-publish';
 
@@ -78,44 +69,22 @@ describe('ReleaseRequestPage (screenshots)', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [
-        provideAppRoute(),
-        // Where the head's active-run chips link to: a chip with no qits-ci page is no link.
-        provideTestPlatformOrigins({}, { ci: 'https://ci.test' }),
-      ],
+      providers: [provideAppRoute(), provideTestPlatformOrigins()],
     });
     http = TestBed.inject(HttpTestingController);
   });
 
   afterEach(async () => {
     vi.useRealTimers();
-    // A run's reports are read again after an error, so one such call is always open.
-    failCi();
-    failShadow(http);
     http.verify();
     await page.viewport(800, 600);
   });
 
-  /** Answers every open call to qits-ci with an error; how many. */
-  function failCi(): number {
-    const calls = http.match((r) => r.url.startsWith('/ci/'));
-    for (const call of calls) call.flush(null, { status: 500, statusText: 'Server Error' });
-    return calls.length;
-  }
-
   /**
    * The page of `state`'s recorded request on `tab`, with every read answered as `state` records
-   * it: the request, its fold's commits, the CI verdicts on the fold (when there is one) and, once
-   * released, what it published. qits-ci's runs answer with its recording when `ciRuns` is set,
-   * else with an error, as its reports always do.
+   * it: the request, its fold's commits and, once released, what it published.
    */
-  async function shown(
-    state: string,
-    tab?: string,
-    width = 1140,
-    ciRuns = false,
-    mirrored = false,
-  ) {
+  async function shown(state: string, tab?: string, width = 1140) {
     vi.useFakeTimers({ toFake: ['Date'], now: NOW });
     // The project's answer, from the state's own recording of the request (see above).
     const recorded = await goldenMaster(state, 'getReleaseRequest');
@@ -123,12 +92,6 @@ describe('ReleaseRequestPage (screenshots)', () => {
     const { opened, read } = await render(id, width, tab);
     read.flush(recorded);
     await opened.settled();
-    // The new release service's mirror (qits-3380): none, unless a test answers it itself.
-    await answerShadowPairs(http, mirrored ? GREEN_MIRROR : undefined);
-    if (mirrored) {
-      await opened.settled();
-      await answerMirror(http);
-    }
     const base = `/release/api/repositories/${repoId}/release-requests/${id}`;
     // A request whose fold carries approval requirements has the page read what the viewer may
     // approve (epic qits-1038); the state records that read beside the request.
@@ -138,31 +101,12 @@ describe('ReleaseRequestPage (screenshots)', () => {
         .flush(await goldenMaster(state, 'getReleaseRequestApprovalEligibility'));
     }
     http.expectOne(`${base}/commits`).flush(await goldenMaster(state, 'listReleaseRequestCommits'));
-    if (recorded.request.mergedSha) {
-      http
-        .expectOne(
-          `/projects/api/repositories/${repoId}/commits/${recorded.request.mergedSha}/builds`,
-        )
-        .flush(await goldenMaster(state, 'listCommitBuilds'));
-    }
     if (recorded.request.version) {
       http
         .expectOne(`${base}/artifacts`)
         .flush(await goldenMaster(state, 'getReleaseRequestArtifacts'));
     }
     await opened.settled();
-    // The runs, then the reports of the runs the request names, each asked once the one before
-    // has answered.
-    if (ciRuns) {
-      http
-        .expectOne((r) => /^\/ci\/api\/runs(\?|$)/.test(r.url))
-        .flush(await goldenMaster(CI_RUNS, 'listRuns', 'qits-ci'));
-      await opened.settled();
-    }
-    for (let round = 0; round < 3; round++) {
-      failCi();
-      await opened.settled();
-    }
     // Tall enough for the whole page, so the screenshot holds all of it.
     await page.viewport(width, 2400);
     return { opened, element: opened.page, view: page.elementLocator(opened.page) };
@@ -213,8 +157,6 @@ describe('ReleaseRequestPage (screenshots)', () => {
       )) {
         call.flush(null, { status: 404, statusText: 'Not Found' });
       }
-      failCi();
-      await answerShadowPairs(http);
     }
     await opened.settled();
     await page.viewport(1140, 1600);
@@ -392,7 +334,6 @@ describe('ReleaseRequestPage (screenshots)', () => {
       )) {
         call.flush(null, { status: 404, statusText: 'Not Found' });
       }
-      failCi();
     }
     await view
       .getByRole('navigation', { name: 'Release request views' })
@@ -514,25 +455,6 @@ describe('ReleaseRequestPage (screenshots)', () => {
       .toMatchScreenshot('pending', { kind: 'DATA' });
   });
 
-  it('shows what the new release service does for the request in shadow (qits-3380)', async () => {
-    const { opened, view } = await shown(
-      'a release request awaiting approval',
-      undefined,
-      1140,
-      false,
-      true,
-    );
-    const panel = view.getByTestId('shadow-release');
-    await expect.element(panel).toMatchTextContent('New release service (shadow)');
-    await expect.element(panel).toMatchTextContent('csa-rr-1');
-    await expect.element(panel.getByTestId('shadow-verdict')).toHaveTextContent('green');
-    await expect.element(panel.getByTestId('shadow-volume')).toMatchTextContent('on lab');
-    await expect.element(panel).toMatchTextContent('The verdicts agree.');
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('pending-mirrored', { kind: 'DATA' });
-  });
-
   it('offers Approve and Decline while a person must approve', async () => {
     const { view } = await shown('a release request awaiting approval');
     // The requirement line, then both actions: the recorded viewer is eligible for it.
@@ -560,8 +482,6 @@ describe('ReleaseRequestPage (screenshots)', () => {
       reason: 'Waiting for a person to try the export first.',
     });
     call.flush(sent);
-    await opened.settled();
-    failCi();
     await opened.settled();
     await expect.element(hold).toMatchTextContent(/switched on by dev/);
     await expect
@@ -593,7 +513,6 @@ describe('ReleaseRequestPage (screenshots)', () => {
     )) {
       open.flush(null, { status: 404, statusText: 'Not Found' });
     }
-    failCi();
     await opened.settled();
     await expect.element(hold).toMatchTextContent(/switched off by dev/);
   });
@@ -602,37 +521,6 @@ describe('ReleaseRequestPage (screenshots)', () => {
     const { view } = await shown('a release request awaiting approval');
     const tabs = view.getByRole('navigation', { name: 'Release request views' });
     await expect.element(tabs.getByRole('link', { name: /Commits/ })).toMatchTextContent('3');
-  });
-
-  it('reads and counts the runs once the CI runs tab opens', async () => {
-    const { view } = await shown('a release request awaiting approval', 'runs', 1140, true);
-    const tabs = view.getByRole('navigation', { name: 'Release request views' });
-    // The request names its QA run, its CI verdicts and its two automations' runs; qits-ci's list
-    // tells what its QA run is (the recorded release run, still running).
-    await expect.element(tabs.getByRole('link', { name: /Builds/ })).toMatchTextContent(/\d/);
-    const builds = view.getByRole('heading', { name: 'Builds' });
-    await expect.element(builds).toBeVisible();
-    await expect.element(view).toMatchTextContent('2026.101.120000');
-    await expect.element(view).toMatchTextContent('running');
-    // The head links that running run.
-    await expect.element(view.getByRole('link', { name: 'CI running' })).toBeVisible();
-  });
-
-  it('open-release-repository-ci all: the Builds tab links all runs of the repository in CI', async () => {
-    const { request } = await goldenMaster(
-      'a release request awaiting approval',
-      'getReleaseRequest',
-    );
-    const { opened, view } = await shown('a release request awaiting approval', 'runs', 1140, true);
-    const all = view.getByRole('link', { name: `All runs of ${request.repoName} in CI` });
-    await expect.element(all).toBeVisible();
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('runs', { kind: 'DATA' });
-    await all.click();
-    await leftFor(opened);
-    expect(fired()).toEqual(['open-release-repository-ci:all']);
-    expect(url()).toBe(`/projects/${opened.project.slug}/releases/ci/${request.repoName}`);
   });
 
   it('shows a released request with its version and what it published', async () => {
