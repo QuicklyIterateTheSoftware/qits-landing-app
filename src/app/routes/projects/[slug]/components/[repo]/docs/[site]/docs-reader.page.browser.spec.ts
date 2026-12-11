@@ -28,8 +28,10 @@ const CHANGELOG = 'a repository with published changelogs';
 const EVERY_KIND = 'a docs catalog of every kind';
 const STORYBOOK = 'a published docs site';
 const HANDOFFS = 'a docs catalog naming contract repositories';
-const TWO_PROJECTS = 'two projects exist';
-const THREE_REPOSITORIES = 'a project with 3 repositories';
+/** The githost's project with `qits-ci-service`, `@contracts/qits-ci`'s publisher. */
+const WRAPPER = 'a project with a wrapper repository';
+/** The githost's project with `contract-frontend`, `@routes/contract-frontend`'s publisher. */
+const FRONTEND = 'a project with a frontend repository';
 
 const DOCS_STORE = '/artifacts/docs/docs';
 
@@ -51,10 +53,11 @@ const segment = (site: string) => encodeURIComponent(site).replace(/%40/g, '@');
  * - `changelog`: "a repository with published changelogs" (`@changelog/contract-repository`).
  * - `apidocs`: "a published apidocs bundle", its `openapi.yml` drawn by swagger-ui.
  * - `contracts`: `@contracts/qits-ci` in "a docs catalog of every kind", whose newest version
- *   `qits-ci-service` published, one of qits-projects' "two projects exist" repositories; and
- *   `routes`: `@routes/contract-frontend` in "a docs catalog naming contract repositories", handed
- *   to `contract-frontend` of "a project with 3 repositories" (the providers' ids are unrelated:
- *   the repositories are answered under the open project's id).
+ *   `qits-ci-service` published, one of the githost's "a project with a wrapper repository"
+ *   repositories; and `routes`: `@routes/contract-frontend` in "a docs catalog naming contract
+ *   repositories", handed to `contract-frontend` of the githost's "a project with a frontend
+ *   repository" (qits-3753; the providers' ids are unrelated: the repositories are answered under
+ *   the open project's id).
  * - `storybook`: "a published docs site" (`contract-docs-site`, no scope, one version holding
  *   `index.html`), its `index.html` framed from the docs store (qits-3057), in a block of its own
  *   that gives the store an origin. The frame gets a fixed stand-in document once its address is
@@ -298,7 +301,10 @@ describe('DocsReaderPage (screenshots)', () => {
       .toMatchScreenshot('apidocs', { kind: 'DATA' });
   });
 
-  /** A hand-off's reads: the catalog of `catalog`, the project's repositories of `repositories`. */
+  /**
+   * A hand-off's reads: the catalog of `catalog`, the project's repositories of the githost's
+   * `repositories`.
+   */
   async function handOff(site: string, catalog: string, repositories?: string) {
     const opened = await open(site);
     http
@@ -306,15 +312,15 @@ describe('DocsReaderPage (screenshots)', () => {
       .flush(await goldenMaster(catalog, 'listDocsSites', 'qits-artifacts'));
     if (repositories) {
       http
-        .expectOne(`/projects/api/projects/${opened.project.id}/repositories`)
-        .flush(await goldenMaster(repositories, 'listProjectRepositories'));
+        .expectOne(`/githost/api/projects/${opened.project.id}/repositories`)
+        .flush(await goldenMaster(repositories, 'listProjectRepositoryRecords', 'qits-githost'));
     }
     await opened.settled();
     return opened;
   }
 
   it('hands a contracts site to its repository’s Contracts page', async () => {
-    const opened = await handOff('@contracts/qits-ci', EVERY_KIND, TWO_PROJECTS);
+    const opened = await handOff('@contracts/qits-ci', EVERY_KIND, WRAPPER);
     const view = page.elementLocator(opened.page);
     await expect
       .element(view)
@@ -327,7 +333,7 @@ describe('DocsReaderPage (screenshots)', () => {
   });
 
   it('open-docs-handoff contracts: the hand-off opens the repository’s Contracts page', async () => {
-    const opened = await handOff('@contracts/qits-ci', EVERY_KIND, TWO_PROJECTS);
+    const opened = await handOff('@contracts/qits-ci', EVERY_KIND, WRAPPER);
     await page
       .elementLocator(opened.page)
       .getByRole('link', { name: 'Open the Contracts page' })
@@ -340,7 +346,7 @@ describe('DocsReaderPage (screenshots)', () => {
   });
 
   it('says a site whose publisher is not the project’s names no repository of it', async () => {
-    const opened = await handOff('@routes/qits-landing', EVERY_KIND, TWO_PROJECTS);
+    const opened = await handOff('@routes/qits-landing', EVERY_KIND, WRAPPER);
     await expect
       .element(page.elementLocator(opened.page))
       .toMatchTextContent('@routes/qits-landing names no repository of this project.');
@@ -348,7 +354,7 @@ describe('DocsReaderPage (screenshots)', () => {
 
   it('hands a routes site to its repository’s UI builder', async ({ skip }) => {
     await recordedOrSkip(skip, [[HANDOFFS, 'listDocsSites']]);
-    const opened = await handOff('@routes/contract-frontend', HANDOFFS, THREE_REPOSITORIES);
+    const opened = await handOff('@routes/contract-frontend', HANDOFFS, FRONTEND);
     await expect
       .element(page.elementLocator(opened.page))
       .toMatchTextContent('Routes are explored in contract-frontend’s UI builder.');
@@ -361,7 +367,7 @@ describe('DocsReaderPage (screenshots)', () => {
     skip,
   }) => {
     await recordedOrSkip(skip, [[HANDOFFS, 'listDocsSites']]);
-    const opened = await handOff('@routes/contract-frontend', HANDOFFS, THREE_REPOSITORIES);
+    const opened = await handOff('@routes/contract-frontend', HANDOFFS, FRONTEND);
     await page
       .elementLocator(opened.page)
       .getByRole('link', { name: 'Open in the UI builder' })

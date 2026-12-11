@@ -16,7 +16,6 @@ import {
   BACKUP_SYNC,
   CREATE_REPOSITORY,
   DELETE_REPOSITORY,
-  DOCS_READER_REPOSITORIES,
   RECONCILE_REPOSITORIES,
 } from './repositories.operations';
 
@@ -25,13 +24,8 @@ import {
  * (`repositories.operations.ts`, qits-2143, qits-2146), in
  * `pacts/qits-landing-app_qits-projects-service.json` beside `WorkStore`'s and the other
  * operations' parts (see `src/testing/pact-part.ts`). The writes stay on qits-projects until
- * qits-3388; the reads of a project's repositories are the githost's since qits-3387
- * (`repository-records.operations.pact.spec.ts`), but the docs reader's:
- *
- * - `show-docs-site` (`DOCS_READER_REPOSITORIES`, qits-2337): the docs reader hands a contracts or
- *   routes site off only to a repository of the project, in "two projects exist" (`qits-ci-service`,
- *   `@contracts/qits-ci`'s publisher) and "a project with 3 repositories" (`contract-frontend`,
- *   `@routes/contract-frontend`'s in "a docs catalog naming contract repositories").
+ * qits-3388; every read of a project's repositories is the githost's
+ * (`repository-records.operations.pact.spec.ts`; qits-3387, the docs reader's since qits-3753).
  *
  * - `sync-backups-after-sign-in` (`BACKUP_SYNC`): the nudge after the backup sign-in, and a
  *   project qits-projects does not know (a 404, binding the status only);
@@ -52,7 +46,6 @@ const CONSUMER = 'qits-landing-app';
 const PROVIDER = 'qits-projects-service';
 const COMMITTED = resolve(process.cwd(), `pacts/${CONSUMER}_${PROVIDER}.json`);
 const OPERATIONS: readonly OwnedOperation[] = [
-  'listProjectRepositories',
   'backupSyncProject',
   'createProjectRepository',
   'reconcileProjectRepositories',
@@ -116,31 +109,10 @@ describe('qits-landing-app → qits-projects-service pact: the repository operat
   });
 
   it('declares the provider this spec binds', () => {
-    for (const op of [
-      BACKUP_SYNC,
-      CREATE_REPOSITORY,
-      DELETE_REPOSITORY,
-      DOCS_READER_REPOSITORIES,
-      RECONCILE_REPOSITORIES,
-    ]) {
+    for (const op of [BACKUP_SYNC, CREATE_REPOSITORY, DELETE_REPOSITORY, RECONCILE_REPOSITORIES]) {
       expect(op.provider).toBe(PROVIDER);
     }
   });
-
-  it.each(['two projects exist', 'a project with 3 repositories'])(
-    'show-docs-site: the docs reader hands off only to a repository of the project (%s)',
-    (state) =>
-      given(DOCS_READER_REPOSITORIES, state, 'show-docs-site').executeTest(async (server) => {
-        const { data } = await at(server.url, () =>
-          DOCS_READER_REPOSITORIES.fetch({
-            path: { projectId: projectOf(state, 'listProjectRepositories') },
-          }),
-        );
-        const entries = data?.entries ?? [];
-        expect(entries.length).toBeGreaterThan(0);
-        expect(entries[0].repository?.name).toBeTruthy();
-      }),
-  );
 
   it('sync-backups-after-sign-in: the store schedules every repository’s backup', () =>
     given(BACKUP_SYNC, STATE, 'sync-backups-after-sign-in').executeTest(async (server) => {

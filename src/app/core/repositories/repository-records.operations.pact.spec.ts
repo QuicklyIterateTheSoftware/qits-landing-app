@@ -26,13 +26,18 @@ import {
  * (`repository-records.operations.ts`, qits-3387), in
  * `pacts/qits-landing-app_qits-githost-goservice.json` beside the code, history, lines-of-code and
  * raw image parts. These reads were qits-projects' `listProjectRepositories`; the githost's
- * `listProjectRepositoryRecords` answers the same shape. Two states record it:
+ * `listProjectRepositoryRecords` answers the same shape. Four states record it:
  *
  * - "a project with a wrapper repository": three rows (`contract-old-service`, which the wrapper
  *   does not declare, the wrapper `contract-qits` and `qits-ci-service`), the wrapper's catalog
  *   naming `qits-ci-service`, and no backup yet;
  * - "a project with repository rows": two rows without a wrapper (`contract-service`, backed up,
- *   and a row with no name yet).
+ *   and a row with no name yet);
+ * - "a project whose components back up to twins": two components with backup twins, one backed
+ *   up, one 3 commits behind (qits-3653);
+ * - "a project with a frontend repository": two rows, the frontend `contract-frontend` (component
+ *   `contract`) and the wrapper `contract-qits`, whose catalog names `contract-frontend`
+ *   (qits-3753).
  *
  * The interactions, by the UI interaction that makes them:
  *
@@ -47,10 +52,12 @@ import {
  * - `show-repository` (`PROJECT_REPOSITORY_PAGE`): a repository's page finds the address's
  *   repository by name and reads its archetype, in both;
  * - `show-undeclared-repositories` (`SETUP_REPOSITORIES`): Setup's read of which repositories the
- *   wrapper names, in the wrapper's state (`contract-old-service` is not declared).
- *
- * The docs reader's read stays on qits-projects (`DOCS_READER_REPOSITORIES`): no githost recording
- * holds a repository that publishes a routes site.
+ *   wrapper names, in the wrapper's state (`contract-old-service` is not declared);
+ * - `show-docs-site` (`PROJECT_REPOSITORY_NAMES`, qits-2337, qits-3753): the docs reader hands a
+ *   contracts or routes site off only to a repository of the project, in the wrapper's state
+ *   (`qits-ci-service`, `@contracts/qits-ci`'s publisher) and the frontend's
+ *   (`contract-frontend`, `@routes/contract-frontend`'s in qits-artifacts' "a docs catalog naming
+ *   contract repositories").
  *
  * A field a state records as null (the wrapper in the rows' state, the backups in the wrapper's)
  * is bound in the state that records it (`heldBy`). Each test runs the operation's own `fetch`
@@ -66,6 +73,8 @@ const WRAPPER = 'a project with a wrapper repository';
 const ROWS = 'a project with repository rows';
 /** Two components with backup twins: one backed up, one 3 commits behind (qits-3653). */
 const TWINS = 'a project whose components back up to twins';
+/** A frontend, `contract-frontend`, and the wrapper that declares it (qits-3753). */
+const FRONTEND = 'a project with a frontend repository';
 
 const dir = mkdtempSync(join(tmpdir(), 'qits-landing-repository-records-pact-'));
 const pact = new PactV4({ consumer: CONSUMER, provider: PROVIDER, dir, logLevel: 'warn' });
@@ -235,4 +244,25 @@ describe('qits-landing-app → qits-githost-goservice pact: the repository rows'
         expect(entries[0]?.repository?.name).toBeTruthy();
       },
     ));
+
+  it.each([
+    [WRAPPER, 'qits-ci-service'],
+    [FRONTEND, 'contract-frontend'],
+  ])(
+    'show-docs-site: the docs reader hands off only to a repository of the project (%s)',
+    (state, publisher) =>
+      given(PROJECT_REPOSITORY_NAMES, state, 'show-docs-site').executeTest(async (server) => {
+        const { data } = await at(server.url, () =>
+          PROJECT_REPOSITORY_NAMES.fetch({ path: { project: projectOf(state) } }),
+        );
+        const entries = data?.entries ?? [];
+        expect(entries.length).toBeGreaterThan(0);
+        expect(entries[0].repository?.name).toBeTruthy();
+        // The recording the docs reader's spec answers with holds the site's publisher.
+        const recorded = masters.body(state, OPERATION) as {
+          entries: { repository: { name: string } }[];
+        };
+        expect(recorded.entries.map((entry) => entry.repository.name)).toContain(publisher);
+      }),
+  );
 });

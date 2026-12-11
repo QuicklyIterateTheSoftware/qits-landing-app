@@ -1195,6 +1195,18 @@
       "route": "projects/:slug/components/:repo/docs/:site"
     },
     {
+      "provider": "qits-githost-goservice",
+      "state": "a project with a frontend repository",
+      "operationId": "listProjectRepositoryRecords",
+      "route": "projects/:slug/components/:repo/docs/:site"
+    },
+    {
+      "provider": "qits-githost-goservice",
+      "state": "a project with a wrapper repository",
+      "operationId": "listProjectRepositoryRecords",
+      "route": "projects/:slug/components/:repo/docs/:site"
+    },
+    {
       "provider": "qits-projects-service",
       "state": "a project exists",
       "operationId": "listProjects",
@@ -1205,12 +1217,6 @@
       "state": "a project exists",
       "operationId": "listProjects",
       "route": "projects/:slug/components/:repo/docs/:site/-/:version"
-    },
-    {
-      "provider": "qits-projects-service",
-      "state": "a project with 3 repositories",
-      "operationId": "listProjectRepositories",
-      "route": "projects/:slug/components/:repo/docs/:site"
     },
     {
       "provider": "qits-projects-service",
@@ -1235,12 +1241,6 @@
       "state": "a project with no work",
       "operationId": "listProjectWork",
       "route": "projects/:slug/components/:repo/docs/:site/-/:version"
-    },
-    {
-      "provider": "qits-projects-service",
-      "state": "two projects exist",
-      "operationId": "listProjectRepositories",
-      "route": "projects/:slug/components/:repo/docs/:site"
     },
     {
       "provider": "qits-workspaces-goservice",

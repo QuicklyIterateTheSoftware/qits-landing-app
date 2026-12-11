@@ -48,7 +48,7 @@ import {
 } from '$core/docs/doc-versions';
 import { PlatformOrigins } from '$core/platform/platform-origins';
 import { SelectedProject } from '$core/projects/selected-project';
-import { DOCS_READER_REPOSITORIES } from '$core/repositories/repositories.operations';
+import { PROJECT_REPOSITORY_NAMES } from '$core/repositories/repository-records.operations';
 import { movesWrapper } from '$core/repositories/wrapper-commits';
 import { loadState } from '$core/resources/load-state';
 import { isMissing, ResourceFamily } from '$core/resources/resource-family';
@@ -169,9 +169,9 @@ interface ShownStory {
  *   (the server render).
  * - contracts and routes: no renderer, a hand-off (`open-docs-handoff`) to the repository the
  *   site's newest version names (the catalog's `latestRepository`, `DOCS_CATALOG`), its Contracts
- *   page or its UI builder, when it is one of the project's (`DOCS_READER_REPOSITORIES`: still
- *   qits-projects', see `DOCS_READER_NAMES`, qits-3387); else it says the site names no
- *   repository of this project.
+ *   page or its UI builder, when it is one of the project's (the githost's
+ *   `PROJECT_REPOSITORY_NAMES`, qits-3753); else it says the site names no repository of this
+ *   project.
  *
  * The hand-offs (contracts, routes) read the catalog only, never a version: whether the site
  * exists, and its publisher. They show no Version select.
@@ -632,10 +632,10 @@ export class DocsReaderPage {
 
   /** The open project's repositories, to hand off only to one of them. */
   protected readonly repositories = qitsResource(
-    DOCS_READER_REPOSITORIES,
+    PROJECT_REPOSITORY_NAMES,
     () => {
       const projectId = this.projectId();
-      return projectId ? { path: { projectId } } : undefined;
+      return projectId ? { path: { project: projectId } } : undefined;
     },
     { refreshOn: { names: ['SCMPublishCommit'], when: (event) => this.commitsToWrapper(event) } },
   );
