@@ -420,28 +420,33 @@ describe('qits-landing-app → qits-projects-service pact: commit builds', () =>
     }
   });
 
-  it('show-release-request: the CI verdicts on a fold', () =>
-    addGoldenInteraction(pact, projectsGoldenMasters, {
-      provider: PROJECTS_PROVIDER,
-      state: 'a release request awaiting approval',
-      operationId: COMMIT_BUILDS.operationId,
-      trigger: { kind: 'ui', app: CONSUMER, interaction: 'show-release-request' },
-      consumes: heldBy(
-        projectsGoldenMasters,
-        'a release request awaiting approval',
-        COMMIT_BUILDS.operationId,
-        COMMIT_BUILDS.consumes,
-      ),
-    }).executeTest(async (server) => {
-      const op = projectsGoldenMasters.operation(
-        'a release request awaiting approval',
-        'listCommitBuilds',
-      );
-      const { data } = await atProjects(server.url, () =>
-        COMMIT_BUILDS.fetch({
-          path: { repoId: op.params['repositoryId'], commitHash: op.params['mergedSha'] },
-        }),
-      );
-      expect(Array.isArray(data?.builds)).toBe(true);
-    }));
+  for (const state of [
+    'a release request awaiting approval',
+    'a refolded release request',
+    'a released release request',
+    'a released release request that published an image',
+    'a release request rejected by its build',
+  ]) {
+    it(`show-release-request: the CI verdicts on a fold (${state})`, () =>
+      addGoldenInteraction(pact, projectsGoldenMasters, {
+        provider: PROJECTS_PROVIDER,
+        state,
+        operationId: COMMIT_BUILDS.operationId,
+        trigger: { kind: 'ui', app: CONSUMER, interaction: 'show-release-request' },
+        consumes: heldBy(
+          projectsGoldenMasters,
+          state,
+          COMMIT_BUILDS.operationId,
+          COMMIT_BUILDS.consumes,
+        ),
+      }).executeTest(async (server) => {
+        const op = projectsGoldenMasters.operation(state, 'listCommitBuilds');
+        const { data } = await atProjects(server.url, () =>
+          COMMIT_BUILDS.fetch({
+            path: { repoId: op.params['repositoryId'], commitHash: op.params['mergedSha'] },
+          }),
+        );
+        expect(Array.isArray(data?.builds)).toBe(true);
+      }));
+  }
 });
