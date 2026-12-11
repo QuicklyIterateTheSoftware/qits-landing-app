@@ -28,7 +28,8 @@ export interface ApprovalLine {
   /** The admitted roles as a person reads them: `a person or an agent of this project`. */
   readonly admits: string;
   readonly excludesAuthors: boolean;
-  readonly detail: string | null;
+  /** What the requirement is about, one entry per line (the paths it names); empty when nothing. */
+  readonly detail: readonly string[];
   readonly satisfied: boolean;
   readonly satisfiedBy: SatisfiedBy | null;
 }
@@ -44,6 +45,20 @@ export function roleName(role: string): string {
 /** Roles as a short list, `person, agent@qits`, for "satisfied by … (roles)". */
 function rolesList(roles: readonly string[] | null | undefined): string {
   return (roles ?? []).filter((role) => !!role).join(', ');
+}
+
+/**
+ * A requirement's detail as lines. qits-release (Go, qits-3381) sends a list of the paths the
+ * requirement is about, `[]` when none; qits-projects (Java) sent one string, the paths joined with
+ * `, ` or a fail-closed sentence; either may send null. The generated type still says `string`
+ * (qits-release's document is stale), so this reads the wire as it comes (qits-3755).
+ */
+export function detailLines(detail: unknown): readonly string[] {
+  const entries = Array.isArray(detail) ? detail : [detail];
+  return entries
+    .filter((entry): entry is string => typeof entry === 'string')
+    .map((entry) => entry.trim())
+    .filter((entry) => entry.length > 0);
 }
 
 /** `a`, `a or b`, `a, b or c`. */
@@ -72,7 +87,7 @@ export function approvalLines(
       reason: requirement.reason?.trim() || requirement.id || 'An approval is required',
       admits: either(admitted),
       excludesAuthors: requirement.excludesAuthors === true,
-      detail: requirement.detail?.trim() || null,
+      detail: detailLines(requirement.detail),
       satisfied: requirement.satisfied === true,
       satisfiedBy:
         requirement.satisfied === true && by
