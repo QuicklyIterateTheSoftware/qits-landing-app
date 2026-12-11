@@ -1,11 +1,11 @@
 import { NOTHING, qitsOperation } from '@qits/angular';
+import { listCommitBuilds } from '../../api/projects';
 import {
   approveReleaseRequest,
   declineReleaseRequest,
   getProjectReleaseRequest,
   getReleaseRequestApprovalEligibility,
   getReleaseRequestArtifacts,
-  listCommitBuilds,
   listReleaseRequestCommits,
   moveReleaseRequestSource,
   overrideReleaseRequestUpstream,
@@ -15,7 +15,7 @@ import {
   setReleaseSourcePriority,
   waiveReleaseRequestAutomations,
   withdrawReleaseRequest,
-} from '../../api/projects';
+} from '../../api/release';
 import {
   CHANGED_RELEASE_REQUEST,
   GET_APPROVAL_ELIGIBILITY,
@@ -27,12 +27,10 @@ import {
 } from './release-request.consumes';
 
 /**
- * qits-projects' doors about one release request, declared as operations (qits-2145): the release
- * request page's reads, which it makes through its own `qitsResource`s, and the changes a person
- * makes on it, made through `qitsMutation` (qits-2146; `ReleaseRequestStore` made them before).
- * `release-request.operations.pact.spec.ts` binds each with the same provider, operationId and
- * `consumes`; the writes' requests are built by `release-request-writes.ts`, for the patterns and the
- * pact spec alike.
+ * qits-release's doors about one release request, declared as operations (qits-2145, qits-3381):
+ * the release request page's reads, which it makes through its own `qitsResource`s, and the
+ * changes a person makes on it, made through `qitsMutation`. `COMMIT_BUILDS` stays on
+ * qits-projects until qits-ci retires (qits-3382).
  */
 
 /**
@@ -40,7 +38,7 @@ import {
  * logical id (`getProjectReleaseRequest`): the page's whole head, facts and lifecycle.
  */
 export const RELEASE_REQUEST = qitsOperation({
-  provider: 'qits-projects-service',
+  provider: 'qits-release-service',
   operationId: 'getProjectReleaseRequest',
   method: 'GET',
   call: getProjectReleaseRequest,
@@ -49,7 +47,7 @@ export const RELEASE_REQUEST = qitsOperation({
 
 /** The commits the request's fold brought in (`listReleaseRequestCommits`): the Commits tab's graph. */
 export const RELEASE_COMMITS = qitsOperation({
-  provider: 'qits-projects-service',
+  provider: 'qits-release-service',
   operationId: 'listReleaseRequestCommits',
   method: 'GET',
   call: listReleaseRequestCommits,
@@ -67,7 +65,7 @@ export const COMMIT_BUILDS = qitsOperation({
 
 /** What the release published (`getReleaseRequestArtifacts`), read once a tag is cut. */
 export const RELEASE_ARTIFACTS = qitsOperation({
-  provider: 'qits-projects-service',
+  provider: 'qits-release-service',
   operationId: 'getReleaseRequestArtifacts',
   method: 'GET',
   call: getReleaseRequestArtifacts,
@@ -79,7 +77,7 @@ export const RELEASE_ARTIFACTS = qitsOperation({
  * epic qits-1038): the approval's offer.
  */
 export const APPROVAL_ELIGIBILITY = qitsOperation({
-  provider: 'qits-projects-service',
+  provider: 'qits-release-service',
   operationId: 'getReleaseRequestApprovalEligibility',
   method: 'GET',
   call: getReleaseRequestApprovalEligibility,
@@ -88,7 +86,7 @@ export const APPROVAL_ELIGIBILITY = qitsOperation({
 
 /** Approve the fold on show (`approveReleaseRequest`); the answer is the request. */
 export const APPROVE_RELEASE = qitsOperation({
-  provider: 'qits-projects-service',
+  provider: 'qits-release-service',
   operationId: 'approveReleaseRequest',
   method: 'POST',
   call: approveReleaseRequest,
@@ -97,7 +95,7 @@ export const APPROVE_RELEASE = qitsOperation({
 
 /** Decline the fold on show (`declineReleaseRequest`); the answer is the request. */
 export const DECLINE_RELEASE = qitsOperation({
-  provider: 'qits-projects-service',
+  provider: 'qits-release-service',
   operationId: 'declineReleaseRequest',
   method: 'POST',
   call: declineReleaseRequest,
@@ -106,7 +104,7 @@ export const DECLINE_RELEASE = qitsOperation({
 
 /** Call the request off (`withdrawReleaseRequest`); the answer is the request. */
 export const WITHDRAW_RELEASE = qitsOperation({
-  provider: 'qits-projects-service',
+  provider: 'qits-release-service',
   operationId: 'withdrawReleaseRequest',
   method: 'POST',
   call: withdrawReleaseRequest,
@@ -118,7 +116,7 @@ export const WITHDRAW_RELEASE = qitsOperation({
  * qits-2268), with an optional reason; the answer is the request.
  */
 export const SET_DEPLOY_HOLD = qitsOperation({
-  provider: 'qits-projects-service',
+  provider: 'qits-release-service',
   operationId: 'setReleaseRequestDeployHold',
   method: 'PUT',
   call: setReleaseRequestDeployHold,
@@ -130,7 +128,7 @@ export const SET_DEPLOY_HOLD = qitsOperation({
  * qits-897); the answer is the request.
  */
 export const OVERRIDE_UPSTREAM = qitsOperation({
-  provider: 'qits-projects-service',
+  provider: 'qits-release-service',
   operationId: 'overrideReleaseRequestUpstream',
   method: 'POST',
   call: overrideReleaseRequestUpstream,
@@ -139,7 +137,7 @@ export const OVERRIDE_UPSTREAM = qitsOperation({
 
 /** Run a pipeline phase again (`rerunReleasePipelinePhase`); the answer is the request. */
 export const RERUN_PHASE = qitsOperation({
-  provider: 'qits-projects-service',
+  provider: 'qits-release-service',
   operationId: 'rerunReleasePipelinePhase',
   method: 'POST',
   call: rerunReleasePipelinePhase,
@@ -148,7 +146,7 @@ export const RERUN_PHASE = qitsOperation({
 
 /** Set a source branch's priority (`setReleaseSourcePriority`); the answer is the request. */
 export const SET_SOURCE_PRIORITY = qitsOperation({
-  provider: 'qits-projects-service',
+  provider: 'qits-release-service',
   operationId: 'setReleaseSourcePriority',
   method: 'POST',
   call: setReleaseSourcePriority,
@@ -160,7 +158,7 @@ export const SET_SOURCE_PRIORITY = qitsOperation({
  * qits-1665); the answer is both requests, `from` and `to`.
  */
 export const MOVE_SOURCE = qitsOperation({
-  provider: 'qits-projects-service',
+  provider: 'qits-release-service',
   operationId: 'moveReleaseRequestSource',
   method: 'POST',
   call: moveReleaseRequestSource,
@@ -169,7 +167,7 @@ export const MOVE_SOURCE = qitsOperation({
 
 /** Waive the automations gate for the fold (`waiveReleaseRequestAutomations`); the request. */
 export const WAIVE_AUTOMATIONS = qitsOperation({
-  provider: 'qits-projects-service',
+  provider: 'qits-release-service',
   operationId: 'waiveReleaseRequestAutomations',
   method: 'POST',
   call: waiveReleaseRequestAutomations,
@@ -178,7 +176,7 @@ export const WAIVE_AUTOMATIONS = qitsOperation({
 
 /** Dispatch a run of one automation (`rerunReleaseRequestAutomation`): 202, no body read. */
 export const RERUN_AUTOMATION = qitsOperation({
-  provider: 'qits-projects-service',
+  provider: 'qits-release-service',
   operationId: 'rerunReleaseRequestAutomation',
   method: 'POST',
   call: rerunReleaseRequestAutomation,

@@ -2,7 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { PLATFORM_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { client as projectsClient } from '../../../api/projects/client.gen';
+import { client as releaseClient } from '../../../api/release/client.gen';
 import { provideHeyApiClient } from '../../../api/projects/client/client.gen';
 import { goldenMaster } from '../../../../testing/golden-masters';
 import type { RepositoryReleaseRequest } from '$core/release-requests/repository-release-requests.consumes';
@@ -28,7 +28,7 @@ describe('ReleaseWithdraw', () => {
         { provide: ProjectReleaseRequests, useValue: { resource: { reload: vi.fn() } } },
         provideHttpClient(),
         provideHttpClientTesting(),
-        provideHeyApiClient(projectsClient),
+        provideHeyApiClient(releaseClient),
       ],
     });
     http = TestBed.inject(HttpTestingController);
@@ -61,7 +61,7 @@ describe('ReleaseWithdraw', () => {
     reason.dispatchEvent(new Event('input'));
     await press();
     const call = http.expectOne(
-      `/projects/api/repositories/repo-1/release-requests/${listed.id}/withdraw`,
+      `/release/api/repositories/repo-1/release-requests/${listed.id}/withdraw`,
     );
     expect(call.request.body).toEqual({ reason: 'Moves to next quarter.' });
     // The recorded withdrawal of another request: what the list does with it is read the rows again.
@@ -77,7 +77,7 @@ describe('ReleaseWithdraw', () => {
     await press();
     await press();
     http
-      .expectOne(`/projects/api/repositories/repo-1/release-requests/${listed.id}/withdraw`)
+      .expectOne(`/release/api/repositories/repo-1/release-requests/${listed.id}/withdraw`)
       .flush({ message: 'released already' }, { status: 409, statusText: 'Conflict' });
     await settle();
     fixture.detectChanges();

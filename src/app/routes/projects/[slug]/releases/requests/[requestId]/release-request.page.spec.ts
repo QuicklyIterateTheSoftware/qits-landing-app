@@ -160,7 +160,7 @@ describe('ReleaseRequestPage', () => {
 
   /** The read of the one request, through its project, by the reference the URL names. */
   const read = (ref: string) =>
-    http.expectOne(`/projects/api/projects/${project.id}/release-requests/${ref}`);
+    http.expectOne(`/release/api/projects/${project.id}/release-requests/${ref}`);
 
   it('reads a request by its logical id, alone, and names it so', async () => {
     expect(request.qualifiedId).toMatch(/-rr-\d+$/);
@@ -175,10 +175,10 @@ describe('ReleaseRequestPage', () => {
     expect(notFound(element)?.classList.contains('hidden')).toBe(true);
     expect(failure(element).classList.contains('hidden')).toBe(true);
     // The project's whole list is never read: the request's own answer names its repository.
-    expect(http.match(`/projects/api/projects/${project.id}/release-requests`)).toHaveLength(0);
+    expect(http.match(`/release/api/projects/${project.id}/release-requests`)).toHaveLength(0);
     // ...and the reads after it are addressed by that repository and the request's uuid.
     http.expectOne(
-      `/projects/api/repositories/${request.repoId}/release-requests/${request.id}/commits`,
+      `/release/api/repositories/${request.repoId}/release-requests/${request.id}/commits`,
     );
   });
 
@@ -476,7 +476,7 @@ describe('ReleaseRequestPage', () => {
       const { repoId, id } = (body as { request: { repoId: string; id: string } }).request;
       const eligibility = () =>
         http.match(
-          `/projects/api/repositories/${repoId}/release-requests/${id}/approval-eligibility`,
+          `/release/api/repositories/${repoId}/release-requests/${id}/approval-eligibility`,
         );
       return { ...page, eligibility };
     }
@@ -616,9 +616,7 @@ describe('ReleaseRequestPage', () => {
       await page.answered();
       const { repoId, id } = body.request;
       const overrides = () =>
-        http.match(
-          `/projects/api/repositories/${repoId}/release-requests/${id}/upstream-overrides`,
-        );
+        http.match(`/release/api/repositories/${repoId}/release-requests/${id}/upstream-overrides`);
       const button = () =>
         Array.from(page.element.querySelectorAll('app-upstream-override button')).find((b) =>
           /override/i.test(b.textContent ?? ''),
@@ -793,7 +791,7 @@ describe('ReleaseRequestPage', () => {
         }),
       );
       expect(
-        http.match(`/projects/api/projects/${project.id}/release-requests/${request.qualifiedId}`),
+        http.match(`/release/api/projects/${project.id}/release-requests/${request.qualifiedId}`),
       ).toHaveLength(0);
     });
   });

@@ -6,6 +6,7 @@ import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { filter, Subject } from 'rxjs';
 import { client as projectsClient } from '../../../../../api/projects/client.gen';
+import { client as releaseClient } from '../../../../../api/release/client.gen';
 import { client as githostClient } from '../../../../../api/githost/client.gen';
 import { provideHeyApiClient } from '../../../../../api/projects/client/client.gen';
 import { client as workspacesClient } from '../../../../../api/workspaces/client.gen';
@@ -47,6 +48,7 @@ describe('ProjectAgentsPage', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         provideHeyApiClient(projectsClient),
+        provideHeyApiClient(releaseClient),
         provideHeyApiClient(githostClient),
         provideHeyApiClient(workspacesClient),
         provideTestPlatformOrigins({}, { system: 'https://system.qits.example' }),
@@ -71,7 +73,7 @@ describe('ProjectAgentsPage', () => {
   afterEach(() => {
     // The open project's release requests, which the status lines' context reads
     // (`OpenProjectWaits`, `ProjectReleaseRequests`, qits-2146); not this page's.
-    http.match(`/projects/api/projects/${PROJECT_ID}/release-requests`);
+    http.match(`/release/api/projects/${PROJECT_ID}/release-requests`);
     // The project's work (`SelectedWork`), for the needs a row shows (qits-2494); the next test's.
     http.match(`/projects/api/projects/${PROJECT_ID}/work`);
     http.verify();

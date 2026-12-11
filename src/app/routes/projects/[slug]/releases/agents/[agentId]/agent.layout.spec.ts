@@ -4,6 +4,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
+import { client as releaseClient } from '../../../../../../api/release/client.gen';
 import { client as workspacesClient } from '../../../../../../api/workspaces/client.gen';
 import { provideHeyApiClient } from '../../../../../../api/workspaces/client/client.gen';
 import { QITS_DOMAIN_EVENTS } from '@qits/angular';
@@ -46,6 +47,7 @@ describe('AgentLayout', () => {
         ]),
         provideHttpClient(),
         provideHttpClientTesting(),
+        provideHeyApiClient(releaseClient),
         provideHeyApiClient(workspacesClient),
         provideTestPlatformOrigins(),
         {
@@ -68,7 +70,7 @@ describe('AgentLayout', () => {
     // The project list, which the stores behind the status lines' context read; not this page's.
     http.match('/projects/api/projects');
     // The open project's release requests, the status line's context (qits-2146).
-    http.match(`/projects/api/projects/${PROJECT_ID}/release-requests`);
+    http.match(`/release/api/projects/${PROJECT_ID}/release-requests`);
     http.verify();
   });
 

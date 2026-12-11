@@ -196,7 +196,7 @@ const FRAME_READS: readonly FrameRead[] = [
   {
     key: 'releaseRequests',
     fallback: 'a project with no release requests',
-    matches: (url) => /^\/projects\/api\/projects\/[^/?]+\/release-requests$/.test(url),
+    matches: (url) => /^\/release\/api\/projects\/[^/?]+\/release-requests$/.test(url),
     answer: (state) => goldenMaster(state, 'listProjectReleaseRequests'),
   },
   {

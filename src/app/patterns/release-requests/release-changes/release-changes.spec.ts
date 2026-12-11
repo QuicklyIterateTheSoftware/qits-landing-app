@@ -7,6 +7,7 @@ import { client as artifactsClient } from '../../../api/artifacts/client.gen';
 import { client as githostClient } from '../../../api/githost/client.gen';
 import { provideHeyApiClient } from '../../../api/projects/client/client.gen';
 import { client as projectsClient } from '../../../api/projects/client.gen';
+import { client as releaseClient } from '../../../api/release/client.gen';
 import { goldenMaster } from '../../../../testing/golden-masters';
 import type { ReleaseRequest } from '$core/release-requests/release-request.consumes';
 import { provideWorkReferences } from '$core/work/work-briefs';
@@ -17,8 +18,8 @@ const settle = () => new Promise((resolve) => setTimeout(resolve));
 
 const STATE = 'a release request awaiting approval';
 const request: ReleaseRequest = goldenMaster(STATE, 'getReleaseRequest').request;
-const CHANGES = `/projects/api/repositories/${request.repoId}/release-requests/${request.id}/changes`;
-const DEPENDENCIES = `/projects/api/repositories/${request.repoId}/release-requests/${request.id}/dependency-changes`;
+const CHANGES = `/release/api/repositories/${request.repoId}/release-requests/${request.id}/changes`;
+const DEPENDENCIES = `/release/api/repositories/${request.repoId}/release-requests/${request.id}/dependency-changes`;
 
 /**
  * What the fold's dependency bumps moved (qits-2913): qits-projects' recording of a fold carrying a
@@ -107,6 +108,7 @@ describe('ReleaseChangesView', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         provideHeyApiClient(projectsClient),
+        provideHeyApiClient(releaseClient),
         provideHeyApiClient(githostClient),
         provideHeyApiClient(artifactsClient),
         provideWorkReferences(),

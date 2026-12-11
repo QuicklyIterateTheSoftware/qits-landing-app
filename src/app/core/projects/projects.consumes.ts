@@ -125,6 +125,7 @@ export type ReleaseRequestEntry = NonNullable<
  */
 const PENDING_RELEASE_STATES: ReadonlySet<string> = new Set([
   'PENDING',
+  'FOLDED',
   'READY',
   'RELEASED',
   'FAILED',

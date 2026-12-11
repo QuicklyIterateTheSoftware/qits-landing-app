@@ -130,7 +130,7 @@ describe('lastRelease of the recorded project', () => {
 describe('movesLastRelease', () => {
   const event = (name: string, payload: object) => ({ name, payload: JSON.stringify(payload) });
 
-  it('follows the new service’s state moves of the page’s repositories', () => {
+  it('follows release state moves of the page’s repositories, shadowed or bare', () => {
     const ids = new Set(['r']);
     expect(movesLastRelease(event('shadow.ReleaseRequestStateChanged', { repoId: 'r' }), ids)).toBe(
       true,
@@ -138,6 +138,8 @@ describe('movesLastRelease', () => {
     expect(movesLastRelease(event('shadow.ReleaseRequestStateChanged', { repoId: 'x' }), ids)).toBe(
       false,
     );
-    expect(movesLastRelease(event('ReleaseRequestStateChanged', { repoId: 'r' }), ids)).toBe(false);
+    expect(movesLastRelease(event('ReleaseRequestStateChanged', { repoId: 'r' }), ids)).toBe(true);
+    expect(movesLastRelease(event('ReleaseRequestStateChanged', { repoId: 'x' }), ids)).toBe(false);
+    expect(movesLastRelease(event('BuildSuccessful', { repoId: 'r' }), ids)).toBe(false);
   });
 });

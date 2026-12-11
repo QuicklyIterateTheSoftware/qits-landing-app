@@ -2,7 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { PLATFORM_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { client as projectsClient } from '../../../api/projects/client.gen';
+import { client as releaseClient } from '../../../api/release/client.gen';
 import { provideHeyApiClient } from '../../../api/projects/client/client.gen';
 import { goldenMaster } from '../../../../testing/golden-masters';
 import type { ReleaseRequest } from '$core/release-requests/release-request.consumes';
@@ -41,7 +41,7 @@ describe('ReleaseAutomations', () => {
         { provide: PLATFORM_ID, useValue: 'server' },
         provideHttpClient(),
         provideHttpClientTesting(),
-        provideHeyApiClient(projectsClient),
+        provideHeyApiClient(releaseClient),
       ],
     });
     http = TestBed.inject(HttpTestingController);
@@ -85,7 +85,7 @@ describe('ReleaseAutomations', () => {
     rerun('Entity diagram')!.click();
     await settle();
     const asked = http.expectOne(
-      `/projects/api/repositories/${rejected.repoId}/release-requests/${rejected.id}` +
+      `/release/api/repositories/${rejected.repoId}/release-requests/${rejected.id}` +
         '/automations/entity-diagram/runs',
     );
     expect(asked.request.method).toBe('POST');
@@ -101,7 +101,7 @@ describe('ReleaseAutomations', () => {
     await settle();
     http
       .expectOne(
-        `/projects/api/repositories/${rejected.repoId}/release-requests/${rejected.id}` +
+        `/release/api/repositories/${rejected.repoId}/release-requests/${rejected.id}` +
           '/automations/entity-diagram/runs',
       )
       .flush({ message: 'already active' }, { status: 409, statusText: 'Conflict' });

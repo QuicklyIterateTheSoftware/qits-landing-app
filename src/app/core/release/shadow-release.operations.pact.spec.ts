@@ -7,7 +7,8 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { client as releaseClient } from '../../api/release/client.gen';
 import { provideHeyApiClient } from '../../api/release/client/client.gen';
-import { addGoldenInteraction, assertPactFile } from '@qits/angular/testing';
+import { addGoldenInteraction } from '@qits/angular/testing';
+import { assertPactPart, type OwnedOperation } from '../../../testing/pact-part';
 import {
   JAVA_REQUEST_ID,
   MIRROR_ID,
@@ -49,6 +50,13 @@ import {
 const CONSUMER = 'qits-landing-app';
 const PROVIDER = 'qits-release-service';
 const COMMITTED = resolve(process.cwd(), `pacts/${CONSUMER}_${PROVIDER}.json`);
+const OPERATIONS: readonly OwnedOperation[] = [
+  'listShadowPairs',
+  'getShadowSummary',
+  'getReleaseRequestStepLog',
+  { operationId: 'getReleaseRequest', interactions: ['show-shadow-release'] },
+  { operationId: 'listProjectReleaseRequests', interactions: ['show-component-facts'] },
+];
 
 const NONE = 'no mirrored release request';
 const UNMIRRORED = 'a release request the shadow run could not mirror';
@@ -107,7 +115,12 @@ describe('qits-landing-app → qits-release-service pact', () => {
   afterAll(() => {
     releaseClient.setConfig({ baseUrl: '' });
     try {
-      assertPactFile(join(dir, `${CONSUMER}-${PROVIDER}.json`), COMMITTED, 'QITS_GOLDEN_UPDATE');
+      assertPactPart(
+        join(dir, `${CONSUMER}-${PROVIDER}.json`),
+        COMMITTED,
+        OPERATIONS,
+        'QITS_GOLDEN_UPDATE',
+      );
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

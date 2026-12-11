@@ -9,6 +9,7 @@ import { outcomeRecords } from '@qits/angular/testing/browser';
 import { page, userEvent } from 'vitest/browser';
 import { client as projectsClient } from '../../../api/projects/client.gen';
 import { provideHeyApiClient } from '../../../api/projects/client/client.gen';
+import { client as releaseClient } from '../../../api/release/client.gen';
 import { client as systemClient } from '../../../api/system/client.gen';
 import { client as ciClient } from '../../../api/ci/client.gen';
 import { DomainEvents, EVENT_SOURCE } from '$core/events/domain-events';
@@ -63,6 +64,7 @@ describe('ReleaseMenu (screenshots)', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         provideHeyApiClient(projectsClient),
+        provideHeyApiClient(releaseClient),
         provideHeyApiClient(systemClient),
         provideHeyApiClient(ciClient),
         // No live stream in a screenshot: the real DomainEvents, on a stream that never connects.
@@ -101,7 +103,7 @@ describe('ReleaseMenu (screenshots)', () => {
     await settle();
     fixture.detectChanges();
     await settle();
-    const requests = http.expectOne(`/projects/api/projects/${projectId}/release-requests`);
+    const requests = http.expectOne(`/release/api/projects/${projectId}/release-requests`);
     return { fixture, frame: page.elementLocator(element), requests };
   }
 
@@ -150,7 +152,7 @@ describe('ReleaseMenu (screenshots)', () => {
     );
     await answered(fixture);
     await open(fixture);
-    http.expectNone(`/projects/api/projects/${projectId}/release-requests`);
+    http.expectNone(`/release/api/projects/${projectId}/release-requests`);
     const panel = page.getByRole('region', { name: 'Pending release requests' });
     expect(panel.getByRole('listitem').elements()).toHaveLength(5);
     // The lifecycle line: phase chips and the quality gates' shield, labelled as the service names
@@ -223,7 +225,7 @@ describe('ReleaseMenu (screenshots)', () => {
     await open(fixture);
     // Opening after a failure asks again; that ask fails too.
     http
-      .expectOne(`/projects/api/projects/${projectId}/release-requests`)
+      .expectOne(`/release/api/projects/${projectId}/release-requests`)
       .flush(null, { status: 500, statusText: 'Server Error' });
     await answered(fixture);
     const panel = page.getByRole('region', { name: 'Pending release requests' });

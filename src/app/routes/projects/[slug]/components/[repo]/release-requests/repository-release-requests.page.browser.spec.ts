@@ -70,7 +70,7 @@ describe('RepositoryReleaseRequestsPage (screenshots)', () => {
       opened,
       requests: (): TestRequest =>
         http.expectOne(
-          (r) => r.url.split('?')[0] === `/projects/api/repositories/${repoId}/release-requests`,
+          (r) => r.url.split('?')[0] === `/release/api/repositories/${repoId}/release-requests`,
         ),
     };
   }

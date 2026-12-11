@@ -2,7 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { PLATFORM_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { client as projectsClient } from '../../../api/projects/client.gen';
+import { client as releaseClient } from '../../../api/release/client.gen';
 import { provideHeyApiClient } from '../../../api/projects/client/client.gen';
 import { goldenMaster } from '../../../../testing/golden-masters';
 import { OPEN_RELEASE_REQUEST } from '$core/release-requests/open-release-request';
@@ -32,7 +32,7 @@ describe('ReleaseDeployHold', () => {
         { provide: OPEN_RELEASE_REQUEST, useValue: open },
         provideHttpClient(),
         provideHttpClientTesting(),
-        provideHeyApiClient(projectsClient),
+        provideHeyApiClient(releaseClient),
       ],
     });
     http = TestBed.inject(HttpTestingController);
@@ -51,7 +51,7 @@ describe('ReleaseDeployHold', () => {
   }
 
   const holdUrl = (request: ReleaseRequest) =>
-    `/projects/api/repositories/${request.repoId}/release-requests/${request.id}/deploy-hold`;
+    `/release/api/repositories/${request.repoId}/release-requests/${request.id}/deploy-hold`;
 
   it('offers the switch, off, with a reason box, on a pending request', () => {
     const { box, reason } = render(pending);
