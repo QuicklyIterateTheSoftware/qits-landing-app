@@ -216,8 +216,11 @@ contracts:
         updateRefinementDesign: "qits work design put; qits-landing-app has no page for it yet"
         withdrawReleaseRequest: "qits release-request withdraw, until the CLI reads qits-release-service (qits-3381); qits-landing-app reads qits-release-service since qits-3381"
       qits-release-service:
+        addReleaseRequestSource: "qits release-request join (qits-3381); qits-landing-app has no page for joining a branch yet"
         addReleaseRequestThreadComment: "qits release-request comments create (qits-3639, qits-3669); qits-landing-app has no page for review threads yet"
+        createReleaseRequest: "qits release-request create (qits-3381); qits-landing-app has no page for opening a release request yet"
         editReleaseRequestThreadComment: "qits release-request comments update (qits-3639, qits-3669); qits-landing-app has no page for review threads yet"
+        getBranchDeliveries: "qits wait branch (qits-3381); qits-landing-app has no page for branch deliveries yet"
         listReleaseRequestThreads: "qits release-request comments (qits-3639, qits-3669); qits-landing-app has no page for review threads yet"
         setReleaseRequestThreadResolved: "qits release-request comments resolve, qits release-request comments unresolve (qits-3639, qits-3669); qits-landing-app has no page for review threads yet"
         startReleaseRequestThread: "qits release-request comments create (qits-3639, qits-3669); qits-landing-app has no page for review threads yet"
