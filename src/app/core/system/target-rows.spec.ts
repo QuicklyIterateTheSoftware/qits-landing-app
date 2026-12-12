@@ -30,20 +30,19 @@ const LAB = {
 };
 
 describe('a target’s card lines (qits-2351)', () => {
-  it('lists each slot type’s use, reservation and ceiling', () => {
+  it('lists each active slot type’s use, reservation and ceiling (without deprecated ci)', () => {
     expect(slotLines(LAB as never)).toEqual([
-      { type: 'ci', used: 1, reserved: 2, maximum: '—' },
       { type: 'workspace', used: 1, reserved: 2, maximum: '3' },
       { type: 'desk', used: 0, reserved: 1, maximum: '—' },
       { type: 'agent', used: 0, reserved: 0, maximum: '—' },
     ]);
-    expect(slotLines({} as never).map((line) => line.used)).toEqual([0, 0, 0, 0]);
+    expect(slotLines({} as never).map((line) => line.used)).toEqual([0, 0, 0]);
   });
 
-  it('counts the slots in use against the total', () => {
-    expect(slotsInUse(LAB as never)).toBe('2/6 slots in use');
+  it('counts the active slots in use against the total', () => {
+    expect(slotsInUse(LAB as never)).toBe('1/6 slots in use');
     expect(slotsInUse({ ...LAB, used: { ...LAB.used, agent: 2 } } as never)).toBe(
-      '4/6 slots in use',
+      '3/6 slots in use',
     );
   });
 
@@ -182,7 +181,7 @@ describe('targetPatch (qits-2351)', () => {
   it('opens the draft with what the target has', () => {
     expect(draftOf(row)).toEqual({
       description: 'the lab box',
-      reservations: { ci: '2', workspace: '2', desk: '1', agent: '0' },
+      reservations: { workspace: '2', desk: '1', agent: '0' },
       slots: '',
       nodeMemoryReserve: '',
       gitMirror: false,
@@ -214,9 +213,9 @@ describe('targetPatch (qits-2351)', () => {
   it('sends nothing when nothing changed, and refuses a count that is no slot count', () => {
     const draft = draftOf(row);
     expect(targetPatch(row, draft)).toBeUndefined();
-    expect(targetPatch(row, { ...draft, reservations: { ...draft.reservations, ci: 'x' } })).toBe(
-      false,
-    );
+    expect(
+      targetPatch(row, { ...draft, reservations: { ...draft.reservations, workspace: 'x' } }),
+    ).toBe(false);
   });
 });
 
@@ -307,7 +306,7 @@ describe('a target’s slots total and which figure it is (qits-2940)', () => {
     expect(slotsTotalLine({ slotsTotal: 0, slots: { reported: null } } as never)).toBe(
       '0 slots (setting –, memory –, runner –)',
     );
-    expect(slotsInUse({ ...LAB, slotsTotal: 3 })).toBe('2/3 slots in use');
+    expect(slotsInUse({ ...LAB, slotsTotal: 3 })).toBe('1/3 slots in use');
   });
 });
 
@@ -355,10 +354,10 @@ describe('targetPatch’s slots ceiling (qits-2940)', () => {
     expect(
       targetPatch(sized, {
         ...draft,
-        reservations: { ...draft.reservations, ci: '2' },
+        reservations: { ...draft.reservations, workspace: '2' },
         slots: '4',
       }),
-    ).toEqual({ reservations: { ci: 2 }, slots: 4 });
+    ).toEqual({ reservations: { workspace: 2 }, slots: 4 });
   });
 
   it('refuses a ceiling that is no whole number from 0 to 1024', () => {
