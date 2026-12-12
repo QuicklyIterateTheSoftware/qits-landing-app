@@ -5,7 +5,7 @@ import { Chip } from '$ui/components/chip/chip';
 /**
  * A request's approval requirements (epic qits-1038), one line each: why it holds, the approval
  * roles that may satisfy it (and that the request's own authors may not, where it says so), its
- * detail, and who satisfied it, with the roles they held and when, or that it is still open.
+ * detail (one line per path it names), and who satisfied it, with the roles they held and when, or that it is still open.
  */
 @Component({
   selector: 'app-approval-requirements',
@@ -33,8 +33,12 @@ import { Chip } from '$ui/components/chip/chip';
               }
             </p>
           }
-          @if (line.detail) {
-            <p class="m-0 mt-0.5 break-words text-xs text-fg-soft">{{ line.detail }}</p>
+          @if (line.detail.length) {
+            <ul class="m-0 mt-0.5 list-none p-0 text-xs text-fg-soft" aria-label="Detail">
+              @for (entry of line.detail; track $index) {
+                <li class="break-words">{{ entry }}</li>
+              }
+            </ul>
           }
           @if (line.satisfiedBy; as by) {
             <p class="m-0 mt-0.5 text-xs text-success">

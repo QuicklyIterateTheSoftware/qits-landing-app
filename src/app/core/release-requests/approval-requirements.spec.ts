@@ -66,12 +66,12 @@ describe('approval requirements', () => {
         reason: OPEN.reason,
         admits: 'a person',
         excludesAuthors: false,
-        detail: null,
+        detail: [],
         satisfied: false,
         satisfiedBy: null,
       });
       expect(satisfied.admits).toBe('an agent of this project or a person');
-      expect(satisfied.detail).toBe('src/app/__screenshots__/home.png');
+      expect(satisfied.detail).toEqual(['src/app/__screenshots__/home.png']);
       expect(satisfied.satisfiedBy).toEqual({
         approver: 'agent-7',
         roles: 'agent, agent@shop',
@@ -87,10 +87,35 @@ describe('approval requirements', () => {
         reason: 'An approval is required',
         admits: '',
         excludesAuthors: false,
-        detail: null,
+        detail: [],
         satisfied: false,
         satisfiedBy: null,
       });
+    });
+
+    it("reads qits-release's detail, a list of paths, one line each (qits-3755)", () => {
+      // The wire answer as qits-release serves it; the generated type still says `string`.
+      const wire = JSON.parse(
+        '[{"id":"config-directory","reason":"changes .config/qits/, which decides how the repository releases",' +
+          '"admits":["person"],"excludesAuthors":false,' +
+          '"detail":[".config/qits/release-steps.yml",".config/qits/release.yml"],' +
+          '"satisfied":false,"satisfiedBy":null},' +
+          '{"id":"manual-review","reason":"Review","admits":["person"],"excludesAuthors":false,' +
+          '"detail":[],"satisfied":false,"satisfiedBy":null}]',
+      ) as ApprovalRequirement[];
+      const [paths, none] = approvalLines(request(wire), NOW)!;
+      expect(paths.detail).toEqual(['.config/qits/release-steps.yml', '.config/qits/release.yml']);
+      expect(paths.satisfiedBy).toBeNull();
+      expect(none.detail).toEqual([]);
+    });
+
+    it('reads a string detail as one line, and null or blank as none', () => {
+      const lines = (detail: unknown) =>
+        approvalLines(request([{ ...OPEN, detail } as ApprovalRequirement]))![0].detail;
+      expect(lines('  a.yml, b.yml ')).toEqual(['a.yml, b.yml']);
+      expect(lines(null)).toEqual([]);
+      expect(lines('   ')).toEqual([]);
+      expect(lines([' a.yml ', '', null, 'b.yml'])).toEqual(['a.yml', 'b.yml']);
     });
 
     it('lists three roles with commas and "or"', () => {
