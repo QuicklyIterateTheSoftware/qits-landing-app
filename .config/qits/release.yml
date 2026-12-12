@@ -123,8 +123,10 @@ contracts:
       qits-ci-service: "qits-ci is retired (qits-3382); CLI removal follows"
       qits-dns-service: "qits-landing-app calls no qits-dns-service door; CLI commands: qits dns records, qits dns shadow, qits dns targets set, qits dns targets delete"
       qits-githost-goservice:
+        archiveRepository: "qits repositories archive (qits-3743); qits-landing-app has no page for it yet"
         listRepositoryBranches: "qits repositories branches; qits-landing-app has no page for it yet: its branches page reads getRepository"
         measureCommitSubjects: "qits repositories commit-subjects; qits-landing-app has no page for it yet"
+        unarchiveRepository: "qits repositories unarchive (qits-3743); qits-landing-app has no page for it yet"
       qits-idp-service:
         deleteUser: "qits users delete; qits-landing-app has no page for it yet: the idp frontend's own Users page deletes"
         getJwks: "the qits-platform-access-mcp-service oidc tenant at startup; qits-landing-app verifies no token itself"
