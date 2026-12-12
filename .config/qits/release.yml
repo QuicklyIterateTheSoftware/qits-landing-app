@@ -183,7 +183,6 @@ contracts:
         listAgentMcpCredentials: "qits agent-mcp credentials list; qits-landing-app has no page for it yet"
         listDevelopmentGuideVariants: "qits help guide; qits-landing-app has no page for it yet"
         listProjectReleaseRequests: "qits release-request list, until the CLI reads qits-release-service (qits-3381); qits-landing-app reads qits-release-service since qits-3381"
-        listProjectRepositories: "qits repositories remote-login, until the CLI reads it from the githost (qits-3753)"
         listRefinementDesigns: "qits work design list; qits-landing-app has no page for it yet"
         listReleaseRequestCommits: "qits artifacts publish changelog, until the CLI reads qits-release-service (qits-3381); qits-landing-app reads qits-release-service since qits-3381"
         listReleaseRequestDependencyChanges: "qits release-request dependencies, until the CLI reads qits-release-service (qits-3381); qits-landing-app reads qits-release-service since qits-3381"
