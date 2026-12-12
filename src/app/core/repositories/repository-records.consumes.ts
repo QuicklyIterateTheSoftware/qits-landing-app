@@ -54,8 +54,9 @@ export const PROJECT_WRAPPER = [
 /**
  * `PROJECT_REPOSITORY_NAMES` (`repository-records.operations.ts`, qits-2336), the Docs pages' read
  * of the project's repositories: each one's name (a repository's Docs page finds the address's
- * name, the project's Docs page names a site's publisher only when the project holds it), and what
- * `movesWrapper` reads to follow a commit to the wrapper's main branch. A part of
+ * name, the project's Docs page names a site's publisher only when the project holds it, and the
+ * docs reader hands a contracts or routes site off only to a repository of the project, qits-3753),
+ * and what `movesWrapper` reads to follow a commit to the wrapper's main branch. A part of
  * `LIST_PROJECT_REPOSITORIES`, so its pact interactions bind only these.
  */
 export const REPOSITORY_NAMES = [

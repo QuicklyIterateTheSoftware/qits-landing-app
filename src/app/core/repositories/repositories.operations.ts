@@ -2,7 +2,6 @@ import { NOTHING, qitsOperation } from '@qits/angular';
 import {
   createProjectRepository,
   deleteProjectsApiRepositoriesByRepoId,
-  listProjectRepositories,
   postProjectsApiProjectsByProjectIdRepositoriesBackupSync,
   postProjectsApiProjectsByProjectIdRepositoriesReconcile,
 } from '../../api/projects';
@@ -10,7 +9,6 @@ import {
   BACKUP_SYNC_PROJECT,
   CREATE_PROJECT_REPOSITORY,
   CREATE_REPOSITORY_REFUSAL,
-  DOCS_READER_NAMES,
   RECONCILE_PROJECT_REPOSITORIES,
 } from './repositories.consumes';
 
@@ -18,22 +16,9 @@ import {
  * qits-projects' repository writes declared as operations (qits-2145);
  * `repositories.operations.pact.spec.ts` binds each with the same provider, operationId and
  * `consumes`. They stay on qits-projects until the githost becomes the writer of repositories
- * (qits-3388); the reads moved to the githost (`repository-records.operations.ts`, qits-3387), but
- * the docs reader's (`DOCS_READER_REPOSITORIES`).
+ * (qits-3388); every read of a project's repositories is the githost's
+ * (`repository-records.operations.ts`; qits-3387, and the docs reader's since qits-3753).
  */
-
-/**
- * The project's repositories (`listProjectRepositories`), as far as the docs reader reads them
- * (`DOCS_READER_NAMES`): each one's name, and the wrapper and its main branch. The one read of a
- * project's repositories left on qits-projects (qits-3387): see `DOCS_READER_NAMES`.
- */
-export const DOCS_READER_REPOSITORIES = qitsOperation({
-  provider: 'qits-projects-service',
-  operationId: 'listProjectRepositories',
-  method: 'GET',
-  call: listProjectRepositories,
-  consumes: DOCS_READER_NAMES,
-});
 
 /**
  * Pushes every repository of the project to its backup remote (`backupSyncProject`): the

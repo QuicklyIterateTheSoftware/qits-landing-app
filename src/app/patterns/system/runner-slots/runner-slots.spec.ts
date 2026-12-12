@@ -63,18 +63,25 @@ describe('RunnerSlots', () => {
       (dt) => `${dt.textContent?.trim()} ${dt.nextElementSibling?.textContent?.trim()}`,
     );
 
-  it('shows runners, slots and the shared pool at the left, and the use per type at the right', async () => {
+  it('shows runners, slots and the shared pool at the left, and the active types at the right', async () => {
     // The recorded target, connected and busy, plus a second one with a new slot type.
     const [lab] = recorded;
     const { element } = await render((request) =>
       request.flush([
-        { ...lab, connected: true, slotsTotal: 8, used: { ci: 4, workspace: 5, desk: 0 } },
+        {
+          ...lab,
+          connected: true,
+          slotsTotal: 8,
+          used: { ci: 4, workspace: 5, desk: 0 },
+          releaseMemory: { total: 8000, used: 4000, free: 4000 },
+        },
         {
           ...lab,
           connected: true,
           slotsTotal: 8,
           used: { ci: 0, workspace: 1, desk: 0, gpu: 1 },
           reservations: { ci: 6, workspace: 0, desk: 1, gpu: 1 },
+          releaseMemory: { total: 4000, used: 1000, free: 3000 },
         },
       ]),
     );
@@ -83,14 +90,17 @@ describe('RunnerSlots', () => {
     const left = Array.from(line.firstElementChild!.children).map((s) =>
       s.textContent?.replace(/\s+/g, ' ').trim(),
     );
-    // Shared, per target: the first has 3 slots nothing reserves and ci and workspaces use 2 + 3
-    // beyond theirs; the second has none, and workspaces uses 1 beyond its 0.
+    // Deprecated `ci` is excluded. Shared, per target: the first reserves 2 workspace + 1 desk
+    // (5 unreserved) and workspace uses 3 beyond its 2; the second reserves 1 desk + 1 gpu
+    // (6 unreserved) and workspace uses 1 beyond its 0.
     expect(left).toEqual([
       'runners: 2',
-      'slots: 11/16 used / total',
-      'shared: 6/3 used / unreserved',
+      'slots: 7/16 used / total',
+      'shared: 4/11 used / unreserved',
+      'release: 5000/12000 MB used / total',
     ]);
-    // The right holds only the reservations: each type's use, uncapped, of its reservation.
+    expect(line.querySelector('[data-release-memory]')?.getAttribute('title')).toBe('7000 MB free');
+    // The right holds only the active reservations: each type's use, uncapped, of its reservation.
     const right = line.lastElementChild!;
     expect(right.textContent).not.toContain('used / reserved');
     expect(
@@ -100,21 +110,16 @@ describe('RunnerSlots', () => {
     ).toBe(true);
     expect(right.textContent).not.toContain('shared');
     expect(right.querySelector('.border-t')).toBeNull();
-    expect(rows(element)).toEqual([
-      'ci: 4/8',
-      'workspaces: 6/2',
-      'desk: 0/2',
-      'agents: 0/0',
-      'gpu: 1/1',
-    ]);
+    expect(rows(element)).toEqual(['workspaces: 6/2', 'desk: 0/2', 'agents: 0/0', 'gpu: 1/1']);
   });
 
-  it('shows the recorded target, connected and busy', async () => {
+  it('shows the recorded target, connected and busy, without ci or empty release memory', async () => {
     const { element } = await render((request) => request.flush(recorded));
     expect(element.textContent).toContain('runners: 1');
-    expect(element.textContent).toContain('slots: 2/6');
-    expect(element.textContent).toContain('shared: 0/1');
-    expect(rows(element)).toEqual(['ci: 1/2', 'workspaces: 1/2', 'desk: 0/1', 'agents: 0/0']);
+    expect(element.textContent).toContain('slots: 1/6');
+    expect(element.textContent).toContain('shared: 0/3');
+    expect(element.querySelector('[data-release-memory]')).toBeNull();
+    expect(rows(element)).toEqual(['workspaces: 1/2', 'desk: 0/1', 'agents: 0/0']);
   });
 
   it('stays hidden when the read is refused, and reads again on the next opening', async () => {

@@ -1358,11 +1358,9 @@ names (`PLATFORM_REPOSITORIES`, qits-githost's `listRepositoryRecords`); orphans
 whole git host, not of the project.
 
 The reads of a project's repositories and of commits are qits-githost's since qits-3387
-(`core/repositories/repository-records.operations.ts`, `core/code/history.operations.ts`); the
-repository writes stay on qits-projects until qits-3388 (`repositories.operations.ts`), and so does
-the docs reader's read (`DOCS_READER_REPOSITORIES`: no githost recording holds a repository that
-publishes a routes site, so its hand-off to the UI builder could not be shown from the githost's
-answers). The githost follows qits-projects' rows with up to a minute of lag. So every page that
+(`core/repositories/repository-records.operations.ts`, `core/code/history.operations.ts`; the docs
+reader's since qits-3753, from the githost's "a project with a frontend repository"); the
+repository writes stay on qits-projects until qits-3388 (`repositories.operations.ts`). The githost follows qits-projects' rows with up to a minute of lag. So every page that
 reads the rows on `SCMPublishCommit` to the wrapper's main also reads them once more a minute after
 the last such event (`rereadAfterFollowLag`, `core/events/reread-after-follow-lag.ts`: one delayed
 re-read per burst, no polling loop; `core/events/` is where timers may live).
@@ -1466,8 +1464,8 @@ text; `core/docs/bundle-files.ts`), drawn by `ui-markdown` with each `mermaid` f
 swagger-ui (`swagger-ui-dist`, a lazy browser-only import; its stylesheet the non-injected global
 style `swagger-ui.css`, `angular.json`, served `no-cache`), `supportedSubmitMethods: []`. Contracts,
 routes sites read the catalog only (`DOCS_CATALOG`) and hand off (`open-docs-handoff`): the
-publisher's Contracts page or UI builder when it is the project's (`DOCS_READER_REPOSITORIES`,
-still qits-projects').
+publisher's Contracts page or UI builder when it is the project's (the githost's
+`PROJECT_REPOSITORY_NAMES`, qits-3753).
 Storybook sites (any site no scoped section claims) read the versions and the version's file list
 and frame its `index.html` from qits-docs-service (`PlatformOrigins.api('docs')` +
 `/docs/<site>/-/<version>/index.html`, the site's `/` kept, so relative assets resolve beside it;

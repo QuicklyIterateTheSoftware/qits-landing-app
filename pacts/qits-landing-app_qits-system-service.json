@@ -2693,6 +2693,7 @@
           "content": [
             {
               "connected": true,
+              "releaseMemory": null,
               "reservations": {
                 "agent": 0,
                 "ci": 2,

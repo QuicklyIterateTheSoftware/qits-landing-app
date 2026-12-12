@@ -15,13 +15,15 @@ import type { Consumed } from '@qits/angular';
 /**
  * `TARGET_LIST`: every execution target, for the runners and slots line of the lightning menu.
  * `used` and `reservations` are read whole, so a new slot type shows without a code change.
- * `targetOf` maps `reservations` to `reserved`.
+ * `targetOf` maps `reservations` to `reserved`, and `releaseMemory` (qits-3829) holds the MB
+ * offered to RELEASE leases (null while a target offers none).
  */
 export const LIST_TARGETS = [
   '[].connected',
   '[].slotsTotal',
   '[].used',
   '[].reservations',
+  '[].releaseMemory',
 ] as const;
 
 /** One target, cut to what the store reads. */

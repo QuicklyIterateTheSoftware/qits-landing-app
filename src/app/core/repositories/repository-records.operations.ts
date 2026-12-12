@@ -11,8 +11,9 @@ import {
 /**
  * The githost's reads of a project's repository rows (qits-3387, epic qits-3368), for the pages
  * that read through `qitsResource` (qits-2143, qits-2146). They were qits-projects'
- * `listProjectRepositories`; the githost's `listProjectRepositoryRecords` answers the same shape
- * and takes the project's id (or slug) as `project`. `repository-records.operations.pact.spec.ts`
+ * `listProjectRepositories`, the docs reader's the last to move (qits-3753), so the app reads a
+ * project's repositories from the githost alone; the githost's `listProjectRepositoryRecords`
+ * answers the same shape and takes the project's id (or slug) as `project`. `repository-records.operations.pact.spec.ts`
  * binds each with the same provider, operationId and `consumes`. The writes stay on qits-projects
  * (`repositories.operations.ts`) until qits-3388.
  *
@@ -46,8 +47,8 @@ export const PROJECT_REPOSITORIES = qitsOperation({
 });
 
 /**
- * The project's repositories, as far as the Docs pages read them (`REPOSITORY_NAMES`, qits-2336):
- * each one's name, and the wrapper and its main branch.
+ * The project's repositories, as far as the Docs pages and the docs reader read them
+ * (`REPOSITORY_NAMES`, qits-2336, qits-3753): each one's name, and the wrapper and its main branch.
  */
 export const PROJECT_REPOSITORY_NAMES = qitsOperation({
   provider: 'qits-githost-goservice',

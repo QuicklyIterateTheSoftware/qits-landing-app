@@ -1,6 +1,5 @@
 import type {
   CreateProjectRepositoryResponses,
-  ListProjectRepositoriesResponses,
   PostProjectsApiProjectsByProjectIdRepositoriesReconcileResponses,
   PostProjectsApiProjectsByProjectIdRepositoriesBackupSyncResponses,
 } from '../../api/projects';
@@ -8,33 +7,11 @@ import type { Consumed } from '@qits/angular';
 
 /**
  * What the app reads from qits-projects' answers to its repository writes (epic qits-112), which
- * stay on qits-projects until qits-3388, and from the one read that stays with them (the docs
- * reader's, `DOCS_READER_NAMES`). The other reads of a project's repositories moved to the githost
- * (`repository-records.consumes.ts`, qits-3387). Each operation of `repositories.operations.ts`
- * reads its list through `consume(...)`, and `repositories.operations.pact.spec.ts` binds the same
- * lists.
+ * stay on qits-projects until qits-3388. Every read of a project's repositories is the githost's
+ * (`repository-records.consumes.ts`; qits-3387, and the docs reader's since qits-3753). Each
+ * operation of `repositories.operations.ts` reads its list through `consume(...)`, and
+ * `repositories.operations.pact.spec.ts` binds the same lists.
  */
-
-/**
- * `DOCS_READER_REPOSITORIES` (qits-projects' `listProjectRepositories`, qits-2337): the docs
- * reader hands a contracts or routes site off only to a repository of the project, found by name,
- * and reads what `movesWrapper` reads to follow a commit to the wrapper's main branch. It stays on
- * qits-projects (qits-3387): no githost recording holds a repository that publishes a routes site
- * (`contract-frontend` or `qits-landing-app`), so the hand-off to the UI builder cannot be shown
- * from the githost's answers. It moves once the githost records one.
- */
-export const DOCS_READER_NAMES = [
-  'entries[].repository.id',
-  'entries[].repository.mainBranch',
-  'wrapper.repositoryId',
-  'entries[].repository.name',
-] as const;
-
-/** The docs reader's project repositories, cut to what the page reads. */
-export type DocsReaderRepositories = Consumed<
-  ListProjectRepositoriesResponses[200],
-  typeof DOCS_READER_NAMES
->;
 
 /**
  * `BACKUP_SYNC` (qits-projects' `backupSyncProject`, qits-2146): the Repositories

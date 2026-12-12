@@ -1,4 +1,4 @@
-import type { Target } from './targets';
+import type { ReleaseMemory, Target } from './targets';
 
 /** One slot type's row: the slots it uses, and the slots reserved for it. Summed over targets. */
 export interface SlotTypeRow {
@@ -27,15 +27,19 @@ export interface RunnerSlots {
   readonly used: number;
   /** The connected targets' real slot count (`slotsTotal`), summed. Not a reservation. */
   readonly total: number;
-  /** One row per slot type the answer names: ci, workspaces, desk, agents, then any other by name. */
+  /** One row per active slot type the answer names: workspaces, desk, agents, then any other by name. */
   readonly types: readonly SlotTypeRow[];
   /** The slots nothing reserves, and the types' use beyond their reservations. */
   readonly shared: SharedPool;
+  /** Aggregated release memory (MB) across connected targets offering it (`total > 0`), or null. */
+  readonly releaseMemory: ReleaseMemory | null;
 }
+
+/** Deprecated slot types hidden from the UI (qits-3829), even while qits-system still sends them. */
+const HIDDEN_TYPES: ReadonlySet<string> = new Set(['ci']);
 
 /** The labels for the slot types known today; any other type shows its raw name. */
 const LABELS: Readonly<Record<string, string>> = {
-  ci: 'ci',
   workspace: 'workspaces',
   ws: 'workspaces',
   desk: 'desk',
@@ -43,22 +47,26 @@ const LABELS: Readonly<Record<string, string>> = {
 };
 
 /** Where the known types go; any other type follows them, by name. */
-const ORDER = ['ci', 'workspace', 'ws', 'desk', 'agent'];
+const ORDER = ['workspace', 'ws', 'desk', 'agent'];
 const rank = (type: string) => (ORDER.includes(type) ? ORDER.indexOf(type) : ORDER.length);
 
 /**
- * The line's figures from qits-system's targets. Only connected targets count. A type's row is its
- * use (uncapped) and its reservation, each summed: a reservation is not a limit, so `ci: 3/1` is
- * valid while shared slots are free. The shared pool is counted per target, since each has its own
- * reservations, then summed. The types come from the answer (every key of `used` and `reserved` on
- * any target), so a new type shows by itself, after the known ones.
+ * The line's figures from qits-system's targets. Only connected targets count. Deprecated slot
+ * types (`ci`, qits-3829) are excluded from the rows, in-use total and shared pool. A type's row
+ * is its use (uncapped) and its reservation, each summed: a reservation is not a limit, so
+ * `workspaces: 3/1` is valid while shared slots are free. The shared pool is counted per target,
+ * since each has its own reservations, then summed. The types come from the answer (every active
+ * key of `used` and `reserved` on any target), so a new type shows by itself, after the known
+ * ones. Connected targets offering release memory (`total > 0`) are summed into `releaseMemory`.
  */
 export function runnerSlots(targets: readonly Target[]): RunnerSlots {
   const connected = targets.filter((target) => target.connected);
   const seen = new Set<string>();
   for (const target of targets) {
     for (const counts of [target.used, target.reserved]) {
-      for (const type of Object.keys(counts)) seen.add(type);
+      for (const type of Object.keys(counts)) {
+        if (!HIDDEN_TYPES.has(type)) seen.add(type);
+      }
     }
   }
   const types = [...seen].sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
@@ -68,6 +76,14 @@ export function runnerSlots(targets: readonly Target[]): RunnerSlots {
     types.reduce((all, type) => all + read(type), 0);
   const used = (target: Target, type: string) => target.used[type] ?? 0;
   const reserved = (target: Target, type: string) => target.reserved[type] ?? 0;
+  const offering = connected.filter((target) => (target.releaseMemory?.total ?? 0) > 0);
+  const releaseMemory: ReleaseMemory | null = offering.length
+    ? {
+        used: offering.reduce((all, target) => all + (target.releaseMemory?.used ?? 0), 0),
+        free: offering.reduce((all, target) => all + (target.releaseMemory?.free ?? 0), 0),
+        total: offering.reduce((all, target) => all + (target.releaseMemory?.total ?? 0), 0),
+      }
+    : null;
   return {
     runners: connected.length,
     used: sum((target) => across((type) => used(target, type))),
@@ -86,5 +102,6 @@ export function runnerSlots(targets: readonly Target[]): RunnerSlots {
         Math.max(0, target.slotsTotal - across((type) => reserved(target, type))),
       ),
     },
+    releaseMemory,
   };
 }
