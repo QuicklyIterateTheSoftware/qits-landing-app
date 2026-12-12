@@ -7,10 +7,11 @@ import { TARGET_LIST } from '$core/system/targets.operations';
 
 /**
  * The lightning menu's heading. At the left, the general slots: `runners: N`; `slots: used/total`,
- * the targets' real slot count; and `shared: used/unreserved`, the types' use beyond their
- * reservations and the slots nothing reserves. At the right, only the reservations: each slot
- * type's use and its reservation (not a limit, so use may be larger), labels and values aligned,
- * with no caption; a tooltip on each row says "used / reserved".
+ * the targets' real slot count; `shared: used/unreserved`, the types' use beyond their
+ * reservations and the slots nothing reserves; and, when connected targets offer release memory
+ * (qits-3829), `release: used/total MB` (with free MB in its tooltip). At the right, only the
+ * active reservations: each slot type's use and its reservation (not a limit, so use may be
+ * larger), labels and values aligned, with no caption; a tooltip on each row says "used / reserved".
  * Only connected targets count (`runnerSlots`).
  *
  * The targets are read through the line's own `qitsResource` over `TARGET_LIST` (qits-2146), first
@@ -46,6 +47,12 @@ import { TARGET_LIST } from '$core/system/targets.operations';
             >shared: {{ line.shared.used }}/{{ line.shared.unreserved }}
             <span class="text-[0.625rem] text-fg-faint">used / unreserved</span></span
           >
+          @if (line.releaseMemory; as release) {
+            <span data-release-memory [title]="release.free + ' MB free'"
+              >release: {{ release.used }}/{{ release.total }} MB
+              <span class="text-[0.625rem] text-fg-faint">used / total</span></span
+            >
+          }
         </div>
         <dl class="m-0 grid grid-cols-[auto_auto] gap-x-3">
           @for (row of line.types; track row.type) {

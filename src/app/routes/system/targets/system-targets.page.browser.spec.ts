@@ -201,16 +201,16 @@ describe('SystemTargetsPage (screenshots)', () => {
     await expect
       .element(card)
       .toMatchTextContent('Connected since 1 Jan 2026 · runner frozen-token-1');
-    await expect.element(card).toMatchTextContent('Slots · 2/6 slots in use');
+    await expect.element(card).toMatchTextContent('Slots · 1/6 slots in use');
     const slots = card
       .getByRole('row')
       .elements()
       .map((row) => row.textContent?.trim());
-    expect(slots[1]).toMatch(/ci\s*1\s*2\s*—/);
-    expect(slots[3]).toMatch(/desk\s*0\s*1\s*—/);
-    expect(slots[4]).toMatch(/agent\s*0\s*0\s*—/);
+    expect(slots[1]).toMatch(/workspace\s*1\s*2\s*—/);
+    expect(slots[2]).toMatch(/desk\s*0\s*1\s*—/);
+    expect(slots[3]).toMatch(/agent\s*0\s*0\s*—/);
     // Release memory (qits-3532) is a row of its own, as memory; the recorded target offers none.
-    expect(slots[5]).toMatch(/^release\s*none$/);
+    expect(slots[4]).toMatch(/^release\s*none$/);
     await expect.element(card.getByText('PRESENT', { exact: true })).toBeVisible();
     await expect.element(card.getByText('ABSENT', { exact: true })).toBeVisible();
     await expect
@@ -282,17 +282,16 @@ describe('SystemTargetsPage (screenshots)', () => {
     const form = view.getByRole('region', { name: 'Declare a target' });
     await userEvent.fill(form.getByRole('textbox', { name: 'Name' }), 'lab');
     await userEvent.fill(form.getByRole('textbox', { name: 'Description' }), 'the lab box');
-    await userEvent.fill(form.getByRole('textbox', { name: 'ci', exact: true }), '2');
     await userEvent.fill(form.getByRole('textbox', { name: 'workspace', exact: true }), '2');
     await userEvent.fill(form.getByRole('textbox', { name: 'desk', exact: true }), '1');
     await form.getByRole('button', { name: 'Declare target' }).click();
     await opened.idle();
     const create = one('POST', LIST);
-    // The recorded request's body: the reservations always, no slots total.
+    // The active reservations always (without deprecated ci), no slots total.
     expect(create.request.body).toEqual({
       name: 'lab',
       description: 'the lab box',
-      reservations: { ci: 2, workspace: 2, desk: 1, agent: 0 },
+      reservations: { workspace: 2, desk: 1, agent: 0 },
     });
     create.flush(await goldenMaster(NO_TARGET, 'createTarget', SYSTEM), {
       status: 201,
@@ -412,7 +411,7 @@ describe('SystemTargetsPage (screenshots)', () => {
     const { opened, card } = await render(DECLARED);
     await card.getByRole('button', { name: 'Edit', exact: true }).click();
     const form = card.getByRole('form', { name: 'Edit lab' });
-    await userEvent.fill(form.getByRole('textbox', { name: 'ci', exact: true }), '3');
+    await userEvent.fill(form.getByRole('textbox', { name: 'workspace', exact: true }), '3');
     await form.getByRole('button', { name: 'Save' }).click();
     await opened.idle();
     const message =
@@ -431,9 +430,11 @@ describe('SystemTargetsPage (screenshots)', () => {
     await expect.element(card.getByRole('alert')).toHaveTextContent(message);
     await expect.element(slots).toHaveAccessibleDescription(message);
     await expect
-      .element(form.getByRole('textbox', { name: 'ci', exact: true }))
+      .element(form.getByRole('textbox', { name: 'workspace', exact: true }))
       .toHaveAttribute('aria-invalid', 'true');
-    await expect.element(form.getByRole('textbox', { name: 'ci', exact: true })).toHaveValue('3');
+    await expect
+      .element(form.getByRole('textbox', { name: 'workspace', exact: true }))
+      .toHaveValue('3');
     expect(reads()).toHaveLength(0);
     await shot(opened).toMatchScreenshot('edit-refused-memory', { kind: 'ERROR' });
   });
@@ -980,7 +981,7 @@ describe('SystemTargetsPage (screenshots)', () => {
     await opened.settled();
     expect(reached()).toEqual(['recalculate-target-slots:sent']);
     await expect.element(card.getByRole('alert')).toHaveTextContent('This needs an admin role.');
-    await expect.element(card).toMatchTextContent('Slots · 2/6 slots in use');
+    await expect.element(card).toMatchTextContent('Slots · 1/6 slots in use');
     expect(reads()).toHaveLength(0);
     await shot(opened).toMatchScreenshot('recalculate-refused', { kind: 'ERROR' });
   });
