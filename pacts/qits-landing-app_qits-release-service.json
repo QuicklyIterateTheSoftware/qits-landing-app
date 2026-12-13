@@ -2211,7 +2211,7 @@
                 "mergedSha": "",
                 "mergedToMainAt": "",
                 "participants": [
-                  "qits-release-shadow"
+                  "a-person"
                 ],
                 "priority": "MEDIUM",
                 "qualifiedId": "csa-rr-2",
@@ -3591,7 +3591,6 @@
         {
           "name": "a mirrored release request whose build failed",
           "params": {
-            "javaRequestId": "00000000-0000-4000-8000-000000000003",
             "projectId": "00000000-0000-4000-8000-000000000001",
             "repoId": "00000000-0000-4000-8000-000000000002",
             "requestId": "00000000-0000-4000-8000-000000000011",
@@ -3647,7 +3646,7 @@
               "mergedSha": "0000000000000000000000000000000000000003",
               "mergedToMainAt": null,
               "participants": [
-                "qits-release-shadow"
+                "a-person"
               ],
               "priority": "MEDIUM",
               "qualityGates": [
@@ -5288,7 +5287,7 @@
                 "mergedSha": "",
                 "mergedToMainAt": "",
                 "participants": [
-                  "qits-release-shadow"
+                  "a-person"
                 ],
                 "priority": "MEDIUM",
                 "qualifiedId": "csa-rr-2",
