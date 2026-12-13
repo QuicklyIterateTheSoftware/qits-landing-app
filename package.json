@@ -65,7 +65,7 @@
     "@qits/mirror-golden-masters": "2026.1209.211010",
     "@qits/network-access-golden-masters": "2026.1208.104105",
     "@qits/observability-golden-masters": "2026.1210.170745",
-    "@qits/orchestrator-golden-masters": "2026.1208.140956",
+    "@qits/orchestrator-golden-masters": "2026.1213.113036",
     "@qits/projects-daemon-golden-masters": "2026.1129.204100",
     "@qits/projects-golden-masters": "2026.1209.200940",
     "@qits/release-golden-masters": "2026.1213.124836",
