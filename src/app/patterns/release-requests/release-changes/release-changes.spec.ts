@@ -247,7 +247,7 @@ describe('ReleaseChangesView', () => {
     expect(images).toHaveLength(2);
     expect(heading(element)).toEqual({
       title: BASELINE,
-      hint: `Screenshot baseline from the artifact store; git holds its reference, ${BASELINE_REF}.`,
+      hint: `Baseline from the artifact store; git holds its reference, ${BASELINE_REF}.`,
     });
     // The list names the image too; choosing it still rides the reference's path.
     const row = element.querySelector('ui-change-list li button')!;

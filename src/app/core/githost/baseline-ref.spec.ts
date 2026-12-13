@@ -12,6 +12,9 @@ const IMAGE = 'src/app/x/__screenshots__/x.browser.spec.ts/a-light-chromium-linu
 describe('baseline references (qits-3013)', () => {
   it('names the image a reference under .baselines/ stands for', () => {
     expect(baselineImagePath(REF)).toBe(IMAGE);
+    expect(baselineImagePath('.baselines/tapes/recordings/work-cli.gif.ref')).toBe(
+      'tapes/recordings/work-cli.gif',
+    );
     expect(baselineImagePath('.baselines/docs/shot.JPG.ref')).toBe('docs/shot.JPG');
     expect(baselineImagePath('.baselines/a.webp.ref')).toBe('a.webp');
   });
