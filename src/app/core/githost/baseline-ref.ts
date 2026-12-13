@@ -49,7 +49,7 @@ export function parseBaselineRef(text: string): BaselineRef | null {
 
 /** The line under a reference's heading: what the file in git is, and where the image comes from. */
 export const baselineHint = (refPath: string) =>
-  `Screenshot baseline from the artifact store; git holds its reference, ${refPath}.`;
+  `Baseline from the artifact store; git holds its reference, ${refPath}.`;
 
 /** Why a reference's image is not shown, beyond the raw read's own reasons. */
 export const BASELINE_MESSAGES = {

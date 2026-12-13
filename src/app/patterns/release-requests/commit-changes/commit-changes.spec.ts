@@ -265,7 +265,7 @@ describe('CommitChangesView', () => {
       expect(panes[0].querySelector('img')?.getAttribute('src')).toBe('blob:1');
       expect(element.querySelector('h3')?.textContent?.trim()).toBe(IMAGE);
       expect(element.querySelector('h3 + p')?.textContent?.trim()).toBe(
-        `Screenshot baseline from the artifact store; git holds its reference, ${REF}.`,
+        `Baseline from the artifact store; git holds its reference, ${REF}.`,
       );
       const row = element.querySelector('ui-change-list li button')!;
       expect(row.textContent?.replace(/\s+/g, ' ').trim()).toBe(`D ${IMAGE}`);
