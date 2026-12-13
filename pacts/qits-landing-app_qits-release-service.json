@@ -127,6 +127,46 @@
               "participants": [
                 "a-person"
               ],
+              "pipeline": {
+                "gates": [
+                  {
+                    "between": "PRE_RUN_QA",
+                    "detail": "No automation is owed on this fold.",
+                    "kind": "AUTOMATIONS",
+                    "state": "PASSED"
+                  },
+                  {
+                    "between": "PRE_RUN_QA",
+                    "detail": "No automation is owed on this fold.",
+                    "kind": "AUTOMATIONS",
+                    "state": "PASSED"
+                  },
+                  {
+                    "between": "PRE_RUN_QA",
+                    "detail": "No automation is owed on this fold.",
+                    "kind": "AUTOMATIONS",
+                    "state": "PASSED"
+                  }
+                ],
+                "phases": [
+                  {
+                    "detail": "The build of fdc11df77b passed.",
+                    "finishedAt": null,
+                    "phase": "QA",
+                    "runId": null,
+                    "startedAt": null,
+                    "state": "SUCCESS"
+                  },
+                  {
+                    "detail": null,
+                    "finishedAt": null,
+                    "phase": "PUBLISH",
+                    "runId": null,
+                    "startedAt": null,
+                    "state": "PENDING"
+                  }
+                ]
+              },
               "priority": "MEDIUM",
               "qualityGates": [
                 {
@@ -431,6 +471,132 @@
               "matchers": [
                 {
                   "match": "type"
+                }
+              ]
+            },
+            "$.request.pipeline.gates": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 3,
+                  "min": 3
+                }
+              ]
+            },
+            "$.request.pipeline.gates[*].between": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.pipeline.gates[*].detail": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.pipeline.gates[*].kind": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.pipeline.gates[*].state": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.pipeline.phases": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "arrayContains",
+                  "variants": [
+                    {
+                      "index": 0,
+                      "rules": {
+                        "$.detail": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.phase": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.state": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "index": 1,
+                      "rules": {
+                        "$.phase": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.state": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
                 }
               ]
             },
@@ -796,6 +962,46 @@
               "participants": [
                 "a-person"
               ],
+              "pipeline": {
+                "gates": [
+                  {
+                    "between": "PRE_RUN_QA",
+                    "detail": "No automation is owed on this fold.",
+                    "kind": "AUTOMATIONS",
+                    "state": "PASSED"
+                  },
+                  {
+                    "between": "PRE_RUN_QA",
+                    "detail": "No automation is owed on this fold.",
+                    "kind": "AUTOMATIONS",
+                    "state": "PASSED"
+                  },
+                  {
+                    "between": "PRE_RUN_QA",
+                    "detail": "No automation is owed on this fold.",
+                    "kind": "AUTOMATIONS",
+                    "state": "PASSED"
+                  }
+                ],
+                "phases": [
+                  {
+                    "detail": "The build of fdc11df77b passed.",
+                    "finishedAt": null,
+                    "phase": "QA",
+                    "runId": null,
+                    "startedAt": null,
+                    "state": "SUCCESS"
+                  },
+                  {
+                    "detail": null,
+                    "finishedAt": null,
+                    "phase": "PUBLISH",
+                    "runId": null,
+                    "startedAt": null,
+                    "state": "PENDING"
+                  }
+                ]
+              },
               "priority": "MEDIUM",
               "qualityGates": [
                 {
@@ -1048,6 +1254,132 @@
               "matchers": [
                 {
                   "match": "type"
+                }
+              ]
+            },
+            "$.request.pipeline.gates": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 3,
+                  "min": 3
+                }
+              ]
+            },
+            "$.request.pipeline.gates[*].between": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.pipeline.gates[*].detail": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.pipeline.gates[*].kind": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.pipeline.gates[*].state": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.pipeline.phases": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "arrayContains",
+                  "variants": [
+                    {
+                      "index": 0,
+                      "rules": {
+                        "$.detail": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.phase": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.state": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "index": 1,
+                      "rules": {
+                        "$.phase": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.state": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
                 }
               ]
             },
@@ -1388,6 +1720,27 @@
               "participants": [
                 "a-person"
               ],
+              "pipeline": {
+                "gates": [],
+                "phases": [
+                  {
+                    "detail": null,
+                    "finishedAt": null,
+                    "phase": "QA",
+                    "runId": null,
+                    "startedAt": null,
+                    "state": "PENDING"
+                  },
+                  {
+                    "detail": null,
+                    "finishedAt": null,
+                    "phase": "QA",
+                    "runId": null,
+                    "startedAt": null,
+                    "state": "PENDING"
+                  }
+                ]
+              },
               "priority": "MEDIUM",
               "qualityGates": [],
               "queuedBehind": null,
@@ -1606,6 +1959,38 @@
             "$.from.participants[*]": {
               "combine": "AND",
               "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.from.pipeline.phases": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 2,
+                  "min": 2
+                }
+              ]
+            },
+            "$.from.pipeline.phases[*].phase": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.from.pipeline.phases[*].state": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
                 {
                   "match": "type"
                 }
@@ -2213,6 +2598,7 @@
                 "participants": [
                   "a-person"
                 ],
+                "pipeline": null,
                 "priority": "MEDIUM",
                 "qualifiedId": "csa-rr-2",
                 "qualityGates": [],
@@ -3076,6 +3462,46 @@
               "participants": [
                 "a-person"
               ],
+              "pipeline": {
+                "gates": [
+                  {
+                    "between": "PRE_RUN_QA",
+                    "detail": "No automation is owed on this fold.",
+                    "kind": "AUTOMATIONS",
+                    "state": "PASSED"
+                  },
+                  {
+                    "between": "PRE_RUN_QA",
+                    "detail": "No automation is owed on this fold.",
+                    "kind": "AUTOMATIONS",
+                    "state": "PASSED"
+                  },
+                  {
+                    "between": "PRE_RUN_QA",
+                    "detail": "No automation is owed on this fold.",
+                    "kind": "AUTOMATIONS",
+                    "state": "PASSED"
+                  }
+                ],
+                "phases": [
+                  {
+                    "detail": "Waiting for the build of fdc11df77b to start.",
+                    "finishedAt": null,
+                    "phase": "QA",
+                    "runId": null,
+                    "startedAt": null,
+                    "state": "PENDING"
+                  },
+                  {
+                    "detail": null,
+                    "finishedAt": null,
+                    "phase": "PUBLISH",
+                    "runId": null,
+                    "startedAt": null,
+                    "state": "PENDING"
+                  }
+                ]
+              },
               "priority": "MEDIUM",
               "qualityGates": [
                 {
@@ -3270,6 +3696,132 @@
               "matchers": [
                 {
                   "match": "type"
+                }
+              ]
+            },
+            "$.request.pipeline.gates": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 3,
+                  "min": 3
+                }
+              ]
+            },
+            "$.request.pipeline.gates[*].between": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.pipeline.gates[*].detail": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.pipeline.gates[*].kind": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.pipeline.gates[*].state": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.pipeline.phases": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "arrayContains",
+                  "variants": [
+                    {
+                      "index": 0,
+                      "rules": {
+                        "$.detail": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.phase": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.state": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "index": 1,
+                      "rules": {
+                        "$.phase": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.state": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
                 }
               ]
             },
@@ -3648,6 +4200,46 @@
               "participants": [
                 "a-person"
               ],
+              "pipeline": {
+                "gates": [
+                  {
+                    "between": "PRE_RUN_QA",
+                    "detail": "No automation is owed on this fold.",
+                    "kind": "AUTOMATIONS",
+                    "state": "PASSED"
+                  },
+                  {
+                    "between": "PRE_RUN_QA",
+                    "detail": "No automation is owed on this fold.",
+                    "kind": "AUTOMATIONS",
+                    "state": "PASSED"
+                  },
+                  {
+                    "between": "PRE_RUN_QA",
+                    "detail": "No automation is owed on this fold.",
+                    "kind": "AUTOMATIONS",
+                    "state": "PASSED"
+                  }
+                ],
+                "phases": [
+                  {
+                    "detail": "build/npm test failed: The kernel stopped the step: it used more than 2048 MB.",
+                    "finishedAt": "2026-01-01T00:00:00Z",
+                    "phase": "QA",
+                    "runId": null,
+                    "startedAt": "2026-01-01T00:00:00Z",
+                    "state": "FAILED"
+                  },
+                  {
+                    "detail": null,
+                    "finishedAt": null,
+                    "phase": "PUBLISH",
+                    "runId": null,
+                    "startedAt": null,
+                    "state": "PENDING"
+                  }
+                ]
+              },
               "priority": "MEDIUM",
               "qualityGates": [
                 {
@@ -3834,6 +4426,148 @@
               "matchers": [
                 {
                   "match": "type"
+                }
+              ]
+            },
+            "$.request.pipeline.gates": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 3,
+                  "min": 3
+                }
+              ]
+            },
+            "$.request.pipeline.gates[*].between": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.pipeline.gates[*].detail": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.pipeline.gates[*].kind": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.pipeline.gates[*].state": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.pipeline.phases": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "arrayContains",
+                  "variants": [
+                    {
+                      "index": 0,
+                      "rules": {
+                        "$.detail": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.finishedAt": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.phase": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.startedAt": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.state": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "index": 1,
+                      "rules": {
+                        "$.phase": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.state": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
                 }
               ]
             },
@@ -4174,6 +4908,27 @@
               "participants": [
                 "a-person"
               ],
+              "pipeline": {
+                "gates": [],
+                "phases": [
+                  {
+                    "detail": null,
+                    "finishedAt": null,
+                    "phase": "QA",
+                    "runId": null,
+                    "startedAt": null,
+                    "state": "PENDING"
+                  },
+                  {
+                    "detail": null,
+                    "finishedAt": null,
+                    "phase": "QA",
+                    "runId": null,
+                    "startedAt": null,
+                    "state": "PENDING"
+                  }
+                ]
+              },
               "priority": "MEDIUM",
               "qualityGates": [],
               "queuedBehind": null,
@@ -4347,6 +5102,38 @@
             "$.request.participants[*]": {
               "combine": "AND",
               "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.pipeline.phases": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 2,
+                  "min": 2
+                }
+              ]
+            },
+            "$.request.pipeline.phases[*].phase": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.pipeline.phases[*].state": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
                 {
                   "match": "type"
                 }
@@ -4617,6 +5404,27 @@
               "participants": [
                 "a-person"
               ],
+              "pipeline": {
+                "gates": [],
+                "phases": [
+                  {
+                    "detail": null,
+                    "finishedAt": null,
+                    "phase": "QA",
+                    "runId": null,
+                    "startedAt": null,
+                    "state": "PENDING"
+                  },
+                  {
+                    "detail": null,
+                    "finishedAt": null,
+                    "phase": "QA",
+                    "runId": null,
+                    "startedAt": null,
+                    "state": "PENDING"
+                  }
+                ]
+              },
               "priority": "HIGH",
               "qualityGates": [],
               "queuedBehind": null,
@@ -4765,6 +5573,38 @@
             "$.request.participants[*]": {
               "combine": "AND",
               "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.pipeline.phases": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 2,
+                  "min": 2
+                }
+              ]
+            },
+            "$.request.pipeline.phases[*].phase": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.pipeline.phases[*].state": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
                 {
                   "match": "type"
                 }
@@ -5309,6 +6149,7 @@
                 "participants": [
                   "a-person"
                 ],
+                "pipeline": null,
                 "priority": "MEDIUM",
                 "qualifiedId": "csa-rr-2",
                 "qualityGates": [],
@@ -6794,6 +7635,27 @@
               "participants": [
                 "a-person"
               ],
+              "pipeline": {
+                "gates": [],
+                "phases": [
+                  {
+                    "detail": null,
+                    "finishedAt": null,
+                    "phase": "QA",
+                    "runId": null,
+                    "startedAt": null,
+                    "state": "PENDING"
+                  },
+                  {
+                    "detail": null,
+                    "finishedAt": null,
+                    "phase": "QA",
+                    "runId": null,
+                    "startedAt": null,
+                    "state": "PENDING"
+                  }
+                ]
+              },
               "priority": "MEDIUM",
               "qualifiedId": "csa-rr-1",
               "qualityGates": [],
@@ -6943,6 +7805,38 @@
             "$.request.participants[*]": {
               "combine": "AND",
               "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.pipeline.phases": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 2,
+                  "min": 2
+                }
+              ]
+            },
+            "$.request.pipeline.phases[*].phase": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.pipeline.phases[*].state": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
                 {
                   "match": "type"
                 }
@@ -7883,6 +8777,46 @@
               "participants": [
                 "a-person"
               ],
+              "pipeline": {
+                "gates": [
+                  {
+                    "between": "PRE_RUN_QA",
+                    "detail": "A person waived the automations for this fold.",
+                    "kind": "AUTOMATIONS",
+                    "state": "PASSED"
+                  },
+                  {
+                    "between": "PRE_RUN_QA",
+                    "detail": "A person waived the automations for this fold.",
+                    "kind": "AUTOMATIONS",
+                    "state": "PASSED"
+                  },
+                  {
+                    "between": "PRE_RUN_QA",
+                    "detail": "A person waived the automations for this fold.",
+                    "kind": "AUTOMATIONS",
+                    "state": "PASSED"
+                  }
+                ],
+                "phases": [
+                  {
+                    "detail": "Waiting for the build of baf04cab5e to start.",
+                    "finishedAt": null,
+                    "phase": "QA",
+                    "runId": null,
+                    "startedAt": null,
+                    "state": "PENDING"
+                  },
+                  {
+                    "detail": null,
+                    "finishedAt": null,
+                    "phase": "PUBLISH",
+                    "runId": null,
+                    "startedAt": null,
+                    "state": "PENDING"
+                  }
+                ]
+              },
               "priority": "MEDIUM",
               "qualityGates": [
                 {
@@ -8077,6 +9011,132 @@
               "matchers": [
                 {
                   "match": "type"
+                }
+              ]
+            },
+            "$.request.pipeline.gates": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 3,
+                  "min": 3
+                }
+              ]
+            },
+            "$.request.pipeline.gates[*].between": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.pipeline.gates[*].detail": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.pipeline.gates[*].kind": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.pipeline.gates[*].state": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.pipeline.phases": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "arrayContains",
+                  "variants": [
+                    {
+                      "index": 0,
+                      "rules": {
+                        "$.detail": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.phase": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.state": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "index": 1,
+                      "rules": {
+                        "$.phase": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.state": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
                 }
               ]
             },
@@ -8416,6 +9476,27 @@
               "participants": [
                 "a-person"
               ],
+              "pipeline": {
+                "gates": [],
+                "phases": [
+                  {
+                    "detail": null,
+                    "finishedAt": null,
+                    "phase": "QA",
+                    "runId": null,
+                    "startedAt": null,
+                    "state": "PENDING"
+                  },
+                  {
+                    "detail": null,
+                    "finishedAt": null,
+                    "phase": "QA",
+                    "runId": null,
+                    "startedAt": null,
+                    "state": "PENDING"
+                  }
+                ]
+              },
               "priority": "MEDIUM",
               "qualityGates": [],
               "queuedBehind": null,
@@ -8572,6 +9653,38 @@
             "$.request.participants[*]": {
               "combine": "AND",
               "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.pipeline.phases": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 2,
+                  "min": 2
+                }
+              ]
+            },
+            "$.request.pipeline.phases[*].phase": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.pipeline.phases[*].state": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
                 {
                   "match": "type"
                 }
