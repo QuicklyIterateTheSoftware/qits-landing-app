@@ -15,6 +15,8 @@ export const LIST_PROJECT_RELEASES = [
   'requests[].state',
   'requests[].version',
   'requests[].createdAt',
+  'requests[].attemptStartedAt',
+  'requests[].attemptFinishedAt',
   'requests[].buildVerdict.updatedAt',
   'requests[].approvalRequired',
   'requests[].approvedAt',

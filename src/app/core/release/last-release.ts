@@ -29,29 +29,28 @@ function millis(instant: string | undefined | null): number | undefined {
 }
 
 /**
- * A release's working time in seconds (qits-3653): from the request's opening (`createdAt`) until
- * its release reached main (`mergedToMainAt`), less the time it waited on people.
+ * A release attempt's working time in seconds (qits-3653): from the attempt's start
+ * (`attemptStartedAt`, falling back to `createdAt` when absent) until its finish
+ * (`mergedToMainAt` for a released request, or `attemptFinishedAt` for a rejected/failed
+ * attempt), less the time it waited on people for approval during that attempt.
  *
- * What counts as a wait: the approval gate standing ungranted. That wait starts when the fold's
- * build verdict was set (`buildVerdict.updatedAt`: the fold is ready for a person from then on)
- * and ends when the request was approved (`approvedAt`). An approval given before the verdict, or
- * a request that needs none (`approvalRequired` false), waited nothing.
- *
- * Not left out, as the request does not record it: a deploy hold or a deployment held for
- * approval in qits-deployments, which happen between the tag and main (the release request
- * carries no time it was granted). Undefined until the release reached main.
+ * A rejection is a finish; a subsequent commit or rerun moves `attemptStartedAt` to that new
+ * event point and clears `attemptFinishedAt`, so dead time spent waiting in `REJECTED` is never
+ * counted. Undefined while the current attempt is still running.
  */
 export function releaseSeconds(request: ProjectRelease): number | undefined {
-  const opened = millis(request.createdAt);
-  const merged = millis(request.mergedToMainAt);
-  if (opened === undefined || merged === undefined || merged < opened) return undefined;
+  const started = millis(request.attemptStartedAt) ?? millis(request.createdAt);
+  const finished = RELEASED_STATES.has(request.state ?? '')
+    ? millis(request.mergedToMainAt)
+    : millis(request.attemptFinishedAt);
+  if (started === undefined || finished === undefined || finished < started) return undefined;
   let wait = 0;
   const approved = millis(request.approvedAt);
   const ready = millis(request.buildVerdict?.updatedAt);
   if (request.approvalRequired && approved !== undefined && ready !== undefined) {
-    wait = Math.max(0, Math.min(approved, merged) - Math.max(ready, opened));
+    wait = Math.max(0, Math.min(approved, finished) - Math.max(ready, started));
   }
-  return Math.round((merged - opened - wait) / 1000);
+  return Math.round((finished - started - wait) / 1000);
 }
 
 /**
@@ -77,7 +76,7 @@ export function lastRelease(
     return {
       label: open.version || shortId(open.qualifiedId),
       tone: requestTone(open.state),
-      seconds: undefined,
+      seconds: releaseSeconds(open),
     };
   }
   const released = newest(

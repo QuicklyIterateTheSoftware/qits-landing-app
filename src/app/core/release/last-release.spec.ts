@@ -50,6 +50,26 @@ describe('releaseSeconds', () => {
       releaseSeconds(request({ state: 'RELEASED', mergedToMainAt: undefined })),
     ).toBeUndefined();
   });
+
+  it('tracks attemptStartedAt -> mergedToMainAt when a request recovered after rejection', () => {
+    const retried = request({
+      createdAt: '2026-12-12T09:31:22Z',
+      attemptStartedAt: '2026-12-12T11:12:23Z',
+      mergedToMainAt: '2026-12-12T11:36:01Z',
+    });
+    expect(releaseSeconds(retried)).toBe(1418);
+  });
+
+  it('treats rejection as a finish using attemptStartedAt -> attemptFinishedAt', () => {
+    const rejected = request({
+      state: 'REJECTED',
+      createdAt: '2026-12-12T09:31:22Z',
+      attemptStartedAt: '2026-12-12T09:31:22Z',
+      attemptFinishedAt: '2026-12-12T09:37:10Z',
+      mergedToMainAt: undefined,
+    });
+    expect(releaseSeconds(rejected)).toBe(348);
+  });
 });
 
 describe('lastRelease', () => {
@@ -81,7 +101,7 @@ describe('lastRelease', () => {
     });
   });
 
-  it('shows a rejected request, which a push brings back, in the failed tone', () => {
+  it('shows a rejected request, which a push brings back, in the failed tone with its finished duration', () => {
     const requests = [
       request({ id: 'done', version: '1' }),
       request({
@@ -89,9 +109,11 @@ describe('lastRelease', () => {
         version: '2',
         state: 'REJECTED',
         createdAt: '2026-12-10T10:00:00Z',
+        attemptStartedAt: '2026-12-10T10:00:00Z',
+        attemptFinishedAt: '2026-12-10T10:05:00Z',
       }),
     ];
-    expect(lastRelease(requests, 'r')).toEqual({ label: '2', tone: 'failed', seconds: undefined });
+    expect(lastRelease(requests, 'r')).toEqual({ label: '2', tone: 'failed', seconds: 300 });
   });
 
   it('is none for a repository with no open or released request', () => {

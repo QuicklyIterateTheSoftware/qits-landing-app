@@ -562,6 +562,8 @@ export type ReleaseRequestDto = {
     retryable?: boolean;
     createdAt?: Instant;
     updatedAt?: Instant;
+    attemptStartedAt?: Instant;
+    attemptFinishedAt?: Instant;
     pipeline?: ReleasePipelineDto;
     qualityGates?: Array<ReleaseQualityGateDto>;
     preRun?: ReleasePreRunDto;
