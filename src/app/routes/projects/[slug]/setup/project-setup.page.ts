@@ -339,7 +339,7 @@ export class ProjectSetupPage {
     this.synced.set(null);
     this.syncFailure.set(null);
     try {
-      this.synced.set(scheduledSentence(await this.syncing.run({ path: { projectId } })));
+      this.synced.set(scheduledSentence(await this.syncing.run({ path: { project: projectId } })));
     } catch (error) {
       this.syncFailure.set(refusalOf('schedule the backups', error));
     } finally {
@@ -355,7 +355,7 @@ export class ProjectSetupPage {
     this.reconcileFailure.set(null);
     this.report.set(null);
     try {
-      this.report.set(reportLines(await this.reconcile.run({ path: { projectId } })));
+      this.report.set(reportLines(await this.reconcile.run({ path: { project: projectId } })));
       this.reconciling.reported.reach();
     } catch {
       this.reconcileFailure.set('The reconcile failed. Nothing was changed by this page.');
@@ -403,11 +403,11 @@ export function scheduledSentence(answer: BackupSync | undefined): string {
   return `Scheduled ${count} backup${count === 1 ? '' : 's'}.`;
 }
 
-/** "Could not <doing> — 409 <message>." from a write's refusal. */
+/** "Could not <doing> — 409 <detail>." from a write's refusal (the githost's `detail`). */
 export function refusalOf(doing: string, error: unknown): string {
   if (error instanceof QitsApiError) {
-    const body = error.error as { message?: unknown } | null | undefined;
-    const message = typeof body?.message === 'string' && body.message.trim() ? body.message : '';
+    const body = error.error as { detail?: unknown } | null | undefined;
+    const message = typeof body?.detail === 'string' && body.detail.trim() ? body.detail : '';
     return `Could not ${doing} — ${[error.status ?? 0, message].filter(Boolean).join(' ')}.`;
   }
   return `Could not ${doing} — the service is unreachable.`;

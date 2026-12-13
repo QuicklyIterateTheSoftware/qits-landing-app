@@ -12,7 +12,7 @@ export interface RepositoryType {
 
 /**
  * The types a new repository can be: the component archetypes. PROJECT, SERVICE_TEMPLATE, FORK
- * and AGENT_CONFIG are not components of a project, so qits-projects refuses them.
+ * and AGENT_CONFIG are not components of a project, so the githost refuses them.
  */
 export const REPOSITORY_TYPES: readonly RepositoryType[] = [
   { archetype: 'SERVICE', label: 'Service' },
@@ -73,14 +73,22 @@ export function wrapperPreview(form: NewRepository): string {
   return `${COMPONENTS}/${component || name}/${name}`;
 }
 
+/**
+ * Why attaching cannot be sent: the githost, the writer of repositories since qits-3388, creates
+ * blank repositories only, and qits-projects' attach from a clone url went with its route
+ * (qits-3841).
+ */
+export const ATTACH_UNOFFERED =
+  'The git host creates blank repositories only: attaching a clone url is not offered.';
+
 /** Why the form cannot be sent yet, or null when it can. */
 export function formProblem(form: NewRepository): string | null {
   if (!form.archetype) return 'Pick a type.';
   if (form.mode === 'blank') {
     if (!form.name.trim()) return 'Type a name.';
     if (!isGitSafeName(form.name.trim())) return 'That name cannot be a git host repository.';
-  } else if (!form.url.trim()) {
-    return 'Type a clone url.';
+  } else {
+    return ATTACH_UNOFFERED;
   }
   const component = form.component.trim();
   if (component && !isComponentName(component)) return 'That component cannot be a directory.';
@@ -88,25 +96,25 @@ export function formProblem(form: NewRepository): string | null {
 }
 
 /**
- * The create's params: exactly one of `name` and `url` (the service refuses both), and a component
- * only when one is stated.
+ * The create's params: the blank repository's name and archetype, and a component only when one
+ * is stated. The githost takes the project's id or slug as `project`.
  */
 export function createRepositoryParams(projectId: string, form: NewRepository) {
   const component = form.component.trim();
   return {
-    path: { projectId },
+    path: { project: projectId },
     body: {
+      name: form.name.trim(),
       archetype: form.archetype as RepositoryArchetype,
-      ...(form.mode === 'blank' ? { name: form.name.trim() } : { url: form.url.trim() }),
       ...(component ? { component } : {}),
     },
   };
 }
 
-/** Why a create was refused, for a person: the service's `message`, else by status. */
+/** Why a create was refused, for a person: the service's `detail`, else by status. */
 export function createRefusal(error: unknown): string {
   if (error instanceof QitsApiError) {
-    const message = (error.error as { message?: unknown } | undefined)?.message;
+    const message = (error.error as { detail?: unknown } | undefined)?.detail;
     if (typeof message === 'string' && message.trim()) return message.trim();
     if (error.status === 401 || error.status === 403) {
       return 'Your session may not add repositories to this project.';

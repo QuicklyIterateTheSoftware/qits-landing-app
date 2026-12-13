@@ -49,7 +49,7 @@ import { rereadAfterFollowLag } from '$core/events/reread-after-follow-lag';
  * does what the old panel did: reads the repositories again and nudges every backup
  * (`BACKUP_SYNC`, a `qitsMutation`). A refused sync is a quiet note: the backups still
  * run on their own schedule. The old panel also read the list again 3 s after an accepted sync; that
- * was a refresh timer, which qits-1270 forbids, and qits-projects emits no event for a backup's
+ * was a refresh timer, which qits-1270 forbids, and the githost emits no event for a backup's
  * outcome, so an "Auth needed" turns back into an outcome on the next read.
  *
  * It reads the open project's repositories through its own `qitsResource` over
@@ -117,7 +117,7 @@ import { rereadAfterFollowLag } from '$core/events/reread-after-follow-lag';
           <p
             class="m-0 mb-4 text-sm text-fg-soft"
             role="status"
-            data-qits-source="qits-projects-service#backupSyncProject"
+            data-qits-source="qits-githost-goservice#backupSyncProjectRepositories"
             data-qits-derived="scheduled"
           >
             {{ note }}
@@ -358,7 +358,7 @@ export class ProjectRepositoriesPage {
     if (!projectId) return;
     this.repositories.reload();
     const scheduled = await this.sync
-      .run({ path: { projectId } })
+      .run({ path: { project: projectId } })
       .then((answer) => (answer ? (answer.scheduled ?? 0) : null))
       .catch(() => null);
     if (scheduled === null) {

@@ -11,18 +11,16 @@ import {
 } from '../../../../../../testing/browser/app-route';
 import { shootShellMenus } from '../../../../../../testing/browser/shell-menus';
 
-const CREATE = 'a project to create a repository in';
 const COMPONENTS = 'a project with a wrapper repository';
 
 /**
  * Screenshots of the new repository form (qits-3054) inside the shell, for the recorded project
- * ("a project exists"). Add it to the project sends what qits-projects' recording "a project to
- * create a repository in" sent (a blank SERVICE `contract-service` in component `contract`) and is
- * answered with its recording (the write stays on qits-projects until qits-3388); the page then
- * opens the Components page, answered with qits-githost's "a project with a wrapper repository"
- * (qits-3387), its tiles' facts (qits-3653: lines, artifacts, deployments, swarm services, releases)
- * answered 404, as this spec shows the form, not the tiles. A refusal is a 400 and the service's
- * `message`.
+ * ("a project exists"). Add it to the project sends the form (a blank SERVICE `contract-service` in
+ * component `contract`) to the githost (qits-3841) and is answered with qits-githost's recorded
+ * create in "a project with a wrapper repository"; the page then opens the Components page,
+ * answered with the same state's rows (qits-3387), its tiles' facts (qits-3653: lines, artifacts,
+ * deployments, swarm services, releases) answered 404, as this spec shows the form, not the tiles.
+ * A refusal is a 409 and the service's `detail`.
  */
 describe('CreateRepositoryPage (screenshots)', () => {
   let http: HttpTestingController;
@@ -89,14 +87,14 @@ describe('CreateRepositoryPage (screenshots)', () => {
     await opened.idle();
     const post = http.expectOne(
       (r) =>
-        r.method === 'POST' && r.url === `/projects/api/projects/${opened.project.id}/repositories`,
+        r.method === 'POST' && r.url === `/githost/api/projects/${opened.project.id}/repositories`,
     );
     expect(post.request.body).toEqual({
       archetype: 'SERVICE',
       name: 'contract-service',
       component: 'contract',
     });
-    post.flush(await goldenMaster(CREATE, 'createProjectRepository'));
+    post.flush(await goldenMaster(COMPONENTS, 'createProjectRepository', 'qits-githost'));
     await opened.idle();
     http
       .expectOne(`/githost/api/projects/${opened.project.id}/repositories`)
@@ -120,8 +118,11 @@ describe('CreateRepositoryPage (screenshots)', () => {
     http
       .expectOne((r) => r.method === 'POST')
       .flush(
-        { message: 'contract-service is already a repository of this project' },
-        { status: 400, statusText: 'Bad Request' },
+        {
+          error: 'name-taken',
+          detail: 'contract-service is already a repository of this project',
+        },
+        { status: 409, statusText: 'Conflict' },
       );
     await opened.settled();
     const view = page.elementLocator(opened.page);

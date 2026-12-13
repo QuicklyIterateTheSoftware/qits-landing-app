@@ -113,9 +113,9 @@ describe('ProjectSetupPage', () => {
     const undeclaredId = withUndeclaredRepository().entries.find(
       (entry: { repository: { name: string } }) => entry.repository.name === 'contract-old-service',
     ).repository.id;
-    const call = http.expectOne(`/projects/api/repositories/${undeclaredId}`);
+    const call = http.expectOne(`/githost/api/repositories/${undeclaredId}`);
     expect(call.request.method).toBe('DELETE');
-    call.flush(goldenMaster('a repository exists', 'deleteRepository'));
+    call.flush(githostGoldenMaster(RECORDED, 'deleteProjectRepository'));
     await refresh();
     http.expectOne(repositoriesUrl).flush(allDeclared());
     await refresh();
@@ -132,10 +132,13 @@ describe('ProjectSetupPage', () => {
     await refresh();
     http
       .expectOne((r) => r.method === 'DELETE')
-      .flush({ message: 'the git host refused' }, { status: 502, statusText: 'Bad Gateway' });
+      .flush(
+        { error: 'still-declared', detail: 'the git host refused' },
+        { status: 409, statusText: 'Conflict' },
+      );
     await refresh();
     expect(element.querySelector('li [role="alert"]')?.textContent).toContain(
-      'Could not delete this repository — 502 the git host refused.',
+      'Could not delete this repository — 409 the git host refused.',
     );
   });
 
@@ -145,9 +148,12 @@ describe('ProjectSetupPage', () => {
     await refresh();
     button('Sync backups')!.click();
     await refresh();
-    const call = http.expectOne(`/projects/api/projects/${project.id}/repositories/backup-sync`);
+    const call = http.expectOne(`/githost/api/projects/${project.id}/repositories/backup-sync`);
     expect(call.request.method).toBe('POST');
-    const answer = goldenMaster('a project with repositories in components', 'backupSyncProject');
+    const answer = githostGoldenMaster(
+      'a repository with a backup twin',
+      'backupSyncProjectRepositories',
+    );
     call.flush(answer);
     await refresh();
     expect(element.querySelector('[data-backups-scheduled]')?.textContent?.trim()).toBe(

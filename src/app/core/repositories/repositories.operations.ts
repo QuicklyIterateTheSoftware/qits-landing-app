@@ -1,10 +1,10 @@
 import { NOTHING, qitsOperation } from '@qits/angular';
 import {
+  backupSyncProjectRepositories,
   createProjectRepository,
-  deleteProjectsApiRepositoriesByRepoId,
-  postProjectsApiProjectsByProjectIdRepositoriesBackupSync,
-  postProjectsApiProjectsByProjectIdRepositoriesReconcile,
-} from '../../api/projects';
+  deleteProjectRepository,
+  reconcileProjectRepositories,
+} from '../../api/githost';
 import {
   BACKUP_SYNC_PROJECT,
   CREATE_PROJECT_REPOSITORY,
@@ -13,34 +13,35 @@ import {
 } from './repositories.consumes';
 
 /**
- * qits-projects' repository writes declared as operations (qits-2145);
+ * The githost's repository writes declared as operations (qits-2145);
  * `repositories.operations.pact.spec.ts` binds each with the same provider, operationId and
- * `consumes`. They stay on qits-projects until the githost becomes the writer of repositories
- * (qits-3388); every read of a project's repositories is the githost's
- * (`repository-records.operations.ts`; qits-3387, and the docs reader's since qits-3753).
+ * `consumes`. They were qits-projects' until the githost became the writer of repositories
+ * (qits-3388), and qits-projects no longer serves them (qits-3841); every read of a project's
+ * repositories is the githost's too (`repository-records.operations.ts`; qits-3387, qits-3753).
+ * Each takes the project's id or slug as `project`.
  */
 
 /**
- * Pushes every repository of the project to its backup remote (`backupSyncProject`): the
- * Repositories page's nudge after the backup sign-in ends, which reads how many were scheduled.
- * A write: stays on qits-projects until qits-3388.
+ * Pushes every repository of the project to its backup remote (`backupSyncProjectRepositories`):
+ * the Repositories page's nudge after the backup sign-in ends, and Setup's Sync backups, which read
+ * how many were scheduled.
  */
 export const BACKUP_SYNC = qitsOperation({
-  provider: 'qits-projects-service',
-  operationId: 'backupSyncProject',
+  provider: 'qits-githost-goservice',
+  operationId: 'backupSyncProjectRepositories',
   method: 'POST',
-  call: postProjectsApiProjectsByProjectIdRepositoriesBackupSync,
+  call: backupSyncProjectRepositories,
   consumes: BACKUP_SYNC_PROJECT,
 });
 
 /**
- * Adds a repository to the project (`createProjectRepository`, qits-3054): born blank on the git
- * host (`name`) or attached from a clone url (`url`), never both, with its archetype and an
- * optional component. A 400 carries the service's reason as `message`. A write: stays on
- * qits-projects until qits-3388.
+ * Adds a blank repository to the project and mounts it in the wrapper (`createProjectRepository`,
+ * qits-3054): its name, its archetype and an optional component. The githost creates blank
+ * repositories only (no clone url). A refusal carries the service's code as `error` and its
+ * sentence as `detail`.
  */
 export const CREATE_REPOSITORY = qitsOperation({
-  provider: 'qits-projects-service',
+  provider: 'qits-githost-goservice',
   operationId: 'createProjectRepository',
   method: 'POST',
   call: createProjectRepository,
@@ -49,28 +50,28 @@ export const CREATE_REPOSITORY = qitsOperation({
 });
 
 /**
- * Deletes a repository (`deleteRepository`, qits-3087): its row, workspaces, mirror, wrapper entry
- * and its bare repository on the git host. Setup offers it only for a repository the wrapper does
- * not name. Nothing of the answer is read. A write: stays on qits-projects until qits-3388.
+ * Deletes a repository (`deleteProjectRepository`, qits-3087): its row, its names and its bare.
+ * Setup offers it only for a repository the wrapper does not name (the githost refuses one it
+ * still declares, `still-declared`). Nothing of the answer is read.
  */
 export const DELETE_REPOSITORY = qitsOperation({
-  provider: 'qits-projects-service',
-  operationId: 'deleteRepository',
+  provider: 'qits-githost-goservice',
+  operationId: 'deleteProjectRepository',
   method: 'DELETE',
-  call: deleteProjectsApiRepositoriesByRepoId,
+  call: deleteProjectRepository,
   consumes: NOTHING,
 });
 
 /**
  * Reconciles the project's repositories with its wrapper's `.gitmodules`
- * (`reconcileProjectRepositories`, qits-3054): adopts, creates and re-classifies, and reports each
- * entry. A per-entry failure is still a 200; it deletes nothing (a repository the wrapper does not
- * name comes back UNDECLARED). A write: stays on qits-projects until qits-3388.
+ * (`reconcileProjectRepositories`, qits-3054): adopts and re-classifies, and reports each entry. A
+ * per-entry failure is still a 200; it deletes nothing (a repository the wrapper does not name
+ * comes back UNDECLARED).
  */
 export const RECONCILE_REPOSITORIES = qitsOperation({
-  provider: 'qits-projects-service',
+  provider: 'qits-githost-goservice',
   operationId: 'reconcileProjectRepositories',
   method: 'POST',
-  call: postProjectsApiProjectsByProjectIdRepositoriesReconcile,
+  call: reconcileProjectRepositories,
   consumes: RECONCILE_PROJECT_REPOSITORIES,
 });

@@ -3185,6 +3185,12 @@
     {
       "provider": "qits-githost-goservice",
       "state": "a project with a wrapper repository",
+      "operationId": "createProjectRepository",
+      "route": "projects/:slug/setup/create-repository"
+    },
+    {
+      "provider": "qits-githost-goservice",
+      "state": "a project with a wrapper repository",
       "operationId": "listProjectRepositoryRecords",
       "route": "projects/:slug/components"
     },
@@ -3204,12 +3210,6 @@
       "provider": "qits-projects-service",
       "state": "a project exists",
       "operationId": "listProjects",
-      "route": "projects/:slug/setup/create-repository"
-    },
-    {
-      "provider": "qits-projects-service",
-      "state": "a project to create a repository in",
-      "operationId": "createProjectRepository",
       "route": "projects/:slug/setup/create-repository"
     },
     {
@@ -3272,8 +3272,20 @@
   "src/app/routes/projects/[slug]/setup/project-setup.page.browser.spec.ts": [
     {
       "provider": "qits-githost-goservice",
+      "state": "a project with a wrapper repository",
+      "operationId": "reconcileProjectRepositories",
+      "route": "projects/:slug/setup"
+    },
+    {
+      "provider": "qits-githost-goservice",
       "state": "a project with repository rows",
       "operationId": "listProjectRepositoryRecords",
+      "route": "projects/:slug/setup"
+    },
+    {
+      "provider": "qits-githost-goservice",
+      "state": "a repository with a backup twin",
+      "operationId": "backupSyncProjectRepositories",
       "route": "projects/:slug/setup"
     },
     {
@@ -3298,18 +3310,6 @@
       "provider": "qits-projects-service",
       "state": "a project with no work",
       "operationId": "listProjectWork",
-      "route": "projects/:slug/setup"
-    },
-    {
-      "provider": "qits-projects-service",
-      "state": "a project with one repository",
-      "operationId": "reconcileProjectRepositories",
-      "route": "projects/:slug/setup"
-    },
-    {
-      "provider": "qits-projects-service",
-      "state": "a project with repositories in components",
-      "operationId": "backupSyncProject",
       "route": "projects/:slug/setup"
     },
     {

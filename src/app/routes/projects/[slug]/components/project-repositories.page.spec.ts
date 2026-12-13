@@ -18,7 +18,6 @@ import type { RepositoryEntry, WrapperView } from '$core/repositories/repository
 import {
   deploymentsGoldenMaster,
   githostGoldenMaster,
-  goldenMaster,
   maintenanceGoldenMaster,
   releaseGoldenMasters,
   systemGoldenMaster,
@@ -60,14 +59,18 @@ const settle = () => new Promise((resolve) => setTimeout(resolve));
 /** The recorded project's id: every state seeds its project under this frozen id. */
 const ID = '00000000-0000-4000-8000-000000000001';
 const LIST = `/githost/api/projects/${ID}/repositories`;
-const SYNC = `/projects/api/projects/${ID}/repositories/backup-sync`;
-const ORIGIN = 'https://projects.qits.example';
-/** qits-projects' answers to the sync: three scheduled, and its refusal of an unknown project. */
-const SYNCED = goldenMaster<{ scheduled: number }>(
-  'a project with repositories in components',
-  'backupSyncProject',
+const SYNC = `/githost/api/projects/${ID}/repositories/backup-sync`;
+const ORIGIN = 'https://githost.qits.example';
+/** The githost's answer to the sync (qits-3841): one scheduled. */
+const SYNCED = githostGoldenMaster<{ scheduled: number }>(
+  'a repository with a backup twin',
+  'backupSyncProjectRepositories',
 );
-const REFUSED = goldenMaster('no project with the given id', 'backupSyncProject');
+/**
+ * A refusal of the sync. No githost recording refuses it, and the page reads only that it failed,
+ * so the body is the githost's error shape for an unknown project.
+ */
+const REFUSED = { error: 'no-such-project', detail: 'No such project.' };
 
 type Answer = { entries: RepositoryEntry[]; wrapper: WrapperView };
 
@@ -217,7 +220,7 @@ describe('ProjectRepositoriesPage', () => {
         provideHeyApiClient(deploymentsClient),
         provideHeyApiClient(systemClient),
         provideHeyApiClient(releaseClient),
-        provideTestPlatformOrigins({ projects: ORIGIN }),
+        provideTestPlatformOrigins({ githost: ORIGIN }),
         // The page follows the wrapper's commits (qits-1270); a stream that never delivers.
         {
           provide: EVENT_SOURCE,
@@ -335,7 +338,7 @@ describe('ProjectRepositoriesPage', () => {
     fixture.detectChanges();
     await fixture.whenStable();
     expect(sockets.map((s) => s.url)).toEqual([
-      `wss://projects.qits.example/projects/api/repositories/${answer.wrapper.repositoryId}/remote-login`,
+      `wss://githost.qits.example/githost/api/repositories/${answer.wrapper.repositoryId}/remote-login`,
     ]);
     sockets[0].open();
     sockets[0].deliver('Username for https://forge.example.test: ');
@@ -374,7 +377,7 @@ describe('ProjectRepositoriesPage', () => {
     await answerEnd({ status: 202, body: SYNCED }, withWrapperTwin(recorded()));
     fixture.detectChanges();
     expect(text()).toContain('The sign-in has ended.');
-    expect(text()).toContain(`Scheduled ${SYNCED.scheduled} backups`);
+    expect(text()).toContain(`Scheduled ${SYNCED.scheduled} backup`);
     vi.advanceTimersByTime(10_000);
     await settle();
     http.expectNone(LIST);

@@ -324,17 +324,18 @@ by the harness setup and handed to `app-sign-in-notice`; Open the sign-in termin
 (`core/workspaces/agent-sign-in.operations.ts`, `agent-plugins.operations.ts`; qits-2146).
 
 The Components page's backup sign-in (qits-1268, from qits-projects-frontend's backup panel) is
-the same `TerminalSocket` and `ui-terminal-screen` on another socket: qits-projects'
-`wss://projects.<domain>/projects/api/repositories/<repo id>/remote-login` (`remoteLoginSocketUrl`,
+the same `TerminalSocket` and `ui-terminal-screen` on another socket: the githost's
+`wss://githost.<domain>/githost/api/repositories/<repo id>/remote-login` (`remoteLoginSocketUrl`,
 `core/repositories/remote-login.ts`), drawn by `patterns/repositories/remote-login-panel/`. An
 `AUTH_REQUIRED` last backup on any repository puts an alert with "Sign in to backup remote" above
 the tree; otherwise the action sits in the page header. It signs in through the wrapper when that
 has a backup remote, else through a repository that asked for it (the credential store is shared).
 When the session ends (a clean close, or Close) the page does what the old panel did: it reads the
 repositories again (the resource's `reload()`), nudges every backup (`qitsMutation(BACKUP_SYNC)`,
-`POST /projects/api/projects/{projectId}/repositories/backup-sync`, `backupSyncProject` in the pact)
+`POST /githost/api/projects/{project}/repositories/backup-sync`, `backupSyncProjectRepositories` in
+the githost pact; qits-3841)
 and says how many were scheduled. It does not read again on a timer (qits-1270 forbids refresh
-timers, and qits-projects emits no event for a backup's outcome), so an "Auth needed" turns into
+timers, and the githost emits no event for a backup's outcome), so an "Auth needed" turns into
 an outcome on the next read. A refused sync is a quiet note under the terminal and nothing more.
 
 An agent's chat (`agents/<agent id>/chat`, `AgentChatPage`) shows the agent's transcript and a
@@ -1359,8 +1360,9 @@ whole git host, not of the project.
 
 The reads of a project's repositories and of commits are qits-githost's since qits-3387
 (`core/repositories/repository-records.operations.ts`, `core/code/history.operations.ts`; the docs
-reader's since qits-3753, from the githost's "a project with a frontend repository"); the
-repository writes stay on qits-projects until qits-3388 (`repositories.operations.ts`). The githost follows qits-projects' rows with up to a minute of lag. So every page that
+reader's since qits-3753, from the githost's "a project with a frontend repository"); so are the
+repository writes since qits-3388 (`repositories.operations.ts`: create, delete, reconcile and the
+project's backup sync; qits-projects stopped serving them, qits-3841). The githost follows qits-projects' rows with up to a minute of lag. So every page that
 reads the rows on `SCMPublishCommit` to the wrapper's main also reads them once more a minute after
 the last such event (`rereadAfterFollowLag`, `core/events/reread-after-follow-lag.ts`: one delayed
 re-read per burst, no polling loop; `core/events/` is where timers may live).
@@ -1368,11 +1370,12 @@ re-read per burst, no polling loop; `core/events/` is where timers may live).
 A new repository (qits-3054, from qits-projects-frontend): `projects/<slug>/setup/create-repository`
 (`CreateRepositoryPage`), reached from Setup's Repositories section (`open-repository-create`) and
 the Components page's header (`open-components-repository-create`). It creates a repository blank on
-the git host (a name) or attaches one from a clone url, with a type and an optional component, and
-previews the wrapper path (`core/repositories/new-repository.ts`). Add it to the project sends
-`CREATE_REPOSITORY` (`createProjectRepository`, exactly one of `name` and `url`) and opens the
-Components page (`create-repository` `created`); a 400 keeps the form with the service's `message`
-(`refused`). Setup's Reconcile from the wrapper (`RECONCILE_REPOSITORIES`,
+the git host (a name), with a type and an optional component, and previews the wrapper path
+(`core/repositories/new-repository.ts`). Attaching one from a clone url went with qits-projects'
+route (qits-3841): the githost creates blank repositories only, so that mode says so and cannot be
+sent (`ATTACH_UNOFFERED`). Add it to the project sends the githost's `CREATE_REPOSITORY`
+(`createProjectRepository`) and opens the Components page (`create-repository` `created`); a refusal
+keeps the form with the service's `detail` (`refused`). Setup's Reconcile from the wrapper (`RECONCILE_REPOSITORIES`,
 `reconcileProjectRepositories`, `reconcile-repositories`) matches the project's repositories to the
 wrapper's `.gitmodules` and lists each entry's outcome; it deletes nothing.
 

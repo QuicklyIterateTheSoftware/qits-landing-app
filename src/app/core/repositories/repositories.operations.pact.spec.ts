@@ -5,12 +5,12 @@ import { PactV4 } from '@pact-foundation/pact';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { NOTHING, type QitsOperationIdentity } from '@qits/angular';
+import type { QitsOperationIdentity } from '@qits/angular';
 import { addGoldenInteraction } from '@qits/angular/testing';
-import { client as projectsClient } from '../../api/projects/client.gen';
-import { provideHeyApiClient } from '../../api/projects/client/client.gen';
+import { client as githostClient } from '../../api/githost/client.gen';
+import { provideHeyApiClient } from '../../api/githost/client/client.gen';
 import type { InteractionSlug } from '../../interactions';
-import { projectsGoldenMasters as masters } from '../../../testing/golden-masters';
+import { githostGoldenMasters as masters } from '../../../testing/golden-masters';
 import { assertPactPart, type OwnedOperation } from '../../../testing/pact-part';
 import {
   BACKUP_SYNC,
@@ -20,39 +20,46 @@ import {
 } from './repositories.operations';
 
 /**
- * The repository writes' part of qits-landing-app's pact with qits-projects-service
+ * The repository writes' part of qits-landing-app's pact with qits-githost-goservice
  * (`repositories.operations.ts`, qits-2143, qits-2146), in
- * `pacts/qits-landing-app_qits-projects-service.json` beside `WorkStore`'s and the other
- * operations' parts (see `src/testing/pact-part.ts`). The writes stay on qits-projects until
- * qits-3388; every read of a project's repositories is the githost's
- * (`repository-records.operations.pact.spec.ts`; qits-3387, the docs reader's since qits-3753).
+ * `pacts/qits-landing-app_qits-githost-goservice.json` beside the repository rows' part
+ * (`repository-records.operations.pact.spec.ts`) and the code, history, lines-of-code and raw image
+ * parts (see `src/testing/pact-part.ts`). The writes were qits-projects' until qits-3388, and moved
+ * here when qits-projects stopped serving them (qits-3841).
  *
- * - `sync-backups-after-sign-in` (`BACKUP_SYNC`): the nudge after the backup sign-in, and a
- *   project qits-projects does not know (a 404, binding the status only);
+ * - `sync-backups-after-sign-in` (`BACKUP_SYNC`): the nudge after the backup sign-in, in "a
+ *   repository with a backup twin" (one scheduled). No githost recording refuses it, so a refusal
+ *   is the plain specs' (the page reads its status only);
  * - `create-repository` (`CREATE_REPOSITORY`, qits-3054): the new repository page adds a blank
- *   service with a component, in "a project to create a repository in", sending the recorded body.
+ *   service with a component, in "a project with a wrapper repository", sending the recorded body;
  * - `reconcile-repositories` (`RECONCILE_REPOSITORIES`, qits-3054): Setup's Reconcile from the
- *   wrapper, in "a project with one repository" (its one entry KEPT).
- * - `delete-undeclared-repository` (`DELETE_REPOSITORY`, qits-3087): Setup's Delete, in "a
- *   repository exists", binding the status only.
+ *   wrapper, in the same state (`qits-ci-service` KEPT, `contract-old-service` UNDECLARED);
+ * - `delete-undeclared-repository` (`DELETE_REPOSITORY`, qits-3087): Setup's Delete of the
+ *   repository the wrapper does not name, in the same state, binding the status only;
  * - `sync-backups` (`BACKUP_SYNC`, qits-3087): Setup's Sync backups, in the state the sign-in's
  *   nudge uses.
+ *
+ * The backup sign-in's socket (`remoteLoginSocketUrl`) is outside the githost's OpenAPI document
+ * and its recordings, so it has no interaction here.
  *
  * Each interaction comes from the operation itself (`OP.operationId`, `OP.consumes`; `OP.provider`
  * held to the spec's literal provider), and each test runs the operation's own `fetch` against the
  * mock server.
  */
 const CONSUMER = 'qits-landing-app';
-const PROVIDER = 'qits-projects-service';
+const PROVIDER = 'qits-githost-goservice';
 const COMMITTED = resolve(process.cwd(), `pacts/${CONSUMER}_${PROVIDER}.json`);
 const OPERATIONS: readonly OwnedOperation[] = [
-  'backupSyncProject',
+  'backupSyncProjectRepositories',
   'createProjectRepository',
   'reconcileProjectRepositories',
-  'deleteRepository',
+  'deleteProjectRepository',
 ];
 
-const STATE = 'a project with repositories in components';
+/** One repository with a backup twin: the project's sync schedules one. */
+const TWIN = 'a repository with a backup twin';
+/** A wrapper declaring `qits-ci-service`, and `contract-old-service`, which it does not name. */
+const WRAPPER = 'a project with a wrapper repository';
 
 const dir = mkdtempSync(join(tmpdir(), 'qits-landing-repositories-operations-pact-'));
 const pact = new PactV4({ consumer: CONSUMER, provider: PROVIDER, dir, logLevel: 'warn' });
@@ -63,22 +70,18 @@ function at<T>(url: string, call: () => Promise<T>): Promise<T> {
     providers: [
       { provide: PLATFORM_ID, useValue: 'server' },
       provideHttpClient(withFetch()),
-      provideHeyApiClient(projectsClient),
+      provideHeyApiClient(githostClient),
     ],
   });
-  projectsClient.setConfig({ baseUrl: url });
+  githostClient.setConfig({ baseUrl: url });
   return TestBed.runInInjectionContext(call);
 }
 
-/**
- * The interaction for `op` in `state`, triggered by `interaction`, binding `op.consumes` (or
- * `consumes`, for an error answer). `op` must be `PROVIDER`'s.
- */
+/** The interaction for `op` in `state`, triggered by `interaction`. `op` must be `PROVIDER`'s. */
 const given = (
   op: QitsOperationIdentity & { readonly consumes: readonly string[] },
   state: string,
   interaction: InteractionSlug,
-  consumes: readonly string[] = op.consumes,
 ) => {
   if (op.provider !== PROVIDER) throw new Error(`${op.operationId} is ${op.provider}'s`);
   return addGoldenInteraction(pact, masters, {
@@ -86,16 +89,16 @@ const given = (
     state,
     operationId: op.operationId,
     trigger: { kind: 'ui', app: CONSUMER, interaction },
-    consumes,
+    consumes: op.consumes,
   });
 };
 
-const projectOf = (state: string, operationId: string) =>
-  masters.operation(state, operationId).params['projectId'];
+const param = (state: string, operationId: string, name: string) =>
+  masters.operation(state, operationId).params[name];
 
-describe('qits-landing-app → qits-projects-service pact: the repository operations', () => {
+describe('qits-landing-app → qits-githost-goservice pact: the repository operations', () => {
   afterAll(() => {
-    projectsClient.setConfig({ baseUrl: '' });
+    githostClient.setConfig({ baseUrl: '' });
     try {
       assertPactPart(
         join(dir, `${CONSUMER}-${PROVIDER}.json`),
@@ -114,54 +117,34 @@ describe('qits-landing-app → qits-projects-service pact: the repository operat
     }
   });
 
-  it('sync-backups-after-sign-in: the store schedules every repository’s backup', () =>
-    given(BACKUP_SYNC, STATE, 'sync-backups-after-sign-in').executeTest(async (server) => {
-      const { data } = await at(server.url, () =>
-        BACKUP_SYNC.fetch({ path: { projectId: projectOf(STATE, 'backupSyncProject') } }),
-      );
-      expect(data?.scheduled).toBe(masters.body(STATE, 'backupSyncProject').scheduled);
-    }));
+  const sync = () =>
+    BACKUP_SYNC.fetch({
+      path: { project: param(TWIN, 'backupSyncProjectRepositories', 'projectId') },
+    });
 
-  it('sync-backups-after-sign-in: a project qits-projects does not know schedules nothing', () =>
-    // On an error the page reads nothing from the body: the operation's default `errorConsumes`.
-    given(
-      BACKUP_SYNC,
-      'no project with the given id',
-      'sync-backups-after-sign-in',
-      NOTHING,
-    ).executeTest(async (server) => {
-      const state = 'no project with the given id';
-      const { data, response } = await at(server.url, () =>
-        BACKUP_SYNC.fetch({ path: { projectId: projectOf(state, 'backupSyncProject') } }),
-      );
-      expect(data).toBeUndefined();
-      expect(response?.status).toBe(404);
+  it('sync-backups-after-sign-in: the store schedules every repository’s backup', () =>
+    given(BACKUP_SYNC, TWIN, 'sync-backups-after-sign-in').executeTest(async (server) => {
+      const { data } = await at(server.url, sync);
+      expect(data?.scheduled).toBe(masters.body(TWIN, 'backupSyncProjectRepositories').scheduled);
     }));
 
   it('create-repository: a blank service with a component is added to the project', () =>
-    given(
-      CREATE_REPOSITORY,
-      'a project to create a repository in',
-      'create-repository',
-    ).executeTest(async (server) => {
-      const state = 'a project to create a repository in';
-      const operation = masters.operation(state, 'createProjectRepository');
+    given(CREATE_REPOSITORY, WRAPPER, 'create-repository').executeTest(async (server) => {
+      const operation = masters.operation(WRAPPER, 'createProjectRepository');
       const { data } = await at(server.url, () =>
         CREATE_REPOSITORY.fetch({
-          path: { projectId: operation.params['projectId'] },
-          body: operation.body as { name: string; component: string; archetype: 'SERVICE' },
+          path: { project: operation.params['projectSlug'] },
+          body: operation.body as { name: string; component: string; archetype: string },
         }),
       );
-      expect(data?.repository?.name).toBe('contract-service');
-      expect(data?.wrapperPath).toBe('components/contract/contract-service');
+      expect(data?.repository?.name).toBe('contract-api');
+      expect(data?.wrapperPath).toBe('components/contract/contract-api');
     }));
 
-  it('delete-undeclared-repository: a repository is deleted, on the git host too', () =>
-    given(DELETE_REPOSITORY, 'a repository exists', 'delete-undeclared-repository').executeTest(
+  it('delete-undeclared-repository: a repository the wrapper does not name is deleted', () =>
+    given(DELETE_REPOSITORY, WRAPPER, 'delete-undeclared-repository').executeTest(
       async (server) => {
-        const repoId = masters.operation('a repository exists', 'deleteRepository').params[
-          'repositoryId'
-        ];
+        const repoId = param(WRAPPER, 'deleteProjectRepository', 'undeclaredRepositoryId');
         const { response } = await at(server.url, () =>
           DELETE_REPOSITORY.fetch({ path: { repoId } }),
         );
@@ -170,26 +153,19 @@ describe('qits-landing-app → qits-projects-service pact: the repository operat
     ));
 
   it('sync-backups: Setup schedules every repository’s backup', () =>
-    given(BACKUP_SYNC, STATE, 'sync-backups').executeTest(async (server) => {
-      const { data } = await at(server.url, () =>
-        BACKUP_SYNC.fetch({ path: { projectId: projectOf(STATE, 'backupSyncProject') } }),
-      );
-      expect(data?.scheduled).toBe(masters.body(STATE, 'backupSyncProject').scheduled);
+    given(BACKUP_SYNC, TWIN, 'sync-backups').executeTest(async (server) => {
+      const { data } = await at(server.url, sync);
+      expect(data?.scheduled).toBe(masters.body(TWIN, 'backupSyncProjectRepositories').scheduled);
     }));
 
   it('reconcile-repositories: the wrapper’s entries are reconciled and reported', () =>
-    given(
-      RECONCILE_REPOSITORIES,
-      'a project with one repository',
-      'reconcile-repositories',
-    ).executeTest(async (server) => {
-      const state = 'a project with one repository';
+    given(RECONCILE_REPOSITORIES, WRAPPER, 'reconcile-repositories').executeTest(async (server) => {
       const { data } = await at(server.url, () =>
         RECONCILE_REPOSITORIES.fetch({
-          path: { projectId: projectOf(state, 'reconcileProjectRepositories') },
+          path: { project: param(WRAPPER, 'reconcileProjectRepositories', 'projectId') },
         }),
       );
       expect(data?.entries?.[0]?.outcome).toBe('KEPT');
-      expect(data?.entries?.[0]?.path).toBe('components/contract-service/contract-service');
+      expect(data?.entries?.[0]?.path).toBe('components/qits-ci/qits-ci-service');
     }));
 });

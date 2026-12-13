@@ -56,7 +56,7 @@ describe('RemoteLoginPanel', () => {
     TestBed.configureTestingModule({
       providers: [
         { provide: PLATFORM_ID, useValue: 'browser' },
-        provideTestPlatformOrigins({ projects: 'https://projects.qits.example' }),
+        provideTestPlatformOrigins({ githost: 'https://githost.qits.example' }),
         {
           provide: WEB_SOCKET,
           useValue: (url: string) => {
@@ -80,10 +80,10 @@ describe('RemoteLoginPanel', () => {
     return { fixture, host: fixture.componentInstance, close };
   }
 
-  it('attaches to the repository’s remote-login socket on qits-projects’ origin', () => {
+  it('attaches to the repository’s remote-login socket on the githost’s origin', () => {
     render();
     expect(sockets.map((s) => s.url)).toEqual([
-      'wss://projects.qits.example/projects/api/repositories/r1/remote-login',
+      'wss://githost.qits.example/githost/api/repositories/r1/remote-login',
     ]);
   });
 

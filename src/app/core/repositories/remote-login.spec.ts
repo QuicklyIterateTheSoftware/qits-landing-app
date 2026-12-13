@@ -31,12 +31,12 @@ const AUTH_REQUIRED = ANSWER.entries.find(
 )!;
 
 describe('remoteLoginSocketUrl', () => {
-  it('is the repository’s remote-login socket on qits-projects’ origin', () => {
-    expect(remoteLoginSocketUrl('https://projects.qits.example', 'r 1')).toBe(
-      'wss://projects.qits.example/projects/api/repositories/r%201/remote-login',
+  it('is the repository’s remote-login socket on the githost’s origin', () => {
+    expect(remoteLoginSocketUrl('https://githost.qits.example', 'r 1')).toBe(
+      'wss://githost.qits.example/githost/api/repositories/r%201/remote-login',
     );
     expect(remoteLoginSocketUrl('http://localhost:8080/', 'r1')).toBe(
-      'ws://localhost:8080/projects/api/repositories/r1/remote-login',
+      'ws://localhost:8080/githost/api/repositories/r1/remote-login',
     );
   });
 });

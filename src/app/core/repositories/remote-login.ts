@@ -1,15 +1,17 @@
 import type { RepositoryEntry } from './repository-records.consumes';
 
 /**
- * qits-projects' sign-in terminal for a repository's backup remote, `WS
- * /projects/api/repositories/{repoId}/remote-login`, on qits-projects' origin
- * (`wss://projects.<domain>/…`; `ws:` when that origin is `http:`). Opening it spawns the
+ * The githost's sign-in terminal for a repository's backup remote, `WS
+ * /githost/api/repositories/{repoId}/remote-login`, on the githost's origin
+ * (`wss://githost.<domain>/…`; `ws:` when that origin is `http:`). It was qits-projects' until the
+ * githost became the keeper of backups (qits-3386, qits-3841). It is outside the githost's OpenAPI
+ * document and its recordings, so no pact binds it. Opening it spawns the
  * interactive `git push` that fills the platform's shared credential store, or re-attaches to the
  * live one and replays its scrollback; closing only detaches. The wire is `TerminalSocket`'s.
  */
 export function remoteLoginSocketUrl(origin: string, repoId: string): string {
   const base = origin.replace(/\/+$/, '').replace(/^http(s?):/, 'ws$1:');
-  return `${base}/projects/api/repositories/${encodeURIComponent(repoId)}/remote-login`;
+  return `${base}/githost/api/repositories/${encodeURIComponent(repoId)}/remote-login`;
 }
 
 /** Whether any repository's last backup was refused for want of credentials. */

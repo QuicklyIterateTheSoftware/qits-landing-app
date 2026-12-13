@@ -35,9 +35,11 @@ const FIELD =
  * commits it as a submodule. The form takes the type, the name or url, and an optional component
  * (the unit a service, its frontend and its daemon share), and previews the wrapper path.
  *
- * Add it to the project sends `CREATE_REPOSITORY` with exactly one of `name` and `url`, and opens
- * the Components page (`create-repository` `created`); a refusal keeps the form and shows the
- * service's reason (`refused`). Cancel goes back to Setup (`cancel-repository-create`).
+ * Add it to the project sends the githost's `CREATE_REPOSITORY` with the name (qits-3841), and
+ * opens the Components page (`create-repository` `created`); a refusal keeps the form and shows the
+ * service's reason (`detail`, `refused`). The githost creates blank repositories only, so attaching
+ * says so and cannot be sent (`ATTACH_UNOFFERED`). Cancel goes back to Setup
+ * (`cancel-repository-create`).
  *
  * Reads nothing of its own; the project's id comes from `SelectedProject`.
  */

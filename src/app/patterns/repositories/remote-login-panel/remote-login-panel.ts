@@ -36,7 +36,7 @@ const LINK_LABELS: Readonly<Record<TerminalLink, string>> = {
 /**
  * The backup remote's sign-in terminal (qits-1268), ported from qits-projects-frontend's
  * `RemoteLoginTerminal`: the interactive `git push` that fills the platform's shared credential
- * store, attached to qits-projects' `remote-login` socket for `repositoryId`
+ * store, attached to the githost's `remote-login` socket for `repositoryId`
  * (`remoteLoginSocketUrl`, through `WEB_SOCKET`). The socket and the screen are the agent Terminal
  * tab's: `TerminalSocket` (a clean server close is final, any other re-attaches, and the server
  * replays the scrollback) and `ui-terminal-screen`.
@@ -146,7 +146,7 @@ export class RemoteLoginPanel {
     this.reported = false;
     if (!repositoryId) return;
     const socket = new TerminalSocket(
-      remoteLoginSocketUrl(this.origins.api('projects'), repositoryId),
+      remoteLoginSocketUrl(this.origins.api('githost'), repositoryId),
       this.openSocket,
       this.document,
     );

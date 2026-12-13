@@ -1,5 +1,6 @@
 import { QitsApiError } from '@qits/angular';
 import {
+  ATTACH_UNOFFERED,
   basename,
   createRefusal,
   createRepositoryParams,
@@ -44,28 +45,28 @@ describe('new repository', () => {
     expect(formProblem(blank)).toBeNull();
     expect(formProblem({ ...blank, archetype: '' })).toBe('Pick a type.');
     expect(formProblem({ ...blank, name: 'a b' })).toMatch(/cannot be a git host/);
-    expect(formProblem({ ...blank, mode: 'attach' })).toBe('Type a clone url.');
+    expect(formProblem({ ...blank, mode: 'attach', url: 'https://x/y.git' })).toBe(
+      ATTACH_UNOFFERED,
+    );
     expect(formProblem({ ...blank, component: 'components' })).toMatch(/cannot be a directory/);
   });
 
-  it('sends exactly one of name and url, and a component only when stated', () => {
+  it('sends the name, and a component only when stated, to the project', () => {
     expect(createRepositoryParams('p', blank)).toEqual({
-      path: { projectId: 'p' },
+      path: { project: 'p' },
       body: { archetype: 'SERVICE', name: 'contract-service', component: 'contract' },
     });
-    expect(
-      createRepositoryParams('p', {
-        ...blank,
-        mode: 'attach',
-        url: ' https://x/y.git ',
-        component: '',
-      }).body,
-    ).toEqual({ archetype: 'SERVICE', url: 'https://x/y.git' });
+    expect(createRepositoryParams('p', { ...blank, name: ' x ', component: '' }).body).toEqual({
+      archetype: 'SERVICE',
+      name: 'x',
+    });
   });
 
   it('shows the service’s reason for a refusal', () => {
-    const op = { provider: 'qits-projects-service', operationId: 'c', method: 'POST' } as const;
-    expect(createRefusal(new QitsApiError(400, { message: 'name taken' }, op))).toBe('name taken');
+    const op = { provider: 'qits-githost-goservice', operationId: 'c', method: 'POST' } as const;
+    expect(
+      createRefusal(new QitsApiError(409, { error: 'name-taken', detail: 'name taken' }, op)),
+    ).toBe('name taken');
     expect(createRefusal(new QitsApiError(403, undefined, op))).toMatch(/may not add/);
     expect(createRefusal(new QitsApiError(500, undefined, op))).toMatch(/answered 500/);
     expect(createRefusal(new Error('x'))).toMatch(/could not be reached/);

@@ -2102,7 +2102,8 @@ export const INTERACTIONS = {
     'Setup’s Reconcile from the wrapper reconciles the project’s repositories',
   /**
    * `create-repository.page.ts` via `CREATE_REPOSITORY` (qits-3054): Add it to the project adds a
-   * repository, blank or attached, and opens the Components page; a refusal keeps the form.
+   * blank repository (the githost attaches none, qits-3841) and opens the Components page; a
+   * refusal keeps the form.
    */
   'create-repository': 'Add it to the project on the new repository form adds a repository',
   /**

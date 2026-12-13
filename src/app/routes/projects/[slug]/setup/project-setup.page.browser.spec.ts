@@ -203,7 +203,7 @@ describe('ProjectSetupPage (screenshots)', () => {
     const reconcile = http.expectOne(
       (r) =>
         r.method === 'POST' &&
-        r.url === `/projects/api/projects/${opened.project.id}/repositories/reconcile`,
+        r.url === `/githost/api/projects/${opened.project.id}/repositories/reconcile`,
     );
     return { opened, reconcile };
   }
@@ -211,11 +211,15 @@ describe('ProjectSetupPage (screenshots)', () => {
   it('reconcile-repositories reported: Reconcile from the wrapper reports each entry', async () => {
     const { opened, reconcile } = await loaded();
     reconcile.flush(
-      await goldenMaster('a project with one repository', 'reconcileProjectRepositories'),
+      await goldenMaster(
+        'a project with a wrapper repository',
+        'reconcileProjectRepositories',
+        'qits-githost',
+      ),
     );
     await opened.settled();
     const report = page.elementLocator(opened.page).getByRole('list', { name: 'Reconcile report' });
-    await expect.element(report).toMatchTextContent('components/contract-service/contract-service');
+    await expect.element(report).toMatchTextContent('components/qits-ci/qits-ci-service');
     await expect.element(report).toMatchTextContent('KEPT');
     expect(outcomeRecords().map((r) => `${r.interaction}:${r.outcome}`)).toEqual([
       'reconcile-repositories:reported',
@@ -260,9 +264,15 @@ describe('ProjectSetupPage (screenshots)', () => {
       .expectOne(
         (r) =>
           r.method === 'POST' &&
-          r.url === `/projects/api/projects/${opened.project.id}/repositories/backup-sync`,
+          r.url === `/githost/api/projects/${opened.project.id}/repositories/backup-sync`,
       )
-      .flush(await goldenMaster('a project with repositories in components', 'backupSyncProject'));
+      .flush(
+        await goldenMaster(
+          'a repository with a backup twin',
+          'backupSyncProjectRepositories',
+          'qits-githost',
+        ),
+      );
     await opened.settled();
     await expect.element(element.getByRole('status')).toMatchTextContent(/Scheduled \d+ backup/);
     await expect
