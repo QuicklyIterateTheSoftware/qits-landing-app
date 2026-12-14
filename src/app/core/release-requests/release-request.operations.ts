@@ -5,6 +5,7 @@ import {
   getProjectReleaseRequest,
   getReleaseRequestApprovalEligibility,
   getReleaseRequestArtifacts,
+  getReleaseRequestBuilds,
   listReleaseRequestCommits,
   moveReleaseRequestSource,
   overrideReleaseRequestUpstream,
@@ -23,6 +24,7 @@ import {
   LIST_RELEASE_REQUEST_COMMITS,
   MOVED_RELEASE_REQUEST_SOURCE,
 } from './release-request.consumes';
+import { GET_RELEASE_REQUEST_BUILDS } from './release-builds.consumes';
 
 /**
  * qits-release's doors about one release request, declared as operations (qits-2145, qits-3381):
@@ -58,6 +60,19 @@ export const RELEASE_ARTIFACTS = qitsOperation({
   method: 'GET',
   call: getReleaseRequestArtifacts,
   consumes: GET_RELEASE_ARTIFACTS,
+});
+
+/**
+ * Every fold the request landed on and what ran for it (`getReleaseRequestBuilds`, qits-3929): the
+ * Builds tab's list. The request's own read shows its current fold alone; earlier folds stay
+ * readable here.
+ */
+export const RELEASE_BUILDS = qitsOperation({
+  provider: 'qits-release-service',
+  operationId: 'getReleaseRequestBuilds',
+  method: 'GET',
+  call: getReleaseRequestBuilds,
+  consumes: GET_RELEASE_REQUEST_BUILDS,
 });
 
 /**

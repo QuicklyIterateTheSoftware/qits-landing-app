@@ -19,6 +19,7 @@ import {
   MOVE_SOURCE,
   OVERRIDE_UPSTREAM,
   RELEASE_ARTIFACTS,
+  RELEASE_BUILDS,
   RELEASE_COMMITS,
   RELEASE_REQUEST,
   RERUN_AUTOMATION,
@@ -55,6 +56,7 @@ const STATES = {
   upstreamHeld: 'a release request held by an upstream request',
   failed: 'a mirrored release request whose build failed',
   finalized: 'a project with a finalized release request',
+  refolded: 'a release request folded again after its release failed',
 } as const;
 
 const RELEASE_OPERATIONS: readonly OwnedOperation[] = [
@@ -62,6 +64,7 @@ const RELEASE_OPERATIONS: readonly OwnedOperation[] = [
   'getProjectReleaseRequest',
   'listReleaseRequestCommits',
   'getReleaseRequestArtifacts',
+  'getReleaseRequestBuilds',
   'setReleaseSourcePriority',
   'setReleaseRequestDeployHold',
   'approveReleaseRequest',
@@ -238,6 +241,23 @@ describe('qits-landing-app → qits-release-service pact: one release request', 
           RELEASE_ARTIFACTS.fetch({ path: { repoId, requestId } }),
         );
         expect(Array.isArray(data?.artifacts)).toBe(true);
+      },
+    ));
+
+  it('show-release-request-builds: every fold, the current one first, with its release and builds', () =>
+    given('show-release-request-builds', STATES.refolded, RELEASE_BUILDS).executeTest(
+      async (server) => {
+        const { repoId, requestId } = recorded(STATES.refolded, 'getReleaseRequestBuilds');
+        const { data } = await atRelease(server.url, () =>
+          RELEASE_BUILDS.fetch({ path: { repoId, requestId } }),
+        );
+        const folds = data?.folds ?? [];
+        expect(folds.length).toBeGreaterThan(1);
+        expect(folds[0].current).toBe(true);
+        expect(folds[0].foldSha).toBe(data?.currentFoldSha);
+        // The earlier fold's release failed; that is its history, not the current fold's.
+        expect(folds[1].current).toBe(false);
+        expect(folds[1].release?.attempts).toBeGreaterThan(0);
       },
     ));
 

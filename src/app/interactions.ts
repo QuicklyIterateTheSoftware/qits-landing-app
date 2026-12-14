@@ -451,6 +451,12 @@ export const INTERACTIONS = {
   'show-release-request-changes':
     'The Changes tab of a release request shows what its fold changed',
   /**
+   * `release-builds.ts` via `RELEASE_BUILDS` (qits-3929): the Builds tab lists every fold the
+   * request landed on, the current one first, with its verdict, release, phases and pipelines.
+   */
+  'show-release-request-builds':
+    'The Builds tab of a release request lists each fold with its release and build attempts',
+  /**
    * `release-changes.ts` via `RELEASE_DEPENDENCY_CHANGES` (qits-2913): choosing a manifest the
    * fold's dependency bumps moved shows each moved dependency, its two versions and the upstream
    * releases in between, with their release requests and tickets, instead of the text diff.

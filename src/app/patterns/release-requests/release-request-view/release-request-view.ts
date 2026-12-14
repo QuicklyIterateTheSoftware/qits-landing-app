@@ -78,6 +78,7 @@ import { LoadFailure } from '$ui/components/load-failure/load-failure';
 import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
 import { CommitChangesView } from '$patterns/release-requests/commit-changes/commit-changes';
 import { ReleaseChangesView } from '$patterns/release-requests/release-changes/release-changes';
+import { ReleaseBuilds } from '$patterns/release-requests/release-builds/release-builds';
 import { ReleaseLifecycle } from '$patterns/release-requests/release-lifecycle/release-lifecycle';
 import { releaseTabOf, releaseTabs, type ReleaseTab } from '$core/release-requests/release-tabs';
 import { ReleaseLaneHeader } from '$patterns/release-requests/release-lane-header/release-lane-header';
@@ -119,18 +120,17 @@ const UNATTENDED_TITLE =
  * read that fails otherwise says so, with Retry.
  *
  * Four tabs, in `?tab=`. The overview: the head, the facts, the release's whole lifecycle, the
- * reports of its test run and release run (failing tests first, coverage, the rest), the release
- * and what it published. Commits: the commits the fold brought in, as a graph under its sources
- * (each opens its changeset). Builds: the request's runs in qits-ci (also read for the overview,
- * to check its test phase). Changes: what the fold changes, file by file (`?path=`). The
- * lifecycle is on the overview only; the head (title, chips, tabs) is on every tab. The head also
- * links the request's queued or running CI runs, one per kind (`activeRunsOf`, `ActiveRuns`), from
- * the repository's runs, so they follow the same build events.
+ * release and what it published. Builds (qits-3929, `app-release-builds`): every fold the request
+ * landed on, the current one first and the earlier ones newest first, each with its build verdict,
+ * its release and attempts, its phases and its pipelines, read only while the tab is open.
+ * Commits: the commits the fold brought in, as a graph under its sources (each opens its
+ * changeset). Changes: what the fold changes, file by file (`?path=`). The lifecycle is on the
+ * overview only; the head (title, chips, tabs) is on every tab.
  *
- * Everything the page shows is of the request's current fold (`mergedSha`): gate states from the
- * request's own gates, a stale QA phase replaced from the runs (`currentFoldPhases`), reports only
- * of runs at that commit. A re-fold reads the fold's commits, verdicts and reports again.
- * The tab labels count the commits and, once read, the runs.
+ * The overview shows the request's current fold (`mergedSha`) alone: its phases and gates are the
+ * request's own, which qits-release scopes to that fold, and nothing of an earlier fold is merged
+ * in (an earlier fold's PUBLISH that FAILED is history, on the Builds tab). A re-fold reads the
+ * fold's commits again. The Commits tab's label counts the commits.
  * The facts say the soft feature freeze in force (epic qits-1580: counted branches of the
  * threshold, frozen, and which level set it, or "off") and link the request it is queued behind,
  * or the one queued behind it; the commit graph marks each source counted toward it or joined past
@@ -182,6 +182,7 @@ const UNATTENDED_TITLE =
     QitsEntityList,
     QitsExit,
     QitsField,
+    ReleaseBuilds,
     ReleaseChangesView,
     ReleaseDeployHold,
     ReleaseLifecycle,
@@ -443,6 +444,8 @@ const UNATTENDED_TITLE =
                 </section>
               } @else if (tab() === 'changes') {
                 <app-release-changes class="mt-4" [request]="request" [slug]="slug()" />
+              } @else if (tab() === 'builds') {
+                <app-release-builds class="mt-4" [request]="request" />
               } @else {
                 <!-- On the estate the open question is the approval, so the lifecycle comes first. -->
                 @if (wrapper()) {
@@ -932,7 +935,7 @@ export class ReleaseRequestView implements OpenReleaseRequest {
   protected readonly itemsOf = requestItems;
   protected readonly marks = MARKS;
 
-  /** The open tab, from `?tab=`: `commits`, `runs`, `changes`, or the overview. */
+  /** The open tab, from `?tab=`: `builds`, `commits`, `changes`, or the overview. */
   protected readonly tab = toSignal(
     inject(ActivatedRoute).queryParamMap.pipe(map((params) => releaseTabOf(params.get('tab')))),
     { initialValue: 'overview' as ReleaseTab },

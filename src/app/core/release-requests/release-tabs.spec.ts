@@ -2,7 +2,8 @@ import { releaseTabOf, releaseTabs } from './release-tabs';
 
 describe('release request tabs', () => {
   it('reads the tab from ?tab=, and anything else as the overview', () => {
-    expect(['commits', 'changes', 'overview'].map(releaseTabOf)).toEqual([
+    expect(['builds', 'commits', 'changes', 'overview'].map(releaseTabOf)).toEqual([
+      'builds',
       'commits',
       'changes',
       'overview',
@@ -19,6 +20,7 @@ describe('release request tabs', () => {
   it('counts the commits where they are known', () => {
     expect(releaseTabs({ commits: 51 }).map((tab) => [tab.label, tab.count])).toEqual([
       ['Overview', undefined],
+      ['Builds', undefined],
       ['Commits', 51],
       ['Changes', undefined],
     ]);

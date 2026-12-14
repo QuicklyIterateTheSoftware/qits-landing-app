@@ -16,7 +16,11 @@ import {
   type EventSourceLike,
 } from '$core/events/domain-events';
 import { REFRESH_DEBOUNCE_MS } from '$core/events/refresh-on';
-import { githostGoldenMaster, goldenMaster } from '../../../../../../../testing/golden-masters';
+import {
+  githostGoldenMaster,
+  goldenMaster,
+  releaseGoldenMasters,
+} from '../../../../../../../testing/golden-masters';
 import { type AttributionFields, requestItems } from '$core/projects/release-requests';
 import { ReleaseRequestPage } from './release-request.page';
 
@@ -120,11 +124,14 @@ describe('ReleaseRequestPage', () => {
     http.verify();
   });
 
-  /** The page at `/projects/<slug>/release-requests/<ref>`, its project's repositories answered. */
-  async function render(ref: string) {
+  /**
+   * The page at `/projects/<slug>/release-requests/<ref>` (with `?tab=<tab>` when given), its
+   * project's repositories answered.
+   */
+  async function render(ref: string, tab?: string) {
     const harness = await RouterTestingHarness.create();
     const navigated = harness.navigateByUrl(
-      `/projects/${project.slug}/releases/requests/${encodeURIComponent(ref)}`,
+      `/projects/${project.slug}/releases/requests/${encodeURIComponent(ref)}${tab ? `?tab=${tab}` : ''}`,
     );
     await settle();
     http.expectOne('/projects/api/projects').flush(projects);
@@ -201,6 +208,65 @@ describe('ReleaseRequestPage', () => {
     await answered();
     expect(failure(element).classList.contains('hidden')).toBe(true);
     expect(heading(element)).toEqual(expectedHeading(request));
+  });
+
+  describe('folded again after its release failed (qits-3929)', () => {
+    const REFOLDED = 'a release request folded again after its release failed';
+    /** qits-release's recording of the request's folds: the current one, then the one that failed. */
+    const builds = releaseGoldenMasters.body<{
+      currentFoldSha: string;
+      folds: { foldSha: string; current: boolean; phases: object[] }[];
+    }>(REFOLDED, 'getReleaseRequestBuilds');
+    const current = builds.folds.find((fold) => fold.current)!;
+    /**
+     * Derived from the recorded request: folded onto the builds recording's current fold, its
+     * pipeline that fold's phases (QA passed, PUBLISH pending), as qits-release now scopes them.
+     */
+    const refolded = {
+      request: {
+        ...request,
+        state: 'FOLDED',
+        mergedSha: builds.currentFoldSha,
+        pipeline: { ...request.pipeline, phases: current.phases },
+      },
+    };
+    const BUILDS = `/release/api/repositories/${request.repoId}/release-requests/${request.id}/builds`;
+
+    it('the Overview shows the current fold only: no earlier fold’s FAILED, no builds read', async () => {
+      expect(builds.folds.some((fold) => !fold.current)).toBe(true);
+      const { element, answered } = await render(request.qualifiedId);
+      read(request.qualifiedId).flush(refolded);
+      await answered();
+      const lifecycle = element.querySelector('app-release-lifecycle') as HTMLElement;
+      expect(lifecycle).toBeTruthy();
+      const publish = lifecycle.querySelector('#check-phase-PUBLISH') as HTMLElement;
+      expect(publish.querySelector('ui-chip')?.textContent?.trim()).toBe('pending');
+      const chips = Array.from(lifecycle.querySelectorAll('ui-chip')).map((chip) =>
+        chip.textContent?.trim(),
+      );
+      expect(chips).not.toContain('failed');
+      expect(element.textContent).not.toContain('Main moved since the fold');
+      // The overview never reads the folds' history, so nothing of an earlier fold can leak in.
+      expect(http.match(BUILDS)).toHaveLength(0);
+      expect(element.querySelector('app-release-builds')).toBeNull();
+    });
+
+    it('the Builds tab reads the folds and lists them, the current one first', async () => {
+      const { element, answered } = await render(request.qualifiedId, 'builds');
+      read(request.qualifiedId).flush(refolded);
+      await answered();
+      expect(element.querySelector('app-release-lifecycle')).toBeNull();
+      http.expectOne(BUILDS).flush(builds);
+      await answered();
+      const folds = Array.from(element.querySelectorAll('[data-fold]'));
+      expect(folds).toHaveLength(builds.folds.length);
+      expect(folds[0].querySelector('[data-current]')).not.toBeNull();
+      expect(folds[1].querySelector('[data-current]')).toBeNull();
+      expect(folds[1].textContent).toContain('failed');
+      expect(folds[1].textContent).toContain('Main moved since the fold');
+      const tab = element.querySelector('nav[aria-label="Release request views"] a[aria-current]');
+      expect(tab?.textContent?.trim()).toBe('Builds');
+    });
   });
 
   describe('what a request carries and who asked (qits-1673)', () => {

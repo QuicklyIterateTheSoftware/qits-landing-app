@@ -175,6 +175,73 @@ export type ReleaseCheckoutPipelineDto = {
 };
 
 /**
+ * The request's history by fold (new with qits-3929): every commit the request folded onto, the current fold first, then the earlier ones newest first. The request's own read (its release and pipeline) shows the current fold alone.
+ */
+export type ReleaseRequestBuildsDto = {
+    /**
+     * The request's fold now (its mergedSha); null before it first folded.
+     */
+    currentFoldSha: string;
+    folds: Array<ReleaseFoldBuildDto>;
+};
+
+/**
+ * One fold of the request and what ran for it: its build verdict, its release (one per fold; attempts counts its tries), its phases and its build attempts.
+ */
+export type ReleaseFoldBuildDto = {
+    foldSha: string;
+    /**
+     * The request's fold now; the others are history.
+     */
+    current: boolean;
+    /**
+     * When the request last landed on this commit; null when the fold's record is gone.
+     */
+    foldedAt: string;
+    /**
+     * The fold's build verdict; null when it has none. An earlier fold's open verdict ends SUPERSEDED.
+     */
+    buildVerdict: ReleaseBuildVerdictDto | null;
+    release: ReleaseDto;
+    /**
+     * QA, PUBLISH and (when the release deploys) DEPLOY at this fold. The current fold's are the request's pipeline phases; an earlier fold's phase that never ran is SKIPPED, one cut short CANCELLED.
+     */
+    phases: Array<ReleasePhaseDto>;
+    /**
+     * The fold's build attempts, newest first, as getReleaseRequestPipelines answers them: one per move of a worktree, its release's tag commit included. One at another commit (a source branch's) is the fold's that stood when it was made.
+     */
+    pipelines: Array<ReleaseCheckoutPipelineDto>;
+};
+
+/**
+ * The release of the request's current fold (new; Java has no such field): its fold, mode, stage and plan, the tag and the commit it made, and how far publish, deploy and the merge to main got. Null until the current fold has a release: an earlier fold's release is in getReleaseRequestBuilds (qits-3929).
+ */
+export type ReleaseDto = {
+    foldSha: string;
+    mode: string;
+    stage: string;
+    version: string;
+    goVersion?: string;
+    tag: string;
+    /**
+     * The release plan, as the release step wrote it.
+     */
+    plan: unknown;
+    attempts: number;
+    releaseSha?: string;
+    taggedAt?: string;
+    publishState?: string;
+    publishDetail?: string;
+    deployState?: string;
+    deployDetail?: string;
+    mergedSha?: string;
+    mergedAt?: string;
+    detail?: string;
+    createdAt: string;
+    updatedAt: string;
+};
+
+/**
  * A run of consecutive steps in one place: PREPARER, the target's standing preparer (the platform's steps, which may hold a credential), or CONTAINER, the request's own container (every step that runs repository code; no credential).
  */
 export type ReleaseCheckoutJobDto = {
@@ -1309,6 +1376,40 @@ export type GetReleaseRequestPipelinesResponses = {
 };
 
 export type GetReleaseRequestPipelinesResponse = GetReleaseRequestPipelinesResponses[keyof GetReleaseRequestPipelinesResponses];
+
+export type GetReleaseRequestBuildsData = {
+    body?: never;
+    path: {
+        repoId: string;
+        requestId: string;
+    };
+    query?: never;
+    url: '/release/api/repositories/{repoId}/release-requests/{requestId}/builds';
+};
+
+export type GetReleaseRequestBuildsErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * No such request in the repository
+     */
+    404: unknown;
+};
+
+export type GetReleaseRequestBuildsResponses = {
+    /**
+     * OK
+     */
+    200: ReleaseRequestBuildsDto;
+};
+
+export type GetReleaseRequestBuildsResponse = GetReleaseRequestBuildsResponses[keyof GetReleaseRequestBuildsResponses];
 
 export type GetReleaseRequestStepsData = {
     body?: never;

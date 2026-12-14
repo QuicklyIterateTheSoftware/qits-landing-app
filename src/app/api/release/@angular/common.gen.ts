@@ -4,7 +4,7 @@ import { type HttpRequest, httpResource } from '@angular/common/http';
 
 import { client } from '../client.gen';
 import type { Options } from '../sdk.gen';
-import type { AddReleaseRequestSourceData, AddReleaseRequestSourceResponse, ApproveReleaseRequestData, ApproveReleaseRequestResponse, CreateReleaseRequestData, CreateReleaseRequestResponse, DeclineReleaseRequestData, DeclineReleaseRequestResponse, GetBranchDeliveriesData, GetBranchDeliveriesResponse, GetProjectReleaseRequestData, GetProjectReleaseRequestResponse, GetReleaseRequestApprovalEligibilityData, GetReleaseRequestApprovalEligibilityResponse, GetReleaseRequestArtifactsData, GetReleaseRequestArtifactsResponse, GetReleaseRequestChangeDiffData, GetReleaseRequestChangeDiffResponse, GetReleaseRequestCheckoutData, GetReleaseRequestCheckoutResponse, GetReleaseRequestData, GetReleaseRequestPipelinesData, GetReleaseRequestPipelinesResponse, GetReleaseRequestResponse, GetReleaseRequestStepLogData, GetReleaseRequestStepLogResponse, GetReleaseRequestStepsData, GetReleaseRequestStepsResponse, GetReleaseRequestSubmoduleChangeDiffData, GetReleaseRequestSubmoduleChangeDiffResponse, GetReleaseRequestSubmoduleChangesData, GetReleaseRequestSubmoduleChangesResponse, GetShadowSummaryData, GetShadowSummaryResponse, ListProjectReleaseRequestsData, ListProjectReleaseRequestsResponse, ListReleaseRequestApprovalsData, ListReleaseRequestApprovalsResponse, ListReleaseRequestAutomationsData, ListReleaseRequestAutomationsResponse, ListReleaseRequestChangesData, ListReleaseRequestChangesResponse, ListReleaseRequestCommitsData, ListReleaseRequestCommitsResponse, ListReleaseRequestDependencyChangesData, ListReleaseRequestDependencyChangesResponse, ListRepositoryReleaseRequestsData, ListRepositoryReleaseRequestsResponse, ListShadowPairsData, ListShadowPairsResponse, MoveReleaseRequestSourceData, MoveReleaseRequestSourceResponse2, OverrideReleaseRequestUpstreamData, OverrideReleaseRequestUpstreamResponse, RerunReleasePipelinePhaseData, RerunReleasePipelinePhaseResponse, RerunReleaseRequestAutomationData, SetReleaseRequestDeployHoldData, SetReleaseRequestDeployHoldResponse2, SetReleaseSourcePriorityData, SetReleaseSourcePriorityResponse, WaiveReleaseRequestAutomationsData, WaiveReleaseRequestAutomationsResponse, WithdrawReleaseRequestData, WithdrawReleaseRequestResponse } from '../types.gen';
+import type { AddReleaseRequestSourceData, AddReleaseRequestSourceResponse, ApproveReleaseRequestData, ApproveReleaseRequestResponse, CreateReleaseRequestData, CreateReleaseRequestResponse, DeclineReleaseRequestData, DeclineReleaseRequestResponse, GetBranchDeliveriesData, GetBranchDeliveriesResponse, GetProjectReleaseRequestData, GetProjectReleaseRequestResponse, GetReleaseRequestApprovalEligibilityData, GetReleaseRequestApprovalEligibilityResponse, GetReleaseRequestArtifactsData, GetReleaseRequestArtifactsResponse, GetReleaseRequestBuildsData, GetReleaseRequestBuildsResponse, GetReleaseRequestChangeDiffData, GetReleaseRequestChangeDiffResponse, GetReleaseRequestCheckoutData, GetReleaseRequestCheckoutResponse, GetReleaseRequestData, GetReleaseRequestPipelinesData, GetReleaseRequestPipelinesResponse, GetReleaseRequestResponse, GetReleaseRequestStepLogData, GetReleaseRequestStepLogResponse, GetReleaseRequestStepsData, GetReleaseRequestStepsResponse, GetReleaseRequestSubmoduleChangeDiffData, GetReleaseRequestSubmoduleChangeDiffResponse, GetReleaseRequestSubmoduleChangesData, GetReleaseRequestSubmoduleChangesResponse, GetShadowSummaryData, GetShadowSummaryResponse, ListProjectReleaseRequestsData, ListProjectReleaseRequestsResponse, ListReleaseRequestApprovalsData, ListReleaseRequestApprovalsResponse, ListReleaseRequestAutomationsData, ListReleaseRequestAutomationsResponse, ListReleaseRequestChangesData, ListReleaseRequestChangesResponse, ListReleaseRequestCommitsData, ListReleaseRequestCommitsResponse, ListReleaseRequestDependencyChangesData, ListReleaseRequestDependencyChangesResponse, ListRepositoryReleaseRequestsData, ListRepositoryReleaseRequestsResponse, ListShadowPairsData, ListShadowPairsResponse, MoveReleaseRequestSourceData, MoveReleaseRequestSourceResponse2, OverrideReleaseRequestUpstreamData, OverrideReleaseRequestUpstreamResponse, RerunReleasePipelinePhaseData, RerunReleasePipelinePhaseResponse, RerunReleaseRequestAutomationData, SetReleaseRequestDeployHoldData, SetReleaseRequestDeployHoldResponse2, SetReleaseSourcePriorityData, SetReleaseSourcePriorityResponse, WaiveReleaseRequestAutomationsData, WaiveReleaseRequestAutomationsResponse, WithdrawReleaseRequestData, WithdrawReleaseRequestResponse } from '../types.gen';
 
 /**
  * Where a branch stands on its way to production, in each repository
@@ -219,6 +219,18 @@ export const getReleaseRequestPipelinesRequest = <ThrowOnError extends boolean =
     responseStyle: 'data',
     method: 'GET',
     url: '/release/api/repositories/{repoId}/release-requests/{requestId}/pipelines',
+    ...options
+});
+
+/**
+ * The request's history by fold, with each fold's release and build attempts
+ *
+ * Every commit the request folded onto, the current fold first and the earlier ones newest first: each with its build verdict, its release, its phases (QA, PUBLISH, DEPLOY) as they stand or ended at that fold, and its pipelines (getReleaseRequestPipelines' build attempts, at most 200 in all). The request's read shows the current fold only; this is where the earlier folds stay readable. New with qits-3929.
+ */
+export const getReleaseRequestBuildsRequest = <ThrowOnError extends boolean = false>(options: Options<GetReleaseRequestBuildsData, ThrowOnError>): HttpRequest<GetReleaseRequestBuildsResponse> => (options?.client ?? client).requestOptions<GetReleaseRequestBuildsResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/release/api/repositories/{repoId}/release-requests/{requestId}/builds',
     ...options
 });
 
@@ -580,6 +592,16 @@ export const getReleaseRequestCheckoutResource = <ThrowOnError extends boolean =
 export const getReleaseRequestPipelinesResource = <ThrowOnError extends boolean = false>(options: () => Options<GetReleaseRequestPipelinesData, ThrowOnError> | undefined) => httpResource<GetReleaseRequestPipelinesResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? getReleaseRequestPipelinesRequest(opts) : undefined;
+});
+
+/**
+ * The request's history by fold, with each fold's release and build attempts
+ *
+ * Every commit the request folded onto, the current fold first and the earlier ones newest first: each with its build verdict, its release, its phases (QA, PUBLISH, DEPLOY) as they stand or ended at that fold, and its pipelines (getReleaseRequestPipelines' build attempts, at most 200 in all). The request's read shows the current fold only; this is where the earlier folds stay readable. New with qits-3929.
+ */
+export const getReleaseRequestBuildsResource = <ThrowOnError extends boolean = false>(options: () => Options<GetReleaseRequestBuildsData, ThrowOnError> | undefined) => httpResource<GetReleaseRequestBuildsResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? getReleaseRequestBuildsRequest(opts) : undefined;
 });
 
 /**
