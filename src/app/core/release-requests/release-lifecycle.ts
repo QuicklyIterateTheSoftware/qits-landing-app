@@ -86,10 +86,10 @@ interface GenericGate {
   readonly label?: string;
   readonly position?: string;
   readonly state?: string;
-  readonly detail?: string;
+  readonly detail?: string | null;
   /** The checks the gate is made of, by name; each one stands as its gate does. */
   readonly checks?: readonly string[];
-  readonly runId?: string;
+  readonly runId?: string | null;
   readonly between?: string;
 }
 
@@ -103,7 +103,7 @@ const GATE_LABELS: Readonly<Record<string, string>> = {
 };
 
 /** A backend word as a step state. */
-export function stepStateOf(word: string | undefined): StepState {
+export function stepStateOf(word: string | null | undefined): StepState {
   switch (word) {
     case 'SUCCESS':
     case 'PASSED':

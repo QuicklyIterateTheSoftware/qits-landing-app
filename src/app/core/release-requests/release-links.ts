@@ -126,9 +126,9 @@ export function readerPath(slug: string, site: string, version: string): string 
 export function releaseLinks(input: {
   readonly slug: string;
   readonly repoId?: string;
-  readonly repoName?: string;
-  readonly version?: string;
-  readonly releasedSha?: string;
+  readonly repoName?: string | null;
+  readonly version?: string | null;
+  readonly releasedSha?: string | null;
   readonly deployable: boolean;
 }): readonly AppLink[] {
   const links: AppLink[] = [];

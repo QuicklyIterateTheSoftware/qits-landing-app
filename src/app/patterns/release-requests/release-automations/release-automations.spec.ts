@@ -27,7 +27,7 @@ const rejected: ReleaseRequest = {
       kind: 'entity-diagram',
       label: 'Entity diagram',
       state: 'DEFERRED',
-      foldSha: recorded.mergedSha,
+      foldSha: recorded.mergedSha ?? undefined,
     },
   ],
 };

@@ -18,7 +18,8 @@ import type {
  */
 export interface ChangeRow {
   readonly path?: string;
-  readonly oldPath?: string;
+  /** Null when the change has no old path. */
+  readonly oldPath?: string | null;
   readonly changeType?: string;
   readonly label?: string;
   readonly oldLabel?: string;
@@ -45,7 +46,7 @@ export function changesLede(set: ReleaseChanges | undefined): string {
  */
 export function gitlinkOf(
   path: string,
-  gitlinks: ReadonlyMap<string, { readonly detail?: string }>,
+  gitlinks: ReadonlyMap<string, { readonly detail?: string | null }>,
 ): string | null {
   if (!path) return null;
   for (const [gitlink, ref] of gitlinks) {

@@ -620,7 +620,7 @@ export class ReleaseChangesView {
 
   private planned(
     file: ImageChange,
-    repoId: string | undefined,
+    repoId: string | null | undefined,
     before: string | null | undefined,
     after: string | null | undefined,
   ) {

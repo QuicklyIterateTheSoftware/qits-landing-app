@@ -87,7 +87,7 @@ export interface ImageRead {
  */
 export function imageReads(
   file: ImageChange,
-  repoId: string | undefined,
+  repoId: string | null | undefined,
   before: string | null | undefined,
   after: string | null | undefined,
 ): { readonly before: ImageRead | null; readonly after: ImageRead | null } {

@@ -13,11 +13,11 @@ export type ReleaseThreadDto = {
     startedBy?: string;
     startedAt?: string;
     resolved?: boolean;
-    resolvedBy?: string;
-    resolvedAt?: string;
-    anchor?: ReleaseThreadAnchorDto;
-    original?: ReleaseThreadAnchorDto;
-    unattendedTicket?: string;
+    resolvedBy?: string | null;
+    resolvedAt?: string | null;
+    anchor?: ReleaseThreadAnchorDto | null;
+    original?: ReleaseThreadAnchorDto | null;
+    unattendedTicket?: string | null;
     comments?: Array<ReleaseThreadCommentDto>;
 };
 
@@ -34,7 +34,7 @@ export type ReleaseThreadCommentDto = {
     author?: string;
     body?: string;
     createdAt?: string;
-    editedAt?: string;
+    editedAt?: string | null;
     revision?: number;
     read?: boolean;
 };
@@ -243,7 +243,7 @@ export type ApprovalRequirementDto = {
      */
     detail?: Array<string>;
     satisfied?: boolean;
-    satisfiedBy?: SatisfiedBy;
+    satisfiedBy?: SatisfiedBy | null;
 };
 
 export type ApproveReleaseRequest = {
@@ -323,13 +323,13 @@ export type CommitDto = {
 
 export type CommitFileChangeDto = {
     path?: string;
-    oldPath?: string;
+    oldPath?: string | null;
     changeType?: string;
-    oldMode?: string;
-    newMode?: string;
-    oldSha?: string;
-    newSha?: string;
-    submodule?: SubmoduleRefDto;
+    oldMode?: string | null;
+    newMode?: string | null;
+    oldSha?: string | null;
+    newSha?: string | null;
+    submodule?: SubmoduleRefDto | null;
 };
 
 export type CommitFileDiffDto = {
@@ -370,15 +370,15 @@ export type FeatureFreezeDto = {
 export type FoldParentDto = {
     sha?: string;
     role?: string;
-    source?: string;
-    ref?: string;
+    source?: string | null;
+    ref?: string | null;
 };
 
 export type FoldSourceDto = {
     name?: string;
     kind?: string;
     ref?: string;
-    tipSha?: string;
+    tipSha?: string | null;
 };
 
 export type Instant = string;
@@ -424,11 +424,11 @@ export type ReleaseArtifactDto = {
 };
 
 export type ReleaseArtifactsDto = {
-    version?: string;
-    releasedSha?: string;
+    version?: string | null;
+    releasedSha?: string | null;
     deployable?: boolean;
     artifacts?: Array<ReleaseArtifactDto>;
-    detail?: string;
+    detail?: string | null;
 };
 
 export type ReleaseAutomationDto = {
@@ -451,13 +451,13 @@ export type ReleaseAutomationFailureDto = {
 };
 
 export type ReleaseDependencyChangeDto = {
-    commitSha?: string;
+    commitSha?: string | null;
     ecosystem?: string;
     manifestPath?: string;
     name?: string;
-    from?: string;
+    from?: string | null;
     to?: string;
-    upstreamRepository?: string;
+    upstreamRepository?: string | null;
     versions?: Array<ReleaseDependencyVersionDto>;
 };
 
@@ -502,7 +502,7 @@ export type ReleasePipelineGateDto = {
     between?: string;
     kind?: string;
     state?: string;
-    detail?: string;
+    detail?: string | null;
 };
 
 export type ReleasePreRunDto = {
@@ -514,13 +514,13 @@ export type ReleaseQualityGateDto = {
     label?: string;
     position?: string;
     state?: string;
-    detail?: string;
+    detail?: string | null;
     /**
      * The names of the checks the gate holds (qits-release answers names, not Java's check objects).
      */
     checks?: Array<string>;
-    runId?: string;
-    link?: string;
+    runId?: string | null;
+    link?: string | null;
 };
 
 export type ReleaseRequestApprovalDto = {
@@ -528,33 +528,33 @@ export type ReleaseRequestApprovalDto = {
     mergedSha?: string;
     decision?: string;
     actor?: string;
-    note?: string;
+    note?: string | null;
     decidedAt?: Instant;
     roles?: Array<string>;
 };
 
 export type ReleaseRequestChangesDto = {
-    mergedSha?: string;
-    base?: string;
-    baseTag?: string;
+    mergedSha?: string | null;
+    base?: string | null;
+    baseTag?: string | null;
     files?: Array<CommitFileChangeDto>;
     truncated?: boolean;
     total?: number;
-    detail?: string;
+    detail?: string | null;
 };
 
 export type ReleaseRequestCommitsDto = {
-    mergedSha?: string;
+    mergedSha?: string | null;
     commits?: Array<CommitDto>;
-    detail?: string;
+    detail?: string | null;
     foldParents?: Array<FoldParentDto>;
     sources?: Array<FoldSourceDto>;
 };
 
 export type ReleaseRequestDependencyChangesDto = {
-    mergedSha?: string;
+    mergedSha?: string | null;
     dependencies?: Array<ReleaseDependencyChangeDto>;
-    detail?: string;
+    detail?: string | null;
 };
 
 export type ReleaseRequestDto = {
@@ -565,53 +565,53 @@ export type ReleaseRequestDto = {
      */
     projectId?: string;
     repoId?: string;
-    repoName?: string;
+    repoName?: string | null;
     backingBranch?: string;
     sources?: Array<ReleaseRequestSourceDto>;
     priority?: string;
-    mergedSha?: string;
+    mergedSha?: string | null;
     state?: string;
     unattended?: boolean;
     gateTicketId?: string;
-    detail?: string;
-    buildVerdict?: ReleaseBuildVerdictDto;
+    detail?: string | null;
+    buildVerdict?: ReleaseBuildVerdictDto | null;
     approvalRequired?: boolean;
-    approvalState?: string;
-    approvedBy?: string;
-    approvedAt?: Instant;
-    approvalNote?: string;
+    approvalState?: string | null;
+    approvedBy?: string | null;
+    approvedAt?: Instant | null;
+    approvalNote?: string | null;
     approvalRequirements?: Array<ApprovalRequirementDto>;
     /**
      * @deprecated
      */
     gates?: Array<ReleaseGateDto>;
     automations?: Array<ReleaseAutomationDto>;
-    conflict?: MergeConflictDto;
-    version?: string;
+    conflict?: MergeConflictDto | null;
+    version?: string | null;
     supersededBy?: string;
     supersededByQualifiedId?: string;
-    releasedSha?: string;
-    mergedToMainAt?: Instant;
+    releasedSha?: string | null;
+    mergedToMainAt?: Instant | null;
     retryable?: boolean;
     createdAt?: Instant;
     updatedAt?: Instant;
     attemptStartedAt?: Instant;
-    attemptFinishedAt?: Instant;
-    pipeline?: ReleasePipelineDto;
+    attemptFinishedAt?: Instant | null;
+    pipeline?: ReleasePipelineDto | null;
     qualityGates?: Array<ReleaseQualityGateDto>;
     preRun?: ReleasePreRunDto;
-    queuedBehind?: string;
-    queuedBehindQualifiedId?: string;
-    queuedNext?: string;
-    queuedNextQualifiedId?: string;
+    queuedBehind?: string | null;
+    queuedBehindQualifiedId?: string | null;
+    queuedNext?: string | null;
+    queuedNextQualifiedId?: string | null;
     featureFreeze?: FeatureFreezeDto;
     participants?: Array<string>;
     items?: Array<ReleaseRequestItemDto>;
     sourceMoves?: Array<ReleaseRequestSourceMoveDto>;
     deployHold?: boolean;
-    deployHoldBy?: string;
-    deployHoldAt?: Instant;
-    deployHoldReason?: string;
+    deployHoldBy?: string | null;
+    deployHoldAt?: Instant | null;
+    deployHoldReason?: string | null;
     release?: ReleaseDto | null;
 };
 
@@ -780,22 +780,22 @@ export type SetReleaseSourcePriority = {
 
 export type SubmoduleChangesDto = {
     path?: string;
-    repositoryId?: string;
-    name?: string;
-    oldSha?: string;
-    newSha?: string;
+    repositoryId?: string | null;
+    name?: string | null;
+    oldSha?: string | null;
+    newSha?: string | null;
     commits?: Array<CommitDto>;
     files?: Array<CommitFileChangeDto>;
     truncated?: boolean;
-    detail?: string;
+    detail?: string | null;
 };
 
 export type SubmoduleRefDto = {
-    repositoryId?: string;
-    name?: string;
-    oldSha?: string;
-    newSha?: string;
-    detail?: string;
+    repositoryId?: string | null;
+    name?: string | null;
+    oldSha?: string | null;
+    newSha?: string | null;
+    detail?: string | null;
 };
 
 export type WaiveReleaseRequestAutomations = {
