@@ -152,7 +152,10 @@ export function phaseSentence(state: string | undefined): string | null {
 }
 
 /** A phase may be run again unless it succeeded, or it is pending and never ran. */
-export function phaseRerunnable(state: string | undefined, runId: string | undefined): boolean {
+export function phaseRerunnable(
+  state: string | undefined,
+  runId: string | null | undefined,
+): boolean {
   if (state === 'SUCCESS') return false;
   return (state ?? 'PENDING') !== 'PENDING' || !!runId;
 }

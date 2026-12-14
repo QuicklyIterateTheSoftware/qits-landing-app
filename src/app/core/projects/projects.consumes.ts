@@ -1,8 +1,5 @@
-import type {
-  ListProjectReleaseRequestsResponses,
-  GetProjectResponses,
-  ListProjectsResponses,
-} from '../../api/projects';
+import type { GetProjectResponses, ListProjectsResponses } from '../../api/projects';
+import type { ListProjectReleaseRequestsResponses } from '../../api/release';
 import type { Consumed } from '@qits/angular';
 
 /**

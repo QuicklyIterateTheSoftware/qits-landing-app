@@ -3,11 +3,11 @@ import type {
   ListReleaseRequestChangesResponses,
   ListReleaseRequestDependencyChangesResponses,
   GetReleaseRequestSubmoduleChangesResponses,
-} from '../../api/projects';
+} from '../../api/release';
 import type { Consumed } from '@qits/angular';
 
 /**
- * What the app reads from qits-projects' answers about changed files: a release request's fold, a
+ * What the app reads from qits-release's answers about changed files: a release request's fold, a
  * submodule pin it moves (a single commit's are the githost's, `core/code/history.consumes.ts`,
  * qits-3387). `changes.operations.ts` declares these lists as its
  * operations' `consumes`, and their pact spec binds exactly them.

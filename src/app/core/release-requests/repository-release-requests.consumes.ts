@@ -1,5 +1,5 @@
 import type { Consumed } from '@qits/angular';
-import type { ListRepositoryReleaseRequestsResponses } from '../../api/projects';
+import type { ListRepositoryReleaseRequestsResponses } from '../../api/release';
 
 /**
  * `REPOSITORY_RELEASE_REQUESTS` (qits-2506): one repository's release requests, newest first, as

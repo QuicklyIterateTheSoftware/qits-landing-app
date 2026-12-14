@@ -5,11 +5,11 @@ import type {
   GetProjectReleaseRequestResponses,
   GetReleaseRequestApprovalEligibilityResponses,
   MoveReleaseRequestSourceResponses,
-} from '../../api/projects';
+} from '../../api/release';
 import type { Consumed } from '@qits/angular';
 
 /**
- * What the app reads from each qits-projects answer about one release request:
+ * What the app reads from each qits-release answer about one release request:
  * `release-request.operations.ts` declares these lists as its operations' `consumes`, so nothing
  * else can be read, and their pact spec binds exactly these fields. To read another field, add it here.
  */
@@ -113,9 +113,7 @@ export const GET_RELEASE_REQUEST = [
   'request.qualityGates[].position',
   'request.qualityGates[].state',
   'request.qualityGates[].detail',
-  'request.qualityGates[].checks[].name',
-  'request.qualityGates[].checks[].state',
-  'request.qualityGates[].checks[].detail',
+  'request.qualityGates[].checks',
   'request.qualityGates[].runId',
   'request.featureFreeze.features',
   'request.featureFreeze.threshold',

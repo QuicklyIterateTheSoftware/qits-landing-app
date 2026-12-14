@@ -123,7 +123,7 @@ describe('ReleaseBuilds', () => {
   });
 
   it('says so when nothing has folded yet', async () => {
-    const element = await render({ currentFoldSha: null as unknown as string, folds: [] });
+    const element = await render({ currentFoldSha: null, folds: [] });
     expect(folds(element)).toHaveLength(0);
     expect(element.querySelector('[data-no-builds]')?.classList.contains('hidden')).toBe(false);
     expect(text(element.querySelector('[data-no-builds]'))).toBe(

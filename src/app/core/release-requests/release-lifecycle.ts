@@ -87,7 +87,8 @@ interface GenericGate {
   readonly position?: string;
   readonly state?: string;
   readonly detail?: string;
-  readonly checks?: readonly { name?: string; state?: string; detail?: string }[];
+  /** The checks the gate is made of, by name; each one stands as its gate does. */
+  readonly checks?: readonly string[];
   readonly runId?: string;
   readonly between?: string;
 }
@@ -209,12 +210,12 @@ function gateStep(request: ReleaseRequest, gate: GenericGate, generic: boolean):
     state,
     word: wordOf(gate.state),
     detail: fallback || null,
-    checks: (gate.checks ?? []).map((check) => ({
-      name: check.name ?? '',
-      state: stepStateOf(check.state),
-      word: wordOf(check.state),
-      detail: check.detail?.trim() || null,
-      ...(kindOf(gate) === 'UPSTREAM_IN_FLIGHT' && check.state === 'PENDING' && !!check.name
+    checks: (gate.checks ?? []).map((name) => ({
+      name,
+      state,
+      word: wordOf(gate.state),
+      detail: null,
+      ...(kindOf(gate) === 'UPSTREAM_IN_FLIGHT' && gate.state === 'PENDING' && !!name
         ? { overridable: true }
         : {}),
     })),

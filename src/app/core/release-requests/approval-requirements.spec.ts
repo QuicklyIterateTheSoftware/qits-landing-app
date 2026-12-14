@@ -18,7 +18,7 @@ const SATISFIED: ApprovalRequirement = {
   reason: 'Screenshot baselines changed',
   admits: ['agent', 'person'],
   excludesAuthors: false,
-  detail: 'src/app/__screenshots__/home.png',
+  detail: ['src/app/__screenshots__/home.png'],
   satisfied: true,
   satisfiedBy: { approver: 'agent-7', roles: ['agent', 'agent@shop'], at: '2026-01-01T00:00:00Z' },
 };
@@ -109,13 +109,11 @@ describe('approval requirements', () => {
       expect(none.detail).toEqual([]);
     });
 
-    it('reads a string detail as one line, and null or blank as none', () => {
-      const lines = (detail: unknown) =>
-        approvalLines(request([{ ...OPEN, detail } as ApprovalRequirement]))![0].detail;
-      expect(lines('  a.yml, b.yml ')).toEqual(['a.yml, b.yml']);
-      expect(lines(null)).toEqual([]);
-      expect(lines('   ')).toEqual([]);
-      expect(lines([' a.yml ', '', null, 'b.yml'])).toEqual(['a.yml', 'b.yml']);
+    it('trims each line of the detail and drops the blank ones', () => {
+      const lines = (detail: string[] | undefined) =>
+        approvalLines(request([{ ...OPEN, detail }]))![0].detail;
+      expect(lines([' a.yml ', '', '   ', 'b.yml'])).toEqual(['a.yml', 'b.yml']);
+      expect(lines(undefined)).toEqual([]);
     });
 
     it('lists three roles with commas and "or"', () => {

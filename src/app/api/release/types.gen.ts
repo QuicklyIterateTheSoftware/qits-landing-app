@@ -4,78 +4,68 @@ export type ClientOptions = {
     baseUrl: `${string}://${string}` | (string & {});
 };
 
-/**
- * One flow's request in a shadow pair. Every field is null while it is not known.
- */
-export type ShadowSide = {
-    id: string;
-    qualifiedId: string;
-    state: string;
-    foldSha: string;
-    verdict: 'GREEN' | 'RED';
-    verdictAt: string;
-    secondsToVerdict: number;
+export type ReleaseThreadsDto = {
+    threads?: Array<ReleaseThreadDto>;
 };
 
-export type ShadowReleaseSide = ShadowSide & {
-    /**
-     * The raw build verdict of the fold: WAITING, RUNNING, GREEN, RED, BLOCKED or SUPERSEDED.
-     */
-    buildState: string;
+export type ReleaseThreadDto = {
+    id?: string;
+    startedBy?: string;
+    startedAt?: string;
+    resolved?: boolean;
+    resolvedBy?: string;
+    resolvedAt?: string;
+    anchor?: ReleaseThreadAnchorDto;
+    original?: ReleaseThreadAnchorDto;
+    unattendedTicket?: string;
+    comments?: Array<ReleaseThreadCommentDto>;
 };
 
-export type ShadowPair = {
-    repoId: string;
-    repoName: string;
-    /**
-     * As the Java flow gave it: the project's id or slug.
-     */
-    projectId: string;
-    openedAt: string;
-    java: ShadowSide;
-    release: ShadowReleaseSide;
-    /**
-     * Null while either side has no verdict.
-     */
-    same: boolean;
-    /**
-     * Why the mirror is not whole, when it is not.
-     */
-    detail: string;
+export type ReleaseThreadAnchorDto = {
+    path?: string;
+    lineStart?: number;
+    lineEnd?: number;
+    sha?: string;
+    outdated?: boolean;
 };
 
-export type ShadowPairs = {
-    pairs: Array<ShadowPair>;
+export type ReleaseThreadCommentDto = {
+    id?: string;
+    author?: string;
+    body?: string;
+    createdAt?: string;
+    editedAt?: string;
+    revision?: number;
+    read?: boolean;
 };
 
-export type ShadowTimes = {
-    medianSecondsToVerdict: number;
-    meanSecondsToVerdict: number;
+export type StartReleaseThread = {
+    body: string;
+    anchor?: {
+        path: string;
+        lineStart: number;
+        lineEnd?: number;
+    };
 };
 
-export type ShadowSummary = {
-    pairs: number;
-    bothVerdicts: number;
-    sameVerdict: number;
-    differentVerdict: number;
-    java: ShadowTimes;
-    release: ShadowTimes;
-    /**
-     * Of the pairs with both verdicts, how many qits-release decided at an earlier time.
-     */
-    releaseFirst: number;
+export type ReleaseThreadCommentWrite = {
+    body: string;
+};
+
+export type ReleaseThreadResolve = {
+    resolved: boolean;
 };
 
 export type ReleaseCheckoutDto = {
     volume: {
         workKey: string;
         state: 'COMMISSIONING' | 'HELD' | 'RELEASING' | 'RELEASED';
-        targetId?: string;
-        syncedSha?: string;
+        targetId?: string | null;
+        syncedSha?: string | null;
         attempts: number;
-        detail?: string;
+        detail?: string | null;
         updatedAt: string;
-    };
+    } | null;
     worktrees: Array<{
         id: number;
         kind: 'FOLD' | 'SOURCE' | 'AUTOMATION';
@@ -83,31 +73,31 @@ export type ReleaseCheckoutDto = {
         path: string;
         branch: string;
         generation: number;
-        wantedSha?: string;
-        sha?: string;
+        wantedSha?: string | null;
+        sha?: string | null;
         state: 'WAITING' | 'CHECKOUT' | 'DEPENDENCIES' | 'READY' | 'FAILED' | 'LEFT';
-        detail?: string;
+        detail?: string | null;
         updatedAt: string;
     }>;
 };
 
 export type ReleaseAutomationsDto = {
     requestId: string;
-    foldSha: string;
+    foldSha: string | null;
     automations: Array<{
         kind: string;
         label: string;
         state: string;
-        detail?: string;
-        bumpId?: string;
+        detail?: string | null;
+        bumpId?: string | null;
         runIds?: Array<string>;
-        branch?: string;
-        resultSha?: string;
+        branch?: string | null;
+        resultSha?: string | null;
         updatedAt: string;
         failure?: {
             [key: string]: unknown;
-        };
-        reason?: string;
+        } | null;
+        reason?: string | null;
     }>;
 };
 
@@ -143,19 +133,19 @@ export type ReleaseStepRunDto = {
     sha: string;
     state: 'QUEUED' | 'STARTING' | 'LEASED' | 'RUNNING' | 'ENDING' | 'SUCCEEDED' | 'FAILED' | 'SKIPPED' | 'SUPERSEDED' | 'OWED';
     attempt: number;
-    leaseId?: string;
+    leaseId?: string | null;
     /**
      * The job the step belongs to (qits-3601); null for a step planned before jobs were.
      */
-    jobId?: number;
-    memoryMb?: number;
-    targetId?: string;
-    exitCode?: number;
-    oomKilled?: boolean;
-    detail?: string;
+    jobId?: number | null;
+    memoryMb?: number | null;
+    targetId?: string | null;
+    exitCode?: number | null;
+    oomKilled?: boolean | null;
+    detail?: string | null;
     createdAt: string;
-    startedAt?: string;
-    finishedAt?: string;
+    startedAt?: string | null;
+    finishedAt?: string | null;
 };
 
 export type ReleaseCheckoutPipelinesDto = {
@@ -181,7 +171,7 @@ export type ReleaseRequestBuildsDto = {
     /**
      * The request's fold now (its mergedSha); null before it first folded.
      */
-    currentFoldSha: string;
+    currentFoldSha: string | null;
     folds: Array<ReleaseFoldBuildDto>;
 };
 
@@ -197,12 +187,12 @@ export type ReleaseFoldBuildDto = {
     /**
      * When the request last landed on this commit; null when the fold's record is gone.
      */
-    foldedAt: string;
+    foldedAt: string | null;
     /**
      * The fold's build verdict; null when it has none. An earlier fold's open verdict ends SUPERSEDED.
      */
     buildVerdict: ReleaseBuildVerdictDto | null;
-    release: ReleaseDto;
+    release: ReleaseDto | null;
     /**
      * QA, PUBLISH and (when the release deploys) DEPLOY at this fold. The current fold's are the request's pipeline phases; an earlier fold's phase that never ran is SKIPPED, one cut short CANCELLED.
      */
@@ -211,34 +201,6 @@ export type ReleaseFoldBuildDto = {
      * The fold's build attempts, newest first, as getReleaseRequestPipelines answers them: one per move of a worktree, its release's tag commit included. One at another commit (a source branch's) is the fold's that stood when it was made.
      */
     pipelines: Array<ReleaseCheckoutPipelineDto>;
-};
-
-/**
- * The release of the request's current fold (new; Java has no such field): its fold, mode, stage and plan, the tag and the commit it made, and how far publish, deploy and the merge to main got. Null until the current fold has a release: an earlier fold's release is in getReleaseRequestBuilds (qits-3929).
- */
-export type ReleaseDto = {
-    foldSha: string;
-    mode: string;
-    stage: string;
-    version: string;
-    goVersion?: string;
-    tag: string;
-    /**
-     * The release plan, as the release step wrote it.
-     */
-    plan: unknown;
-    attempts: number;
-    releaseSha?: string;
-    taggedAt?: string;
-    publishState?: string;
-    publishDetail?: string;
-    deployState?: string;
-    deployDetail?: string;
-    mergedSha?: string;
-    mergedAt?: string;
-    detail?: string;
-    createdAt: string;
-    updatedAt: string;
 };
 
 /**
@@ -268,6 +230,7 @@ export type ApprovalEligibilityDto = {
     viewer?: string;
     heldRoles?: Array<string>;
     eligibleRequirementIds?: Array<string>;
+    unresolvedThreads?: Array<string>;
 };
 
 export type ApprovalRequirementDto = {
@@ -275,7 +238,10 @@ export type ApprovalRequirementDto = {
     reason?: string;
     admits?: Array<string>;
     excludesAuthors?: boolean;
-    detail?: string;
+    /**
+     * What made the requirement, one entry each: the changed paths it covers, or the unresolved review threads. Never null; an empty list when there is nothing to name.
+     */
+    detail?: Array<string>;
     satisfied?: boolean;
     satisfiedBy?: SatisfiedBy;
 };
@@ -509,13 +475,6 @@ export type ReleaseDependencyVersionDto = {
     tickets?: Array<ReleaseDependencyTicketDto>;
 };
 
-export type ReleaseGateCheckDto = {
-    name?: string;
-    state?: string;
-    detail?: string;
-    runId?: string;
-};
-
 export type ReleaseGateDto = {
     kind?: string;
     state?: string;
@@ -525,10 +484,10 @@ export type ReleaseGateDto = {
 export type ReleasePhaseDto = {
     phase?: string;
     state?: string;
-    runId?: string;
-    startedAt?: Instant;
-    finishedAt?: Instant;
-    detail?: string;
+    runId?: string | null;
+    startedAt?: Instant | null;
+    finishedAt?: Instant | null;
+    detail?: string | null;
 };
 
 export type ReleasePipelineDto = {
@@ -556,7 +515,10 @@ export type ReleaseQualityGateDto = {
     position?: string;
     state?: string;
     detail?: string;
-    checks?: Array<ReleaseGateCheckDto>;
+    /**
+     * The names of the checks the gate holds (qits-release answers names, not Java's check objects).
+     */
+    checks?: Array<string>;
     runId?: string;
     link?: string;
 };
@@ -598,6 +560,10 @@ export type ReleaseRequestDependencyChangesDto = {
 export type ReleaseRequestDto = {
     id?: string;
     qualifiedId?: string;
+    /**
+     * The id of the repository's project (new; Java's DTO has none).
+     */
+    projectId?: string;
     repoId?: string;
     repoName?: string;
     backingBranch?: string;
@@ -646,6 +612,35 @@ export type ReleaseRequestDto = {
     deployHoldBy?: string;
     deployHoldAt?: Instant;
     deployHoldReason?: string;
+    release?: ReleaseDto | null;
+};
+
+/**
+ * The release of the request's current fold (new; Java has no such field): its fold, mode, stage and plan, the tag and the commit it made, and how far publish, deploy and the merge to main got. Null until the current fold has a release: an earlier fold's release is in getReleaseRequestBuilds (qits-3929).
+ */
+export type ReleaseDto = {
+    foldSha: string;
+    mode: string;
+    stage: string;
+    version: string;
+    goVersion?: string | null;
+    tag: string;
+    /**
+     * The release plan, as the release step wrote it.
+     */
+    plan: unknown;
+    attempts: number;
+    releaseSha?: string | null;
+    taggedAt?: string | null;
+    publishState?: string | null;
+    publishDetail?: string | null;
+    deployState?: string | null;
+    deployDetail?: string | null;
+    mergedSha?: string | null;
+    mergedAt?: string | null;
+    detail?: string | null;
+    createdAt: string;
+    updatedAt: string;
 };
 
 /**
@@ -654,9 +649,9 @@ export type ReleaseRequestDto = {
 export type ReleaseBuildVerdictDto = {
     sha: string;
     state: string;
-    reason?: string;
-    stepRunId?: number;
-    detail?: string;
+    reason?: string | null;
+    stepRunId?: number | null;
+    detail?: string | null;
     updatedAt: Instant;
 };
 
@@ -675,6 +670,10 @@ export type ReleaseRequestSourceDto = {
     addedBy?: string;
     feature?: boolean;
     explicitJoin?: boolean;
+    /**
+     * The branch's commit in the last fold that used it (new; Java's DTO has none).
+     */
+    headSha?: string | null;
 };
 
 export type ReleaseRequestSourceMoveDto = {
@@ -828,6 +827,10 @@ export type GetBranchDeliveriesErrors = {
      * Not Allowed
      */
     403: unknown;
+    /**
+     * Not Implemented
+     */
+    501: unknown;
 };
 
 export type GetBranchDeliveriesResponses = {
@@ -889,6 +892,10 @@ export type GetProjectReleaseRequestErrors = {
      * Not Allowed
      */
     403: unknown;
+    /**
+     * Not Found
+     */
+    404: unknown;
 };
 
 export type GetProjectReleaseRequestResponses = {
@@ -953,6 +960,10 @@ export type CreateReleaseRequestErrors = {
      * Not Allowed
      */
     403: unknown;
+    /**
+     * Conflict
+     */
+    409: unknown;
 };
 
 export type CreateReleaseRequestResponses = {
@@ -983,6 +994,10 @@ export type GetReleaseRequestErrors = {
      * Not Allowed
      */
     403: unknown;
+    /**
+     * Not Found
+     */
+    404: unknown;
 };
 
 export type GetReleaseRequestResponses = {
@@ -1013,6 +1028,10 @@ export type GetReleaseRequestApprovalEligibilityErrors = {
      * Not Allowed
      */
     403: unknown;
+    /**
+     * Not Found
+     */
+    404: unknown;
 };
 
 export type GetReleaseRequestApprovalEligibilityResponses = {
@@ -1043,6 +1062,10 @@ export type ListReleaseRequestApprovalsErrors = {
      * Not Allowed
      */
     403: unknown;
+    /**
+     * Not Found
+     */
+    404: unknown;
 };
 
 export type ListReleaseRequestApprovalsResponses = {
@@ -1107,6 +1130,10 @@ export type GetReleaseRequestArtifactsErrors = {
      * Not Allowed
      */
     403: unknown;
+    /**
+     * Not Found
+     */
+    404: unknown;
 };
 
 export type GetReleaseRequestArtifactsResponses = {
@@ -1210,10 +1237,14 @@ export type RerunReleaseRequestAutomationErrors = {
 
 export type RerunReleaseRequestAutomationResponses = {
     /**
-     * OK
+     * Accepted
      */
-    200: unknown;
+    202: {
+        id?: string;
+    };
 };
+
+export type RerunReleaseRequestAutomationResponse = RerunReleaseRequestAutomationResponses[keyof RerunReleaseRequestAutomationResponses];
 
 export type ListReleaseRequestChangesData = {
     body?: never;
@@ -1234,6 +1265,10 @@ export type ListReleaseRequestChangesErrors = {
      * Not Allowed
      */
     403: unknown;
+    /**
+     * Not Found
+     */
+    404: unknown;
 };
 
 export type ListReleaseRequestChangesResponses = {
@@ -1542,6 +1577,10 @@ export type ListReleaseRequestCommitsErrors = {
      * Not Allowed
      */
     403: unknown;
+    /**
+     * Not Found
+     */
+    404: unknown;
 };
 
 export type ListReleaseRequestCommitsResponses = {
@@ -1606,6 +1645,10 @@ export type ListReleaseRequestDependencyChangesErrors = {
      * Not Allowed
      */
     403: unknown;
+    /**
+     * Not Found
+     */
+    404: unknown;
 };
 
 export type ListReleaseRequestDependencyChangesResponses = {
@@ -1640,6 +1683,10 @@ export type SetReleaseRequestDeployHoldErrors = {
      * Not Allowed
      */
     403: unknown;
+    /**
+     * Conflict
+     */
+    409: unknown;
 };
 
 export type SetReleaseRequestDeployHoldResponses = {
@@ -1671,6 +1718,10 @@ export type RerunReleasePipelinePhaseErrors = {
      * Not Allowed
      */
     403: unknown;
+    /**
+     * Conflict
+     */
+    409: unknown;
 };
 
 export type RerunReleasePipelinePhaseResponses = {
@@ -1705,6 +1756,14 @@ export type AddReleaseRequestSourceErrors = {
      * Not Allowed
      */
     403: unknown;
+    /**
+     * Not Found
+     */
+    404: unknown;
+    /**
+     * Conflict
+     */
+    409: unknown;
 };
 
 export type AddReleaseRequestSourceResponses = {
@@ -1784,6 +1843,210 @@ export type SetReleaseSourcePriorityResponses = {
 
 export type SetReleaseSourcePriorityResponse = SetReleaseSourcePriorityResponses[keyof SetReleaseSourcePriorityResponses];
 
+export type ListReleaseRequestThreadsData = {
+    body?: never;
+    path: {
+        repoId: string;
+        requestId: string;
+    };
+    query?: {
+        includeRead?: boolean;
+    };
+    url: '/release/api/repositories/{repoId}/release-requests/{requestId}/threads';
+};
+
+export type ListReleaseRequestThreadsErrors = {
+    /**
+     * Bad Request
+     */
+    400: unknown;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * Not Found
+     */
+    404: unknown;
+};
+
+export type ListReleaseRequestThreadsResponses = {
+    /**
+     * OK
+     */
+    200: ReleaseThreadsDto;
+};
+
+export type ListReleaseRequestThreadsResponse = ListReleaseRequestThreadsResponses[keyof ListReleaseRequestThreadsResponses];
+
+export type StartReleaseRequestThreadData = {
+    body: StartReleaseThread;
+    path: {
+        repoId: string;
+        requestId: string;
+    };
+    query?: never;
+    url: '/release/api/repositories/{repoId}/release-requests/{requestId}/threads';
+};
+
+export type StartReleaseRequestThreadErrors = {
+    /**
+     * Bad Request
+     */
+    400: unknown;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * Not Found
+     */
+    404: unknown;
+    /**
+     * Conflict
+     */
+    409: unknown;
+};
+
+export type StartReleaseRequestThreadResponses = {
+    /**
+     * OK
+     */
+    201: ReleaseThreadDto;
+};
+
+export type StartReleaseRequestThreadResponse = StartReleaseRequestThreadResponses[keyof StartReleaseRequestThreadResponses];
+
+export type AddReleaseRequestThreadCommentData = {
+    body: ReleaseThreadCommentWrite;
+    path: {
+        repoId: string;
+        requestId: string;
+        threadId: string;
+    };
+    query?: never;
+    url: '/release/api/repositories/{repoId}/release-requests/{requestId}/threads/{threadId}/comments';
+};
+
+export type AddReleaseRequestThreadCommentErrors = {
+    /**
+     * Bad Request
+     */
+    400: unknown;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * Not Found
+     */
+    404: unknown;
+    /**
+     * Conflict
+     */
+    409: unknown;
+};
+
+export type AddReleaseRequestThreadCommentResponses = {
+    /**
+     * OK
+     */
+    201: ReleaseThreadCommentDto;
+};
+
+export type AddReleaseRequestThreadCommentResponse = AddReleaseRequestThreadCommentResponses[keyof AddReleaseRequestThreadCommentResponses];
+
+export type EditReleaseRequestThreadCommentData = {
+    body: ReleaseThreadCommentWrite;
+    path: {
+        repoId: string;
+        requestId: string;
+        threadId: string;
+        commentId: string;
+    };
+    query?: never;
+    url: '/release/api/repositories/{repoId}/release-requests/{requestId}/threads/{threadId}/comments/{commentId}';
+};
+
+export type EditReleaseRequestThreadCommentErrors = {
+    /**
+     * Bad Request
+     */
+    400: unknown;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * Not Found
+     */
+    404: unknown;
+};
+
+export type EditReleaseRequestThreadCommentResponses = {
+    /**
+     * OK
+     */
+    200: ReleaseThreadCommentDto;
+};
+
+export type EditReleaseRequestThreadCommentResponse = EditReleaseRequestThreadCommentResponses[keyof EditReleaseRequestThreadCommentResponses];
+
+export type SetReleaseRequestThreadResolvedData = {
+    body: ReleaseThreadResolve;
+    path: {
+        repoId: string;
+        requestId: string;
+        threadId: string;
+    };
+    query?: never;
+    url: '/release/api/repositories/{repoId}/release-requests/{requestId}/threads/{threadId}/resolved';
+};
+
+export type SetReleaseRequestThreadResolvedErrors = {
+    /**
+     * Bad Request
+     */
+    400: unknown;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * Not Found
+     */
+    404: unknown;
+};
+
+export type SetReleaseRequestThreadResolvedResponses = {
+    /**
+     * OK
+     */
+    200: ReleaseThreadDto;
+};
+
+export type SetReleaseRequestThreadResolvedResponse = SetReleaseRequestThreadResolvedResponses[keyof SetReleaseRequestThreadResolvedResponses];
+
 export type OverrideReleaseRequestUpstreamData = {
     body: OverrideReleaseRequestUpstream;
     path: {
@@ -1807,6 +2070,10 @@ export type OverrideReleaseRequestUpstreamErrors = {
      * Not Allowed
      */
     403: unknown;
+    /**
+     * Conflict
+     */
+    409: unknown;
 };
 
 export type OverrideReleaseRequestUpstreamResponses = {
@@ -1841,6 +2108,10 @@ export type WithdrawReleaseRequestErrors = {
      * Not Allowed
      */
     403: unknown;
+    /**
+     * Not Found
+     */
+    404: unknown;
 };
 
 export type WithdrawReleaseRequestResponses = {
@@ -1851,67 +2122,3 @@ export type WithdrawReleaseRequestResponses = {
 };
 
 export type WithdrawReleaseRequestResponse = WithdrawReleaseRequestResponses[keyof WithdrawReleaseRequestResponses];
-
-export type ListShadowPairsData = {
-    body?: never;
-    path?: never;
-    query?: {
-        repoId?: string;
-        /**
-         * At most this many pairs, from 1; default 100, at most 1000.
-         */
-        limit?: number;
-    };
-    url: '/release/api/shadow/requests';
-};
-
-export type ListShadowPairsErrors = {
-    /**
-     * A limit that is no whole number from 1
-     */
-    400: unknown;
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * Not Allowed
-     */
-    403: unknown;
-};
-
-export type ListShadowPairsResponses = {
-    /**
-     * OK
-     */
-    200: ShadowPairs;
-};
-
-export type ListShadowPairsResponse = ListShadowPairsResponses[keyof ListShadowPairsResponses];
-
-export type GetShadowSummaryData = {
-    body?: never;
-    path?: never;
-    query?: never;
-    url: '/release/api/shadow/summary';
-};
-
-export type GetShadowSummaryErrors = {
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * Not Allowed
-     */
-    403: unknown;
-};
-
-export type GetShadowSummaryResponses = {
-    /**
-     * OK
-     */
-    200: ShadowSummary;
-};
-
-export type GetShadowSummaryResponse = GetShadowSummaryResponses[keyof GetShadowSummaryResponses];

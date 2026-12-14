@@ -48,17 +48,12 @@ function rolesList(roles: readonly string[] | null | undefined): string {
 }
 
 /**
- * A requirement's detail as lines. qits-release (Go, qits-3381) sends a list of the paths the
- * requirement is about, `[]` when none; qits-projects (Java) sent one string, the paths joined with
- * `, ` or a fail-closed sentence; either may send null. The generated type still says `string`
- * (qits-release's document is stale), so this reads the wire as it comes (qits-3755).
+ * A requirement's detail as lines: qits-release (Go, qits-3381) sends what made the requirement, one
+ * entry each (the changed paths it covers, or the unresolved review threads), `[]` when there is
+ * nothing to name. Blank entries are dropped.
  */
-export function detailLines(detail: unknown): readonly string[] {
-  const entries = Array.isArray(detail) ? detail : [detail];
-  return entries
-    .filter((entry): entry is string => typeof entry === 'string')
-    .map((entry) => entry.trim())
-    .filter((entry) => entry.length > 0);
+export function detailLines(detail: readonly string[] | undefined): readonly string[] {
+  return (detail ?? []).map((entry) => entry.trim()).filter((entry) => entry.length > 0);
 }
 
 /** `a`, `a or b`, `a, b or c`. */

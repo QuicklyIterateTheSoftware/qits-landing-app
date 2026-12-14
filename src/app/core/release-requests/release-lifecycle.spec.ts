@@ -165,7 +165,7 @@ describe('release lifecycle', () => {
         state: 'FAILED',
         detail: '1 critical',
         runId: 'scan',
-        checks: [{ name: 'CVE-2026-1', state: 'FAILED', detail: 'in libfoo' }],
+        checks: ['CVE-2026-1'],
       },
       { kind: 'SMOKE', label: 'Smoke test', position: 'AFTER_DEPLOY', state: 'PASSED' },
     ];
@@ -180,7 +180,8 @@ describe('release lifecycle', () => {
       state: 'failed',
       detail: '1 critical',
       runId: 'scan',
-      checks: [{ name: 'CVE-2026-1', state: 'failed', word: 'failed', detail: 'in libfoo' }],
+      // A check is a name; it stands as its gate does.
+      checks: [{ name: 'CVE-2026-1', state: 'failed', word: 'failed', detail: null }],
     });
     // The backend says which checks it has, so nothing is added as not reported.
     expect(stages[5].steps.map((step) => step.label)).toEqual(['Smoke test']);
@@ -383,27 +384,30 @@ describe('the upstream-in-flight gate (epic qits-897)', () => {
         label: 'Upstream releases',
         position: 'pre-run-qa',
         state: 'PENDING',
-        checks: [
-          { name: 'qits-ci-frontend-rr-12', state: 'PENDING', detail: 'QA run q1 is RUNNING' },
-          { name: 'qits-ci-daemon-rr-3', state: 'PASSED', detail: 'Overridden by dana; …' },
-        ],
+        checks: ['qits-ci-frontend-rr-12', 'qits-ci-daemon-rr-3'],
       },
       {
         kind: 'automations',
         label: 'Automations',
         position: 'pre-run-qa',
         state: 'PENDING',
-        checks: [{ name: 'Entity diagram', state: 'PENDING' }],
+        checks: ['Entity diagram'],
       },
     ],
   };
 
-  it('marks only the PENDING checks of that gate as overridable', () => {
-    const checks = releaseLifecycle(held)
-      .flatMap((stage) => stage.steps)
-      .flatMap((step) => step.checks);
-    expect(checks.filter((check) => check.overridable).map((check) => check.name)).toEqual([
-      'qits-ci-frontend-rr-12',
-    ]);
+  it('marks the checks of that gate as overridable while it is PENDING, and no other gate’s', () => {
+    const overridable = (request: ReleaseRequest) =>
+      releaseLifecycle(request)
+        .flatMap((stage) => stage.steps)
+        .flatMap((step) => step.checks)
+        .filter((check) => check.overridable)
+        .map((check) => check.name);
+    expect(overridable(held)).toEqual(['qits-ci-frontend-rr-12', 'qits-ci-daemon-rr-3']);
+    const passed: ReleaseRequest = {
+      ...held,
+      qualityGates: held.qualityGates?.map((gate) => ({ ...gate, state: 'PASSED' })),
+    };
+    expect(overridable(passed)).toEqual([]);
   });
 });

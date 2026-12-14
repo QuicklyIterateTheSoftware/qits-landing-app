@@ -4,7 +4,7 @@ import { type HttpRequest, httpResource } from '@angular/common/http';
 
 import { client } from '../client.gen';
 import type { Options } from '../sdk.gen';
-import type { AddReleaseRequestSourceData, AddReleaseRequestSourceResponse, ApproveReleaseRequestData, ApproveReleaseRequestResponse, CreateReleaseRequestData, CreateReleaseRequestResponse, DeclineReleaseRequestData, DeclineReleaseRequestResponse, GetBranchDeliveriesData, GetBranchDeliveriesResponse, GetProjectReleaseRequestData, GetProjectReleaseRequestResponse, GetReleaseRequestApprovalEligibilityData, GetReleaseRequestApprovalEligibilityResponse, GetReleaseRequestArtifactsData, GetReleaseRequestArtifactsResponse, GetReleaseRequestBuildsData, GetReleaseRequestBuildsResponse, GetReleaseRequestChangeDiffData, GetReleaseRequestChangeDiffResponse, GetReleaseRequestCheckoutData, GetReleaseRequestCheckoutResponse, GetReleaseRequestData, GetReleaseRequestPipelinesData, GetReleaseRequestPipelinesResponse, GetReleaseRequestResponse, GetReleaseRequestStepLogData, GetReleaseRequestStepLogResponse, GetReleaseRequestStepsData, GetReleaseRequestStepsResponse, GetReleaseRequestSubmoduleChangeDiffData, GetReleaseRequestSubmoduleChangeDiffResponse, GetReleaseRequestSubmoduleChangesData, GetReleaseRequestSubmoduleChangesResponse, GetShadowSummaryData, GetShadowSummaryResponse, ListProjectReleaseRequestsData, ListProjectReleaseRequestsResponse, ListReleaseRequestApprovalsData, ListReleaseRequestApprovalsResponse, ListReleaseRequestAutomationsData, ListReleaseRequestAutomationsResponse, ListReleaseRequestChangesData, ListReleaseRequestChangesResponse, ListReleaseRequestCommitsData, ListReleaseRequestCommitsResponse, ListReleaseRequestDependencyChangesData, ListReleaseRequestDependencyChangesResponse, ListRepositoryReleaseRequestsData, ListRepositoryReleaseRequestsResponse, ListShadowPairsData, ListShadowPairsResponse, MoveReleaseRequestSourceData, MoveReleaseRequestSourceResponse2, OverrideReleaseRequestUpstreamData, OverrideReleaseRequestUpstreamResponse, RerunReleasePipelinePhaseData, RerunReleasePipelinePhaseResponse, RerunReleaseRequestAutomationData, SetReleaseRequestDeployHoldData, SetReleaseRequestDeployHoldResponse2, SetReleaseSourcePriorityData, SetReleaseSourcePriorityResponse, WaiveReleaseRequestAutomationsData, WaiveReleaseRequestAutomationsResponse, WithdrawReleaseRequestData, WithdrawReleaseRequestResponse } from '../types.gen';
+import type { AddReleaseRequestSourceData, AddReleaseRequestSourceResponse, AddReleaseRequestThreadCommentData, AddReleaseRequestThreadCommentResponse, ApproveReleaseRequestData, ApproveReleaseRequestResponse, CreateReleaseRequestData, CreateReleaseRequestResponse, DeclineReleaseRequestData, DeclineReleaseRequestResponse, EditReleaseRequestThreadCommentData, EditReleaseRequestThreadCommentResponse, GetBranchDeliveriesData, GetBranchDeliveriesResponse, GetProjectReleaseRequestData, GetProjectReleaseRequestResponse, GetReleaseRequestApprovalEligibilityData, GetReleaseRequestApprovalEligibilityResponse, GetReleaseRequestArtifactsData, GetReleaseRequestArtifactsResponse, GetReleaseRequestBuildsData, GetReleaseRequestBuildsResponse, GetReleaseRequestChangeDiffData, GetReleaseRequestChangeDiffResponse, GetReleaseRequestCheckoutData, GetReleaseRequestCheckoutResponse, GetReleaseRequestData, GetReleaseRequestPipelinesData, GetReleaseRequestPipelinesResponse, GetReleaseRequestResponse, GetReleaseRequestStepLogData, GetReleaseRequestStepLogResponse, GetReleaseRequestStepsData, GetReleaseRequestStepsResponse, GetReleaseRequestSubmoduleChangeDiffData, GetReleaseRequestSubmoduleChangeDiffResponse, GetReleaseRequestSubmoduleChangesData, GetReleaseRequestSubmoduleChangesResponse, ListProjectReleaseRequestsData, ListProjectReleaseRequestsResponse, ListReleaseRequestApprovalsData, ListReleaseRequestApprovalsResponse, ListReleaseRequestAutomationsData, ListReleaseRequestAutomationsResponse, ListReleaseRequestChangesData, ListReleaseRequestChangesResponse, ListReleaseRequestCommitsData, ListReleaseRequestCommitsResponse, ListReleaseRequestDependencyChangesData, ListReleaseRequestDependencyChangesResponse, ListReleaseRequestThreadsData, ListReleaseRequestThreadsResponse, ListRepositoryReleaseRequestsData, ListRepositoryReleaseRequestsResponse, MoveReleaseRequestSourceData, MoveReleaseRequestSourceResponse2, OverrideReleaseRequestUpstreamData, OverrideReleaseRequestUpstreamResponse, RerunReleasePipelinePhaseData, RerunReleasePipelinePhaseResponse, RerunReleaseRequestAutomationData, RerunReleaseRequestAutomationResponse, SetReleaseRequestDeployHoldData, SetReleaseRequestDeployHoldResponse2, SetReleaseRequestThreadResolvedData, SetReleaseRequestThreadResolvedResponse, SetReleaseSourcePriorityData, SetReleaseSourcePriorityResponse, StartReleaseRequestThreadData, StartReleaseRequestThreadResponse, WaiveReleaseRequestAutomationsData, WaiveReleaseRequestAutomationsResponse, WithdrawReleaseRequestData, WithdrawReleaseRequestResponse } from '../types.gen';
 
 /**
  * Where a branch stands on its way to production, in each repository
@@ -57,7 +57,7 @@ export const listRepositoryReleaseRequestsRequest = <ThrowOnError extends boolea
 /**
  * Ask for a branch to be released once its builds are green
  *
- * Creates (or converges on) the repository's one open release request. A fresh request's sources are main plus the named branch, plus every released tag of the repository not yet merged to main; they are folded onto release/<id> and it is that MERGE the gates evaluate — mergedSha on the answer. Every refold rebuilds release/<id> from the sources alone (never onto the previous fold), so main..release/<id> is the sources' own commits plus one merge, whose parents are the sources in source order: main, the branches as they were added, then the released tags oldest first, leaving out any source another one contains. A refold therefore need not descend from the fold before it. A repository has at most one unreleased request, whatever its archetype: a branch that already participates answers that request, and a branch nothing has asked about JOINS it as a further source, so the answer may carry an id you did not create, sources you did not name and other participants. The request is attributed to the authenticated caller: it becomes a participant (participants on the answer) and the new source's addedBy; a stated requester is ignored, and so is a stated summary: what a request is about is derived from its sources (items on the answer). Poll until RELEASED, REJECTED, CONFLICTED or FAILED; detail says why, and conflict says what to resolve. A branch of main makes a main-only request: its only source is main, which is how qits-maintenance (qits:system) opens a dependency bump whose pre-run writes the bump itself. A fold is announced on the bus as ReleaseRequestChanged with preRun=PENDING while its release-request automations (the pre-run) settle, and with preRun=DONE once per fold when they are fresh or waived; QA builds on DONE only, and preRun.state on the answer says where the pre-run stands. The project's delivery desk (qits:desk) answers 403: it never opens or joins a release request.
+ * Creates (or converges on) the repository's one open release request. A fresh request's sources are main plus the named branch, plus every released tag of the repository not yet merged to main; they are folded onto release/<id> and it is that MERGE the gates evaluate — mergedSha on the answer. Every refold rebuilds release/<id> from the sources alone (never onto the previous fold), so main..release/<id> is the sources' own commits plus one merge, whose parents are the sources in source order: main, the branches as they were added, then the released tags oldest first, leaving out any source another one contains. A refold therefore need not descend from the fold before it. A repository has at most one unreleased request, whatever its archetype: a branch that already participates answers that request, and a branch nothing has asked about JOINS it as a further source, so the answer may carry an id you did not create, sources you did not name and other participants. The request is attributed to the authenticated caller: it becomes a participant (participants on the answer) and the new source's addedBy; a stated requester is ignored, and so is a stated summary: what a request is about is derived from its sources (items on the answer). Poll until RELEASED, REJECTED, CONFLICTED or FAILED; detail says why, and conflict says what to resolve. A branch of main makes a main-only request: its only source is main, which is how qits-maintenance (qits:system) opens a dependency bump whose pre-run writes the bump itself. A fold is announced on the bus as ReleaseRequestChanged with preRun=PENDING while its release-request automations (the pre-run) settle, and with preRun=DONE once per fold when they are fresh or waived; QA builds on DONE only, and preRun.state on the answer says where the pre-run stands. An archived repository answers 409 with code REPOSITORY_ARCHIVED. The project's delivery desk (qits:desk) answers 403: it never opens or joins a release request.
  */
 export const createReleaseRequestRequest = <ThrowOnError extends boolean = false>(options: Options<CreateReleaseRequestData, ThrowOnError>): HttpRequest<CreateReleaseRequestResponse> => (options?.client ?? client).requestOptions<CreateReleaseRequestResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -105,7 +105,7 @@ export const listReleaseRequestApprovalsRequest = <ThrowOnError extends boolean 
 /**
  * Approve this request's current fold, satisfying what the caller may satisfy
  *
- * The approval gate holds a request while any of its approval requirements (approvalRequirements) is open; each names the approval roles that may satisfy it — person, agent (an agent of the request's own project) or agent@<project slug>. An approval records the caller and the roles it holds, and satisfies every requirement it qualifies for. mergedSha is required and names the fold being approved; a stale one answers 409 naming the fold the request is on now. The fold's build must be green already: a fold whose build has not passed is a 409 (stricter than Java, which takes an approval before the build). The gate is re-asked immediately, so the fold is READY on the click. 409 also for a request that has concluded or is already being released, for one with no fold yet, for a fold with no approval requirement, and for one whose requirements are all satisfied already. 403 when the caller holds no role an open requirement admits, or is one of the request's authors where a requirement excludes them; the message names each open requirement and its roles. Who counts is proved by this service: a person is qits:admin from a browser session or a person's qits CLI token; an agent is its own workspace token carrying its project. Asserted identity headers, service clients and qits:system answer 403.
+ * The approval gate holds a request while any of its approval requirements (approvalRequirements) is open; each names the approval roles that may satisfy it — person, agent (an agent of the request's own project) or agent@<project slug>. An approval records the caller and the roles it holds, and satisfies every requirement it qualifies for. mergedSha is required and names the fold being approved; a stale one answers 409 naming the fold the request is on now. An approval may be recorded before the fold's build finishes; once the build passes (or immediately if it already has), the gate is re-asked and the fold moves to READY. 409 for a request that has concluded or is already being released, for one with no fold yet, for a fold with no approval requirement, and for one whose requirements are all satisfied already. 403 when the caller holds no role an open requirement admits, or is one of the request's non-person authors where a requirement excludes them; the message names each open requirement and its roles. Who counts is proved by this service: a person is qits:admin from a browser session or a person's qits CLI token; an agent is its own workspace token carrying its project. Asserted identity headers, service clients and qits:system answer 403. While a review thread of the request is unresolved (qits-3639), an approval is a 409 {"message", "error": "THREADS_UNRESOLVED"} naming each one.
  */
 export const approveReleaseRequestRequest = <ThrowOnError extends boolean = false>(options: Options<ApproveReleaseRequestData, ThrowOnError>): HttpRequest<ApproveReleaseRequestResponse> => (options?.client ?? client).requestOptions<ApproveReleaseRequestResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -155,7 +155,7 @@ export const waiveReleaseRequestAutomationsRequest = <ThrowOnError extends boole
  *
  * kind is the automation's wire name — estate-pins, screenshot-baselines, … — and the ask is forwarded to qits-maintenance, which runs it on the request's current fold now, skipping carry-over and applicability (so a repository's first screenshot references come from here). 202 with the run's id; its outcome shows on the request's automations as every outcome does. A REJECTED request takes it too: this is how a stale output that failed QA is regenerated — the run commits to maintenance/automations/<kind>/<request>, that branch joins or moves, and the request re-folds and is PENDING again. qits-maintenance's refusals pass through with their status and sentence: 409 when one is already active for this request and kind, the request is RELEASED, FINALIZED, OBSOLETE or WITHDRAWN, the request has no fold, or bumping is off; 404 for an unknown kind. 404 also for an unknown request or one that is not this repository's, and 503 where qits-maintenance is not configured or cannot be reached — nothing ran. 504 where the ask was sent and qits-maintenance did not answer in time: whether the run was opened is unknown, the sentence names where to look, and a second press answers 409 if it was.
  */
-export const rerunReleaseRequestAutomationRequest = <ThrowOnError extends boolean = false>(options: Options<RerunReleaseRequestAutomationData, ThrowOnError>): HttpRequest<unknown> => (options?.client ?? client).requestOptions<unknown, ThrowOnError>({
+export const rerunReleaseRequestAutomationRequest = <ThrowOnError extends boolean = false>(options: Options<RerunReleaseRequestAutomationData, ThrowOnError>): HttpRequest<RerunReleaseRequestAutomationResponse> => (options?.client ?? client).requestOptions<RerunReleaseRequestAutomationResponse, ThrowOnError>({
     responseStyle: 'data',
     method: 'POST',
     url: '/release/api/repositories/{repoId}/release-requests/{requestId}/automations/{kind}/runs',
@@ -333,7 +333,7 @@ export const rerunReleasePipelinePhaseRequest = <ThrowOnError extends boolean = 
 /**
  * Add a branch to an open release request
  *
- * The request is re-folded with the new source and, if the fold produces a new commit, the gates are re-armed onto it. Idempotent: a branch already on the request answers the request unchanged. A RELEASED or WITHDRAWN request answers 409. Implicit tag sources are not addable — they are derived from what the repository has in flight. The project's delivery desk (qits:desk) answers 403: it never joins a branch to a request.
+ * The request is re-folded with the new source and, if the fold produces a new commit, the gates are re-armed onto it. Idempotent: a branch already on the request answers the request unchanged. A RELEASED or WITHDRAWN request answers 409, and an archived repository answers 409 with code REPOSITORY_ARCHIVED. Implicit tag sources are not addable — they are derived from what the repository has in flight. The project's delivery desk (qits:desk) answers 403: it never joins a branch to a request.
  */
 export const addReleaseRequestSourceRequest = <ThrowOnError extends boolean = false>(options: Options<AddReleaseRequestSourceData, ThrowOnError>): HttpRequest<AddReleaseRequestSourceResponse> => (options?.client ?? client).requestOptions<AddReleaseRequestSourceResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -367,6 +367,66 @@ export const setReleaseSourcePriorityRequest = <ThrowOnError extends boolean = f
 });
 
 /**
+ * The request's review threads, unread comments only unless includeRead
+ *
+ * New with qits-3639; Java has no review threads. Each thread with its anchor (where it stands on the current fold, outdated once its lines were edited), the anchor it was started with (original), and its comments. Without includeRead=true only the comments the caller has not read at their revision are listed, and threads with none are left out; every comment listed is marked read for the caller at its revision. An edited comment shows editedAt and its revision, and is unread again for everyone but its author.
+ */
+export const listReleaseRequestThreadsRequest = <ThrowOnError extends boolean = false>(options: Options<ListReleaseRequestThreadsData, ThrowOnError>): HttpRequest<ListReleaseRequestThreadsResponse> => (options?.client ?? client).requestOptions<ListReleaseRequestThreadsResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/release/api/repositories/{repoId}/release-requests/{requestId}/threads',
+    ...options
+});
+
+/**
+ * Start a review thread with its first comment
+ *
+ * New with qits-3639. The thread may be anchored to path:lineStart[-lineEnd] of the request's current fold: 400 when the path is no file of that fold or the lines are not in it, 409 when the request has no fold yet or folded again meanwhile, and for a request that is no longer open. An unresolved thread blocks approval (THREADS_UNRESOLVED) and holds the approval gate. ReleaseRequestThreadCommented goes out with its recipients.
+ */
+export const startReleaseRequestThreadRequest = <ThrowOnError extends boolean = false>(options: Options<StartReleaseRequestThreadData, ThrowOnError>): HttpRequest<StartReleaseRequestThreadResponse> => (options?.client ?? client).requestOptions<StartReleaseRequestThreadResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'POST',
+    url: '/release/api/repositories/{repoId}/release-requests/{requestId}/threads',
+    ...options
+});
+
+/**
+ * Reply on a review thread
+ *
+ * New with qits-3639. 409 for a request that is no longer open. ReleaseRequestThreadCommented goes out with its recipients.
+ */
+export const addReleaseRequestThreadCommentRequest = <ThrowOnError extends boolean = false>(options: Options<AddReleaseRequestThreadCommentData, ThrowOnError>): HttpRequest<AddReleaseRequestThreadCommentResponse> => (options?.client ?? client).requestOptions<AddReleaseRequestThreadCommentResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'POST',
+    url: '/release/api/repositories/{repoId}/release-requests/{requestId}/threads/{threadId}/comments',
+    ...options
+});
+
+/**
+ * Edit a comment of a review thread: its author only
+ *
+ * New with qits-3639. 403 for anyone but the comment's author. The revision grows by one, editedAt is set, and the comment is unread again for everyone else; ReleaseRequestThreadCommented goes out with edited true.
+ */
+export const editReleaseRequestThreadCommentRequest = <ThrowOnError extends boolean = false>(options: Options<EditReleaseRequestThreadCommentData, ThrowOnError>): HttpRequest<EditReleaseRequestThreadCommentResponse> => (options?.client ?? client).requestOptions<EditReleaseRequestThreadCommentResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'PATCH',
+    url: '/release/api/repositories/{repoId}/release-requests/{requestId}/threads/{threadId}/comments/{commentId}',
+    ...options
+});
+
+/**
+ * Resolve a review thread, or open it again
+ *
+ * New with qits-3639. A person, the delivery desk of the request's project or the thread's starter; anyone else is 403. The gates of the current fold are read again at once, so a request whose other requirements are met reaches READY when its last thread is resolved. ReleaseRequestThreadResolved goes out when the state changes.
+ */
+export const setReleaseRequestThreadResolvedRequest = <ThrowOnError extends boolean = false>(options: Options<SetReleaseRequestThreadResolvedData, ThrowOnError>): HttpRequest<SetReleaseRequestThreadResolvedResponse> => (options?.client ?? client).requestOptions<SetReleaseRequestThreadResolvedResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'PUT',
+    url: '/release/api/repositories/{repoId}/release-requests/{requestId}/threads/{threadId}/resolved',
+    ...options
+});
+
+/**
  * Let this request start QA although one upstream request is still building
  *
  * Gate 3 (upstream-in-flight) holds a PENDING request before QA while a release request in a repository upstream of it is building: a QA run going at its fold, READY, or publishing. This override lifts gate 3 for the one upstream request named by upstreamRequestId (a uuid or a qualified id, in this request's project) and lifts nothing else: another active upstream still holds, and every other gate is untouched. The override is about the pair, not a fold: a re-fold of either request keeps it, and so does the upstream going inactive and building again; overriding the same pair again rewrites it. The gate is re-asked immediately and the request comes back as it then stands, the upstream's check PASSED and naming who overrode. 404 for a request or upstream request that does not exist; 409 unless the request is PENDING with a fold and no QA verdict at it; 409 'The override is moot' unless the upstream request is building now and upstream of this one. Only a person — qits:admin, verified by this service from a browser session or a person's qits CLI token — or the project's delivery desk (qits:desk, its own delivery token, in its own project; recorded under its token subject). Asserted identity headers, service clients, agents, qits:system and another project's desk answer 403.
@@ -387,30 +447,6 @@ export const withdrawReleaseRequestRequest = <ThrowOnError extends boolean = fal
     responseStyle: 'data',
     method: 'POST',
     url: '/release/api/repositories/{repoId}/release-requests/{requestId}/withdraw',
-    ...options
-});
-
-/**
- * The shadow run's pairs, newest first
- *
- * One entry per release request of the Java flow that qits-release mirrors (qits-3380): both requests, the fold each one is on, each verdict on that fold (GREEN or RED) and its time, and the seconds from the fold to the verdict. same is null while either side has no verdict. New; temporary until the shadow code is removed (qits-3382).
- */
-export const listShadowPairsRequest = <ThrowOnError extends boolean = false>(options?: Options<ListShadowPairsData, ThrowOnError>): HttpRequest<ListShadowPairsResponse> => (options?.client ?? client).requestOptions<ListShadowPairsResponse, ThrowOnError>({
-    responseStyle: 'data',
-    method: 'GET',
-    url: '/release/api/shadow/requests',
-    ...options
-});
-
-/**
- * The shadow run in sum
- *
- * Over every pair: how many there are, how many have both verdicts, how many of those agree and differ, the median and mean seconds to verdict of each side, and how many qits-release decided first. New; temporary (qits-3382).
- */
-export const getShadowSummaryRequest = <ThrowOnError extends boolean = false>(options?: Options<GetShadowSummaryData, ThrowOnError>): HttpRequest<GetShadowSummaryResponse> => (options?.client ?? client).requestOptions<GetShadowSummaryResponse, ThrowOnError>({
-    responseStyle: 'data',
-    method: 'GET',
-    url: '/release/api/shadow/summary',
     ...options
 });
 
@@ -457,7 +493,7 @@ export const listRepositoryReleaseRequestsResource = <ThrowOnError extends boole
 /**
  * Ask for a branch to be released once its builds are green
  *
- * Creates (or converges on) the repository's one open release request. A fresh request's sources are main plus the named branch, plus every released tag of the repository not yet merged to main; they are folded onto release/<id> and it is that MERGE the gates evaluate — mergedSha on the answer. Every refold rebuilds release/<id> from the sources alone (never onto the previous fold), so main..release/<id> is the sources' own commits plus one merge, whose parents are the sources in source order: main, the branches as they were added, then the released tags oldest first, leaving out any source another one contains. A refold therefore need not descend from the fold before it. A repository has at most one unreleased request, whatever its archetype: a branch that already participates answers that request, and a branch nothing has asked about JOINS it as a further source, so the answer may carry an id you did not create, sources you did not name and other participants. The request is attributed to the authenticated caller: it becomes a participant (participants on the answer) and the new source's addedBy; a stated requester is ignored, and so is a stated summary: what a request is about is derived from its sources (items on the answer). Poll until RELEASED, REJECTED, CONFLICTED or FAILED; detail says why, and conflict says what to resolve. A branch of main makes a main-only request: its only source is main, which is how qits-maintenance (qits:system) opens a dependency bump whose pre-run writes the bump itself. A fold is announced on the bus as ReleaseRequestChanged with preRun=PENDING while its release-request automations (the pre-run) settle, and with preRun=DONE once per fold when they are fresh or waived; QA builds on DONE only, and preRun.state on the answer says where the pre-run stands. The project's delivery desk (qits:desk) answers 403: it never opens or joins a release request.
+ * Creates (or converges on) the repository's one open release request. A fresh request's sources are main plus the named branch, plus every released tag of the repository not yet merged to main; they are folded onto release/<id> and it is that MERGE the gates evaluate — mergedSha on the answer. Every refold rebuilds release/<id> from the sources alone (never onto the previous fold), so main..release/<id> is the sources' own commits plus one merge, whose parents are the sources in source order: main, the branches as they were added, then the released tags oldest first, leaving out any source another one contains. A refold therefore need not descend from the fold before it. A repository has at most one unreleased request, whatever its archetype: a branch that already participates answers that request, and a branch nothing has asked about JOINS it as a further source, so the answer may carry an id you did not create, sources you did not name and other participants. The request is attributed to the authenticated caller: it becomes a participant (participants on the answer) and the new source's addedBy; a stated requester is ignored, and so is a stated summary: what a request is about is derived from its sources (items on the answer). Poll until RELEASED, REJECTED, CONFLICTED or FAILED; detail says why, and conflict says what to resolve. A branch of main makes a main-only request: its only source is main, which is how qits-maintenance (qits:system) opens a dependency bump whose pre-run writes the bump itself. A fold is announced on the bus as ReleaseRequestChanged with preRun=PENDING while its release-request automations (the pre-run) settle, and with preRun=DONE once per fold when they are fresh or waived; QA builds on DONE only, and preRun.state on the answer says where the pre-run stands. An archived repository answers 409 with code REPOSITORY_ARCHIVED. The project's delivery desk (qits:desk) answers 403: it never opens or joins a release request.
  */
 export const createReleaseRequestResource = <ThrowOnError extends boolean = false>(options: () => Options<CreateReleaseRequestData, ThrowOnError> | undefined) => httpResource<CreateReleaseRequestResponse>(() => {
     const opts = options ? options() : undefined;
@@ -497,7 +533,7 @@ export const listReleaseRequestApprovalsResource = <ThrowOnError extends boolean
 /**
  * Approve this request's current fold, satisfying what the caller may satisfy
  *
- * The approval gate holds a request while any of its approval requirements (approvalRequirements) is open; each names the approval roles that may satisfy it — person, agent (an agent of the request's own project) or agent@<project slug>. An approval records the caller and the roles it holds, and satisfies every requirement it qualifies for. mergedSha is required and names the fold being approved; a stale one answers 409 naming the fold the request is on now. The fold's build must be green already: a fold whose build has not passed is a 409 (stricter than Java, which takes an approval before the build). The gate is re-asked immediately, so the fold is READY on the click. 409 also for a request that has concluded or is already being released, for one with no fold yet, for a fold with no approval requirement, and for one whose requirements are all satisfied already. 403 when the caller holds no role an open requirement admits, or is one of the request's authors where a requirement excludes them; the message names each open requirement and its roles. Who counts is proved by this service: a person is qits:admin from a browser session or a person's qits CLI token; an agent is its own workspace token carrying its project. Asserted identity headers, service clients and qits:system answer 403.
+ * The approval gate holds a request while any of its approval requirements (approvalRequirements) is open; each names the approval roles that may satisfy it — person, agent (an agent of the request's own project) or agent@<project slug>. An approval records the caller and the roles it holds, and satisfies every requirement it qualifies for. mergedSha is required and names the fold being approved; a stale one answers 409 naming the fold the request is on now. An approval may be recorded before the fold's build finishes; once the build passes (or immediately if it already has), the gate is re-asked and the fold moves to READY. 409 for a request that has concluded or is already being released, for one with no fold yet, for a fold with no approval requirement, and for one whose requirements are all satisfied already. 403 when the caller holds no role an open requirement admits, or is one of the request's non-person authors where a requirement excludes them; the message names each open requirement and its roles. Who counts is proved by this service: a person is qits:admin from a browser session or a person's qits CLI token; an agent is its own workspace token carrying its project. Asserted identity headers, service clients and qits:system answer 403. While a review thread of the request is unresolved (qits-3639), an approval is a 409 {"message", "error": "THREADS_UNRESOLVED"} naming each one.
  */
 export const approveReleaseRequestResource = <ThrowOnError extends boolean = false>(options: () => Options<ApproveReleaseRequestData, ThrowOnError> | undefined) => httpResource<ApproveReleaseRequestResponse>(() => {
     const opts = options ? options() : undefined;
@@ -539,7 +575,7 @@ export const waiveReleaseRequestAutomationsResource = <ThrowOnError extends bool
  *
  * kind is the automation's wire name — estate-pins, screenshot-baselines, … — and the ask is forwarded to qits-maintenance, which runs it on the request's current fold now, skipping carry-over and applicability (so a repository's first screenshot references come from here). 202 with the run's id; its outcome shows on the request's automations as every outcome does. A REJECTED request takes it too: this is how a stale output that failed QA is regenerated — the run commits to maintenance/automations/<kind>/<request>, that branch joins or moves, and the request re-folds and is PENDING again. qits-maintenance's refusals pass through with their status and sentence: 409 when one is already active for this request and kind, the request is RELEASED, FINALIZED, OBSOLETE or WITHDRAWN, the request has no fold, or bumping is off; 404 for an unknown kind. 404 also for an unknown request or one that is not this repository's, and 503 where qits-maintenance is not configured or cannot be reached — nothing ran. 504 where the ask was sent and qits-maintenance did not answer in time: whether the run was opened is unknown, the sentence names where to look, and a second press answers 409 if it was.
  */
-export const rerunReleaseRequestAutomationResource = <ThrowOnError extends boolean = false>(options: () => Options<RerunReleaseRequestAutomationData, ThrowOnError> | undefined) => httpResource<unknown>(() => {
+export const rerunReleaseRequestAutomationResource = <ThrowOnError extends boolean = false>(options: () => Options<RerunReleaseRequestAutomationData, ThrowOnError> | undefined) => httpResource<RerunReleaseRequestAutomationResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? rerunReleaseRequestAutomationRequest(opts) : undefined;
 });
@@ -687,7 +723,7 @@ export const rerunReleasePipelinePhaseResource = <ThrowOnError extends boolean =
 /**
  * Add a branch to an open release request
  *
- * The request is re-folded with the new source and, if the fold produces a new commit, the gates are re-armed onto it. Idempotent: a branch already on the request answers the request unchanged. A RELEASED or WITHDRAWN request answers 409. Implicit tag sources are not addable — they are derived from what the repository has in flight. The project's delivery desk (qits:desk) answers 403: it never joins a branch to a request.
+ * The request is re-folded with the new source and, if the fold produces a new commit, the gates are re-armed onto it. Idempotent: a branch already on the request answers the request unchanged. A RELEASED or WITHDRAWN request answers 409, and an archived repository answers 409 with code REPOSITORY_ARCHIVED. Implicit tag sources are not addable — they are derived from what the repository has in flight. The project's delivery desk (qits:desk) answers 403: it never joins a branch to a request.
  */
 export const addReleaseRequestSourceResource = <ThrowOnError extends boolean = false>(options: () => Options<AddReleaseRequestSourceData, ThrowOnError> | undefined) => httpResource<AddReleaseRequestSourceResponse>(() => {
     const opts = options ? options() : undefined;
@@ -715,6 +751,56 @@ export const setReleaseSourcePriorityResource = <ThrowOnError extends boolean = 
 });
 
 /**
+ * The request's review threads, unread comments only unless includeRead
+ *
+ * New with qits-3639; Java has no review threads. Each thread with its anchor (where it stands on the current fold, outdated once its lines were edited), the anchor it was started with (original), and its comments. Without includeRead=true only the comments the caller has not read at their revision are listed, and threads with none are left out; every comment listed is marked read for the caller at its revision. An edited comment shows editedAt and its revision, and is unread again for everyone but its author.
+ */
+export const listReleaseRequestThreadsResource = <ThrowOnError extends boolean = false>(options: () => Options<ListReleaseRequestThreadsData, ThrowOnError> | undefined) => httpResource<ListReleaseRequestThreadsResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? listReleaseRequestThreadsRequest(opts) : undefined;
+});
+
+/**
+ * Start a review thread with its first comment
+ *
+ * New with qits-3639. The thread may be anchored to path:lineStart[-lineEnd] of the request's current fold: 400 when the path is no file of that fold or the lines are not in it, 409 when the request has no fold yet or folded again meanwhile, and for a request that is no longer open. An unresolved thread blocks approval (THREADS_UNRESOLVED) and holds the approval gate. ReleaseRequestThreadCommented goes out with its recipients.
+ */
+export const startReleaseRequestThreadResource = <ThrowOnError extends boolean = false>(options: () => Options<StartReleaseRequestThreadData, ThrowOnError> | undefined) => httpResource<StartReleaseRequestThreadResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? startReleaseRequestThreadRequest(opts) : undefined;
+});
+
+/**
+ * Reply on a review thread
+ *
+ * New with qits-3639. 409 for a request that is no longer open. ReleaseRequestThreadCommented goes out with its recipients.
+ */
+export const addReleaseRequestThreadCommentResource = <ThrowOnError extends boolean = false>(options: () => Options<AddReleaseRequestThreadCommentData, ThrowOnError> | undefined) => httpResource<AddReleaseRequestThreadCommentResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? addReleaseRequestThreadCommentRequest(opts) : undefined;
+});
+
+/**
+ * Edit a comment of a review thread: its author only
+ *
+ * New with qits-3639. 403 for anyone but the comment's author. The revision grows by one, editedAt is set, and the comment is unread again for everyone else; ReleaseRequestThreadCommented goes out with edited true.
+ */
+export const editReleaseRequestThreadCommentResource = <ThrowOnError extends boolean = false>(options: () => Options<EditReleaseRequestThreadCommentData, ThrowOnError> | undefined) => httpResource<EditReleaseRequestThreadCommentResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? editReleaseRequestThreadCommentRequest(opts) : undefined;
+});
+
+/**
+ * Resolve a review thread, or open it again
+ *
+ * New with qits-3639. A person, the delivery desk of the request's project or the thread's starter; anyone else is 403. The gates of the current fold are read again at once, so a request whose other requirements are met reaches READY when its last thread is resolved. ReleaseRequestThreadResolved goes out when the state changes.
+ */
+export const setReleaseRequestThreadResolvedResource = <ThrowOnError extends boolean = false>(options: () => Options<SetReleaseRequestThreadResolvedData, ThrowOnError> | undefined) => httpResource<SetReleaseRequestThreadResolvedResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? setReleaseRequestThreadResolvedRequest(opts) : undefined;
+});
+
+/**
  * Let this request start QA although one upstream request is still building
  *
  * Gate 3 (upstream-in-flight) holds a PENDING request before QA while a release request in a repository upstream of it is building: a QA run going at its fold, READY, or publishing. This override lifts gate 3 for the one upstream request named by upstreamRequestId (a uuid or a qualified id, in this request's project) and lifts nothing else: another active upstream still holds, and every other gate is untouched. The override is about the pair, not a fold: a re-fold of either request keeps it, and so does the upstream going inactive and building again; overriding the same pair again rewrites it. The gate is re-asked immediately and the request comes back as it then stands, the upstream's check PASSED and naming who overrode. 404 for a request or upstream request that does not exist; 409 unless the request is PENDING with a fold and no QA verdict at it; 409 'The override is moot' unless the upstream request is building now and upstream of this one. Only a person — qits:admin, verified by this service from a browser session or a person's qits CLI token — or the project's delivery desk (qits:desk, its own delivery token, in its own project; recorded under its token subject). Asserted identity headers, service clients, agents, qits:system and another project's desk answer 403.
@@ -732,24 +818,4 @@ export const overrideReleaseRequestUpstreamResource = <ThrowOnError extends bool
 export const withdrawReleaseRequestResource = <ThrowOnError extends boolean = false>(options: () => Options<WithdrawReleaseRequestData, ThrowOnError> | undefined) => httpResource<WithdrawReleaseRequestResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? withdrawReleaseRequestRequest(opts) : undefined;
-});
-
-/**
- * The shadow run's pairs, newest first
- *
- * One entry per release request of the Java flow that qits-release mirrors (qits-3380): both requests, the fold each one is on, each verdict on that fold (GREEN or RED) and its time, and the seconds from the fold to the verdict. same is null while either side has no verdict. New; temporary until the shadow code is removed (qits-3382).
- */
-export const listShadowPairsResource = <ThrowOnError extends boolean = false>(options?: () => Options<ListShadowPairsData, ThrowOnError> | undefined) => httpResource<ListShadowPairsResponse>(() => {
-    const opts = options ? options() : undefined;
-    return opts ? listShadowPairsRequest(opts) : undefined;
-});
-
-/**
- * The shadow run in sum
- *
- * Over every pair: how many there are, how many have both verdicts, how many of those agree and differ, the median and mean seconds to verdict of each side, and how many qits-release decided first. New; temporary (qits-3382).
- */
-export const getShadowSummaryResource = <ThrowOnError extends boolean = false>(options?: () => Options<GetShadowSummaryData, ThrowOnError> | undefined) => httpResource<GetShadowSummaryResponse>(() => {
-    const opts = options ? options() : undefined;
-    return opts ? getShadowSummaryRequest(opts) : undefined;
 });

@@ -5,9 +5,6 @@ import { attemptsOf, buildStateOf, buildWord, durationOf, foldsInOrder } from '.
 const REFOLDED = 'a release request folded again after its release failed';
 const recorded = releaseGoldenMasters.body<ReleaseBuilds>(REFOLDED, 'getReleaseRequestBuilds');
 
-/** `null` where qits-release answers it, although its document types the field a plain string. */
-const NULL = null as unknown as string;
-
 describe('release builds', () => {
   it('lists the current fold first, as qits-release answers it', () => {
     const folds = foldsInOrder(recorded);
@@ -23,7 +20,7 @@ describe('release builds', () => {
       folds: [
         { ...earlier, foldSha: 'old', foldedAt: '2026-01-01T00:00:00Z' },
         { ...earlier, foldSha: 'newer', foldedAt: '2026-01-03T00:00:00Z' },
-        { ...earlier, foldSha: 'unknown', foldedAt: NULL },
+        { ...earlier, foldSha: 'unknown', foldedAt: null },
         { ...earlier, foldSha: 'middle', foldedAt: '2026-01-02T00:00:00Z' },
         now,
       ],
@@ -38,7 +35,7 @@ describe('release builds', () => {
   });
 
   it('lists nothing when nothing has folded', () => {
-    expect(foldsInOrder({ currentFoldSha: NULL, folds: [] })).toEqual([]);
+    expect(foldsInOrder({ currentFoldSha: null, folds: [] })).toEqual([]);
     expect(foldsInOrder(undefined)).toEqual([]);
   });
 
