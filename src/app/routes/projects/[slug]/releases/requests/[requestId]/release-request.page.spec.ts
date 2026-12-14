@@ -454,7 +454,7 @@ describe('ReleaseRequestPage', () => {
       reason: 'The repository asks a person to review every release',
       admits: ['person'],
       excludesAuthors: false,
-      detail: null,
+      detail: [],
       satisfied: false,
       satisfiedBy: null,
     };
@@ -464,7 +464,7 @@ describe('ReleaseRequestPage', () => {
       reason: 'Screenshot baselines changed',
       admits: ['agent', 'person'],
       excludesAuthors: false,
-      detail: 'src/app/__screenshots__/home.png',
+      detail: ['src/app/__screenshots__/home.png'],
       satisfied: true,
       satisfiedBy: { approver: 'agent-7', roles: ['agent'], at: '2026-01-01T00:00:00Z' },
     };
@@ -612,14 +612,21 @@ describe('ReleaseRequestPage', () => {
     /** What the service sends on a 403 from the override door: only a person may decide. */
     const ONLY_A_PERSON = 'Only a person may make this decision; an agent or a service may not.';
 
+    /** The upstream request holding this one, as the gate names it. */
+    const UPSTREAM = 'contract-service-rr-1';
+    /** The gate's detail while the upstream holds it (`upstream.go`). */
+    const WAITING = `Waiting for upstream releases: ${UPSTREAM}.`;
+    /** The gate's detail once dev overrode the upstream (`upstream.go`). */
+    const OVERRIDDEN = `Overridden: ${UPSTREAM} (dev).`;
+
     /**
      * The recorded request awaiting approval, held before QA by one upstream request: the
-     * upstream-in-flight gate inserted after its automations, as qits-projects records it in
-     * 'a release request held by an upstream release' (from qits-914 on; the pinned golden masters
-     * do not hold that state yet). `overridden` is the door's answer: the same check PASSED,
-     * naming who overrode. Once the pin carries the state, read both bodies from it instead.
+     * upstream-in-flight gate inserted after its first gate, in qits-release-service's shape
+     * (`QualityGateView`): its checks are the upstreams' qualified ids, and who holds it, or who
+     * overrode it, is said only in the gate's `detail`, in the service's words. `PASSED` is the
+     * gate once dev overrode the upstream. No recording holds that state, hence the splice.
      */
-    const held = (state: 'PENDING' | 'PASSED', checks?: readonly object[]) => {
+    const held = (state: 'PENDING' | 'PASSED', checks: readonly string[] = [UPSTREAM]) => {
       const body = goldenMaster('a release request awaiting approval', 'getReleaseRequest');
       const gates = body.request.qualityGates ?? [];
       const upstream = {
@@ -627,20 +634,8 @@ describe('ReleaseRequestPage', () => {
         label: 'Upstream releases',
         position: 'pre-run-qa',
         state,
-        detail:
-          state === 'PENDING'
-            ? 'Waiting for upstream releases: contract-service-rr-1'
-            : 'Overridden: contract-service-rr-1 (dev)',
-        checks: checks ?? [
-          {
-            name: 'contract-service-rr-1',
-            state,
-            detail:
-              (state === 'PASSED' ? 'Overridden by dev; ' : '') +
-              'QA run 00000000-0000-4000-8000-000000000007 is RUNNING at cb97768559',
-            runId: '00000000-0000-4000-8000-000000000007',
-          },
-        ],
+        detail: state === 'PENDING' ? WAITING : OVERRIDDEN,
+        checks: [...checks],
         runId: null,
         link: null,
       };
@@ -685,23 +680,25 @@ describe('ReleaseRequestPage', () => {
       const [call] = shown.overrides();
       expect(call.request.method).toBe('POST');
       expect(call.request.body).toEqual({
-        upstreamRequestId: 'contract-service-rr-1',
+        upstreamRequestId: UPSTREAM,
         note: 'The service change is docs only.',
       });
       answer(call);
       await shown.answered();
     }
 
-    it('offers Override on the PENDING check of the upstream-in-flight gate, and only there', async () => {
+    it('names each upstream of the PENDING upstream-in-flight gate, and offers Override there only', async () => {
       const { element, check } = await shownWith(held('PENDING'));
+      expect(element.textContent).toContain(WAITING);
       expect(element.querySelectorAll('app-upstream-override')).toHaveLength(1);
-      expect(check('contract-service-rr-1')?.querySelector('app-upstream-override')).not.toBeNull();
+      expect(check(UPSTREAM)?.querySelector('app-upstream-override')).not.toBeNull();
       expect(check('Estate pins')?.querySelector('app-upstream-override')).toBeNull();
     });
 
-    it('offers no Override on an overridden (PASSED) upstream check', async () => {
-      const { element } = await shownWith(held('PASSED'));
-      expect(element.textContent).toContain('Overridden by dev');
+    it('offers no Override once the upstream-in-flight gate PASSED, and says who overrode', async () => {
+      const { element, check } = await shownWith(held('PASSED'));
+      expect(element.textContent).toContain(OVERRIDDEN);
+      expect(check(UPSTREAM)).toBeDefined();
       expect(element.querySelector('app-upstream-override')).toBeNull();
     });
 
@@ -710,12 +707,12 @@ describe('ReleaseRequestPage', () => {
       expect(element.querySelector('app-upstream-override')).toBeNull();
     });
 
-    it('posts the upstream and the note on the second press, and shows the check PASSED', async () => {
+    it('posts the upstream and the note on the second press, and shows the gate overridden', async () => {
       const shown = await shownWith(held('PENDING'));
       await override(shown, (call) => call.flush(held('PASSED')));
-      const row = shown.check('contract-service-rr-1')!;
-      expect(row.textContent).toContain('Overridden by dev');
-      expect(row.querySelector('app-upstream-override')).toBeNull();
+      expect(shown.element.textContent).toContain(OVERRIDDEN);
+      expect(shown.element.textContent).not.toContain(WAITING);
+      expect(shown.check(UPSTREAM)?.querySelector('app-upstream-override')).toBeNull();
     });
 
     it('shows the service’s sentence on a 403', async () => {
