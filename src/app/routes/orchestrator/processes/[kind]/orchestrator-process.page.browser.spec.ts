@@ -183,7 +183,9 @@ describe('OrchestratorProcessPage (screenshots)', () => {
       .element(detail)
       .toMatchTextContent('POST http://dev-qits-artifacts:8080/artifacts/api/gc/plan');
     await expect.element(detail).toMatchTextContent('"dryRun": true');
-    await expect.element(detail).toMatchTextContent('pins.deployments, pins.ci, pins.dependencies');
+    await expect
+      .element(detail)
+      .toMatchTextContent('pins.deployments, pins.dependencies, pins.workspaces');
     // The response stays collapsed until asked for, its size on the toggle.
     expect(opened.page.textContent).not.toContain('"executable"');
     await detail.getByRole('button', { name: 'Show 31 B' }).click();
@@ -235,8 +237,8 @@ describe('OrchestratorProcessPage (screenshots)', () => {
     const { opened, view } = await render(RUNNING);
     const [, row] = view.getByRole('table', { name: 'Runs' }).getByRole('row').elements();
     expect(row.textContent).toMatch(/RUNNING\s*1 Jan 2026 00:00:00Z\s*—\s*manual/);
-    await expect.element(card(opened, 'pins.ci')).toMatchTextContent('RUNNING');
-    await expect.element(card(opened, 'pins.dependencies')).toMatchTextContent('PENDING');
+    await expect.element(card(opened, 'pins.dependencies')).toMatchTextContent('RUNNING');
+    await expect.element(card(opened, 'pins.workspaces')).toMatchTextContent('PENDING');
     await fitWholePage(opened);
     await expect
       .element(page.elementLocator(opened.frame))
@@ -255,7 +257,7 @@ describe('OrchestratorProcessPage (screenshots)', () => {
     await expect
       .element(view.getByRole('status'))
       .toMatchTextContent('The last update did not arrive');
-    await expect.element(card(opened, 'pins.ci')).toMatchTextContent('RUNNING');
+    await expect.element(card(opened, 'pins.dependencies')).toMatchTextContent('RUNNING');
     // The next read that arrives takes the note away.
     await view.getByRole('button', { name: 'Refresh' }).click();
     await opened.settled();
