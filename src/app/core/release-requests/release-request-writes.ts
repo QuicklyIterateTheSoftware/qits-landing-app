@@ -74,6 +74,18 @@ export const rerunAutomationParams = (address: Address, kind: string) => ({
   path: { ...address, kind },
 });
 
+/**
+ * Move the request to another node (qits-3964): a blank target leaves the service to pick the node
+ * with the most room; `force` is sent only when set.
+ */
+export const relocateParams = (address: Address, target?: string, force?: boolean) => {
+  const trimmed = target?.trim();
+  return {
+    path: address,
+    body: { ...(trimmed ? { target: trimmed } : {}), ...(force ? { force: true } : {}) },
+  };
+};
+
 /** The address of `request`, `''` for what it does not name. */
 export function addressOf(request: Pick<ReleaseRequest, 'repoId' | 'id'>): Address {
   return { repoId: request.repoId ?? '', requestId: request.id ?? '' };

@@ -9,6 +9,7 @@ import {
   listReleaseRequestCommits,
   moveReleaseRequestSource,
   overrideReleaseRequestUpstream,
+  relocateReleaseRequest,
   rerunReleasePipelinePhase,
   rerunReleaseRequestAutomation,
   setReleaseRequestDeployHold,
@@ -25,6 +26,7 @@ import {
   MOVED_RELEASE_REQUEST_SOURCE,
 } from './release-request.consumes';
 import { GET_RELEASE_REQUEST_BUILDS } from './release-builds.consumes';
+import { RELOCATE_RELEASE_REQUEST } from './release-relocation.consumes';
 
 /**
  * qits-release's doors about one release request, declared as operations (qits-2145, qits-3381):
@@ -184,4 +186,16 @@ export const RERUN_AUTOMATION = qitsOperation({
   method: 'POST',
   call: rerunReleaseRequestAutomation,
   consumes: NOTHING,
+});
+
+/**
+ * Move the request to another node (`relocateReleaseRequest`, qits-3964): to the node named, or to
+ * the one with the most room; with `force`, once the step that runs ended. 202: where it goes.
+ */
+export const RELOCATE_RELEASE = qitsOperation({
+  provider: 'qits-release-service',
+  operationId: 'relocateReleaseRequest',
+  method: 'POST',
+  call: relocateReleaseRequest,
+  consumes: RELOCATE_RELEASE_REQUEST,
 });

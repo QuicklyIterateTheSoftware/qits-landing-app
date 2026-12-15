@@ -91,6 +91,7 @@ import {
 } from '$core/release/release-steps';
 import { ReleaseWithdraw } from '$patterns/release-requests/release-withdraw/release-withdraw';
 import { ReleaseDeployHold } from '$patterns/release-requests/release-deploy-hold/release-deploy-hold';
+import { ReleaseRelocate } from '$patterns/release-requests/release-relocate/release-relocate';
 import { rereadAfterFollowLag } from '$core/events/reread-after-follow-lag';
 
 const PRIORITY_TITLE =
@@ -146,7 +147,8 @@ const UNATTENDED_TITLE =
  * qits-3380): what qits-release-service does for it in shadow, read by the panel itself.
  * Above the lifecycle, the deploy hold (`app-release-deploy-hold`, qits-3087): whether the release's
  * deploy waits for a person, switched before the request releases, with who switched it and why.
- * Withdraw sits in the page's actions while the request can be called off. Each source's header
+ * Withdraw sits in the page's actions while the request can be called off, and Move beside it
+ * (`app-release-relocate`, qits-3964) sends the request to a node with room. Each source's header
  * offers "Move to next request" where the branch may move (qits-1665, `ReleaseLaneHeader`), and
  * the overview lists the sources moved into or out of the request (`sourceMoves`: the branch, the
  * request it left and the one it joined, each linked, who moved it, why and when); an older
@@ -201,6 +203,7 @@ const REQUEST_PAGE_EVENTS: readonly string[] = [
     ReleaseBuilds,
     ReleaseChangesView,
     ReleaseDeployHold,
+    ReleaseRelocate,
     ReleaseLifecycle,
     ReleaseLaneHeader,
     ReleaseWithdraw,
@@ -213,6 +216,7 @@ const REQUEST_PAGE_EVENTS: readonly string[] = [
     <div class="mx-auto max-w-[72rem] px-6 pt-8 pb-12">
       <app-page-layout>
         @if (row(); as request) {
+          <app-release-relocate uiPageActions [request]="request" />
           <app-release-withdraw uiPageActions [request]="request" />
         }
         <div uiPageHeader class="flex min-w-0 flex-wrap items-baseline gap-2">

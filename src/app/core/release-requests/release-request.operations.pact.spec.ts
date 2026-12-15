@@ -23,6 +23,7 @@ import {
   RELEASE_COMMITS,
   RELEASE_REQUEST,
   RERUN_AUTOMATION,
+  RELOCATE_RELEASE,
   RERUN_PHASE,
   SET_DEPLOY_HOLD,
   SET_SOURCE_PRIORITY,
@@ -35,6 +36,7 @@ import {
   moveParams,
   overrideParams,
   priorityParams,
+  relocateParams,
   rerunAutomationParams,
   rerunPhaseParams,
   waiveParams,
@@ -57,6 +59,7 @@ const STATES = {
   failed: 'a mirrored release request whose build failed',
   finalized: 'a project with a finalized release request',
   refolded: 'a release request folded again after its release failed',
+  waitingForMemory: 'a mirrored release request waiting for release memory',
 } as const;
 
 const RELEASE_OPERATIONS: readonly OwnedOperation[] = [
@@ -75,6 +78,7 @@ const RELEASE_OPERATIONS: readonly OwnedOperation[] = [
   'waiveReleaseRequestAutomations',
   'overrideReleaseRequestUpstream',
   'moveReleaseRequestSource',
+  'relocateReleaseRequest',
 ];
 
 const UNBOUND: ReadonlySet<string> = new Set(
@@ -345,6 +349,21 @@ describe('qits-landing-app → qits-release-service pact: one release request', 
       expect(outcome?.to?.id).toBeTruthy();
       expect(outcome?.to?.id).not.toBe(requestId);
     }));
+
+  it('relocate-release-request: a person moves a waiting request to a node with room', () =>
+    given('relocate-release-request', STATES.waitingForMemory, RELOCATE_RELEASE).executeTest(
+      async (server) => {
+        const { repoId, requestId, body } = recorded(
+          STATES.waitingForMemory,
+          'relocateReleaseRequest',
+        );
+        const { data } = await atRelease(server.url, () =>
+          RELOCATE_RELEASE.fetch(relocateParams({ repoId, requestId }, body['target'])),
+        );
+        expect(data?.to).toBe(body['target']);
+        expect(data?.waitsForStep).toBe(false);
+      },
+    ));
 
   it('override-release-upstream: a person lets the request start QA past one upstream', () =>
     given('override-release-upstream', STATES.upstreamHeld, OVERRIDE_UPSTREAM).executeTest(

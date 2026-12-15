@@ -427,6 +427,12 @@ export const INTERACTIONS = {
    */
   'withdraw-release-request': 'Withdraw on a release request calls it off',
   /**
+   * `release-relocate.ts` via `RELOCATE_RELEASE` (qits-3964): Move on a release request's page
+   * sends the request to another node, named or the one with the most room, now or once the step
+   * that runs ended.
+   */
+  'relocate-release-request': 'Move on a release request sends it to a node with room',
+  /**
    * `release-deploy-hold.ts` via `SET_DEPLOY_HOLD` (qits-3087): the deploy hold on a release
    * request's page, switched on or off with an optional reason, before the request releases.
    */
