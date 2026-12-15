@@ -68,7 +68,8 @@ are `WEB_SOCKET`, outside the rule.
 
 What follows what (each store's comment has the detail). A release request's page follows only
 events about that request (`affectsReleaseRequest`: its `releaseRequestId`; a `SoftwareRelease` or
-build of its repository at its version or fold; a deployment of its version while RELEASED). The
+build of its repository at its version or fold; a deployment of its version while RELEASED; a
+step event naming it, which moves where it runs and what it does there, qits-3961). The
 Components page and the project cards read a project's repositories again after a
 `SCMPublishCommit` to the wrapper's main branch (their resources' `refreshOn`, `movesWrapper`). The work pages read the
 open project's work again after `EntityTransitioned` naming it (`entities[].projectId`), and the work
@@ -1530,7 +1531,10 @@ show the service's 409 message. Both pages and the log follow `RELEASE_STEP_EVEN
 prefix). Nothing polls; a live step's elapsed time ticks from `startedAt` (`ticking`,
 `core/time/clock.ts`). The request lists, the lightning menu and the request page keep the
 service's order and show each request's `queue` (`queueChip`, `queueForecastAt`). The pact part is
-`release-steps.operations.pact.spec.ts`.
+`release-steps.operations.pact.spec.ts`. The request list's rows and the request page also show
+where an open request runs and what it does there (qits-3961, the service's `placement`): its node
+and its container's memory (`placementNode`), and the step it runs or what it waits for
+(`placementNow`, `data-placement`).
 
 ## Backend origins
 

@@ -10,6 +10,8 @@ import {
   formatUntil,
   isLiveStep,
   overdue,
+  placementNode,
+  placementNow,
   queueChip,
   queueForecast,
   queueForecastAt,
@@ -211,5 +213,47 @@ describe('refusals', () => {
       `Running again: the fold’s pipeline. ${rerun.detail}`,
     );
     expect(rerunNote(undefined, undefined)).toBe('Running again: the pipeline.');
+  });
+});
+
+describe('placementNode and placementNow (qits-3961)', () => {
+  it('shows the node and the memory its container holds, and what it waits for', () => {
+    expect(placementNode({ node: 'laptop', memoryMb: 6000, requestedMb: null })).toBe(
+      'laptop · 6000 MB',
+    );
+    expect(placementNode({ node: 'laptop', memoryMb: 1000, requestedMb: 6000 })).toBe(
+      'laptop · 1000 → 6000 MB',
+    );
+    expect(placementNode({ targetId: 't1' })).toBe('t1');
+    expect(placementNode({ requestedMb: 2000 })).toBe('0 → 2000 MB');
+    expect(placementNode({})).toBe('');
+    expect(placementNode(null)).toBe('');
+  });
+
+  it('says the step it runs, since when', () => {
+    expect(
+      placementNow({ phase: 'build', step: 'npm test', since: '2026-12-15T14:05:00Z', wait: null }),
+    ).toEqual({ label: 'runs build/npm test since 14:05 UTC', detail: '', running: true });
+  });
+
+  it('says what it waits for, on which node, and why', () => {
+    expect(
+      placementNow({
+        phase: 'build',
+        step: 'test',
+        wait: 'MEMORY',
+        waitNode: 'laptop',
+        detail: 'full',
+      }),
+    ).toEqual({ label: 'waits for memory on laptop', detail: 'full', running: false });
+    expect(
+      placementNow({ wait: 'APPROVAL', detail: 'Waits for approval by a person.' })?.label,
+    ).toBe('waits for approval');
+    expect(placementNow({ wait: 'SOMETHING_NEW' })?.label).toBe('waits for something_new');
+  });
+
+  it('says nothing for an ended request or an older answer', () => {
+    expect(placementNow({})).toBeNull();
+    expect(placementNow(undefined)).toBeNull();
   });
 });

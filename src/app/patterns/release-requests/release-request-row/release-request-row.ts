@@ -14,7 +14,12 @@ import {
   shortSha,
   utcMinute,
 } from '$core/projects/release-requests';
-import { queueChip, queueForecastAt } from '$core/release/release-steps';
+import {
+  placementNode,
+  placementNow,
+  queueChip,
+  queueForecastAt,
+} from '$core/release/release-steps';
 import { attentionOf, lifecycleSummary } from '$core/release-requests/release-lifecycle';
 import { Chip, chipClass } from '$ui/components/chip/chip';
 import { LifecycleLine } from '$ui/components/lifecycle-line/lifecycle-line';
@@ -38,7 +43,9 @@ import { ReleaseWithdraw } from '$patterns/release-requests/release-withdraw/rel
  * declared exit (`open-listed-release-request`, epic qits-2000). A request that can still be called
  * off has Withdraw. Beside the state, where the request stands in the platform's order (qits-3953,
  * `queueChip`: `running`, `next #2`, `waiting`), and below, why it waits and when it is predicted to
- * start and finish (`queueForecastAt`).
+ * start and finish (`queueForecastAt`). Above that, where it runs and what it does there (qits-3961):
+ * its node and its container's memory (`placementNode`), and the step it runs or what it waits for
+ * (`placementNow`).
  *
  * The row is a component of its own so that what it shows is traced to the client's answer (its
  * `request` input is a `ReleaseRequestEntry`) and carries the data marks (qits-2141): the row is
@@ -211,6 +218,30 @@ import { ReleaseWithdraw } from '$patterns/release-requests/release-withdraw/rel
         }
         <app-release-withdraw class="ml-auto" [request]="row" />
       </div>
+      @if (now(row.placement); as now) {
+        <p
+          class="mt-1 mb-0 flex flex-wrap items-baseline gap-x-2 text-xs break-words"
+          [fieldOf]="row"
+          [qitsField]="{ derived: ['placement'] }"
+          data-placement
+        >
+          @if (node(row.placement); as node) {
+            <span
+              class="font-mono text-fg-soft"
+              title="The node this request runs on, and its container’s memory"
+              data-node
+              >{{ node }}</span
+            >
+          }
+          <span
+            [class]="
+              now.running ? 'font-semibold text-success-strong' : 'font-semibold text-fg-soft'
+            "
+            data-now
+            >{{ now.label }}</span
+          >
+        </p>
+      }
       @if (row.queue?.reason || forecast(row.queue)) {
         <p
           class="mt-1 mb-0 flex flex-wrap gap-x-3 text-xs break-words text-fg-soft"
@@ -259,6 +290,8 @@ export class ReleaseRequestRow {
   protected readonly participants = (request: ReleaseRequestEntry) => participantsOf(request);
   protected readonly place = queueChip;
   protected readonly forecast = queueForecastAt;
+  protected readonly node = placementNode;
+  protected readonly now = placementNow;
 
   /** What in the request needs a person: the row is ringed, and links the first. */
   protected readonly needs = computed(() => attentionOf(this.request()));

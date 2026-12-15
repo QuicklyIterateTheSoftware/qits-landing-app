@@ -82,7 +82,13 @@ import { ReleaseBuilds } from '$patterns/release-requests/release-builds/release
 import { ReleaseLifecycle } from '$patterns/release-requests/release-lifecycle/release-lifecycle';
 import { releaseTabOf, releaseTabs, type ReleaseTab } from '$core/release-requests/release-tabs';
 import { ReleaseLaneHeader } from '$patterns/release-requests/release-lane-header/release-lane-header';
-import { queueChip, queueForecastAt } from '$core/release/release-steps';
+import { RELEASE_STEP_EVENTS } from '$core/release/release-step-events';
+import {
+  placementNode,
+  placementNow,
+  queueChip,
+  queueForecastAt,
+} from '$core/release/release-steps';
 import { ReleaseWithdraw } from '$patterns/release-requests/release-withdraw/release-withdraw';
 import { ReleaseDeployHold } from '$patterns/release-requests/release-deploy-hold/release-deploy-hold';
 import { rereadAfterFollowLag } from '$core/events/reread-after-follow-lag';
@@ -163,12 +169,21 @@ const UNATTENDED_TITLE =
  * request (`releaseRequestId`: `ReleaseRequestStateChanged`, `ReleaseRequestChanged`,
  * `SCMRelease`, its builds), a `SoftwareRelease` of its repository and version, a build of its
  * repository at its fold or tag, and while it is RELEASED a deployment of its version
- * (`affectsReleaseRequest`) → this request, at most once a second; its commits and verdicts are
+ * (`affectsReleaseRequest`), and its steps' changes (`RELEASE_STEP_EVENTS` naming it, qits-3961:
+ * where it runs and what it does there) → this request, at most once a second; its commits and verdicts are
  * read again only for a new fold (their params), its artifacts once. An event about another
  * request of the project reads nothing. Its repository's CI runs follow their own `BUILD_EVENTS`
  * (`buildOfRepository`), each run's reports theirs (`RunReports`, `buildOfRun`), and the project's
  * repositories a `SCMPublishCommit` to the wrapper's main branch (`movesWrapper`).
  */
+/**
+ * What the request itself is read again after: its own events, and its steps' (qits-3961: a step
+ * that starts, waits or ends moves where the request runs and what it does there).
+ */
+const REQUEST_PAGE_EVENTS: readonly string[] = [
+  ...new Set<string>([...RELEASE_REQUEST_EVENTS, ...RELEASE_STEP_EVENTS]),
+];
+
 @Component({
   selector: 'app-release-request-view',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -321,6 +336,33 @@ const UNATTENDED_TITLE =
                   >
                 }
               </div>
+
+              @if (now(request.placement); as now) {
+                <p
+                  class="mt-2 mb-0 flex flex-wrap items-baseline gap-x-2 text-sm break-words"
+                  [fieldOf]="request"
+                  [qitsField]="marks.placement"
+                  data-placement
+                >
+                  @if (node(request.placement); as node) {
+                    <span
+                      class="font-mono text-fg-soft"
+                      title="The node this request runs on, and its container’s memory"
+                      data-node
+                      >{{ node }}</span
+                    >
+                  }
+                  <span
+                    [class]="
+                      now.running
+                        ? 'font-semibold text-success-strong'
+                        : 'font-semibold text-fg-soft'
+                    "
+                    data-now
+                    >{{ now.label }}</span
+                  >
+                </p>
+              }
 
               @if (request.queue?.reason || forecast(request.queue)) {
                 <p
@@ -956,6 +998,8 @@ export class ReleaseRequestView implements OpenReleaseRequest {
   protected readonly badgeOf = requestBadge;
   protected readonly place = queueChip;
   protected readonly forecast = queueForecastAt;
+  protected readonly node = placementNode;
+  protected readonly now = placementNow;
   protected readonly priority = (request: ReleaseRequest) => priorityBadge(request.priority);
   protected readonly detail = releaseDetail;
   protected readonly released = hasReleased;
@@ -1013,7 +1057,7 @@ export class ReleaseRequestView implements OpenReleaseRequest {
     },
     {
       refreshOn: {
-        names: RELEASE_REQUEST_EVENTS,
+        names: REQUEST_PAGE_EVENTS,
         when: (event): boolean => {
           const request = this.shownRequest();
           return !!request && affectsReleaseRequest(event, request);
@@ -1430,6 +1474,7 @@ export class ReleaseRequestView implements OpenReleaseRequest {
  */
 const MARKS = {
   place: { derived: ['queue'] },
+  placement: { derived: ['placement'] },
   queueNote: {
     derived: ['queue'],
   },

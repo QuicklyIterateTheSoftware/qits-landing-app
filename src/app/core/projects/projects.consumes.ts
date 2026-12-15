@@ -38,7 +38,9 @@ export const GET_PROJECT = ['project.id', 'project.name', 'project.slug'] as con
  * answer without `items` or `participants` falls back to the source names (`requestItems`).
  * qits-3953: the answer comes in the order the platform runs the work (running, next, waiting,
  * ended), which every reader keeps, and each request's `queue` says where it stands: `running`,
- * `next #2`, `waiting` with its reason, and the predicted finish.
+ * `next #2`, `waiting` with its reason, and the predicted finish. qits-3961: `placement` says
+ * where it runs and what it does there: its node and its container's memory, and the step it runs
+ * or what it waits for (`placementNode`, `placementNow`).
  */
 export const LIST_PROJECT_RELEASE_REQUESTS = [
   'requests[].id',
@@ -103,6 +105,16 @@ export const LIST_PROJECT_RELEASE_REQUESTS = [
   'requests[].queue.reason',
   'requests[].queue.predictedStartAt',
   'requests[].queue.predictedFinishAt',
+  'requests[].placement.targetId',
+  'requests[].placement.node',
+  'requests[].placement.memoryMb',
+  'requests[].placement.requestedMb',
+  'requests[].placement.phase',
+  'requests[].placement.step',
+  'requests[].placement.since',
+  'requests[].placement.wait',
+  'requests[].placement.waitNode',
+  'requests[].placement.detail',
 ] as const;
 
 /**

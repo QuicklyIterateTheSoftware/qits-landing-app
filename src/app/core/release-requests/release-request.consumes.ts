@@ -31,7 +31,8 @@ import type { Consumed } from '@qits/angular';
  * request to which, by whom, why and when). An older qits-projects answers none, and the page then
  * lists none; the pact binds them only where a recording holds them (`heldBy`).
  * qits-3953: where the request stands in the order the platform runs work (`queue`: running, next
- * `#n`, waiting with the reason, finished; and the predicted start and finish).
+ * `#n`, waiting with the reason, finished; and the predicted start and finish). qits-3961: where it
+ * runs and what it does there (`placement`: node, memory, the step it runs or what it waits for).
  */
 export const GET_RELEASE_REQUEST = [
   'request.id',
@@ -140,6 +141,16 @@ export const GET_RELEASE_REQUEST = [
   'request.queue.reason',
   'request.queue.predictedStartAt',
   'request.queue.predictedFinishAt',
+  'request.placement.targetId',
+  'request.placement.node',
+  'request.placement.memoryMb',
+  'request.placement.requestedMb',
+  'request.placement.phase',
+  'request.placement.step',
+  'request.placement.since',
+  'request.placement.wait',
+  'request.placement.waitNode',
+  'request.placement.detail',
 ] as const;
 
 /**

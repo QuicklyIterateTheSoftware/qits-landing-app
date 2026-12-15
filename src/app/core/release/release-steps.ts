@@ -157,6 +157,80 @@ export function queueForecastAt(queue: QueueFields | null | undefined): string {
   return parts.join(' · ');
 }
 
+/** Where a request runs and what it does there, as the service answers it (`ReleasePlacementDto`). */
+export interface PlacementFields {
+  readonly node?: string | null;
+  readonly targetId?: string | null;
+  readonly memoryMb?: number | null;
+  readonly requestedMb?: number | null;
+  readonly phase?: string | null;
+  readonly step?: string | null;
+  readonly since?: string | null;
+  readonly wait?: string | null;
+  readonly waitNode?: string | null;
+  readonly detail?: string | null;
+}
+
+/** How a wait's kind reads in a sentence: `memory on laptop`, `approval`. */
+const WAIT_WORDS: Readonly<Record<string, string>> = {
+  MEMORY: 'memory',
+  NODE: 'a node',
+  BUILDER: 'an image builder',
+  PREPARER: 'the preparer',
+  TURN: 'its turn',
+  STEP: 'the step before it',
+  REQUEST: 'the request ahead of it',
+  FOLD: 'its fold',
+  SOURCES: 'its sources',
+  BUILD: 'its build',
+  GATE: 'a gate',
+  UPSTREAM: 'an upstream release',
+  APPROVAL: 'approval',
+  RELEASE: 'its release',
+  DEPLOY: 'its deploy',
+  PUSH: 'a push or a rerun',
+  RETRY: 'a retry',
+};
+
+/**
+ * Where a request runs (qits-3961): its node and the release memory its container holds, `laptop ·
+ * 6000 MB`, or `laptop · 1000 → 6000 MB` while it waits for more; `''` when it runs nowhere yet.
+ */
+export function placementNode(placement: PlacementFields | null | undefined): string {
+  const node = placement?.node || placement?.targetId || '';
+  const held = placement?.memoryMb;
+  const asked = placement?.requestedMb;
+  let memory = '';
+  if (typeof held === 'number') {
+    memory = typeof asked === 'number' && asked > held ? `${held} → ${asked} MB` : `${held} MB`;
+  } else if (typeof asked === 'number') {
+    memory = `0 → ${asked} MB`;
+  }
+  return [node, memory].filter(Boolean).join(' · ');
+}
+
+/**
+ * What a request does now (qits-3961): `runs build/npm test since 14:05 UTC`, or `waits for memory
+ * on laptop`, with the reason as `detail`; null when the service says neither (an ended request, an
+ * older answer).
+ */
+export function placementNow(
+  placement: PlacementFields | null | undefined,
+): { readonly label: string; readonly detail: string; readonly running: boolean } | null {
+  if (!placement) return null;
+  const step = [placement.phase, placement.step].filter(Boolean).join('/');
+  if (placement.wait) {
+    const what = WAIT_WORDS[placement.wait] ?? placement.wait.toLowerCase();
+    const on = placement.waitNode ? ` on ${placement.waitNode}` : '';
+    return { label: `waits for ${what}${on}`, detail: placement.detail ?? '', running: false };
+  }
+  if (step) {
+    const since = clockTime(placement.since);
+    return { label: `runs ${step}${since ? ` since ${since}` : ''}`, detail: '', running: true };
+  }
+  return null;
+}
+
 /** Memory in MB as a person reads it: `4000 MB`; `–` when missing. */
 export function formatMb(mb: number | null | undefined): string {
   return typeof mb === 'number' && Number.isFinite(mb) ? `${mb} MB` : '–';

@@ -102,7 +102,7 @@ export type ReleaseAutomationsDto = {
 };
 
 /**
- * Where a release request or a step stands in the order the platform runs work (qits-3953). group: RUNNING (a step of it runs now), NEXT (a step waits at qits-system for a target or release memory, or for its turn on the target), WAITING (it waits for something else: its pipeline's earlier step, the object store, a request ahead of it, approval, a failed step, a conflict), FINISHED (ended). The list reads answer in this order: RUNNING, then NEXT in the scheduler's order (qits-system grants release leases oldest ask first on each target: every lease of this service has priority 0), then WAITING, then FINISHED newest first. position counts from 1 in NEXT across the whole answer, else null. predictedStartAt and predictedFinishAt come from the median duration of the last five good runs of the same step of the same repository; null when there is no such run.
+ * Where a release request or a step stands in the order the platform runs work (qits-3953). group: RUNNING (a step of it runs now), NEXT (a step waits at qits-system for a target or release memory, or for its turn on the target), WAITING (it waits for something else: its pipeline's earlier step, the object store, a request ahead of it, approval, a failed step, a conflict), FINISHED (ended). The list reads answer in this order: RUNNING, then NEXT in the scheduler's order (qits-system grants release leases by the request's priority, then the run that started first, then the oldest ask: qits-3950, qits-3961), then WAITING, then FINISHED newest first. position counts from 1 in NEXT across the whole answer, else null. predictedStartAt and predictedFinishAt come from the median duration of the last five good runs of the same step of the same repository; null when there is no such run.
  */
 export type ReleaseQueueDto = {
     group: 'RUNNING' | 'NEXT' | 'WAITING' | 'FINISHED';
@@ -113,6 +113,47 @@ export type ReleaseQueueDto = {
     reason: string | null;
     predictedStartAt: string | null;
     predictedFinishAt: string | null;
+};
+
+/**
+ * Where an open release request runs and what it does there (qits-3961). Flat: every field a value or null; every field is null once the request ended. The node is the qits-system target that holds its work volume, else the one its running step or container runs on. While a step runs, wait is null and phase, step and since name it; while the request waits, wait is the kind of what it waits for and detail says it, and phase and step name the step that waits, if one does. wait: MEMORY (release memory on waitNode, or on any node when it is null), NODE (a node to hold its volume or place its container), BUILDER (an image builder), PREPARER (its node's preparer), TURN (its turn in the scheduler's queue), STEP (the step before it), REQUEST (a request it is queued behind), FOLD, SOURCES (a source conflicts or is missing), BUILD (its build has not started), GATE (a gate pending or failed), UPSTREAM (an upstream request in flight), APPROVAL (a person), RELEASE, DEPLOY, PUSH (a push or rerun after a failure), RETRY (a failed release tried again).
+ */
+export type ReleasePlacementDto = {
+    targetId: string | null;
+    /**
+     * The target's name at qits-system; null when not placed or not known.
+     */
+    node: string | null;
+    /**
+     * Its work volume's state; null while it has none.
+     */
+    volume: 'COMMISSIONING' | 'HELD' | 'RELEASING' | 'RELEASED' | null;
+    /**
+     * Its live container's lease at qits-system.
+     */
+    containerId: string | null;
+    /**
+     * That lease's state (QUEUED, GRANTED, RUNNING, ENDING, …); null when it has none or qits-system did not answer.
+     */
+    containerState: string | null;
+    /**
+     * The release memory its container holds now.
+     */
+    memoryMb: number | null;
+    /**
+     * What its container waits for: a queued one's whole ask, or a running one's growth; null when none.
+     */
+    requestedMb: number | null;
+    stepRunId: number | null;
+    phase: string | null;
+    step: string | null;
+    /**
+     * When the running step started.
+     */
+    since: string | null;
+    wait: 'MEMORY' | 'NODE' | 'BUILDER' | 'PREPARER' | 'TURN' | 'STEP' | 'REQUEST' | 'FOLD' | 'SOURCES' | 'BUILD' | 'GATE' | 'UPSTREAM' | 'APPROVAL' | 'RELEASE' | 'DEPLOY' | 'PUSH' | 'RETRY' | null;
+    waitNode: string | null;
+    detail: string | null;
 };
 
 export type ReleaseProjectStepRunsDto = {
@@ -712,6 +753,7 @@ export type ReleaseRequestDto = {
     deployHoldReason?: string | null;
     release?: ReleaseDto | null;
     queue?: ReleaseQueueDto;
+    placement?: ReleasePlacementDto;
 };
 
 /**

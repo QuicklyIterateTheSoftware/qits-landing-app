@@ -167,6 +167,18 @@
                   }
                 ]
               },
+              "placement": {
+                "detail": "Ready: waits for its release, behind an earlier ready request of its repository if there is one.",
+                "memoryMb": null,
+                "node": null,
+                "phase": null,
+                "requestedMb": null,
+                "since": null,
+                "step": null,
+                "targetId": null,
+                "wait": "RELEASE",
+                "waitNode": null
+              },
               "priority": "MEDIUM",
               "qualityGates": [
                 {
@@ -604,6 +616,22 @@
                       }
                     }
                   ]
+                }
+              ]
+            },
+            "$.request.placement.detail": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.placement.wait": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
                 }
               ]
             },
@@ -1404,6 +1432,18 @@
                   }
                 ]
               },
+              "placement": {
+                "detail": "Rejected: Declined by a-person: The migration drops a column still read.",
+                "memoryMb": null,
+                "node": null,
+                "phase": null,
+                "requestedMb": null,
+                "since": null,
+                "step": null,
+                "targetId": null,
+                "wait": "PUSH",
+                "waitNode": null
+              },
               "priority": "MEDIUM",
               "qualityGates": [
                 {
@@ -1792,6 +1832,22 @@
                 }
               ]
             },
+            "$.request.placement.detail": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.placement.wait": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
             "$.request.priority": {
               "combine": "AND",
               "matchers": [
@@ -2166,6 +2222,18 @@
                   }
                 ]
               },
+              "placement": {
+                "detail": "Waits for its next step.",
+                "memoryMb": null,
+                "node": null,
+                "phase": null,
+                "requestedMb": null,
+                "since": null,
+                "step": null,
+                "targetId": null,
+                "wait": "TURN",
+                "waitNode": null
+              },
               "priority": "MEDIUM",
               "qualityGates": [],
               "queue": {
@@ -2243,6 +2311,18 @@
               "participants": [
                 "a-person"
               ],
+              "placement": {
+                "detail": "Queued behind csa-rr-1: it folds when that request ends or takes no more branches.",
+                "memoryMb": null,
+                "node": null,
+                "phase": null,
+                "requestedMb": null,
+                "since": null,
+                "step": null,
+                "targetId": null,
+                "wait": "REQUEST",
+                "waitNode": null
+              },
               "priority": "MEDIUM",
               "qualityGates": [],
               "queue": {
@@ -2430,6 +2510,22 @@
                 {
                   "match": "type"
                 },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.from.placement.detail": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.from.placement.wait": {
+              "combine": "AND",
+              "matchers": [
                 {
                   "match": "type"
                 }
@@ -2743,6 +2839,22 @@
               ]
             },
             "$.to.participants[*]": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.to.placement.detail": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.to.placement.wait": {
               "combine": "AND",
               "matchers": [
                 {
@@ -3070,6 +3182,18 @@
                   "a-person"
                 ],
                 "pipeline": null,
+                "placement": {
+                  "detail": "Waits for its fold.",
+                  "memoryMb": "",
+                  "node": "",
+                  "phase": "",
+                  "requestedMb": "",
+                  "since": "",
+                  "step": "",
+                  "targetId": "",
+                  "wait": "FOLD",
+                  "waitNode": ""
+                },
                 "priority": "MEDIUM",
                 "qualifiedId": "csa-rr-2",
                 "qualityGates": [],
@@ -3864,6 +3988,116 @@
                               "match": "null"
                             }
                           ]
+                        },
+                        "$.placement.targetId": {
+                          "combine": "OR",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "null"
+                            }
+                          ]
+                        },
+                        "$.placement.node": {
+                          "combine": "OR",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "null"
+                            }
+                          ]
+                        },
+                        "$.placement.memoryMb": {
+                          "combine": "OR",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "null"
+                            }
+                          ]
+                        },
+                        "$.placement.requestedMb": {
+                          "combine": "OR",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "null"
+                            }
+                          ]
+                        },
+                        "$.placement.phase": {
+                          "combine": "OR",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "null"
+                            }
+                          ]
+                        },
+                        "$.placement.step": {
+                          "combine": "OR",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "null"
+                            }
+                          ]
+                        },
+                        "$.placement.since": {
+                          "combine": "OR",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "null"
+                            }
+                          ]
+                        },
+                        "$.placement.wait": {
+                          "combine": "OR",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "null"
+                            }
+                          ]
+                        },
+                        "$.placement.waitNode": {
+                          "combine": "OR",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "null"
+                            }
+                          ]
+                        },
+                        "$.placement.detail": {
+                          "combine": "OR",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "null"
+                            }
+                          ]
                         }
                       },
                       "generators": {}
@@ -4034,6 +4268,18 @@
                     "state": "PENDING"
                   }
                 ]
+              },
+              "placement": {
+                "detail": "Waits for Build: Waiting for the build of fdc11df77b to start.",
+                "memoryMb": null,
+                "node": null,
+                "phase": null,
+                "requestedMb": null,
+                "since": null,
+                "step": null,
+                "targetId": null,
+                "wait": "BUILD",
+                "waitNode": null
               },
               "priority": "MEDIUM",
               "qualityGates": [
@@ -4346,6 +4592,22 @@
                       }
                     }
                   ]
+                }
+              ]
+            },
+            "$.request.placement.detail": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.placement.wait": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
                 }
               ]
             },
@@ -4695,6 +4957,18 @@
                   }
                 ]
               },
+              "placement": {
+                "detail": "Rejected: build/npm test failed: The kernel stopped the step: it used more than 2048 MB. A push or a rerun builds it again.",
+                "memoryMb": null,
+                "node": "workstation",
+                "phase": null,
+                "requestedMb": null,
+                "since": null,
+                "step": null,
+                "targetId": "00000000-0000-4000-8000-000000000001",
+                "wait": "PUSH",
+                "waitNode": null
+              },
               "priority": "MEDIUM",
               "qualityGates": [
                 {
@@ -5030,6 +5304,38 @@
                       }
                     }
                   ]
+                }
+              ]
+            },
+            "$.request.placement.detail": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.placement.node": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.placement.targetId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.placement.wait": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
                 }
               ]
             },
@@ -5764,6 +6070,18 @@
                   }
                 ]
               },
+              "placement": {
+                "detail": "Waits for its next step.",
+                "memoryMb": null,
+                "node": null,
+                "phase": null,
+                "requestedMb": null,
+                "since": null,
+                "step": null,
+                "targetId": null,
+                "wait": "TURN",
+                "waitNode": null
+              },
               "priority": "MEDIUM",
               "qualityGates": [],
               "queue": {
@@ -5976,6 +6294,22 @@
                 {
                   "match": "type"
                 },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.placement.detail": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.placement.wait": {
+              "combine": "AND",
+              "matchers": [
                 {
                   "match": "type"
                 }
@@ -6283,6 +6617,18 @@
                   }
                 ]
               },
+              "placement": {
+                "detail": "Waits for its next step.",
+                "memoryMb": null,
+                "node": null,
+                "phase": null,
+                "requestedMb": null,
+                "since": null,
+                "step": null,
+                "targetId": null,
+                "wait": "TURN",
+                "waitNode": null
+              },
               "priority": "HIGH",
               "qualityGates": [],
               "queue": {
@@ -6470,6 +6816,22 @@
                 {
                   "match": "type"
                 },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.placement.detail": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.placement.wait": {
+              "combine": "AND",
+              "matchers": [
                 {
                   "match": "type"
                 }
@@ -8375,6 +8737,18 @@
                   "a-person"
                 ],
                 "pipeline": null,
+                "placement": {
+                  "detail": "Waits for its fold.",
+                  "memoryMb": "",
+                  "node": "",
+                  "phase": "",
+                  "requestedMb": "",
+                  "since": "",
+                  "step": "",
+                  "targetId": "",
+                  "wait": "FOLD",
+                  "waitNode": ""
+                },
                 "priority": "MEDIUM",
                 "qualifiedId": "csa-rr-2",
                 "qualityGates": [],
@@ -9169,6 +9543,116 @@
                               "match": "null"
                             }
                           ]
+                        },
+                        "$.placement.targetId": {
+                          "combine": "OR",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "null"
+                            }
+                          ]
+                        },
+                        "$.placement.node": {
+                          "combine": "OR",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "null"
+                            }
+                          ]
+                        },
+                        "$.placement.memoryMb": {
+                          "combine": "OR",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "null"
+                            }
+                          ]
+                        },
+                        "$.placement.requestedMb": {
+                          "combine": "OR",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "null"
+                            }
+                          ]
+                        },
+                        "$.placement.phase": {
+                          "combine": "OR",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "null"
+                            }
+                          ]
+                        },
+                        "$.placement.step": {
+                          "combine": "OR",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "null"
+                            }
+                          ]
+                        },
+                        "$.placement.since": {
+                          "combine": "OR",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "null"
+                            }
+                          ]
+                        },
+                        "$.placement.wait": {
+                          "combine": "OR",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "null"
+                            }
+                          ]
+                        },
+                        "$.placement.waitNode": {
+                          "combine": "OR",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "null"
+                            }
+                          ]
+                        },
+                        "$.placement.detail": {
+                          "combine": "OR",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "null"
+                            }
+                          ]
                         }
                       },
                       "generators": {}
@@ -9276,6 +9760,18 @@
                       "state": "PENDING"
                     }
                   ]
+                },
+                "placement": {
+                  "detail": "",
+                  "memoryMb": 6000,
+                  "node": "workstation",
+                  "phase": "build",
+                  "requestedMb": "",
+                  "since": "2026-01-01T00:00:00Z",
+                  "step": "npm test",
+                  "targetId": "00000000-0000-4000-8000-000000000001",
+                  "wait": "",
+                  "waitNode": ""
                 },
                 "priority": "MEDIUM",
                 "qualifiedId": "csa-rr-2",
@@ -10062,6 +10558,116 @@
                           ]
                         },
                         "$.queue.predictedFinishAt": {
+                          "combine": "OR",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "null"
+                            }
+                          ]
+                        },
+                        "$.placement.targetId": {
+                          "combine": "OR",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "null"
+                            }
+                          ]
+                        },
+                        "$.placement.node": {
+                          "combine": "OR",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "null"
+                            }
+                          ]
+                        },
+                        "$.placement.memoryMb": {
+                          "combine": "OR",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "null"
+                            }
+                          ]
+                        },
+                        "$.placement.requestedMb": {
+                          "combine": "OR",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "null"
+                            }
+                          ]
+                        },
+                        "$.placement.phase": {
+                          "combine": "OR",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "null"
+                            }
+                          ]
+                        },
+                        "$.placement.step": {
+                          "combine": "OR",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "null"
+                            }
+                          ]
+                        },
+                        "$.placement.since": {
+                          "combine": "OR",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "null"
+                            }
+                          ]
+                        },
+                        "$.placement.wait": {
+                          "combine": "OR",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "null"
+                            }
+                          ]
+                        },
+                        "$.placement.waitNode": {
+                          "combine": "OR",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "null"
+                            }
+                          ]
+                        },
+                        "$.placement.detail": {
                           "combine": "OR",
                           "matchers": [
                             {
@@ -11482,6 +12088,18 @@
                   }
                 ]
               },
+              "placement": {
+                "detail": "Waits for its next step.",
+                "memoryMb": null,
+                "node": null,
+                "phase": null,
+                "requestedMb": null,
+                "since": null,
+                "step": null,
+                "targetId": null,
+                "wait": "TURN",
+                "waitNode": null
+              },
               "priority": "MEDIUM",
               "qualifiedId": "csa-rr-1",
               "qualityGates": [],
@@ -11670,6 +12288,22 @@
                 {
                   "match": "type"
                 },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.placement.detail": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.placement.wait": {
+              "combine": "AND",
+              "matchers": [
                 {
                   "match": "type"
                 }
@@ -13514,6 +14148,18 @@
                   }
                 ]
               },
+              "placement": {
+                "detail": "Waits for Build: Waiting for the build of baf04cab5e to start.",
+                "memoryMb": null,
+                "node": null,
+                "phase": null,
+                "requestedMb": null,
+                "since": null,
+                "step": null,
+                "targetId": null,
+                "wait": "BUILD",
+                "waitNode": null
+              },
               "priority": "MEDIUM",
               "qualityGates": [
                 {
@@ -13841,6 +14487,22 @@
                       }
                     }
                   ]
+                }
+              ]
+            },
+            "$.request.placement.detail": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.placement.wait": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
                 }
               ]
             },
@@ -14216,6 +14878,18 @@
                     "state": "PENDING"
                   }
                 ]
+              },
+              "placement": {
+                "detail": null,
+                "memoryMb": null,
+                "node": null,
+                "phase": null,
+                "requestedMb": null,
+                "since": null,
+                "step": null,
+                "targetId": null,
+                "wait": null,
+                "waitNode": null
               },
               "priority": "MEDIUM",
               "qualityGates": [],
