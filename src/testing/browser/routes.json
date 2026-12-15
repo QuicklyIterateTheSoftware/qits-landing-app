@@ -1505,6 +1505,12 @@
       "route": "projects/:slug/components/:repo/release-requests"
     },
     {
+      "provider": "qits-release-service",
+      "state": "a project with steps running, next and waiting",
+      "operationId": "listRepositoryReleaseRequests",
+      "route": "projects/:slug/components/:repo/release-requests"
+    },
+    {
       "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",

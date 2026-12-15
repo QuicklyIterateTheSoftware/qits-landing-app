@@ -13052,7 +13052,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-repository-release-requests",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "projects/:slug/components/:repo/release-requests"
           }
         }
       },
