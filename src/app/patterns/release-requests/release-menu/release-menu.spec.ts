@@ -12,7 +12,11 @@ import { client as systemClient } from '../../../api/system/client.gen';
 import { provideTestPlatformOrigins } from '../../../../testing/platform-origins';
 import { ProjectReleaseRequests } from '$core/projects/project-release-requests';
 import { SelectedProject } from '$core/projects/selected-project';
-import { goldenMaster, systemGoldenMaster } from '../../../../testing/golden-masters';
+import {
+  goldenMaster,
+  releaseGoldenMasters,
+  systemGoldenMaster,
+} from '../../../../testing/golden-masters';
 import { Subject } from 'rxjs';
 import { DomainEvents, type DomainEvent } from '$core/events/domain-events';
 import { isPendingRelease, type ReleaseRequestEntry } from '$core/projects/projects.consumes';
@@ -119,7 +123,7 @@ describe('ReleaseMenu', () => {
     expect(panel.querySelectorAll('li')).toHaveLength(5);
   });
 
-  it('lists the requests needing a person first, each linking to its page there', async () => {
+  it('lists the pending requests in the order answered, each linking to its page there', async () => {
     const { fixture, button, panel } = render();
     await settle();
     const answer = goldenMaster(
@@ -132,25 +136,54 @@ describe('ReleaseMenu', () => {
     fixture.detectChanges();
     const links = Array.from(panel.querySelectorAll<HTMLAnchorElement>('li a'));
     const pending = answer.requests.filter(isPendingRelease);
-    const needs = pending.filter((r) => attentionOf(r).length > 0);
-    const rest = pending.filter((r) => attentionOf(r).length === 0);
-    expect(links.map((a) => a.getAttribute('href'))).toEqual([
-      ...needs.map(
-        (r) =>
-          `/projects/${recorded.slug}/releases/requests/${r.qualifiedId}#${attentionOf(r)[0].anchor}`,
-      ),
-      ...rest.map((r) => `/projects/${recorded.slug}/releases/requests/${r.qualifiedId}`),
-    ]);
-    expect(needs.length).toBe(2);
+    // qits-3953: the service's order is the order work runs; the menu does not sort it. A request
+    // that needs a person links to what it needs.
+    expect(links.map((a) => a.getAttribute('href'))).toEqual(
+      pending.map((r) => {
+        const needs = attentionOf(r);
+        const page = `/projects/${recorded.slug}/releases/requests/${r.qualifiedId}`;
+        return needs.length ? `${page}#${needs[0].anchor}` : page;
+      }),
+    );
+    expect(pending.filter((r) => attentionOf(r).length > 0).length).toBe(2);
     // Each row is named by its logical id (`<repository>-rr-<n>`).
     expect(links.map((a) => a.querySelector('span')?.textContent?.trim())).toEqual(
-      [...needs, ...rest].map((r) => r.qualifiedId),
+      pending.map((r) => r.qualifiedId),
     );
     expect(links[0].textContent).toMatch(/-rr-\d+/);
 
     links[0].click();
     fixture.detectChanges();
     expect(panel.classList.contains('hidden')).toBe(true);
+  });
+
+  it('keeps the order work runs in and shows each request’s place in the queue', async () => {
+    const { fixture, button, panel } = render();
+    await settle();
+    const answer = releaseGoldenMasters.body<{ requests: ReleaseRequestEntry[] }>(
+      'a project with steps running, next and waiting',
+      'listProjectReleaseRequests',
+    );
+    http.expectOne(`/release/api/projects/${recorded.id}/release-requests`).flush(answer);
+    await settle();
+    button.click();
+    fixture.detectChanges();
+    const pending = answer.requests.filter(isPendingRelease);
+    const rows = Array.from(panel.querySelectorAll<HTMLElement>('li'));
+    expect(rows.map((li) => li.querySelector('a span')?.textContent?.trim())).toEqual(
+      pending.map((r) => r.qualifiedId),
+    );
+    expect(rows.map((li) => li.querySelector('[data-queue]')?.textContent?.trim() ?? '')).toEqual(
+      pending.map((r) =>
+        r.queue?.group === 'RUNNING'
+          ? 'running'
+          : r.queue?.group === 'NEXT'
+            ? `next #${r.queue.position}`
+            : r.queue?.group === 'WAITING'
+              ? 'waiting'
+              : '',
+      ),
+    );
   });
 
   it('fetches again, once, after a burst of events about the open project', async () => {

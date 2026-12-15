@@ -1517,6 +1517,21 @@ qits-3669). Every state records the repository's pairs (`?repoId=`); the whole r
 `repoId`), which the lists and the Shadow run page read, are recorded in states of their own:
 `SHADOW_RUN_GREEN` and `SHADOW_RUN_EMPTY`.
 
+The Builds page (qits-3953, in place of the CI pages qits-3382 removed):
+`projects/<slug>/releases/builds` lists every step run of the project's release requests
+(`PROJECT_RELEASE_STEPS`, `listProjectReleaseSteps`) in the order qits-release answers: running,
+next (`#n`, the order the leases are granted), waiting (with its reason), then the newest finished.
+The page only cuts the answer into these groups (`stepSections`, `core/release/release-steps.ts`)
+and never sorts. Filters are the query (`?state=`, `?repository=`, `?request=`), sent as they are.
+`builds/<stepRunId>` is one step (`PROJECT_RELEASE_STEP`) with its log (`app-step-log`,
+`RELEASE_STEP_LOG`, paged by `next`; the stored tail once a step failed) and Cancel or Rerun, which
+show the service's 409 message. Both pages and the log follow `RELEASE_STEP_EVENTS`
+(`core/release/release-step-events.ts`: the step and request events, with and without the `shadow.`
+prefix). Nothing polls; a live step's elapsed time ticks from `startedAt` (`ticking`,
+`core/time/clock.ts`). The request lists, the lightning menu and the request page keep the
+service's order and show each request's `queue` (`queueChip`, `queueForecastAt`). The pact part is
+`release-steps.operations.pact.spec.ts`.
+
 ## Backend origins
 
 Where each platform application answers comes from code, not from the network: inject
@@ -1997,7 +2012,7 @@ file in a folder of that provider's, and published as a jar the provider verifie
 | qits-mirror-service         | `core/mirror/{upstreams,repositories,repository-packages}.operations*.ts`                                                          | `pacts/qits-landing-app_qits-mirror-service.json`         | `@qits/mirror-golden-masters`           |
 | qits-toggles-service        | `core/toggles/toggles.operations*.ts`                                                                                              | `pacts/qits-landing-app_qits-toggles-service.json`        | `@qits/toggles-golden-masters`          |
 | qits-idp-service            | `core/idp/user-subjects.operations*.ts`                                                                                            | `pacts/qits-landing-app_qits-idp-service.json`            | `@qits/idp-golden-masters`              |
-| qits-release-service        | `core/release/shadow-release.operations*.ts`                                                                                       | `pacts/qits-landing-app_qits-release-service.json`        | `@qits/release-golden-masters`          |
+| qits-release-service        | `core/release/*.operations*.ts`, `core/release-requests/*.operations*.ts`                                                          | `pacts/qits-landing-app_qits-release-service.json`        | `@qits/release-golden-masters`          |
 
 The githost pact has one interaction per kind of list a card meets, each from its own provider
 state: a repository counted (the card's language table), one counted at an older commit (`STALE`,

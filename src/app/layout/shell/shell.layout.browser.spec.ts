@@ -208,6 +208,8 @@ describe('ShellLayout (screenshots)', () => {
           { path: 'projects/:slug/releases/agents/:agentId', component: TestPage },
           { path: 'projects/:slug/releases/requests', component: TestPage },
           { path: 'projects/:slug/releases/requests/:requestId', component: TestPage },
+          { path: 'projects/:slug/releases/builds', component: TestPage },
+          { path: 'projects/:slug/releases/builds/:stepRunId', component: TestPage },
           { path: 'projects/:slug/desk', component: TestPage },
           { path: 'projects/:slug/components', component: TestPage },
           { path: 'projects/:slug/components/:repo', component: TestPage },
@@ -482,6 +484,7 @@ describe('ShellLayout (screenshots)', () => {
       'Releases',
       // Its pages, while it is open (qits-2482).
       'Requests',
+      'Builds',
       'Agents',
       'Components',
       'Deployments',
@@ -794,6 +797,7 @@ describe('ShellLayout (screenshots)', () => {
   /** The Releases pages below Releases in the sidebar (qits-2482), with their segment and outcome. */
   const RELEASES_PAGES = [
     { label: 'Requests', segment: 'requests', from: '/releases/agents' },
+    { label: 'Builds', segment: 'builds', from: '/releases/requests' },
     { label: 'Agents', segment: 'agents', from: '/releases/requests' },
   ] as const;
 
@@ -1909,6 +1913,8 @@ describe('ShellLayout (screenshots)', () => {
     { path: '/ideas', marked: 'Ideas', current: 'location' },
     { path: '/releases/requests', marked: 'Requests', current: 'location' },
     { path: '/releases/requests/contract-frontend-rr-1', marked: 'Requests', current: 'location' },
+    { path: '/releases/builds', marked: 'Builds', current: 'location' },
+    { path: '/releases/builds/322', marked: 'Builds', current: 'location' },
     { path: '/releases/agents', marked: 'Agents', current: 'location' },
     { path: '/workspaces/3', marked: 'Agents', current: 'location' },
     { path: '/components', marked: 'Components', current: 'location' },

@@ -2,9 +2,11 @@ import type { Consumed } from '@qits/angular';
 import type { ListRepositoryReleaseRequestsResponses } from '../../api/release';
 
 /**
- * `REPOSITORY_RELEASE_REQUESTS` (qits-2506): one repository's release requests, newest first, as
- * its Release requests page lists them: each one's id and logical id, state, version, approval
- * (state, by whom, when), the branches it carries (`items[].label`) and when it last changed.
+ * `REPOSITORY_RELEASE_REQUESTS` (qits-2506): one repository's release requests, in the order the
+ * platform runs them (qits-3953: running, next, waiting, then ended newest first), as its Release
+ * requests page lists them: each one's id and logical id, state, version, approval (state, by
+ * whom, when), the branches it carries (`items[].label`), when it last changed and where it stands
+ * in the queue (`queue`).
  */
 export const LIST_REPOSITORY_RELEASE_REQUESTS = [
   'requests[].id',
@@ -16,6 +18,11 @@ export const LIST_REPOSITORY_RELEASE_REQUESTS = [
   'requests[].approvedAt',
   'requests[].items[].label',
   'requests[].updatedAt',
+  'requests[].queue.group',
+  'requests[].queue.position',
+  'requests[].queue.reason',
+  'requests[].queue.predictedStartAt',
+  'requests[].queue.predictedFinishAt',
 ] as const;
 
 /** One repository's release requests, cut to what the page reads. */

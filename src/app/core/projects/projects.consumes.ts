@@ -36,6 +36,9 @@ export const GET_PROJECT = ['project.id', 'project.name', 'project.slug'] as con
  * branch names, else the branch's label) and who asked is its `participants`; `summary` and
  * `requester` are no longer read, as qits-projects deprecated them and will drop them. An older
  * answer without `items` or `participants` falls back to the source names (`requestItems`).
+ * qits-3953: the answer comes in the order the platform runs the work (running, next, waiting,
+ * ended), which every reader keeps, and each request's `queue` says where it stands: `running`,
+ * `next #2`, `waiting` with its reason, and the predicted finish.
  */
 export const LIST_PROJECT_RELEASE_REQUESTS = [
   'requests[].id',
@@ -95,6 +98,11 @@ export const LIST_PROJECT_RELEASE_REQUESTS = [
   'requests[].queuedBehindQualifiedId',
   'requests[].queuedNext',
   'requests[].queuedNextQualifiedId',
+  'requests[].queue.group',
+  'requests[].queue.position',
+  'requests[].queue.reason',
+  'requests[].queue.predictedStartAt',
+  'requests[].queue.predictedFinishAt',
 ] as const;
 
 /**

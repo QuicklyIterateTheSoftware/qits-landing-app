@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AddReleaseRequestSourceData, AddReleaseRequestSourceErrors, AddReleaseRequestSourceResponses, AddReleaseRequestThreadCommentData, AddReleaseRequestThreadCommentErrors, AddReleaseRequestThreadCommentResponses, ApproveReleaseRequestData, ApproveReleaseRequestErrors, ApproveReleaseRequestResponses, CreateReleaseRequestData, CreateReleaseRequestErrors, CreateReleaseRequestResponses, DeclineReleaseRequestData, DeclineReleaseRequestErrors, DeclineReleaseRequestResponses, EditReleaseRequestThreadCommentData, EditReleaseRequestThreadCommentErrors, EditReleaseRequestThreadCommentResponses, GetBranchDeliveriesData, GetBranchDeliveriesErrors, GetBranchDeliveriesResponses, GetProjectReleaseRequestData, GetProjectReleaseRequestErrors, GetProjectReleaseRequestResponses, GetReleaseRequestApprovalEligibilityData, GetReleaseRequestApprovalEligibilityErrors, GetReleaseRequestApprovalEligibilityResponses, GetReleaseRequestArtifactsData, GetReleaseRequestArtifactsErrors, GetReleaseRequestArtifactsResponses, GetReleaseRequestBuildsData, GetReleaseRequestBuildsErrors, GetReleaseRequestBuildsResponses, GetReleaseRequestChangeDiffData, GetReleaseRequestChangeDiffErrors, GetReleaseRequestChangeDiffResponses, GetReleaseRequestCheckoutData, GetReleaseRequestCheckoutErrors, GetReleaseRequestCheckoutResponses, GetReleaseRequestData, GetReleaseRequestErrors, GetReleaseRequestPipelinesData, GetReleaseRequestPipelinesErrors, GetReleaseRequestPipelinesResponses, GetReleaseRequestResponses, GetReleaseRequestStepLogData, GetReleaseRequestStepLogErrors, GetReleaseRequestStepLogResponses, GetReleaseRequestStepsData, GetReleaseRequestStepsErrors, GetReleaseRequestStepsResponses, GetReleaseRequestSubmoduleChangeDiffData, GetReleaseRequestSubmoduleChangeDiffErrors, GetReleaseRequestSubmoduleChangeDiffResponses, GetReleaseRequestSubmoduleChangesData, GetReleaseRequestSubmoduleChangesErrors, GetReleaseRequestSubmoduleChangesResponses, ListProjectReleaseRequestsData, ListProjectReleaseRequestsErrors, ListProjectReleaseRequestsResponses, ListReleaseRequestApprovalsData, ListReleaseRequestApprovalsErrors, ListReleaseRequestApprovalsResponses, ListReleaseRequestAutomationsData, ListReleaseRequestAutomationsErrors, ListReleaseRequestAutomationsResponses, ListReleaseRequestChangesData, ListReleaseRequestChangesErrors, ListReleaseRequestChangesResponses, ListReleaseRequestCommitsData, ListReleaseRequestCommitsErrors, ListReleaseRequestCommitsResponses, ListReleaseRequestDependencyChangesData, ListReleaseRequestDependencyChangesErrors, ListReleaseRequestDependencyChangesResponses, ListReleaseRequestThreadsData, ListReleaseRequestThreadsErrors, ListReleaseRequestThreadsResponses, ListRepositoryReleaseRequestsData, ListRepositoryReleaseRequestsErrors, ListRepositoryReleaseRequestsResponses, MoveReleaseRequestSourceData, MoveReleaseRequestSourceErrors, MoveReleaseRequestSourceResponses, OverrideReleaseRequestUpstreamData, OverrideReleaseRequestUpstreamErrors, OverrideReleaseRequestUpstreamResponses, RerunReleasePipelinePhaseData, RerunReleasePipelinePhaseErrors, RerunReleasePipelinePhaseResponses, RerunReleaseRequestAutomationData, RerunReleaseRequestAutomationErrors, RerunReleaseRequestAutomationResponses, SetReleaseRequestDeployHoldData, SetReleaseRequestDeployHoldErrors, SetReleaseRequestDeployHoldResponses, SetReleaseRequestThreadResolvedData, SetReleaseRequestThreadResolvedErrors, SetReleaseRequestThreadResolvedResponses, SetReleaseSourcePriorityData, SetReleaseSourcePriorityErrors, SetReleaseSourcePriorityResponses, StartReleaseRequestThreadData, StartReleaseRequestThreadErrors, StartReleaseRequestThreadResponses, WaiveReleaseRequestAutomationsData, WaiveReleaseRequestAutomationsErrors, WaiveReleaseRequestAutomationsResponses, WithdrawReleaseRequestData, WithdrawReleaseRequestErrors, WithdrawReleaseRequestResponses } from './types.gen';
+import type { AddReleaseRequestSourceData, AddReleaseRequestSourceErrors, AddReleaseRequestSourceResponses, AddReleaseRequestThreadCommentData, AddReleaseRequestThreadCommentErrors, AddReleaseRequestThreadCommentResponses, ApproveReleaseRequestData, ApproveReleaseRequestErrors, ApproveReleaseRequestResponses, CancelReleaseRequestStepData, CancelReleaseRequestStepErrors, CancelReleaseRequestStepResponses, CreateReleaseRequestData, CreateReleaseRequestErrors, CreateReleaseRequestResponses, DeclineReleaseRequestData, DeclineReleaseRequestErrors, DeclineReleaseRequestResponses, EditReleaseRequestThreadCommentData, EditReleaseRequestThreadCommentErrors, EditReleaseRequestThreadCommentResponses, GetBranchDeliveriesData, GetBranchDeliveriesErrors, GetBranchDeliveriesResponses, GetProjectReleaseRequestData, GetProjectReleaseRequestErrors, GetProjectReleaseRequestResponses, GetProjectReleaseStepData, GetProjectReleaseStepErrors, GetProjectReleaseStepResponses, GetReleaseRequestApprovalEligibilityData, GetReleaseRequestApprovalEligibilityErrors, GetReleaseRequestApprovalEligibilityResponses, GetReleaseRequestArtifactsData, GetReleaseRequestArtifactsErrors, GetReleaseRequestArtifactsResponses, GetReleaseRequestBuildsData, GetReleaseRequestBuildsErrors, GetReleaseRequestBuildsResponses, GetReleaseRequestChangeDiffData, GetReleaseRequestChangeDiffErrors, GetReleaseRequestChangeDiffResponses, GetReleaseRequestCheckoutData, GetReleaseRequestCheckoutErrors, GetReleaseRequestCheckoutResponses, GetReleaseRequestData, GetReleaseRequestErrors, GetReleaseRequestPipelinesData, GetReleaseRequestPipelinesErrors, GetReleaseRequestPipelinesResponses, GetReleaseRequestResponses, GetReleaseRequestStepLogData, GetReleaseRequestStepLogErrors, GetReleaseRequestStepLogResponses, GetReleaseRequestStepsData, GetReleaseRequestStepsErrors, GetReleaseRequestStepsResponses, GetReleaseRequestSubmoduleChangeDiffData, GetReleaseRequestSubmoduleChangeDiffErrors, GetReleaseRequestSubmoduleChangeDiffResponses, GetReleaseRequestSubmoduleChangesData, GetReleaseRequestSubmoduleChangesErrors, GetReleaseRequestSubmoduleChangesResponses, ListProjectReleaseRequestsData, ListProjectReleaseRequestsErrors, ListProjectReleaseRequestsResponses, ListProjectReleaseStepsData, ListProjectReleaseStepsErrors, ListProjectReleaseStepsResponses, ListReleaseRequestApprovalsData, ListReleaseRequestApprovalsErrors, ListReleaseRequestApprovalsResponses, ListReleaseRequestAutomationsData, ListReleaseRequestAutomationsErrors, ListReleaseRequestAutomationsResponses, ListReleaseRequestChangesData, ListReleaseRequestChangesErrors, ListReleaseRequestChangesResponses, ListReleaseRequestCommitsData, ListReleaseRequestCommitsErrors, ListReleaseRequestCommitsResponses, ListReleaseRequestDependencyChangesData, ListReleaseRequestDependencyChangesErrors, ListReleaseRequestDependencyChangesResponses, ListReleaseRequestThreadsData, ListReleaseRequestThreadsErrors, ListReleaseRequestThreadsResponses, ListRepositoryReleaseRequestsData, ListRepositoryReleaseRequestsErrors, ListRepositoryReleaseRequestsResponses, MoveReleaseRequestSourceData, MoveReleaseRequestSourceErrors, MoveReleaseRequestSourceResponses, OverrideReleaseRequestUpstreamData, OverrideReleaseRequestUpstreamErrors, OverrideReleaseRequestUpstreamResponses, RerunReleasePipelinePhaseData, RerunReleasePipelinePhaseErrors, RerunReleasePipelinePhaseResponses, RerunReleaseRequestAutomationData, RerunReleaseRequestAutomationErrors, RerunReleaseRequestAutomationResponses, RerunReleaseRequestStepData, RerunReleaseRequestStepErrors, RerunReleaseRequestStepResponses, SetReleaseRequestDeployHoldData, SetReleaseRequestDeployHoldErrors, SetReleaseRequestDeployHoldResponses, SetReleaseRequestThreadResolvedData, SetReleaseRequestThreadResolvedErrors, SetReleaseRequestThreadResolvedResponses, SetReleaseSourcePriorityData, SetReleaseSourcePriorityErrors, SetReleaseSourcePriorityResponses, StartReleaseRequestThreadData, StartReleaseRequestThreadErrors, StartReleaseRequestThreadResponses, WaiveReleaseRequestAutomationsData, WaiveReleaseRequestAutomationsErrors, WaiveReleaseRequestAutomationsResponses, WithdrawReleaseRequestData, WithdrawReleaseRequestErrors, WithdrawReleaseRequestResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -30,9 +30,31 @@ export const getBranchDeliveries = <ThrowOnError extends boolean = false>(option
 });
 
 /**
+ * The step runs of the project, in execution order
+ *
+ * Every live step run of the project's release requests, across its repositories, then the newest ended ones (qits-3953). Running first, then what runs next in the scheduler's order (position 1, 2, …), then what waits on something, each with its reason, then ended steps newest first. {projectId} is the project's id or slug. state narrows to step states or groups, comma separated (RUNNING, NEXT, WAITING, FINISHED, LIVE, or QUEUED, LEASED, FAILED, …); repository to a repository's id or name; request to a request's id or qualified id. limit caps the ended steps (default 50, at most 500); live steps are always all answered. 400 for a state or limit this API does not know.
+ */
+export const listProjectReleaseSteps = <ThrowOnError extends boolean = false>(options: Options<ListProjectReleaseStepsData, ThrowOnError>): RequestResult<ListProjectReleaseStepsResponses, ListProjectReleaseStepsErrors, ThrowOnError> => (options.client ?? client).get<ListProjectReleaseStepsResponses, ListProjectReleaseStepsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/release/api/projects/{projectId}/steps',
+    ...options
+});
+
+/**
+ * One step run of the project, with its request and place in the queue
+ *
+ * The same row as listProjectReleaseSteps answers, for one step run (qits-3953). Its log is at logPath. 404 for a step run of no request of the project.
+ */
+export const getProjectReleaseStep = <ThrowOnError extends boolean = false>(options: Options<GetProjectReleaseStepData, ThrowOnError>): RequestResult<GetProjectReleaseStepResponses, GetProjectReleaseStepErrors, ThrowOnError> => (options.client ?? client).get<GetProjectReleaseStepResponses, GetProjectReleaseStepErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/release/api/projects/{projectId}/steps/{stepRunId}',
+    ...options
+});
+
+/**
  * The project's release requests, across all of its repositories
  *
- * Most recently moved first. With no state the answer is the open requests — the work still waiting on somebody — plus the last 10 released, so that a release does not leave the page the moment it lands. Pass state=all for the whole history, or a state name (PENDING, READY, RELEASED, REJECTED, FAILED, CONFLICTED, WITHDRAWN) to narrow to one.
+ * In execution order (qits-3953; see ReleaseQueueDto): what runs now, then what runs next in the scheduler's order, then what waits on something, with its reason, then the ended ones, newest first. With no state the answer is the open requests — the work still waiting on somebody — plus the last 10 released, so that a release does not leave the page the moment it lands. Pass state=all for the whole history, or a state name (PENDING, READY, RELEASED, REJECTED, FAILED, CONFLICTED, WITHDRAWN) to narrow to one.
  */
 export const listProjectReleaseRequests = <ThrowOnError extends boolean = false>(options: Options<ListProjectReleaseRequestsData, ThrowOnError>): RequestResult<ListProjectReleaseRequestsResponses, ListProjectReleaseRequestsErrors, ThrowOnError> => (options.client ?? client).get<ListProjectReleaseRequestsResponses, ListProjectReleaseRequestsErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -54,7 +76,7 @@ export const getProjectReleaseRequest = <ThrowOnError extends boolean = false>(o
 /**
  * This repository's release requests
  *
- * Newest first. With no state the answer is the open requests — everything that can still move — plus the last 10 released, so that a release does not vanish off the page the moment it lands. Pass state=all for the whole history (WITHDRAWN included), or a state name (PENDING, READY, RELEASED, REJECTED, FAILED, CONFLICTED, WITHDRAWN) to narrow to one.
+ * In execution order (qits-3953; see ReleaseQueueDto): what runs now, then what runs next in the scheduler's order, then what waits on something, with its reason, then the ended ones, newest first. With no state the answer is the open requests — everything that can still move — plus the last 10 released, so that a release does not vanish off the page the moment it lands. Pass state=all for the whole history (WITHDRAWN included), or a state name (PENDING, READY, RELEASED, REJECTED, FAILED, CONFLICTED, WITHDRAWN) to narrow to one.
  */
 export const listRepositoryReleaseRequests = <ThrowOnError extends boolean = false>(options: Options<ListRepositoryReleaseRequestsData, ThrowOnError>): RequestResult<ListRepositoryReleaseRequestsResponses, ListRepositoryReleaseRequestsErrors, ThrowOnError> => (options.client ?? client).get<ListRepositoryReleaseRequestsResponses, ListRepositoryReleaseRequestsErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -247,6 +269,32 @@ export const getReleaseRequestBuilds = <ThrowOnError extends boolean = false>(op
 export const getReleaseRequestSteps = <ThrowOnError extends boolean = false>(options: Options<GetReleaseRequestStepsData, ThrowOnError>): RequestResult<GetReleaseRequestStepsResponses, GetReleaseRequestStepsErrors, ThrowOnError> => (options.client ?? client).get<GetReleaseRequestStepsResponses, GetReleaseRequestStepsErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/release/api/repositories/{repoId}/release-requests/{requestId}/steps',
+    ...options
+});
+
+/**
+ * Cancel a step run
+ *
+ * Stops a live step (qits-3953): its lease or command ends, the step FAILS with failure CANCELLED and the caller and reason in its detail, and the rest of its pipeline is skipped, as for any failed step. The fold's build turns RED, and a rerun (rerunReleaseRequestStep, or the QA phase rerun) starts it again. 409 for a step that already ended, and for a publish step (stage or publish artifacts, an automation's publish): it may have pushed part of its output, so it is left to finish. 503 when the checkout is busy for longer than 15 seconds; ask again.
+ */
+export const cancelReleaseRequestStep = <ThrowOnError extends boolean = false>(options: Options<CancelReleaseRequestStepData, ThrowOnError>): RequestResult<CancelReleaseRequestStepResponses, CancelReleaseRequestStepErrors, ThrowOnError> => (options.client ?? client).post<CancelReleaseRequestStepResponses, CancelReleaseRequestStepErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/release/api/repositories/{repoId}/release-requests/{requestId}/steps/{stepRunId}/cancel',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Run a step again
+ *
+ * Runs again the pipeline that holds the step (qits-3953), at the same commit: a step never runs alone, since the steps before it make what it reads, but every dependency step whose key files did not change is skipped. A fold's step runs the QA phase again, an automation's step its automation, a release's step its publish phase, a source's step that source's pipeline. 409 while the step's pipeline still runs, for a step of an older move of its worktree, and when the request is queued or ended.
+ */
+export const rerunReleaseRequestStep = <ThrowOnError extends boolean = false>(options: Options<RerunReleaseRequestStepData, ThrowOnError>): RequestResult<RerunReleaseRequestStepResponses, RerunReleaseRequestStepErrors, ThrowOnError> => (options.client ?? client).post<RerunReleaseRequestStepResponses, RerunReleaseRequestStepErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/release/api/repositories/{repoId}/release-requests/{requestId}/steps/{stepRunId}/rerun',
     ...options
 });
 

@@ -30,6 +30,8 @@ import type { Consumed } from '@qits/angular';
  * qits-1665: the sources moved into or out of the request (`sourceMoves`: which branch, from which
  * request to which, by whom, why and when). An older qits-projects answers none, and the page then
  * lists none; the pact binds them only where a recording holds them (`heldBy`).
+ * qits-3953: where the request stands in the order the platform runs work (`queue`: running, next
+ * `#n`, waiting with the reason, finished; and the predicted start and finish).
  */
 export const GET_RELEASE_REQUEST = [
   'request.id',
@@ -133,6 +135,11 @@ export const GET_RELEASE_REQUEST = [
   'request.deployHoldBy',
   'request.deployHoldAt',
   'request.deployHoldReason',
+  'request.queue.group',
+  'request.queue.position',
+  'request.queue.reason',
+  'request.queue.predictedStartAt',
+  'request.queue.predictedFinishAt',
 ] as const;
 
 /**

@@ -22,6 +22,8 @@ const COMMITTED = resolve(process.cwd(), `pacts/${CONSUMER}_${PROVIDER}.json`);
 const OPERATIONS: readonly OwnedOperation[] = ['listRepositoryReleaseRequests'];
 
 const FOLDED = 'a folded release request with two branches';
+/** Requests that run, wait for memory and queue (qits-3953). */
+const STEPS = 'a project with steps running, next and waiting';
 
 const dir = mkdtempSync(join(tmpdir(), 'qits-landing-repository-release-requests-pact-'));
 const pact = new PactV4({ consumer: CONSUMER, provider: PROVIDER, dir, logLevel: 'warn' });
@@ -89,5 +91,17 @@ describe('qits-landing-app → qits-release-service pact: a repository’s relea
       const requests = data?.requests ?? [];
       expect(requests.length).toBeGreaterThan(0);
       expect(requests.every((request) => !!request.qualifiedId && !!request.state)).toBe(true);
+    }));
+
+  it('show-repository-release-requests: in the order work runs, each with its place in the queue', () =>
+    given(STEPS).executeTest(async (server) => {
+      const { data, error } = await at(server.url, () =>
+        REPOSITORY_RELEASE_REQUESTS.fetch(callOf(STEPS)),
+      );
+      expect(error).toBeUndefined();
+      // qits-3953: each request says where it stands; the order is the plain specs' to keep.
+      const next = (data?.requests ?? []).find((request) => request.queue?.group === 'NEXT');
+      expect(next?.queue?.position).toBe(1);
+      expect(next?.queue?.reason).toContain('MB free');
     }));
 });

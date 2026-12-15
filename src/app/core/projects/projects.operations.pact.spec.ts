@@ -120,6 +120,9 @@ const givenRelease = (
   });
 };
 
+/** qits-release's state whose requests run, wait for memory and queue (qits-3953). */
+const STEPS = 'a project with steps running, next and waiting';
+
 const param = (golden: GoldenMasters, state: string, operationId: string, name: string) =>
   golden.operation(state, operationId).params[name];
 
@@ -232,6 +235,26 @@ describe('qits-landing-app → qits-release-service pact: project release reques
         const requests = data?.requests ?? [];
         expect(requests.length).toBeGreaterThan(0);
         expect(requests.every((r) => typeof r.updatedAt === 'string')).toBe(true);
+      },
+    ));
+
+  it('show-project-release-requests: in the order work runs, each with its place in the queue', () =>
+    givenRelease(PROJECT_RELEASE_REQUESTS, STEPS, 'show-project-release-requests').executeTest(
+      async (server) => {
+        const projectId = param(
+          releaseGoldenMasters,
+          STEPS,
+          'listProjectReleaseRequests',
+          'projectId',
+        );
+        const { data, error } = await atRelease(server.url, () =>
+          PROJECT_RELEASE_REQUESTS.fetch({ path: { projectId } }),
+        );
+        expect(error).toBeUndefined();
+        // qits-3953: each request says where it stands; the order is the plain specs' to keep.
+        const groups = (data?.requests ?? []).map((request) => request.queue?.group);
+        expect(groups).toContain('RUNNING');
+        expect(groups).toContain('NEXT');
       },
     ));
 });

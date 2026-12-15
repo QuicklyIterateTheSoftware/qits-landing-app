@@ -9,13 +9,16 @@ import { Spinner } from '$ui/components/spinner/spinner';
 import { ReleaseRequestRow } from '$patterns/release-requests/release-request-row/release-request-row';
 
 /**
- * The open project's release requests, at `/projects/<slug>/release-requests`: everything still
- * open across its repositories, then the last few finalized, as qits-projects answers them (open
- * ones first, each part most recently changed first). A request is open until its release is
- * finalized, so a released row is still in flight.
+ * The open project's release requests, at `/projects/<slug>/releases/requests`: everything still
+ * open across its repositories, then the last few finalized, in the order qits-release answers them
+ * (qits-3953): what runs now, what runs next, what waits, then the ended ones, newest first. The
+ * page keeps that order and never sorts. A request is open until its release is finalized, so a
+ * released row is still in flight.
  *
- * Each row (`app-release-request-row`) shows one request: its state, priority, logical id, what it
- * carries, its freeze, its lifecycle, what in it needs a person, and Withdraw (see the row).
+ * Each row (`app-release-request-row`) shows one request: its state, where it stands in the queue
+ * (`running`, `next #2`, `waiting` with its reason, and the predicted start and finish), its
+ * priority, logical id, what it carries, its freeze, its lifecycle, what in it needs a person, and
+ * Withdraw (see the row).
  *
  * The requests are the shell's (`ProjectReleaseRequests`, qits-2146): the same `qitsResource` the
  * top bar's release menu and the sidebar entry read, one request for all of them. A read that
@@ -23,16 +26,11 @@ import { ReleaseRequestRow } from '$patterns/release-requests/release-request-ro
  * attribute: the page holds no resource of its own to mark it with), and each row marks its
  * request, traced from the row's input.
  *
- * Each row also shows the new release service's mirror of its request (qits-3380,
- * `app-shadow-chip`), from one read of the shadow run's newest pairs (`SHADOW_PAIRS`, no
- * `repoId`), matched to the rows by the Java request's id. A failed read shows no chips.
- *
- * Staleness (qits-1270): the pairs → `SHADOW_PAIR_EVENTS` (the new service's `shadow.` events
- * and the Java requests' own), the page's resource's `refreshOn`, at most once a second.
- * `RELEASE_REQUEST_EVENTS` about the open project → its release requests,
- * the shell's resource's `refreshOn` (`ProjectReleaseRequests`, which lives at least as long as
- * the page). The page subscribes no second time: the same answer read twice per burst would only
- * double the call. A refresh keeps the rows on show (no spinner).
+ * Staleness (qits-1270): `RELEASE_REQUEST_EVENTS` and the step events (`RELEASE_STEP_EVENTS`)
+ * about the open project → its release requests, the shell's resource's `refreshOn`
+ * (`ProjectReleaseRequests`, which lives at least as long as the page). The page subscribes no
+ * second time: the same answer read twice per burst would only double the call. A refresh keeps
+ * the rows on show (no spinner).
  */
 @Component({
   selector: 'app-release-requests-page',
@@ -43,8 +41,8 @@ import { ReleaseRequestRow } from '$patterns/release-requests/release-request-ro
     <div class="mx-auto max-w-[72rem] px-6 pt-8 pb-12">
       <app-page-layout title="Release Requests">
         <p class="mt-0 mb-4 text-sm text-fg-soft">
-          The open requests plus the last finalized ones, across all of this project’s repositories.
-          A request stays open until its release is finalized.
+          The open requests plus the last finalized ones, across all of this project’s repositories,
+          in the order they run. A request stays open until its release is finalized.
         </p>
         <ui-load-failure
           message="This project’s release requests could not be read."

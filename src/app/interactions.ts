@@ -2244,6 +2244,59 @@ export const INTERACTIONS = {
    * `listAgentSessions`): the Session tab lists the room's sessions, forks nested under their origin.
    */
   'show-refinement-sessions': 'The room’s Session tab lists the room’s sessions and their forks',
+  /**
+   * `project-builds.page.ts` via `PROJECT_RELEASE_STEPS` (qits-3953, qits-release's
+   * `listProjectReleaseSteps`): the Builds page lists the project's step runs in the order they
+   * run: running, next, waiting with the reason, and the newest finished.
+   */
+  'show-project-builds':
+    'The Builds page lists what runs, what runs next, what waits and what ended',
+  /**
+   * `project-builds.page.ts`: a step's phase and name opens its page, with its log (qits-3953).
+   * Navigates only, and names no pact.
+   */
+  'open-release-step': 'A step on the Builds page opens its page with its log',
+  /**
+   * `project-builds.page.ts`: a step's request id opens the request's page (qits-3953). Navigates
+   * only, and names no pact.
+   */
+  'open-build-request': 'A step’s request id on the Builds page opens the request',
+  /**
+   * `build-step.page.ts` via `PROJECT_RELEASE_STEP` (qits-3953, `getProjectReleaseStep`): one step
+   * run with its request, target, memory, times and place in the queue.
+   */
+  'show-release-step': 'A build step’s page shows the step, its place in the queue and its facts',
+  /**
+   * `step-log.ts` via `RELEASE_STEP_LOG` (qits-3953, `getReleaseRequestStepLog`): the step's log,
+   * live while it runs, the stored tail after it failed.
+   */
+  'show-release-step-log': 'A build step’s page shows the step’s log',
+  /**
+   * `build-step.page.ts`: “← Builds” goes back to the Builds page (qits-3953). Navigates only, and
+   * names no pact.
+   */
+  'leave-release-step': '“← Builds” on a build step goes back to the Builds page',
+  /**
+   * `build-step.page.ts`: the step's request id opens the request's page (qits-3953). Navigates
+   * only, and names no pact.
+   */
+  'open-build-step-request': 'A build step’s request id opens the request',
+  /**
+   * `build-step.page.ts` via `CANCEL_RELEASE_STEP` (qits-3953, `cancelReleaseRequestStep`):
+   * Cancel, confirmed, stops a live step; a 409 says why it cannot.
+   */
+  'cancel-release-step': 'Cancel on a live build step stops it',
+  /**
+   * `build-step.page.ts` via `RERUN_RELEASE_STEP` (qits-3953, `rerunReleaseRequestStep`): Rerun on
+   * an ended step runs its pipeline again and opens the step the service answers; a 409 says why
+   * it cannot.
+   */
+  'rerun-release-step': 'Rerun on an ended build step runs its pipeline again',
+  /**
+   * `release-request-view.ts`: Builds on a release request opens the Builds page narrowed to the
+   * request (`?request=`, qits-3953). Navigates only, and names no pact.
+   */
+  'open-request-builds': 'Builds on a release request opens the Builds page for that request',
 } as const;
 
 /** A slug from {@link INTERACTIONS}. A slug that is not in the catalog does not compile. */

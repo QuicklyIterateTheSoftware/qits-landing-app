@@ -2949,6 +2949,88 @@
       "route": "projects/:slug/releases/agents"
     }
   ],
+  "src/app/routes/projects/[slug]/releases/builds/[stepRunId]/build-step.page.browser.spec.ts": [
+    {
+      "provider": "qits-projects-service",
+      "state": "a project exists",
+      "operationId": "listProjects",
+      "route": "projects/:slug/releases/builds/:stepRunId"
+    },
+    {
+      "provider": "qits-projects-service",
+      "state": "a project with no release requests",
+      "operationId": "listProjectReleaseRequests",
+      "route": "projects/:slug/releases/builds/:stepRunId"
+    },
+    {
+      "provider": "qits-projects-service",
+      "state": "a project with no work",
+      "operationId": "listProjectWork",
+      "route": "projects/:slug/releases/builds/:stepRunId"
+    },
+    {
+      "provider": "qits-release-service",
+      "state": "a mirrored release request whose build failed",
+      "operationId": "getReleaseRequestStepLog",
+      "route": "projects/:slug/releases/builds/:stepRunId"
+    },
+    {
+      "provider": "qits-release-service",
+      "state": "a mirrored release request whose build failed",
+      "operationId": "rerunReleaseRequestStep",
+      "route": "projects/:slug/releases/builds/:stepRunId"
+    },
+    {
+      "provider": "qits-release-service",
+      "state": "a project with steps running, next and waiting",
+      "operationId": "cancelReleaseRequestStep",
+      "route": "projects/:slug/releases/builds/:stepRunId"
+    },
+    {
+      "provider": "qits-release-service",
+      "state": "a project with steps running, next and waiting",
+      "operationId": "getProjectReleaseStep",
+      "route": "projects/:slug/releases/builds/:stepRunId"
+    },
+    {
+      "provider": "qits-workspaces-goservice",
+      "state": "a work item with no workspaces",
+      "operationId": "listAgents",
+      "route": "projects/:slug/releases/builds/:stepRunId"
+    }
+  ],
+  "src/app/routes/projects/[slug]/releases/builds/project-builds.page.browser.spec.ts": [
+    {
+      "provider": "qits-projects-service",
+      "state": "a project exists",
+      "operationId": "listProjects",
+      "route": "projects/:slug/releases/builds"
+    },
+    {
+      "provider": "qits-projects-service",
+      "state": "a project with no release requests",
+      "operationId": "listProjectReleaseRequests",
+      "route": "projects/:slug/releases/builds"
+    },
+    {
+      "provider": "qits-projects-service",
+      "state": "a project with no work",
+      "operationId": "listProjectWork",
+      "route": "projects/:slug/releases/builds"
+    },
+    {
+      "provider": "qits-release-service",
+      "state": "a project with steps running, next and waiting",
+      "operationId": "listProjectReleaseSteps",
+      "route": "projects/:slug/releases/builds"
+    },
+    {
+      "provider": "qits-workspaces-goservice",
+      "state": "a work item with no workspaces",
+      "operationId": "listAgents",
+      "route": "projects/:slug/releases/builds"
+    }
+  ],
   "src/app/routes/projects/[slug]/releases/requests/[requestId]/release-request.page.browser.spec.ts": [
     {
       "provider": "qits-githost-goservice",

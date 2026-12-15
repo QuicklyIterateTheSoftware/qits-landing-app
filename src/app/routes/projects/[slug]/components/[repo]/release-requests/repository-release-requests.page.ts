@@ -22,6 +22,8 @@ import {
 import { repositoryNamed } from '$core/repositories/repository-named';
 import { payloadIds } from '$core/events/refresh-on';
 import { RELEASE_REQUEST_EVENTS } from '$core/projects/release-request-events';
+import { RELEASE_STEP_EVENTS } from '$core/release/release-step-events';
+import { queueChip, queueForecastAt } from '$core/release/release-steps';
 import { requestTone } from '$core/projects/release-requests';
 import { SelectedProject } from '$core/projects/selected-project';
 import { formatInstant, formatRelativeTime } from '$core/release-requests/release-request-model';
@@ -51,9 +53,11 @@ const NO_REQUESTS: RepositoryReleaseRequests = { requests: [] };
 
 /**
  * One repository's release requests, at `/projects/<slug>/repositories/<repo>/release-requests`
- * (qits-2506), the repository sidebar's Release requests entry: newest first, each with its
- * logical id (opening it under the repository, `open-repository-release-request`), state,
- * version, approval (who, when), the branches it carries and when it last changed.
+ * (qits-2506), the repository sidebar's Release requests entry: in the order qits-release answers
+ * them (qits-3953: running, next, waiting, then ended, newest first; never sorted here), each with
+ * its logical id (opening it under the repository, `open-repository-release-request`), state,
+ * place in the queue (`running`, `next #2`, `waiting` with its reason, the predicted start and
+ * finish), version, approval (who, when), the branches it carries and when it last changed.
  *
  * Reads, in the browser only: the project's repositories (`PROJECT_REPOSITORY_PAGE`), for the
  * address's repository's id (an unknown name says so), then its requests
@@ -67,13 +71,9 @@ const NO_REQUESTS: RepositoryReleaseRequests = { requests: [] };
  * qits-projects-frontend's list): an optional reason, a second press to confirm, then the requests
  * are read again.
  *
- * Each row also shows the new release service's mirror of its request (qits-3380,
- * `app-shadow-chip`), from one read of the repository's shadow pairs (`SHADOW_PAIRS?repoId=`).
- *
- * Staleness (qits-1270): `RELEASE_REQUEST_EVENTS` naming the repository (`payloadIds`'
- * `repositoryId`) → its requests, debounced; `SHADOW_PAIR_EVENTS` naming it, or naming no
- * repository (a step of the new service) → its pairs (`aboutPairs`); Refresh reads all three
- * again.
+ * Staleness (qits-1270): `RELEASE_REQUEST_EVENTS` and the step events (`RELEASE_STEP_EVENTS`,
+ * qits-3953) naming the repository (`payloadIds`' `repositoryId`) → its requests, debounced;
+ * Refresh reads both again.
  */
 @Component({
   selector: 'app-repository-release-requests-page',
@@ -94,7 +94,9 @@ const NO_REQUESTS: RepositoryReleaseRequests = { requests: [] };
   template: `
     <div class="mx-auto max-w-[72rem] px-6 pt-8 pb-12">
       <app-page-layout title="Release requests" [actions]="actions">
-        <p class="mt-0 mb-4 text-sm text-fg-soft">{{ repo() }}’s release requests, newest first.</p>
+        <p class="mt-0 mb-4 text-sm text-fg-soft">
+          {{ repo() }}’s release requests, in the order they run.
+        </p>
         <nav class="mb-4 flex flex-wrap gap-1" aria-label="State">
           @for (option of filters; track option.key) {
             <a
@@ -154,6 +156,15 @@ const NO_REQUESTS: RepositoryReleaseRequests = { requests: [] };
                     [fieldOf]="request"
                     [qitsField]="{ derived: ['state'] }"
                   />
+                  @if (place(request.queue); as place) {
+                    <ui-chip
+                      [label]="place.label"
+                      [tone]="place.tone"
+                      [fieldOf]="request"
+                      [qitsField]="{ derived: ['queue'] }"
+                      data-queue
+                    />
+                  }
                   <span class="font-mono text-xs text-fg" [fieldOf]="request" qitsField="version">{{
                     request.version ?? ''
                   }}</span>
@@ -179,6 +190,21 @@ const NO_REQUESTS: RepositoryReleaseRequests = { requests: [] };
                   [qitsField]="{ derived: ['updatedAt'] }"
                   >{{ ago(request.updatedAt) }}</span
                 >
+                @if (request.queue?.reason || forecast(request.queue)) {
+                  <p
+                    class="m-0 flex flex-wrap gap-x-3 text-xs break-words text-fg-soft md:col-span-5"
+                    [fieldOf]="request"
+                    [qitsField]="{ derived: ['queue', 'queue.reason'] }"
+                    data-queue-note
+                  >
+                    @if (request.queue?.reason) {
+                      <span>{{ request.queue?.reason }}</span>
+                    }
+                    @if (forecast(request.queue); as forecast) {
+                      <span class="text-fg-muted">{{ forecast }}</span>
+                    }
+                  </p>
+                }
                 <app-release-withdraw
                   class="md:col-span-5"
                   [request]="request"
@@ -278,7 +304,7 @@ export class RepositoryReleaseRequestsPage {
     },
     {
       refreshOn: {
-        names: [...RELEASE_REQUEST_EVENTS],
+        names: [...new Set([...RELEASE_REQUEST_EVENTS, ...RELEASE_STEP_EVENTS])],
         when: (event) => this.namesRepository(event),
       },
     },
@@ -329,6 +355,9 @@ export class RepositoryReleaseRequestsPage {
     const repoId = this.repoId();
     return !!repoId && payloadIds(event).repositoryId === repoId;
   }
+
+  protected readonly place = queueChip;
+  protected readonly forecast = queueForecastAt;
 
   protected tone(request: RepositoryReleaseRequest) {
     return requestTone(request.state);

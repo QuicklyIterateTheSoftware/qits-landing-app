@@ -8,7 +8,8 @@ import { EMPTY } from 'rxjs';
 import { client as projectsClient } from '../../../../../api/projects/client.gen';
 import { provideHeyApiClient } from '../../../../../api/projects/client/client.gen';
 import { client as releaseClient } from '../../../../../api/release/client.gen';
-import { goldenMaster } from '../../../../../../testing/golden-masters';
+import { goldenMaster, releaseGoldenMasters } from '../../../../../../testing/golden-masters';
+import type { ReleaseRequestEntry } from '$core/projects/projects.consumes';
 import { participantsOf, requestItems } from '$core/projects/release-requests';
 import { ReleaseRequestsPage } from './release-requests.page';
 
@@ -246,5 +247,36 @@ describe('ReleaseRequestsPage', () => {
     await answered();
     expect(failure.classList.contains('hidden')).toBe(true);
     expect(element.querySelectorAll('li')).toHaveLength(6);
+  });
+
+  it('keeps the order work runs in, and shows each request’s place in the queue', async () => {
+    const { element, request, answered } = await render();
+    // Recorded in execution order: running, next #1 (waiting for memory), waiting, finished.
+    const listed = releaseGoldenMasters.body<{ requests: ReleaseRequestEntry[] }>(
+      'a project with steps running, next and waiting',
+      'listProjectReleaseRequests',
+    );
+    request.flush(listed);
+    await answered();
+    const rows = Array.from(element.querySelectorAll('li'));
+    // Row by row, the request the answer has there (a queued row also links the one it waits on).
+    const named = (row: Element) =>
+      Array.from(row.querySelectorAll('a')).map((link) => link.textContent?.trim());
+    expect(rows.map((row, i) => named(row).includes(listed.requests[i].qualifiedId ?? ''))).toEqual(
+      listed.requests.map(() => true),
+    );
+    expect(rows).toHaveLength(listed.requests.length);
+    expect(rows.map((row) => row.querySelector('[data-queue]')?.textContent?.trim() ?? '')).toEqual(
+      ['running', 'next #1', 'waiting', ''],
+    );
+    const [, next, waiting] = listed.requests;
+    expect(rows[1].querySelector('[data-queue-note]')?.textContent).toContain(next.queue!.reason!);
+    expect(rows[1].querySelector('[data-queue-note]')?.textContent).toMatch(
+      /starts \d\d:\d\d UTC · done \d\d:\d\d UTC/,
+    );
+    expect(rows[2].querySelector('[data-queue-note]')?.textContent).toContain(
+      waiting.queue!.reason!,
+    );
+    expect(rows[3].querySelector('[data-queue-note]')).toBeNull();
   });
 });

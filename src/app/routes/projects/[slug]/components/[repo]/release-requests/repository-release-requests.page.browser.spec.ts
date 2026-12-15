@@ -16,6 +16,8 @@ const REPOSITORIES = 'a project with repository rows';
 const ALL = 'a repository with a release not merged to main';
 /** contract-service's open requests: rr-2 and rr-1, both pending. */
 const OPEN = 'a frozen release request with a queued next request';
+/** qits-release's requests running, next and waiting (qits-3953). */
+const STEPS = 'a project with steps running, next and waiting';
 const NOW = new Date('2026-01-01T02:00:00Z');
 
 /**
@@ -130,6 +132,26 @@ describe('RepositoryReleaseRequestsPage (screenshots)', () => {
     await expect
       .element(page.elementLocator(reads.opened.frame))
       .toMatchScreenshot('open', { kind: 'DATA' });
+  });
+
+  // qits-3953: the rows keep the order work runs in, each with its place in the queue: running,
+  // next #1 (waiting until its target has memory free) and waiting (queued behind it).
+  it('keeps the order work runs in, and shows each request’s place in the queue', async () => {
+    const reads = await open('?state=open');
+    reads
+      .requests()
+      .flush(await goldenMaster(STEPS, 'listRepositoryReleaseRequests', 'qits-release'));
+    await reads.opened.settled();
+    // The open ones only: the finalized csa-rr-1 is left out.
+    expect(rows(reads.opened)).toEqual(['csa-rr-2', 'csa-rr-3', 'csa-rr-4']);
+    const view = page.elementLocator(reads.opened.page);
+    await expect
+      .element(view)
+      .toMatchTextContent('build/npm test: Waiting: target workstation has 4000 of 10000 MB free');
+    await expect.element(view.getByText('next #1')).toBeVisible();
+    await expect
+      .element(page.elementLocator(reads.opened.frame))
+      .toMatchScreenshot('queue', { kind: 'DATA' });
   });
 
   // qits-3087: each open row can be called off; the first press asks for a reason and a second.

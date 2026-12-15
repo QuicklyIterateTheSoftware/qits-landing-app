@@ -101,6 +101,104 @@ export type ReleaseAutomationsDto = {
     }>;
 };
 
+/**
+ * Where a release request or a step stands in the order the platform runs work (qits-3953). group: RUNNING (a step of it runs now), NEXT (a step waits at qits-system for a target or release memory, or for its turn on the target), WAITING (it waits for something else: its pipeline's earlier step, the object store, a request ahead of it, approval, a failed step, a conflict), FINISHED (ended). The list reads answer in this order: RUNNING, then NEXT in the scheduler's order (qits-system grants release leases oldest ask first on each target: every lease of this service has priority 0), then WAITING, then FINISHED newest first. position counts from 1 in NEXT across the whole answer, else null. predictedStartAt and predictedFinishAt come from the median duration of the last five good runs of the same step of the same repository; null when there is no such run.
+ */
+export type ReleaseQueueDto = {
+    group: 'RUNNING' | 'NEXT' | 'WAITING' | 'FINISHED';
+    position: number | null;
+    /**
+     * Why it is not running: the lease's wait (for example 'target workstation has 4000 of 10000 MB free'), the step it waits for, or the request's gate. Null while it runs and once it ended.
+     */
+    reason: string | null;
+    predictedStartAt: string | null;
+    predictedFinishAt: string | null;
+};
+
+export type ReleaseProjectStepRunsDto = {
+    steps: Array<ReleaseProjectStepRunDto>;
+    /**
+     * How many steps of each group the filters match; finished counts only the rows answered (limit).
+     */
+    counts: {
+        running: number;
+        next: number;
+        waiting: number;
+        finished: number;
+    };
+};
+
+export type ReleaseProjectStepRunAnswerDto = {
+    step: ReleaseProjectStepRunDto;
+};
+
+export type ReleaseStepRerunDto = {
+    step: ReleaseProjectStepRunDto;
+    /**
+     * What runs again: a step never runs alone, since the steps before it make what it reads. QA: the fold's pipeline; AUTOMATION: the automation's run; PUBLISH: the release's publish phase; SOURCE: the source branch's pipeline. Unchanged dependency steps are skipped.
+     */
+    scope: 'QA' | 'AUTOMATION' | 'PUBLISH' | 'SOURCE';
+    detail: string;
+};
+
+export type CancelReleaseStep = {
+    /**
+     * Why; kept in the step's detail.
+     */
+    reason?: string;
+};
+
+/**
+ * One step run with its request, repository and place in the queue (qits-3953). memoryMb is what its lease asks for, memoryHeldMb what it holds now (memoryMb while it runs, else 0). durationSeconds is finished minus started, or now minus started while it runs. expectedSeconds is the median of the last five good runs of the same step of the same repository.
+ */
+export type ReleaseProjectStepRunDto = {
+    id: number;
+    requestId: string;
+    requestQualifiedId: string;
+    requestState: string;
+    projectId: string;
+    repoId: string;
+    repository: string;
+    worktreeId: number;
+    worktreeKind: 'FOLD' | 'SOURCE' | 'AUTOMATION' | 'RELEASE' | 'RELEASE_COMMIT';
+    /**
+     * The worktree's name: the fold or source branch, the automation's kind, the release's version.
+     */
+    worktree: string;
+    generation: number;
+    position: number;
+    phase: string;
+    step: string;
+    owner: string;
+    sha: string;
+    state: 'QUEUED' | 'STARTING' | 'LEASED' | 'RUNNING' | 'ENDING' | 'SUCCEEDED' | 'FAILED' | 'SKIPPED' | 'SUPERSEDED' | 'OWED';
+    attempt: number;
+    queue: ReleaseQueueDto;
+    targetId: string | null;
+    /**
+     * The target's name as qits-system names it; null when not placed or not known.
+     */
+    targetName: string | null;
+    memoryMb: number | null;
+    memoryHeldMb: number;
+    exitCode: number | null;
+    oomKilled: boolean | null;
+    /**
+     * Why it failed: MEMORY, STEP_FAILED, LEASE_REFUSED, LEASE_LOST, PLAN, BUILDKIT, LEASE_NOT_STARTED, TIMEOUT or CANCELLED.
+     */
+    failure: string | null;
+    detail: string | null;
+    queuedAt: string;
+    startedAt: string | null;
+    finishedAt: string | null;
+    durationSeconds: number | null;
+    expectedSeconds: number | null;
+    /**
+     * The path of the step's log read (getReleaseRequestStepLog).
+     */
+    logPath: string;
+};
+
 export type ReleaseStepLogPageDto = {
     stepRunId: number;
     /**
@@ -516,7 +614,7 @@ export type ReleaseQualityGateDto = {
     state?: string;
     detail?: string | null;
     /**
-     * The names of the checks the gate holds (qits-release answers names, not Java's check objects).
+     * The names of the checks the gate holds (qits-release answers names, not Java's check objects). The upstream-in-flight gate lists the qualified ids of the upstream release requests that hold it while PENDING, and of those overridden once it PASSED by override, in the order its detail names them; each is the upstreamRequestId its override (POST .../upstream-overrides) takes. Every other gate lists none (qits-3942).
      */
     checks?: Array<string>;
     runId?: string | null;
@@ -613,6 +711,7 @@ export type ReleaseRequestDto = {
     deployHoldAt?: Instant | null;
     deployHoldReason?: string | null;
     release?: ReleaseDto | null;
+    queue?: ReleaseQueueDto;
 };
 
 /**
@@ -841,6 +940,78 @@ export type GetBranchDeliveriesResponses = {
 };
 
 export type GetBranchDeliveriesResponse = GetBranchDeliveriesResponses[keyof GetBranchDeliveriesResponses];
+
+export type ListProjectReleaseStepsData = {
+    body?: never;
+    path: {
+        projectId: string;
+    };
+    query?: {
+        state?: string;
+        repository?: string;
+        request?: string;
+        limit?: number;
+    };
+    url: '/release/api/projects/{projectId}/steps';
+};
+
+export type ListProjectReleaseStepsErrors = {
+    /**
+     * A state or limit this API does not know
+     */
+    400: unknown;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+};
+
+export type ListProjectReleaseStepsResponses = {
+    /**
+     * OK
+     */
+    200: ReleaseProjectStepRunsDto;
+};
+
+export type ListProjectReleaseStepsResponse = ListProjectReleaseStepsResponses[keyof ListProjectReleaseStepsResponses];
+
+export type GetProjectReleaseStepData = {
+    body?: never;
+    path: {
+        projectId: string;
+        stepRunId: number;
+    };
+    query?: never;
+    url: '/release/api/projects/{projectId}/steps/{stepRunId}';
+};
+
+export type GetProjectReleaseStepErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * No such step run in the project
+     */
+    404: unknown;
+};
+
+export type GetProjectReleaseStepResponses = {
+    /**
+     * OK
+     */
+    200: ReleaseProjectStepRunAnswerDto;
+};
+
+export type GetProjectReleaseStepResponse = GetProjectReleaseStepResponses[keyof GetProjectReleaseStepResponses];
 
 export type ListProjectReleaseRequestsData = {
     body?: never;
@@ -1479,6 +1650,88 @@ export type GetReleaseRequestStepsResponses = {
 };
 
 export type GetReleaseRequestStepsResponse = GetReleaseRequestStepsResponses[keyof GetReleaseRequestStepsResponses];
+
+export type CancelReleaseRequestStepData = {
+    body?: CancelReleaseStep;
+    path: {
+        repoId: string;
+        requestId: string;
+        stepRunId: number;
+    };
+    query?: never;
+    url: '/release/api/repositories/{repoId}/release-requests/{requestId}/steps/{stepRunId}/cancel';
+};
+
+export type CancelReleaseRequestStepErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * No such request or step run
+     */
+    404: unknown;
+    /**
+     * The step ended already, or is a publish step
+     */
+    409: unknown;
+    /**
+     * The checkout is busy; ask again
+     */
+    503: unknown;
+};
+
+export type CancelReleaseRequestStepResponses = {
+    /**
+     * OK
+     */
+    200: ReleaseProjectStepRunAnswerDto;
+};
+
+export type CancelReleaseRequestStepResponse = CancelReleaseRequestStepResponses[keyof CancelReleaseRequestStepResponses];
+
+export type RerunReleaseRequestStepData = {
+    body?: never;
+    path: {
+        repoId: string;
+        requestId: string;
+        stepRunId: number;
+    };
+    query?: never;
+    url: '/release/api/repositories/{repoId}/release-requests/{requestId}/steps/{stepRunId}/rerun';
+};
+
+export type RerunReleaseRequestStepErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * No such request or step run
+     */
+    404: unknown;
+    /**
+     * Its pipeline still runs, the step is of an older move, or the request is queued or ended
+     */
+    409: unknown;
+};
+
+export type RerunReleaseRequestStepResponses = {
+    /**
+     * OK
+     */
+    200: ReleaseStepRerunDto;
+};
+
+export type RerunReleaseRequestStepResponse = RerunReleaseRequestStepResponses[keyof RerunReleaseRequestStepResponses];
 
 export type GetReleaseRequestStepLogData = {
     body?: never;

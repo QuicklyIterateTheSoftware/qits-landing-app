@@ -4,7 +4,7 @@ import { type HttpRequest, httpResource } from '@angular/common/http';
 
 import { client } from '../client.gen';
 import type { Options } from '../sdk.gen';
-import type { AddReleaseRequestSourceData, AddReleaseRequestSourceResponse, AddReleaseRequestThreadCommentData, AddReleaseRequestThreadCommentResponse, ApproveReleaseRequestData, ApproveReleaseRequestResponse, CreateReleaseRequestData, CreateReleaseRequestResponse, DeclineReleaseRequestData, DeclineReleaseRequestResponse, EditReleaseRequestThreadCommentData, EditReleaseRequestThreadCommentResponse, GetBranchDeliveriesData, GetBranchDeliveriesResponse, GetProjectReleaseRequestData, GetProjectReleaseRequestResponse, GetReleaseRequestApprovalEligibilityData, GetReleaseRequestApprovalEligibilityResponse, GetReleaseRequestArtifactsData, GetReleaseRequestArtifactsResponse, GetReleaseRequestBuildsData, GetReleaseRequestBuildsResponse, GetReleaseRequestChangeDiffData, GetReleaseRequestChangeDiffResponse, GetReleaseRequestCheckoutData, GetReleaseRequestCheckoutResponse, GetReleaseRequestData, GetReleaseRequestPipelinesData, GetReleaseRequestPipelinesResponse, GetReleaseRequestResponse, GetReleaseRequestStepLogData, GetReleaseRequestStepLogResponse, GetReleaseRequestStepsData, GetReleaseRequestStepsResponse, GetReleaseRequestSubmoduleChangeDiffData, GetReleaseRequestSubmoduleChangeDiffResponse, GetReleaseRequestSubmoduleChangesData, GetReleaseRequestSubmoduleChangesResponse, ListProjectReleaseRequestsData, ListProjectReleaseRequestsResponse, ListReleaseRequestApprovalsData, ListReleaseRequestApprovalsResponse, ListReleaseRequestAutomationsData, ListReleaseRequestAutomationsResponse, ListReleaseRequestChangesData, ListReleaseRequestChangesResponse, ListReleaseRequestCommitsData, ListReleaseRequestCommitsResponse, ListReleaseRequestDependencyChangesData, ListReleaseRequestDependencyChangesResponse, ListReleaseRequestThreadsData, ListReleaseRequestThreadsResponse, ListRepositoryReleaseRequestsData, ListRepositoryReleaseRequestsResponse, MoveReleaseRequestSourceData, MoveReleaseRequestSourceResponse2, OverrideReleaseRequestUpstreamData, OverrideReleaseRequestUpstreamResponse, RerunReleasePipelinePhaseData, RerunReleasePipelinePhaseResponse, RerunReleaseRequestAutomationData, RerunReleaseRequestAutomationResponse, SetReleaseRequestDeployHoldData, SetReleaseRequestDeployHoldResponse2, SetReleaseRequestThreadResolvedData, SetReleaseRequestThreadResolvedResponse, SetReleaseSourcePriorityData, SetReleaseSourcePriorityResponse, StartReleaseRequestThreadData, StartReleaseRequestThreadResponse, WaiveReleaseRequestAutomationsData, WaiveReleaseRequestAutomationsResponse, WithdrawReleaseRequestData, WithdrawReleaseRequestResponse } from '../types.gen';
+import type { AddReleaseRequestSourceData, AddReleaseRequestSourceResponse, AddReleaseRequestThreadCommentData, AddReleaseRequestThreadCommentResponse, ApproveReleaseRequestData, ApproveReleaseRequestResponse, CancelReleaseRequestStepData, CancelReleaseRequestStepResponse, CreateReleaseRequestData, CreateReleaseRequestResponse, DeclineReleaseRequestData, DeclineReleaseRequestResponse, EditReleaseRequestThreadCommentData, EditReleaseRequestThreadCommentResponse, GetBranchDeliveriesData, GetBranchDeliveriesResponse, GetProjectReleaseRequestData, GetProjectReleaseRequestResponse, GetProjectReleaseStepData, GetProjectReleaseStepResponse, GetReleaseRequestApprovalEligibilityData, GetReleaseRequestApprovalEligibilityResponse, GetReleaseRequestArtifactsData, GetReleaseRequestArtifactsResponse, GetReleaseRequestBuildsData, GetReleaseRequestBuildsResponse, GetReleaseRequestChangeDiffData, GetReleaseRequestChangeDiffResponse, GetReleaseRequestCheckoutData, GetReleaseRequestCheckoutResponse, GetReleaseRequestData, GetReleaseRequestPipelinesData, GetReleaseRequestPipelinesResponse, GetReleaseRequestResponse, GetReleaseRequestStepLogData, GetReleaseRequestStepLogResponse, GetReleaseRequestStepsData, GetReleaseRequestStepsResponse, GetReleaseRequestSubmoduleChangeDiffData, GetReleaseRequestSubmoduleChangeDiffResponse, GetReleaseRequestSubmoduleChangesData, GetReleaseRequestSubmoduleChangesResponse, ListProjectReleaseRequestsData, ListProjectReleaseRequestsResponse, ListProjectReleaseStepsData, ListProjectReleaseStepsResponse, ListReleaseRequestApprovalsData, ListReleaseRequestApprovalsResponse, ListReleaseRequestAutomationsData, ListReleaseRequestAutomationsResponse, ListReleaseRequestChangesData, ListReleaseRequestChangesResponse, ListReleaseRequestCommitsData, ListReleaseRequestCommitsResponse, ListReleaseRequestDependencyChangesData, ListReleaseRequestDependencyChangesResponse, ListReleaseRequestThreadsData, ListReleaseRequestThreadsResponse, ListRepositoryReleaseRequestsData, ListRepositoryReleaseRequestsResponse, MoveReleaseRequestSourceData, MoveReleaseRequestSourceResponse2, OverrideReleaseRequestUpstreamData, OverrideReleaseRequestUpstreamResponse, RerunReleasePipelinePhaseData, RerunReleasePipelinePhaseResponse, RerunReleaseRequestAutomationData, RerunReleaseRequestAutomationResponse, RerunReleaseRequestStepData, RerunReleaseRequestStepResponse, SetReleaseRequestDeployHoldData, SetReleaseRequestDeployHoldResponse2, SetReleaseRequestThreadResolvedData, SetReleaseRequestThreadResolvedResponse, SetReleaseSourcePriorityData, SetReleaseSourcePriorityResponse, StartReleaseRequestThreadData, StartReleaseRequestThreadResponse, WaiveReleaseRequestAutomationsData, WaiveReleaseRequestAutomationsResponse, WithdrawReleaseRequestData, WithdrawReleaseRequestResponse } from '../types.gen';
 
 /**
  * Where a branch stands on its way to production, in each repository
@@ -19,9 +19,33 @@ export const getBranchDeliveriesRequest = <ThrowOnError extends boolean = false>
 });
 
 /**
+ * The step runs of the project, in execution order
+ *
+ * Every live step run of the project's release requests, across its repositories, then the newest ended ones (qits-3953). Running first, then what runs next in the scheduler's order (position 1, 2, …), then what waits on something, each with its reason, then ended steps newest first. {projectId} is the project's id or slug. state narrows to step states or groups, comma separated (RUNNING, NEXT, WAITING, FINISHED, LIVE, or QUEUED, LEASED, FAILED, …); repository to a repository's id or name; request to a request's id or qualified id. limit caps the ended steps (default 50, at most 500); live steps are always all answered. 400 for a state or limit this API does not know.
+ */
+export const listProjectReleaseStepsRequest = <ThrowOnError extends boolean = false>(options: Options<ListProjectReleaseStepsData, ThrowOnError>): HttpRequest<ListProjectReleaseStepsResponse> => (options?.client ?? client).requestOptions<ListProjectReleaseStepsResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/release/api/projects/{projectId}/steps',
+    ...options
+});
+
+/**
+ * One step run of the project, with its request and place in the queue
+ *
+ * The same row as listProjectReleaseSteps answers, for one step run (qits-3953). Its log is at logPath. 404 for a step run of no request of the project.
+ */
+export const getProjectReleaseStepRequest = <ThrowOnError extends boolean = false>(options: Options<GetProjectReleaseStepData, ThrowOnError>): HttpRequest<GetProjectReleaseStepResponse> => (options?.client ?? client).requestOptions<GetProjectReleaseStepResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/release/api/projects/{projectId}/steps/{stepRunId}',
+    ...options
+});
+
+/**
  * The project's release requests, across all of its repositories
  *
- * Most recently moved first. With no state the answer is the open requests — the work still waiting on somebody — plus the last 10 released, so that a release does not leave the page the moment it lands. Pass state=all for the whole history, or a state name (PENDING, READY, RELEASED, REJECTED, FAILED, CONFLICTED, WITHDRAWN) to narrow to one.
+ * In execution order (qits-3953; see ReleaseQueueDto): what runs now, then what runs next in the scheduler's order, then what waits on something, with its reason, then the ended ones, newest first. With no state the answer is the open requests — the work still waiting on somebody — plus the last 10 released, so that a release does not leave the page the moment it lands. Pass state=all for the whole history, or a state name (PENDING, READY, RELEASED, REJECTED, FAILED, CONFLICTED, WITHDRAWN) to narrow to one.
  */
 export const listProjectReleaseRequestsRequest = <ThrowOnError extends boolean = false>(options: Options<ListProjectReleaseRequestsData, ThrowOnError>): HttpRequest<ListProjectReleaseRequestsResponse> => (options?.client ?? client).requestOptions<ListProjectReleaseRequestsResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -45,7 +69,7 @@ export const getProjectReleaseRequestRequest = <ThrowOnError extends boolean = f
 /**
  * This repository's release requests
  *
- * Newest first. With no state the answer is the open requests — everything that can still move — plus the last 10 released, so that a release does not vanish off the page the moment it lands. Pass state=all for the whole history (WITHDRAWN included), or a state name (PENDING, READY, RELEASED, REJECTED, FAILED, CONFLICTED, WITHDRAWN) to narrow to one.
+ * In execution order (qits-3953; see ReleaseQueueDto): what runs now, then what runs next in the scheduler's order, then what waits on something, with its reason, then the ended ones, newest first. With no state the answer is the open requests — everything that can still move — plus the last 10 released, so that a release does not vanish off the page the moment it lands. Pass state=all for the whole history (WITHDRAWN included), or a state name (PENDING, READY, RELEASED, REJECTED, FAILED, CONFLICTED, WITHDRAWN) to narrow to one.
  */
 export const listRepositoryReleaseRequestsRequest = <ThrowOnError extends boolean = false>(options: Options<ListRepositoryReleaseRequestsData, ThrowOnError>): HttpRequest<ListRepositoryReleaseRequestsResponse> => (options?.client ?? client).requestOptions<ListRepositoryReleaseRequestsResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -243,6 +267,30 @@ export const getReleaseRequestStepsRequest = <ThrowOnError extends boolean = fal
     responseStyle: 'data',
     method: 'GET',
     url: '/release/api/repositories/{repoId}/release-requests/{requestId}/steps',
+    ...options
+});
+
+/**
+ * Cancel a step run
+ *
+ * Stops a live step (qits-3953): its lease or command ends, the step FAILS with failure CANCELLED and the caller and reason in its detail, and the rest of its pipeline is skipped, as for any failed step. The fold's build turns RED, and a rerun (rerunReleaseRequestStep, or the QA phase rerun) starts it again. 409 for a step that already ended, and for a publish step (stage or publish artifacts, an automation's publish): it may have pushed part of its output, so it is left to finish. 503 when the checkout is busy for longer than 15 seconds; ask again.
+ */
+export const cancelReleaseRequestStepRequest = <ThrowOnError extends boolean = false>(options: Options<CancelReleaseRequestStepData, ThrowOnError>): HttpRequest<CancelReleaseRequestStepResponse> => (options?.client ?? client).requestOptions<CancelReleaseRequestStepResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'POST',
+    url: '/release/api/repositories/{repoId}/release-requests/{requestId}/steps/{stepRunId}/cancel',
+    ...options
+});
+
+/**
+ * Run a step again
+ *
+ * Runs again the pipeline that holds the step (qits-3953), at the same commit: a step never runs alone, since the steps before it make what it reads, but every dependency step whose key files did not change is skipped. A fold's step runs the QA phase again, an automation's step its automation, a release's step its publish phase, a source's step that source's pipeline. 409 while the step's pipeline still runs, for a step of an older move of its worktree, and when the request is queued or ended.
+ */
+export const rerunReleaseRequestStepRequest = <ThrowOnError extends boolean = false>(options: Options<RerunReleaseRequestStepData, ThrowOnError>): HttpRequest<RerunReleaseRequestStepResponse> => (options?.client ?? client).requestOptions<RerunReleaseRequestStepResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'POST',
+    url: '/release/api/repositories/{repoId}/release-requests/{requestId}/steps/{stepRunId}/rerun',
     ...options
 });
 
@@ -461,9 +509,29 @@ export const getBranchDeliveriesResource = <ThrowOnError extends boolean = false
 });
 
 /**
+ * The step runs of the project, in execution order
+ *
+ * Every live step run of the project's release requests, across its repositories, then the newest ended ones (qits-3953). Running first, then what runs next in the scheduler's order (position 1, 2, …), then what waits on something, each with its reason, then ended steps newest first. {projectId} is the project's id or slug. state narrows to step states or groups, comma separated (RUNNING, NEXT, WAITING, FINISHED, LIVE, or QUEUED, LEASED, FAILED, …); repository to a repository's id or name; request to a request's id or qualified id. limit caps the ended steps (default 50, at most 500); live steps are always all answered. 400 for a state or limit this API does not know.
+ */
+export const listProjectReleaseStepsResource = <ThrowOnError extends boolean = false>(options: () => Options<ListProjectReleaseStepsData, ThrowOnError> | undefined) => httpResource<ListProjectReleaseStepsResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? listProjectReleaseStepsRequest(opts) : undefined;
+});
+
+/**
+ * One step run of the project, with its request and place in the queue
+ *
+ * The same row as listProjectReleaseSteps answers, for one step run (qits-3953). Its log is at logPath. 404 for a step run of no request of the project.
+ */
+export const getProjectReleaseStepResource = <ThrowOnError extends boolean = false>(options: () => Options<GetProjectReleaseStepData, ThrowOnError> | undefined) => httpResource<GetProjectReleaseStepResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? getProjectReleaseStepRequest(opts) : undefined;
+});
+
+/**
  * The project's release requests, across all of its repositories
  *
- * Most recently moved first. With no state the answer is the open requests — the work still waiting on somebody — plus the last 10 released, so that a release does not leave the page the moment it lands. Pass state=all for the whole history, or a state name (PENDING, READY, RELEASED, REJECTED, FAILED, CONFLICTED, WITHDRAWN) to narrow to one.
+ * In execution order (qits-3953; see ReleaseQueueDto): what runs now, then what runs next in the scheduler's order, then what waits on something, with its reason, then the ended ones, newest first. With no state the answer is the open requests — the work still waiting on somebody — plus the last 10 released, so that a release does not leave the page the moment it lands. Pass state=all for the whole history, or a state name (PENDING, READY, RELEASED, REJECTED, FAILED, CONFLICTED, WITHDRAWN) to narrow to one.
  */
 export const listProjectReleaseRequestsResource = <ThrowOnError extends boolean = false>(options: () => Options<ListProjectReleaseRequestsData, ThrowOnError> | undefined) => httpResource<ListProjectReleaseRequestsResponse>(() => {
     const opts = options ? options() : undefined;
@@ -483,7 +551,7 @@ export const getProjectReleaseRequestResource = <ThrowOnError extends boolean = 
 /**
  * This repository's release requests
  *
- * Newest first. With no state the answer is the open requests — everything that can still move — plus the last 10 released, so that a release does not vanish off the page the moment it lands. Pass state=all for the whole history (WITHDRAWN included), or a state name (PENDING, READY, RELEASED, REJECTED, FAILED, CONFLICTED, WITHDRAWN) to narrow to one.
+ * In execution order (qits-3953; see ReleaseQueueDto): what runs now, then what runs next in the scheduler's order, then what waits on something, with its reason, then the ended ones, newest first. With no state the answer is the open requests — everything that can still move — plus the last 10 released, so that a release does not vanish off the page the moment it lands. Pass state=all for the whole history (WITHDRAWN included), or a state name (PENDING, READY, RELEASED, REJECTED, FAILED, CONFLICTED, WITHDRAWN) to narrow to one.
  */
 export const listRepositoryReleaseRequestsResource = <ThrowOnError extends boolean = false>(options: () => Options<ListRepositoryReleaseRequestsData, ThrowOnError> | undefined) => httpResource<ListRepositoryReleaseRequestsResponse>(() => {
     const opts = options ? options() : undefined;
@@ -648,6 +716,26 @@ export const getReleaseRequestBuildsResource = <ThrowOnError extends boolean = f
 export const getReleaseRequestStepsResource = <ThrowOnError extends boolean = false>(options: () => Options<GetReleaseRequestStepsData, ThrowOnError> | undefined) => httpResource<GetReleaseRequestStepsResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? getReleaseRequestStepsRequest(opts) : undefined;
+});
+
+/**
+ * Cancel a step run
+ *
+ * Stops a live step (qits-3953): its lease or command ends, the step FAILS with failure CANCELLED and the caller and reason in its detail, and the rest of its pipeline is skipped, as for any failed step. The fold's build turns RED, and a rerun (rerunReleaseRequestStep, or the QA phase rerun) starts it again. 409 for a step that already ended, and for a publish step (stage or publish artifacts, an automation's publish): it may have pushed part of its output, so it is left to finish. 503 when the checkout is busy for longer than 15 seconds; ask again.
+ */
+export const cancelReleaseRequestStepResource = <ThrowOnError extends boolean = false>(options: () => Options<CancelReleaseRequestStepData, ThrowOnError> | undefined) => httpResource<CancelReleaseRequestStepResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? cancelReleaseRequestStepRequest(opts) : undefined;
+});
+
+/**
+ * Run a step again
+ *
+ * Runs again the pipeline that holds the step (qits-3953), at the same commit: a step never runs alone, since the steps before it make what it reads, but every dependency step whose key files did not change is skipped. A fold's step runs the QA phase again, an automation's step its automation, a release's step its publish phase, a source's step that source's pipeline. 409 while the step's pipeline still runs, for a step of an older move of its worktree, and when the request is queued or ended.
+ */
+export const rerunReleaseRequestStepResource = <ThrowOnError extends boolean = false>(options: () => Options<RerunReleaseRequestStepData, ThrowOnError> | undefined) => httpResource<RerunReleaseRequestStepResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? rerunReleaseRequestStepRequest(opts) : undefined;
 });
 
 /**

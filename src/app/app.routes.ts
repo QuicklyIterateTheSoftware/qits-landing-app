@@ -55,23 +55,16 @@ import { projectIdToSlug } from '$core/projects/project-id-redirect';
  * `ideas/detail/<idea id>/edit` (`IdeaEditPage`).
  *
  * The Releases section (qits-2482): `projects/<slug>/releases` is a parent with no component, its
- * pages its children: Requests, Agents and CI. `/releases` opens `requests` by a relative
+ * pages its children: Requests, Builds and Agents. `/releases` opens `requests` by a relative
  * `redirectTo`. The old addresses (`release-requests/…`, `agents/…`, `ci/…`) redirect to theirs
  * below `releases/`, one redirect per page (`movedTo`), so the child path and the query are kept.
  *
  * A project's release requests are at `projects/<slug>/releases/requests` (`ReleaseRequestsPage`),
  * one request at `releases/requests/<requestId>` (`ReleaseRequestPage`).
  *
- * One CI run is at `projects/<slug>/releases/ci/runs/<runId>` (`CiRunPage`, qits-2321), declared ahead of
- * every other CI page: its header and facts, its steps with their coloured output (`?step=`),
- * Cancel and Run again, and its reports.
- *
- * A project's CI is at `projects/<slug>/releases/ci` (`CiRunsPage`, qits-2314): each repository's newest
- * run and newest run on main, filtered by `?repository=` and `?status=`, with the project's
- * running and queued runs above them. One repository's runs are at `ci/<repository name>`
- * (`CiRepositoryRunsPage`, qits-2320), newest first, filtered by `?status=`, `?branch=` and
- * `?trigger=`; the run page is one segment deeper (`ci/runs/<runId>`), declared first so its
- * `runs` segment is never taken for a repository's name.
+ * A project's builds are at `projects/<slug>/releases/builds` (`ProjectBuildsPage`, qits-3953): every
+ * step run of its release requests in the order they run, filtered by `?state=`, `?repository=` and
+ * `?request=`; one step with its log at `releases/builds/<stepRunId>` (`BuildStepPage`).
  *
  * A project's delivery desk trigger messages are at `projects/<slug>/desk` (`ProjectDeskPage`,
  * epic qits-1604).
@@ -470,6 +463,20 @@ export const routes: Routes = [
             loadComponent: () =>
               import('./routes/projects/[slug]/releases/requests/[requestId]/release-request.page').then(
                 (m) => m.ReleaseRequestPage,
+              ),
+          },
+          {
+            path: 'builds',
+            loadComponent: () =>
+              import('./routes/projects/[slug]/releases/builds/project-builds.page').then(
+                (m) => m.ProjectBuildsPage,
+              ),
+          },
+          {
+            path: 'builds/:stepRunId',
+            loadComponent: () =>
+              import('./routes/projects/[slug]/releases/builds/[stepRunId]/build-step.page').then(
+                (m) => m.BuildStepPage,
               ),
           },
           {

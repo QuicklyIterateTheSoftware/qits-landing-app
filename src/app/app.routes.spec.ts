@@ -17,6 +17,8 @@ import { AgentFilesPage } from './routes/projects/[slug]/releases/agents/[agentI
 import { AgentLayout } from './routes/projects/[slug]/releases/agents/[agentId]/agent.layout';
 import { AgentTerminalPage } from './routes/projects/[slug]/releases/agents/[agentId]/terminal/agent-terminal.page';
 import { ProjectAgentsPage } from './routes/projects/[slug]/releases/agents/project-agents.page';
+import { ProjectBuildsPage } from './routes/projects/[slug]/releases/builds/project-builds.page';
+import { BuildStepPage } from './routes/projects/[slug]/releases/builds/[stepRunId]/build-step.page';
 import { WorkAgentLayout } from './routes/projects/[slug]/work/detail/[id]/agent/work-agent.layout';
 import { WorkspaceSlotPage } from './routes/projects/[slug]/workspaces/[slotId]/workspace-slot.page';
 import { ProjectPickerPage } from './routes/projects/project-picker.page';
@@ -245,6 +247,14 @@ describe('agents and workspaces routes', () => {
     expect(TestBed.inject(Router).url).toBe(
       '/projects/x/components/r/userflows/traces?interaction=show-run',
     );
+  });
+
+  it('opens the project’s builds (qits-3953)', async () => {
+    expect(await opened('/projects/x/releases/builds?state=NEXT')).toEqual([ProjectBuildsPage]);
+  });
+
+  it('opens one build step (qits-3953)', async () => {
+    expect(await opened('/projects/x/releases/builds/322')).toEqual([BuildStepPage]);
   });
 
   it('opens the project’s agents at agents', async () => {

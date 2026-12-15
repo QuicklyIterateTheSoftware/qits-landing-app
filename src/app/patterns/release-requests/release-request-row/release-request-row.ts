@@ -14,6 +14,7 @@ import {
   shortSha,
   utcMinute,
 } from '$core/projects/release-requests';
+import { queueChip, queueForecastAt } from '$core/release/release-steps';
 import { attentionOf, lifecycleSummary } from '$core/release-requests/release-lifecycle';
 import { Chip, chipClass } from '$ui/components/chip/chip';
 import { LifecycleLine } from '$ui/components/lifecycle-line/lifecycle-line';
@@ -35,8 +36,9 @@ import { ReleaseWithdraw } from '$patterns/release-requests/release-withdraw/rel
  * ringed, with a link to that check. The logical id and each item's text link to the request's own
  * page, `releases/requests/<logical id>` (its uuid where it has no logical id). Every link is a
  * declared exit (`open-listed-release-request`, epic qits-2000). A request that can still be called
- * off has Withdraw. Beside the logical id, the new release service's mirror of it
- * (`app-shadow-chip`, qits-3380), from the pair the page hands the row.
+ * off has Withdraw. Beside the state, where the request stands in the platform's order (qits-3953,
+ * `queueChip`: `running`, `next #2`, `waiting`), and below, why it waits and when it is predicted to
+ * start and finish (`queueForecastAt`).
  *
  * The row is a component of its own so that what it shows is traced to the client's answer (its
  * `request` input is a `ReleaseRequestEntry`) and carries the data marks (qits-2141): the row is
@@ -63,6 +65,16 @@ import { ReleaseWithdraw } from '$patterns/release-requests/release-withdraw/rel
           [fieldOf]="row"
           [qitsField]="{ derived: ['state', 'approvalRequired', 'approvalState'] }"
         />
+        @if (place(row.queue); as place) {
+          <ui-chip
+            [label]="place.label"
+            [tone]="place.tone"
+            title="Where this request stands in the order the platform runs work"
+            [fieldOf]="row"
+            [qitsField]="{ derived: ['queue'] }"
+            data-queue
+          />
+        }
         <ui-chip
           [class.hidden]="!row.priority"
           [label]="(row.priority ?? '').toLowerCase()"
@@ -199,6 +211,21 @@ import { ReleaseWithdraw } from '$patterns/release-requests/release-withdraw/rel
         }
         <app-release-withdraw class="ml-auto" [request]="row" />
       </div>
+      @if (row.queue?.reason || forecast(row.queue)) {
+        <p
+          class="mt-1 mb-0 flex flex-wrap gap-x-3 text-xs break-words text-fg-soft"
+          [fieldOf]="row"
+          [qitsField]="{ derived: ['queue', 'queue.reason'] }"
+          data-queue-note
+        >
+          @if (row.queue?.reason) {
+            <span>{{ row.queue?.reason }}</span>
+          }
+          @if (forecast(row.queue); as forecast) {
+            <span class="text-fg-muted">{{ forecast }}</span>
+          }
+        </p>
+      }
       <p
         class="mt-1 mb-0 text-sm break-words text-fg-soft"
         [class]="row.detail ? 'block' : 'hidden'"
@@ -230,6 +257,8 @@ export class ReleaseRequestRow {
   protected readonly queuedTone = chipClass('waiting');
   protected readonly items = requestItems;
   protected readonly participants = (request: ReleaseRequestEntry) => participantsOf(request);
+  protected readonly place = queueChip;
+  protected readonly forecast = queueForecastAt;
 
   /** What in the request needs a person: the row is ringed, and links the first. */
   protected readonly needs = computed(() => attentionOf(this.request()));

@@ -151,14 +151,18 @@ describe('ReleaseMenu (screenshots)', () => {
     const panel = page.getByRole('region', { name: 'Pending release requests' });
     expect(panel.getByRole('listitem').elements()).toHaveLength(5);
     // The lifecycle line: phase chips and the quality gates' shield, labelled as the service names
-    // each gate; the two needing a person come first, marked, with a red broken shield.
+    // each gate; the two needing a person are marked, with a red broken shield. The rows keep the
+    // service's order (qits-3953).
     await expect.element(panel.getByTitle('Test: failed').first()).toBeVisible();
     await expect
       .element(panel.getByRole('img', { name: /CI build: failed/ }).first())
       .toHaveAttribute('data-shield', 'failed');
-    await expect
-      .element(panel.getByRole('link', { name: /contract-frontend/ }).first())
-      .toHaveAttribute('title', 'Look: CI build');
+    expect(
+      panel
+        .getByRole('link', { name: /contract-frontend/ })
+        .elements()
+        .some((a) => a.getAttribute('title') === 'Look: CI build'),
+    ).toBe(true);
     // The finalized request is not pending, so the menu leaves it out.
     await expect.element(panel).not.toMatchTextContent('contract-service-rr-1');
     // The runners and slots line heads the panel: runners, slots and the shared pool at the left,
@@ -177,8 +181,14 @@ describe('ReleaseMenu (screenshots)', () => {
     await answered(fixture);
     await open(fixture);
     const panel = page.getByRole('region', { name: 'Pending release requests' });
-    const link = panel.getByRole('link', { name: /contract-frontend/ }).first();
-    const href = link.element().getAttribute('href')!;
+    // The rows keep the service's order (qits-3953): the request that needs a person is the one
+    // whose link opens at the check.
+    const needing = panel
+      .getByRole('link')
+      .elements()
+      .find((a) => a.getAttribute('href')?.includes('#'))!;
+    const link = page.elementLocator(needing);
+    const href = needing.getAttribute('href')!;
     expect(href).toMatch(new RegExp(`^/projects/${slug}/releases/requests/[^/#]+#.+`));
     await userEvent.click(link);
     await settle();

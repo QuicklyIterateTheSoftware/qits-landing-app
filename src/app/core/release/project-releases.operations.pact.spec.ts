@@ -25,7 +25,6 @@ const COMMITTED = resolve(process.cwd(), `pacts/${CONSUMER}_${PROVIDER}.json`);
 const OPERATIONS: readonly OwnedOperation[] = [
   'listShadowPairs',
   'getShadowSummary',
-  'getReleaseRequestStepLog',
   { operationId: 'getReleaseRequest', interactions: ['show-shadow-release'] },
   { operationId: 'listProjectReleaseRequests', interactions: ['show-component-facts'] },
 ];

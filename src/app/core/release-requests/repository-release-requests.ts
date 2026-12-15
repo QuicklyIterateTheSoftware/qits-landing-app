@@ -33,7 +33,7 @@ const RELEASED: ReadonlySet<string> = new Set(['RELEASED', 'FINALIZED']);
 const CLOSED: ReadonlySet<string> = new Set(['REJECTED', 'WITHDRAWN', 'OBSOLETE']);
 const DONE: ReadonlySet<string> = new Set([...RELEASED, ...CLOSED, 'FAILED', 'CONFLICTED']);
 
-/** The requests `filter` keeps of the door's answer, in its order (newest first). */
+/** The requests `filter` keeps of the answer, in its order (the order work runs, qits-3953). */
 export function filterRequests(
   requests: readonly RepositoryReleaseRequest[],
   filter: RequestFilter,

@@ -82,6 +82,7 @@ import { ReleaseBuilds } from '$patterns/release-requests/release-builds/release
 import { ReleaseLifecycle } from '$patterns/release-requests/release-lifecycle/release-lifecycle';
 import { releaseTabOf, releaseTabs, type ReleaseTab } from '$core/release-requests/release-tabs';
 import { ReleaseLaneHeader } from '$patterns/release-requests/release-lane-header/release-lane-header';
+import { queueChip, queueForecastAt } from '$core/release/release-steps';
 import { ReleaseWithdraw } from '$patterns/release-requests/release-withdraw/release-withdraw';
 import { ReleaseDeployHold } from '$patterns/release-requests/release-deploy-hold/release-deploy-hold';
 import { rereadAfterFollowLag } from '$core/events/reread-after-follow-lag';
@@ -293,12 +294,49 @@ const UNATTENDED_TITLE =
                   [qitsField]="{ derived: ['qualifiedId', 'repoName'] }"
                   >{{ request.qualifiedId ?? request.repoName }}</span
                 >
+                @if (place(request.queue); as place) {
+                  <ui-chip
+                    [label]="place.label"
+                    [tone]="place.tone"
+                    title="Where this request stands in the order the platform runs work"
+                    [fieldOf]="request"
+                    [qitsField]="marks.place"
+                    data-queue
+                  />
+                }
+                <a
+                  class="text-sm text-accent no-underline hover:underline"
+                  [qitsExit]="builds.request"
+                  [exitParams]="{ slug: slug() }"
+                  [exitQueryParams]="{ request: request.qualifiedId || request.id }"
+                  [fieldOf]="request"
+                  [qitsField]="marks.builds"
+                  title="This request’s steps on the project’s Builds page"
+                  data-builds
+                  >Builds page</a
+                >
                 @if (watching()) {
                   <span class="text-xs whitespace-nowrap text-fg-muted" role="status"
                     >Watching for changes…</span
                   >
                 }
               </div>
+
+              @if (request.queue?.reason || forecast(request.queue)) {
+                <p
+                  class="mt-2 mb-0 flex flex-wrap gap-x-3 text-sm break-words text-fg-soft"
+                  [fieldOf]="request"
+                  [qitsField]="marks.queueNote"
+                  data-queue-note
+                >
+                  @if (request.queue?.reason) {
+                    <span>{{ request.queue?.reason }}</span>
+                  }
+                  @if (forecast(request.queue); as forecast) {
+                    <span class="text-fg-muted">{{ forecast }}</span>
+                  }
+                </p>
+              }
 
               @if (wrapper()) {
                 <p class="mt-2 mb-0 text-sm break-words text-fg-soft">
@@ -916,6 +954,8 @@ export class ReleaseRequestView implements OpenReleaseRequest {
 
   protected readonly none = NONE;
   protected readonly badgeOf = requestBadge;
+  protected readonly place = queueChip;
+  protected readonly forecast = queueForecastAt;
   protected readonly priority = (request: ReleaseRequest) => priorityBadge(request.priority);
   protected readonly detail = releaseDetail;
   protected readonly released = hasReleased;
@@ -1140,6 +1180,10 @@ export class ReleaseRequestView implements OpenReleaseRequest {
   });
 
   /** "← Release requests": back to the project's release requests (epic qits-2000). */
+  /** Builds: the project's Builds page, narrowed to this request (qits-3953). */
+  protected readonly builds = outcomes('open-request-builds', {
+    request: exit('projects/:slug/releases/builds'),
+  });
   protected readonly leaving = outcomes('leave-release-request', {
     list: exit('projects/:slug/releases/requests'),
   });
@@ -1385,6 +1429,11 @@ export class ReleaseRequestView implements OpenReleaseRequest {
  * release's links are addressed by its repository, version and released commit.
  */
 const MARKS = {
+  place: { derived: ['queue'] },
+  queueNote: {
+    derived: ['queue'],
+  },
+  builds: { derived: ['qualifiedId', 'id'] },
   items: { derived: ['items', 'sources'] },
   badge: { derived: ['state', 'approvalRequired', 'approvalState'] },
   tabs: { derived: ['pipeline', 'automations', 'id'] },

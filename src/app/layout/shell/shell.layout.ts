@@ -72,6 +72,7 @@ type ProjectPageExit = ExitOutcome<`projects/:slug/${
   | 'ideas'
   | 'releases'
   | 'releases/requests'
+  | 'releases/builds'
   | 'releases/agents'
   | 'desk'
   | 'components'
@@ -654,6 +655,7 @@ export class ShellLayout {
    */
   private readonly releasesPages = outcomes('open-sidebar-releases-page', {
     requests: exit('projects/:slug/releases/requests'),
+    builds: exit('projects/:slug/releases/builds'),
     agents: exit('projects/:slug/releases/agents'),
   });
 
@@ -1063,6 +1065,11 @@ export class ShellLayout {
             label: 'Requests',
             exit: this.releasesPages.requests,
             path: this.releasesPages.requests.url(params),
+          },
+          {
+            label: 'Builds',
+            exit: this.releasesPages.builds,
+            path: this.releasesPages.builds.url(params),
           },
           {
             label: 'Agents',

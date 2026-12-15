@@ -13,6 +13,7 @@ import type { ReleaseRequestEntry } from '$core/projects/projects.consumes';
 import { isPendingRelease } from '$core/projects/projects.consumes';
 import { SelectedProject } from '$core/projects/selected-project';
 import { releaseRequestRef, requestTitle, requestTone } from '$core/projects/release-requests';
+import { queueChip } from '$core/release/release-steps';
 import { attentionOf, lifecycleSummary } from '$core/release-requests/release-lifecycle';
 import { LifecycleLine } from '$ui/components/lifecycle-line/lifecycle-line';
 import { chipClass, type ChipTone } from '$ui/components/chip/chip';
@@ -29,9 +30,11 @@ export { REFRESH_DEBOUNCE_MS } from '$core/events/refresh-on';
  * and its lifecycle as a line (`lifecycleSummary`): a cog for the automations, phase chips, a
  * shield for each group of gates. Shown only while a project is open, like the settings gear.
  *
- * A request that needs a person (`attentionOf`: an approval to give, a conflict, a failed gate or
- * automation) is listed first, with an amber border, and its shield or cog stands out; its link
- * opens the request's page at that check, whose name is in the link's tooltip. The button's badge counts those requests, in red; with none, it counts the
+ * The requests keep the answer's order, the order the platform runs them (qits-3953), each with
+ * its place in the queue (`running`, `next #2`, `waiting`) beside its state. A request that needs
+ * a person (`attentionOf`: an approval to give, a conflict, a failed gate or automation) has an
+ * amber border, and its shield or cog stands out; its link opens the request's page at that check,
+ * whose name is in the link's tooltip. The button's badge counts those requests, in red; with none, it counts the
  * pending requests, in amber.
  *
  * The requests are the shell's (`ProjectReleaseRequests`, qits-2146), which hands the menu its
@@ -43,12 +46,6 @@ export { REFRESH_DEBOUNCE_MS } from '$core/events/refresh-on';
  * so a row change reads it too), at most once a second, since one release sends several.
  * The panel starts with the runners and slots line (`RunnerSlots`), read on each opening until it
  * loads (`load()`).
- * Below a request with a queued or running CI run (`activeRunsOf`: its QA, release and gate runs,
- * its automations), a chip per kind links to the run's page in this app (`ActiveRuns`). The active runs
- * are the menu's own `qitsResource` over `ACTIVE_RUNS` (`/ci/api/runs/active`), read on the first
- * opening and again on an opening after a failure, and again after `BUILD_EVENTS` of a pending
- * request's repository (`buildOfRepository`, the resource's `refreshOn`) once read. A refused read
- * shows no chip.
  * What it shows carries the data marks (qits-2141): the list is the requests' read, each row its
  * request (`qitsEntity` by `id`) with each value its field or the fields it is derived from; the
  * badge is derived from the answer's `requests`.
@@ -142,13 +139,25 @@ export { REFRESH_DEBOUNCE_MS } from '$core/events/refresh-on';
                     [qitsField]="{ derived: ['qualifiedId', 'repoName'] }"
                     >{{ request.qualifiedId ?? request.repoName }}</span
                   >
-                  <span
-                    class="shrink-0 rounded px-1.5 text-[0.6875rem] leading-4 font-semibold"
-                    [class]="chip(requestTone(request.state))"
-                    [fieldOf]="request"
-                    qitsField="state"
-                    >{{ request.state }}</span
-                  >
+                  <span class="flex shrink-0 items-baseline gap-1">
+                    @if (row.place; as place) {
+                      <span
+                        class="rounded px-1.5 text-[0.6875rem] leading-4 font-semibold"
+                        [class]="chip(place.tone)"
+                        [fieldOf]="request"
+                        [qitsField]="marks.place"
+                        data-queue
+                        >{{ place.label }}</span
+                      >
+                    }
+                    <span
+                      class="rounded px-1.5 text-[0.6875rem] leading-4 font-semibold"
+                      [class]="chip(requestTone(request.state))"
+                      [fieldOf]="request"
+                      qitsField="state"
+                      >{{ request.state }}</span
+                    >
+                  </span>
                 </div>
                 <span
                   class="truncate text-[0.8125rem] text-fg-soft"
@@ -212,20 +221,18 @@ export class ReleaseMenu {
   );
 
   /**
-   * The pending requests with their lifecycle line and what in them needs a person; the ones
-   * needing someone first, the rest in the answer's order.
+   * The pending requests with their lifecycle line, their place in the queue and what in them
+   * needs a person, in the answer's order: the order the platform runs them (qits-3953). Never
+   * sorted here; a request that needs a person stands out by its border, not by its place.
    */
-  protected readonly rows = computed(() => {
-    const rows = this.pending().map((request) => ({
+  protected readonly rows = computed(() =>
+    this.pending().map((request) => ({
       request,
       summary: lifecycleSummary(request),
       attention: attentionOf(request),
-    }));
-    return [
-      ...rows.filter((row) => row.attention.length),
-      ...rows.filter((row) => !row.attention.length),
-    ];
-  });
+      place: queueChip(request.queue),
+    })),
+  );
 
   /** How many pending requests need a person: the badge shows these, in red, when there are any. */
   protected readonly attentionCount = computed(
@@ -264,4 +271,5 @@ const MARKS = {
   badge: { derived: ['requests'] },
   title: { derived: ['items', 'sources'] },
   lifecycle: { derived: ['pipeline', 'qualityGates', 'automations', 'state'] },
+  place: { derived: ['queue'] },
 } as const;

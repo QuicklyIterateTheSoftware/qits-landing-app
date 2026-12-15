@@ -223,6 +223,17 @@ describe('ReleaseRequestPage (screenshots)', () => {
     expect(url()).toBe(`/projects/${opened.project.slug}/releases/requests`);
   });
 
+  it('open-request-builds request: “Builds page” opens the project’s builds of this request', async () => {
+    const recorded = await goldenMaster(OBSOLETE, 'getProjectReleaseRequest');
+    const { opened, view } = await obsolete();
+    await view.getByRole('link', { name: 'Builds page', exact: true }).click();
+    await leftFor(opened);
+    expect(fired()).toEqual(['open-request-builds:request']);
+    expect(url()).toBe(
+      `/projects/${opened.project.slug}/releases/builds?request=${recorded.request.qualifiedId}`,
+    );
+  });
+
   it('open-related-release-request supersededBy: opens the request that took it over', async () => {
     const recorded = await goldenMaster(OBSOLETE, 'getProjectReleaseRequest');
     const { opened, view } = await obsolete();
