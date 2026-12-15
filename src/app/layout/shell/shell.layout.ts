@@ -32,6 +32,7 @@ import { ProjectActiveAgents } from '$core/workspaces/project-active-agents';
 import { FinishToasts } from '$patterns/work/finish-toasts/finish-toasts';
 import { NotificationsMenu } from '$patterns/events/notifications-menu/notifications-menu';
 import { BumpsMenu } from '$patterns/maintenance/bumps-menu/bumps-menu';
+import { NodesMenu } from '$patterns/system/nodes-menu/nodes-menu';
 import { ReleaseMenu } from '$patterns/release-requests/release-menu/release-menu';
 import { AgentsMenu } from '$patterns/agents/agents-menu/agents-menu';
 import { ThemeChoices } from '$patterns/appearance/theme-choices/theme-choices';
@@ -206,8 +207,9 @@ export interface NavNote {
  * whole page past the screen. The trail truncates instead.
  *
  * Below 768px the top bar's padding and gaps tighten, so on a phone the trail keeps room for its
- * "…" and the current page beside the burger and the bar's four menus (qits-2792): version bumps,
- * notifications, the open project's release requests and its desk. The bar holds those four at
+ * "…" and the current page beside the burger and the bar's five menus (qits-2792): the nodes
+ * (qits-3963), version bumps, notifications, the open project's release requests and its desk. The
+ * bar holds those five at
  * every width; the desk icon (qits-2484) shows on phones too since the agents menu and the gear
  * left it for the sidebar, so no burger entry stands in for it any more. The open project's agents
  * (`app-agents-menu`, its live state and overdue marks as in the bar) and Settings (the gear's
@@ -278,6 +280,7 @@ export interface NavNote {
     QitsTriggers,
     RouterOutlet,
     BumpsMenu,
+    NodesMenu,
     ComponentSearch,
     FinishToasts,
     NgTemplateOutlet,
@@ -314,14 +317,15 @@ export interface NavNote {
           <span class="block h-0.5 bg-fg-control"></span>
         </button>
         <ui-breadcrumbs [home]="home" [crumbs]="crumbs()" [current]="trailCurrent()" />
-        <!-- The menus at the right end, the same four at every width (qits-2792): version bumps
-             and notifications (always), then the open project's release requests and its desk
+        <!-- The menus at the right end, the same five at every width (qits-2792): the nodes
+             (qits-3963), version bumps and notifications (always), then the open project's release requests and its desk
              (release requests hidden while no project is open; the desk not rendered then,
              qits-2225: a trigger nobody can reach would count against every project-less route).
              The agents menu and Settings are the sidebar's, the theme the Setup page's or the
              root sidebar's. Network access is no project's concern: only the sidebar without a
              project links it (qits-2485). -->
         <div class="ml-auto flex items-center gap-1">
+          <app-nodes-menu />
           <app-bumps-menu />
           <app-notifications-menu />
           <app-release-menu

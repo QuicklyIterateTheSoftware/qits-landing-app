@@ -829,6 +829,11 @@ export const INTERACTIONS = {
   /** `runner-slots.ts` via `TARGET_LIST` (qits-2146): the lightning menu's runners and slots line. */
   'show-runner-slots': 'Opening the release menu shows the connected runners and their slots',
   /**
+   * `nodes-menu.ts` via `TARGETS_USAGE` (qits-3963): the top bar's nodes icon shows the busiest
+   * node's CPU, and its panel each node's CPU, memory, storage, online state and leases.
+   */
+  'show-nodes-usage': 'The nodes menu shows each node’s live CPU, memory, storage and leases',
+  /**
    * `swarm-service.page.ts` via `SWARM_SERVICE` (qits-2345): one swarm service's page shows its
    * facts, rollout, environment keys and labels, mounts, networks and tasks. Refresh, and a
    * deployment of its application going live or failing, read it again.

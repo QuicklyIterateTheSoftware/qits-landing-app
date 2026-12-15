@@ -130,8 +130,8 @@ class PinnedPage {}
  * "a project with pending release requests" where a case says so. The event stream never connects.
  * Each top-bar menu, and the sidebar's agents menu (qits-2792), is also opened on a phone and on a
  * wide screen, its reads answered with the golden masters its own browser spec uses, to show where
- * its panel lies. The top bar holds the same four menus at every width (bumps, notifications,
- * release requests, the desk icon); the agents menu and Settings sit at the sidebar's foot; the
+ * its panel lies. The top bar holds the same five menus at every width (the nodes, bumps,
+ * notifications, release requests, the desk icon); the agents menu and Settings sit at the sidebar's foot; the
  * theme radios are the root sidebar's, below Network access (with a project open, the Setup
  * page's).
  *
@@ -271,8 +271,21 @@ describe('ShellLayout (screenshots)', () => {
   });
 
   /**
-   * The layout at the root, with no project open: nothing is read (`SelectedProject` reads the
-   * project list once a URL names a project, qits-2146).
+   * The nodes menu's read (qits-3963), from the start on every route: answered as recorded in "a
+   * target reporting its usage", so the nodes icon shows its ring.
+   */
+  async function answerNodes() {
+    const usage = await goldenMaster(
+      'a target reporting its usage',
+      'getTargetsUsage',
+      'qits-system',
+    );
+    for (const read of http.match('/system/api/targets/usage')) read.flush(usage);
+  }
+
+  /**
+   * The layout at the root, with no project open: only the nodes are read (`SelectedProject` reads
+   * the project list once a URL names a project, qits-2146).
    */
   async function render(url = '/') {
     const fixture = TestBed.createComponent(ShellLayout);
@@ -280,6 +293,7 @@ describe('ShellLayout (screenshots)', () => {
     fixture.detectChanges();
     await settle();
     http.expectNone('/projects/api/projects');
+    await answerNodes();
     await settle();
     await fixture.whenStable();
     fixture.detectChanges();
@@ -389,6 +403,7 @@ describe('ShellLayout (screenshots)', () => {
     http
       .expectOne(`/workspaces/api/agents?projectId=${project.id}&state=ACTIVE`)
       .flush(null, { status: 403, statusText: 'Forbidden' });
+    await answerNodes();
     await settle();
     await fixture.whenStable();
     fixture.detectChanges();
@@ -637,16 +652,16 @@ describe('ShellLayout (screenshots)', () => {
     ).toBeGreaterThan(0);
   });
 
-  it('shows the UI Builder crumb whole beside all four menus on a phone', async () => {
+  it('shows the UI Builder crumb whole beside all five menus on a phone', async () => {
     await page.viewport(390, 844);
     const { fixture } = await renderPageNav();
     const root = fixture.nativeElement as HTMLElement;
     const menus = root.querySelector('header')!.lastElementChild!;
-    // All four menus show: the project is open (bumps, notifications, release requests, the desk;
-    // qits-2792).
+    // All five menus show: the project is open (the nodes, qits-3963; bumps, notifications,
+    // release requests, the desk; qits-2792).
     expect(
       [...menus.children].filter((menu) => menu.getBoundingClientRect().width > 0),
-    ).toHaveLength(4);
+    ).toHaveLength(5);
     const current = root.querySelector<HTMLElement>(
       'nav[aria-label="Breadcrumb"] > ol [aria-current]',
     )!;
@@ -1232,7 +1247,7 @@ describe('ShellLayout (screenshots)', () => {
   });
 
   for (const width of [390, 1280]) {
-    it(`keeps four menus in the top bar and puts agents and Settings at the sidebar’s foot, ${width}px wide (qits-2792)`, async () => {
+    it(`keeps five menus in the top bar and puts agents and Settings at the sidebar’s foot, ${width}px wide (qits-2792)`, async () => {
       await page.viewport(width, 844);
       const { fixture } = await renderProject('/work/acceptance');
       const root = fixture.nativeElement as HTMLElement;
@@ -1241,7 +1256,7 @@ describe('ShellLayout (screenshots)', () => {
         fixture.detectChanges();
       }
       const banner = page.getByRole('banner');
-      for (const name of ['Version bumps', 'Notifications', 'Release requests']) {
+      for (const name of ['Nodes', 'Version bumps', 'Notifications', 'Release requests']) {
         await expect.element(banner.getByRole('button', { name, exact: true })).toBeVisible();
       }
       await expect.element(banner.getByRole('link', { name: 'Desk' })).toBeVisible();
@@ -2045,6 +2060,8 @@ describe('ShellLayout (screenshots)', () => {
     readonly requests?: string;
     /** Answers the reads its opening fires, as its own browser spec does. */
     readonly answer: (projectId: string, projectSlug: string) => Promise<void>;
+    /** The open panel's width from 768px up, when not the menus' 320px. */
+    readonly width?: number;
   }
 
   /** The "…" of a work item's trail, shown only below 768px; it reads nothing. */
@@ -2079,6 +2096,14 @@ describe('ShellLayout (screenshots)', () => {
 
   /** The top bar's menus at the right end: the recorded answers of their own browser specs. */
   const MENUS: readonly Menu[] = [
+    {
+      // The nodes (qits-3963): read from the start (`answerNodes`), so the opening reads nothing.
+      button: 'Nodes',
+      panel: 'Nodes and their use',
+      shot: 'nodes',
+      width: 416,
+      answer: async () => undefined,
+    },
     {
       button: 'Version bumps',
       panel: 'Pending version bumps',
@@ -2169,7 +2194,7 @@ describe('ShellLayout (screenshots)', () => {
       const box = panel.getBoundingClientRect();
       expect(box.left).toBeGreaterThanOrEqual(0);
       expect(box.right).toBeLessThanOrEqual(window.innerWidth);
-      expect(box.width).toBe(320);
+      expect(box.width).toBe(menu.width ?? 320);
       expect(box.right).toBe(button.getBoundingClientRect().right);
       await expect.element(layout).toMatchScreenshot(`menu-${menu.shot}-desktop`, { kind: 'DATA' });
     });

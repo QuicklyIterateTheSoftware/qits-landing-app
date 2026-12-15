@@ -7,6 +7,7 @@ import {
   getTargetHealth,
   getTargetInstallScript,
   getTargetSignIn,
+  getTargetsUsage,
   greenlightTarget,
   listTargets,
   patchTarget,
@@ -28,6 +29,7 @@ import {
   TARGET_REGISTRATION,
   TARGET_ROW,
   TARGET_SIGN_IN,
+  TARGETS_USAGE_FIELDS,
 } from './targets.consumes';
 
 /**
@@ -41,6 +43,18 @@ export const TARGET_LIST = qitsOperation({
   method: 'GET',
   call: listTargets,
   consumes: LIST_TARGETS,
+});
+
+/**
+ * `TARGETS_USAGE` (qits-3963): every node's live CPU, memory and storage use, online state and
+ * leases, read by the top bar's nodes menu (`app-nodes-menu`). Any credential may read it.
+ */
+export const TARGETS_USAGE = qitsOperation({
+  provider: 'qits-system-service',
+  operationId: 'getTargetsUsage',
+  method: 'GET',
+  call: getTargetsUsage,
+  consumes: TARGETS_USAGE_FIELDS,
 });
 
 /*

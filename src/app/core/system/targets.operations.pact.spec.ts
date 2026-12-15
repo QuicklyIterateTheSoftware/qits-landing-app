@@ -21,6 +21,7 @@ import {
   OWN_RESERVE,
   QUARANTINED,
   REGISTERED_RUNNER,
+  REPORTING_USAGE,
   RUNNING_RELEASE_LEASE,
   SIZED_BY_MEMORY,
   SLOTS_SETTING,
@@ -53,6 +54,7 @@ import {
   TARGET_SIGN_IN_START,
   TARGET_SLOTS_RECALCULATE,
   TARGET_TOKEN_ROTATE,
+  TARGETS_USAGE,
 } from './targets.operations';
 
 /**
@@ -103,6 +105,9 @@ import {
  * `connectionState`, `upgradingFrom`, `upgradingTo` and `upgradingSince`, late fields like `slots`:
  * bound only where the pinned recording holds them, none yet.
  *
+ * The nodes menu (qits-3963): `TARGETS_USAGE` (`show-nodes-usage`) reads every node's live use in
+ * "a target reporting its usage".
+ *
  * Release memory (qits-3532): `TARGET_ROWS` binds `[].releaseMemory` in every list (and
  * `TARGET_SLOTS_RECALCULATE` its `releaseMemory`); every pinned recording holds it null, as no
  * state lists a target offering release memory yet. The queued count (`show-release-queue`,
@@ -133,6 +138,7 @@ const OPERATIONS = [
   'recalculateTargetSlots',
   'resetTargetNodeMirror',
   'getTargetCapacity',
+  'getTargetsUsage',
 ];
 
 /** A state's param, as the recording names it. */
@@ -257,6 +263,26 @@ describe('qits-landing-app → qits-system-service pact: the targets', () => {
         'desk',
         'workspace',
       ]);
+    }));
+
+  it('show-nodes-usage: the nodes menu reads every node’s live use', () =>
+    given(
+      REPORTING_USAGE,
+      'getTargetsUsage',
+      'show-nodes-usage',
+      TARGETS_USAGE.consumes,
+    ).executeTest(async (server) => {
+      const { data, error } = await at(server.url, () => TARGETS_USAGE.fetch({}));
+      expect(error).toBeUndefined();
+      const [node] = data?.targets ?? [];
+      expect(data?.targets).toHaveLength(1);
+      expect(node.name).toBe('lab');
+      expect(node.online).toBe(true);
+      expect(node.cpu?.busyPercent).toBe(42.5);
+      expect(node.cpu?.cores).toBe(16);
+      expect(node.releaseMemory?.total).toBe(8000);
+      expect(node.leases?.running).toBe(1);
+      expect(data?.unplacedQueued).toBe(1);
     }));
 
   it('declares the Targets page’s operations on the same provider', () => {
