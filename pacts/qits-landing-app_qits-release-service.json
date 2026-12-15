@@ -3514,28 +3514,12 @@
                   "state": "PASSED"
                 },
                 {
-                  "checks": [],
-                  "detail": "No automation is owed on this fold.",
-                  "kind": "automations",
-                  "label": "Automations",
-                  "position": "pre-run-qa",
-                  "runId": null,
-                  "state": "PASSED"
-                },
-                {
-                  "checks": [],
-                  "detail": "No automation is owed on this fold.",
-                  "kind": "automations",
-                  "label": "Automations",
-                  "position": "pre-run-qa",
-                  "runId": null,
-                  "state": "PASSED"
-                },
-                {
-                  "checks": [],
-                  "detail": "No automation is owed on this fold.",
-                  "kind": "automations",
-                  "label": "Automations",
+                  "checks": [
+                    "csl-rr-1"
+                  ],
+                  "detail": "Overridden: csl-rr-1 (a-person).",
+                  "kind": "upstream-in-flight",
+                  "label": "Upstream releases",
                   "position": "pre-run-qa",
                   "runId": null,
                   "state": "PASSED"
@@ -3836,91 +3820,6 @@
             "$.request.qualityGates": {
               "combine": "AND",
               "matchers": [
-                {
-                  "match": "type"
-                }
-              ]
-            },
-            "$.request.qualityGates[*].detail": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                }
-              ]
-            },
-            "$.request.qualityGates[*].kind": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                }
-              ]
-            },
-            "$.request.qualityGates[*].label": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                }
-              ]
-            },
-            "$.request.qualityGates[*].position": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                }
-              ]
-            },
-            "$.request.qualityGates[*].state": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                },
                 {
                   "match": "type"
                 }

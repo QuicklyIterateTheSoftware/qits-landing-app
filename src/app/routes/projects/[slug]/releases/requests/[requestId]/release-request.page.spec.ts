@@ -8,6 +8,10 @@ import { client as projectsClient } from '../../../../../../api/projects/client.
 import { client as githostClient } from '../../../../../../api/githost/client.gen';
 import { provideHeyApiClient } from '../../../../../../api/projects/client/client.gen';
 import { client as releaseClient } from '../../../../../../api/release/client.gen';
+import type {
+  OverrideReleaseRequestUpstreamResponse,
+  ReleaseRequestDto,
+} from '../../../../../../api/release/types.gen';
 import { client as systemClient } from '../../../../../../api/system/client.gen';
 import {
   DomainEvents,
@@ -612,41 +616,46 @@ describe('ReleaseRequestPage', () => {
     /** What the service sends on a 403 from the override door: only a person may decide. */
     const ONLY_A_PERSON = 'Only a person may make this decision; an agent or a service may not.';
 
-    /** The upstream request holding this one, as the gate names it. */
-    const UPSTREAM = 'contract-service-rr-1';
+    /** The state qits-release recorded a request in while one upstream request holds it. */
+    const WAITING_STATE = 'a release request waiting for an upstream request';
+    /** The state whose override of that upstream qits-release recorded. */
+    const HELD_STATE = 'a release request held by an upstream request';
+
+    /** The upstream request holding this one, as the gate's check names it. */
+    const UPSTREAM = 'csl-rr-1';
     /** The gate's detail while the upstream holds it (`upstream.go`). */
     const WAITING = `Waiting for upstream releases: ${UPSTREAM}.`;
-    /** The gate's detail once dev overrode the upstream (`upstream.go`). */
-    const OVERRIDDEN = `Overridden: ${UPSTREAM} (dev).`;
+    /** The gate's detail once a-person overrode the upstream (`upstream.go`). */
+    const OVERRIDDEN = `Overridden: ${UPSTREAM} (a-person).`;
+
+    /** A request as qits-release answers it, its read and its override alike, as recorded. */
+    type Body = OverrideReleaseRequestUpstreamResponse & {
+      request: ReleaseRequestDto & { qualifiedId: string; repoId: string; id: string };
+    };
+
+    /** The recorded request, PENDING before QA on its upstream-in-flight gate (`QualityGateView`). */
+    const waiting = () => releaseGoldenMasters.body<Body>(WAITING_STATE, 'getReleaseRequest');
+
+    /** The recorded answer to overriding that upstream: the gate PASSED, naming who overrode. */
+    const overridden = () =>
+      releaseGoldenMasters.body<Body>(HELD_STATE, 'overrideReleaseRequestUpstream');
 
     /**
-     * The recorded request awaiting approval, held before QA by one upstream request: the
-     * upstream-in-flight gate inserted after its first gate, in qits-release-service's shape
-     * (`QualityGateView`): its checks are the upstreams' qualified ids, and who holds it, or who
-     * overrode it, is said only in the gate's `detail`, in the service's words. `PASSED` is the
-     * gate once dev overrode the upstream. No recording holds that state, hence the splice.
+     * The overridden answer with the upstream gone from the gate's checks: the request held by no
+     * upstream. No recording holds that state, hence the one edit.
      */
-    const held = (state: 'PENDING' | 'PASSED', checks: readonly string[] = [UPSTREAM]) => {
-      const body = goldenMaster('a release request awaiting approval', 'getReleaseRequest');
-      const gates = body.request.qualityGates ?? [];
-      const upstream = {
-        kind: 'upstream-in-flight',
-        label: 'Upstream releases',
-        position: 'pre-run-qa',
-        state,
-        detail: state === 'PENDING' ? WAITING : OVERRIDDEN,
-        checks: [...checks],
-        runId: null,
-        link: null,
-      };
-      body.request.qualityGates = [gates[0], upstream, ...gates.slice(1)];
-      return { request: { ...body.request, qualifiedId: request.qualifiedId } };
+    const unheld = () => {
+      const body = structuredClone(overridden());
+      body.request.qualityGates = body.request.qualityGates?.map((gate) =>
+        gate.kind === 'upstream-in-flight' ? { ...gate, checks: [] } : gate,
+      );
+      return body;
     };
 
     /** The page with `body` read. */
-    async function shownWith(body: { request: { repoId: string; id: string } }) {
-      const page = await render(request.qualifiedId);
-      read(request.qualifiedId).flush(body);
+    async function shownWith(body: Body) {
+      const page = await render(body.request.qualifiedId);
+      read(body.request.qualifiedId).flush(body);
       await page.answered();
       const { repoId, id } = body.request;
       const overrides = () =>
@@ -660,7 +669,7 @@ describe('ReleaseRequestPage', () => {
         Array.from(page.element.querySelectorAll('li li')).find(
           (li) => li.querySelector('span')?.textContent?.trim() === name,
         ) as HTMLElement | undefined;
-      return { ...page, overrides, button, check };
+      return { ...page, request: body.request, overrides, button, check };
     }
 
     /** Types a note, presses Override twice, and answers the override with `answer`. */
@@ -688,35 +697,34 @@ describe('ReleaseRequestPage', () => {
     }
 
     it('names each upstream of the PENDING upstream-in-flight gate, and offers Override there only', async () => {
-      const { element, check } = await shownWith(held('PENDING'));
+      const { element, check } = await shownWith(waiting());
       expect(element.textContent).toContain(WAITING);
       expect(element.querySelectorAll('app-upstream-override')).toHaveLength(1);
       expect(check(UPSTREAM)?.querySelector('app-upstream-override')).not.toBeNull();
-      expect(check('Estate pins')?.querySelector('app-upstream-override')).toBeNull();
     });
 
     it('offers no Override once the upstream-in-flight gate PASSED, and says who overrode', async () => {
-      const { element, check } = await shownWith(held('PASSED'));
+      const { element, check } = await shownWith(overridden());
       expect(element.textContent).toContain(OVERRIDDEN);
       expect(check(UPSTREAM)).toBeDefined();
       expect(element.querySelector('app-upstream-override')).toBeNull();
     });
 
     it('offers no Override while the request is held by no upstream', async () => {
-      const { element } = await shownWith(held('PASSED', []));
+      const { element } = await shownWith(unheld());
       expect(element.querySelector('app-upstream-override')).toBeNull();
     });
 
     it('posts the upstream and the note on the second press, and shows the gate overridden', async () => {
-      const shown = await shownWith(held('PENDING'));
-      await override(shown, (call) => call.flush(held('PASSED')));
+      const shown = await shownWith(waiting());
+      await override(shown, (call) => call.flush(overridden()));
       expect(shown.element.textContent).toContain(OVERRIDDEN);
       expect(shown.element.textContent).not.toContain(WAITING);
       expect(shown.check(UPSTREAM)?.querySelector('app-upstream-override')).toBeNull();
     });
 
     it('shows the service’s sentence on a 403', async () => {
-      const shown = await shownWith(held('PENDING'));
+      const shown = await shownWith(waiting());
       await override(shown, (call) =>
         call.flush({ message: ONLY_A_PERSON }, { status: 403, statusText: 'Forbidden' }),
       );
@@ -726,16 +734,16 @@ describe('ReleaseRequestPage', () => {
     });
 
     it('says the upstream is no longer building on a 409, and reads the request again', async () => {
-      const shown = await shownWith(held('PENDING'));
+      const shown = await shownWith(waiting());
       await override(shown, (call) =>
         call.flush({ message: 'The override is moot' }, { status: 409, statusText: 'Conflict' }),
       );
       // The upstream finished: the gate holds no one any more.
-      read(request.qualifiedId).flush(held('PASSED', []));
+      read(shown.request.qualifiedId).flush(unheld());
       await shown.answered();
       expect(shown.element.querySelector('app-upstream-override')).toBeNull();
       expect(shown.element.textContent).toContain(
-        'The upstream is no longer building (contract-service-rr-1).',
+        `The upstream is no longer building (${UPSTREAM}).`,
       );
     });
   });
