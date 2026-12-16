@@ -3114,8 +3114,7 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "open-release-requests",
-            "kind": "ui",
-            "route": "projects/:slug/components"
+            "kind": "ui"
           }
         }
       },
@@ -7157,32 +7156,33 @@
         "references": {
           "qits-call": {
             "app": "qits-release-service",
-            "operationId": "listProjectReleaseRequests"
+            "operationId": "listRepositoryReleaseRequests"
           },
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-component-facts",
             "kind": "ui",
-            "route": "projects/:slug/components"
+            "route": "projects/:slug/components, projects/:slug/components/:repo/release-requests"
           }
         }
       },
-      "description": "show-component-facts: listProjectReleaseRequests",
+      "description": "show-component-facts: listRepositoryReleaseRequests",
       "pending": false,
       "providerStates": [
         {
-          "name": "a project with a finalized release request",
+          "name": "a project with steps running, next and waiting",
           "params": {
             "projectId": "00000000-0000-4000-8000-000000000001",
             "repoId": "00000000-0000-4000-8000-000000000002",
-            "requestId": "00000000-0000-4000-8000-000000000011"
+            "requestId": "00000000-0000-4000-8000-000000000023",
+            "stepRunId": "322"
           }
         }
       ],
       "request": {
         "generators": {
           "path": {
-            "expression": "/release/api/projects/${projectId}/release-requests",
+            "expression": "/release/api/repositories/${repoId}/release-requests",
             "type": "ProviderState"
           }
         },
@@ -7192,18 +7192,13 @@
             "matchers": [
               {
                 "match": "regex",
-                "regex": "^/release/api/projects/00000000-0000-4000-8000-000000000001/release-requests$"
+                "regex": "^/release/api/repositories/00000000-0000-4000-8000-000000000002/release-requests$"
               }
             ]
           }
         },
         "method": "GET",
-        "path": "/release/api/projects/00000000-0000-4000-8000-000000000001/release-requests",
-        "query": {
-          "state": [
-            "all"
-          ]
-        }
+        "path": "/release/api/repositories/00000000-0000-4000-8000-000000000002/release-requests"
       },
       "response": {
         "body": {
@@ -7211,21 +7206,39 @@
             "requests": [
               {
                 "createdAt": "2026-01-01T00:00:00Z",
-                "id": "00000000-0000-4000-8000-000000000012",
+                "id": "00000000-0000-4000-8000-000000000024",
                 "qualifiedId": "csa-rr-2",
                 "releaseSeconds": null,
                 "repoId": "00000000-0000-4000-8000-000000000002",
-                "state": "PENDING",
+                "state": "FOLDED",
                 "version": null
               },
               {
                 "createdAt": "2026-01-01T00:00:00Z",
-                "id": "00000000-0000-4000-8000-000000000011",
-                "qualifiedId": "csa-rr-1",
-                "releaseSeconds": 1800,
+                "id": "00000000-0000-4000-8000-000000000024",
+                "qualifiedId": "csa-rr-2",
+                "releaseSeconds": null,
                 "repoId": "00000000-0000-4000-8000-000000000002",
-                "state": "FINALIZED",
-                "version": "2026.1209.104500"
+                "state": "FOLDED",
+                "version": null
+              },
+              {
+                "createdAt": "2026-01-01T00:00:00Z",
+                "id": "00000000-0000-4000-8000-000000000024",
+                "qualifiedId": "csa-rr-2",
+                "releaseSeconds": null,
+                "repoId": "00000000-0000-4000-8000-000000000002",
+                "state": "FOLDED",
+                "version": null
+              },
+              {
+                "createdAt": "2026-01-01T00:00:00Z",
+                "id": "00000000-0000-4000-8000-000000000024",
+                "qualifiedId": "csa-rr-2",
+                "releaseSeconds": null,
+                "repoId": "00000000-0000-4000-8000-000000000002",
+                "state": "FOLDED",
+                "version": null
               }
             ]
           },
@@ -7243,121 +7256,106 @@
               "combine": "AND",
               "matchers": [
                 {
-                  "match": "arrayContains",
-                  "variants": [
-                    {
-                      "index": 0,
-                      "rules": {
-                        "$.createdAt": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
-                            }
-                          ]
-                        },
-                        "$.id": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-                            }
-                          ]
-                        },
-                        "$.qualifiedId": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.repoId": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-                            }
-                          ]
-                        },
-                        "$.state": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        }
-                      }
-                    },
-                    {
-                      "index": 1,
-                      "rules": {
-                        "$.createdAt": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
-                            }
-                          ]
-                        },
-                        "$.id": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-                            }
-                          ]
-                        },
-                        "$.qualifiedId": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.releaseSeconds": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.repoId": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-                            }
-                          ]
-                        },
-                        "$.state": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.version": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        }
-                      }
-                    }
-                  ]
+                  "match": "type",
+                  "max": 4,
+                  "min": 4
+                }
+              ]
+            },
+            "$.requests[*].createdAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                },
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                },
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                },
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            },
+            "$.requests[*].id": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                },
+                {
+                  "match": "regex",
+                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                },
+                {
+                  "match": "regex",
+                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                },
+                {
+                  "match": "regex",
+                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              ]
+            },
+            "$.requests[*].qualifiedId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.requests[*].repoId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                },
+                {
+                  "match": "regex",
+                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                },
+                {
+                  "match": "regex",
+                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                },
+                {
+                  "match": "regex",
+                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              ]
+            },
+            "$.requests[*].state": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
                 }
               ]
             }
@@ -8732,8 +8730,7 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-project-release-requests",
-            "kind": "ui",
-            "route": "projects/:slug/components"
+            "kind": "ui"
           }
         }
       },
@@ -13750,7 +13747,7 @@
             "app": "qits-landing-app",
             "interaction": "show-repository-release-requests",
             "kind": "ui",
-            "route": "projects/:slug/components/:repo/release-requests"
+            "route": "projects/:slug/components, projects/:slug/components/:repo/release-requests"
           }
         }
       },

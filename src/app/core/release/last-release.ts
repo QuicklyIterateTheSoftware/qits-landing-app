@@ -1,6 +1,6 @@
 import { payloadField, type WithPayload } from '$core/events/refresh-on';
 import { requestTone, type ReleaseTone } from '$core/projects/release-requests';
-import type { ProjectRelease } from './project-releases.consumes';
+import type { RepositoryRelease } from './repository-releases.consumes';
 
 /** The states of a request whose release is cut: RELEASED (tagged), FINALIZED (on main). */
 const RELEASED_STATES: ReadonlySet<string> = new Set(['RELEASED', 'FINALIZED']);
@@ -33,7 +33,7 @@ function millis(instant: string | undefined | null): number | undefined {
  * latest attempt only (a fold, a rerun or a retry starts it again), with queue waits and waits on
  * people left out. Undefined while the attempt runs.
  */
-export function releaseSeconds(request: ProjectRelease): number | undefined {
+export function releaseSeconds(request: RepositoryRelease): number | undefined {
   return request.releaseSeconds ?? undefined;
 }
 
@@ -45,7 +45,7 @@ export function releaseSeconds(request: ProjectRelease): number | undefined {
  * undefined.
  */
 export function lastRelease(
-  requests: readonly ProjectRelease[],
+  requests: readonly RepositoryRelease[],
   repoId: string | undefined,
 ): LastRelease | undefined {
   if (!repoId) return undefined;
@@ -86,8 +86,8 @@ function shortId(qualifiedId: string | undefined): string {
 }
 
 /** The newest of `requests` by `createdAt`; undefined for none. */
-function newest(requests: readonly ProjectRelease[]): ProjectRelease | undefined {
-  return requests.reduce<ProjectRelease | undefined>(
+function newest(requests: readonly RepositoryRelease[]): RepositoryRelease | undefined {
+  return requests.reduce<RepositoryRelease | undefined>(
     (best, request) =>
       !best || (millis(request.createdAt) ?? 0) > (millis(best.createdAt) ?? 0) ? request : best,
     undefined,

@@ -1,9 +1,9 @@
 import { releaseGoldenMasters, REPO_ID } from '../../../testing/golden-masters';
-import type { ProjectRelease } from './project-releases.consumes';
+import type { RepositoryRelease } from './repository-releases.consumes';
 import { lastRelease, movesLastRelease, releaseSeconds } from './last-release';
 
 /** A finalized request of repository `r`, opened at 10:00, whose release took an hour. */
-const request = (fields: Partial<ProjectRelease> = {}): ProjectRelease => ({
+const request = (fields: Partial<RepositoryRelease> = {}): RepositoryRelease => ({
   id: 'a',
   repoId: 'r',
   state: 'FINALIZED',
@@ -79,8 +79,8 @@ describe('lastRelease of the recorded project', () => {
   const recorded = () =>
     releaseGoldenMasters.body(
       'a project with a finalized release request',
-      'listProjectReleaseRequests',
-    ) as { requests: ProjectRelease[] };
+      'listRepositoryReleaseRequests',
+    ) as { requests: RepositoryRelease[] };
 
   it('is the open request, by its id: it has no version yet', () => {
     const shown = lastRelease(recorded().requests, REPO_ID);

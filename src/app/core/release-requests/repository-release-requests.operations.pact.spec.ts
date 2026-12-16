@@ -19,7 +19,13 @@ import { REPOSITORY_RELEASE_REQUESTS } from './repository-release-requests.opera
 const CONSUMER = 'qits-landing-app';
 const PROVIDER = 'qits-release-service';
 const COMMITTED = resolve(process.cwd(), `pacts/${CONSUMER}_${PROVIDER}.json`);
-const OPERATIONS: readonly OwnedOperation[] = ['listRepositoryReleaseRequests'];
+/** The Components page's read of the same operation is `repository-releases`' (qits-4011). */
+const OPERATIONS: readonly OwnedOperation[] = [
+  {
+    operationId: 'listRepositoryReleaseRequests',
+    interactions: ['show-repository-release-requests'],
+  },
+];
 
 const FOLDED = 'a folded release request with two branches';
 /** Requests that run, wait for memory and queue (qits-3953). */
