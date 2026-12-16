@@ -1252,7 +1252,7 @@ export const INTERACTIONS = {
     'A repository’s tile opens its Artifacts, CI runs, swarm service, release requests or adoption',
   /**
    * `component-facts.ts` via `LOC_LIST`, `REPOSITORY_SUMMARIES`, `ARTIFACT_PUBLISHERS`,
-   * `DEPLOYED_APPLICATIONS`, `APPLICATION_CONTAINERS`, `SWARM_SERVICE_STATES`, `REPOSITORY_RELEASES`
+   * `DEPLOYED_APPLICATIONS`, `APPLICATION_CONTAINERS`, `SWARM_SERVICE_STATES`, `PROJECT_RELEASES`
    * and `LIBRARY_ADOPTION`, and `repository.page.ts` via `LOC_LIST` (qits-3653): each repository's
    * lines of code, CI pipeline, how many artifacts it publishes, its swarm service's state, its
    * open or last release request and how far its newest release got adopted; the repository

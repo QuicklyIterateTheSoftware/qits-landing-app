@@ -18,11 +18,9 @@ import { shootShellMenus } from '../../../../../testing/browser/shell-menus';
  * The tiles' facts (qits-3653) are answered from each provider's recordings: qits-githost's
  * "a repository with counted lines", qits-maintenance's "released artifacts, some behind",
  * qits-deployments' "an application running in an environment" and "an application deployed in an
- * environment", and qits-system's "a single-node swarm". The release is read per repository once
- * the repositories are (qits-4011): the repository qits-release's "a project with steps running,
- * next and waiting" lists (its default listing) is answered with it, every other with qits-projects'
- * "a project with no release requests" (an empty list; qits-release records no repository without
- * a request), so its tile says "No release". The lines, the artifacts and the
+ * environment", qits-system's "a single-node swarm" and qits-release's "a project with a finalized
+ * release request" (its repositories' last releases, one read for every tile, qits-4011); a tile
+ * whose repository it does not name says "No release". The lines, the artifacts and the
  * release name contract-service of "a project with repository rows", so its tile shows them; no
  * recording's application is built from a recorded repository, so no tile shows a deployment (the
  * plain spec does).
@@ -30,10 +28,8 @@ import { shootShellMenus } from '../../../../../testing/browser/shell-menus';
 
 const WRAPPER = 'a project with a wrapper repository';
 const ROWS = 'a project with repository rows';
-/** qits-release's default listing of a repository's requests, open ones and a finalized one. */
-const RELEASES = 'a project with steps running, next and waiting';
-/** qits-projects' empty list of release requests: a repository's tile with none (qits-4011). */
-const NO_RELEASES = 'a project with no release requests';
+/** qits-release's last release request of each recorded repository (qits-4011). */
+const RELEASES = 'a project with a finalized release request';
 
 describe('ProjectRepositoriesPage (screenshots)', () => {
   let http: HttpTestingController;
@@ -87,35 +83,16 @@ describe('ProjectRepositoriesPage (screenshots)', () => {
     );
   }
 
-  /** Each repository's release read (qits-4011), open now. */
-  const releaseReads = () =>
-    http.match((r) => /^\/release\/api\/repositories\/[^/]+\/release-requests$/.test(r.url));
+  /** The page's one read of its repositories' last releases (qits-4011), open now. */
+  const releaseRead = (opened: Awaited<ReturnType<typeof openRoute>>) =>
+    read(`/release/api/projects/${opened.project.id}/last-releases`);
 
-  /**
-   * Answers each repository's release read: the repository `RELEASES` lists with that recording,
-   * every other with no request. qits-release records no repository without one, so that answer is
-   * the empty list of release requests qits-projects records ("a project with no release
-   * requests", the same `{ requests }` shape the frame's own release read is answered with).
-   */
-  async function answerReleases(reads = releaseReads()) {
-    const recorded = (await goldenMaster(
-      RELEASES,
-      'listRepositoryReleaseRequests',
-      'qits-release',
-    )) as { requests: { repoId?: string }[] };
-    const none = await goldenMaster(NO_RELEASES, 'listProjectReleaseRequests');
-    const repoId = recorded.requests[0]?.repoId;
-    expect(reads.length).toBeGreaterThan(0);
-    for (const request of reads) {
-      request.flush(
-        request.request.url === `/release/api/repositories/${repoId}/release-requests`
-          ? recorded
-          : none,
-      );
-    }
+  /** Answers the last releases' read with `RELEASES`' recording. */
+  async function answerReleases(request: ReturnType<HttpTestingController['expectOne']>) {
+    request.flush(await goldenMaster(RELEASES, 'listProjectLastReleases', 'qits-release'));
   }
 
-  /** Answers the repositories with `state`'s recording, then each repository's release read. */
+  /** Answers the repositories with `state`'s recording, then the last releases' read. */
   async function answerRepositories(
     opened: Awaited<ReturnType<typeof openRoute>>,
     request: ReturnType<HttpTestingController['expectOne']>,
@@ -123,7 +100,7 @@ describe('ProjectRepositoriesPage (screenshots)', () => {
   ) {
     request.flush(await goldenMaster(state, 'listProjectRepositoryRecords', 'qits-githost'));
     await opened.idle();
-    await answerReleases();
+    await answerReleases(releaseRead(opened));
     await opened.settled();
   }
 
@@ -185,11 +162,11 @@ describe('ProjectRepositoriesPage (screenshots)', () => {
       .toMatchScreenshot('opened', { kind: 'DATA' });
   });
 
-  it('shows each tile’s release loading until its read answers, then “No release” (qits-4011)', async () => {
+  it('shows each tile’s release loading until the last releases are read, then “No release” (qits-4011)', async () => {
     const { opened, request } = await render();
     request.flush(await goldenMaster(WRAPPER, 'listProjectRepositoryRecords', 'qits-githost'));
     await opened.idle();
-    const reads = releaseReads();
+    const releases = releaseRead(opened);
     const view = page.elementLocator(opened.page);
     const frame = page.elementLocator(opened.frame);
     // No tile reads as "no release" while its read is open: a spinner, and no dash.
@@ -198,7 +175,7 @@ describe('ProjectRepositoriesPage (screenshots)', () => {
       .toBeVisible();
     await expect.element(view).not.toMatchTextContent('No release');
     await expect.element(frame).toMatchScreenshot('release-loading', { kind: 'PENDING' });
-    await answerReleases(reads);
+    await answerReleases(releases);
     await opened.settled();
     // Answered: no spinner left (a hidden one is no image), and a tile without one says so.
     await expect
@@ -214,6 +191,7 @@ describe('ProjectRepositoriesPage (screenshots)', () => {
     await expect.element(view.getByRole('img', { name: 'Loading' })).toBeVisible();
     await expect.element(frame).toMatchScreenshot('loading', { kind: 'PENDING' });
     request.flush(null, { status: 500, statusText: 'Server Error' });
+    await answerReleases(releaseRead(opened));
     await opened.settled();
     await expect.element(view.getByRole('img', { name: 'Failed to load' })).toBeVisible();
     await expect.element(frame).toMatchScreenshot('error', { kind: 'ERROR' });

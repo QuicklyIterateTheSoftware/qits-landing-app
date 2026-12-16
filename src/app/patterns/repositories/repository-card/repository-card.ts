@@ -6,7 +6,7 @@ import { LOC_LIST } from '$core/loc/loc.operations';
 import { ARTIFACT_PUBLISHERS, LIBRARY_ADOPTION } from '$core/maintenance/maintenance.operations';
 import { formatInstant, formatRelativeTime } from '$core/release-requests/release-request-model';
 import { formatSeconds } from '$core/time/duration';
-import { REPOSITORY_RELEASES } from '$core/release/repository-releases.operations';
+import { PROJECT_RELEASES } from '$core/release/project-releases.operations';
 import type { RepositoryFacts } from '$core/repositories/component-facts';
 import type { RepositoryEntry } from '$core/repositories/repository-records.consumes';
 import { SWARM_SERVICE_STATES } from '$core/system/swarm.operations';
@@ -327,7 +327,7 @@ export class RepositoryCard {
     artifacts: sourceMark(ARTIFACT_PUBLISHERS),
     lines: sourceMark(LOC_LIST),
     services: `${sourceMark(APPLICATION_CONTAINERS)} ${sourceMark(SWARM_SERVICE_STATES)}`,
-    release: sourceMark(REPOSITORY_RELEASES),
+    release: sourceMark(PROJECT_RELEASES),
     adoption: sourceMark(LIBRARY_ADOPTION),
   } as const;
 
