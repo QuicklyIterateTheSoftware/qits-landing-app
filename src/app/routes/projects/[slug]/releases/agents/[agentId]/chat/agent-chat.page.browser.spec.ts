@@ -69,6 +69,9 @@ describe('AgentChatPage (screenshots)', () => {
   });
 
   afterEach(async () => {
+    // The tab reads the transcript again every 3 s of real time while the agent runs: a test
+    // that runs longer leaves one such read open, which is not what it is about (qits-4000).
+    http.match((r) => r.urlWithParams.includes('/log?channel=TRANSCRIPT'));
     http.verify();
     vi.useRealTimers();
     await page.viewport(800, 600);

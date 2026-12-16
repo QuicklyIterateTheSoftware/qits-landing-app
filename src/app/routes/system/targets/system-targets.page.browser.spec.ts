@@ -1226,7 +1226,8 @@ describe('SystemTargetsPage (screenshots)', () => {
     await wait(SIGN_IN_POLL_MS + 150);
     await opened.idle();
     http.expectNone((r) => r.url === SIGN_IN);
-  });
+    // Two real 2 s polls and two screenshots: 15 s is too short on a slow node (qits-4000).
+  }, 30_000);
 
   it('follows the running sign-in a SIGN_IN_RUNNING refusal names', async () => {
     const { opened, card } = await render();
