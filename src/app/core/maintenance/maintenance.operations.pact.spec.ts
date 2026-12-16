@@ -16,7 +16,7 @@ import {
   isRecorded,
   maintenanceGoldenMasters as masters,
 } from '../../../testing/golden-masters';
-import { PENDING_BUMPS, REPOSITORY_BUMPS_LIMIT } from './maintenance.consumes';
+import { REPOSITORY_BUMPS_LIMIT } from './maintenance.consumes';
 import {
   ARTIFACT_PUBLISHERS,
   LIBRARY_ADOPTION,
@@ -32,19 +32,17 @@ import {
   MAINTENANCE_REPOSITORY_DEPENDENTS,
   MAINTENANCE_REPOSITORY_DOWNSTREAM,
   MAINTENANCE_USERFLOW_TRACES,
-  PENDING_BUMPS_LIST,
+  BUMP_STANDING_READ,
 } from './maintenance.operations';
 
 /**
  * qits-landing-app's pact with qits-maintenance-service (epic qits-112), in
  * `pacts/qits-landing-app_qits-maintenance-service.json`: the bumps menu's operation
- * (`maintenance.operations.ts`, qits-2146), the newest 20 bumps (`?limit=20`, which the golden
- * master records and the interaction requires). The operation is the only user of the
- * qits-maintenance client, so this file is the whole pact. Moved here from
- * `maintenance.store.pact.spec.ts` with `MaintenanceStore`, unchanged.
- *
- * The empty list has an interaction too ("no pending bumps"): the menu's screenshot of it shows
- * that recorded body, and every body a screenshot shows is one the provider verifies.
+ * (`maintenance.operations.ts`, qits-2146), where every owed bump stands (`getBumpStanding`,
+ * qits-4019): one in flight beside one waiting on it ("bumps held and blocked"), one owed that
+ * nothing holds ("bumps owed to a repository"), and nothing owed ("nothing owed a bump"). The
+ * menu's screenshots show those recorded bodies, and every body a screenshot shows is one the
+ * provider verifies. This file is the whole pact.
  *
  * A repository's page (qits-2478) reads the released artifacts, keeping the repository's own: a
  * project that has released artifacts ("released artifacts, some behind") and none ("no released
@@ -149,9 +147,6 @@ const given = (
   });
 };
 
-/** The menu's request: the newest {@link PENDING_BUMPS}. */
-const NEWEST = { query: { limit: PENDING_BUMPS } };
-
 const EXTERNAL_MATCHING = 'external dependencies matching a glob, some behind';
 const NO_EXTERNAL_MATCHING = 'no external dependencies matching a glob';
 /** The globs the searched states record: one that matches, one that matches nothing. */
@@ -248,19 +243,29 @@ describe('qits-landing-app → qits-maintenance-service pact: the bumps menu’s
     }
   });
 
-  it('open-version-bumps: the pending bumps', () =>
-    given(PENDING_BUMPS_LIST, 'pending bumps', 'open-version-bumps').executeTest(async (server) => {
-      const { data } = await at(server.url, () => PENDING_BUMPS_LIST.fetch(NEWEST));
-      const bumps = data?.bumps ?? [];
-      expect(bumps.length).toBeGreaterThan(0);
-      expect(bumps.every((bump) => (bump.repository ?? '').length > 0)).toBe(true);
-    }));
-
-  it('open-version-bumps: no bumps when none is pending', () =>
-    given(PENDING_BUMPS_LIST, 'no pending bumps', 'open-version-bumps').executeTest(
+  it('open-version-bumps: a bump in flight beside one waiting on it', () =>
+    given(BUMP_STANDING_READ, 'bumps held and blocked', 'open-version-bumps').executeTest(
       async (server) => {
-        const { data } = await at(server.url, () => PENDING_BUMPS_LIST.fetch(NEWEST));
-        expect(data?.bumps).toEqual([]);
+        const { data } = await at(server.url, () => BUMP_STANDING_READ.fetch({}));
+        const standing = data?.standing ?? [];
+        expect(standing.length).toBeGreaterThan(0);
+        expect(standing.every((entry) => (entry.repository ?? '').length > 0)).toBe(true);
+      },
+    ));
+
+  it('open-version-bumps: an owed bump nothing holds', () =>
+    given(BUMP_STANDING_READ, 'bumps owed to a repository', 'open-version-bumps').executeTest(
+      async (server) => {
+        const { data } = await at(server.url, () => BUMP_STANDING_READ.fetch({}));
+        expect((data?.standing ?? []).length).toBeGreaterThan(0);
+      },
+    ));
+
+  it('open-version-bumps: nothing owed', () =>
+    given(BUMP_STANDING_READ, 'nothing owed a bump', 'open-version-bumps').executeTest(
+      async (server) => {
+        const { data } = await at(server.url, () => BUMP_STANDING_READ.fetch({}));
+        expect(data?.standing).toEqual([]);
       },
     ));
 
