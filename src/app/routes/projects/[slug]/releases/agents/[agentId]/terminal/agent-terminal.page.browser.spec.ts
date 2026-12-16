@@ -12,6 +12,7 @@ import {
   type OpenedRoute,
 } from '../../../../../../../../testing/browser/app-route';
 import { shootShellMenus } from '../../../../../../../../testing/browser/shell-menus';
+import { terminalText } from '../../../../../../../../testing/browser/terminal-screen';
 
 /** The project's work the agent pages read for their items' needs (qits-2494). */
 const WORK_WITH_NEEDS = 'a ticket that needs another';
@@ -142,9 +143,7 @@ describe('AgentTerminalPage (screenshots)', () => {
       .element(layout.getByRole('link', { name: 'Terminal' }))
       .toHaveAttribute('aria-current', 'page');
     await expect.element(statusLine(element)).toMatchTextContent('Attached.');
-    await expect
-      .poll(() => element.querySelector('.xterm-rows')?.textContent ?? '')
-      .toContain('working tree clean');
+    expect(await terminalText(opened)).toContain('working tree clean');
     expect(sockets[0].sent.some((frame) => JSON.parse(frame).type === 'resize')).toBe(true);
     await expect
       .element(page.elementLocator(opened.frame))

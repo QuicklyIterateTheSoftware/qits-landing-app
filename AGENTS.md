@@ -311,7 +311,10 @@ through `WEB_SOCKET` (`core/platform/web-socket.ts`; specs fake it); a harness s
 frames. Its reconnects are `ReconnectingSocket`'s (`core/workspaces/reconnecting-socket.ts`): a
 server close with 1000 is final, any other reconnects (0.5, 1, 2, 4, 4 s, then `lost` until a
 button, `visibilitychange` or `online`). The screen is xterm.js (`ui/components/terminal-screen/`),
-loaded lazily in the browser only; its stylesheet is imported in `src/styles.css`. The tab links the
+loaded lazily in the browser only; its stylesheet is imported in `src/styles.css`. A browser spec
+waits for the screen's text with `drawn()` (`terminalText(opened)` in a page spec,
+`src/testing/browser/terminal-screen.ts`), never with a poll: the lazy import, xterm.js's parse and
+its paint outlasted the poll's one second on a busy release slot (qits-3981). The tab links the
 workspace's page for the harness install.
 
 A slot's harness install is the container's, shared by every agent it hosts, so it is on the

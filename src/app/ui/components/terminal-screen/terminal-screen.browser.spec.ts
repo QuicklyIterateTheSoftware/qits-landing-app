@@ -28,6 +28,9 @@ class Screen {
   };
 }
 
+// Each test waits for `drawn()`, xterm.js's own steps, not for a poll's one second: on a busy
+// release slot the lazy import, the parse and the paint took longer, and the poll saw an empty
+// screen (qits-3981).
 describe('TerminalScreen (screenshots)', () => {
   afterEach(() => document.documentElement.removeAttribute('data-theme'));
 
@@ -35,9 +38,8 @@ describe('TerminalScreen (screenshots)', () => {
     const fixture = TestBed.createComponent(Screen);
     fixture.detectChanges();
     const element = fixture.nativeElement as HTMLElement;
-    await expect
-      .poll(() => element.querySelector('.xterm-rows')?.textContent ?? '')
-      .toContain('working tree clean');
+    await fixture.componentInstance.screen().drawn();
+    expect(element.querySelector('.xterm-rows')?.textContent).toContain('working tree clean');
     expect(fixture.componentInstance.sizes.length).toBeGreaterThan(0);
     await expect
       .element(page.elementLocator(element))
@@ -49,9 +51,8 @@ describe('TerminalScreen (screenshots)', () => {
     const fixture = TestBed.createComponent(Screen);
     fixture.detectChanges();
     const element = fixture.nativeElement as HTMLElement;
-    await expect
-      .poll(() => element.querySelector('.xterm-rows')?.textContent ?? '')
-      .toContain('working tree clean');
+    await fixture.componentInstance.screen().drawn();
+    expect(element.querySelector('.xterm-rows')?.textContent).toContain('working tree clean');
     // xterm.js paints no background of its own, so a scheme switch never waits on it.
     const background = getComputedStyle(
       element.querySelector<HTMLElement>('.xterm-scrollable-element')!,

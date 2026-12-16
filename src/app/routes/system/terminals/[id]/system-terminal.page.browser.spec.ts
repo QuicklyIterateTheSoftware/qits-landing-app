@@ -11,6 +11,7 @@ import {
   type OpenedRoute,
 } from '../../../../../testing/browser/app-route';
 import { shootShellMenus } from '../../../../../testing/browser/shell-menus';
+import { terminalText } from '../../../../../testing/browser/terminal-screen';
 import { provideTestPlatformOrigins } from '../../../../../testing/platform-origins';
 
 const SYSTEM = 'qits-system';
@@ -161,9 +162,7 @@ describe('SystemTerminalPage (screenshots)', () => {
     );
     await opened.settled();
     await expect.element(linkLine(opened)).toMatchTextContent('Attached.');
-    await expect
-      .poll(() => opened.page.querySelector('.xterm-rows')?.textContent ?? '')
-      .toContain('qits-ci  config');
+    expect(await terminalText(opened)).toContain('qits-ci  config');
     // The size goes out on open.
     expect(sockets[0].sent.some((frame) => JSON.parse(frame).type === 'resize')).toBe(true);
     // The root sidebar's System stays current below the section, and Nodes on a terminal's page.

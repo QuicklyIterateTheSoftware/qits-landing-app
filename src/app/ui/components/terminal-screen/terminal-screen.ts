@@ -86,20 +86,16 @@ export class TerminalScreen {
   private generation = -1;
   private written = 0;
   private destroyed = false;
+  private markMounted!: () => void;
+  /** Settles when `mount` ends: xterm.js mounted, or not mounted at all (no `matchMedia`, destroyed). */
+  private readonly mounted = new Promise<void>((resolve) => (this.markMounted = resolve));
 
   constructor() {
-    afterNextRender(() => void this.mount());
+    afterNextRender(() => void this.mount().finally(() => this.markMounted()));
 
     effect(() => {
       const frames = this.frames();
-      if (!this.ready() || !this.terminal) return;
-      if (frames.generation !== this.generation) {
-        this.terminal.reset();
-        this.generation = frames.generation;
-        this.written = 0;
-      }
-      for (const chunk of frames.chunks.slice(this.written)) this.terminal.write(chunk);
-      this.written = frames.chunks.length;
+      if (this.ready()) this.writeFrames(frames);
     });
 
     effect(() => {
@@ -166,6 +162,36 @@ export class TerminalScreen {
     this.ready.set(true);
     // Tell the PTY the fitted size even when fitting changed nothing (xterm then fires no resize).
     this.resized.emit({ cols: terminal.cols, rows: terminal.rows });
+  }
+
+  /**
+   * Resolves once every frame given so far is on the screen: xterm.js is mounted, has parsed every
+   * chunk and has painted the frame after. It waits on xterm.js's own steps, never on a clock, so a
+   * busy machine only makes it slower (qits-3981). Without xterm.js (no `matchMedia`) it resolves
+   * as soon as mounting gives up.
+   */
+  async drawn(): Promise<void> {
+    await this.mounted;
+    const terminal = this.terminal;
+    if (!terminal) return;
+    // The effect may not have run since the mount: write what it would have.
+    this.writeFrames(this.frames());
+    await new Promise<void>((resolve) => terminal.write('', resolve));
+    // xterm.js asked for a frame to paint the parsed chunks; a frame asked for after it runs after it.
+    const view = this.screen().nativeElement.ownerDocument.defaultView!;
+    await new Promise((resolve) => view.requestAnimationFrame(resolve));
+  }
+
+  /** Writes the chunks of `frames` not written yet, resetting the screen for a new generation. */
+  private writeFrames(frames: ScreenFrames): void {
+    if (!this.terminal) return;
+    if (frames.generation !== this.generation) {
+      this.terminal.reset();
+      this.generation = frames.generation;
+      this.written = 0;
+    }
+    for (const chunk of frames.chunks.slice(this.written)) this.terminal.write(chunk);
+    this.written = frames.chunks.length;
   }
 
   /**
