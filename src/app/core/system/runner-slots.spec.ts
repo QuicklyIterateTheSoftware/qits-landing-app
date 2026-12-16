@@ -1,12 +1,12 @@
-import { nodeSlots, runnerSlots, slotTypes, type NodeSlots } from './runner-slots';
-import type { Target } from './targets';
+import { nodeSlots, runnerSlots, type NodeSlots } from './runner-slots';
+import type { SlotCounts, Target } from './targets';
 
 describe('runner slots', () => {
   /** A connected target with these slots. */
   const target = (
     slotsTotal: number,
-    used: Record<string, number>,
-    reserved: Record<string, number>,
+    used: SlotCounts,
+    reserved: SlotCounts,
     connected = true,
   ): Target => ({ connected, slotsTotal, used, reserved });
 
@@ -14,34 +14,23 @@ describe('runner slots', () => {
   const column = (slots: NodeSlots) =>
     slots.types.map((row) => `${row.label} ${row.used}/${row.reserved}`);
 
-  it('lists the active slot types of every target, known ones first, ci left out', () => {
-    expect(
-      slotTypes([
-        target(6, { ci: 1, gpu: 0 }, { ci: 2, workspace: 2 }),
-        target(2, { agent: 1 }, { desk: 1 }, false),
-      ]),
-    ).toEqual(['workspace', 'desk', 'agent', 'gpu']);
-  });
-
-  it('gives one node its types, its use over them and its total', () => {
-    const lab = target(8, { ci: 3, workspace: 1 }, { ci: 4, workspace: 2, desk: 2 });
-    const slots = nodeSlots(lab, slotTypes([lab, target(2, { agent: 0 }, {})]));
+  it('gives one node every slot type, its use over them and its total', () => {
+    const slots = nodeSlots(target(8, { workspace: 1 }, { workspace: 2, desk: 2 }));
     expect(column(slots)).toEqual(['workspaces 1/2', 'desk 0/2', 'agents 0/0']);
     expect([slots.used, slots.total]).toEqual([1, 8]);
   });
 
-  it('shows a type above its reservation as it is, and names a new type raw', () => {
-    const lab = target(4, { workspace: 3, gpu: 1 }, { workspace: 1, gpu: 1 });
-    const slots = nodeSlots(lab, slotTypes([lab]));
-    expect(column(slots)).toEqual(['workspaces 3/1', 'gpu 1/1']);
+  it('shows a type above its reservation as it is', () => {
+    const slots = nodeSlots(target(4, { workspace: 3, agent: 1 }, { workspace: 1 }));
+    expect(column(slots)).toEqual(['workspaces 3/1', 'desk 0/0', 'agents 1/0']);
     expect(slots.used).toBe(4);
   });
 
   it('counts the slots of connected targets only', () => {
     const line = runnerSlots([
-      target(6, { ci: 1 }, { ci: 2, workspace: 2, desk: 1 }, false),
-      target(8, { ci: 3, workspace: 1 }, { ci: 4, workspace: 2, desk: 2 }),
-      target(2, { ci: 1, agent: 1 }, {}),
+      target(6, { desk: 1 }, { workspace: 2, desk: 1 }, false),
+      target(8, { workspace: 1 }, { workspace: 2, desk: 2 }),
+      target(2, { agent: 1 }, {}),
     ]);
     expect(line).toEqual({ runners: 2, used: 2, total: 10 });
   });

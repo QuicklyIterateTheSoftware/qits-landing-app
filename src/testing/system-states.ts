@@ -7,7 +7,7 @@
 /** No target is declared: `createTarget` 201, `getTargetInstallScript`, and an empty `listTargets`. */
 export const NO_TARGET = 'no target';
 
-/** One connected target holding a CI and a WORKSPACE lease: `listTargets`, `listLeases?targetId=`. */
+/** One connected target holding slot leases: `listTargets`, `listLeases?targetId=`. */
 export const CONNECTED_WITH_LEASES = 'a connected target with leases';
 
 /** One declared, disconnected target: its reads and writes, and the two checks' 409s. */

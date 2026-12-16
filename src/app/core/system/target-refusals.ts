@@ -45,7 +45,7 @@ const CODES: Readonly<Record<string, string>> = {
 
 /**
  * qits-system's refusal of slot settings the target's reported memory can never hold (qits-2581,
- * 400). Its message names the limit (`target workstation holds at most 3 CI lease(s) of 6 GiB
+ * 400). Its message names the limit (`target workstation holds at most 3 WORKSPACE lease(s) of 6 GiB
  * (29.2 GiB less the 8 GiB builder), not 6`), so it is said verbatim rather than as a fixed
  * sentence, and the Edit form shows it beside the reserved slots.
  */

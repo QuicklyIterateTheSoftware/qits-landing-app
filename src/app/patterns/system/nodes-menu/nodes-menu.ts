@@ -13,7 +13,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { QitsEntity, QitsEntityList, QitsField, qitsResource } from '@qits/angular';
 import { DomainEvents } from '$core/events/domain-events';
 import { loadState } from '$core/resources/load-state';
-import { nodeSlots, runnerSlots, slotTypes, type NodeSlots } from '$core/system/runner-slots';
+import { nodeSlots, runnerSlots, type NodeSlots } from '$core/system/runner-slots';
 import { TARGET_EVENTS } from '$core/system/target-events';
 import { targetOf } from '$core/system/targets';
 import {
@@ -341,15 +341,13 @@ export class NodesMenu {
   );
 
   /**
-   * Each target's slots by its id, over the slot types of every target. A target with no slots and
-   * none in use (a node that runs release leases only) has none: its row shows no slots bar.
+   * Each target's slots by its id. A target with no slots and none in use (a node that runs
+   * release leases only) has none: its row shows no slots bar.
    */
   protected readonly slots = computed(() => {
-    const entries = this.targetEntries();
-    const types = slotTypes(entries.map(targetOf));
     const byId = new Map<string, { entry: TargetEntry; slots: NodeSlots }>();
-    for (const entry of entries) {
-      const slots = nodeSlots(targetOf(entry), types);
+    for (const entry of this.targetEntries()) {
+      const slots = nodeSlots(targetOf(entry));
       if (entry.id && (slots.total > 0 || slots.used > 0)) byId.set(entry.id, { entry, slots });
     }
     return byId;

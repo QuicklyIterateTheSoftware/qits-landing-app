@@ -76,7 +76,7 @@ const offered = (mb: number | undefined | false): number | undefined | false =>
 export const releaseLeases = (all: readonly TargetLease[]): TargetLease[] =>
   all.filter((lease) => lease.slotType === 'RELEASE');
 
-/** A target's other leases (CI, WORKSPACE, DESK, AGENT), in the server's order. */
+/** A target's other leases (WORKSPACE, DESK, AGENT), in the server's order. */
 export const slotLeases = (all: readonly TargetLease[]): TargetLease[] =>
   all.filter((lease) => lease.slotType !== 'RELEASE');
 

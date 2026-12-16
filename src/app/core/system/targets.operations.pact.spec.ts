@@ -257,12 +257,7 @@ describe('qits-landing-app → qits-system-service pact: the targets', () => {
       expect(targets.length).toBe(1);
       expect(targets[0].id).toBe('00000000-0000-4000-8000-000000000001');
       expect(targets[0].slotsTotal).toBeGreaterThan(0);
-      expect(Object.keys(targets[0].used ?? {}).sort()).toEqual([
-        'agent',
-        'ci',
-        'desk',
-        'workspace',
-      ]);
+      expect(Object.keys(targets[0].used ?? {}).sort()).toEqual(['agent', 'desk', 'workspace']);
     }));
 
   it('show-nodes-usage: the nodes menu reads every node’s live use', () =>
@@ -323,7 +318,7 @@ describe('qits-landing-app → qits-system-service pact: the targets', () => {
       expect(target.connected).toBe(true);
       expect(target.hostname).toBe('node-1');
       expect(target.login?.claude).toBe('PRESENT');
-      expect(target.maximums?.ci).toBeNull();
+      expect(target.maximums?.workspace).toBeNull();
       expect(target.gitMirror).toBe(false);
     }));
 

@@ -113,7 +113,7 @@ describe('NodesMenu', () => {
 
   it('reads the targets on its first opening and shows each node’s slots and the fleet line', async () => {
     const { fixture, element, panel } = await openedWithSlots();
-    // Joined by id: the recorded target is the use's node. ci is deprecated and left out.
+    // Joined by id: the recorded target is the use's node.
     const slots = panel.querySelector('[data-testid="node-row"] [data-testid="node-slots"]');
     expect(text(slots)).toContain('1 / 6 in use');
     expect(text(slots)).toContain('workspaces 1/2 · desk 0/1 · agents 0/0');

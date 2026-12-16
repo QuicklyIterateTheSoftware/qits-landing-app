@@ -16,15 +16,19 @@ import type { Consumed } from '@qits/angular';
 /**
  * `TARGET_LIST`: every execution target, for the nodes menu's slots (qits-4006; the lightning
  * menu's runners and slots line until then): `id` joins a target to its node's use.
- * `used` and `reservations` are read whole, so a new slot type shows without a code change.
- * `targetOf` maps `reservations` to `reserved`. Release memory is the use's (`TARGETS_USAGE`).
+ * `used` and `reservations` are read by slot type (`workspace`, `desk`, `agent`; qits-4010 removed
+ * `ci`). `targetOf` maps `reservations` to `reserved`. Release memory is the use's (`TARGETS_USAGE`).
  */
 export const LIST_TARGETS = [
   '[].id',
   '[].connected',
   '[].slotsTotal',
-  '[].used',
-  '[].reservations',
+  '[].used.workspace',
+  '[].used.desk',
+  '[].used.agent',
+  '[].reservations.workspace',
+  '[].reservations.desk',
+  '[].reservations.agent',
 ] as const;
 
 /**
@@ -104,9 +108,15 @@ export const LIST_TARGET_ROWS = [
   '[].hostname',
   '[].slotsTotal',
   '[].slots',
-  '[].reservations',
-  '[].maximums',
-  '[].used',
+  '[].reservations.workspace',
+  '[].reservations.desk',
+  '[].reservations.agent',
+  '[].maximums.workspace',
+  '[].maximums.desk',
+  '[].maximums.agent',
+  '[].used.workspace',
+  '[].used.desk',
+  '[].used.agent',
   '[].login',
   '[].loginCommand',
   '[].kimiLoginCommand',
@@ -145,9 +155,15 @@ export const TARGET_ROW = [
   'hostname',
   'slotsTotal',
   'slots',
-  'reservations',
-  'maximums',
-  'used',
+  'reservations.workspace',
+  'reservations.desk',
+  'reservations.agent',
+  'maximums.workspace',
+  'maximums.desk',
+  'maximums.agent',
+  'used.workspace',
+  'used.desk',
+  'used.agent',
   'login',
   'loginCommand',
   'kimiLoginCommand',
