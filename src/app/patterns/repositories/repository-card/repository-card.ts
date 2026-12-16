@@ -6,7 +6,7 @@ import { LOC_LIST } from '$core/loc/loc.operations';
 import { ARTIFACT_PUBLISHERS, LIBRARY_ADOPTION } from '$core/maintenance/maintenance.operations';
 import { formatInstant, formatRelativeTime } from '$core/release-requests/release-request-model';
 import { formatSeconds } from '$core/time/duration';
-import { PROJECT_RELEASES } from '$core/release/project-releases.operations';
+import { REPOSITORY_RELEASES } from '$core/release/repository-releases.operations';
 import type { RepositoryFacts } from '$core/repositories/component-facts';
 import type { RepositoryEntry } from '$core/repositories/repository-records.consumes';
 import { SWARM_SERVICE_STATES } from '$core/system/swarm.operations';
@@ -72,7 +72,9 @@ interface Backup {
  * The release (`lastRelease`, the new release model): its open request, by version, or by its short
  * id (`rr-4`) while it has none; else its last released one, by version, with its release time
  * below (its latest attempt, queue waits and waits on people left out: qits-3996). Coloured by
- * the request's state (`requestTone`), linking its release requests (`releases`). The
+ * the request's state (`requestTone`), linking its release requests (`releases`). Until its read
+ * answers it shows loading (`ui-spinner`), and "No release" only once the read answered without
+ * one (qits-4011); a refused or failed read is a dash, as for every other fact. The
  * deployment: the state of each swarm service it runs as, as the System section's services page
  * words it, linking the service's page (`service`); "–" when it runs as none. A library
  * (`library`) counts instead how many of the downstream repositories consuming its newest release
@@ -149,28 +151,38 @@ interface Backup {
         <!-- The stats' background also under the shorter one, when the release takes two lines. -->
         <div class="grid grid-cols-2 bg-surface-muted">
           <ui-stat class="release w-full" label="Release" mirrored>
-            <span
-              class="flex min-w-0 flex-col leading-tight"
-              [attr.data-qits-source]="marks.release"
-              data-qits-derived="requests"
+            @let releaseRead = releaseState();
+            <ui-spinner
+              [state]="releaseRead === 'loading' ? 'loading' : 'loaded'"
+              label="Loading the release"
             >
-              @if (known.release; as release) {
-                <a
-                  class="truncate font-mono text-xs no-underline hover:underline"
-                  [class]="toneText[release.tone]"
-                  [qitsExit]="factLinks.releases"
-                  [exitParams]="params()"
-                  >{{ release.label }}</a
-                >
-                @if (release.seconds !== undefined) {
-                  <span class="release-time text-xs font-normal text-fg-soft">{{
-                    duration(release.seconds)
-                  }}</span>
+              <span
+                class="flex min-h-6 min-w-0 flex-col leading-tight"
+                [attr.data-qits-source]="marks.release"
+                data-qits-derived="requests"
+              >
+                @if (releaseRead === 'loading') {
+                  <!-- Nothing under the spinner: a dash would read as no release. -->
+                } @else if (releaseRead === 'none') {
+                  <span class="no-release text-xs font-normal text-fg-soft">No release</span>
+                } @else if (release(); as release) {
+                  <a
+                    class="truncate font-mono text-xs no-underline hover:underline"
+                    [class]="toneText[release.tone]"
+                    [qitsExit]="factLinks.releases"
+                    [exitParams]="params()"
+                    >{{ release.label }}</a
+                  >
+                  @if (release.seconds !== undefined) {
+                    <span class="release-time text-xs font-normal text-fg-soft">{{
+                      duration(release.seconds)
+                    }}</span>
+                  }
+                } @else {
+                  <span class="text-fg-soft">–</span>
                 }
-              } @else {
-                <span class="text-fg-soft">–</span>
-              }
-            </span>
+              </span>
+            </ui-spinner>
           </ui-stat>
           @if (library()) {
             <ui-stat
@@ -315,7 +327,7 @@ export class RepositoryCard {
     artifacts: sourceMark(ARTIFACT_PUBLISHERS),
     lines: sourceMark(LOC_LIST),
     services: `${sourceMark(APPLICATION_CONTAINERS)} ${sourceMark(SWARM_SERVICE_STATES)}`,
-    release: sourceMark(PROJECT_RELEASES),
+    release: sourceMark(REPOSITORY_RELEASES),
     adoption: sourceMark(LIBRARY_ADOPTION),
   } as const;
 
@@ -349,6 +361,18 @@ export class RepositoryCard {
   protected readonly languageRows = computed((): readonly LanguageLines[] => {
     const lines = this.facts()?.lines;
     return !lines || lines === 'error' ? [] : languageRows(lines.languages);
+  });
+
+  /** The release shown, once known; undefined while loading, without one, or unknown. */
+  protected readonly release = computed(() => {
+    const release = this.facts()?.release;
+    return typeof release === 'object' ? release : undefined;
+  });
+
+  /** Where the release stands: loading, known to be none, or anything else (shown or a dash). */
+  protected readonly releaseState = computed(() => {
+    const release = this.facts()?.release;
+    return release === 'loading' || release === 'none' ? release : 'other';
   });
 
   /** A release time as a duration (`30m 0s`), as the shadow panel words one. */

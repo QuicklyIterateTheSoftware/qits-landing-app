@@ -22,7 +22,9 @@ export function isMissing(read: { status(): string; error(): unknown }): boolean
  * long as the service; `read` again reads a failed one again (unless it is missing, a 404, and the
  * caller does not ask for that too). Make
  * them outside a reactive context (a constructor, an effect's `untracked`, an event handler): a
- * resource is not made inside a `computed`. `refreshOn`, when given, is each resource's own.
+ * resource is not made inside a `computed`. `refreshOn`, when given, is each resource's own: the
+ * same for every key, or made per key (a function of it), so an event about one key reads only
+ * that key's resource again.
  */
 export class ResourceFamily<Params, Value, Err = unknown> {
   private readonly reads = signal<ReadonlyMap<string, QitsResourceRef<Value>>>(new Map());
@@ -30,7 +32,7 @@ export class ResourceFamily<Params, Value, Err = unknown> {
   constructor(
     private readonly op: QitsOperation<Params, Value, 'read', Err>,
     private readonly injector: Injector,
-    private readonly refreshOn?: QitsRefreshOn,
+    private readonly refreshOn?: QitsRefreshOn | ((key: string) => QitsRefreshOn),
   ) {}
 
   /**
@@ -48,7 +50,7 @@ export class ResourceFamily<Params, Value, Err = unknown> {
     }
     const made = qitsResource(this.op, () => params, {
       injector: this.injector,
-      refreshOn: this.refreshOn,
+      refreshOn: typeof this.refreshOn === 'function' ? this.refreshOn(key) : this.refreshOn,
     });
     this.reads.update((reads) => new Map(reads).set(key, made));
     return made;
