@@ -1141,6 +1141,35 @@ export type ListProjectReleaseRequestsResponses = {
 
 export type ListProjectReleaseRequestsResponse = ListProjectReleaseRequestsResponses[keyof ListProjectReleaseRequestsResponses];
 
+export type ListProjectLastReleasesData = {
+    body?: never;
+    path: {
+        projectId: string;
+    };
+    query?: never;
+    url: '/release/api/projects/{projectId}/last-releases';
+};
+
+export type ListProjectLastReleasesErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+};
+
+export type ListProjectLastReleasesResponses = {
+    /**
+     * OK
+     */
+    200: Response12;
+};
+
+export type ListProjectLastReleasesResponse = ListProjectLastReleasesResponses[keyof ListProjectLastReleasesResponses];
+
 export type GetProjectReleaseRequestData = {
     body?: never;
     path: {

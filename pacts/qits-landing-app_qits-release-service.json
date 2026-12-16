@@ -10968,7 +10968,10 @@
                       }
                     ],
                     "sha": "0000000000000000000000000000000000000001",
-                    "worktreeId": 11
+                    "worktreeId": 11,
+                    "worktreeKind": "FOLD",
+                    "worktreeLabel": "rel/csa-rr-1/fold",
+                    "worktreeName": "rel/csa-rr-1/fold"
                   }
                 ],
                 "release": null
@@ -11004,7 +11007,10 @@
                     "id": 2,
                     "jobs": [],
                     "sha": "0000000000000000000000000000000000000002",
-                    "worktreeId": 11
+                    "worktreeId": 11,
+                    "worktreeKind": "FOLD",
+                    "worktreeLabel": "rel/csa-rr-1/fold",
+                    "worktreeName": "rel/csa-rr-1/fold"
                   }
                 ],
                 "release": {
@@ -11302,6 +11308,30 @@
                               "match": "type"
                             }
                           ]
+                        },
+                        "$.pipelines[*].worktreeKind": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.pipelines[*].worktreeLabel": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.pipelines[*].worktreeName": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
                         }
                       }
                     },
@@ -11445,6 +11475,30 @@
                           ]
                         },
                         "$.pipelines[*].worktreeId": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.pipelines[*].worktreeKind": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.pipelines[*].worktreeLabel": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.pipelines[*].worktreeName": {
                           "combine": "AND",
                           "matchers": [
                             {
@@ -13238,6 +13292,7 @@
       "response": {
         "body": {
           "content": {
+            "cut": false,
             "next": "",
             "source": "STORED",
             "text": "2026-01-01T00:00:00Z > npm test\n2026-01-01T00:00:00Z Killed\n",
@@ -13253,6 +13308,14 @@
         },
         "matchingRules": {
           "body": {
+            "$.cut": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
             "$.next": {
               "combine": "AND",
               "matchers": [
