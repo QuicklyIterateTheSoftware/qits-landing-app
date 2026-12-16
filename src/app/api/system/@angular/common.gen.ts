@@ -4,7 +4,7 @@ import { type HttpRequest, httpResource } from '@angular/common/http';
 
 import { client } from '../client.gen';
 import type { Options } from '../sdk.gen';
-import type { CancelTargetSignInData, CancelTargetSignInResponse, CheckTargetRegistrationData, CheckTargetRegistrationResponse, CloseTerminalData, CloseTerminalResponse, CreateLeaseData, CreateLeaseResponse, CreateTargetData, CreateTargetResponse, DeleteTargetData, DeleteTargetResponse, EndLeaseData, EndLeaseResponse, ExecInTargetContainerData, ExecInTargetContainerResponse, GetContainerLogsData, GetContainerLogsResponse, GetLeaseData, GetLeaseResponse, GetNodeContainerData, GetNodeContainerResponse, GetOverviewData, GetOverviewResponse, GetSwarmConfigData, GetSwarmConfigResponse, GetSwarmNodeData, GetSwarmNodeResponse, GetSwarmServiceData, GetSwarmServiceResponse, GetTargetCapacityData, GetTargetCapacityResponse, GetTargetData, GetTargetHealthData, GetTargetHealthResponse, GetTargetInstallScriptData, GetTargetInstallScriptResponse, GetTargetResponse, GetTargetSignInData, GetTargetSignInResponse, GetTerminalData, GetTerminalResponse, GreenlightTargetData, GreenlightTargetResponse, HoldWorkVolumeData, HoldWorkVolumeResponse, InspectTargetContainerData, InspectTargetContainerResponse, InspectTargetVolumeData, InspectTargetVolumeResponse, LeaseLogPageData, LeaseLogPageResponse, LeaseLogsData, ListLeasesData, ListLeasesResponse, ListNodeContainersData, ListNodeContainersResponse, ListNodeImagesData, ListNodeImagesResponse, ListNodeNetworksData, ListNodeNetworksResponse, ListNodeVolumesData, ListNodeVolumesResponse, ListSwarmConfigsData, ListSwarmConfigsResponse, ListSwarmNodesData, ListSwarmNodesResponse, ListSwarmNodeTasksData, ListSwarmNodeTasksResponse, ListSwarmSecretsData, ListSwarmSecretsResponse, ListSwarmServicesData, ListSwarmServicesResponse, ListTargetContainersData, ListTargetContainersResponse, ListTargetsData, ListTargetsResponse, ListTargetVolumesData, ListTargetVolumesResponse, ListTerminalsData, ListTerminalsResponse, ListWarmImagesData, ListWarmImagesResponse, ListWorkVolumesData, ListWorkVolumesResponse, OpenTerminalData, OpenTerminalResponse, PatchTargetData, PatchTargetResponse, PurgeWorkVolumeAsOperatorData, PurgeWorkVolumeAsOperatorResponse, PurgeWorkVolumeData, PurgeWorkVolumeResponse, RecalculateTargetSlotsData, RecalculateTargetSlotsResponse, RefreshLeaseData, RefreshLeaseResponse, RegisterTargetData, RegisterTargetResponse, RemoveTargetContainerData, RemoveTargetContainerResponse, ReplaceLeaseSpecData, ReplaceLeaseSpecResponse, RequestTargetHealthCheckData, RequestTargetHealthCheckResponse, RequestTargetLoginCheckData, ResetTargetNodeMirrorData, ResetTargetNodeMirrorResponse, RotateTargetRegistrationTokenData, RotateTargetRegistrationTokenResponse, StartTargetSignInData, StartTargetSignInResponse, StopTargetContainerData, StopTargetContainerResponse, SubmitTargetSignInCodeData, SubmitTargetSignInCodeResponse, TargetAuditData, TargetAuditResponse, TargetContainerLogsData } from '../types.gen';
+import type { CancelLeaseExecData, CancelLeaseExecResponse, CancelTargetSignInData, CancelTargetSignInResponse, CheckTargetRegistrationData, CheckTargetRegistrationResponse, CloseTerminalData, CloseTerminalResponse, CreateLeaseData, CreateLeaseResponse, CreateTargetData, CreateTargetResponse, DeleteReleasePreparerData, DeleteReleasePreparerResponse, DeleteTargetData, DeleteTargetResponse, EndLeaseData, EndLeaseResponse, ExecInTargetContainerData, ExecInTargetContainerResponse, GetContainerLogsData, GetContainerLogsResponse, GetLeaseData, GetLeaseExecData, GetLeaseExecResponse, GetLeaseResponse, GetNodeContainerData, GetNodeContainerResponse, GetOverviewData, GetOverviewResponse, GetReleasePreparerData, GetReleasePreparerResponse, GetSwarmConfigData, GetSwarmConfigResponse, GetSwarmNodeData, GetSwarmNodeResponse, GetSwarmServiceData, GetSwarmServiceResponse, GetTargetCapacityData, GetTargetCapacityResponse, GetTargetData, GetTargetHealthData, GetTargetHealthResponse, GetTargetInstallScriptData, GetTargetInstallScriptResponse, GetTargetResponse, GetTargetSignInData, GetTargetSignInResponse, GetTargetsUsageData, GetTargetsUsageResponse, GetTerminalData, GetTerminalResponse, GreenlightTargetData, GreenlightTargetResponse, HoldWorkVolumeData, HoldWorkVolumeResponse, InspectTargetContainerData, InspectTargetContainerResponse, InspectTargetVolumeData, InspectTargetVolumeResponse, LeaseExecLogPageData, LeaseExecLogPageResponse, LeaseLogPageData, LeaseLogPageResponse, LeaseLogsData, ListLeaseExecsData, ListLeaseExecsResponse, ListLeasesData, ListLeasesResponse, ListNodeContainersData, ListNodeContainersResponse, ListNodeImagesData, ListNodeImagesResponse, ListNodeNetworksData, ListNodeNetworksResponse, ListNodeVolumesData, ListNodeVolumesResponse, ListSwarmConfigsData, ListSwarmConfigsResponse, ListSwarmNodesData, ListSwarmNodesResponse, ListSwarmNodeTasksData, ListSwarmNodeTasksResponse, ListSwarmSecretsData, ListSwarmSecretsResponse, ListSwarmServicesData, ListSwarmServicesResponse, ListTargetContainersData, ListTargetContainersResponse, ListTargetsData, ListTargetsResponse, ListTargetVolumesData, ListTargetVolumesResponse, ListTerminalsData, ListTerminalsResponse, ListWarmImagesData, ListWarmImagesResponse, ListWorkVolumesData, ListWorkVolumesResponse, OpenTerminalData, OpenTerminalResponse, PatchTargetData, PatchTargetResponse, PurgeWorkVolumeAsOperatorData, PurgeWorkVolumeAsOperatorResponse, PurgeWorkVolumeData, PurgeWorkVolumeResponse, PutReleasePreparerData, PutReleasePreparerResponse, RecalculateTargetSlotsData, RecalculateTargetSlotsResponse, RefreshLeaseData, RefreshLeaseResponse, RegisterTargetData, RegisterTargetResponse, RemoveTargetContainerData, RemoveTargetContainerResponse, ReplaceLeaseSpecData, ReplaceLeaseSpecResponse, RequestTargetHealthCheckData, RequestTargetHealthCheckResponse, RequestTargetLoginCheckData, ResetTargetNodeMirrorData, ResetTargetNodeMirrorResponse, ResizeLeaseMemoryData, ResizeLeaseMemoryResponse, RotateTargetRegistrationTokenData, RotateTargetRegistrationTokenResponse, SetLeasePriorityData, SetLeasePriorityResponse, StartLeaseExecData, StartLeaseExecResponse, StartTargetSignInData, StartTargetSignInResponse, StopTargetContainerData, StopTargetContainerResponse, SubmitTargetSignInCodeData, SubmitTargetSignInCodeResponse, TargetAuditData, TargetAuditResponse, TargetContainerLogsData, TargetDiskUsageData, TargetDiskUsageResponse, TargetVolumeSizesData, TargetVolumeSizesResponse } from '../types.gen';
 
 /**
  * Leases, oldest first; a service sees its own
@@ -49,7 +49,57 @@ export const getLeaseRequest = <ThrowOnError extends boolean = false>(options: O
 });
 
 /**
- * One page of a RELEASE lease's step log: the lines after `after`, at most 1 MiB. Its owner reads its own lease; an operator any (qits-3408)
+ * The lease's commands, oldest first, their states read from the runner; with `key`, only the command started with that key
+ */
+export const listLeaseExecsRequest = <ThrowOnError extends boolean = false>(options: Options<ListLeaseExecsData, ThrowOnError>): HttpRequest<ListLeaseExecsResponse> => (options?.client ?? client).requestOptions<ListLeaseExecsResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/system/api/leases/{id}/execs',
+    ...options
+});
+
+/**
+ * Start a command in a RUNNING RELEASE lease; it runs on in the background
+ */
+export const startLeaseExecRequest = <ThrowOnError extends boolean = false>(options: Options<StartLeaseExecData, ThrowOnError>): HttpRequest<StartLeaseExecResponse> => (options?.client ?? client).requestOptions<StartLeaseExecResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'POST',
+    url: '/system/api/leases/{id}/execs',
+    ...options
+});
+
+/**
+ * One command, its state read from the runner
+ */
+export const getLeaseExecRequest = <ThrowOnError extends boolean = false>(options: Options<GetLeaseExecData, ThrowOnError>): HttpRequest<GetLeaseExecResponse> => (options?.client ?? client).requestOptions<GetLeaseExecResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/system/api/leases/{id}/execs/{execId}',
+    ...options
+});
+
+/**
+ * Cancel a command: TERM to its process group, KILL 10 s later. One that ended is answered as it is
+ */
+export const cancelLeaseExecRequest = <ThrowOnError extends boolean = false>(options: Options<CancelLeaseExecData, ThrowOnError>): HttpRequest<CancelLeaseExecResponse> => (options?.client ?? client).requestOptions<CancelLeaseExecResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'POST',
+    url: '/system/api/leases/{id}/execs/{execId}/cancel',
+    ...options
+});
+
+/**
+ * One page of a command's log from byte `cursor`: at most 256 KiB, secrets redacted. Read while the lease runs
+ */
+export const leaseExecLogPageRequest = <ThrowOnError extends boolean = false>(options: Options<LeaseExecLogPageData, ThrowOnError>): HttpRequest<LeaseExecLogPageResponse> => (options?.client ?? client).requestOptions<LeaseExecLogPageResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/system/api/leases/{id}/execs/{execId}/log-page',
+    ...options
+});
+
+/**
+ * One page of a RELEASE lease's step log: the lines past `cursor` (or after `after`), at most 1 MiB. Its owner reads its own lease; an operator any (qits-3408, qits-3497)
  */
 export const leaseLogPageRequest = <ThrowOnError extends boolean = false>(options: Options<LeaseLogPageData, ThrowOnError>): HttpRequest<LeaseLogPageResponse> => (options?.client ?? client).requestOptions<LeaseLogPageResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -65,6 +115,26 @@ export const leaseLogsRequest = <ThrowOnError extends boolean = false>(options: 
     responseStyle: 'data',
     method: 'GET',
     url: '/system/api/leases/{id}/logs',
+    ...options
+});
+
+/**
+ * Resize a RELEASE lease's memory in place, a request container's or a preparer's (qits-3601, qits-3950): a smaller size at once; a larger one when its target's release memory has room, in the queue with the QUEUED RELEASE leases, oldest first, while the lease keeps RUNNING with what it holds. The runner applies the new limit to the running container; it is never recreated for it
+ */
+export const resizeLeaseMemoryRequest = <ThrowOnError extends boolean = false>(options: Options<ResizeLeaseMemoryData, ThrowOnError>): HttpRequest<ResizeLeaseMemoryResponse> => (options?.client ?? client).requestOptions<ResizeLeaseMemoryResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'PUT',
+    url: '/system/api/leases/{id}/memory',
+    ...options
+});
+
+/**
+ * Re-rank a live release lease, and with it every live lease of its release request (its rel- work key), as the request's priority changes (qits-3950). Queued work and waiting growths move at once; nothing that runs is stopped, and no lease is made
+ */
+export const setLeasePriorityRequest = <ThrowOnError extends boolean = false>(options: Options<SetLeasePriorityData, ThrowOnError>): HttpRequest<SetLeasePriorityResponse> => (options?.client ?? client).requestOptions<SetLeasePriorityResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'PUT',
+    url: '/system/api/leases/{id}/priority',
     ...options
 });
 
@@ -155,6 +225,36 @@ export const getOverviewRequest = <ThrowOnError extends boolean = false>(options
     responseStyle: 'data',
     method: 'GET',
     url: '/system/api/overview',
+    ...options
+});
+
+/**
+ * No release preparers any more: the spec is removed and every preparer ended
+ */
+export const deleteReleasePreparerRequest = <ThrowOnError extends boolean = false>(options?: Options<DeleteReleasePreparerData, ThrowOnError>): HttpRequest<DeleteReleasePreparerResponse> => (options?.client ?? client).requestOptions<DeleteReleasePreparerResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'DELETE',
+    url: '/system/api/release-preparer',
+    ...options
+});
+
+/**
+ * The release preparers' spec and leases
+ */
+export const getReleasePreparerRequest = <ThrowOnError extends boolean = false>(options?: Options<GetReleasePreparerData, ThrowOnError>): HttpRequest<GetReleasePreparerResponse> => (options?.client ?? client).requestOptions<GetReleasePreparerResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/system/api/release-preparer',
+    ...options
+});
+
+/**
+ * Keep a standing release preparer with this spec on every target that offers release memory; preparers of another spec are replaced
+ */
+export const putReleasePreparerRequest = <ThrowOnError extends boolean = false>(options: Options<PutReleasePreparerData, ThrowOnError>): HttpRequest<PutReleasePreparerResponse> => (options?.client ?? client).requestOptions<PutReleasePreparerResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'PUT',
+    url: '/system/api/release-preparer',
     ...options
 });
 
@@ -281,6 +381,16 @@ export const getTargetInstallScriptRequest = <ThrowOnError extends boolean = fal
 });
 
 /**
+ * Every target's live CPU, memory and storage use, online state and leases
+ */
+export const getTargetsUsageRequest = <ThrowOnError extends boolean = false>(options?: Options<GetTargetsUsageData, ThrowOnError>): HttpRequest<GetTargetsUsageResponse> => (options?.client ?? client).requestOptions<GetTargetsUsageResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/system/api/targets/usage',
+    ...options
+});
+
+/**
  * The image each slot type keeps warm, by slot type
  */
 export const listWarmImagesRequest = <ThrowOnError extends boolean = false>(options?: Options<ListWarmImagesData, ThrowOnError>): HttpRequest<ListWarmImagesResponse> => (options?.client ?? client).requestOptions<ListWarmImagesResponse, ThrowOnError>({
@@ -387,6 +497,26 @@ export const stopTargetContainerRequest = <ThrowOnError extends boolean = false>
     responseStyle: 'data',
     method: 'POST',
     url: '/system/api/targets/{id}/docker/containers/{name}/stop',
+    ...options
+});
+
+/**
+ * The target's docker disk use (docker system df): images, containers, volumes, build cache
+ */
+export const targetDiskUsageRequest = <ThrowOnError extends boolean = false>(options: Options<TargetDiskUsageData, ThrowOnError>): HttpRequest<TargetDiskUsageResponse> => (options?.client ?? client).requestOptions<TargetDiskUsageResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/system/api/targets/{id}/docker/disk-usage',
+    ...options
+});
+
+/**
+ * The sizes of the runner's own volumes, as docker measures them (docker system df -v)
+ */
+export const targetVolumeSizesRequest = <ThrowOnError extends boolean = false>(options: Options<TargetVolumeSizesData, ThrowOnError>): HttpRequest<TargetVolumeSizesResponse> => (options?.client ?? client).requestOptions<TargetVolumeSizesResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/system/api/targets/{id}/docker/volume-sizes',
     ...options
 });
 
@@ -617,7 +747,7 @@ export const purgeWorkVolumeRequest = <ThrowOnError extends boolean = false>(opt
 });
 
 /**
- * Hold the caller's work volume with no lease (qits-3371): a RELEASE tenant's volume for a release request, kept until the caller purges it. Placed on the available target with the most free release memory; every lease of that work is pinned there. An existing volume is answered as it is
+ * Hold the caller's work volume with no lease (qits-3371): a RELEASE tenant's volume for a release request, kept until the caller purges it. Placed on the available target with the most free release memory; every lease of that work is pinned there. An existing volume is answered as it is. With targetId (qits-3964) a new volume goes on that target, whatever its load: the owner moves its work to a target with room
  */
 export const holdWorkVolumeRequest = <ThrowOnError extends boolean = false>(options: Options<HoldWorkVolumeData, ThrowOnError>): HttpRequest<HoldWorkVolumeResponse> => (options?.client ?? client).requestOptions<HoldWorkVolumeResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -661,7 +791,47 @@ export const getLeaseResource = <ThrowOnError extends boolean = false>(options: 
 });
 
 /**
- * One page of a RELEASE lease's step log: the lines after `after`, at most 1 MiB. Its owner reads its own lease; an operator any (qits-3408)
+ * The lease's commands, oldest first, their states read from the runner; with `key`, only the command started with that key
+ */
+export const listLeaseExecsResource = <ThrowOnError extends boolean = false>(options: () => Options<ListLeaseExecsData, ThrowOnError> | undefined) => httpResource<ListLeaseExecsResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? listLeaseExecsRequest(opts) : undefined;
+});
+
+/**
+ * Start a command in a RUNNING RELEASE lease; it runs on in the background
+ */
+export const startLeaseExecResource = <ThrowOnError extends boolean = false>(options: () => Options<StartLeaseExecData, ThrowOnError> | undefined) => httpResource<StartLeaseExecResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? startLeaseExecRequest(opts) : undefined;
+});
+
+/**
+ * One command, its state read from the runner
+ */
+export const getLeaseExecResource = <ThrowOnError extends boolean = false>(options: () => Options<GetLeaseExecData, ThrowOnError> | undefined) => httpResource<GetLeaseExecResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? getLeaseExecRequest(opts) : undefined;
+});
+
+/**
+ * Cancel a command: TERM to its process group, KILL 10 s later. One that ended is answered as it is
+ */
+export const cancelLeaseExecResource = <ThrowOnError extends boolean = false>(options: () => Options<CancelLeaseExecData, ThrowOnError> | undefined) => httpResource<CancelLeaseExecResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? cancelLeaseExecRequest(opts) : undefined;
+});
+
+/**
+ * One page of a command's log from byte `cursor`: at most 256 KiB, secrets redacted. Read while the lease runs
+ */
+export const leaseExecLogPageResource = <ThrowOnError extends boolean = false>(options: () => Options<LeaseExecLogPageData, ThrowOnError> | undefined) => httpResource<LeaseExecLogPageResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? leaseExecLogPageRequest(opts) : undefined;
+});
+
+/**
+ * One page of a RELEASE lease's step log: the lines past `cursor` (or after `after`), at most 1 MiB. Its owner reads its own lease; an operator any (qits-3408, qits-3497)
  */
 export const leaseLogPageResource = <ThrowOnError extends boolean = false>(options: () => Options<LeaseLogPageData, ThrowOnError> | undefined) => httpResource<LeaseLogPageResponse>(() => {
     const opts = options ? options() : undefined;
@@ -674,6 +844,22 @@ export const leaseLogPageResource = <ThrowOnError extends boolean = false>(optio
 export const leaseLogsResource = <ThrowOnError extends boolean = false>(options: () => Options<LeaseLogsData, ThrowOnError> | undefined) => httpResource<unknown>(() => {
     const opts = options ? options() : undefined;
     return opts ? leaseLogsRequest(opts) : undefined;
+});
+
+/**
+ * Resize a RELEASE lease's memory in place, a request container's or a preparer's (qits-3601, qits-3950): a smaller size at once; a larger one when its target's release memory has room, in the queue with the QUEUED RELEASE leases, oldest first, while the lease keeps RUNNING with what it holds. The runner applies the new limit to the running container; it is never recreated for it
+ */
+export const resizeLeaseMemoryResource = <ThrowOnError extends boolean = false>(options: () => Options<ResizeLeaseMemoryData, ThrowOnError> | undefined) => httpResource<ResizeLeaseMemoryResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? resizeLeaseMemoryRequest(opts) : undefined;
+});
+
+/**
+ * Re-rank a live release lease, and with it every live lease of its release request (its rel- work key), as the request's priority changes (qits-3950). Queued work and waiting growths move at once; nothing that runs is stopped, and no lease is made
+ */
+export const setLeasePriorityResource = <ThrowOnError extends boolean = false>(options: () => Options<SetLeasePriorityData, ThrowOnError> | undefined) => httpResource<SetLeasePriorityResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? setLeasePriorityRequest(opts) : undefined;
 });
 
 /**
@@ -746,6 +932,30 @@ export const listNodeVolumesResource = <ThrowOnError extends boolean = false>(op
 export const getOverviewResource = <ThrowOnError extends boolean = false>(options?: () => Options<GetOverviewData, ThrowOnError> | undefined) => httpResource<GetOverviewResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? getOverviewRequest(opts) : undefined;
+});
+
+/**
+ * No release preparers any more: the spec is removed and every preparer ended
+ */
+export const deleteReleasePreparerResource = <ThrowOnError extends boolean = false>(options?: () => Options<DeleteReleasePreparerData, ThrowOnError> | undefined) => httpResource<DeleteReleasePreparerResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? deleteReleasePreparerRequest(opts) : undefined;
+});
+
+/**
+ * The release preparers' spec and leases
+ */
+export const getReleasePreparerResource = <ThrowOnError extends boolean = false>(options?: () => Options<GetReleasePreparerData, ThrowOnError> | undefined) => httpResource<GetReleasePreparerResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? getReleasePreparerRequest(opts) : undefined;
+});
+
+/**
+ * Keep a standing release preparer with this spec on every target that offers release memory; preparers of another spec are replaced
+ */
+export const putReleasePreparerResource = <ThrowOnError extends boolean = false>(options: () => Options<PutReleasePreparerData, ThrowOnError> | undefined) => httpResource<PutReleasePreparerResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? putReleasePreparerRequest(opts) : undefined;
 });
 
 /**
@@ -847,6 +1057,14 @@ export const getTargetInstallScriptResource = <ThrowOnError extends boolean = fa
 });
 
 /**
+ * Every target's live CPU, memory and storage use, online state and leases
+ */
+export const getTargetsUsageResource = <ThrowOnError extends boolean = false>(options?: () => Options<GetTargetsUsageData, ThrowOnError> | undefined) => httpResource<GetTargetsUsageResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? getTargetsUsageRequest(opts) : undefined;
+});
+
+/**
  * The image each slot type keeps warm, by slot type
  */
 export const listWarmImagesResource = <ThrowOnError extends boolean = false>(options?: () => Options<ListWarmImagesData, ThrowOnError> | undefined) => httpResource<ListWarmImagesResponse>(() => {
@@ -932,6 +1150,22 @@ export const targetContainerLogsResource = <ThrowOnError extends boolean = false
 export const stopTargetContainerResource = <ThrowOnError extends boolean = false>(options: () => Options<StopTargetContainerData, ThrowOnError> | undefined) => httpResource<StopTargetContainerResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? stopTargetContainerRequest(opts) : undefined;
+});
+
+/**
+ * The target's docker disk use (docker system df): images, containers, volumes, build cache
+ */
+export const targetDiskUsageResource = <ThrowOnError extends boolean = false>(options: () => Options<TargetDiskUsageData, ThrowOnError> | undefined) => httpResource<TargetDiskUsageResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? targetDiskUsageRequest(opts) : undefined;
+});
+
+/**
+ * The sizes of the runner's own volumes, as docker measures them (docker system df -v)
+ */
+export const targetVolumeSizesResource = <ThrowOnError extends boolean = false>(options: () => Options<TargetVolumeSizesData, ThrowOnError> | undefined) => httpResource<TargetVolumeSizesResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? targetVolumeSizesRequest(opts) : undefined;
 });
 
 /**
@@ -1117,7 +1351,7 @@ export const purgeWorkVolumeResource = <ThrowOnError extends boolean = false>(op
 });
 
 /**
- * Hold the caller's work volume with no lease (qits-3371): a RELEASE tenant's volume for a release request, kept until the caller purges it. Placed on the available target with the most free release memory; every lease of that work is pinned there. An existing volume is answered as it is
+ * Hold the caller's work volume with no lease (qits-3371): a RELEASE tenant's volume for a release request, kept until the caller purges it. Placed on the available target with the most free release memory; every lease of that work is pinned there. An existing volume is answered as it is. With targetId (qits-3964) a new volume goes on that target, whatever its load: the owner moves its work to a target with room
  */
 export const holdWorkVolumeResource = <ThrowOnError extends boolean = false>(options: () => Options<HoldWorkVolumeData, ThrowOnError> | undefined) => httpResource<HoldWorkVolumeResponse>(() => {
     const opts = options ? options() : undefined;

@@ -1202,9 +1202,18 @@ nothing follows live.
 
 The top bar's menus, and the sidebar's agents menu, are built on `ui/components/dropdown/`
 (`ui-dropdown`): the trigger and the panel are projected, `opened` fires on each opening. The top
-bar holds the same four at every width (qits-2792): version bumps, notifications, the open
-project's release requests and its desk icon (`open-project-desk`; the phone's burger entry for it
-is gone). The agents menu and Settings (the gear's `open-project-settings` exit) sit at the
+bar holds the same five at every width (qits-2792): the nodes, version bumps, notifications, the
+open project's release requests and its desk icon (`open-project-desk`; the phone's burger entry
+for it is gone).
+
+The nodes menu (`app-nodes-menu`, `patterns/system/nodes-menu/`, qits-3963) reads qits-system's
+`getTargetsUsage` (`TARGETS_USAGE`, interaction `show-nodes-usage`) from the start, since its icon's
+ring shows the busiest online node's CPU closed; its panel has a row per node with CPU, memory
+(with release memory) and storage bars and the node's leases. It reads again after
+`TargetLeaseChanged` and `TargetConnectionChanged`; a `TargetUsageChanged` (each runner's figures,
+at most every 5 s) is laid over its node from the payload (`withSample`,
+`core/system/target-usage.ts`), with no read. `openRoute` answers its read as a frame read
+(`nodes`, default "a target reporting its usage"). The agents menu and Settings (the gear's `open-project-settings` exit) sit at the
 sidebar's foot while a project is open, in every layer; the theme is on the project's Setup page,
 or, with no project open, in the sidebar below Network access.
 

@@ -2561,6 +2561,235 @@
         "references": {
           "qits-call": {
             "app": "qits-system-service",
+            "operationId": "getTargetsUsage"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-nodes-usage",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "show-nodes-usage: getTargetsUsage",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a target reporting its usage",
+          "params": {
+            "targetId": "00000000-0000-4000-8000-000000000001"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "path": "/system/api/targets/usage"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "targets": [
+              {
+                "connectionState": "CONNECTED",
+                "cpu": {
+                  "busyPercent": 42.5,
+                  "cores": 16
+                },
+                "id": "00000000-0000-4000-8000-000000000001",
+                "leases": {
+                  "queued": 0,
+                  "running": 1
+                },
+                "memory": {
+                  "totalBytes": 34359738368,
+                  "usedBytes": 12884901888
+                },
+                "name": "lab",
+                "online": true,
+                "releaseMemory": {
+                  "total": 8000,
+                  "used": 4000
+                },
+                "sampledAt": "2026-01-01T00:00:00Z",
+                "storage": {
+                  "totalBytes": 549755813888,
+                  "usedBytes": 214748364800
+                }
+              }
+            ],
+            "unplacedQueued": 1
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.targets": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$.targets[*].connectionState": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.targets[*].cpu.busyPercent": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.targets[*].cpu.cores": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.targets[*].id": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              ]
+            },
+            "$.targets[*].leases.queued": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.targets[*].leases.running": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.targets[*].memory.totalBytes": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.targets[*].memory.usedBytes": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.targets[*].name": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.targets[*].online": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.targets[*].releaseMemory.total": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.targets[*].releaseMemory.used": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.targets[*].sampledAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            },
+            "$.targets[*].storage.totalBytes": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.targets[*].storage.usedBytes": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.unplacedQueued": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-system-service",
             "operationId": "getTargetCapacity"
           },
           "qits-trigger": {
