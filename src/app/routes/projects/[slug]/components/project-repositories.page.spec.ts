@@ -145,13 +145,10 @@ interface Facts {
   readonly applications: object | number;
   readonly deployments: object | number;
   readonly services: object | number;
-  /** qits-ci-service's release requests; every other repository's answer none, or the same status. */
+  /** Each repository's last release request, or a status; `pending` leaves the read open. */
   readonly releases: object | number | 'pending';
   readonly adoption: object | number;
 }
-
-/** A repository's release requests with none in them (qits-4011): no recording holds that. */
-const NO_RELEASES = { requests: [] };
 
 /** Every facts read refused (403): the tiles show their rows alone. */
 const refusedFacts = (): Facts => ({
@@ -172,9 +169,9 @@ const refusedFacts = (): Facts => ({
  * of contract-service ("released artifacts, some behind": two), qits-deployments' application and
  * its deployment ("an application running in an environment", "an application deployed in an
  * environment"), qits-system's first service ("a single-node swarm", `1/1`) renamed to the
- * deployment's `containerName`, and qits-release's requests of a repository ("a project with steps
- * running, next and waiting", its default listing: open requests first, all opened at one frozen
- * instant, so the first open one is the tile's). qits-maintenance's adoption
+ * deployment's `containerName`, and qits-release's last release requests ("a project with a
+ * finalized release request": one repository's open request, qits-4011), moved onto
+ * qits-ci-service; every other repository has none. qits-maintenance's adoption
  * ("released libraries, some adopted") names other repositories: a test moves one onto a library.
  */
 function answeredFacts(): Facts {
@@ -196,8 +193,8 @@ function answeredFacts(): Facts {
   const services = systemGoldenMaster('a single-node swarm', 'listSwarmServices');
   services[0].name = deployments.deployments[0].containerName;
   const releases = releaseGoldenMasters.body(
-    'a project with steps running, next and waiting',
-    'listRepositoryReleaseRequests',
+    'a project with a finalized release request',
+    'listProjectLastReleases',
   ) as { requests: { repoId: string }[] };
   for (const request of releases.requests) request.repoId = CI_SERVICE;
   const adoption = maintenanceGoldenMaster(
@@ -264,26 +261,8 @@ describe('ProjectRepositoriesPage', () => {
     }
   }
 
-  /** Each repository's release read (qits-4011), not yet answered. */
-  const releaseReads = () =>
-    http.match((r) => r.url.startsWith('/release/api/repositories/') && r.method === 'GET');
-
-  /**
-   * Answers each repository's release read (`reads`, else every open one): qits-ci-service's with
-   * `answer`, every other's none.
-   */
-  function answerReleases(answer: object | number, reads = releaseReads()) {
-    for (const request of reads) {
-      const own =
-        request.request.url === `/release/api/repositories/${CI_SERVICE}/release-requests`;
-      const body = own || typeof answer === 'number' ? answer : NO_RELEASES;
-      if (typeof body === 'number') {
-        request.flush(null, { status: body, statusText: String(body) });
-      } else {
-        request.flush(body);
-      }
-    }
-  }
+  /** The page's one read of the repositories' last releases (qits-4011). */
+  const LAST_RELEASES = `/release/api/projects/${ID}/last-releases`;
 
   /** Answers the facts' reads, the tiers' deployments once the applications named their tier. */
   async function answerFacts(facts: Facts) {
@@ -299,8 +278,7 @@ describe('ProjectRepositoriesPage', () => {
     await settle();
     if (typeof facts.applications !== 'number')
       reply('/deployments/api/deployments', facts.deployments);
-    // One release read per repository, once the repositories are read (qits-4011).
-    if (facts.releases !== 'pending') answerReleases(facts.releases);
+    if (facts.releases !== 'pending') reply(LAST_RELEASES, facts.releases);
     await settle();
   }
 
@@ -483,30 +461,21 @@ describe('ProjectRepositoriesPage', () => {
     expect(other.querySelector('.release dd')?.textContent?.trim()).toBe('No release');
   });
 
-  it('shows a tile’s release loading until its repository’s read answers (qits-4011)', async () => {
+  it('shows a tile’s release loading until the last releases are read (qits-4011)', async () => {
     const { fixture, element } = await render(recorded(), {
       ...answeredFacts(),
       releases: 'pending',
     });
-    // One read per repository, with no state: its open requests and last finalized ones.
-    const reads = releaseReads();
-    expect(reads.map((r) => r.request.url).sort()).toEqual(
-      recorded()
-        .entries.map(
-          (entry) => `/release/api/repositories/${entry.repository?.id}/release-requests`,
-        )
-        .sort(),
-    );
-    expect(reads.every((r) => !r.request.urlWithParams.includes('state='))).toBe(true);
-    expect(http.match((r) => r.url.includes('/release/api/projects/'))).toEqual([]);
+    // One read for every tile, of each repository's last release only: not the whole history.
+    const reads = http.match((r) => r.url.startsWith('/release/api/'));
+    expect(reads.map((r) => r.request.urlWithParams)).toEqual([LAST_RELEASES]);
     const release = (name: string) => tile(element, name).querySelector('.release')!;
     for (const name of ['qits-ci-service', 'contract-old-service']) {
       expect(release(name).querySelector('ui-spinner')?.getAttribute('aria-busy')).toBe('true');
       expect(release(name).querySelector('dd')?.textContent?.trim()).toBe('');
     }
     // Answered: qits-ci-service's open request, and contract-old-service has none.
-    const facts = answeredFacts();
-    answerReleases(facts.releases as object, reads);
+    reads[0].flush(answeredFacts().releases);
     await settle();
     await fixture.whenStable();
     fixture.detectChanges();

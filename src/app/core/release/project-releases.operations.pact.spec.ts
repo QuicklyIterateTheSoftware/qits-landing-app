@@ -9,16 +9,15 @@ import { client as releaseClient } from '../../api/release/client.gen';
 import { provideHeyApiClient } from '../../api/release/client/client.gen';
 import { addGoldenInteraction } from '@qits/angular/testing';
 import { assertPactPart, type OwnedOperation } from '../../../testing/pact-part';
-import { releaseGoldenMasters as masters } from '../../../testing/golden-masters';
+import { PROJECT_ID, releaseGoldenMasters as masters } from '../../../testing/golden-masters';
 import type { InteractionSlug } from '../../interactions';
 import { lastRelease } from './last-release';
-import { REPOSITORY_RELEASES } from './repository-releases.operations';
+import { PROJECT_RELEASES } from './project-releases.operations';
 
 /**
- * The Components page's read of `listRepositoryReleaseRequests` in
- * `pacts/qits-landing-app_qits-release-service.json` (qits-3653, qits-4011: one repository's open
- * and last finalized requests, no `state`), plus stripping its former read of the project's whole
- * history (`listProjectReleaseRequests?state=all`) and the retired shadow operations (qits-3382).
+ * The Components page's read of `listProjectLastReleases` in
+ * `pacts/qits-landing-app_qits-release-service.json` (qits-3653, qits-4011), plus stripping the
+ * retired shadow operations (qits-3382) and its former read of `listProjectReleaseRequests`.
  */
 const CONSUMER = 'qits-landing-app';
 const PROVIDER = 'qits-release-service';
@@ -28,11 +27,8 @@ const OPERATIONS: readonly OwnedOperation[] = [
   'getShadowSummary',
   { operationId: 'getReleaseRequest', interactions: ['show-shadow-release'] },
   { operationId: 'listProjectReleaseRequests', interactions: ['show-component-facts'] },
-  { operationId: 'listRepositoryReleaseRequests', interactions: ['show-component-facts'] },
+  'listProjectLastReleases',
 ];
-
-/** The recording of a repository's default listing that holds a finalized request (qits-3953). */
-const STEPS = 'a project with steps running, next and waiting';
 
 const dir = mkdtempSync(join(tmpdir(), 'qits-landing-pact-'));
 const pact = new PactV4({ consumer: CONSUMER, provider: PROVIDER, dir, logLevel: 'warn' });
@@ -65,7 +61,7 @@ function at<T>(url: string, call: () => Promise<T>): Promise<T> {
   return TestBed.runInInjectionContext(call);
 }
 
-describe('qits-landing-app → qits-release-service pact: a repository’s last release', () => {
+describe('qits-landing-app → qits-release-service pact: project releases', () => {
   afterAll(() => {
     releaseClient.setConfig({ baseUrl: '' });
     try {
@@ -81,24 +77,23 @@ describe('qits-landing-app → qits-release-service pact: a repository’s last 
   });
 
   it('declares the provider this spec binds', () => {
-    expect(REPOSITORY_RELEASES.provider).toBe(PROVIDER);
+    expect(PROJECT_RELEASES.provider).toBe(PROVIDER);
   });
 
-  it('show-component-facts: a repository’s open and last finalized requests give its last release', () =>
+  it('show-component-facts: each repository’s last release request', () =>
     given(
-      STEPS,
-      REPOSITORY_RELEASES.operationId,
+      'a project with a finalized release request',
+      'listProjectLastReleases',
       'show-component-facts',
-      REPOSITORY_RELEASES.consumes,
+      PROJECT_RELEASES.consumes,
     ).executeTest(async (server) => {
-      const repoId = masters.operation(STEPS, REPOSITORY_RELEASES.operationId).params['repoId'];
       const { data, error } = await at(server.url, () =>
-        REPOSITORY_RELEASES.fetch({ path: { repoId } }),
+        PROJECT_RELEASES.fetch({ path: { projectId: PROJECT_ID } }),
       );
       expect(error).toBeUndefined();
-      // No `state`: the open requests plus the last ten finalized ones, not the whole history.
-      const requests = data?.requests ?? [];
-      expect(requests.length).toBeGreaterThan(0);
-      expect(lastRelease(requests, 'no-such-repository')).toBeUndefined();
+      // One request a repository: the recorded repository's open one. Its values are checked
+      // against the recording in `last-release.spec.ts`.
+      expect(data?.requests?.length).toBe(1);
+      expect(lastRelease(data?.requests ?? [], 'no-such-repository')).toBeUndefined();
     }));
 });

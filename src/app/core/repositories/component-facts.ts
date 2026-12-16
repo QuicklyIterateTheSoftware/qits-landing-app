@@ -9,7 +9,7 @@ import {
   untracked,
   type Signal,
 } from '@angular/core';
-import { qitsResource, type QitsRefreshOn } from '@qits/angular';
+import { qitsResource } from '@qits/angular';
 import { repositoryServices, type RepositoryService } from '$core/deployments/repository-services';
 import {
   APPLICATION_CONTAINERS,
@@ -25,7 +25,7 @@ import {
   RELEASE_STATE_EVENTS,
   type LastRelease,
 } from '$core/release/last-release';
-import { REPOSITORY_RELEASES } from '$core/release/repository-releases.operations';
+import { PROJECT_RELEASES } from '$core/release/project-releases.operations';
 import { ResourceFamily } from '$core/resources/resource-family';
 import { SWARM_SERVICE_STATES } from '$core/system/swarm.operations';
 import { DEPLOYMENT_EVENTS } from '$core/updates/app-updates';
@@ -86,11 +86,10 @@ const DEPLOYMENT_DEBOUNCE_MS = 1_000;
  *   swarm service each application runs as) and qits-system's services (`SWARM_SERVICE_STATES`),
  *   joined by `repositoryServices`; an application whose row names no repository is found by its
  *   image among the artifacts (`imagePublishers`), unless those are refused.
- * - Release: qits-release-service's requests of each repository (`REPOSITORY_RELEASES`, one read
- *   per repository, with no `state`: its open requests plus its last ten finalized ones; qits-4011),
- *   its open request, else its newest released one (`lastRelease`). Not the project's whole history
- *   (`listProjectReleaseRequests?state=all`), which took seconds on a long-lived project while every
- *   tile waited for it.
+ * - Release: qits-release-service's last release request of each repository of the project
+ *   (`PROJECT_RELEASES`, `listProjectLastReleases`, qits-4011): its open request, else its newest
+ *   released one (`lastRelease`). One read, one request a repository; not the project's whole
+ *   history (`listProjectReleaseRequests?state=all`), which took seconds while every tile waited.
  * - Adoption: qits-maintenance's count of the downstream repositories that adopted each
  *   repository's newest release (`LIBRARY_ADOPTION`), read again after a downstream release
  *   (`ADOPTION_EVENTS`).
@@ -101,8 +100,7 @@ const DEPLOYMENT_DEBOUNCE_MS = 1_000;
  * Staleness (qits-1270): `DEPLOYMENT_EVENTS` (`DeploymentActive`, `DeploymentFailed`) → the
  * applications, each tier's deployments and the swarm's services, debounced 1 s; a service changed
  * outside a deployment is not followed. `ReleaseRequestStateChanged` of one of the page's
- * repositories → that repository's requests (`movesLastRelease`); one naming no repository → every
- * repository's. No event says a release published an
+ * repositories, or one naming none (`movesLastRelease`) → the repositories' last releases. No event says a release published an
  * artifact, nor that qits-githost counted a commit, so the artifacts and the lines are read once. A
  * pipeline changes only with a repository's `release.yml`, so the summaries are read once too.
  */
@@ -118,7 +116,7 @@ export class ComponentFacts {
   /** The page's repositories' ids and names, which tell a `repoId` naming a repository. */
   private repositoryKeys: Signal<ReadonlySet<string>> = computed(() => new Set<string>());
 
-  /** The open project's id, in the browser only: the adoption's read waits for it. */
+  /** The open project's id, in the browser only: the releases' and the adoption's reads wait for it. */
   private readonly projectId = computed(() =>
     this.browser ? this.selected.project()?.id : undefined,
   );
@@ -144,17 +142,19 @@ export class ComponentFacts {
     refreshOn: { names: DEPLOYMENT_EVENTS, debounceMs: DEPLOYMENT_DEBOUNCE_MS },
   });
 
-  /**
-   * Each repository's open and last finalized release requests, by its id, read once the page names
-   * it; read again after a release state move of that repository.
-   */
-  private readonly releases = new ResourceFamily(
-    REPOSITORY_RELEASES,
-    this.injector,
-    (repoId): QitsRefreshOn => ({
-      names: RELEASE_STATE_EVENTS,
-      when: (event) => movesLastRelease(event, new Set([repoId])),
-    }),
+  /** Each repository's last release request in the open project. */
+  private readonly releases = qitsResource(
+    PROJECT_RELEASES,
+    () => {
+      const projectId = this.projectId();
+      return projectId ? { path: { projectId } } : undefined;
+    },
+    {
+      refreshOn: {
+        names: RELEASE_STATE_EVENTS,
+        when: (event) => movesLastRelease(event, this.repositoryIds()),
+      },
+    },
   );
 
   /** How far each repository's newest release got adopted downstream, in the open project. */
@@ -169,16 +169,6 @@ export class ComponentFacts {
 
   constructor() {
     if (this.browser) this.loc.load();
-    effect(() => {
-      if (!this.browser) return;
-      const repoIds = [...this.repositoryIds()];
-      untracked(() => {
-        // Each repository once: a re-read of the repositories does not read a refused one again.
-        for (const repoId of repoIds) {
-          if (!this.releases.get(repoId)) this.releases.read(repoId, { path: { repoId } });
-        }
-      });
-    });
     effect(() => {
       const tiers = this.tierIds();
       untracked(() => {
@@ -280,10 +270,8 @@ export class ComponentFacts {
    * refused.
    */
   private releaseOf(repoId: string | undefined): RepositoryFacts['release'] {
-    if (!repoId) return undefined;
-    const read = this.releases.get(repoId);
-    if (!read || read.status() === 'error') return read ? undefined : 'loading';
-    if (!read.hasValue()) return 'loading';
-    return lastRelease(read.value()?.requests ?? [], repoId) ?? 'none';
+    if (!repoId || this.releases.status() === 'error') return undefined;
+    if (!this.releases.hasValue()) return 'loading';
+    return lastRelease(this.releases.value()?.requests ?? [], repoId) ?? 'none';
   }
 }
