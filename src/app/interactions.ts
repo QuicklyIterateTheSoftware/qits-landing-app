@@ -832,8 +832,11 @@ export const INTERACTIONS = {
    * on its first opening.
    */
   'open-version-bumps': 'Opening the bumps menu lists the platform’s pending version bumps',
-  /** `runner-slots.ts` via `TARGET_LIST` (qits-2146): the lightning menu's runners and slots line. */
-  'show-runner-slots': 'Opening the release menu shows the connected runners and their slots',
+  /**
+   * `nodes-menu.ts` via `TARGET_LIST` (qits-4006; the lightning menu's runners and slots line
+   * until then): opening the nodes menu shows each node's slots and the connected runners.
+   */
+  'show-node-slots': 'Opening the nodes menu shows each node’s slots and the connected runners',
   /**
    * `nodes-menu.ts` via `TARGETS_USAGE` (qits-3963): the top bar's nodes icon shows the busiest
    * node's CPU, and its panel each node's CPU, memory, storage, online state and leases.

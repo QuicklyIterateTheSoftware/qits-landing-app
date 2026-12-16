@@ -14,17 +14,17 @@ import type { Consumed } from '@qits/angular';
  */
 
 /**
- * `TARGET_LIST`: every execution target, for the runners and slots line of the lightning menu.
+ * `TARGET_LIST`: every execution target, for the nodes menu's slots (qits-4006; the lightning
+ * menu's runners and slots line until then): `id` joins a target to its node's use.
  * `used` and `reservations` are read whole, so a new slot type shows without a code change.
- * `targetOf` maps `reservations` to `reserved`, and `releaseMemory` (qits-3829) holds the MB
- * offered to RELEASE leases (null while a target offers none).
+ * `targetOf` maps `reservations` to `reserved`. Release memory is the use's (`TARGETS_USAGE`).
  */
 export const LIST_TARGETS = [
+  '[].id',
   '[].connected',
   '[].slotsTotal',
   '[].used',
   '[].reservations',
-  '[].releaseMemory',
 ] as const;
 
 /**
@@ -63,7 +63,7 @@ export type TargetEntry = Consumed<ListTargetsResponses[200], typeof LIST_TARGET
 
 /**
  * `TARGET_ROWS` (qits-2351): every execution target, for the System section's Targets page, a
- * second read of `listTargets` beside `TARGET_LIST` (whose `show-runner-slots` row stays as it is).
+ * second read of `listTargets` beside `TARGET_LIST` (the nodes menu's, `show-node-slots`).
  * Everything a target's card shows: who it is (name, description, the runner's hostname), its
  * connection (since when, last seen, the runner's version), its quarantine, its slots (the
  * effective total, and per type the reservation, the ceiling and the use), each harness's

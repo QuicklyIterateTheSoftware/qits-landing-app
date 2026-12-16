@@ -102,3 +102,31 @@ export function usageTone(percent: number | null): UsageTone {
   if (percent == null || percent < 70) return 'calm';
   return percent < 90 ? 'warning' : 'danger';
 }
+
+/** Release memory in MB: what RELEASE leases hold of what is offered to them. */
+export interface ReleaseUse {
+  readonly used: number;
+  readonly total: number;
+}
+
+/** A node's release memory (MB); null while it offers none (`releaseMemory` null or 0 MB). */
+export function releaseUse(node: TargetUsage): ReleaseUse | null {
+  const total = node.releaseMemory?.total ?? 0;
+  return total > 0 ? { used: node.releaseMemory?.used ?? 0, total } : null;
+}
+
+/**
+ * The release memory of the online nodes that offer any (qits-3829), summed for the nodes menu's
+ * fleet line; null while none does.
+ */
+export function fleetReleaseUse(nodes: readonly TargetUsage[]): ReleaseUse | null {
+  const offering = nodes
+    .filter((node) => node.online)
+    .map(releaseUse)
+    .filter((use): use is ReleaseUse => use !== null);
+  if (!offering.length) return null;
+  return {
+    used: offering.reduce((all, use) => all + use.used, 0),
+    total: offering.reduce((all, use) => all + use.total, 0),
+  };
+}

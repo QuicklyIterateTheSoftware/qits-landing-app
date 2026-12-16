@@ -10,15 +10,13 @@ import { page, userEvent } from 'vitest/browser';
 import { client as projectsClient } from '../../../api/projects/client.gen';
 import { provideHeyApiClient } from '../../../api/projects/client/client.gen';
 import { client as releaseClient } from '../../../api/release/client.gen';
-import { client as systemClient } from '../../../api/system/client.gen';
 import { DomainEvents, EVENT_SOURCE } from '$core/events/domain-events';
 import { ProjectReleaseRequests } from '$core/projects/project-release-requests';
 import { ReleaseMenu } from './release-menu';
 import { goldenMaster } from '../../../../testing/browser/golden-master';
 
 /**
- * Screenshots of the top bar's release menu, its answers qits-projects', qits-system's and
- * qits-ci's golden masters. The open project is the recorded one ("a project exists"): the URL
+ * Screenshots of the top bar's release menu, its answers qits-projects' golden masters. The open project is the recorded one ("a project exists"): the URL
  * names its slug, and `SelectedProject` finds it in the recorded project list. The menu is drawn as
  * the shell draws it, handed the shell's release requests (`ProjectReleaseRequests`, qits-2146).
  *
@@ -64,7 +62,6 @@ describe('ReleaseMenu (screenshots)', () => {
         provideHttpClientTesting(),
         provideHeyApiClient(projectsClient),
         provideHeyApiClient(releaseClient),
-        provideHeyApiClient(systemClient),
         // No live stream in a screenshot: the real DomainEvents, on a stream that never connects.
         {
           provide: EVENT_SOURCE,
@@ -105,19 +102,10 @@ describe('ReleaseMenu (screenshots)', () => {
     return { fixture, frame: page.elementLocator(element), requests };
   }
 
-  /**
-   * Opens the panel. Opening reads qits-system's targets for the runners and slots line at the top;
-   * answered as recorded ("a connected target with leases": one target, connected, with busy
-   * slots). It also reads qits-ci's active runs, answered as recorded ("a commit with a run in
-   * flight": a run of no request, so no request shows an active run).
-   */
+  /** Opens the panel: it holds the requests only (qits-4006), so opening reads nothing more. */
   async function open(fixture: { detectChanges(): void; whenStable(): Promise<unknown> }) {
     await userEvent.click(page.getByRole('button', { name: 'Release requests' }));
     fixture.detectChanges();
-    await settle();
-    http
-      .expectOne('/system/api/targets')
-      .flush(await goldenMaster('a connected target with leases', 'listTargets', 'qits-system'));
     await settle();
     fixture.detectChanges();
   }
@@ -165,11 +153,8 @@ describe('ReleaseMenu (screenshots)', () => {
     ).toBe(true);
     // The finalized request is not pending, so the menu leaves it out.
     await expect.element(panel).not.toMatchTextContent('contract-service-rr-1');
-    // The runners and slots line heads the panel: runners, slots and the shared pool at the left,
-    // the types' reservations at the right.
-    await expect.element(panel.getByText('runners: 1')).toBeVisible();
-    await expect.element(panel.getByText('workspaces:')).toBeVisible();
-    await expect.element(panel.getByText('shared:')).toBeVisible();
+    // The requests only: the runners and slots are the nodes menu's (qits-4006).
+    await expect.element(panel).not.toMatchTextContent(/runners/);
     await expect.element(frame).toMatchScreenshot('open', { kind: 'DATA' });
   });
 
