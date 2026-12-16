@@ -765,6 +765,10 @@ export type ReleaseRequestDto = {
     updatedAt?: Instant;
     attemptStartedAt?: Instant;
     attemptFinishedAt?: Instant | null;
+    /**
+     * The release time of the latest attempt in seconds (qits-3996): from its latest trigger (a fold that landed, a rerun, a retry) until main took the release, or until the attempt ended. Time in the queue for a turn or for room, and time waiting for a person's approval, are left out. Null while the attempt runs.
+     */
+    releaseSeconds?: number | null;
     pipeline?: ReleasePipelineDto | null;
     qualityGates?: Array<ReleaseQualityGateDto>;
     preRun?: ReleasePreRunDto;

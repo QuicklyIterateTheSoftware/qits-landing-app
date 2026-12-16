@@ -71,12 +71,13 @@ interface Backup {
  *
  * The release (`lastRelease`, the new release model): its open request, by version, or by its short
  * id (`rr-4`) while it has none; else its last released one, by version, with its release time
- * (waits on people left out) below. Coloured by the request's state (`requestTone`), linking its
- * release requests (`releases`). The deployment: the state of each swarm service it runs as, as
- * the System section's services page words it, linking the service's page (`service`); "–" when
- * it runs as none. A library (`library`) counts instead how many of the downstream repositories
- * consuming its newest release adopted it (`Adopted 1/2`, in the success colour once all did),
- * linking that release's adoption page (`adoption`).
+ * below (its latest attempt, queue waits and waits on people left out: qits-3996). Coloured by
+ * the request's state (`requestTone`), linking its release requests (`releases`). The
+ * deployment: the state of each swarm service it runs as, as the System section's services page
+ * words it, linking the service's page (`service`); "–" when it runs as none. A library
+ * (`library`) counts instead how many of the downstream repositories consuming its newest release
+ * adopted it (`Adopted 1/2`, in the success colour once all did), linking that release's adoption
+ * page (`adoption`).
  *
  * The expandable section holds its clone URL, backup URL and main branch, each selectable as a
  * whole for copying, `Artifacts <n> →`, how many artifacts it publishes, linking its Artifacts page

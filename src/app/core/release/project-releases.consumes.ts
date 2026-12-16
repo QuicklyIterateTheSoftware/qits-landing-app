@@ -5,8 +5,8 @@ import type { ListProjectReleaseRequestsResponses } from '../../api/release';
  * What the Components page reads from qits-release-service's `listProjectReleaseRequests`
  * (`PROJECT_RELEASES`, qits-3653): every request of the project, from which a Components tile shows
  * its repository's open or last released request (`last-release.ts`): its repository, state,
- * version and id (shown while it has no version), and the times its working time is made of:
- * opened, build verdict set, approved, and merged to main.
+ * version and id (shown while it has no version), when it was opened, and its release time, which
+ * the service measures (`releaseSeconds`, qits-3996).
  */
 export const LIST_PROJECT_RELEASES = [
   'requests[].id',
@@ -15,12 +15,7 @@ export const LIST_PROJECT_RELEASES = [
   'requests[].state',
   'requests[].version',
   'requests[].createdAt',
-  'requests[].attemptStartedAt',
-  'requests[].attemptFinishedAt',
-  'requests[].buildVerdict.updatedAt',
-  'requests[].approvalRequired',
-  'requests[].approvedAt',
-  'requests[].mergedToMainAt',
+  'requests[].releaseSeconds',
 ] as const;
 
 /** One request of the project, cut to what a tile reads. */

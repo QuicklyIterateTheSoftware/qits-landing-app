@@ -17,7 +17,7 @@ export interface LastRelease {
   readonly label: string;
   /** Its state's colour (`requestTone`). */
   readonly tone: ReleaseTone;
-  /** Its release time in seconds, waits on people left out; undefined until it reached main. */
+  /** Its release time in seconds (`releaseSeconds`); undefined while its attempt runs. */
   readonly seconds: number | undefined;
 }
 
@@ -29,28 +29,12 @@ function millis(instant: string | undefined | null): number | undefined {
 }
 
 /**
- * A release attempt's working time in seconds (qits-3653): from the attempt's start
- * (`attemptStartedAt`, falling back to `createdAt` when absent) until its finish
- * (`mergedToMainAt` for a released request, or `attemptFinishedAt` for a rejected/failed
- * attempt), less the time it waited on people for approval during that attempt.
- *
- * A rejection is a finish; a subsequent commit or rerun moves `attemptStartedAt` to that new
- * event point and clears `attemptFinishedAt`, so dead time spent waiting in `REJECTED` is never
- * counted. Undefined while the current attempt is still running.
+ * A request's release time in seconds, as qits-release-service measures it (qits-3996): its
+ * latest attempt only (a fold, a rerun or a retry starts it again), with queue waits and waits on
+ * people left out. Undefined while the attempt runs.
  */
 export function releaseSeconds(request: ProjectRelease): number | undefined {
-  const started = millis(request.attemptStartedAt) ?? millis(request.createdAt);
-  const finished = RELEASED_STATES.has(request.state ?? '')
-    ? millis(request.mergedToMainAt)
-    : millis(request.attemptFinishedAt);
-  if (started === undefined || finished === undefined || finished < started) return undefined;
-  let wait = 0;
-  const approved = millis(request.approvedAt);
-  const ready = millis(request.buildVerdict?.updatedAt);
-  if (request.approvalRequired && approved !== undefined && ready !== undefined) {
-    wait = Math.max(0, Math.min(approved, finished) - Math.max(ready, started));
-  }
-  return Math.round((finished - started - wait) / 1000);
+  return request.releaseSeconds ?? undefined;
 }
 
 /**

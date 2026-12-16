@@ -7210,31 +7210,19 @@
           "content": {
             "requests": [
               {
-                "approvalRequired": false,
-                "approvedAt": null,
-                "attemptFinishedAt": null,
-                "attemptStartedAt": "2026-01-01T00:00:00Z",
-                "buildVerdict": null,
                 "createdAt": "2026-01-01T00:00:00Z",
                 "id": "00000000-0000-4000-8000-000000000012",
-                "mergedToMainAt": null,
                 "qualifiedId": "csa-rr-2",
+                "releaseSeconds": null,
                 "repoId": "00000000-0000-4000-8000-000000000002",
                 "state": "PENDING",
                 "version": null
               },
               {
-                "approvalRequired": true,
-                "approvedAt": "2026-01-01T00:00:00Z",
-                "attemptFinishedAt": null,
-                "attemptStartedAt": "2026-01-01T00:00:00Z",
-                "buildVerdict": {
-                  "updatedAt": "2026-01-01T00:00:00Z"
-                },
                 "createdAt": "2026-01-01T00:00:00Z",
                 "id": "00000000-0000-4000-8000-000000000011",
-                "mergedToMainAt": "2026-01-01T00:00:00Z",
                 "qualifiedId": "csa-rr-1",
+                "releaseSeconds": 1800,
                 "repoId": "00000000-0000-4000-8000-000000000002",
                 "state": "FINALIZED",
                 "version": "2026.1209.104500"
@@ -7260,22 +7248,6 @@
                     {
                       "index": 0,
                       "rules": {
-                        "$.approvalRequired": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.attemptStartedAt": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
                         "$.createdAt": {
                           "combine": "AND",
                           "matchers": [
@@ -7324,40 +7296,6 @@
                     {
                       "index": 1,
                       "rules": {
-                        "$.approvalRequired": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.approvedAt": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
-                            }
-                          ]
-                        },
-                        "$.attemptStartedAt": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.buildVerdict.updatedAt": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
-                            }
-                          ]
-                        },
                         "$.createdAt": {
                           "combine": "AND",
                           "matchers": [
@@ -7376,16 +7314,15 @@
                             }
                           ]
                         },
-                        "$.mergedToMainAt": {
+                        "$.qualifiedId": {
                           "combine": "AND",
                           "matchers": [
                             {
-                              "match": "regex",
-                              "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                              "match": "type"
                             }
                           ]
                         },
-                        "$.qualifiedId": {
+                        "$.releaseSeconds": {
                           "combine": "AND",
                           "matchers": [
                             {
