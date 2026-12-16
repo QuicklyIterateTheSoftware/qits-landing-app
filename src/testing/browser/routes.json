@@ -5,6 +5,20 @@
       "state": "a container reported its harness capabilities",
       "operationId": "getAgentCapabilities",
       "route": "agent-configuration/surfaces/:surface"
+    },
+    {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "agent-configuration"
+    }
+  ],
+  "src/app/routes/agent-configuration/mcp-catalog/agent-mcp-catalog.page.browser.spec.ts": [
+    {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "agent-configuration/mcp-catalog"
     }
   ],
   "src/app/routes/agent-configuration/surfaces/[surface]/agent-surface.page.browser.spec.ts": [
@@ -12,6 +26,12 @@
       "provider": "qits-projects-service",
       "state": "a container reported its harness capabilities",
       "operationId": "getAgentCapabilities",
+      "route": "agent-configuration/surfaces/:surface"
+    },
+    {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
       "route": "agent-configuration/surfaces/:surface"
     }
   ],
@@ -21,6 +41,12 @@
       "state": "a container reported its harness capabilities",
       "operationId": "getAgentCapabilities",
       "route": "agent-configuration/surfaces/:surface"
+    },
+    {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "agent-configuration/surfaces/:surface/skills"
     }
   ],
   "src/app/routes/events/events.page.browser.spec.ts": [
@@ -41,6 +67,36 @@
       "state": "no events",
       "operationId": "listEvents",
       "route": "events"
+    },
+    {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "events"
+    }
+  ],
+  "src/app/routes/idp/clients/idp-clients.page.browser.spec.ts": [
+    {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "idp/clients"
+    }
+  ],
+  "src/app/routes/idp/devices/idp-devices.page.browser.spec.ts": [
+    {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "idp/devices"
+    }
+  ],
+  "src/app/routes/idp/users/idp-users.page.browser.spec.ts": [
+    {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "idp/users"
     }
   ],
   "src/app/routes/mirror/repositories/[repository]/mirror-repository.page.browser.spec.ts": [
@@ -103,6 +159,12 @@
       "state": "the default caches",
       "operationId": "listRepositoryPackages",
       "route": "mirror/repositories/:repository"
+    },
+    {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "mirror/repositories/:repository"
     }
   ],
   "src/app/routes/mirror/repositories/mirror-repositories.page.browser.spec.ts": [
@@ -123,6 +185,12 @@
       "state": "the default caches",
       "operationId": "listRepositoryPackages",
       "route": "mirror/repositories/:repository"
+    },
+    {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "mirror/repositories"
     }
   ],
   "src/app/routes/mirror/upstreams/mirror-upstreams.page.browser.spec.ts": [
@@ -136,6 +204,12 @@
       "provider": "qits-mirror-service",
       "state": "the default caches",
       "operationId": "listUpstreams",
+      "route": "mirror/upstreams"
+    },
+    {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
       "route": "mirror/upstreams"
     }
   ],
@@ -168,6 +242,12 @@
       "provider": "qits-network-access-service",
       "state": "an announced private edge",
       "operationId": "getPrivateEdge",
+      "route": "network-access"
+    },
+    {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
       "route": "network-access"
     }
   ],
@@ -279,6 +359,12 @@
       "state": "the scan process",
       "operationId": "listProcesses",
       "route": "orchestrator/processes/:kind"
+    },
+    {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "orchestrator/processes/:kind"
     }
   ],
   "src/app/routes/projects/[slug]/components/[repo]/adoption/[version]/repository-adoption.page.browser.spec.ts": [
@@ -319,6 +405,12 @@
       "route": "projects/:slug/components/:repo/adoption/:version"
     },
     {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "projects/:slug/components/:repo/adoption/:version"
+    },
+    {
       "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -354,6 +446,12 @@
       "provider": "qits-projects-service",
       "state": "a project with no work",
       "operationId": "listProjectWork",
+      "route": "projects/:slug/components/:repo/artifacts/:store/daemons/:daemon"
+    },
+    {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
       "route": "projects/:slug/components/:repo/artifacts/:store/daemons/:daemon"
     },
     {
@@ -398,6 +496,12 @@
       "provider": "qits-projects-service",
       "state": "a project with no work",
       "operationId": "listProjectWork",
+      "route": "projects/:slug/components/:repo/artifacts/:store/docs/:site"
+    },
+    {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
       "route": "projects/:slug/components/:repo/artifacts/:store/docs/:site"
     },
     {
@@ -499,6 +603,18 @@
       "route": "projects/:slug/components/:repo/artifacts/:store/images/:image"
     },
     {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "artifacts/repositories/:store/images/:image"
+    },
+    {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "projects/:slug/components/:repo/artifacts/:store/images/:image"
+    },
+    {
       "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -558,6 +674,12 @@
       "provider": "qits-projects-service",
       "state": "a project with no work",
       "operationId": "listProjectWork",
+      "route": "projects/:slug/components/:repo/artifacts/:store/maven-packages/:coordinate"
+    },
+    {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
       "route": "projects/:slug/components/:repo/artifacts/:store/maven-packages/:coordinate"
     },
     {
@@ -623,6 +745,12 @@
       "route": "projects/:slug/components/:repo/artifacts/:store/packages/:package"
     },
     {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "projects/:slug/components/:repo/artifacts/:store/packages/:package"
+    },
+    {
       "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -658,6 +786,12 @@
       "provider": "qits-projects-service",
       "state": "a project with no work",
       "operationId": "listProjectWork",
+      "route": "projects/:slug/components/:repo/artifacts"
+    },
+    {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
       "route": "projects/:slug/components/:repo/artifacts"
     },
     {
@@ -702,6 +836,12 @@
       "provider": "qits-projects-service",
       "state": "a project with no work",
       "operationId": "listProjectWork",
+      "route": "projects/:slug/components/:repo/bumps/:bumpId"
+    },
+    {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
       "route": "projects/:slug/components/:repo/bumps/:bumpId"
     },
     {
@@ -761,6 +901,12 @@
       "route": "projects/:slug/components/:repo/code"
     },
     {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "projects/:slug/components/:repo/code"
+    },
+    {
       "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -805,6 +951,12 @@
       "route": "projects/:slug/components/:repo/commits/:sha"
     },
     {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "projects/:slug/components/:repo/commits/:sha"
+    },
+    {
       "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -846,6 +998,12 @@
       "provider": "qits-projects-service",
       "state": "a project with no work",
       "operationId": "listProjectWork",
+      "route": "projects/:slug/components/:repo/commits"
+    },
+    {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
       "route": "projects/:slug/components/:repo/commits"
     },
     {
@@ -911,6 +1069,12 @@
       "route": "projects/:slug/components/:repo/contracts/:state"
     },
     {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "projects/:slug/components/:repo/contracts/:state"
+    },
+    {
       "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -970,6 +1134,12 @@
       "provider": "qits-projects-service",
       "state": "a project with no work",
       "operationId": "listProjectWork",
+      "route": "projects/:slug/components/:repo/contracts"
+    },
+    {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
       "route": "projects/:slug/components/:repo/contracts"
     },
     {
@@ -1047,6 +1217,12 @@
       "route": "projects/:slug/components/:repo/dependents"
     },
     {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "projects/:slug/components/:repo/dependents"
+    },
+    {
       "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -1100,6 +1276,12 @@
       "provider": "qits-projects-service",
       "state": "a project with no work",
       "operationId": "listProjectWork",
+      "route": "projects/:slug/components/:repo/depends-on"
+    },
+    {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
       "route": "projects/:slug/components/:repo/depends-on"
     },
     {
@@ -1243,6 +1425,18 @@
       "route": "projects/:slug/components/:repo/docs/:site/-/:version"
     },
     {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "projects/:slug/components/:repo/docs/:site"
+    },
+    {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "projects/:slug/components/:repo/docs/:site/-/:version"
+    },
+    {
       "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -1284,6 +1478,12 @@
       "provider": "qits-projects-service",
       "state": "a project with no work",
       "operationId": "listProjectWork",
+      "route": "projects/:slug/components/:repo/docs"
+    },
+    {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
       "route": "projects/:slug/components/:repo/docs"
     },
     {
@@ -1355,6 +1555,12 @@
       "route": "projects/:slug/components/:repo/entities/:entity"
     },
     {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "projects/:slug/components/:repo/entities/:entity"
+    },
+    {
       "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -1402,6 +1608,12 @@
       "provider": "qits-projects-service",
       "state": "a project with no work",
       "operationId": "listProjectWork",
+      "route": "projects/:slug/components/:repo/entities"
+    },
+    {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
       "route": "projects/:slug/components/:repo/entities"
     },
     {
@@ -1461,6 +1673,12 @@
       "route": "projects/:slug/components/:repo/release-requests/:requestId"
     },
     {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "projects/:slug/components/:repo/release-requests/:requestId"
+    },
+    {
       "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -1508,6 +1726,12 @@
       "provider": "qits-release-service",
       "state": "a project with steps running, next and waiting",
       "operationId": "listRepositoryReleaseRequests",
+      "route": "projects/:slug/components/:repo/release-requests"
+    },
+    {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
       "route": "projects/:slug/components/:repo/release-requests"
     },
     {
@@ -1564,6 +1788,12 @@
       "provider": "qits-projects-service",
       "state": "a project with no work",
       "operationId": "listProjectWork",
+      "route": "projects/:slug/components/:repo"
+    },
+    {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
       "route": "projects/:slug/components/:repo"
     },
     {
@@ -1683,6 +1913,12 @@
       "route": "projects/:slug/components/:repo/ui-builder"
     },
     {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "projects/:slug/components/:repo/ui-builder"
+    },
+    {
       "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -1712,6 +1948,12 @@
       "provider": "qits-projects-service",
       "state": "a project with no work",
       "operationId": "listProjectWork",
+      "route": "projects/:slug/components/:repo/userflows/traces"
+    },
+    {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
       "route": "projects/:slug/components/:repo/userflows/traces"
     },
     {
@@ -1795,6 +2037,12 @@
       "route": "projects/:slug/components"
     },
     {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "projects/:slug/components"
+    },
+    {
       "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -1842,6 +2090,12 @@
       "provider": "qits-projects-service",
       "state": "a project with no work",
       "operationId": "listProjectWork",
+      "route": "projects/:slug/deployments/requests/:requestId"
+    },
+    {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
       "route": "projects/:slug/deployments/requests/:requestId"
     },
     {
@@ -1895,6 +2149,12 @@
       "route": "projects/:slug/deployments/requests/by-release/:repoId/:version"
     },
     {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "projects/:slug/deployments/requests/by-release/:repoId/:version"
+    },
+    {
       "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -1933,6 +2193,12 @@
       "route": "projects/:slug/deployments/requests"
     },
     {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "projects/:slug/deployments/requests"
+    },
+    {
       "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -1968,6 +2234,12 @@
       "provider": "qits-projects-service",
       "state": "a project with no work",
       "operationId": "listProjectWork",
+      "route": "projects/:slug/desk"
+    },
+    {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
       "route": "projects/:slug/desk"
     },
     {
@@ -2024,6 +2296,18 @@
       "provider": "qits-projects-service",
       "state": "a project with no work",
       "operationId": "listProjectWork",
+      "route": "projects/:slug/docs/read/:site"
+    },
+    {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "projects/:slug/docs/read/**"
+    },
+    {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
       "route": "projects/:slug/docs/read/:site"
     },
     {
@@ -2089,6 +2373,12 @@
       "route": "projects/:slug/events/:id"
     },
     {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "projects/:slug/events/:id"
+    },
+    {
       "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -2139,6 +2429,12 @@
       "route": "projects/:slug/events"
     },
     {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "projects/:slug/events"
+    },
+    {
       "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -2174,6 +2470,12 @@
       "provider": "qits-projects-service",
       "state": "a project with no work",
       "operationId": "listProjectWork",
+      "route": "projects/:slug/ideas/create"
+    },
+    {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
       "route": "projects/:slug/ideas/create"
     },
     {
@@ -2233,6 +2535,12 @@
       "route": "projects/:slug/ideas/detail/:ideaId/edit"
     },
     {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "projects/:slug/ideas/detail/:ideaId/edit"
+    },
+    {
       "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -2271,6 +2579,12 @@
       "route": "projects/:slug/ideas/detail/:ideaId"
     },
     {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "projects/:slug/ideas/detail/:ideaId"
+    },
+    {
       "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -2303,6 +2617,12 @@
       "route": "projects/:slug/ideas"
     },
     {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "projects/:slug/ideas"
+    },
+    {
       "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -2332,6 +2652,12 @@
       "provider": "qits-projects-service",
       "state": "a project with no work",
       "operationId": "listProjectWork",
+      "route": "projects/:slug/maintenance/bumps/:bumpId"
+    },
+    {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
       "route": "projects/:slug/maintenance/bumps/:bumpId"
     },
     {
@@ -2379,6 +2705,12 @@
       "route": "projects/:slug/observability/errors/:fingerprint"
     },
     {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "projects/:slug/observability/errors/:fingerprint"
+    },
+    {
       "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -2408,6 +2740,12 @@
       "provider": "qits-projects-service",
       "state": "a project with no work",
       "operationId": "listProjectWork",
+      "route": "projects/:slug/observability/errors"
+    },
+    {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
       "route": "projects/:slug/observability/errors"
     },
     {
@@ -2485,6 +2823,12 @@
       "route": "projects/:slug/observability/logs"
     },
     {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "projects/:slug/observability/logs"
+    },
+    {
       "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -2538,6 +2882,12 @@
       "provider": "qits-projects-service",
       "state": "a project with no work",
       "operationId": "listProjectWork",
+      "route": "projects/:slug/observability/metrics"
+    },
+    {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
       "route": "projects/:slug/observability/metrics"
     },
     {
@@ -2597,6 +2947,18 @@
       "route": "projects/:slug/observability/rules/:repositoryId/:ruleId"
     },
     {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "projects/:slug/observability/rules"
+    },
+    {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "projects/:slug/observability/rules/:repositoryId/:ruleId"
+    },
+    {
       "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -2632,6 +2994,12 @@
       "provider": "qits-projects-service",
       "state": "a project with no work",
       "operationId": "listProjectWork",
+      "route": "projects/:slug/observability/rules"
+    },
+    {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
       "route": "projects/:slug/observability/rules"
     },
     {
@@ -2679,6 +3047,12 @@
       "route": "projects/:slug/observability/traces/:traceId"
     },
     {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "projects/:slug/observability/traces/:traceId"
+    },
+    {
       "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -2723,6 +3097,12 @@
       "route": "projects/:slug/observability/traces"
     },
     {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "projects/:slug/observability/traces"
+    },
+    {
       "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -2755,6 +3135,12 @@
       "route": "projects/:slug"
     },
     {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "projects/:slug"
+    },
+    {
       "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -2778,6 +3164,12 @@
       "provider": "qits-projects-service",
       "state": "a ticket that needs another",
       "operationId": "listProjectWork",
+      "route": "projects/:slug/releases/agents/:agentId/chat"
+    },
+    {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
       "route": "projects/:slug/releases/agents/:agentId/chat"
     },
     {
@@ -2828,6 +3220,12 @@
       "provider": "qits-projects-service",
       "state": "a ticket that needs another",
       "operationId": "listProjectWork",
+      "route": "projects/:slug/releases/agents/:agentId/files"
+    },
+    {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
       "route": "projects/:slug/releases/agents/:agentId/files"
     },
     {
@@ -2893,6 +3291,12 @@
       "route": "projects/:slug/releases/agents/:agentId/terminal"
     },
     {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "projects/:slug/releases/agents/:agentId/terminal"
+    },
+    {
       "provider": "qits-workspaces-goservice",
       "state": "a workspace slot hosting agents",
       "operationId": "getAgentActiveProcess",
@@ -2934,6 +3338,12 @@
       "provider": "qits-projects-service",
       "state": "a ticket that needs another",
       "operationId": "listProjectWork",
+      "route": "projects/:slug/releases/agents"
+    },
+    {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
       "route": "projects/:slug/releases/agents"
     },
     {
@@ -2999,6 +3409,12 @@
       "route": "projects/:slug/releases/builds/:stepRunId"
     },
     {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "projects/:slug/releases/builds/:stepRunId"
+    },
+    {
       "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -3028,6 +3444,12 @@
       "provider": "qits-release-service",
       "state": "a project with steps running, next and waiting",
       "operationId": "listProjectReleaseSteps",
+      "route": "projects/:slug/releases/builds"
+    },
+    {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
       "route": "projects/:slug/releases/builds"
     },
     {
@@ -3213,6 +3635,12 @@
       "route": "projects/:slug/releases/requests/:requestId"
     },
     {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "projects/:slug/releases/requests/:requestId"
+    },
+    {
       "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -3260,6 +3688,12 @@
       "provider": "qits-projects-service",
       "state": "a repository with a tagged release whose request went obsolete mid-publish",
       "operationId": "listProjectReleaseRequests",
+      "route": "projects/:slug/releases/requests"
+    },
+    {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
       "route": "projects/:slug/releases/requests"
     },
     {
@@ -3313,6 +3747,12 @@
       "route": "projects/:slug/setup/create-repository"
     },
     {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "projects/:slug/setup/create-repository"
+    },
+    {
       "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -3348,6 +3788,12 @@
       "provider": "qits-projects-service",
       "state": "a project with no work",
       "operationId": "listProjectWork",
+      "route": "projects/:slug/setup/orphaned-repositories"
+    },
+    {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
       "route": "projects/:slug/setup/orphaned-repositories"
     },
     {
@@ -3401,6 +3847,12 @@
       "route": "projects/:slug/setup"
     },
     {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "projects/:slug/setup"
+    },
+    {
       "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -3451,6 +3903,12 @@
       "route": "projects/:slug/work/acceptance"
     },
     {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "projects/:slug/work/acceptance"
+    },
+    {
       "provider": "qits-workspaces-goservice",
       "state": "a project with workspaces bound to work items",
       "operationId": "listOpenWorkspaces",
@@ -3486,6 +3944,12 @@
       "provider": "qits-projects-service",
       "state": "a project with work in every status",
       "operationId": "listProjectWork",
+      "route": "projects/:slug/work/archive"
+    },
+    {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
       "route": "projects/:slug/work/archive"
     },
     {
@@ -3542,6 +4006,12 @@
       "provider": "qits-projects-service",
       "state": "a ticket made from an error issue",
       "operationId": "listProjectWork",
+      "route": "projects/:slug/work/create"
+    },
+    {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
       "route": "projects/:slug/work/create"
     },
     {
@@ -3634,6 +4104,12 @@
       "provider": "qits-projects-service",
       "state": "the archetype registry",
       "operationId": "listWorkArchetypes",
+      "route": "projects/:slug/work/detail/:id/refinement"
+    },
+    {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
       "route": "projects/:slug/work/detail/:id/refinement"
     },
     {
@@ -4107,6 +4583,12 @@
       "route": "projects/:slug/work/detail/:id"
     },
     {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "projects/:slug/work/detail/:id"
+    },
+    {
       "provider": "qits-workspaces-goservice",
       "state": "a project with workspaces bound to work items",
       "operationId": "listOpenWorkspaces",
@@ -4169,6 +4651,12 @@
       "route": "projects/:slug/work/in-progress"
     },
     {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "projects/:slug/work/in-progress"
+    },
+    {
       "provider": "qits-workspaces-goservice",
       "state": "a project with agents bound to work items",
       "operationId": "listAgents",
@@ -4210,6 +4698,12 @@
       "provider": "qits-projects-service",
       "state": "a project with work in every status",
       "operationId": "listProjectWork",
+      "route": "projects/:slug/work/refinement"
+    },
+    {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
       "route": "projects/:slug/work/refinement"
     },
     {
@@ -4263,6 +4757,12 @@
       "route": "projects/:slug/work/schedule"
     },
     {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "projects/:slug/work/schedule"
+    },
+    {
       "provider": "qits-workspaces-goservice",
       "state": "a project with workspaces bound to work items",
       "operationId": "listOpenWorkspaces",
@@ -4292,6 +4792,12 @@
       "provider": "qits-projects-service",
       "state": "a ticket that needs another",
       "operationId": "listProjectWork",
+      "route": "projects/:slug/workspaces/:slotId"
+    },
+    {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
       "route": "projects/:slug/workspaces/:slotId"
     },
     {
@@ -4373,6 +4879,12 @@
       "state": "two projects exist",
       "operationId": "listProjects",
       "route": "projects"
+    },
+    {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "projects"
     }
   ],
   "src/app/routes/system/swarm/configs/[id]/swarm-config.page.browser.spec.ts": [
@@ -4393,6 +4905,12 @@
       "state": "a swarm config holding no data",
       "operationId": "getSwarmConfig",
       "route": "system/swarm/configs/:id"
+    },
+    {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "system/swarm/configs/:id"
     }
   ],
   "src/app/routes/system/swarm/configs/swarm-configs.page.browser.spec.ts": [
@@ -4412,6 +4930,12 @@
       "provider": "qits-system-service",
       "state": "a swarm holding no configs",
       "operationId": "listSwarmConfigs",
+      "route": "system/swarm/configs"
+    },
+    {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
       "route": "system/swarm/configs"
     }
   ],
@@ -4460,6 +4984,18 @@
     },
     {
       "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "system/swarm/nodes/:id"
+    },
+    {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "system/swarm/nodes/:id/containers"
+    },
+    {
+      "provider": "qits-system-service",
       "state": "no terminal",
       "operationId": "openTerminal",
       "route": "system/swarm/nodes/:id/containers"
@@ -4488,6 +5024,12 @@
       "provider": "qits-system-service",
       "state": "a swarm node holding no images",
       "operationId": "listNodeImages",
+      "route": "system/swarm/nodes/:id/images"
+    },
+    {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
       "route": "system/swarm/nodes/:id/images"
     }
   ],
@@ -4527,6 +5069,18 @@
       "state": "a single-node swarm",
       "operationId": "listSwarmNodeTasks",
       "route": "system/swarm/nodes/:id/networks"
+    },
+    {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "system/swarm/nodes/:id"
+    },
+    {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "system/swarm/nodes/:id/networks"
     }
   ],
   "src/app/routes/system/swarm/nodes/[id]/volumes/swarm-node-volumes.page.browser.spec.ts": [
@@ -4565,6 +5119,18 @@
       "state": "a single-node swarm",
       "operationId": "listSwarmNodeTasks",
       "route": "system/swarm/nodes/:id/volumes"
+    },
+    {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "system/swarm/nodes/:id"
+    },
+    {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "system/swarm/nodes/:id/volumes"
     }
   ],
   "src/app/routes/system/swarm/nodes/swarm-nodes.page.browser.spec.ts": [
@@ -4591,6 +5157,12 @@
       "state": "a swarm listing no nodes",
       "operationId": "listSwarmNodes",
       "route": "system/swarm/nodes"
+    },
+    {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "system/swarm/nodes"
     }
   ],
   "src/app/routes/system/swarm/secrets/swarm-secrets.page.browser.spec.ts": [
@@ -4605,6 +5177,12 @@
       "state": "a swarm holding no secrets",
       "operationId": "listSwarmSecrets",
       "route": "system/swarm/secrets"
+    },
+    {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "system/swarm/secrets"
     }
   ],
   "src/app/routes/system/swarm/services/[id]/swarm-service.page.browser.spec.ts": [
@@ -4618,6 +5196,12 @@
       "provider": "qits-system-service",
       "state": "a swarm service with no tasks",
       "operationId": "getSwarmService",
+      "route": "system/swarm/services/:id"
+    },
+    {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
       "route": "system/swarm/services/:id"
     }
   ],
@@ -4638,6 +5222,12 @@
       "provider": "qits-system-service",
       "state": "a swarm running no services",
       "operationId": "listSwarmServices",
+      "route": "system/swarm/services"
+    },
+    {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
       "route": "system/swarm/services"
     }
   ],
@@ -4734,6 +5324,12 @@
     },
     {
       "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "system/targets"
+    },
+    {
+      "provider": "qits-system-service",
       "state": "a target sized by its memory",
       "operationId": "patchTarget",
       "route": "system/targets"
@@ -4808,6 +5404,12 @@
   "src/app/routes/system/terminals/[id]/system-terminal.page.browser.spec.ts": [
     {
       "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "system/terminals/:id"
+    },
+    {
+      "provider": "qits-system-service",
       "state": "an open exec terminal",
       "operationId": "getTerminal",
       "route": "system/terminals/:id"
@@ -4818,6 +5420,12 @@
       "provider": "qits-idp-service",
       "state": "an admin signed in to the CLI",
       "operationId": "listUserSubjects",
+      "route": "toggles/:slug"
+    },
+    {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
       "route": "toggles/:slug"
     },
     {
@@ -4840,6 +5448,12 @@
     }
   ],
   "src/app/routes/toggles/toggles.page.browser.spec.ts": [
+    {
+      "provider": "qits-system-service",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "toggles"
+    },
     {
       "provider": "qits-toggles-service",
       "state": "a toggle has an open removal ticket, asked by an admin",
