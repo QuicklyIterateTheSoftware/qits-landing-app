@@ -331,6 +331,55 @@ describe('ReleaseRequestPage', () => {
       await answered();
       expect(element.querySelector('[data-failed-step]')).toBeNull();
     });
+
+    it('names what failed in a red build, under the step and on its build gate (qits-4026)', async () => {
+      // The answer qits-release gives from qits-4026 on: what the failed step's log names.
+      const failures = [
+        {
+          kind: 'TEST' as const,
+          name: 'internal/httpkit TestSendFileStallTimeout',
+          lines: ['httpkit_test.go:227: the stalled download was not ended'],
+        },
+      ];
+      const detail = `build/build and test failed: it exited with 1; 1 test failed:\n- ${failures[0].name}\n    ${failures[0].lines[0]}`;
+      const { element, answered } = await render(request.qualifiedId);
+      read(request.qualifiedId).flush({
+        request: {
+          ...request,
+          state: 'REJECTED',
+          buildVerdict: { ...failed.buildVerdict!, reason: 'TEST', detail, failures },
+          qualityGates: failed.qualityGates!.map((gate) =>
+            gate.kind === 'ci'
+              ? { ...gate, detail: `The build of a1b2c3d4e5 failed (TEST): ${detail}`, failures }
+              : gate,
+          ),
+        },
+      });
+      await answered();
+      const panel = element.querySelector<HTMLDetailsElement>('details[data-failed-step]')!;
+      const listed = panel.querySelector('[data-failed-step-failures]');
+      expect(listed?.textContent).toContain('internal/httpkit TestSendFileStallTimeout');
+      expect(listed?.textContent).toContain('the stalled download was not ended');
+      const gate = [...element.querySelectorAll<HTMLElement>('ui-failure-list')].filter(
+        (list) => !panel.contains(list),
+      );
+      expect(gate).toHaveLength(1);
+      expect(gate[0].textContent).toContain('internal/httpkit TestSendFileStallTimeout');
+      // The gate's detail keeps its first line: the list below it is the rest.
+      const row = gate[0].parentElement!;
+      expect(row.textContent).toContain('The build of a1b2c3d4e5 failed (TEST)');
+      expect(row.textContent?.match(/TestSendFileStallTimeout/g)).toHaveLength(1);
+    });
+
+    it('lists nothing under the step from an answer that names no failure', async () => {
+      const { element, answered } = await render(request.qualifiedId);
+      read(request.qualifiedId).flush({
+        request: { ...request, state: 'REJECTED', buildVerdict: failed.buildVerdict },
+      });
+      await answered();
+      expect(element.querySelector('[data-failed-step]')).not.toBeNull();
+      expect(element.querySelector('ui-failure-list')).toBeNull();
+    });
   });
 
   describe('what a request carries and who asked (qits-1673)', () => {

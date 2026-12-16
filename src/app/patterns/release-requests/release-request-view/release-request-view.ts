@@ -95,6 +95,8 @@ import { ReleaseDeployHold } from '$patterns/release-requests/release-deploy-hol
 import { ReleaseRelocate } from '$patterns/release-requests/release-relocate/release-relocate';
 import { rereadAfterFollowLag } from '$core/events/reread-after-follow-lag';
 import { StepLog, type LoggedStep } from '$patterns/release-requests/step-log/step-log';
+import { FailureList } from '$ui/components/failure-list/failure-list';
+import { stepFailures } from '$core/release/step-failures';
 
 const PRIORITY_TITLE =
   'The highest priority among this request’s branches. Nothing is reordered by it yet.';
@@ -213,6 +215,7 @@ const REQUEST_PAGE_EVENTS: readonly string[] = [
     LoadFailure,
     Spinner,
     StepLog,
+    FailureList,
   ],
   host: { class: 'block' },
   template: `
@@ -567,6 +570,14 @@ const REQUEST_PAGE_EVENTS: readonly string[] = [
                         >Open step {{ failed.id }}</a
                       >
                     </p>
+                    <!-- What failed, read from its log (qits-4026); the output follows. -->
+                    @if (verdictFailures().length) {
+                      <ui-failure-list
+                        class="mb-2"
+                        [failures]="verdictFailures()"
+                        data-failed-step-failures
+                      />
+                    }
                     <app-step-log [step]="failed" />
                   </details>
                 }
@@ -1288,6 +1299,10 @@ export class ReleaseRequestView implements OpenReleaseRequest {
     if (!request || typeof id !== 'number') return null;
     return { id, repoId: request.repoId, requestId: request.id, state: 'FAILED' };
   });
+  /** What failed in that step, read from its log (qits-4026); none from an older qits-release. */
+  protected readonly verdictFailures = computed(() =>
+    stepFailures(this.row()?.buildVerdict?.failures),
+  );
   /** Whether the failed step's output is open: open at first, as the reader leaves it after. */
   protected readonly failedOpen = signal(true);
   protected readonly leaving = outcomes('leave-release-request', {

@@ -16,6 +16,7 @@ import {
   type AutomationCogState,
 } from '$ui/components/automation-cog/automation-cog';
 import { GateShield } from '$ui/components/gate-shield/gate-shield';
+import { FailureList } from '$ui/components/failure-list/failure-list';
 import {
   approvalLines,
   approvalOffer,
@@ -96,6 +97,7 @@ const RAIL: Readonly<Record<StepState, string>> = {
     ActionButton,
     AutomationCog,
     Chip,
+    FailureList,
     GateShield,
     ApprovalRequirements,
     ReleaseApproval,
@@ -218,6 +220,10 @@ const RAIL: Readonly<Record<StepState, string>> = {
                   </div>
                   @if (step.detail) {
                     <p class="m-0 mt-0.5 break-words text-fg-soft">{{ plain(step.detail) }}</p>
+                  }
+                  <!-- A red build: its failing tests or compiler errors (qits-4026). -->
+                  @if (step.failures?.length) {
+                    <ui-failure-list class="mt-1" [failures]="step.failures ?? []" />
                   }
                   @if (step.checks.length) {
                     <ul class="m-0 mt-1 flex list-none flex-col gap-0.5 p-0 pl-3">

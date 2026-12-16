@@ -7,6 +7,7 @@ import {
   gateToneOf,
 } from './release-pipeline';
 import { hasReleased, releaseConflict, shortShaOrNone } from './release-request-model';
+import { headline, stepFailures, type StepFailure } from '$core/release/step-failures';
 
 /**
  * A release request's whole lifecycle, top to bottom, as its page draws it: the fold and its
@@ -50,6 +51,11 @@ export interface Step {
   readonly word: string;
   readonly detail: string | null;
   readonly checks: readonly SubCheck[];
+  /**
+   * A red build gate's failing tests or compiler errors (qits-4026), read from the failed step's
+   * log. Its detail is then only the detail's first line: the rest of it is this list as text.
+   */
+  readonly failures?: readonly StepFailure[];
   /** A CI run to link, if the answer names one. */
   readonly runId: string | null;
   /** What the row is, for the actions the page offers on it. */
@@ -91,6 +97,8 @@ interface GenericGate {
   readonly checks?: readonly string[];
   readonly runId?: string | null;
   readonly between?: string;
+  /** What failed in the step that turned the build gate red (qits-4026). */
+  readonly failures?: readonly Partial<StepFailure>[] | null;
 }
 
 /** Fallback labels for today's gate kinds, while the answer names no label. */
@@ -201,8 +209,9 @@ export function hasGenericGates(gates: readonly GenericGate[]): boolean {
 /** A gate as a row. */
 function gateStep(request: ReleaseRequest, gate: GenericGate, generic: boolean): Step {
   const state = stepStateOf(gate.state);
+  const failures = stepFailures(gate.failures);
   const fallback =
-    gate.detail?.trim() ||
+    (failures.length ? headline(gate.detail) : gate.detail?.trim()) ||
     (generic ? null : gateSentence(request, gate, gateToneOf(gate.state)).replace(/^— /, ''));
   return {
     key: `gate:${whereOf(gate)}:${kindOf(gate)}`,
@@ -210,6 +219,7 @@ function gateStep(request: ReleaseRequest, gate: GenericGate, generic: boolean):
     state,
     word: wordOf(gate.state),
     detail: fallback || null,
+    ...(failures.length ? { failures } : {}),
     checks: (gate.checks ?? []).map((name) => ({
       name,
       state,
