@@ -151,6 +151,9 @@ export const GET_RELEASE_REQUEST = [
   'request.placement.wait',
   'request.placement.waitNode',
   'request.placement.detail',
+  'request.placement.stepRunId',
+  'request.buildVerdict.state',
+  'request.buildVerdict.stepRunId',
 ] as const;
 
 /**

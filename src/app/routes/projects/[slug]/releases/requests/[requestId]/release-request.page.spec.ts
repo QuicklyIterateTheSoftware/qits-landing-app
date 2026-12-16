@@ -273,6 +273,66 @@ describe('ReleaseRequestPage', () => {
     });
   });
 
+  describe('a step’s terminal output (qits-4008)', () => {
+    const building = releaseGoldenMasters.body<{ request: ReleaseRequestDto }>(
+      'a mirrored release request building on release memory',
+      'getReleaseRequest',
+    ).request;
+    const failedState = 'a mirrored release request whose build failed';
+    const failed = releaseGoldenMasters.body<{ request: ReleaseRequestDto }>(
+      failedState,
+      'getReleaseRequest',
+    ).request;
+
+    it('links the step the request runs now to its page', async () => {
+      const { element, answered } = await render(request.qualifiedId);
+      read(request.qualifiedId).flush({
+        request: { ...request, state: 'FOLDED', placement: building.placement },
+      });
+      await answered();
+      const now = element.querySelector<HTMLAnchorElement>('a[data-now]');
+      expect(now?.getAttribute('href')).toBe(
+        `/projects/${project.slug}/releases/builds/${building.placement!.stepRunId}`,
+      );
+      expect(now?.textContent).toContain(`runs ${building.placement!.phase}/`);
+    });
+
+    it('opens the failing step’s output on a red build, with a link to the step', async () => {
+      const { element, answered } = await render(request.qualifiedId);
+      read(request.qualifiedId).flush({
+        request: { ...request, state: 'REJECTED', buildVerdict: failed.buildVerdict },
+      });
+      await answered();
+      const panel = element.querySelector<HTMLDetailsElement>('details[data-failed-step]')!;
+      expect(panel.open).toBe(true);
+      const id = failed.buildVerdict!.stepRunId;
+      expect(panel.querySelector('[data-failed-step-link]')?.getAttribute('href')).toBe(
+        `/projects/${project.slug}/releases/builds/${id}`,
+      );
+      http
+        .expectOne(
+          `/release/api/repositories/${request.repoId}/release-requests/${request.id}/steps/${id}/log`,
+        )
+        .flush(releaseGoldenMasters.body(failedState, 'getReleaseRequestStepLog'));
+      await answered();
+      expect(panel.querySelector('[data-log]')?.textContent).toContain('Killed');
+      // Closed, it stays closed while the request is read again.
+      panel.open = false;
+      panel.dispatchEvent(new Event('toggle'));
+      await answered();
+      expect(panel.open).toBe(false);
+    });
+
+    it('shows no step output while the build is not red', async () => {
+      const { element, answered } = await render(request.qualifiedId);
+      read(request.qualifiedId).flush({
+        request: { ...request, buildVerdict: { ...failed.buildVerdict!, state: 'GREEN' } },
+      });
+      await answered();
+      expect(element.querySelector('[data-failed-step]')).toBeNull();
+    });
+  });
+
   describe('what a request carries and who asked (qits-1673)', () => {
     /** The facts' "asked by" line. */
     const askedBy = (element: HTMLElement) =>

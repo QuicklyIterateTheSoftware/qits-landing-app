@@ -43,7 +43,9 @@ or page holding platform state reads it again after the domain events that can c
 `DomainEvents`; no polling, no timers, no second stream for staleness. The exceptions are what no
 event can announce, each while a person watches it: a running CI run's live output, read again
 every 10 s while the run is RUNNING and the page visible (`pollWhile`, `core/events/poll-while.ts`,
-qits-2321); and a target sign-in that has not settled, read
+qits-2321); a release step's live log, followed while the step lives and the page is visible by a
+chain of awaited reads that qits-release holds until the step writes lines (`wait`,
+`core/events/follow.ts`, qits-4008; an empty answer that came back at once pauses 2 s first); and a target sign-in that has not settled, read
 again every 2 s while its card is on the Targets page and the page visible (`app-target-sign-in`,
 `SIGN_IN_POLL_MS`, qits-2351): qits-system publishes no sign-in event, and the flow lasts seconds
 to minutes. A subscriber narrows by
@@ -1536,12 +1538,27 @@ The Builds page (qits-3953, in place of the CI pages qits-3382 removed):
 next (`#n`, the order the leases are granted), waiting (with its reason), then the newest finished.
 The page only cuts the answer into these groups (`stepSections`, `core/release/release-steps.ts`)
 and never sorts. Filters are the query (`?state=`, `?repository=`, `?request=`), sent as they are.
-`builds/<stepRunId>` is one step (`PROJECT_RELEASE_STEP`) with its log (`app-step-log`,
-`RELEASE_STEP_LOG`, paged by `next`; the stored tail once a step failed) and Cancel or Rerun, which
-show the service's 409 message. Both pages and the log follow `RELEASE_STEP_EVENTS`
-(`core/release/release-step-events.ts`: the step and request events, with and without the `shadow.`
-prefix). Nothing polls; a live step's elapsed time ticks from `startedAt` (`ticking`,
-`core/time/clock.ts`). The request lists, the lightning menu and the request page keep the
+`builds/<stepRunId>` is one step (`PROJECT_RELEASE_STEP`) with its plain terminal output
+(`app-step-log`, `RELEASE_STEP_LOG`) and Cancel or Rerun, which show the service's 409 message. The
+log (qits-4008) reads page after page (`next`) until it has the whole log as far as it exists, then,
+while the step lives and the page is visible, follows it: it asks again with `wait`, which
+qits-release holds until the step writes lines (a chain of awaited reads, `core/events/follow.ts`).
+Lines are parsed as they come, the view keeps to the newest line unless the reader scrolled up,
+and a read again of the step keeps the lines and the scroll. Once the container is gone the log is
+the one the service kept (`STORED`, paged by `stored:<offset>`; `cut` says where lines were left
+out), read to its end; then Download log saves it as plain text. Both pages follow
+`RELEASE_STEP_EVENTS` (`core/release/release-step-events.ts`: the step and request events, with and
+without the `shadow.` prefix); the log takes the step's state from its page. Nothing polls; a live
+step's elapsed time ticks from `startedAt` (`ticking`, `core/time/clock.ts`). On a request's page
+(qits-4008) the step it runs now links to its step page (`open-request-step`, the placement's
+`stepRunId`), and a request whose build is red opens the failing step's output on its Overview
+(`buildVerdict.stepRunId`), with a link to the step. The request's Builds tab (qits-4009,
+`app-release-builds`, `worktreeRuns`) lists each fold's runs one row per worktree, named by it
+(`Fold build`, `Automation: <label>`, `Source <branch>`, `Release <version>`), running first, then
+waiting, then ended; "attempt k of n" only when the worktree ran again at that commit, the earlier
+attempts folded under the newest (`app-worktree-run`); each step chip opens its step page
+(`open-fold-step`). Its disclosures keep their open state across live reads (held by fold and
+worktree). The request lists, the lightning menu and the request page keep the
 service's order and show each request's `queue` (`queueChip`, `queueForecastAt`). The pact part is
 `release-steps.operations.pact.spec.ts`. The request list's rows and the request page also show
 where an open request runs and what it does there (qits-3961, the service's `placement`): its node

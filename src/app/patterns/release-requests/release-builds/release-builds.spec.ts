@@ -1,6 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { client as releaseClient } from '../../../api/release/client.gen';
 import { provideHeyApiClient } from '../../../api/release/client/client.gen';
 import { goldenMaster, releaseGoldenMasters } from '../../../../testing/golden-masters';
@@ -31,6 +32,7 @@ describe('ReleaseBuilds', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
+        provideRouter([]),
         provideHttpClient(),
         provideHttpClientTesting(),
         provideHeyApiClient(releaseClient),
@@ -41,9 +43,10 @@ describe('ReleaseBuilds', () => {
 
   afterEach(() => http.verify());
 
-  async function render(answer: BuildsAnswer) {
+  async function rendered(answer: BuildsAnswer) {
     const fixture = TestBed.createComponent(ReleaseBuilds);
     fixture.componentRef.setInput('request', request);
+    fixture.componentRef.setInput('slug', 'qits');
     fixture.detectChanges();
     await settle();
     http.expectOne(BUILDS).flush(answer);
@@ -51,7 +54,11 @@ describe('ReleaseBuilds', () => {
     fixture.detectChanges();
     await settle();
     fixture.detectChanges();
-    return fixture.nativeElement as HTMLElement;
+    return fixture;
+  }
+
+  async function render(answer: BuildsAnswer) {
+    return (await rendered(answer)).nativeElement as HTMLElement;
   }
 
   const folds = (element: HTMLElement) => Array.from(element.querySelectorAll('[data-fold]'));
@@ -81,15 +88,130 @@ describe('ReleaseBuilds', () => {
     expect(element.querySelector('[data-no-builds]')?.classList.contains('hidden')).toBe(true);
   });
 
-  it('shows a phase’s timing and each build attempt’s jobs and steps', async () => {
+  it('shows a phase’s timing and each worktree’s jobs and steps', async () => {
     const element = await render(recorded);
     const [now, earlier] = folds(element);
     expect(text(now.querySelector('[data-phase] [data-timing]'))).toMatch(/^started .+, took 0s$/);
-    const pipelines = now.querySelector('[data-pipelines]')!;
-    expect(text(pipelines.querySelector('summary'))).toBe('1 build attempt');
-    expect(text(pipelines)).toContain('prepare');
-    expect(text(pipelines)).toContain('npm test succeeded');
-    expect(text(earlier.querySelector('[data-pipeline]'))).toContain('No jobs ran.');
+    const worktrees = now.querySelector<HTMLDetailsElement>('[data-worktrees]')!;
+    expect(text(worktrees.querySelector('summary'))).toBe('1 worktree');
+    // The current fold's worktrees are open; an earlier fold's are closed.
+    expect(worktrees.open).toBe(true);
+    expect(earlier.querySelector<HTMLDetailsElement>('[data-worktrees]')!.open).toBe(false);
+    expect(text(worktrees)).toContain('prepare');
+    expect(text(worktrees)).toContain('npm test succeeded');
+    expect(text(earlier.querySelector('[data-worktree-run]'))).toContain('No jobs ran.');
+    expect(text(element)).not.toContain('build attempt');
+    expect(text(element)).not.toMatch(/move \d/);
+  });
+
+  /** The recording's current fold run, as qits-release names its worktree from qits-4009 on. */
+  const named = (
+    run: NonNullable<NonNullable<BuildsAnswer['folds']>[number]['pipelines']>[number],
+    more: Record<string, unknown>,
+  ) => ({ ...run, ...more }) as typeof run;
+
+  it('names each worktree, lists running before waiting before ended, and folds reruns under the newest', async () => {
+    // Derived from the recording: its fold build (move 2) ran before at the same commit (move 1),
+    // an automation's worktree runs now and a source's waits.
+    const answer = copy();
+    const fold = answer.folds![0];
+    const build = fold.pipelines![0];
+    const step = (id: number, state: string, name: string) => ({ id, step: name, state });
+    fold.pipelines = [
+      named(build, {
+        worktreeKind: 'FOLD',
+        worktreeName: 'rel/x/fold',
+        worktreeLabel: 'rel/x/fold',
+      }),
+      named(build, {
+        id: 90,
+        generation: 1,
+        createdAt: '2025-12-31T00:00:00Z',
+        worktreeKind: 'FOLD',
+        worktreeName: 'rel/x/fold',
+        worktreeLabel: 'rel/x/fold',
+        jobs: [{ id: 9, name: 'build', steps: [step(90, 'FAILED', 'npm test')] }],
+      }),
+      named(build, {
+        id: 91,
+        worktreeId: 12,
+        generation: 1,
+        worktreeKind: 'AUTOMATION',
+        worktreeName: 'cli-tapes',
+        worktreeLabel: 'CLI tapes',
+        jobs: [{ id: 10, name: 'automation', steps: [step(91, 'RUNNING', 'run cli-tapes')] }],
+      }),
+      named(build, {
+        id: 92,
+        worktreeId: 13,
+        generation: 1,
+        worktreeKind: 'SOURCE',
+        worktreeName: 'ticket/qits-12',
+        worktreeLabel: 'ticket/qits-12',
+        jobs: [{ id: 11, name: 'prepare', steps: [step(92, 'QUEUED', 'checkout')] }],
+      }),
+    ];
+    const element = await render(answer);
+    const rows = Array.from(folds(element)[0].querySelectorAll('[data-worktree-run]'));
+    expect(rows.map((row) => text(row.querySelector('[data-worktree-label]')))).toEqual([
+      'Automation: CLI tapes',
+      'Source ticket/qits-12',
+      'Fold build',
+    ]);
+    expect(rows.map((row) => row.getAttribute('data-standing'))).toEqual([
+      'running',
+      'queued',
+      'ended',
+    ]);
+    // Only the fold build ran twice at this commit: the newest says so, the earlier is folded.
+    expect(rows[0].querySelector('[data-attempt]')).toBeNull();
+    const build2 = rows[2];
+    expect(text(build2.querySelector('[data-attempt]'))).toBe('attempt 2 of 2');
+    expect(build2.querySelector('[data-worktree-label]')?.getAttribute('title')).toBe('move 2');
+    const earlier = build2.querySelector<HTMLDetailsElement>('[data-earlier]')!;
+    expect(earlier.open).toBe(false);
+    expect(text(earlier.querySelector('summary'))).toBe('1 earlier attempt');
+    expect(text(earlier.querySelector('[data-earlier-run] [data-attempt]'))).toBe('attempt 1 of 2');
+    expect(text(earlier)).toContain('npm test failed');
+  });
+
+  it('opens each step’s page from its chip', async () => {
+    const element = await render(recorded);
+    const links = Array.from(
+      folds(element)[0].querySelectorAll<HTMLAnchorElement>('[data-step-link]'),
+    );
+    const steps = recorded.folds![0].pipelines![0].jobs!.flatMap((job) => job.steps ?? []);
+    expect(links.map((link) => link.getAttribute('href'))).toEqual(
+      steps.map((step) => `/projects/qits/releases/builds/${step.id}`),
+    );
+    expect(links[0].getAttribute('title')).toBe(`Step ${steps[0].id}: its terminal output`);
+  });
+
+  it('keeps each disclosure as the reader left it while the builds are read again', async () => {
+    const fixture = await rendered(recorded);
+    const element = fixture.nativeElement as HTMLElement;
+    const toggle = (details: HTMLDetailsElement, open: boolean) => {
+      details.open = open;
+      details.dispatchEvent(new Event('toggle'));
+    };
+    const [now, earlier] = folds(element);
+    toggle(now.querySelector<HTMLDetailsElement>('[data-worktrees]')!, false);
+    toggle(earlier.querySelector<HTMLDetailsElement>('[data-worktrees]')!, true);
+    fixture.detectChanges();
+    // An event reads the request again: its builds are read again.
+    fixture.componentRef.setInput('request', { ...request, updatedAt: '2026-02-01T00:00:00Z' });
+    fixture.detectChanges();
+    await settle();
+    const again = http.expectOne(BUILDS);
+    fixture.detectChanges();
+    // While it is read, the folds stay drawn.
+    expect(folds(element)).toHaveLength(2);
+    again.flush(copy());
+    await settle();
+    fixture.detectChanges();
+    const [now2, earlier2] = folds(element);
+    expect(now2.querySelector<HTMLDetailsElement>('[data-worktrees]')!.open).toBe(false);
+    expect(earlier2.querySelector<HTMLDetailsElement>('[data-worktrees]')!.open).toBe(true);
   });
 
   it('lists the current fold first and the earlier ones newest first, whatever the order sent', async () => {

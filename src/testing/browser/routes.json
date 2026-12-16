@@ -3635,6 +3635,24 @@
       "route": "projects/:slug/releases/requests/:requestId"
     },
     {
+      "provider": "qits-release-service",
+      "state": "a mirrored release request whose build failed",
+      "operationId": "getReleaseRequestStepLog",
+      "route": "projects/:slug/releases/requests/:requestId"
+    },
+    {
+      "provider": "qits-release-service",
+      "state": "a mirrored release request whose build failed",
+      "operationId": "rerunReleasePipelinePhase",
+      "route": "projects/:slug/releases/requests/:requestId"
+    },
+    {
+      "provider": "qits-release-service",
+      "state": "a release request folded again after its release failed",
+      "operationId": "getReleaseRequestBuilds",
+      "route": "projects/:slug/releases/requests/:requestId"
+    },
+    {
       "provider": "qits-system-service",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",

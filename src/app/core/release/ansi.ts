@@ -116,3 +116,8 @@ export function stripAnsi(text: string): string {
     .map((segment) => segment.text)
     .join('');
 }
+
+/** `text` without its escapes, `''` for none: a failure's detail quotes a log's last lines. */
+export function plainText(text: string | null | undefined): string {
+  return text ? stripAnsi(text) : '';
+}

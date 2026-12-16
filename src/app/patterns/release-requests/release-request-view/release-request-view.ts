@@ -1,4 +1,5 @@
 import { isPlatformBrowser, NgTemplateOutlet } from '@angular/common';
+import { plainText } from '$core/release/ansi';
 import {
   afterNextRender,
   ChangeDetectionStrategy,
@@ -93,6 +94,7 @@ import { ReleaseWithdraw } from '$patterns/release-requests/release-withdraw/rel
 import { ReleaseDeployHold } from '$patterns/release-requests/release-deploy-hold/release-deploy-hold';
 import { ReleaseRelocate } from '$patterns/release-requests/release-relocate/release-relocate';
 import { rereadAfterFollowLag } from '$core/events/reread-after-follow-lag';
+import { StepLog, type LoggedStep } from '$patterns/release-requests/step-log/step-log';
 
 const PRIORITY_TITLE =
   'The highest priority among this request’s branches. Nothing is reordered by it yet.';
@@ -210,6 +212,7 @@ const REQUEST_PAGE_EVENTS: readonly string[] = [
     RouterLink,
     LoadFailure,
     Spinner,
+    StepLog,
   ],
   host: { class: 'block' },
   template: `
@@ -356,15 +359,26 @@ const REQUEST_PAGE_EVENTS: readonly string[] = [
                       >{{ node }}</span
                     >
                   }
-                  <span
-                    [class]="
-                      now.running
-                        ? 'font-semibold text-success-strong'
-                        : 'font-semibold text-fg-soft'
-                    "
-                    data-now
-                    >{{ now.label }}</span
-                  >
+                  @if (now.running && request.placement?.stepRunId) {
+                    <a
+                      class="font-semibold text-success-strong no-underline hover:underline"
+                      [qitsExit]="steps.step"
+                      [exitParams]="{ slug: slug(), stepRunId: '' + request.placement?.stepRunId }"
+                      title="The step it runs now, with its terminal output"
+                      data-now
+                      >{{ now.label }}</a
+                    >
+                  } @else {
+                    <span
+                      [class]="
+                        now.running
+                          ? 'font-semibold text-success-strong'
+                          : 'font-semibold text-fg-soft'
+                      "
+                      data-now
+                      >{{ now.label }}</span
+                    >
+                  }
                 </p>
               }
 
@@ -529,8 +543,33 @@ const REQUEST_PAGE_EVENTS: readonly string[] = [
               } @else if (tab() === 'changes') {
                 <app-release-changes class="mt-4" [request]="request" [slug]="slug()" />
               } @else if (tab() === 'builds') {
-                <app-release-builds class="mt-4" [request]="request" />
+                <app-release-builds class="mt-4" [request]="request" [slug]="slug()" />
               } @else {
+                <!-- A failed build: what the failing step printed is the open question (qits-4008). -->
+                @if (failedStep(); as failed) {
+                  <details
+                    class="mt-4 rounded-md border border-danger-line bg-surface px-3 py-2"
+                    [open]="failedOpen()"
+                    (toggle)="failedOpen.set($any($event.target).open)"
+                    [fieldOf]="request"
+                    [qitsField]="marks.failedStep"
+                    data-failed-step
+                  >
+                    <summary class="cursor-pointer text-base font-semibold">
+                      Output of the failed step
+                    </summary>
+                    <p class="mt-1 mb-2 text-sm">
+                      <a
+                        class="text-accent no-underline hover:underline"
+                        [qitsExit]="steps.step"
+                        [exitParams]="{ slug: slug(), stepRunId: '' + failed.id }"
+                        data-failed-step-link
+                        >Open step {{ failed.id }}</a
+                      >
+                    </p>
+                    <app-step-log [step]="failed" />
+                  </details>
+                }
                 <!-- On the estate the open question is the approval, so the lifecycle comes first. -->
                 @if (wrapper()) {
                   <ng-container [ngTemplateOutlet]="gatesSection" />
@@ -642,7 +681,7 @@ const REQUEST_PAGE_EVENTS: readonly string[] = [
                     [fieldOf]="request"
                     [qitsField]="{ derived: ['detail'] }"
                   >
-                    {{ sentence }}
+                    {{ plain(sentence) }}
                   </p>
                 }
 
@@ -1006,6 +1045,7 @@ export class ReleaseRequestView implements OpenReleaseRequest {
   protected readonly now = placementNow;
   protected readonly priority = (request: ReleaseRequest) => priorityBadge(request.priority);
   protected readonly detail = releaseDetail;
+  protected readonly plain = plainText;
   protected readonly released = hasReleased;
   protected readonly short = shortShaOrNone;
   protected readonly instant = formatInstant;
@@ -1232,6 +1272,24 @@ export class ReleaseRequestView implements OpenReleaseRequest {
   protected readonly builds = outcomes('open-request-builds', {
     request: exit('projects/:slug/releases/builds'),
   });
+  /**
+   * A step of the request opens its page, with its terminal output (qits-4008): the step it runs
+   * now (the placement line), and the step whose failure made the build red.
+   */
+  protected readonly steps = outcomes('open-request-step', {
+    step: exit('projects/:slug/releases/builds/:stepRunId'),
+  });
+
+  /** The step whose failure made the request's build red, for its output; null otherwise. */
+  protected readonly failedStep = computed<LoggedStep | null>(() => {
+    const request = this.row();
+    const verdict = request?.buildVerdict;
+    const id = verdict?.state === 'RED' ? verdict.stepRunId : null;
+    if (!request || typeof id !== 'number') return null;
+    return { id, repoId: request.repoId, requestId: request.id, state: 'FAILED' };
+  });
+  /** Whether the failed step's output is open: open at first, as the reader leaves it after. */
+  protected readonly failedOpen = signal(true);
   protected readonly leaving = outcomes('leave-release-request', {
     list: exit('projects/:slug/releases/requests'),
   });
@@ -1479,6 +1537,7 @@ export class ReleaseRequestView implements OpenReleaseRequest {
 const MARKS = {
   place: { derived: ['queue'] },
   placement: { derived: ['placement'] },
+  failedStep: { derived: ['buildVerdict'] },
   queueNote: {
     derived: ['queue'],
   },
