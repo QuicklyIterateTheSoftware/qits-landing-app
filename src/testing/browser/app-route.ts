@@ -166,6 +166,11 @@ export interface FrameReads {
    * answers it itself (the work section's, the Desk's) passes `'unanswered'`.
    */
   readonly work?: string;
+  /**
+   * qits-system's `getTargetsUsage` (the top bar's nodes menu, qits-3963: its ring shows the
+   * busiest node's CPU). Default `'a target reporting its usage'`.
+   */
+  readonly nodes?: string;
 }
 
 /** A frame read: which request it is, and how a state answers it. */
@@ -214,6 +219,12 @@ const FRAME_READS: readonly FrameRead[] = [
     fallback: 'a project with no work',
     matches: (url) => /^\/projects\/api\/projects\/[^/?]+\/work$/.test(url),
     answer: (state) => goldenMaster(state, 'listProjectWork'),
+  },
+  {
+    key: 'nodes',
+    fallback: 'a target reporting its usage',
+    matches: (url) => url === '/system/api/targets/usage',
+    answer: (state) => goldenMaster(state, 'getTargetsUsage', 'qits-system'),
   },
 ];
 

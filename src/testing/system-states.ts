@@ -116,3 +116,10 @@ export const AN_OPEN_EXEC_TERMINAL = 'an open exec terminal';
  * running`), from the pin that records qits-2356's states.
  */
 export const A_STOPPED_CONTAINER = 'a stopped container';
+
+/**
+ * `lab` whose runner sent its live use (qits-3963): 42.5 % of 16 cores, 12 of 32 GiB memory, 200
+ * of 512 GiB storage, 4000 of 8000 MB release memory, one running lease, and one queued lease any
+ * target may take. `getTargetsUsage`, the nodes menu's read.
+ */
+export const REPORTING_USAGE = 'a target reporting its usage';

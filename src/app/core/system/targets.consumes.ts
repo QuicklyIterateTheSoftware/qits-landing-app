@@ -1,6 +1,7 @@
 import type {
   CreateTargetResponses,
   GetTargetSignInResponses,
+  GetTargetsUsageResponses,
   ListTargetsResponses,
   RecalculateTargetSlotsResponses,
 } from '../../api/system';
@@ -25,6 +26,37 @@ export const LIST_TARGETS = [
   '[].reservations',
   '[].releaseMemory',
 ] as const;
+
+/**
+ * `TARGETS_USAGE` (qits-3963): every node's live use, for the top bar's nodes menu. Its CPU busy
+ * share and cores, memory and storage used of total (bytes), its release memory (MB, null while it
+ * offers none), its running and queued leases, whether its runner is online, and when the runner
+ * sent the figures. A figure the runner has not sent is null.
+ */
+export const TARGETS_USAGE_FIELDS = [
+  'targets[].id',
+  'targets[].name',
+  'targets[].online',
+  'targets[].connectionState',
+  'targets[].cpu.busyPercent',
+  'targets[].cpu.cores',
+  'targets[].memory.usedBytes',
+  'targets[].memory.totalBytes',
+  'targets[].storage.usedBytes',
+  'targets[].storage.totalBytes',
+  'targets[].releaseMemory.total',
+  'targets[].releaseMemory.used',
+  'targets[].leases.running',
+  'targets[].leases.queued',
+  'targets[].sampledAt',
+  'unplacedQueued',
+] as const;
+
+/** Every node's use, cut to what the nodes menu reads. */
+export type TargetsUsage = Consumed<GetTargetsUsageResponses[200], typeof TARGETS_USAGE_FIELDS>;
+
+/** One node's use. */
+export type TargetUsage = NonNullable<TargetsUsage['targets']>[number];
 
 /** One target, cut to what the store reads. */
 export type TargetEntry = Consumed<ListTargetsResponses[200], typeof LIST_TARGETS>[number];

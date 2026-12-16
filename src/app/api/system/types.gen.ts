@@ -79,7 +79,7 @@ export type ContainerSummary = {
 
 export type CreateLeaseRequest = {
     /**
-     * CI, WORKSPACE, DESK, AGENT or RELEASE; must be the caller's
+     * CI, WORKSPACE, DESK, AGENT, RELEASE or IMAGE_BUILD; must be the caller's
      */
     slotType: string;
     /**
@@ -96,7 +96,7 @@ export type CreateLeaseRequest = {
      */
     priority?: number;
     /**
-     * LeaseSpec{image, env, user, limits}
+     * LeaseSpec{image, env, user, limits, mountPolicy}. mountPolicy (qits-3510) is GIT_READ_ONLY or absent, and only a RELEASE request's own lease takes it: its git store, <workKey>/git, is mounted read-only at /workspace/git and /work/<workKey>/git. Only a runner that reports releaseIsolation is sent one; the lease waits QUEUED until its target's does. When the target its work volume or pin names is known already and its runner does not, the create answers 409 RELEASE_ISOLATION_UNSUPPORTED
      */
     spec: JsonNode;
     /**
@@ -118,9 +118,17 @@ export type CreateLeaseRequest = {
      */
     builds?: boolean;
     /**
-     * The MB of release memory a RELEASE lease takes (qits-3371); required on one, refused on any other type. Its container's memory limit becomes this many MB. 0 is a checkout or dependency step: it takes no release memory and runs under the fixed qits.system.targets.release.checkout-memory limit
+     * The MB of release memory a RELEASE lease takes (qits-3371); required on one, refused on any other type. Its container's memory limit becomes this many MB. 0 is idle: it runs under the small qits.system.targets.release.idle-memory limit (128m) and holds that much of the target's release memory (qits-3950: a lease holds the larger of its MB and its limit); its owner grows it for each command. On an IMAGE_BUILD lease (qits-3886) it is what the build takes of the target's shared builder as well: absent or 0 is qits.system.targets.release.image-build-memory (4000), and the lease waits while the builder's image builds would exceed its memory
      */
     releaseMemory?: number;
+    /**
+     * The repository a RELEASE lease is for (qits-3545): {projectId, name}. Refused on any other type but IMAGE_BUILD, and unless projectId is the lease's own (403 REPOSITORY_NOT_IN_PROJECT). The runner then mounts that repository's objects from the node git mirror into the lease, read-only, at /qits-node-git/<projectId>/<name>.git/objects, when the mirror holds it. On an IMAGE_BUILD lease (qits-3952) it builds from the git host: the spec env names QITS_IMAGE_BUILD_GIT_URL, QITS_IMAGE_BUILD_GIT_SHA and QITS_IMAGE_BUILD_GIT_TOKEN, imageBuild names no worktree or outputDir, and the work volume does not pin it: it goes to any release target with builder room and release memory
+     */
+    repository?: LeaseRepository;
+    /**
+     * Structured build specification of an IMAGE_BUILD lease (qits-3379): {worktree, context, dockerfileDir, dockerfile, target, image, push, outputDir, buildArgs, tags, cacheFrom, cacheInline}. Required on IMAGE_BUILD, refused on every other type
+     */
+    imageBuild?: JsonNode;
 };
 
 export type CreateTargetRequest = {
@@ -137,7 +145,7 @@ export type CreateTargetRequest = {
      */
     reservations?: SlotCounts;
     /**
-     * The slots total the install line carries, 0..1024 and at least the reservations' sum; absent is the reservations' sum. Not stored: the runner reports its total
+     * The slots total the install line carries, 0..1024 and at least the reservations' sum, recorded as the target's slots setting (qits-3696): the operator's ceiling, which the memory may only lower. Absent writes no setting, so the memory decides, and the line carries the reservations' sum
      */
     slots?: number;
 };
@@ -303,9 +311,93 @@ export type Lease = {
      */
     generation?: number;
     /**
-     * The MB of release memory a RELEASE lease takes (qits-3371); 0 is a checkout or dependency step, which takes none. Null on every other type
+     * The MB of release memory a RELEASE lease takes (qits-3371); 0 is a checkout or dependency step, which takes none. Null on every other type. Since qits-3601 what it holds now: a growth waiting for room is releaseMemoryRequested
      */
     releaseMemory?: number;
+    /**
+     * A growth of a RUNNING RELEASE lease still waiting for room in its target's release memory, in MB (qits-3601); null when none. The lease keeps RUNNING with releaseMemory meanwhile
+     */
+    releaseMemoryRequested?: number;
+    /**
+     * The container's memory limit in bytes, as its runner last applied and reported it (qits-3601); null until a runner reported one
+     */
+    memoryLimitBytes?: number;
+    /**
+     * PREPARER for a target's standing release preparer (qits-3601); else null
+     */
+    role?: 'PREPARER';
+    /**
+     * The name of the repository a RELEASE lease is for, in its own project (qits-3545); else null
+     */
+    repository?: string;
+    /**
+     * Structured build specification of an IMAGE_BUILD lease (qits-3379); else null
+     */
+    imageBuild?: JsonNode;
+    /**
+     * Image digest built or pushed by an IMAGE_BUILD lease (qits-3379); else null
+     */
+    digest?: string;
+};
+
+export type LeaseExec = {
+    /**
+     * The command's id
+     */
+    id: Uuid;
+    leaseId: Uuid;
+    /**
+     * The request it works for, rel-<request>: in a preparer the one it named, else null; in a request's lease that lease's
+     */
+    workKey?: string;
+    /**
+     * What runs; a script is run as /bin/sh -c <wrapper> qits-step <script>
+     */
+    argv?: Array<string>;
+    /**
+     * The keys of its environment; the values are never stored or shown
+     */
+    envKeys?: Array<string>;
+    /**
+     * Where it runs; null is the default for the lease
+     */
+    workdir?: string;
+    /**
+     * The caller's key for its start; null for none
+     */
+    key?: string;
+    /**
+     * RUNNING, EXITED (exitCode says how), FAILED (its shell died, its container was recreated, its lease stopped running, or it never started) or CANCELLED
+     */
+    state: 'RUNNING' | 'EXITED' | 'FAILED' | 'CANCELLED';
+    exitCode?: number;
+    /**
+     * The kernel's OOM killer ended it: exit 137 while the lease's OOM kill count rose. Null while it runs
+     */
+    oomKilled?: boolean;
+    detail?: string;
+    createdAt: Instant;
+    /**
+     * When its runner started it; null while it is being started
+     */
+    startedAt?: Instant;
+    endedAt?: Instant;
+};
+
+export type LeaseExecLogPage = {
+    execId: Uuid;
+    /**
+     * The page: at most 256 KiB, whole lines while more follows, stdout and stderr joined. Every secret value of the command's and the lease's environment reads ***
+     */
+    text: string;
+    /**
+     * The byte offset after this page: pass it back as `cursor`
+     */
+    cursor: number;
+    /**
+     * More of the log is there now. False: the page reaches its end so far; a running command may write more
+     */
+    truncated: boolean;
 };
 
 export type LeaseLogPage = {
@@ -314,17 +406,32 @@ export type LeaseLogPage = {
      */
     leaseId: string;
     /**
-     * The page's lines, each ending in a newline and starting with docker's RFC 3339 timestamp (nanoseconds) and a space; stderr is joined to stdout. Secret values are redacted. Empty when no line is after `after`
+     * The page's lines, each ending in a newline and starting with docker's RFC 3339 timestamp (nanoseconds) and a space; stderr is joined to stdout. Secret values are redacted. Empty when no line is past the position asked
      */
     text: string;
     /**
-     * More of the log is there now: ask again with after = next. False: the page reaches the end of the log so far
+     * More of the log is there now: ask again with cursor = cursor. False: the page reaches the end of the log so far
      */
     truncated: boolean;
     /**
-     * The `after` of the next page: the last line's timestamp, else the `after` asked (null when none was). A full page of lines that all share the asked instant moves it on by one nanosecond, so a reader is never stuck
+     * The `after` of the next page: the last line's timestamp, else the instant asked (null when none was). Lines that share it with the next page's first are lost by `after`; page by `cursor` instead
      */
     next?: string;
+    /**
+     * The position after this page, to pass back as `cursor`: every line comes once, also when many share a timestamp (qits-3497). An opaque token; null only when the log is empty and no position was asked
+     */
+    cursor?: string;
+};
+
+export type LeaseRepository = {
+    /**
+     * The lease's own project
+     */
+    projectId: Uuid;
+    /**
+     * The repository's name in that project
+     */
+    name: string;
 };
 
 export type LogChunk = {
@@ -441,9 +548,16 @@ export type PatchTargetRequest = {
      */
     imageMirror?: boolean;
     /**
-     * The release memory the target offers to RELEASE leases, in MB (qits-3371): a whole number, at most the target's memory less its node memory reserve. Held back from the memory of every other lease. Absent leaves it, an explicit null or 0 offers none
+     * The release memory the target offers to RELEASE leases, in MB (qits-3371): a whole number, at most the target's memory less its node memory reserve. Held back from the memory of every other lease. Absent leaves it, an explicit null or 0 offers none. A target that starts offering it turns its git and artifacts node mirrors on in the same patch, unless the patch turns one off, which is refused (qits-3377); the answer shows both on
      */
     releaseMemory?: number;
+};
+
+export type PutReleasePreparerRequest = {
+    /**
+     * LeaseSpec{image, env, user, limits} as a RELEASE lease's; its memory limit is replaced by qits.system.targets.release.idle-memory (128m), and its owner grows it for each command with PUT /leases/{id}/memory (qits-3950). Without QITS_RELEASE_STEP the preparer is held open for commands
+     */
+    spec: JsonNode;
 };
 
 export type RegisterTargetRequest = {
@@ -451,6 +565,23 @@ export type RegisterTargetRequest = {
      * What the runner says about itself: a JSON object
      */
     capabilities?: JsonNode;
+};
+
+export type ReleasePreparer = {
+    /**
+     * The application that owns the preparers; null when none was put
+     */
+    ownerApp?: string;
+    /**
+     * LeaseSpec{image, env, user, limits}; env values read <redacted>
+     */
+    spec?: JsonNode;
+    specHash?: string;
+    updatedAt?: Instant;
+    /**
+     * The preparer leases that have not ENDED, one per target at most
+     */
+    leases?: Array<Lease>;
 };
 
 export type ReplaceLeaseSpecRequest = {
@@ -464,9 +595,16 @@ export type ResetTargetNodeMirrorRequest = {
     mirror?: string;
 };
 
+export type ResizeLeaseMemoryRequest = {
+    /**
+     * The MB of release memory the lease takes from now on, 0 or more
+     */
+    memoryMb: number;
+};
+
 export type RotateTargetRegistrationTokenRequest = {
     /**
-     * The slots total the new install line carries, 0..1024 and at least the reservations' sum; absent is the effective total, or the reservations' sum when that is more. Not stored: the runner reports its total
+     * The slots total the new install line carries, 0..1024 and at least the reservations' sum, recorded as the target's slots setting (qits-3696) as a patch's slots would be. Absent leaves the setting as it is, and the line carries the effective total, or the reservations' sum when that is more
      */
     slots?: number;
 };
@@ -523,6 +661,13 @@ export type ServiceSummary = {
     updatedAt?: string;
 };
 
+export type SetLeasePriorityRequest = {
+    /**
+     * The lease's priority from now on, higher first
+     */
+    priority: number;
+};
+
 export type SlotCounts = {
     ci?: number;
     workspace?: number;
@@ -530,7 +675,40 @@ export type SlotCounts = {
     agent?: number;
 };
 
-export type SlotType = 'CI' | 'WORKSPACE' | 'DESK' | 'AGENT' | 'RELEASE';
+export type SlotType = 'CI' | 'WORKSPACE' | 'DESK' | 'AGENT' | 'RELEASE' | 'IMAGE_BUILD';
+
+export type StartExecRequest = {
+    /**
+     * The command, as an argv; not with script
+     */
+    argv?: Array<string>;
+    /**
+     * The command, as a shell script: run by bash where the image has it, else sh; not with argv
+     */
+    script?: string;
+    /**
+     * The environment of this command alone. Never stored, logged or shown: reads answer its keys. A secret variable's value is redacted from the log
+     */
+    env?: {
+        [key: string]: string;
+    };
+    /**
+     * Where it runs; default /work/<workKey>, the same directory in a request's lease and in a preparer (a request's lease sees it at /workspace too); /tmp in a preparer for no request
+     */
+    workdir?: string;
+    /**
+     * In a preparer: the request it works for, rel-<request>; it runs in /work/<workKey> by default, one at a time for each request. Absent: a command for no request, in /tmp. In a request's lease: absent or that lease's own
+     */
+    workKey?: string;
+    /**
+     * The caller's key for this start, 1 to 128 of [A-Za-z0-9._-], unique in the lease. A start with a key a command holds already starts nothing and answers that command (200), whatever it asks; one that never reached its runner (FAILED, no startedAt) gives the key up. Absent: always a new command
+     */
+    key?: string;
+    /**
+     * qits-3510: the variables the runner names secret (QITS_TOKEN and the like) reach the command as files, never in its environment: each is written to /dev/shm/qits-exec.<execId>/<KEY> (0400) and the command gets <KEY>_FILE naming it. Only a runner that reports releaseIsolation is sent one. Absent or false: every variable in the environment
+     */
+    secretFiles?: boolean;
+};
 
 export type StartTargetSignInRequest = {
     /**
@@ -581,24 +759,30 @@ export type Target = {
      */
     loginCommand?: string;
     kimiLoginCommand?: string;
+    /**
+     * Whether a connection serves the target: it takes new leases. False while it upgrades (connectionState UPGRADING)
+     */
     connected?: boolean;
     /**
-     * The runner's connection (qits-3630): CONNECTED takes new leases; UPGRADING is online but drains (it finishes its leases, takes no new ones) before its successor starts at the pinned version; DISCONNECTED has no session
+     * Since when the target has held a socket without a break; null while it holds none. An upgrading runner holds one, so this keeps running through an upgrade
+     */
+    connectedSince?: Instant;
+    /**
+     * How the target's connection reads (qits-3630): CONNECTED when a connection serves it (connected true); UPGRADING when none does and an open connection was told to upgrade and drains: its runner is online, runs its leases to their end and takes no new ones until its successor says hello at the pin; DISCONNECTED otherwise
      */
     connectionState?: 'CONNECTED' | 'UPGRADING' | 'DISCONNECTED';
     /**
-     * The runner version the target upgrades from; null unless UPGRADING
+     * The runner version the upgrading connection said; null unless connectionState is UPGRADING
      */
     upgradingFrom?: string;
     /**
-     * The pinned runner version the target upgrades to; null unless UPGRADING
+     * The pinned runner version the upgrading connection was told to upgrade to; null unless connectionState is UPGRADING
      */
     upgradingTo?: string;
     /**
-     * Since when the runner drains for its upgrade; null unless UPGRADING
+     * When the upgrading connection was told to upgrade; null unless connectionState is UPGRADING
      */
     upgradingSince?: Instant;
-    connectedSince?: Instant;
     quarantined?: boolean;
     quarantineReason?: string;
     quarantinedAt?: Instant;
@@ -643,6 +827,10 @@ export type Target = {
      * The release memory the target offers to RELEASE leases, in MB (qits-3371); null when it offers none. Set by PATCH releaseMemory
      */
     releaseMemory?: TargetReleaseMemory;
+    /**
+     * The newest lease the target's runner did not start within the granted deadline and was quarantined for (qits-3565); the gating starts health check fails until its cool-off has passed. Null when there was none
+     */
+    unstartedLease?: TargetUnstartedLease;
 };
 
 export type TargetAuditRow = {
@@ -810,7 +998,7 @@ export type TargetReleaseMemory = {
      */
     total?: number;
     /**
-     * The MB its GRANTED, RUNNING and ENDING RELEASE leases take
+     * The MB its GRANTED, RUNNING and ENDING RELEASE and IMAGE_BUILD leases hold: each the larger of its MB and its container's memory limit (qits-3950)
      */
     used?: number;
     /**
@@ -855,7 +1043,7 @@ export type TargetSignInCodeRequest = {
 
 export type TargetSlots = {
     /**
-     * The operator's ceiling on the total (PATCH slots), 0..1024; null is none
+     * The operator's ceiling on the total (PATCH slots, or the slots a create or a registration token rotation named), 0..1024; null is none
      */
     setting?: number;
     /**
@@ -870,6 +1058,97 @@ export type TargetSlots = {
      * Which figure slotsTotal is: SETTING when the setting is at or below byMemory (or byMemory is null), MEMORY when byMemory is below the setting (or there is no setting), REPORTED when both are null
      */
     source?: 'SETTING' | 'MEMORY' | 'REPORTED';
+};
+
+export type TargetUnstartedLease = {
+    leaseId?: Uuid;
+    grantedAt?: Instant;
+    /**
+     * When it was settled; the starts check's cool-off counts from it
+     */
+    settledAt?: Instant;
+};
+
+export type TargetUsage = {
+    id?: Uuid;
+    name?: string;
+    /**
+     * Whether the target's runner is online: connectionState CONNECTED or UPGRADING
+     */
+    online?: boolean;
+    /**
+     * As the target view's connectionState
+     */
+    connectionState?: string;
+    quarantined?: boolean;
+    /**
+     * The node's CPU
+     */
+    cpu?: TargetUsageCpu;
+    /**
+     * The node's memory: MemTotal, and used as MemTotal less MemAvailable
+     */
+    memory?: TargetUsageBytes;
+    /**
+     * The filesystem docker keeps its data on, under the runner's state volume
+     */
+    storage?: TargetUsageBytes;
+    /**
+     * The release memory the target offers and its RELEASE leases hold, in MB; null when it offers none
+     */
+    releaseMemory?: TargetReleaseMemory;
+    /**
+     * The target's leases
+     */
+    leases?: TargetUsageLeases;
+    /**
+     * When the runner sent the figures above (its usage frame, every 5 s); null when it sent none since qits-system started. Figures of an offline target are its last
+     */
+    sampledAt?: Instant;
+};
+
+export type TargetUsageBytes = {
+    /**
+     * Bytes in use; null when unknown
+     */
+    usedBytes?: number;
+    /**
+     * Bytes in all; null when unknown
+     */
+    totalBytes?: number;
+};
+
+export type TargetUsageCpu = {
+    /**
+     * The share of the node's CPU time that was busy since the sample before, 0 to 100; null when unknown
+     */
+    busyPercent?: number;
+    /**
+     * The node's online CPUs; null when unknown
+     */
+    cores?: number;
+};
+
+export type TargetUsageLeases = {
+    /**
+     * GRANTED, RUNNING and ENDING leases on the target, its standing release preparer left out
+     */
+    running?: number;
+    /**
+     * QUEUED leases that can only run on this target: bound by their work volume or pinned to it
+     */
+    queued?: number;
+};
+
+export type TargetsUsage = {
+    /**
+     * Every target, by name
+     */
+    targets?: Array<TargetUsage>;
+    /**
+     * QUEUED leases that any target may take: neither pinned to one nor bound to one by their work volume
+     */
+    unplacedQueued?: number;
 };
 
 export type TaskSummary = {
@@ -944,6 +1223,14 @@ export type WorkVolume = {
     targetId?: Uuid;
     volumeName?: string;
     purgeRequestedAt?: Instant;
+    /**
+     * When the volume was lost with its target, offline past the grace (qits-3962); purge it and hold it again
+     */
+    lostAt?: Instant;
+    /**
+     * Why it was lost: the target and since when it is offline
+     */
+    lostDetail?: string;
 };
 
 export type ListLeasesData = {
@@ -990,7 +1277,7 @@ export type CreateLeaseData = {
 
 export type CreateLeaseErrors = {
     /**
-     * A malformed request, IMAGE_NOT_ALLOWED, or NOT_A_RELEASE_WORK_KEY: a RELEASE lease's work key does not start with rel-
+     * A malformed request, IMAGE_NOT_ALLOWED, NOT_A_RELEASE_WORK_KEY: a RELEASE lease's work key does not start with rel-, or MOUNT_POLICY_NOT_ALLOWED: a mountPolicy on a lease that is not a RELEASE request's
      */
     400: unknown;
     /**
@@ -998,11 +1285,11 @@ export type CreateLeaseErrors = {
      */
     401: unknown;
     /**
-     * NOT_A_TENANT, or SLOT_TYPE_NOT_YOURS
+     * NOT_A_TENANT, SLOT_TYPE_NOT_YOURS, or REPOSITORY_NOT_IN_PROJECT: the repository is not of the lease's own project
      */
     403: unknown;
     /**
-     * LEASE_EXISTS: a live lease for this ownerRef
+     * LEASE_EXISTS: a live lease for this ownerRef; WORK_VOLUME_LOST: the work's volume was lost with its offline target (qits-3962), so purge it and hold it again first
      */
     409: unknown;
 };
@@ -1091,6 +1378,236 @@ export type GetLeaseResponses = {
 
 export type GetLeaseResponse = GetLeaseResponses[keyof GetLeaseResponses];
 
+export type ListLeaseExecsData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: {
+        /**
+         * A start's key (qits-3545): answers only the command that holds it, at most one. A preparer runs thousands of commands, and a caller that looks for one must not read them all
+         */
+        key?: string;
+    };
+    url: '/system/api/leases/{id}/execs';
+};
+
+export type ListLeaseExecsErrors = {
+    /**
+     * A key that is not a short token
+     */
+    400: unknown;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * No such lease, or not the caller's
+     */
+    404: unknown;
+};
+
+export type ListLeaseExecsResponses = {
+    /**
+     * The commands: with `key`, the one that holds it, or none
+     */
+    200: Array<LeaseExec>;
+};
+
+export type ListLeaseExecsResponse = ListLeaseExecsResponses[keyof ListLeaseExecsResponses];
+
+export type StartLeaseExecData = {
+    body: StartExecRequest;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/system/api/leases/{id}/execs';
+};
+
+export type StartLeaseExecErrors = {
+    /**
+     * Neither or both of argv and script, a bad environment key or value, a relative workdir, a workKey that is not rel-…, or a key that is not a short token
+     */
+    400: unknown;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * NOT_YOUR_LEASE
+     */
+    403: unknown;
+    /**
+     * No such lease
+     */
+    404: unknown;
+    /**
+     * NOT_A_RELEASE_LEASE; LEASE_NOT_RUNNING; EXEC_LIMIT: 4 run already (a preparer: release.preparer-concurrency); EXEC_BUSY: in a preparer, one for the same request runs; EXEC_REFUSED: the runner refused it; TARGET_UNAVAILABLE: the runner is not connected; RELEASE_ISOLATION_UNSUPPORTED: secretFiles, and the lease's runner does not report releaseIsolation
+     */
+    409: unknown;
+    /**
+     * DOCKER_FAILED: the runner could not start it
+     */
+    502: unknown;
+    /**
+     * DOCKER_TIMEOUT: the runner did not answer; the command may run, read the list
+     */
+    504: unknown;
+};
+
+export type StartLeaseExecResponses = {
+    /**
+     * The command a start with the same key made already, in its current state
+     */
+    200: LeaseExec;
+    /**
+     * The command, RUNNING
+     */
+    201: LeaseExec;
+};
+
+export type StartLeaseExecResponse = StartLeaseExecResponses[keyof StartLeaseExecResponses];
+
+export type GetLeaseExecData = {
+    body?: never;
+    path: {
+        execId: string;
+        id: string;
+    };
+    query?: never;
+    url: '/system/api/leases/{id}/execs/{execId}';
+};
+
+export type GetLeaseExecErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * NO_SUCH_EXEC, or no such lease of the caller's
+     */
+    404: unknown;
+};
+
+export type GetLeaseExecResponses = {
+    /**
+     * The command
+     */
+    200: LeaseExec;
+};
+
+export type GetLeaseExecResponse = GetLeaseExecResponses[keyof GetLeaseExecResponses];
+
+export type CancelLeaseExecData = {
+    body?: never;
+    path: {
+        execId: string;
+        id: string;
+    };
+    query?: never;
+    url: '/system/api/leases/{id}/execs/{execId}/cancel';
+};
+
+export type CancelLeaseExecErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * NOT_YOUR_LEASE
+     */
+    403: unknown;
+    /**
+     * NO_SUCH_EXEC, or no such lease
+     */
+    404: unknown;
+    /**
+     * TARGET_UNAVAILABLE
+     */
+    409: unknown;
+    /**
+     * DOCKER_FAILED
+     */
+    502: unknown;
+    /**
+     * DOCKER_TIMEOUT
+     */
+    504: unknown;
+};
+
+export type CancelLeaseExecResponses = {
+    /**
+     * The command
+     */
+    200: LeaseExec;
+};
+
+export type CancelLeaseExecResponse = CancelLeaseExecResponses[keyof CancelLeaseExecResponses];
+
+export type LeaseExecLogPageData = {
+    body?: never;
+    path: {
+        execId: string;
+        id: string;
+    };
+    query?: {
+        /**
+         * The `cursor` of the page before; absent reads from the start
+         */
+        cursor?: string;
+    };
+    url: '/system/api/leases/{id}/execs/{execId}/log-page';
+};
+
+export type LeaseExecLogPageErrors = {
+    /**
+     * cursor is not a byte offset
+     */
+    400: unknown;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * NO_SUCH_EXEC, or no such lease of the caller's
+     */
+    404: unknown;
+    /**
+     * LEASE_NOT_RUNNING: the log went with the container; EXEC_LOG_WITHHELD: started with a secret its runner no longer holds (it restarted), so it cannot be redacted; TARGET_UNAVAILABLE
+     */
+    409: unknown;
+    /**
+     * DOCKER_FAILED
+     */
+    502: unknown;
+    /**
+     * DOCKER_TIMEOUT
+     */
+    504: unknown;
+};
+
+export type LeaseExecLogPageResponses = {
+    /**
+     * The page
+     */
+    200: LeaseExecLogPage;
+};
+
+export type LeaseExecLogPageResponse = LeaseExecLogPageResponses[keyof LeaseExecLogPageResponses];
+
 export type LeaseLogPageData = {
     body?: never;
     path: {
@@ -1098,16 +1615,20 @@ export type LeaseLogPageData = {
     };
     query?: {
         /**
-         * An RFC 3339 instant, the `next` of the page before; absent reads from the start
+         * An RFC 3339 instant, the `next` of the page before: the lines after it. Absent (with no `cursor`) reads from the start. Prefer `cursor`
          */
         after?: string;
+        /**
+         * The `cursor` of the page before: the lines past it, none lost or repeated. Absent (with no `after`) reads from the start; not with `after`
+         */
+        cursor?: string;
     };
     url: '/system/api/leases/{id}/log-page';
 };
 
 export type LeaseLogPageErrors = {
     /**
-     * `after` is not an RFC 3339 instant
+     * `after` is not an RFC 3339 instant, `cursor` is not a page's cursor, or both are given
      */
     400: unknown;
     /**
@@ -1119,7 +1640,7 @@ export type LeaseLogPageErrors = {
      */
     403: unknown;
     /**
-     * No such lease, not the caller's, on no target yet, or its container is not there
+     * NO_SUCH_LEASE: no such lease, or not the caller's; STEP_NOT_STARTED: the lease is QUEUED, on no target, or GRANTED with no container yet (ask again later); STEP_LOG_GONE: the lease is past running and its container is not there
      */
     404: unknown;
     /**
@@ -1183,6 +1704,88 @@ export type LeaseLogsResponses = {
     200: unknown;
 };
 
+export type ResizeLeaseMemoryData = {
+    body: ResizeLeaseMemoryRequest;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/system/api/leases/{id}/memory';
+};
+
+export type ResizeLeaseMemoryErrors = {
+    /**
+     * memoryMb is missing or negative
+     */
+    400: unknown;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * NOT_YOUR_LEASE
+     */
+    403: unknown;
+    /**
+     * No such lease
+     */
+    404: unknown;
+    /**
+     * NOT_A_RELEASE_LEASE; RELEASE_MEMORY_NEVER_FITS: a growth larger than its target's whole release memory, which never runs there; LEASE_NOT_RUNNING: the lease is past running
+     */
+    409: unknown;
+};
+
+export type ResizeLeaseMemoryResponses = {
+    /**
+     * The lease: releaseMemory is what it holds now, releaseMemoryRequested a growth that waits, memoryLimitBytes what the runner last applied
+     */
+    200: Lease;
+};
+
+export type ResizeLeaseMemoryResponse = ResizeLeaseMemoryResponses[keyof ResizeLeaseMemoryResponses];
+
+export type SetLeasePriorityData = {
+    body: SetLeasePriorityRequest;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/system/api/leases/{id}/priority';
+};
+
+export type SetLeasePriorityErrors = {
+    /**
+     * priority is missing
+     */
+    400: unknown;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * NOT_YOUR_LEASE
+     */
+    403: unknown;
+    /**
+     * No such lease, or it is past running: nothing to re-rank
+     */
+    404: unknown;
+    /**
+     * NOT_A_RELEASE_LEASE
+     */
+    409: unknown;
+};
+
+export type SetLeasePriorityResponses = {
+    /**
+     * The lease, at its new priority
+     */
+    200: Lease;
+};
+
+export type SetLeasePriorityResponse = SetLeasePriorityResponses[keyof SetLeasePriorityResponses];
+
 export type RefreshLeaseData = {
     body?: never;
     path: {
@@ -1231,7 +1834,7 @@ export type ReplaceLeaseSpecData = {
 
 export type ReplaceLeaseSpecErrors = {
     /**
-     * A malformed spec, or IMAGE_NOT_ALLOWED
+     * A malformed spec, IMAGE_NOT_ALLOWED, or MOUNT_POLICY_NOT_ALLOWED
      */
     400: unknown;
     /**
@@ -1247,7 +1850,7 @@ export type ReplaceLeaseSpecErrors = {
      */
     404: unknown;
     /**
-     * LEASE_ENDING: it is ending or ended
+     * LEASE_ENDING: it is ending or ended; LEASE_IS_PREPARER; RELEASE_ISOLATION_UNSUPPORTED: a mountPolicy on a lease whose target's runner does not report releaseIsolation
      */
     409: unknown;
 };
@@ -1499,6 +2102,91 @@ export type GetOverviewResponses = {
 };
 
 export type GetOverviewResponse = GetOverviewResponses[keyof GetOverviewResponses];
+
+export type DeleteReleasePreparerData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/system/api/release-preparer';
+};
+
+export type DeleteReleasePreparerErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * NOT_A_TENANT, SLOT_TYPE_NOT_YOURS, or NOT_YOUR_LEASE
+     */
+    403: unknown;
+};
+
+export type DeleteReleasePreparerResponses = {
+    /**
+     * What is left: no spec, the preparers ENDING
+     */
+    200: ReleasePreparer;
+};
+
+export type DeleteReleasePreparerResponse = DeleteReleasePreparerResponses[keyof DeleteReleasePreparerResponses];
+
+export type GetReleasePreparerData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/system/api/release-preparer';
+};
+
+export type GetReleasePreparerErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+};
+
+export type GetReleasePreparerResponses = {
+    /**
+     * The spec (null fields when none was put) and the preparers
+     */
+    200: ReleasePreparer;
+};
+
+export type GetReleasePreparerResponse = GetReleasePreparerResponses[keyof GetReleasePreparerResponses];
+
+export type PutReleasePreparerData = {
+    body: PutReleasePreparerRequest;
+    path?: never;
+    query?: never;
+    url: '/system/api/release-preparer';
+};
+
+export type PutReleasePreparerErrors = {
+    /**
+     * A spec a RELEASE lease cannot have
+     */
+    400: unknown;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * NOT_A_TENANT, SLOT_TYPE_NOT_YOURS, or NOT_YOUR_LEASE: another owns them
+     */
+    403: unknown;
+};
+
+export type PutReleasePreparerResponses = {
+    /**
+     * The spec and the preparers
+     */
+    200: ReleasePreparer;
+};
+
+export type PutReleasePreparerResponse = PutReleasePreparerResponses[keyof PutReleasePreparerResponses];
 
 export type ListSwarmConfigsData = {
     body?: never;
@@ -1874,6 +2562,33 @@ export type GetTargetInstallScriptResponses = {
 
 export type GetTargetInstallScriptResponse = GetTargetInstallScriptResponses[keyof GetTargetInstallScriptResponses];
 
+export type GetTargetsUsageData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/system/api/targets/usage';
+};
+
+export type GetTargetsUsageErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+};
+
+export type GetTargetsUsageResponses = {
+    /**
+     * Every target, by name, and the unplaced queue
+     */
+    200: TargetsUsage;
+};
+
+export type GetTargetsUsageResponse = GetTargetsUsageResponses[keyof GetTargetsUsageResponses];
+
 export type ListWarmImagesData = {
     body?: never;
     path?: never;
@@ -1998,7 +2713,7 @@ export type PatchTargetErrors = {
      */
     404: unknown;
     /**
-     * RESERVATIONS_EXCEED_TOTAL: their sum is above the target's effective slots total as the patch leaves it; MAXIMUM_BELOW_RESERVATION: a type's maximum is below its reservation
+     * RESERVATIONS_EXCEED_TOTAL: their sum is above the target's effective slots total as the patch leaves it; MAXIMUM_BELOW_RESERVATION: a type's maximum is below its reservation; RELEASE_NEEDS_MIRRORS: the patch turns the git or artifacts node mirror off while the target offers release memory
      */
     409: unknown;
     /**
@@ -2242,6 +2957,80 @@ export type StopTargetContainerResponses = {
 };
 
 export type StopTargetContainerResponse = StopTargetContainerResponses[keyof StopTargetContainerResponses];
+
+export type TargetDiskUsageData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/system/api/targets/{id}/docker/disk-usage';
+};
+
+export type TargetDiskUsageErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * No such target
+     */
+    404: unknown;
+    /**
+     * DOCKER_TIMEOUT: no answer within 135 s
+     */
+    504: unknown;
+};
+
+export type TargetDiskUsageResponses = {
+    /**
+     * {types: [{Type, TotalCount, Active, Size, Reclaimable}]}, sizes as docker prints them
+     */
+    200: JsonNode;
+};
+
+export type TargetDiskUsageResponse = TargetDiskUsageResponses[keyof TargetDiskUsageResponses];
+
+export type TargetVolumeSizesData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/system/api/targets/{id}/docker/volume-sizes';
+};
+
+export type TargetVolumeSizesErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * No such target
+     */
+    404: unknown;
+    /**
+     * DOCKER_TIMEOUT: no answer within 135 s
+     */
+    504: unknown;
+};
+
+export type TargetVolumeSizesResponses = {
+    /**
+     * {volumes: [{name, ownedBy, sizeBytes, links}], truncated?}; sizeBytes and links null where docker did not measure
+     */
+    200: JsonNode;
+};
+
+export type TargetVolumeSizesResponse = TargetVolumeSizesResponses[keyof TargetVolumeSizesResponses];
 
 export type ListTargetVolumesData = {
     body?: never;
@@ -2582,7 +3371,7 @@ export type RotateTargetRegistrationTokenData = {
 
 export type RotateTargetRegistrationTokenErrors = {
     /**
-     * slots outside 0..1024 or below the target's reservations' sum
+     * slots outside 0..1024 or below the target's reservations' sum, or SLOTS_EXCEED_MEMORY: the target's memory can never hold its slot settings with them
      */
     400: unknown;
     /**
@@ -2597,6 +3386,10 @@ export type RotateTargetRegistrationTokenErrors = {
      * No such target
      */
     404: unknown;
+    /**
+     * RESERVATIONS_EXCEED_TOTAL: the reservations' sum is above the effective total the slots result in
+     */
+    409: unknown;
     /**
      * qits-idp refused the registration token
      */
@@ -3044,7 +3837,7 @@ export type PurgeWorkVolumeErrors = {
 
 export type PurgeWorkVolumeResponses = {
     /**
-     * Marked; the runner removes it with the next estate
+     * Marked; the runner removes it with the next estate. A lost volume's row goes at once (qits-3962): its work may be held again
      */
     202: WorkVolume;
 };
@@ -3056,13 +3849,18 @@ export type HoldWorkVolumeData = {
     path: {
         workKey: string;
     };
-    query?: never;
+    query?: {
+        /**
+         * The target a new volume goes on (its UUID, qits-3964); none places it on the least loaded one
+         */
+        targetId?: string;
+    };
     url: '/system/api/work-volumes/{workKey}';
 };
 
 export type HoldWorkVolumeErrors = {
     /**
-     * A malformed work key, or NOT_A_RELEASE_WORK_KEY: it does not start with rel- (qits-3408)
+     * A malformed work key, or NOT_A_RELEASE_WORK_KEY: it does not start with rel- (qits-3408); a targetId that is not a UUID
      */
     400: unknown;
     /**
@@ -3074,7 +3872,7 @@ export type HoldWorkVolumeErrors = {
      */
     403: unknown;
     /**
-     * WORK_VOLUME_PURGING: the volume is being purged; NO_RELEASE_TARGET: no available target offers release memory
+     * WORK_VOLUME_PURGING: the volume is being purged; WORK_VOLUME_LOST: it was lost with its offline target (qits-3962), so purge it and hold it again; NO_RELEASE_TARGET: no available target offers release memory; RELEASE_TARGETS_BUSY: every release target holds as many requests as it runs at once, so ask again later; RELEASE_TARGET_UNAVAILABLE: the target named is unknown, not available, offers no release memory or still holds the request's lost volume (qits-3964)
      */
     409: unknown;
 };

@@ -182,6 +182,35 @@ export type ReleaseStepRerunDto = {
     detail: string;
 };
 
+export type RelocateReleaseRequest = {
+    /**
+     * The node's name or id; none is the node with the most room.
+     */
+    target?: string;
+    /**
+     * Wait for a step that runs to end, instead of refusing.
+     */
+    force?: boolean;
+};
+
+export type ReleaseRequestRelocationDto = {
+    requestId: string;
+    qualifiedId: string;
+    /**
+     * The node that holds the request now
+     */
+    from: string;
+    /**
+     * The node it moves to
+     */
+    to: string;
+    /**
+     * The move is made once the step that runs ended
+     */
+    waitsForStep: boolean;
+    detail: string;
+};
+
 export type CancelReleaseStep = {
     /**
      * Why; kept in the step's detail.
@@ -1774,6 +1803,48 @@ export type RerunReleaseRequestStepResponses = {
 };
 
 export type RerunReleaseRequestStepResponse = RerunReleaseRequestStepResponses[keyof RerunReleaseRequestStepResponses];
+
+export type RelocateReleaseRequestData = {
+    body?: RelocateReleaseRequest;
+    path: {
+        repoId: string;
+        requestId: string;
+    };
+    query?: never;
+    url: '/release/api/repositories/{repoId}/release-requests/{requestId}/relocate';
+};
+
+export type RelocateReleaseRequestErrors = {
+    /**
+     * A body that is no JSON, or NO_SUCH_NODE
+     */
+    400: unknown;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * No such request
+     */
+    404: unknown;
+    /**
+     * STEP_RUNS, REQUEST_NOT_MOVABLE or NO_ROOM
+     */
+    409: unknown;
+};
+
+export type RelocateReleaseRequestResponses = {
+    /**
+     * The move is asked; the next pass makes it
+     */
+    202: ReleaseRequestRelocationDto;
+};
+
+export type RelocateReleaseRequestResponse = RelocateReleaseRequestResponses[keyof RelocateReleaseRequestResponses];
 
 export type GetReleaseRequestStepLogData = {
     body?: never;

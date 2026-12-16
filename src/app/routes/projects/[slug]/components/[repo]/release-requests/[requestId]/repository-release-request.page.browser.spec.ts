@@ -205,7 +205,18 @@ describe('RepositoryReleaseRequestPage (screenshots)', () => {
       .getByRole('textbox', { name: 'Reason for moving ticket/contract-11 to the next request' })
       .fill('It conflicts with ticket/contract-11.');
     await opened.settled();
-    press('Move');
+    // The lane's own Move: the page's actions hold another, the request's (qits-3964).
+    const lane = view
+      .element()
+      .querySelector<HTMLElement>(
+        'app-release-lane-header:has([aria-label^="Reason for moving"])',
+      )!;
+    (
+      page
+        .elementLocator(lane)
+        .getByRole('button', { name: 'Move', exact: true })
+        .element() as HTMLElement
+    ).click();
     await opened.settled();
     http
       .expectOne(

@@ -427,6 +427,12 @@ export const INTERACTIONS = {
    */
   'withdraw-release-request': 'Withdraw on a release request calls it off',
   /**
+   * `release-relocate.ts` via `RELOCATE_RELEASE` (qits-3964): Move on a release request's page
+   * sends the request to another node, named or the one with the most room, now or once the step
+   * that runs ended.
+   */
+  'relocate-release-request': 'Move on a release request sends it to a node with room',
+  /**
    * `release-deploy-hold.ts` via `SET_DEPLOY_HOLD` (qits-3087): the deploy hold on a release
    * request's page, switched on or off with an optional reason, before the request releases.
    */
@@ -828,6 +834,11 @@ export const INTERACTIONS = {
   'open-version-bumps': 'Opening the bumps menu lists the platform’s pending version bumps',
   /** `runner-slots.ts` via `TARGET_LIST` (qits-2146): the lightning menu's runners and slots line. */
   'show-runner-slots': 'Opening the release menu shows the connected runners and their slots',
+  /**
+   * `nodes-menu.ts` via `TARGETS_USAGE` (qits-3963): the top bar's nodes icon shows the busiest
+   * node's CPU, and its panel each node's CPU, memory, storage, online state and leases.
+   */
+  'show-nodes-usage': 'The nodes menu shows each node’s live CPU, memory, storage and leases',
   /**
    * `swarm-service.page.ts` via `SWARM_SERVICE` (qits-2345): one swarm service's page shows its
    * facts, rollout, environment keys and labels, mounts, networks and tasks. Refresh, and a
