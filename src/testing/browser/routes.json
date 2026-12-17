@@ -5283,6 +5283,12 @@
     {
       "provider": "qits-system-service",
       "state": "a connected target",
+      "operationId": "setTargetMaintenance",
+      "route": "system/targets"
+    },
+    {
+      "provider": "qits-system-service",
+      "state": "a connected target",
       "operationId": "startTargetSignIn",
       "route": "system/targets"
     },
@@ -5360,6 +5366,24 @@
     },
     {
       "provider": "qits-system-service",
+      "state": "a target in maintenance",
+      "operationId": "addTargetMaintenanceSchedule",
+      "route": "system/targets"
+    },
+    {
+      "provider": "qits-system-service",
+      "state": "a target in maintenance",
+      "operationId": "clearTargetMaintenance",
+      "route": "system/targets"
+    },
+    {
+      "provider": "qits-system-service",
+      "state": "a target in maintenance",
+      "operationId": "listTargetMaintenanceSchedules",
+      "route": "system/targets"
+    },
+    {
+      "provider": "qits-system-service",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "system/targets"
@@ -5374,6 +5398,18 @@
       "provider": "qits-system-service",
       "state": "a target sized by its memory",
       "operationId": "recalculateTargetSlots",
+      "route": "system/targets"
+    },
+    {
+      "provider": "qits-system-service",
+      "state": "a target with a maintenance schedule",
+      "operationId": "listTargetMaintenanceSchedules",
+      "route": "system/targets"
+    },
+    {
+      "provider": "qits-system-service",
+      "state": "a target with a maintenance schedule",
+      "operationId": "listTargets",
       "route": "system/targets"
     },
     {
