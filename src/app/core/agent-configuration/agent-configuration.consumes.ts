@@ -1,8 +1,8 @@
 import type { Consumed } from '@qits/angular';
 import type {
-  GetProjectsApiAgentCapabilitiesResponses,
-  GetProjectsApiAgentMcpCatalogResponses,
-  GetProjectsApiAgentSurfacesResponses,
+  GetAgentCapabilitiesResponses,
+  ListAgentMcpCatalogResponses,
+  ListAgentSurfacesResponses,
 } from '../../api/projects';
 
 /**
@@ -40,10 +40,7 @@ export const LIST_AGENT_SURFACES = [
 ] as const;
 
 /** The surfaces answer, cut to what the pages read. */
-export type SurfaceList = Consumed<
-  GetProjectsApiAgentSurfacesResponses[200],
-  typeof LIST_AGENT_SURFACES
->;
+export type SurfaceList = Consumed<ListAgentSurfacesResponses[200], typeof LIST_AGENT_SURFACES>;
 
 /** One surface's configuration, cut to what the pages read. */
 export type SurfaceEntry = NonNullable<SurfaceList['surfaces']>[number];
@@ -73,7 +70,7 @@ export const GET_AGENT_CAPABILITIES = [
 
 /** The capability catalogue, cut to what the surface page reads. */
 export type CapabilityCatalogue = Consumed<
-  GetProjectsApiAgentCapabilitiesResponses[200],
+  GetAgentCapabilitiesResponses[200],
   typeof GET_AGENT_CAPABILITIES
 >;
 
@@ -96,10 +93,7 @@ export const LIST_AGENT_MCP_CATALOG = [
 ] as const;
 
 /** The catalog answer, cut to what the pages read. */
-export type McpCatalog = Consumed<
-  GetProjectsApiAgentMcpCatalogResponses[200],
-  typeof LIST_AGENT_MCP_CATALOG
->;
+export type McpCatalog = Consumed<ListAgentMcpCatalogResponses[200], typeof LIST_AGENT_MCP_CATALOG>;
 
 /** One catalog entry, cut to what the pages read. */
 export type McpCatalogEntry = NonNullable<McpCatalog['entries']>[number];

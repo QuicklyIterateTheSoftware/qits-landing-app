@@ -43,7 +43,7 @@ import { ActionButton } from '$ui/components/action-button/action-button';
  * and who is on it (Assignee, optional, qits-3087).
  *
  * The query fills it: `archetype`, `title`, `description`, `ticketType` (BUG or IMPROVEMENT),
- * `inspiredBy`, an idea's id, and `errorIssue`, an error issue's fingerprint. An idea's page opens
+ * `inspiredBy`, an idea's logical id (qits-3611; or its id, which the service takes too), and `errorIssue`, an error issue's fingerprint. An idea's page opens
  * it that way (Create epic, Create ticket), and the form then says which idea inspires the item
  * (its title from its `IDEA` read, a `qitsResource` in the browser only, qits-2146; linked) and
  * sends it as `inspiredBy`. An error issue's Make ticket opens it as a ticket (qits-2538): the form

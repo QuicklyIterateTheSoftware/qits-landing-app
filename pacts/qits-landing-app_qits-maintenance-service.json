@@ -8,7 +8,7 @@
         "references": {
           "qits-call": {
             "app": "qits-maintenance-service",
-            "operationId": "listPendingBumps"
+            "operationId": "getBumpStanding"
           },
           "qits-trigger": {
             "app": "qits-landing-app",
@@ -17,124 +17,50 @@
           }
         }
       },
-      "description": "open-version-bumps: listPendingBumps",
+      "description": "open-version-bumps: getBumpStanding",
       "pending": false,
       "providerStates": [
         {
-          "name": "no pending bumps"
+          "name": "bumps held and blocked"
         }
       ],
       "request": {
         "method": "GET",
-        "path": "/maintenance/api/bumps/pending",
-        "query": {
-          "limit": [
-            "20"
-          ]
-        }
+        "path": "/maintenance/api/bumps/standing"
       },
       "response": {
         "body": {
           "content": {
-            "bumps": []
-          },
-          "contentType": "application/json",
-          "encoded": false
-        },
-        "headers": {
-          "Content-Type": [
-            "application/json"
-          ]
-        },
-        "matchingRules": {
-          "header": {
-            "Content-Type": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "regex",
-                  "regex": "application/json.*"
-                }
-              ]
-            }
-          }
-        },
-        "status": 200
-      },
-      "type": "Synchronous/HTTP"
-    },
-    {
-      "comments": {
-        "references": {
-          "qits-call": {
-            "app": "qits-maintenance-service",
-            "operationId": "listPendingBumps"
-          },
-          "qits-trigger": {
-            "app": "qits-landing-app",
-            "interaction": "open-version-bumps",
-            "kind": "ui"
-          }
-        }
-      },
-      "description": "open-version-bumps: listPendingBumps",
-      "pending": false,
-      "providerStates": [
-        {
-          "name": "pending bumps",
-          "params": {
-            "awaitingReleaseBumpId": "00000000-0000-4000-8000-000000000001",
-            "convergedBumpId": "00000000-0000-4000-8000-000000000002",
-            "failedBumpId": "00000000-0000-4000-8000-000000000003",
-            "releaseOwedBumpId": "00000000-0000-4000-8000-000000000004",
-            "releasedBumpId": "00000000-0000-4000-8000-000000000005",
-            "requestedBumpId": "00000000-0000-4000-8000-000000000006",
-            "runningBumpId": "00000000-0000-4000-8000-000000000007"
-          }
-        }
-      ],
-      "request": {
-        "method": "GET",
-        "path": "/maintenance/api/bumps/pending",
-        "query": {
-          "limit": [
-            "20"
-          ]
-        }
-      },
-      "response": {
-        "body": {
-          "content": {
-            "bumps": [
+            "held": 1,
+            "owed": 2,
+            "standing": [
               {
+                "blockedBy": [
+                  "contract-javalib"
+                ],
                 "changes": [
                   {
-                    "ecosystem": "DOCKER",
-                    "from": "2026.1.1",
-                    "name": "qits/build-images/ci-base",
-                    "to": "2026.2.1"
+                    "ecosystem": "maven",
+                    "from": "2026.811.1",
+                    "name": "eu.wohlben.qits:contract-core",
+                    "to": "2026.821.1"
                   }
                 ],
-                "id": "00000000-0000-4000-8000-000000000006",
-                "mode": "TARGETED",
-                "releaseState": null,
-                "repository": "contract-service",
-                "status": "REQUESTED"
+                "reason": "BLOCKED",
+                "repository": "contract-service"
               },
               {
+                "blockedBy": [],
                 "changes": [
                   {
-                    "ecosystem": "NPM",
-                    "from": "2026.1.1",
-                    "name": "@qits/angular",
-                    "to": "2026.2.1"
+                    "ecosystem": "maven",
+                    "from": "2026.811.1",
+                    "name": "eu.wohlben.qits:qits-eventstream",
+                    "to": "2026.821.3"
                   }
                 ],
-                "id": "00000000-0000-4000-8000-000000000001",
-                "mode": "GROUP",
-                "releaseState": "PENDING",
-                "repository": "contract-frontend",
-                "status": "SUCCEEDED"
+                "reason": "HELD",
+                "repository": "contract-javalib"
               }
             ]
           },
@@ -148,7 +74,23 @@
         },
         "matchingRules": {
           "body": {
-            "$.bumps": {
+            "$.held": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.owed": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.standing": {
               "combine": "AND",
               "matchers": [
                 {
@@ -157,6 +99,24 @@
                     {
                       "index": 0,
                       "rules": {
+                        "$.blockedBy": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type",
+                              "max": 1,
+                              "min": 1
+                            }
+                          ]
+                        },
+                        "$.blockedBy[*]": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
                         "$.changes": {
                           "combine": "AND",
                           "matchers": [
@@ -199,16 +159,7 @@
                             }
                           ]
                         },
-                        "$.id": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-                            }
-                          ]
-                        },
-                        "$.mode": {
+                        "$.reason": {
                           "combine": "AND",
                           "matchers": [
                             {
@@ -217,14 +168,6 @@
                           ]
                         },
                         "$.repository": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.status": {
                           "combine": "AND",
                           "matchers": [
                             {
@@ -279,24 +222,7 @@
                             }
                           ]
                         },
-                        "$.id": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-                            }
-                          ]
-                        },
-                        "$.mode": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.releaseState": {
+                        "$.reason": {
                           "combine": "AND",
                           "matchers": [
                             {
@@ -311,18 +237,245 @@
                               "match": "type"
                             }
                           ]
-                        },
-                        "$.status": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
                         }
                       }
                     }
                   ]
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-maintenance-service",
+            "operationId": "getBumpStanding"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "open-version-bumps",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "open-version-bumps: getBumpStanding",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "bumps owed to a repository",
+          "params": {
+            "repoName": "contract-service"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "path": "/maintenance/api/bumps/standing"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "held": 0,
+            "owed": 1,
+            "standing": [
+              {
+                "blockedBy": [],
+                "changes": [
+                  {
+                    "ecosystem": "maven",
+                    "from": "2026.811.1",
+                    "name": "eu.wohlben.qits:qits-eventstream",
+                    "to": "2026.821.3"
+                  }
+                ],
+                "reason": "READY",
+                "repository": "contract-service"
+              }
+            ]
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.held": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.owed": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.standing": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$.standing[*].changes": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$.standing[*].changes[*].ecosystem": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.standing[*].changes[*].from": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.standing[*].changes[*].name": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.standing[*].changes[*].to": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.standing[*].reason": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.standing[*].repository": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-maintenance-service",
+            "operationId": "getBumpStanding"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "open-version-bumps",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "open-version-bumps: getBumpStanding",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "nothing owed a bump"
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "path": "/maintenance/api/bumps/standing"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "held": 0,
+            "owed": 0,
+            "standing": []
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.held": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.owed": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
                 }
               ]
             }

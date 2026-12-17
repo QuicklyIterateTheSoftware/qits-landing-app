@@ -1,11 +1,11 @@
 import { qitsOperation } from '@qits/angular';
 import {
-  deleteProjectsApiAgentMcpCatalogByKey,
-  getProjectsApiAgentCapabilities,
-  getProjectsApiAgentMcpCatalog,
-  getProjectsApiAgentSurfaces,
-  putProjectsApiAgentMcpCatalogByKey,
-  putProjectsApiAgentSurfacesBySurface,
+  deleteAgentMcpCatalogEntry,
+  getAgentCapabilities,
+  listAgentMcpCatalog,
+  listAgentSurfaces,
+  saveAgentMcpCatalogEntry,
+  updateAgentSurface,
 } from '../../api/projects';
 import {
   AGENT_CONFIGURATION_REFUSAL,
@@ -34,7 +34,7 @@ export const AGENT_SURFACES = qitsOperation({
   provider: 'qits-projects-goservice',
   operationId: 'listAgentSurfaces',
   method: 'GET',
-  call: getProjectsApiAgentSurfaces,
+  call: listAgentSurfaces,
   consumes: LIST_AGENT_SURFACES,
 });
 
@@ -43,7 +43,7 @@ export const UPDATE_SURFACE = qitsOperation({
   provider: 'qits-projects-goservice',
   operationId: 'updateAgentSurface',
   method: 'PUT',
-  call: putProjectsApiAgentSurfacesBySurface,
+  call: updateAgentSurface,
   consumes: UPDATE_AGENT_SURFACE,
   errorConsumes: AGENT_CONFIGURATION_REFUSAL,
 });
@@ -53,7 +53,7 @@ export const AGENT_CAPABILITIES = qitsOperation({
   provider: 'qits-projects-goservice',
   operationId: 'getAgentCapabilities',
   method: 'GET',
-  call: getProjectsApiAgentCapabilities,
+  call: getAgentCapabilities,
   consumes: GET_AGENT_CAPABILITIES,
 });
 
@@ -62,7 +62,7 @@ export const MCP_CATALOG = qitsOperation({
   provider: 'qits-projects-goservice',
   operationId: 'listAgentMcpCatalog',
   method: 'GET',
-  call: getProjectsApiAgentMcpCatalog,
+  call: listAgentMcpCatalog,
   consumes: LIST_AGENT_MCP_CATALOG,
 });
 
@@ -71,7 +71,7 @@ export const SAVE_MCP_ENTRY = qitsOperation({
   provider: 'qits-projects-goservice',
   operationId: 'saveAgentMcpCatalogEntry',
   method: 'PUT',
-  call: putProjectsApiAgentMcpCatalogByKey,
+  call: saveAgentMcpCatalogEntry,
   consumes: SAVE_AGENT_MCP_CATALOG_ENTRY,
   errorConsumes: AGENT_CONFIGURATION_REFUSAL,
 });
@@ -81,7 +81,7 @@ export const DELETE_MCP_ENTRY = qitsOperation({
   provider: 'qits-projects-goservice',
   operationId: 'deleteAgentMcpCatalogEntry',
   method: 'DELETE',
-  call: deleteProjectsApiAgentMcpCatalogByKey,
+  call: deleteAgentMcpCatalogEntry,
   consumes: DELETE_AGENT_MCP_CATALOG_ENTRY,
   errorConsumes: AGENT_CONFIGURATION_REFUSAL,
 });

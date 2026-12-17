@@ -184,6 +184,7 @@ contracts:
         promptAgent: "qits projects agents prompt; qits-landing-app has no page for it yet"
         promptFrontDesk: "qits projects desk prompt; qits-landing-app has no page for it yet"
         putWorkDossierPage: "qits work dossier put; qits-landing-app has no page for it yet"
+        reconcileProject: "qits projects reconcile (qits-3368): the project-configuration reconcile, apart from qits repositories reconcile; qits-landing-app has no page for it yet"
         setAgentMcpCredential: "qits agent-mcp credentials set; qits-landing-app has no page for it yet"
         setWorkBlocked: "qits work block; qits-landing-app has no page for it yet"
         startWorkRefinement: "qits work refinement open; qits-landing-app has no page for it yet"

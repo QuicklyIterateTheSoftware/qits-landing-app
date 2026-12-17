@@ -106,7 +106,7 @@ describe('IdeaPage (screenshots)', () => {
     await leftFor(opened);
     expect(reached()).toEqual(['open-enabling-idea:open']);
     expect(TestBed.inject(Router).url).toBe(
-      `/projects/${opened.project.slug}/ideas/detail/${idea.enabledByIdea.id}`,
+      `/projects/${opened.project.slug}/ideas/detail/${idea.enabledByIdea.qualifiedId}`,
     );
   });
 
@@ -120,7 +120,7 @@ describe('IdeaPage (screenshots)', () => {
     await leftFor(opened);
     expect(reached()).toEqual(['open-enabled-idea:open']);
     expect(TestBed.inject(Router).url).toBe(
-      `/projects/${opened.project.slug}/ideas/detail/${enabled.id}`,
+      `/projects/${opened.project.slug}/ideas/detail/${enabled.qualifiedId}`,
     );
   });
 
@@ -144,7 +144,7 @@ describe('IdeaPage (screenshots)', () => {
     await leftFor(opened);
     expect(reached()).toEqual(['open-idea-edit:open']);
     expect(TestBed.inject(Router).url).toBe(
-      `/projects/${opened.project.slug}/ideas/detail/${idea.id}/edit`,
+      `/projects/${opened.project.slug}/ideas/detail/${idea.qualifiedId}/edit`,
     );
   });
 
@@ -164,7 +164,7 @@ describe('IdeaPage (screenshots)', () => {
         archetype,
         title: idea.title,
         description: idea.description,
-        inspiredBy: idea.id,
+        inspiredBy: idea.qualifiedId,
       });
     },
   );
