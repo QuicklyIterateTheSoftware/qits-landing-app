@@ -46,6 +46,9 @@ import { shootShellMenus } from '../../../../../../../testing/browser/shell-menu
  * (`open-request-step` `step`, qits-4008); on the Builds tab, a step chip (`open-fold-step` `step`,
  * qits-4009). The page each exit leaves for is its own spec's: its reads are answered with an
  * error (`leftFor`).
+ *
+ * Where a request runs and what it does there (qits-3961) is qits-release's own recording of the
+ * page's read in {@link BUILDING} and {@link WAITING_FOR_MEMORY}, flushed as it is ({@link placed}).
  */
 
 /** The state whose recorded project answers the read of one of its requests. */
@@ -65,6 +68,12 @@ const BUMP = 'a release request whose fold carries a dependency bump';
 
 /** qits-release's request whose build went red at step 104, with that step's stored log. */
 const FAILED_BUILD = 'a mirrored release request whose build failed';
+
+/** qits-release's request running step 104 (build/npm test) on `workstation` (qits-3961). */
+const BUILDING = 'a mirrored release request building on release memory';
+
+/** qits-release's request whose step 104 waits for release memory on `workstation` (qits-3961). */
+const WAITING_FOR_MEMORY = 'a mirrored release request waiting for release memory';
 
 /** qits-release's builds of a request folded twice: two folds, a worktree's steps at each. */
 const REFOLDED = 'a release request folded again after its release failed';
@@ -294,6 +303,53 @@ describe('ReleaseRequestPage (screenshots)', () => {
     await leftFor(opened);
     expect(fired()).toEqual(['open-request-step:step']);
     expect(url()).toBe(`/projects/${opened.project.slug}/releases/builds/104`);
+  });
+
+  /**
+   * Where the request runs and what it does there (qits-3961, its `placement`): `state`'s own
+   * recording of the page's read (getProjectReleaseRequest, by the logical id), as it is. The reads
+   * it does not record answer with a 404.
+   */
+  async function placed(state: string) {
+    vi.useFakeTimers({ toFake: ['Date'], now: NOW });
+    const recorded = await goldenMaster(state, 'getProjectReleaseRequest', 'qits-release');
+    const { opened, read } = await render(recorded.request.qualifiedId);
+    read.flush(recorded);
+    for (let round = 0; round < 3; round++) {
+      await opened.settled();
+      for (const call of http.match(() => true)) {
+        call.flush(null, { status: 404, statusText: 'Not Found' });
+      }
+    }
+    await opened.settled();
+    await page.viewport(1140, 1600);
+    return { opened, view: page.elementLocator(opened.page), element: opened.page };
+  }
+
+  it('shows the node a request runs on and the step it runs, a link to that step', async () => {
+    const { opened, view, element } = await placed(BUILDING);
+    expect(element.querySelector('[data-node]')?.textContent?.trim()).toBe('workstation');
+    const now = element.querySelector<HTMLAnchorElement>('a[data-now]');
+    expect(now?.textContent?.trim()).toMatch(/^runs build\/npm test/);
+    expect(now?.getAttribute('href')).toBe(`/projects/${opened.project.slug}/releases/builds/104`);
+    await expect.element(view.getByRole('link', { name: /^runs build\/npm test/ })).toBeVisible();
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('placement-running', { kind: 'DATA' });
+  });
+
+  it('shows the node a request waits on and what it waits for', async () => {
+    const { opened, view, element } = await placed(WAITING_FOR_MEMORY);
+    expect(element.querySelector('[data-node]')?.textContent?.trim()).toBe('workstation');
+    // Waiting, it is no link: no step runs.
+    expect(element.querySelector('a[data-now]')).toBeNull();
+    expect(element.querySelector('[data-now]')?.textContent?.trim()).toBe(
+      'waits for memory on workstation',
+    );
+    await expect.element(view.getByText('waits for memory on workstation')).toBeVisible();
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('placement-waiting', { kind: 'DATA' });
   });
 
   /** The Builds tab of the request awaiting approval, its builds qits-release's refolded ones. */

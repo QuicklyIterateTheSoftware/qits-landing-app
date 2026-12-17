@@ -62,6 +62,7 @@ const STATES = {
   finalized: 'a project with a finalized release request',
   refolded: 'a release request folded again after its release failed',
   waitingForMemory: 'a mirrored release request waiting for release memory',
+  buildingOnMemory: 'a mirrored release request building on release memory',
 } as const;
 
 const RELEASE_OPERATIONS: readonly OwnedOperation[] = [
@@ -229,6 +230,21 @@ describe('qits-landing-app → qits-release-service pact: one release request', 
       expect(data?.request?.repoId).toBe(params['repoId']);
       expect(data?.request?.qualifiedId).toBe(ref);
     }));
+
+  // Where the request runs and what it does there (qits-3961): its placement while a step runs, and
+  // while it waits for release memory. The page's screenshots show both.
+  for (const state of [STATES.buildingOnMemory, STATES.waitingForMemory]) {
+    it(`show-release-request: the request in "${state}", with its placement`, () =>
+      given('show-release-request', state, RELEASE_REQUEST).executeTest(async (server) => {
+        const { params } = masters.operation(state, 'getProjectReleaseRequest');
+        const ref = params['qualifiedId'];
+        const { data } = await atRelease(server.url, () =>
+          RELEASE_REQUEST.fetch({ path: { projectId: params['projectId'], ref } }),
+        );
+        expect(data?.request?.id).toBe(params['requestId']);
+        expect(data?.request?.placement?.node).toBe('workstation');
+      }));
+  }
 
   it('show-release-request: the commits its fold brought in', () =>
     given('show-release-request', STATES.folded, RELEASE_COMMITS).executeTest(async (server) => {
