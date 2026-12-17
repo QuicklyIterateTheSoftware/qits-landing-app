@@ -3636,6 +3636,18 @@
     },
     {
       "provider": "qits-release-service",
+      "state": "a mirrored release request building on release memory",
+      "operationId": "getProjectReleaseRequest",
+      "route": "projects/:slug/releases/requests/:requestId"
+    },
+    {
+      "provider": "qits-release-service",
+      "state": "a mirrored release request waiting for release memory",
+      "operationId": "getProjectReleaseRequest",
+      "route": "projects/:slug/releases/requests/:requestId"
+    },
+    {
+      "provider": "qits-release-service",
       "state": "a mirrored release request whose build failed",
       "operationId": "getReleaseRequestStepLog",
       "route": "projects/:slug/releases/requests/:requestId"

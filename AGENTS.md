@@ -1573,10 +1573,10 @@ where an open request runs and what it does there (qits-3961, the service's `pla
 and its container's memory (`placementNode`), and the step it runs or what it waits for
 (`placementNow`, `data-placement`). The list's `placement` screenshot shows it from qits-release's
 "a project with steps running, next and waiting" (its spec answers the frame's read itself, with
-`'unanswered'`). The request page has no such screenshot yet: qits-release records the one request
-running or waiting for release memory only as `getReleaseRequest`, which the app never calls, so no
-pact interaction verifies it and the browser reader refuses it until qits-release records
-`getProjectReleaseRequest` in those states.
+`'unanswered'`). The request page's `placement-running` and `placement-waiting` screenshots show it
+from qits-release's own reads of the page (`getProjectReleaseRequest`, `@qits/release-golden-masters`
+2026.1217.155608 on): "a mirrored release request building on release memory" (the step it runs a
+link to step 104) and "a mirrored release request waiting for release memory".
 
 ## Backend origins
 
