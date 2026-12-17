@@ -128,7 +128,7 @@ describe('ProjectAgentsPage', () => {
     const link = (name: string) =>
       [...element.querySelectorAll('a')].find((a) => a.textContent?.trim() === name);
     expect(link(`${SLUG}-10`)?.getAttribute('href')).toBe(`/projects/${SLUG}/releases/agents/a-1`);
-    expect(element.querySelector('[data-wait]')?.textContent).toContain('CI run run-1234');
+    expect(element.querySelector('[data-wait]')?.textContent).toContain('Step run run-1234');
     expect(element.querySelector('[data-attention]')?.textContent).toContain('The wait is overdue');
     // The System section's Targets page, in this app (qits-2351): the old cross-origin link 404ed.
     expect(link('Targets')?.getAttribute('href')).toBe('/system/targets');

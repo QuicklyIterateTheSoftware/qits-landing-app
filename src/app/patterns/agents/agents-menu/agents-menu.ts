@@ -202,10 +202,10 @@ interface AgentMenuRow {
  * Its links are declared exits (epic qits-2000), declared here rather than handed down from the
  * shell that draws the menu: like the shell's, a pattern's declarations are app-wide. The agent's
  * page (`open-menu-agent`); a wait's subject, one exit per kind (`open-menu-agent-wait`: its
- * release request, its work item, the item whose comments it waits on; a CI run its page in this
- * app through `CiRunLinks`' `open-ci-run`, qits-3040); the attention's action
- * (`act-on-menu-agent-attention`: Prompt agent → the Chat tab, Open item → the item, an overdue
- * release request → the request; an overdue run `open-ci-run` too); and "All agents"
+ * release request, its work item, the item whose comments it waits on; a CI run, a qits-release step
+ * run, the step's page, qits-4063); the attention's action (`act-on-menu-agent-attention`: Prompt
+ * agent → the Chat tab, Open item → the item, an overdue release request → the request, an overdue
+ * CI run → the step); and "All agents"
  * (`open-all-agents`).
  */
 @Component({
@@ -339,6 +339,17 @@ interface AgentMenuRow {
                               >{{ wait.subject.text }}</a
                             >
                           }
+                          @case ('CI_RUN') {
+                            <a
+                              class="text-fg"
+                              [qitsExit]="waiting.step"
+                              [exitParams]="{ slug: slug(), stepRunId: wait.subject.id! }"
+                              (click)="choose(menu)"
+                              [fieldOf]="source"
+                              [qitsField]="marks.run"
+                              >{{ wait.subject.text }}</a
+                            >
+                          }
                           @case ('COMMENTS') {
                             <a
                               class="text-fg"
@@ -452,6 +463,19 @@ interface AgentMenuRow {
                             data-action
                             >{{ action.label }}</a
                           >
+                        } @else if (
+                          slug() && action.subject.kind === 'CI_RUN' && action.subject.id
+                        ) {
+                          <a
+                            class="font-semibold text-fg"
+                            [qitsExit]="acting.overdueStep"
+                            [exitParams]="{ slug: slug(), stepRunId: action.subject.id }"
+                            (click)="choose(menu)"
+                            [fieldOf]="agent"
+                            [qitsField]="marks.prompt"
+                            data-action
+                            >{{ action.label }}</a
+                          >
                         }
                       }
                     }
@@ -519,6 +543,7 @@ export class AgentsMenu {
     releaseRequest: exit('projects/:slug/releases/requests/:requestId'),
     workItem: exit('projects/:slug/work/detail/:id'),
     comments: exit('projects/:slug/work/detail/:id'),
+    step: exit('projects/:slug/releases/builds/:stepRunId'),
   });
 
   /** What to do about an agent's attention, one exit per action (epic qits-2000). */
@@ -526,6 +551,7 @@ export class AgentsMenu {
     prompt: exit('projects/:slug/releases/agents/:agentId/chat'),
     openItem: exit('projects/:slug/work/detail/:id'),
     overdueRequest: exit('projects/:slug/releases/requests/:requestId'),
+    overdueStep: exit('projects/:slug/releases/builds/:stepRunId'),
   });
 
   /** The footer's "All agents" (epic qits-2000). */

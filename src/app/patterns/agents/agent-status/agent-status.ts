@@ -17,10 +17,10 @@ import { OpenProjectWaits } from '$core/workspaces/open-project-waits';
  * Its links are declared exits (epic qits-2000), chosen in the template by the subject's kind: a
  * wait's subject (`open-agent-wait`: its release request, its work item, the item whose comments it
  * waits on) and the attention's action (`act-on-agent-attention`: Prompt agent → the Chat tab, Open
- * item → the item, an overdue release request → the request). A run, as a subject or an overdue
- * action, opens its page in this app through `CiRunLinks` (`open-ci-run`, qits-3040; it was
- * qits-ci's own page). qits-workspaces calls a wait overdue only on a release request or a run, so
- * no other subject has an overdue action.
+ * item → the item, an overdue release request → the request). A CI run, as a subject or an overdue
+ * action, is a qits-release step run and opens the step's page (qits-4063; it was qits-ci's run
+ * page). qits-workspaces calls a wait overdue only on a release request or a CI run, so no other
+ * subject has an overdue action.
  *
  * The context is what the app already holds (`OpenProjectWaits`, qits-2146): the open project's
  * slug, its release requests (`ProjectReleaseRequests`) and its work; it reads nothing itself.
@@ -94,6 +94,16 @@ import { OpenProjectWaits } from '$core/workspaces/open-project-waits';
                     'label',
                   ],
                 }"
+                >{{ subject.text }}</a
+              >
+            }
+            @case ('CI_RUN') {
+              <a
+                class="text-accent"
+                [qitsExit]="opening.step"
+                [exitParams]="{ slug: slug(), stepRunId: subject.id! }"
+                [fieldOf]="wait"
+                [qitsField]="{ derived: ['subjectKind', 'subjectId', 'subjectRef', 'label'] }"
                 >{{ subject.text }}</a
               >
             }
@@ -180,6 +190,16 @@ import { OpenProjectWaits } from '$core/workspaces/open-project-waits';
                   data-action
                   >{{ action.label }}</a
                 >
+              } @else if (slug() && action.subject.kind === 'CI_RUN' && action.subject.id) {
+                <a
+                  class="font-semibold text-fg"
+                  [qitsExit]="acting.overdueStep"
+                  [exitParams]="{ slug: slug(), stepRunId: action.subject.id }"
+                  [fieldOf]="agent()"
+                  [qitsField]="{ derived: ['attention.code', 'attention.waitId', 'waits'] }"
+                  data-action
+                  >{{ action.label }}</a
+                >
               }
             }
           }
@@ -199,6 +219,7 @@ export class AgentStatus {
     releaseRequest: exit('projects/:slug/releases/requests/:requestId'),
     workItem: exit('projects/:slug/work/detail/:id'),
     comments: exit('projects/:slug/work/detail/:id'),
+    step: exit('projects/:slug/releases/builds/:stepRunId'),
   });
 
   /** What to do about the agent's attention, one exit per action (epic qits-2000). */
@@ -206,6 +227,7 @@ export class AgentStatus {
     prompt: exit('projects/:slug/releases/agents/:agentId/chat'),
     openItem: exit('projects/:slug/work/detail/:id'),
     overdueRequest: exit('projects/:slug/releases/requests/:requestId'),
+    overdueStep: exit('projects/:slug/releases/builds/:stepRunId'),
   });
 
   /** The open project's slug, the exits' param. */

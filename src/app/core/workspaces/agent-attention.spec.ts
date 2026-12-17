@@ -9,7 +9,7 @@ import {
 } from './agent-attention';
 
 const REQUEST_ID = '00000000-0000-4000-8000-0000000000c1';
-const RUN_ID = '00000000-0000-4000-8000-0000000000c2';
+const RUN_ID = '108974';
 const ITEM_ID = '00000000-0000-4000-8000-000000000011';
 
 /** The shapes of state `a project with agents needing attention`, inline. */
@@ -100,10 +100,10 @@ describe('agent attention', () => {
       expect(unresolved.id).toBeNull();
     });
 
-    it('names a run by its id, for its page in this app (qits-3040)', () => {
+    it('names a CI run by its whole step run id, for the step’s page (qits-4063)', () => {
       expect(waitSubject(runWait, ctx)).toEqual({
         kind: 'CI_RUN',
-        text: 'CI run 00000000',
+        text: `Step run ${RUN_ID}`,
         state: 'RUNNING',
         id: RUN_ID,
       });
@@ -181,7 +181,7 @@ describe('agent attention', () => {
     it('goes to an overdue wait’s subject', () => {
       expect(attentionAction(agent({ code: 'WAIT_OVERDUE', waitId: 'w-run' }), ctx)).toEqual({
         kind: 'subject',
-        label: 'CI run 00000000',
+        label: `Step run ${RUN_ID}`,
         subject: waitSubject(runWait, ctx),
       });
     });

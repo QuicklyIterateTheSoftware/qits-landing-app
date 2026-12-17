@@ -27,10 +27,10 @@ describe('affectsReleaseRequests', () => {
       ),
     ).toBe(true);
     expect(
-      affectsReleaseRequests({ name: 'BuildFailed', payload: ofProject('p2') }, project, []),
+      affectsReleaseRequests({ name: 'SCMRelease', payload: ofProject('p2') }, project, []),
     ).toBe(false);
     expect(
-      affectsReleaseRequests({ name: 'BuildFailed', payload: ofProject('two') }, project, []),
+      affectsReleaseRequests({ name: 'SCMRelease', payload: ofProject('two') }, project, []),
     ).toBe(false);
   });
 
@@ -47,14 +47,12 @@ describe('affectsReleaseRequests', () => {
     expect(affectsReleaseRequests(rolledBack, project, [{ state: 'RELEASED' }])).toBe(true);
   });
 
-  it('listens to request moves and changes, release, build and deployment events, rollbacks included', () => {
+  it('listens to request moves and changes, release and deployment events, rollbacks included', () => {
     expect(RELEASE_REQUEST_EVENTS).toEqual([
       'ReleaseRequestStateChanged',
       'ReleaseRequestChanged',
       'SCMRelease',
       'SoftwareRelease',
-      'BuildSuccessful',
-      'BuildFailed',
       'DeploymentActive',
       'DeploymentFailed',
     ]);
@@ -80,9 +78,9 @@ describe('release request refreshes', () => {
     name: 'ReleaseRequestChanged',
     payload: JSON.stringify({ projectId: 'p1', releaseRequestId: 'rr2', priority: 'HIGH' }),
   };
-  const built = {
-    name: 'BuildSuccessful',
-    payload: JSON.stringify({ projectId: 'p1', releaseRequestId: 'rr2', runId: 'run1' }),
+  const released = {
+    name: 'SCMRelease',
+    payload: JSON.stringify({ projectId: 'p1', releaseRequestId: 'rr2', version: '2026.1.1' }),
   };
   const deployed = { name: 'DeploymentActive', payload: '{"applicationName":"qits-ci"}' };
 
@@ -95,11 +93,14 @@ describe('release request refreshes', () => {
     expect(changesReleaseRequestList(finalized)).toBe(true);
     expect(changesReleaseRequestList(created)).toBe(true);
     expect(changesReleaseRequestList(reprioritised)).toBe(false);
-    expect(changesReleaseRequestList(built)).toBe(false);
+    expect(changesReleaseRequestList(released)).toBe(false);
   });
 
   it('reads the rows a burst names, and the list when one can move it or names no request', () => {
-    expect(releaseRequestRefresh([reprioritised, built])).toEqual({ list: false, rows: ['rr2'] });
+    expect(releaseRequestRefresh([reprioritised, released])).toEqual({
+      list: false,
+      rows: ['rr2'],
+    });
     expect(releaseRequestRefresh([reprioritised, finalized]).list).toBe(true);
     expect(releaseRequestRefresh([deployed]).list).toBe(true);
   });
@@ -117,12 +118,7 @@ describe('affectsReleaseRequest', () => {
   const event = (name: string, payload: object) => ({ name, payload: JSON.stringify(payload) });
 
   it('counts an event that names this request, and none that names another', () => {
-    for (const name of [
-      'ReleaseRequestStateChanged',
-      'ReleaseRequestChanged',
-      'SCMRelease',
-      'BuildSuccessful',
-    ]) {
+    for (const name of ['ReleaseRequestStateChanged', 'ReleaseRequestChanged', 'SCMRelease']) {
       expect(affectsReleaseRequest(event(name, { releaseRequestId: 'rr1' }), request)).toBe(true);
       expect(affectsReleaseRequest(event(name, { releaseRequestId: 'rr2' }), request)).toBe(false);
     }
@@ -140,13 +136,9 @@ describe('affectsReleaseRequest', () => {
     ).toBe(true);
   });
 
-  it('counts a build of its repository at its fold or tag that names no request', () => {
-    const built = (repoId: string, commitSha: string) =>
-      event('BuildFailed', { repoId, commitSha, branch: 'main' });
-    expect(affectsReleaseRequest(built('repo1', 'fold1'), request)).toBe(true);
-    expect(affectsReleaseRequest(built('repo1', 'tag1'), request)).toBe(true);
-    expect(affectsReleaseRequest(built('repo1', 'other'), request)).toBe(false);
-    expect(affectsReleaseRequest(built('repo2', 'fold1'), request)).toBe(false);
+  it('counts no retired qits-ci build of its repository, even at its fold (qits-4063)', () => {
+    const built = event('BuildFailed', { repoId: 'repo1', commitSha: 'fold1', branch: 'main' });
+    expect(affectsReleaseRequest(built, request)).toBe(false);
   });
 
   it('counts a deployment of its version while it is RELEASED, and no other', () => {
