@@ -7226,7 +7226,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-component-facts",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "projects/:slug/components"
           }
         }
       },
@@ -13836,7 +13837,7 @@
             "app": "qits-landing-app",
             "interaction": "show-repository-release-requests",
             "kind": "ui",
-            "route": "projects/:slug/components, projects/:slug/components/:repo/release-requests"
+            "route": "projects/:slug/components/:repo/release-requests"
           }
         }
       },
