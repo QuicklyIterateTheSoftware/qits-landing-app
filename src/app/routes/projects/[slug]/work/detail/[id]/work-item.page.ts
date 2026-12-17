@@ -332,6 +332,7 @@ const notBuiltYet = (): void => undefined;
                 [qualifiedId]="id()"
                 [archetype]="entry.archetype"
                 [inspiredBy]="entity.inspiredBy"
+                [inspiredByQualifiedId]="entity.inspiredByQualifiedId"
                 (changed)="inspirationChanged()"
               />
             }

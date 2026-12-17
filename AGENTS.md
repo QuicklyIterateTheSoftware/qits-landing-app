@@ -93,7 +93,10 @@ cache entry pulled through, evicted or swept (qits-2358), a mirror cache root re
 (qits-2471).
 
 Ideas (epic qits-888): `projects/<slug>/ideas` (`ProjectIdeasPage`), `ideas/create`,
-`ideas/detail/<idea id>` and its `edit` read and write qits-projects' `/ideas` doors through
+`ideas/detail/<idea ref>` and its `edit` (the ref is the idea's logical id, `<slug>-i-<n>`, which every
+idea is shown and linked by, `ideaRef` in `core/ideas/idea-path.ts`, qits-3611; the id where an
+answer carries none, and an old address by id still opens, since every idea door takes either)
+read and write qits-projects' `/ideas` doors through
 `qitsResource` and `qitsMutation` over `core/ideas/ideas.operations.ts` (qits-2146; the writes'
 requests built by `idea-writes.ts`); the form (`patterns/ideas/idea-form/`) counts the service's
 rules live (`idea-rules.ts`: paragraphs x/3, characters x/600) and shows a 400's `message` as it is.

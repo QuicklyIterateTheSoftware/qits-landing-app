@@ -62,17 +62,20 @@ describe('IdeaPage', () => {
     }
   }
 
-  /** The page, its idea answered with `idea` (the recording unless given). */
-  async function shown(idea: object = goldenMaster(IDEAS, 'getIdea')) {
+  /**
+   * The page at `/ideas/detail/<at>` (the idea's id unless given), its idea answered with `idea`
+   * (the recording unless given).
+   */
+  async function shown(idea: object = goldenMaster(IDEAS, 'getIdea'), at: string = ideaId) {
     const list = goldenMaster('a project exists', 'listProjects');
     const project = list.entries[0].project;
     const harness = await RouterTestingHarness.create();
-    const navigated = harness.navigateByUrl(`/projects/${project.slug}/ideas/detail/${ideaId}`);
+    const navigated = harness.navigateByUrl(`/projects/${project.slug}/ideas/detail/${at}`);
     await settle();
     http.expectOne('/projects/api/projects').flush(list);
     await navigated;
     await ticked();
-    http.expectOne(`${API}/${ideaId}`).flush(idea);
+    http.expectOne(`${API}/${at}`).flush(idea);
     await ticked();
     await harness.fixture.whenStable();
     const element = harness.routeNativeElement as HTMLElement;
@@ -87,6 +90,11 @@ describe('IdeaPage', () => {
     expect(element.textContent).toContain('Share the cache across runners.');
     const enables = element.querySelector('section[aria-label=Enables] a') as HTMLAnchorElement;
     expect(enables.textContent?.trim()).toBe('Share the build cache');
+    const enabled = goldenMaster(IDEAS, 'getIdea').enables[0];
+    expect(enabled.qualifiedId).toMatch(/-i-\d+$/);
+    expect(enables.getAttribute('href')).toBe(
+      `/projects/${project.slug}/ideas/detail/${enabled.qualifiedId}`,
+    );
     const work = element.querySelector('[data-work-item]') as HTMLAnchorElement;
     expect(work.getAttribute('href')).toBe(
       `/projects/${project.slug}/work/detail/contract-00000001-1`,
@@ -108,10 +116,37 @@ describe('IdeaPage', () => {
     });
     const section = element.querySelector('section[aria-label="Enabled by"]')!;
     expect(section.querySelector('a')?.getAttribute('href')).toBe(
-      `/projects/${project.slug}/ideas/detail/${enabler.id}`,
+      `/projects/${project.slug}/ideas/detail/${enabler.qualifiedId}`,
     );
     expect(section.querySelector('[data-enabler-archived]')?.textContent).toContain(
       'That idea is archived.',
+    );
+  });
+
+  it('shows its logical id, opened by it (qits-3611)', async () => {
+    const recorded = goldenMaster(IDEAS, 'getIdea');
+    const logical: string = recorded.qualifiedId;
+    expect(logical).toMatch(/-i-\d+$/);
+    const { element } = await shown(recorded, logical);
+    expect(element.querySelector('[data-idea-id]')?.textContent?.trim()).toBe(logical);
+  });
+
+  it('links the ideas by their ids where the answer carries no logical id', async () => {
+    const recorded = goldenMaster(IDEAS, 'getIdea');
+    const enabler = { ...recorded.enables[0], qualifiedId: null };
+    const { element, project } = await shown({
+      ...recorded,
+      qualifiedId: null,
+      enabledBy: enabler.id,
+      enabledByIdea: enabler,
+      enables: recorded.enables.map((idea: object) => ({ ...idea, qualifiedId: null })),
+    });
+    expect(element.querySelector('[data-idea-id]')).toBeNull();
+    expect(element.querySelector('section[aria-label="Enabled by"] a')?.getAttribute('href')).toBe(
+      `/projects/${project.slug}/ideas/detail/${enabler.id}`,
+    );
+    expect(element.querySelector('section[aria-label=Enables] a')?.getAttribute('href')).toBe(
+      `/projects/${project.slug}/ideas/detail/${enabler.id}`,
     );
   });
 
@@ -189,7 +224,7 @@ describe('IdeaPage', () => {
       archetype: 'EPIC',
       title: 'Faster builds',
       description: 'Cache the dependencies between runs.\n\nShare the cache across runners.',
-      inspiredBy: ideaId,
+      inspiredBy: goldenMaster(IDEAS, 'getIdea').qualifiedId,
     });
   });
 

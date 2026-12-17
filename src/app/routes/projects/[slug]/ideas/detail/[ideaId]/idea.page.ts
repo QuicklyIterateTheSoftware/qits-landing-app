@@ -21,7 +21,7 @@ import {
 } from '@qits/angular';
 import { map } from 'rxjs';
 import { aboutProjectIdeas, IDEA_EVENTS } from '$core/ideas/idea-events';
-import { ideaStatusTone } from '$core/ideas/idea-path';
+import { ideaRef, ideaStatusTone } from '$core/ideas/idea-path';
 import {
   archiveIdeaParams,
   ideaRefusal,
@@ -41,11 +41,13 @@ import { Markdown } from '$ui/components/markdown/markdown';
 import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
 
 /**
- * One idea's page (epic qits-888), at `/projects/<slug>/ideas/detail/<idea id>`
- * (`IDEA`): its derived status, whether it is archived (and why), its description
+ * One idea's page (epic qits-888), at `/projects/<slug>/ideas/detail/<logical id>` (qits-3611:
+ * `<slug>-i-<n>`; an old address by the idea's id opens it too, since `getIdea` takes either)
+ * (`IDEA`): its logical id, its derived status, whether it is archived (and why), its description
  * (Markdown), the idea enabling it (a link, with a hint when that idea is archived), the ideas it
  * enables, and the work naming it as its inspiration, each linked to its page
- * (`/projects/<slug>/work/detail/<qualified id>`).
+ * (`/projects/<slug>/work/detail/<qualified id>`; an idea by its logical id, or its id where the
+ * answer carries none).
  *
  * Its actions: Edit (`detail/<id>/edit`); Archive, which asks for the reason the service requires
  * before it sends `ARCHIVE_IDEA`, or Unarchive on an archived idea; and Create epic / Create
@@ -125,6 +127,15 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
               [entitySource]="read"
             >
               <div class="flex flex-wrap items-baseline gap-2 text-sm">
+                @if (idea.qualifiedId) {
+                  <span
+                    class="font-mono whitespace-nowrap text-fg-muted"
+                    data-idea-id
+                    [fieldOf]="idea"
+                    qitsField="qualifiedId"
+                    >{{ idea.qualifiedId }}</span
+                  >
+                }
                 <ui-chip
                   [label]="(idea.status ?? '').toLowerCase()"
                   [tone]="tone(idea.status)"
@@ -156,7 +167,7 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
                   <a
                     class="text-accent no-underline hover:underline"
                     [qitsExit]="enabling.open"
-                    [exitParams]="{ slug: slug(), ideaId: enabler.id ?? '' }"
+                    [exitParams]="{ slug: slug(), ideaId: ref(enabler) }"
                     [qitsEntity]="enabler"
                     entityKey="id"
                     [fieldOf]="enabler"
@@ -203,7 +214,7 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
                       <a
                         class="text-accent no-underline hover:underline"
                         [qitsExit]="enabledIdeas.open"
-                        [exitParams]="{ slug: slug(), ideaId: enabled.id ?? '' }"
+                        [exitParams]="{ slug: slug(), ideaId: ref(enabled) }"
                         [fieldOf]="enabled"
                         qitsField="title"
                         >{{ enabled.title }}</a
@@ -314,6 +325,8 @@ export class IdeaPage {
     return idea?.title != null ? valueMarks(IDEA, idea, 'id', 'title') : undefined;
   });
   protected readonly tone = ideaStatusTone;
+  /** An idea's address: its logical id, or its id where it has none (qits-3611). */
+  protected readonly ref = ideaRef;
 
   protected readonly archiving = signal(false);
   protected readonly reason = signal('');
@@ -345,7 +358,8 @@ export class IdeaPage {
         label: 'Edit',
         variant: 'muted',
         disabled: busy,
-        callback: () => void this.editing.open.go({ slug: this.slug(), ideaId: this.id() }),
+        callback: () =>
+          void this.editing.open.go({ slug: this.slug(), ideaId: ideaRef(idea) || this.id() }),
         outcomes: [this.editing.open],
       },
       idea.archived
@@ -398,7 +412,7 @@ export class IdeaPage {
           archetype,
           title: idea.title ?? '',
           description: idea.description ?? '',
-          inspiredBy: this.id(),
+          inspiredBy: ideaRef(idea) || this.id(),
         },
       },
     );
