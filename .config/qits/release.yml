@@ -196,6 +196,7 @@ contracts:
         promptAgent: "qits projects agents prompt; qits-landing-app has no page for it yet"
         promptFrontDesk: "qits projects desk prompt; qits-landing-app has no page for it yet"
         putWorkDossierPage: "qits work dossier put; qits-landing-app has no page for it yet"
+        reconcileProject: "qits projects reconcile (qits-3368): the project-configuration reconcile, apart from qits repositories reconcile; qits-landing-app has no page for it yet"
         rerunReleasePipelinePhase: "qits release-request rerun, until the CLI reads qits-release-service (qits-3381); qits-landing-app reads qits-release-service since qits-3381"
         rerunReleaseRequestAutomation: "qits release-request regenerate, until the CLI reads qits-release-service (qits-3381); qits-landing-app reads qits-release-service since qits-3381"
         setAgentMcpCredential: "qits agent-mcp credentials set; qits-landing-app has no page for it yet"
