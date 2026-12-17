@@ -76,7 +76,7 @@ import { ActionButton } from '$ui/components/action-button/action-button';
                   [fieldOf]="read"
                   qitsField="qualifiedId"
                   >{{ read.qualifiedId }}</span
-                >
+                >&ngsp;
               }
               <a
                 class="font-semibold text-accent no-underline hover:underline"
