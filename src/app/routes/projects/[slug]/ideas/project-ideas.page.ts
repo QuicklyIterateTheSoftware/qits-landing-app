@@ -26,7 +26,7 @@ import {
 } from '$core/ideas/idea-events';
 import type { IdeaEntry } from '$core/ideas/ideas.consumes';
 import { IdeasViewStore, type IdeasView } from '$core/ideas/ideas-view';
-import { ideaStatusTone } from '$core/ideas/idea-path';
+import { ideaRef, ideaStatusTone } from '$core/ideas/idea-path';
 import { inIdeaRank, rankableIdea } from '$core/ideas/idea-rank';
 import { ideaTree } from '$core/ideas/idea-tree';
 import {
@@ -64,8 +64,9 @@ const VIEW_CHOICES: readonly { readonly view: IdeasView; readonly label: string 
 
 /**
  * The open project's ideas (epic qits-888), at `/projects/<slug>/ideas`: short, titled notes any
- * work item can name as its inspiration. Each row links the idea's page
- * (`ideas/detail/<id>`) and shows its derived status (PLANNED, QUEUED, DONE) and, with "Show
+ * work item can name as its inspiration. Each row shows the idea's logical id (`<slug>-i-<n>`,
+ * qits-3611), links the idea's page (`ideas/detail/<logical id>`, or its id where the answer
+ * carries no logical id) and shows its derived status (PLANNED, QUEUED, DONE) and, with "Show
  * archived" on, whether it is archived. The status filter narrows the answer in the page; "Show
  * archived" reads the list with the archived ones (`IDEA_LIST` with `archived=true`). New
  * idea opens the form (`ideas/create`). A read that fails says so, with Retry.
@@ -221,10 +222,19 @@ const VIEW_CHOICES: readonly { readonly view: IdeasView; readonly label: string 
                     [qitsField]="{ derived: ['archived'] }"
                   />
                 }
+                @if (idea.qualifiedId) {
+                  <span
+                    class="font-mono whitespace-nowrap text-fg-muted"
+                    data-idea-id
+                    [fieldOf]="idea"
+                    qitsField="qualifiedId"
+                    >{{ idea.qualifiedId }}</span
+                  >
+                }
                 <a
                   class="font-semibold break-words text-accent no-underline hover:underline"
                   [qitsExit]="listed.open"
-                  [exitParams]="{ slug: slug(), ideaId: idea.id ?? '' }"
+                  [exitParams]="{ slug: slug(), ideaId: ref(idea) }"
                   [fieldOf]="idea"
                   qitsField="title"
                   >{{ idea.title }}</a
@@ -320,10 +330,19 @@ const VIEW_CHOICES: readonly { readonly view: IdeasView; readonly label: string 
                       [qitsField]="{ derived: ['archived'] }"
                     />
                   }
+                  @if (idea.qualifiedId) {
+                    <span
+                      class="font-mono whitespace-nowrap text-fg-muted"
+                      data-idea-id
+                      [fieldOf]="idea"
+                      qitsField="qualifiedId"
+                      >{{ idea.qualifiedId }}</span
+                    >
+                  }
                   <a
                     class="font-semibold break-words text-accent no-underline hover:underline"
                     [qitsExit]="listed.open"
-                    [exitParams]="{ slug: slug(), ideaId: idea.id ?? '' }"
+                    [exitParams]="{ slug: slug(), ideaId: ref(idea) }"
                     [fieldOf]="idea"
                     qitsField="title"
                     >{{ idea.title }}</a
@@ -381,6 +400,8 @@ export class ProjectIdeasPage {
   protected readonly archived = signal(false);
 
   protected readonly tone = ideaStatusTone;
+  /** An idea's address: its logical id, or its id where it has none (qits-3611). */
+  protected readonly ref = ideaRef;
   protected readonly rankable = rankableIdea;
 
   /** The open project's id, in the browser only: the read waits for it. */

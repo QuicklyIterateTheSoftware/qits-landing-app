@@ -9,8 +9,8 @@ import {
   qitsResource,
 } from '@qits/angular';
 import { BUMP_EVENTS } from '$core/maintenance/bump-events';
-import { PENDING_BUMPS, type BumpEntry } from '$core/maintenance/maintenance.consumes';
-import { PENDING_BUMPS_LIST } from '$core/maintenance/maintenance.operations';
+import { type StandingEntry } from '$core/maintenance/maintenance.consumes';
+import { BUMP_STANDING_READ } from '$core/maintenance/maintenance.operations';
 import { SelectedProject } from '$core/projects/selected-project';
 import { loadState } from '$core/resources/load-state';
 import { Dropdown } from '$ui/components/dropdown/dropdown';
@@ -32,36 +32,42 @@ const CHIP = {
   neutral: 'bg-surface-muted text-fg-soft',
 } as const;
 
-/** How a pending bump stands, in a word: its run, or, once green, its release. */
-export function bumpState(bump: BumpEntry): { label: string; tone: keyof typeof CHIP } {
-  if (bump.status === 'REQUESTED' || bump.status === 'RUNNING') {
-    return { label: bump.status, tone: 'running' };
-  }
-  return { label: bump.releaseState ?? 'RELEASE OWED', tone: 'waiting' };
+/**
+ * How an owed bump stands, in a word (qits-4019): `HELD` is in flight — a release request carries
+ * it; `BLOCKED` waits on other owed repositories; `READY` waits for room.
+ */
+export function bumpState(entry: StandingEntry): { label: string; tone: keyof typeof CHIP } {
+  if (entry.reason === 'HELD') return { label: 'IN FLIGHT', tone: 'running' };
+  if (entry.reason === 'BLOCKED') return { label: 'WAITING', tone: 'waiting' };
+  return { label: 'OWED', tone: 'neutral' };
 }
 
 /**
- * The top bar's bumps menu (a lighthouse): the version bumps qits-maintenance has under way across
- * the platform — each one's repository, what it moves, its mode and how it stands. Always shown,
- * because bumps are the platform's, not a project's.
+ * The top bar's bumps menu (a lighthouse): every version bump owed across the platform, as
+ * qits-maintenance's standing has it (qits-4019) — each owed repository, what its bump moves, and
+ * how it stands: in flight (a release request carries it), waiting on the owed repositories it
+ * names, or owed. The header counts them. Always shown, because bumps are the platform's, not a
+ * project's.
  *
- * The bumps are read the first time the menu opens, never before, and again on an opening after a
- * failure, and after domain events that move them ({@link BUMP_EVENTS}), at most once a second: its
- * own `qitsResource` over `PENDING_BUMPS_LIST` (qits-2146; the menu is its one reader, mounted in
- * the shell for the app's lifetime). A failed read again keeps the list shown. The button and the
- * panel are `ui-dropdown`'s; the list scrolls inside the panel. Staleness (qits-1270): the
+ * It read `listPendingBumps` until qits-4019, which lists only the bump rows of the retired CI
+ * path: with every bump written by a release request's pre-run, that list was always empty, and the
+ * menu said "No pending version bumps" while thirty were owed.
+ *
+ * The standing is read the first time the menu opens, never before, and again on an opening after
+ * a failure, and after domain events that move bumps ({@link BUMP_EVENTS}), at most once a second:
+ * its own `qitsResource` over `BUMP_STANDING_READ` (qits-2146; the menu is its one reader, mounted
+ * in the shell for the app's lifetime). A failed read again keeps the list shown. The button and
+ * the panel are `ui-dropdown`'s; the list scrolls inside the panel. Staleness (qits-1270): the
  * resource's `refreshOn`, `BUMP_EVENTS`, any of them (bumps are the platform's, so none is
- * narrowed) → the pending bumps; nothing is read before the first opening.
+ * narrowed) → the standing; nothing is read before the first opening.
  *
- * What it shows of the bumps carries the data marks (qits-2141): the list its read
- * (`qitsEntityList`), each row its bump (`qitsEntity`, by `id`), each value its field or the fields
- * it is derived from (`qitsField`); each change line its change, by the dependency's `name`.
+ * What it shows carries the data marks (qits-2141): the list its read (`qitsEntityList`), each row
+ * its owed repository (`qitsEntity`, by `repository`), each value its field or the fields it is
+ * derived from (`qitsField`); each change line its change, by the dependency's `name`.
  *
- * Each row's repository opens the bump's page under that repository in the open project
- * (`open-menu-bump`, `projects/<slug>/components/<repository>/bumps/<id>`, qits-2332, qits-2489),
- * closing the menu. Bumps are the platform's, so a bump of another project's repository is linked
- * in the open one too: its page reads the bump by id alone. With no project open, the rows are not
- * links.
+ * Each row's repository opens that component's release requests in the open project
+ * (`open-menu-bump`, `projects/<slug>/components/<repository>/release-requests`), where the request
+ * that carries a bump in flight is, closing the menu. With no project open, the rows are not links.
  */
 @Component({
   selector: 'app-bumps-menu',
@@ -72,7 +78,7 @@ export function bumpState(bump: BumpEntry): { label: string; tone: keyof typeof 
     <ui-dropdown
       #menu
       label="Version bumps"
-      panelLabel="Pending version bumps"
+      panelLabel="Owed version bumps"
       panelId="bumps-menu"
       (opened)="opened()"
     >
@@ -94,56 +100,63 @@ export function bumpState(bump: BumpEntry): { label: string; tone: keyof typeof 
         <path d="M4 6l3 1.5M20 6l-3 1.5M4 11h2M20 11h-2" />
       </svg>
       <div dropdown-panel>
-        <ui-spinner [state]="state()" class="min-h-16">
-          <ul class="m-0 max-h-96 list-none overflow-y-auto p-0" [qitsEntityList]="bumps">
-            @for (bump of pending(); track bump.id) {
+        <ui-spinner [state]="state()" class="min-h-16" [qitsEntityList]="bumps">
+          @if (standing(); as answer) {
+            @if ((answer.owed ?? 0) > 0) {
+              <p
+                class="m-0 border-b border-line-subtle px-3 py-2 text-xs text-fg-muted"
+                [fieldOf]="answer"
+                [qitsField]="{ derived: ['owed', 'held'] }"
+              >
+                {{ answer.owed }} owed, {{ answer.held ?? 0 }} in flight
+              </p>
+            }
+          }
+          <ul class="m-0 max-h-96 list-none overflow-y-auto p-0">
+            @for (entry of entries(); track entry.repository) {
               <li
                 class="flex flex-col gap-1 border-b border-line-subtle px-3 py-2 last:border-b-0"
-                [qitsEntity]="bump"
-                entityKey="id"
+                [qitsEntity]="entry"
+                entityKey="repository"
               >
                 <div class="flex items-baseline justify-between gap-2">
                   @if (slug()) {
                     <a
                       class="truncate text-sm font-semibold text-accent no-underline hover:underline"
-                      [qitsExit]="opening.bump"
-                      [exitParams]="{
-                        slug: slug(),
-                        repo: bump.repository ?? '',
-                        bumpId: bump.id ?? '',
-                      }"
-                      [title]="'The bump of ' + (bump.repository ?? '')"
+                      [qitsExit]="opening.requests"
+                      [exitParams]="{ slug: slug(), repo: entry.repository ?? '' }"
+                      [title]="'The release requests of ' + (entry.repository ?? '')"
                       (click)="menu.close()"
-                      [fieldOf]="bump"
+                      [fieldOf]="entry"
                       qitsField="repository"
-                      >{{ bump.repository }}</a
+                      >{{ entry.repository }}</a
                     >
                   } @else {
                     <span
                       class="truncate text-sm font-semibold text-fg"
-                      [fieldOf]="bump"
+                      [fieldOf]="entry"
                       qitsField="repository"
-                      >{{ bump.repository }}</span
+                      >{{ entry.repository }}</span
                     >
                   }
-                  <span class="flex shrink-0 gap-1">
-                    <span
-                      class="rounded bg-surface-muted px-1.5 text-[0.6875rem] leading-4 text-fg-soft"
-                      [fieldOf]="bump"
-                      qitsField="mode"
-                      >{{ bump.mode }}</span
-                    >
-                    <span
-                      class="rounded px-1.5 text-[0.6875rem] leading-4 font-semibold"
-                      [class]="chip(bump)"
-                      [fieldOf]="bump"
-                      [qitsField]="{ derived: ['status', 'releaseState'] }"
-                      >{{ label(bump) }}</span
-                    >
-                  </span>
+                  <span
+                    class="shrink-0 rounded px-1.5 text-[0.6875rem] leading-4 font-semibold"
+                    [class]="chip(entry)"
+                    [fieldOf]="entry"
+                    [qitsField]="{ derived: ['reason'] }"
+                    >{{ label(entry) }}</span
+                  >
                 </div>
+                @if ((entry.blockedBy ?? []).length) {
+                  <span
+                    class="truncate text-[0.75rem] text-fg-soft"
+                    [fieldOf]="entry"
+                    [qitsField]="{ derived: ['blockedBy'] }"
+                    >waits on {{ (entry.blockedBy ?? []).join(', ') }}</span
+                  >
+                }
                 <ul class="m-0 list-none p-0">
-                  @for (change of shown(bump); track $index) {
+                  @for (change of shown(entry); track $index) {
                     <li
                       class="truncate text-[0.8125rem] text-fg-soft"
                       [qitsEntity]="change"
@@ -164,22 +177,20 @@ export function bumpState(bump: BumpEntry): { label: string; tone: keyof typeof 
                     </li>
                   }
                 </ul>
-                <span
-                  class="text-[0.6875rem] text-fg-muted"
-                  [class.hidden]="!more(bump)"
-                  [fieldOf]="bump"
-                  [qitsField]="{ derived: ['changes'] }"
-                  >+{{ more(bump) }} more</span
-                >
+                @if (more(entry)) {
+                  <span
+                    class="text-[0.6875rem] text-fg-muted"
+                    [fieldOf]="entry"
+                    [qitsField]="{ derived: ['changes'] }"
+                    >+{{ more(entry) }} more</span
+                  >
+                }
               </li>
             }
           </ul>
-          <p
-            class="m-0 px-3 py-4 text-center text-sm text-fg-muted"
-            [class.hidden]="state() !== 'loaded' || pending().length > 0"
-          >
-            No pending version bumps
-          </p>
+          @if (state() === 'loaded' && entries().length === 0) {
+            <p class="m-0 px-3 py-4 text-center text-sm text-fg-muted">No version bumps owed</p>
+          }
         </ui-spinner>
       </div>
     </ui-dropdown>
@@ -188,9 +199,9 @@ export function bumpState(bump: BumpEntry): { label: string; tone: keyof typeof 
 export class BumpsMenu {
   private readonly selected = inject(SelectedProject);
 
-  /** A bump's page in the open project (qits-2332). */
+  /** A component's release requests in the open project (qits-4019). */
   protected readonly opening = outcomes('open-menu-bump', {
-    bump: exit('projects/:slug/components/:repo/bumps/:bumpId'),
+    requests: exit('projects/:slug/components/:repo/release-requests'),
   });
 
   /** The open project's slug; `''` with no project open, when no row is a link. */
@@ -200,18 +211,23 @@ export class BumpsMenu {
   private readonly asked = signal(false);
 
   /**
-   * The newest pending bumps, from the first opening on (in the browser only: nobody opens it on
-   * the server); read again after `BUMP_EVENTS`.
+   * The standing, from the first opening on (in the browser only: nobody opens it on the server);
+   * read again after `BUMP_EVENTS`.
    */
   protected readonly bumps = qitsResource(
-    PENDING_BUMPS_LIST,
-    () => (this.asked() ? { query: { limit: PENDING_BUMPS } } : undefined),
+    BUMP_STANDING_READ,
+    () => (this.asked() ? {} : undefined),
     { refreshOn: { names: BUMP_EVENTS } },
   );
 
-  /** The pending bumps, newest first; none until read. */
-  protected readonly pending = computed((): readonly BumpEntry[] =>
-    this.bumps.hasValue() ? (this.bumps.value()?.bumps ?? []) : [],
+  /** The standing read; undefined until read. */
+  protected readonly standing = computed(() =>
+    this.bumps.hasValue() ? this.bumps.value() : undefined,
+  );
+
+  /** Every owed repository, in the order the dispatcher would hand them out; none until read. */
+  protected readonly entries = computed(
+    (): readonly StandingEntry[] => this.standing()?.standing ?? [],
   );
 
   protected readonly state = computed((): LoadState => loadState(this.bumps));
@@ -228,19 +244,19 @@ export class BumpsMenu {
     if (this.bumps.status() === 'error') this.bumps.reload();
   }
 
-  protected shown(bump: BumpEntry) {
-    return (bump.changes ?? []).slice(0, CHANGES_SHOWN);
+  protected shown(entry: StandingEntry) {
+    return (entry.changes ?? []).slice(0, CHANGES_SHOWN);
   }
 
-  protected more(bump: BumpEntry): number {
-    return Math.max(0, (bump.changes ?? []).length - CHANGES_SHOWN);
+  protected more(entry: StandingEntry): number {
+    return Math.max(0, (entry.changes ?? []).length - CHANGES_SHOWN);
   }
 
-  protected label(bump: BumpEntry): string {
-    return bumpState(bump).label;
+  protected label(entry: StandingEntry): string {
+    return bumpState(entry).label;
   }
 
-  protected chip(bump: BumpEntry): string {
-    return CHIP[bumpState(bump).tone];
+  protected chip(entry: StandingEntry): string {
+    return CHIP[bumpState(entry).tone];
   }
 }

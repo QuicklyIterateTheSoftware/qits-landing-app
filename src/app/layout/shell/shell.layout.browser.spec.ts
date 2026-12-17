@@ -23,7 +23,6 @@ import { client as eventsClient } from '../../api/events/client.gen';
 import { client as systemClient } from '../../api/system/client.gen';
 import { DomainEvents, EVENT_SOURCE } from '$core/events/domain-events';
 import { hostOrigin } from '$core/platform/platform-origins';
-import { PENDING_BUMPS } from '$core/maintenance/maintenance.consumes';
 import { PageLayoutComponent } from '$layout/page-layout/page-layout';
 import { Board } from '$ui/components/board/board';
 import { BoardCard } from '$ui/components/board/board-card';
@@ -2113,12 +2112,14 @@ describe('ShellLayout (screenshots)', () => {
     },
     {
       button: 'Version bumps',
-      panel: 'Pending version bumps',
+      panel: 'Owed version bumps',
       shot: 'bumps',
       answer: async () => {
         http
-          .expectOne(`/maintenance/api/bumps/pending?limit=${PENDING_BUMPS}`)
-          .flush(await goldenMaster('pending bumps', 'listPendingBumps', 'qits-maintenance'));
+          .expectOne('/maintenance/api/bumps/standing')
+          .flush(
+            await goldenMaster('bumps held and blocked', 'getBumpStanding', 'qits-maintenance'),
+          );
       },
     },
     {

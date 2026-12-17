@@ -147,7 +147,7 @@ describe('ProjectIdeasPage (screenshots)', () => {
     await leftFor(opened);
     expect(reached()).toEqual(['open-listed-idea:open']);
     expect(TestBed.inject(Router).url).toBe(
-      `/projects/${opened.project.slug}/ideas/detail/${idea.id}`,
+      `/projects/${opened.project.slug}/ideas/detail/${idea.qualifiedId}`,
     );
   });
 

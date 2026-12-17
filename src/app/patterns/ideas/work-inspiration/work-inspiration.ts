@@ -29,9 +29,10 @@ import type { Action } from '$ui/components/action-button/action';
 import { ActionButton } from '$ui/components/action-button/action-button';
 
 /**
- * A work item's inspiration on its page (epic qits-888): "Inspired by <idea title>", linking the
- * idea's page (the declared exit `open-work-inspiration` `open`, epic qits-2000), when the item
- * names one (`inspiredBy`; the idea's title from its `IDEA` read).
+ * A work item's inspiration on its page (epic qits-888): "Inspired by <logical id> <idea title>",
+ * linking the idea's page by its logical id (`ideas/detail/<slug>-i-<n>`, qits-3611; by its id where
+ * none is known) through the declared exit `open-work-inspiration` `open` (epic qits-2000), when the
+ * item names one (`inspiredBy`, `inspiredByQualifiedId`; the idea's title from its `IDEA` read).
  *
  * On any archetype it can be set or changed (Choose, then one of the project's ideas, `IDEA_LIST`,
  * read on the first opening) and cleared, through `SET_WORK_INSPIRATION`; `changed` fires once the
@@ -65,10 +66,25 @@ import { ActionButton } from '$ui/components/action-button/action-button';
           <span data-inspired-by
             >Inspired by
             @if (idea.hasValue() ? idea.value() : undefined; as read) {
+              @if (read.qualifiedId) {
+                <span
+                  class="font-mono whitespace-nowrap text-fg-muted"
+                  data-idea-id
+                  [qitsEntity]="read"
+                  entityKey="id"
+                  [entitySource]="idea"
+                  [fieldOf]="read"
+                  qitsField="qualifiedId"
+                  >{{ read.qualifiedId }}</span
+                >
+              }
               <a
                 class="font-semibold text-accent no-underline hover:underline"
                 [qitsExit]="inspiring.open"
-                [exitParams]="{ slug: slug(), ideaId }"
+                [exitParams]="{
+                  slug: slug(),
+                  ideaId: read.qualifiedId || inspiredByQualifiedId() || ideaId,
+                }"
                 [qitsEntity]="read"
                 entityKey="id"
                 [entitySource]="idea"
@@ -80,8 +96,9 @@ import { ActionButton } from '$ui/components/action-button/action-button';
               <a
                 class="font-semibold text-accent no-underline hover:underline"
                 [qitsExit]="inspiring.open"
-                [exitParams]="{ slug: slug(), ideaId }"
-                >{{ ideaId }}</a
+                [exitParams]="{ slug: slug(), ideaId: inspiredByQualifiedId() || ideaId }"
+                [attr.data-idea-id]="inspiredByQualifiedId() ? '' : null"
+                >{{ inspiredByQualifiedId() || ideaId }}</a
               >
             }
           </span>
@@ -136,8 +153,10 @@ export class WorkInspiration {
   /** The item's qualified id. */
   readonly qualifiedId = input.required<string>();
   readonly archetype = input<string | undefined>(undefined);
-  /** The idea the item names, if any. */
+  /** The idea the item names, if any: its id. */
   readonly inspiredBy = input<string | undefined>(undefined);
+  /** The idea the item names, by its logical id (`<slug>-i-<n>`, qits-3611), when the item has it. */
+  readonly inspiredByQualifiedId = input<string | null | undefined>(undefined);
   /** The service took a new inspiration, or the clearing of it. */
   readonly changed = output<void>();
 
@@ -167,7 +186,7 @@ export class WorkInspiration {
   protected readonly idea = qitsResource(
     IDEA,
     () => {
-      const id = this.inspiredBy();
+      const id = this.inspiredByQualifiedId() || this.inspiredBy();
       return this.browser && id ? { path: { id } } : undefined;
     },
     { refreshOn: this.ideaEvents },

@@ -95,13 +95,29 @@ describe('ProjectIdeasPage', () => {
   const titles = (element: HTMLElement) =>
     [...element.querySelectorAll('ul[aria-label=Ideas] a')].map((a) => a.textContent?.trim());
 
-  it('lists the project’s ideas, each linking its page', async () => {
+  it('lists the project’s ideas, each showing its logical id and linking its page by it', async () => {
     const { element, project } = await shown();
     expect(titles(element)).toEqual(['Faster builds', 'Share the build cache']);
     const link = element.querySelector('ul[aria-label=Ideas] a') as HTMLAnchorElement;
-    const id = goldenMaster(IDEAS, 'listIdeas').ideas[0].id;
-    expect(link.getAttribute('href')).toBe(`/projects/${project.slug}/ideas/detail/${id}`);
+    const ideas = goldenMaster(IDEAS, 'listIdeas').ideas;
+    const logical = ideas[0].qualifiedId;
+    expect(logical).toMatch(/-i-\d+$/);
+    expect(link.getAttribute('href')).toBe(`/projects/${project.slug}/ideas/detail/${logical}`);
+    expect(
+      [...element.querySelectorAll('ul[aria-label=Ideas] [data-idea-id]')].map((e) =>
+        e.textContent?.trim(),
+      ),
+    ).toEqual(ideas.map((idea: { qualifiedId: string }) => idea.qualifiedId));
     expect(element.textContent).toContain('queued');
+  });
+
+  it('links an idea by its id when the answer carries no logical id (qits-3611)', async () => {
+    const answer = goldenMaster(IDEAS, 'listIdeas');
+    const ideas = answer.ideas.map((idea: object) => ({ ...idea, qualifiedId: null }));
+    const { element, project } = await shown({ ...answer, ideas });
+    const link = element.querySelector('ul[aria-label=Ideas] a') as HTMLAnchorElement;
+    expect(link.getAttribute('href')).toBe(`/projects/${project.slug}/ideas/detail/${ideas[0].id}`);
+    expect(element.querySelector('[data-idea-id]')).toBeNull();
   });
 
   it('narrows the list by status in the page, reading nothing again', async () => {
@@ -361,7 +377,9 @@ describe('ProjectIdeasPage', () => {
       const link = element.querySelector(
         'ul[aria-label="Enabled by Faster builds"] a',
       ) as HTMLAnchorElement;
-      expect(link.getAttribute('href')).toBe(`/projects/${project.slug}/ideas/detail/${child.id}`);
+      expect(link.getAttribute('href')).toBe(
+        `/projects/${project.slug}/ideas/detail/${child.qualifiedId}`,
+      );
       expect(element.querySelectorAll('button[uiReorderHandle]')).toHaveLength(0);
     });
 

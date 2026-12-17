@@ -85,7 +85,7 @@ describe('IdeaCreatePage (screenshots)', () => {
     await leftFor(opened);
     expect(reached()).toEqual(['create-idea:created']);
     expect(TestBed.inject(Router).url).toBe(
-      `/projects/${opened.project.slug}/ideas/detail/${created.id}`,
+      `/projects/${opened.project.slug}/ideas/detail/${created.qualifiedId}`,
     );
   });
 

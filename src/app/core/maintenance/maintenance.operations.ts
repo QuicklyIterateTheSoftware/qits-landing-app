@@ -2,6 +2,7 @@ import { qitsOperation } from '@qits/angular';
 import {
   getAdoptionByRelease,
   getBump,
+  getBumpStanding,
   getRepository,
   getRepositoryDownstream,
   listLatestAdoption,
@@ -11,7 +12,6 @@ import {
   listBumps,
   listDependencies,
   listDependencyDependents,
-  listPendingBumps,
   listRepositoryDependents,
   listUserflowTraces,
 } from '../../api/maintenance';
@@ -20,13 +20,13 @@ import {
   ARTIFACT_REPOSITORIES,
   ARTIFACT_VERSIONS,
   BUMP,
+  BUMP_STANDING,
   INGEST_SBOM,
   LATEST_ADOPTION,
   DEPENDENTS_REFUSAL,
   LIST_ARTIFACTS,
   LIST_DEPENDENCIES,
   LIST_DEPENDENCY_DEPENDENTS,
-  LIST_PENDING_BUMPS,
   REPOSITORY,
   REPOSITORY_BUMPS,
   REPOSITORY_DEPENDENTS,
@@ -45,13 +45,16 @@ import {
  * read them (qits-2317, qits-2330) are gone (qits-2489).
  */
 
-/** The newest pending version bumps (`listPendingBumps?limit=`), the bumps menu's list. */
-export const PENDING_BUMPS_LIST = qitsOperation({
+/**
+ * Where every owed bump stands (`getBumpStanding`, qits-4019), the bumps menu's list: owed, held
+ * by a release request, or waiting on another owed repository.
+ */
+export const BUMP_STANDING_READ = qitsOperation({
   provider: 'qits-maintenance-service',
-  operationId: 'listPendingBumps',
+  operationId: 'getBumpStanding',
   method: 'GET',
-  call: listPendingBumps,
-  consumes: LIST_PENDING_BUMPS,
+  call: getBumpStanding,
+  consumes: BUMP_STANDING,
 });
 
 /**

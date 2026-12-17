@@ -828,10 +828,10 @@ export const INTERACTIONS = {
   'open-release-adoption':
     '“Adoption of this release” on a release request opens its adoption page',
   /**
-   * `bumps-menu.ts` via `PENDING_BUMPS_LIST` (qits-2146): the top bar's bumps menu (a lighthouse),
-   * on its first opening.
+   * `bumps-menu.ts` via `BUMP_STANDING_READ` (qits-2146, qits-4019): the top bar's bumps menu (a
+   * lighthouse), on its first opening.
    */
-  'open-version-bumps': 'Opening the bumps menu lists the platform’s pending version bumps',
+  'open-version-bumps': 'Opening the bumps menu lists the platform’s owed version bumps',
   /**
    * `nodes-menu.ts` via `TARGET_LIST` (qits-4006; the lightning menu's runners and slots line
    * until then): opening the nodes menu shows each node's slots and the connected runners.
@@ -2021,10 +2021,10 @@ export const INTERACTIONS = {
    */
   'open-menu-agent': 'An agent in the agents menu opens the agent’s page',
   /**
-   * `bumps-menu.ts`: a bump's repository in the top bar's bumps menu opens the bump's page under
-   * its repository in the open project (qits-2332, qits-2489). Navigates only, and names no pact.
+   * `bumps-menu.ts`: an owed bump's repository in the top bar's bumps menu opens that component's
+   * release requests in the open project (qits-4019). Navigates only, and names no pact.
    */
-  'open-menu-bump': 'A bump in the bumps menu opens the bump’s page',
+  'open-menu-bump': 'A bump in the bumps menu opens its component’s release requests',
   /**
    * `agents-menu.ts`: a wait's subject in the agents menu opens its page, one exit per kind: the
    * release request, the work item, or the item whose comments it waits on. A CI run is

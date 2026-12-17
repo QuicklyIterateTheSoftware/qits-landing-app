@@ -14,7 +14,7 @@ import { defineConfig } from '@hey-api/openapi-ts';
  */
 const siblings = process.env['QITS_SIBLINGS'] ?? '../..';
 const services = [
-  'qits-projects/qits-projects-service',
+  'qits-projects/qits-projects-goservice',
   'qits-githost/qits-githost-goservice',
   'qits-events/qits-events-service',
   'qits-maintenance/qits-maintenance-service',

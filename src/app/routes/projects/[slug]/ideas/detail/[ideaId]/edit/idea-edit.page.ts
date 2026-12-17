@@ -143,11 +143,17 @@ export class IdeaEditPage {
 
   private readonly editing$ = qitsMutation(EDIT_IDEA);
 
-  protected readonly options = computed(() =>
-    (this.ideas.hasValue() ? (this.ideas.value()?.ideas ?? []) : []).filter(
-      (idea) => !idea.archived && idea.id !== this.id(),
-    ),
-  );
+  /**
+   * The ideas it can be enabled by: every one not archived but itself, which the address names by
+   * its logical id or its id (qits-3611).
+   */
+  protected readonly options = computed(() => {
+    const own = this.id();
+    const self = this.idea()?.id ?? own;
+    return (this.ideas.hasValue() ? (this.ideas.value()?.ideas ?? []) : []).filter(
+      (idea) => !idea.archived && idea.id !== self && idea.id !== own && idea.qualifiedId !== own,
+    );
+  });
 
   protected readonly busy = signal(false);
   protected readonly refusal = signal<string | null>(null);

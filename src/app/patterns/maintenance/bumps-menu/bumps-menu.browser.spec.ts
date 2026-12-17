@@ -10,16 +10,15 @@ import { client as maintenanceClient } from '../../../api/maintenance/client.gen
 import { provideHeyApiClient } from '../../../api/maintenance/client/client.gen';
 import { client as projectsClient } from '../../../api/projects/client.gen';
 import { DomainEvents, EVENT_SOURCE } from '$core/events/domain-events';
-import { PENDING_BUMPS } from '$core/maintenance/maintenance.consumes';
 import { BumpsMenu } from './bumps-menu';
 import { goldenMaster } from '../../../../testing/browser/golden-master';
 
 /**
- * Screenshots of the top bar's bumps menu, its bumps answered from qits-maintenance's golden
- * masters.
+ * Screenshots of the top bar's bumps menu, its standing answered from qits-maintenance's golden
+ * masters (qits-4019): a bump in flight beside one waiting on it, and nothing owed.
  *
- * With a project open (qits-projects' "a project exists"), each row's repository links the bump's
- * page in that project (`open-menu-bump`, qits-2332), followed once to a stub of the page.
+ * With a project open (qits-projects' "a project exists"), each row's repository links that
+ * component's release requests in the project (`open-menu-bump`), followed once to a stub.
  */
 
 /** The open project's page and a bump's page under the menu; they render nothing. */
@@ -31,7 +30,7 @@ const settle = () => new Promise((resolve) => setTimeout(resolve));
 
 describe('BumpsMenu (screenshots)', () => {
   let http: HttpTestingController;
-  const LIST = `/maintenance/api/bumps/pending?limit=${PENDING_BUMPS}`;
+  const LIST = '/maintenance/api/bumps/standing';
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -40,7 +39,7 @@ describe('BumpsMenu (screenshots)', () => {
         provideHttpClientTesting(),
         provideRouter([
           { path: 'projects/:slug', component: TestPage },
-          { path: 'projects/:slug/components/:repo/bumps/:bumpId', component: TestPage },
+          { path: 'projects/:slug/components/:repo/release-requests', component: TestPage },
         ]),
         provideHeyApiClient(maintenanceClient),
         provideHeyApiClient(projectsClient),
@@ -90,39 +89,41 @@ describe('BumpsMenu (screenshots)', () => {
     await expect.element(frame).toMatchScreenshot('closed', { kind: 'DATA' });
   });
 
-  it('lists the pending version bumps', async () => {
+  it('lists the owed version bumps: in flight, and waiting on another', async () => {
     const { fixture, frame, list } = await opened();
-    list.flush(await goldenMaster('pending bumps', 'listPendingBumps', 'qits-maintenance'));
+    list.flush(await goldenMaster('bumps held and blocked', 'getBumpStanding', 'qits-maintenance'));
     await answered(fixture);
     await expect.element(frame).toMatchScreenshot('open', { kind: 'DATA' });
   });
 
-  it('open-menu-bump bump: links each bump to its page in the open project', async () => {
+  it('open-menu-bump requests: links each bump to its component’s release requests', async () => {
     const list = await goldenMaster('a project exists', 'listProjects');
     const { slug } = list.entries[0].project;
     await TestBed.inject(Router).navigateByUrl(`/projects/${slug}`);
     const { fixture, frame, list: bumps } = await opened();
-    bumps.flush(await goldenMaster('pending bumps', 'listPendingBumps', 'qits-maintenance'));
+    bumps.flush(
+      await goldenMaster('bumps held and blocked', 'getBumpStanding', 'qits-maintenance'),
+    );
     // In the browser `SelectedProject` reads the project list on its own; answer it as recorded.
     for (const read of http.match('/projects/api/projects')) read.flush(list);
     await answered(fixture);
-    const panel = page.getByRole('region', { name: 'Pending version bumps' });
+    const panel = page.getByRole('region', { name: 'Owed version bumps' });
     const first = panel.getByRole('link').first();
-    await expect.element(first).toHaveAttribute('data-qits-outcome', 'open-menu-bump:bump');
+    await expect.element(first).toHaveAttribute('data-qits-outcome', 'open-menu-bump:requests');
     await expect.element(frame).toMatchScreenshot('open-in-project', { kind: 'DATA' });
     const href = first.element().getAttribute('href');
-    expect(href).toMatch(new RegExp(`^/projects/${slug}/components/[^/]+/bumps/`));
+    expect(href).toMatch(new RegExp(`^/projects/${slug}/components/[^/]+/release-requests$`));
     await userEvent.click(first);
     await answered(fixture);
     expect(TestBed.inject(Router).url).toBe(href);
     expect(outcomeRecords().map((r) => `${r.interaction}:${r.outcome}`)).toEqual([
-      'open-menu-bump:bump',
+      'open-menu-bump:requests',
     ]);
   });
 
-  it('says so when there are none', async () => {
+  it('says so when none is owed', async () => {
     const { fixture, frame, list } = await opened();
-    list.flush(await goldenMaster('no pending bumps', 'listPendingBumps', 'qits-maintenance'));
+    list.flush(await goldenMaster('nothing owed a bump', 'getBumpStanding', 'qits-maintenance'));
     await answered(fixture);
     await expect.element(frame).toMatchScreenshot('empty', { kind: 'NO_DATA' });
   });

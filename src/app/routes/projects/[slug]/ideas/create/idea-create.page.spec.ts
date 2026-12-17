@@ -74,7 +74,7 @@ describe('IdeaCreatePage', () => {
     return { harness, project, element, type, button };
   }
 
-  it('offers the project’s ideas as the enabling one, and goes to the new idea', async () => {
+  it('offers the project’s ideas as the enabling one, and goes to the new idea by its logical id', async () => {
     const { element, type, button, project } = await shown();
     const options = [...element.querySelectorAll('select[aria-label="Enabled by"] option')];
     expect(options.map((o) => o.textContent?.trim())).toEqual([
@@ -95,7 +95,10 @@ describe('IdeaCreatePage', () => {
     const created = goldenMaster(NO_WORK, 'createIdea');
     create.flush(created, { status: 201, statusText: 'Created' });
     await ticked();
-    expect(TestBed.inject(Router).url).toBe(`/projects/${project.slug}/ideas/detail/${created.id}`);
+    expect(created.qualifiedId).toMatch(/-i-\d+$/);
+    expect(TestBed.inject(Router).url).toBe(
+      `/projects/${project.slug}/ideas/detail/${created.qualifiedId}`,
+    );
   });
 
   it('shows the service’s 400 message and keeps what was typed', async () => {

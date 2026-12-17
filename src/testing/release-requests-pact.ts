@@ -1,5 +1,5 @@
 import { readFileSync, writeFileSync } from 'node:fs';
-import type { ReleaseRequestDto } from '../app/api/projects';
+import type { ReleaseRequestDto } from '../app/api/release';
 import {
   LIST_PROJECT_RELEASE_REQUESTS,
   UNBOUND_RELEASE_REQUESTS,

@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, ServerSentEventsResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AddPitchVersionData, AddPitchVersionErrors, AddPitchVersionResponses, AddRefinementDesignData, AddRefinementDesignErrors, AddRefinementDesignResponses, AddReleaseRequestSourceData, AddReleaseRequestSourceErrors, AddReleaseRequestSourceResponses, AddWorkCommentData, AddWorkCommentErrors, AddWorkCommentResponses, AdoptRepositoryData, AdoptRepositoryErrors, AdoptRepositoryResponses, ApproveReleaseRequestData, ApproveReleaseRequestErrors, ApproveReleaseRequestResponses, ArchiveIdeaData, ArchiveIdeaErrors, ArchiveIdeaResponses, ArchivePitchData, ArchivePitchErrors, ArchivePitchResponses, ArchiveRepositoryData, ArchiveRepositoryErrors, ArchiveRepositoryResponses, BackupResetRepositoryData, BackupResetRepositoryErrors, BackupResetRepositoryResponses, CollectTagsData, CollectTagsErrors, CollectTagsResponses, CreateIdeaData, CreateIdeaErrors, CreateIdeaResponses, CreatePitchData, CreatePitchErrors, CreatePitchResponses, CreateProjectRepositoryData, CreateProjectRepositoryErrors, CreateProjectRepositoryResponses, CreateReleaseRequestData, CreateReleaseRequestErrors, CreateReleaseRequestResponses, CreateWorkChildData, CreateWorkChildErrors, CreateWorkChildResponses, CreateWorkData, CreateWorkDossierPageData, CreateWorkDossierPageErrors, CreateWorkDossierPageResponses, CreateWorkErrors, CreateWorkResponses, DeclineReleaseRequestData, DeclineReleaseRequestErrors, DeclineReleaseRequestResponses, DeleteProjectsApiAgentMcpCatalogByKeyData, DeleteProjectsApiAgentMcpCatalogByKeyErrors, DeleteProjectsApiAgentMcpCatalogByKeyResponses, DeleteProjectsApiAgentMcpCatalogCredentialsByKeyData, DeleteProjectsApiAgentMcpCatalogCredentialsByKeyErrors, DeleteProjectsApiAgentMcpCatalogCredentialsByKeyResponses, DeleteProjectsApiProjectsByIdData, DeleteProjectsApiProjectsByIdErrors, DeleteProjectsApiProjectsByIdResponses, DeleteProjectsApiProjectsByProjectIdAgentContainerData, DeleteProjectsApiProjectsByProjectIdAgentContainerErrors, DeleteProjectsApiProjectsByProjectIdAgentContainerResponses, DeleteProjectsApiRefinementsByIdPromptAttachmentsByAttachmentIdData, DeleteProjectsApiRefinementsByIdPromptAttachmentsByAttachmentIdErrors, DeleteProjectsApiRefinementsByIdPromptAttachmentsByAttachmentIdResponses, DeleteProjectsApiRefinementsByIdPromptDraftData, DeleteProjectsApiRefinementsByIdPromptDraftErrors, DeleteProjectsApiRefinementsByIdPromptDraftResponses, DeleteProjectsApiRepositoriesByRepoIdBranchesData, DeleteProjectsApiRepositoriesByRepoIdBranchesErrors, DeleteProjectsApiRepositoriesByRepoIdBranchesResponses, DeleteProjectsApiRepositoriesByRepoIdData, DeleteProjectsApiRepositoriesByRepoIdErrors, DeleteProjectsApiRepositoriesByRepoIdResponses, DeleteRefinementDesignData, DeleteRefinementDesignErrors, DeleteRefinementDesignResponses, DeleteWorkCommentData, DeleteWorkCommentErrors, DeleteWorkCommentResponses, DeleteWorkData, DeleteWorkDossierPageData, DeleteWorkDossierPageErrors, DeleteWorkDossierPageResponses, DeleteWorkErrors, DeleteWorkResponses, DiscardRefinementData, DiscardRefinementErrors, DiscardRefinementResponses, DispatchWorkData, DispatchWorkErrors, DispatchWorkResponses, EditWorkCommentData, EditWorkCommentErrors, EditWorkCommentResponses, EnsureAgentConfigRepositoryData, EnsureAgentConfigRepositoryErrors, EnsureAgentConfigRepositoryResponses, EnsureRefinementContainerData, EnsureRefinementContainerErrors, EnsureRefinementContainerResponses, EnsureRefinementSessionData, EnsureRefinementSessionErrors, EnsureRefinementSessionResponses, GetAgentLastAnswerData, GetAgentLastAnswerErrors, GetAgentLastAnswerResponses, GetBranchDeliveriesData, GetBranchDeliveriesErrors, GetBranchDeliveriesResponses, GetCommitFileDiffData, GetCommitFileDiffErrors, GetCommitFileDiffResponses, GetDevelopmentGuideData, GetDevelopmentGuideErrors, GetDevelopmentGuideResponses, GetFrontDeskLastAnswerData, GetFrontDeskLastAnswerErrors, GetFrontDeskLastAnswerResponses, GetIdeaData, GetIdeaErrors, GetIdeaResponses, GetPitchData, GetPitchErrors, GetPitchResponses, GetPitchVersionData, GetPitchVersionErrors, GetPitchVersionResponses, GetProjectData, GetProjectErrors, GetProjectReleaseRequestData, GetProjectReleaseRequestErrors, GetProjectReleaseRequestResponses, GetProjectResponses, GetProjectsApiAgentCapabilitiesData, GetProjectsApiAgentCapabilitiesErrors, GetProjectsApiAgentCapabilitiesResponses, GetProjectsApiAgentConfigurationData, GetProjectsApiAgentConfigurationErrors, GetProjectsApiAgentConfigurationResponses, GetProjectsApiAgentMcpCatalogByKeyData, GetProjectsApiAgentMcpCatalogByKeyErrors, GetProjectsApiAgentMcpCatalogByKeyResponses, GetProjectsApiAgentMcpCatalogCredentialsData, GetProjectsApiAgentMcpCatalogCredentialsErrors, GetProjectsApiAgentMcpCatalogCredentialsResponses, GetProjectsApiAgentMcpCatalogData, GetProjectsApiAgentMcpCatalogErrors, GetProjectsApiAgentMcpCatalogResponses, GetProjectsApiAgentSurfacesBySurfaceData, GetProjectsApiAgentSurfacesBySurfaceErrors, GetProjectsApiAgentSurfacesBySurfaceResponses, GetProjectsApiAgentSurfacesBySurfaceRevisionsData, GetProjectsApiAgentSurfacesBySurfaceRevisionsErrors, GetProjectsApiAgentSurfacesBySurfaceRevisionsResponses, GetProjectsApiAgentSurfacesData, GetProjectsApiAgentSurfacesErrors, GetProjectsApiAgentSurfacesResponses, GetProjectsApiProjectsByProjectIdAgentContainerData, GetProjectsApiProjectsByProjectIdAgentContainerErrors, GetProjectsApiProjectsByProjectIdAgentContainerResponses, GetProjectsApiProjectsByProjectIdEventsData, GetProjectsApiProjectsByProjectIdEventsErrors, GetProjectsApiProjectsByProjectIdEventsResponse, GetProjectsApiProjectsByProjectIdEventsResponses, GetProjectsApiProjectsByProjectIdRefinementsData, GetProjectsApiProjectsByProjectIdRefinementsErrors, GetProjectsApiProjectsByProjectIdRefinementsResponses, GetProjectsApiRefinementsByIdData, GetProjectsApiRefinementsByIdErrors, GetProjectsApiRefinementsByIdEventsData, GetProjectsApiRefinementsByIdEventsErrors, GetProjectsApiRefinementsByIdEventsResponse, GetProjectsApiRefinementsByIdEventsResponses, GetProjectsApiRefinementsByIdPromptAttachmentsByAttachmentIdContentData, GetProjectsApiRefinementsByIdPromptAttachmentsByAttachmentIdContentErrors, GetProjectsApiRefinementsByIdPromptAttachmentsByAttachmentIdContentResponses, GetProjectsApiRefinementsByIdPromptAttachmentsData, GetProjectsApiRefinementsByIdPromptAttachmentsErrors, GetProjectsApiRefinementsByIdPromptAttachmentsResponses, GetProjectsApiRefinementsByIdPromptDraftData, GetProjectsApiRefinementsByIdPromptDraftErrors, GetProjectsApiRefinementsByIdPromptDraftResponses, GetProjectsApiRefinementsByIdResponses, GetProjectsApiRepositoriesByRepoIdActiveProcessData, GetProjectsApiRepositoriesByRepoIdActiveProcessErrors, GetProjectsApiRepositoriesByRepoIdActiveProcessResponses, GetProjectsApiRepositoriesByRepoIdSyncStatusData, GetProjectsApiRepositoriesByRepoIdSyncStatusErrors, GetProjectsApiRepositoriesByRepoIdSyncStatusResponses, GetProjectsApiTechnicalProcessesByIdEventsData, GetProjectsApiTechnicalProcessesByIdEventsErrors, GetProjectsApiTechnicalProcessesByIdEventsResponse, GetProjectsApiTechnicalProcessesByIdEventsResponses, GetRefinementDesignData, GetRefinementDesignErrors, GetRefinementDesignResponses, GetReleaseRequestApprovalEligibilityData, GetReleaseRequestApprovalEligibilityErrors, GetReleaseRequestApprovalEligibilityResponses, GetReleaseRequestArtifactsData, GetReleaseRequestArtifactsErrors, GetReleaseRequestArtifactsResponses, GetReleaseRequestChangeDiffData, GetReleaseRequestChangeDiffErrors, GetReleaseRequestChangeDiffResponses, GetReleaseRequestData, GetReleaseRequestErrors, GetReleaseRequestResponses, GetReleaseRequestSubmoduleChangeDiffData, GetReleaseRequestSubmoduleChangeDiffErrors, GetReleaseRequestSubmoduleChangeDiffResponses, GetReleaseRequestSubmoduleChangesData, GetReleaseRequestSubmoduleChangesErrors, GetReleaseRequestSubmoduleChangesResponses, GetRepositoryData, GetRepositoryErrors, GetRepositoryResponses, GetWorkArchetypeSchemaData, GetWorkArchetypeSchemaErrors, GetWorkArchetypeSchemaResponses, GetWorkAuditData, GetWorkAuditErrors, GetWorkAuditResponses, GetWorkData, GetWorkDispatchData, GetWorkDispatchErrors, GetWorkDispatchResponses, GetWorkDossierAssetContentData, GetWorkDossierAssetContentErrors, GetWorkDossierAssetContentResponses, GetWorkDossierPageData, GetWorkDossierPageErrors, GetWorkDossierPageResponses, GetWorkErrors, GetWorkRefinementData, GetWorkRefinementErrors, GetWorkRefinementResponses, GetWorkResponses, InlineWorkDossierAssetData, InlineWorkDossierAssetErrors, InlineWorkDossierAssetResponses, ListAgentsData, ListAgentsErrors, ListAgentsResponses, ListBranchCommitsData, ListBranchCommitsErrors, ListBranchCommitsResponses, ListCommitBuildsData, ListCommitBuildsErrors, ListCommitBuildsResponses, ListCommitChangesData, ListCommitChangesErrors, ListCommitChangesResponses, ListDeskTriggerMessagesData, ListDeskTriggerMessagesErrors, ListDeskTriggerMessagesResponses, ListDevelopmentGuideVariantsData, ListDevelopmentGuideVariantsErrors, ListDevelopmentGuideVariantsResponses, ListIdeasData, ListIdeasErrors, ListIdeasResponses, ListLaunchPinsData, ListLaunchPinsErrors, ListLaunchPinsResponses, ListPitchesData, ListPitchesErrors, ListPitchesResponses, ListProjectReleaseRequestsData, ListProjectReleaseRequestsErrors, ListProjectReleaseRequestsResponses, ListProjectRepositoriesData, ListProjectRepositoriesErrors, ListProjectRepositoriesResponses, ListProjectsData, ListProjectsErrors, ListProjectsResponses, ListProjectWorkBriefsData, ListProjectWorkBriefsErrors, ListProjectWorkBriefsResponses, ListProjectWorkData, ListProjectWorkErrors, ListProjectWorkResponses, ListProjectWorkWorkspacesData, ListProjectWorkWorkspacesErrors, ListProjectWorkWorkspacesResponses, ListRefinementDesignsData, ListRefinementDesignsErrors, ListRefinementDesignsResponses, ListReleaseRequestApprovalsData, ListReleaseRequestApprovalsErrors, ListReleaseRequestApprovalsResponses, ListReleaseRequestChangesData, ListReleaseRequestChangesErrors, ListReleaseRequestChangesResponses, ListReleaseRequestCommitsData, ListReleaseRequestCommitsErrors, ListReleaseRequestCommitsResponses, ListReleaseRequestDependencyChangesData, ListReleaseRequestDependencyChangesErrors, ListReleaseRequestDependencyChangesResponses, ListRepositoriesData, ListRepositoriesErrors, ListRepositoriesResponses, ListRepositoryBackupResetsData, ListRepositoryBackupResetsErrors, ListRepositoryBackupResetsResponses, ListRepositoryBranchesData, ListRepositoryBranchesErrors, ListRepositoryBranchesResponses, ListRepositoryReleaseRequestsData, ListRepositoryReleaseRequestsErrors, ListRepositoryReleaseRequestsResponses, ListWorkArchetypesData, ListWorkArchetypesErrors, ListWorkArchetypesResponses, ListWorkChildrenData, ListWorkChildrenErrors, ListWorkChildrenResponses, ListWorkCommentsData, ListWorkCommentsErrors, ListWorkCommentsResponses, ListWorkDossierAssetsData, ListWorkDossierAssetsErrors, ListWorkDossierAssetsResponses, ListWorkDossierData, ListWorkDossierErrors, ListWorkDossierResponses, ListWorkWorkspacesData, ListWorkWorkspacesErrors, ListWorkWorkspacesResponses, ListWrapperClosingsData, ListWrapperClosingsErrors, ListWrapperClosingsResponses, MeasureCommitSubjectsData, MeasureCommitSubjectsErrors, MeasureCommitSubjectsResponses, MoveReleaseRequestSourceData, MoveReleaseRequestSourceErrors, MoveReleaseRequestSourceResponses, MoveWorkDossierPageData, MoveWorkDossierPageErrors, MoveWorkDossierPageResponses, OverrideReleaseRequestUpstreamData, OverrideReleaseRequestUpstreamErrors, OverrideReleaseRequestUpstreamResponses, PatchIdeaData, PatchIdeaErrors, PatchIdeaResponses, PatchProjectsApiRepositoriesByRepoIdData, PatchProjectsApiRepositoriesByRepoIdErrors, PatchProjectsApiRepositoriesByRepoIdResponses, PatchWorkData, PatchWorkErrors, PatchWorkResponses, PostProjectsApiProjectsByProjectIdAgentContainerEnsureData, PostProjectsApiProjectsByProjectIdAgentContainerEnsureErrors, PostProjectsApiProjectsByProjectIdAgentContainerEnsureResponses, PostProjectsApiProjectsByProjectIdAgentContainerStopData, PostProjectsApiProjectsByProjectIdAgentContainerStopErrors, PostProjectsApiProjectsByProjectIdAgentContainerStopResponses, PostProjectsApiProjectsByProjectIdReconcileData, PostProjectsApiProjectsByProjectIdReconcileErrors, PostProjectsApiProjectsByProjectIdReconcileResponses, PostProjectsApiProjectsByProjectIdRepositoriesBackupSyncData, PostProjectsApiProjectsByProjectIdRepositoriesBackupSyncErrors, PostProjectsApiProjectsByProjectIdRepositoriesBackupSyncResponses, PostProjectsApiProjectsByProjectIdRepositoriesReconcileData, PostProjectsApiProjectsByProjectIdRepositoriesReconcileErrors, PostProjectsApiProjectsByProjectIdRepositoriesReconcileResponses, PostProjectsApiProjectsData, PostProjectsApiProjectsErrors, PostProjectsApiProjectsResponses, PostProjectsApiRefinementsByIdPromptAttachmentsData, PostProjectsApiRefinementsByIdPromptAttachmentsErrors, PostProjectsApiRefinementsByIdPromptAttachmentsResponses, PostProjectsApiRepositoriesByRepoIdBackupSyncData, PostProjectsApiRepositoriesByRepoIdBackupSyncErrors, PostProjectsApiRepositoriesByRepoIdBackupSyncResponses, PostProjectsApiRepositoriesByRepoIdPullData, PostProjectsApiRepositoriesByRepoIdPullErrors, PostProjectsApiRepositoriesByRepoIdPullResponses, PostProjectsApiRepositoriesByRepoIdPushData, PostProjectsApiRepositoriesByRepoIdPushErrors, PostProjectsApiRepositoriesByRepoIdPushResponses, PostProjectsApiRepositoriesByRepoIdSyncData, PostProjectsApiRepositoriesByRepoIdSyncErrors, PostProjectsApiRepositoriesByRepoIdSyncResponses, PromptAgentData, PromptAgentErrors, PromptAgentResponses, PromptFrontDeskData, PromptFrontDeskErrors, PromptFrontDeskResponses, PutProjectsApiAgentCapabilitiesData, PutProjectsApiAgentCapabilitiesErrors, PutProjectsApiAgentCapabilitiesResponses, PutProjectsApiAgentMcpCatalogByKeyData, PutProjectsApiAgentMcpCatalogByKeyErrors, PutProjectsApiAgentMcpCatalogByKeyResponses, PutProjectsApiAgentMcpCatalogCredentialsByKeyData, PutProjectsApiAgentMcpCatalogCredentialsByKeyErrors, PutProjectsApiAgentMcpCatalogCredentialsByKeyResponses, PutProjectsApiAgentSurfacesBySurfaceData, PutProjectsApiAgentSurfacesBySurfaceErrors, PutProjectsApiAgentSurfacesBySurfaceResponses, PutProjectsApiProjectsByIdData, PutProjectsApiProjectsByIdErrors, PutProjectsApiProjectsByIdResponses, PutProjectsApiRefinementsByIdPromptAttachmentsByAttachmentIdData, PutProjectsApiRefinementsByIdPromptAttachmentsByAttachmentIdErrors, PutProjectsApiRefinementsByIdPromptAttachmentsByAttachmentIdResponses, PutProjectsApiRefinementsByIdPromptDraftData, PutProjectsApiRefinementsByIdPromptDraftErrors, PutProjectsApiRefinementsByIdPromptDraftResponses, PutProjectsApiRepositoriesByRepoIdMainBranchData, PutProjectsApiRepositoriesByRepoIdMainBranchErrors, PutProjectsApiRepositoriesByRepoIdMainBranchResponses, PutWorkData, PutWorkDossierPageData, PutWorkDossierPageErrors, PutWorkDossierPageResponses, PutWorkErrors, PutWorkResponses, ReportWorkAgentWaitingData, ReportWorkAgentWaitingErrors, ReportWorkAgentWaitingResponses, ReprioritizeIdeaData, ReprioritizeIdeaErrors, ReprioritizeIdeaResponses, ReprioritizeWorkData, ReprioritizeWorkErrors, ReprioritizeWorkResponses, RerunReleasePipelinePhaseData, RerunReleasePipelinePhaseErrors, RerunReleasePipelinePhaseResponses, RerunReleaseRequestAutomationData, RerunReleaseRequestAutomationErrors, RerunReleaseRequestAutomationResponses, ResolveRepositoryNameData, ResolveRepositoryNameErrors, ResolveRepositoryNameResponses, SetReleaseRequestDeployHoldData, SetReleaseRequestDeployHoldErrors, SetReleaseRequestDeployHoldResponses, SetReleaseSourcePriorityData, SetReleaseSourcePriorityErrors, SetReleaseSourcePriorityResponses, SetWorkBlockedData, SetWorkBlockedErrors, SetWorkBlockedResponses, SetWorkStatusData, SetWorkStatusErrors, SetWorkStatusResponses, StartAgentData, StartAgentErrors, StartAgentResponses, StartWorkRefinementData, StartWorkRefinementErrors, StartWorkRefinementResponses, StopRefinementSessionData, StopRefinementSessionErrors, StopRefinementSessionResponses, TransitionWorkData, TransitionWorkErrors, TransitionWorkResponses, UnarchiveIdeaData, UnarchiveIdeaErrors, UnarchiveIdeaResponses, UnarchiveRepositoryData, UnarchiveRepositoryErrors, UnarchiveRepositoryResponses, UpdateRefinementDesignData, UpdateRefinementDesignErrors, UpdateRefinementDesignResponses, WaiveReleaseRequestAutomationsData, WaiveReleaseRequestAutomationsErrors, WaiveReleaseRequestAutomationsResponses, WithdrawReleaseRequestData, WithdrawReleaseRequestErrors, WithdrawReleaseRequestResponses } from './types.gen';
+import type { AddPitchVersionData, AddPitchVersionErrors, AddPitchVersionResponses, AddRefinementDesignData, AddRefinementDesignErrors, AddRefinementDesignResponses, AddRefinementPromptAttachmentData, AddRefinementPromptAttachmentErrors, AddRefinementPromptAttachmentResponses, AddWorkCommentData, AddWorkCommentErrors, AddWorkCommentResponses, ArchiveIdeaData, ArchiveIdeaErrors, ArchiveIdeaResponses, ArchivePitchData, ArchivePitchErrors, ArchivePitchResponses, CreateIdeaData, CreateIdeaErrors, CreateIdeaResponses, CreatePitchData, CreatePitchErrors, CreatePitchResponses, CreateProjectData, CreateProjectErrors, CreateProjectResponses, CreateWorkChildData, CreateWorkChildErrors, CreateWorkChildResponses, CreateWorkData, CreateWorkDossierPageData, CreateWorkDossierPageErrors, CreateWorkDossierPageResponses, CreateWorkErrors, CreateWorkResponses, DeleteAgentMcpCatalogEntryData, DeleteAgentMcpCatalogEntryErrors, DeleteAgentMcpCatalogEntryResponses, DeleteAgentMcpCredentialData, DeleteAgentMcpCredentialErrors, DeleteAgentMcpCredentialResponses, DeleteFrontDeskData, DeleteFrontDeskErrors, DeleteFrontDeskResponses, DeleteProjectData, DeleteProjectErrors, DeleteProjectResponses, DeleteRefinementDesignData, DeleteRefinementDesignErrors, DeleteRefinementDesignResponses, DeleteRefinementPromptAttachmentData, DeleteRefinementPromptAttachmentErrors, DeleteRefinementPromptAttachmentResponses, DeleteRefinementPromptDraftData, DeleteRefinementPromptDraftErrors, DeleteRefinementPromptDraftResponses, DeleteWorkCommentData, DeleteWorkCommentErrors, DeleteWorkCommentResponses, DeleteWorkData, DeleteWorkDossierPageData, DeleteWorkDossierPageErrors, DeleteWorkDossierPageResponses, DeleteWorkErrors, DeleteWorkResponses, DiscardRefinementData, DiscardRefinementErrors, DiscardRefinementResponses, DispatchWorkData, DispatchWorkErrors, DispatchWorkResponses, EditWorkCommentData, EditWorkCommentErrors, EditWorkCommentResponses, EnsureAgentConfigRepositoryData, EnsureAgentConfigRepositoryErrors, EnsureAgentConfigRepositoryResponses, EnsureFrontDeskData, EnsureFrontDeskErrors, EnsureFrontDeskResponses, EnsureRefinementContainerData, EnsureRefinementContainerErrors, EnsureRefinementContainerResponses, EnsureRefinementSessionData, EnsureRefinementSessionErrors, EnsureRefinementSessionResponses, GetAgentCapabilitiesData, GetAgentCapabilitiesErrors, GetAgentCapabilitiesResponses, GetAgentConfigurationData, GetAgentConfigurationErrors, GetAgentConfigurationResponses, GetAgentLastAnswerData, GetAgentLastAnswerErrors, GetAgentLastAnswerResponses, GetAgentMcpCatalogEntryData, GetAgentMcpCatalogEntryErrors, GetAgentMcpCatalogEntryResponses, GetAgentSurfaceData, GetAgentSurfaceErrors, GetAgentSurfaceResponses, GetDevelopmentGuideData, GetDevelopmentGuideErrors, GetDevelopmentGuideResponses, GetFrontDeskData, GetFrontDeskErrors, GetFrontDeskLastAnswerData, GetFrontDeskLastAnswerErrors, GetFrontDeskLastAnswerResponses, GetFrontDeskResponses, GetIdeaData, GetIdeaErrors, GetIdeaResponses, GetPitchData, GetPitchErrors, GetPitchResponses, GetPitchVersionData, GetPitchVersionErrors, GetPitchVersionResponses, GetProjectData, GetProjectErrors, GetProjectResponses, GetRefinementData, GetRefinementDesignData, GetRefinementDesignErrors, GetRefinementDesignResponses, GetRefinementErrors, GetRefinementPromptAttachmentContentData, GetRefinementPromptAttachmentContentErrors, GetRefinementPromptAttachmentContentResponses, GetRefinementPromptDraftData, GetRefinementPromptDraftErrors, GetRefinementPromptDraftResponses, GetRefinementResponses, GetWorkArchetypeSchemaData, GetWorkArchetypeSchemaErrors, GetWorkArchetypeSchemaResponses, GetWorkAuditData, GetWorkAuditErrors, GetWorkAuditResponses, GetWorkData, GetWorkDispatchData, GetWorkDispatchErrors, GetWorkDispatchResponses, GetWorkDossierAssetContentData, GetWorkDossierAssetContentErrors, GetWorkDossierAssetContentResponses, GetWorkDossierPageData, GetWorkDossierPageErrors, GetWorkDossierPageResponses, GetWorkErrors, GetWorkRefinementData, GetWorkRefinementErrors, GetWorkRefinementResponses, GetWorkResponses, InlineWorkDossierAssetData, InlineWorkDossierAssetErrors, InlineWorkDossierAssetResponses, ListAgentMcpCatalogData, ListAgentMcpCatalogErrors, ListAgentMcpCatalogResponses, ListAgentMcpCredentialsData, ListAgentMcpCredentialsErrors, ListAgentMcpCredentialsResponses, ListAgentsData, ListAgentsErrors, ListAgentsResponses, ListAgentSurfaceRevisionsData, ListAgentSurfaceRevisionsErrors, ListAgentSurfaceRevisionsResponses, ListAgentSurfacesData, ListAgentSurfacesErrors, ListAgentSurfacesResponses, ListDeskTriggerMessagesData, ListDeskTriggerMessagesErrors, ListDeskTriggerMessagesResponses, ListDevelopmentGuideVariantsData, ListDevelopmentGuideVariantsErrors, ListDevelopmentGuideVariantsResponses, ListIdeasData, ListIdeasErrors, ListIdeasResponses, ListLaunchPinsData, ListLaunchPinsErrors, ListLaunchPinsResponses, ListPitchesData, ListPitchesErrors, ListPitchesResponses, ListProjectRefinementsData, ListProjectRefinementsErrors, ListProjectRefinementsResponses, ListProjectsData, ListProjectsErrors, ListProjectsResponses, ListProjectWorkBriefsData, ListProjectWorkBriefsErrors, ListProjectWorkBriefsResponses, ListProjectWorkData, ListProjectWorkErrors, ListProjectWorkResponses, ListProjectWorkWorkspacesData, ListProjectWorkWorkspacesErrors, ListProjectWorkWorkspacesResponses, ListRefinementDesignsData, ListRefinementDesignsErrors, ListRefinementDesignsResponses, ListRefinementPromptAttachmentsData, ListRefinementPromptAttachmentsErrors, ListRefinementPromptAttachmentsResponses, ListWorkArchetypesData, ListWorkArchetypesErrors, ListWorkArchetypesResponses, ListWorkChildrenData, ListWorkChildrenErrors, ListWorkChildrenResponses, ListWorkCommentsData, ListWorkCommentsErrors, ListWorkCommentsResponses, ListWorkDossierAssetsData, ListWorkDossierAssetsErrors, ListWorkDossierAssetsResponses, ListWorkDossierData, ListWorkDossierErrors, ListWorkDossierResponses, ListWorkWorkspacesData, ListWorkWorkspacesErrors, ListWorkWorkspacesResponses, ListWrapperClosingsData, ListWrapperClosingsErrors, ListWrapperClosingsResponses, MoveWorkDossierPageData, MoveWorkDossierPageErrors, MoveWorkDossierPageResponses, PatchIdeaData, PatchIdeaErrors, PatchIdeaResponses, PatchWorkData, PatchWorkErrors, PatchWorkResponses, PromptAgentData, PromptAgentErrors, PromptAgentResponses, PromptFrontDeskData, PromptFrontDeskErrors, PromptFrontDeskResponses, PutWorkData, PutWorkDossierPageData, PutWorkDossierPageErrors, PutWorkDossierPageResponses, PutWorkErrors, PutWorkResponses, ReconcileProjectData, ReconcileProjectErrors, ReconcileProjectResponses, ReplaceRefinementPromptAttachmentData, ReplaceRefinementPromptAttachmentErrors, ReplaceRefinementPromptAttachmentResponses, ReportAgentCapabilitiesData, ReportAgentCapabilitiesErrors, ReportAgentCapabilitiesResponses, ReportWorkAgentWaitingData, ReportWorkAgentWaitingErrors, ReportWorkAgentWaitingResponses, ReprioritizeIdeaData, ReprioritizeIdeaErrors, ReprioritizeIdeaResponses, ReprioritizeWorkData, ReprioritizeWorkErrors, ReprioritizeWorkResponses, SaveAgentMcpCatalogEntryData, SaveAgentMcpCatalogEntryErrors, SaveAgentMcpCatalogEntryResponses, SaveRefinementPromptDraftData, SaveRefinementPromptDraftErrors, SaveRefinementPromptDraftResponses, SetAgentMcpCredentialData, SetAgentMcpCredentialErrors, SetAgentMcpCredentialResponses, SetWorkBlockedData, SetWorkBlockedErrors, SetWorkBlockedResponses, SetWorkStatusData, SetWorkStatusErrors, SetWorkStatusResponses, StartAgentData, StartAgentErrors, StartAgentResponses, StartWorkRefinementData, StartWorkRefinementErrors, StartWorkRefinementResponses, StopFrontDeskData, StopFrontDeskErrors, StopFrontDeskResponses, StopRefinementSessionData, StopRefinementSessionErrors, StopRefinementSessionResponses, StreamProjectEventsData, StreamProjectEventsErrors, StreamProjectEventsResponse, StreamProjectEventsResponses, StreamRefinementEventsData, StreamRefinementEventsErrors, StreamRefinementEventsResponse, StreamRefinementEventsResponses, TransitionWorkData, TransitionWorkErrors, TransitionWorkResponses, UnarchiveIdeaData, UnarchiveIdeaErrors, UnarchiveIdeaResponses, UpdateAgentSurfaceData, UpdateAgentSurfaceErrors, UpdateAgentSurfaceResponses, UpdateProjectData, UpdateProjectErrors, UpdateProjectResponses, UpdateRefinementDesignData, UpdateRefinementDesignErrors, UpdateRefinementDesignResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -21,7 +21,7 @@ export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends 
 /**
  * Catalogue
  */
-export const getProjectsApiAgentCapabilities = <ThrowOnError extends boolean = false>(options?: Options<GetProjectsApiAgentCapabilitiesData, ThrowOnError>): RequestResult<GetProjectsApiAgentCapabilitiesResponses, GetProjectsApiAgentCapabilitiesErrors, ThrowOnError> => (options?.client ?? client).get<GetProjectsApiAgentCapabilitiesResponses, GetProjectsApiAgentCapabilitiesErrors, ThrowOnError>({
+export const getAgentCapabilities = <ThrowOnError extends boolean = false>(options?: Options<GetAgentCapabilitiesData, ThrowOnError>): RequestResult<GetAgentCapabilitiesResponses, GetAgentCapabilitiesErrors, ThrowOnError> => (options?.client ?? client).get<GetAgentCapabilitiesResponses, GetAgentCapabilitiesErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/projects/api/agent-capabilities',
     ...options
@@ -30,7 +30,7 @@ export const getProjectsApiAgentCapabilities = <ThrowOnError extends boolean = f
 /**
  * Report
  */
-export const putProjectsApiAgentCapabilities = <ThrowOnError extends boolean = false>(options: Options<PutProjectsApiAgentCapabilitiesData, ThrowOnError>): RequestResult<PutProjectsApiAgentCapabilitiesResponses, PutProjectsApiAgentCapabilitiesErrors, ThrowOnError> => (options.client ?? client).put<PutProjectsApiAgentCapabilitiesResponses, PutProjectsApiAgentCapabilitiesErrors, ThrowOnError>({
+export const reportAgentCapabilities = <ThrowOnError extends boolean = false>(options: Options<ReportAgentCapabilitiesData, ThrowOnError>): RequestResult<ReportAgentCapabilitiesResponses, ReportAgentCapabilitiesErrors, ThrowOnError> => (options.client ?? client).put<ReportAgentCapabilitiesResponses, ReportAgentCapabilitiesErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/projects/api/agent-capabilities',
     ...options,
@@ -43,7 +43,7 @@ export const putProjectsApiAgentCapabilities = <ThrowOnError extends boolean = f
 /**
  * Document
  */
-export const getProjectsApiAgentConfiguration = <ThrowOnError extends boolean = false>(options?: Options<GetProjectsApiAgentConfigurationData, ThrowOnError>): RequestResult<GetProjectsApiAgentConfigurationResponses, GetProjectsApiAgentConfigurationErrors, ThrowOnError> => (options?.client ?? client).get<GetProjectsApiAgentConfigurationResponses, GetProjectsApiAgentConfigurationErrors, ThrowOnError>({
+export const getAgentConfiguration = <ThrowOnError extends boolean = false>(options?: Options<GetAgentConfigurationData, ThrowOnError>): RequestResult<GetAgentConfigurationResponses, GetAgentConfigurationErrors, ThrowOnError> => (options?.client ?? client).get<GetAgentConfigurationResponses, GetAgentConfigurationErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/projects/api/agent-configuration',
     ...options
@@ -52,7 +52,7 @@ export const getProjectsApiAgentConfiguration = <ThrowOnError extends boolean = 
 /**
  * List
  */
-export const getProjectsApiAgentMcpCatalog = <ThrowOnError extends boolean = false>(options?: Options<GetProjectsApiAgentMcpCatalogData, ThrowOnError>): RequestResult<GetProjectsApiAgentMcpCatalogResponses, GetProjectsApiAgentMcpCatalogErrors, ThrowOnError> => (options?.client ?? client).get<GetProjectsApiAgentMcpCatalogResponses, GetProjectsApiAgentMcpCatalogErrors, ThrowOnError>({
+export const listAgentMcpCatalog = <ThrowOnError extends boolean = false>(options?: Options<ListAgentMcpCatalogData, ThrowOnError>): RequestResult<ListAgentMcpCatalogResponses, ListAgentMcpCatalogErrors, ThrowOnError> => (options?.client ?? client).get<ListAgentMcpCatalogResponses, ListAgentMcpCatalogErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/projects/api/agent-mcp-catalog',
     ...options
@@ -61,7 +61,7 @@ export const getProjectsApiAgentMcpCatalog = <ThrowOnError extends boolean = fal
 /**
  * List Credentials
  */
-export const getProjectsApiAgentMcpCatalogCredentials = <ThrowOnError extends boolean = false>(options?: Options<GetProjectsApiAgentMcpCatalogCredentialsData, ThrowOnError>): RequestResult<GetProjectsApiAgentMcpCatalogCredentialsResponses, GetProjectsApiAgentMcpCatalogCredentialsErrors, ThrowOnError> => (options?.client ?? client).get<GetProjectsApiAgentMcpCatalogCredentialsResponses, GetProjectsApiAgentMcpCatalogCredentialsErrors, ThrowOnError>({
+export const listAgentMcpCredentials = <ThrowOnError extends boolean = false>(options?: Options<ListAgentMcpCredentialsData, ThrowOnError>): RequestResult<ListAgentMcpCredentialsResponses, ListAgentMcpCredentialsErrors, ThrowOnError> => (options?.client ?? client).get<ListAgentMcpCredentialsResponses, ListAgentMcpCredentialsErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/projects/api/agent-mcp-catalog/credentials',
     ...options
@@ -70,7 +70,7 @@ export const getProjectsApiAgentMcpCatalogCredentials = <ThrowOnError extends bo
 /**
  * Delete Credential
  */
-export const deleteProjectsApiAgentMcpCatalogCredentialsByKey = <ThrowOnError extends boolean = false>(options: Options<DeleteProjectsApiAgentMcpCatalogCredentialsByKeyData, ThrowOnError>): RequestResult<DeleteProjectsApiAgentMcpCatalogCredentialsByKeyResponses, DeleteProjectsApiAgentMcpCatalogCredentialsByKeyErrors, ThrowOnError> => (options.client ?? client).delete<DeleteProjectsApiAgentMcpCatalogCredentialsByKeyResponses, DeleteProjectsApiAgentMcpCatalogCredentialsByKeyErrors, ThrowOnError>({
+export const deleteAgentMcpCredential = <ThrowOnError extends boolean = false>(options: Options<DeleteAgentMcpCredentialData, ThrowOnError>): RequestResult<DeleteAgentMcpCredentialResponses, DeleteAgentMcpCredentialErrors, ThrowOnError> => (options.client ?? client).delete<DeleteAgentMcpCredentialResponses, DeleteAgentMcpCredentialErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/projects/api/agent-mcp-catalog/credentials/{key}',
     ...options
@@ -79,7 +79,7 @@ export const deleteProjectsApiAgentMcpCatalogCredentialsByKey = <ThrowOnError ex
 /**
  * Set Credential
  */
-export const putProjectsApiAgentMcpCatalogCredentialsByKey = <ThrowOnError extends boolean = false>(options: Options<PutProjectsApiAgentMcpCatalogCredentialsByKeyData, ThrowOnError>): RequestResult<PutProjectsApiAgentMcpCatalogCredentialsByKeyResponses, PutProjectsApiAgentMcpCatalogCredentialsByKeyErrors, ThrowOnError> => (options.client ?? client).put<PutProjectsApiAgentMcpCatalogCredentialsByKeyResponses, PutProjectsApiAgentMcpCatalogCredentialsByKeyErrors, ThrowOnError>({
+export const setAgentMcpCredential = <ThrowOnError extends boolean = false>(options: Options<SetAgentMcpCredentialData, ThrowOnError>): RequestResult<SetAgentMcpCredentialResponses, SetAgentMcpCredentialErrors, ThrowOnError> => (options.client ?? client).put<SetAgentMcpCredentialResponses, SetAgentMcpCredentialErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/projects/api/agent-mcp-catalog/credentials/{key}',
     ...options,
@@ -92,7 +92,7 @@ export const putProjectsApiAgentMcpCatalogCredentialsByKey = <ThrowOnError exten
 /**
  * Delete
  */
-export const deleteProjectsApiAgentMcpCatalogByKey = <ThrowOnError extends boolean = false>(options: Options<DeleteProjectsApiAgentMcpCatalogByKeyData, ThrowOnError>): RequestResult<DeleteProjectsApiAgentMcpCatalogByKeyResponses, DeleteProjectsApiAgentMcpCatalogByKeyErrors, ThrowOnError> => (options.client ?? client).delete<DeleteProjectsApiAgentMcpCatalogByKeyResponses, DeleteProjectsApiAgentMcpCatalogByKeyErrors, ThrowOnError>({
+export const deleteAgentMcpCatalogEntry = <ThrowOnError extends boolean = false>(options: Options<DeleteAgentMcpCatalogEntryData, ThrowOnError>): RequestResult<DeleteAgentMcpCatalogEntryResponses, DeleteAgentMcpCatalogEntryErrors, ThrowOnError> => (options.client ?? client).delete<DeleteAgentMcpCatalogEntryResponses, DeleteAgentMcpCatalogEntryErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/projects/api/agent-mcp-catalog/{key}',
     ...options
@@ -101,7 +101,7 @@ export const deleteProjectsApiAgentMcpCatalogByKey = <ThrowOnError extends boole
 /**
  * Get
  */
-export const getProjectsApiAgentMcpCatalogByKey = <ThrowOnError extends boolean = false>(options: Options<GetProjectsApiAgentMcpCatalogByKeyData, ThrowOnError>): RequestResult<GetProjectsApiAgentMcpCatalogByKeyResponses, GetProjectsApiAgentMcpCatalogByKeyErrors, ThrowOnError> => (options.client ?? client).get<GetProjectsApiAgentMcpCatalogByKeyResponses, GetProjectsApiAgentMcpCatalogByKeyErrors, ThrowOnError>({
+export const getAgentMcpCatalogEntry = <ThrowOnError extends boolean = false>(options: Options<GetAgentMcpCatalogEntryData, ThrowOnError>): RequestResult<GetAgentMcpCatalogEntryResponses, GetAgentMcpCatalogEntryErrors, ThrowOnError> => (options.client ?? client).get<GetAgentMcpCatalogEntryResponses, GetAgentMcpCatalogEntryErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/projects/api/agent-mcp-catalog/{key}',
     ...options
@@ -110,7 +110,7 @@ export const getProjectsApiAgentMcpCatalogByKey = <ThrowOnError extends boolean 
 /**
  * Save
  */
-export const putProjectsApiAgentMcpCatalogByKey = <ThrowOnError extends boolean = false>(options: Options<PutProjectsApiAgentMcpCatalogByKeyData, ThrowOnError>): RequestResult<PutProjectsApiAgentMcpCatalogByKeyResponses, PutProjectsApiAgentMcpCatalogByKeyErrors, ThrowOnError> => (options.client ?? client).put<PutProjectsApiAgentMcpCatalogByKeyResponses, PutProjectsApiAgentMcpCatalogByKeyErrors, ThrowOnError>({
+export const saveAgentMcpCatalogEntry = <ThrowOnError extends boolean = false>(options: Options<SaveAgentMcpCatalogEntryData, ThrowOnError>): RequestResult<SaveAgentMcpCatalogEntryResponses, SaveAgentMcpCatalogEntryErrors, ThrowOnError> => (options.client ?? client).put<SaveAgentMcpCatalogEntryResponses, SaveAgentMcpCatalogEntryErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/projects/api/agent-mcp-catalog/{key}',
     ...options,
@@ -123,7 +123,7 @@ export const putProjectsApiAgentMcpCatalogByKey = <ThrowOnError extends boolean 
 /**
  * List
  */
-export const getProjectsApiAgentSurfaces = <ThrowOnError extends boolean = false>(options?: Options<GetProjectsApiAgentSurfacesData, ThrowOnError>): RequestResult<GetProjectsApiAgentSurfacesResponses, GetProjectsApiAgentSurfacesErrors, ThrowOnError> => (options?.client ?? client).get<GetProjectsApiAgentSurfacesResponses, GetProjectsApiAgentSurfacesErrors, ThrowOnError>({
+export const listAgentSurfaces = <ThrowOnError extends boolean = false>(options?: Options<ListAgentSurfacesData, ThrowOnError>): RequestResult<ListAgentSurfacesResponses, ListAgentSurfacesErrors, ThrowOnError> => (options?.client ?? client).get<ListAgentSurfacesResponses, ListAgentSurfacesErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/projects/api/agent-surfaces',
     ...options
@@ -132,7 +132,7 @@ export const getProjectsApiAgentSurfaces = <ThrowOnError extends boolean = false
 /**
  * Get
  */
-export const getProjectsApiAgentSurfacesBySurface = <ThrowOnError extends boolean = false>(options: Options<GetProjectsApiAgentSurfacesBySurfaceData, ThrowOnError>): RequestResult<GetProjectsApiAgentSurfacesBySurfaceResponses, GetProjectsApiAgentSurfacesBySurfaceErrors, ThrowOnError> => (options.client ?? client).get<GetProjectsApiAgentSurfacesBySurfaceResponses, GetProjectsApiAgentSurfacesBySurfaceErrors, ThrowOnError>({
+export const getAgentSurface = <ThrowOnError extends boolean = false>(options: Options<GetAgentSurfaceData, ThrowOnError>): RequestResult<GetAgentSurfaceResponses, GetAgentSurfaceErrors, ThrowOnError> => (options.client ?? client).get<GetAgentSurfaceResponses, GetAgentSurfaceErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/projects/api/agent-surfaces/{surface}',
     ...options
@@ -141,7 +141,7 @@ export const getProjectsApiAgentSurfacesBySurface = <ThrowOnError extends boolea
 /**
  * Update
  */
-export const putProjectsApiAgentSurfacesBySurface = <ThrowOnError extends boolean = false>(options: Options<PutProjectsApiAgentSurfacesBySurfaceData, ThrowOnError>): RequestResult<PutProjectsApiAgentSurfacesBySurfaceResponses, PutProjectsApiAgentSurfacesBySurfaceErrors, ThrowOnError> => (options.client ?? client).put<PutProjectsApiAgentSurfacesBySurfaceResponses, PutProjectsApiAgentSurfacesBySurfaceErrors, ThrowOnError>({
+export const updateAgentSurface = <ThrowOnError extends boolean = false>(options: Options<UpdateAgentSurfaceData, ThrowOnError>): RequestResult<UpdateAgentSurfaceResponses, UpdateAgentSurfaceErrors, ThrowOnError> => (options.client ?? client).put<UpdateAgentSurfaceResponses, UpdateAgentSurfaceErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/projects/api/agent-surfaces/{surface}',
     ...options,
@@ -154,34 +154,10 @@ export const putProjectsApiAgentSurfacesBySurface = <ThrowOnError extends boolea
 /**
  * Revisions
  */
-export const getProjectsApiAgentSurfacesBySurfaceRevisions = <ThrowOnError extends boolean = false>(options: Options<GetProjectsApiAgentSurfacesBySurfaceRevisionsData, ThrowOnError>): RequestResult<GetProjectsApiAgentSurfacesBySurfaceRevisionsResponses, GetProjectsApiAgentSurfacesBySurfaceRevisionsErrors, ThrowOnError> => (options.client ?? client).get<GetProjectsApiAgentSurfacesBySurfaceRevisionsResponses, GetProjectsApiAgentSurfacesBySurfaceRevisionsErrors, ThrowOnError>({
+export const listAgentSurfaceRevisions = <ThrowOnError extends boolean = false>(options: Options<ListAgentSurfaceRevisionsData, ThrowOnError>): RequestResult<ListAgentSurfaceRevisionsResponses, ListAgentSurfaceRevisionsErrors, ThrowOnError> => (options.client ?? client).get<ListAgentSurfaceRevisionsResponses, ListAgentSurfaceRevisionsErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/projects/api/agent-surfaces/{surface}/revisions',
     ...options
-});
-
-/**
- * Where a branch stands on its way to production, in each repository
- *
- * The branch's delivery ledger rows: per repository the last step it reached (PUSHED, JOINED, MOVED, FAILED, CONFLICTED, WITHDRAWN, RELEASED, LIVE), the request carrying it and the fold, run and version of that step. `everywhere` is the least advanced step over the repositories of the project the branch still ships to, leaving out the agent configuration and withdrawn rows. An unknown branch answers 200 with no deliveries and `everywhere` null; a branch in several projects needs `project`, else 400.
- */
-export const getBranchDeliveries = <ThrowOnError extends boolean = false>(options?: Options<GetBranchDeliveriesData, ThrowOnError>): RequestResult<GetBranchDeliveriesResponses, GetBranchDeliveriesErrors, ThrowOnError> => (options?.client ?? client).get<GetBranchDeliveriesResponses, GetBranchDeliveriesErrors, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/projects/api/branch-deliveries',
-    ...options
-});
-
-/**
- * Decommission release tags no pin, gitlink or release in flight keeps
- */
-export const collectTags = <ThrowOnError extends boolean = false>(options: Options<CollectTagsData, ThrowOnError>): RequestResult<CollectTagsResponses, CollectTagsErrors, ThrowOnError> => (options.client ?? client).post<CollectTagsResponses, CollectTagsErrors, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/projects/api/gc/tags',
-    ...options,
-    headers: {
-        'Content-Type': 'application/json',
-        ...options.headers
-    }
 });
 
 /**
@@ -388,7 +364,7 @@ export const listProjects = <ThrowOnError extends boolean = false>(options?: Opt
 /**
  * Create
  */
-export const postProjectsApiProjects = <ThrowOnError extends boolean = false>(options: Options<PostProjectsApiProjectsData, ThrowOnError>): RequestResult<PostProjectsApiProjectsResponses, PostProjectsApiProjectsErrors, ThrowOnError> => (options.client ?? client).post<PostProjectsApiProjectsResponses, PostProjectsApiProjectsErrors, ThrowOnError>({
+export const createProject = <ThrowOnError extends boolean = false>(options: Options<CreateProjectData, ThrowOnError>): RequestResult<CreateProjectResponses, CreateProjectErrors, ThrowOnError> => (options.client ?? client).post<CreateProjectResponses, CreateProjectErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/projects/api/projects',
     ...options,
@@ -401,7 +377,7 @@ export const postProjectsApiProjects = <ThrowOnError extends boolean = false>(op
 /**
  * Delete
  */
-export const deleteProjectsApiProjectsById = <ThrowOnError extends boolean = false>(options: Options<DeleteProjectsApiProjectsByIdData, ThrowOnError>): RequestResult<DeleteProjectsApiProjectsByIdResponses, DeleteProjectsApiProjectsByIdErrors, ThrowOnError> => (options.client ?? client).delete<DeleteProjectsApiProjectsByIdResponses, DeleteProjectsApiProjectsByIdErrors, ThrowOnError>({
+export const deleteProject = <ThrowOnError extends boolean = false>(options: Options<DeleteProjectData, ThrowOnError>): RequestResult<DeleteProjectResponses, DeleteProjectErrors, ThrowOnError> => (options.client ?? client).delete<DeleteProjectResponses, DeleteProjectErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/projects/api/projects/{id}',
     ...options
@@ -419,7 +395,7 @@ export const getProject = <ThrowOnError extends boolean = false>(options: Option
 /**
  * Update
  */
-export const putProjectsApiProjectsById = <ThrowOnError extends boolean = false>(options: Options<PutProjectsApiProjectsByIdData, ThrowOnError>): RequestResult<PutProjectsApiProjectsByIdResponses, PutProjectsApiProjectsByIdErrors, ThrowOnError> => (options.client ?? client).put<PutProjectsApiProjectsByIdResponses, PutProjectsApiProjectsByIdErrors, ThrowOnError>({
+export const updateProject = <ThrowOnError extends boolean = false>(options: Options<UpdateProjectData, ThrowOnError>): RequestResult<UpdateProjectResponses, UpdateProjectErrors, ThrowOnError> => (options.client ?? client).put<UpdateProjectResponses, UpdateProjectErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/projects/api/projects/{id}',
     ...options,
@@ -443,7 +419,7 @@ export const ensureAgentConfigRepository = <ThrowOnError extends boolean = false
 /**
  * Delete the project's front desk: its container, its volume and its token
  */
-export const deleteProjectsApiProjectsByProjectIdAgentContainer = <ThrowOnError extends boolean = false>(options: Options<DeleteProjectsApiProjectsByProjectIdAgentContainerData, ThrowOnError>): RequestResult<DeleteProjectsApiProjectsByProjectIdAgentContainerResponses, DeleteProjectsApiProjectsByProjectIdAgentContainerErrors, ThrowOnError> => (options.client ?? client).delete<DeleteProjectsApiProjectsByProjectIdAgentContainerResponses, DeleteProjectsApiProjectsByProjectIdAgentContainerErrors, ThrowOnError>({
+export const deleteFrontDesk = <ThrowOnError extends boolean = false>(options: Options<DeleteFrontDeskData, ThrowOnError>): RequestResult<DeleteFrontDeskResponses, DeleteFrontDeskErrors, ThrowOnError> => (options.client ?? client).delete<DeleteFrontDeskResponses, DeleteFrontDeskErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/projects/api/projects/{projectId}/agent-container',
     ...options
@@ -452,7 +428,7 @@ export const deleteProjectsApiProjectsByProjectIdAgentContainer = <ThrowOnError 
 /**
  * Get
  */
-export const getProjectsApiProjectsByProjectIdAgentContainer = <ThrowOnError extends boolean = false>(options: Options<GetProjectsApiProjectsByProjectIdAgentContainerData, ThrowOnError>): RequestResult<GetProjectsApiProjectsByProjectIdAgentContainerResponses, GetProjectsApiProjectsByProjectIdAgentContainerErrors, ThrowOnError> => (options.client ?? client).get<GetProjectsApiProjectsByProjectIdAgentContainerResponses, GetProjectsApiProjectsByProjectIdAgentContainerErrors, ThrowOnError>({
+export const getFrontDesk = <ThrowOnError extends boolean = false>(options: Options<GetFrontDeskData, ThrowOnError>): RequestResult<GetFrontDeskResponses, GetFrontDeskErrors, ThrowOnError> => (options.client ?? client).get<GetFrontDeskResponses, GetFrontDeskErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/projects/api/projects/{projectId}/agent-container',
     ...options
@@ -461,7 +437,7 @@ export const getProjectsApiProjectsByProjectIdAgentContainer = <ThrowOnError ext
 /**
  * Ensure
  */
-export const postProjectsApiProjectsByProjectIdAgentContainerEnsure = <ThrowOnError extends boolean = false>(options: Options<PostProjectsApiProjectsByProjectIdAgentContainerEnsureData, ThrowOnError>): RequestResult<PostProjectsApiProjectsByProjectIdAgentContainerEnsureResponses, PostProjectsApiProjectsByProjectIdAgentContainerEnsureErrors, ThrowOnError> => (options.client ?? client).post<PostProjectsApiProjectsByProjectIdAgentContainerEnsureResponses, PostProjectsApiProjectsByProjectIdAgentContainerEnsureErrors, ThrowOnError>({
+export const ensureFrontDesk = <ThrowOnError extends boolean = false>(options: Options<EnsureFrontDeskData, ThrowOnError>): RequestResult<EnsureFrontDeskResponses, EnsureFrontDeskErrors, ThrowOnError> => (options.client ?? client).post<EnsureFrontDeskResponses, EnsureFrontDeskErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/projects/api/projects/{projectId}/agent-container/ensure',
     ...options
@@ -470,7 +446,7 @@ export const postProjectsApiProjectsByProjectIdAgentContainerEnsure = <ThrowOnEr
 /**
  * Stop
  */
-export const postProjectsApiProjectsByProjectIdAgentContainerStop = <ThrowOnError extends boolean = false>(options: Options<PostProjectsApiProjectsByProjectIdAgentContainerStopData, ThrowOnError>): RequestResult<PostProjectsApiProjectsByProjectIdAgentContainerStopResponses, PostProjectsApiProjectsByProjectIdAgentContainerStopErrors, ThrowOnError> => (options.client ?? client).post<PostProjectsApiProjectsByProjectIdAgentContainerStopResponses, PostProjectsApiProjectsByProjectIdAgentContainerStopErrors, ThrowOnError>({
+export const stopFrontDesk = <ThrowOnError extends boolean = false>(options: Options<StopFrontDeskData, ThrowOnError>): RequestResult<StopFrontDeskResponses, StopFrontDeskErrors, ThrowOnError> => (options.client ?? client).post<StopFrontDeskResponses, StopFrontDeskErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/projects/api/projects/{projectId}/agent-container/stop',
     ...options
@@ -534,7 +510,7 @@ export const listDeskTriggerMessages = <ThrowOnError extends boolean = false>(op
 /**
  * Events
  */
-export const getProjectsApiProjectsByProjectIdEvents = <ThrowOnError extends boolean = false>(options: Options<GetProjectsApiProjectsByProjectIdEventsData, ThrowOnError, GetProjectsApiProjectsByProjectIdEventsResponse>): Promise<ServerSentEventsResult<GetProjectsApiProjectsByProjectIdEventsResponses>> => (options.client ?? client).sse.get<GetProjectsApiProjectsByProjectIdEventsResponses, GetProjectsApiProjectsByProjectIdEventsErrors, ThrowOnError>({
+export const streamProjectEvents = <ThrowOnError extends boolean = false>(options: Options<StreamProjectEventsData, ThrowOnError, StreamProjectEventsResponse>): Promise<ServerSentEventsResult<StreamProjectEventsResponses>> => (options.client ?? client).sse.get<StreamProjectEventsResponses, StreamProjectEventsErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/projects/api/projects/{projectId}/events',
     ...options
@@ -569,7 +545,7 @@ export const promptFrontDesk = <ThrowOnError extends boolean = false>(options: O
  *
  * Project creation registers the dns record fire-and-forget, so a receiver that was down when a project was created leaves the record missing with nothing to carry it forward. This re-asserts it synchronously and reports the outcome; the receiver is idempotent, so it is safe to repeat, and it is also how a project created before the hook existed gets its record. No registrar is wired at present, so the outcome is FAILED saying so and dns records are configured by hand at the external provider. It also re-asserts the project's announced configuration: the wrapper's project.yml is read again and ProjectChanged restates supportsEnvironments and frontDeskLifecycle as stored, best effort and absent from the answer.
  */
-export const postProjectsApiProjectsByProjectIdReconcile = <ThrowOnError extends boolean = false>(options: Options<PostProjectsApiProjectsByProjectIdReconcileData, ThrowOnError>): RequestResult<PostProjectsApiProjectsByProjectIdReconcileResponses, PostProjectsApiProjectsByProjectIdReconcileErrors, ThrowOnError> => (options.client ?? client).post<PostProjectsApiProjectsByProjectIdReconcileResponses, PostProjectsApiProjectsByProjectIdReconcileErrors, ThrowOnError>({
+export const reconcileProject = <ThrowOnError extends boolean = false>(options: Options<ReconcileProjectData, ThrowOnError>): RequestResult<ReconcileProjectResponses, ReconcileProjectErrors, ThrowOnError> => (options.client ?? client).post<ReconcileProjectResponses, ReconcileProjectErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/projects/api/projects/{projectId}/reconcile',
     ...options
@@ -578,99 +554,9 @@ export const postProjectsApiProjectsByProjectIdReconcile = <ThrowOnError extends
 /**
  * List
  */
-export const getProjectsApiProjectsByProjectIdRefinements = <ThrowOnError extends boolean = false>(options: Options<GetProjectsApiProjectsByProjectIdRefinementsData, ThrowOnError>): RequestResult<GetProjectsApiProjectsByProjectIdRefinementsResponses, GetProjectsApiProjectsByProjectIdRefinementsErrors, ThrowOnError> => (options.client ?? client).get<GetProjectsApiProjectsByProjectIdRefinementsResponses, GetProjectsApiProjectsByProjectIdRefinementsErrors, ThrowOnError>({
+export const listProjectRefinements = <ThrowOnError extends boolean = false>(options: Options<ListProjectRefinementsData, ThrowOnError>): RequestResult<ListProjectRefinementsResponses, ListProjectRefinementsErrors, ThrowOnError> => (options.client ?? client).get<ListProjectRefinementsResponses, ListProjectRefinementsErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/projects/api/projects/{projectId}/refinements',
-    ...options
-});
-
-/**
- * The project's release requests, across all of its repositories
- *
- * Most recently moved first. With no state the answer is the open requests — the work still waiting on somebody — plus the last 10 released, so that a release does not leave the page the moment it lands. Pass state=all for the whole history, or a state name (PENDING, READY, RELEASED, REJECTED, FAILED, CONFLICTED, WITHDRAWN) to narrow to one.
- */
-export const listProjectReleaseRequests = <ThrowOnError extends boolean = false>(options: Options<ListProjectReleaseRequestsData, ThrowOnError>): RequestResult<ListProjectReleaseRequestsResponses, ListProjectReleaseRequestsErrors, ThrowOnError> => (options.client ?? client).get<ListProjectReleaseRequestsResponses, ListProjectReleaseRequestsErrors, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/projects/api/projects/{projectId}/release-requests',
-    ...options
-});
-
-/**
- * One of the project's release requests, by its id or qualified id
- *
- * The same answer as the repository's own single read, addressed through the project: {ref} is the request's uuid or its qualified id (e.g. qits-qits-rr-131). A request that does not exist, or belongs to another project, is a 404.
- */
-export const getProjectReleaseRequest = <ThrowOnError extends boolean = false>(options: Options<GetProjectReleaseRequestData, ThrowOnError>): RequestResult<GetProjectReleaseRequestResponses, GetProjectReleaseRequestErrors, ThrowOnError> => (options.client ?? client).get<GetProjectReleaseRequestResponses, GetProjectReleaseRequestErrors, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/projects/api/projects/{projectId}/release-requests/{ref}',
-    ...options
-});
-
-/**
- * List Repositories
- */
-export const listProjectRepositories = <ThrowOnError extends boolean = false>(options: Options<ListProjectRepositoriesData, ThrowOnError>): RequestResult<ListProjectRepositoriesResponses, ListProjectRepositoriesErrors, ThrowOnError> => (options.client ?? client).get<ListProjectRepositoriesResponses, ListProjectRepositoriesErrors, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/projects/api/projects/{projectId}/repositories',
-    ...options
-});
-
-/**
- * Create Repository
- */
-export const createProjectRepository = <ThrowOnError extends boolean = false>(options: Options<CreateProjectRepositoryData, ThrowOnError>): RequestResult<CreateProjectRepositoryResponses, CreateProjectRepositoryErrors, ThrowOnError> => (options.client ?? client).post<CreateProjectRepositoryResponses, CreateProjectRepositoryErrors, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/projects/api/projects/{projectId}/repositories',
-    ...options,
-    headers: {
-        'Content-Type': 'application/json',
-        ...options.headers
-    }
-});
-
-/**
- * Adopt Repository
- */
-export const adoptRepository = <ThrowOnError extends boolean = false>(options: Options<AdoptRepositoryData, ThrowOnError>): RequestResult<AdoptRepositoryResponses, AdoptRepositoryErrors, ThrowOnError> => (options.client ?? client).post<AdoptRepositoryResponses, AdoptRepositoryErrors, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/projects/api/projects/{projectId}/repositories/adopt',
-    ...options,
-    headers: {
-        'Content-Type': 'application/json',
-        ...options.headers
-    }
-});
-
-/**
- * Back up every repository of this project to its forge twin
- *
- * Schedules a backup per repository that has a twin, debounced per repository. Outcomes land on each repository's lastBackup rather than in this response.
- */
-export const postProjectsApiProjectsByProjectIdRepositoriesBackupSync = <ThrowOnError extends boolean = false>(options: Options<PostProjectsApiProjectsByProjectIdRepositoriesBackupSyncData, ThrowOnError>): RequestResult<PostProjectsApiProjectsByProjectIdRepositoriesBackupSyncResponses, PostProjectsApiProjectsByProjectIdRepositoriesBackupSyncErrors, ThrowOnError> => (options.client ?? client).post<PostProjectsApiProjectsByProjectIdRepositoriesBackupSyncResponses, PostProjectsApiProjectsByProjectIdRepositoriesBackupSyncErrors, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/projects/api/projects/{projectId}/repositories/backup-sync',
-    ...options
-});
-
-/**
- * Resolve a project-scoped repository name to its id
- *
- * The name is the segment a committed relative submodule url (../<name>.git) resolves to, with any .git suffix stripped. Resolution is exactly what wrapper membership honours: the (project, name) alias, and nothing else. The projectId segment is the project's id OR its slug — the slug is the public spelling of a clone url (/git/qits/qits-ci) and the id is matched first, so both always resolve. The id answered is the opaque storage key this service and qits-githost share, not a name.
- */
-export const resolveRepositoryName = <ThrowOnError extends boolean = false>(options: Options<ResolveRepositoryNameData, ThrowOnError>): RequestResult<ResolveRepositoryNameResponses, ResolveRepositoryNameErrors, ThrowOnError> => (options.client ?? client).get<ResolveRepositoryNameResponses, ResolveRepositoryNameErrors, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/projects/api/projects/{projectId}/repositories/by-name/{repoName}',
-    ...options
-});
-
-/**
- * Bring a project's repositories in line with its wrapper's .gitmodules
- *
- * The wrapper repository is the project's configuration: every submodule entry gets a repository (adopted when the git host already serves it, cloned from the entry's backend otherwise), an entry's path (components/<component>/<name>) says which component it belongs to while its name says what kind of thing it is, and a repository no entry names is reported UNDECLARED and left alone. This never deletes: a deleted repository loses its history on the git host, so the answer names the strays and a person decides. Idempotent, and the way a project imported from a wrapper url is materialized.
- */
-export const postProjectsApiProjectsByProjectIdRepositoriesReconcile = <ThrowOnError extends boolean = false>(options: Options<PostProjectsApiProjectsByProjectIdRepositoriesReconcileData, ThrowOnError>): RequestResult<PostProjectsApiProjectsByProjectIdRepositoriesReconcileResponses, PostProjectsApiProjectsByProjectIdRepositoriesReconcileErrors, ThrowOnError> => (options.client ?? client).post<PostProjectsApiProjectsByProjectIdRepositoriesReconcileResponses, PostProjectsApiProjectsByProjectIdRepositoriesReconcileErrors, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/projects/api/projects/{projectId}/repositories/reconcile',
     ...options
 });
 
@@ -710,7 +596,7 @@ export const listProjectWorkWorkspaces = <ThrowOnError extends boolean = false>(
 /**
  * Where each VERIFIED ticket's wrapper closing stands
  *
- * One row per ticket at VERIFIED, ordered by number: its wrapper branch, the wrapper ledger row's step and version, the request the row names (id, qualified id, state, approval state) and the verdict of the platform's close rules — NO_REQUEST, IN_FLIGHT, CLOSING (the platform moves it to DONE) or UNPROVEN (ended without proof on the ledger; only the git host can still close it). Asks no git host. An unknown project is a 404.
+ * One row per ticket at VERIFIED, ordered by number: its wrapper branch, the wrapper ledger row's step and version, the request the row names (id, qualified id, state, approval state) and the verdict of the platform's close rules — NO_REQUEST, IN_FLIGHT, CLOSING (the platform moves it to DONE) or UNPROVEN (ended without proof on the ledger; only the git host can still close it). Asks the git host for no branch (only which repository is the wrapper) and qits-release for each ticket's ledger row and request; when qits-release cannot be read the whole answer is a 502. An unknown project is a 404.
  */
 export const listWrapperClosings = <ThrowOnError extends boolean = false>(options: Options<ListWrapperClosingsData, ThrowOnError>): RequestResult<ListWrapperClosingsResponses, ListWrapperClosingsErrors, ThrowOnError> => (options.client ?? client).get<ListWrapperClosingsResponses, ListWrapperClosingsErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -721,7 +607,7 @@ export const listWrapperClosings = <ThrowOnError extends boolean = false>(option
 /**
  * Get
  */
-export const getProjectsApiRefinementsById = <ThrowOnError extends boolean = false>(options: Options<GetProjectsApiRefinementsByIdData, ThrowOnError>): RequestResult<GetProjectsApiRefinementsByIdResponses, GetProjectsApiRefinementsByIdErrors, ThrowOnError> => (options.client ?? client).get<GetProjectsApiRefinementsByIdResponses, GetProjectsApiRefinementsByIdErrors, ThrowOnError>({
+export const getRefinement = <ThrowOnError extends boolean = false>(options: Options<GetRefinementData, ThrowOnError>): RequestResult<GetRefinementResponses, GetRefinementErrors, ThrowOnError> => (options.client ?? client).get<GetRefinementResponses, GetRefinementErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/projects/api/refinements/{id}',
     ...options
@@ -816,7 +702,7 @@ export const ensureRefinementContainer = <ThrowOnError extends boolean = false>(
 /**
  * Events
  */
-export const getProjectsApiRefinementsByIdEvents = <ThrowOnError extends boolean = false>(options: Options<GetProjectsApiRefinementsByIdEventsData, ThrowOnError, GetProjectsApiRefinementsByIdEventsResponse>): Promise<ServerSentEventsResult<GetProjectsApiRefinementsByIdEventsResponses>> => (options.client ?? client).sse.get<GetProjectsApiRefinementsByIdEventsResponses, GetProjectsApiRefinementsByIdEventsErrors, ThrowOnError>({
+export const streamRefinementEvents = <ThrowOnError extends boolean = false>(options: Options<StreamRefinementEventsData, ThrowOnError, StreamRefinementEventsResponse>): Promise<ServerSentEventsResult<StreamRefinementEventsResponses>> => (options.client ?? client).sse.get<StreamRefinementEventsResponses, StreamRefinementEventsErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/projects/api/refinements/{id}/events',
     ...options
@@ -825,7 +711,7 @@ export const getProjectsApiRefinementsByIdEvents = <ThrowOnError extends boolean
 /**
  * List
  */
-export const getProjectsApiRefinementsByIdPromptAttachments = <ThrowOnError extends boolean = false>(options: Options<GetProjectsApiRefinementsByIdPromptAttachmentsData, ThrowOnError>): RequestResult<GetProjectsApiRefinementsByIdPromptAttachmentsResponses, GetProjectsApiRefinementsByIdPromptAttachmentsErrors, ThrowOnError> => (options.client ?? client).get<GetProjectsApiRefinementsByIdPromptAttachmentsResponses, GetProjectsApiRefinementsByIdPromptAttachmentsErrors, ThrowOnError>({
+export const listRefinementPromptAttachments = <ThrowOnError extends boolean = false>(options: Options<ListRefinementPromptAttachmentsData, ThrowOnError>): RequestResult<ListRefinementPromptAttachmentsResponses, ListRefinementPromptAttachmentsErrors, ThrowOnError> => (options.client ?? client).get<ListRefinementPromptAttachmentsResponses, ListRefinementPromptAttachmentsErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/projects/api/refinements/{id}/prompt-attachments',
     ...options
@@ -834,7 +720,7 @@ export const getProjectsApiRefinementsByIdPromptAttachments = <ThrowOnError exte
 /**
  * Add
  */
-export const postProjectsApiRefinementsByIdPromptAttachments = <ThrowOnError extends boolean = false>(options: Options<PostProjectsApiRefinementsByIdPromptAttachmentsData, ThrowOnError>): RequestResult<PostProjectsApiRefinementsByIdPromptAttachmentsResponses, PostProjectsApiRefinementsByIdPromptAttachmentsErrors, ThrowOnError> => (options.client ?? client).post<PostProjectsApiRefinementsByIdPromptAttachmentsResponses, PostProjectsApiRefinementsByIdPromptAttachmentsErrors, ThrowOnError>({
+export const addRefinementPromptAttachment = <ThrowOnError extends boolean = false>(options: Options<AddRefinementPromptAttachmentData, ThrowOnError>): RequestResult<AddRefinementPromptAttachmentResponses, AddRefinementPromptAttachmentErrors, ThrowOnError> => (options.client ?? client).post<AddRefinementPromptAttachmentResponses, AddRefinementPromptAttachmentErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/projects/api/refinements/{id}/prompt-attachments',
     ...options,
@@ -847,7 +733,7 @@ export const postProjectsApiRefinementsByIdPromptAttachments = <ThrowOnError ext
 /**
  * Delete
  */
-export const deleteProjectsApiRefinementsByIdPromptAttachmentsByAttachmentId = <ThrowOnError extends boolean = false>(options: Options<DeleteProjectsApiRefinementsByIdPromptAttachmentsByAttachmentIdData, ThrowOnError>): RequestResult<DeleteProjectsApiRefinementsByIdPromptAttachmentsByAttachmentIdResponses, DeleteProjectsApiRefinementsByIdPromptAttachmentsByAttachmentIdErrors, ThrowOnError> => (options.client ?? client).delete<DeleteProjectsApiRefinementsByIdPromptAttachmentsByAttachmentIdResponses, DeleteProjectsApiRefinementsByIdPromptAttachmentsByAttachmentIdErrors, ThrowOnError>({
+export const deleteRefinementPromptAttachment = <ThrowOnError extends boolean = false>(options: Options<DeleteRefinementPromptAttachmentData, ThrowOnError>): RequestResult<DeleteRefinementPromptAttachmentResponses, DeleteRefinementPromptAttachmentErrors, ThrowOnError> => (options.client ?? client).delete<DeleteRefinementPromptAttachmentResponses, DeleteRefinementPromptAttachmentErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/projects/api/refinements/{id}/prompt-attachments/{attachmentId}',
     ...options
@@ -856,7 +742,7 @@ export const deleteProjectsApiRefinementsByIdPromptAttachmentsByAttachmentId = <
 /**
  * Replace
  */
-export const putProjectsApiRefinementsByIdPromptAttachmentsByAttachmentId = <ThrowOnError extends boolean = false>(options: Options<PutProjectsApiRefinementsByIdPromptAttachmentsByAttachmentIdData, ThrowOnError>): RequestResult<PutProjectsApiRefinementsByIdPromptAttachmentsByAttachmentIdResponses, PutProjectsApiRefinementsByIdPromptAttachmentsByAttachmentIdErrors, ThrowOnError> => (options.client ?? client).put<PutProjectsApiRefinementsByIdPromptAttachmentsByAttachmentIdResponses, PutProjectsApiRefinementsByIdPromptAttachmentsByAttachmentIdErrors, ThrowOnError>({
+export const replaceRefinementPromptAttachment = <ThrowOnError extends boolean = false>(options: Options<ReplaceRefinementPromptAttachmentData, ThrowOnError>): RequestResult<ReplaceRefinementPromptAttachmentResponses, ReplaceRefinementPromptAttachmentErrors, ThrowOnError> => (options.client ?? client).put<ReplaceRefinementPromptAttachmentResponses, ReplaceRefinementPromptAttachmentErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/projects/api/refinements/{id}/prompt-attachments/{attachmentId}',
     ...options,
@@ -869,7 +755,7 @@ export const putProjectsApiRefinementsByIdPromptAttachmentsByAttachmentId = <Thr
 /**
  * Content
  */
-export const getProjectsApiRefinementsByIdPromptAttachmentsByAttachmentIdContent = <ThrowOnError extends boolean = false>(options: Options<GetProjectsApiRefinementsByIdPromptAttachmentsByAttachmentIdContentData, ThrowOnError>): RequestResult<GetProjectsApiRefinementsByIdPromptAttachmentsByAttachmentIdContentResponses, GetProjectsApiRefinementsByIdPromptAttachmentsByAttachmentIdContentErrors, ThrowOnError> => (options.client ?? client).get<GetProjectsApiRefinementsByIdPromptAttachmentsByAttachmentIdContentResponses, GetProjectsApiRefinementsByIdPromptAttachmentsByAttachmentIdContentErrors, ThrowOnError>({
+export const getRefinementPromptAttachmentContent = <ThrowOnError extends boolean = false>(options: Options<GetRefinementPromptAttachmentContentData, ThrowOnError>): RequestResult<GetRefinementPromptAttachmentContentResponses, GetRefinementPromptAttachmentContentErrors, ThrowOnError> => (options.client ?? client).get<GetRefinementPromptAttachmentContentResponses, GetRefinementPromptAttachmentContentErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/projects/api/refinements/{id}/prompt-attachments/{attachmentId}/content',
     ...options
@@ -878,7 +764,7 @@ export const getProjectsApiRefinementsByIdPromptAttachmentsByAttachmentIdContent
 /**
  * Delete
  */
-export const deleteProjectsApiRefinementsByIdPromptDraft = <ThrowOnError extends boolean = false>(options: Options<DeleteProjectsApiRefinementsByIdPromptDraftData, ThrowOnError>): RequestResult<DeleteProjectsApiRefinementsByIdPromptDraftResponses, DeleteProjectsApiRefinementsByIdPromptDraftErrors, ThrowOnError> => (options.client ?? client).delete<DeleteProjectsApiRefinementsByIdPromptDraftResponses, DeleteProjectsApiRefinementsByIdPromptDraftErrors, ThrowOnError>({
+export const deleteRefinementPromptDraft = <ThrowOnError extends boolean = false>(options: Options<DeleteRefinementPromptDraftData, ThrowOnError>): RequestResult<DeleteRefinementPromptDraftResponses, DeleteRefinementPromptDraftErrors, ThrowOnError> => (options.client ?? client).delete<DeleteRefinementPromptDraftResponses, DeleteRefinementPromptDraftErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/projects/api/refinements/{id}/prompt-draft',
     ...options
@@ -887,7 +773,7 @@ export const deleteProjectsApiRefinementsByIdPromptDraft = <ThrowOnError extends
 /**
  * Get
  */
-export const getProjectsApiRefinementsByIdPromptDraft = <ThrowOnError extends boolean = false>(options: Options<GetProjectsApiRefinementsByIdPromptDraftData, ThrowOnError>): RequestResult<GetProjectsApiRefinementsByIdPromptDraftResponses, GetProjectsApiRefinementsByIdPromptDraftErrors, ThrowOnError> => (options.client ?? client).get<GetProjectsApiRefinementsByIdPromptDraftResponses, GetProjectsApiRefinementsByIdPromptDraftErrors, ThrowOnError>({
+export const getRefinementPromptDraft = <ThrowOnError extends boolean = false>(options: Options<GetRefinementPromptDraftData, ThrowOnError>): RequestResult<GetRefinementPromptDraftResponses, GetRefinementPromptDraftErrors, ThrowOnError> => (options.client ?? client).get<GetRefinementPromptDraftResponses, GetRefinementPromptDraftErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/projects/api/refinements/{id}/prompt-draft',
     ...options
@@ -896,7 +782,7 @@ export const getProjectsApiRefinementsByIdPromptDraft = <ThrowOnError extends bo
 /**
  * Save
  */
-export const putProjectsApiRefinementsByIdPromptDraft = <ThrowOnError extends boolean = false>(options: Options<PutProjectsApiRefinementsByIdPromptDraftData, ThrowOnError>): RequestResult<PutProjectsApiRefinementsByIdPromptDraftResponses, PutProjectsApiRefinementsByIdPromptDraftErrors, ThrowOnError> => (options.client ?? client).put<PutProjectsApiRefinementsByIdPromptDraftResponses, PutProjectsApiRefinementsByIdPromptDraftErrors, ThrowOnError>({
+export const saveRefinementPromptDraft = <ThrowOnError extends boolean = false>(options: Options<SaveRefinementPromptDraftData, ThrowOnError>): RequestResult<SaveRefinementPromptDraftResponses, SaveRefinementPromptDraftErrors, ThrowOnError> => (options.client ?? client).put<SaveRefinementPromptDraftResponses, SaveRefinementPromptDraftErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/projects/api/refinements/{id}/prompt-draft',
     ...options,
@@ -914,536 +800,6 @@ export const putProjectsApiRefinementsByIdPromptDraft = <ThrowOnError extends bo
 export const stopRefinementSession = <ThrowOnError extends boolean = false>(options: Options<StopRefinementSessionData, ThrowOnError>): RequestResult<StopRefinementSessionResponses, StopRefinementSessionErrors, ThrowOnError> => (options.client ?? client).post<StopRefinementSessionResponses, StopRefinementSessionErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/projects/api/refinements/{id}/stop',
-    ...options
-});
-
-/**
- * Every repository with its public coordinates
- *
- * The machine-readable catalogue: row id, project, addressable name, main branch, archetype and wrapper membership, sorted by project then name. A repository that owns no name is listed with a null name; one nobody has stated a kind for (at creation or in its own .config/qits/repository.yml) carries a null archetype. declared is false when no entry of the project's wrapper .gitmodules names this repository, so it is no longer part of its project — the same reading as declared on listProjectRepositories, and true for the wrapper itself, for archetypes that are not components of their project, and for a project whose wrapper declares nothing.
- */
-export const listRepositories = <ThrowOnError extends boolean = false>(options?: Options<ListRepositoriesData, ThrowOnError>): RequestResult<ListRepositoriesResponses, ListRepositoriesErrors, ThrowOnError> => (options?.client ?? client).get<ListRepositoriesResponses, ListRepositoriesErrors, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/projects/api/repositories',
-    ...options
-});
-
-/**
- * Delete a repository, on the git host as well
- *
- * Deletes the row, the repository's workspaces, its local mirror, its entry in the project's wrapper if it is still there, and the repository itself on qits-githost. The history is gone: there is no tombstone and no retention, and a git host that fails the delete fails the whole request, leaving the row. The project's wrapper repository is refused — delete the project instead.
- */
-export const deleteProjectsApiRepositoriesByRepoId = <ThrowOnError extends boolean = false>(options: Options<DeleteProjectsApiRepositoriesByRepoIdData, ThrowOnError>): RequestResult<DeleteProjectsApiRepositoriesByRepoIdResponses, DeleteProjectsApiRepositoriesByRepoIdErrors, ThrowOnError> => (options.client ?? client).delete<DeleteProjectsApiRepositoriesByRepoIdResponses, DeleteProjectsApiRepositoriesByRepoIdErrors, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/projects/api/repositories/{repoId}',
-    ...options
-});
-
-/**
- * Get
- */
-export const getRepository = <ThrowOnError extends boolean = false>(options: Options<GetRepositoryData, ThrowOnError>): RequestResult<GetRepositoryResponses, GetRepositoryErrors, ThrowOnError> => (options.client ?? client).get<GetRepositoryResponses, GetRepositoryErrors, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/projects/api/repositories/{repoId}',
-    ...options
-});
-
-/**
- * Rename a repository
- *
- * Gives the repository a new project-scoped addressable name. Nothing moves on the git host — a bare is keyed by the repository's id — so /git/<project>/<newName> serves it immediately and the old name stops resolving. The archetype is left as it was: a name decides nothing about the kind. The project's wrapper is NOT rewritten: update the .gitmodules entry to the new name and push, or the repository reads as UNDECLARED until you do. The backup twin self-heals from the wrapper on the next reconcile.
- */
-export const patchProjectsApiRepositoriesByRepoId = <ThrowOnError extends boolean = false>(options: Options<PatchProjectsApiRepositoriesByRepoIdData, ThrowOnError>): RequestResult<PatchProjectsApiRepositoriesByRepoIdResponses, PatchProjectsApiRepositoriesByRepoIdErrors, ThrowOnError> => (options.client ?? client).patch<PatchProjectsApiRepositoriesByRepoIdResponses, PatchProjectsApiRepositoriesByRepoIdErrors, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/projects/api/repositories/{repoId}',
-    ...options,
-    headers: {
-        'Content-Type': 'application/json',
-        ...options.headers
-    }
-});
-
-/**
- * Active Process
- */
-export const getProjectsApiRepositoriesByRepoIdActiveProcess = <ThrowOnError extends boolean = false>(options: Options<GetProjectsApiRepositoriesByRepoIdActiveProcessData, ThrowOnError>): RequestResult<GetProjectsApiRepositoriesByRepoIdActiveProcessResponses, GetProjectsApiRepositoriesByRepoIdActiveProcessErrors, ThrowOnError> => (options.client ?? client).get<GetProjectsApiRepositoriesByRepoIdActiveProcessResponses, GetProjectsApiRepositoriesByRepoIdActiveProcessErrors, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/projects/api/repositories/{repoId}/active-process',
-    ...options
-});
-
-/**
- * Archive a repository through its release request
- *
- * Asks for repository.archived: true in the repository's .config/qits/repository.yml, on the branch archive/<repository name>; an absent file is created. Never a push to main: the edit is committed onto a branch and released through the repository's release request. Reads .config/qits/repository.yml at main; when it already says what was asked the answer is 200 with outcome unchanged and nothing is opened. Otherwise the file is edited as text, comments and every other key kept, and the edit is refused with 422 (error ARCHIVE_EDIT_REFUSED, nothing written) when the result would change anything but repository.archived or the file cannot be edited safely (a flow-style repository: {...}, a document that does not parse). The branch is created at main (or an existing one brought up to date with it), the edit committed onto it as chore(platform): <verb> <repository name>, and the branch asked for exactly as POST .../release-requests asks: it creates or JOINS the repository's open request. 202 with outcome requested, the branch, the commit and the release request's id and qualifiedId. The delivery desk (qits:desk) acts in its own project only.
- */
-export const archiveRepository = <ThrowOnError extends boolean = false>(options: Options<ArchiveRepositoryData, ThrowOnError>): RequestResult<ArchiveRepositoryResponses, ArchiveRepositoryErrors, ThrowOnError> => (options.client ?? client).post<ArchiveRepositoryResponses, ArchiveRepositoryErrors, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/projects/api/repositories/{repoId}/archive',
-    ...options
-});
-
-/**
- * Reset this repository's backup twin whose main holds unrelated history
- *
- * Probes the backup twin's main branch (the repository's url) and pushes ours onto it, under the repository's backup lock. A twin with no main, at ours, or behind ours is fast-forwarded with the backup's own push (kind FAST_FORWARD, no force). A twin whose main shares no commit with ours (a forge's seed commit) has its main force-updated with a lease on the sha probed, tags pushed without force (kind UNRELATED_RESET); only main is ever forced. A twin ahead of ours or diverged from a common base is refused with 409 naming both shas, and nothing is pushed. On success the backup outcome reads SUCCEEDED and the reset is recorded with who decided and why (GET .../backup-resets). Only a person — qits:admin, verified by this service from a browser session or a person's qits CLI token — or the project's delivery desk (its own delivery token, in its own project; recorded under its token subject). Asserted identity headers, agents, CI, service clients and another project's desk answer 403.
- */
-export const backupResetRepository = <ThrowOnError extends boolean = false>(options: Options<BackupResetRepositoryData, ThrowOnError>): RequestResult<BackupResetRepositoryResponses, BackupResetRepositoryErrors, ThrowOnError> => (options.client ?? client).post<BackupResetRepositoryResponses, BackupResetRepositoryErrors, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/projects/api/repositories/{repoId}/backup-reset',
-    ...options,
-    headers: {
-        'Content-Type': 'application/json',
-        ...options.headers
-    }
-});
-
-/**
- * The resets of this repository's backup twin, newest first
- *
- * Every POST .../backup-reset that pushed: its kind, the twin's main before (twinShaBefore, null when it had none) and after (pushedSha), who decided, when and why. A refused reset is not listed.
- */
-export const listRepositoryBackupResets = <ThrowOnError extends boolean = false>(options: Options<ListRepositoryBackupResetsData, ThrowOnError>): RequestResult<ListRepositoryBackupResetsResponses, ListRepositoryBackupResetsErrors, ThrowOnError> => (options.client ?? client).get<ListRepositoryBackupResetsResponses, ListRepositoryBackupResetsErrors, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/projects/api/repositories/{repoId}/backup-resets',
-    ...options
-});
-
-/**
- * Back this repository up to its forge twin now
- *
- * Schedules the same backup the git host's post-receive triggers, debounced per repository. The outcome lands on the repository's lastBackup rather than in this response.
- */
-export const postProjectsApiRepositoriesByRepoIdBackupSync = <ThrowOnError extends boolean = false>(options: Options<PostProjectsApiRepositoriesByRepoIdBackupSyncData, ThrowOnError>): RequestResult<PostProjectsApiRepositoriesByRepoIdBackupSyncResponses, PostProjectsApiRepositoriesByRepoIdBackupSyncErrors, ThrowOnError> => (options.client ?? client).post<PostProjectsApiRepositoriesByRepoIdBackupSyncResponses, PostProjectsApiRepositoriesByRepoIdBackupSyncErrors, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/projects/api/repositories/{repoId}/backup-sync',
-    ...options
-});
-
-/**
- * Delete Branch
- */
-export const deleteProjectsApiRepositoriesByRepoIdBranches = <ThrowOnError extends boolean = false>(options: Options<DeleteProjectsApiRepositoriesByRepoIdBranchesData, ThrowOnError>): RequestResult<DeleteProjectsApiRepositoriesByRepoIdBranchesResponses, DeleteProjectsApiRepositoriesByRepoIdBranchesErrors, ThrowOnError> => (options.client ?? client).delete<DeleteProjectsApiRepositoriesByRepoIdBranchesResponses, DeleteProjectsApiRepositoriesByRepoIdBranchesErrors, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/projects/api/repositories/{repoId}/branches',
-    ...options
-});
-
-/**
- * The repository's branches, each with its parent, how far it is ahead and behind, and whether it can be cleaned up
- */
-export const listRepositoryBranches = <ThrowOnError extends boolean = false>(options: Options<ListRepositoryBranchesData, ThrowOnError>): RequestResult<ListRepositoryBranchesResponses, ListRepositoryBranchesErrors, ThrowOnError> => (options.client ?? client).get<ListRepositoryBranchesResponses, ListRepositoryBranchesErrors, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/projects/api/repositories/{repoId}/branches',
-    ...options
-});
-
-/**
- * How a branch's newest commits fit the commit-message variants
- *
- * Of the newest `limit` commits on `branch` (default: the repository's main branch; limit default 100, at most 1000), how many fit each commit-message variant the git host accepts — the first that fits, in order: MERGE (two or more parents, any message), BUMP (`bump(<group>): <n> dependencies`), RELEASE (`release(<version>): …`), PLATFORM (`chore(platform): …`) and SUBJECT (`term(<project>-<n>): message`, several comma-separated ids allowed). Only the message's first line counts. Lists every commit fitting none: the git host refuses such a commit on every repository, so commits from before that rule ordinarily appear here, which is expected.
- */
-export const measureCommitSubjects = <ThrowOnError extends boolean = false>(options: Options<MeasureCommitSubjectsData, ThrowOnError>): RequestResult<MeasureCommitSubjectsResponses, MeasureCommitSubjectsErrors, ThrowOnError> => (options.client ?? client).get<MeasureCommitSubjectsResponses, MeasureCommitSubjectsErrors, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/projects/api/repositories/{repoId}/commit-subjects',
-    ...options
-});
-
-/**
- * The commits on a branch that are not on its parent, newest first
- */
-export const listBranchCommits = <ThrowOnError extends boolean = false>(options: Options<ListBranchCommitsData, ThrowOnError>): RequestResult<ListBranchCommitsResponses, ListBranchCommitsErrors, ThrowOnError> => (options.client ?? client).get<ListBranchCommitsResponses, ListBranchCommitsErrors, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/projects/api/repositories/{repoId}/commits',
-    ...options
-});
-
-/**
- * Every CI verdict recorded for one commit
- *
- * One entry per terminal CI run of this commit, newest first, fed from qits-ci's build events. Queued and running builds do not appear; an empty list means no verdict yet, never that the commit is fine.
- */
-export const listCommitBuilds = <ThrowOnError extends boolean = false>(options: Options<ListCommitBuildsData, ThrowOnError>): RequestResult<ListCommitBuildsResponses, ListCommitBuildsErrors, ThrowOnError> => (options.client ?? client).get<ListCommitBuildsResponses, ListCommitBuildsErrors, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/projects/api/repositories/{repoId}/commits/{commitHash}/builds',
-    ...options
-});
-
-/**
- * The files one commit changed, against its first parent or a named parent
- */
-export const listCommitChanges = <ThrowOnError extends boolean = false>(options: Options<ListCommitChangesData, ThrowOnError>): RequestResult<ListCommitChangesResponses, ListCommitChangesErrors, ThrowOnError> => (options.client ?? client).get<ListCommitChangesResponses, ListCommitChangesErrors, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/projects/api/repositories/{repoId}/commits/{commitHash}/changes',
-    ...options
-});
-
-/**
- * The patch of one file in one commit, against its first parent or a named parent
- */
-export const getCommitFileDiff = <ThrowOnError extends boolean = false>(options: Options<GetCommitFileDiffData, ThrowOnError>): RequestResult<GetCommitFileDiffResponses, GetCommitFileDiffErrors, ThrowOnError> => (options.client ?? client).get<GetCommitFileDiffResponses, GetCommitFileDiffErrors, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/projects/api/repositories/{repoId}/commits/{commitHash}/diff',
-    ...options
-});
-
-/**
- * Set Main Branch
- */
-export const putProjectsApiRepositoriesByRepoIdMainBranch = <ThrowOnError extends boolean = false>(options: Options<PutProjectsApiRepositoriesByRepoIdMainBranchData, ThrowOnError>): RequestResult<PutProjectsApiRepositoriesByRepoIdMainBranchResponses, PutProjectsApiRepositoriesByRepoIdMainBranchErrors, ThrowOnError> => (options.client ?? client).put<PutProjectsApiRepositoriesByRepoIdMainBranchResponses, PutProjectsApiRepositoriesByRepoIdMainBranchErrors, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/projects/api/repositories/{repoId}/main-branch',
-    ...options,
-    headers: {
-        'Content-Type': 'application/json',
-        ...options.headers
-    }
-});
-
-/**
- * Pull
- */
-export const postProjectsApiRepositoriesByRepoIdPull = <ThrowOnError extends boolean = false>(options: Options<PostProjectsApiRepositoriesByRepoIdPullData, ThrowOnError>): RequestResult<PostProjectsApiRepositoriesByRepoIdPullResponses, PostProjectsApiRepositoriesByRepoIdPullErrors, ThrowOnError> => (options.client ?? client).post<PostProjectsApiRepositoriesByRepoIdPullResponses, PostProjectsApiRepositoriesByRepoIdPullErrors, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/projects/api/repositories/{repoId}/pull',
-    ...options
-});
-
-/**
- * Push
- */
-export const postProjectsApiRepositoriesByRepoIdPush = <ThrowOnError extends boolean = false>(options: Options<PostProjectsApiRepositoriesByRepoIdPushData, ThrowOnError>): RequestResult<PostProjectsApiRepositoriesByRepoIdPushResponses, PostProjectsApiRepositoriesByRepoIdPushErrors, ThrowOnError> => (options.client ?? client).post<PostProjectsApiRepositoriesByRepoIdPushResponses, PostProjectsApiRepositoriesByRepoIdPushErrors, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/projects/api/repositories/{repoId}/push',
-    ...options
-});
-
-/**
- * This repository's release requests
- *
- * Newest first. With no state the answer is the open requests — everything that can still move — plus the last 10 released, so that a release does not vanish off the page the moment it lands. Pass state=all for the whole history (WITHDRAWN included), or a state name (PENDING, READY, RELEASED, REJECTED, FAILED, CONFLICTED, WITHDRAWN) to narrow to one.
- */
-export const listRepositoryReleaseRequests = <ThrowOnError extends boolean = false>(options: Options<ListRepositoryReleaseRequestsData, ThrowOnError>): RequestResult<ListRepositoryReleaseRequestsResponses, ListRepositoryReleaseRequestsErrors, ThrowOnError> => (options.client ?? client).get<ListRepositoryReleaseRequestsResponses, ListRepositoryReleaseRequestsErrors, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/projects/api/repositories/{repoId}/release-requests',
-    ...options
-});
-
-/**
- * Ask for a branch to be released once its builds are green
- *
- * Creates (or converges on) the repository's one open release request. A fresh request's sources are main plus the named branch, plus every released tag of the repository not yet merged to main; they are folded onto release/<id> and it is that MERGE the gates evaluate — mergedSha on the answer. Every refold rebuilds release/<id> from the sources alone (never onto the previous fold), so main..release/<id> is the sources' own commits plus one merge, whose parents are the sources in source order: main, the branches as they were added, then the released tags oldest first, leaving out any source another one contains. A refold therefore need not descend from the fold before it. A repository has at most one unreleased request, whatever its archetype: a branch that already participates answers that request, and a branch nothing has asked about JOINS it as a further source, so the answer may carry an id you did not create, sources you did not name and other participants. The request is attributed to the authenticated caller: it becomes a participant (participants on the answer) and the new source's addedBy; a stated requester is ignored, and so is a stated summary: what a request is about is derived from its sources (items on the answer). Poll until RELEASED, REJECTED, CONFLICTED or FAILED; detail says why, and conflict says what to resolve. A branch of main makes a main-only request: its only source is main, which is how qits-maintenance (qits:system) opens a dependency bump whose pre-run writes the bump itself. A fold is announced on the bus as ReleaseRequestChanged with preRun=PENDING while its release-request automations (the pre-run) settle, and with preRun=DONE once per fold when they are fresh or waived; QA builds on DONE only, and preRun.state on the answer says where the pre-run stands. The project's delivery desk (qits:desk) answers 403: it never opens or joins a release request.
- */
-export const createReleaseRequest = <ThrowOnError extends boolean = false>(options: Options<CreateReleaseRequestData, ThrowOnError>): RequestResult<CreateReleaseRequestResponses, CreateReleaseRequestErrors, ThrowOnError> => (options.client ?? client).post<CreateReleaseRequestResponses, CreateReleaseRequestErrors, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/projects/api/repositories/{repoId}/release-requests',
-    ...options,
-    headers: {
-        'Content-Type': 'application/json',
-        ...options.headers
-    }
-});
-
-/**
- * One release request
- */
-export const getReleaseRequest = <ThrowOnError extends boolean = false>(options: Options<GetReleaseRequestData, ThrowOnError>): RequestResult<GetReleaseRequestResponses, GetReleaseRequestErrors, ThrowOnError> => (options.client ?? client).get<GetReleaseRequestResponses, GetReleaseRequestErrors, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/projects/api/repositories/{repoId}/release-requests/{requestId}',
-    ...options
-});
-
-/**
- * What the caller may approve or decline on this request's current fold
- *
- * The per-viewer read behind the Approve and Decline buttons (epic qits-1038), from the same proof the doors check. viewer is the name the caller would decide under (its principal where it holds no approval role); heldRoles the approval roles this service proved it holds, relative to the request (agent for an agent of the request's own project); eligibleRequirementIds every requirement of the current fold it may satisfy, open or already satisfied. Approve is meaningful where an id names an open requirement, Decline where there is any. Asserted headers prove nothing and answer empty roles, never a 403.
- */
-export const getReleaseRequestApprovalEligibility = <ThrowOnError extends boolean = false>(options: Options<GetReleaseRequestApprovalEligibilityData, ThrowOnError>): RequestResult<GetReleaseRequestApprovalEligibilityResponses, GetReleaseRequestApprovalEligibilityErrors, ThrowOnError> => (options.client ?? client).get<GetReleaseRequestApprovalEligibilityResponses, GetReleaseRequestApprovalEligibilityErrors, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/projects/api/repositories/{repoId}/release-requests/{requestId}/approval-eligibility',
-    ...options
-});
-
-/**
- * Every decision made about this request, newest first
- *
- * The trail across every fold the request has ever had, superseded ones included — what was refused, what was changed in answer to it and what was accepted in the end. Each entry names the mergedSha it judged, which is what says which fold it was about; compare it against the request's current mergedSha to see which entry still counts (at most one does, the newest at that sha). Rows are never edited and never deleted, so a change of mind is a further entry rather than a correction. An empty list is the ordinary answer for a request nobody has decided on and for one whose repository is not approval-gated; only an unknown request is a 404.
- */
-export const listReleaseRequestApprovals = <ThrowOnError extends boolean = false>(options: Options<ListReleaseRequestApprovalsData, ThrowOnError>): RequestResult<ListReleaseRequestApprovalsResponses, ListReleaseRequestApprovalsErrors, ThrowOnError> => (options.client ?? client).get<ListReleaseRequestApprovalsResponses, ListReleaseRequestApprovalsErrors, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/projects/api/repositories/{repoId}/release-requests/{requestId}/approvals',
-    ...options
-});
-
-/**
- * Approve this request's current fold, satisfying what the caller may satisfy
- *
- * The approval gate holds a request while any of its approval requirements (approvalRequirements) is open; each names the approval roles that may satisfy it — person, agent (an agent of the request's own project) or agent@<project slug>. An approval records the caller and the roles it holds, and satisfies every requirement it qualifies for. mergedSha is required and names the fold being approved; a stale one answers 409 naming the fold the request is on now. The gate is re-asked immediately, so a fold whose build is already green releases on the click. 409 also for a request that has concluded or is already being released, for one with no fold yet, for a fold with no approval requirement, and for one whose requirements are all satisfied already. 403 when the caller holds no role an open requirement admits, or is one of the request's authors where a requirement excludes them; the message names each open requirement and its roles. Who counts is proved by this service: a person is qits:admin from a browser session or a person's qits CLI token; an agent is its own workspace token carrying its project. Asserted identity headers, service clients and qits:system answer 403.
- */
-export const approveReleaseRequest = <ThrowOnError extends boolean = false>(options: Options<ApproveReleaseRequestData, ThrowOnError>): RequestResult<ApproveReleaseRequestResponses, ApproveReleaseRequestErrors, ThrowOnError> => (options.client ?? client).post<ApproveReleaseRequestResponses, ApproveReleaseRequestErrors, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/projects/api/repositories/{repoId}/release-requests/{requestId}/approve',
-    ...options,
-    headers: {
-        'Content-Type': 'application/json',
-        ...options.headers
-    }
-});
-
-/**
- * What this release published, and whether anything deploys it
- *
- * Read out of the released tag's own tree: deployable is whether it declares .config/qits/deployments.yml, and artifacts is what its release recipe declares plus the userflow bundle its QA pipeline publishes (at the fold's sha, not at the version). A request that has not released answers 200 with version null and a detail saying so; a git host that cannot be asked and a recipe that will not parse do the same. A repository that declares no recipe published nothing, and says so with an empty list and no detail at all.
- */
-export const getReleaseRequestArtifacts = <ThrowOnError extends boolean = false>(options: Options<GetReleaseRequestArtifactsData, ThrowOnError>): RequestResult<GetReleaseRequestArtifactsResponses, GetReleaseRequestArtifactsErrors, ThrowOnError> => (options.client ?? client).get<GetReleaseRequestArtifactsResponses, GetReleaseRequestArtifactsErrors, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/projects/api/repositories/{repoId}/release-requests/{requestId}/artifacts',
-    ...options
-});
-
-/**
- * Waive the automations gate for this request's current fold
- *
- * Recorded durably, like an approval, and about one fold: foldSha names the fold being waived and a stale one answers 409 naming the fold the request is on now. A later re-fold leaves the waiver behind and the gate holds again. The gate is re-asked immediately and the request comes back as it then stands. 409 also for a request that is READY or has concluded, one with no fold yet, and a repository the automations gate does not hold; 400 for a blank foldSha or reason. A person — qits:admin, verified by this service from a browser session or a person's qits CLI token — or the project's delivery desk (qits:desk, its own delivery token, in its own project; recorded under its token subject). 403 for asserted identity headers alone, agents, service clients, and another project's desk. qits:admin-agent admitted too (qits-628 follow-up).
- */
-export const waiveReleaseRequestAutomations = <ThrowOnError extends boolean = false>(options: Options<WaiveReleaseRequestAutomationsData, ThrowOnError>): RequestResult<WaiveReleaseRequestAutomationsResponses, WaiveReleaseRequestAutomationsErrors, ThrowOnError> => (options.client ?? client).post<WaiveReleaseRequestAutomationsResponses, WaiveReleaseRequestAutomationsErrors, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/projects/api/repositories/{repoId}/release-requests/{requestId}/automations/waivers',
-    ...options,
-    headers: {
-        'Content-Type': 'application/json',
-        ...options.headers
-    }
-});
-
-/**
- * Run one release-request automation again on this request's current fold
- *
- * kind is the automation's wire name — estate-pins, screenshot-baselines, … — and the ask is forwarded to qits-maintenance, which runs it on the request's current fold now, skipping carry-over and applicability (so a repository's first screenshot references come from here). 202 with the run's id; its outcome shows on the request's automations as every outcome does. A REJECTED request takes it too: this is how a stale output that failed QA is regenerated — the run commits to maintenance/automations/<kind>/<request>, that branch joins or moves, and the request re-folds and is PENDING again. qits-maintenance's refusals pass through with their status and sentence: 409 when one is already active for this request and kind, the request is RELEASED, FINALIZED, OBSOLETE or WITHDRAWN, the request has no fold, or bumping is off; 404 for an unknown kind. 404 also for an unknown request or one that is not this repository's, and 503 where qits-maintenance is not configured or cannot be reached — nothing ran. 504 where the ask was sent and qits-maintenance did not answer in time: whether the run was opened is unknown, the sentence names where to look, and a second press answers 409 if it was.
- */
-export const rerunReleaseRequestAutomation = <ThrowOnError extends boolean = false>(options: Options<RerunReleaseRequestAutomationData, ThrowOnError>): RequestResult<RerunReleaseRequestAutomationResponses, RerunReleaseRequestAutomationErrors, ThrowOnError> => (options.client ?? client).post<RerunReleaseRequestAutomationResponses, RerunReleaseRequestAutomationErrors, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/projects/api/repositories/{repoId}/release-requests/{requestId}/automations/{kind}/runs',
-    ...options
-});
-
-/**
- * The files this request's fold changed
- *
- * Diffed against the newest release tag that does not contain the fold, resolved to one commit with merge-base — never mergedSha^1 (a re-fold's first parent is the previous fold, and a fast-forwarded fold is no merge commit at all) and never merge-base(mergedSha, main), which reports nothing once the release reaches main. base and baseTag name what was used; a repository that has never released is diffed against the empty tree. An empty list is never an error — detail says whether nothing has been folded yet, the fold is no longer in the repository's history, or the fold changed nothing. Over 2000 paths the answer is the first 2000 with truncated set and the total in detail.
- */
-export const listReleaseRequestChanges = <ThrowOnError extends boolean = false>(options: Options<ListReleaseRequestChangesData, ThrowOnError>): RequestResult<ListReleaseRequestChangesResponses, ListReleaseRequestChangesErrors, ThrowOnError> => (options.client ?? client).get<ListReleaseRequestChangesResponses, ListReleaseRequestChangesErrors, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/projects/api/repositories/{repoId}/release-requests/{requestId}/changes',
-    ...options
-});
-
-/**
- * The patch of one file in this request's fold
- *
- * The unified diff of path, against the same base …/changes lists: the newest release tag that does not contain the fold, resolved with merge-base, or the empty tree for a repository that has never released. An empty diff is never an error — a binary file, a pure rename, a fold that is not there any more and a patch over ~1 MiB all answer their change type with no text.
- */
-export const getReleaseRequestChangeDiff = <ThrowOnError extends boolean = false>(options: Options<GetReleaseRequestChangeDiffData, ThrowOnError>): RequestResult<GetReleaseRequestChangeDiffResponses, GetReleaseRequestChangeDiffErrors, ThrowOnError> => (options.client ?? client).get<GetReleaseRequestChangeDiffResponses, GetReleaseRequestChangeDiffErrors, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/projects/api/repositories/{repoId}/release-requests/{requestId}/changes/diff',
-    ...options
-});
-
-/**
- * One submodule this request's fold moves, expanded into its own history
- *
- * A wrapper's release is almost entirely 160000 gitlinks, and the fold's own patch for one is a pair of opaque Subproject commit lines. This answers what the release actually does: the sibling repository the path resolves to through the fold's own .gitmodules, the two pins, and that repository's commits and changed files between them. path addresses a gitlink of THIS fold and there is no repository parameter — the fold is re-diffed at that one path and must report a 160000-to-160000 modification, so the only repositories reachable here are the ones the request under review pins. Nothing is ever an error: nothing folded yet, a fold the repository no longer holds, a path the fold does not move, a path the manifest does not declare, a name no repository of this project answers to, a pin the sibling does not contain and a sibling that could not be read all answer 200 with the reason in detail. An added or removed gitlink names its one pin and is not expandable. Over 2000 paths the file list is capped with truncated set.
- */
-export const getReleaseRequestSubmoduleChanges = <ThrowOnError extends boolean = false>(options: Options<GetReleaseRequestSubmoduleChangesData, ThrowOnError>): RequestResult<GetReleaseRequestSubmoduleChangesResponses, GetReleaseRequestSubmoduleChangesErrors, ThrowOnError> => (options.client ?? client).get<GetReleaseRequestSubmoduleChangesResponses, GetReleaseRequestSubmoduleChangesErrors, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/projects/api/repositories/{repoId}/release-requests/{requestId}/changes/submodule',
-    ...options
-});
-
-/**
- * The patch of one file inside a submodule this request's fold moves
- *
- * The unified diff of file within the submodule at path, taken in the SIBLING repository between the two pins this fold moves between — the patch …/changes/submodule lists as a changed file. Same resolution and same authorisation as that read: path selects a gitlink of this fold and file selects a path inside it, so the pair cannot reach a repository the fold does not pin. An empty diff is never an error — a binary file, a pure rename, a chain that stopped for any of the reasons …/changes/submodule reports in detail, and a patch over ~1 MiB all answer their change type with no text.
- */
-export const getReleaseRequestSubmoduleChangeDiff = <ThrowOnError extends boolean = false>(options: Options<GetReleaseRequestSubmoduleChangeDiffData, ThrowOnError>): RequestResult<GetReleaseRequestSubmoduleChangeDiffResponses, GetReleaseRequestSubmoduleChangeDiffErrors, ThrowOnError> => (options.client ?? client).get<GetReleaseRequestSubmoduleChangeDiffResponses, GetReleaseRequestSubmoduleChangeDiffErrors, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/projects/api/repositories/{repoId}/release-requests/{requestId}/changes/submodule/diff',
-    ...options
-});
-
-/**
- * The commits this request's fold brought in
- *
- * The fold minus every release tag that does not contain it — main only ever advances by merging released tags, so what is left is exactly what the request's sources contributed over what was already shipped. It stays the same answer after the release reaches main, which neither mergedSha^1 nor a live read of main does. The version bump is not in the list: the release commits the rewritten manifests ON TOP of the fold. An empty list is never an error — detail says whether nothing has been folded yet, the fold is no longer in the repository's history, or the fold genuinely added nothing.
- */
-export const listReleaseRequestCommits = <ThrowOnError extends boolean = false>(options: Options<ListReleaseRequestCommitsData, ThrowOnError>): RequestResult<ListReleaseRequestCommitsResponses, ListReleaseRequestCommitsErrors, ThrowOnError> => (options.client ?? client).get<ListReleaseRequestCommitsResponses, ListReleaseRequestCommitsErrors, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/projects/api/repositories/{repoId}/release-requests/{requestId}/commits',
-    ...options
-});
-
-/**
- * Refuse this request's current fold, answerably
- *
- * The request is REJECTED carrying the decider's own sentence as its detail. This is NOT a withdrawal and the two must not be read as degrees of the same thing: a decline judges CONTENT and is answerable by a new fold — push a fix onto a participating branch, the request re-folds, the decision no longer names the fold it is on, and it is pending both gates again — while withdraw judges the ASK, is terminal, frees the branches and makes the next release ask mint a fresh request. Same body and same refusals as approve, mergedSha included, except that a decline needs no open requirement: 409 only where the fold has none, and 403 where the caller qualifies for none of them. A decline holds the fold only when its approver qualified for a requirement, until a re-fold or the same approver approves. No unattended-gate ticket is filed: somebody just said no, so somebody is watching by definition. Verified exactly as approve verifies its caller.
- */
-export const declineReleaseRequest = <ThrowOnError extends boolean = false>(options: Options<DeclineReleaseRequestData, ThrowOnError>): RequestResult<DeclineReleaseRequestResponses, DeclineReleaseRequestErrors, ThrowOnError> => (options.client ?? client).post<DeclineReleaseRequestResponses, DeclineReleaseRequestErrors, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/projects/api/repositories/{repoId}/release-requests/{requestId}/decline',
-    ...options,
-    headers: {
-        'Content-Type': 'application/json',
-        ...options.headers
-    }
-});
-
-/**
- * What the dependency bumps in this request's fold moved
- *
- * The fold's own commits whose subject reads bump(…): N dependencies (also behind a chore(…): prefix), at most 50, as qits-maintenance recorded each: one entry per moved pin, in commit order and then the bump's own, with the upstream releases it pulled in — each with its release request, that request's project slug (null where no repository of the upstream's name is known) and the tickets its changelog names, each with its title and project slug (null where unknown). An empty list is never an error, and neither is qits-maintenance not answering — detail says whether nothing has been folded yet, the fold carries no dependency bump, or qits-maintenance did not answer and why.
- */
-export const listReleaseRequestDependencyChanges = <ThrowOnError extends boolean = false>(options: Options<ListReleaseRequestDependencyChangesData, ThrowOnError>): RequestResult<ListReleaseRequestDependencyChangesResponses, ListReleaseRequestDependencyChangesErrors, ThrowOnError> => (options.client ?? client).get<ListReleaseRequestDependencyChangesResponses, ListReleaseRequestDependencyChangesErrors, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/projects/api/repositories/{repoId}/release-requests/{requestId}/dependency-changes',
-    ...options
-});
-
-/**
- * Hold this request's deploy for a person's approval, or release the hold
- *
- * With hold true, the release is tagged and published as ever and its deployment request at qits-deployments waits until somebody approves it there (qits deployments requests approve --request <id>); hold false releases the hold. The value is read when the request releases, so it may be switched while the request is PENDING, READY, REJECTED or CONFLICTED, and any other state is a 409. Asking for the value the request already has changes nothing. Nothing is re-folded and no state moves. deployHoldBy and deployHoldAt on the answer name who last switched it and when, off as well as on, and deployHoldReason the reason that switch gave (null for none). The same hold with a different reason records the new reason. A missing hold, or a reason that spans lines or holds more than 120 characters, is a 400, an unknown request a 404. Every person and every agent may switch it, in any project.
- */
-export const setReleaseRequestDeployHold = <ThrowOnError extends boolean = false>(options: Options<SetReleaseRequestDeployHoldData, ThrowOnError>): RequestResult<SetReleaseRequestDeployHoldResponses, SetReleaseRequestDeployHoldErrors, ThrowOnError> => (options.client ?? client).put<SetReleaseRequestDeployHoldResponses, SetReleaseRequestDeployHoldErrors, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/projects/api/repositories/{repoId}/release-requests/{requestId}/deploy-hold',
-    ...options,
-    headers: {
-        'Content-Type': 'application/json',
-        ...options.headers
-    }
-});
-
-/**
- * Run one phase of this release again
- *
- * phase is QA, PUBLISH or DEPLOY — the three phases of a release pipeline. QA and PUBLISH ask qits-ci to re-fire that phase's run; DEPLOY re-posts the release onto qits-deployments, which is the door a redeploy has always gone through. Nothing about the request changes: no state moves, no gate is re-decided and no event is published here — the new run reports on the bus exactly as the first one did, so the answer is the request as it stands and the result arrives later. 409 carries qits-ci's OWN sentence where it refuses, because that sentence is the fact worth having: that the phase's newest run succeeded and its verdict is spent, that the phase has never run, or that it is running right now. DEPLOY is a 409 for a request that has not released (no version, so nothing to deploy) and for a repository that declares no deployment at all. 404 for an unknown request or one that is not this repository's, 400 for a word naming no phase, 503 where the sibling service is not configured.
- */
-export const rerunReleasePipelinePhase = <ThrowOnError extends boolean = false>(options: Options<RerunReleasePipelinePhaseData, ThrowOnError>): RequestResult<RerunReleasePipelinePhaseResponses, RerunReleasePipelinePhaseErrors, ThrowOnError> => (options.client ?? client).post<RerunReleasePipelinePhaseResponses, RerunReleasePipelinePhaseErrors, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/projects/api/repositories/{repoId}/release-requests/{requestId}/pipeline/{phase}/rerun',
-    ...options
-});
-
-/**
- * Add a branch to an open release request
- *
- * The request is re-folded with the new source and, if the fold produces a new commit, the gates are re-armed onto it. Idempotent: a branch already on the request answers the request unchanged. A RELEASED or WITHDRAWN request answers 409. Implicit tag sources are not addable — they are derived from what the repository has in flight. The project's delivery desk (qits:desk) answers 403: it never joins a branch to a request.
- */
-export const addReleaseRequestSource = <ThrowOnError extends boolean = false>(options: Options<AddReleaseRequestSourceData, ThrowOnError>): RequestResult<AddReleaseRequestSourceResponses, AddReleaseRequestSourceErrors, ThrowOnError> => (options.client ?? client).post<AddReleaseRequestSourceResponses, AddReleaseRequestSourceErrors, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/projects/api/repositories/{repoId}/release-requests/{requestId}/sources',
-    ...options,
-    headers: {
-        'Content-Type': 'application/json',
-        ...options.headers
-    }
-});
-
-/**
- * Move one source of an open release request to the request queued after it
- *
- * For a source that alone holds a shared request back (it conflicts, its check is red, or it is not ready): it leaves this request, which is folded again without it and goes back to PENDING, and joins the request queued after this one (queuedNext), minted queued behind it if there is none, keeping its priority, author and feature stamp. The queued request folds nothing until this one has released or been withdrawn; the branch releases from there. The branch's delivery ledger takes MOVED, its owning agent is told, and both requests list the move in sourceMoves with who moved it and why. The answer is both requests: from (this one, refolded) and to (the queued one). A blank reason is a 400. A request or source that does not exist is a 404. 409 when the request is not PENDING, READY, FAILED, REJECTED or CONFLICTED; when it is itself queued; for the default branch and a released tag, which every request carries; and for the request's only branch besides the default one, which is withdraw's job. qits:admin, qits:admin-agent, qits:system and the project's delivery desk (qits:desk-admin) may move any source; another agent (qits:agent) only a branch in its git_refs, in its own project, and 403 otherwise.
- */
-export const moveReleaseRequestSource = <ThrowOnError extends boolean = false>(options: Options<MoveReleaseRequestSourceData, ThrowOnError>): RequestResult<MoveReleaseRequestSourceResponses, MoveReleaseRequestSourceErrors, ThrowOnError> => (options.client ?? client).post<MoveReleaseRequestSourceResponses, MoveReleaseRequestSourceErrors, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/projects/api/repositories/{repoId}/release-requests/{requestId}/sources/move',
-    ...options,
-    headers: {
-        'Content-Type': 'application/json',
-        ...options.headers
-    }
-});
-
-/**
- * Re-state how urgently one of a request's branches wants to be released
- *
- * Priority is per participating branch and the request answers with the max over them, so raising one branch raises the request. Nothing is re-folded and no event is published: the same branches are folded onto the same backing branch, so the sha the gates are evaluating has not moved. The value reaches the platform with the release itself, which reads the sources live. A branch the request does not name is a 404, a word naming no priority is a 400, and a RELEASED or WITHDRAWN request is a 409. Implicit tag sources carry no priority and cannot be addressed here.
- */
-export const setReleaseSourcePriority = <ThrowOnError extends boolean = false>(options: Options<SetReleaseSourcePriorityData, ThrowOnError>): RequestResult<SetReleaseSourcePriorityResponses, SetReleaseSourcePriorityErrors, ThrowOnError> => (options.client ?? client).post<SetReleaseSourcePriorityResponses, SetReleaseSourcePriorityErrors, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/projects/api/repositories/{repoId}/release-requests/{requestId}/sources/priority',
-    ...options,
-    headers: {
-        'Content-Type': 'application/json',
-        ...options.headers
-    }
-});
-
-/**
- * Let this request start QA although one upstream request is still building
- *
- * Gate 3 (upstream-in-flight) holds a PENDING request before QA while a release request in a repository upstream of it is building: a QA run going at its fold, READY, or publishing. This override lifts gate 3 for the one upstream request named by upstreamRequestId (a uuid or a qualified id, in this request's project) and lifts nothing else: another active upstream still holds, and every other gate is untouched. The override is about the pair, not a fold: a re-fold of either request keeps it, and so does the upstream going inactive and building again; overriding the same pair again rewrites it. The gate is re-asked immediately and the request comes back as it then stands, the upstream's check PASSED and naming who overrode. 404 for a request or upstream request that does not exist; 409 unless the request is PENDING with a fold and no QA verdict at it; 409 'The override is moot' unless the upstream request is building now and upstream of this one. Only a person — qits:admin, verified by this service from a browser session or a person's qits CLI token — or the project's delivery desk (qits:desk, its own delivery token, in its own project; recorded under its token subject). Asserted identity headers, service clients, agents, qits:system and another project's desk answer 403.
- */
-export const overrideReleaseRequestUpstream = <ThrowOnError extends boolean = false>(options: Options<OverrideReleaseRequestUpstreamData, ThrowOnError>): RequestResult<OverrideReleaseRequestUpstreamResponses, OverrideReleaseRequestUpstreamErrors, ThrowOnError> => (options.client ?? client).post<OverrideReleaseRequestUpstreamResponses, OverrideReleaseRequestUpstreamErrors, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/projects/api/repositories/{repoId}/release-requests/{requestId}/upstream-overrides',
-    ...options,
-    headers: {
-        'Content-Type': 'application/json',
-        ...options.headers
-    }
-});
-
-/**
- * Withdraw an open release request
- *
- * The ask is moot — nothing should land this branch. WITHDRAWN is terminal and frees the branch: the next release ask mints a fresh request. A request already RELEASED or WITHDRAWN answers 409. A deleted branch withdraws its open request automatically; this route is the operator's spelling for every other reason — and qits-maintenance's (qits:system), for a main-only bump request whose pre-run found nothing to bump.
- */
-export const withdrawReleaseRequest = <ThrowOnError extends boolean = false>(options: Options<WithdrawReleaseRequestData, ThrowOnError>): RequestResult<WithdrawReleaseRequestResponses, WithdrawReleaseRequestErrors, ThrowOnError> => (options.client ?? client).post<WithdrawReleaseRequestResponses, WithdrawReleaseRequestErrors, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/projects/api/repositories/{repoId}/release-requests/{requestId}/withdraw',
-    ...options,
-    headers: {
-        'Content-Type': 'application/json',
-        ...options.headers
-    }
-});
-
-/**
- * Sync
- */
-export const postProjectsApiRepositoriesByRepoIdSync = <ThrowOnError extends boolean = false>(options: Options<PostProjectsApiRepositoriesByRepoIdSyncData, ThrowOnError>): RequestResult<PostProjectsApiRepositoriesByRepoIdSyncResponses, PostProjectsApiRepositoriesByRepoIdSyncErrors, ThrowOnError> => (options.client ?? client).post<PostProjectsApiRepositoriesByRepoIdSyncResponses, PostProjectsApiRepositoriesByRepoIdSyncErrors, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/projects/api/repositories/{repoId}/sync',
-    ...options
-});
-
-/**
- * Sync Status
- */
-export const getProjectsApiRepositoriesByRepoIdSyncStatus = <ThrowOnError extends boolean = false>(options: Options<GetProjectsApiRepositoriesByRepoIdSyncStatusData, ThrowOnError>): RequestResult<GetProjectsApiRepositoriesByRepoIdSyncStatusResponses, GetProjectsApiRepositoriesByRepoIdSyncStatusErrors, ThrowOnError> => (options.client ?? client).get<GetProjectsApiRepositoriesByRepoIdSyncStatusResponses, GetProjectsApiRepositoriesByRepoIdSyncStatusErrors, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/projects/api/repositories/{repoId}/sync-status',
-    ...options
-});
-
-/**
- * Unarchive a repository through its release request
- *
- * Asks for repository.archived to be removed from the repository's .config/qits/repository.yml, on the branch unarchive/<repository name>; a file that is absent or does not say archived: true is already unarchived. Never a push to main: the edit is committed onto a branch and released through the repository's release request. Reads .config/qits/repository.yml at main; when it already says what was asked the answer is 200 with outcome unchanged and nothing is opened. Otherwise the file is edited as text, comments and every other key kept, and the edit is refused with 422 (error ARCHIVE_EDIT_REFUSED, nothing written) when the result would change anything but repository.archived or the file cannot be edited safely (a flow-style repository: {...}, a document that does not parse). The branch is created at main (or an existing one brought up to date with it), the edit committed onto it as chore(platform): <verb> <repository name>, and the branch asked for exactly as POST .../release-requests asks: it creates or JOINS the repository's open request. 202 with outcome requested, the branch, the commit and the release request's id and qualifiedId. The delivery desk (qits:desk) acts in its own project only.
- */
-export const unarchiveRepository = <ThrowOnError extends boolean = false>(options: Options<UnarchiveRepositoryData, ThrowOnError>): RequestResult<UnarchiveRepositoryResponses, UnarchiveRepositoryErrors, ThrowOnError> => (options.client ?? client).post<UnarchiveRepositoryResponses, UnarchiveRepositoryErrors, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/projects/api/repositories/{repoId}/unarchive',
-    ...options
-});
-
-/**
- * Events
- */
-export const getProjectsApiTechnicalProcessesByIdEvents = <ThrowOnError extends boolean = false>(options: Options<GetProjectsApiTechnicalProcessesByIdEventsData, ThrowOnError, GetProjectsApiTechnicalProcessesByIdEventsResponse>): Promise<ServerSentEventsResult<GetProjectsApiTechnicalProcessesByIdEventsResponses>> => (options.client ?? client).sse.get<GetProjectsApiTechnicalProcessesByIdEventsResponses, GetProjectsApiTechnicalProcessesByIdEventsErrors, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/projects/api/technical-processes/{id}/events',
     ...options
 });
 
