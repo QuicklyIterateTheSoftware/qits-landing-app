@@ -272,15 +272,25 @@ export type ReleaseProjectStepRunDto = {
 export type ReleaseStepLogPageDto = {
     stepRunId: number;
     /**
-     * Whole lines, each led by docker's RFC 3339 timestamp; bearers redacted.
+     * Whole lines, bearers redacted. A lease's own log (an image build) leads each with docker's RFC 3339 timestamp; a command's log carries none.
      */
     text: string;
+    /**
+     * More of the log follows this page now; next names it.
+     */
     truncated: boolean;
     /**
-     * The after of the next page.
+     * The after of the next page, opaque (a byte offset, an RFC 3339 instant or stored:<offset>); empty when there is none.
      */
     next: string;
+    /**
+     * LEASE: read from the step's container now, the page after the cursor asked. STORED: the log kept when the step ended, paged by stored:<offset>; its first page for any other cursor, never a continuation of LEASE pages (qits-4003).
+     */
     source: 'LEASE' | 'STORED';
+    /**
+     * A STORED log had lines left out (qits-3944, qits-4008), each place marked by a line of its own; false for a LEASE page.
+     */
+    cut: boolean;
 };
 
 export type ReleaseStepRunsDto = {
@@ -326,6 +336,18 @@ export type ReleaseCheckoutPipelinesDto = {
 export type ReleaseCheckoutPipelineDto = {
     id: number;
     worktreeId: number;
+    /**
+     * The kind of the worktree this move is of (qits-4009).
+     */
+    worktreeKind: 'FOLD' | 'SOURCE' | 'AUTOMATION' | 'RELEASE' | 'RELEASE_COMMIT';
+    /**
+     * The worktree's name: the fold's branch, a source's branch, an automation's kind (cli-tapes), a release's version (qits-4009).
+     */
+    worktreeName: string;
+    /**
+     * What a person calls the worktree: an automation's label (CLI tapes), else its name (qits-4009).
+     */
+    worktreeLabel: string;
     generation: number;
     sha: string;
     createdAt: string;
@@ -1119,6 +1141,35 @@ export type ListProjectReleaseRequestsResponses = {
 
 export type ListProjectReleaseRequestsResponse = ListProjectReleaseRequestsResponses[keyof ListProjectReleaseRequestsResponses];
 
+export type ListProjectLastReleasesData = {
+    body?: never;
+    path: {
+        projectId: string;
+    };
+    query?: never;
+    url: '/release/api/projects/{projectId}/last-releases';
+};
+
+export type ListProjectLastReleasesErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+};
+
+export type ListProjectLastReleasesResponses = {
+    /**
+     * OK
+     */
+    200: Response12;
+};
+
+export type ListProjectLastReleasesResponse = ListProjectLastReleasesResponses[keyof ListProjectLastReleasesResponses];
+
 export type GetProjectReleaseRequestData = {
     body?: never;
     path: {
@@ -1858,14 +1909,21 @@ export type GetReleaseRequestStepLogData = {
         stepRunId: number;
     };
     query?: {
+        /**
+         * The next of the page before, as it answered it; absent from the start.
+         */
         after?: string;
+        /**
+         * Seconds, 1 to 20, to hold an empty page of a live step until it writes lines (qits-4008); absent answers at once.
+         */
+        wait?: number;
     };
     url: '/release/api/repositories/{repoId}/release-requests/{requestId}/steps/{stepRunId}/log';
 };
 
 export type GetReleaseRequestStepLogErrors = {
     /**
-     * after is no RFC 3339 instant
+     * after is no cursor of the step's log
      */
     400: unknown;
     /**

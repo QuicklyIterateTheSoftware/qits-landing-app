@@ -15,9 +15,9 @@ import { lastRelease } from './last-release';
 import { PROJECT_RELEASES } from './project-releases.operations';
 
 /**
- * The Components page's read of `listProjectReleaseRequests` in
- * `pacts/qits-landing-app_qits-release-service.json` (qits-3653), plus stripping the retired
- * shadow operations (qits-3382).
+ * The Components page's read of `listProjectLastReleases` in
+ * `pacts/qits-landing-app_qits-release-service.json` (qits-3653, qits-4011), plus stripping the
+ * retired shadow operations (qits-3382) and its former read of `listProjectReleaseRequests`.
  */
 const CONSUMER = 'qits-landing-app';
 const PROVIDER = 'qits-release-service';
@@ -27,6 +27,7 @@ const OPERATIONS: readonly OwnedOperation[] = [
   'getShadowSummary',
   { operationId: 'getReleaseRequest', interactions: ['show-shadow-release'] },
   { operationId: 'listProjectReleaseRequests', interactions: ['show-component-facts'] },
+  'listProjectLastReleases',
 ];
 
 const dir = mkdtempSync(join(tmpdir(), 'qits-landing-pact-'));
@@ -79,20 +80,20 @@ describe('qits-landing-app → qits-release-service pact: project releases', () 
     expect(PROJECT_RELEASES.provider).toBe(PROVIDER);
   });
 
-  it('show-component-facts: the project’s requests give a repository’s last release', () =>
+  it('show-component-facts: each repository’s last release request', () =>
     given(
       'a project with a finalized release request',
-      'listProjectReleaseRequests',
+      'listProjectLastReleases',
       'show-component-facts',
       PROJECT_RELEASES.consumes,
     ).executeTest(async (server) => {
       const { data, error } = await at(server.url, () =>
-        PROJECT_RELEASES.fetch({ path: { projectId: PROJECT_ID }, query: { state: 'all' } }),
+        PROJECT_RELEASES.fetch({ path: { projectId: PROJECT_ID } }),
       );
       expect(error).toBeUndefined();
-      // The mock answers each row with the recorded first one's types; the FINALIZED row's values
-      // are checked against the recording in `last-release.spec.ts`.
-      expect(data?.requests?.length).toBe(2);
+      // One request a repository: the recorded repository's open one. Its values are checked
+      // against the recording in `last-release.spec.ts`.
+      expect(data?.requests?.length).toBe(1);
       expect(lastRelease(data?.requests ?? [], 'no-such-repository')).toBeUndefined();
     }));
 });

@@ -18,14 +18,18 @@ import { shootShellMenus } from '../../../../../testing/browser/shell-menus';
  * The tiles' facts (qits-3653) are answered from each provider's recordings: qits-githost's
  * "a repository with counted lines", qits-maintenance's "released artifacts, some behind",
  * qits-deployments' "an application running in an environment" and "an application deployed in an
- * environment", qits-system's "a single-node swarm" and qits-release's "a project with a
- * finalized release request". The lines, the artifacts and the release name contract-service of
- * "a project with repository rows", so its tile shows them; no recording's application is built
- * from a recorded repository, so no tile shows a deployment (the plain spec does).
+ * environment", qits-system's "a single-node swarm" and qits-release's "a project with a finalized
+ * release request" (its repositories' last releases, one read for every tile, qits-4011); a tile
+ * whose repository it does not name says "No release". The lines, the artifacts and the
+ * release name contract-service of "a project with repository rows", so its tile shows them; no
+ * recording's application is built from a recorded repository, so no tile shows a deployment (the
+ * plain spec does).
  */
 
 const WRAPPER = 'a project with a wrapper repository';
 const ROWS = 'a project with repository rows';
+/** qits-release's last release request of each recorded repository (qits-4011). */
+const RELEASES = 'a project with a finalized release request';
 
 describe('ProjectRepositoriesPage (screenshots)', () => {
   let http: HttpTestingController;
@@ -55,13 +59,6 @@ describe('ProjectRepositoriesPage (screenshots)', () => {
     read('/system/api/swarm/services').flush(
       await goldenMaster('a single-node swarm', 'listSwarmServices', 'qits-system'),
     );
-    read(`/release/api/projects/${opened.project.id}/release-requests`).flush(
-      await goldenMaster(
-        'a project with a finalized release request',
-        'listProjectReleaseRequests',
-        'qits-release',
-      ),
-    );
     read('/maintenance/api/adoption/latest').flush(
       await goldenMaster(
         'released libraries, some adopted',
@@ -86,6 +83,27 @@ describe('ProjectRepositoriesPage (screenshots)', () => {
     );
   }
 
+  /** The page's one read of its repositories' last releases (qits-4011), open now. */
+  const releaseRead = (opened: Awaited<ReturnType<typeof openRoute>>) =>
+    read(`/release/api/projects/${opened.project.id}/last-releases`);
+
+  /** Answers the last releases' read with `RELEASES`' recording. */
+  async function answerReleases(request: ReturnType<HttpTestingController['expectOne']>) {
+    request.flush(await goldenMaster(RELEASES, 'listProjectLastReleases', 'qits-release'));
+  }
+
+  /** Answers the repositories with `state`'s recording, then the last releases' read. */
+  async function answerRepositories(
+    opened: Awaited<ReturnType<typeof openRoute>>,
+    request: ReturnType<HttpTestingController['expectOne']>,
+    state: string,
+  ) {
+    request.flush(await goldenMaster(state, 'listProjectRepositoryRecords', 'qits-githost'));
+    await opened.idle();
+    await answerReleases(releaseRead(opened));
+    await opened.settled();
+  }
+
   async function render() {
     // Tall enough for the whole tree: a screenshot shows only what is in the viewport.
     await page.viewport(1140, 1200);
@@ -99,8 +117,7 @@ describe('ProjectRepositoriesPage (screenshots)', () => {
 
   it('lays the repositories out like the wrapper', async () => {
     const { opened, request } = await render();
-    request.flush(await goldenMaster(WRAPPER, 'listProjectRepositoryRecords', 'qits-githost'));
-    await opened.settled();
+    await answerRepositories(opened, request, WRAPPER);
     const view = page.elementLocator(opened.page);
     await expect.element(view.getByRole('heading', { name: 'components/' })).toBeVisible();
     await expect.element(view.getByRole('heading', { name: 'qits-ci/' })).toBeVisible();
@@ -115,8 +132,7 @@ describe('ProjectRepositoriesPage (screenshots)', () => {
 
   it('lists every row outside the wrapper when the project has none, a nameless one too', async () => {
     const { opened, request } = await render();
-    request.flush(await goldenMaster(ROWS, 'listProjectRepositoryRecords', 'qits-githost'));
-    await opened.settled();
+    await answerRepositories(opened, request, ROWS);
     const view = page.elementLocator(opened.page);
     await expect.element(view).toMatchTextContent('Not in the wrapper');
     await expect.element(view).toMatchTextContent('contract-service');
@@ -130,8 +146,7 @@ describe('ProjectRepositoriesPage (screenshots)', () => {
 
   it('shows a card’s clone URL, backup URL and main branch when opened', async () => {
     const { opened, request } = await render();
-    request.flush(await goldenMaster(WRAPPER, 'listProjectRepositoryRecords', 'qits-githost'));
-    await opened.settled();
+    await answerRepositories(opened, request, WRAPPER);
     await page
       .elementLocator(opened.page)
       .getByRole('button', { name: 'Show more' })
@@ -147,6 +162,28 @@ describe('ProjectRepositoriesPage (screenshots)', () => {
       .toMatchScreenshot('opened', { kind: 'DATA' });
   });
 
+  it('shows each tile’s release loading until the last releases are read, then “No release” (qits-4011)', async () => {
+    const { opened, request } = await render();
+    request.flush(await goldenMaster(WRAPPER, 'listProjectRepositoryRecords', 'qits-githost'));
+    await opened.idle();
+    const releases = releaseRead(opened);
+    const view = page.elementLocator(opened.page);
+    const frame = page.elementLocator(opened.frame);
+    // No tile reads as "no release" while its read is open: a spinner, and no dash.
+    await expect
+      .element(view.getByRole('img', { name: 'Loading the release' }).first())
+      .toBeVisible();
+    await expect.element(view).not.toMatchTextContent('No release');
+    await expect.element(frame).toMatchScreenshot('release-loading', { kind: 'PENDING' });
+    await answerReleases(releases);
+    await opened.settled();
+    // Answered: no spinner left (a hidden one is no image), and a tile without one says so.
+    await expect
+      .element(view.getByRole('img', { name: 'Loading the release' }).first())
+      .not.toBeInTheDocument();
+    await expect.element(view).toMatchTextContent('No release');
+  });
+
   it('marks the page as loading, then as failed to load', async () => {
     const { opened, request } = await render();
     const view = page.elementLocator(opened.page);
@@ -154,6 +191,7 @@ describe('ProjectRepositoriesPage (screenshots)', () => {
     await expect.element(view.getByRole('img', { name: 'Loading' })).toBeVisible();
     await expect.element(frame).toMatchScreenshot('loading', { kind: 'PENDING' });
     request.flush(null, { status: 500, statusText: 'Server Error' });
+    await answerReleases(releaseRead(opened));
     await opened.settled();
     await expect.element(view.getByRole('img', { name: 'Failed to load' })).toBeVisible();
     await expect.element(frame).toMatchScreenshot('error', { kind: 'ERROR' });
@@ -161,8 +199,7 @@ describe('ProjectRepositoriesPage (screenshots)', () => {
 
   it('open-repository page: a card’s name opens the repository’s page (qits-2478)', async () => {
     const { opened, request } = await render();
-    request.flush(await goldenMaster(ROWS, 'listProjectRepositoryRecords', 'qits-githost'));
-    await opened.settled();
+    await answerRepositories(opened, request, ROWS);
     await page
       .elementLocator(opened.page)
       .getByRole('link', { name: 'contract-service', exact: true })
@@ -184,8 +221,7 @@ describe('ProjectRepositoriesPage (screenshots)', () => {
 
   it('open-components-repository-create create: New repository opens the new repository form', async () => {
     const { opened, request } = await render();
-    request.flush(await goldenMaster(WRAPPER, 'listProjectRepositoryRecords', 'qits-githost'));
-    await opened.settled();
+    await answerRepositories(opened, request, WRAPPER);
     await page.elementLocator(opened.page).getByRole('button', { name: 'New repository' }).click();
     await opened.settled();
     expect(TestBed.inject(Router).url).toBe(

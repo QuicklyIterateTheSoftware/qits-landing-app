@@ -76,11 +76,10 @@ describe('lastRelease', () => {
 });
 
 describe('lastRelease of the recorded project', () => {
-  const recorded = () =>
-    releaseGoldenMasters.body(
-      'a project with a finalized release request',
-      'listProjectReleaseRequests',
-    ) as { requests: ProjectRelease[] };
+  const recorded = (operationId = 'listProjectReleaseRequests') =>
+    releaseGoldenMasters.body('a project with a finalized release request', operationId) as {
+      requests: ProjectRelease[];
+    };
 
   it('is the open request, by its id: it has no version yet', () => {
     const shown = lastRelease(recorded().requests, REPO_ID);
@@ -89,6 +88,12 @@ describe('lastRelease of the recorded project', () => {
     const id = recorded().requests.find((request) => request.state === 'PENDING')?.qualifiedId;
     expect(id?.endsWith(`-${shown?.label}`)).toBe(true);
     expect(shown?.label).toMatch(/^rr-\d+$/);
+  });
+
+  it('is the one request the service answers as the repository’s last release (qits-4011)', () => {
+    const last = recorded('listProjectLastReleases').requests;
+    expect(last).toHaveLength(1);
+    expect(lastRelease(last, REPO_ID)).toEqual(lastRelease(recorded().requests, REPO_ID));
   });
 
   it('is the FINALIZED request once none is open, with the release time the service measured', () => {

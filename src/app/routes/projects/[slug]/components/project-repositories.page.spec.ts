@@ -145,7 +145,8 @@ interface Facts {
   readonly applications: object | number;
   readonly deployments: object | number;
   readonly services: object | number;
-  readonly releases: object | number;
+  /** Each repository's last release request, or a status; `pending` leaves the read open. */
+  readonly releases: object | number | 'pending';
   readonly adoption: object | number;
 }
 
@@ -168,8 +169,9 @@ const refusedFacts = (): Facts => ({
  * of contract-service ("released artifacts, some behind": two), qits-deployments' application and
  * its deployment ("an application running in an environment", "an application deployed in an
  * environment"), qits-system's first service ("a single-node swarm", `1/1`) renamed to the
- * deployment's `containerName`, and qits-release's FINALIZED request ("a project with a finalized
- * release request", its instants frozen to one, so it took no time). qits-maintenance's adoption
+ * deployment's `containerName`, and qits-release's last release requests ("a project with a
+ * finalized release request": one repository's open request, qits-4011), moved onto
+ * qits-ci-service; every other repository has none. qits-maintenance's adoption
  * ("released libraries, some adopted") names other repositories: a test moves one onto a library.
  */
 function answeredFacts(): Facts {
@@ -192,7 +194,7 @@ function answeredFacts(): Facts {
   services[0].name = deployments.deployments[0].containerName;
   const releases = releaseGoldenMasters.body(
     'a project with a finalized release request',
-    'listProjectReleaseRequests',
+    'listProjectLastReleases',
   ) as { requests: { repoId: string }[] };
   for (const request of releases.requests) request.repoId = CI_SERVICE;
   const adoption = maintenanceGoldenMaster(
@@ -259,6 +261,9 @@ describe('ProjectRepositoriesPage', () => {
     }
   }
 
+  /** The page's one read of the repositories' last releases (qits-4011). */
+  const LAST_RELEASES = `/release/api/projects/${ID}/last-releases`;
+
   /** Answers the facts' reads, the tiers' deployments once the applications named their tier. */
   async function answerFacts(facts: Facts) {
     TestBed.tick();
@@ -266,7 +271,6 @@ describe('ProjectRepositoriesPage', () => {
     reply('/githost/api/loc', facts.loc);
     reply('/maintenance/api/artifacts', facts.artifacts);
     reply('/system/api/swarm/services', facts.services);
-    reply(`/release/api/projects/${ID}/release-requests`, facts.releases);
     reply('/maintenance/api/adoption/latest', facts.adoption);
     reply('/deployments/api/applications', facts.applications);
     await settle();
@@ -274,6 +278,7 @@ describe('ProjectRepositoriesPage', () => {
     await settle();
     if (typeof facts.applications !== 'number')
       reply('/deployments/api/deployments', facts.deployments);
+    if (facts.releases !== 'pending') reply(LAST_RELEASES, facts.releases);
     await settle();
   }
 
@@ -284,7 +289,8 @@ describe('ProjectRepositoriesPage', () => {
     http.expectOne(LIST).flush(answer);
     await answerFacts(facts);
     await settle();
-    await fixture.whenStable();
+    // A read left open keeps the fixture from stabilising.
+    if (facts.releases !== 'pending') await fixture.whenStable();
     fixture.detectChanges();
     const element = fixture.nativeElement as HTMLElement;
     const button = (label: string) =>
@@ -448,11 +454,46 @@ describe('ProjectRepositoriesPage', () => {
     expect(release?.getAttribute('href')).toBe(
       '/projects/p/components/qits-ci-service/release-requests',
     );
-    // Another tile: no artifacts is a count; no service and no release a dash.
+    // Another tile: no artifacts is a count, no service a dash, and no release says so.
     const other = tile(element, 'contract-old-service');
     expect(other.querySelector('a.artifacts')?.textContent?.trim()).toBe('Artifacts 0 →');
     expect(other.querySelector('.deployment dd')?.textContent?.trim()).toBe('–');
-    expect(other.querySelector('.release dd')?.textContent?.trim()).toBe('–');
+    expect(other.querySelector('.release dd')?.textContent?.trim()).toBe('No release');
+  });
+
+  it('shows a tile’s release loading until the last releases are read (qits-4011)', async () => {
+    const { fixture, element } = await render(recorded(), {
+      ...answeredFacts(),
+      releases: 'pending',
+    });
+    // One read for every tile, of each repository's last release only: not the whole history.
+    const reads = http.match((r) => r.url.startsWith('/release/api/'));
+    expect(reads.map((r) => r.request.urlWithParams)).toEqual([LAST_RELEASES]);
+    const release = (name: string) => tile(element, name).querySelector('.release')!;
+    for (const name of ['qits-ci-service', 'contract-old-service']) {
+      expect(release(name).querySelector('ui-spinner')?.getAttribute('aria-busy')).toBe('true');
+      expect(release(name).querySelector('dd')?.textContent?.trim()).toBe('');
+    }
+    // Answered: qits-ci-service's open request, and contract-old-service has none.
+    reads[0].flush(answeredFacts().releases);
+    await settle();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    for (const name of ['qits-ci-service', 'contract-old-service']) {
+      expect(release(name).querySelector('ui-spinner')?.getAttribute('aria-busy')).toBe('false');
+    }
+    expect(release('qits-ci-service').querySelector('a')?.textContent?.trim()).toMatch(/^rr-\d+$/);
+    expect(release('contract-old-service').querySelector('dd')?.textContent?.trim()).toBe(
+      'No release',
+    );
+  });
+
+  it('says nothing of a release whose read was refused: a dash, not "No release"', async () => {
+    const { fixture, element } = await render(recorded());
+    fixture.detectChanges();
+    const release = tile(element, 'contract-old-service').querySelector('.release')!;
+    expect(release.querySelector('ui-spinner')?.getAttribute('aria-busy')).toBe('false');
+    expect(release.querySelector('dd')?.textContent?.trim()).toBe('–');
   });
 
   it('counts a library’s adoption where another tile shows its deployment (qits-3653)', async () => {
