@@ -3,6 +3,8 @@ import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { outcomeRecords } from '@qits/angular/testing/browser';
 import { page } from 'vitest/browser';
+import type { ListProjectReleaseRequestsResponses } from '../../../../../api/release';
+import { goldenMaster } from '../../../../../../testing/browser/golden-master';
 import {
   openRoute,
   provideAppRoute,
@@ -16,7 +18,9 @@ import { shootShellMenus } from '../../../../../../testing/browser/shell-menus';
  * PENDING, RELEASED, READY, REJECTED, CONFLICTED and FINALIZED) and "a project with no release
  * requests". The page's read is the shell's too (its lightning menu and its sidebar line), so
  * `openRoute` answers it in the state a spec names. The open project is the recorded one ("a
- * project exists"), found by the URL's slug in the recorded project list.
+ * project exists"), found by the URL's slug in the recorded project list. Where an open request
+ * runs and what it does there (qits-3961) is qits-release's own recording, "a project with steps
+ * running, next and waiting", which the spec answers itself (`'unanswered'`).
  *
  * A row's links are declared exits (`open-listed-release-request`, epic qits-2000), each followed
  * once: the request's name (`request`, as an item's text is), `queued behind` on "a frozen release
@@ -162,6 +166,49 @@ describe('ReleaseRequestsPage (screenshots)', () => {
     expect(TestBed.inject(Router).url).toBe(
       `/projects/${opened.project.slug}/work/detail/contract-00000001-1`,
     );
+  });
+
+  // Where an open request runs and what it does there (qits-3961, the service's `placement`):
+  // qits-release's own recording of the project's requests, the first running build/npm test on
+  // `workstation`, the second waiting for release memory there. The frame's read is qits-projects'
+  // by default, so it is left to the spec and answered with qits-release's answer, as it is.
+  it('shows where an open request runs and what it does there', async () => {
+    await page.viewport(1140, 1000);
+    const opened = await openRoute((project) => `/projects/${project.slug}/releases/requests`, {
+      releaseRequests: 'unanswered',
+    });
+    const answer = await goldenMaster<ListProjectReleaseRequestsResponses[200]>(
+      'a project with steps running, next and waiting',
+      'listProjectReleaseRequests',
+      'qits-release',
+    );
+    for (const read of http.match(`/release/api/projects/${opened.project.id}/release-requests`)) {
+      read.flush(answer);
+    }
+    await opened.settled();
+    const view = page.elementLocator(opened.page);
+    // The rows keep the answer's order: running, waiting for memory, then the rest.
+    const rows = Array.from(opened.page.querySelectorAll('li[app-release-request-row]'));
+    const requests = answer.requests!;
+    expect(rows).toHaveLength(requests.length);
+    requests.forEach((request, i) => expect(rows[i].textContent).toContain(request.qualifiedId));
+    const [running, waiting] = rows;
+    expect(running.querySelector('[data-node]')?.textContent?.trim()).toBe('workstation · 6000 MB');
+    expect(running.querySelector('[data-now]')?.textContent?.trim()).toMatch(
+      /^runs build\/npm test/,
+    );
+    expect(waiting.querySelector('[data-node]')?.textContent?.trim()).toBe(
+      'workstation · 1000 → 6000 MB',
+    );
+    expect(waiting.querySelector('[data-now]')?.textContent?.trim()).toBe(
+      'waits for memory on workstation',
+    );
+    // The ended request is not placed anywhere.
+    expect(rows.at(-1)!.querySelector('[data-placement]')).toBeNull();
+    await expect.element(view.getByText('waits for memory on workstation')).toBeVisible();
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('placement', { kind: 'DATA' });
   });
 
   it('says so when the project has none', async () => {

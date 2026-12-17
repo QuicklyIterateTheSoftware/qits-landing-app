@@ -3709,6 +3709,12 @@
       "route": "projects/:slug/releases/requests"
     },
     {
+      "provider": "qits-release-service",
+      "state": "a project with steps running, next and waiting",
+      "operationId": "listProjectReleaseRequests",
+      "route": "projects/:slug/releases/requests"
+    },
+    {
       "provider": "qits-system-service",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",

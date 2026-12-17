@@ -1571,7 +1571,12 @@ service's order and show each request's `queue` (`queueChip`, `queueForecastAt`)
 `release-steps.operations.pact.spec.ts`. The request list's rows and the request page also show
 where an open request runs and what it does there (qits-3961, the service's `placement`): its node
 and its container's memory (`placementNode`), and the step it runs or what it waits for
-(`placementNow`, `data-placement`).
+(`placementNow`, `data-placement`). The list's `placement` screenshot shows it from qits-release's
+"a project with steps running, next and waiting" (its spec answers the frame's read itself, with
+`'unanswered'`). The request page has no such screenshot yet: qits-release records the one request
+running or waiting for release memory only as `getReleaseRequest`, which the app never calls, so no
+pact interaction verifies it and the browser reader refuses it until qits-release records
+`getProjectReleaseRequest` in those states.
 
 ## Backend origins
 
