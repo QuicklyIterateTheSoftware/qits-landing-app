@@ -4,18 +4,6 @@ export type ClientOptions = {
     baseUrl: `${string}://${string}` | (string & {});
 };
 
-export type AddReleaseRequestSource = {
-    branch: string;
-    priority?: string;
-};
-
-export type AdoptProjectRepositoryRequest = {
-    repositoryId: string;
-    name: string;
-    url?: string;
-    archetype?: RepositoryArchetype;
-};
-
 export type AgentCapabilityCatalogueDto = {
     harnesses?: Array<AgentHarnessCapabilityDto>;
 };
@@ -25,10 +13,10 @@ export type AgentCapabilityImageVersionDto = {
     reportedAt?: string;
 };
 
-export type AgentConfigurationDocumentDto = {
+export type AgentConfigurationReadoutDto = {
     version?: number;
     generatedAt?: string;
-    surfaces?: Array<AgentDocumentSurfaceDto>;
+    surfaces?: Array<AgentSurfaceReadoutDto>;
 };
 
 export type AgentContainerResponse = {
@@ -36,11 +24,6 @@ export type AgentContainerResponse = {
      * The project's front desk, as this service last observed it.
      */
     container?: ContainerView;
-};
-
-export type AgentDocumentSurfaceDto = {
-    configuration?: AgentSurfaceConfigurationDto;
-    externalMcpServers?: Array<AgentResolvedMcpServerDto>;
 };
 
 export type AgentHarness = 'CLAUDE' | 'KIMI';
@@ -88,15 +71,15 @@ export type AgentMcpCredentialDto = {
     updatedBy?: string;
 };
 
-export type AgentPermissionMode = 'SKIP_PERMISSIONS' | 'PROMPT';
-
-export type AgentResolvedMcpServerDto = {
+export type AgentMcpServerReadoutDto = {
     key?: string;
     url?: string;
     headerName?: string;
-    headerValue?: string;
+    credentialSet?: boolean;
     allowedTools?: Array<string>;
 };
+
+export type AgentPermissionMode = 'SKIP_PERMISSIONS' | 'PROMPT';
 
 export type AgentRuntimeStatus = 'RUNNING' | 'STOPPED' | 'PROVISIONING' | 'FAILED' | 'ABSENT' | 'QUEUED' | 'UNAVAILABLE';
 
@@ -115,25 +98,9 @@ export type AgentSurfaceConfigurationDto = {
     shipped?: boolean;
 };
 
-export type ApprovalEligibilityDto = {
-    viewer?: string;
-    heldRoles?: Array<string>;
-    eligibleRequirementIds?: Array<string>;
-};
-
-export type ApprovalRequirementDto = {
-    id?: string;
-    reason?: string;
-    admits?: Array<string>;
-    excludesAuthors?: boolean;
-    detail?: string;
-    satisfied?: boolean;
-    satisfiedBy?: SatisfiedBy;
-};
-
-export type ApproveReleaseRequest = {
-    mergedSha: string;
-    note?: string;
+export type AgentSurfaceReadoutDto = {
+    configuration?: AgentSurfaceConfigurationDto;
+    externalMcpServers?: Array<AgentMcpServerReadoutDto>;
 };
 
 export type Archetype = 'EPIC' | 'TICKET' | 'FEATURE' | 'TASK' | 'ISSUE';
@@ -170,74 +137,6 @@ export type AuditEntryDto = {
 export type AuditOperation = 'CREATE' | 'UPDATE' | 'DELETE';
 
 export type BackupOutcome = 'SUCCEEDED' | 'AUTH_REQUIRED' | 'UNREACHABLE' | 'FAILED';
-
-export type BackupResetKind = 'FAST_FORWARD' | 'UNRELATED_RESET';
-
-/**
- * Where one branch stands in each repository of its project.
- */
-export type BranchDeliveries = {
-    /**
-     * The branch asked about
-     */
-    branch?: string;
-    /**
-     * The branch's least advanced step across the repositories of its project it still ships to — PUSHED, JOINED, RELEASED or LIVE — leaving out the agent configuration and withdrawn rows, however `repository` narrowed the deliveries; null when no row counts
-     */
-    everywhere?: string | null;
-    /**
-     * One row per repository the branch was pushed to or delivered in
-     */
-    deliveries?: Array<BranchDelivery>;
-};
-
-/**
- * The last delivery step one branch reached in one repository.
- */
-export type BranchDelivery = {
-    projectId?: string;
-    repoId?: string;
-    /**
-     * The repository's name
-     */
-    repository?: string;
-    /**
-     * PUSHED, JOINED, MOVED, FAILED, CONFLICTED, WITHDRAWN, RELEASED or LIVE
-     */
-    step?: string;
-    /**
-     * The request carrying the branch; null on PUSHED
-     */
-    requestId?: string | null;
-    /**
-     * That request's qualified id
-     */
-    qualifiedId?: string | null;
-    /**
-     * The request's fold at the step; null before its first fold
-     */
-    foldSha?: string | null;
-    /**
-     * FAILED only: the red CI run or the newest automation run
-     */
-    runId?: string | null;
-    /**
-     * RELEASED and LIVE: the tag
-     */
-    version?: string | null;
-    /**
-     * When the step was written
-     */
-    changedAt?: Instant;
-};
-
-export type BranchDto = {
-    name?: string;
-    canCleanup?: boolean;
-    parent?: string;
-    ahead?: number;
-    behind?: number;
-};
 
 export type CapabilityReportRequest = {
     /**
@@ -289,11 +188,6 @@ export type CatalogListResponse = {
     reservedKeys?: Array<string>;
 };
 
-export type CollectTagsRequest = {
-    dryRun?: boolean;
-    pins: TagCollectionPinSources;
-};
-
 export type CommentDto = {
     id?: string;
     entityId?: string;
@@ -303,84 +197,6 @@ export type CommentDto = {
     createdAt?: Instant;
     updatedAt?: Instant;
     editable?: boolean;
-};
-
-export type CommitBuildStatusDto = {
-    runId?: string;
-    status?: string;
-    branch?: string;
-    finishedAt?: Instant;
-};
-
-export type CommitChangesDto = {
-    commit?: string;
-    parent?: string;
-    files?: Array<CommitFileChangeDto>;
-};
-
-export type CommitDto = {
-    hash?: string;
-    shortHash?: string;
-    author?: string;
-    email?: string;
-    date?: string;
-    message?: string;
-    files?: Array<string>;
-    parents?: Array<string>;
-    fold?: boolean;
-};
-
-export type CommitFileChangeDto = {
-    path?: string;
-    oldPath?: string;
-    changeType?: string;
-    oldMode?: string;
-    newMode?: string;
-    oldSha?: string;
-    newSha?: string;
-    submodule?: SubmoduleRefDto;
-};
-
-export type CommitFileDiffDto = {
-    path?: string;
-    changeType?: string;
-    diff?: string;
-};
-
-export type CommitLogDto = {
-    branch?: string;
-    parent?: string;
-    commits?: Array<CommitDto>;
-};
-
-export type CommitSubjectCounts = {
-    total?: number;
-    merge?: number;
-    bump?: number;
-    release?: number;
-    platform?: number;
-    subject?: number;
-    nonComplying?: number;
-};
-
-export type CommitSubjectsDto = {
-    repositoryId?: string;
-    branch?: string;
-    limit?: number;
-    counts?: CommitSubjectCounts;
-    nonComplying?: Array<NonComplyingCommit>;
-    qualifiedIds?: Array<string>;
-};
-
-export type ConflictedPath = {
-    path?: string;
-    head?: string;
-    headSha?: string;
-    reason?: string;
-    kind?: string;
-    base?: string;
-    ours?: string;
-    theirs?: string;
 };
 
 export type ContainerView = {
@@ -395,24 +211,12 @@ export type ContainerView = {
     queuedAt?: Instant;
 };
 
-export type CreateProjectRepositoryRequest = {
-    url?: string;
-    name?: string;
-    archetype?: RepositoryArchetype;
-    component?: string;
-};
-
 export type CreateProjectRequest = {
     name: string;
     slug?: string;
     description?: string;
     url?: string;
     dns: DnsSpec;
-};
-
-export type CreateReleaseRequest = {
-    branch: string;
-    priority?: string;
 };
 
 export type CredentialListResponse = {
@@ -451,18 +255,6 @@ export type DeclaredArchetype = {
     phases?: {
         [key: string]: DispatchPhases;
     };
-};
-
-export type DeclineReleaseRequest = {
-    mergedSha: string;
-    note?: string;
-};
-
-export type DeletedTag = {
-    repository?: string;
-    tag?: string;
-    host?: boolean;
-    twin?: boolean;
 };
 
 export type DesignDto = {
@@ -786,53 +578,8 @@ export type EntityTransition = {
     outcome?: WorkOutcome;
 };
 
-export type Entry = {
-    repository?: RepositoryDto;
-    /**
-     * The wrapper's .gitmodules names this repository
-     */
-    declared?: boolean;
-};
-
-export type Entry1 = {
-    path?: string;
-    name?: string;
-    repositoryId?: string;
-};
-
 export type Entry2 = {
     project?: ProjectDto;
-};
-
-export type EntryOutcome = {
-    path?: string;
-    name?: string;
-    repositoryId?: string;
-    archetype?: RepositoryArchetype;
-    component?: string;
-    outcome?: Outcome;
-    warning?: string;
-};
-
-export type FeatureFreezeDto = {
-    features?: number;
-    threshold?: number;
-    frozen?: boolean;
-    source?: string;
-};
-
-export type FoldParentDto = {
-    sha?: string;
-    role?: string;
-    source?: string;
-    ref?: string;
-};
-
-export type FoldSourceDto = {
-    name?: string;
-    kind?: string;
-    ref?: string;
-    tipSha?: string;
 };
 
 export type FrontDeskLastAnswer = {
@@ -970,6 +717,10 @@ export type HarnessCapabilityReport = {
  */
 export type Idea = {
     id?: string;
+    /**
+     * The idea's logical id: <project slug>-i-<n>, n counting up per project and never reused. Every idea API takes it beside the id.
+     */
+    qualifiedId?: string | null;
     projectId?: string;
     /**
      * One line: no line break, at most one '.', fewer than 20 whitespace characters.
@@ -983,6 +734,10 @@ export type Idea = {
      * The one idea of the same project enabling this one.
      */
     enabledBy?: string | null;
+    /**
+     * The enabling idea's logical id (<project slug>-i-<n>); null when enabledBy is.
+     */
+    enabledByQualifiedId?: string | null;
     /**
      * PLANNED (no counted work names it), QUEUED (some does, not all DONE) or DONE (every counted item DONE). DROPPED work is not counted.
      */
@@ -1026,7 +781,7 @@ export type IdeaCreate = {
      */
     description?: string;
     /**
-     * The one idea of the same project enabling this one; it must not itself be enabled by another.
+     * The one idea of the same project enabling this one, by its id or its logical id (<project slug>-i-<n>); it must not itself be enabled by another.
      */
     enabledBy?: string;
 };
@@ -1036,10 +791,18 @@ export type IdeaCreate = {
  */
 export type IdeaDetail = {
     id?: string;
+    /**
+     * The idea's logical id: <project slug>-i-<n>, n counting up per project and never reused. Every idea API takes it beside the id.
+     */
+    qualifiedId?: string | null;
     projectId?: string;
     title?: string;
     description?: string | null;
     enabledBy?: string | null;
+    /**
+     * The enabling idea's logical id (<project slug>-i-<n>); null when enabledBy is.
+     */
+    enabledByQualifiedId?: string | null;
     /**
      * The enabling idea in brief, so a client can say when it is archived; null when enabledBy is.
      */
@@ -1091,6 +854,9 @@ export type IdeaPatch = {
      */
     title?: string;
     description?: string | null;
+    /**
+     * The enabling idea, by its id or its logical id (<project slug>-i-<n>); null clears it.
+     */
     enabledBy?: string | null;
     /**
      * The ranking: an integer, or null to clear it. Written only on an idea that is neither archived nor DONE (else 409). PUT /projects/api/ideas/{id}/priority ranks by drop instead.
@@ -1110,6 +876,10 @@ export type IdeaPriorities = {
  */
 export type IdeaPriority = {
     id?: string;
+    /**
+     * The idea's logical id: <project slug>-i-<n>, n counting up per project and never reused. Every idea API takes it beside the id.
+     */
+    qualifiedId?: string | null;
     priority?: number;
 };
 
@@ -1118,6 +888,10 @@ export type IdeaPriority = {
  */
 export type IdeaRef = {
     id?: string;
+    /**
+     * The idea's logical id: <project slug>-i-<n>, n counting up per project and never reused. Every idea API takes it beside the id.
+     */
+    qualifiedId?: string | null;
     title?: string;
     status?: string;
     archived?: boolean;
@@ -1128,24 +902,16 @@ export type IdeaRef = {
  */
 export type IdeaReprioritize = {
     /**
-     * The idea this one now sits directly above, by id.
+     * The idea this one now sits directly above, by its id or its logical id.
      */
     above?: string;
     /**
-     * The idea this one now sits directly below, by id.
+     * The idea this one now sits directly below, by its id or its logical id.
      */
     below?: string;
 };
 
 export type Instant = string;
-
-export type KeptTags = {
-    newest?: number;
-    pinnedVersion?: number;
-    gitlink?: number;
-    inFlight?: number;
-    young?: number;
-};
 
 export type LastBackupDto = {
     outcome?: BackupOutcome;
@@ -1202,21 +968,6 @@ export type McpAttachmentRequest = {
 export type Membership = {
     parent?: string;
     position?: number;
-};
-
-export type MergeConflictDto = {
-    target?: string;
-    conflicts?: Array<ConflictedPath>;
-};
-
-export type MoveReleaseRequestSource = {
-    branch: string;
-    reason: string;
-};
-
-export type MoveReleaseRequestSourceResponse = {
-    from?: ReleaseRequestDto;
-    to?: ReleaseRequestDto;
 };
 
 export type NamedAgent = {
@@ -1374,22 +1125,6 @@ export type NewPitchVersion = {
     note?: string;
 };
 
-export type NonComplyingCommit = {
-    hash?: string;
-    shortHash?: string;
-    subject?: string;
-    authorName?: string;
-    authorEmail?: string;
-    date?: string;
-};
-
-export type Outcome = 'CREATED' | 'ADOPTED' | 'KEPT' | 'COMPONENT_UPDATED' | 'SYNC_TARGET_UPDATED' | 'UNDECLARED' | 'SKIPPED';
-
-export type OverrideReleaseRequestUpstream = {
-    upstreamRequestId: string;
-    note?: string;
-};
-
 export type PitchColorScheme = 'LIGHT' | 'DARK';
 
 /**
@@ -1499,12 +1234,6 @@ export type PitchVersionSummary = {
 
 export type PitchViewport = 'PHONE' | 'TABLET' | 'DESKTOP';
 
-export type PlacementDto = {
-    outcome?: string;
-    queued?: boolean;
-    detail?: string;
-};
-
 /**
  * A refinement room and a technical process id, already settled: ensure-container's answer, kept for the consumers that still call that door.
  */
@@ -1538,13 +1267,6 @@ export type ProjectDto = {
 };
 
 /**
- * One release request, as getReleaseRequest answers it.
- */
-export type ProjectReleaseRequest = {
-    request?: ReleaseRequestDto;
-};
-
-/**
  * The workspaces a dispatch stood on each of a project's tickets and epics: one entry per entity that has any, in the project listing's tree order.
  */
 export type ProjectWorkWorkspaces = {
@@ -1573,278 +1295,7 @@ export type RefinementResponse = {
     refinement?: RefinementDto;
 };
 
-export type ReleaseArtifactDto = {
-    type?: string;
-    name?: string;
-    version?: string;
-};
-
-export type ReleaseArtifactsDto = {
-    version?: string;
-    releasedSha?: string;
-    deployable?: boolean;
-    artifacts?: Array<ReleaseArtifactDto>;
-    detail?: string;
-};
-
-export type ReleaseAutomationDto = {
-    kind?: string;
-    label?: string;
-    state?: string;
-    foldSha?: string;
-    runId?: string;
-    branch?: string;
-    detail?: string;
-    updatedAt?: Instant;
-    failure?: ReleaseAutomationFailureDto;
-};
-
-export type ReleaseAutomationFailureDto = {
-    stepIndex?: number;
-    image?: string;
-    exitCode?: number;
-    excerpt?: string;
-};
-
-export type ReleaseDependencyChangeDto = {
-    commitSha?: string;
-    ecosystem?: string;
-    manifestPath?: string;
-    name?: string;
-    from?: string;
-    to?: string;
-    upstreamRepository?: string;
-    versions?: Array<ReleaseDependencyVersionDto>;
-};
-
-export type ReleaseDependencyTicketDto = {
-    qualifiedId?: string;
-    title?: string;
-    projectSlug?: string;
-};
-
-export type ReleaseDependencyVersionDto = {
-    version?: string;
-    releaseRequestQualifiedId?: string;
-    releaseRequestProjectSlug?: string;
-    ticketsRead?: boolean;
-    tickets?: Array<ReleaseDependencyTicketDto>;
-};
-
-export type ReleaseGateCheckDto = {
-    name?: string;
-    state?: string;
-    detail?: string;
-    runId?: string;
-};
-
-export type ReleaseGateDto = {
-    kind?: string;
-    state?: string;
-    detail?: string;
-};
-
-export type ReleasePhaseDto = {
-    phase?: string;
-    state?: string;
-    runId?: string;
-    startedAt?: Instant;
-    finishedAt?: Instant;
-    detail?: string;
-};
-
-export type ReleasePipelineDto = {
-    phases?: Array<ReleasePhaseDto>;
-    /**
-     * @deprecated
-     */
-    gates?: Array<ReleasePipelineGateDto>;
-};
-
-export type ReleasePipelineGateDto = {
-    between?: string;
-    kind?: string;
-    state?: string;
-    detail?: string;
-};
-
-export type ReleasePreRunDto = {
-    state?: string;
-};
-
-export type ReleaseQualityGateDto = {
-    kind?: string;
-    label?: string;
-    position?: string;
-    state?: string;
-    detail?: string;
-    checks?: Array<ReleaseGateCheckDto>;
-    runId?: string;
-    link?: string;
-};
-
-export type ReleaseRequestApprovalDto = {
-    id?: string;
-    mergedSha?: string;
-    decision?: string;
-    actor?: string;
-    note?: string;
-    decidedAt?: Instant;
-    roles?: Array<string>;
-};
-
-export type ReleaseRequestChangesDto = {
-    mergedSha?: string;
-    base?: string;
-    baseTag?: string;
-    files?: Array<CommitFileChangeDto>;
-    truncated?: boolean;
-    detail?: string;
-};
-
-export type ReleaseRequestCommitsDto = {
-    mergedSha?: string;
-    commits?: Array<CommitDto>;
-    detail?: string;
-    foldParents?: Array<FoldParentDto>;
-    sources?: Array<FoldSourceDto>;
-};
-
-export type ReleaseRequestDependencyChangesDto = {
-    mergedSha?: string;
-    dependencies?: Array<ReleaseDependencyChangeDto>;
-    detail?: string;
-};
-
-export type ReleaseRequestDto = {
-    id?: string;
-    qualifiedId?: string;
-    repoId?: string;
-    repoName?: string;
-    backingBranch?: string;
-    sources?: Array<ReleaseRequestSourceDto>;
-    priority?: string;
-    mergedSha?: string;
-    state?: string;
-    unattended?: boolean;
-    gateTicketId?: string;
-    detail?: string;
-    approvalRequired?: boolean;
-    approvalState?: string;
-    approvedBy?: string;
-    approvedAt?: Instant;
-    approvalNote?: string;
-    approvalRequirements?: Array<ApprovalRequirementDto>;
-    /**
-     * @deprecated
-     */
-    gates?: Array<ReleaseGateDto>;
-    automations?: Array<ReleaseAutomationDto>;
-    conflict?: MergeConflictDto;
-    version?: string;
-    supersededBy?: string;
-    supersededByQualifiedId?: string;
-    releasedSha?: string;
-    mergedToMainAt?: Instant;
-    retryable?: boolean;
-    createdAt?: Instant;
-    updatedAt?: Instant;
-    pipeline?: ReleasePipelineDto;
-    qualityGates?: Array<ReleaseQualityGateDto>;
-    preRun?: ReleasePreRunDto;
-    queuedBehind?: string;
-    queuedBehindQualifiedId?: string;
-    queuedNext?: string;
-    queuedNextQualifiedId?: string;
-    featureFreeze?: FeatureFreezeDto;
-    participants?: Array<string>;
-    items?: Array<ReleaseRequestItemDto>;
-    sourceMoves?: Array<ReleaseRequestSourceMoveDto>;
-    deployHold?: boolean;
-    deployHoldBy?: string;
-    deployHoldAt?: Instant;
-    deployHoldReason?: string;
-};
-
-export type ReleaseRequestItemDto = {
-    source?: string;
-    label?: string;
-    workItem?: ReleaseRequestWorkItemDto;
-};
-
-export type ReleaseRequestSourceDto = {
-    kind?: string;
-    name?: string;
-    ref?: string;
-    implicit?: boolean;
-    priority?: string;
-    addedBy?: string;
-    feature?: boolean;
-    explicitJoin?: boolean;
-};
-
-export type ReleaseRequestSourceMoveDto = {
-    branch?: string;
-    fromQualifiedId?: string;
-    toQualifiedId?: string;
-    movedBy?: string;
-    reason?: string;
-    movedAt?: Instant;
-};
-
-export type ReleaseRequestWorkItemDto = {
-    qualifiedId?: string;
-    title?: string;
-};
-
-export type RenameRepositoryRequest = {
-    name: string;
-};
-
 export type RepositoryArchetype = 'PROJECT' | 'SERVICE' | 'DAEMON' | 'LIBRARY' | 'FRONTEND' | 'APP' | 'CLI' | 'IMAGE' | 'SERVICE_TEMPLATE' | 'FORK' | 'AGENT_CONFIG';
-
-export type RepositoryArchiveDto = {
-    outcome?: string;
-    archived?: boolean;
-    branch?: string;
-    commit?: string;
-    releaseRequestId?: string;
-    qualifiedId?: string;
-    detail?: string;
-};
-
-export type RepositoryBackupResetDto = {
-    repositoryId?: string;
-    kind?: BackupResetKind;
-    twinShaBefore?: string;
-    pushedSha?: string;
-    decidedBy?: string;
-    decidedAt?: Instant;
-    reason?: string;
-};
-
-/**
- * Why the backup twin's main may be replaced.
- */
-export type RepositoryBackupResetRequest = {
-    reason?: string;
-};
-
-/**
- * A repository's backup twin resets, newest first.
- */
-export type RepositoryBackupResets = {
-    resets?: Array<RepositoryBackupResetDto>;
-};
-
-export type RepositoryCoordinatesDto = {
-    id?: string;
-    projectId?: string;
-    name?: string;
-    mainBranch?: string;
-    archetype?: RepositoryArchetype;
-    declared?: boolean;
-};
 
 export type RepositoryDto = {
     id?: string;
@@ -1862,154 +1313,9 @@ export type Response = {
     project?: ProjectDto;
 };
 
-export type Response1 = {
-    repositoryId?: string;
-};
-
-export type Response10 = {
-    projectId?: string;
-    scheduled?: number;
-};
-
-export type Response11 = {
-    repository?: RepositoryDto;
-    projectId?: string;
-};
-
-export type Response12 = {
-    requests?: Array<ReleaseRequestDto>;
-};
-
-export type Response13 = {
-    request?: ReleaseRequestDto;
-};
-
-export type Response14 = {
-    request?: ReleaseRequestDto;
-};
-
-export type Response15 = {
-    request?: ReleaseRequestDto;
-};
-
-export type Response16 = {
-    request?: ReleaseRequestDto;
-};
-
-export type Response17 = {
-    request?: ReleaseRequestDto;
-};
-
-export type Response18 = {
-    requests?: Array<ReleaseRequestDto>;
-};
-
-export type Response19 = {
-    request?: ReleaseRequestDto;
-};
-
-export type Response2 = {
-    projectId?: string;
-    wrapperRepositoryId?: string;
-    branch?: string;
-    entries?: Array<EntryOutcome>;
-};
-
-export type Response20 = {
-    request?: ReleaseRequestDto;
-};
-
-export type Response21 = {
-    request?: ReleaseRequestDto;
-    /**
-     * Where the branch landed (epic qits-1580, the soft feature freeze). Once the repository's active request holds as many counted sources as the threshold in force, it is frozen. Counted are branches naming a work item (epics, tasks, tickets of any type); main, maintenance* and release* never count. The threshold is the repository's own feature_freeze in .config/qits/release-requests.yml, else the project's release_requests.feature_freeze, else 3, and 0 turns it off. While it is frozen, every branch new to the repository's requests (a feature, a bug fix or a maintenance bump) lands in the one request queued behind it, minted if absent, which folds nothing and runs no gate until the active request has released or been withdrawn. A branch already a source of an unreleased request answers PRESENT where it is. outcome is CREATED, JOINED or PRESENT, queued says the answering request is queued, and detail is one sentence saying where the branch went. When the git host answers that a branch this ask added is not in the repository (qits-2365), detail ends by saying so and what the request does about it: it folds the branch on its push, or rejects it once the missing-source grace is over. The branch is placed all the same.
-     */
-    placement?: PlacementDto;
-};
-
-export type Response22 = {
-    request?: ReleaseRequestDto;
-};
-
-export type Response23 = {
-    approvals?: Array<ReleaseRequestApprovalDto>;
-};
-
-export type Response24 = {
-    eligibility?: ApprovalEligibilityDto;
-};
-
-export type Response25 = {
-    request?: ReleaseRequestDto;
-    /**
-     * Where the branch landed (epic qits-1580). An explicit join overrides the soft feature freeze: a request frozen at its threshold admits any branch named onto it here (a feature, a bug fix or a maintenance branch), and the new source carries explicitJoin true, with a detail saying it joined a frozen request explicitly. From RELEASED on no join is accepted: the 409 says the request is released and names the repository's next unreleased request by qualified id, if there is one. When the git host answers that a branch this ask added is not in the repository (qits-2365), detail ends by saying so and what the request does about it: it folds the branch on its push, or rejects it once the missing-source grace is over. The branch is placed all the same.
-     */
-    placement?: PlacementDto;
-};
-
-export type Response26 = {
-    technicalProcessId?: string;
-};
-
-export type Response27 = {
-    repository?: RepositoryDto;
-};
-
-export type Response28 = {
-    repository?: RepositoryDto;
-    previousName?: string;
-    changed?: boolean;
-};
-
-export type Response29 = {
-    technicalProcessId?: string;
-};
-
 export type Response3 = {
     domain?: DomainOutcome;
     domainDetail?: string;
-};
-
-export type Response30 = {
-    technicalProcessId?: string;
-};
-
-export type Response31 = {
-    repositories?: Array<RepositoryCoordinatesDto>;
-};
-
-export type Response32 = {
-    repository?: RepositoryDto;
-};
-
-export type Response33 = {
-    success?: boolean;
-};
-
-export type Response34 = {
-    success?: boolean;
-};
-
-export type Response35 = {
-    builds?: Array<CommitBuildStatusDto>;
-};
-
-export type Response36 = {
-    branches?: Array<BranchDto>;
-};
-
-export type Response37 = {
-    repositoryId?: string;
-    scheduled?: boolean;
-};
-
-export type Response38 = {
-    technicalProcessId?: string;
-};
-
-export type Response4 = {
-    entries?: Array<Entry>;
-    wrapper?: WrapperView;
 };
 
 export type Response5 = {
@@ -2022,12 +1328,6 @@ export type Response6 = {
 
 export type Response7 = {
     success?: boolean;
-};
-
-export type Response8 = {
-    repository?: RepositoryDto;
-    projectId?: string;
-    wrapperPath?: string;
 };
 
 export type Response9 = {
@@ -2047,56 +1347,9 @@ export type RevisionListResponse = {
     revisions?: Array<RevisionDto>;
 };
 
-export type SatisfiedBy = {
-    approver?: string;
-    roles?: Array<string>;
-    at?: Instant;
-};
-
 export type SaveRequest = {
     content: string;
     serializedPrompt?: string;
-};
-
-export type SetMainBranchRequest = {
-    branch: string;
-};
-
-export type SetReleaseRequestDeployHold = {
-    hold?: boolean;
-    /**
-     * Why, in one line of at most 120 characters; absent or blank for none. It is stored with who switched the hold and quoted in the issue qits-deployments files for the held deploy.
-     */
-    reason?: string;
-};
-
-export type SetReleaseRequestDeployHoldResponse = {
-    request?: ReleaseRequestDto;
-};
-
-export type SetReleaseSourcePriority = {
-    branch: string;
-    priority: string;
-};
-
-export type SubmoduleChangesDto = {
-    path?: string;
-    repositoryId?: string;
-    name?: string;
-    oldSha?: string;
-    newSha?: string;
-    commits?: Array<CommitDto>;
-    files?: Array<CommitFileChangeDto>;
-    truncated?: boolean;
-    detail?: string;
-};
-
-export type SubmoduleRefDto = {
-    repositoryId?: string;
-    name?: string;
-    oldSha?: string;
-    newSha?: string;
-    detail?: string;
 };
 
 export type SurfaceListResponse = {
@@ -2141,56 +1394,6 @@ export type SurfaceUpdateRequest = {
     externalMcpServers?: Array<string>;
 };
 
-export type SyncStatusDto = {
-    branch?: string;
-    remoteReachable?: boolean;
-    remoteExists?: boolean;
-    ahead?: number;
-    behind?: number;
-};
-
-export type TagCollectionPinSources = {
-    /**
-     * GET /deployments/api/pins
-     */
-    deployments: unknown;
-    /**
-     * GET /ci/api/daemon
-     */
-    ciDaemon: unknown;
-    /**
-     * GET /maintenance/api/pins
-     */
-    dependencies: unknown;
-    /**
-     * GET /workspaces/api/pins
-     */
-    workspaceLaunches: unknown;
-    /**
-     * GET /projects/api/pins
-     */
-    projectLaunches: unknown;
-};
-
-export type TagCollectionReportDto = {
-    dryRun?: boolean;
-    repositories?: number;
-    examined?: number;
-    deleted?: Array<DeletedTag>;
-    kept?: KeptTags;
-    errors?: Array<string>;
-};
-
-export type TechnicalProcessFrame = {
-    segment?: string;
-    kind?: string;
-    seq?: number;
-    line?: string;
-    status?: string;
-    hint?: string;
-    hintTarget?: string;
-};
-
 export type TicketType = 'BUG' | 'IMPROVEMENT' | 'MAINTENANCE';
 
 export type TransitionKind = 'FORWARD' | 'SKIP' | 'BACK' | 'CLOSE' | 'DROP' | 'REOPEN' | 'SETTLE';
@@ -2229,6 +1432,10 @@ export type TransitionedEntity = {
     blockedBy?: string;
     waitingOn?: string;
     inspiredBy?: string;
+    /**
+     * The inspiring idea's logical id (<project slug>-i-<n>); absent when inspiredBy is.
+     */
+    inspiredByQualifiedId?: string;
     tags?: Array<WorkTag>;
     relatedTo?: string;
     errorIssue?: string;
@@ -2248,15 +1455,6 @@ export type UpdateDesign = {
 export type UpdateProjectRequest = {
     name?: string;
     description?: string;
-};
-
-export type WaiveReleaseRequestAutomations = {
-    foldSha: string;
-    reason: string;
-};
-
-export type WithdrawReleaseRequest = {
-    reason?: string;
 };
 
 /**
@@ -2469,7 +1667,7 @@ export type WorkCreate = {
      */
     acceptanceCriteria?: Array<string>;
     /**
-     * The work's inspiration, on every archetype: the id of an idea of the same project (GET /projects/api/ideas).
+     * The work's inspiration, on every archetype: the id or the logical id (<project slug>-i-<n>) of an idea of the same project (GET /projects/api/ideas).
      */
     inspiredBy?: string;
     /**
@@ -2710,7 +1908,7 @@ export type WorkPatch = {
      */
     acceptanceCriteria?: Array<string> | null;
     /**
-     * The work's inspiration, on every archetype: the id of an idea of the same project; null clears it. Editable at every status. Setting, changing or clearing it re-derives the ideas' status.
+     * The work's inspiration, on every archetype: the id or the logical id (<project slug>-i-<n>) of an idea of the same project; null clears it. Editable at every status. Setting, changing or clearing it re-derives the ideas' status.
      */
     inspiredBy?: string | null;
     /**
@@ -2859,20 +2057,14 @@ export type WrapperClosings = {
     closings?: Array<WrapperClosing>;
 };
 
-export type WrapperView = {
-    repositoryId?: string;
-    branch?: string;
-    entries?: Array<Entry1>;
-};
-
-export type GetProjectsApiAgentCapabilitiesData = {
+export type GetAgentCapabilitiesData = {
     body?: never;
     path?: never;
     query?: never;
     url: '/projects/api/agent-capabilities';
 };
 
-export type GetProjectsApiAgentCapabilitiesErrors = {
+export type GetAgentCapabilitiesErrors = {
     /**
      * Not Authorized
      */
@@ -2883,23 +2075,23 @@ export type GetProjectsApiAgentCapabilitiesErrors = {
     403: unknown;
 };
 
-export type GetProjectsApiAgentCapabilitiesResponses = {
+export type GetAgentCapabilitiesResponses = {
     /**
      * OK
      */
     200: AgentCapabilityCatalogueDto;
 };
 
-export type GetProjectsApiAgentCapabilitiesResponse = GetProjectsApiAgentCapabilitiesResponses[keyof GetProjectsApiAgentCapabilitiesResponses];
+export type GetAgentCapabilitiesResponse = GetAgentCapabilitiesResponses[keyof GetAgentCapabilitiesResponses];
 
-export type PutProjectsApiAgentCapabilitiesData = {
+export type ReportAgentCapabilitiesData = {
     body: CapabilityReportRequest;
     path?: never;
     query?: never;
     url: '/projects/api/agent-capabilities';
 };
 
-export type PutProjectsApiAgentCapabilitiesErrors = {
+export type ReportAgentCapabilitiesErrors = {
     /**
      * Bad Request
      */
@@ -2914,23 +2106,23 @@ export type PutProjectsApiAgentCapabilitiesErrors = {
     403: unknown;
 };
 
-export type PutProjectsApiAgentCapabilitiesResponses = {
+export type ReportAgentCapabilitiesResponses = {
     /**
      * OK
      */
     200: CapabilityReportResponse;
 };
 
-export type PutProjectsApiAgentCapabilitiesResponse = PutProjectsApiAgentCapabilitiesResponses[keyof PutProjectsApiAgentCapabilitiesResponses];
+export type ReportAgentCapabilitiesResponse = ReportAgentCapabilitiesResponses[keyof ReportAgentCapabilitiesResponses];
 
-export type GetProjectsApiAgentConfigurationData = {
+export type GetAgentConfigurationData = {
     body?: never;
     path?: never;
     query?: never;
     url: '/projects/api/agent-configuration';
 };
 
-export type GetProjectsApiAgentConfigurationErrors = {
+export type GetAgentConfigurationErrors = {
     /**
      * Not Authorized
      */
@@ -2941,23 +2133,23 @@ export type GetProjectsApiAgentConfigurationErrors = {
     403: unknown;
 };
 
-export type GetProjectsApiAgentConfigurationResponses = {
+export type GetAgentConfigurationResponses = {
     /**
      * OK
      */
-    200: AgentConfigurationDocumentDto;
+    200: AgentConfigurationReadoutDto;
 };
 
-export type GetProjectsApiAgentConfigurationResponse = GetProjectsApiAgentConfigurationResponses[keyof GetProjectsApiAgentConfigurationResponses];
+export type GetAgentConfigurationResponse = GetAgentConfigurationResponses[keyof GetAgentConfigurationResponses];
 
-export type GetProjectsApiAgentMcpCatalogData = {
+export type ListAgentMcpCatalogData = {
     body?: never;
     path?: never;
     query?: never;
     url: '/projects/api/agent-mcp-catalog';
 };
 
-export type GetProjectsApiAgentMcpCatalogErrors = {
+export type ListAgentMcpCatalogErrors = {
     /**
      * Not Authorized
      */
@@ -2968,23 +2160,23 @@ export type GetProjectsApiAgentMcpCatalogErrors = {
     403: unknown;
 };
 
-export type GetProjectsApiAgentMcpCatalogResponses = {
+export type ListAgentMcpCatalogResponses = {
     /**
      * OK
      */
     200: CatalogListResponse;
 };
 
-export type GetProjectsApiAgentMcpCatalogResponse = GetProjectsApiAgentMcpCatalogResponses[keyof GetProjectsApiAgentMcpCatalogResponses];
+export type ListAgentMcpCatalogResponse = ListAgentMcpCatalogResponses[keyof ListAgentMcpCatalogResponses];
 
-export type GetProjectsApiAgentMcpCatalogCredentialsData = {
+export type ListAgentMcpCredentialsData = {
     body?: never;
     path?: never;
     query?: never;
     url: '/projects/api/agent-mcp-catalog/credentials';
 };
 
-export type GetProjectsApiAgentMcpCatalogCredentialsErrors = {
+export type ListAgentMcpCredentialsErrors = {
     /**
      * Not Authorized
      */
@@ -2995,16 +2187,16 @@ export type GetProjectsApiAgentMcpCatalogCredentialsErrors = {
     403: unknown;
 };
 
-export type GetProjectsApiAgentMcpCatalogCredentialsResponses = {
+export type ListAgentMcpCredentialsResponses = {
     /**
      * OK
      */
     200: CredentialListResponse;
 };
 
-export type GetProjectsApiAgentMcpCatalogCredentialsResponse = GetProjectsApiAgentMcpCatalogCredentialsResponses[keyof GetProjectsApiAgentMcpCatalogCredentialsResponses];
+export type ListAgentMcpCredentialsResponse = ListAgentMcpCredentialsResponses[keyof ListAgentMcpCredentialsResponses];
 
-export type DeleteProjectsApiAgentMcpCatalogCredentialsByKeyData = {
+export type DeleteAgentMcpCredentialData = {
     body?: never;
     path: {
         key: string;
@@ -3013,7 +2205,7 @@ export type DeleteProjectsApiAgentMcpCatalogCredentialsByKeyData = {
     url: '/projects/api/agent-mcp-catalog/credentials/{key}';
 };
 
-export type DeleteProjectsApiAgentMcpCatalogCredentialsByKeyErrors = {
+export type DeleteAgentMcpCredentialErrors = {
     /**
      * Not Authorized
      */
@@ -3024,14 +2216,14 @@ export type DeleteProjectsApiAgentMcpCatalogCredentialsByKeyErrors = {
     403: unknown;
 };
 
-export type DeleteProjectsApiAgentMcpCatalogCredentialsByKeyResponses = {
+export type DeleteAgentMcpCredentialResponses = {
     /**
      * OK
      */
     200: unknown;
 };
 
-export type PutProjectsApiAgentMcpCatalogCredentialsByKeyData = {
+export type SetAgentMcpCredentialData = {
     body: CredentialRequest;
     path: {
         key: string;
@@ -3040,7 +2232,7 @@ export type PutProjectsApiAgentMcpCatalogCredentialsByKeyData = {
     url: '/projects/api/agent-mcp-catalog/credentials/{key}';
 };
 
-export type PutProjectsApiAgentMcpCatalogCredentialsByKeyErrors = {
+export type SetAgentMcpCredentialErrors = {
     /**
      * Bad Request
      */
@@ -3055,16 +2247,16 @@ export type PutProjectsApiAgentMcpCatalogCredentialsByKeyErrors = {
     403: unknown;
 };
 
-export type PutProjectsApiAgentMcpCatalogCredentialsByKeyResponses = {
+export type SetAgentMcpCredentialResponses = {
     /**
      * OK
      */
     200: AgentMcpCredentialDto;
 };
 
-export type PutProjectsApiAgentMcpCatalogCredentialsByKeyResponse = PutProjectsApiAgentMcpCatalogCredentialsByKeyResponses[keyof PutProjectsApiAgentMcpCatalogCredentialsByKeyResponses];
+export type SetAgentMcpCredentialResponse = SetAgentMcpCredentialResponses[keyof SetAgentMcpCredentialResponses];
 
-export type DeleteProjectsApiAgentMcpCatalogByKeyData = {
+export type DeleteAgentMcpCatalogEntryData = {
     body?: never;
     path: {
         key: string;
@@ -3073,7 +2265,7 @@ export type DeleteProjectsApiAgentMcpCatalogByKeyData = {
     url: '/projects/api/agent-mcp-catalog/{key}';
 };
 
-export type DeleteProjectsApiAgentMcpCatalogByKeyErrors = {
+export type DeleteAgentMcpCatalogEntryErrors = {
     /**
      * Not Authorized
      */
@@ -3084,14 +2276,14 @@ export type DeleteProjectsApiAgentMcpCatalogByKeyErrors = {
     403: unknown;
 };
 
-export type DeleteProjectsApiAgentMcpCatalogByKeyResponses = {
+export type DeleteAgentMcpCatalogEntryResponses = {
     /**
      * OK
      */
     200: unknown;
 };
 
-export type GetProjectsApiAgentMcpCatalogByKeyData = {
+export type GetAgentMcpCatalogEntryData = {
     body?: never;
     path: {
         key: string;
@@ -3100,7 +2292,7 @@ export type GetProjectsApiAgentMcpCatalogByKeyData = {
     url: '/projects/api/agent-mcp-catalog/{key}';
 };
 
-export type GetProjectsApiAgentMcpCatalogByKeyErrors = {
+export type GetAgentMcpCatalogEntryErrors = {
     /**
      * Not Authorized
      */
@@ -3111,16 +2303,16 @@ export type GetProjectsApiAgentMcpCatalogByKeyErrors = {
     403: unknown;
 };
 
-export type GetProjectsApiAgentMcpCatalogByKeyResponses = {
+export type GetAgentMcpCatalogEntryResponses = {
     /**
      * OK
      */
     200: AgentMcpCatalogEntryDto;
 };
 
-export type GetProjectsApiAgentMcpCatalogByKeyResponse = GetProjectsApiAgentMcpCatalogByKeyResponses[keyof GetProjectsApiAgentMcpCatalogByKeyResponses];
+export type GetAgentMcpCatalogEntryResponse = GetAgentMcpCatalogEntryResponses[keyof GetAgentMcpCatalogEntryResponses];
 
-export type PutProjectsApiAgentMcpCatalogByKeyData = {
+export type SaveAgentMcpCatalogEntryData = {
     body: CatalogEntryRequest;
     path: {
         key: string;
@@ -3129,7 +2321,7 @@ export type PutProjectsApiAgentMcpCatalogByKeyData = {
     url: '/projects/api/agent-mcp-catalog/{key}';
 };
 
-export type PutProjectsApiAgentMcpCatalogByKeyErrors = {
+export type SaveAgentMcpCatalogEntryErrors = {
     /**
      * Bad Request
      */
@@ -3144,23 +2336,23 @@ export type PutProjectsApiAgentMcpCatalogByKeyErrors = {
     403: unknown;
 };
 
-export type PutProjectsApiAgentMcpCatalogByKeyResponses = {
+export type SaveAgentMcpCatalogEntryResponses = {
     /**
      * OK
      */
     200: AgentMcpCatalogEntryDto;
 };
 
-export type PutProjectsApiAgentMcpCatalogByKeyResponse = PutProjectsApiAgentMcpCatalogByKeyResponses[keyof PutProjectsApiAgentMcpCatalogByKeyResponses];
+export type SaveAgentMcpCatalogEntryResponse = SaveAgentMcpCatalogEntryResponses[keyof SaveAgentMcpCatalogEntryResponses];
 
-export type GetProjectsApiAgentSurfacesData = {
+export type ListAgentSurfacesData = {
     body?: never;
     path?: never;
     query?: never;
     url: '/projects/api/agent-surfaces';
 };
 
-export type GetProjectsApiAgentSurfacesErrors = {
+export type ListAgentSurfacesErrors = {
     /**
      * Not Authorized
      */
@@ -3171,16 +2363,16 @@ export type GetProjectsApiAgentSurfacesErrors = {
     403: unknown;
 };
 
-export type GetProjectsApiAgentSurfacesResponses = {
+export type ListAgentSurfacesResponses = {
     /**
      * OK
      */
     200: SurfaceListResponse;
 };
 
-export type GetProjectsApiAgentSurfacesResponse = GetProjectsApiAgentSurfacesResponses[keyof GetProjectsApiAgentSurfacesResponses];
+export type ListAgentSurfacesResponse = ListAgentSurfacesResponses[keyof ListAgentSurfacesResponses];
 
-export type GetProjectsApiAgentSurfacesBySurfaceData = {
+export type GetAgentSurfaceData = {
     body?: never;
     path: {
         surface: string;
@@ -3189,7 +2381,7 @@ export type GetProjectsApiAgentSurfacesBySurfaceData = {
     url: '/projects/api/agent-surfaces/{surface}';
 };
 
-export type GetProjectsApiAgentSurfacesBySurfaceErrors = {
+export type GetAgentSurfaceErrors = {
     /**
      * Not Authorized
      */
@@ -3200,16 +2392,16 @@ export type GetProjectsApiAgentSurfacesBySurfaceErrors = {
     403: unknown;
 };
 
-export type GetProjectsApiAgentSurfacesBySurfaceResponses = {
+export type GetAgentSurfaceResponses = {
     /**
      * OK
      */
     200: AgentSurfaceConfigurationDto;
 };
 
-export type GetProjectsApiAgentSurfacesBySurfaceResponse = GetProjectsApiAgentSurfacesBySurfaceResponses[keyof GetProjectsApiAgentSurfacesBySurfaceResponses];
+export type GetAgentSurfaceResponse = GetAgentSurfaceResponses[keyof GetAgentSurfaceResponses];
 
-export type PutProjectsApiAgentSurfacesBySurfaceData = {
+export type UpdateAgentSurfaceData = {
     body: SurfaceUpdateRequest;
     path: {
         surface: string;
@@ -3218,7 +2410,7 @@ export type PutProjectsApiAgentSurfacesBySurfaceData = {
     url: '/projects/api/agent-surfaces/{surface}';
 };
 
-export type PutProjectsApiAgentSurfacesBySurfaceErrors = {
+export type UpdateAgentSurfaceErrors = {
     /**
      * Bad Request
      */
@@ -3233,16 +2425,16 @@ export type PutProjectsApiAgentSurfacesBySurfaceErrors = {
     403: unknown;
 };
 
-export type PutProjectsApiAgentSurfacesBySurfaceResponses = {
+export type UpdateAgentSurfaceResponses = {
     /**
      * OK
      */
     200: AgentSurfaceConfigurationDto;
 };
 
-export type PutProjectsApiAgentSurfacesBySurfaceResponse = PutProjectsApiAgentSurfacesBySurfaceResponses[keyof PutProjectsApiAgentSurfacesBySurfaceResponses];
+export type UpdateAgentSurfaceResponse = UpdateAgentSurfaceResponses[keyof UpdateAgentSurfaceResponses];
 
-export type GetProjectsApiAgentSurfacesBySurfaceRevisionsData = {
+export type ListAgentSurfaceRevisionsData = {
     body?: never;
     path: {
         surface: string;
@@ -3251,7 +2443,7 @@ export type GetProjectsApiAgentSurfacesBySurfaceRevisionsData = {
     url: '/projects/api/agent-surfaces/{surface}/revisions';
 };
 
-export type GetProjectsApiAgentSurfacesBySurfaceRevisionsErrors = {
+export type ListAgentSurfaceRevisionsErrors = {
     /**
      * Not Authorized
      */
@@ -3262,76 +2454,14 @@ export type GetProjectsApiAgentSurfacesBySurfaceRevisionsErrors = {
     403: unknown;
 };
 
-export type GetProjectsApiAgentSurfacesBySurfaceRevisionsResponses = {
+export type ListAgentSurfaceRevisionsResponses = {
     /**
      * OK
      */
     200: RevisionListResponse;
 };
 
-export type GetProjectsApiAgentSurfacesBySurfaceRevisionsResponse = GetProjectsApiAgentSurfacesBySurfaceRevisionsResponses[keyof GetProjectsApiAgentSurfacesBySurfaceRevisionsResponses];
-
-export type GetBranchDeliveriesData = {
-    body?: never;
-    path?: never;
-    query?: {
-        branch?: string;
-        project?: string;
-        repository?: string;
-    };
-    url: '/projects/api/branch-deliveries';
-};
-
-export type GetBranchDeliveriesErrors = {
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * Not Allowed
-     */
-    403: unknown;
-};
-
-export type GetBranchDeliveriesResponses = {
-    /**
-     * OK
-     */
-    200: BranchDeliveries;
-};
-
-export type GetBranchDeliveriesResponse = GetBranchDeliveriesResponses[keyof GetBranchDeliveriesResponses];
-
-export type CollectTagsData = {
-    body: CollectTagsRequest;
-    path?: never;
-    query?: never;
-    url: '/projects/api/gc/tags';
-};
-
-export type CollectTagsErrors = {
-    /**
-     * A pin source is missing or malformed
-     */
-    400: unknown;
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * Not Allowed
-     */
-    403: unknown;
-};
-
-export type CollectTagsResponses = {
-    /**
-     * What was judged, deleted, kept and failed
-     */
-    200: TagCollectionReportDto;
-};
-
-export type CollectTagsResponse = CollectTagsResponses[keyof CollectTagsResponses];
+export type ListAgentSurfaceRevisionsResponse = ListAgentSurfaceRevisionsResponses[keyof ListAgentSurfaceRevisionsResponses];
 
 export type GetDevelopmentGuideData = {
     body?: never;
@@ -3475,6 +2605,9 @@ export type CreateIdeaResponse = CreateIdeaResponses[keyof CreateIdeaResponses];
 export type GetIdeaData = {
     body?: never;
     path: {
+        /**
+         * The idea: its id or its logical id (<project slug>-i-<n>).
+         */
         id: string;
     };
     query?: never;
@@ -3508,6 +2641,9 @@ export type GetIdeaResponse = GetIdeaResponses[keyof GetIdeaResponses];
 export type PatchIdeaData = {
     body: IdeaPatch;
     path: {
+        /**
+         * The idea: its id or its logical id (<project slug>-i-<n>).
+         */
         id: string;
     };
     query?: never;
@@ -3549,6 +2685,9 @@ export type PatchIdeaResponse = PatchIdeaResponses[keyof PatchIdeaResponses];
 export type ArchiveIdeaData = {
     body: IdeaArchive;
     path: {
+        /**
+         * The idea: its id or its logical id (<project slug>-i-<n>).
+         */
         id: string;
     };
     query?: never;
@@ -3586,6 +2725,9 @@ export type ArchiveIdeaResponse = ArchiveIdeaResponses[keyof ArchiveIdeaResponse
 export type ReprioritizeIdeaData = {
     body: IdeaReprioritize;
     path: {
+        /**
+         * The idea: its id or its logical id (<project slug>-i-<n>).
+         */
         id: string;
     };
     query?: never;
@@ -3627,6 +2769,9 @@ export type ReprioritizeIdeaResponse = ReprioritizeIdeaResponses[keyof Repriorit
 export type UnarchiveIdeaData = {
     body?: never;
     path: {
+        /**
+         * The idea: its id or its logical id (<project slug>-i-<n>).
+         */
         id: string;
     };
     query?: never;
@@ -3893,14 +3038,14 @@ export type ListProjectsResponses = {
 
 export type ListProjectsResponse = ListProjectsResponses[keyof ListProjectsResponses];
 
-export type PostProjectsApiProjectsData = {
+export type CreateProjectData = {
     body: CreateProjectRequest;
     path?: never;
     query?: never;
     url: '/projects/api/projects';
 };
 
-export type PostProjectsApiProjectsErrors = {
+export type CreateProjectErrors = {
     /**
      * Bad Request
      */
@@ -3919,16 +3064,16 @@ export type PostProjectsApiProjectsErrors = {
     409: unknown;
 };
 
-export type PostProjectsApiProjectsResponses = {
+export type CreateProjectResponses = {
     /**
      * The project exists, with its wrapper repository
      */
     200: Response9;
 };
 
-export type PostProjectsApiProjectsResponse = PostProjectsApiProjectsResponses[keyof PostProjectsApiProjectsResponses];
+export type CreateProjectResponse = CreateProjectResponses[keyof CreateProjectResponses];
 
-export type DeleteProjectsApiProjectsByIdData = {
+export type DeleteProjectData = {
     body?: never;
     path: {
         id: string;
@@ -3937,7 +3082,7 @@ export type DeleteProjectsApiProjectsByIdData = {
     url: '/projects/api/projects/{id}';
 };
 
-export type DeleteProjectsApiProjectsByIdErrors = {
+export type DeleteProjectErrors = {
     /**
      * Not Authorized
      */
@@ -3948,14 +3093,14 @@ export type DeleteProjectsApiProjectsByIdErrors = {
     403: unknown;
 };
 
-export type DeleteProjectsApiProjectsByIdResponses = {
+export type DeleteProjectResponses = {
     /**
      * OK
      */
     200: Response7;
 };
 
-export type DeleteProjectsApiProjectsByIdResponse = DeleteProjectsApiProjectsByIdResponses[keyof DeleteProjectsApiProjectsByIdResponses];
+export type DeleteProjectResponse = DeleteProjectResponses[keyof DeleteProjectResponses];
 
 export type GetProjectData = {
     body?: never;
@@ -3986,7 +3131,7 @@ export type GetProjectResponses = {
 
 export type GetProjectResponse = GetProjectResponses[keyof GetProjectResponses];
 
-export type PutProjectsApiProjectsByIdData = {
+export type UpdateProjectData = {
     body: UpdateProjectRequest;
     path: {
         id: string;
@@ -3995,7 +3140,7 @@ export type PutProjectsApiProjectsByIdData = {
     url: '/projects/api/projects/{id}';
 };
 
-export type PutProjectsApiProjectsByIdErrors = {
+export type UpdateProjectErrors = {
     /**
      * Bad Request
      */
@@ -4010,14 +3155,14 @@ export type PutProjectsApiProjectsByIdErrors = {
     403: unknown;
 };
 
-export type PutProjectsApiProjectsByIdResponses = {
+export type UpdateProjectResponses = {
     /**
      * OK
      */
     200: Response;
 };
 
-export type PutProjectsApiProjectsByIdResponse = PutProjectsApiProjectsByIdResponses[keyof PutProjectsApiProjectsByIdResponses];
+export type UpdateProjectResponse = UpdateProjectResponses[keyof UpdateProjectResponses];
 
 export type EnsureAgentConfigRepositoryData = {
     body?: never;
@@ -4056,7 +3201,7 @@ export type EnsureAgentConfigRepositoryResponses = {
 
 export type EnsureAgentConfigRepositoryResponse = EnsureAgentConfigRepositoryResponses[keyof EnsureAgentConfigRepositoryResponses];
 
-export type DeleteProjectsApiProjectsByProjectIdAgentContainerData = {
+export type DeleteFrontDeskData = {
     body?: never;
     path: {
         projectId: string;
@@ -4065,7 +3210,7 @@ export type DeleteProjectsApiProjectsByProjectIdAgentContainerData = {
     url: '/projects/api/projects/{projectId}/agent-container';
 };
 
-export type DeleteProjectsApiProjectsByProjectIdAgentContainerErrors = {
+export type DeleteFrontDeskErrors = {
     /**
      * Not Authorized
      */
@@ -4076,16 +3221,16 @@ export type DeleteProjectsApiProjectsByProjectIdAgentContainerErrors = {
     403: unknown;
 };
 
-export type DeleteProjectsApiProjectsByProjectIdAgentContainerResponses = {
+export type DeleteFrontDeskResponses = {
     /**
      * The desk is gone, or there was none
      */
     204: void;
 };
 
-export type DeleteProjectsApiProjectsByProjectIdAgentContainerResponse = DeleteProjectsApiProjectsByProjectIdAgentContainerResponses[keyof DeleteProjectsApiProjectsByProjectIdAgentContainerResponses];
+export type DeleteFrontDeskResponse = DeleteFrontDeskResponses[keyof DeleteFrontDeskResponses];
 
-export type GetProjectsApiProjectsByProjectIdAgentContainerData = {
+export type GetFrontDeskData = {
     body?: never;
     path: {
         projectId: string;
@@ -4094,7 +3239,7 @@ export type GetProjectsApiProjectsByProjectIdAgentContainerData = {
     url: '/projects/api/projects/{projectId}/agent-container';
 };
 
-export type GetProjectsApiProjectsByProjectIdAgentContainerErrors = {
+export type GetFrontDeskErrors = {
     /**
      * Not Authorized
      */
@@ -4105,16 +3250,16 @@ export type GetProjectsApiProjectsByProjectIdAgentContainerErrors = {
     403: unknown;
 };
 
-export type GetProjectsApiProjectsByProjectIdAgentContainerResponses = {
+export type GetFrontDeskResponses = {
     /**
      * OK
      */
     200: AgentContainerResponse;
 };
 
-export type GetProjectsApiProjectsByProjectIdAgentContainerResponse = GetProjectsApiProjectsByProjectIdAgentContainerResponses[keyof GetProjectsApiProjectsByProjectIdAgentContainerResponses];
+export type GetFrontDeskResponse = GetFrontDeskResponses[keyof GetFrontDeskResponses];
 
-export type PostProjectsApiProjectsByProjectIdAgentContainerEnsureData = {
+export type EnsureFrontDeskData = {
     body?: never;
     path: {
         projectId: string;
@@ -4123,7 +3268,7 @@ export type PostProjectsApiProjectsByProjectIdAgentContainerEnsureData = {
     url: '/projects/api/projects/{projectId}/agent-container/ensure';
 };
 
-export type PostProjectsApiProjectsByProjectIdAgentContainerEnsureErrors = {
+export type EnsureFrontDeskErrors = {
     /**
      * Not Authorized
      */
@@ -4134,16 +3279,16 @@ export type PostProjectsApiProjectsByProjectIdAgentContainerEnsureErrors = {
     403: unknown;
 };
 
-export type PostProjectsApiProjectsByProjectIdAgentContainerEnsureResponses = {
+export type EnsureFrontDeskResponses = {
     /**
      * OK
      */
     200: AgentContainerResponse;
 };
 
-export type PostProjectsApiProjectsByProjectIdAgentContainerEnsureResponse = PostProjectsApiProjectsByProjectIdAgentContainerEnsureResponses[keyof PostProjectsApiProjectsByProjectIdAgentContainerEnsureResponses];
+export type EnsureFrontDeskResponse = EnsureFrontDeskResponses[keyof EnsureFrontDeskResponses];
 
-export type PostProjectsApiProjectsByProjectIdAgentContainerStopData = {
+export type StopFrontDeskData = {
     body?: never;
     path: {
         projectId: string;
@@ -4152,7 +3297,7 @@ export type PostProjectsApiProjectsByProjectIdAgentContainerStopData = {
     url: '/projects/api/projects/{projectId}/agent-container/stop';
 };
 
-export type PostProjectsApiProjectsByProjectIdAgentContainerStopErrors = {
+export type StopFrontDeskErrors = {
     /**
      * Not Authorized
      */
@@ -4163,14 +3308,14 @@ export type PostProjectsApiProjectsByProjectIdAgentContainerStopErrors = {
     403: unknown;
 };
 
-export type PostProjectsApiProjectsByProjectIdAgentContainerStopResponses = {
+export type StopFrontDeskResponses = {
     /**
      * OK
      */
     200: AgentContainerResponse;
 };
 
-export type PostProjectsApiProjectsByProjectIdAgentContainerStopResponse = PostProjectsApiProjectsByProjectIdAgentContainerStopResponses[keyof PostProjectsApiProjectsByProjectIdAgentContainerStopResponses];
+export type StopFrontDeskResponse = StopFrontDeskResponses[keyof StopFrontDeskResponses];
 
 export type ListAgentsData = {
     body?: never;
@@ -4374,7 +3519,7 @@ export type ListDeskTriggerMessagesResponses = {
 
 export type ListDeskTriggerMessagesResponse = ListDeskTriggerMessagesResponses[keyof ListDeskTriggerMessagesResponses];
 
-export type GetProjectsApiProjectsByProjectIdEventsData = {
+export type StreamProjectEventsData = {
     body?: never;
     path: {
         projectId: string;
@@ -4383,7 +3528,7 @@ export type GetProjectsApiProjectsByProjectIdEventsData = {
     url: '/projects/api/projects/{projectId}/events';
 };
 
-export type GetProjectsApiProjectsByProjectIdEventsErrors = {
+export type StreamProjectEventsErrors = {
     /**
      * Not Authorized
      */
@@ -4394,14 +3539,14 @@ export type GetProjectsApiProjectsByProjectIdEventsErrors = {
     403: unknown;
 };
 
-export type GetProjectsApiProjectsByProjectIdEventsResponses = {
+export type StreamProjectEventsResponses = {
     /**
      * OK
      */
     200: string;
 };
 
-export type GetProjectsApiProjectsByProjectIdEventsResponse = GetProjectsApiProjectsByProjectIdEventsResponses[keyof GetProjectsApiProjectsByProjectIdEventsResponses];
+export type StreamProjectEventsResponse = StreamProjectEventsResponses[keyof StreamProjectEventsResponses];
 
 export type GetFrontDeskLastAnswerData = {
     body?: never;
@@ -4497,7 +3642,7 @@ export type PromptFrontDeskResponses = {
 
 export type PromptFrontDeskResponse = PromptFrontDeskResponses[keyof PromptFrontDeskResponses];
 
-export type PostProjectsApiProjectsByProjectIdReconcileData = {
+export type ReconcileProjectData = {
     body?: never;
     path: {
         projectId: string;
@@ -4506,7 +3651,7 @@ export type PostProjectsApiProjectsByProjectIdReconcileData = {
     url: '/projects/api/projects/{projectId}/reconcile';
 };
 
-export type PostProjectsApiProjectsByProjectIdReconcileErrors = {
+export type ReconcileProjectErrors = {
     /**
      * Not Authorized
      */
@@ -4521,16 +3666,16 @@ export type PostProjectsApiProjectsByProjectIdReconcileErrors = {
     404: unknown;
 };
 
-export type PostProjectsApiProjectsByProjectIdReconcileResponses = {
+export type ReconcileProjectResponses = {
     /**
      * The reconcile ran. A failed re-assertion is still a 200 — the outcome is the result.
      */
     200: Response3;
 };
 
-export type PostProjectsApiProjectsByProjectIdReconcileResponse = PostProjectsApiProjectsByProjectIdReconcileResponses[keyof PostProjectsApiProjectsByProjectIdReconcileResponses];
+export type ReconcileProjectResponse = ReconcileProjectResponses[keyof ReconcileProjectResponses];
 
-export type GetProjectsApiProjectsByProjectIdRefinementsData = {
+export type ListProjectRefinementsData = {
     body?: never;
     path: {
         projectId: string;
@@ -4539,7 +3684,7 @@ export type GetProjectsApiProjectsByProjectIdRefinementsData = {
     url: '/projects/api/projects/{projectId}/refinements';
 };
 
-export type GetProjectsApiProjectsByProjectIdRefinementsErrors = {
+export type ListProjectRefinementsErrors = {
     /**
      * Not Authorized
      */
@@ -4550,278 +3695,14 @@ export type GetProjectsApiProjectsByProjectIdRefinementsErrors = {
     403: unknown;
 };
 
-export type GetProjectsApiProjectsByProjectIdRefinementsResponses = {
+export type ListProjectRefinementsResponses = {
     /**
      * OK
      */
     200: ListResponse;
 };
 
-export type GetProjectsApiProjectsByProjectIdRefinementsResponse = GetProjectsApiProjectsByProjectIdRefinementsResponses[keyof GetProjectsApiProjectsByProjectIdRefinementsResponses];
-
-export type ListProjectReleaseRequestsData = {
-    body?: never;
-    path: {
-        projectId: string;
-    };
-    query?: {
-        state?: string;
-    };
-    url: '/projects/api/projects/{projectId}/release-requests';
-};
-
-export type ListProjectReleaseRequestsErrors = {
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * Not Allowed
-     */
-    403: unknown;
-};
-
-export type ListProjectReleaseRequestsResponses = {
-    /**
-     * OK
-     */
-    200: Response12;
-};
-
-export type ListProjectReleaseRequestsResponse = ListProjectReleaseRequestsResponses[keyof ListProjectReleaseRequestsResponses];
-
-export type GetProjectReleaseRequestData = {
-    body?: never;
-    path: {
-        projectId: string;
-        ref: string;
-    };
-    query?: never;
-    url: '/projects/api/projects/{projectId}/release-requests/{ref}';
-};
-
-export type GetProjectReleaseRequestErrors = {
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * Not Allowed
-     */
-    403: unknown;
-};
-
-export type GetProjectReleaseRequestResponses = {
-    /**
-     * OK
-     */
-    200: ProjectReleaseRequest;
-};
-
-export type GetProjectReleaseRequestResponse = GetProjectReleaseRequestResponses[keyof GetProjectReleaseRequestResponses];
-
-export type ListProjectRepositoriesData = {
-    body?: never;
-    path: {
-        projectId: string;
-    };
-    query?: never;
-    url: '/projects/api/projects/{projectId}/repositories';
-};
-
-export type ListProjectRepositoriesErrors = {
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * Not Allowed
-     */
-    403: unknown;
-};
-
-export type ListProjectRepositoriesResponses = {
-    /**
-     * OK
-     */
-    200: Response4;
-};
-
-export type ListProjectRepositoriesResponse = ListProjectRepositoriesResponses[keyof ListProjectRepositoriesResponses];
-
-export type CreateProjectRepositoryData = {
-    body: CreateProjectRepositoryRequest;
-    path: {
-        projectId: string;
-    };
-    query?: never;
-    url: '/projects/api/projects/{projectId}/repositories';
-};
-
-export type CreateProjectRepositoryErrors = {
-    /**
-     * Neither or both of url/name, an archetype that is not a component of a project (PROJECT, SERVICE_TEMPLATE, FORK, AGENT_CONFIG), a name already taken in the project, or a wrapper commit the git host refused
-     */
-    400: unknown;
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * Not Allowed
-     */
-    403: unknown;
-};
-
-export type CreateProjectRepositoryResponses = {
-    /**
-     * The repository exists and the wrapper names it
-     */
-    200: Response8;
-};
-
-export type CreateProjectRepositoryResponse = CreateProjectRepositoryResponses[keyof CreateProjectRepositoryResponses];
-
-export type AdoptRepositoryData = {
-    body: AdoptProjectRepositoryRequest;
-    path: {
-        projectId: string;
-    };
-    query?: never;
-    url: '/projects/api/projects/{projectId}/repositories/adopt';
-};
-
-export type AdoptRepositoryErrors = {
-    /**
-     * An id or name outside the adoptable shape, archetype PROJECT (the wrapper's, which this route does not own), or an unusable url
-     */
-    400: unknown;
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * Not Allowed
-     */
-    403: unknown;
-    /**
-     * No such project, or the git host holds no repository under that storage id
-     */
-    404: unknown;
-};
-
-export type AdoptRepositoryResponses = {
-    /**
-     * The repository is registered under this project, with that name as its alias
-     */
-    200: Response11;
-};
-
-export type AdoptRepositoryResponse = AdoptRepositoryResponses[keyof AdoptRepositoryResponses];
-
-export type PostProjectsApiProjectsByProjectIdRepositoriesBackupSyncData = {
-    body?: never;
-    path: {
-        projectId: string;
-    };
-    query?: never;
-    url: '/projects/api/projects/{projectId}/repositories/backup-sync';
-};
-
-export type PostProjectsApiProjectsByProjectIdRepositoriesBackupSyncErrors = {
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * Not Allowed
-     */
-    403: unknown;
-    /**
-     * No such project
-     */
-    404: unknown;
-};
-
-export type PostProjectsApiProjectsByProjectIdRepositoriesBackupSyncResponses = {
-    /**
-     * Queued; the body says how many
-     */
-    202: Response10;
-};
-
-export type PostProjectsApiProjectsByProjectIdRepositoriesBackupSyncResponse = PostProjectsApiProjectsByProjectIdRepositoriesBackupSyncResponses[keyof PostProjectsApiProjectsByProjectIdRepositoriesBackupSyncResponses];
-
-export type ResolveRepositoryNameData = {
-    body?: never;
-    path: {
-        projectId: string;
-        repoName: string;
-    };
-    query?: never;
-    url: '/projects/api/projects/{projectId}/repositories/by-name/{repoName}';
-};
-
-export type ResolveRepositoryNameErrors = {
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * Not Allowed
-     */
-    403: unknown;
-    /**
-     * No such project, or no repository by that name
-     */
-    404: unknown;
-};
-
-export type ResolveRepositoryNameResponses = {
-    /**
-     * The name resolves
-     */
-    200: Response1;
-};
-
-export type ResolveRepositoryNameResponse = ResolveRepositoryNameResponses[keyof ResolveRepositoryNameResponses];
-
-export type PostProjectsApiProjectsByProjectIdRepositoriesReconcileData = {
-    body?: never;
-    path: {
-        projectId: string;
-    };
-    query?: never;
-    url: '/projects/api/projects/{projectId}/repositories/reconcile';
-};
-
-export type PostProjectsApiProjectsByProjectIdRepositoriesReconcileErrors = {
-    /**
-     * The project has no wrapper repository
-     */
-    400: unknown;
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * The delivery desk naming another project
-     */
-    403: unknown;
-    /**
-     * No such project
-     */
-    404: unknown;
-};
-
-export type PostProjectsApiProjectsByProjectIdRepositoriesReconcileResponses = {
-    /**
-     * The reconcile ran. A per-entry failure is still a 200 — the outcomes are the result.
-     */
-    200: Response2;
-};
-
-export type PostProjectsApiProjectsByProjectIdRepositoriesReconcileResponse = PostProjectsApiProjectsByProjectIdRepositoriesReconcileResponses[keyof PostProjectsApiProjectsByProjectIdRepositoriesReconcileResponses];
+export type ListProjectRefinementsResponse = ListProjectRefinementsResponses[keyof ListProjectRefinementsResponses];
 
 export type ListProjectWorkData = {
     body?: never;
@@ -4993,6 +3874,14 @@ export type ListWrapperClosingsErrors = {
      * Not Allowed
      */
     403: unknown;
+    /**
+     * No such project
+     */
+    404: unknown;
+    /**
+     * qits-release could not be read
+     */
+    502: unknown;
 };
 
 export type ListWrapperClosingsResponses = {
@@ -5004,7 +3893,7 @@ export type ListWrapperClosingsResponses = {
 
 export type ListWrapperClosingsResponse = ListWrapperClosingsResponses[keyof ListWrapperClosingsResponses];
 
-export type GetProjectsApiRefinementsByIdData = {
+export type GetRefinementData = {
     body?: never;
     path: {
         id: number;
@@ -5013,7 +3902,7 @@ export type GetProjectsApiRefinementsByIdData = {
     url: '/projects/api/refinements/{id}';
 };
 
-export type GetProjectsApiRefinementsByIdErrors = {
+export type GetRefinementErrors = {
     /**
      * Not Authorized
      */
@@ -5024,14 +3913,14 @@ export type GetProjectsApiRefinementsByIdErrors = {
     403: unknown;
 };
 
-export type GetProjectsApiRefinementsByIdResponses = {
+export type GetRefinementResponses = {
     /**
      * OK
      */
     200: RefinementResponse;
 };
 
-export type GetProjectsApiRefinementsByIdResponse = GetProjectsApiRefinementsByIdResponses[keyof GetProjectsApiRefinementsByIdResponses];
+export type GetRefinementResponse = GetRefinementResponses[keyof GetRefinementResponses];
 
 export type ListRefinementDesignsData = {
     body?: never;
@@ -5294,7 +4183,7 @@ export type EnsureRefinementContainerResponses = {
 
 export type EnsureRefinementContainerResponse = EnsureRefinementContainerResponses[keyof EnsureRefinementContainerResponses];
 
-export type GetProjectsApiRefinementsByIdEventsData = {
+export type StreamRefinementEventsData = {
     body?: never;
     path: {
         id: number;
@@ -5303,7 +4192,7 @@ export type GetProjectsApiRefinementsByIdEventsData = {
     url: '/projects/api/refinements/{id}/events';
 };
 
-export type GetProjectsApiRefinementsByIdEventsErrors = {
+export type StreamRefinementEventsErrors = {
     /**
      * Not Authorized
      */
@@ -5314,16 +4203,16 @@ export type GetProjectsApiRefinementsByIdEventsErrors = {
     403: unknown;
 };
 
-export type GetProjectsApiRefinementsByIdEventsResponses = {
+export type StreamRefinementEventsResponses = {
     /**
      * OK
      */
     200: string;
 };
 
-export type GetProjectsApiRefinementsByIdEventsResponse = GetProjectsApiRefinementsByIdEventsResponses[keyof GetProjectsApiRefinementsByIdEventsResponses];
+export type StreamRefinementEventsResponse = StreamRefinementEventsResponses[keyof StreamRefinementEventsResponses];
 
-export type GetProjectsApiRefinementsByIdPromptAttachmentsData = {
+export type ListRefinementPromptAttachmentsData = {
     body?: never;
     path: {
         id: number;
@@ -5332,7 +4221,7 @@ export type GetProjectsApiRefinementsByIdPromptAttachmentsData = {
     url: '/projects/api/refinements/{id}/prompt-attachments';
 };
 
-export type GetProjectsApiRefinementsByIdPromptAttachmentsErrors = {
+export type ListRefinementPromptAttachmentsErrors = {
     /**
      * Not Authorized
      */
@@ -5343,16 +4232,16 @@ export type GetProjectsApiRefinementsByIdPromptAttachmentsErrors = {
     403: unknown;
 };
 
-export type GetProjectsApiRefinementsByIdPromptAttachmentsResponses = {
+export type ListRefinementPromptAttachmentsResponses = {
     /**
      * OK
      */
     200: ListResponse2;
 };
 
-export type GetProjectsApiRefinementsByIdPromptAttachmentsResponse = GetProjectsApiRefinementsByIdPromptAttachmentsResponses[keyof GetProjectsApiRefinementsByIdPromptAttachmentsResponses];
+export type ListRefinementPromptAttachmentsResponse = ListRefinementPromptAttachmentsResponses[keyof ListRefinementPromptAttachmentsResponses];
 
-export type PostProjectsApiRefinementsByIdPromptAttachmentsData = {
+export type AddRefinementPromptAttachmentData = {
     body: NewAttachment;
     path: {
         id: number;
@@ -5361,7 +4250,7 @@ export type PostProjectsApiRefinementsByIdPromptAttachmentsData = {
     url: '/projects/api/refinements/{id}/prompt-attachments';
 };
 
-export type PostProjectsApiRefinementsByIdPromptAttachmentsErrors = {
+export type AddRefinementPromptAttachmentErrors = {
     /**
      * Bad Request
      */
@@ -5376,14 +4265,14 @@ export type PostProjectsApiRefinementsByIdPromptAttachmentsErrors = {
     403: unknown;
 };
 
-export type PostProjectsApiRefinementsByIdPromptAttachmentsResponses = {
+export type AddRefinementPromptAttachmentResponses = {
     /**
      * OK
      */
     200: unknown;
 };
 
-export type DeleteProjectsApiRefinementsByIdPromptAttachmentsByAttachmentIdData = {
+export type DeleteRefinementPromptAttachmentData = {
     body?: never;
     path: {
         attachmentId: string;
@@ -5393,7 +4282,7 @@ export type DeleteProjectsApiRefinementsByIdPromptAttachmentsByAttachmentIdData 
     url: '/projects/api/refinements/{id}/prompt-attachments/{attachmentId}';
 };
 
-export type DeleteProjectsApiRefinementsByIdPromptAttachmentsByAttachmentIdErrors = {
+export type DeleteRefinementPromptAttachmentErrors = {
     /**
      * Not Authorized
      */
@@ -5404,16 +4293,16 @@ export type DeleteProjectsApiRefinementsByIdPromptAttachmentsByAttachmentIdError
     403: unknown;
 };
 
-export type DeleteProjectsApiRefinementsByIdPromptAttachmentsByAttachmentIdResponses = {
+export type DeleteRefinementPromptAttachmentResponses = {
     /**
      * No Content
      */
     204: void;
 };
 
-export type DeleteProjectsApiRefinementsByIdPromptAttachmentsByAttachmentIdResponse = DeleteProjectsApiRefinementsByIdPromptAttachmentsByAttachmentIdResponses[keyof DeleteProjectsApiRefinementsByIdPromptAttachmentsByAttachmentIdResponses];
+export type DeleteRefinementPromptAttachmentResponse = DeleteRefinementPromptAttachmentResponses[keyof DeleteRefinementPromptAttachmentResponses];
 
-export type PutProjectsApiRefinementsByIdPromptAttachmentsByAttachmentIdData = {
+export type ReplaceRefinementPromptAttachmentData = {
     body: NewAttachment;
     path: {
         attachmentId: string;
@@ -5423,7 +4312,7 @@ export type PutProjectsApiRefinementsByIdPromptAttachmentsByAttachmentIdData = {
     url: '/projects/api/refinements/{id}/prompt-attachments/{attachmentId}';
 };
 
-export type PutProjectsApiRefinementsByIdPromptAttachmentsByAttachmentIdErrors = {
+export type ReplaceRefinementPromptAttachmentErrors = {
     /**
      * Bad Request
      */
@@ -5438,16 +4327,16 @@ export type PutProjectsApiRefinementsByIdPromptAttachmentsByAttachmentIdErrors =
     403: unknown;
 };
 
-export type PutProjectsApiRefinementsByIdPromptAttachmentsByAttachmentIdResponses = {
+export type ReplaceRefinementPromptAttachmentResponses = {
     /**
      * OK
      */
     200: AttachmentDto;
 };
 
-export type PutProjectsApiRefinementsByIdPromptAttachmentsByAttachmentIdResponse = PutProjectsApiRefinementsByIdPromptAttachmentsByAttachmentIdResponses[keyof PutProjectsApiRefinementsByIdPromptAttachmentsByAttachmentIdResponses];
+export type ReplaceRefinementPromptAttachmentResponse = ReplaceRefinementPromptAttachmentResponses[keyof ReplaceRefinementPromptAttachmentResponses];
 
-export type GetProjectsApiRefinementsByIdPromptAttachmentsByAttachmentIdContentData = {
+export type GetRefinementPromptAttachmentContentData = {
     body?: never;
     path: {
         attachmentId: string;
@@ -5457,7 +4346,7 @@ export type GetProjectsApiRefinementsByIdPromptAttachmentsByAttachmentIdContentD
     url: '/projects/api/refinements/{id}/prompt-attachments/{attachmentId}/content';
 };
 
-export type GetProjectsApiRefinementsByIdPromptAttachmentsByAttachmentIdContentErrors = {
+export type GetRefinementPromptAttachmentContentErrors = {
     /**
      * Not Authorized
      */
@@ -5468,14 +4357,14 @@ export type GetProjectsApiRefinementsByIdPromptAttachmentsByAttachmentIdContentE
     403: unknown;
 };
 
-export type GetProjectsApiRefinementsByIdPromptAttachmentsByAttachmentIdContentResponses = {
+export type GetRefinementPromptAttachmentContentResponses = {
     /**
      * OK
      */
     200: unknown;
 };
 
-export type DeleteProjectsApiRefinementsByIdPromptDraftData = {
+export type DeleteRefinementPromptDraftData = {
     body?: never;
     path: {
         id: number;
@@ -5484,7 +4373,7 @@ export type DeleteProjectsApiRefinementsByIdPromptDraftData = {
     url: '/projects/api/refinements/{id}/prompt-draft';
 };
 
-export type DeleteProjectsApiRefinementsByIdPromptDraftErrors = {
+export type DeleteRefinementPromptDraftErrors = {
     /**
      * Not Authorized
      */
@@ -5495,16 +4384,16 @@ export type DeleteProjectsApiRefinementsByIdPromptDraftErrors = {
     403: unknown;
 };
 
-export type DeleteProjectsApiRefinementsByIdPromptDraftResponses = {
+export type DeleteRefinementPromptDraftResponses = {
     /**
      * No Content
      */
     204: void;
 };
 
-export type DeleteProjectsApiRefinementsByIdPromptDraftResponse = DeleteProjectsApiRefinementsByIdPromptDraftResponses[keyof DeleteProjectsApiRefinementsByIdPromptDraftResponses];
+export type DeleteRefinementPromptDraftResponse = DeleteRefinementPromptDraftResponses[keyof DeleteRefinementPromptDraftResponses];
 
-export type GetProjectsApiRefinementsByIdPromptDraftData = {
+export type GetRefinementPromptDraftData = {
     body?: never;
     path: {
         id: number;
@@ -5513,7 +4402,7 @@ export type GetProjectsApiRefinementsByIdPromptDraftData = {
     url: '/projects/api/refinements/{id}/prompt-draft';
 };
 
-export type GetProjectsApiRefinementsByIdPromptDraftErrors = {
+export type GetRefinementPromptDraftErrors = {
     /**
      * Not Authorized
      */
@@ -5524,16 +4413,16 @@ export type GetProjectsApiRefinementsByIdPromptDraftErrors = {
     403: unknown;
 };
 
-export type GetProjectsApiRefinementsByIdPromptDraftResponses = {
+export type GetRefinementPromptDraftResponses = {
     /**
      * OK
      */
     200: DraftResponse;
 };
 
-export type GetProjectsApiRefinementsByIdPromptDraftResponse = GetProjectsApiRefinementsByIdPromptDraftResponses[keyof GetProjectsApiRefinementsByIdPromptDraftResponses];
+export type GetRefinementPromptDraftResponse = GetRefinementPromptDraftResponses[keyof GetRefinementPromptDraftResponses];
 
-export type PutProjectsApiRefinementsByIdPromptDraftData = {
+export type SaveRefinementPromptDraftData = {
     body: SaveRequest;
     path: {
         id: number;
@@ -5542,7 +4431,7 @@ export type PutProjectsApiRefinementsByIdPromptDraftData = {
     url: '/projects/api/refinements/{id}/prompt-draft';
 };
 
-export type PutProjectsApiRefinementsByIdPromptDraftErrors = {
+export type SaveRefinementPromptDraftErrors = {
     /**
      * Bad Request
      */
@@ -5557,14 +4446,14 @@ export type PutProjectsApiRefinementsByIdPromptDraftErrors = {
     403: unknown;
 };
 
-export type PutProjectsApiRefinementsByIdPromptDraftResponses = {
+export type SaveRefinementPromptDraftResponses = {
     /**
      * OK
      */
     200: DraftResponse;
 };
 
-export type PutProjectsApiRefinementsByIdPromptDraftResponse = PutProjectsApiRefinementsByIdPromptDraftResponses[keyof PutProjectsApiRefinementsByIdPromptDraftResponses];
+export type SaveRefinementPromptDraftResponse = SaveRefinementPromptDraftResponses[keyof SaveRefinementPromptDraftResponses];
 
 export type StopRefinementSessionData = {
     body?: never;
@@ -5598,1507 +4487,6 @@ export type StopRefinementSessionResponses = {
 };
 
 export type StopRefinementSessionResponse = StopRefinementSessionResponses[keyof StopRefinementSessionResponses];
-
-export type ListRepositoriesData = {
-    body?: never;
-    path?: never;
-    query?: never;
-    url: '/projects/api/repositories';
-};
-
-export type ListRepositoriesErrors = {
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * Not Allowed
-     */
-    403: unknown;
-};
-
-export type ListRepositoriesResponses = {
-    /**
-     * OK
-     */
-    200: Response31;
-};
-
-export type ListRepositoriesResponse = ListRepositoriesResponses[keyof ListRepositoriesResponses];
-
-export type DeleteProjectsApiRepositoriesByRepoIdData = {
-    body?: never;
-    path: {
-        repoId: string;
-    };
-    query?: never;
-    url: '/projects/api/repositories/{repoId}';
-};
-
-export type DeleteProjectsApiRepositoriesByRepoIdErrors = {
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * Not Allowed
-     */
-    403: unknown;
-};
-
-export type DeleteProjectsApiRepositoriesByRepoIdResponses = {
-    /**
-     * OK
-     */
-    200: Response34;
-};
-
-export type DeleteProjectsApiRepositoriesByRepoIdResponse = DeleteProjectsApiRepositoriesByRepoIdResponses[keyof DeleteProjectsApiRepositoriesByRepoIdResponses];
-
-export type GetRepositoryData = {
-    body?: never;
-    path: {
-        repoId: string;
-    };
-    query?: never;
-    url: '/projects/api/repositories/{repoId}';
-};
-
-export type GetRepositoryErrors = {
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * Not Allowed
-     */
-    403: unknown;
-};
-
-export type GetRepositoryResponses = {
-    /**
-     * OK
-     */
-    200: Response32;
-};
-
-export type GetRepositoryResponse = GetRepositoryResponses[keyof GetRepositoryResponses];
-
-export type PatchProjectsApiRepositoriesByRepoIdData = {
-    body: RenameRepositoryRequest;
-    path: {
-        repoId: string;
-    };
-    query?: never;
-    url: '/projects/api/repositories/{repoId}';
-};
-
-export type PatchProjectsApiRepositoriesByRepoIdErrors = {
-    /**
-     * An invalid name, a name another repository in this project already answers to, or the project's wrapper repository (whose name is derived from the immutable slug)
-     */
-    400: unknown;
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * The delivery desk naming another project's repository
-     */
-    403: unknown;
-    /**
-     * No such repository
-     */
-    404: unknown;
-};
-
-export type PatchProjectsApiRepositoriesByRepoIdResponses = {
-    /**
-     * The repository answers to the new name
-     */
-    200: Response28;
-};
-
-export type PatchProjectsApiRepositoriesByRepoIdResponse = PatchProjectsApiRepositoriesByRepoIdResponses[keyof PatchProjectsApiRepositoriesByRepoIdResponses];
-
-export type GetProjectsApiRepositoriesByRepoIdActiveProcessData = {
-    body?: never;
-    path: {
-        repoId: string;
-    };
-    query?: never;
-    url: '/projects/api/repositories/{repoId}/active-process';
-};
-
-export type GetProjectsApiRepositoriesByRepoIdActiveProcessErrors = {
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * Not Allowed
-     */
-    403: unknown;
-};
-
-export type GetProjectsApiRepositoriesByRepoIdActiveProcessResponses = {
-    /**
-     * OK
-     */
-    200: Response38;
-};
-
-export type GetProjectsApiRepositoriesByRepoIdActiveProcessResponse = GetProjectsApiRepositoriesByRepoIdActiveProcessResponses[keyof GetProjectsApiRepositoriesByRepoIdActiveProcessResponses];
-
-export type ArchiveRepositoryData = {
-    body?: never;
-    path: {
-        repoId: string;
-    };
-    query?: never;
-    url: '/projects/api/repositories/{repoId}/archive';
-};
-
-export type ArchiveRepositoryErrors = {
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * The delivery desk naming another project's repository
-     */
-    403: unknown;
-    /**
-     * No such repository
-     */
-    404: unknown;
-    /**
-     * The repository has no name, the existing branch conflicts with main, or the branch moved during the write
-     */
-    409: unknown;
-    /**
-     * The file cannot be edited safely; nothing was written
-     */
-    422: unknown;
-    /**
-     * The git host could not be asked
-     */
-    502: unknown;
-    /**
-     * No git host address or credential
-     */
-    503: unknown;
-};
-
-export type ArchiveRepositoryResponses = {
-    /**
-     * main already says repository.archived: true; nothing was opened
-     */
-    200: RepositoryArchiveDto;
-    /**
-     * The edit is committed on the branch and the branch is on a release request
-     */
-    202: RepositoryArchiveDto;
-};
-
-export type ArchiveRepositoryResponse = ArchiveRepositoryResponses[keyof ArchiveRepositoryResponses];
-
-export type BackupResetRepositoryData = {
-    body: RepositoryBackupResetRequest;
-    path: {
-        repoId: string;
-    };
-    query?: never;
-    url: '/projects/api/repositories/{repoId}/backup-reset';
-};
-
-export type BackupResetRepositoryErrors = {
-    /**
-     * A missing or blank reason
-     */
-    400: unknown;
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * Neither a verified person nor this project's delivery desk
-     */
-    403: unknown;
-    /**
-     * No such repository
-     */
-    404: unknown;
-    /**
-     * No backup twin; the git host holds no main; the twin is ahead or diverged (nothing pushed); or the twin moved between the probe and the push
-     */
-    409: unknown;
-    /**
-     * The twin or the git host could not be read
-     */
-    500: unknown;
-};
-
-export type BackupResetRepositoryResponses = {
-    /**
-     * The twin's main is ours now
-     */
-    200: RepositoryBackupResetDto;
-};
-
-export type BackupResetRepositoryResponse = BackupResetRepositoryResponses[keyof BackupResetRepositoryResponses];
-
-export type ListRepositoryBackupResetsData = {
-    body?: never;
-    path: {
-        repoId: string;
-    };
-    query?: never;
-    url: '/projects/api/repositories/{repoId}/backup-resets';
-};
-
-export type ListRepositoryBackupResetsErrors = {
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * Not Allowed
-     */
-    403: unknown;
-    /**
-     * No such repository
-     */
-    404: unknown;
-};
-
-export type ListRepositoryBackupResetsResponses = {
-    /**
-     * The resets
-     */
-    200: RepositoryBackupResets;
-};
-
-export type ListRepositoryBackupResetsResponse = ListRepositoryBackupResetsResponses[keyof ListRepositoryBackupResetsResponses];
-
-export type PostProjectsApiRepositoriesByRepoIdBackupSyncData = {
-    body?: never;
-    path: {
-        repoId: string;
-    };
-    query?: never;
-    url: '/projects/api/repositories/{repoId}/backup-sync';
-};
-
-export type PostProjectsApiRepositoriesByRepoIdBackupSyncErrors = {
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * Not Allowed
-     */
-    403: unknown;
-    /**
-     * No such repository
-     */
-    404: unknown;
-};
-
-export type PostProjectsApiRepositoriesByRepoIdBackupSyncResponses = {
-    /**
-     * Queued
-     */
-    202: Response37;
-};
-
-export type PostProjectsApiRepositoriesByRepoIdBackupSyncResponse = PostProjectsApiRepositoriesByRepoIdBackupSyncResponses[keyof PostProjectsApiRepositoriesByRepoIdBackupSyncResponses];
-
-export type DeleteProjectsApiRepositoriesByRepoIdBranchesData = {
-    body?: never;
-    path: {
-        repoId: string;
-    };
-    query: {
-        branch: string;
-    };
-    url: '/projects/api/repositories/{repoId}/branches';
-};
-
-export type DeleteProjectsApiRepositoriesByRepoIdBranchesErrors = {
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * Not Allowed
-     */
-    403: unknown;
-};
-
-export type DeleteProjectsApiRepositoriesByRepoIdBranchesResponses = {
-    /**
-     * OK
-     */
-    200: Response33;
-};
-
-export type DeleteProjectsApiRepositoriesByRepoIdBranchesResponse = DeleteProjectsApiRepositoriesByRepoIdBranchesResponses[keyof DeleteProjectsApiRepositoriesByRepoIdBranchesResponses];
-
-export type ListRepositoryBranchesData = {
-    body?: never;
-    path: {
-        repoId: string;
-    };
-    query?: never;
-    url: '/projects/api/repositories/{repoId}/branches';
-};
-
-export type ListRepositoryBranchesErrors = {
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * Not Allowed
-     */
-    403: unknown;
-};
-
-export type ListRepositoryBranchesResponses = {
-    /**
-     * OK
-     */
-    200: Response36;
-};
-
-export type ListRepositoryBranchesResponse = ListRepositoryBranchesResponses[keyof ListRepositoryBranchesResponses];
-
-export type MeasureCommitSubjectsData = {
-    body?: never;
-    path: {
-        repoId: string;
-    };
-    query?: {
-        branch?: string;
-        limit?: number;
-    };
-    url: '/projects/api/repositories/{repoId}/commit-subjects';
-};
-
-export type MeasureCommitSubjectsErrors = {
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * Not Allowed
-     */
-    403: unknown;
-};
-
-export type MeasureCommitSubjectsResponses = {
-    /**
-     * OK
-     */
-    200: CommitSubjectsDto;
-};
-
-export type MeasureCommitSubjectsResponse = MeasureCommitSubjectsResponses[keyof MeasureCommitSubjectsResponses];
-
-export type ListBranchCommitsData = {
-    body?: never;
-    path: {
-        repoId: string;
-    };
-    query: {
-        branch: string;
-    };
-    url: '/projects/api/repositories/{repoId}/commits';
-};
-
-export type ListBranchCommitsErrors = {
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * Not Allowed
-     */
-    403: unknown;
-};
-
-export type ListBranchCommitsResponses = {
-    /**
-     * OK
-     */
-    200: CommitLogDto;
-};
-
-export type ListBranchCommitsResponse = ListBranchCommitsResponses[keyof ListBranchCommitsResponses];
-
-export type ListCommitBuildsData = {
-    body?: never;
-    path: {
-        commitHash: string;
-        repoId: string;
-    };
-    query?: never;
-    url: '/projects/api/repositories/{repoId}/commits/{commitHash}/builds';
-};
-
-export type ListCommitBuildsErrors = {
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * Not Allowed
-     */
-    403: unknown;
-};
-
-export type ListCommitBuildsResponses = {
-    /**
-     * OK
-     */
-    200: Response35;
-};
-
-export type ListCommitBuildsResponse = ListCommitBuildsResponses[keyof ListCommitBuildsResponses];
-
-export type ListCommitChangesData = {
-    body?: never;
-    path: {
-        commitHash: string;
-        repoId: string;
-    };
-    query?: {
-        parent?: string;
-    };
-    url: '/projects/api/repositories/{repoId}/commits/{commitHash}/changes';
-};
-
-export type ListCommitChangesErrors = {
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * Not Allowed
-     */
-    403: unknown;
-};
-
-export type ListCommitChangesResponses = {
-    /**
-     * OK
-     */
-    200: CommitChangesDto;
-};
-
-export type ListCommitChangesResponse = ListCommitChangesResponses[keyof ListCommitChangesResponses];
-
-export type GetCommitFileDiffData = {
-    body?: never;
-    path: {
-        commitHash: string;
-        repoId: string;
-    };
-    query: {
-        parent?: string;
-        path: string;
-    };
-    url: '/projects/api/repositories/{repoId}/commits/{commitHash}/diff';
-};
-
-export type GetCommitFileDiffErrors = {
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * Not Allowed
-     */
-    403: unknown;
-};
-
-export type GetCommitFileDiffResponses = {
-    /**
-     * OK
-     */
-    200: CommitFileDiffDto;
-};
-
-export type GetCommitFileDiffResponse = GetCommitFileDiffResponses[keyof GetCommitFileDiffResponses];
-
-export type PutProjectsApiRepositoriesByRepoIdMainBranchData = {
-    body: SetMainBranchRequest;
-    path: {
-        repoId: string;
-    };
-    query?: never;
-    url: '/projects/api/repositories/{repoId}/main-branch';
-};
-
-export type PutProjectsApiRepositoriesByRepoIdMainBranchErrors = {
-    /**
-     * Bad Request
-     */
-    400: unknown;
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * Not Allowed
-     */
-    403: unknown;
-};
-
-export type PutProjectsApiRepositoriesByRepoIdMainBranchResponses = {
-    /**
-     * OK
-     */
-    200: Response27;
-};
-
-export type PutProjectsApiRepositoriesByRepoIdMainBranchResponse = PutProjectsApiRepositoriesByRepoIdMainBranchResponses[keyof PutProjectsApiRepositoriesByRepoIdMainBranchResponses];
-
-export type PostProjectsApiRepositoriesByRepoIdPullData = {
-    body?: never;
-    path: {
-        repoId: string;
-    };
-    query?: never;
-    url: '/projects/api/repositories/{repoId}/pull';
-};
-
-export type PostProjectsApiRepositoriesByRepoIdPullErrors = {
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * Not Allowed
-     */
-    403: unknown;
-};
-
-export type PostProjectsApiRepositoriesByRepoIdPullResponses = {
-    /**
-     * OK
-     */
-    200: Response30;
-};
-
-export type PostProjectsApiRepositoriesByRepoIdPullResponse = PostProjectsApiRepositoriesByRepoIdPullResponses[keyof PostProjectsApiRepositoriesByRepoIdPullResponses];
-
-export type PostProjectsApiRepositoriesByRepoIdPushData = {
-    body?: never;
-    path: {
-        repoId: string;
-    };
-    query?: never;
-    url: '/projects/api/repositories/{repoId}/push';
-};
-
-export type PostProjectsApiRepositoriesByRepoIdPushErrors = {
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * Not Allowed
-     */
-    403: unknown;
-};
-
-export type PostProjectsApiRepositoriesByRepoIdPushResponses = {
-    /**
-     * OK
-     */
-    200: Response29;
-};
-
-export type PostProjectsApiRepositoriesByRepoIdPushResponse = PostProjectsApiRepositoriesByRepoIdPushResponses[keyof PostProjectsApiRepositoriesByRepoIdPushResponses];
-
-export type ListRepositoryReleaseRequestsData = {
-    body?: never;
-    path: {
-        repoId: string;
-    };
-    query?: {
-        state?: string;
-    };
-    url: '/projects/api/repositories/{repoId}/release-requests';
-};
-
-export type ListRepositoryReleaseRequestsErrors = {
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * Not Allowed
-     */
-    403: unknown;
-};
-
-export type ListRepositoryReleaseRequestsResponses = {
-    /**
-     * OK
-     */
-    200: Response18;
-};
-
-export type ListRepositoryReleaseRequestsResponse = ListRepositoryReleaseRequestsResponses[keyof ListRepositoryReleaseRequestsResponses];
-
-export type CreateReleaseRequestData = {
-    body: CreateReleaseRequest;
-    path: {
-        repoId: string;
-    };
-    query?: never;
-    url: '/projects/api/repositories/{repoId}/release-requests';
-};
-
-export type CreateReleaseRequestErrors = {
-    /**
-     * Bad Request
-     */
-    400: unknown;
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * Not Allowed
-     */
-    403: unknown;
-};
-
-export type CreateReleaseRequestResponses = {
-    /**
-     * OK
-     */
-    200: Response21;
-};
-
-export type CreateReleaseRequestResponse = CreateReleaseRequestResponses[keyof CreateReleaseRequestResponses];
-
-export type GetReleaseRequestData = {
-    body?: never;
-    path: {
-        repoId: string;
-        requestId: string;
-    };
-    query?: never;
-    url: '/projects/api/repositories/{repoId}/release-requests/{requestId}';
-};
-
-export type GetReleaseRequestErrors = {
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * Not Allowed
-     */
-    403: unknown;
-};
-
-export type GetReleaseRequestResponses = {
-    /**
-     * OK
-     */
-    200: Response19;
-};
-
-export type GetReleaseRequestResponse = GetReleaseRequestResponses[keyof GetReleaseRequestResponses];
-
-export type GetReleaseRequestApprovalEligibilityData = {
-    body?: never;
-    path: {
-        repoId: string;
-        requestId: string;
-    };
-    query?: never;
-    url: '/projects/api/repositories/{repoId}/release-requests/{requestId}/approval-eligibility';
-};
-
-export type GetReleaseRequestApprovalEligibilityErrors = {
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * Not Allowed
-     */
-    403: unknown;
-};
-
-export type GetReleaseRequestApprovalEligibilityResponses = {
-    /**
-     * OK
-     */
-    200: Response24;
-};
-
-export type GetReleaseRequestApprovalEligibilityResponse = GetReleaseRequestApprovalEligibilityResponses[keyof GetReleaseRequestApprovalEligibilityResponses];
-
-export type ListReleaseRequestApprovalsData = {
-    body?: never;
-    path: {
-        repoId: string;
-        requestId: string;
-    };
-    query?: never;
-    url: '/projects/api/repositories/{repoId}/release-requests/{requestId}/approvals';
-};
-
-export type ListReleaseRequestApprovalsErrors = {
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * Not Allowed
-     */
-    403: unknown;
-};
-
-export type ListReleaseRequestApprovalsResponses = {
-    /**
-     * OK
-     */
-    200: Response23;
-};
-
-export type ListReleaseRequestApprovalsResponse = ListReleaseRequestApprovalsResponses[keyof ListReleaseRequestApprovalsResponses];
-
-export type ApproveReleaseRequestData = {
-    body: ApproveReleaseRequest;
-    path: {
-        repoId: string;
-        requestId: string;
-    };
-    query?: never;
-    url: '/projects/api/repositories/{repoId}/release-requests/{requestId}/approve';
-};
-
-export type ApproveReleaseRequestErrors = {
-    /**
-     * Bad Request
-     */
-    400: unknown;
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * Not Allowed
-     */
-    403: unknown;
-};
-
-export type ApproveReleaseRequestResponses = {
-    /**
-     * OK
-     */
-    200: Response22;
-};
-
-export type ApproveReleaseRequestResponse = ApproveReleaseRequestResponses[keyof ApproveReleaseRequestResponses];
-
-export type GetReleaseRequestArtifactsData = {
-    body?: never;
-    path: {
-        repoId: string;
-        requestId: string;
-    };
-    query?: never;
-    url: '/projects/api/repositories/{repoId}/release-requests/{requestId}/artifacts';
-};
-
-export type GetReleaseRequestArtifactsErrors = {
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * Not Allowed
-     */
-    403: unknown;
-};
-
-export type GetReleaseRequestArtifactsResponses = {
-    /**
-     * OK
-     */
-    200: ReleaseArtifactsDto;
-};
-
-export type GetReleaseRequestArtifactsResponse = GetReleaseRequestArtifactsResponses[keyof GetReleaseRequestArtifactsResponses];
-
-export type WaiveReleaseRequestAutomationsData = {
-    body: WaiveReleaseRequestAutomations;
-    path: {
-        repoId: string;
-        requestId: string;
-    };
-    query?: never;
-    url: '/projects/api/repositories/{repoId}/release-requests/{requestId}/automations/waivers';
-};
-
-export type WaiveReleaseRequestAutomationsErrors = {
-    /**
-     * Bad Request
-     */
-    400: unknown;
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * Not Allowed
-     */
-    403: unknown;
-};
-
-export type WaiveReleaseRequestAutomationsResponses = {
-    /**
-     * OK
-     */
-    200: Response14;
-};
-
-export type WaiveReleaseRequestAutomationsResponse = WaiveReleaseRequestAutomationsResponses[keyof WaiveReleaseRequestAutomationsResponses];
-
-export type RerunReleaseRequestAutomationData = {
-    body?: never;
-    path: {
-        kind: string;
-        repoId: string;
-        requestId: string;
-    };
-    query?: never;
-    url: '/projects/api/repositories/{repoId}/release-requests/{requestId}/automations/{kind}/runs';
-};
-
-export type RerunReleaseRequestAutomationErrors = {
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * Not Allowed
-     */
-    403: unknown;
-};
-
-export type RerunReleaseRequestAutomationResponses = {
-    /**
-     * OK
-     */
-    200: unknown;
-};
-
-export type ListReleaseRequestChangesData = {
-    body?: never;
-    path: {
-        repoId: string;
-        requestId: string;
-    };
-    query?: never;
-    url: '/projects/api/repositories/{repoId}/release-requests/{requestId}/changes';
-};
-
-export type ListReleaseRequestChangesErrors = {
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * Not Allowed
-     */
-    403: unknown;
-};
-
-export type ListReleaseRequestChangesResponses = {
-    /**
-     * OK
-     */
-    200: ReleaseRequestChangesDto;
-};
-
-export type ListReleaseRequestChangesResponse = ListReleaseRequestChangesResponses[keyof ListReleaseRequestChangesResponses];
-
-export type GetReleaseRequestChangeDiffData = {
-    body?: never;
-    path: {
-        repoId: string;
-        requestId: string;
-    };
-    query: {
-        path: string;
-    };
-    url: '/projects/api/repositories/{repoId}/release-requests/{requestId}/changes/diff';
-};
-
-export type GetReleaseRequestChangeDiffErrors = {
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * Not Allowed
-     */
-    403: unknown;
-};
-
-export type GetReleaseRequestChangeDiffResponses = {
-    /**
-     * OK
-     */
-    200: CommitFileDiffDto;
-};
-
-export type GetReleaseRequestChangeDiffResponse = GetReleaseRequestChangeDiffResponses[keyof GetReleaseRequestChangeDiffResponses];
-
-export type GetReleaseRequestSubmoduleChangesData = {
-    body?: never;
-    path: {
-        repoId: string;
-        requestId: string;
-    };
-    query: {
-        path: string;
-    };
-    url: '/projects/api/repositories/{repoId}/release-requests/{requestId}/changes/submodule';
-};
-
-export type GetReleaseRequestSubmoduleChangesErrors = {
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * Not Allowed
-     */
-    403: unknown;
-};
-
-export type GetReleaseRequestSubmoduleChangesResponses = {
-    /**
-     * OK
-     */
-    200: SubmoduleChangesDto;
-};
-
-export type GetReleaseRequestSubmoduleChangesResponse = GetReleaseRequestSubmoduleChangesResponses[keyof GetReleaseRequestSubmoduleChangesResponses];
-
-export type GetReleaseRequestSubmoduleChangeDiffData = {
-    body?: never;
-    path: {
-        repoId: string;
-        requestId: string;
-    };
-    query: {
-        file: string;
-        path: string;
-    };
-    url: '/projects/api/repositories/{repoId}/release-requests/{requestId}/changes/submodule/diff';
-};
-
-export type GetReleaseRequestSubmoduleChangeDiffErrors = {
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * Not Allowed
-     */
-    403: unknown;
-};
-
-export type GetReleaseRequestSubmoduleChangeDiffResponses = {
-    /**
-     * OK
-     */
-    200: CommitFileDiffDto;
-};
-
-export type GetReleaseRequestSubmoduleChangeDiffResponse = GetReleaseRequestSubmoduleChangeDiffResponses[keyof GetReleaseRequestSubmoduleChangeDiffResponses];
-
-export type ListReleaseRequestCommitsData = {
-    body?: never;
-    path: {
-        repoId: string;
-        requestId: string;
-    };
-    query?: never;
-    url: '/projects/api/repositories/{repoId}/release-requests/{requestId}/commits';
-};
-
-export type ListReleaseRequestCommitsErrors = {
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * Not Allowed
-     */
-    403: unknown;
-};
-
-export type ListReleaseRequestCommitsResponses = {
-    /**
-     * OK
-     */
-    200: ReleaseRequestCommitsDto;
-};
-
-export type ListReleaseRequestCommitsResponse = ListReleaseRequestCommitsResponses[keyof ListReleaseRequestCommitsResponses];
-
-export type DeclineReleaseRequestData = {
-    body: DeclineReleaseRequest;
-    path: {
-        repoId: string;
-        requestId: string;
-    };
-    query?: never;
-    url: '/projects/api/repositories/{repoId}/release-requests/{requestId}/decline';
-};
-
-export type DeclineReleaseRequestErrors = {
-    /**
-     * Bad Request
-     */
-    400: unknown;
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * Not Allowed
-     */
-    403: unknown;
-};
-
-export type DeclineReleaseRequestResponses = {
-    /**
-     * OK
-     */
-    200: Response20;
-};
-
-export type DeclineReleaseRequestResponse = DeclineReleaseRequestResponses[keyof DeclineReleaseRequestResponses];
-
-export type ListReleaseRequestDependencyChangesData = {
-    body?: never;
-    path: {
-        repoId: string;
-        requestId: string;
-    };
-    query?: never;
-    url: '/projects/api/repositories/{repoId}/release-requests/{requestId}/dependency-changes';
-};
-
-export type ListReleaseRequestDependencyChangesErrors = {
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * Not Allowed
-     */
-    403: unknown;
-};
-
-export type ListReleaseRequestDependencyChangesResponses = {
-    /**
-     * OK
-     */
-    200: ReleaseRequestDependencyChangesDto;
-};
-
-export type ListReleaseRequestDependencyChangesResponse = ListReleaseRequestDependencyChangesResponses[keyof ListReleaseRequestDependencyChangesResponses];
-
-export type SetReleaseRequestDeployHoldData = {
-    body: SetReleaseRequestDeployHold;
-    path: {
-        repoId: string;
-        requestId: string;
-    };
-    query?: never;
-    url: '/projects/api/repositories/{repoId}/release-requests/{requestId}/deploy-hold';
-};
-
-export type SetReleaseRequestDeployHoldErrors = {
-    /**
-     * Bad Request
-     */
-    400: unknown;
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * Not Allowed
-     */
-    403: unknown;
-};
-
-export type SetReleaseRequestDeployHoldResponses = {
-    /**
-     * OK
-     */
-    200: SetReleaseRequestDeployHoldResponse;
-};
-
-export type SetReleaseRequestDeployHoldResponse2 = SetReleaseRequestDeployHoldResponses[keyof SetReleaseRequestDeployHoldResponses];
-
-export type RerunReleasePipelinePhaseData = {
-    body?: never;
-    path: {
-        phase: string;
-        repoId: string;
-        requestId: string;
-    };
-    query?: never;
-    url: '/projects/api/repositories/{repoId}/release-requests/{requestId}/pipeline/{phase}/rerun';
-};
-
-export type RerunReleasePipelinePhaseErrors = {
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * Not Allowed
-     */
-    403: unknown;
-};
-
-export type RerunReleasePipelinePhaseResponses = {
-    /**
-     * OK
-     */
-    200: Response16;
-};
-
-export type RerunReleasePipelinePhaseResponse = RerunReleasePipelinePhaseResponses[keyof RerunReleasePipelinePhaseResponses];
-
-export type AddReleaseRequestSourceData = {
-    body: AddReleaseRequestSource;
-    path: {
-        repoId: string;
-        requestId: string;
-    };
-    query?: never;
-    url: '/projects/api/repositories/{repoId}/release-requests/{requestId}/sources';
-};
-
-export type AddReleaseRequestSourceErrors = {
-    /**
-     * Bad Request
-     */
-    400: unknown;
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * Not Allowed
-     */
-    403: unknown;
-};
-
-export type AddReleaseRequestSourceResponses = {
-    /**
-     * OK
-     */
-    200: Response25;
-};
-
-export type AddReleaseRequestSourceResponse = AddReleaseRequestSourceResponses[keyof AddReleaseRequestSourceResponses];
-
-export type MoveReleaseRequestSourceData = {
-    body: MoveReleaseRequestSource;
-    path: {
-        repoId: string;
-        requestId: string;
-    };
-    query?: never;
-    url: '/projects/api/repositories/{repoId}/release-requests/{requestId}/sources/move';
-};
-
-export type MoveReleaseRequestSourceErrors = {
-    /**
-     * Bad Request
-     */
-    400: unknown;
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * Not Allowed
-     */
-    403: unknown;
-};
-
-export type MoveReleaseRequestSourceResponses = {
-    /**
-     * OK
-     */
-    200: MoveReleaseRequestSourceResponse;
-};
-
-export type MoveReleaseRequestSourceResponse2 = MoveReleaseRequestSourceResponses[keyof MoveReleaseRequestSourceResponses];
-
-export type SetReleaseSourcePriorityData = {
-    body: SetReleaseSourcePriority;
-    path: {
-        repoId: string;
-        requestId: string;
-    };
-    query?: never;
-    url: '/projects/api/repositories/{repoId}/release-requests/{requestId}/sources/priority';
-};
-
-export type SetReleaseSourcePriorityErrors = {
-    /**
-     * Bad Request
-     */
-    400: unknown;
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * Not Allowed
-     */
-    403: unknown;
-};
-
-export type SetReleaseSourcePriorityResponses = {
-    /**
-     * OK
-     */
-    200: Response15;
-};
-
-export type SetReleaseSourcePriorityResponse = SetReleaseSourcePriorityResponses[keyof SetReleaseSourcePriorityResponses];
-
-export type OverrideReleaseRequestUpstreamData = {
-    body: OverrideReleaseRequestUpstream;
-    path: {
-        repoId: string;
-        requestId: string;
-    };
-    query?: never;
-    url: '/projects/api/repositories/{repoId}/release-requests/{requestId}/upstream-overrides';
-};
-
-export type OverrideReleaseRequestUpstreamErrors = {
-    /**
-     * Bad Request
-     */
-    400: unknown;
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * Not Allowed
-     */
-    403: unknown;
-};
-
-export type OverrideReleaseRequestUpstreamResponses = {
-    /**
-     * OK
-     */
-    200: Response17;
-};
-
-export type OverrideReleaseRequestUpstreamResponse = OverrideReleaseRequestUpstreamResponses[keyof OverrideReleaseRequestUpstreamResponses];
-
-export type WithdrawReleaseRequestData = {
-    body: WithdrawReleaseRequest;
-    path: {
-        repoId: string;
-        requestId: string;
-    };
-    query?: never;
-    url: '/projects/api/repositories/{repoId}/release-requests/{requestId}/withdraw';
-};
-
-export type WithdrawReleaseRequestErrors = {
-    /**
-     * Bad Request
-     */
-    400: unknown;
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * Not Allowed
-     */
-    403: unknown;
-};
-
-export type WithdrawReleaseRequestResponses = {
-    /**
-     * OK
-     */
-    200: Response13;
-};
-
-export type WithdrawReleaseRequestResponse = WithdrawReleaseRequestResponses[keyof WithdrawReleaseRequestResponses];
-
-export type PostProjectsApiRepositoriesByRepoIdSyncData = {
-    body?: never;
-    path: {
-        repoId: string;
-    };
-    query?: never;
-    url: '/projects/api/repositories/{repoId}/sync';
-};
-
-export type PostProjectsApiRepositoriesByRepoIdSyncErrors = {
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * Not Allowed
-     */
-    403: unknown;
-};
-
-export type PostProjectsApiRepositoriesByRepoIdSyncResponses = {
-    /**
-     * OK
-     */
-    200: Response26;
-};
-
-export type PostProjectsApiRepositoriesByRepoIdSyncResponse = PostProjectsApiRepositoriesByRepoIdSyncResponses[keyof PostProjectsApiRepositoriesByRepoIdSyncResponses];
-
-export type GetProjectsApiRepositoriesByRepoIdSyncStatusData = {
-    body?: never;
-    path: {
-        repoId: string;
-    };
-    query?: never;
-    url: '/projects/api/repositories/{repoId}/sync-status';
-};
-
-export type GetProjectsApiRepositoriesByRepoIdSyncStatusErrors = {
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * Not Allowed
-     */
-    403: unknown;
-};
-
-export type GetProjectsApiRepositoriesByRepoIdSyncStatusResponses = {
-    /**
-     * OK
-     */
-    200: SyncStatusDto;
-};
-
-export type GetProjectsApiRepositoriesByRepoIdSyncStatusResponse = GetProjectsApiRepositoriesByRepoIdSyncStatusResponses[keyof GetProjectsApiRepositoriesByRepoIdSyncStatusResponses];
-
-export type UnarchiveRepositoryData = {
-    body?: never;
-    path: {
-        repoId: string;
-    };
-    query?: never;
-    url: '/projects/api/repositories/{repoId}/unarchive';
-};
-
-export type UnarchiveRepositoryErrors = {
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * The delivery desk naming another project's repository
-     */
-    403: unknown;
-    /**
-     * No such repository
-     */
-    404: unknown;
-    /**
-     * The repository has no name, the existing branch conflicts with main, or the branch moved during the write
-     */
-    409: unknown;
-    /**
-     * The file cannot be edited safely; nothing was written
-     */
-    422: unknown;
-    /**
-     * The git host could not be asked
-     */
-    502: unknown;
-    /**
-     * No git host address or credential
-     */
-    503: unknown;
-};
-
-export type UnarchiveRepositoryResponses = {
-    /**
-     * main does not say repository.archived: true; nothing was opened
-     */
-    200: RepositoryArchiveDto;
-    /**
-     * The edit is committed on the branch and the branch is on a release request
-     */
-    202: RepositoryArchiveDto;
-};
-
-export type UnarchiveRepositoryResponse = UnarchiveRepositoryResponses[keyof UnarchiveRepositoryResponses];
-
-export type GetProjectsApiTechnicalProcessesByIdEventsData = {
-    body?: never;
-    path: {
-        id: string;
-    };
-    query?: never;
-    url: '/projects/api/technical-processes/{id}/events';
-};
-
-export type GetProjectsApiTechnicalProcessesByIdEventsErrors = {
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * Not Allowed
-     */
-    403: unknown;
-};
-
-export type GetProjectsApiTechnicalProcessesByIdEventsResponses = {
-    /**
-     * OK
-     */
-    200: TechnicalProcessFrame;
-};
-
-export type GetProjectsApiTechnicalProcessesByIdEventsResponse = GetProjectsApiTechnicalProcessesByIdEventsResponses[keyof GetProjectsApiTechnicalProcessesByIdEventsResponses];
 
 export type CreateWorkData = {
     body: WorkCreate;
@@ -7735,7 +5123,7 @@ export type GetWorkDispatchErrors = {
      */
     401: unknown;
     /**
-     * Not Allowed
+     * An agent or desk reading another project's item
      */
     403: unknown;
     /**
@@ -7772,7 +5160,7 @@ export type DispatchWorkErrors = {
      */
     401: unknown;
     /**
-     * A delivery desk reaching for another project's item
+     * A delivery desk reaching for another project's item, or a qits:desk-admin token without qits:desk
      */
     403: unknown;
     /**
@@ -7780,7 +5168,7 @@ export type DispatchWorkErrors = {
      */
     404: unknown;
     /**
-     * A status that starts no phase, a feature or a task, a blocked entity, a project with no wrapper; for the delivery desk also its loop off, an item of its project waiting for a workspace, or no target able to grant a workspace lease
+     * A status that starts no phase, a feature or a task, a blocked entity, a refine press on an item with an open refinement room, a project with no wrapper; for the delivery desk also its loop off, an item of its project waiting for a workspace, or no target able to grant a workspace lease
      */
     409: unknown;
 };

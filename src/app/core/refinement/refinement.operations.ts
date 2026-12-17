@@ -1,20 +1,20 @@
 import { qitsOperation } from '@qits/angular';
 import {
   addRefinementDesign,
-  deleteProjectsApiRefinementsByIdPromptAttachmentsByAttachmentId,
-  deleteProjectsApiRefinementsByIdPromptDraft,
+  deleteRefinementPromptAttachment,
+  deleteRefinementPromptDraft,
   deleteRefinementDesign,
   discardRefinement,
   ensureRefinementSession,
-  getProjectsApiProjectsByProjectIdRefinements,
-  getProjectsApiRefinementsByIdPromptAttachments,
-  getProjectsApiRefinementsByIdPromptDraft,
+  listProjectRefinements,
+  listRefinementPromptAttachments,
+  getRefinementPromptDraft,
   getRefinementDesign,
   getWorkRefinement,
   listRefinementDesigns,
-  postProjectsApiRefinementsByIdPromptAttachments,
-  putProjectsApiRefinementsByIdPromptAttachmentsByAttachmentId,
-  putProjectsApiRefinementsByIdPromptDraft,
+  addRefinementPromptAttachment,
+  replaceRefinementPromptAttachment,
+  saveRefinementPromptDraft,
   startWorkRefinement,
   stopRefinementSession,
   updateRefinementDesign,
@@ -71,7 +71,7 @@ export const PROJECT_REFINEMENTS = qitsOperation({
   provider: PROVIDER,
   operationId: 'listProjectRefinements',
   method: 'GET',
-  call: getProjectsApiProjectsByProjectIdRefinements,
+  call: listProjectRefinements,
   consumes: LIST_PROJECT_REFINEMENTS,
 });
 
@@ -152,7 +152,7 @@ export const REFINEMENT_PROMPT_DRAFT = qitsOperation({
   provider: PROVIDER,
   operationId: 'getRefinementPromptDraft',
   method: 'GET',
-  call: getProjectsApiRefinementsByIdPromptDraft,
+  call: getRefinementPromptDraft,
   consumes: GET_REFINEMENT_PROMPT_DRAFT,
 });
 
@@ -161,7 +161,7 @@ export const SAVE_REFINEMENT_PROMPT_DRAFT = qitsOperation({
   provider: PROVIDER,
   operationId: 'saveRefinementPromptDraft',
   method: 'PUT',
-  call: putProjectsApiRefinementsByIdPromptDraft,
+  call: saveRefinementPromptDraft,
   consumes: SAVE_PROMPT_DRAFT,
 });
 
@@ -170,7 +170,7 @@ export const DELETE_REFINEMENT_PROMPT_DRAFT = qitsOperation({
   provider: PROVIDER,
   operationId: 'deleteRefinementPromptDraft',
   method: 'DELETE',
-  call: deleteProjectsApiRefinementsByIdPromptDraft,
+  call: deleteRefinementPromptDraft,
   consumes: NOTHING,
 });
 
@@ -179,7 +179,7 @@ export const REFINEMENT_ATTACHMENTS = qitsOperation({
   provider: PROVIDER,
   operationId: 'listRefinementPromptAttachments',
   method: 'GET',
-  call: getProjectsApiRefinementsByIdPromptAttachments,
+  call: listRefinementPromptAttachments,
   consumes: LIST_REFINEMENT_ATTACHMENTS,
 });
 
@@ -188,7 +188,7 @@ export const ADD_REFINEMENT_ATTACHMENT = qitsOperation({
   provider: PROVIDER,
   operationId: 'addRefinementPromptAttachment',
   method: 'POST',
-  call: postProjectsApiRefinementsByIdPromptAttachments,
+  call: addRefinementPromptAttachment,
   consumes: NOTHING,
 });
 
@@ -197,7 +197,7 @@ export const REPLACE_REFINEMENT_ATTACHMENT = qitsOperation({
   provider: PROVIDER,
   operationId: 'replaceRefinementPromptAttachment',
   method: 'PUT',
-  call: putProjectsApiRefinementsByIdPromptAttachmentsByAttachmentId,
+  call: replaceRefinementPromptAttachment,
   consumes: REPLACE_ATTACHMENT,
 });
 
@@ -206,6 +206,6 @@ export const DELETE_REFINEMENT_ATTACHMENT = qitsOperation({
   provider: PROVIDER,
   operationId: 'deleteRefinementPromptAttachment',
   method: 'DELETE',
-  call: deleteProjectsApiRefinementsByIdPromptAttachmentsByAttachmentId,
+  call: deleteRefinementPromptAttachment,
   consumes: NOTHING,
 });

@@ -1,13 +1,13 @@
 import type { Consumed } from '@qits/angular';
 import type {
-  GetProjectsApiProjectsByProjectIdRefinementsResponses,
-  GetProjectsApiRefinementsByIdPromptAttachmentsResponses,
-  GetProjectsApiRefinementsByIdPromptDraftResponses,
+  ListProjectRefinementsResponses,
+  ListRefinementPromptAttachmentsResponses,
+  GetRefinementPromptDraftResponses,
   GetRefinementDesignResponses,
   GetWorkRefinementResponses,
   ListRefinementDesignsResponses,
-  PutProjectsApiRefinementsByIdPromptAttachmentsByAttachmentIdResponses,
-  PutProjectsApiRefinementsByIdPromptDraftResponses,
+  ReplaceRefinementPromptAttachmentResponses,
+  SaveRefinementPromptDraftResponses,
   UpdateRefinementDesignResponses,
 } from '../../api/projects';
 
@@ -57,10 +57,7 @@ export const LIST_PROJECT_REFINEMENTS = [
 
 /** One peer room. */
 export type PeerRoom = NonNullable<
-  Consumed<
-    GetProjectsApiProjectsByProjectIdRefinementsResponses[200],
-    typeof LIST_PROJECT_REFINEMENTS
-  >['refinements']
+  Consumed<ListProjectRefinementsResponses[200], typeof LIST_PROJECT_REFINEMENTS>['refinements']
 >[number];
 
 /** `DISCARD_REFINEMENT`: whether the teardown went through. */
@@ -107,7 +104,7 @@ export const GET_REFINEMENT_PROMPT_DRAFT = [
 
 /** The saved draft. */
 export type RoomDraft = Consumed<
-  GetProjectsApiRefinementsByIdPromptDraftResponses[200],
+  GetRefinementPromptDraftResponses[200],
   typeof GET_REFINEMENT_PROMPT_DRAFT
 >['draft'];
 
@@ -116,7 +113,7 @@ export const SAVE_PROMPT_DRAFT = ['draft.updatedAt'] as const;
 
 /** A save's answer. */
 export type SavedRoomDraft = Consumed<
-  PutProjectsApiRefinementsByIdPromptDraftResponses[200],
+  SaveRefinementPromptDraftResponses[200],
   typeof SAVE_PROMPT_DRAFT
 >;
 
@@ -132,7 +129,7 @@ export const LIST_REFINEMENT_ATTACHMENTS = [
 
 /** The room's images, as their read answers them. */
 export type RoomImages = Consumed<
-  GetProjectsApiRefinementsByIdPromptAttachmentsResponses[200],
+  ListRefinementPromptAttachmentsResponses[200],
   typeof LIST_REFINEMENT_ATTACHMENTS
 >;
 
@@ -144,6 +141,6 @@ export const REPLACE_ATTACHMENT = ['id'] as const;
 
 /** A replace's answer. */
 export type ReplacedAttachment = Consumed<
-  PutProjectsApiRefinementsByIdPromptAttachmentsByAttachmentIdResponses[200],
+  ReplaceRefinementPromptAttachmentResponses[200],
   typeof REPLACE_ATTACHMENT
 >;
