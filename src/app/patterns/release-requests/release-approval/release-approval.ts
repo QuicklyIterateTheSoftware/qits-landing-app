@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { QitsEntity, QitsField, qitsMutation } from '@qits/angular';
+import type { ApprovalKind } from '../../../api/release';
 import type { ApprovalOffer } from '$core/release-requests/approval-requirements';
 import { requestTitle } from '$core/projects/release-requests';
 import { OPEN_RELEASE_REQUEST } from '$core/release-requests/open-release-request';
@@ -11,6 +12,7 @@ import {
 } from '$core/release-requests/release-request.operations';
 import {
   addressOf,
+  approveParams,
   changeOutcome,
   decisionParams,
 } from '$core/release-requests/release-request-writes';
@@ -32,6 +34,11 @@ type Decision = 'approve' | 'decline';
  *
  * Which of the two it offers is `offer` (epic qits-1038): Approve only while the viewer may satisfy
  * an open requirement, Decline only while they may satisfy any; both when nothing says otherwise.
+ *
+ * What an approval holds for (qits-4032) is the approver's choice beside Approve: "This fold" (SHA,
+ * the default), which lapses when the request folds again, or "Whole request" (REQUEST), which
+ * carries to every later fold of the request. `kind` is sent only for the latter; a decline is
+ * always for this fold.
  */
 @Component({
   selector: 'app-release-approval',
@@ -52,6 +59,27 @@ type Decision = 'approve' | 'decline';
           placeholder="A note (optional)"
           [attr.aria-label]="'A note on the decision about ' + title()"
         />
+        @if (offer().approve) {
+          <fieldset
+            class="m-0 flex flex-wrap items-center gap-3 border-0 p-0 text-sm"
+            [attr.aria-describedby]="'approval-kind-hint-' + request().id"
+          >
+            <legend class="sr-only">Approve for</legend>
+            @for (choice of kinds; track choice.kind) {
+              <label class="flex cursor-pointer items-center gap-1 whitespace-nowrap text-fg">
+                <input
+                  type="radio"
+                  class="m-0"
+                  [name]="'approval-kind-' + request().id"
+                  [value]="choice.kind"
+                  [checked]="kind() === choice.kind"
+                  (change)="kind.set(choice.kind)"
+                />
+                {{ choice.label }}
+              </label>
+            }
+          </fieldset>
+        }
         <div class="flex">
           @if (offer().approve) {
             <ui-action-button [action]="approve()" [join]="offer().decline ? 'start' : 'none'" />
@@ -67,6 +95,12 @@ type Decision = 'approve' | 'decline';
           }}</span></span
         >
       </div>
+    }
+    @if (offer().approve) {
+      <p [id]="'approval-kind-hint-' + request().id" class="mt-1 mb-0 text-xs text-fg-soft">
+        A whole-request approval carries to later folds of this request; one for this fold lapses
+        when it folds again.
+      </p>
     }
     @if (moved(); as moved) {
       <p class="mt-1 mb-0 text-sm text-warning" role="alert">{{ moved }}</p>
@@ -94,6 +128,12 @@ export class ReleaseApproval {
   /** The decision pressed once, waiting for its confirmation. */
   protected readonly pending = signal<Decision | null>(null);
   protected readonly note = signal('');
+  /** What an approval holds for (qits-4032): this fold (SHA) unless the approver says otherwise. */
+  protected readonly kind = signal<ApprovalKind>('SHA');
+  protected readonly kinds: readonly { kind: ApprovalKind; label: string }[] = [
+    { kind: 'SHA', label: 'This fold' },
+    { kind: 'REQUEST', label: 'Whole request' },
+  ];
   protected readonly inFlight = signal<Decision | null>(null);
   /** The fold moved, or the service refused the decision (409), in its words. */
   protected readonly moved = signal<string | null>(null);
@@ -129,14 +169,15 @@ export class ReleaseApproval {
     const fold = request.mergedSha ?? '';
     this.pending.set(null);
     this.inFlight.set(decision);
-    const params = decisionParams(addressOf(request), fold, this.note());
-    const outcome = await changeOutcome(
-      decision === 'approve' ? this.approval : this.declining,
-      params,
-    );
+    const address = addressOf(request);
+    const outcome =
+      decision === 'approve'
+        ? await changeOutcome(this.approval, approveParams(address, fold, this.note(), this.kind()))
+        : await changeOutcome(this.declining, decisionParams(address, fold, this.note()));
     this.inFlight.set(null);
     if (outcome.request) {
       this.note.set('');
+      this.kind.set('SHA');
       this.open?.put(outcome.request);
       return;
     }

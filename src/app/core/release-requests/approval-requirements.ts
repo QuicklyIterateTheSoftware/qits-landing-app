@@ -1,5 +1,5 @@
 import type { ApprovalEligibility, ReleaseRequest } from './release-request.consumes';
-import { formatInstant, formatRelativeTime } from './release-request-model';
+import { formatInstant, formatRelativeTime, shortShaOrNone } from './release-request-model';
 
 /**
  * Pure rules about a request's approval requirements (epic qits-1038): one line per requirement,
@@ -19,6 +19,31 @@ export interface SatisfiedBy {
   readonly when: string;
   /** The instant to the second, for a tooltip; empty when the answer named no time. */
   readonly at: string;
+  /**
+   * What the approval holds for (qits-4032), as a person reads it: `this fold` (SHA) or `the whole
+   * request` (REQUEST); empty when the answer names no kind (an older qits-release).
+   */
+  readonly kind: string;
+  /**
+   * The short sha of the earlier fold a whole-request approval was given at, when it was carried
+   * to the request's current fold (its `mergedSha` differs from the request's); empty otherwise.
+   */
+  readonly carriedFrom: string;
+}
+
+/** An approval kind as a person reads it; empty for none or one this app does not know. */
+export function approvalKindName(kind: string | null | undefined): string {
+  if (kind === 'SHA') return 'this fold';
+  if (kind === 'REQUEST') return 'the whole request';
+  return '';
+}
+
+/**
+ * The fold an approval was carried from: its own `mergedSha` when that differs from the request's
+ * current one, else empty (given at this fold, or either sha is unknown).
+ */
+function carriedFrom(given: string | null | undefined, current: string | null | undefined): string {
+  return given && current && given !== current ? shortShaOrNone(given) : '';
 }
 
 /** One requirement, as its line on the page draws it. */
@@ -91,6 +116,8 @@ export function approvalLines(
               roles: rolesList(by.roles),
               when: by.at ? formatRelativeTime(by.at, now) : '',
               at: by.at ? formatInstant(by.at) : '',
+              kind: approvalKindName(by.kind),
+              carriedFrom: carriedFrom(by.mergedSha, request.mergedSha),
             }
           : null,
     };

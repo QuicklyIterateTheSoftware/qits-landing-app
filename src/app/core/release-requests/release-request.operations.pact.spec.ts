@@ -30,7 +30,9 @@ import {
   WAIVE_AUTOMATIONS,
   WITHDRAW_RELEASE,
 } from './release-request.operations';
+import type { ApprovalKind } from '../../api/release';
 import {
+  approveParams,
   decisionParams,
   deployHoldParams,
   moveParams,
@@ -308,7 +310,12 @@ describe('qits-landing-app → qits-release-service pact: one release request', 
         const { repoId, requestId, body } = recorded(STATES.approval, 'approveReleaseRequest');
         const { data } = await atRelease(server.url, () =>
           APPROVE_RELEASE.fetch(
-            decisionParams({ repoId, requestId }, body['mergedSha'], body['note']),
+            approveParams(
+              { repoId, requestId },
+              body['mergedSha'],
+              body['note'],
+              body['kind'] as ApprovalKind | undefined,
+            ),
           ),
         );
         expect(data?.request?.approvalState).toBe('APPROVED');

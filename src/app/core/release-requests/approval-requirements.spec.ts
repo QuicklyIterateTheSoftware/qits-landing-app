@@ -77,7 +77,43 @@ describe('approval requirements', () => {
         roles: 'agent, agent@shop',
         when: '3h ago',
         at: '1 Jan 2026 00:00:00Z',
+        kind: '',
+        carriedFrom: '',
       });
+    });
+
+    it('names what each approval holds for, and marks one carried from an earlier fold (qits-4032)', () => {
+      const by = (kind: 'SHA' | 'REQUEST', mergedSha: string) => ({
+        ...SATISFIED,
+        satisfiedBy: { ...SATISFIED.satisfiedBy, kind, mergedSha },
+      });
+      const current = 'c0ffee0000000000000000000000000000000001';
+      const earlier = 'abcdef1000000000000000000000000000000002';
+      const [fold, here, carried] = approvalLines(
+        {
+          ...request([by('SHA', current), by('REQUEST', current), by('REQUEST', earlier)]),
+          mergedSha: current,
+        },
+        NOW,
+      )!.map((line) => line.satisfiedBy!);
+      expect([fold.kind, fold.carriedFrom]).toEqual(['this fold', '']);
+      expect([here.kind, here.carriedFrom]).toEqual(['the whole request', '']);
+      expect([carried.kind, carried.carriedFrom]).toEqual(['the whole request', 'abcdef1']);
+    });
+
+    it('marks nothing carried when either fold is unknown', () => {
+      const line = (requestSha: string | undefined, givenSha: string | undefined) =>
+        approvalLines(
+          {
+            ...request([
+              { ...SATISFIED, satisfiedBy: { ...SATISFIED.satisfiedBy, mergedSha: givenSha } },
+            ]),
+            mergedSha: requestSha,
+          },
+          NOW,
+        )![0].satisfiedBy!.carriedFrom;
+      expect(line(undefined, 'abcdef1')).toBe('');
+      expect(line('abcdef1', undefined)).toBe('');
     });
 
     it('tolerates a requirement with every field absent', () => {

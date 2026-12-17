@@ -447,7 +447,13 @@ export type ApprovalRequirementDto = {
 export type ApproveReleaseRequest = {
     mergedSha: string;
     note?: string;
+    kind?: ApprovalKind;
 };
+
+/**
+ * What an approval holds for (qits-4032). SHA, the default when absent: the fold mergedSha names only; the request folds again (a join, a dependency bump, an automation commit) and the approval lapses. REQUEST: that fold and every later fold of the same release request, for as long as the service's approval carry policy keeps it (today it always does). Only the approval decision carries: the build, the automations and every other gate run again on each fold. A decline is always SHA.
+ */
+export type ApprovalKind = 'SHA' | 'REQUEST';
 
 /**
  * Where one branch stands in each repository of its project.
@@ -556,6 +562,10 @@ export type CreateReleaseRequest = {
 export type DeclineReleaseRequest = {
     mergedSha: string;
     note?: string;
+    /**
+     * A decline holds for the fold it names only (qits-4032): SHA or absent; REQUEST is a 400.
+     */
+    kind?: 'SHA';
 };
 
 export type FeatureFreezeDto = {
@@ -751,6 +761,7 @@ export type ReleaseRequestApprovalDto = {
     note?: string | null;
     decidedAt?: Instant;
     roles?: Array<string>;
+    kind?: ApprovalKind;
 };
 
 export type ReleaseRequestChangesDto = {
@@ -989,6 +1000,11 @@ export type SatisfiedBy = {
     approver?: string;
     roles?: Array<string>;
     at?: Instant;
+    kind?: ApprovalKind;
+    /**
+     * The fold the approval was given at: for a REQUEST approval carried from an earlier fold, that fold, not the request's current mergedSha (qits-4032).
+     */
+    mergedSha?: string;
 };
 
 export type SetReleaseRequestDeployHold = {

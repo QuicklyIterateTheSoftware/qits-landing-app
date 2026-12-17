@@ -99,6 +99,8 @@
                   "satisfiedBy": {
                     "approver": "a-person",
                     "at": "2026-01-01T00:00:00Z",
+                    "kind": "SHA",
+                    "mergedSha": "0000000000000000000000000000000000000001",
                     "roles": [
                       "person"
                     ]
@@ -367,6 +369,22 @@
                 {
                   "match": "regex",
                   "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            },
+            "$.request.approvalRequirements[*].satisfiedBy.kind": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.approvalRequirements[*].satisfiedBy.mergedSha": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
                 }
               ]
             },

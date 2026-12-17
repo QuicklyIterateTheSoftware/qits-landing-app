@@ -6,6 +6,8 @@ import { Chip } from '$ui/components/chip/chip';
  * A request's approval requirements (epic qits-1038), one line each: why it holds, the approval
  * roles that may satisfy it (and that the request's own authors may not, where it says so), its
  * detail (one line per path it names), and who satisfied it, with the roles they held and when, or that it is still open.
+ * qits-4032: what that approval holds for (`for this fold` or `for the whole request`), and, for a
+ * whole-request approval given at an earlier fold, that it was carried from that fold.
  */
 @Component({
   selector: 'app-approval-requirements',
@@ -48,6 +50,14 @@ import { Chip } from '$ui/components/chip/chip';
               }
               @if (by.when) {
                 <span [title]="by.at">, {{ by.when }}</span>
+              }
+              @if (by.kind) {
+                <span data-approval-kind>, for {{ by.kind }}</span>
+              }
+              @if (by.carriedFrom) {
+                <span class="text-fg-soft" data-approval-carried
+                  >, carried from fold <span class="font-mono">{{ by.carriedFrom }}</span></span
+                >
               }
             </p>
           } @else if (!line.satisfied) {

@@ -36,6 +36,10 @@ import type { Consumed } from '@qits/angular';
  * qits-4026: what failed in a red build, read from the failed step's log (`failures` of the build
  * gate and of `buildVerdict`: each failing test or compiler error with its first error lines). An
  * older qits-release answers none; the pact binds them only where a recording holds them.
+ * qits-4032: what the approval that satisfied a requirement holds for (`satisfiedBy.kind`: SHA, the
+ * fold alone, or REQUEST, every later fold too) and the fold it was given at
+ * (`satisfiedBy.mergedSha`), which differs from the request's own `mergedSha` when a REQUEST
+ * approval was carried from an earlier fold. An older qits-release answers neither.
  */
 export const GET_RELEASE_REQUEST = [
   'request.id',
@@ -74,6 +78,8 @@ export const GET_RELEASE_REQUEST = [
   'request.approvalRequirements[].satisfiedBy.approver',
   'request.approvalRequirements[].satisfiedBy.roles',
   'request.approvalRequirements[].satisfiedBy.at',
+  'request.approvalRequirements[].satisfiedBy.kind',
+  'request.approvalRequirements[].satisfiedBy.mergedSha',
   'request.gates[].kind',
   'request.gates[].state',
   'request.gates[].detail',

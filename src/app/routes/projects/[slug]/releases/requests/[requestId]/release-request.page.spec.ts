@@ -719,6 +719,88 @@ describe('ReleaseRequestPage', () => {
       expect(element.querySelector('[data-requirement]')).toBeNull();
       expect(buttons(element)).toEqual(['Approve release', 'Decline release']);
     });
+
+    describe('what an approval holds for (qits-4032)', () => {
+      /** Approve pressed twice, with "Whole request" chosen first when `whole`; the POST it made. */
+      async function approve(whole: boolean) {
+        const body = awaiting([MANUAL_REVIEW]);
+        const { element, eligibility, answered } = await shownWith(body);
+        eligibility()[0].flush({ eligibility: { eligibleRequirementIds: ['manual-review'] } });
+        await answered();
+        const approval = element.querySelector('app-release-approval')!;
+        const radios = Array.from(
+          approval.querySelectorAll<HTMLInputElement>('input[type="radio"]'),
+        );
+        expect(radios.map((radio) => radio.parentElement?.textContent?.trim())).toEqual([
+          'This fold',
+          'Whole request',
+        ]);
+        expect(radios.map((radio) => radio.checked)).toEqual([true, false]);
+        expect(approval.textContent).toContain(
+          'A whole-request approval carries to later folds of this request',
+        );
+        if (whole) {
+          radios[1].click();
+          await answered();
+        }
+        const button = () =>
+          Array.from(approval.querySelectorAll('button')).find((b) =>
+            b.textContent?.includes('pprove'),
+          )!;
+        button().click();
+        await answered();
+        button().click();
+        await settle();
+        const { repoId, id } = body.request as { repoId: string; id: string };
+        const [call] = http.match(
+          `/release/api/repositories/${repoId}/release-requests/${id}/approve`,
+        );
+        expect(call.request.method).toBe('POST');
+        call.flush(body);
+        await answered();
+        return { body: call.request.body as Record<string, unknown>, sha: body.request.mergedSha };
+      }
+
+      it('approves this fold by default, sending no kind', async () => {
+        const { body, sha } = await approve(false);
+        expect(body).toEqual({ mergedSha: sha });
+      });
+
+      it('approves the whole request when the approver chooses it', async () => {
+        const { body, sha } = await approve(true);
+        expect(body).toEqual({ mergedSha: sha, kind: 'REQUEST' });
+      });
+
+      it('names the kind of each approval, and marks one carried from an earlier fold', async () => {
+        const fold = awaiting().request.mergedSha as string;
+        const earlier = 'abcdef1234567890abcdef1234567890abcdef12';
+        const satisfied = (id: string, kind: string, mergedSha: string) => ({
+          ...SCREENSHOTS,
+          id,
+          satisfiedBy: { ...SCREENSHOTS.satisfiedBy, kind, mergedSha },
+        });
+        const { element, eligibility, answered } = await shownWith(
+          awaiting([
+            satisfied('this-fold', 'SHA', fold),
+            satisfied('here', 'REQUEST', fold),
+            satisfied('carried', 'REQUEST', earlier),
+          ]),
+        );
+        eligibility()[0].flush({ eligibility: { eligibleRequirementIds: [] } });
+        await answered();
+        const line = (id: string) => element.querySelector(`[data-requirement="${id}"]`)!;
+        const kind = (id: string) =>
+          line(id).querySelector('[data-approval-kind]')?.textContent?.trim();
+        const carried = (id: string) =>
+          line(id).querySelector('[data-approval-carried]')?.textContent?.replace(/\s+/g, ' ');
+        expect(kind('this-fold')).toBe(', for this fold');
+        expect(kind('here')).toBe(', for the whole request');
+        expect(kind('carried')).toBe(', for the whole request');
+        expect(carried('this-fold')).toBeUndefined();
+        expect(carried('here')).toBeUndefined();
+        expect(carried('carried')).toBe(', carried from fold abcdef1');
+      });
+    });
   });
 
   describe('upstream override (epic qits-897)', () => {
