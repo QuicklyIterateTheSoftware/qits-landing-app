@@ -173,14 +173,13 @@ const UNATTENDED_TITLE =
  *
  * Staleness (qits-1270), each resource's `refreshOn`: `RELEASE_REQUEST_EVENTS` that name this
  * request (`releaseRequestId`: `ReleaseRequestStateChanged`, `ReleaseRequestChanged`,
- * `SCMRelease`, its builds), a `SoftwareRelease` of its repository and version, a build of its
- * repository at its fold or tag, and while it is RELEASED a deployment of its version
+ * `SCMRelease`), a `SoftwareRelease` of its repository and version, and while it is RELEASED a
+ * deployment of its version
  * (`affectsReleaseRequest`), and its steps' changes (`RELEASE_STEP_EVENTS` naming it, qits-3961:
  * where it runs and what it does there) → this request, at most once a second; its commits and verdicts are
  * read again only for a new fold (their params), its artifacts once. An event about another
- * request of the project reads nothing. Its repository's CI runs follow their own `BUILD_EVENTS`
- * (`buildOfRepository`), each run's reports theirs (`RunReports`, `buildOfRun`), and the project's
- * repositories a `SCMPublishCommit` to the wrapper's main branch (`movesWrapper`).
+ * request of the project reads nothing. The project's repositories follow a `SCMPublishCommit` to
+ * the wrapper's main branch (`movesWrapper`).
  */
 /**
  * What the request itself is read again after: its own events, and its steps' (qits-3961: a step

@@ -1328,14 +1328,14 @@ export const INTERACTIONS = {
   'open-agent-row': 'An agent’s name in its row opens the agent’s page',
   /**
    * `agent-status.ts`: a wait's subject opens its page, one exit per kind: the release request, the
-   * work item, or the item whose comments it waits on. A CI run is `open-ci-run` (qits-3040).
+   * work item, the item whose comments it waits on, or a CI run's step (qits-4063).
    * Navigates only, and names no pact (epic qits-2000).
    */
   'open-agent-wait': 'What an agent waits on opens its release request or work item',
   /**
    * `agent-status.ts`: what to do about an agent needing a person: Prompt agent opens its Chat tab,
-   * Open item its work item, an overdue release request the request. Navigates only, and names no
-   * pact (epic qits-2000).
+   * Open item its work item, an overdue release request the request, an overdue CI run its step
+   * (qits-4063). Navigates only, and names no pact (epic qits-2000).
    */
   'act-on-agent-attention':
     'The action beside an agent needing a person opens its chat, its item or its request',
@@ -2027,14 +2027,14 @@ export const INTERACTIONS = {
   'open-menu-bump': 'A bump in the bumps menu opens its component’s release requests',
   /**
    * `agents-menu.ts`: a wait's subject in the agents menu opens its page, one exit per kind: the
-   * release request, the work item, or the item whose comments it waits on. A CI run is
-   * `open-ci-run` (qits-3040). Navigates only, and names no pact (epic qits-2000).
+   * release request, the work item, the item whose comments it waits on, or a CI run's step
+   * (qits-4063). Navigates only, and names no pact (epic qits-2000).
    */
   'open-menu-agent-wait': 'What an agent waits on, in the agents menu, opens its request or item',
   /**
    * `agents-menu.ts`: the action beside an agent needing a person in the agents menu: Prompt agent
-   * opens its Chat tab, Open item its work item, an overdue release request the request.
-   * Navigates only, and names no pact (epic qits-2000).
+   * opens its Chat tab, Open item its work item, an overdue release request the request, an
+   * overdue CI run its step (qits-4063). Navigates only, and names no pact (epic qits-2000).
    */
   'act-on-menu-agent-attention':
     'The action beside an agent needing a person, in the agents menu, opens its chat, item or request',

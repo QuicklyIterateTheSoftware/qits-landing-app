@@ -6,8 +6,8 @@ import type { ReleaseRequestEntry } from './projects.consumes';
 /**
  * The domain events after which a project's release requests may have changed: a request moved
  * (`ReleaseRequestStateChanged`: created, folded, released, finalized, withdrawn, superseded…) or
- * one of its fields changed (`ReleaseRequestChanged`), a release or an artifact landed, a build
- * ended, or a deployment finished — `DeploymentFailed` is also what a swarm rollback emits.
+ * one of its fields changed (`ReleaseRequestChanged`), a release or an artifact landed, or a
+ * deployment finished — `DeploymentFailed` is also what a swarm rollback emits.
  *
  * `ReleaseRequestStateChanged` is the only event some moves send: a wrapper repository, which has
  * no deployment, goes READY → RELEASED → FINALIZED by it alone (qits-1270: without it the
@@ -18,8 +18,6 @@ export const RELEASE_REQUEST_EVENTS = [
   'ReleaseRequestChanged',
   'SCMRelease',
   'SoftwareRelease',
-  'BuildSuccessful',
-  'BuildFailed',
   'DeploymentActive',
   'DeploymentFailed',
 ] as const;
@@ -93,16 +91,12 @@ export interface ShownReleaseRequest {
   readonly releasedSha?: string | null;
 }
 
-/** Builds name a request when they are its own; one of its fold or tag may name none. */
-const BUILD_EVENTS = new Set(['BuildSuccessful', 'BuildFailed']);
-
 /**
  * Whether `event` may have changed the one release request `request` (a request's page). An event
  * that names a request (`releaseRequestId`: every state move and field change, `SCMRelease`, a
- * build of the request) counts when it names this one. Of those that name none:
+ * step of the request) counts when it names this one. Of those that name none:
  * - `SoftwareRelease` (an artifact published) counts when it is of the request's repository and,
  *   once the request has a version, of that version;
- * - a build counts when it is of the request's repository and its fold or its tag (`commitSha`);
  * - a deployment names an application and a version, not a project or a repository: it counts
  *   while the request is RELEASED and, once the request has a version, only for that version.
  */
@@ -116,9 +110,5 @@ export function affectsReleaseRequest(event: WithPayload, request: ShownReleaseR
   const repoId = payloadIds(event).repositoryId;
   if (!request.repoId || repoId !== request.repoId) return false;
   if (name === 'SoftwareRelease') return ofVersion;
-  if (BUILD_EVENTS.has(name)) {
-    const sha = payloadField(event, 'commitSha');
-    return !!sha && (sha === request.mergedSha || sha === request.releasedSha);
-  }
   return false;
 }

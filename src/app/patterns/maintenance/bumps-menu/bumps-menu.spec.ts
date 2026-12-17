@@ -161,7 +161,7 @@ describe('BumpsMenu', () => {
     expect(names).toEqual(BUMP_EVENTS);
     vi.useFakeTimers();
     events.next({ id: '1', name: 'SoftwareRelease' });
-    events.next({ id: '2', name: 'BuildSuccessful' });
+    events.next({ id: '2', name: 'ReleaseRequestStateChanged' });
     vi.advanceTimersByTime(REFRESH_DEBOUNCE_MS);
     vi.useRealTimers();
     // The resource reads again on its next turn (qits-2146): let it run, then its request build.

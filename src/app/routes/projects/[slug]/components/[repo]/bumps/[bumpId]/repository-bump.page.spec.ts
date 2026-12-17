@@ -252,7 +252,7 @@ describe('RepositoryBumpPage', () => {
   async function bumpEvent(harness: RouterTestingHarness) {
     vi.useFakeTimers();
     try {
-      events.next({ name: 'BuildSuccessful', payload: '{}' } as DomainEvent);
+      events.next({ name: 'ReleaseRequestStateChanged', payload: '{}' } as DomainEvent);
       vi.advanceTimersByTime(REFRESH_DEBOUNCE_MS);
     } finally {
       vi.useRealTimers();

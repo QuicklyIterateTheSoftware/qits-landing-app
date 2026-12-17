@@ -77,8 +77,6 @@ const DEPLOYMENT_DEBOUNCE_MS = 1_000;
  * session). Provided by the page, so it lives as long as the page.
  *
  * - Lines of code: `LinesOfCode` (root, one read for the whole app), loaded when the page opens.
- * - Pipeline: qits-ci's repository summaries (`REPOSITORY_SUMMARIES`), each repository's newest
- *   release archetype (`archetypeName`).
  * - Artifacts: qits-maintenance's released artifacts (`ARTIFACT_PUBLISHERS`), counted by the
  *   repository publishing them (`artifactCounts`).
  * - Deployment: qits-deployments' applications (`DEPLOYED_APPLICATIONS`, which repository builds

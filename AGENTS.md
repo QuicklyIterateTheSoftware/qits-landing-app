@@ -69,16 +69,14 @@ chat's 3 s transcript poll (the daemon offers no transcript stream). The termina
 are `WEB_SOCKET`, outside the rule.
 
 What follows what (each store's comment has the detail). A release request's page follows only
-events about that request (`affectsReleaseRequest`: its `releaseRequestId`; a `SoftwareRelease` or
-build of its repository at its version or fold; a deployment of its version while RELEASED; a
+events about that request (`affectsReleaseRequest`: its `releaseRequestId`; a `SoftwareRelease` of its repository
+at its version; a deployment of its version while RELEASED; a
 step event naming it, which moves where it runs and what it does there, qits-3961). The
 Components page and the project cards read a project's repositories again after a
 `SCMPublishCommit` to the wrapper's main branch (their resources' `refreshOn`, `movesWrapper`). The work pages read the
 open project's work again after `EntityTransitioned` naming it (`entities[].projectId`), and the work
 item page its own data when the event names the item (`entities[].entityId`), and again after
-`EntityCommented` naming it (`entityId`; qits-1660). A request's CI runs and
-each run's reports follow qits-ci's `BUILD_EVENTS` (`core/ci/build-events.ts`) by `repoId` and
-`runId` (the resources' `refreshOn`: `buildOfRepository`, `buildOfRun`; qits-2146). `WorkspaceActivity` (the work
+`EntityCommented` naming it (`entityId`; qits-1660). `WorkspaceActivity` (the work
 pages' open workspaces and ACTIVE agents) follows qits-workspaces' agent events (`ACTIVE_AGENT_EVENTS`), not `EntityTransitioned`. The
 Orchestrator process page follows qits-orchestrator's `PROCESS_RUN_EVENTS`
 (`core/orchestrator/process-events.ts`): its runs by `kind`, the shown run by `runId`, the open
@@ -240,11 +238,6 @@ read the edge's upstream pools: only the edge answers `/upstream-pools`, and the
 reached without the edge (qits-3289).
 The lightning menu holds the release requests only: its runners and slots line moved to the nodes
 menu (qits-4006, below).
-The lightning menu's active-run chips (`patterns/release-requests/active-runs/`, `activeRunsOf`)
-read qits-ci's active runs (the menu's `qitsResource` over `ACTIVE_RUNS`, `/ci/api/runs/active`) on
-each opening until they load, and again after `BUILD_EVENTS` of a pending request's repository
-(`buildOfRepository`). The
-release request page draws the same chips from its repository's runs.
 The agents menu (the robot and "Agents" at the sidebar's foot, above Settings, while a project is
 open; the top bar's, beside the lightning, until qits-2792; `patterns/agents/agents-menu/`; epic
 qits-1681; a link in it emits `chosen`, on which the shell closes the burger's navigation) shows the open project's ACTIVE agents, read when the project opens and on each opening, and again
@@ -1504,25 +1497,6 @@ followed by a spec); the UI builder's call popover and outbox link the provider'
 (`open-call-contract` `contracts`, `core/contracts/contracts-links.ts`), and the contracts frame has
 no docs link. Its pact interactions and screenshots skip themselves until the
 `@qits/artifacts-golden-masters` pin holds the reader's states.
-
-A CI run's page (qits-2321, `projects/<slug>/releases/ci/runs/<runId>`, `CiRunPage`, declared ahead of every
-other CI page) reads the run once through its own `qitsResource` over `RUN` (`getRun`) and joins it
-to the project by `run.repoId` among `PROJECT_REPOSITORIES`' ids (never `projectId`); a run of
-another project, or a 404, is "No run <id> in this project". Step output keeps its colour:
-`core/ci/ansi.ts` (`ansiSegments`) turns SGR bold, the 16 colours and reset into text in spans with
-theme-token classes and drops every other escape, never HTML and no xterm; a step qits-ci cut to
-its tail (`[... output truncated ...]`) says so instead of showing the marker (`stepOutput`). The
-open rows are `?step=` (repeatable, `live` for the live step, an empty value for none; replaced, not
-pushed), else the first FAILED/TIMED_OUT step, the live step or the last (`openSteps`). Cancel
-(confirmed, `CANCEL_RUN`) and Run again (`RETRY_RUN`, then the new run's page) are its outcomes
-`cancel-ci-run` and `retry-ci-run`. Every in-app link to a run goes through `CiRunLinks`
-(`core/ci/ci-run-links.ts`, the one app-wide exit `open-ci-run:run`): the project's CI page, a
-repository's CI page (rows and "newer run"), a release request's builds, lifecycle, automations,
-reports and active-run chips. Its repository name opens that repository's CI page
-(`projects/<slug>/releases/ci/<repository>`, qits-2320). It follows
-`BUILD_EVENTS` naming the run (`buildOfRun`), and, the one poll qits-1270 allows, reads a RUNNING
-run again every 10 s while the document is visible (`pollWhile` in `core/events/poll-while.ts`):
-the live step's output has no event. A queued or finished run is never polled.
 
 The new release service in shadow (epic qits-3367, feature qits-3380): the release request page's
 overview ends with the panel "New release service (shadow)" (`patterns/release-requests/shadow-release/`,

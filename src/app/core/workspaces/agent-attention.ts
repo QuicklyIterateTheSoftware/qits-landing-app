@@ -90,8 +90,9 @@ export interface WaitSubject {
   /**
    * The id the subject's page in this app is addressed by: a release request's qualified id (its
    * page, `projects/:slug/releases/requests/:requestId`), a work item's, for a `WORK_ITEM` or
-   * `COMMENTS` wait (`projects/:slug/work/detail/:id`), or a run's id (its page,
-   * `projects/:slug/releases/ci/runs/:runId`, qits-3040; it was qits-ci's own page). The caller picks
+   * `COMMENTS` wait (`projects/:slug/work/detail/:id`), or a CI_RUN's step run id (the step's page,
+   * `projects/:slug/releases/builds/:stepRunId`: a CI run is a qits-release step run since qits-ci
+   * was retired, qits-4063). The caller picks
    * the declared exit by `kind` (epic qits-2000). Null for OTHER, or an unresolved subject.
    */
   readonly id: string | null;
@@ -102,7 +103,7 @@ export interface WaitSubject {
  * - `prompt`: Prompt agent (its Chat tab), with the passed wait's subject beside it, when there is one;
  * - `open-item`: Open item (`itemId`, the agent's work item page);
  * - `subject`: go to the overdue wait's subject. qits-workspaces calls a wait overdue only on a
- *   release request or a CI run (`AgentAttention.overdue`).
+ *   release request or a CI run, a qits-release step run (`AgentAttention.overdue`).
  */
 export type AttentionAction =
   | { readonly kind: 'prompt'; readonly label: string; readonly subject?: WaitSubject }
@@ -152,12 +153,14 @@ export function waitSubject(wait: WaitLike, ctx: WaitContext): WaitSubject {
       };
     }
     case 'CI_RUN': {
-      const runId = wait.subjectId ?? wait.subjectRef;
+      // A qits-release step run, named by its whole id: a number, which a cut would turn into
+      // another step's (qits-4063).
+      const stepRunId = wait.subjectId ?? wait.subjectRef;
       return {
         kind: 'CI_RUN',
-        text: runId ? `CI run ${runId.slice(0, 8)}` : label,
+        text: stepRunId ? `Step run ${stepRunId}` : label,
         state: wait.subjectState,
-        id: runId ?? null,
+        id: stepRunId ?? null,
       };
     }
     case 'WORK_ITEM':
