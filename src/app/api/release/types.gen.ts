@@ -184,11 +184,11 @@ export type ReleaseStepRerunDto = {
 
 export type RelocateReleaseRequest = {
     /**
-     * The node's name or id; none is the node with the most room.
+     * The node's name or id; none is the node with the most room and a free place.
      */
     target?: string;
     /**
-     * Wait for a step that runs to end, instead of refusing.
+     * Wait for a step that runs to end, instead of refusing; with target, also move there when that node holds as many requests as it builds at once (qits-4022), which only a person's own sign-in may ask (403 otherwise).
      */
     force?: boolean;
 };
@@ -1913,7 +1913,7 @@ export type RelocateReleaseRequestErrors = {
      */
     401: unknown;
     /**
-     * Not Allowed
+     * Not Allowed; force with a node named by a caller that is no person (qits-4022)
      */
     403: unknown;
     /**

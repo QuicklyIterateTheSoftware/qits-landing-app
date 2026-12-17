@@ -2026,8 +2026,8 @@
     },
     {
       "provider": "qits-release-service",
-      "state": "a project with steps running, next and waiting",
-      "operationId": "listRepositoryReleaseRequests",
+      "state": "a project with a finalized release request",
+      "operationId": "listProjectLastReleases",
       "route": "projects/:slug/components"
     },
     {
