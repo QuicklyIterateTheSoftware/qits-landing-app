@@ -25,7 +25,7 @@ import {
 
 /** The work item page's item (`getWork`): description, facts, needs, inspiration (`GET_WORK`). */
 export const WORK_DETAIL = qitsOperation({
-  provider: 'qits-projects-service',
+  provider: 'qits-projects-goservice',
   operationId: 'getWork',
   method: 'GET',
   call: getWork,
@@ -34,7 +34,7 @@ export const WORK_DETAIL = qitsOperation({
 
 /** An item's thread (`listWorkComments`), oldest first. */
 export const WORK_COMMENTS = qitsOperation({
-  provider: 'qits-projects-service',
+  provider: 'qits-projects-goservice',
   operationId: 'listWorkComments',
   method: 'GET',
   call: listWorkComments,
@@ -43,7 +43,7 @@ export const WORK_COMMENTS = qitsOperation({
 
 /** An epic's or a ticket's dossier pages (`listWorkDossier`), in position order. */
 export const WORK_DOSSIER = qitsOperation({
-  provider: 'qits-projects-service',
+  provider: 'qits-projects-goservice',
   operationId: 'listWorkDossier',
   method: 'GET',
   call: listWorkDossier,
@@ -52,7 +52,7 @@ export const WORK_DOSSIER = qitsOperation({
 
 /** An epic's dossier figures (`listWorkDossierAssets`): each figure's id and stored address. */
 export const WORK_DOSSIER_ASSETS = qitsOperation({
-  provider: 'qits-projects-service',
+  provider: 'qits-projects-goservice',
   operationId: 'listWorkDossierAssets',
   method: 'GET',
   call: listWorkDossierAssets,
@@ -61,7 +61,7 @@ export const WORK_DOSSIER_ASSETS = qitsOperation({
 
 /** One comment's body rewritten (`editWorkComment`, a JSON merge patch): the comment as written. */
 export const EDIT_WORK_COMMENT = qitsOperation({
-  provider: 'qits-projects-service',
+  provider: 'qits-projects-goservice',
   operationId: 'editWorkComment',
   method: 'PATCH',
   call: editWorkComment,
@@ -70,7 +70,7 @@ export const EDIT_WORK_COMMENT = qitsOperation({
 
 /** An item's acceptance criteria alone (`getWork`), as the Schedule tab lists them. */
 export const WORK_CRITERIA = qitsOperation({
-  provider: 'qits-projects-service',
+  provider: 'qits-projects-goservice',
   operationId: 'getWork',
   method: 'GET',
   call: getWork,

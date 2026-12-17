@@ -1,7 +1,7 @@
 {
   "src/app/routes/agent-configuration/agent-configuration.page.browser.spec.ts": [
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a container reported its harness capabilities",
       "operationId": "getAgentCapabilities",
       "route": "agent-configuration/surfaces/:surface"
@@ -23,7 +23,7 @@
   ],
   "src/app/routes/agent-configuration/surfaces/[surface]/agent-surface.page.browser.spec.ts": [
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a container reported its harness capabilities",
       "operationId": "getAgentCapabilities",
       "route": "agent-configuration/surfaces/:surface"
@@ -37,7 +37,7 @@
   ],
   "src/app/routes/agent-configuration/surfaces/[surface]/skills/agent-surface-skills.page.browser.spec.ts": [
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a container reported its harness capabilities",
       "operationId": "getAgentCapabilities",
       "route": "agent-configuration/surfaces/:surface"
@@ -387,19 +387,19 @@
       "route": "projects/:slug/components/:repo/adoption/:version"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project exists",
       "operationId": "listProjects",
       "route": "projects/:slug/components/:repo/adoption/:version"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
       "route": "projects/:slug/components/:repo/adoption/:version"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listProjectWork",
       "route": "projects/:slug/components/:repo/adoption/:version"
@@ -431,19 +431,19 @@
       "route": "projects/:slug/components/:repo/artifacts/:store/daemons/:daemon"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project exists",
       "operationId": "listProjects",
       "route": "projects/:slug/components/:repo/artifacts/:store/daemons/:daemon"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
       "route": "projects/:slug/components/:repo/artifacts/:store/daemons/:daemon"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listProjectWork",
       "route": "projects/:slug/components/:repo/artifacts/:store/daemons/:daemon"
@@ -481,19 +481,19 @@
       "route": "projects/:slug/components/:repo/artifacts/:store/docs/:site"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project exists",
       "operationId": "listProjects",
       "route": "projects/:slug/components/:repo/artifacts/:store/docs/:site"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
       "route": "projects/:slug/components/:repo/artifacts/:store/docs/:site"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listProjectWork",
       "route": "projects/:slug/components/:repo/artifacts/:store/docs/:site"
@@ -585,19 +585,19 @@
       "route": "projects/:slug/components/:repo/artifacts/:store/images/:image"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project exists",
       "operationId": "listProjects",
       "route": "projects/:slug/components/:repo/artifacts/:store/images/:image"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
       "route": "projects/:slug/components/:repo/artifacts/:store/images/:image"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listProjectWork",
       "route": "projects/:slug/components/:repo/artifacts/:store/images/:image"
@@ -659,19 +659,19 @@
       "route": "projects/:slug/components/:repo/artifacts/:store/maven-packages/:coordinate"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project exists",
       "operationId": "listProjects",
       "route": "projects/:slug/components/:repo/artifacts/:store/maven-packages/:coordinate"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
       "route": "projects/:slug/components/:repo/artifacts/:store/maven-packages/:coordinate"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listProjectWork",
       "route": "projects/:slug/components/:repo/artifacts/:store/maven-packages/:coordinate"
@@ -727,19 +727,19 @@
       "route": "projects/:slug/components/:repo/artifacts/:store/packages/:package"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project exists",
       "operationId": "listProjects",
       "route": "projects/:slug/components/:repo/artifacts/:store/packages/:package"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
       "route": "projects/:slug/components/:repo/artifacts/:store/packages/:package"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listProjectWork",
       "route": "projects/:slug/components/:repo/artifacts/:store/packages/:package"
@@ -771,19 +771,19 @@
       "route": "projects/:slug/components/:repo/artifacts"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project exists",
       "operationId": "listProjects",
       "route": "projects/:slug/components/:repo/artifacts"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
       "route": "projects/:slug/components/:repo/artifacts"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listProjectWork",
       "route": "projects/:slug/components/:repo/artifacts"
@@ -821,19 +821,19 @@
       "route": "projects/:slug/components/:repo/bumps/:bumpId"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project exists",
       "operationId": "listProjects",
       "route": "projects/:slug/components/:repo/bumps/:bumpId"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
       "route": "projects/:slug/components/:repo/bumps/:bumpId"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listProjectWork",
       "route": "projects/:slug/components/:repo/bumps/:bumpId"
@@ -883,19 +883,19 @@
       "route": "projects/:slug/components/:repo/code"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project exists",
       "operationId": "listProjects",
       "route": "projects/:slug/components/:repo/code"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
       "route": "projects/:slug/components/:repo/code"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listProjectWork",
       "route": "projects/:slug/components/:repo/code"
@@ -933,19 +933,19 @@
       "route": "projects/:slug/components/:repo/commits/:sha"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project exists",
       "operationId": "listProjects",
       "route": "projects/:slug/components/:repo/commits/:sha"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
       "route": "projects/:slug/components/:repo/commits/:sha"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listProjectWork",
       "route": "projects/:slug/components/:repo/commits/:sha"
@@ -983,19 +983,19 @@
       "route": "projects/:slug/components/:repo/commits"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project exists",
       "operationId": "listProjects",
       "route": "projects/:slug/components/:repo/commits"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
       "route": "projects/:slug/components/:repo/commits"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listProjectWork",
       "route": "projects/:slug/components/:repo/commits"
@@ -1051,19 +1051,19 @@
       "route": "projects/:slug/components/:repo/contracts/:state"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project exists",
       "operationId": "listProjects",
       "route": "projects/:slug/components/:repo/contracts/:state"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
       "route": "projects/:slug/components/:repo/contracts/:state"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listProjectWork",
       "route": "projects/:slug/components/:repo/contracts/:state"
@@ -1119,19 +1119,19 @@
       "route": "projects/:slug/components/:repo/contracts"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project exists",
       "operationId": "listProjects",
       "route": "projects/:slug/components/:repo/contracts"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
       "route": "projects/:slug/components/:repo/contracts"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listProjectWork",
       "route": "projects/:slug/components/:repo/contracts"
@@ -1187,31 +1187,31 @@
       "route": "projects/:slug/components/:repo/dependents"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a frozen release request with a queued next request",
       "operationId": "listRepositoryReleaseRequests",
       "route": "projects/:slug/components/:repo/dependents"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project exists",
       "operationId": "listProjects",
       "route": "projects/:slug/components/:repo/dependents"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
       "route": "projects/:slug/components/:repo/dependents"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listProjectWork",
       "route": "projects/:slug/components/:repo/dependents"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a repository with a release not merged to main",
       "operationId": "listRepositoryReleaseRequests",
       "route": "projects/:slug/components/:repo/dependents"
@@ -1261,19 +1261,19 @@
       "route": "projects/:slug/components/:repo/depends-on"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project exists",
       "operationId": "listProjects",
       "route": "projects/:slug/components/:repo/depends-on"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
       "route": "projects/:slug/components/:repo/depends-on"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listProjectWork",
       "route": "projects/:slug/components/:repo/depends-on"
@@ -1389,37 +1389,37 @@
       "route": "projects/:slug/components/:repo/docs/:site"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project exists",
       "operationId": "listProjects",
       "route": "projects/:slug/components/:repo/docs/:site"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project exists",
       "operationId": "listProjects",
       "route": "projects/:slug/components/:repo/docs/:site/-/:version"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
       "route": "projects/:slug/components/:repo/docs/:site"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
       "route": "projects/:slug/components/:repo/docs/:site/-/:version"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listProjectWork",
       "route": "projects/:slug/components/:repo/docs/:site"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listProjectWork",
       "route": "projects/:slug/components/:repo/docs/:site/-/:version"
@@ -1463,19 +1463,19 @@
       "route": "projects/:slug/components/:repo/docs"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project exists",
       "operationId": "listProjects",
       "route": "projects/:slug/components/:repo/docs"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
       "route": "projects/:slug/components/:repo/docs"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listProjectWork",
       "route": "projects/:slug/components/:repo/docs"
@@ -1537,19 +1537,19 @@
       "route": "projects/:slug/components/:repo/entities/:entity"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project exists",
       "operationId": "listProjects",
       "route": "projects/:slug/components/:repo/entities/:entity"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
       "route": "projects/:slug/components/:repo/entities/:entity"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listProjectWork",
       "route": "projects/:slug/components/:repo/entities/:entity"
@@ -1593,19 +1593,19 @@
       "route": "projects/:slug/components/:repo/entities"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project exists",
       "operationId": "listProjects",
       "route": "projects/:slug/components/:repo/entities"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
       "route": "projects/:slug/components/:repo/entities"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listProjectWork",
       "route": "projects/:slug/components/:repo/entities"
@@ -1631,43 +1631,43 @@
       "route": "projects/:slug/components/:repo/release-requests/:requestId"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a frozen release request with a queued next request",
       "operationId": "getProjectReleaseRequest",
       "route": "projects/:slug/components/:repo/release-requests/:requestId"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a frozen release request with a queued next request",
       "operationId": "getReleaseRequest",
       "route": "projects/:slug/components/:repo/release-requests/:requestId"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a frozen release request with a queued next request",
       "operationId": "moveReleaseRequestSource",
       "route": "projects/:slug/components/:repo/release-requests/:requestId"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project exists",
       "operationId": "listProjects",
       "route": "projects/:slug/components/:repo/release-requests/:requestId"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
       "route": "projects/:slug/components/:repo/release-requests/:requestId"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listProjectWork",
       "route": "projects/:slug/components/:repo/release-requests/:requestId"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a repository with a tagged release whose request went obsolete mid-publish",
       "operationId": "getProjectReleaseRequest",
       "route": "projects/:slug/components/:repo/release-requests/:requestId"
@@ -1693,31 +1693,31 @@
       "route": "projects/:slug/components/:repo/release-requests"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a frozen release request with a queued next request",
       "operationId": "listRepositoryReleaseRequests",
       "route": "projects/:slug/components/:repo/release-requests"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project exists",
       "operationId": "listProjects",
       "route": "projects/:slug/components/:repo/release-requests"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
       "route": "projects/:slug/components/:repo/release-requests"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listProjectWork",
       "route": "projects/:slug/components/:repo/release-requests"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a repository with a release not merged to main",
       "operationId": "listRepositoryReleaseRequests",
       "route": "projects/:slug/components/:repo/release-requests"
@@ -1773,19 +1773,19 @@
       "route": "projects/:slug/components/:repo"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project exists",
       "operationId": "listProjects",
       "route": "projects/:slug/components/:repo"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
       "route": "projects/:slug/components/:repo"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listProjectWork",
       "route": "projects/:slug/components/:repo"
@@ -1877,37 +1877,37 @@
       "route": "projects/:slug/components/:repo/ui-builder"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project exists",
       "operationId": "listProjects",
       "route": "projects/:slug/components/:repo/ui-builder"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project whose named agent is running",
       "operationId": "listAgents",
       "route": "projects/:slug/components/:repo/ui-builder"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project whose named agent is running",
       "operationId": "startAgent",
       "route": "projects/:slug/components/:repo/ui-builder"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with a pitch",
       "operationId": "listPitches",
       "route": "projects/:slug/components/:repo/ui-builder"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
       "route": "projects/:slug/components/:repo/ui-builder"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listProjectWork",
       "route": "projects/:slug/components/:repo/ui-builder"
@@ -1933,19 +1933,19 @@
       "route": "projects/:slug/components/:repo/userflows/traces"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project exists",
       "operationId": "listProjects",
       "route": "projects/:slug/components/:repo/userflows/traces"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
       "route": "projects/:slug/components/:repo/userflows/traces"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listProjectWork",
       "route": "projects/:slug/components/:repo/userflows/traces"
@@ -2007,19 +2007,19 @@
       "route": "projects/:slug/components"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project exists",
       "operationId": "listProjects",
       "route": "projects/:slug/components"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
       "route": "projects/:slug/components"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listProjectWork",
       "route": "projects/:slug/components"
@@ -2075,19 +2075,19 @@
       "route": "projects/:slug/deployments/requests/:requestId"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project exists",
       "operationId": "listProjects",
       "route": "projects/:slug/deployments/requests/:requestId"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
       "route": "projects/:slug/deployments/requests/:requestId"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listProjectWork",
       "route": "projects/:slug/deployments/requests/:requestId"
@@ -2131,19 +2131,19 @@
       "route": "projects/:slug/deployments/requests/by-release/:repoId/:version"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project exists",
       "operationId": "listProjects",
       "route": "projects/:slug/deployments/requests/by-release/:repoId/:version"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
       "route": "projects/:slug/deployments/requests/by-release/:repoId/:version"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listProjectWork",
       "route": "projects/:slug/deployments/requests/by-release/:repoId/:version"
@@ -2175,19 +2175,19 @@
       "route": "projects/:slug/deployments/requests"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project exists",
       "operationId": "listProjects",
       "route": "projects/:slug/deployments/requests"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
       "route": "projects/:slug/deployments/requests"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listProjectWork",
       "route": "projects/:slug/deployments/requests"
@@ -2207,31 +2207,31 @@
   ],
   "src/app/routes/projects/[slug]/desk/project-desk.page.browser.spec.ts": [
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project exists",
       "operationId": "listProjects",
       "route": "projects/:slug/desk"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project whose desk received a trigger message",
       "operationId": "listDeskTriggerMessages",
       "route": "projects/:slug/desk"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project whose desk was addressed in a comment",
       "operationId": "listDeskTriggerMessages",
       "route": "projects/:slug/desk"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
       "route": "projects/:slug/desk"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listProjectWork",
       "route": "projects/:slug/desk"
@@ -2263,37 +2263,37 @@
       "route": "projects/:slug/docs/read/:site"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project exists",
       "operationId": "listProjects",
       "route": "projects/:slug/docs/read/**"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project exists",
       "operationId": "listProjects",
       "route": "projects/:slug/docs/read/:site"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
       "route": "projects/:slug/docs/read/**"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
       "route": "projects/:slug/docs/read/:site"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listProjectWork",
       "route": "projects/:slug/docs/read/**"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listProjectWork",
       "route": "projects/:slug/docs/read/:site"
@@ -2355,19 +2355,19 @@
       "route": "projects/:slug/events/:id"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project exists",
       "operationId": "listProjects",
       "route": "projects/:slug/events/:id"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
       "route": "projects/:slug/events/:id"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listProjectWork",
       "route": "projects/:slug/events/:id"
@@ -2411,19 +2411,19 @@
       "route": "projects/:slug/events"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project exists",
       "operationId": "listProjects",
       "route": "projects/:slug/events"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
       "route": "projects/:slug/events"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listProjectWork",
       "route": "projects/:slug/events"
@@ -2443,31 +2443,31 @@
   ],
   "src/app/routes/projects/[slug]/ideas/create/idea-create.page.browser.spec.ts": [
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project exists",
       "operationId": "listProjects",
       "route": "projects/:slug/ideas/create"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with ideas",
       "operationId": "listIdeas",
       "route": "projects/:slug/ideas/create"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
       "route": "projects/:slug/ideas/create"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "createIdea",
       "route": "projects/:slug/ideas/create"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listProjectWork",
       "route": "projects/:slug/ideas/create"
@@ -2487,49 +2487,49 @@
   ],
   "src/app/routes/projects/[slug]/ideas/detail/[ideaId]/edit/idea-edit.page.browser.spec.ts": [
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project exists",
       "operationId": "listProjects",
       "route": "projects/:slug/ideas/detail/:ideaId/edit"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with ideas",
       "operationId": "getIdea",
       "route": "projects/:slug/ideas/detail/:ideaId/edit"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with ideas",
       "operationId": "listIdeas",
       "route": "projects/:slug/ideas/detail/:ideaId/edit"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with ideas",
       "operationId": "patchIdea",
       "route": "projects/:slug/ideas/detail/:ideaId/edit"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
       "route": "projects/:slug/ideas/detail/:ideaId/edit"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listProjectWork",
       "route": "projects/:slug/ideas/detail/:ideaId/edit"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with three ideas, one with a priority",
       "operationId": "getIdea",
       "route": "projects/:slug/ideas/detail/:ideaId/edit"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "an idea enabled by another idea",
       "operationId": "getIdea",
       "route": "projects/:slug/ideas/detail/:ideaId/edit"
@@ -2549,31 +2549,31 @@
   ],
   "src/app/routes/projects/[slug]/ideas/detail/[ideaId]/idea.page.browser.spec.ts": [
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project exists",
       "operationId": "listProjects",
       "route": "projects/:slug/ideas/detail/:ideaId"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with ideas",
       "operationId": "getIdea",
       "route": "projects/:slug/ideas/detail/:ideaId"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
       "route": "projects/:slug/ideas/detail/:ideaId"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listProjectWork",
       "route": "projects/:slug/ideas/detail/:ideaId"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "an idea enabled by another idea",
       "operationId": "getIdea",
       "route": "projects/:slug/ideas/detail/:ideaId"
@@ -2593,25 +2593,25 @@
   ],
   "src/app/routes/projects/[slug]/ideas/project-ideas.page.browser.spec.ts": [
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project exists",
       "operationId": "listProjects",
       "route": "projects/:slug/ideas"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with ideas",
       "operationId": "listIdeas",
       "route": "projects/:slug/ideas"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
       "route": "projects/:slug/ideas"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listProjectWork",
       "route": "projects/:slug/ideas"
@@ -2637,19 +2637,19 @@
       "route": "projects/:slug/maintenance/bumps/:bumpId"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project exists",
       "operationId": "listProjects",
       "route": "projects/:slug/maintenance/bumps/:bumpId"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
       "route": "projects/:slug/maintenance/bumps/:bumpId"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listProjectWork",
       "route": "projects/:slug/maintenance/bumps/:bumpId"
@@ -2681,25 +2681,25 @@
       "route": "projects/:slug/observability/errors/:fingerprint"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project exists",
       "operationId": "listProjects",
       "route": "projects/:slug/observability/errors/:fingerprint"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
       "route": "projects/:slug/observability/errors/:fingerprint"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listProjectWork",
       "route": "projects/:slug/observability/errors/:fingerprint"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a ticket made from an error issue",
       "operationId": "listProjectWork",
       "route": "projects/:slug/observability/errors/:fingerprint"
@@ -2725,19 +2725,19 @@
       "route": "projects/:slug/observability/errors"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project exists",
       "operationId": "listProjects",
       "route": "projects/:slug/observability/errors"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
       "route": "projects/:slug/observability/errors"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listProjectWork",
       "route": "projects/:slug/observability/errors"
@@ -2805,19 +2805,19 @@
       "route": "projects/:slug/observability/logs"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project exists",
       "operationId": "listProjects",
       "route": "projects/:slug/observability/logs"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
       "route": "projects/:slug/observability/logs"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listProjectWork",
       "route": "projects/:slug/observability/logs"
@@ -2867,19 +2867,19 @@
       "route": "projects/:slug/observability/metrics"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project exists",
       "operationId": "listProjects",
       "route": "projects/:slug/observability/metrics"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
       "route": "projects/:slug/observability/metrics"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listProjectWork",
       "route": "projects/:slug/observability/metrics"
@@ -2911,37 +2911,37 @@
       "route": "projects/:slug/observability/rules"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project exists",
       "operationId": "listProjects",
       "route": "projects/:slug/observability/rules"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project exists",
       "operationId": "listProjects",
       "route": "projects/:slug/observability/rules/:repositoryId/:ruleId"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
       "route": "projects/:slug/observability/rules"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
       "route": "projects/:slug/observability/rules/:repositoryId/:ruleId"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listProjectWork",
       "route": "projects/:slug/observability/rules"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listProjectWork",
       "route": "projects/:slug/observability/rules/:repositoryId/:ruleId"
@@ -2979,19 +2979,19 @@
       "route": "projects/:slug/observability/rules"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project exists",
       "operationId": "listProjects",
       "route": "projects/:slug/observability/rules"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
       "route": "projects/:slug/observability/rules"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listProjectWork",
       "route": "projects/:slug/observability/rules"
@@ -3029,19 +3029,19 @@
       "route": "projects/:slug/observability/traces/:traceId"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project exists",
       "operationId": "listProjects",
       "route": "projects/:slug/observability/traces/:traceId"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
       "route": "projects/:slug/observability/traces/:traceId"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listProjectWork",
       "route": "projects/:slug/observability/traces/:traceId"
@@ -3079,19 +3079,19 @@
       "route": "projects/:slug/observability/traces"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project exists",
       "operationId": "listProjects",
       "route": "projects/:slug/observability/traces"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
       "route": "projects/:slug/observability/traces"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listProjectWork",
       "route": "projects/:slug/observability/traces"
@@ -3111,25 +3111,25 @@
   ],
   "src/app/routes/projects/[slug]/project.page.browser.spec.ts": [
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project exists",
       "operationId": "getProject",
       "route": "projects/:slug"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project exists",
       "operationId": "listProjects",
       "route": "projects/:slug"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
       "route": "projects/:slug"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listProjectWork",
       "route": "projects/:slug"
@@ -3149,19 +3149,19 @@
   ],
   "src/app/routes/projects/[slug]/releases/agents/[agentId]/chat/agent-chat.page.browser.spec.ts": [
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project exists",
       "operationId": "listProjects",
       "route": "projects/:slug/releases/agents/:agentId/chat"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
       "route": "projects/:slug/releases/agents/:agentId/chat"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a ticket that needs another",
       "operationId": "listProjectWork",
       "route": "projects/:slug/releases/agents/:agentId/chat"
@@ -3205,19 +3205,19 @@
   ],
   "src/app/routes/projects/[slug]/releases/agents/[agentId]/files/agent-files.page.browser.spec.ts": [
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project exists",
       "operationId": "listProjects",
       "route": "projects/:slug/releases/agents/:agentId/files"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
       "route": "projects/:slug/releases/agents/:agentId/files"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a ticket that needs another",
       "operationId": "listProjectWork",
       "route": "projects/:slug/releases/agents/:agentId/files"
@@ -3273,19 +3273,19 @@
   ],
   "src/app/routes/projects/[slug]/releases/agents/[agentId]/terminal/agent-terminal.page.browser.spec.ts": [
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project exists",
       "operationId": "listProjects",
       "route": "projects/:slug/releases/agents/:agentId/terminal"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
       "route": "projects/:slug/releases/agents/:agentId/terminal"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a ticket that needs another",
       "operationId": "listProjectWork",
       "route": "projects/:slug/releases/agents/:agentId/terminal"
@@ -3323,19 +3323,19 @@
       "route": "projects/:slug/releases/agents"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project exists",
       "operationId": "listProjects",
       "route": "projects/:slug/releases/agents"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
       "route": "projects/:slug/releases/agents"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a ticket that needs another",
       "operationId": "listProjectWork",
       "route": "projects/:slug/releases/agents"
@@ -3367,19 +3367,19 @@
   ],
   "src/app/routes/projects/[slug]/releases/builds/[stepRunId]/build-step.page.browser.spec.ts": [
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project exists",
       "operationId": "listProjects",
       "route": "projects/:slug/releases/builds/:stepRunId"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
       "route": "projects/:slug/releases/builds/:stepRunId"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listProjectWork",
       "route": "projects/:slug/releases/builds/:stepRunId"
@@ -3423,19 +3423,19 @@
   ],
   "src/app/routes/projects/[slug]/releases/builds/project-builds.page.browser.spec.ts": [
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project exists",
       "operationId": "listProjects",
       "route": "projects/:slug/releases/builds"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
       "route": "projects/:slug/releases/builds"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listProjectWork",
       "route": "projects/:slug/releases/builds"
@@ -3467,169 +3467,169 @@
       "route": "projects/:slug/releases/requests/:requestId"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a conflicted release request",
       "operationId": "getReleaseRequest",
       "route": "projects/:slug/releases/requests/:requestId"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a conflicted release request",
       "operationId": "listReleaseRequestCommits",
       "route": "projects/:slug/releases/requests/:requestId"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a frozen release request with a queued next request",
       "operationId": "getProjectReleaseRequest",
       "route": "projects/:slug/releases/requests/:requestId"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a frozen release request with a queued next request",
       "operationId": "getReleaseRequest",
       "route": "projects/:slug/releases/requests/:requestId"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a frozen release request with a queued next request",
       "operationId": "moveReleaseRequestSource",
       "route": "projects/:slug/releases/requests/:requestId"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project exists",
       "operationId": "listProjects",
       "route": "projects/:slug/releases/requests/:requestId"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
       "route": "projects/:slug/releases/requests/:requestId"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listProjectWork",
       "route": "projects/:slug/releases/requests/:requestId"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with release requests in every state",
       "operationId": "getProjectReleaseRequest",
       "route": "projects/:slug/releases/requests/:requestId"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a refolded release request",
       "operationId": "getReleaseRequest",
       "route": "projects/:slug/releases/requests/:requestId"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a refolded release request",
       "operationId": "listReleaseRequestCommits",
       "route": "projects/:slug/releases/requests/:requestId"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a release request awaiting approval",
       "operationId": "getReleaseRequest",
       "route": "projects/:slug/releases/requests/:requestId"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a release request awaiting approval",
       "operationId": "getReleaseRequestApprovalEligibility",
       "route": "projects/:slug/releases/requests/:requestId"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a release request awaiting approval",
       "operationId": "listReleaseRequestChanges",
       "route": "projects/:slug/releases/requests/:requestId"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a release request awaiting approval",
       "operationId": "listReleaseRequestCommits",
       "route": "projects/:slug/releases/requests/:requestId"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a release request awaiting approval",
       "operationId": "setReleaseRequestDeployHold",
       "route": "projects/:slug/releases/requests/:requestId"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a release request rejected by its build",
       "operationId": "getReleaseRequest",
       "route": "projects/:slug/releases/requests/:requestId"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a release request rejected by its build",
       "operationId": "listReleaseRequestCommits",
       "route": "projects/:slug/releases/requests/:requestId"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a release request whose deploy is held",
       "operationId": "getReleaseRequest",
       "route": "projects/:slug/releases/requests/:requestId"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a release request whose deploy is held",
       "operationId": "setReleaseRequestDeployHold",
       "route": "projects/:slug/releases/requests/:requestId"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a release request whose fold carries a dependency bump",
       "operationId": "listReleaseRequestDependencyChanges",
       "route": "projects/:slug/releases/requests/:requestId"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a released release request",
       "operationId": "getReleaseRequest",
       "route": "projects/:slug/releases/requests/:requestId"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a released release request",
       "operationId": "getReleaseRequestArtifacts",
       "route": "projects/:slug/releases/requests/:requestId"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a released release request",
       "operationId": "listReleaseRequestCommits",
       "route": "projects/:slug/releases/requests/:requestId"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a released release request that published an image",
       "operationId": "getReleaseRequest",
       "route": "projects/:slug/releases/requests/:requestId"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a released release request that published an image",
       "operationId": "getReleaseRequestArtifacts",
       "route": "projects/:slug/releases/requests/:requestId"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a released release request that published an image",
       "operationId": "listReleaseRequestCommits",
       "route": "projects/:slug/releases/requests/:requestId"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a repository with a tagged release whose request went obsolete mid-publish",
       "operationId": "getProjectReleaseRequest",
       "route": "projects/:slug/releases/requests/:requestId"
@@ -3667,43 +3667,43 @@
   ],
   "src/app/routes/projects/[slug]/releases/requests/release-requests.page.browser.spec.ts": [
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a frozen release request with a queued next request",
       "operationId": "listProjectReleaseRequests",
       "route": "projects/:slug/releases/requests"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project exists",
       "operationId": "listProjects",
       "route": "projects/:slug/releases/requests"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
       "route": "projects/:slug/releases/requests"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listProjectWork",
       "route": "projects/:slug/releases/requests"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with pending release requests",
       "operationId": "listProjectReleaseRequests",
       "route": "projects/:slug/releases/requests"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with release requests in every state",
       "operationId": "listProjectReleaseRequests",
       "route": "projects/:slug/releases/requests"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a repository with a tagged release whose request went obsolete mid-publish",
       "operationId": "listProjectReleaseRequests",
       "route": "projects/:slug/releases/requests"
@@ -3741,25 +3741,25 @@
       "route": "projects/:slug/setup"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project exists",
       "operationId": "getProject",
       "route": "projects/:slug/setup"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project exists",
       "operationId": "listProjects",
       "route": "projects/:slug/setup/create-repository"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
       "route": "projects/:slug/setup/create-repository"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listProjectWork",
       "route": "projects/:slug/setup/create-repository"
@@ -3791,19 +3791,19 @@
       "route": "projects/:slug/setup/orphaned-repositories"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project exists",
       "operationId": "listProjects",
       "route": "projects/:slug/setup/orphaned-repositories"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
       "route": "projects/:slug/setup/orphaned-repositories"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listProjectWork",
       "route": "projects/:slug/setup/orphaned-repositories"
@@ -3841,25 +3841,25 @@
       "route": "projects/:slug/setup"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project exists",
       "operationId": "getProject",
       "route": "projects/:slug/setup"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project exists",
       "operationId": "listProjects",
       "route": "projects/:slug/setup"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
       "route": "projects/:slug/setup"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listProjectWork",
       "route": "projects/:slug/setup"
@@ -3879,43 +3879,43 @@
   ],
   "src/app/routes/projects/[slug]/work/acceptance/work-acceptance.page.browser.spec.ts": [
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project exists",
       "operationId": "listProjects",
       "route": "projects/:slug/work/acceptance"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with VERIFIED tickets in every wrapper verdict",
       "operationId": "listProjectWork",
       "route": "projects/:slug/work/acceptance"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with VERIFIED tickets in every wrapper verdict",
       "operationId": "listWrapperClosings",
       "route": "projects/:slug/work/acceptance"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
       "route": "projects/:slug/work/acceptance"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listProjectWork",
       "route": "projects/:slug/work/acceptance"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with work in every status",
       "operationId": "listProjectWork",
       "route": "projects/:slug/work/acceptance"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "an implementing epic with features in mixed statuses",
       "operationId": "listProjectWork",
       "route": "projects/:slug/work/acceptance"
@@ -3941,25 +3941,25 @@
   ],
   "src/app/routes/projects/[slug]/work/archive/work-archive.page.browser.spec.ts": [
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project exists",
       "operationId": "listProjects",
       "route": "projects/:slug/work/archive"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
       "route": "projects/:slug/work/archive"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listProjectWork",
       "route": "projects/:slug/work/archive"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with work in every status",
       "operationId": "listProjectWork",
       "route": "projects/:slug/work/archive"
@@ -3985,43 +3985,43 @@
   ],
   "src/app/routes/projects/[slug]/work/create/work-create.page.browser.spec.ts": [
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project exists",
       "operationId": "listProjects",
       "route": "projects/:slug/work/create"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with ideas",
       "operationId": "getIdea",
       "route": "projects/:slug/work/create"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
       "route": "projects/:slug/work/create"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "createWork",
       "route": "projects/:slug/work/create"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listProjectWork",
       "route": "projects/:slug/work/create"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a ticket made from an error issue",
       "operationId": "createWork",
       "route": "projects/:slug/work/create"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a ticket made from an error issue",
       "operationId": "listProjectWork",
       "route": "projects/:slug/work/create"
@@ -4047,79 +4047,79 @@
       "route": "projects/:slug/work/detail/:id/refinement"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project exists",
       "operationId": "listProjects",
       "route": "projects/:slug/work/detail/:id/refinement"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
       "route": "projects/:slug/work/detail/:id/refinement"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a refinement room with a prompt draft",
       "operationId": "getRefinementPromptDraft",
       "route": "projects/:slug/work/detail/:id/refinement"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a reported ticket",
       "operationId": "getWork",
       "route": "projects/:slug/work/detail/:id/refinement"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a reported ticket",
       "operationId": "getWorkRefinement",
       "route": "projects/:slug/work/detail/:id/refinement"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a reported ticket",
       "operationId": "listProjectWork",
       "route": "projects/:slug/work/detail/:id/refinement"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a reported ticket",
       "operationId": "listWorkDossier",
       "route": "projects/:slug/work/detail/:id/refinement"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a ticket with a design",
       "operationId": "getRefinementDesign",
       "route": "projects/:slug/work/detail/:id/refinement"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a ticket with a design",
       "operationId": "getWorkRefinement",
       "route": "projects/:slug/work/detail/:id/refinement"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a ticket with a design",
       "operationId": "listProjectRefinements",
       "route": "projects/:slug/work/detail/:id/refinement"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a ticket with a design",
       "operationId": "listRefinementDesigns",
       "route": "projects/:slug/work/detail/:id/refinement"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "an epic with a sketch to inline",
       "operationId": "listRefinementPromptAttachments",
       "route": "projects/:slug/work/detail/:id/refinement"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "the archetype registry",
       "operationId": "listWorkArchetypes",
       "route": "projects/:slug/work/detail/:id/refinement"
@@ -4139,463 +4139,463 @@
   ],
   "src/app/routes/projects/[slug]/work/detail/[id]/work-item.page.browser.spec.ts": [
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a bug ticket in detail",
       "operationId": "getWork",
       "route": "projects/:slug/work/detail/:id"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a bug ticket in detail",
       "operationId": "listProjectWork",
       "route": "projects/:slug/work/detail/:id"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a bug ticket in detail",
       "operationId": "listWorkComments",
       "route": "projects/:slug/work/detail/:id"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a bug ticket in detail",
       "operationId": "listWorkDossier",
       "route": "projects/:slug/work/detail/:id"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a bug ticket in detail",
       "operationId": "putWorkDossierPage",
       "route": "projects/:slug/work/detail/:id"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a dropped ticket",
       "operationId": "getWork",
       "route": "projects/:slug/work/detail/:id"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a dropped ticket",
       "operationId": "listProjectWork",
       "route": "projects/:slug/work/detail/:id"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a dropped ticket",
       "operationId": "listWorkComments",
       "route": "projects/:slug/work/detail/:id"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a dropped ticket",
       "operationId": "listWorkDossier",
       "route": "projects/:slug/work/detail/:id"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a dropped ticket",
       "operationId": "setWorkStatus",
       "route": "projects/:slug/work/detail/:id"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a feature in detail",
       "operationId": "getWork",
       "route": "projects/:slug/work/detail/:id"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a feature in detail",
       "operationId": "listProjectWork",
       "route": "projects/:slug/work/detail/:id"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a feature in detail",
       "operationId": "listWorkComments",
       "route": "projects/:slug/work/detail/:id"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a maintenance ticket in detail",
       "operationId": "getWork",
       "route": "projects/:slug/work/detail/:id"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a maintenance ticket in detail",
       "operationId": "listProjectWork",
       "route": "projects/:slug/work/detail/:id"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a maintenance ticket in detail",
       "operationId": "listWorkComments",
       "route": "projects/:slug/work/detail/:id"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a maintenance ticket in detail",
       "operationId": "listWorkDossier",
       "route": "projects/:slug/work/detail/:id"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project exists",
       "operationId": "listProjects",
       "route": "projects/:slug/work/detail/:id"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with VERIFIED tickets in every wrapper verdict",
       "operationId": "getWork",
       "route": "projects/:slug/work/detail/:id"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with VERIFIED tickets in every wrapper verdict",
       "operationId": "listProjectWork",
       "route": "projects/:slug/work/detail/:id"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with VERIFIED tickets in every wrapper verdict",
       "operationId": "listWrapperClosings",
       "route": "projects/:slug/work/detail/:id"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
       "route": "projects/:slug/work/detail/:id"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with work in every status",
       "operationId": "listProjectWork",
       "route": "projects/:slug/work/detail/:id"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a ready for dev epic",
       "operationId": "getWork",
       "route": "projects/:slug/work/detail/:id"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a ready for dev epic",
       "operationId": "listProjectWork",
       "route": "projects/:slug/work/detail/:id"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a ready for dev epic",
       "operationId": "listWorkComments",
       "route": "projects/:slug/work/detail/:id"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a ready for dev epic",
       "operationId": "listWorkDossier",
       "route": "projects/:slug/work/detail/:id"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a ready for dev epic",
       "operationId": "listWorkDossierAssets",
       "route": "projects/:slug/work/detail/:id"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a ready for dev epic",
       "operationId": "setWorkStatus",
       "route": "projects/:slug/work/detail/:id"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a refined epic",
       "operationId": "getWork",
       "route": "projects/:slug/work/detail/:id"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a refined epic",
       "operationId": "listProjectWork",
       "route": "projects/:slug/work/detail/:id"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a refined epic",
       "operationId": "listWorkComments",
       "route": "projects/:slug/work/detail/:id"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a refined epic",
       "operationId": "listWorkDossier",
       "route": "projects/:slug/work/detail/:id"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a refined epic",
       "operationId": "listWorkDossierAssets",
       "route": "projects/:slug/work/detail/:id"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a refined epic",
       "operationId": "setWorkStatus",
       "route": "projects/:slug/work/detail/:id"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a reported ticket",
       "operationId": "deleteWork",
       "route": "projects/:slug/work/detail/:id"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a reported ticket",
       "operationId": "getWork",
       "route": "projects/:slug/work/detail/:id"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a reported ticket",
       "operationId": "listProjectWork",
       "route": "projects/:slug/work/detail/:id"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a reported ticket",
       "operationId": "listWorkComments",
       "route": "projects/:slug/work/detail/:id"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a reported ticket",
       "operationId": "listWorkDossier",
       "route": "projects/:slug/work/detail/:id"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a reported ticket",
       "operationId": "patchWork",
       "route": "projects/:slug/work/detail/:id"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a reported ticket",
       "operationId": "setWorkBlocked",
       "route": "projects/:slug/work/detail/:id"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a task in detail",
       "operationId": "getWork",
       "route": "projects/:slug/work/detail/:id"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a task in detail",
       "operationId": "listProjectWork",
       "route": "projects/:slug/work/detail/:id"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a task in detail",
       "operationId": "listWorkComments",
       "route": "projects/:slug/work/detail/:id"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a ticket made from an error issue",
       "operationId": "getWork",
       "route": "projects/:slug/work/detail/:id"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a ticket made from an error issue",
       "operationId": "listProjectWork",
       "route": "projects/:slug/work/detail/:id"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a ticket that needs another",
       "operationId": "getWork",
       "route": "projects/:slug/work/detail/:id"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a ticket that needs another",
       "operationId": "listProjectWork",
       "route": "projects/:slug/work/detail/:id"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a verified epic",
       "operationId": "getWork",
       "route": "projects/:slug/work/detail/:id"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a verified epic",
       "operationId": "listProjectWork",
       "route": "projects/:slug/work/detail/:id"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a verified epic",
       "operationId": "listWorkComments",
       "route": "projects/:slug/work/detail/:id"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a verified epic",
       "operationId": "listWorkDossier",
       "route": "projects/:slug/work/detail/:id"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a verified epic",
       "operationId": "listWorkDossierAssets",
       "route": "projects/:slug/work/detail/:id"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a verified ticket",
       "operationId": "getWork",
       "route": "projects/:slug/work/detail/:id"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a verified ticket",
       "operationId": "listProjectWork",
       "route": "projects/:slug/work/detail/:id"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a verified ticket",
       "operationId": "listWorkComments",
       "route": "projects/:slug/work/detail/:id"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a verified ticket",
       "operationId": "listWorkDossier",
       "route": "projects/:slug/work/detail/:id"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "an epic in detail",
       "operationId": "getWork",
       "route": "projects/:slug/work/detail/:id"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "an epic in detail",
       "operationId": "listProjectWork",
       "route": "projects/:slug/work/detail/:id"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "an epic in detail",
       "operationId": "listWorkComments",
       "route": "projects/:slug/work/detail/:id"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "an epic in detail",
       "operationId": "listWorkDossier",
       "route": "projects/:slug/work/detail/:id"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "an epic in detail",
       "operationId": "listWorkDossierAssets",
       "route": "projects/:slug/work/detail/:id"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "an epic with features and tasks",
       "operationId": "getWork",
       "route": "projects/:slug/work/detail/:id"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "an epic with features and tasks",
       "operationId": "listProjectWork",
       "route": "projects/:slug/work/detail/:id"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "an epic with features and tasks",
       "operationId": "listWorkComments",
       "route": "projects/:slug/work/detail/:id"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "an implemented ticket",
       "operationId": "dispatchWork",
       "route": "projects/:slug/work/detail/:id"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "an implemented ticket",
       "operationId": "getWork",
       "route": "projects/:slug/work/detail/:id"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "an implemented ticket",
       "operationId": "listProjectWork",
       "route": "projects/:slug/work/detail/:id"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "an implemented ticket",
       "operationId": "listWorkComments",
       "route": "projects/:slug/work/detail/:id"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "an implemented ticket",
       "operationId": "listWorkDossier",
       "route": "projects/:slug/work/detail/:id"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "an implemented ticket",
       "operationId": "setWorkStatus",
       "route": "projects/:slug/work/detail/:id"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "an improvement ticket in detail",
       "operationId": "getWork",
       "route": "projects/:slug/work/detail/:id"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "an improvement ticket in detail",
       "operationId": "listProjectWork",
       "route": "projects/:slug/work/detail/:id"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "an improvement ticket in detail",
       "operationId": "listWorkComments",
       "route": "projects/:slug/work/detail/:id"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "an improvement ticket in detail",
       "operationId": "listWorkDossier",
       "route": "projects/:slug/work/detail/:id"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "the archetype registry",
       "operationId": "listWorkArchetypes",
       "route": "projects/:slug/work/detail/:id"
@@ -4639,31 +4639,31 @@
   ],
   "src/app/routes/projects/[slug]/work/in-progress/work-in-progress.page.browser.spec.ts": [
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project exists",
       "operationId": "listProjects",
       "route": "projects/:slug/work/in-progress"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
       "route": "projects/:slug/work/in-progress"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listProjectWork",
       "route": "projects/:slug/work/in-progress"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with work in every status",
       "operationId": "listProjectWork",
       "route": "projects/:slug/work/in-progress"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "an implementing epic with features in mixed statuses",
       "operationId": "listProjectWork",
       "route": "projects/:slug/work/in-progress"
@@ -4695,25 +4695,25 @@
   ],
   "src/app/routes/projects/[slug]/work/refinement/work-refinement.page.browser.spec.ts": [
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project exists",
       "operationId": "listProjects",
       "route": "projects/:slug/work/refinement"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
       "route": "projects/:slug/work/refinement"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listProjectWork",
       "route": "projects/:slug/work/refinement"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with work in every status",
       "operationId": "listProjectWork",
       "route": "projects/:slug/work/refinement"
@@ -4739,37 +4739,37 @@
   ],
   "src/app/routes/projects/[slug]/work/schedule/work-schedule.page.browser.spec.ts": [
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project exists",
       "operationId": "listProjects",
       "route": "projects/:slug/work/schedule"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
       "route": "projects/:slug/work/schedule"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listProjectWork",
       "route": "projects/:slug/work/schedule"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with work in every status",
       "operationId": "listProjectWork",
       "route": "projects/:slug/work/schedule"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "an epic in detail",
       "operationId": "getWork",
       "route": "projects/:slug/work/schedule"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "an improvement ticket in detail",
       "operationId": "getWork",
       "route": "projects/:slug/work/schedule"
@@ -4795,19 +4795,19 @@
   ],
   "src/app/routes/projects/[slug]/workspaces/[slotId]/workspace-slot.page.browser.spec.ts": [
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project exists",
       "operationId": "listProjects",
       "route": "projects/:slug/workspaces/:slotId"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no release requests",
       "operationId": "listProjectReleaseRequests",
       "route": "projects/:slug/workspaces/:slotId"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a ticket that needs another",
       "operationId": "listProjectWork",
       "route": "projects/:slug/workspaces/:slotId"
@@ -4875,25 +4875,25 @@
       "route": "projects"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listProjectWork",
       "route": "projects"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "no projects exist",
       "operationId": "listProjects",
       "route": "projects"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "two projects exist",
       "operationId": "listProjectWork",
       "route": "projects"
     },
     {
-      "provider": "qits-projects-service",
+      "provider": "qits-projects-goservice",
       "state": "two projects exist",
       "operationId": "listProjects",
       "route": "projects"

@@ -2,7 +2,7 @@ import { QitsApiError } from '@qits/angular';
 import { isForbidden, splitTools, surfaceSummary, writeRefusal } from './agent-configuration';
 import { SURFACE_NAMES, surfaceName } from './surface-names';
 
-const OPERATION = { provider: 'qits-projects-service', operationId: 'x', method: 'PUT' } as const;
+const OPERATION = { provider: 'qits-projects-goservice', operationId: 'x', method: 'PUT' } as const;
 const refused = (status: number, error?: unknown) => new QitsApiError(status, error, OPERATION);
 
 describe('surfaceSummary', () => {

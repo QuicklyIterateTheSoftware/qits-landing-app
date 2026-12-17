@@ -8,7 +8,7 @@ import { LIST_WORK_ARCHETYPES } from './archetypes.consumes';
  * from it. `archetypes.operations.pact.spec.ts` binds it.
  */
 export const WORK_ARCHETYPES = qitsOperation({
-  provider: 'qits-projects-service',
+  provider: 'qits-projects-goservice',
   operationId: 'listWorkArchetypes',
   method: 'GET',
   call: listWorkArchetypes,

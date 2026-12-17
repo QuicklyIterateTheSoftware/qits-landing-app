@@ -29,7 +29,7 @@ import {
  * the Ideas page, the idea forms' "Enabled by" choice and the work item page's inspiration picker.
  */
 export const IDEA_LIST = qitsOperation({
-  provider: 'qits-projects-service',
+  provider: 'qits-projects-goservice',
   operationId: 'listIdeas',
   method: 'GET',
   call: listIdeas,
@@ -41,7 +41,7 @@ export const IDEA_LIST = qitsOperation({
  * inspired. The edit form fills itself from it; the work item page and the work form show its title.
  */
 export const IDEA = qitsOperation({
-  provider: 'qits-projects-service',
+  provider: 'qits-projects-goservice',
   operationId: 'getIdea',
   method: 'GET',
   call: getIdea,
@@ -50,7 +50,7 @@ export const IDEA = qitsOperation({
 
 /** Create on the idea form (`createIdea`); a refusal carries the service's `message`. */
 export const CREATE_IDEA = qitsOperation({
-  provider: 'qits-projects-service',
+  provider: 'qits-projects-goservice',
   operationId: 'createIdea',
   method: 'POST',
   call: createIdea,
@@ -60,7 +60,7 @@ export const CREATE_IDEA = qitsOperation({
 
 /** Save on the idea edit form (`patchIdea`, a JSON merge patch). */
 export const EDIT_IDEA = qitsOperation({
-  provider: 'qits-projects-service',
+  provider: 'qits-projects-goservice',
   operationId: 'patchIdea',
   method: 'PATCH',
   call: patchIdea,
@@ -70,7 +70,7 @@ export const EDIT_IDEA = qitsOperation({
 
 /** Archive on an idea's page (`archiveIdea`), with the reason the service requires. */
 export const ARCHIVE_IDEA = qitsOperation({
-  provider: 'qits-projects-service',
+  provider: 'qits-projects-goservice',
   operationId: 'archiveIdea',
   method: 'POST',
   call: archiveIdea,
@@ -80,7 +80,7 @@ export const ARCHIVE_IDEA = qitsOperation({
 
 /** Unarchive on an archived idea's page (`unarchiveIdea`). */
 export const UNARCHIVE_IDEA = qitsOperation({
-  provider: 'qits-projects-service',
+  provider: 'qits-projects-goservice',
   operationId: 'unarchiveIdea',
   method: 'POST',
   call: unarchiveIdea,
@@ -93,7 +93,7 @@ export const UNARCHIVE_IDEA = qitsOperation({
  * new priority.
  */
 export const REPRIORITIZE = qitsOperation({
-  provider: 'qits-projects-service',
+  provider: 'qits-projects-goservice',
   operationId: 'reprioritizeIdea',
   method: 'PUT',
   call: reprioritizeIdea,

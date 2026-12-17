@@ -16,7 +16,7 @@ import { DISPATCH_WORK as DISPATCH_WORK_PATHS, LIST_PROJECT_WORK } from './work.
  * needs (`LIST_PROJECT_WORK`).
  */
 export const PROJECT_WORK = qitsOperation({
-  provider: 'qits-projects-service',
+  provider: 'qits-projects-goservice',
   operationId: 'listProjectWork',
   method: 'GET',
   call: listProjectWork,
@@ -28,7 +28,7 @@ export const PROJECT_WORK = qitsOperation({
  * one. The answer names the phase it started; the move it causes arrives as an event.
  */
 export const DISPATCH_WORK = qitsOperation({
-  provider: 'qits-projects-service',
+  provider: 'qits-projects-goservice',
   operationId: 'dispatchWork',
   method: 'POST',
   call: dispatchWork,

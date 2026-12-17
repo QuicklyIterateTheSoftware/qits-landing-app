@@ -24,9 +24,9 @@ import {
 } from './work-writes';
 
 /**
- * The work write operations' part of qits-landing-app's pact with qits-projects-service (epic
+ * The work write operations' part of qits-landing-app's pact with qits-projects-goservice (epic
  * qits-888; `work-writes.operations.ts`, qits-2146), in
- * `pacts/qits-landing-app_qits-projects-service.json` beside the other operations' parts:
+ * `pacts/qits-landing-app_qits-projects-goservice.json` beside the other operations' parts:
  * `CREATE_WORK` (`createWork`) from "a project with no work" (a bug ticket with its impetus), run
  * with `createWorkParams` of what the recording sent, and from "a project with ideas" refused (400:
  * a ticket without its impetus), whose `message` the form shows (qits-2004, its `refused`
@@ -55,7 +55,7 @@ import {
  * are covered by the plain specs only; an interaction follows the recording.
  */
 const CONSUMER = 'qits-landing-app';
-const PROVIDER = 'qits-projects-service';
+const PROVIDER = 'qits-projects-goservice';
 const COMMITTED = resolve(process.cwd(), `pacts/${CONSUMER}_${PROVIDER}.json`);
 const OPERATIONS: readonly OwnedOperation[] = [
   'createWork',
@@ -115,7 +115,7 @@ function at<T>(url: string, call: () => Promise<T>): Promise<T> {
 const create = (url: string, draft: WorkDraft) =>
   at(url, () => CREATE_WORK.fetch(createWorkParams(draft)));
 
-describe('qits-landing-app → qits-projects-service pact: the work write operations', () => {
+describe('qits-landing-app → qits-projects-goservice pact: the work write operations', () => {
   afterAll(() => {
     projectsClient.setConfig({ baseUrl: '' });
     try {

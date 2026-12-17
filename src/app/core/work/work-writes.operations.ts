@@ -15,7 +15,7 @@ import {
 
 /** A new root epic or ticket of a project (`createWork`): its qualified id. */
 export const CREATE_WORK = qitsOperation({
-  provider: 'qits-projects-service',
+  provider: 'qits-projects-goservice',
   operationId: 'createWork',
   method: 'POST',
   call: createWork,
@@ -25,7 +25,7 @@ export const CREATE_WORK = qitsOperation({
 
 /** What an item needs (`patchWork` of `needs` alone, the whole list; `[]` clears it). */
 export const SET_WORK_NEEDS = qitsOperation({
-  provider: 'qits-projects-service',
+  provider: 'qits-projects-goservice',
   operationId: 'patchWork',
   method: 'PATCH',
   call: patchWork,
@@ -35,7 +35,7 @@ export const SET_WORK_NEEDS = qitsOperation({
 
 /** An item put above or below an open sibling (`reprioritizeWork`): the renumbered siblings. */
 export const REPRIORITIZE_WORK = qitsOperation({
-  provider: 'qits-projects-service',
+  provider: 'qits-projects-goservice',
   operationId: 'reprioritizeWork',
   method: 'PUT',
   call: reprioritizeWork,

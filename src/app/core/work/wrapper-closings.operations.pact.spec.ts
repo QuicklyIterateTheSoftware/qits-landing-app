@@ -13,9 +13,9 @@ import { assertPactPart } from '../../../testing/pact-part';
 import { WRAPPER_CLOSINGS } from './wrapper-closings.operations';
 
 /**
- * `WRAPPER_CLOSINGS`' part of qits-landing-app's pact with qits-projects-service (qits-1873;
+ * `WRAPPER_CLOSINGS`' part of qits-landing-app's pact with qits-projects-goservice (qits-1873;
  * `wrapper-closings.operations.ts`, qits-2146): the `listWrapperClosings` interaction, in the same
- * file as the other operations' (`pacts/qits-landing-app_qits-projects-service.json`, see
+ * file as the other operations' (`pacts/qits-landing-app_qits-projects-goservice.json`, see
  * `src/testing/pact-part.ts`). It moved here from `wrapper-closings.store.pact.spec.ts` with
  * `WrapperClosingsStore` (qits-2146), unchanged: the same description, state, request and bound
  * fields.
@@ -27,7 +27,7 @@ import { WRAPPER_CLOSINGS } from './wrapper-closings.operations';
  * withdrawal), binding only the fields in `LIST_WRAPPER_CLOSINGS` (the operation's `consumes`).
  */
 const CONSUMER = 'qits-landing-app';
-const PROVIDER = 'qits-projects-service';
+const PROVIDER = 'qits-projects-goservice';
 const COMMITTED = resolve(process.cwd(), `pacts/${CONSUMER}_${PROVIDER}.json`);
 const OPERATIONS = ['listWrapperClosings'];
 const STATE = 'a project with VERIFIED tickets in every wrapper verdict';
@@ -48,7 +48,7 @@ function at<T>(url: string, call: () => Promise<T>): Promise<T> {
   return TestBed.runInInjectionContext(call);
 }
 
-describe('qits-landing-app → qits-projects-service pact: the wrapper closings operation', () => {
+describe('qits-landing-app → qits-projects-goservice pact: the wrapper closings operation', () => {
   afterAll(() => {
     projectsClient.setConfig({ baseUrl: '' });
     try {

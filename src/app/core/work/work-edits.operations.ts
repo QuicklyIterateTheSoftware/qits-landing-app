@@ -33,7 +33,7 @@ import {
 
 /** Block (a reason required) or Unblock (`setWorkBlocked`). */
 export const BLOCK_WORK = qitsOperation({
-  provider: 'qits-projects-service',
+  provider: 'qits-projects-goservice',
   operationId: 'setWorkBlocked',
   method: 'POST',
   call: setWorkBlocked,
@@ -43,7 +43,7 @@ export const BLOCK_WORK = qitsOperation({
 
 /** Edit: the changed fields as a merge patch (`patchWork`); `null` clears one. */
 export const EDIT_WORK = qitsOperation({
-  provider: 'qits-projects-service',
+  provider: 'qits-projects-goservice',
   operationId: 'patchWork',
   method: 'PATCH',
   call: patchWork,
@@ -53,7 +53,7 @@ export const EDIT_WORK = qitsOperation({
 
 /** Reserve for a person, or not: the whole tag set as a merge patch of `tags` (`patchWork`). */
 export const RESERVE_WORK = qitsOperation({
-  provider: 'qits-projects-service',
+  provider: 'qits-projects-goservice',
   operationId: 'patchWork',
   method: 'PATCH',
   call: patchWork,
@@ -63,7 +63,7 @@ export const RESERVE_WORK = qitsOperation({
 
 /** Reshape's read of the item whole, on the press (`getWork`). */
 export const RESHAPE_SOURCE = qitsOperation({
-  provider: 'qits-projects-service',
+  provider: 'qits-projects-goservice',
   operationId: 'getWork',
   method: 'GET',
   call: getWork,
@@ -72,7 +72,7 @@ export const RESHAPE_SOURCE = qitsOperation({
 
 /** Reshape: the item restated whole, as another archetype or under another parent (`putWork`). */
 export const RESHAPE_WORK = qitsOperation({
-  provider: 'qits-projects-service',
+  provider: 'qits-projects-goservice',
   operationId: 'putWork',
   method: 'PUT',
   call: putWork,
@@ -86,7 +86,7 @@ export const RESHAPE_WORK = qitsOperation({
  * supersede.
  */
 export const SUPERSEDE_WORK = qitsOperation({
-  provider: 'qits-projects-service',
+  provider: 'qits-projects-goservice',
   operationId: 'setWorkStatus',
   method: 'POST',
   call: setWorkStatus,
@@ -96,7 +96,7 @@ export const SUPERSEDE_WORK = qitsOperation({
 
 /** Delete an item and its subtree (`deleteWork`). Nothing of the answer is read. */
 export const DELETE_WORK = qitsOperation({
-  provider: 'qits-projects-service',
+  provider: 'qits-projects-goservice',
   operationId: 'deleteWork',
   method: 'DELETE',
   call: deleteWork,
@@ -106,7 +106,7 @@ export const DELETE_WORK = qitsOperation({
 
 /** Delete one comment of the item's thread (`deleteWorkComment`). Nothing of it is read. */
 export const DELETE_WORK_COMMENT = qitsOperation({
-  provider: 'qits-projects-service',
+  provider: 'qits-projects-goservice',
   operationId: 'deleteWorkComment',
   method: 'DELETE',
   call: deleteWorkComment,
@@ -116,7 +116,7 @@ export const DELETE_WORK_COMMENT = qitsOperation({
 
 /** Add a page to the item's dossier (`createWorkDossierPage`). */
 export const ADD_DOSSIER_PAGE = qitsOperation({
-  provider: 'qits-projects-service',
+  provider: 'qits-projects-goservice',
   operationId: 'createWorkDossierPage',
   method: 'POST',
   call: createWorkDossierPage,
@@ -126,7 +126,7 @@ export const ADD_DOSSIER_PAGE = qitsOperation({
 
 /** Retitle or rewrite a dossier page against the version read (`putWorkDossierPage`). */
 export const EDIT_DOSSIER_PAGE = qitsOperation({
-  provider: 'qits-projects-service',
+  provider: 'qits-projects-goservice',
   operationId: 'putWorkDossierPage',
   method: 'PUT',
   call: putWorkDossierPage,
@@ -136,7 +136,7 @@ export const EDIT_DOSSIER_PAGE = qitsOperation({
 
 /** Move a dossier page to another position (`moveWorkDossierPage`). */
 export const MOVE_DOSSIER_PAGE = qitsOperation({
-  provider: 'qits-projects-service',
+  provider: 'qits-projects-goservice',
   operationId: 'moveWorkDossierPage',
   method: 'POST',
   call: moveWorkDossierPage,
@@ -146,7 +146,7 @@ export const MOVE_DOSSIER_PAGE = qitsOperation({
 
 /** Remove a page from the dossier (`deleteWorkDossierPage`). Nothing of the answer is read. */
 export const DELETE_DOSSIER_PAGE = qitsOperation({
-  provider: 'qits-projects-service',
+  provider: 'qits-projects-goservice',
   operationId: 'deleteWorkDossierPage',
   method: 'DELETE',
   call: deleteWorkDossierPage,

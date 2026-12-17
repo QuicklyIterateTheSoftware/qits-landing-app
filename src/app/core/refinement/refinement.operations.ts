@@ -43,7 +43,7 @@ import {
  * desk, addressed by its row id; the item names it by qualified id.
  */
 
-const PROVIDER = 'qits-projects-service';
+const PROVIDER = 'qits-projects-goservice';
 
 /** The item's room, or `refinement: null` when it has none (never opens one). */
 export const WORK_REFINEMENT = qitsOperation({

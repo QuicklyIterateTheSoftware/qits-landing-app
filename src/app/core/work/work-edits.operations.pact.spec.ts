@@ -42,8 +42,8 @@ import {
 } from './work-edits';
 
 /**
- * The work item page's changes' part of qits-landing-app's pact with qits-projects-service
- * (qits-3087, `work-edits.operations.ts`), in `pacts/qits-landing-app_qits-projects-service.json`
+ * The work item page's changes' part of qits-landing-app's pact with qits-projects-goservice
+ * (qits-3087, `work-edits.operations.ts`), in `pacts/qits-landing-app_qits-projects-goservice.json`
  * beside the other parts (see `src/testing/pact-part.ts`). Each test runs the operation's own
  * `fetch` with the params `work-edits.ts` builds, as the page sends them, against the pact mock
  * server answering with qits-projects' golden master; each request is the one the state recorded:
@@ -64,7 +64,7 @@ import {
  * so the page's plain spec covers it; an interaction follows the recording.
  */
 const CONSUMER = 'qits-landing-app';
-const PROVIDER = 'qits-projects-service';
+const PROVIDER = 'qits-projects-goservice';
 const COMMITTED = resolve(process.cwd(), `pacts/${CONSUMER}_${PROVIDER}.json`);
 const OPERATIONS: readonly OwnedOperation[] = [
   'setWorkBlocked',
@@ -128,7 +128,7 @@ function at<T>(url: string, call: () => Promise<T>): Promise<T> {
   return TestBed.runInInjectionContext(call);
 }
 
-describe('qits-landing-app → qits-projects-service pact: the work item page’s changes', () => {
+describe('qits-landing-app → qits-projects-goservice pact: the work item page’s changes', () => {
   afterAll(() => {
     projectsClient.setConfig({ baseUrl: '' });
     try {

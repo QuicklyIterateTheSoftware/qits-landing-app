@@ -35,8 +35,9 @@ const pactWith = (repository: string) => `pacts/qits-landing-app_${repository}.j
 
 /**
  * Operations whose reads moved from qits-projects to qits-release (qits-3381): the browser
- * screenshot specs still answer with the rich states recorded in `@qits/projects-golden-masters`
- * while the wire contract is verified by `pacts/qits-landing-app_qits-release-service.json`.
+ * screenshot specs still answer with the rich states the retired qits-projects-service recorded
+ * (`src/testing/retired-projects-recordings/`, qits-3398) while the wire contract is verified by
+ * `pacts/qits-landing-app_qits-release-service.json`.
  */
 const releasePactOps = new Set<string>([
   ...((
@@ -47,12 +48,12 @@ const releasePactOps = new Set<string>([
     ?.map((i) => i.comments?.references?.['qits-call']?.operationId)
     .filter((id): id is string => typeof id === 'string') ?? []),
   // Same `{ request }` shape as `getProjectReleaseRequest` (verified by `qits-release-service`):
-  // screenshot specs read per-state recordings under `getReleaseRequest` in projects-golden-masters.
+  // screenshot specs read per-state recordings under `getReleaseRequest` in the retired recordings.
   'getReleaseRequest',
 ]);
 const pactedProjects = pactedGoldenMasters(
   projectsGoldenMasters,
-  pactWith('qits-projects-service'),
+  pactWith('qits-projects-goservice'),
 );
 const projectsReader = {
   operation: (state: string, operationId: string) =>

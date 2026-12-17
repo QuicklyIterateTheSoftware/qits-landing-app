@@ -8,7 +8,7 @@ import { LIST_WRAPPER_CLOSINGS } from './work.consumes';
  * binds it.
  */
 export const WRAPPER_CLOSINGS = qitsOperation({
-  provider: 'qits-projects-service',
+  provider: 'qits-projects-goservice',
   operationId: 'listWrapperClosings',
   method: 'GET',
   call: listWrapperClosings,

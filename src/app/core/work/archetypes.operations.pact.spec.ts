@@ -13,9 +13,9 @@ import { assertPactPart } from '../../../testing/pact-part';
 import { WORK_ARCHETYPES } from './archetypes.operations';
 
 /**
- * `WORK_ARCHETYPES`' part of qits-landing-app's pact with qits-projects-service (epics qits-112,
+ * `WORK_ARCHETYPES`' part of qits-landing-app's pact with qits-projects-goservice (epics qits-112,
  * qits-965; `archetypes.operations.ts`, qits-2146): the `listWorkArchetypes` interaction, in the
- * same file as the other operations' (`pacts/qits-landing-app_qits-projects-service.json`, see
+ * same file as the other operations' (`pacts/qits-landing-app_qits-projects-goservice.json`, see
  * `src/testing/pact-part.ts`). It moved here from `archetypes.store.pact.spec.ts` with
  * `ArchetypesStore` (qits-2146), unchanged: the same description, state, request and bound fields.
  *
@@ -26,7 +26,7 @@ import { WORK_ARCHETYPES } from './archetypes.operations';
  * qits-1908 deletes the archetype from the registry.
  */
 const CONSUMER = 'qits-landing-app';
-const PROVIDER = 'qits-projects-service';
+const PROVIDER = 'qits-projects-goservice';
 const COMMITTED = resolve(process.cwd(), `pacts/${CONSUMER}_${PROVIDER}.json`);
 const OPERATIONS = ['listWorkArchetypes'];
 const STATE = 'the archetype registry';
@@ -196,7 +196,7 @@ function openEndedArchetype(archetype: DeclaredArchetype, rules: Rules): void {
   }
 }
 
-describe('qits-landing-app → qits-projects-service pact: the archetypes operation', () => {
+describe('qits-landing-app → qits-projects-goservice pact: the archetypes operation', () => {
   afterAll(() => {
     projectsClient.setConfig({ baseUrl: '' });
     try {

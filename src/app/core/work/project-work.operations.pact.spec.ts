@@ -24,11 +24,11 @@ import { DISPATCH_WORK, PROJECT_WORK } from './project-work.operations';
 import { MOVE_WORK } from './work.operations';
 
 /**
- * The project work operations' part of qits-landing-app's pact with qits-projects-service (epics
+ * The project work operations' part of qits-landing-app's pact with qits-projects-goservice (epics
  * qits-112, qits-965; `project-work.operations.ts`, qits-2146): `PROJECT_WORK` (`listProjectWork`),
  * `DISPATCH_WORK` (`dispatchWork`) and the finish, drop and schedule moves through `MOVE_WORK`
  * (`setWorkStatus`, `work.operations.ts`), in the same file as the other operations'
- * (`pacts/qits-landing-app_qits-projects-service.json`, see `src/testing/pact-part.ts`). Every
+ * (`pacts/qits-landing-app_qits-projects-goservice.json`, see `src/testing/pact-part.ts`). Every
  * entity is addressed by its qualified id.
  *
  * The interactions moved here from `work.store.pact.spec.ts` with `WorkStore` (qits-2146),
@@ -44,7 +44,7 @@ import { MOVE_WORK } from './work.operations';
  * there too: every other state records it empty, which would pin it empty.
  */
 const CONSUMER = 'qits-landing-app';
-const PROVIDER = 'qits-projects-service';
+const PROVIDER = 'qits-projects-goservice';
 const COMMITTED = resolve(process.cwd(), `pacts/${CONSUMER}_${PROVIDER}.json`);
 /**
  * The project card's `show-project-work` interactions, the Desk's `show-open-issues` and the
@@ -297,7 +297,7 @@ async function moveAt(
   return error === undefined ? data?.status : undefined;
 }
 
-describe('qits-landing-app → qits-projects-service pact: the project work operations', () => {
+describe('qits-landing-app → qits-projects-goservice pact: the project work operations', () => {
   afterAll(() => {
     projectsClient.setConfig({ baseUrl: '' });
     try {
