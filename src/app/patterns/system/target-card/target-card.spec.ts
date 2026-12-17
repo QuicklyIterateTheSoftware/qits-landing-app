@@ -38,8 +38,8 @@ const TARGET = `/system/api/targets/${ID}`;
 const LEASES = `/system/api/leases?targetId=${ID}`;
 
 /**
- * `lab`'s leases with RELEASE ones beside them: the recorded CI and WORKSPACE leases ("a connected
- * target with leases"), then "a running release lease"'s lease (4000 MB, `rel-rr-1`, step
+ * `lab`'s leases with RELEASE ones beside them: the recorded slot leases ("a connected target
+ * with leases"), then "a running release lease"'s lease (4000 MB, `rel-rr-1`, step
  * `rr-1-build`, placed on `lab`) and the same lease as qits-system holds it while QUEUED (no
  * grant). No pinned state records a target's list holding a RELEASE lease yet.
  */
@@ -160,7 +160,9 @@ describe('TargetCard: release memory (qits-3532)', () => {
     const slotTable = element.querySelector('table[aria-label="lab leases"]');
     expect(
       [...slotTable!.querySelectorAll('tbody tr')].map((row) => text(row.firstElementChild)),
-    ).toEqual(['CI', 'WORKSPACE']);
+    ).toEqual(
+      systemGoldenMaster<TargetLease[]>(CONNECTED_WITH_LEASES, 'listLeases').map((l) => l.slotType),
+    );
     const release = element.querySelector('table[data-release-leases]')!;
     expect(text(release.querySelector('caption'))).toBe('Release leases');
     expect([...release.querySelectorAll('thead th')].map((th) => text(th))).toEqual([

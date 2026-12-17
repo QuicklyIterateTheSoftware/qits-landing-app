@@ -1007,7 +1007,7 @@ export class TargetCard {
     (): readonly TargetLease[] => (this.leases.hasValue() ? this.leases.value() : []) ?? [],
   );
 
-  /** The leases of the slot types (CI, WORKSPACE, DESK, AGENT). */
+  /** The leases of the slot types (WORKSPACE, DESK, AGENT). */
   protected readonly leaseRows = computed(() => slotLeases(this.allLeases()));
 
   /** The RELEASE leases (qits-3532), in their own table. */

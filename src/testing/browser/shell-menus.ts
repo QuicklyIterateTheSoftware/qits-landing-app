@@ -15,9 +15,8 @@
  * settled and every read the spec answers was answered, so `freeze.route` is the page's route and
  * the menus show the data that test's frame reads gave them (`FrameReads`). An opening reads
  * again: the agents menu its agents (answered as the frame's read, in the spec's `reads.agents`
- * state, through `settled()`), and the lightning menu its runner slots and the active runs, which
- * no frame read answers; those are refused (403, an error answer is only a status, so no
- * recording and nothing in the route ledger): the slot line stays hidden and no run chip shows.
+ * state, through `settled()`). The lightning menu reads nothing more on opening (its runner
+ * slots line moved to the nodes menu, qits-4006, whose panel holds no declared exit).
  * An open panel never shows a failed read: a "Failed to load" image in it fails the shot
  * (qits-2719), as a frame read left in error is a gap in the spec's answers, not the page's data. A
  * menu's own error state is its pattern spec's.
@@ -29,9 +28,6 @@
 import { page, userEvent } from 'vitest/browser';
 import type { ScreenshotKind } from '@qits/angular/testing/browser';
 import type { OpenedRoute } from './app-route';
-
-/** The reads a menu makes on opening that no frame read answers: refused. */
-const REFUSED_ON_OPENING = [(url: string) => url === '/system/api/targets'];
 
 /** A shell menu (the top bar's, the sidebar's): its button, and the panel the button controls. */
 interface ShellMenu {
@@ -87,13 +83,8 @@ export async function shootShellMenus(
 ): Promise<void> {
   for (const { button, panel, label } of menusWithTriggers(opened.frame)) {
     await userEvent.click(button);
-    // The opening's own reads: refuse those no frame read answers, then let the frame answer its.
+    // The opening's own reads: the frame answers them.
     await opened.idle();
-    for (const request of opened.http.match((req) =>
-      REFUSED_ON_OPENING.some((matches) => matches(req.urlWithParams)),
-    )) {
-      request.flush(null, { status: 403, statusText: 'Forbidden' });
-    }
     await answer();
     await opened.settled();
     expect(button.getAttribute('aria-expanded'), `the ${label} menu is open`).toBe('true');

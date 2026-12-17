@@ -287,7 +287,7 @@ describe('SystemTargetsPage (screenshots)', () => {
     await form.getByRole('button', { name: 'Declare target' }).click();
     await opened.idle();
     const create = one('POST', LIST);
-    // The active reservations always (without deprecated ci), no slots total.
+    // Every slot type's reservation always, no slots total.
     expect(create.request.body).toEqual({
       name: 'lab',
       description: 'the lab box',
@@ -415,8 +415,8 @@ describe('SystemTargetsPage (screenshots)', () => {
     await form.getByRole('button', { name: 'Save' }).click();
     await opened.idle();
     const message =
-      'target lab can honour at most 2 CI and 0 WORKSPACE reserved lease(s) of 6 GiB' +
-      ' (20 GiB less the 8 GiB builder), not 3 CI and 2 WORKSPACE';
+      'target lab can honour at most 2 WORKSPACE and 0 DESK reserved lease(s) of 6 GiB' +
+      ' (20 GiB less the 8 GiB builder), not 3 WORKSPACE and 1 DESK';
     one('PATCH', TARGET).flush(
       { code: 'SLOTS_EXCEED_MEMORY', message },
       { status: 400, statusText: 'Bad Request' },
@@ -1285,8 +1285,8 @@ describe('SystemTargetsPage (screenshots)', () => {
       stream.onmessage?.({
         data: JSON.stringify({ name: 'TargetLeaseChanged', payload: JSON.stringify(payload) }),
       });
-    // A CI lease moves the list, not the queued count.
-    changed({ targetId: ID, slotType: 'CI', state: 'RUNNING' });
+    // A WORKSPACE lease moves the list, not the queued count.
+    changed({ targetId: ID, slotType: 'WORKSPACE', state: 'RUNNING' });
     await wait(REFRESH_DEBOUNCE_MS + 100);
     await opened.idle();
     expect(http.match((request) => request.urlWithParams === CAPACITY)).toHaveLength(0);
