@@ -31,7 +31,7 @@ import {
 
 /** Every surface and the built-in MCP servers (`GET /agent-surfaces`). */
 export const AGENT_SURFACES = qitsOperation({
-  provider: 'qits-projects-service',
+  provider: 'qits-projects-goservice',
   operationId: 'listAgentSurfaces',
   method: 'GET',
   call: getProjectsApiAgentSurfaces,
@@ -40,7 +40,7 @@ export const AGENT_SURFACES = qitsOperation({
 
 /** Replaces one surface's configuration (`PUT /agent-surfaces/{surface}`). */
 export const UPDATE_SURFACE = qitsOperation({
-  provider: 'qits-projects-service',
+  provider: 'qits-projects-goservice',
   operationId: 'updateAgentSurface',
   method: 'PUT',
   call: putProjectsApiAgentSurfacesBySurface,
@@ -50,7 +50,7 @@ export const UPDATE_SURFACE = qitsOperation({
 
 /** What the harnesses reported (`GET /agent-capabilities`), for the model and effort controls. */
 export const AGENT_CAPABILITIES = qitsOperation({
-  provider: 'qits-projects-service',
+  provider: 'qits-projects-goservice',
   operationId: 'getAgentCapabilities',
   method: 'GET',
   call: getProjectsApiAgentCapabilities,
@@ -59,7 +59,7 @@ export const AGENT_CAPABILITIES = qitsOperation({
 
 /** The external MCP server catalog and its reserved keys (`GET /agent-mcp-catalog`). */
 export const MCP_CATALOG = qitsOperation({
-  provider: 'qits-projects-service',
+  provider: 'qits-projects-goservice',
   operationId: 'listAgentMcpCatalog',
   method: 'GET',
   call: getProjectsApiAgentMcpCatalog,
@@ -68,7 +68,7 @@ export const MCP_CATALOG = qitsOperation({
 
 /** Adds or replaces one catalog entry (`PUT /agent-mcp-catalog/{key}`). */
 export const SAVE_MCP_ENTRY = qitsOperation({
-  provider: 'qits-projects-service',
+  provider: 'qits-projects-goservice',
   operationId: 'saveAgentMcpCatalogEntry',
   method: 'PUT',
   call: putProjectsApiAgentMcpCatalogByKey,
@@ -78,7 +78,7 @@ export const SAVE_MCP_ENTRY = qitsOperation({
 
 /** Removes one catalog entry (`DELETE /agent-mcp-catalog/{key}`). */
 export const DELETE_MCP_ENTRY = qitsOperation({
-  provider: 'qits-projects-service',
+  provider: 'qits-projects-goservice',
   operationId: 'deleteAgentMcpCatalogEntry',
   method: 'DELETE',
   call: deleteProjectsApiAgentMcpCatalogByKey,

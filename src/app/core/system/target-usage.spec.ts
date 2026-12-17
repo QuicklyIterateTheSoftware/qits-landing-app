@@ -3,7 +3,9 @@ import {
   busiestCpu,
   bytesLabel,
   cpuPercent,
+  fleetReleaseUse,
   percentOf,
+  releaseUse,
   usageSampleOf,
   usageTone,
   withSample,
@@ -102,5 +104,46 @@ describe('target usage', () => {
     expect(usageTone(69)).toBe('calm');
     expect(usageTone(70)).toBe('warning');
     expect(usageTone(90)).toBe('danger');
+  });
+
+  /** A node offering `total` MB of release memory, `used` of it leased. */
+  const offering = (
+    id: string,
+    release: { total?: number; used?: number } | undefined,
+    online = true,
+  ): TargetUsage => ({ ...node(id, 10, online), releaseMemory: release });
+
+  it('reads a node’s release memory, none while it offers 0 MB or nothing', () => {
+    expect(releaseUse(offering('a', { total: 8000, used: 4000 }))).toEqual({
+      used: 4000,
+      total: 8000,
+    });
+    expect(releaseUse(offering('a', { total: 8000 }))).toEqual({ used: 0, total: 8000 });
+    expect(releaseUse(offering('a', { total: 0, used: 0 }))).toBeNull();
+    expect(releaseUse(offering('a', undefined))).toBeNull();
+  });
+
+  it('sums the release memory of the online nodes offering more than 0 MB', () => {
+    expect(
+      fleetReleaseUse([
+        offering('a', { total: 8000, used: 4000 }),
+        offering('b', { total: 4000, used: 1000 }),
+        offering('c', { total: 0, used: 0 }),
+        offering('d', undefined),
+        // An offline node is left out.
+        offering('e', { total: 8000, used: 2000 }, false),
+      ]),
+    ).toEqual({ used: 5000, total: 12000 });
+  });
+
+  it('has no fleet release memory while no online node offers any', () => {
+    expect(
+      fleetReleaseUse([
+        offering('a', undefined),
+        offering('b', { total: 0, used: 0 }),
+        offering('c', { total: 8000, used: 4000 }, false),
+      ]),
+    ).toBeNull();
+    expect(fleetReleaseUse([])).toBeNull();
   });
 });

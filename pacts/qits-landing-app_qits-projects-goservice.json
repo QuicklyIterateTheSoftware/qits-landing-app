@@ -7,7 +7,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "createWorkDossierPage"
           },
           "qits-trigger": {
@@ -122,7 +122,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "addRefinementDesign"
           },
           "qits-trigger": {
@@ -189,7 +189,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "addRefinementPromptAttachment"
           },
           "qits-trigger": {
@@ -257,7 +257,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "archiveIdea"
           },
           "qits-trigger": {
@@ -386,7 +386,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "setWorkBlocked"
           },
           "qits-trigger": {
@@ -503,7 +503,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "setWorkBlocked"
           },
           "qits-trigger": {
@@ -606,7 +606,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "addWorkComment"
           },
           "qits-trigger": {
@@ -747,7 +747,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "createIdea"
           },
           "qits-trigger": {
@@ -832,7 +832,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "createIdea"
           },
           "qits-trigger": {
@@ -943,7 +943,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "createWork"
           },
           "qits-trigger": {
@@ -1030,7 +1030,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "createWork"
           },
           "qits-trigger": {
@@ -1115,7 +1115,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "createWork"
           },
           "qits-trigger": {
@@ -1203,7 +1203,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "deleteWorkDossierPage"
           },
           "qits-trigger": {
@@ -1270,7 +1270,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "deleteRefinementDesign"
           },
           "qits-trigger": {
@@ -1324,7 +1324,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "deleteRefinementPromptAttachment"
           },
           "qits-trigger": {
@@ -1378,7 +1378,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "deleteWorkComment"
           },
           "qits-trigger": {
@@ -1431,7 +1431,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "deleteWork"
           },
           "qits-trigger": {
@@ -1484,7 +1484,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "deleteRefinementPromptDraft"
           },
           "qits-trigger": {
@@ -1537,7 +1537,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "discardRefinement"
           },
           "qits-trigger": {
@@ -1626,7 +1626,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "dispatchWork"
           },
           "qits-trigger": {
@@ -1727,7 +1727,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "dispatchWork"
           },
           "qits-trigger": {
@@ -1828,7 +1828,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "dispatchWork"
           },
           "qits-trigger": {
@@ -1929,7 +1929,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "dispatchWork"
           },
           "qits-trigger": {
@@ -2031,7 +2031,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "setWorkStatus"
           },
           "qits-trigger": {
@@ -2131,7 +2131,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "setWorkStatus"
           },
           "qits-trigger": {
@@ -2247,7 +2247,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "editWorkComment"
           },
           "qits-trigger": {
@@ -2388,7 +2388,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "putWorkDossierPage"
           },
           "qits-trigger": {
@@ -2504,7 +2504,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "patchIdea"
           },
           "qits-trigger": {
@@ -2634,7 +2634,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "patchIdea"
           },
           "qits-trigger": {
@@ -2733,7 +2733,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "patchWork"
           },
           "qits-trigger": {
@@ -2833,7 +2833,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "patchWork"
           },
           "qits-trigger": {
@@ -2940,7 +2940,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "ensureRefinementSession"
           },
           "qits-trigger": {
@@ -3072,7 +3072,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "setWorkStatus"
           },
           "qits-trigger": {
@@ -3171,7 +3171,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "listIdeas"
           },
           "qits-trigger": {
@@ -3374,7 +3374,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "listProjects"
           },
           "qits-trigger": {
@@ -3483,7 +3483,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "listProjects"
           },
           "qits-trigger": {
@@ -3539,7 +3539,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "listProjects"
           },
           "qits-trigger": {
@@ -3649,7 +3649,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "moveWorkDossierPage"
           },
           "qits-trigger": {
@@ -3763,7 +3763,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "setWorkStatus"
           },
           "qits-trigger": {
@@ -3862,7 +3862,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "setWorkStatus"
           },
           "qits-trigger": {
@@ -3962,7 +3962,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "setWorkStatus"
           },
           "qits-trigger": {
@@ -4062,7 +4062,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "setWorkStatus"
           },
           "qits-trigger": {
@@ -4161,7 +4161,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "setWorkStatus"
           },
           "qits-trigger": {
@@ -4261,7 +4261,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "setWorkStatus"
           },
           "qits-trigger": {
@@ -4360,7 +4360,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "setWorkStatus"
           },
           "qits-trigger": {
@@ -4459,7 +4459,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "setWorkStatus"
           },
           "qits-trigger": {
@@ -4558,7 +4558,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "setWorkStatus"
           },
           "qits-trigger": {
@@ -4657,7 +4657,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "setWorkStatus"
           },
           "qits-trigger": {
@@ -4756,7 +4756,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "setWorkStatus"
           },
           "qits-trigger": {
@@ -4855,7 +4855,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "setWorkStatus"
           },
           "qits-trigger": {
@@ -4954,7 +4954,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "setWorkStatus"
           },
           "qits-trigger": {
@@ -5054,7 +5054,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "setWorkStatus"
           },
           "qits-trigger": {
@@ -5153,7 +5153,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "setWorkStatus"
           },
           "qits-trigger": {
@@ -5252,7 +5252,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "listAgents"
           },
           "qits-trigger": {
@@ -5385,7 +5385,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "startAgent"
           },
           "qits-trigger": {
@@ -5490,7 +5490,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "getProject"
           },
           "qits-trigger": {
@@ -5597,7 +5597,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "getProject"
           },
           "qits-trigger": {
@@ -5648,7 +5648,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "getRefinementDesign"
           },
           "qits-trigger": {
@@ -5766,7 +5766,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "listAgents"
           },
           "qits-trigger": {
@@ -5899,7 +5899,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "startAgent"
           },
           "qits-trigger": {
@@ -6004,7 +6004,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "updateRefinementDesign"
           },
           "qits-trigger": {
@@ -6117,7 +6117,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "replaceRefinementPromptAttachment"
           },
           "qits-trigger": {
@@ -6221,7 +6221,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "reprioritizeIdea"
           },
           "qits-trigger": {
@@ -6355,7 +6355,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "reprioritizeWork"
           },
           "qits-trigger": {
@@ -6488,7 +6488,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "patchWork"
           },
           "qits-trigger": {
@@ -6601,7 +6601,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "getWork"
           },
           "qits-trigger": {
@@ -6761,7 +6761,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "putWork"
           },
           "qits-trigger": {
@@ -6877,7 +6877,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "saveRefinementPromptDraft"
           },
           "qits-trigger": {
@@ -6981,7 +6981,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "setWorkStatus"
           },
           "qits-trigger": {
@@ -7081,7 +7081,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "setWorkStatus"
           },
           "qits-trigger": {
@@ -7180,7 +7180,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "deleteRefinementPromptDraft"
           },
           "qits-trigger": {
@@ -7233,7 +7233,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "getAgentCapabilities"
           },
           "qits-trigger": {
@@ -7520,7 +7520,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "listProjectWorkBriefs"
           },
           "qits-trigger": {
@@ -7691,7 +7691,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "listProjectWork"
           },
           "qits-trigger": {
@@ -7843,7 +7843,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "getIdea"
           },
           "qits-trigger": {
@@ -8083,7 +8083,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "getIdea"
           },
           "qits-trigger": {
@@ -8204,7 +8204,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "getIdea"
           },
           "qits-trigger": {
@@ -8364,7 +8364,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "getWork"
           },
           "qits-trigger": {
@@ -8485,7 +8485,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "listProjectWork"
           },
           "qits-trigger": {
@@ -8644,7 +8644,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "listDeskTriggerMessages"
           },
           "qits-trigger": {
@@ -8947,7 +8947,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "listDeskTriggerMessages"
           },
           "qits-trigger": {
@@ -9225,7 +9225,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "listProjectWork"
           },
           "qits-trigger": {
@@ -9490,7 +9490,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "listProjectWork"
           },
           "qits-trigger": {
@@ -9737,7 +9737,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "listProjectWork"
           },
           "qits-trigger": {
@@ -9898,7 +9898,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "listProjectWork"
           },
           "qits-trigger": {
@@ -10163,7 +10163,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "listProjectWork"
           },
           "qits-trigger": {
@@ -10428,7 +10428,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "listProjectWork"
           },
           "qits-trigger": {
@@ -10733,7 +10733,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "listProjectWork"
           },
           "qits-trigger": {
@@ -10981,7 +10981,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "listProjectWork"
           },
           "qits-trigger": {
@@ -11142,7 +11142,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "listProjectWork"
           },
           "qits-trigger": {
@@ -11303,7 +11303,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "listProjectWork"
           },
           "qits-trigger": {
@@ -11464,7 +11464,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "listProjectWork"
           },
           "qits-trigger": {
@@ -11729,7 +11729,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "listProjectWork"
           },
           "qits-trigger": {
@@ -11945,7 +11945,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "listProjectWork"
           },
           "qits-trigger": {
@@ -12475,7 +12475,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "listProjectWork"
           },
           "qits-trigger": {
@@ -12725,7 +12725,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "listProjectWork"
           },
           "qits-trigger": {
@@ -12972,7 +12972,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "listProjectWork"
           },
           "qits-trigger": {
@@ -13133,7 +13133,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "listProjectWork"
           },
           "qits-trigger": {
@@ -13398,7 +13398,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "listProjectWork"
           },
           "qits-trigger": {
@@ -13646,7 +13646,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "listProjectWork"
           },
           "qits-trigger": {
@@ -13894,7 +13894,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "listProjectWork"
           },
           "qits-trigger": {
@@ -14143,7 +14143,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "listProjectWork"
           },
           "qits-trigger": {
@@ -14391,7 +14391,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "listProjectWork"
           },
           "qits-trigger": {
@@ -14552,7 +14552,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "listProjectWork"
           },
           "qits-trigger": {
@@ -14801,7 +14801,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "listProjectWork"
           },
           "qits-trigger": {
@@ -15066,7 +15066,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "listProjectWork"
           },
           "qits-trigger": {
@@ -15285,7 +15285,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "listProjectWork"
           },
           "qits-trigger": {
@@ -15361,7 +15361,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "listProjectWork"
           },
           "qits-trigger": {
@@ -15635,7 +15635,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "listProjectWork"
           },
           "qits-trigger": {
@@ -15853,7 +15853,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "listRefinementDesigns"
           },
           "qits-trigger": {
@@ -16014,7 +16014,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "getRefinementPromptDraft"
           },
           "qits-trigger": {
@@ -16116,7 +16116,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "listRefinementPromptAttachments"
           },
           "qits-trigger": {
@@ -16266,7 +16266,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "getWorkRefinement"
           },
           "qits-trigger": {
@@ -16344,7 +16344,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "getWorkRefinement"
           },
           "qits-trigger": {
@@ -16477,7 +16477,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "listProjectRefinements"
           },
           "qits-trigger": {
@@ -16601,7 +16601,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "getWork"
           },
           "qits-trigger": {
@@ -16716,7 +16716,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "getWork"
           },
           "qits-trigger": {
@@ -16831,7 +16831,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "getPitchVersion"
           },
           "qits-trigger": {
@@ -16929,7 +16929,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "getPitch"
           },
           "qits-trigger": {
@@ -17085,7 +17085,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "listPitches"
           },
           "qits-trigger": {
@@ -17274,7 +17274,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "listWorkArchetypes"
           },
           "qits-trigger": {
@@ -21559,7 +21559,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "getWork"
           },
           "qits-trigger": {
@@ -21730,7 +21730,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "getWork"
           },
           "qits-trigger": {
@@ -21878,7 +21878,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "getWork"
           },
           "qits-trigger": {
@@ -22025,7 +22025,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "getWork"
           },
           "qits-trigger": {
@@ -22180,7 +22180,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "getWork"
           },
           "qits-trigger": {
@@ -22319,7 +22319,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "getWork"
           },
           "qits-trigger": {
@@ -22462,7 +22462,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "getWork"
           },
           "qits-trigger": {
@@ -22594,7 +22594,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "getWork"
           },
           "qits-trigger": {
@@ -22726,7 +22726,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "getWork"
           },
           "qits-trigger": {
@@ -22874,7 +22874,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "getWork"
           },
           "qits-trigger": {
@@ -23039,7 +23039,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "getWork"
           },
           "qits-trigger": {
@@ -23188,7 +23188,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "getWork"
           },
           "qits-trigger": {
@@ -23408,7 +23408,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "getWork"
           },
           "qits-trigger": {
@@ -23540,7 +23540,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "getWork"
           },
           "qits-trigger": {
@@ -23680,7 +23680,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "getWork"
           },
           "qits-trigger": {
@@ -23827,7 +23827,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "getWork"
           },
           "qits-trigger": {
@@ -23949,7 +23949,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "getWork"
           },
           "qits-trigger": {
@@ -24097,7 +24097,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "getWork"
           },
           "qits-trigger": {
@@ -24260,7 +24260,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "listWorkComments"
           },
           "qits-trigger": {
@@ -24472,7 +24472,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "listWorkComments"
           },
           "qits-trigger": {
@@ -24550,7 +24550,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "listWorkComments"
           },
           "qits-trigger": {
@@ -24708,7 +24708,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "listWorkComments"
           },
           "qits-trigger": {
@@ -24801,7 +24801,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "listWorkComments"
           },
           "qits-trigger": {
@@ -24879,7 +24879,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "listWorkComments"
           },
           "qits-trigger": {
@@ -24957,7 +24957,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "listWorkComments"
           },
           "qits-trigger": {
@@ -25035,7 +25035,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "listWorkComments"
           },
           "qits-trigger": {
@@ -25193,7 +25193,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "listWorkComments"
           },
           "qits-trigger": {
@@ -25271,7 +25271,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "listWorkComments"
           },
           "qits-trigger": {
@@ -25349,7 +25349,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "listWorkComments"
           },
           "qits-trigger": {
@@ -25561,7 +25561,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "listWorkComments"
           },
           "qits-trigger": {
@@ -25638,7 +25638,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "listWorkComments"
           },
           "qits-trigger": {
@@ -25781,7 +25781,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "listWorkComments"
           },
           "qits-trigger": {
@@ -25939,7 +25939,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "listWorkDossier"
           },
           "qits-trigger": {
@@ -26116,7 +26116,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "listWorkDossier"
           },
           "qits-trigger": {
@@ -26194,7 +26194,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "listWorkDossier"
           },
           "qits-trigger": {
@@ -26348,7 +26348,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "listWorkDossier"
           },
           "qits-trigger": {
@@ -26426,7 +26426,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "listWorkDossier"
           },
           "qits-trigger": {
@@ -26504,7 +26504,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "listWorkDossier"
           },
           "qits-trigger": {
@@ -26582,7 +26582,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "listWorkDossier"
           },
           "qits-trigger": {
@@ -26660,7 +26660,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "listWorkDossier"
           },
           "qits-trigger": {
@@ -26738,7 +26738,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "listWorkDossier"
           },
           "qits-trigger": {
@@ -26938,7 +26938,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "listWorkDossier"
           },
           "qits-trigger": {
@@ -27016,7 +27016,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "listWorkDossier"
           },
           "qits-trigger": {
@@ -27109,7 +27109,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "listWorkDossierAssets"
           },
           "qits-trigger": {
@@ -27187,7 +27187,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "listWorkDossierAssets"
           },
           "qits-trigger": {
@@ -27265,7 +27265,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "listWorkDossierAssets"
           },
           "qits-trigger": {
@@ -27343,7 +27343,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "listWorkDossierAssets"
           },
           "qits-trigger": {
@@ -27479,7 +27479,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "listWrapperClosings"
           },
           "qits-trigger": {
@@ -27659,7 +27659,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "startWorkRefinement"
           },
           "qits-trigger": {
@@ -27711,7 +27711,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "startWorkRefinement"
           },
           "qits-trigger": {
@@ -27843,7 +27843,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "stopRefinementSession"
           },
           "qits-trigger": {
@@ -27975,7 +27975,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-projects-service",
+            "app": "qits-projects-goservice",
             "operationId": "unarchiveIdea"
           },
           "qits-trigger": {
@@ -28102,6 +28102,6 @@
     }
   },
   "provider": {
-    "name": "qits-projects-service"
+    "name": "qits-projects-goservice"
   }
 }

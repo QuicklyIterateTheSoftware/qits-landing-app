@@ -12,8 +12,8 @@ import { projectsGoldenMasters as masters } from '../../../testing/golden-master
 import { PITCH, PITCH_VERSION, PITCHES } from './pitches.operations';
 
 /**
- * The pitches' part of qits-landing-app's pact with qits-projects-service (qits-2158,
- * `pitches.operations.ts`), in `pacts/qits-landing-app_qits-projects-service.json` — the same
+ * The pitches' part of qits-landing-app's pact with qits-projects-goservice (qits-2158,
+ * `pitches.operations.ts`), in `pacts/qits-landing-app_qits-projects-goservice.json` — the same
  * shared file the other projects specs own other operations of (`assertPactPart`).
  *
  * One state, `a project with a pitch` (qits-2155): one live pitch with two versions on the
@@ -26,7 +26,7 @@ import { PITCH, PITCH_VERSION, PITCHES } from './pitches.operations';
  * interaction's `operationId` and `consumes` are the operation's.
  */
 const CONSUMER = 'qits-landing-app';
-const PROVIDER = 'qits-projects-service';
+const PROVIDER = 'qits-projects-goservice';
 const COMMITTED = resolve(process.cwd(), `pacts/${CONSUMER}_${PROVIDER}.json`);
 
 /** The operations this spec owns in that file. */
@@ -50,7 +50,7 @@ function at<T>(url: string, call: () => Promise<T>): Promise<T> {
   return TestBed.runInInjectionContext(call);
 }
 
-describe('qits-landing-app → qits-projects-service pact: the pitches', () => {
+describe('qits-landing-app → qits-projects-goservice pact: the pitches', () => {
   afterAll(() => {
     projectsClient.setConfig({ baseUrl: '' });
     try {

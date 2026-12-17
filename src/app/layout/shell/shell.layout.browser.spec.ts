@@ -2097,12 +2097,19 @@ describe('ShellLayout (screenshots)', () => {
   /** The top bar's menus at the right end: the recorded answers of their own browser specs. */
   const MENUS: readonly Menu[] = [
     {
-      // The nodes (qits-3963): read from the start (`answerNodes`), so the opening reads nothing.
+      // The nodes (qits-3963): their use is read from the start (`answerNodes`); the opening reads
+      // the targets' slots (qits-4006), answered as the nodes menu's own spec does.
       button: 'Nodes',
       panel: 'Nodes and their use',
       shot: 'nodes',
       width: 416,
-      answer: async () => undefined,
+      answer: async () => {
+        http
+          .expectOne('/system/api/targets')
+          .flush(
+            await goldenMaster('a connected target with leases', 'listTargets', 'qits-system'),
+          );
+      },
     },
     {
       button: 'Version bumps',
@@ -2136,13 +2143,7 @@ describe('ShellLayout (screenshots)', () => {
       panel: 'Pending release requests',
       shot: 'release',
       requests: 'a project with pending release requests',
-      answer: async () => {
-        http
-          .expectOne('/system/api/targets')
-          .flush(
-            await goldenMaster('a connected target with leases', 'listTargets', 'qits-system'),
-          );
-      },
+      answer: async () => undefined,
     },
   ];
 

@@ -27,7 +27,7 @@ import {
  * entries count as work (`countsAsWork`).
  */
 export const PROJECT_CARD_WORK = qitsOperation({
-  provider: 'qits-projects-service',
+  provider: 'qits-projects-goservice',
   operationId: 'listProjectWork',
   method: 'GET',
   call: listProjectWork,
@@ -40,7 +40,7 @@ export const PROJECT_CARD_WORK = qitsOperation({
  * by its qualified id and title. The same paths as the card's, which is what the store bound for it.
  */
 export const OPEN_ISSUES = qitsOperation({
-  provider: 'qits-projects-service',
+  provider: 'qits-projects-goservice',
   operationId: 'listProjectWork',
   method: 'GET',
   call: listProjectWork,
@@ -52,7 +52,7 @@ export const OPEN_ISSUES = qitsOperation({
  * qits-2538), as the issue page lists them: each by its qualified id, status and title.
  */
 export const ERROR_ISSUE_TICKETS = qitsOperation({
-  provider: 'qits-projects-service',
+  provider: 'qits-projects-goservice',
   operationId: 'listProjectWork',
   method: 'GET',
   call: listProjectWork,
@@ -64,7 +64,7 @@ export const ERROR_ISSUE_TICKETS = qitsOperation({
  * Desk's open issues show each issue's description from it.
  */
 export const WORK_ITEM = qitsOperation({
-  provider: 'qits-projects-service',
+  provider: 'qits-projects-goservice',
   operationId: 'getWork',
   method: 'GET',
   call: getWork,
@@ -73,7 +73,7 @@ export const WORK_ITEM = qitsOperation({
 
 /** A comment on a work item's thread (`addWorkComment`): the comment as written. */
 export const ADD_WORK_COMMENT = qitsOperation({
-  provider: 'qits-projects-service',
+  provider: 'qits-projects-goservice',
   operationId: 'addWorkComment',
   method: 'POST',
   call: addWorkComment,
@@ -82,7 +82,7 @@ export const ADD_WORK_COMMENT = qitsOperation({
 
 /** A work item's move to another status (`setWorkStatus`): the status it now holds. */
 export const MOVE_WORK = qitsOperation({
-  provider: 'qits-projects-service',
+  provider: 'qits-projects-goservice',
   operationId: 'setWorkStatus',
   method: 'POST',
   call: setWorkStatus,
@@ -95,7 +95,7 @@ export const MOVE_WORK = qitsOperation({
  * `message`.
  */
 export const SET_WORK_INSPIRATION = qitsOperation({
-  provider: 'qits-projects-service',
+  provider: 'qits-projects-goservice',
   operationId: 'patchWork',
   method: 'PATCH',
   call: patchWork,

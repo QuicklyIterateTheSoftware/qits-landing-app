@@ -21,8 +21,8 @@ import {
 import { choicesFor } from './harness-choices';
 
 /**
- * The agent configuration operations' part of qits-landing-app's pact with qits-projects-service
- * (qits-3054), in `pacts/qits-landing-app_qits-projects-service.json` beside the other parts:
+ * The agent configuration operations' part of qits-landing-app's pact with qits-projects-goservice
+ * (qits-3054), in `pacts/qits-landing-app_qits-projects-goservice.json` beside the other parts:
  *
  * - "a container reported its harness capabilities": `getAgentCapabilities`, the surface page's
  *   model and effort controls (Claude Code reported, Kimi Code still the shipped fallback).
@@ -33,7 +33,7 @@ import { choicesFor } from './harness-choices';
  * Each gets one once qits-projects records a provider state for it.
  */
 const CONSUMER = 'qits-landing-app';
-const PROVIDER = 'qits-projects-service';
+const PROVIDER = 'qits-projects-goservice';
 const COMMITTED = resolve(process.cwd(), `pacts/${CONSUMER}_${PROVIDER}.json`);
 const OPERATIONS: readonly OwnedOperation[] = ['getAgentCapabilities'];
 
@@ -55,7 +55,7 @@ function at<T>(url: string, call: () => Promise<T>): Promise<T> {
   return TestBed.runInInjectionContext(call);
 }
 
-describe('qits-landing-app → qits-projects-service pact: agent configuration', () => {
+describe('qits-landing-app → qits-projects-goservice pact: agent configuration', () => {
   afterAll(() => {
     projectsClient.setConfig({ baseUrl: '' });
     try {

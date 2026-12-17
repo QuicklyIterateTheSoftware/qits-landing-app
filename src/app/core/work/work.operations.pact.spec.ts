@@ -24,8 +24,8 @@ import {
 } from './work.operations';
 
 /**
- * The work operations' part of qits-landing-app's pact with qits-projects-service
- * (`work.operations.ts`, qits-2146), in `pacts/qits-landing-app_qits-projects-service.json` beside
+ * The work operations' part of qits-landing-app's pact with qits-projects-goservice
+ * (`work.operations.ts`, qits-2146), in `pacts/qits-landing-app_qits-projects-goservice.json` beside
  * `WorkStore`'s and the other operations' parts (see `src/testing/pact-part.ts`):
  *
  * - `show-project-work` (`PROJECT_CARD_WORK`), a project card's count of the project's work, in a
@@ -58,7 +58,7 @@ import {
  * provider), and each test runs the operation's own `fetch` against the mock server.
  */
 const CONSUMER = 'qits-landing-app';
-const PROVIDER = 'qits-projects-service';
+const PROVIDER = 'qits-projects-goservice';
 const COMMITTED = resolve(process.cwd(), `pacts/${CONSUMER}_${PROVIDER}.json`);
 const OPERATIONS: readonly OwnedOperation[] = [
   {
@@ -164,7 +164,7 @@ const cardRead = (url: string, state: string) =>
     }),
   );
 
-describe('qits-landing-app → qits-projects-service pact: the work operations', () => {
+describe('qits-landing-app → qits-projects-goservice pact: the work operations', () => {
   afterAll(() => {
     projectsClient.setConfig({ baseUrl: '' });
     try {

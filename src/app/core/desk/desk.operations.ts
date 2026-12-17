@@ -13,7 +13,7 @@ import { LIST_DESK_TRIGGER_MESSAGES } from './desk-triggers.consumes';
  * newest `openedAt` first: every window's state, delivery bookkeeping and the lines it collected.
  */
 export const DESK_TRIGGER_MESSAGES = qitsOperation({
-  provider: 'qits-projects-service',
+  provider: 'qits-projects-goservice',
   operationId: 'listDeskTriggerMessages',
   method: 'GET',
   call: listDeskTriggerMessages,

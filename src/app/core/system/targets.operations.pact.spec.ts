@@ -62,9 +62,9 @@ import {
  * `pacts/qits-landing-app_qits-system-service.json` — the same file `swarm.operations.pact.spec.ts`
  * owns the swarm's operations of (`assertPactPart`, qits-2344).
  *
- * `TARGET_LIST` is the lightning menu's list of execution targets. Moved here from `TargetsStore`'s pact spec when the
- * store went (qits-2146), unchanged: the same description, state, request and bound fields; the test
- * runs the operation's own `fetch`.
+ * `TARGET_LIST` is the nodes menu's list of execution targets, for each node's slots and the fleet
+ * line (`show-node-slots`, qits-4006; the lightning menu's `show-runner-slots` until then), read in
+ * "a connected target with leases"; the test runs the operation's own `fetch`.
  *
  * The System section's Targets page (qits-2351) reads and writes the rest, each operation's own
  * `fetch` against the recorded request: `TARGET_ROWS` (`show-targets`) in "a connected target with
@@ -243,26 +243,21 @@ describe('qits-landing-app → qits-system-service pact: the targets', () => {
     expect(TARGET_LIST.provider).toBe(PROVIDER);
   });
 
-  it('show-runner-slots: the store holds the targets', () =>
+  it('show-node-slots: the nodes menu reads the targets’ slots', () =>
     addGoldenInteraction(pact, masters, {
       provider: PROVIDER,
       state: 'a connected target with leases',
       operationId: TARGET_LIST.operationId,
-      trigger: { kind: 'ui', app: CONSUMER, interaction: 'show-runner-slots' },
+      trigger: { kind: 'ui', app: CONSUMER, interaction: 'show-node-slots' },
       consumes: TARGET_LIST.consumes,
     }).executeTest(async (server) => {
       const { data, error } = await at(server.url, () => TARGET_LIST.fetch({}));
       expect(error).toBeUndefined();
       const targets = (data ?? []).map(targetOf);
       expect(targets.length).toBe(1);
+      expect(targets[0].id).toBe('00000000-0000-4000-8000-000000000001');
       expect(targets[0].slotsTotal).toBeGreaterThan(0);
-      expect(targets[0].releaseMemory).toBeNull();
-      expect(Object.keys(targets[0].used ?? {}).sort()).toEqual([
-        'agent',
-        'ci',
-        'desk',
-        'workspace',
-      ]);
+      expect(Object.keys(targets[0].used ?? {}).sort()).toEqual(['agent', 'desk', 'workspace']);
     }));
 
   it('show-nodes-usage: the nodes menu reads every node’s live use', () =>
@@ -323,7 +318,7 @@ describe('qits-landing-app → qits-system-service pact: the targets', () => {
       expect(target.connected).toBe(true);
       expect(target.hostname).toBe('node-1');
       expect(target.login?.claude).toBe('PRESENT');
-      expect(target.maximums?.ci).toBeNull();
+      expect(target.maximums?.workspace).toBeNull();
       expect(target.gitMirror).toBe(false);
     }));
 

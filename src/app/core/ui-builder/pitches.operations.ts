@@ -16,7 +16,7 @@ import { GET_PITCH, GET_PITCH_VERSION, LIST_PITCHES } from './pitches.consumes';
  * a narrower query would be a request shape no recording holds.
  */
 export const PITCHES = qitsOperation({
-  provider: 'qits-projects-service',
+  provider: 'qits-projects-goservice',
   operationId: 'listPitches',
   method: 'GET',
   call: listPitches,
@@ -25,7 +25,7 @@ export const PITCHES = qitsOperation({
 
 /** One pitch (`…/pitches/{id}`) with every version, oldest first, without their HTML. */
 export const PITCH = qitsOperation({
-  provider: 'qits-projects-service',
+  provider: 'qits-projects-goservice',
   operationId: 'getPitch',
   method: 'GET',
   call: getPitch,
@@ -38,7 +38,7 @@ export const PITCH = qitsOperation({
  * `sandbox="allow-same-origin"` frame, never with `allow-scripts`, never as `innerHTML`.
  */
 export const PITCH_VERSION = qitsOperation({
-  provider: 'qits-projects-service',
+  provider: 'qits-projects-goservice',
   operationId: 'getPitchVersion',
   method: 'GET',
   call: getPitchVersion,

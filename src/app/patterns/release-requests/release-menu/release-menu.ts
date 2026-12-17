@@ -5,7 +5,6 @@ import {
   inject,
   input,
   untracked,
-  viewChild,
 } from '@angular/core';
 import { exit, outcomes, QitsEntity, QitsEntityList, QitsExit, QitsField } from '@qits/angular';
 import type { ProjectReleaseRequests } from '$core/projects/project-release-requests';
@@ -19,7 +18,6 @@ import { LifecycleLine } from '$ui/components/lifecycle-line/lifecycle-line';
 import { chipClass, type ChipTone } from '$ui/components/chip/chip';
 import { Dropdown } from '$ui/components/dropdown/dropdown';
 import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
-import { RunnerSlots } from '$patterns/system/runner-slots/runner-slots';
 
 /** How long a burst of domain events waits before the requests are fetched again. */
 export { REFRESH_DEBOUNCE_MS } from '$core/events/refresh-on';
@@ -44,8 +42,8 @@ export { REFRESH_DEBOUNCE_MS } from '$core/events/refresh-on';
  * Staleness (qits-1270): `RELEASE_REQUEST_EVENTS` about the open project → its requests, the
  * shell's resource's `refreshOn` (see `ProjectReleaseRequests`; the list answer is the only read,
  * so a row change reads it too), at most once a second, since one release sends several.
- * The panel starts with the runners and slots line (`RunnerSlots`), read on each opening until it
- * loads (`load()`).
+ * The panel holds the requests only: the runners, slots and release memory are the nodes menu's
+ * (qits-4006).
  * What it shows carries the data marks (qits-2141): the list is the requests' read, each row its
  * request (`qitsEntity` by `id`) with each value its field or the fields it is derived from; the
  * badge is derived from the answer's `requests`.
@@ -58,16 +56,7 @@ export { REFRESH_DEBOUNCE_MS } from '$core/events/refresh-on';
 @Component({
   selector: 'app-release-menu',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
-    Dropdown,
-    LifecycleLine,
-    QitsEntity,
-    QitsEntityList,
-    QitsExit,
-    QitsField,
-    RunnerSlots,
-    Spinner,
-  ],
+  imports: [Dropdown, LifecycleLine, QitsEntity, QitsEntityList, QitsExit, QitsField, Spinner],
   // One display class or the other: a static display class would beat `hidden`. `ml-auto` pushes
   // the menu and the settings gear after it to the right end of the top bar.
   host: {
@@ -109,7 +98,6 @@ export { REFRESH_DEBOUNCE_MS } from '$core/events/refresh-on';
         [qitsField]="marks.badge"
         >{{ attentionCount() || count() }}</span
       >
-      <app-runner-slots dropdown-panel />
       <ui-spinner dropdown-panel [state]="state()" class="min-h-16">
         <ul class="m-0 list-none p-0" [qitsEntityList]="requests()">
           @for (row of rows(); track row.request.id) {
@@ -193,7 +181,6 @@ export class ReleaseMenu {
   readonly state = input<LoadState>('loading');
 
   private readonly selected = inject(SelectedProject);
-  private readonly slots = viewChild(RunnerSlots);
   protected readonly requestTone = requestTone;
   protected readonly ref = releaseRequestRef;
   protected readonly title = requestTitle;
@@ -248,12 +235,8 @@ export class ReleaseMenu {
     return chipClass(tone);
   }
 
-  /**
-   * On each opening: the targets for the runners and slots line (once, and again after a failure),
-   * and the open project's requests again after a failed read.
-   */
+  /** On each opening: the open project's requests again after a failed read. */
   protected load(): void {
-    this.slots()?.load();
     untracked(() => {
       const requests = this.requests();
       if (requests.status() === 'error') requests.reload();

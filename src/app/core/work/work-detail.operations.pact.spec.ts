@@ -27,12 +27,12 @@ import type { InteractionSlug } from '../../interactions';
 import { provideTestPlatformOrigins } from '../../../testing/platform-origins';
 
 /**
- * The work detail operations' part of qits-landing-app's pact with qits-projects-service (epics
+ * The work detail operations' part of qits-landing-app's pact with qits-projects-goservice (epics
  * qits-112, qits-965; `work-detail.operations.ts`, qits-2146): `WORK_DETAIL` and `WORK_CRITERIA`
  * (`getWork`, of the work item page and the Schedule tab), `WORK_COMMENTS` (`listWorkComments`),
  * `WORK_DOSSIER` (`listWorkDossier`), `WORK_DOSSIER_ASSETS` (`listWorkDossierAssets`) and
  * `EDIT_WORK_COMMENT` (`editWorkComment`), all by qualified id, in the same file as the other
- * operations' (`pacts/qits-landing-app_qits-projects-service.json`, see
+ * operations' (`pacts/qits-landing-app_qits-projects-goservice.json`, see
  * `src/testing/pact-part.ts`). The interactions moved here from `work-detail.store.pact.spec.ts` with `WorkDetailStore`
  * (qits-2146), unchanged: the same descriptions, states, requests and bound fields.
  *
@@ -61,7 +61,7 @@ import { provideTestPlatformOrigins } from '../../../testing/platform-origins';
  * `work.operations.pact.spec.ts`'s (`ADD_WORK_COMMENT`, `WORK_ITEM`; qits-2146), unchanged.
  */
 const CONSUMER = 'qits-landing-app';
-const PROVIDER = 'qits-projects-service';
+const PROVIDER = 'qits-projects-goservice';
 const COMMITTED = resolve(process.cwd(), `pacts/${CONSUMER}_${PROVIDER}.json`);
 const OPERATIONS: readonly OwnedOperation[] = [
   { operationId: 'getWork', interactions: ['show-work-item', 'show-schedule-criteria'] },
@@ -210,7 +210,7 @@ const param = (state: string, operationId: string, name: string) =>
 /** The reference a state reads the item by: its qualified id. */
 const refOf = (state: string, operationId: string) => param(state, operationId, 'qualifiedId');
 
-describe('qits-landing-app → qits-projects-service pact: the work detail operations', () => {
+describe('qits-landing-app → qits-projects-goservice pact: the work detail operations', () => {
   afterAll(() => {
     projectsClient.setConfig({ baseUrl: '' });
     try {

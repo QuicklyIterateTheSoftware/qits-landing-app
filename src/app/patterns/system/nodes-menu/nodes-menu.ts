@@ -1,4 +1,4 @@
-import { isPlatformBrowser } from '@angular/common';
+import { isPlatformBrowser, NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -7,16 +7,22 @@ import {
   inject,
   PLATFORM_ID,
   signal,
+  untracked,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { QitsEntity, QitsEntityList, QitsField, qitsResource } from '@qits/angular';
 import { DomainEvents } from '$core/events/domain-events';
 import { loadState } from '$core/resources/load-state';
+import { nodeSlots, runnerSlots, type NodeSlots } from '$core/system/runner-slots';
+import { TARGET_EVENTS } from '$core/system/target-events';
+import { targetOf } from '$core/system/targets';
 import {
   busiestCpu,
   bytesLabel,
   cpuPercent,
+  fleetReleaseUse,
   percentOf,
+  releaseUse,
   USAGE_EVENT,
   USAGE_REFRESH_EVENTS,
   usageSampleOf,
@@ -25,8 +31,8 @@ import {
   type UsageSample,
   type UsageTone,
 } from '$core/system/target-usage';
-import type { TargetUsage } from '$core/system/targets.consumes';
-import { TARGETS_USAGE } from '$core/system/targets.operations';
+import type { TargetEntry, TargetUsage } from '$core/system/targets.consumes';
+import { TARGET_LIST, TARGETS_USAGE } from '$core/system/targets.operations';
 import { Dropdown } from '$ui/components/dropdown/dropdown';
 import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
 
@@ -53,34 +59,42 @@ interface Bar {
   readonly percent: number | null;
   readonly text: string;
   readonly note?: string;
+  /** What the note's figures are, as its tooltip. */
+  readonly noteTitle?: string;
   readonly fill: string;
   readonly fields: readonly ('cpu' | 'memory' | 'releaseMemory' | 'storage')[];
 }
 
 /**
  * The top bar's nodes menu (qits-3963): every execution target's live CPU, memory and storage use,
- * whether its runner is online, and its running and queued leases, so a person sees at a glance
- * whether the nodes (the release nodes first of all) are busy. Always shown: the nodes are the
- * platform's, not a project's.
+ * whether its runner is online, its running and queued leases, its slots and its release memory,
+ * so a person sees at a glance whether the nodes (the release nodes first of all) are busy. Always
+ * shown: the nodes are the platform's, not a project's.
  *
  * The icon carries a ring filled to the busiest online node's CPU share, calm, warning from 70 %,
- * danger from 90 %; none while no node has sent its figures. The panel has one row per node: its
- * name and an online dot, then a bar each for CPU (share and cores), memory (used of total, with
- * the release memory its release leases take of what it offers) and storage (used of total, the
- * disk docker keeps its data on), and its leases. A line under the rows counts the queued leases
- * any node may take.
+ * danger from 90 %; none while no node has sent its figures. The panel starts with the fleet line
+ * (qits-4006, the lightning menu's runners and slots line until then): the connected runners, the
+ * slots they use of their total, and the release memory the online nodes' release leases hold of
+ * what they offer. Then one row per node: its name and an online dot, its leases, then a bar each
+ * for CPU (share and cores), memory (used of total), storage (used of total, the disk docker keeps
+ * its data on), its release memory (leased of offered, while it offers any) and its slots (in use
+ * of its total, and each slot type's use and reservation: `runnerSlots`, `nodeSlots`). A line under
+ * the rows counts the queued leases any node may take.
  *
- * Read from the start, in the browser only, through its own `qitsResource` over `TARGETS_USAGE`,
- * since the icon shows the figures closed; again on an opening after a failure. Staleness
- * (qits-1270): `USAGE_REFRESH_EVENTS` (`TargetLeaseChanged`, `TargetConnectionChanged`) → the whole
- * use, read again (the resource's `refreshOn`); `TargetUsageChanged`, which each runner's figures
- * raise at most every 5 s, → nothing is read: its payload is laid over the node it names
- * (`withSample`), through `DomainEvents`.
+ * Two reads. The use, from the start, in the browser only, through its own `qitsResource` over
+ * `TARGETS_USAGE`, since the icon shows the figures closed. The targets' slots, `TARGET_LIST`,
+ * from the first opening on, joined to the use by the target's id; while they load, or when a
+ * person's roles may not read them, the rows have no slots bar and the fleet line no slots. Each
+ * read is read again on an opening after a failure. Staleness (qits-1270):
+ * `USAGE_REFRESH_EVENTS` (`TargetLeaseChanged`, `TargetConnectionChanged`) → the whole use, read
+ * again (the resource's `refreshOn`); `TargetUsageChanged`, which each runner's figures raise at
+ * most every 5 s, → nothing is read: its payload is laid over the node it names (`withSample`),
+ * through `DomainEvents`; `TARGET_EVENTS` → the whole target list, once it was read.
  */
 @Component({
   selector: 'app-nodes-menu',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Dropdown, QitsEntity, QitsEntityList, QitsField, Spinner],
+  imports: [Dropdown, NgTemplateOutlet, QitsEntity, QitsEntityList, QitsField, Spinner],
   host: { class: 'inline-flex' },
   template: `
     <ui-dropdown
@@ -130,17 +144,52 @@ interface Bar {
         }
       </span>
       <div dropdown-panel [qitsEntityList]="usage">
-        <div
-          class="flex items-baseline justify-between border-b border-line-subtle px-3 py-2 text-sm"
-        >
-          <span class="font-semibold text-fg">Nodes</span>
-          @if (busiest() !== null) {
-            <span
-              class="text-[0.6875rem] text-fg-muted tabular-nums"
-              [fieldOf]="answer()"
-              [qitsField]="{ derived: ['targets'] }"
-              >busiest CPU {{ busiest() }}%</span
+        <div class="flex flex-col gap-0.5 border-b border-line-subtle px-3 py-2">
+          <div class="flex items-baseline justify-between text-sm">
+            <span class="font-semibold text-fg">Nodes</span>
+            @if (busiest() !== null) {
+              <span
+                class="text-[0.6875rem] text-fg-muted tabular-nums"
+                [fieldOf]="answer()"
+                [qitsField]="{ derived: ['targets'] }"
+                >busiest CPU {{ busiest() }}%</span
+              >
+            }
+          </div>
+          @if (fleetSlots() || fleetRelease()) {
+            <p
+              class="m-0 flex flex-wrap gap-x-1.5 text-[0.6875rem] leading-4 text-fg-muted tabular-nums"
+              data-testid="nodes-fleet"
             >
+              @if (fleetSlots(); as fleet) {
+                <span
+                  [qitsEntityList]="targets"
+                  [fieldOf]="targetEntries()"
+                  [qitsField]="{ derived: [] }"
+                  title="connected runners"
+                  >{{ fleet.runners }} {{ fleet.runners === 1 ? 'runner' : 'runners' }}</span
+                >
+                <span aria-hidden="true">·</span>
+                <span
+                  [qitsEntityList]="targets"
+                  [fieldOf]="targetEntries()"
+                  [qitsField]="{ derived: [] }"
+                  title="slots used / total, on the connected runners"
+                  >slots {{ fleet.used }} / {{ fleet.total }}</span
+                >
+              }
+              @if (fleetRelease(); as release) {
+                @if (fleetSlots()) {
+                  <span aria-hidden="true">·</span>
+                }
+                <span
+                  [fieldOf]="answer()"
+                  [qitsField]="{ derived: ['targets'] }"
+                  title="release memory leased / offered, on the online nodes"
+                  >release {{ release.used }} / {{ release.total }} MB</span
+                >
+              }
+            </p>
           }
         </div>
         <ui-spinner [state]="state()" class="min-h-16">
@@ -191,29 +240,28 @@ interface Bar {
                     [fieldOf]="node"
                     [qitsField]="{ derived: bar.fields }"
                   >
-                    <span class="text-fg-muted">{{ bar.label }}</span>
-                    <span class="flex min-w-0 flex-col gap-0.5">
-                      <span
-                        class="block h-1.5 overflow-hidden rounded-full bg-surface-muted"
-                        role="meter"
-                        aria-valuemin="0"
-                        aria-valuemax="100"
-                        [attr.aria-label]="node.name + ' ' + bar.label"
-                        [attr.aria-valuenow]="bar.percent"
-                      >
-                        <span
-                          class="block h-full rounded-full"
-                          [class]="bar.fill"
-                          [style.width.%]="bar.percent ?? 0"
-                        ></span>
-                      </span>
-                      <span class="flex justify-between gap-2 text-fg-soft tabular-nums">
-                        <span class="truncate">{{ bar.text }}</span>
-                        @if (bar.note) {
-                          <span class="shrink-0 text-fg-muted">{{ bar.note }}</span>
-                        }
-                      </span>
-                    </span>
+                    <ng-container
+                      *ngTemplateOutlet="meter; context: { $implicit: bar, name: node.name }"
+                    />
+                  </div>
+                }
+                @if (node.id ? slots().get(node.id) : undefined; as target) {
+                  <!-- The slots are the targets' read, joined to the node by its id. -->
+                  <div
+                    class="grid grid-cols-[3.75rem_1fr] items-center gap-x-2 text-[0.6875rem] leading-4"
+                    data-testid="node-slots"
+                    [qitsEntity]="target.entry"
+                    entityKey="id"
+                    [entitySource]="targets"
+                    [fieldOf]="target.entry"
+                    [qitsField]="{ derived: ['slotsTotal', 'used', 'reservations'] }"
+                  >
+                    <ng-container
+                      *ngTemplateOutlet="
+                        meter;
+                        context: { $implicit: slotsBar(target.slots), name: node.name }
+                      "
+                    />
                   </div>
                 }
               </li>
@@ -238,6 +286,33 @@ interface Bar {
         </ui-spinner>
       </div>
     </ui-dropdown>
+    <ng-template #meter let-bar let-name="name">
+      <span class="text-fg-muted">{{ bar.label }}</span>
+      <span class="flex min-w-0 flex-col gap-0.5">
+        <span
+          class="block h-1.5 overflow-hidden rounded-full bg-surface-muted"
+          role="meter"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          [attr.aria-label]="name + ' ' + bar.label"
+          [attr.aria-valuenow]="bar.percent"
+        >
+          <span
+            class="block h-full rounded-full"
+            [class]="bar.fill"
+            [style.width.%]="bar.percent ?? 0"
+          ></span>
+        </span>
+        <span class="flex justify-between gap-2 text-fg-soft tabular-nums">
+          <span class="shrink-0">{{ bar.text }}</span>
+          @if (bar.note) {
+            <span class="truncate text-fg-muted" [attr.title]="bar.noteTitle ?? null">{{
+              bar.note
+            }}</span>
+          }
+        </span>
+      </span>
+    </ng-template>
   `,
 })
 export class NodesMenu {
@@ -247,6 +322,43 @@ export class NodesMenu {
   protected readonly usage = qitsResource(TARGETS_USAGE, () => (this.browser ? {} : undefined), {
     refreshOn: { names: USAGE_REFRESH_EVENTS },
   });
+
+  /** The menu was opened once: the targets' slots are read from then on. */
+  private readonly listOpened = signal(false);
+
+  /** qits-system's targets, for their slots, once the menu opened. */
+  protected readonly targets = qitsResource(
+    TARGET_LIST,
+    () => (this.listOpened() ? {} : undefined),
+    { refreshOn: { names: TARGET_EVENTS, when: (): boolean => this.targets.hasValue() } },
+  );
+
+  /** The targets as read; empty while they load, and when the read failed. */
+  protected readonly targetEntries = computed((): readonly TargetEntry[] =>
+    this.targets.hasValue() && this.targets.status() !== 'error'
+      ? (this.targets.value() ?? [])
+      : [],
+  );
+
+  /**
+   * Each target's slots by its id. A target with no slots and none in use (a node that runs
+   * release leases only) has none: its row shows no slots bar.
+   */
+  protected readonly slots = computed(() => {
+    const byId = new Map<string, { entry: TargetEntry; slots: NodeSlots }>();
+    for (const entry of this.targetEntries()) {
+      const slots = nodeSlots(targetOf(entry));
+      if (entry.id && (slots.total > 0 || slots.used > 0)) byId.set(entry.id, { entry, slots });
+    }
+    return byId;
+  });
+
+  /** The fleet line's runners and slots; undefined until the targets are read. */
+  protected readonly fleetSlots = computed(() =>
+    this.targets.hasValue() && this.targets.status() !== 'error'
+      ? runnerSlots(this.targetEntries().map(targetOf))
+      : undefined,
+  );
 
   /** The newest `TargetUsageChanged` figures per node, laid over what was read. */
   private readonly samples = signal<ReadonlyMap<string, UsageSample>>(new Map());
@@ -267,6 +379,9 @@ export class NodesMenu {
   );
 
   protected readonly state = computed((): LoadState => loadState(this.usage));
+
+  /** The fleet line's release memory, over the online nodes that offer any. */
+  protected readonly fleetRelease = computed(() => fleetReleaseUse(this.nodes()));
 
   /** The busiest online node's CPU share; null while none is known. */
   protected readonly busiest = computed(() => busiestCpu(this.nodes()));
@@ -289,18 +404,23 @@ export class NodesMenu {
       });
   }
 
-  /** On each opening: a failed read is read again. */
+  /** On each opening: the targets the first time; a failed read is read again. */
   protected opened(): void {
-    if (this.usage.status() === 'error') this.usage.reload();
+    untracked(() => {
+      if (this.usage.status() === 'error') this.usage.reload();
+      if (!this.listOpened()) this.listOpened.set(true);
+      else if (this.targets.status() === 'error') this.targets.reload();
+    });
   }
 
-  /** The node's three bars. */
+  /** The node's bars from its use: CPU, memory, storage, and release memory while it offers any. */
   protected bars(node: TargetUsage): readonly Bar[] {
     const cpu = cpuPercent(node);
     const cores = node.cpu?.cores;
     const memory = percentOf(node.memory?.usedBytes, node.memory?.totalBytes);
     const storage = percentOf(node.storage?.usedBytes, node.storage?.totalBytes);
-    const release = node.releaseMemory;
+    const release = releaseUse(node);
+    const leased = release ? percentOf(release.used, release.total) : null;
     return [
       {
         label: 'CPU',
@@ -315,9 +435,8 @@ export class NodesMenu {
         label: 'Memory',
         percent: memory,
         text: `${bytesLabel(node.memory?.usedBytes)} / ${bytesLabel(node.memory?.totalBytes)}`,
-        note: release ? `release ${release.used ?? 0} / ${release.total ?? 0} MB` : undefined,
         fill: FILL[usageTone(memory)],
-        fields: ['memory', 'releaseMemory'],
+        fields: ['memory'],
       },
       {
         label: 'Storage',
@@ -326,6 +445,31 @@ export class NodesMenu {
         fill: FILL[usageTone(storage)],
         fields: ['storage'],
       },
+      ...(release
+        ? [
+            {
+              label: 'Release',
+              percent: leased,
+              text: `${release.used} / ${release.total} MB leased`,
+              fill: FILL[usageTone(leased)],
+              fields: ['releaseMemory'] as const,
+            },
+          ]
+        : []),
     ];
+  }
+
+  /** The node's slots bar: in use of its total, and each slot type's use and reservation. */
+  protected slotsBar(slots: NodeSlots): Bar {
+    const percent = percentOf(slots.used, slots.total);
+    return {
+      label: 'Slots',
+      percent,
+      text: `${slots.used} / ${slots.total} in use`,
+      note: slots.types.map((row) => `${row.label} ${row.used}/${row.reserved}`).join(' · '),
+      noteTitle: 'used / reserved, by slot type',
+      fill: FILL[usageTone(percent)],
+      fields: [],
+    };
   }
 }

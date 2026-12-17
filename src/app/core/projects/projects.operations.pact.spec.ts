@@ -22,12 +22,12 @@ import { bindable, openEndedReleaseRequests } from '../../../testing/release-req
 import { PROJECT_DETAIL, PROJECT_LIST, PROJECT_RELEASE_REQUESTS } from './projects.operations';
 
 /**
- * The project operations' part of qits-landing-app's pact with qits-projects-service
+ * The project operations' part of qits-landing-app's pact with qits-projects-goservice
  * (`listProjects`, `getProject`) and with qits-release-service (`listProjectReleaseRequests`,
  * qits-3381).
  */
 const CONSUMER = 'qits-landing-app';
-const PROJECTS_PROVIDER = 'qits-projects-service';
+const PROJECTS_PROVIDER = 'qits-projects-goservice';
 const PROJECTS_COMMITTED = resolve(process.cwd(), `pacts/${CONSUMER}_${PROJECTS_PROVIDER}.json`);
 const PROJECTS_OPERATIONS: readonly OwnedOperation[] = [
   'listProjects',
@@ -126,7 +126,7 @@ const STEPS = 'a project with steps running, next and waiting';
 const param = (golden: GoldenMasters, state: string, operationId: string, name: string) =>
   golden.operation(state, operationId).params[name];
 
-describe('qits-landing-app → qits-projects-service pact: the project operations', () => {
+describe('qits-landing-app → qits-projects-goservice pact: the project operations', () => {
   afterAll(() => {
     projectsClient.setConfig({ baseUrl: '' });
     try {

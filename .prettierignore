@@ -35,3 +35,7 @@ src/testing/browser/freezes
 # The references to the baselines (qits-3013): the automation writes them, one `sha256:<hex> <bytes>`
 # line each.
 .baselines
+
+# The retired Java qits-projects-service's recordings of the operations qits-projects-goservice does
+# not serve (qits-3398), copied byte for byte from its last golden masters.
+src/testing/retired-projects-recordings

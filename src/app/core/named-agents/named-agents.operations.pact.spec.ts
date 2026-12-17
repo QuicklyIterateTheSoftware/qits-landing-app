@@ -12,9 +12,9 @@ import { projectsGoldenMasters as masters } from '../../../testing/golden-master
 import { NAMED_AGENTS, START_NAMED_AGENT } from './named-agents.operations';
 
 /**
- * The named agents' part of qits-landing-app's pact with qits-projects-service (qits-2157,
+ * The named agents' part of qits-landing-app's pact with qits-projects-goservice (qits-2157,
  * qits-2499, qits-2495, `named-agents.operations.ts`), in
- * `pacts/qits-landing-app_qits-projects-service.json` — the same shared file
+ * `pacts/qits-landing-app_qits-projects-goservice.json` — the same shared file
  * `desk.operations.pact.spec.ts` and the other projects specs own other operations of
  * (`assertPactPart` below is what lets several specs share one committed pact).
  *
@@ -25,7 +25,7 @@ import { NAMED_AGENTS, START_NAMED_AGENT } from './named-agents.operations';
  * interaction's `operationId` and `consumes` are the operation's.
  */
 const CONSUMER = 'qits-landing-app';
-const PROVIDER = 'qits-projects-service';
+const PROVIDER = 'qits-projects-goservice';
 const COMMITTED = resolve(process.cwd(), `pacts/${CONSUMER}_${PROVIDER}.json`);
 
 /** The operations this spec owns in that file. */
@@ -49,7 +49,7 @@ function at<T>(url: string, call: () => Promise<T>): Promise<T> {
   return TestBed.runInInjectionContext(call);
 }
 
-describe('qits-landing-app → qits-projects-service pact: the named agents', () => {
+describe('qits-landing-app → qits-projects-goservice pact: the named agents', () => {
   afterAll(() => {
     projectsClient.setConfig({ baseUrl: '' });
     try {

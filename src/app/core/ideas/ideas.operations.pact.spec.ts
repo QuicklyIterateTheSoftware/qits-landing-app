@@ -32,8 +32,8 @@ import {
 } from './ideas.operations';
 
 /**
- * The idea operations' part of qits-landing-app's pact with qits-projects-service (epic qits-888,
- * `ideas.operations.ts`), in `pacts/qits-landing-app_qits-projects-service.json` beside the other
+ * The idea operations' part of qits-landing-app's pact with qits-projects-goservice (epic qits-888,
+ * `ideas.operations.ts`), in `pacts/qits-landing-app_qits-projects-goservice.json` beside the other
  * parts:
  *
  * - "a project with ideas": `listIdeas` (the Ideas page), `getIdea` (an idea's page, of the idea
@@ -60,7 +60,7 @@ import {
  * only when its "Show archived" is on, and filters by status over the answer itself.
  */
 const CONSUMER = 'qits-landing-app';
-const PROVIDER = 'qits-projects-service';
+const PROVIDER = 'qits-projects-goservice';
 const COMMITTED = resolve(process.cwd(), `pacts/${CONSUMER}_${PROVIDER}.json`);
 const OPERATIONS: readonly OwnedOperation[] = [
   'listIdeas',
@@ -124,7 +124,7 @@ const params = (state: string, operationId: string) => masters.operation(state, 
 const sent = (state: string, operationId: string) =>
   masters.operation(state, operationId).body as Record<string, string>;
 
-describe('qits-landing-app → qits-projects-service pact: ideas', () => {
+describe('qits-landing-app → qits-projects-goservice pact: ideas', () => {
   afterAll(() => {
     projectsClient.setConfig({ baseUrl: '' });
     try {

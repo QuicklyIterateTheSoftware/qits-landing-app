@@ -34,8 +34,8 @@ import {
 import { draftText } from './refinement-room';
 
 /**
- * The refinement room's part of qits-landing-app's pact with qits-projects-service (qits-3086,
- * `refinement.operations.ts`), in `pacts/qits-landing-app_qits-projects-service.json` beside the
+ * The refinement room's part of qits-landing-app's pact with qits-projects-goservice (qits-3086,
+ * `refinement.operations.ts`), in `pacts/qits-landing-app_qits-projects-goservice.json` beside the
  * other parts (see `src/testing/pact-part.ts`). Each test runs the operation's own `fetch` against
  * the pact mock server answering with qits-projects' golden master, with the request the state
  * recorded:
@@ -53,7 +53,7 @@ import { draftText } from './refinement-room';
  * Every provider state above is one qits-projects records; none was made up for this spec.
  */
 const CONSUMER = 'qits-landing-app';
-const PROVIDER = 'qits-projects-service';
+const PROVIDER = 'qits-projects-goservice';
 const COMMITTED = resolve(process.cwd(), `pacts/${CONSUMER}_${PROVIDER}.json`);
 const OPERATIONS: readonly OwnedOperation[] = [
   'getWorkRefinement',
@@ -132,7 +132,7 @@ function at<T>(url: string, call: () => Promise<T>): Promise<T> {
   return TestBed.runInInjectionContext(call);
 }
 
-describe('qits-landing-app → qits-projects-service pact: the refinement room', () => {
+describe('qits-landing-app → qits-projects-goservice pact: the refinement room', () => {
   afterAll(() => {
     projectsClient.setConfig({ baseUrl: '' });
     try {

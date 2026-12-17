@@ -16,7 +16,7 @@ import { AGENT_REFUSAL, LIST_AGENTS, START_AGENT } from './named-agents.consumes
  * `namedAgentTerminalSocketUrl`.
  */
 export const NAMED_AGENTS = qitsOperation({
-  provider: 'qits-projects-service',
+  provider: 'qits-projects-goservice',
   operationId: 'listAgents',
   method: 'GET',
   call: listAgents,
@@ -30,7 +30,7 @@ export const NAMED_AGENTS = qitsOperation({
  * `reason` for an unknown project or name.
  */
 export const START_NAMED_AGENT = qitsOperation({
-  provider: 'qits-projects-service',
+  provider: 'qits-projects-goservice',
   operationId: 'startAgent',
   method: 'POST',
   call: startAgent,

@@ -4,7 +4,7 @@ import type { PatchTargetRequest } from '../../api/system';
 import { releaseMemoryChange, releaseMemoryDraft, releaseMemoryValid } from './release-memory';
 import type { TargetRow } from './targets.consumes';
 
-/** The slot types a target's card lists, in this order (qits-system's `SlotCounts`, without deprecated `ci`). */
+/** The slot types a target's card lists, in this order (qits-system's `SlotCounts`). */
 export const SLOT_TYPES = ['workspace', 'desk', 'agent'] as const;
 
 /** A slot type a target serves. */

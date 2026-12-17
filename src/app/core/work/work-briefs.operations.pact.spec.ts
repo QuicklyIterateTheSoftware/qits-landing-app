@@ -13,9 +13,9 @@ import { workBriefSource } from './work-briefs';
 import { WORK_BRIEFS } from './work-briefs.operations';
 
 /**
- * `WORK_BRIEFS`' part of qits-landing-app's pact with qits-projects-service (qits-1897;
+ * `WORK_BRIEFS`' part of qits-landing-app's pact with qits-projects-goservice (qits-1897;
  * `work-briefs.operations.ts`, qits-2146): the `listProjectWorkBriefs` interaction, in the same
- * file as the other operations' (`pacts/qits-landing-app_qits-projects-service.json`, see
+ * file as the other operations' (`pacts/qits-landing-app_qits-projects-goservice.json`, see
  * `src/testing/pact-part.ts`). It moved here from `work-briefs.store.pact.spec.ts`, unchanged: the
  * same description, state, request and bound fields.
  *
@@ -26,7 +26,7 @@ import { WORK_BRIEFS } from './work-briefs.operations';
  * binding only the fields in `LIST_PROJECT_WORK_BRIEFS` (the operation's `consumes`).
  */
 const CONSUMER = 'qits-landing-app';
-const PROVIDER = 'qits-projects-service';
+const PROVIDER = 'qits-projects-goservice';
 const COMMITTED = resolve(process.cwd(), `pacts/${CONSUMER}_${PROVIDER}.json`);
 const OPERATIONS = ['listProjectWorkBriefs'];
 const STATE = 'a project with work to brief';
@@ -34,7 +34,7 @@ const STATE = 'a project with work to brief';
 const dir = mkdtempSync(join(tmpdir(), 'qits-landing-work-briefs-pact-'));
 const pact = new PactV4({ consumer: CONSUMER, provider: PROVIDER, dir, logLevel: 'warn' });
 
-describe('qits-landing-app → qits-projects-service pact: the work briefs operation', () => {
+describe('qits-landing-app → qits-projects-goservice pact: the work briefs operation', () => {
   afterAll(() => {
     projectsClient.setConfig({ baseUrl: '' });
     try {

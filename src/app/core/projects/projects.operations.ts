@@ -15,7 +15,7 @@ import { GET_PROJECT, LIST_PROJECT_RELEASE_REQUESTS, LIST_PROJECTS } from './pro
  * URL's project in.
  */
 export const PROJECT_LIST = qitsOperation({
-  provider: 'qits-projects-service',
+  provider: 'qits-projects-goservice',
   operationId: 'listProjects',
   method: 'GET',
   call: listProjects,
@@ -24,7 +24,7 @@ export const PROJECT_LIST = qitsOperation({
 
 /** One project by its id (`getProject`): the name a project's page and its Setup page show. */
 export const PROJECT_DETAIL = qitsOperation({
-  provider: 'qits-projects-service',
+  provider: 'qits-projects-goservice',
   operationId: 'getProject',
   method: 'GET',
   call: getProject,

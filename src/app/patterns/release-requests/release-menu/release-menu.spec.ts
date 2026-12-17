@@ -8,15 +8,10 @@ import { QITS_DOMAIN_EVENTS } from '@qits/angular';
 import { client as projectsClient } from '../../../api/projects/client.gen';
 import { provideHeyApiClient } from '../../../api/projects/client/client.gen';
 import { client as releaseClient } from '../../../api/release/client.gen';
-import { client as systemClient } from '../../../api/system/client.gen';
 import { provideTestPlatformOrigins } from '../../../../testing/platform-origins';
 import { ProjectReleaseRequests } from '$core/projects/project-release-requests';
 import { SelectedProject } from '$core/projects/selected-project';
-import {
-  goldenMaster,
-  releaseGoldenMasters,
-  systemGoldenMaster,
-} from '../../../../testing/golden-masters';
+import { goldenMaster, releaseGoldenMasters } from '../../../../testing/golden-masters';
 import { Subject } from 'rxjs';
 import { DomainEvents, type DomainEvent } from '$core/events/domain-events';
 import { isPendingRelease, type ReleaseRequestEntry } from '$core/projects/projects.consumes';
@@ -58,7 +53,6 @@ describe('ReleaseMenu', () => {
         provideHttpClientTesting(),
         provideHeyApiClient(projectsClient),
         provideHeyApiClient(releaseClient),
-        provideHeyApiClient(systemClient),
         provideTestPlatformOrigins(),
         { provide: DomainEvents, useValue: { on: () => events.asObservable() } },
         { provide: QITS_DOMAIN_EVENTS, useExisting: DomainEvents },
@@ -71,15 +65,8 @@ describe('ReleaseMenu', () => {
     http = TestBed.inject(HttpTestingController);
   });
 
-  /** Opening the menu also reads qits-system's targets, for the runners and slots line. */
-  const TARGETS = '/system/api/targets';
-
-  // The tests below that open the menu are about the requests: their targets read is refused, which
-  // hides the line (its own spec is `runner-slots.spec.ts`).
   afterEach(async () => {
     await settle();
-    for (const read of http.match((r) => r.url === TARGETS))
-      read.flush(null, { status: 403, statusText: 'Forbidden' });
     http.verify();
   });
 
@@ -233,25 +220,18 @@ describe('ReleaseMenu', () => {
     expect(panel.classList.contains('hidden')).toBe(true);
   });
 
-  it('reads the targets on opening and shows the runners and slots line above the list', async () => {
+  it('reads no targets on opening: the panel holds the requests only (qits-4006)', async () => {
     const { fixture, button, panel } = render();
     await settle();
     http
       .expectOne(`/release/api/projects/${recorded.id}/release-requests`)
       .flush(goldenMaster('a project with no release requests', 'listProjectReleaseRequests'));
     await settle();
-    expect(panel.querySelector('app-runner-slots')?.textContent?.trim()).toBe('');
     button.click();
     fixture.detectChanges();
     await settle();
-    http
-      .expectOne(TARGETS)
-      .flush(systemGoldenMaster('a connected target with leases', 'listTargets'));
-    await settle();
-    fixture.detectChanges();
-    const line = panel.querySelector('app-runner-slots')!;
-    expect(line.nextElementSibling?.tagName).toBe('UI-SPINNER');
-    expect(line.textContent).toContain('runners: 1');
-    expect(line.textContent).toContain('slots:');
+    http.expectNone((r) => r.url.startsWith('/system/api/'));
+    expect(panel.firstElementChild?.tagName).toBe('UI-SPINNER');
+    expect(panel.textContent).not.toContain('runners');
   });
 });

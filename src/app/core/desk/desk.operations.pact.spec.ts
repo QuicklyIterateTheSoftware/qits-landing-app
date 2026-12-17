@@ -12,8 +12,8 @@ import { projectsGoldenMasters as masters } from '../../../testing/golden-master
 import { DESK_TRIGGER_MESSAGES } from './desk.operations';
 
 /**
- * The desk operations' part of qits-landing-app's pact with qits-projects-service (epic
- * qits-1604, `desk.operations.ts`), in `pacts/qits-landing-app_qits-projects-service.json` — the same shared file
+ * The desk operations' part of qits-landing-app's pact with qits-projects-goservice (epic
+ * qits-1604, `desk.operations.ts`), in `pacts/qits-landing-app_qits-projects-goservice.json` — the same shared file
  * `projects.operations.pact.spec.ts` and `release-request.operations.pact.spec.ts` own other
  * operations of (see that file's comment for the convention; `assertPactPart` below is what lets several specs
  * share one committed pact).
@@ -27,7 +27,7 @@ import { DESK_TRIGGER_MESSAGES } from './desk.operations';
  * own `fetch`; the interaction's `operationId` and `consumes` are the operation's.
  */
 const CONSUMER = 'qits-landing-app';
-const PROVIDER = 'qits-projects-service';
+const PROVIDER = 'qits-projects-goservice';
 const COMMITTED = resolve(process.cwd(), `pacts/${CONSUMER}_${PROVIDER}.json`);
 
 /** The operation this spec owns in that file. */
@@ -54,7 +54,7 @@ function at<T>(url: string, call: () => Promise<T>): Promise<T> {
   return TestBed.runInInjectionContext(call);
 }
 
-describe('qits-landing-app → qits-projects-service pact: the desk operations', () => {
+describe('qits-landing-app → qits-projects-goservice pact: the desk operations', () => {
   afterAll(() => {
     projectsClient.setConfig({ baseUrl: '' });
     try {

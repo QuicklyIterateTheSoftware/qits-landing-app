@@ -8,7 +8,7 @@ import { LIST_PROJECT_WORK_BRIEFS } from './work-briefs.consumes';
  * `work-briefs.operations.pact.spec.ts` binds it.
  */
 export const WORK_BRIEFS = qitsOperation({
-  provider: 'qits-projects-service',
+  provider: 'qits-projects-goservice',
   operationId: 'listProjectWorkBriefs',
   method: 'GET',
   call: listProjectWorkBriefs,
