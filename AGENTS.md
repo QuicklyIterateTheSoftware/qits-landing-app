@@ -43,7 +43,9 @@ or page holding platform state reads it again after the domain events that can c
 `DomainEvents`; no polling, no timers, no second stream for staleness. The exceptions are what no
 event can announce, each while a person watches it: a running CI run's live output, read again
 every 10 s while the run is RUNNING and the page visible (`pollWhile`, `core/events/poll-while.ts`,
-qits-2321); and a target sign-in that has not settled, read
+qits-2321); a release step's live log, followed while the step lives and the page is visible by a
+chain of awaited reads that qits-release holds until the step writes lines (`wait`,
+`core/events/follow.ts`, qits-4008; an empty answer that came back at once pauses 2 s first); and a target sign-in that has not settled, read
 again every 2 s while its card is on the Targets page and the page visible (`app-target-sign-in`,
 `SIGN_IN_POLL_MS`, qits-2351): qits-system publishes no sign-in event, and the flow lasts seconds
 to minutes. A subscriber narrows by
@@ -233,10 +235,8 @@ lighthouse, `patterns/maintenance/bumps-menu/`) reads qits-maintenance's pending
 `BUMP_EVENTS` (`ReleaseRequestStateChanged` among them), at most once a second. It does not
 read the edge's upstream pools: only the edge answers `/upstream-pools`, and the page is to be
 reached without the edge (qits-3289).
-The lightning menu's top line (`patterns/system/runner-slots/`, its own `qitsResource` over
-`TARGET_LIST`, qits-2146) reads qits-system's targets on each opening until it loads, and again after `TARGET_EVENTS` (`TargetLeaseChanged`,
-`TargetLoginChanged`, `TargetConnectionChanged`: a runner connecting or dropping). A person whose
-roles may not read the targets gets a refusal, and the line stays hidden.
+The lightning menu holds the release requests only: its runners and slots line moved to the nodes
+menu (qits-4006, below).
 The lightning menu's active-run chips (`patterns/release-requests/active-runs/`, `activeRunsOf`)
 read qits-ci's active runs (the menu's `qitsResource` over `ACTIVE_RUNS`, `/ci/api/runs/active`) on
 each opening until they load, and again after `BUILD_EVENTS` of a pending request's repository
@@ -939,8 +939,8 @@ secrets" (`[]`).
 
 `system/targets` (`SystemTargetsPage`, qits-2351, replacing qits-system-frontend's `targets`, an
 entry point too) is qits-system's execution targets. One read, `TARGET_ROWS` (`listTargets` with
-its own consumes, `LIST_TARGET_ROWS`, beside the lightning menu's `TARGET_LIST`, whose
-`show-runner-slots` row is unchanged; never `credentialVolume` or `engineId`), one card per target
+its own consumes, `LIST_TARGET_ROWS`, beside the nodes menu's `TARGET_LIST`,
+`show-node-slots`; never `credentialVolume` or `engineId`), one card per target
 in the server's order (`li[app-target-card]`, `patterns/system/target-card/`, the row as its
 input): name, description and hostname; Connected / Disconnected, since when or last seen
 (`formatRelativeTime`), the runner's version; a Quarantined chip with its reason and time and
@@ -1001,7 +1001,7 @@ created, patched (release memory included) or greenlit target, a rotated token a
 the page reads the list again after each of its own writes, and Refresh covers a change made
 elsewhere (the CLI, another person). A sign-in that has not settled is read again every 2 s
 (`pollWhile`, above), never otherwise. The pact (`targets.operations.pact.spec.ts`, beside the
-lightning menu's row; `leases.operations.pact.spec.ts` for the leases) reads the list in "a
+nodes menu's rows; `leases.operations.pact.spec.ts` for the leases) reads the list in "a
 connected target with leases", "a declared target", "a quarantined target" and, empty, "no target";
 declaring and the install script (status and media type: the recording holds the script as a JSON
 string, so no screenshot shows it) in "no target"; patch, delete (204) and health in "a declared
@@ -1211,12 +1211,19 @@ for it is gone).
 
 The nodes menu (`app-nodes-menu`, `patterns/system/nodes-menu/`, qits-3963) reads qits-system's
 `getTargetsUsage` (`TARGETS_USAGE`, interaction `show-nodes-usage`) from the start, since its icon's
-ring shows the busiest online node's CPU closed; its panel has a row per node with CPU, memory
-(with release memory) and storage bars and the node's leases. It reads again after
-`TargetLeaseChanged` and `TargetConnectionChanged`; a `TargetUsageChanged` (each runner's figures,
-at most every 5 s) is laid over its node from the payload (`withSample`,
-`core/system/target-usage.ts`), with no read. `openRoute` answers its read as a frame read
-(`nodes`, default "a target reporting its usage"). The agents menu and Settings (the gear's `open-project-settings` exit) sit at the
+ring shows the busiest online node's CPU closed; its panel starts with the fleet line (qits-4006:
+connected runners and their slots used of total, `runnerSlots`; the online nodes' release memory
+leased of offered, `fleetReleaseUse`), then has a row per node with its leases and CPU, memory,
+storage, release memory (while it offers any) and slots bars (in use of its total, each slot type's
+used / reserved: workspaces, desk, agents, `nodeSlots`). The slots are qits-system's targets
+(`TARGET_LIST`, interaction `show-node-slots`), read on the first opening and joined to the use by
+the target's id; while they load, or when they are refused, the rows show no slots bar and the
+fleet line no slots. It reads the use again after `TargetLeaseChanged` and
+`TargetConnectionChanged`, and the targets, once read, after `TARGET_EVENTS`; a
+`TargetUsageChanged` (each runner's figures, at most every 5 s) is laid over its node from the
+payload (`withSample`, `core/system/target-usage.ts`), with no read. `openRoute` answers its use
+read as a frame read (`nodes`, default "a target reporting its usage"); nothing opens its panel
+there, so the targets read is its own spec's. The agents menu and Settings (the gear's `open-project-settings` exit) sit at the
 sidebar's foot while a project is open, in every layer; the theme is on the project's Setup page,
 or, with no project open, in the sidebar below Network access.
 
@@ -1536,12 +1543,27 @@ The Builds page (qits-3953, in place of the CI pages qits-3382 removed):
 next (`#n`, the order the leases are granted), waiting (with its reason), then the newest finished.
 The page only cuts the answer into these groups (`stepSections`, `core/release/release-steps.ts`)
 and never sorts. Filters are the query (`?state=`, `?repository=`, `?request=`), sent as they are.
-`builds/<stepRunId>` is one step (`PROJECT_RELEASE_STEP`) with its log (`app-step-log`,
-`RELEASE_STEP_LOG`, paged by `next`; the stored tail once a step failed) and Cancel or Rerun, which
-show the service's 409 message. Both pages and the log follow `RELEASE_STEP_EVENTS`
-(`core/release/release-step-events.ts`: the step and request events, with and without the `shadow.`
-prefix). Nothing polls; a live step's elapsed time ticks from `startedAt` (`ticking`,
-`core/time/clock.ts`). The request lists, the lightning menu and the request page keep the
+`builds/<stepRunId>` is one step (`PROJECT_RELEASE_STEP`) with its plain terminal output
+(`app-step-log`, `RELEASE_STEP_LOG`) and Cancel or Rerun, which show the service's 409 message. The
+log (qits-4008) reads page after page (`next`) until it has the whole log as far as it exists, then,
+while the step lives and the page is visible, follows it: it asks again with `wait`, which
+qits-release holds until the step writes lines (a chain of awaited reads, `core/events/follow.ts`).
+Lines are parsed as they come, the view keeps to the newest line unless the reader scrolled up,
+and a read again of the step keeps the lines and the scroll. Once the container is gone the log is
+the one the service kept (`STORED`, paged by `stored:<offset>`; `cut` says where lines were left
+out), read to its end; then Download log saves it as plain text. Both pages follow
+`RELEASE_STEP_EVENTS` (`core/release/release-step-events.ts`: the step and request events, with and
+without the `shadow.` prefix); the log takes the step's state from its page. Nothing polls; a live
+step's elapsed time ticks from `startedAt` (`ticking`, `core/time/clock.ts`). On a request's page
+(qits-4008) the step it runs now links to its step page (`open-request-step`, the placement's
+`stepRunId`), and a request whose build is red opens the failing step's output on its Overview
+(`buildVerdict.stepRunId`), with a link to the step. The request's Builds tab (qits-4009,
+`app-release-builds`, `worktreeRuns`) lists each fold's runs one row per worktree, named by it
+(`Fold build`, `Automation: <label>`, `Source <branch>`, `Release <version>`), running first, then
+waiting, then ended; "attempt k of n" only when the worktree ran again at that commit, the earlier
+attempts folded under the newest (`app-worktree-run`); each step chip opens its step page
+(`open-fold-step`). Its disclosures keep their open state across live reads (held by fold and
+worktree). The request lists, the lightning menu and the request page keep the
 service's order and show each request's `queue` (`queueChip`, `queueForecastAt`). The pact part is
 `release-steps.operations.pact.spec.ts`. The request list's rows and the request page also show
 where an open request runs and what it does there (qits-3961, the service's `placement`): its node

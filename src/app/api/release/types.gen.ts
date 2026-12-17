@@ -184,11 +184,11 @@ export type ReleaseStepRerunDto = {
 
 export type RelocateReleaseRequest = {
     /**
-     * The node's name or id; none is the node with the most room.
+     * The node's name or id; none is the node with the most room and a free place.
      */
     target?: string;
     /**
-     * Wait for a step that runs to end, instead of refusing.
+     * Wait for a step that runs to end, instead of refusing; with target, also move there when that node holds as many requests as it builds at once (qits-4022), which only a person's own sign-in may ask (403 otherwise).
      */
     force?: boolean;
 };
@@ -258,6 +258,10 @@ export type ReleaseProjectStepRunDto = {
      */
     failure: string | null;
     detail: string | null;
+    /**
+     * FAILED: what failed, read from its log (qits-4026); empty otherwise, and when the log names no failure.
+     */
+    failures: Array<ReleaseStepFailureDto>;
     queuedAt: string;
     startedAt: string | null;
     finishedAt: string | null;
@@ -321,6 +325,10 @@ export type ReleaseStepRunDto = {
     exitCode?: number | null;
     oomKilled?: boolean | null;
     detail?: string | null;
+    /**
+     * FAILED: what failed, read from its log (qits-4026); empty otherwise, and when the log names no failure.
+     */
+    failures?: Array<ReleaseStepFailureDto>;
     createdAt: string;
     startedAt?: string | null;
     finishedAt?: string | null;
@@ -711,6 +719,28 @@ export type ReleaseQualityGateDto = {
     checks?: Array<string>;
     runId?: string | null;
     link?: string | null;
+    /**
+     * What failed in the step that turned the build gate (ci) red, read from its log: the failing tests with their first error lines, or the compiler errors (qits-4026). Empty for every other gate, and when the log names no failure (its detail then ends with the log's last lines).
+     */
+    failures?: Array<ReleaseStepFailureDto>;
+};
+
+/**
+ * One failing test or compiler error of a failed step, read from its log (qits-4026). The log is read for gotestsum and go test, go compiler and vet errors, Maven surefire and failsafe, javac, vitest, jest, playwright and tsc.
+ */
+export type ReleaseStepFailureDto = {
+    /**
+     * TEST: a failing test. COMPILE: a compiler or vet error. ERROR: a tool's own error line (go: ...).
+     */
+    kind: 'TEST' | 'COMPILE' | 'ERROR';
+    /**
+     * The test, with its package or file where the runner prints it; or the file, line and column of a compiler error.
+     */
+    name: string;
+    /**
+     * Its first error lines (at most 3): an assertion, an exception, a compiler message, bearers redacted.
+     */
+    lines: Array<string>;
 };
 
 export type ReleaseRequestApprovalDto = {
@@ -848,6 +878,10 @@ export type ReleaseBuildVerdictDto = {
     reason?: string | null;
     stepRunId?: number | null;
     detail?: string | null;
+    /**
+     * RED: what failed in the step stepRunId names (qits-4026); empty otherwise.
+     */
+    failures?: Array<ReleaseStepFailureDto>;
     updatedAt: Instant;
 };
 
@@ -1879,7 +1913,7 @@ export type RelocateReleaseRequestErrors = {
      */
     401: unknown;
     /**
-     * Not Allowed
+     * Not Allowed; force with a node named by a caller that is no person (qits-4022)
      */
     403: unknown;
     /**

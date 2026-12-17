@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import { plainText } from '$core/release/ansi';
 import { RouterLink } from '@angular/router';
 import { exit, outcomes, QitsEntity, QitsExit, QitsField, qitsMutation } from '@qits/angular';
 import { OPEN_RELEASE_REQUEST } from '$core/release-requests/open-release-request';
@@ -216,7 +217,7 @@ const RAIL: Readonly<Record<StepState, string>> = {
                     }
                   </div>
                   @if (step.detail) {
-                    <p class="m-0 mt-0.5 break-words text-fg-soft">{{ step.detail }}</p>
+                    <p class="m-0 mt-0.5 break-words text-fg-soft">{{ plain(step.detail) }}</p>
                   }
                   @if (step.checks.length) {
                     <ul class="m-0 mt-1 flex list-none flex-col gap-0.5 p-0 pl-3">
@@ -225,7 +226,7 @@ const RAIL: Readonly<Record<StepState, string>> = {
                           <span>{{ check.name }}</span>
                           <ui-chip [label]="check.word" [tone]="tone(check.state)" />
                           @if (check.detail) {
-                            <span class="text-fg-soft">{{ check.detail }}</span>
+                            <span class="text-fg-soft">{{ plain(check.detail) }}</span>
                           }
                           @if (check.overridable) {
                             <app-upstream-override
@@ -299,6 +300,7 @@ export class ReleaseLifecycle {
   protected readonly shield = shieldOf;
   protected readonly marks = MARKS;
   protected readonly anchor = stepAnchor;
+  protected readonly plain = plainText;
 
   protected cogState(state: StepState): AutomationCogState {
     return state === 'passed' || state === 'failed' || state === 'running' ? state : 'pending';

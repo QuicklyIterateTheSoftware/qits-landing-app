@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { plainText } from '$core/release/ansi';
 import { exit, outcomes, QitsEntity, QitsExit, QitsField } from '@qits/angular';
 import type { ReleaseRequestEntry } from '$core/projects/projects.consumes';
 import {
@@ -261,9 +262,9 @@ import { ReleaseWithdraw } from '$patterns/release-requests/release-withdraw/rel
         class="mt-1 mb-0 text-sm break-words text-fg-soft"
         [class]="row.detail ? 'block' : 'hidden'"
         [fieldOf]="row"
-        qitsField="detail"
+        [qitsField]="{ derived: ['detail'] }"
       >
-        {{ row.detail }}
+        {{ plain(row.detail) }}
       </p>
     </div>
   `,
@@ -275,6 +276,7 @@ export class ReleaseRequestRow {
   readonly slug = input.required<string>();
 
   protected readonly summary = lifecycleSummary;
+  protected readonly plain = plainText;
   /** What a request carries (`requestItems`): its items, else its source branches. */
   protected readonly itemsMark = { derived: ['items', 'sources'] } as const;
   protected readonly badgeOf = requestBadge;

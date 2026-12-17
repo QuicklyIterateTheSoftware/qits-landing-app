@@ -15,7 +15,7 @@ import { shootShellMenus } from '../../../../../../../testing/browser/shell-menu
  * Screenshots of one build step's page inside the shell (qits-3953), answered with qits-release's
  * recordings: step 322 of "a project with steps running, next and waiting", next to run (`#1`)
  * and waiting until its target has memory free, and its cancel; step 104 of "a mirrored release
- * request whose build failed", killed out of memory, with the tail of its log the service kept,
+ * request whose build failed", killed out of memory, with its whole stored log to download,
  * a refused cancel and its rerun; and "no release request with the given id" for a step the
  * project does not have. The page's clock is set a minute after the recorded moment.
  *
@@ -112,12 +112,12 @@ describe('BuildStepPage (screenshots)', () => {
     await opened.settled();
   });
 
-  it('shows a failed step, how it ended, the tail of its log, and Rerun', async () => {
+  it('shows a failed step, how it ended, its whole log to download, and Rerun', async () => {
     const { opened } = await failed();
     const view = page.elementLocator(opened.page);
     await expect.element(view).toMatchTextContent('exit 137 · killed: out of memory');
-    await expect.element(view).toMatchTextContent('The last lines kept when the step failed.');
-    await expect.element(view).toMatchTextContent('Killed');
+    await expect.element(view.getByLabelText('Terminal output')).toMatchTextContent('Killed');
+    await expect.element(view.getByRole('button', { name: 'Download log' })).toBeVisible();
     await expect.element(view.getByRole('button', { name: 'Rerun' })).toBeVisible();
     await expect
       .element(page.elementLocator(opened.frame))

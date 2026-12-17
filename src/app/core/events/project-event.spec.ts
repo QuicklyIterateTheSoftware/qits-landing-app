@@ -125,13 +125,13 @@ describe('eventGist', () => {
   it('leaves every UUID out of the pairs (epic qits-2909)', () => {
     const payload = JSON.stringify({
       leaseId: '01a254ae-f5e4-72f0-bfe3-83e7d96ce95f',
-      ownerApp: 'qits-ci',
+      ownerApp: 'qits-workspaces-goservice',
       ownerRef: '01a254ae-f5b0-71e7-a2d3-04e6b732f569',
-      slotType: 'CI',
+      slotType: 'WORKSPACE',
       state: 'QUEUED',
     });
     expect(eventGist({ name: 'TargetLeaseChanged', payload }).summary).toBe(
-      'ownerApp=qits-ci · slotType=CI · state=QUEUED',
+      'ownerApp=qits-workspaces-goservice · slotType=WORKSPACE · state=QUEUED',
     );
   });
 

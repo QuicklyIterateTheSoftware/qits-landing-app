@@ -24,13 +24,13 @@ import {
 /** The slots of `a connected target with leases`' recorded target. */
 const LAB = {
   slotsTotal: 6,
-  reservations: { ci: 2, workspace: 2, desk: 1, agent: 0 },
-  maximums: { ci: null, workspace: 3, desk: null, agent: null },
-  used: { ci: 1, workspace: 1, desk: 0, agent: 0 },
+  reservations: { workspace: 2, desk: 1, agent: 0 },
+  maximums: { workspace: 3, desk: null, agent: null },
+  used: { workspace: 1, desk: 0, agent: 0 },
 };
 
 describe('a target’s card lines (qits-2351)', () => {
-  it('lists each active slot type’s use, reservation and ceiling (without deprecated ci)', () => {
+  it('lists each slot type’s use, reservation and ceiling', () => {
     expect(slotLines(LAB as never)).toEqual([
       { type: 'workspace', used: 1, reserved: 2, maximum: '3' },
       { type: 'desk', used: 0, reserved: 1, maximum: '—' },
@@ -39,7 +39,7 @@ describe('a target’s card lines (qits-2351)', () => {
     expect(slotLines({} as never).map((line) => line.used)).toEqual([0, 0, 0]);
   });
 
-  it('counts the active slots in use against the total', () => {
+  it('counts the slots in use against the total', () => {
     expect(slotsInUse(LAB as never)).toBe('1/6 slots in use');
     expect(slotsInUse({ ...LAB, used: { ...LAB.used, agent: 2 } } as never)).toBe(
       '3/6 slots in use',
@@ -175,7 +175,7 @@ describe('a target’s card lines (qits-2351)', () => {
 describe('targetPatch (qits-2351)', () => {
   const row = {
     description: 'the lab box',
-    reservations: { ci: 2, workspace: 2, desk: 1, agent: 0 },
+    reservations: { workspace: 2, desk: 1, agent: 0 },
   };
 
   it('opens the draft with what the target has', () => {
@@ -220,7 +220,7 @@ describe('targetPatch (qits-2351)', () => {
 });
 
 describe('targetPatch’s node memory reserve (qits-2939)', () => {
-  const reservations = { ci: 2, workspace: 2, desk: 1, agent: 0 };
+  const reservations = { workspace: 2, desk: 1, agent: 0 };
   /** `a connected target with leases`: the global default. */
   const global = {
     description: 'the lab box',
@@ -311,7 +311,7 @@ describe('a target’s slots total and which figure it is (qits-2940)', () => {
 });
 
 describe('targetPatch’s slots ceiling (qits-2940)', () => {
-  const reservations = { ci: 1, workspace: 1, desk: 0, agent: 0 };
+  const reservations = { workspace: 1, desk: 0, agent: 0 };
   /** `a target sized by its memory`: no setting, the memory holds 3. */
   const sized = {
     description: 'the lab box',
@@ -371,7 +371,7 @@ describe('targetPatch’s slots ceiling (qits-2940)', () => {
 });
 
 describe('a target’s git mirror (qits-3019)', () => {
-  const reservations = { ci: 2, workspace: 2, desk: 1, agent: 0 };
+  const reservations = { workspace: 2, desk: 1, agent: 0 };
   /** `a target without a node mirror`: `gitMirror` false, as every recorded list holds it. */
   const without = { description: 'the lab box', reservations, gitMirror: false };
   /** `a target keeping a node mirror`: `gitMirror` true. */
@@ -413,7 +413,7 @@ describe('a target’s git mirror (qits-3019)', () => {
 });
 
 describe('a target’s artifacts mirror (qits-3004)', () => {
-  const reservations = { ci: 2, workspace: 2, desk: 1, agent: 0 };
+  const reservations = { workspace: 2, desk: 1, agent: 0 };
   /** `a target without an artifacts mirror`: `artifactsMirror` false. */
   const without = { description: 'the lab box', reservations, artifactsMirror: false };
   /** `a target keeping an artifacts mirror`: `artifactsMirror` true. */
@@ -459,7 +459,7 @@ describe('a target’s artifacts mirror (qits-3004)', () => {
 });
 
 describe('a target’s image mirror (qits-3005)', () => {
-  const reservations = { ci: 2, workspace: 2, desk: 1, agent: 0 };
+  const reservations = { workspace: 2, desk: 1, agent: 0 };
   /** `a target without an image mirror`: `imageMirror` false. */
   const without = { description: 'the lab box', reservations, imageMirror: false };
   /** `a target keeping an image mirror`: `imageMirror` true. */
@@ -513,7 +513,7 @@ describe('a target’s image mirror (qits-3005)', () => {
 });
 
 describe('targetPatch: release memory (qits-3532)', () => {
-  const reservations = { ci: 0, workspace: 0, desk: 0, agent: 0 };
+  const reservations = { workspace: 0, desk: 0, agent: 0 };
   const none = { description: '', reservations, releaseMemory: null };
   const offering = {
     description: '',

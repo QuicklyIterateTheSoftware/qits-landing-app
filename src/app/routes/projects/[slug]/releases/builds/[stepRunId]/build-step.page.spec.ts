@@ -13,6 +13,7 @@ import {
   REOPEN_DEBOUNCE_MS,
   type EventSourceLike,
 } from '$core/events/domain-events';
+import { FOLLOW_BREATHER_MS, FOLLOW_WAIT_SECONDS } from '$core/events/follow';
 import { REFRESH_DEBOUNCE_MS } from '$core/events/refresh-on';
 import type {
   ReleaseStep,
@@ -102,6 +103,8 @@ describe('BuildStepPage', () => {
 
   afterEach(() => {
     vi.useRealTimers();
+    // A live step's log is followed: the read it waits on is left unanswered.
+    http.match((request) => request.url.split('?')[0].endsWith('/log'));
     http.verify();
   });
 
@@ -129,6 +132,36 @@ describe('BuildStepPage', () => {
         request.url.split('?')[0] ===
         `/release/api/repositories/${step.repoId}/release-requests/${step.requestId}/steps/${step.id}/log`,
     );
+  /** An event of step 322 in `state`, and the page's read of the step again, answered with `step`. */
+  async function stepEvent(state: string, step: { step: ReleaseStep }) {
+    await new Promise((resolve) => setTimeout(resolve, REOPEN_DEBOUNCE_MS + 50));
+    const source = sources.filter((s) => s.readyState !== 2).at(-1)!;
+    vi.useFakeTimers();
+    source.push('ReleaseRequestStepChanged', {
+      projectId: project.id,
+      releaseRequestId: next.step.requestId,
+      stepRunId: 322,
+      state,
+    });
+    vi.advanceTimersByTime(REFRESH_DEBOUNCE_MS);
+    vi.useRealTimers();
+    await settle();
+    read(322).flush(step);
+  }
+  /** The query of a log read: its after and its wait. */
+  const query = (read: { request: { urlWithParams: string } }) => {
+    const params = new URL(read.request.urlWithParams, 'http://app').searchParams;
+    return { after: params.get('after'), wait: params.get('wait') };
+  };
+  /** A page of a step's log. */
+  const lease = (text: string, next = '', truncated = false) => ({
+    stepRunId: 322,
+    text,
+    truncated,
+    next,
+    source: 'LEASE',
+    cut: false,
+  });
   const button = (element: HTMLElement, label: string) =>
     Array.from(element.querySelectorAll('button')).find((b) => b.textContent?.trim() === label);
 
@@ -158,47 +191,171 @@ describe('BuildStepPage', () => {
     expect(button(element, 'Rerun')).toBeUndefined();
   });
 
-  it('reads newer lines after an event of the step, from where the last page ended', async () => {
+  it('follows a live step: asks again from the last page’s next, held by wait, and adds the lines', async () => {
     const { element, answered } = await render(322);
     read(322).flush(next);
     await answered();
-    logOf(next.step).flush({
-      stepRunId: 322,
-      text: '2026-01-01T10:00:00Z > npm test\n',
-      truncated: false,
-      next: 'cursor-1',
-      source: 'LEASE',
-    });
+    const first = logOf(next.step);
+    expect(query(first)).toEqual({ after: null, wait: null });
+    first.flush(lease('2026-01-01T10:00:00Z > npm test\n', 'cursor-1'));
     await answered();
-    await new Promise((resolve) => setTimeout(resolve, REOPEN_DEBOUNCE_MS + 50));
-    const source = sources.filter((s) => s.readyState !== 2).at(-1)!;
-    vi.useFakeTimers();
-    source.push('ReleaseRequestStepChanged', {
-      projectId: project.id,
-      releaseRequestId: next.step.requestId,
-      stepRunId: 322,
-      state: 'RUNNING',
-    });
-    vi.advanceTimersByTime(REFRESH_DEBOUNCE_MS);
-    vi.useRealTimers();
-    await settle();
-    const newer = logOf(next.step);
-    expect(new URL(newer.request.urlWithParams, 'http://app').searchParams.get('after')).toBe(
-      'cursor-1',
+    expect(element.querySelector('[data-log-following]')?.textContent?.trim()).toBe(
+      'Following the output…',
     );
-    newer.flush({
-      stepRunId: 322,
-      text: '2026-01-01T10:00:05Z PASS 12 tests\n',
-      truncated: false,
-      next: 'cursor-2',
-      source: 'LEASE',
-    });
-    // The step is read again too: its state moved.
-    read(322).flush(next);
+    // Nothing more is there: it asks again from where the page ended, and the service holds it.
+    const held = logOf(next.step);
+    expect(query(held)).toEqual({ after: 'cursor-1', wait: String(FOLLOW_WAIT_SECONDS) });
+    held.flush(lease('2026-01-01T10:00:05Z PASS 12 \u001b[32mtests\u001b[0m\n', 'cursor-2'));
     await answered();
     expect(element.querySelector('[data-log]')?.textContent).toBe(
       '10:00:00 > npm test\n10:00:05 PASS 12 tests\n',
     );
+    expect(element.querySelector('[data-log] .text-success')?.textContent).toBe('tests');
+    expect(query(logOf(next.step))).toEqual({
+      after: 'cursor-2',
+      wait: String(FOLLOW_WAIT_SECONDS),
+    });
+    // No Download while the step still writes.
+    expect(element.querySelector('[data-log-download]')).toBeNull();
+  });
+
+  it('reads on at once while a page says more is there, without wait', async () => {
+    const { element, answered } = await render(322);
+    read(322).flush(next);
+    await answered();
+    logOf(next.step).flush(lease('one\n', '10', true));
+    await answered();
+    const more = logOf(next.step);
+    expect(query(more)).toEqual({ after: '10', wait: null });
+    more.flush(lease('two\n', '20'));
+    await answered();
+    expect(element.querySelector('[data-log]')?.textContent).toBe('one\ntwo\n');
+    expect(query(logOf(next.step)).wait).toBe(String(FOLLOW_WAIT_SECONDS));
+  });
+
+  it('pauses after an empty answer that came back at once, then asks again', async () => {
+    const { answered } = await render(322);
+    read(322).flush(next);
+    await answered();
+    logOf(next.step).flush(lease('one\n', 'cursor-1'));
+    await answered();
+    logOf(next.step).flush(lease('', 'cursor-1'));
+    await answered();
+    http.expectNone((request) => request.url.split('?')[0].endsWith('/log'));
+    await new Promise((resolve) => setTimeout(resolve, FOLLOW_BREATHER_MS + 100));
+    await answered();
+    expect(query(logOf(next.step))).toEqual({
+      after: 'cursor-1',
+      wait: String(FOLLOW_WAIT_SECONDS),
+    });
+  });
+
+  it('follows only while the page is visible', async () => {
+    Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true });
+    try {
+      const { answered } = await render(322);
+      read(322).flush(next);
+      await answered();
+      // The first read shows what is there; following waits for the page to be seen.
+      logOf(next.step).flush(lease('one\n', 'cursor-1'));
+      await answered();
+      http.expectNone((request) => request.url.split('?')[0].endsWith('/log'));
+      Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true });
+      document.dispatchEvent(new Event('visibilitychange'));
+      await answered();
+      expect(query(logOf(next.step)).wait).toBe(String(FOLLOW_WAIT_SECONDS));
+    } finally {
+      delete (document as { visibilityState?: string }).visibilityState;
+    }
+  });
+
+  it('keeps to the newest line unless the reader scrolled up', async () => {
+    const { element, answered } = await render(322);
+    read(322).flush(next);
+    await answered();
+    logOf(next.step).flush(lease('one\n', 'cursor-1'));
+    await answered();
+    const box = element.querySelector<HTMLElement>('[data-log]')!;
+    let height = 1000;
+    Object.defineProperty(box, 'scrollHeight', { get: () => height, configurable: true });
+    Object.defineProperty(box, 'clientHeight', { value: 200, configurable: true });
+    height = 1200;
+    logOf(next.step).flush(lease('two\n', 'cursor-2'));
+    await answered();
+    expect(box.scrollTop).toBe(1200);
+    // The reader scrolls up: new lines leave the view where it is.
+    box.scrollTop = 300;
+    box.dispatchEvent(new Event('scroll'));
+    height = 1400;
+    logOf(next.step).flush(lease('three\n', 'cursor-3'));
+    await answered();
+    expect(box.scrollTop).toBe(300);
+    // Back at the bottom, it follows again.
+    box.scrollTop = 1200;
+    box.dispatchEvent(new Event('scroll'));
+    height = 1600;
+    logOf(next.step).flush(lease('four\n', 'cursor-4'));
+    await answered();
+    expect(box.scrollTop).toBe(1600);
+    // A read again of the step keeps the lines, the box and where it is.
+    box.scrollTop = 500;
+    box.dispatchEvent(new Event('scroll'));
+    await stepEvent('RUNNING', next);
+    await answered();
+    expect(box.scrollTop).toBe(500);
+    expect(element.querySelector('[data-log]')).toBe(box);
+    expect(box.textContent).toBe('one\ntwo\nthree\nfour\n');
+  });
+
+  it('reads the step’s stored log to its end once it ended, and offers it as a download', async () => {
+    const { element, answered } = await render(322);
+    read(322).flush(next);
+    await answered();
+    logOf(next.step).flush(lease('live\n', 'cursor-1'));
+    await answered();
+    const held = logOf(next.step);
+    // The step ends: the page reads it again; the held read then answers the stored log.
+    await stepEvent('SUCCEEDED', { step: { ...next.step, state: 'SUCCEEDED' } });
+    await answered();
+    held.flush({
+      stepRunId: 322,
+      text: '\u001b[1mlive\u001b[0m\n',
+      truncated: true,
+      next: 'stored:5',
+      source: 'STORED',
+      cut: true,
+    });
+    await answered();
+    const rest = logOf(next.step);
+    expect(query(rest)).toEqual({ after: 'stored:5', wait: null });
+    rest.flush({
+      stepRunId: 322,
+      text: 'done\n',
+      truncated: false,
+      next: '',
+      source: 'STORED',
+      cut: true,
+    });
+    await answered();
+    http.expectNone((request) => request.url.split('?')[0].endsWith('/log'));
+    expect(element.querySelector('[data-log]')?.textContent).toBe('live\ndone\n');
+    expect(element.querySelector('[data-log-cut]')?.textContent?.trim()).toBe(
+      'Lines were left out where marked.',
+    );
+    expect(element.querySelector('[data-log-following]')).toBeNull();
+    const saved: Blob[] = [];
+    const create = vi.fn((blob: Blob) => {
+      saved.push(blob);
+      return 'blob:step-322';
+    });
+    const revoke = vi.fn();
+    Object.assign(URL, { createObjectURL: create, revokeObjectURL: revoke });
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    button(element, 'Download log')!.click();
+    expect(click).toHaveBeenCalledTimes(1);
+    expect(await saved[0].text()).toBe('live\ndone\n');
+    expect((click.mock.instances[0] as unknown as HTMLAnchorElement).download).toBe('step-322.log');
+    click.mockRestore();
   });
 
   it('cancels a live step with the reason given, on the second press', async () => {
@@ -230,15 +387,15 @@ describe('BuildStepPage', () => {
     await answered();
     read(322).flush(cancelled);
     await answered();
-    // Ended: the log is read again from its start, and Rerun takes Cancel's place.
-    logOf(next.step).flush({
-      stepRunId: 322,
-      text: '',
-      truncated: false,
-      next: '',
-      source: 'LEASE',
-    });
+    // Ended: the read held for new lines answers, one more read takes what was written last,
+    // and Rerun takes Cancel's place.
+    logOf(next.step).flush(lease(''));
     await answered();
+    const last = logOf(next.step);
+    expect(query(last).wait).toBeNull();
+    last.flush(lease(''));
+    await answered();
+    http.expectNone((request) => request.url.split('?')[0].endsWith('/log'));
     expect(element.querySelector('[data-ended]')?.textContent).toContain('cancelled');
     expect(button(element, 'Rerun')).toBeTruthy();
     expect(element.querySelector('[data-refusal]')).toBeNull();
@@ -280,8 +437,10 @@ describe('BuildStepPage', () => {
     expect(element.querySelector('[data-ended]')?.textContent).toContain(
       'exit 137 · killed: out of memory',
     );
-    expect(element.querySelector('[data-log-stored]')).not.toBeNull();
+    // The stored log is the whole log: no note, and it can be saved.
+    expect(element.querySelector('[data-log-cut]')).toBeNull();
     expect(element.querySelector('[data-log]')?.textContent).toContain('Killed');
+    expect(button(element, 'Download log')).toBeTruthy();
     button(element, 'Rerun')!.click();
     await settle();
     http

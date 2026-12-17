@@ -832,8 +832,11 @@ export const INTERACTIONS = {
    * on its first opening.
    */
   'open-version-bumps': 'Opening the bumps menu lists the platform’s pending version bumps',
-  /** `runner-slots.ts` via `TARGET_LIST` (qits-2146): the lightning menu's runners and slots line. */
-  'show-runner-slots': 'Opening the release menu shows the connected runners and their slots',
+  /**
+   * `nodes-menu.ts` via `TARGET_LIST` (qits-4006; the lightning menu's runners and slots line
+   * until then): opening the nodes menu shows each node's slots and the connected runners.
+   */
+  'show-node-slots': 'Opening the nodes menu shows each node’s slots and the connected runners',
   /**
    * `nodes-menu.ts` via `TARGETS_USAGE` (qits-3963): the top bar's nodes icon shows the busiest
    * node's CPU, and its panel each node's CPU, memory, storage, online state and leases.
@@ -2308,6 +2311,17 @@ export const INTERACTIONS = {
    * request (`?request=`, qits-3953). Navigates only, and names no pact.
    */
   'open-request-builds': 'Builds on a release request opens the Builds page for that request',
+  /**
+   * `release-request-view.ts`: the step a release request runs now (its placement line) and, on a
+   * failed build, the failing step's "Open step" open the step's page with its terminal output
+   * (qits-4008). Navigates only, and names no pact.
+   */
+  'open-request-step': 'A step a release request names opens its page with its terminal output',
+  /**
+   * `release-builds.ts`: a step chip on a release request's Builds tab opens the step's page with
+   * its terminal output (qits-4009). Navigates only, and names no pact.
+   */
+  'open-fold-step': 'A step on a release request’s Builds tab opens its page with its output',
 } as const;
 
 /** A slug from {@link INTERACTIONS}. A slug that is not in the catalog does not compile. */

@@ -1,4 +1,5 @@
 import { isPlatformBrowser } from '@angular/common';
+import { plainText } from '$core/release/ansi';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -213,8 +214,12 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
                     </p>
                   }
                   @if (step.detail) {
-                    <p class="mt-1 mb-0 wrap-anywhere" [fieldOf]="step" qitsField="detail">
-                      {{ step.detail }}
+                    <p
+                      class="mt-1 mb-0 wrap-anywhere"
+                      [fieldOf]="step"
+                      [qitsField]="{ derived: ['detail'] }"
+                    >
+                      {{ plain(step.detail) }}
                     </p>
                   }
                 </div>
@@ -463,6 +468,7 @@ export class BuildStepPage {
   protected readonly ref = requestRefOf;
   protected readonly instant = formatInstant;
   protected readonly ended = endedAs;
+  protected readonly plain = plainText;
 
   /** The time now; reading the clock re-draws the times once a second while the step is live. */
   private at(): number {

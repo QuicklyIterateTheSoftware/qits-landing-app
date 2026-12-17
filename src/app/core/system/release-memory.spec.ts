@@ -95,7 +95,7 @@ describe('a target’s release leases (qits-3532)', () => {
 
   it('splits the RELEASE leases from the slot types’, in the server’s order', () => {
     const all = [
-      lease({ id: 'a', slotType: 'CI' }),
+      lease({ id: 'a', slotType: 'DESK' }),
       lease({ id: 'b' }),
       lease({ id: 'c', slotType: 'WORKSPACE' }),
       lease({ id: 'd' }),

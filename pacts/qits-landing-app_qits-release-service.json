@@ -109,6 +109,10 @@
               "approvedAt": "2026-01-01T00:00:00Z",
               "approvedBy": "a-person",
               "backingBranch": "rel/csa-rr-1/fold",
+              "buildVerdict": {
+                "state": "GREEN",
+                "stepRunId": null
+              },
               "createdAt": "2026-01-01T00:00:00Z",
               "deployHold": false,
               "deployHoldAt": null,
@@ -175,6 +179,7 @@
                 "requestedMb": null,
                 "since": null,
                 "step": null,
+                "stepRunId": null,
                 "targetId": null,
                 "wait": "RELEASE",
                 "waitNode": null
@@ -404,6 +409,14 @@
               ]
             },
             "$.request.backingBranch": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.buildVerdict.state": {
               "combine": "AND",
               "matchers": [
                 {
@@ -1374,6 +1387,10 @@
               "approvedAt": null,
               "approvedBy": null,
               "backingBranch": "rel/csa-rr-1/fold",
+              "buildVerdict": {
+                "state": "GREEN",
+                "stepRunId": null
+              },
               "createdAt": "2026-01-01T00:00:00Z",
               "deployHold": false,
               "deployHoldAt": null,
@@ -1440,6 +1457,7 @@
                 "requestedMb": null,
                 "since": null,
                 "step": null,
+                "stepRunId": null,
                 "targetId": null,
                 "wait": "PUSH",
                 "waitNode": null
@@ -1609,6 +1627,14 @@
               ]
             },
             "$.request.backingBranch": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.buildVerdict.state": {
               "combine": "AND",
               "matchers": [
                 {
@@ -2230,6 +2256,7 @@
                 "requestedMb": null,
                 "since": null,
                 "step": null,
+                "stepRunId": null,
                 "targetId": null,
                 "wait": "TURN",
                 "waitNode": null
@@ -2319,6 +2346,7 @@
                 "requestedMb": null,
                 "since": null,
                 "step": null,
+                "stepRunId": null,
                 "targetId": null,
                 "wait": "REQUEST",
                 "waitNode": null
@@ -3189,6 +3217,7 @@
                   "requestedMb": "",
                   "since": "",
                   "step": "",
+                  "stepRunId": "",
                   "targetId": "",
                   "wait": "FOLD",
                   "waitNode": ""
@@ -4097,6 +4126,17 @@
                               "match": "null"
                             }
                           ]
+                        },
+                        "$.placement.stepRunId": {
+                          "combine": "OR",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "null"
+                            }
+                          ]
                         }
                       },
                       "generators": {}
@@ -4276,6 +4316,7 @@
                 "requestedMb": null,
                 "since": null,
                 "step": null,
+                "stepRunId": null,
                 "targetId": null,
                 "wait": "BUILD",
                 "waitNode": null
@@ -4975,7 +5016,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "rerun-release-phase",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "projects/:slug/releases/requests/:requestId"
           }
         }
       },
@@ -5024,6 +5066,10 @@
               "approvedAt": null,
               "approvedBy": null,
               "backingBranch": "rel/csa-rr-1/fold",
+              "buildVerdict": {
+                "state": "RED",
+                "stepRunId": 104
+              },
               "createdAt": "2026-01-01T00:00:00Z",
               "deployHold": false,
               "deployHoldAt": null,
@@ -5090,6 +5136,7 @@
                 "requestedMb": null,
                 "since": null,
                 "step": null,
+                "stepRunId": null,
                 "targetId": "00000000-0000-4000-8000-000000000001",
                 "wait": "PUSH",
                 "waitNode": null
@@ -5193,6 +5240,22 @@
               ]
             },
             "$.request.backingBranch": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.buildVerdict.state": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.buildVerdict.stepRunId": {
               "combine": "AND",
               "matchers": [
                 {
@@ -6203,6 +6266,7 @@
                 "requestedMb": null,
                 "since": null,
                 "step": null,
+                "stepRunId": null,
                 "targetId": null,
                 "wait": "TURN",
                 "waitNode": null
@@ -6750,6 +6814,7 @@
                 "requestedMb": null,
                 "since": null,
                 "step": null,
+                "stepRunId": null,
                 "targetId": null,
                 "wait": "TURN",
                 "waitNode": null
@@ -8723,6 +8788,7 @@
                   "requestedMb": "",
                   "since": "",
                   "step": "",
+                  "stepRunId": "",
                   "targetId": "",
                   "wait": "FOLD",
                   "waitNode": ""
@@ -9631,6 +9697,17 @@
                               "match": "null"
                             }
                           ]
+                        },
+                        "$.placement.stepRunId": {
+                          "combine": "OR",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "null"
+                            }
+                          ]
                         }
                       },
                       "generators": {}
@@ -9747,6 +9824,7 @@
                   "requestedMb": "",
                   "since": "2026-01-01T00:00:00Z",
                   "step": "npm test",
+                  "stepRunId": 312,
                   "targetId": "00000000-0000-4000-8000-000000000001",
                   "wait": "",
                   "waitNode": ""
@@ -10655,6 +10733,17 @@
                               "match": "null"
                             }
                           ]
+                        },
+                        "$.placement.stepRunId": {
+                          "combine": "OR",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "null"
+                            }
+                          ]
                         }
                       },
                       "generators": {}
@@ -10690,7 +10779,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-release-request-builds",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "projects/:slug/releases/requests/:requestId"
           }
         }
       },
@@ -10795,7 +10885,11 @@
                         ]
                       }
                     ],
-                    "sha": "0000000000000000000000000000000000000001"
+                    "sha": "0000000000000000000000000000000000000001",
+                    "worktreeId": 11,
+                    "worktreeKind": "FOLD",
+                    "worktreeLabel": "rel/csa-rr-1/fold",
+                    "worktreeName": "rel/csa-rr-1/fold"
                   }
                 ],
                 "release": null
@@ -10830,7 +10924,11 @@
                     "generation": 1,
                     "id": 2,
                     "jobs": [],
-                    "sha": "0000000000000000000000000000000000000002"
+                    "sha": "0000000000000000000000000000000000000002",
+                    "worktreeId": 11,
+                    "worktreeKind": "FOLD",
+                    "worktreeLabel": "rel/csa-rr-1/fold",
+                    "worktreeName": "rel/csa-rr-1/fold"
                   }
                 ],
                 "release": {
@@ -11120,6 +11218,38 @@
                               "match": "type"
                             }
                           ]
+                        },
+                        "$.pipelines[*].worktreeId": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.pipelines[*].worktreeKind": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.pipelines[*].worktreeLabel": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.pipelines[*].worktreeName": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
                         }
                       }
                     },
@@ -11255,6 +11385,38 @@
                           ]
                         },
                         "$.pipelines[*].sha": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.pipelines[*].worktreeId": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.pipelines[*].worktreeKind": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.pipelines[*].worktreeLabel": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.pipelines[*].worktreeName": {
                           "combine": "AND",
                           "matchers": [
                             {
@@ -12074,6 +12236,7 @@
                 "requestedMb": null,
                 "since": null,
                 "step": null,
+                "stepRunId": null,
                 "targetId": null,
                 "wait": "TURN",
                 "waitNode": null
@@ -13006,7 +13169,7 @@
             "app": "qits-landing-app",
             "interaction": "show-release-step-log",
             "kind": "ui",
-            "route": "projects/:slug/releases/builds/:stepRunId"
+            "route": "projects/:slug/releases/builds/:stepRunId, projects/:slug/releases/requests/:requestId"
           }
         }
       },
@@ -13047,6 +13210,7 @@
       "response": {
         "body": {
           "content": {
+            "cut": false,
             "next": "",
             "source": "STORED",
             "text": "2026-01-01T00:00:00Z > npm test\n2026-01-01T00:00:00Z Killed\n",
@@ -13062,6 +13226,14 @@
         },
         "matchingRules": {
           "body": {
+            "$.cut": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
             "$.next": {
               "combine": "AND",
               "matchers": [
@@ -14134,6 +14306,7 @@
                 "requestedMb": null,
                 "since": null,
                 "step": null,
+                "stepRunId": null,
                 "targetId": null,
                 "wait": "BUILD",
                 "waitNode": null
@@ -14865,6 +15038,7 @@
                 "requestedMb": null,
                 "since": null,
                 "step": null,
+                "stepRunId": null,
                 "targetId": null,
                 "wait": null,
                 "waitNode": null

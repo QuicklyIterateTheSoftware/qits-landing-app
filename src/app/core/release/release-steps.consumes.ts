@@ -76,10 +76,11 @@ export const RERUN_RELEASE_STEP_ANSWER = [...prefixed('step.'), 'scope', 'detail
 
 /**
  * `RELEASE_STEP_LOG` (`getReleaseRequestStepLog`): one page of a step's log: its lines, whether
- * more is there now, where the next page starts, and whether it is the tail kept when the step
- * failed (`STORED`) or the live container's (`LEASE`).
+ * more is there now, where the next page starts, whether it is the log kept when the step ended
+ * (`STORED`) or the live container's (`LEASE`), and whether the kept log had lines left out
+ * (`cut`, qits-4008).
  */
-export const GET_RELEASE_STEP_LOG = ['text', 'truncated', 'next', 'source'] as const;
+export const GET_RELEASE_STEP_LOG = ['text', 'truncated', 'next', 'source', 'cut'] as const;
 
 /** The step runs' answer, cut to what the Builds page reads. */
 export type ProjectReleaseSteps = Consumed<

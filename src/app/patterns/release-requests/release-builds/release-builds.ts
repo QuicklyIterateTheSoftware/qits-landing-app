@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  input,
+  linkedSignal,
+  signal,
+} from '@angular/core';
 import { QitsEntity, QitsEntityList, QitsField, qitsResource } from '@qits/angular';
 import type { StepState } from '$core/release-requests/release-lifecycle';
 import {
@@ -7,7 +14,13 @@ import {
   buildWord,
   durationOf,
   foldsInOrder,
+  worktreeRuns,
+  type WorktreeRun,
 } from '$core/release-requests/release-builds';
+import type {
+  FoldBuild,
+  ReleaseBuilds as BuildsAnswer,
+} from '$core/release-requests/release-builds.consumes';
 import type { ReleaseRequest } from '$core/release-requests/release-request.consumes';
 import {
   formatInstant,
@@ -15,10 +28,12 @@ import {
   NONE,
   shortShaOrNone,
 } from '$core/release-requests/release-request-model';
+import { plainText } from '$core/release/ansi';
 import { RELEASE_BUILDS } from '$core/release-requests/release-request.operations';
 import { loadState } from '$core/resources/load-state';
 import { Chip, type ChipTone } from '$ui/components/chip/chip';
 import { Spinner } from '$ui/components/spinner/spinner';
+import { WorktreeRun as WorktreeRunLine } from '$patterns/release-requests/worktree-run/worktree-run';
 
 /** A state's chip tone, as the lifecycle colours it. */
 const TONES: Readonly<Record<StepState, ChipTone>> = {
@@ -37,8 +52,12 @@ const TONES: Readonly<Record<StepState, ChipTone>> = {
  * `RELEASE_BUILDS` (`getReleaseRequestBuilds`), the current fold first and the earlier ones newest
  * first (`foldsInOrder`). Each fold shows its short sha, whether it is the current one, when it
  * landed, its build verdict, its release (stage, version and attempts), its phases (QA, PUBLISH,
- * DEPLOY) with their state and timings, and its build attempts (pipelines, newest first), each job
- * with its steps' states.
+ * DEPLOY) with their state and timings, and its worktrees' runs (qits-4009, `worktreeRuns`): one
+ * row per worktree, named by it (`Fold build`, `Automation: CLI tapes`, `Release <version>`), the
+ * running ones first, then those waiting to run, then the ended ones; "attempt k of n" only when the
+ * same worktree ran again at that commit, the earlier attempts folded under the newest. Each job's
+ * steps are chips, each opening the step's page with its terminal output (`open-fold-step`). Every
+ * disclosure keeps its open or closed state while live reads draw the folds again (`opened`).
  *
  * The Overview shows only the request's own read, which the service scopes to the current fold; an
  * earlier fold's failure is history and lives here. An earlier fold's phase that never ran is
@@ -54,7 +73,7 @@ const TONES: Readonly<Record<StepState, ChipTone>> = {
 @Component({
   selector: 'app-release-builds',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Chip, QitsEntity, QitsEntityList, QitsField, Spinner],
+  imports: [Chip, QitsEntity, QitsEntityList, QitsField, Spinner, WorktreeRunLine],
   host: { class: 'block' },
   template: `
     <section
@@ -127,7 +146,7 @@ const TONES: Readonly<Record<StepState, ChipTone>> = {
                   [fieldOf]="fold"
                   [qitsField]="marks.verdict"
                 >
-                  {{ fold.buildVerdict?.detail }}
+                  {{ plain(fold.buildVerdict?.detail) }}
                 </p>
               }
 
@@ -147,7 +166,7 @@ const TONES: Readonly<Record<StepState, ChipTone>> = {
                     attempts(release.attempts)
                   }}</span>
                   @if (release.detail) {
-                    <span class="w-full break-words text-fg-soft">{{ release.detail }}</span>
+                    <span class="w-full break-words text-fg-soft">{{ plain(release.detail) }}</span>
                   }
                 } @else {
                   <span class="text-xs text-fg-muted">No release at this fold yet.</span>
@@ -190,69 +209,76 @@ const TONES: Readonly<Record<StepState, ChipTone>> = {
                       <span
                         class="w-full break-words text-fg-soft"
                         [fieldOf]="phase"
-                        qitsField="detail"
-                        >{{ phase.detail }}</span
+                        [qitsField]="{ derived: ['detail'] }"
+                        >{{ plain(phase.detail) }}</span
                       >
                     }
                   </li>
                 }
               </ul>
 
-              @if (fold.pipelines?.length) {
-                <details class="mt-1" data-pipelines>
+              @let rows = runsOf(fold);
+              @if (rows.length) {
+                <details
+                  class="mt-1"
+                  data-worktrees
+                  [open]="isOpen(fold.foldSha ?? '', !!fold.current)"
+                  (toggle)="toggled(fold.foldSha ?? '', $event)"
+                >
                   <summary
                     class="cursor-pointer text-xs text-fg-soft"
                     [fieldOf]="fold"
                     [qitsField]="marks.pipelines"
                   >
-                    {{ fold.pipelines?.length }}
-                    {{ fold.pipelines?.length === 1 ? 'build attempt' : 'build attempts' }}
+                    {{ rows.length }} {{ rows.length === 1 ? 'worktree' : 'worktrees' }}
                   </summary>
-                  <ol class="m-0 mt-1 flex list-none flex-col gap-1 p-0 pl-3">
-                    @for (pipeline of fold.pipelines ?? []; track pipeline.id) {
-                      <li data-pipeline [qitsEntity]="pipeline" entityKey="id">
-                        <div class="flex flex-wrap items-baseline gap-2 text-xs">
-                          <span
-                            class="font-semibold"
-                            [fieldOf]="pipeline"
-                            [qitsField]="marks.generation"
-                            >move {{ pipeline.generation }}</span
+                  <ol class="m-0 mt-1 flex list-none flex-col gap-1.5 p-0 pl-3">
+                    @for (row of rows; track row.key) {
+                      <li
+                        data-worktree-run
+                        [attr.data-standing]="row.standing"
+                        [qitsEntity]="row.newest"
+                        entityKey="id"
+                      >
+                        <app-worktree-run
+                          [run]="row.newest"
+                          [label]="row.label"
+                          [attempt]="row.runs > 1 ? row.runs : 0"
+                          [of]="row.runs"
+                          [slug]="slug()"
+                        />
+                        @if (row.earlier.length) {
+                          <details
+                            class="mt-0.5 pl-3"
+                            data-earlier
+                            [open]="isOpen(fold.foldSha + ' ' + row.key, false)"
+                            (toggle)="toggled(fold.foldSha + ' ' + row.key, $event)"
                           >
-                          <span
-                            class="font-mono text-fg-muted"
-                            [title]="pipeline.sha ?? ''"
-                            [fieldOf]="pipeline"
-                            [qitsField]="marks.pipelineSha"
-                            >at {{ short(pipeline.sha) }}</span
-                          >
-                          <span
-                            class="text-fg-muted"
-                            [title]="instant(pipeline.createdAt)"
-                            [fieldOf]="pipeline"
-                            [qitsField]="marks.created"
-                            >{{ ago(pipeline.createdAt) }}</span
-                          >
-                        </div>
-                        @if (!pipeline.jobs?.length) {
-                          <p class="m-0 text-xs text-fg-muted">No jobs ran.</p>
-                        }
-                        @for (job of pipeline.jobs ?? []; track job.id) {
-                          <div class="mt-0.5 flex flex-wrap items-center gap-1 text-xs">
-                            <span
-                              class="font-semibold"
-                              [fieldOf]="pipeline"
-                              [qitsField]="marks.jobs"
-                              >{{ job.name }}</span
+                            <summary
+                              class="cursor-pointer text-xs text-fg-muted"
+                              [fieldOf]="row.newest"
+                              [qitsField]="marks.generation"
                             >
-                            @for (step of job.steps ?? []; track step.id) {
-                              <ui-chip
-                                [label]="(step.step ?? '') + ' ' + word(step.state)"
-                                [tone]="tone(step.state)"
-                                [fieldOf]="pipeline"
-                                [qitsField]="marks.jobs"
-                              />
+                              {{ row.earlier.length }} earlier
+                              {{ row.earlier.length === 1 ? 'attempt' : 'attempts' }}
+                            </summary>
+                            @for (run of row.earlier; track run.id; let i = $index) {
+                              <div
+                                class="mt-0.5"
+                                [qitsEntity]="run"
+                                entityKey="id"
+                                data-earlier-run
+                              >
+                                <app-worktree-run
+                                  [run]="run"
+                                  [label]="row.label"
+                                  [attempt]="row.runs - 1 - i"
+                                  [of]="row.runs"
+                                  [slug]="slug()"
+                                />
+                              </div>
                             }
-                          </div>
+                          </details>
                         }
                       </li>
                     }
@@ -269,6 +295,31 @@ const TONES: Readonly<Record<StepState, ChipTone>> = {
 export class ReleaseBuilds {
   /** The request on show: its repository, id, fold and last change address and time the read. */
   readonly request = input.required<ReleaseRequest>();
+  /** The open project's slug, for the steps' pages. */
+  readonly slug = input('');
+
+  /**
+   * Which disclosures the reader opened or closed, by fold (and worktree): a live read draws the
+   * folds again, and each keeps its state (qits-4009). One not touched yet is open for the
+   * current fold's worktrees and closed for the rest.
+   */
+  private readonly opened = signal<ReadonlyMap<string, boolean>>(new Map());
+
+  protected isOpen(key: string, otherwise: boolean): boolean {
+    return this.opened().get(key) ?? otherwise;
+  }
+
+  protected toggled(key: string, event: Event): void {
+    const open = (event.target as HTMLDetailsElement).open;
+    this.opened.update((opened) =>
+      opened.get(key) === open ? opened : new Map(opened).set(key, open),
+    );
+  }
+
+  /** A fold's worktrees' runs, as the tab lists them. */
+  protected runsOf(fold: FoldBuild): readonly WorktreeRun[] {
+    return worktreeRuns(fold.pipelines);
+  }
 
   protected readonly short = shortShaOrNone;
   protected readonly instant = formatInstant;
@@ -278,6 +329,7 @@ export class ReleaseBuilds {
   protected readonly duration = durationOf;
   protected readonly attempts = attemptsOf;
   protected readonly marks = MARKS;
+  protected readonly plain = plainText;
 
   protected tone(word: string | null | undefined): ChipTone {
     return TONES[buildStateOf(word)];
@@ -293,9 +345,21 @@ export class ReleaseBuilds {
     return repoId && requestId ? { path: { repoId, requestId } } : undefined;
   });
 
-  private readonly answer = computed(() =>
-    this.builds.hasValue() ? this.builds.value() : undefined,
-  );
+  /**
+   * The newest answer for the request on show: a read again keeps the folds drawn (and their
+   * disclosures open) until it answers.
+   */
+  private readonly answer = linkedSignal<
+    { readonly id: string; readonly value: BuildsAnswer | undefined },
+    BuildsAnswer | undefined
+  >({
+    source: () => ({
+      id: this.request().id ?? '',
+      value: this.builds.hasValue() ? this.builds.value() : undefined,
+    }),
+    computation: (next, previous) =>
+      next.value ?? (previous && previous.source.id === next.id ? previous.value : undefined),
+  });
 
   protected readonly answered = computed(() => this.answer() !== undefined);
 
@@ -314,6 +378,7 @@ const MARKS = {
   phaseState: { derived: ['state'] },
   timing: { derived: ['startedAt', 'finishedAt'] },
   pipelines: { derived: ['pipelines'] },
+  worktree: { derived: ['worktreeKind', 'worktreeName', 'worktreeLabel', 'generation'] },
   generation: { derived: ['generation'] },
   pipelineSha: { derived: ['sha'] },
   created: { derived: ['createdAt'] },

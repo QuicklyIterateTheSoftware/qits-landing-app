@@ -42,8 +42,10 @@ import { shootShellMenus } from '../../../../../../../testing/browser/shell-menu
  * requests (`movedFrom`, `movedTo`); on {@link BUMP}'s Changes tab, an upstream release's request
  * (`open-dependency-release-request` `request`) and a ticket it names (`open-dependency-ticket`
  * `ticket`). Those two states record no fold reads, so those reads answer
- * with an error ({@link shownBare}). The page each exit leaves for is its own spec's: its reads are
- * answered with an error (`leftFor`).
+ * with an error ({@link shownBare}). On {@link FAILED_BUILD}, the failed step's "Open step 104"
+ * (`open-request-step` `step`, qits-4008); on the Builds tab, a step chip (`open-fold-step` `step`,
+ * qits-4009). The page each exit leaves for is its own spec's: its reads are answered with an
+ * error (`leftFor`).
  */
 
 /** The state whose recorded project answers the read of one of its requests. */
@@ -60,6 +62,12 @@ const FROZEN = 'a frozen release request with a queued next request';
  * ids of "a release request awaiting approval", whose request and fold answer the page.
  */
 const BUMP = 'a release request whose fold carries a dependency bump';
+
+/** qits-release's request whose build went red at step 104, with that step's stored log. */
+const FAILED_BUILD = 'a mirrored release request whose build failed';
+
+/** qits-release's builds of a request folded twice: two folds, a worktree's steps at each. */
+const REFOLDED = 'a release request folded again after its release failed';
 
 /** The page's clock: two hours after the recordings' instants, so "2 hours ago" stays put. */
 const NOW = new Date('2026-01-01T02:00:00Z');
@@ -243,6 +251,78 @@ describe('ReleaseRequestPage (screenshots)', () => {
     expect(url()).toBe(
       `/projects/${opened.project.slug}/releases/requests/${recorded.request.supersededBy}`,
     );
+  });
+
+  /**
+   * qits-release's "a mirrored release request whose build failed" (qits-4008), as its phase rerun
+   * answers it (no read of the request alone is recorded there): its build red at step 104, whose
+   * stored log the page reads and opens. The reads it does not record answer with a 404.
+   */
+  async function failedBuild() {
+    vi.useFakeTimers({ toFake: ['Date'], now: NOW });
+    const recorded = await goldenMaster(FAILED_BUILD, 'rerunReleasePipelinePhase', 'qits-release');
+    const { id, repoId } = recorded.request;
+    const { opened, read } = await render(id);
+    read.flush(recorded);
+    const log = `/release/api/repositories/${repoId}/release-requests/${id}/steps/104/log`;
+    for (let round = 0; round < 3; round++) {
+      await opened.settled();
+      for (const call of http.match(() => true)) {
+        if (call.request.url === log) {
+          call.flush(await goldenMaster(FAILED_BUILD, 'getReleaseRequestStepLog', 'qits-release'));
+        } else call.flush(null, { status: 404, statusText: 'Not Found' });
+      }
+    }
+    await opened.settled();
+    await page.viewport(1140, 1600);
+    return { opened, view: page.elementLocator(opened.page) };
+  }
+
+  it('opens the failed step’s terminal output on a red build, the step a link', async () => {
+    const { opened, view } = await failedBuild();
+    await expect.element(view.getByText('Output of the failed step')).toBeVisible();
+    await expect.element(view.getByLabelText('Terminal output')).toMatchTextContent('Killed');
+    await expect.element(view.getByRole('link', { name: 'Open step 104' })).toBeVisible();
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('failed-step', { kind: 'DATA' });
+  });
+
+  it('open-request-step step: “Open step 104” opens the step’s page', async () => {
+    const { opened, view } = await failedBuild();
+    await view.getByRole('link', { name: 'Open step 104' }).click();
+    await leftFor(opened);
+    expect(fired()).toEqual(['open-request-step:step']);
+    expect(url()).toBe(`/projects/${opened.project.slug}/releases/builds/104`);
+  });
+
+  /** The Builds tab of the request awaiting approval, its builds qits-release's refolded ones. */
+  async function buildsTab() {
+    const recorded = await goldenMaster('a release request awaiting approval', 'getReleaseRequest');
+    const { opened, view } = await shown('a release request awaiting approval', 'builds');
+    const { id, repoId } = recorded.request;
+    http
+      .expectOne(`/release/api/repositories/${repoId}/release-requests/${id}/builds`)
+      .flush(await goldenMaster(REFOLDED, 'getReleaseRequestBuilds', 'qits-release'));
+    await opened.settled();
+    return { opened, view };
+  }
+
+  it('lists each fold’s worktrees by purpose on the Builds tab, each step a link', async () => {
+    const { opened, view } = await buildsTab();
+    await expect.element(view.getByText('1 worktree').first()).toBeVisible();
+    await expect.element(view.getByTitle('Step 102: its terminal output')).toBeVisible();
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('builds-worktrees', { kind: 'DATA' });
+  });
+
+  it('open-fold-step step: a step chip on the Builds tab opens the step’s page', async () => {
+    const { opened, view } = await buildsTab();
+    await view.getByTitle('Step 102: its terminal output').click();
+    await leftFor(opened);
+    expect(fired()).toEqual(['open-fold-step:step']);
+    expect(url()).toBe(`/projects/${opened.project.slug}/releases/builds/102`);
   });
 
   it('links the bug ticket a rejected request’s build filed', async () => {
