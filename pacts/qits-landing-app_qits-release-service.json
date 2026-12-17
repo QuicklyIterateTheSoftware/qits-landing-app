@@ -110,6 +110,7 @@
               "approvedBy": "a-person",
               "backingBranch": "rel/csa-rr-1/fold",
               "buildVerdict": {
+                "failures": [],
                 "state": "GREEN",
                 "stepRunId": null
               },
@@ -189,6 +190,7 @@
                 {
                   "checks": [],
                   "detail": "No automation is owed on this fold.",
+                  "failures": [],
                   "kind": "automations",
                   "label": "Automations",
                   "position": "pre-run-qa",
@@ -198,6 +200,7 @@
                 {
                   "checks": [],
                   "detail": "No automation is owed on this fold.",
+                  "failures": [],
                   "kind": "automations",
                   "label": "Automations",
                   "position": "pre-run-qa",
@@ -207,6 +210,7 @@
                 {
                   "checks": [],
                   "detail": "No automation is owed on this fold.",
+                  "failures": [],
                   "kind": "automations",
                   "label": "Automations",
                   "position": "pre-run-qa",
@@ -216,6 +220,7 @@
                 {
                   "checks": [],
                   "detail": "No automation is owed on this fold.",
+                  "failures": [],
                   "kind": "automations",
                   "label": "Automations",
                   "position": "pre-run-qa",
@@ -1388,6 +1393,7 @@
               "approvedBy": null,
               "backingBranch": "rel/csa-rr-1/fold",
               "buildVerdict": {
+                "failures": [],
                 "state": "GREEN",
                 "stepRunId": null
               },
@@ -1467,6 +1473,7 @@
                 {
                   "checks": [],
                   "detail": "No automation is owed on this fold.",
+                  "failures": [],
                   "kind": "automations",
                   "label": "Automations",
                   "position": "pre-run-qa",
@@ -1476,6 +1483,7 @@
                 {
                   "checks": [],
                   "detail": "No automation is owed on this fold.",
+                  "failures": [],
                   "kind": "automations",
                   "label": "Automations",
                   "position": "pre-run-qa",
@@ -1485,6 +1493,7 @@
                 {
                   "checks": [],
                   "detail": "No automation is owed on this fold.",
+                  "failures": [],
                   "kind": "automations",
                   "label": "Automations",
                   "position": "pre-run-qa",
@@ -1494,6 +1503,7 @@
                 {
                   "checks": [],
                   "detail": "No automation is owed on this fold.",
+                  "failures": [],
                   "kind": "automations",
                   "label": "Automations",
                   "position": "pre-run-qa",
@@ -4326,6 +4336,7 @@
                 {
                   "checks": [],
                   "detail": "No automation is owed on this fold.",
+                  "failures": [],
                   "kind": "automations",
                   "label": "Automations",
                   "position": "pre-run-qa",
@@ -4337,6 +4348,7 @@
                     "csl-rr-1"
                   ],
                   "detail": "Overridden: csl-rr-1 (a-person).",
+                  "failures": [],
                   "kind": "upstream-in-flight",
                   "label": "Upstream releases",
                   "position": "pre-run-qa",
@@ -5067,6 +5079,7 @@
               "approvedBy": null,
               "backingBranch": "rel/csa-rr-1/fold",
               "buildVerdict": {
+                "failures": [],
                 "state": "RED",
                 "stepRunId": 104
               },
@@ -5146,6 +5159,7 @@
                 {
                   "checks": [],
                   "detail": "No automation is owed on this fold.",
+                  "failures": [],
                   "kind": "automations",
                   "label": "Automations",
                   "position": "pre-run-qa",
@@ -5155,6 +5169,7 @@
                 {
                   "checks": [],
                   "detail": "No automation is owed on this fold.",
+                  "failures": [],
                   "kind": "automations",
                   "label": "Automations",
                   "position": "pre-run-qa",
@@ -5164,6 +5179,7 @@
                 {
                   "checks": [],
                   "detail": "No automation is owed on this fold.",
+                  "failures": [],
                   "kind": "automations",
                   "label": "Automations",
                   "position": "pre-run-qa",
@@ -5173,6 +5189,7 @@
                 {
                   "checks": [],
                   "detail": "No automation is owed on this fold.",
+                  "failures": [],
                   "kind": "automations",
                   "label": "Automations",
                   "position": "pre-run-qa",
@@ -14316,6 +14333,7 @@
                 {
                   "checks": [],
                   "detail": "A person waived the automations for this fold.",
+                  "failures": [],
                   "kind": "automations",
                   "label": "Automations",
                   "position": "pre-run-qa",
@@ -14325,6 +14343,7 @@
                 {
                   "checks": [],
                   "detail": "A person waived the automations for this fold.",
+                  "failures": [],
                   "kind": "automations",
                   "label": "Automations",
                   "position": "pre-run-qa",
@@ -14334,6 +14353,7 @@
                 {
                   "checks": [],
                   "detail": "A person waived the automations for this fold.",
+                  "failures": [],
                   "kind": "automations",
                   "label": "Automations",
                   "position": "pre-run-qa",
@@ -14343,6 +14363,7 @@
                 {
                   "checks": [],
                   "detail": "A person waived the automations for this fold.",
+                  "failures": [],
                   "kind": "automations",
                   "label": "Automations",
                   "position": "pre-run-qa",
