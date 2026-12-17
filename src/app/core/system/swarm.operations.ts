@@ -27,7 +27,7 @@ import {
  * target; `[]` when it runs none, a 503 quoting docker when the swarm cannot be read.
  */
 export const SWARM_SERVICE_LIST = qitsOperation({
-  provider: 'qits-system-service',
+  provider: 'qits-system-goservice',
   operationId: 'listSwarmServices',
   method: 'GET',
   call: listSwarmServices,
@@ -39,7 +39,7 @@ export const SWARM_SERVICE_LIST = qitsOperation({
  * replicas, for the Components page's deployment lines.
  */
 export const SWARM_SERVICE_STATES = qitsOperation({
-  provider: 'qits-system-service',
+  provider: 'qits-system-goservice',
   operationId: 'listSwarmServices',
   method: 'GET',
   call: listSwarmServices,
@@ -52,7 +52,7 @@ export const SWARM_SERVICE_STATES = qitsOperation({
  * 503 when the swarm cannot be read, a 403 for a role that may not read it.
  */
 export const SWARM_NODE_LIST = qitsOperation({
-  provider: 'qits-system-service',
+  provider: 'qits-system-goservice',
   operationId: 'listSwarmNodes',
   method: 'GET',
   call: listSwarmNodes,
@@ -65,7 +65,7 @@ export const SWARM_NODE_LIST = qitsOperation({
  * qits-system runs on; a 404 when the swarm has no such node.
  */
 export const SWARM_NODE = qitsOperation({
-  provider: 'qits-system-service',
+  provider: 'qits-system-goservice',
   operationId: 'getSwarmNode',
   method: 'GET',
   call: getSwarmNode,
@@ -78,7 +78,7 @@ export const SWARM_NODE = qitsOperation({
  * none, a 404 when the swarm has no such node.
  */
 export const SWARM_NODE_TASKS = qitsOperation({
-  provider: 'qits-system-service',
+  provider: 'qits-system-goservice',
   operationId: 'listSwarmNodeTasks',
   method: 'GET',
   call: listSwarmNodeTasks,
@@ -92,7 +92,7 @@ export const SWARM_NODE_TASKS = qitsOperation({
  * read, a 403 for a role that may not read it.
  */
 export const SWARM_CONFIG_LIST = qitsOperation({
-  provider: 'qits-system-service',
+  provider: 'qits-system-goservice',
   operationId: 'listSwarmConfigs',
   method: 'GET',
   call: listSwarmConfigs,
@@ -106,7 +106,7 @@ export const SWARM_CONFIG_LIST = qitsOperation({
  * a 503 when the swarm cannot be read, a 403 for a role that may not read it.
  */
 export const SWARM_CONFIG = qitsOperation({
-  provider: 'qits-system-service',
+  provider: 'qits-system-goservice',
   operationId: 'getSwarmConfig',
   method: 'GET',
   call: getSwarmConfig,
@@ -120,7 +120,7 @@ export const SWARM_CONFIG = qitsOperation({
  * a 503 when the swarm cannot be read, a 403 for a role that may not read it. No value, ever.
  */
 export const SWARM_SECRET_LIST = qitsOperation({
-  provider: 'qits-system-service',
+  provider: 'qits-system-goservice',
   operationId: 'listSwarmSecrets',
   method: 'GET',
   call: listSwarmSecrets,

@@ -39,7 +39,7 @@ import {
 
 /** The buffer's sources (the platform's services, workspaces and the unscoped rest), with counts. */
 export const TELEMETRY_SOURCES = qitsOperation({
-  provider: 'qits-observability-service',
+  provider: 'qits-observability-goservice',
   operationId: 'listTelemetrySources',
   method: 'GET',
   call: listTelemetrySources,
@@ -51,7 +51,7 @@ export const TELEMETRY_SOURCES = qitsOperation({
  * narrowed by service, level, body text, age and trace.
  */
 export const TELEMETRY_LOGS = qitsOperation({
-  provider: 'qits-observability-service',
+  provider: 'qits-observability-goservice',
   operationId: 'searchTelemetryLogs',
   method: 'GET',
   call: searchTelemetryLogs,
@@ -63,7 +63,7 @@ export const TELEMETRY_LOGS = qitsOperation({
  * DISMISSED or ALL), narrowed by service. An issue belongs to the estate, not to a buffer source.
  */
 export const LIST_ERROR_ISSUES = qitsOperation({
-  provider: 'qits-observability-service',
+  provider: 'qits-observability-goservice',
   operationId: 'listErrorIssues',
   method: 'GET',
   call: listErrorIssues,
@@ -75,7 +75,7 @@ export const LIST_ERROR_ISSUES = qitsOperation({
  * the last `hours` (default 168, seven days).
  */
 export const GET_ERROR_ISSUE = qitsOperation({
-  provider: 'qits-observability-service',
+  provider: 'qits-observability-goservice',
   operationId: 'getErrorIssue',
   method: 'GET',
   call: getErrorIssue,
@@ -87,7 +87,7 @@ export const GET_ERROR_ISSUE = qitsOperation({
  * occurrence opens it again as a regression.
  */
 export const DISMISS_ERROR_ISSUE = qitsOperation({
-  provider: 'qits-observability-service',
+  provider: 'qits-observability-goservice',
   operationId: 'dismissErrorIssue',
   method: 'POST',
   call: dismissErrorIssue,
@@ -100,7 +100,7 @@ export const DISMISS_ERROR_ISSUE = qitsOperation({
  * `TELEMETRY_METRIC_SERIES`'.
  */
 export const TELEMETRY_METRICS = qitsOperation({
-  provider: 'qits-observability-service',
+  provider: 'qits-observability-goservice',
   operationId: 'listTelemetryMetrics',
   method: 'GET',
   call: listTelemetryMetrics,
@@ -113,7 +113,7 @@ export const TELEMETRY_METRICS = qitsOperation({
  * spans, never a 404.
  */
 export const TELEMETRY_TRACE = qitsOperation({
-  provider: 'qits-observability-service',
+  provider: 'qits-observability-goservice',
   operationId: 'getTelemetryTrace',
   method: 'GET',
   call: getTelemetryTrace,
@@ -125,7 +125,7 @@ export const TELEMETRY_TRACE = qitsOperation({
  * spans, for whether anything was ever evicted (`evictedSpans`).
  */
 export const TELEMETRY_STORE = qitsOperation({
-  provider: 'qits-observability-service',
+  provider: 'qits-observability-goservice',
   operationId: 'getTelemetryStore',
   method: 'GET',
   call: getTelemetryStore,
@@ -139,7 +139,7 @@ export const TELEMETRY_STORE = qitsOperation({
  * slowest) and says how many matched.
  */
 export const TELEMETRY_TRACES = qitsOperation({
-  provider: 'qits-observability-service',
+  provider: 'qits-observability-goservice',
   operationId: 'listTelemetryTraces',
   method: 'GET',
   call: listTelemetryTraces,
@@ -152,7 +152,7 @@ export const TELEMETRY_TRACES = qitsOperation({
  * buffer keeps a bounded ring of points per series, so this is recent history, not all of it.
  */
 export const TELEMETRY_METRIC_SERIES = qitsOperation({
-  provider: 'qits-observability-service',
+  provider: 'qits-observability-goservice',
   operationId: 'listTelemetryMetricSeries',
   method: 'GET',
   call: listTelemetryMetricSeries,
@@ -165,7 +165,7 @@ export const TELEMETRY_METRIC_SERIES = qitsOperation({
  * NO_DATA, INVALID, then OK), narrowed by `project` (the project's id), `repositoryId` and `state`.
  */
 export const METRIC_RULES = qitsOperation({
-  provider: 'qits-observability-service',
+  provider: 'qits-observability-goservice',
   operationId: 'listMetricRules',
   method: 'GET',
   call: listMetricRules,
@@ -178,7 +178,7 @@ export const METRIC_RULES = qitsOperation({
  * rule is a 404.
  */
 export const METRIC_RULE = qitsOperation({
-  provider: 'qits-observability-service',
+  provider: 'qits-observability-goservice',
   operationId: 'getMetricRule',
   method: 'GET',
   call: getMetricRule,

@@ -33,8 +33,8 @@ import {
 } from './observability.operations';
 
 /**
- * qits-landing-app's pact with qits-observability-service (qits-2313), in
- * `pacts/qits-landing-app_qits-observability-service.json`: the Observability section's reads
+ * qits-landing-app's pact with qits-observability-goservice (qits-2313), in
+ * `pacts/qits-landing-app_qits-observability-goservice.json`: the Observability section's reads
  * (`observability.operations.ts`). The operations are the only users of qits-observability's
  * client, so this file is the whole pact.
  *
@@ -77,7 +77,7 @@ import {
  * checked against the spec's literal provider), and each test runs the operation's own `fetch`.
  */
 const CONSUMER = 'qits-landing-app';
-const PROVIDER = 'qits-observability-service';
+const PROVIDER = 'qits-observability-goservice';
 const COMMITTED = resolve(process.cwd(), `pacts/${CONSUMER}_${PROVIDER}.json`);
 
 const EMPTY = 'an empty telemetry buffer';
@@ -130,7 +130,7 @@ const given = (
 const sourceOf = (state: string): string =>
   masters.operation(state, 'searchTelemetryLogs').params['source'];
 
-describe('qits-landing-app → qits-observability-service pact: the Observability section', () => {
+describe('qits-landing-app → qits-observability-goservice pact: the Observability section', () => {
   afterAll(() => {
     observabilityClient.setConfig({ baseUrl: '' });
     try {

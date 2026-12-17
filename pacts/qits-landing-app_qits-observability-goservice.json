@@ -7,7 +7,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-observability-service",
+            "app": "qits-observability-goservice",
             "operationId": "dismissErrorIssue"
           },
           "qits-trigger": {
@@ -105,7 +105,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-observability-service",
+            "app": "qits-observability-goservice",
             "operationId": "searchTelemetryLogs"
           },
           "qits-trigger": {
@@ -311,7 +311,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-observability-service",
+            "app": "qits-observability-goservice",
             "operationId": "getErrorIssue"
           },
           "qits-trigger": {
@@ -572,7 +572,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-observability-service",
+            "app": "qits-observability-goservice",
             "operationId": "getMetricRule"
           },
           "qits-trigger": {
@@ -989,7 +989,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-observability-service",
+            "app": "qits-observability-goservice",
             "operationId": "listTelemetryMetricSeries"
           },
           "qits-trigger": {
@@ -1341,7 +1341,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-observability-service",
+            "app": "qits-observability-goservice",
             "operationId": "listMetricRules"
           },
           "qits-trigger": {
@@ -1403,7 +1403,7 @@
                 "note": "repository deploys nothing",
                 "openIssue": null,
                 "repoName": "qits-example-golib",
-                "repositoryId": "00000000-0000-4000-8000-0000000000a2",
+                "repositoryId": "00000000-0000-4000-8000-0000000000b2",
                 "ruleId": "heap",
                 "since": "2026-01-01T00:00:00Z",
                 "state": "NO_DATA",
@@ -1969,7 +1969,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-observability-service",
+            "app": "qits-observability-goservice",
             "operationId": "listErrorIssues"
           },
           "qits-trigger": {
@@ -2224,7 +2224,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-observability-service",
+            "app": "qits-observability-goservice",
             "operationId": "searchTelemetryLogs"
           },
           "qits-trigger": {
@@ -2296,7 +2296,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-observability-service",
+            "app": "qits-observability-goservice",
             "operationId": "searchTelemetryLogs"
           },
           "qits-trigger": {
@@ -2606,7 +2606,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-observability-service",
+            "app": "qits-observability-goservice",
             "operationId": "searchTelemetryLogs"
           },
           "qits-trigger": {
@@ -2892,7 +2892,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-observability-service",
+            "app": "qits-observability-goservice",
             "operationId": "searchTelemetryLogs"
           },
           "qits-trigger": {
@@ -3208,7 +3208,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-observability-service",
+            "app": "qits-observability-goservice",
             "operationId": "listTelemetryMetrics"
           },
           "qits-trigger": {
@@ -3541,7 +3541,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-observability-service",
+            "app": "qits-observability-goservice",
             "operationId": "listTelemetryMetrics"
           },
           "qits-trigger": {
@@ -3793,7 +3793,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-observability-service",
+            "app": "qits-observability-goservice",
             "operationId": "listTelemetrySources"
           },
           "qits-trigger": {
@@ -3854,7 +3854,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-observability-service",
+            "app": "qits-observability-goservice",
             "operationId": "listTelemetrySources"
           },
           "qits-trigger": {
@@ -4017,7 +4017,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-observability-service",
+            "app": "qits-observability-goservice",
             "operationId": "listTelemetrySources"
           },
           "qits-trigger": {
@@ -4226,7 +4226,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-observability-service",
+            "app": "qits-observability-goservice",
             "operationId": "getTelemetryStore"
           },
           "qits-trigger": {
@@ -4297,7 +4297,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-observability-service",
+            "app": "qits-observability-goservice",
             "operationId": "getTelemetryStore"
           },
           "qits-trigger": {
@@ -4367,7 +4367,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-observability-service",
+            "app": "qits-observability-goservice",
             "operationId": "getTelemetryTrace"
           },
           "qits-trigger": {
@@ -4470,7 +4470,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-observability-service",
+            "app": "qits-observability-goservice",
             "operationId": "getTelemetryTrace"
           },
           "qits-trigger": {
@@ -4988,7 +4988,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-observability-service",
+            "app": "qits-observability-goservice",
             "operationId": "listTelemetryTraces"
           },
           "qits-trigger": {
@@ -5282,6 +5282,6 @@
     }
   },
   "provider": {
-    "name": "qits-observability-service"
+    "name": "qits-observability-goservice"
   }
 }

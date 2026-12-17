@@ -8,7 +8,7 @@ import { LIST_TARGET_LEASES } from './leases.consumes';
  * `leases.operations.pact.spec.ts` binds it. A read role may read it (an agent may).
  */
 export const TARGET_LEASES = qitsOperation({
-  provider: 'qits-system-service',
+  provider: 'qits-system-goservice',
   operationId: 'listLeases',
   method: 'GET',
   call: listLeases,

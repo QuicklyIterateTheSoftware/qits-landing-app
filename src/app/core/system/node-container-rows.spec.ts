@@ -16,7 +16,7 @@ const CREATED = { id: 'c'.repeat(64), state: 'created', health: '' };
 const ROWS = [RUNNING, EXITED, CREATED];
 
 const OPERATION = {
-  provider: 'qits-system-service',
+  provider: 'qits-system-goservice',
   operationId: 'listNodeContainers',
   method: 'GET',
 } as const;

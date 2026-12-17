@@ -58,8 +58,8 @@ import {
 } from './targets.operations';
 
 /**
- * The targets' part of qits-landing-app's pact with qits-system-service (epic qits-112), in
- * `pacts/qits-landing-app_qits-system-service.json` — the same file `swarm.operations.pact.spec.ts`
+ * The targets' part of qits-landing-app's pact with qits-system-goservice (epic qits-112), in
+ * `pacts/qits-landing-app_qits-system-goservice.json` — the same file `swarm.operations.pact.spec.ts`
  * owns the swarm's operations of (`assertPactPart`, qits-2344).
  *
  * `TARGET_LIST` is the nodes menu's list of execution targets, for each node's slots and the fleet
@@ -116,7 +116,7 @@ import {
  * clearing `releaseMemory`, so Save's release memory has no interaction yet.
  */
 const CONSUMER = 'qits-landing-app';
-const PROVIDER = 'qits-system-service';
+const PROVIDER = 'qits-system-goservice';
 const COMMITTED = resolve(process.cwd(), `pacts/${CONSUMER}_${PROVIDER}.json`);
 
 /** The operations this spec owns in that file. */
@@ -224,7 +224,7 @@ function at<T>(url: string, call: () => Promise<T>): Promise<T> {
   return TestBed.runInInjectionContext(call);
 }
 
-describe('qits-landing-app → qits-system-service pact: the targets', () => {
+describe('qits-landing-app → qits-system-goservice pact: the targets', () => {
   afterAll(() => {
     systemClient.setConfig({ baseUrl: '' });
     try {
@@ -455,7 +455,7 @@ describe('qits-landing-app → qits-system-service pact: the targets', () => {
 
   /*
    * The artifacts mirror (qits-3004), recorded in "a target without an artifacts mirror" and "a
-   * target keeping an artifacts mirror" from qits-system-service's qits-3004 release on.
+   * target keeping an artifacts mirror" from qits-system-goservice's qits-3004 release on.
    */
   for (const [state, on] of [
     [WITHOUT_ARTIFACTS_MIRROR, true],
@@ -493,7 +493,7 @@ describe('qits-landing-app → qits-system-service pact: the targets', () => {
 
   /*
    * The image mirror (qits-3005), recorded in "a target without an image mirror" and "a target
-   * keeping an image mirror" from qits-system-service's qits-3005 release on.
+   * keeping an image mirror" from qits-system-goservice's qits-3005 release on.
    */
   for (const [state, on] of [
     [WITHOUT_IMAGE_MIRROR, true],
@@ -585,8 +585,8 @@ describe('qits-landing-app → qits-system-service pact: the targets', () => {
         );
         expect(error).toBeUndefined();
         expect(data?.name).toBe('lab');
-        expect(data?.slotsTotal).toBe(3);
-        expect(data?.slots).toEqual({ setting: null, byMemory: 3, reported: 6, source: 'MEMORY' });
+        expect(data?.slotsTotal).toBe(5);
+        expect(data?.slots).toEqual({ setting: null, byMemory: 5, reported: 6, source: 'MEMORY' });
       }),
   );
 

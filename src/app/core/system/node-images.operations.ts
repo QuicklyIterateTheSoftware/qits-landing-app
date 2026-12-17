@@ -13,7 +13,7 @@ import { LIST_NODE_IMAGES, NODE_IMAGES_REFUSAL } from './node-images.consumes';
  * (`2026-08-18 04:46:43 +0200 CEST`), read with `dockerInstant`.
  */
 export const NODE_IMAGE_LIST = qitsOperation({
-  provider: 'qits-system-service',
+  provider: 'qits-system-goservice',
   operationId: 'listNodeImages',
   method: 'GET',
   call: listNodeImages,

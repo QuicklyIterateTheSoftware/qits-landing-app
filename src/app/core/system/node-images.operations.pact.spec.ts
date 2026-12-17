@@ -13,8 +13,8 @@ import { imageShortId, inUse } from './node-images';
 import { NODE_IMAGE_LIST } from './node-images.operations';
 
 /**
- * A swarm node's images, its part of qits-landing-app's pact with qits-system-service (qits-2353,
- * `node-images.operations.ts`), in `pacts/qits-landing-app_qits-system-service.json` — the file
+ * A swarm node's images, its part of qits-landing-app's pact with qits-system-goservice (qits-2353,
+ * `node-images.operations.ts`), in `pacts/qits-landing-app_qits-system-goservice.json` — the file
  * the targets', swarm's, swarm service's and leases' specs own their parts of (`assertPactPart`).
  *
  * The node page's Images tab lists the node's images (`show-swarm-node-images`): in "a single-node
@@ -26,7 +26,7 @@ import { NODE_IMAGE_LIST } from './node-images.operations';
  * on); the interaction's `operationId` and `consumes` are the operation's.
  */
 const CONSUMER = 'qits-landing-app';
-const PROVIDER = 'qits-system-service';
+const PROVIDER = 'qits-system-goservice';
 const COMMITTED = resolve(process.cwd(), `pacts/${CONSUMER}_${PROVIDER}.json`);
 
 /** The operations this spec owns in that file. */
@@ -73,7 +73,7 @@ function at<T>(url: string, call: () => Promise<T>): Promise<T> {
   return TestBed.runInInjectionContext(call);
 }
 
-describe('qits-landing-app → qits-system-service pact: a swarm node’s images', () => {
+describe('qits-landing-app → qits-system-goservice pact: a swarm node’s images', () => {
   afterAll(() => {
     systemClient.setConfig({ baseUrl: '' });
     try {

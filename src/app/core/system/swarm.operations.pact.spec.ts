@@ -22,8 +22,8 @@ import {
 } from './swarm.operations';
 
 /**
- * The swarm's part of qits-landing-app's pact with qits-system-service (qits-2344,
- * `swarm.operations.ts`), in `pacts/qits-landing-app_qits-system-service.json` — the same file
+ * The swarm's part of qits-landing-app's pact with qits-system-goservice (qits-2344,
+ * `swarm.operations.ts`), in `pacts/qits-landing-app_qits-system-goservice.json` — the same file
  * `targets.operations.pact.spec.ts` owns the targets' operation of (`assertPactPart`).
  *
  * The System section's services page lists the swarm's services (`show-swarm-services`): in "a
@@ -49,7 +49,7 @@ import {
  * `consumes` are the operation's.
  */
 const CONSUMER = 'qits-landing-app';
-const PROVIDER = 'qits-system-service';
+const PROVIDER = 'qits-system-goservice';
 const COMMITTED = resolve(process.cwd(), `pacts/${CONSUMER}_${PROVIDER}.json`);
 
 /** The operations this spec owns in that file. */
@@ -128,7 +128,7 @@ function at<T>(url: string, call: () => Promise<T>): Promise<T> {
   return TestBed.runInInjectionContext(call);
 }
 
-describe('qits-landing-app → qits-system-service pact: the swarm', () => {
+describe('qits-landing-app → qits-system-goservice pact: the swarm', () => {
   afterAll(() => {
     systemClient.setConfig({ baseUrl: '' });
     try {

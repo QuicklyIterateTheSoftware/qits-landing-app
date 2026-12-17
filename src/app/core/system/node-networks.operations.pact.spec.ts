@@ -13,8 +13,8 @@ import { NODE_NETWORKS_REFUSAL } from './node-networks.consumes';
 import { NODE_NETWORK_LIST } from './node-networks.operations';
 
 /**
- * The node networks' part of qits-landing-app's pact with qits-system-service (qits-2354,
- * `node-networks.operations.ts`), in `pacts/qits-landing-app_qits-system-service.json` — the same
+ * The node networks' part of qits-landing-app's pact with qits-system-goservice (qits-2354,
+ * `node-networks.operations.ts`), in `pacts/qits-landing-app_qits-system-goservice.json` — the same
  * file the swarm's and the targets' pact specs own their operations of (`assertPactPart`).
  *
  * A swarm node's Networks tab lists the docker networks of the node qits-system runs on
@@ -26,7 +26,7 @@ import { NODE_NETWORK_LIST } from './node-networks.operations';
  * interaction's `operationId` and `consumes` are the operation's.
  */
 const CONSUMER = 'qits-landing-app';
-const PROVIDER = 'qits-system-service';
+const PROVIDER = 'qits-system-goservice';
 const COMMITTED = resolve(process.cwd(), `pacts/${CONSUMER}_${PROVIDER}.json`);
 
 /** The operations this spec owns in that file. */
@@ -69,7 +69,7 @@ function at<T>(url: string, call: () => Promise<T>): Promise<T> {
   return TestBed.runInInjectionContext(call);
 }
 
-describe('qits-landing-app → qits-system-service pact: a node’s networks', () => {
+describe('qits-landing-app → qits-system-goservice pact: a node’s networks', () => {
   afterAll(() => {
     systemClient.setConfig({ baseUrl: '' });
     try {

@@ -12,8 +12,8 @@ import { isRecorded, systemGoldenMasters as masters } from '../../../testing/gol
 import { SWARM_SERVICE } from './swarm-service.operations';
 
 /**
- * One swarm service's part of qits-landing-app's pact with qits-system-service (qits-2345,
- * `swarm-service.operations.ts`), in `pacts/qits-landing-app_qits-system-service.json` — the same
+ * One swarm service's part of qits-landing-app's pact with qits-system-goservice (qits-2345,
+ * `swarm-service.operations.ts`), in `pacts/qits-landing-app_qits-system-goservice.json` — the same
  * file `targets.operations.pact.spec.ts` and `swarm.operations.pact.spec.ts` own their operations
  * of (`assertPactPart`).
  *
@@ -26,7 +26,7 @@ import { SWARM_SERVICE } from './swarm-service.operations';
  * interaction's `operationId` and `consumes` are the operation's.
  */
 const CONSUMER = 'qits-landing-app';
-const PROVIDER = 'qits-system-service';
+const PROVIDER = 'qits-system-goservice';
 const COMMITTED = resolve(process.cwd(), `pacts/${CONSUMER}_${PROVIDER}.json`);
 
 /** The operations this spec owns in that file. */
@@ -67,7 +67,7 @@ const given = (state: string, consumes: readonly string[] = SWARM_SERVICE.consum
     consumes,
   });
 
-describe('qits-landing-app → qits-system-service pact: one swarm service', () => {
+describe('qits-landing-app → qits-system-goservice pact: one swarm service', () => {
   afterAll(() => {
     systemClient.setConfig({ baseUrl: '' });
     try {

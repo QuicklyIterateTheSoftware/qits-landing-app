@@ -38,7 +38,7 @@ import {
  * (qits-2146; `TargetsStore` read them before); `targets.operations.pact.spec.ts` binds it.
  */
 export const TARGET_LIST = qitsOperation({
-  provider: 'qits-system-service',
+  provider: 'qits-system-goservice',
   operationId: 'listTargets',
   method: 'GET',
   call: listTargets,
@@ -50,7 +50,7 @@ export const TARGET_LIST = qitsOperation({
  * leases, read by the top bar's nodes menu (`app-nodes-menu`). Any credential may read it.
  */
 export const TARGETS_USAGE = qitsOperation({
-  provider: 'qits-system-service',
+  provider: 'qits-system-goservice',
   operationId: 'getTargetsUsage',
   method: 'GET',
   call: getTargetsUsage,
@@ -69,7 +69,7 @@ export const TARGETS_USAGE = qitsOperation({
 
 /** `TARGET_ROWS`: every target, by name, each as its card shows it. */
 export const TARGET_ROWS = qitsOperation({
-  provider: 'qits-system-service',
+  provider: 'qits-system-goservice',
   operationId: 'listTargets',
   method: 'GET',
   call: listTargets,
@@ -83,7 +83,7 @@ export const TARGET_ROWS = qitsOperation({
  * on every card's release row. Its readers are the targets' (an agent and a desk may too).
  */
 export const RELEASE_CAPACITY = qitsOperation({
-  provider: 'qits-system-service',
+  provider: 'qits-system-goservice',
   operationId: 'getTargetCapacity',
   method: 'GET',
   call: getTargetCapacity,
@@ -92,7 +92,7 @@ export const RELEASE_CAPACITY = qitsOperation({
 
 /** `TARGET_CREATE`: declares a target; 201 with its one-time install line, 409 TARGET_NAME_TAKEN. */
 export const TARGET_CREATE = qitsOperation({
-  provider: 'qits-system-service',
+  provider: 'qits-system-goservice',
   operationId: 'createTarget',
   method: 'POST',
   call: createTarget,
@@ -102,7 +102,7 @@ export const TARGET_CREATE = qitsOperation({
 
 /** `TARGET_INSTALL_SCRIPT`: the install script the install line pipes into `sh`, as text. */
 export const TARGET_INSTALL_SCRIPT = qitsOperation({
-  provider: 'qits-system-service',
+  provider: 'qits-system-goservice',
   operationId: 'getTargetInstallScript',
   method: 'GET',
   call: getTargetInstallScript,
@@ -125,7 +125,7 @@ export const TARGET_INSTALL_SCRIPT = qitsOperation({
  * the list again after it.
  */
 export const TARGET_PATCH = qitsOperation({
-  provider: 'qits-system-service',
+  provider: 'qits-system-goservice',
   operationId: 'patchTarget',
   method: 'PATCH',
   call: patchTarget,
@@ -139,7 +139,7 @@ export const TARGET_PATCH = qitsOperation({
  * with the target as it now is, which its card shows in place of its row.
  */
 export const TARGET_SLOTS_RECALCULATE = qitsOperation({
-  provider: 'qits-system-service',
+  provider: 'qits-system-goservice',
   operationId: 'recalculateTargetSlots',
   method: 'POST',
   call: recalculateTargetSlots,
@@ -149,7 +149,7 @@ export const TARGET_SLOTS_RECALCULATE = qitsOperation({
 
 /** `TARGET_DELETE`: 204, or 409 TARGET_BUSY while it holds a lease that has not ended. */
 export const TARGET_DELETE = qitsOperation({
-  provider: 'qits-system-service',
+  provider: 'qits-system-goservice',
   operationId: 'deleteTarget',
   method: 'DELETE',
   call: deleteTarget,
@@ -159,7 +159,7 @@ export const TARGET_DELETE = qitsOperation({
 
 /** `TARGET_TOKEN_ROTATE`: a new registration token, and the install line carrying it. */
 export const TARGET_TOKEN_ROTATE = qitsOperation({
-  provider: 'qits-system-service',
+  provider: 'qits-system-goservice',
   operationId: 'rotateTargetRegistrationToken',
   method: 'POST',
   call: rotateTargetRegistrationToken,
@@ -169,7 +169,7 @@ export const TARGET_TOKEN_ROTATE = qitsOperation({
 
 /** `TARGET_GREENLIGHT`: lifts a target's quarantine. The page reads the list again after it. */
 export const TARGET_GREENLIGHT = qitsOperation({
-  provider: 'qits-system-service',
+  provider: 'qits-system-goservice',
   operationId: 'greenlightTarget',
   method: 'POST',
   call: greenlightTarget,
@@ -188,7 +188,7 @@ export const TARGET_GREENLIGHT = qitsOperation({
  * pulls its base images from the platform again. The page reads the list again after it.
  */
 export const TARGET_MIRROR_RESET = qitsOperation({
-  provider: 'qits-system-service',
+  provider: 'qits-system-goservice',
   operationId: 'resetTargetNodeMirror',
   method: 'POST',
   call: resetTargetNodeMirror,
@@ -198,7 +198,7 @@ export const TARGET_MIRROR_RESET = qitsOperation({
 
 /** `TARGET_HEALTH`: the last settled health check (200), or none yet (204). */
 export const TARGET_HEALTH = qitsOperation({
-  provider: 'qits-system-service',
+  provider: 'qits-system-goservice',
   operationId: 'getTargetHealth',
   method: 'GET',
   call: getTargetHealth,
@@ -211,7 +211,7 @@ export const TARGET_HEALTH = qitsOperation({
  * Refresh later.
  */
 export const TARGET_HEALTH_CHECK = qitsOperation({
-  provider: 'qits-system-service',
+  provider: 'qits-system-goservice',
   operationId: 'requestTargetHealthCheck',
   method: 'POST',
   call: requestTargetHealthCheck,
@@ -224,7 +224,7 @@ export const TARGET_HEALTH_CHECK = qitsOperation({
  * TARGET_UNAVAILABLE. Its answer arrives as `TargetLoginChanged`, which reads the list again.
  */
 export const TARGET_LOGIN_CHECK = qitsOperation({
-  provider: 'qits-system-service',
+  provider: 'qits-system-goservice',
   operationId: 'requestTargetLoginCheck',
   method: 'POST',
   call: requestTargetLoginCheck,
@@ -234,7 +234,7 @@ export const TARGET_LOGIN_CHECK = qitsOperation({
 
 /** `TARGET_SIGN_IN_START`: starts a harness's sign-in (202 STARTING); 409 SIGN_IN_RUNNING. */
 export const TARGET_SIGN_IN_START = qitsOperation({
-  provider: 'qits-system-service',
+  provider: 'qits-system-goservice',
   operationId: 'startTargetSignIn',
   method: 'POST',
   call: startTargetSignIn,
@@ -244,7 +244,7 @@ export const TARGET_SIGN_IN_START = qitsOperation({
 
 /** `TARGET_SIGN_IN_READ`: one sign-in, followed while it has not settled; 404 SIGN_IN_NOT_FOUND. */
 export const TARGET_SIGN_IN_READ = qitsOperation({
-  provider: 'qits-system-service',
+  provider: 'qits-system-goservice',
   operationId: 'getTargetSignIn',
   method: 'GET',
   call: getTargetSignIn,
@@ -253,7 +253,7 @@ export const TARGET_SIGN_IN_READ = qitsOperation({
 
 /** `TARGET_SIGN_IN_CODE`: relays the browser's code (202); 409 SIGN_IN_NOT_AWAITING_CODE. */
 export const TARGET_SIGN_IN_CODE = qitsOperation({
-  provider: 'qits-system-service',
+  provider: 'qits-system-goservice',
   operationId: 'submitTargetSignInCode',
   method: 'POST',
   call: submitTargetSignInCode,
@@ -263,7 +263,7 @@ export const TARGET_SIGN_IN_CODE = qitsOperation({
 
 /** `TARGET_SIGN_IN_CANCEL`: ends a sign-in (202 CANCELLED, or as it settled). */
 export const TARGET_SIGN_IN_CANCEL = qitsOperation({
-  provider: 'qits-system-service',
+  provider: 'qits-system-goservice',
   operationId: 'cancelTargetSignIn',
   method: 'DELETE',
   call: cancelTargetSignIn,

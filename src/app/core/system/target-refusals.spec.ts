@@ -13,7 +13,7 @@ import {
 } from './target-refusals';
 
 const OPERATION = {
-  provider: 'qits-system-service',
+  provider: 'qits-system-goservice',
   operationId: 'deleteTarget',
   method: 'DELETE',
 } as const;

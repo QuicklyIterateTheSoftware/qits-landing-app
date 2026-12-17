@@ -93,7 +93,7 @@ const READERS = {
     projectsDaemonGoldenMasters,
     pactWith('qits-projects-daemon'),
   ),
-  'qits-system': pactedGoldenMasters(systemGoldenMasters, pactWith('qits-system-service')),
+  'qits-system': pactedGoldenMasters(systemGoldenMasters, pactWith('qits-system-goservice')),
   'qits-artifacts': pactedGoldenMasters(
     artifactsGoldenMasters,
     pactWith('qits-artifacts-goservice'),
@@ -104,7 +104,7 @@ const READERS = {
   ),
   'qits-observability': pactedGoldenMasters(
     observabilityGoldenMasters,
-    pactWith('qits-observability-service'),
+    pactWith('qits-observability-goservice'),
   ),
   'qits-deployments': pactedGoldenMasters(
     deploymentsGoldenMasters,

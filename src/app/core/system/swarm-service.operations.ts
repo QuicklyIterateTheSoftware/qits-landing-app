@@ -10,7 +10,7 @@ import { GET_SWARM_SERVICE } from './swarm-service.consumes';
  * runs on, by the service's name or id; a 404 when the swarm runs no such service.
  */
 export const SWARM_SERVICE = qitsOperation({
-  provider: 'qits-system-service',
+  provider: 'qits-system-goservice',
   operationId: 'getSwarmService',
   method: 'GET',
   call: getSwarmService,

@@ -23,8 +23,8 @@ import {
 } from './terminals.operations';
 
 /**
- * The terminals' part of qits-landing-app's pact with qits-system-service (qits-2356,
- * `terminals.operations.ts`), in `pacts/qits-landing-app_qits-system-service.json` — the file the
+ * The terminals' part of qits-landing-app's pact with qits-system-goservice (qits-2356,
+ * `terminals.operations.ts`), in `pacts/qits-landing-app_qits-system-goservice.json` — the file the
  * targets', swarm's and nodes' pact specs own their operations of (`assertPactPart`).
  *
  * A running container's `bash`/`sh` opens a terminal (`open-system-terminal`, `openTerminal` 201 in
@@ -34,11 +34,11 @@ import {
  * state's `terminalId`, sent as a provider-state expression.
  *
  * `getTerminal` 404 in "no terminal" (the page's gone state) and `openTerminal` 409 in "a stopped
- * container" (the Containers tab's refusal) are recorded too, by qits-system-service's qits-2356
+ * container" (the Containers tab's refusal) are recorded too, by qits-system-goservice's qits-2356
  * change.
  */
 const CONSUMER = 'qits-landing-app';
-const PROVIDER = 'qits-system-service';
+const PROVIDER = 'qits-system-goservice';
 const COMMITTED = resolve(process.cwd(), `pacts/${CONSUMER}_${PROVIDER}.json`);
 
 /** The operations this spec owns in that file. */
@@ -85,7 +85,7 @@ function at<T>(url: string, call: () => Promise<T>): Promise<T> {
   return TestBed.runInInjectionContext(call);
 }
 
-describe('qits-landing-app → qits-system-service pact: the terminals', () => {
+describe('qits-landing-app → qits-system-goservice pact: the terminals', () => {
   afterAll(() => {
     systemClient.setConfig({ baseUrl: '' });
     try {

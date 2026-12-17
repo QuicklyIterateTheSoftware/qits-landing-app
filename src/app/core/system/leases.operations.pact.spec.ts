@@ -13,8 +13,8 @@ import { CONNECTED_WITH_LEASES } from '../../../testing/system-states';
 import { TARGET_LEASES } from './leases.operations';
 
 /**
- * The leases' part of qits-landing-app's pact with qits-system-service (qits-2351,
- * `leases.operations.ts`), in `pacts/qits-landing-app_qits-system-service.json` — the same file
+ * The leases' part of qits-landing-app's pact with qits-system-goservice (qits-2351,
+ * `leases.operations.ts`), in `pacts/qits-landing-app_qits-system-goservice.json` — the same file
  * `targets.operations.pact.spec.ts` and `swarm.operations.pact.spec.ts` own their parts of
  * (`assertPactPart`).
  *
@@ -28,14 +28,14 @@ import { TARGET_LEASES } from './leases.operations';
  * read, which this app never sends, so no interaction holds a RELEASE lease in a target's list yet.
  */
 const CONSUMER = 'qits-landing-app';
-const PROVIDER = 'qits-system-service';
+const PROVIDER = 'qits-system-goservice';
 const COMMITTED = resolve(process.cwd(), `pacts/${CONSUMER}_${PROVIDER}.json`);
 
 /** The operations this spec owns in that file. */
 const OPERATIONS = ['listLeases'];
 
 /**
- * The filtered read is recorded with its `targetId` as the index's `query` (qits-system-service's
+ * The filtered read is recorded with its `targetId` as the index's `query` (qits-system-goservice's
  * fix in qits-2351, after 2026.1121.34528, which wrote it into `path`, where no request matches it):
  * else this spec writes none.
  */
@@ -59,7 +59,7 @@ function at<T>(url: string, call: () => Promise<T>): Promise<T> {
   return TestBed.runInInjectionContext(call);
 }
 
-describe('qits-landing-app → qits-system-service pact: the leases', () => {
+describe('qits-landing-app → qits-system-goservice pact: the leases', () => {
   afterAll(() => {
     systemClient.setConfig({ baseUrl: '' });
     try {

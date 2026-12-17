@@ -7,7 +7,7 @@
       "route": "agent-configuration/surfaces/:surface"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "agent-configuration"
@@ -15,7 +15,7 @@
   ],
   "src/app/routes/agent-configuration/mcp-catalog/agent-mcp-catalog.page.browser.spec.ts": [
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "agent-configuration/mcp-catalog"
@@ -29,7 +29,7 @@
       "route": "agent-configuration/surfaces/:surface"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "agent-configuration/surfaces/:surface"
@@ -43,7 +43,7 @@
       "route": "agent-configuration/surfaces/:surface"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "agent-configuration/surfaces/:surface/skills"
@@ -69,7 +69,7 @@
       "route": "events"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "events"
@@ -77,7 +77,7 @@
   ],
   "src/app/routes/idp/clients/idp-clients.page.browser.spec.ts": [
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "idp/clients"
@@ -85,7 +85,7 @@
   ],
   "src/app/routes/idp/devices/idp-devices.page.browser.spec.ts": [
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "idp/devices"
@@ -93,7 +93,7 @@
   ],
   "src/app/routes/idp/users/idp-users.page.browser.spec.ts": [
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "idp/users"
@@ -161,7 +161,7 @@
       "route": "mirror/repositories/:repository"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "mirror/repositories/:repository"
@@ -187,7 +187,7 @@
       "route": "mirror/repositories/:repository"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "mirror/repositories"
@@ -207,7 +207,7 @@
       "route": "mirror/upstreams"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "mirror/upstreams"
@@ -245,7 +245,7 @@
       "route": "network-access"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "network-access"
@@ -361,7 +361,7 @@
       "route": "orchestrator/processes/:kind"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "orchestrator/processes/:kind"
@@ -405,7 +405,7 @@
       "route": "projects/:slug/components/:repo/adoption/:version"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "projects/:slug/components/:repo/adoption/:version"
@@ -449,7 +449,7 @@
       "route": "projects/:slug/components/:repo/artifacts/:store/daemons/:daemon"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "projects/:slug/components/:repo/artifacts/:store/daemons/:daemon"
@@ -499,7 +499,7 @@
       "route": "projects/:slug/components/:repo/artifacts/:store/docs/:site"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "projects/:slug/components/:repo/artifacts/:store/docs/:site"
@@ -603,13 +603,13 @@
       "route": "projects/:slug/components/:repo/artifacts/:store/images/:image"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "artifacts/repositories/:store/images/:image"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "projects/:slug/components/:repo/artifacts/:store/images/:image"
@@ -677,7 +677,7 @@
       "route": "projects/:slug/components/:repo/artifacts/:store/maven-packages/:coordinate"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "projects/:slug/components/:repo/artifacts/:store/maven-packages/:coordinate"
@@ -745,7 +745,7 @@
       "route": "projects/:slug/components/:repo/artifacts/:store/packages/:package"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "projects/:slug/components/:repo/artifacts/:store/packages/:package"
@@ -789,7 +789,7 @@
       "route": "projects/:slug/components/:repo/artifacts"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "projects/:slug/components/:repo/artifacts"
@@ -839,7 +839,7 @@
       "route": "projects/:slug/components/:repo/bumps/:bumpId"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "projects/:slug/components/:repo/bumps/:bumpId"
@@ -901,7 +901,7 @@
       "route": "projects/:slug/components/:repo/code"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "projects/:slug/components/:repo/code"
@@ -951,7 +951,7 @@
       "route": "projects/:slug/components/:repo/commits/:sha"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "projects/:slug/components/:repo/commits/:sha"
@@ -1001,7 +1001,7 @@
       "route": "projects/:slug/components/:repo/commits"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "projects/:slug/components/:repo/commits"
@@ -1069,7 +1069,7 @@
       "route": "projects/:slug/components/:repo/contracts/:state"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "projects/:slug/components/:repo/contracts/:state"
@@ -1137,7 +1137,7 @@
       "route": "projects/:slug/components/:repo/contracts"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "projects/:slug/components/:repo/contracts"
@@ -1217,7 +1217,7 @@
       "route": "projects/:slug/components/:repo/dependents"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "projects/:slug/components/:repo/dependents"
@@ -1279,7 +1279,7 @@
       "route": "projects/:slug/components/:repo/depends-on"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "projects/:slug/components/:repo/depends-on"
@@ -1425,13 +1425,13 @@
       "route": "projects/:slug/components/:repo/docs/:site/-/:version"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "projects/:slug/components/:repo/docs/:site"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "projects/:slug/components/:repo/docs/:site/-/:version"
@@ -1481,7 +1481,7 @@
       "route": "projects/:slug/components/:repo/docs"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "projects/:slug/components/:repo/docs"
@@ -1555,7 +1555,7 @@
       "route": "projects/:slug/components/:repo/entities/:entity"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "projects/:slug/components/:repo/entities/:entity"
@@ -1611,7 +1611,7 @@
       "route": "projects/:slug/components/:repo/entities"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "projects/:slug/components/:repo/entities"
@@ -1673,7 +1673,7 @@
       "route": "projects/:slug/components/:repo/release-requests/:requestId"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "projects/:slug/components/:repo/release-requests/:requestId"
@@ -1729,7 +1729,7 @@
       "route": "projects/:slug/components/:repo/release-requests"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "projects/:slug/components/:repo/release-requests"
@@ -1791,7 +1791,7 @@
       "route": "projects/:slug/components/:repo"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "projects/:slug/components/:repo"
@@ -1913,7 +1913,7 @@
       "route": "projects/:slug/components/:repo/ui-builder"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "projects/:slug/components/:repo/ui-builder"
@@ -1951,7 +1951,7 @@
       "route": "projects/:slug/components/:repo/userflows/traces"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "projects/:slug/components/:repo/userflows/traces"
@@ -2031,13 +2031,13 @@
       "route": "projects/:slug/components"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a single-node swarm",
       "operationId": "listSwarmServices",
       "route": "projects/:slug/components"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "projects/:slug/components"
@@ -2093,7 +2093,7 @@
       "route": "projects/:slug/deployments/requests/:requestId"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "projects/:slug/deployments/requests/:requestId"
@@ -2149,7 +2149,7 @@
       "route": "projects/:slug/deployments/requests/by-release/:repoId/:version"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "projects/:slug/deployments/requests/by-release/:repoId/:version"
@@ -2193,7 +2193,7 @@
       "route": "projects/:slug/deployments/requests"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "projects/:slug/deployments/requests"
@@ -2237,7 +2237,7 @@
       "route": "projects/:slug/desk"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "projects/:slug/desk"
@@ -2299,13 +2299,13 @@
       "route": "projects/:slug/docs/read/:site"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "projects/:slug/docs/read/**"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "projects/:slug/docs/read/:site"
@@ -2373,7 +2373,7 @@
       "route": "projects/:slug/events/:id"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "projects/:slug/events/:id"
@@ -2429,7 +2429,7 @@
       "route": "projects/:slug/events"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "projects/:slug/events"
@@ -2473,7 +2473,7 @@
       "route": "projects/:slug/ideas/create"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "projects/:slug/ideas/create"
@@ -2535,7 +2535,7 @@
       "route": "projects/:slug/ideas/detail/:ideaId/edit"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "projects/:slug/ideas/detail/:ideaId/edit"
@@ -2579,7 +2579,7 @@
       "route": "projects/:slug/ideas/detail/:ideaId"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "projects/:slug/ideas/detail/:ideaId"
@@ -2617,7 +2617,7 @@
       "route": "projects/:slug/ideas"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "projects/:slug/ideas"
@@ -2655,7 +2655,7 @@
       "route": "projects/:slug/maintenance/bumps/:bumpId"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "projects/:slug/maintenance/bumps/:bumpId"
@@ -2669,13 +2669,13 @@
   ],
   "src/app/routes/projects/[slug]/observability/errors/[fingerprint]/observability-error.page.browser.spec.ts": [
     {
-      "provider": "qits-observability-service",
+      "provider": "qits-observability-goservice",
       "state": "stored error issues",
       "operationId": "dismissErrorIssue",
       "route": "projects/:slug/observability/errors/:fingerprint"
     },
     {
-      "provider": "qits-observability-service",
+      "provider": "qits-observability-goservice",
       "state": "stored error issues",
       "operationId": "getErrorIssue",
       "route": "projects/:slug/observability/errors/:fingerprint"
@@ -2705,7 +2705,7 @@
       "route": "projects/:slug/observability/errors/:fingerprint"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "projects/:slug/observability/errors/:fingerprint"
@@ -2719,7 +2719,7 @@
   ],
   "src/app/routes/projects/[slug]/observability/errors/observability-errors.page.browser.spec.ts": [
     {
-      "provider": "qits-observability-service",
+      "provider": "qits-observability-goservice",
       "state": "stored error issues",
       "operationId": "listErrorIssues",
       "route": "projects/:slug/observability/errors"
@@ -2743,7 +2743,7 @@
       "route": "projects/:slug/observability/errors"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "projects/:slug/observability/errors"
@@ -2757,49 +2757,49 @@
   ],
   "src/app/routes/projects/[slug]/observability/logs/observability-logs.page.browser.spec.ts": [
     {
-      "provider": "qits-observability-service",
+      "provider": "qits-observability-goservice",
       "state": "an empty telemetry buffer",
       "operationId": "listTelemetrySources",
       "route": "projects/:slug/observability/logs"
     },
     {
-      "provider": "qits-observability-service",
+      "provider": "qits-observability-goservice",
       "state": "an empty telemetry buffer",
       "operationId": "searchTelemetryLogs",
       "route": "projects/:slug/observability/logs"
     },
     {
-      "provider": "qits-observability-service",
+      "provider": "qits-observability-goservice",
       "state": "stored error issues",
       "operationId": "searchTelemetryLogs",
       "route": "projects/:slug/observability/logs"
     },
     {
-      "provider": "qits-observability-service",
+      "provider": "qits-observability-goservice",
       "state": "telemetry from one platform service",
       "operationId": "listTelemetrySources",
       "route": "projects/:slug/observability/logs"
     },
     {
-      "provider": "qits-observability-service",
+      "provider": "qits-observability-goservice",
       "state": "telemetry from one platform service",
       "operationId": "searchTelemetryLogs",
       "route": "projects/:slug/observability/logs"
     },
     {
-      "provider": "qits-observability-service",
+      "provider": "qits-observability-goservice",
       "state": "telemetry from two platform services",
       "operationId": "listTelemetrySources",
       "route": "projects/:slug/observability/logs"
     },
     {
-      "provider": "qits-observability-service",
+      "provider": "qits-observability-goservice",
       "state": "telemetry from two platform services",
       "operationId": "searchTelemetryLogs",
       "route": "projects/:slug/observability/logs"
     },
     {
-      "provider": "qits-observability-service",
+      "provider": "qits-observability-goservice",
       "state": "telemetry records of every kind",
       "operationId": "searchTelemetryLogs",
       "route": "projects/:slug/observability/logs"
@@ -2823,7 +2823,7 @@
       "route": "projects/:slug/observability/logs"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "projects/:slug/observability/logs"
@@ -2837,31 +2837,31 @@
   ],
   "src/app/routes/projects/[slug]/observability/metrics/observability-metrics.page.browser.spec.ts": [
     {
-      "provider": "qits-observability-service",
+      "provider": "qits-observability-goservice",
       "state": "an empty telemetry buffer",
       "operationId": "listTelemetrySources",
       "route": "projects/:slug/observability/metrics"
     },
     {
-      "provider": "qits-observability-service",
+      "provider": "qits-observability-goservice",
       "state": "metric history from one platform service",
       "operationId": "listTelemetryMetricSeries",
       "route": "projects/:slug/observability/metrics"
     },
     {
-      "provider": "qits-observability-service",
+      "provider": "qits-observability-goservice",
       "state": "metric history from one platform service",
       "operationId": "listTelemetryMetrics",
       "route": "projects/:slug/observability/metrics"
     },
     {
-      "provider": "qits-observability-service",
+      "provider": "qits-observability-goservice",
       "state": "telemetry from one platform service",
       "operationId": "listTelemetryMetrics",
       "route": "projects/:slug/observability/metrics"
     },
     {
-      "provider": "qits-observability-service",
+      "provider": "qits-observability-goservice",
       "state": "telemetry from one platform service",
       "operationId": "listTelemetrySources",
       "route": "projects/:slug/observability/metrics"
@@ -2885,7 +2885,7 @@
       "route": "projects/:slug/observability/metrics"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "projects/:slug/observability/metrics"
@@ -2899,13 +2899,13 @@
   ],
   "src/app/routes/projects/[slug]/observability/rules/[repositoryId]/[ruleId]/observability-rule.page.browser.spec.ts": [
     {
-      "provider": "qits-observability-service",
+      "provider": "qits-observability-goservice",
       "state": "metric rules of a deployed repository",
       "operationId": "getMetricRule",
       "route": "projects/:slug/observability/rules/:repositoryId/:ruleId"
     },
     {
-      "provider": "qits-observability-service",
+      "provider": "qits-observability-goservice",
       "state": "metric rules of a deployed repository",
       "operationId": "listMetricRules",
       "route": "projects/:slug/observability/rules"
@@ -2947,13 +2947,13 @@
       "route": "projects/:slug/observability/rules/:repositoryId/:ruleId"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "projects/:slug/observability/rules"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "projects/:slug/observability/rules/:repositoryId/:ruleId"
@@ -2973,7 +2973,7 @@
   ],
   "src/app/routes/projects/[slug]/observability/rules/observability-rules.page.browser.spec.ts": [
     {
-      "provider": "qits-observability-service",
+      "provider": "qits-observability-goservice",
       "state": "metric rules of a deployed repository",
       "operationId": "listMetricRules",
       "route": "projects/:slug/observability/rules"
@@ -2997,7 +2997,7 @@
       "route": "projects/:slug/observability/rules"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "projects/:slug/observability/rules"
@@ -3011,19 +3011,19 @@
   ],
   "src/app/routes/projects/[slug]/observability/traces/[traceId]/observability-trace.page.browser.spec.ts": [
     {
-      "provider": "qits-observability-service",
+      "provider": "qits-observability-goservice",
       "state": "an empty telemetry buffer",
       "operationId": "getTelemetryStore",
       "route": "projects/:slug/observability/traces/:traceId"
     },
     {
-      "provider": "qits-observability-service",
+      "provider": "qits-observability-goservice",
       "state": "an empty telemetry buffer",
       "operationId": "getTelemetryTrace",
       "route": "projects/:slug/observability/traces/:traceId"
     },
     {
-      "provider": "qits-observability-service",
+      "provider": "qits-observability-goservice",
       "state": "telemetry from one platform service",
       "operationId": "getTelemetryTrace",
       "route": "projects/:slug/observability/traces/:traceId"
@@ -3047,7 +3047,7 @@
       "route": "projects/:slug/observability/traces/:traceId"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "projects/:slug/observability/traces/:traceId"
@@ -3061,19 +3061,19 @@
   ],
   "src/app/routes/projects/[slug]/observability/traces/observability-traces.page.browser.spec.ts": [
     {
-      "provider": "qits-observability-service",
+      "provider": "qits-observability-goservice",
       "state": "an empty telemetry buffer",
       "operationId": "listTelemetrySources",
       "route": "projects/:slug/observability/traces"
     },
     {
-      "provider": "qits-observability-service",
+      "provider": "qits-observability-goservice",
       "state": "telemetry from one platform service",
       "operationId": "listTelemetrySources",
       "route": "projects/:slug/observability/traces"
     },
     {
-      "provider": "qits-observability-service",
+      "provider": "qits-observability-goservice",
       "state": "telemetry from one platform service",
       "operationId": "listTelemetryTraces",
       "route": "projects/:slug/observability/traces"
@@ -3097,7 +3097,7 @@
       "route": "projects/:slug/observability/traces"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "projects/:slug/observability/traces"
@@ -3135,7 +3135,7 @@
       "route": "projects/:slug"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "projects/:slug"
@@ -3167,7 +3167,7 @@
       "route": "projects/:slug/releases/agents/:agentId/chat"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "projects/:slug/releases/agents/:agentId/chat"
@@ -3223,7 +3223,7 @@
       "route": "projects/:slug/releases/agents/:agentId/files"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "projects/:slug/releases/agents/:agentId/files"
@@ -3291,7 +3291,7 @@
       "route": "projects/:slug/releases/agents/:agentId/terminal"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "projects/:slug/releases/agents/:agentId/terminal"
@@ -3341,7 +3341,7 @@
       "route": "projects/:slug/releases/agents"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "projects/:slug/releases/agents"
@@ -3409,7 +3409,7 @@
       "route": "projects/:slug/releases/builds/:stepRunId"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "projects/:slug/releases/builds/:stepRunId"
@@ -3447,7 +3447,7 @@
       "route": "projects/:slug/releases/builds"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "projects/:slug/releases/builds"
@@ -3665,7 +3665,7 @@
       "route": "projects/:slug/releases/requests/:requestId"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "projects/:slug/releases/requests/:requestId"
@@ -3727,7 +3727,7 @@
       "route": "projects/:slug/releases/requests"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "projects/:slug/releases/requests"
@@ -3783,7 +3783,7 @@
       "route": "projects/:slug/setup/create-repository"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "projects/:slug/setup/create-repository"
@@ -3827,7 +3827,7 @@
       "route": "projects/:slug/setup/orphaned-repositories"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "projects/:slug/setup/orphaned-repositories"
@@ -3883,7 +3883,7 @@
       "route": "projects/:slug/setup"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "projects/:slug/setup"
@@ -3939,7 +3939,7 @@
       "route": "projects/:slug/work/acceptance"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "projects/:slug/work/acceptance"
@@ -3983,7 +3983,7 @@
       "route": "projects/:slug/work/archive"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "projects/:slug/work/archive"
@@ -4045,7 +4045,7 @@
       "route": "projects/:slug/work/create"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "projects/:slug/work/create"
@@ -4143,7 +4143,7 @@
       "route": "projects/:slug/work/detail/:id/refinement"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "projects/:slug/work/detail/:id/refinement"
@@ -4619,7 +4619,7 @@
       "route": "projects/:slug/work/detail/:id"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "projects/:slug/work/detail/:id"
@@ -4687,7 +4687,7 @@
       "route": "projects/:slug/work/in-progress"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "projects/:slug/work/in-progress"
@@ -4737,7 +4737,7 @@
       "route": "projects/:slug/work/refinement"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "projects/:slug/work/refinement"
@@ -4793,7 +4793,7 @@
       "route": "projects/:slug/work/schedule"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "projects/:slug/work/schedule"
@@ -4831,7 +4831,7 @@
       "route": "projects/:slug/workspaces/:slotId"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "projects/:slug/workspaces/:slotId"
@@ -4917,7 +4917,7 @@
       "route": "projects"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "projects"
@@ -4925,25 +4925,25 @@
   ],
   "src/app/routes/system/swarm/configs/[id]/swarm-config.page.browser.spec.ts": [
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a single-node swarm",
       "operationId": "getSwarmConfig",
       "route": "system/swarm/configs/:id"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a swarm config holding binary data",
       "operationId": "getSwarmConfig",
       "route": "system/swarm/configs/:id"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a swarm config holding no data",
       "operationId": "getSwarmConfig",
       "route": "system/swarm/configs/:id"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "system/swarm/configs/:id"
@@ -4951,25 +4951,25 @@
   ],
   "src/app/routes/system/swarm/configs/swarm-configs.page.browser.spec.ts": [
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a single-node swarm",
       "operationId": "getSwarmConfig",
       "route": "system/swarm/configs/:id"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a single-node swarm",
       "operationId": "listSwarmConfigs",
       "route": "system/swarm/configs"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a swarm holding no configs",
       "operationId": "listSwarmConfigs",
       "route": "system/swarm/configs"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "system/swarm/configs"
@@ -4977,61 +4977,61 @@
   ],
   "src/app/routes/system/swarm/nodes/[id]/containers/swarm-node-containers.page.browser.spec.ts": [
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a node running no containers",
       "operationId": "listNodeContainers",
       "route": "system/swarm/nodes/:id/containers"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a single-node swarm",
       "operationId": "getContainerLogs",
       "route": "system/swarm/nodes/:id/containers"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a single-node swarm",
       "operationId": "getSwarmNode",
       "route": "system/swarm/nodes/:id"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a single-node swarm",
       "operationId": "getSwarmNode",
       "route": "system/swarm/nodes/:id/containers"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a single-node swarm",
       "operationId": "listNodeContainers",
       "route": "system/swarm/nodes/:id/containers"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a single-node swarm",
       "operationId": "listSwarmNodeTasks",
       "route": "system/swarm/nodes/:id"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a single-node swarm",
       "operationId": "listSwarmNodeTasks",
       "route": "system/swarm/nodes/:id/containers"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "system/swarm/nodes/:id"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "system/swarm/nodes/:id/containers"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "no terminal",
       "operationId": "openTerminal",
       "route": "system/swarm/nodes/:id/containers"
@@ -5039,31 +5039,31 @@
   ],
   "src/app/routes/system/swarm/nodes/[id]/images/swarm-node-images.page.browser.spec.ts": [
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a single-node swarm",
       "operationId": "getSwarmNode",
       "route": "system/swarm/nodes/:id/images"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a single-node swarm",
       "operationId": "listNodeImages",
       "route": "system/swarm/nodes/:id/images"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a single-node swarm",
       "operationId": "listSwarmNodeTasks",
       "route": "system/swarm/nodes/:id/images"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a swarm node holding no images",
       "operationId": "listNodeImages",
       "route": "system/swarm/nodes/:id/images"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "system/swarm/nodes/:id/images"
@@ -5071,49 +5071,49 @@
   ],
   "src/app/routes/system/swarm/nodes/[id]/networks/swarm-node-networks.page.browser.spec.ts": [
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a node listing no networks",
       "operationId": "listNodeNetworks",
       "route": "system/swarm/nodes/:id/networks"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a single-node swarm",
       "operationId": "getSwarmNode",
       "route": "system/swarm/nodes/:id"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a single-node swarm",
       "operationId": "getSwarmNode",
       "route": "system/swarm/nodes/:id/networks"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a single-node swarm",
       "operationId": "listNodeNetworks",
       "route": "system/swarm/nodes/:id/networks"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a single-node swarm",
       "operationId": "listSwarmNodeTasks",
       "route": "system/swarm/nodes/:id"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a single-node swarm",
       "operationId": "listSwarmNodeTasks",
       "route": "system/swarm/nodes/:id/networks"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "system/swarm/nodes/:id"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "system/swarm/nodes/:id/networks"
@@ -5121,49 +5121,49 @@
   ],
   "src/app/routes/system/swarm/nodes/[id]/volumes/swarm-node-volumes.page.browser.spec.ts": [
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a node holding no volumes",
       "operationId": "listNodeVolumes",
       "route": "system/swarm/nodes/:id/volumes"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a single-node swarm",
       "operationId": "getSwarmNode",
       "route": "system/swarm/nodes/:id"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a single-node swarm",
       "operationId": "getSwarmNode",
       "route": "system/swarm/nodes/:id/volumes"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a single-node swarm",
       "operationId": "listNodeVolumes",
       "route": "system/swarm/nodes/:id/volumes"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a single-node swarm",
       "operationId": "listSwarmNodeTasks",
       "route": "system/swarm/nodes/:id"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a single-node swarm",
       "operationId": "listSwarmNodeTasks",
       "route": "system/swarm/nodes/:id/volumes"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "system/swarm/nodes/:id"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "system/swarm/nodes/:id/volumes"
@@ -5171,31 +5171,31 @@
   ],
   "src/app/routes/system/swarm/nodes/swarm-nodes.page.browser.spec.ts": [
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a single-node swarm",
       "operationId": "getSwarmNode",
       "route": "system/swarm/nodes/:id"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a single-node swarm",
       "operationId": "listSwarmNodeTasks",
       "route": "system/swarm/nodes/:id"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a single-node swarm",
       "operationId": "listSwarmNodes",
       "route": "system/swarm/nodes"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a swarm listing no nodes",
       "operationId": "listSwarmNodes",
       "route": "system/swarm/nodes"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "system/swarm/nodes"
@@ -5203,19 +5203,19 @@
   ],
   "src/app/routes/system/swarm/secrets/swarm-secrets.page.browser.spec.ts": [
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a single-node swarm",
       "operationId": "listSwarmSecrets",
       "route": "system/swarm/secrets"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a swarm holding no secrets",
       "operationId": "listSwarmSecrets",
       "route": "system/swarm/secrets"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "system/swarm/secrets"
@@ -5223,19 +5223,19 @@
   ],
   "src/app/routes/system/swarm/services/[id]/swarm-service.page.browser.spec.ts": [
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a single-node swarm",
       "operationId": "getSwarmService",
       "route": "system/swarm/services/:id"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a swarm service with no tasks",
       "operationId": "getSwarmService",
       "route": "system/swarm/services/:id"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "system/swarm/services/:id"
@@ -5243,25 +5243,25 @@
   ],
   "src/app/routes/system/swarm/services/swarm-services.page.browser.spec.ts": [
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a single-node swarm",
       "operationId": "getSwarmService",
       "route": "system/swarm/services/:id"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a single-node swarm",
       "operationId": "listSwarmServices",
       "route": "system/swarm/services"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a swarm running no services",
       "operationId": "listSwarmServices",
       "route": "system/swarm/services"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "system/swarm/services"
@@ -5269,169 +5269,169 @@
   ],
   "src/app/routes/system/targets/system-targets.page.browser.spec.ts": [
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a connected target",
       "operationId": "patchTarget",
       "route": "system/targets"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a connected target",
       "operationId": "requestTargetHealthCheck",
       "route": "system/targets"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a connected target",
       "operationId": "startTargetSignIn",
       "route": "system/targets"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a connected target with a claude sign-in awaiting its code",
       "operationId": "cancelTargetSignIn",
       "route": "system/targets"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a connected target with a claude sign-in awaiting its code",
       "operationId": "getTargetSignIn",
       "route": "system/targets"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a connected target with a claude sign-in awaiting its code",
       "operationId": "submitTargetSignInCode",
       "route": "system/targets"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a connected target with leases",
       "operationId": "listLeases",
       "route": "system/targets"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a connected target with leases",
       "operationId": "listTargets",
       "route": "system/targets"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a declared target",
       "operationId": "getTargetHealth",
       "route": "system/targets"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a declared target",
       "operationId": "listTargets",
       "route": "system/targets"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a declared target",
       "operationId": "patchTarget",
       "route": "system/targets"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a quarantined target",
       "operationId": "greenlightTarget",
       "route": "system/targets"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a quarantined target",
       "operationId": "listTargets",
       "route": "system/targets"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a registered runner",
       "operationId": "rotateTargetRegistrationToken",
       "route": "system/targets"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a running release lease",
       "operationId": "getTargetCapacity",
       "route": "system/targets"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "system/targets"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target sized by its memory",
       "operationId": "patchTarget",
       "route": "system/targets"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target sized by its memory",
       "operationId": "recalculateTargetSlots",
       "route": "system/targets"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target with its own memory reserve",
       "operationId": "listTargets",
       "route": "system/targets"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target with its own memory reserve",
       "operationId": "patchTarget",
       "route": "system/targets"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target without a node mirror",
       "operationId": "patchTarget",
       "route": "system/targets"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target without a node mirror",
       "operationId": "resetTargetNodeMirror",
       "route": "system/targets"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target without an artifacts mirror",
       "operationId": "patchTarget",
       "route": "system/targets"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target without an artifacts mirror",
       "operationId": "resetTargetNodeMirror",
       "route": "system/targets"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target without an image mirror",
       "operationId": "patchTarget",
       "route": "system/targets"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target without an image mirror",
       "operationId": "resetTargetNodeMirror",
       "route": "system/targets"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "no target",
       "operationId": "createTarget",
       "route": "system/targets"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "no target",
       "operationId": "listTargets",
       "route": "system/targets"
@@ -5439,13 +5439,13 @@
   ],
   "src/app/routes/system/terminals/[id]/system-terminal.page.browser.spec.ts": [
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "system/terminals/:id"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "an open exec terminal",
       "operationId": "getTerminal",
       "route": "system/terminals/:id"
@@ -5459,7 +5459,7 @@
       "route": "toggles/:slug"
     },
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "toggles/:slug"
@@ -5485,7 +5485,7 @@
   ],
   "src/app/routes/toggles/toggles.page.browser.spec.ts": [
     {
-      "provider": "qits-system-service",
+      "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "toggles"

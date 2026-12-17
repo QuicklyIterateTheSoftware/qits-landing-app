@@ -7,7 +7,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-system-service",
+            "app": "qits-system-goservice",
             "operationId": "cancelTargetSignIn"
           },
           "qits-trigger": {
@@ -124,7 +124,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-system-service",
+            "app": "qits-system-goservice",
             "operationId": "createTarget"
           },
           "qits-trigger": {
@@ -151,7 +151,6 @@
             "description": "the lab box",
             "name": "lab",
             "reservations": {
-              "ci": 2,
               "desk": 1,
               "workspace": 2
             }
@@ -170,7 +169,7 @@
       "response": {
         "body": {
           "content": {
-            "installLine": "curl -fsSL -H 'Authorization: Bearer qits_tok_suite-1' https://system.qits.wohlben.eu/system/api/targets/install.sh | sudo env QITS_SYSTEM_RUNNER_URL='https://system.qits.wohlben.eu' QITS_SYSTEM_RUNNER_ID='00000000-0000-4000-8000-000000000003' QITS_SYSTEM_RUNNER_REGISTRATION_TOKEN='qits_tok_suite-1' QITS_SYSTEM_RUNNER_SLOTS='5' sh"
+            "installLine": "curl -fsSL -H 'Authorization: Bearer qits_tok_suite-1' https://system.qits.wohlben.eu/system/api/targets/install.sh | sudo env QITS_SYSTEM_RUNNER_URL='https://system.qits.wohlben.eu' QITS_SYSTEM_RUNNER_ID='00000000-0000-4000-8000-000000000003' QITS_SYSTEM_RUNNER_REGISTRATION_TOKEN='qits_tok_suite-1' QITS_SYSTEM_RUNNER_SLOTS='3' sh"
           },
           "contentType": "application/json",
           "encoded": false
@@ -211,7 +210,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-system-service",
+            "app": "qits-system-goservice",
             "operationId": "deleteTarget"
           },
           "qits-trigger": {
@@ -261,7 +260,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-system-service",
+            "app": "qits-system-goservice",
             "operationId": "patchTarget"
           },
           "qits-trigger": {
@@ -324,7 +323,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-system-service",
+            "app": "qits-system-goservice",
             "operationId": "patchTarget"
           },
           "qits-trigger": {
@@ -390,7 +389,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-system-service",
+            "app": "qits-system-goservice",
             "operationId": "patchTarget"
           },
           "qits-trigger": {
@@ -452,7 +451,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-system-service",
+            "app": "qits-system-goservice",
             "operationId": "patchTarget"
           },
           "qits-trigger": {
@@ -514,7 +513,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-system-service",
+            "app": "qits-system-goservice",
             "operationId": "patchTarget"
           },
           "qits-trigger": {
@@ -576,7 +575,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-system-service",
+            "app": "qits-system-goservice",
             "operationId": "patchTarget"
           },
           "qits-trigger": {
@@ -639,7 +638,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-system-service",
+            "app": "qits-system-goservice",
             "operationId": "patchTarget"
           },
           "qits-trigger": {
@@ -701,7 +700,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-system-service",
+            "app": "qits-system-goservice",
             "operationId": "patchTarget"
           },
           "qits-trigger": {
@@ -764,7 +763,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-system-service",
+            "app": "qits-system-goservice",
             "operationId": "patchTarget"
           },
           "qits-trigger": {
@@ -827,7 +826,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-system-service",
+            "app": "qits-system-goservice",
             "operationId": "patchTarget"
           },
           "qits-trigger": {
@@ -890,7 +889,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-system-service",
+            "app": "qits-system-goservice",
             "operationId": "patchTarget"
           },
           "qits-trigger": {
@@ -953,7 +952,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-system-service",
+            "app": "qits-system-goservice",
             "operationId": "getTargetSignIn"
           },
           "qits-trigger": {
@@ -1070,7 +1069,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-system-service",
+            "app": "qits-system-goservice",
             "operationId": "greenlightTarget"
           },
           "qits-trigger": {
@@ -1121,7 +1120,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-system-service",
+            "app": "qits-system-goservice",
             "operationId": "openTerminal"
           },
           "qits-trigger": {
@@ -1200,7 +1199,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-system-service",
+            "app": "qits-system-goservice",
             "operationId": "openTerminal"
           },
           "qits-trigger": {
@@ -1281,7 +1280,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-system-service",
+            "app": "qits-system-goservice",
             "operationId": "recalculateTargetSlots"
           },
           "qits-trigger": {
@@ -1377,12 +1376,12 @@
             },
             "runnerVersion": "2026.1023.1",
             "slots": {
-              "byMemory": 3,
+              "byMemory": 5,
               "reported": 6,
               "setting": null,
               "source": "MEMORY"
             },
-            "slotsTotal": 3,
+            "slotsTotal": 5,
             "upgradingFrom": null,
             "upgradingSince": null,
             "upgradingTo": null,
@@ -1675,7 +1674,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-system-service",
+            "app": "qits-system-goservice",
             "operationId": "requestTargetHealthCheck"
           },
           "qits-trigger": {
@@ -1726,7 +1725,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-system-service",
+            "app": "qits-system-goservice",
             "operationId": "requestTargetHealthCheck"
           },
           "qits-trigger": {
@@ -1820,7 +1819,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-system-service",
+            "app": "qits-system-goservice",
             "operationId": "requestTargetLoginCheck"
           },
           "qits-trigger": {
@@ -1870,7 +1869,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-system-service",
+            "app": "qits-system-goservice",
             "operationId": "requestTargetLoginCheck"
           },
           "qits-trigger": {
@@ -1964,7 +1963,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-system-service",
+            "app": "qits-system-goservice",
             "operationId": "resetTargetNodeMirror"
           },
           "qits-trigger": {
@@ -2026,7 +2025,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-system-service",
+            "app": "qits-system-goservice",
             "operationId": "resetTargetNodeMirror"
           },
           "qits-trigger": {
@@ -2089,7 +2088,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-system-service",
+            "app": "qits-system-goservice",
             "operationId": "resetTargetNodeMirror"
           },
           "qits-trigger": {
@@ -2151,7 +2150,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-system-service",
+            "app": "qits-system-goservice",
             "operationId": "resetTargetNodeMirror"
           },
           "qits-trigger": {
@@ -2214,7 +2213,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-system-service",
+            "app": "qits-system-goservice",
             "operationId": "resetTargetNodeMirror"
           },
           "qits-trigger": {
@@ -2276,7 +2275,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-system-service",
+            "app": "qits-system-goservice",
             "operationId": "resetTargetNodeMirror"
           },
           "qits-trigger": {
@@ -2339,7 +2338,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-system-service",
+            "app": "qits-system-goservice",
             "operationId": "rotateTargetRegistrationToken"
           },
           "qits-trigger": {
@@ -2438,7 +2437,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-system-service",
+            "app": "qits-system-goservice",
             "operationId": "listSwarmServices"
           },
           "qits-trigger": {
@@ -2541,7 +2540,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-system-service",
+            "app": "qits-system-goservice",
             "operationId": "listTargets"
           },
           "qits-trigger": {
@@ -2579,7 +2578,7 @@
               },
               "slotsTotal": 6,
               "used": {
-                "agent": 0,
+                "agent": 1,
                 "desk": 0,
                 "workspace": 1
               }
@@ -2699,7 +2698,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-system-service",
+            "app": "qits-system-goservice",
             "operationId": "getTargetsUsage"
           },
           "qits-trigger": {
@@ -2929,7 +2928,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-system-service",
+            "app": "qits-system-goservice",
             "operationId": "getTargetCapacity"
           },
           "qits-trigger": {
@@ -3032,7 +3031,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-system-service",
+            "app": "qits-system-goservice",
             "operationId": "getSwarmConfig"
           },
           "qits-trigger": {
@@ -3160,7 +3159,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-system-service",
+            "app": "qits-system-goservice",
             "operationId": "getSwarmConfig"
           },
           "qits-trigger": {
@@ -3302,7 +3301,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-system-service",
+            "app": "qits-system-goservice",
             "operationId": "getSwarmConfig"
           },
           "qits-trigger": {
@@ -3434,7 +3433,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-system-service",
+            "app": "qits-system-goservice",
             "operationId": "getSwarmConfig"
           },
           "qits-trigger": {
@@ -3484,7 +3483,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-system-service",
+            "app": "qits-system-goservice",
             "operationId": "listSwarmConfigs"
           },
           "qits-trigger": {
@@ -3606,7 +3605,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-system-service",
+            "app": "qits-system-goservice",
             "operationId": "listSwarmConfigs"
           },
           "qits-trigger": {
@@ -3660,7 +3659,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-system-service",
+            "app": "qits-system-goservice",
             "operationId": "getContainerLogs"
           },
           "qits-trigger": {
@@ -3746,7 +3745,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-system-service",
+            "app": "qits-system-goservice",
             "operationId": "listNodeContainers"
           },
           "qits-trigger": {
@@ -3805,7 +3804,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-system-service",
+            "app": "qits-system-goservice",
             "operationId": "listNodeContainers"
           },
           "qits-trigger": {
@@ -3991,7 +3990,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-system-service",
+            "app": "qits-system-goservice",
             "operationId": "listNodeContainers"
           },
           "qits-trigger": {
@@ -4070,7 +4069,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-system-service",
+            "app": "qits-system-goservice",
             "operationId": "listNodeImages"
           },
           "qits-trigger": {
@@ -4199,7 +4198,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-system-service",
+            "app": "qits-system-goservice",
             "operationId": "listNodeImages"
           },
           "qits-trigger": {
@@ -4253,7 +4252,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-system-service",
+            "app": "qits-system-goservice",
             "operationId": "listNodeImages"
           },
           "qits-trigger": {
@@ -4327,7 +4326,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-system-service",
+            "app": "qits-system-goservice",
             "operationId": "listNodeNetworks"
           },
           "qits-trigger": {
@@ -4381,7 +4380,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-system-service",
+            "app": "qits-system-goservice",
             "operationId": "listNodeNetworks"
           },
           "qits-trigger": {
@@ -4588,7 +4587,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-system-service",
+            "app": "qits-system-goservice",
             "operationId": "listNodeNetworks"
           },
           "qits-trigger": {
@@ -4662,7 +4661,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-system-service",
+            "app": "qits-system-goservice",
             "operationId": "listNodeVolumes"
           },
           "qits-trigger": {
@@ -4716,7 +4715,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-system-service",
+            "app": "qits-system-goservice",
             "operationId": "listNodeVolumes"
           },
           "qits-trigger": {
@@ -4950,7 +4949,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-system-service",
+            "app": "qits-system-goservice",
             "operationId": "listNodeVolumes"
           },
           "qits-trigger": {
@@ -5024,7 +5023,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-system-service",
+            "app": "qits-system-goservice",
             "operationId": "getSwarmNode"
           },
           "qits-trigger": {
@@ -5233,7 +5232,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-system-service",
+            "app": "qits-system-goservice",
             "operationId": "getSwarmNode"
           },
           "qits-trigger": {
@@ -5455,7 +5454,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-system-service",
+            "app": "qits-system-goservice",
             "operationId": "getSwarmNode"
           },
           "qits-trigger": {
@@ -5505,7 +5504,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-system-service",
+            "app": "qits-system-goservice",
             "operationId": "listSwarmNodeTasks"
           },
           "qits-trigger": {
@@ -5673,7 +5672,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-system-service",
+            "app": "qits-system-goservice",
             "operationId": "listSwarmNodeTasks"
           },
           "qits-trigger": {
@@ -5746,7 +5745,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-system-service",
+            "app": "qits-system-goservice",
             "operationId": "listSwarmNodes"
           },
           "qits-trigger": {
@@ -5893,7 +5892,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-system-service",
+            "app": "qits-system-goservice",
             "operationId": "listSwarmNodes"
           },
           "qits-trigger": {
@@ -5947,7 +5946,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-system-service",
+            "app": "qits-system-goservice",
             "operationId": "listSwarmSecrets"
           },
           "qits-trigger": {
@@ -6140,7 +6139,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-system-service",
+            "app": "qits-system-goservice",
             "operationId": "listSwarmSecrets"
           },
           "qits-trigger": {
@@ -6194,7 +6193,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-system-service",
+            "app": "qits-system-goservice",
             "operationId": "getSwarmService"
           },
           "qits-trigger": {
@@ -6625,7 +6624,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-system-service",
+            "app": "qits-system-goservice",
             "operationId": "getSwarmService"
           },
           "qits-trigger": {
@@ -6869,7 +6868,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-system-service",
+            "app": "qits-system-goservice",
             "operationId": "getSwarmService"
           },
           "qits-trigger": {
@@ -6919,7 +6918,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-system-service",
+            "app": "qits-system-goservice",
             "operationId": "listSwarmServices"
           },
           "qits-trigger": {
@@ -7074,7 +7073,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-system-service",
+            "app": "qits-system-goservice",
             "operationId": "listSwarmServices"
           },
           "qits-trigger": {
@@ -7128,7 +7127,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-system-service",
+            "app": "qits-system-goservice",
             "operationId": "getTerminal"
           },
           "qits-trigger": {
@@ -7272,7 +7271,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-system-service",
+            "app": "qits-system-goservice",
             "operationId": "getTerminal"
           },
           "qits-trigger": {
@@ -7337,7 +7336,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-system-service",
+            "app": "qits-system-goservice",
             "operationId": "getTargetHealth"
           },
           "qits-trigger": {
@@ -7497,7 +7496,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-system-service",
+            "app": "qits-system-goservice",
             "operationId": "getTargetInstallScript"
           },
           "qits-trigger": {
@@ -7548,7 +7547,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-system-service",
+            "app": "qits-system-goservice",
             "operationId": "listLeases"
           },
           "qits-trigger": {
@@ -7606,18 +7605,18 @@
               "detail": null,
               "grantedAt": "2026-01-01T00:00:00Z",
               "id": "00000000-0000-4000-8000-000000000003",
-              "ownerApp": "qits-ci",
-              "ownerRef": "run-1",
+              "ownerApp": "qits-agents",
+              "ownerRef": "00000000-0000-4000-8000-000000000004",
               "releaseMemory": null,
               "requestedAt": "2026-01-01T00:00:00Z",
-              "slotType": "CI",
+              "slotType": "AGENT",
               "state": "RUNNING",
               "workKey": null
             },
             {
               "detail": null,
               "grantedAt": "2026-01-01T00:00:00Z",
-              "id": "00000000-0000-4000-8000-000000000004",
+              "id": "00000000-0000-4000-8000-000000000005",
               "ownerApp": "qits-workspaces-goservice",
               "ownerRef": "17",
               "releaseMemory": null,
@@ -7676,7 +7675,8 @@
                           "combine": "AND",
                           "matchers": [
                             {
-                              "match": "type"
+                              "match": "regex",
+                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                             }
                           ]
                         },
@@ -7740,7 +7740,8 @@
                           "combine": "AND",
                           "matchers": [
                             {
-                              "match": "type"
+                              "match": "regex",
+                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                             }
                           ]
                         },
@@ -7804,7 +7805,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-system-service",
+            "app": "qits-system-goservice",
             "operationId": "listTargets"
           },
           "qits-trigger": {
@@ -7894,7 +7895,7 @@
               "upgradingSince": null,
               "upgradingTo": null,
               "used": {
-                "agent": 0,
+                "agent": 1,
                 "desk": 0,
                 "workspace": 1
               }
@@ -8178,7 +8179,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-system-service",
+            "app": "qits-system-goservice",
             "operationId": "listTargets"
           },
           "qits-trigger": {
@@ -8543,7 +8544,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-system-service",
+            "app": "qits-system-goservice",
             "operationId": "listTargets"
           },
           "qits-trigger": {
@@ -8925,7 +8926,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-system-service",
+            "app": "qits-system-goservice",
             "operationId": "listTargets"
           },
           "qits-trigger": {
@@ -9290,7 +9291,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-system-service",
+            "app": "qits-system-goservice",
             "operationId": "listTargets"
           },
           "qits-trigger": {
@@ -9347,7 +9348,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-system-service",
+            "app": "qits-system-goservice",
             "operationId": "startTargetSignIn"
           },
           "qits-trigger": {
@@ -9467,7 +9468,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-system-service",
+            "app": "qits-system-goservice",
             "operationId": "submitTargetSignInCode"
           },
           "qits-trigger": {
@@ -9596,7 +9597,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-system-service",
+            "app": "qits-system-goservice",
             "operationId": "closeTerminal"
           },
           "qits-trigger": {
@@ -9656,6 +9657,6 @@
     }
   },
   "provider": {
-    "name": "qits-system-service"
+    "name": "qits-system-goservice"
   }
 }

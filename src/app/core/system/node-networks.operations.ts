@@ -14,7 +14,7 @@ import { LIST_NODE_NETWORKS, NODE_NETWORKS_REFUSAL } from './node-networks.consu
  * not read the swarm.
  */
 export const NODE_NETWORK_LIST = qitsOperation({
-  provider: 'qits-system-service',
+  provider: 'qits-system-goservice',
   operationId: 'listNodeNetworks',
   method: 'GET',
   call: listNodeNetworks,

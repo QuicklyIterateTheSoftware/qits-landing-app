@@ -18,7 +18,7 @@ import {
 
 /** `SYSTEM_TERMINAL`: one terminal by its id; a 404 (`message`) once it has ended. */
 export const SYSTEM_TERMINAL = qitsOperation({
-  provider: 'qits-system-service',
+  provider: 'qits-system-goservice',
   operationId: 'getTerminal',
   method: 'GET',
   call: getTerminal,
@@ -32,7 +32,7 @@ export const SYSTEM_TERMINAL = qitsOperation({
  * with a `message` the Containers tab shows.
  */
 export const OPEN_SYSTEM_TERMINAL = qitsOperation({
-  provider: 'qits-system-service',
+  provider: 'qits-system-goservice',
   operationId: 'openTerminal',
   method: 'POST',
   call: openTerminal,
@@ -42,7 +42,7 @@ export const OPEN_SYSTEM_TERMINAL = qitsOperation({
 
 /** `CLOSE_SYSTEM_TERMINAL`: ends a terminal, 204; a 404 when it had ended already. */
 export const CLOSE_SYSTEM_TERMINAL = qitsOperation({
-  provider: 'qits-system-service',
+  provider: 'qits-system-goservice',
   operationId: 'closeTerminal',
   method: 'DELETE',
   call: closeTerminal,

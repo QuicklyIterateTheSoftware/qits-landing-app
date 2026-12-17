@@ -18,7 +18,7 @@ import {
  * `message` the tab reads; a 403 for a role that may not read the swarm.
  */
 export const NODE_CONTAINER_LIST = qitsOperation({
-  provider: 'qits-system-service',
+  provider: 'qits-system-goservice',
   operationId: 'listNodeContainers',
   method: 'GET',
   call: listNodeContainers,
@@ -36,7 +36,7 @@ export function nodeContainersParams(id: string) {
  * stderr together, `truncated` when the service cut them short; a 404 when the container is gone.
  */
 export const NODE_CONTAINER_LOGS = qitsOperation({
-  provider: 'qits-system-service',
+  provider: 'qits-system-goservice',
   operationId: 'getContainerLogs',
   method: 'GET',
   call: getContainerLogs,

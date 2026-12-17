@@ -10,7 +10,7 @@ import { LIST_NODE_VOLUMES, NODE_VOLUMES_REFUSAL } from './node-volumes.consumes
  * `node-volumes.operations.pact.spec.ts` binds it.
  */
 export const NODE_VOLUME_LIST = qitsOperation({
-  provider: 'qits-system-service',
+  provider: 'qits-system-goservice',
   operationId: 'listNodeVolumes',
   method: 'GET',
   call: listNodeVolumes,
