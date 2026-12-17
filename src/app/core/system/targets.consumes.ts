@@ -100,6 +100,14 @@ export type TargetEntry = Consumed<ListTargetsResponses[200], typeof LIST_TARGET
  * disconnected, and the versions of an upgrade. `connected` keeps its meaning (takes new leases),
  * and the card falls back to it from a service that does not send `connectionState`. No pinned
  * recording holds them yet, so the pact spec binds them only where one does (`LATE_FIELDS`).
+ *
+ * `maintenance`, `maintenanceWindow` (qits-3705): whether a maintenance window holds the target
+ * now (active, AD_HOC or SCHEDULED, its reason, since and until when, who started it, and whether
+ * its leases drain or were ended), and the ad hoc window as set, active or still to start (null
+ * when none), each read whole. The card's Maintenance section shows both
+ * (`target-maintenance.ts`). The recurring windows are read on their own when the section's
+ * Schedules open (`TARGET_MAINTENANCE_SCHEDULES`), so `maintenanceSchedules` is not read here.
+ * Every pinned `listTargets` recording holds them (`@qits/system-goservice-golden-masters`).
  */
 export const LIST_TARGET_ROWS = [
   '[].id',
@@ -138,6 +146,8 @@ export const LIST_TARGET_ROWS = [
   '[].artifactsMirror',
   '[].imageMirror',
   '[].releaseMemory',
+  '[].maintenance',
+  '[].maintenanceWindow',
 ] as const;
 
 /** One target, cut to what the Targets page reads. */
@@ -185,6 +195,8 @@ export const TARGET_ROW = [
   'artifactsMirror',
   'imageMirror',
   'releaseMemory',
+  'maintenance',
+  'maintenanceWindow',
 ] as const;
 
 /** A recalculated target, cut to what its card shows: a {@link TargetRow}. */

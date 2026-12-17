@@ -30,9 +30,16 @@ const READ_ROLES = 'qits:admin, qits:admin-agent, qits:desk-admin, qits:system o
 
 /**
  * What re-reads the targets: the lightning menu's `TARGET_EVENTS` (a lease, a login check, a
- * connection), and a target deleted or one of its processes OOM-killed.
+ * connection), a target deleted or one of its processes OOM-killed, and a maintenance window
+ * starting or ending (qits-3705), by hand or on its own time.
  */
-const TARGET_PAGE_EVENTS = [...TARGET_EVENTS, 'TargetDeleted', 'TargetOomKilled'] as const;
+const TARGET_PAGE_EVENTS = [
+  ...TARGET_EVENTS,
+  'TargetDeleted',
+  'TargetOomKilled',
+  'TargetMaintenanceStarted',
+  'TargetMaintenanceEnded',
+] as const;
 
 /**
  * The System section's Targets page (qits-2351), at `/system/targets`: qits-system's execution
@@ -50,7 +57,8 @@ const TARGET_PAGE_EVENTS = [...TARGET_EVENTS, 'TargetDeleted', 'TargetOomKilled'
  *
  * - Header: "Targets", Refresh, and "N targets".
  * - Each card: header, connection, quarantine and Greenlight, slots, sign-in per harness, health,
- *   memory, leases, Edit, Rotate registration token, Delete (`target-card.ts`).
+ *   memory, maintenance (qits-3705), leases, Edit, Rotate registration token, Delete
+ *   (`target-card.ts`).
  * - Declare a target (`app-declare-target`), shown with or without targets: its one-time install
  *   line once declared.
  * - View install script: the script the install line pipes into `sh`, read on opening
@@ -63,8 +71,9 @@ const TARGET_PAGE_EVENTS = [...TARGET_EVENTS, 'TargetDeleted', 'TargetOomKilled'
  * marked in the card); the count is derived from the whole answer.
  *
  * Staleness (qits-1270): the resource's `refreshOn`, `TARGET_EVENTS` (`TargetLeaseChanged`,
- * `TargetLoginChanged`, `TargetConnectionChanged`), `TargetDeleted` and `TargetOomKilled` → the
- * whole list, debounced 1 s (a RELEASE lease granted or ended moves a target's `releaseMemory`
+ * `TargetLoginChanged`, `TargetConnectionChanged`), `TargetDeleted`, `TargetOomKilled`,
+ * `TargetMaintenanceStarted` and `TargetMaintenanceEnded` (qits-3705) → the whole list, debounced
+ * 1 s (a RELEASE lease granted or ended moves a target's `releaseMemory`
  * too); the queued count follows `TargetLeaseChanged` of a RELEASE lease (`slotType`), debounced
  * 1 s; a card's open Leases follow `TargetLeaseChanged` naming it. Creating,
  * patching (release memory included, qits-3532), greenlighting a target, rotating its token and a health check's result publish no

@@ -13,6 +13,7 @@ import {
   CONNECTED_WITH_LEASES,
   DECLARED,
   RUNNING_RELEASE_LEASE,
+  WITH_MAINTENANCE_SCHEDULE,
 } from '../../../../testing/system-states';
 import { chipClass } from '$ui/components/chip/chip';
 import { TargetCard } from './target-card';
@@ -361,5 +362,55 @@ describe('TargetCard: connection (qits-3630)', () => {
     expect('connectionState' in row).toBe(false);
     expect(render(row).chip).toBe('Connected');
     expect(render({ ...row, connected: false }).chip).toBe('Disconnected');
+  });
+});
+
+/**
+ * A target's card on its maintenance (qits-3705): an In maintenance chip in the header while a window
+ * holds the target, and the Maintenance section below (`target-maintenance.spec.ts` covers it).
+ */
+describe('TargetCard: maintenance (qits-3705)', () => {
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: PLATFORM_ID, useValue: 'browser' },
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideHeyApiClient(systemClient),
+        { provide: QITS_DOMAIN_EVENTS, useValue: { on: () => NEVER } },
+      ],
+    });
+  });
+
+  afterEach(() => TestBed.inject(HttpTestingController).verify());
+
+  const text = (element: Element | null | undefined) =>
+    element?.textContent?.replace(/\s+/g, ' ').trim() ?? '';
+
+  function render(row: TargetRow): HTMLElement {
+    const fixture = TestBed.createComponent(TargetCard);
+    fixture.componentRef.setInput('target', row);
+    fixture.detectChanges();
+    return fixture.nativeElement as HTMLElement;
+  }
+
+  it('shows an In maintenance chip and the window while one holds the target', () => {
+    const element = render(
+      systemGoldenMaster<TargetRow[]>(WITH_MAINTENANCE_SCHEDULE, 'listTargets')[0],
+    );
+    const chip = element.querySelector('header [data-maintenance-chip]');
+    expect(text(chip)).toBe('In maintenance');
+    expect(chip?.className).toContain(chipClass('waiting'));
+    expect(text(element.querySelector('[data-maintenance-line]'))).toBe(
+      'In maintenance until cleared (kernel upgrade)',
+    );
+  });
+
+  it('shows no chip for a target out of maintenance', () => {
+    const element = render(recorded());
+    expect(element.querySelector('[data-maintenance-chip]')).toBeNull();
+    expect(text(element.querySelector('section[data-maintenance]'))).toContain(
+      'Not in maintenance.',
+    );
   });
 });

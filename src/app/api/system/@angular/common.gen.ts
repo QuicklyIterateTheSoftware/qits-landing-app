@@ -4,7 +4,7 @@ import { type HttpRequest, httpResource } from '@angular/common/http';
 
 import { client } from '../client.gen';
 import type { Options } from '../sdk.gen';
-import type { CancelLeaseExecData, CancelLeaseExecResponse, CancelTargetSignInData, CancelTargetSignInResponse, CheckTargetRegistrationData, CheckTargetRegistrationResponse, CloseTerminalData, CloseTerminalResponse, CreateLeaseData, CreateLeaseResponse, CreateTargetData, CreateTargetResponse, DeleteReleasePreparerData, DeleteReleasePreparerResponse, DeleteTargetData, DeleteTargetResponse, EndLeaseData, EndLeaseResponse, ExecInTargetContainerData, ExecInTargetContainerResponse, GetContainerLogsData, GetContainerLogsResponse, GetLeaseData, GetLeaseExecData, GetLeaseExecResponse, GetLeaseResponse, GetNodeContainerData, GetNodeContainerResponse, GetOverviewData, GetOverviewResponse, GetReleasePreparerData, GetReleasePreparerResponse, GetSwarmConfigData, GetSwarmConfigResponse, GetSwarmNodeData, GetSwarmNodeResponse, GetSwarmServiceData, GetSwarmServiceResponse, GetTargetCapacityData, GetTargetCapacityResponse, GetTargetData, GetTargetHealthData, GetTargetHealthResponse, GetTargetInstallScriptData, GetTargetInstallScriptResponse, GetTargetResponse, GetTargetSignInData, GetTargetSignInResponse, GetTargetsUsageData, GetTargetsUsageResponse, GetTerminalData, GetTerminalResponse, GreenlightTargetData, GreenlightTargetResponse, HoldWorkVolumeData, HoldWorkVolumeResponse, InspectTargetContainerData, InspectTargetContainerResponse, InspectTargetVolumeData, InspectTargetVolumeResponse, LeaseExecLogPageData, LeaseExecLogPageResponse, LeaseLogPageData, LeaseLogPageResponse, LeaseLogsData, ListLeaseExecsData, ListLeaseExecsResponse, ListLeasesData, ListLeasesResponse, ListNodeContainersData, ListNodeContainersResponse, ListNodeImagesData, ListNodeImagesResponse, ListNodeNetworksData, ListNodeNetworksResponse, ListNodeVolumesData, ListNodeVolumesResponse, ListSwarmConfigsData, ListSwarmConfigsResponse, ListSwarmNodesData, ListSwarmNodesResponse, ListSwarmNodeTasksData, ListSwarmNodeTasksResponse, ListSwarmSecretsData, ListSwarmSecretsResponse, ListSwarmServicesData, ListSwarmServicesResponse, ListTargetContainersData, ListTargetContainersResponse, ListTargetsData, ListTargetsResponse, ListTargetVolumesData, ListTargetVolumesResponse, ListTerminalsData, ListTerminalsResponse, ListWarmImagesData, ListWarmImagesResponse, ListWorkVolumesData, ListWorkVolumesResponse, OpenTerminalData, OpenTerminalResponse, PatchTargetData, PatchTargetResponse, PurgeWorkVolumeAsOperatorData, PurgeWorkVolumeAsOperatorResponse, PurgeWorkVolumeData, PurgeWorkVolumeResponse, PutReleasePreparerData, PutReleasePreparerResponse, RecalculateTargetSlotsData, RecalculateTargetSlotsResponse, RefreshLeaseData, RefreshLeaseResponse, RegisterTargetData, RegisterTargetResponse, RemoveTargetContainerData, RemoveTargetContainerResponse, ReplaceLeaseSpecData, ReplaceLeaseSpecResponse, RequestTargetHealthCheckData, RequestTargetHealthCheckResponse, RequestTargetLoginCheckData, ResetTargetNodeMirrorData, ResetTargetNodeMirrorResponse, ResizeLeaseMemoryData, ResizeLeaseMemoryResponse, RotateTargetRegistrationTokenData, RotateTargetRegistrationTokenResponse, SetLeasePriorityData, SetLeasePriorityResponse, StartLeaseExecData, StartLeaseExecResponse, StartTargetSignInData, StartTargetSignInResponse, StopTargetContainerData, StopTargetContainerResponse, SubmitTargetSignInCodeData, SubmitTargetSignInCodeResponse, TargetAuditData, TargetAuditResponse, TargetContainerLogsData, TargetDiskUsageData, TargetDiskUsageResponse, TargetVolumeSizesData, TargetVolumeSizesResponse } from '../types.gen';
+import type { AddTargetMaintenanceScheduleData, AddTargetMaintenanceScheduleResponse, CancelLeaseExecData, CancelLeaseExecResponse, CancelTargetSignInData, CancelTargetSignInResponse, CheckTargetRegistrationData, CheckTargetRegistrationResponse, ClearTargetMaintenanceData, ClearTargetMaintenanceResponse, CloseTerminalData, CloseTerminalResponse, CreateLeaseData, CreateLeaseResponse, CreateTargetData, CreateTargetResponse, DeleteReleasePreparerData, DeleteReleasePreparerResponse, DeleteTargetData, DeleteTargetResponse, EndLeaseData, EndLeaseResponse, ExecInTargetContainerData, ExecInTargetContainerResponse, GetContainerLogsData, GetContainerLogsResponse, GetLeaseData, GetLeaseExecData, GetLeaseExecResponse, GetLeaseResponse, GetNodeContainerData, GetNodeContainerResponse, GetOverviewData, GetOverviewResponse, GetReleasePreparerData, GetReleasePreparerResponse, GetSwarmConfigData, GetSwarmConfigResponse, GetSwarmNodeData, GetSwarmNodeResponse, GetSwarmServiceData, GetSwarmServiceResponse, GetTargetCapacityData, GetTargetCapacityResponse, GetTargetData, GetTargetHealthData, GetTargetHealthResponse, GetTargetInstallScriptData, GetTargetInstallScriptResponse, GetTargetResponse, GetTargetSignInData, GetTargetSignInResponse, GetTargetsUsageData, GetTargetsUsageResponse, GetTerminalData, GetTerminalResponse, GreenlightTargetData, GreenlightTargetResponse, HoldWorkVolumeData, HoldWorkVolumeResponse, InspectTargetContainerData, InspectTargetContainerResponse, InspectTargetVolumeData, InspectTargetVolumeResponse, LeaseExecLogPageData, LeaseExecLogPageResponse, LeaseLogPageData, LeaseLogPageResponse, LeaseLogsData, ListLeaseExecsData, ListLeaseExecsResponse, ListLeasesData, ListLeasesResponse, ListNodeContainersData, ListNodeContainersResponse, ListNodeImagesData, ListNodeImagesResponse, ListNodeNetworksData, ListNodeNetworksResponse, ListNodeVolumesData, ListNodeVolumesResponse, ListSwarmConfigsData, ListSwarmConfigsResponse, ListSwarmNodesData, ListSwarmNodesResponse, ListSwarmNodeTasksData, ListSwarmNodeTasksResponse, ListSwarmSecretsData, ListSwarmSecretsResponse, ListSwarmServicesData, ListSwarmServicesResponse, ListTargetContainersData, ListTargetContainersResponse, ListTargetMaintenanceSchedulesData, ListTargetMaintenanceSchedulesResponse, ListTargetsData, ListTargetsResponse, ListTargetVolumesData, ListTargetVolumesResponse, ListTerminalsData, ListTerminalsResponse, ListWarmImagesData, ListWarmImagesResponse, ListWorkVolumesData, ListWorkVolumesResponse, OpenTerminalData, OpenTerminalResponse, PatchTargetData, PatchTargetResponse, PurgeWorkVolumeAsOperatorData, PurgeWorkVolumeAsOperatorResponse, PurgeWorkVolumeData, PurgeWorkVolumeResponse, PutReleasePreparerData, PutReleasePreparerResponse, RecalculateTargetSlotsData, RecalculateTargetSlotsResponse, RefreshLeaseData, RefreshLeaseResponse, RegisterTargetData, RegisterTargetResponse, RemoveTargetContainerData, RemoveTargetContainerResponse, RemoveTargetMaintenanceScheduleData, RemoveTargetMaintenanceScheduleResponse, ReplaceLeaseSpecData, ReplaceLeaseSpecResponse, RequestTargetHealthCheckData, RequestTargetHealthCheckResponse, RequestTargetLoginCheckData, ResetTargetNodeMirrorData, ResetTargetNodeMirrorResponse, ResizeLeaseMemoryData, ResizeLeaseMemoryResponse, RotateTargetRegistrationTokenData, RotateTargetRegistrationTokenResponse, SetLeasePriorityData, SetLeasePriorityResponse, SetTargetMaintenanceData, SetTargetMaintenanceResponse, StartLeaseExecData, StartLeaseExecResponse, StartTargetSignInData, StartTargetSignInResponse, StopTargetContainerData, StopTargetContainerResponse, SubmitTargetSignInCodeData, SubmitTargetSignInCodeResponse, TargetAuditData, TargetAuditResponse, TargetContainerLogsData, TargetDiskUsageData, TargetDiskUsageResponse, TargetVolumeSizesData, TargetVolumeSizesResponse } from '../types.gen';
 
 /**
  * Leases, oldest first; a service sees its own
@@ -581,6 +581,56 @@ export const requestTargetLoginCheckRequest = <ThrowOnError extends boolean = fa
 });
 
 /**
+ * End a target's ad hoc maintenance window now, active or still to start; its schedules stay
+ */
+export const clearTargetMaintenanceRequest = <ThrowOnError extends boolean = false>(options: Options<ClearTargetMaintenanceData, ThrowOnError>): HttpRequest<ClearTargetMaintenanceResponse> => (options?.client ?? client).requestOptions<ClearTargetMaintenanceResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'DELETE',
+    url: '/system/api/targets/{id}/maintenance',
+    ...options
+});
+
+/**
+ * Put a target in maintenance: set its ad hoc window, now or from startsAt, until a time or until cleared; leases DRAIN (the default) or END
+ */
+export const setTargetMaintenanceRequest = <ThrowOnError extends boolean = false>(options: Options<SetTargetMaintenanceData, ThrowOnError>): HttpRequest<SetTargetMaintenanceResponse> => (options?.client ?? client).requestOptions<SetTargetMaintenanceResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'POST',
+    url: '/system/api/targets/{id}/maintenance',
+    ...options
+});
+
+/**
+ * A target's recurring maintenance windows, oldest first
+ */
+export const listTargetMaintenanceSchedulesRequest = <ThrowOnError extends boolean = false>(options: Options<ListTargetMaintenanceSchedulesData, ThrowOnError>): HttpRequest<ListTargetMaintenanceSchedulesResponse> => (options?.client ?? client).requestOptions<ListTargetMaintenanceSchedulesResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/system/api/targets/{id}/maintenance/schedules',
+    ...options
+});
+
+/**
+ * Add a recurring maintenance window: on the given days from start to end, local time in zone. It always drains
+ */
+export const addTargetMaintenanceScheduleRequest = <ThrowOnError extends boolean = false>(options: Options<AddTargetMaintenanceScheduleData, ThrowOnError>): HttpRequest<AddTargetMaintenanceScheduleResponse> => (options?.client ?? client).requestOptions<AddTargetMaintenanceScheduleResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'POST',
+    url: '/system/api/targets/{id}/maintenance/schedules',
+    ...options
+});
+
+/**
+ * Remove a recurring maintenance window; one active now ends with it
+ */
+export const removeTargetMaintenanceScheduleRequest = <ThrowOnError extends boolean = false>(options: Options<RemoveTargetMaintenanceScheduleData, ThrowOnError>): HttpRequest<RemoveTargetMaintenanceScheduleResponse> => (options?.client ?? client).requestOptions<RemoveTargetMaintenanceScheduleResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'DELETE',
+    url: '/system/api/targets/{id}/maintenance/schedules/{scheduleId}',
+    ...options
+});
+
+/**
  * Reset a target's node mirror cache: its runner drops it, and clones afresh while the option is on
  */
 export const resetTargetNodeMirrorRequest = <ThrowOnError extends boolean = false>(options: Options<ResetTargetNodeMirrorData, ThrowOnError>): HttpRequest<ResetTargetNodeMirrorResponse> => (options?.client ?? client).requestOptions<ResetTargetNodeMirrorResponse, ThrowOnError>({
@@ -747,7 +797,7 @@ export const purgeWorkVolumeRequest = <ThrowOnError extends boolean = false>(opt
 });
 
 /**
- * Hold the caller's work volume with no lease (qits-3371): a RELEASE tenant's volume for a release request, kept until the caller purges it. Placed on the available target with the most free release memory; every lease of that work is pinned there. An existing volume is answered as it is. With targetId (qits-3964) a new volume goes on that target, whatever its load: the owner moves its work to a target with room
+ * Hold the caller's work volume with no lease (qits-3371): a RELEASE tenant's volume for a release request, kept until the caller purges it. Placed on the available target with the most free release memory; every lease of that work is pinned there. An existing volume is answered as it is. With targetId (qits-3964) a new volume goes on that target: the owner moves its work to a target with room. The target takes it only while it takes one more request, the bound a new request is placed by (qits-4022); with force as well, whatever its load: a person chose it
  */
 export const holdWorkVolumeRequest = <ThrowOnError extends boolean = false>(options: Options<HoldWorkVolumeData, ThrowOnError>): HttpRequest<HoldWorkVolumeResponse> => (options?.client ?? client).requestOptions<HoldWorkVolumeResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -1217,6 +1267,46 @@ export const requestTargetLoginCheckResource = <ThrowOnError extends boolean = f
 });
 
 /**
+ * End a target's ad hoc maintenance window now, active or still to start; its schedules stay
+ */
+export const clearTargetMaintenanceResource = <ThrowOnError extends boolean = false>(options: () => Options<ClearTargetMaintenanceData, ThrowOnError> | undefined) => httpResource<ClearTargetMaintenanceResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? clearTargetMaintenanceRequest(opts) : undefined;
+});
+
+/**
+ * Put a target in maintenance: set its ad hoc window, now or from startsAt, until a time or until cleared; leases DRAIN (the default) or END
+ */
+export const setTargetMaintenanceResource = <ThrowOnError extends boolean = false>(options: () => Options<SetTargetMaintenanceData, ThrowOnError> | undefined) => httpResource<SetTargetMaintenanceResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? setTargetMaintenanceRequest(opts) : undefined;
+});
+
+/**
+ * A target's recurring maintenance windows, oldest first
+ */
+export const listTargetMaintenanceSchedulesResource = <ThrowOnError extends boolean = false>(options: () => Options<ListTargetMaintenanceSchedulesData, ThrowOnError> | undefined) => httpResource<ListTargetMaintenanceSchedulesResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? listTargetMaintenanceSchedulesRequest(opts) : undefined;
+});
+
+/**
+ * Add a recurring maintenance window: on the given days from start to end, local time in zone. It always drains
+ */
+export const addTargetMaintenanceScheduleResource = <ThrowOnError extends boolean = false>(options: () => Options<AddTargetMaintenanceScheduleData, ThrowOnError> | undefined) => httpResource<AddTargetMaintenanceScheduleResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? addTargetMaintenanceScheduleRequest(opts) : undefined;
+});
+
+/**
+ * Remove a recurring maintenance window; one active now ends with it
+ */
+export const removeTargetMaintenanceScheduleResource = <ThrowOnError extends boolean = false>(options: () => Options<RemoveTargetMaintenanceScheduleData, ThrowOnError> | undefined) => httpResource<RemoveTargetMaintenanceScheduleResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? removeTargetMaintenanceScheduleRequest(opts) : undefined;
+});
+
+/**
  * Reset a target's node mirror cache: its runner drops it, and clones afresh while the option is on
  */
 export const resetTargetNodeMirrorResource = <ThrowOnError extends boolean = false>(options: () => Options<ResetTargetNodeMirrorData, ThrowOnError> | undefined) => httpResource<ResetTargetNodeMirrorResponse>(() => {
@@ -1351,7 +1441,7 @@ export const purgeWorkVolumeResource = <ThrowOnError extends boolean = false>(op
 });
 
 /**
- * Hold the caller's work volume with no lease (qits-3371): a RELEASE tenant's volume for a release request, kept until the caller purges it. Placed on the available target with the most free release memory; every lease of that work is pinned there. An existing volume is answered as it is. With targetId (qits-3964) a new volume goes on that target, whatever its load: the owner moves its work to a target with room
+ * Hold the caller's work volume with no lease (qits-3371): a RELEASE tenant's volume for a release request, kept until the caller purges it. Placed on the available target with the most free release memory; every lease of that work is pinned there. An existing volume is answered as it is. With targetId (qits-3964) a new volume goes on that target: the owner moves its work to a target with room. The target takes it only while it takes one more request, the bound a new request is placed by (qits-4022); with force as well, whatever its load: a person chose it
  */
 export const holdWorkVolumeResource = <ThrowOnError extends boolean = false>(options: () => Options<HoldWorkVolumeData, ThrowOnError> | undefined) => httpResource<HoldWorkVolumeResponse>(() => {
     const opts = options ? options() : undefined;

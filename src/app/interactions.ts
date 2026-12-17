@@ -1164,6 +1164,34 @@ export const INTERACTIONS = {
   'reset-target-images':
     'Resetting a target’s image cache makes its next build pull base images from the platform again',
   /**
+   * `target-maintenance.ts` via `TARGET_MAINTENANCE_SET` (qits-3705): Start maintenance puts the
+   * target in maintenance now, until a time or until cleared, its running leases draining or
+   * ended; a refusal stays on the card.
+   */
+  'start-target-maintenance':
+    'Starting a target’s maintenance stops it taking new leases until the window ends',
+  /**
+   * `target-maintenance.ts` via `TARGET_MAINTENANCE_CLEAR` (qits-3705): End maintenance ends the
+   * target's ad hoc window now, active or still to start; its schedules stay.
+   */
+  'end-target-maintenance': 'Ending a target’s maintenance lets it take leases again',
+  /**
+   * `target-maintenance.ts` via `TARGET_MAINTENANCE_SCHEDULES` (qits-3705): a target's Schedules
+   * list its recurring maintenance windows on opening, and again after each change of its own.
+   */
+  'show-target-maintenance-schedules':
+    'A target’s maintenance schedules list its recurring maintenance windows',
+  /**
+   * `target-maintenance.ts` via `TARGET_MAINTENANCE_SCHEDULE_ADD` (qits-3705): Add schedule adds a
+   * recurring window (days, start and end in a time zone, reason).
+   */
+  'add-target-maintenance-schedule': 'Adding a recurring maintenance window to a target',
+  /**
+   * `target-maintenance.ts` via `TARGET_MAINTENANCE_SCHEDULE_REMOVE` (qits-3705): Remove takes a
+   * recurring window away; one active now ends with it.
+   */
+  'remove-target-maintenance-schedule': 'Removing a recurring maintenance window from a target',
+  /**
    * `target-card.ts`: Delete's first press asks for the second, Keep takes it back (qits-2351). No
    * request, and names no pact.
    */

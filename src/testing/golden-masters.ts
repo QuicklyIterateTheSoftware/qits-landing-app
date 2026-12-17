@@ -172,8 +172,17 @@ export const projectsDaemonGoldenMasters = goldenMasters(
   'qits-projects-daemon',
 );
 
-/** qits-system's golden masters (epic qits-112), from its npm package. */
-export const systemGoldenMasters = goldenMasters('@qits/system-golden-masters', 'qits-system');
+/**
+ * qits-system's golden masters (epic qits-112), from its npm package. qits-system is served by
+ * qits-system-goservice since the Java qits-system-service retired, so they are its package
+ * (`@qits/system-goservice-golden-masters`, qits-3705): the same states as the Java service's last
+ * ones, plus its own (the maintenance windows'). The pact keeps the provider name
+ * `qits-system-service`, as the CLI's does, until both move together.
+ */
+export const systemGoldenMasters = goldenMasters(
+  '@qits/system-goservice-golden-masters',
+  'qits-system',
+);
 
 /** qits-artifacts' golden masters (qits-1951: the docs store), from its npm package. */
 export const artifactsGoldenMasters = goldenMasters(

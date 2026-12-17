@@ -8,6 +8,75 @@
         "references": {
           "qits-call": {
             "app": "qits-system-service",
+            "operationId": "addTargetMaintenanceSchedule"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "add-target-maintenance-schedule",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "add-target-maintenance-schedule: addTargetMaintenanceSchedule",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a target in maintenance",
+          "params": {
+            "targetId": "00000000-0000-4000-8000-000000000001"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "days": [
+              "SATURDAY",
+              "SUNDAY"
+            ],
+            "end": "06:00",
+            "reason": "nightly backups",
+            "start": "22:00",
+            "zone": "Europe/Berlin"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "path": {
+            "expression": "/system/api/targets/${targetId}/maintenance/schedules",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/system/api/targets/00000000-0000-4000-8000-000000000001/maintenance/schedules$"
+              }
+            ]
+          }
+        },
+        "method": "POST",
+        "path": "/system/api/targets/00000000-0000-4000-8000-000000000001/maintenance/schedules"
+      },
+      "response": {
+        "status": 201
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-system-service",
             "operationId": "cancelTargetSignIn"
           },
           "qits-trigger": {
@@ -954,6 +1023,56 @@
         "references": {
           "qits-call": {
             "app": "qits-system-service",
+            "operationId": "clearTargetMaintenance"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "end-target-maintenance",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "end-target-maintenance: clearTargetMaintenance",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a target in maintenance",
+          "params": {
+            "targetId": "00000000-0000-4000-8000-000000000001"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "path": {
+            "expression": "/system/api/targets/${targetId}/maintenance",
+            "type": "ProviderState"
+          }
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/system/api/targets/00000000-0000-4000-8000-000000000001/maintenance$"
+              }
+            ]
+          }
+        },
+        "method": "DELETE",
+        "path": "/system/api/targets/00000000-0000-4000-8000-000000000001/maintenance"
+      },
+      "response": {
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-system-service",
             "operationId": "getTargetSignIn"
           },
           "qits-trigger": {
@@ -1345,6 +1464,17 @@
               "kimi": "ABSENT"
             },
             "loginCommand": null,
+            "maintenance": {
+              "active": false,
+              "kind": null,
+              "leases": null,
+              "reason": null,
+              "scheduleId": null,
+              "startedAt": null,
+              "startedBy": null,
+              "until": null
+            },
+            "maintenanceWindow": null,
             "maximums": {
               "agent": null,
               "desk": null,
@@ -1518,6 +1648,14 @@
                 }
               ]
             },
+            "$.maintenance.active": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
             "$.memory.builderMemoryBytes": {
               "combine": "AND",
               "matchers": [
@@ -1668,6 +1806,57 @@
           }
         },
         "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-system-service",
+            "operationId": "removeTargetMaintenanceSchedule"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "remove-target-maintenance-schedule",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "remove-target-maintenance-schedule: removeTargetMaintenanceSchedule",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a target with a maintenance schedule",
+          "params": {
+            "scheduleId": "00000000-0000-4000-8000-000000000003",
+            "targetId": "00000000-0000-4000-8000-000000000001"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "path": {
+            "expression": "/system/api/targets/${targetId}/maintenance/schedules/${scheduleId}",
+            "type": "ProviderState"
+          }
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/system/api/targets/00000000-0000-4000-8000-000000000001/maintenance/schedules/00000000-0000-4000-8000-000000000003$"
+              }
+            ]
+          }
+        },
+        "method": "DELETE",
+        "path": "/system/api/targets/00000000-0000-4000-8000-000000000001/maintenance/schedules/00000000-0000-4000-8000-000000000003"
+      },
+      "response": {
+        "status": 204
       },
       "type": "Synchronous/HTTP"
     },
@@ -7805,6 +7994,254 @@
         "references": {
           "qits-call": {
             "app": "qits-system-service",
+            "operationId": "listTargetMaintenanceSchedules"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-target-maintenance-schedules",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "show-target-maintenance-schedules: listTargetMaintenanceSchedules",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a target in maintenance",
+          "params": {
+            "targetId": "00000000-0000-4000-8000-000000000001"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "path": {
+            "expression": "/system/api/targets/${targetId}/maintenance/schedules",
+            "type": "ProviderState"
+          }
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/system/api/targets/00000000-0000-4000-8000-000000000001/maintenance/schedules$"
+              }
+            ]
+          }
+        },
+        "method": "GET",
+        "path": "/system/api/targets/00000000-0000-4000-8000-000000000001/maintenance/schedules"
+      },
+      "response": {
+        "body": {
+          "content": [],
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-system-service",
+            "operationId": "listTargetMaintenanceSchedules"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-target-maintenance-schedules",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "show-target-maintenance-schedules: listTargetMaintenanceSchedules",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a target with a maintenance schedule",
+          "params": {
+            "scheduleId": "00000000-0000-4000-8000-000000000003",
+            "targetId": "00000000-0000-4000-8000-000000000001"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "path": {
+            "expression": "/system/api/targets/${targetId}/maintenance/schedules",
+            "type": "ProviderState"
+          }
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/system/api/targets/00000000-0000-4000-8000-000000000001/maintenance/schedules$"
+              }
+            ]
+          }
+        },
+        "method": "GET",
+        "path": "/system/api/targets/00000000-0000-4000-8000-000000000001/maintenance/schedules"
+      },
+      "response": {
+        "body": {
+          "content": [
+            {
+              "createdBy": "an-operator",
+              "days": [
+                "SATURDAY"
+              ],
+              "end": "06:00",
+              "id": "00000000-0000-4000-8000-000000000003",
+              "nextStartsAt": "2026-01-01T00:00:00Z",
+              "reason": "nightly backups",
+              "start": "22:00",
+              "zone": "Europe/Berlin"
+            }
+          ],
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$[*].createdBy": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].days": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$[*].days[*]": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].end": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].id": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              ]
+            },
+            "$[*].nextStartsAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            },
+            "$[*].reason": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].start": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].zone": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-system-service",
             "operationId": "listTargets"
           },
           "qits-trigger": {
@@ -7852,6 +8289,17 @@
                 "kimi": "ABSENT"
               },
               "loginCommand": null,
+              "maintenance": {
+                "active": false,
+                "kind": null,
+                "leases": null,
+                "reason": null,
+                "scheduleId": null,
+                "startedAt": null,
+                "startedBy": null,
+                "until": null
+              },
+              "maintenanceWindow": null,
               "maximums": {
                 "agent": null,
                 "desk": null,
@@ -8045,6 +8493,14 @@
                 }
               ]
             },
+            "$[*].maintenance.active": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
             "$[*].memory.nodeMemoryReserveBytes": {
               "combine": "AND",
               "matchers": [
@@ -8226,6 +8682,17 @@
                 "kimi": "ABSENT"
               },
               "loginCommand": null,
+              "maintenance": {
+                "active": false,
+                "kind": null,
+                "leases": null,
+                "reason": null,
+                "scheduleId": null,
+                "startedAt": null,
+                "startedBy": null,
+                "until": null
+              },
+              "maintenanceWindow": null,
               "maximums": {
                 "agent": null,
                 "desk": null,
@@ -8403,6 +8870,14 @@
               ]
             },
             "$[*].login.kimi": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].maintenance.active": {
               "combine": "AND",
               "matchers": [
                 {
@@ -8591,6 +9066,17 @@
                 "kimi": "ABSENT"
               },
               "loginCommand": null,
+              "maintenance": {
+                "active": false,
+                "kind": null,
+                "leases": null,
+                "reason": null,
+                "scheduleId": null,
+                "startedAt": null,
+                "startedBy": null,
+                "until": null
+              },
+              "maintenanceWindow": null,
               "maximums": {
                 "agent": null,
                 "desk": null,
@@ -8775,6 +9261,14 @@
                 }
               ]
             },
+            "$[*].maintenance.active": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
             "$[*].memory.nodeMemoryReserveBytes": {
               "combine": "AND",
               "matchers": [
@@ -8931,6 +9425,464 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-targets",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "show-targets: listTargets",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a target with a maintenance schedule",
+          "params": {
+            "scheduleId": "00000000-0000-4000-8000-000000000003",
+            "targetId": "00000000-0000-4000-8000-000000000001"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "path": "/system/api/targets"
+      },
+      "response": {
+        "body": {
+          "content": [
+            {
+              "artifactsMirror": false,
+              "connected": true,
+              "connectedSince": "2026-01-01T00:00:00Z",
+              "connectionState": "CONNECTED",
+              "description": null,
+              "gitMirror": false,
+              "hostname": "node-1",
+              "id": "00000000-0000-4000-8000-000000000001",
+              "imageMirror": false,
+              "kimiLoginCommand": null,
+              "lastHealthCheckAt": null,
+              "lastHealthCheckOk": null,
+              "lastSeenAt": "2026-01-01T00:00:00Z",
+              "login": {
+                "checkedAt": null,
+                "claude": "UNKNOWN",
+                "kimi": "UNKNOWN"
+              },
+              "loginCommand": null,
+              "maintenance": {
+                "active": true,
+                "kind": "AD_HOC",
+                "leases": "DRAIN",
+                "reason": "kernel upgrade",
+                "scheduleId": null,
+                "startedAt": "2026-01-01T00:00:00Z",
+                "startedBy": "an-operator",
+                "until": null
+              },
+              "maintenanceWindow": {
+                "active": true,
+                "leases": "DRAIN",
+                "reason": "kernel upgrade",
+                "setAt": "2026-01-01T00:00:00Z",
+                "setBy": "an-operator",
+                "startsAt": "2026-01-01T00:00:00Z",
+                "until": null
+              },
+              "maximums": {
+                "agent": null,
+                "desk": null,
+                "workspace": null
+              },
+              "memory": {
+                "builderConcurrentBuilds": null,
+                "builderMemoryBytes": null,
+                "kernelOomKills": null,
+                "memoryAvailableBytes": null,
+                "memoryMaxBytes": null,
+                "memoryPressureFullAvg300": null,
+                "memoryTotalBytes": null,
+                "nodeMemoryReserveBytes": 2147483648,
+                "nodeMemoryReserveSource": "GLOBAL",
+                "nodeOomKills": null,
+                "reportedAt": null,
+                "swapFreeBytes": null,
+                "swapTotalBytes": null
+              },
+              "name": "lab",
+              "quarantineReason": null,
+              "quarantined": false,
+              "quarantinedAt": null,
+              "releaseMemory": null,
+              "reservations": {
+                "agent": 0,
+                "desk": 0,
+                "workspace": 0
+              },
+              "runnerVersion": "frozen-token-1",
+              "slots": {
+                "byMemory": null,
+                "reported": 4,
+                "setting": null,
+                "source": "REPORTED"
+              },
+              "slotsTotal": 4,
+              "upgradingFrom": null,
+              "upgradingSince": null,
+              "upgradingTo": null,
+              "used": {
+                "agent": 0,
+                "desk": 0,
+                "workspace": 0
+              }
+            }
+          ],
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$[*].artifactsMirror": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].connected": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].connectedSince": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            },
+            "$[*].connectionState": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].gitMirror": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].hostname": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].id": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              ]
+            },
+            "$[*].imageMirror": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].lastSeenAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            },
+            "$[*].login.claude": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].login.kimi": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].maintenance.active": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].maintenance.kind": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].maintenance.leases": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].maintenance.reason": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].maintenance.startedAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            },
+            "$[*].maintenance.startedBy": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].maintenanceWindow.active": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].maintenanceWindow.leases": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].maintenanceWindow.reason": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].maintenanceWindow.setAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            },
+            "$[*].maintenanceWindow.setBy": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].maintenanceWindow.startsAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            },
+            "$[*].memory.nodeMemoryReserveBytes": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].memory.nodeMemoryReserveSource": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].name": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].quarantined": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].reservations.agent": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].reservations.desk": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].reservations.workspace": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].runnerVersion": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].slots.reported": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].slots.source": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].slotsTotal": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].used.agent": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].used.desk": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].used.workspace": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-system-service",
+            "operationId": "listTargets"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-targets",
             "kind": "ui",
             "route": "system/targets"
           }
@@ -8973,6 +9925,17 @@
                 "kimi": "ABSENT"
               },
               "loginCommand": null,
+              "maintenance": {
+                "active": false,
+                "kind": null,
+                "leases": null,
+                "reason": null,
+                "scheduleId": null,
+                "startedAt": null,
+                "startedBy": null,
+                "until": null
+              },
+              "maintenanceWindow": null,
               "maximums": {
                 "agent": null,
                 "desk": null,
@@ -9150,6 +10113,14 @@
               ]
             },
             "$[*].login.kimi": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].maintenance.active": {
               "combine": "AND",
               "matchers": [
                 {
@@ -9339,6 +10310,70 @@
             }
           }
         },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-system-service",
+            "operationId": "setTargetMaintenance"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "start-target-maintenance",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "start-target-maintenance: setTargetMaintenance",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a connected target",
+          "params": {
+            "targetId": "00000000-0000-4000-8000-000000000001"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "leases": "DRAIN",
+            "reason": "kernel upgrade",
+            "until": "2099-01-01T00:00:00Z"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "path": {
+            "expression": "/system/api/targets/${targetId}/maintenance",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/system/api/targets/00000000-0000-4000-8000-000000000001/maintenance$"
+              }
+            ]
+          }
+        },
+        "method": "POST",
+        "path": "/system/api/targets/00000000-0000-4000-8000-000000000001/maintenance"
+      },
+      "response": {
         "status": 200
       },
       "type": "Synchronous/HTTP"

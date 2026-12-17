@@ -25,7 +25,7 @@ const services = [
   // The project desk's daemon (epic qits-770, qits-3089): its paths are the full container-proxy
   // paths (`/projects/container/{projectId}/agent-sessions`), reached on qits-projects' origin.
   'qits-projects/qits-projects-daemon',
-  'qits-system/qits-system-service',
+  'qits-system/qits-system-goservice',
   // The docs store (qits-1951): the UI builder reads a frontend's frozen routes, `@routes/<app>`.
   'qits-artifacts/qits-artifacts-goservice',
   // The Network access page (qits-3060, back from qits-network-access' own frontend): peers, nodes

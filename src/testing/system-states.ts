@@ -123,3 +123,20 @@ export const A_STOPPED_CONTAINER = 'a stopped container';
  * target may take. `getTargetsUsage`, the nodes menu's read.
  */
 export const REPORTING_USAGE = 'a target reporting its usage';
+
+/**
+ * `lab` in maintenance (qits-3705): an ad hoc window without an end ("kernel upgrade", set by
+ * `an-operator`, leases DRAIN). `getTarget`, `clearTargetMaintenance` (200, the target out of
+ * maintenance), an empty `listTargetMaintenanceSchedules`, and `addTargetMaintenanceSchedule`
+ * (201: Saturday and Sunday, 22:00–06:00 Europe/Berlin, "nightly backups"). It records no
+ * `listTargets`. `a connected target` records `setTargetMaintenance` (until 2099, "kernel
+ * upgrade", DRAIN).
+ */
+export const IN_MAINTENANCE = 'a target in maintenance';
+
+/**
+ * `lab` in the same ad hoc maintenance holding one recurring window (qits-3705): Saturday,
+ * 22:00–06:00 Europe/Berlin, "nightly backups". `listTargets`, `getTarget`,
+ * `listTargetMaintenanceSchedules` and `removeTargetMaintenanceSchedule` (204).
+ */
+export const WITH_MAINTENANCE_SCHEDULE = 'a target with a maintenance schedule';

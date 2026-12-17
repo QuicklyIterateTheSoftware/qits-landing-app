@@ -28,6 +28,7 @@ import {
   WITHOUT_ARTIFACTS_MIRROR,
   WITHOUT_IMAGE_MIRROR,
   WITHOUT_MIRROR,
+  WITH_MAINTENANCE_SCHEDULE,
 } from '../../../testing/system-states';
 import { signInAs, stateBearer } from '../../../testing/state-bearer';
 import type { InteractionSlug } from '../../interactions';
@@ -107,6 +108,11 @@ import {
  *
  * The nodes menu (qits-3963): `TARGETS_USAGE` (`show-nodes-usage`) reads every node's live use in
  * "a target reporting its usage".
+ *
+ * Maintenance (qits-3705): `TARGET_ROWS` (and `TARGET_SLOTS_RECALCULATE`) bind `[].maintenance`
+ * and `[].maintenanceWindow` whole in every list, and a target in maintenance is listed in "a
+ * target with a maintenance schedule". The maintenance doors are
+ * `target-maintenance.operations.pact.spec.ts`'s.
  *
  * Release memory (qits-3532): `TARGET_ROWS` binds `[].releaseMemory` in every list (and
  * `TARGET_SLOTS_RECALCULATE` its `releaseMemory`); every pinned recording holds it null, as no
@@ -357,6 +363,28 @@ describe('qits-landing-app → qits-system-service pact: the targets', () => {
         expect(target.hostname).toBe('lab-host');
       },
     ));
+
+  it.skipIf(!isRecorded(WITH_MAINTENANCE_SCHEDULE, 'listTargets', masters))(
+    'show-targets: a target in maintenance, its window and why (qits-3705)',
+    () =>
+      given(
+        WITH_MAINTENANCE_SCHEDULE,
+        'listTargets',
+        'show-targets',
+        rowsBoundIn(WITH_MAINTENANCE_SCHEDULE),
+      ).executeTest(async (server) => {
+        const { data, error } = await at(server.url, () => TARGET_ROWS.fetch({}));
+        expect(error).toBeUndefined();
+        const [target] = data ?? [];
+        expect(data).toHaveLength(1);
+        expect(target.maintenance?.active).toBe(true);
+        expect(target.maintenance?.kind).toBe('AD_HOC');
+        expect(target.maintenance?.reason).toBe('kernel upgrade');
+        expect(target.maintenance?.startedBy).toBe('an-operator');
+        expect(target.maintenance?.leases).toBe('DRAIN');
+        expect(target.maintenanceWindow?.active).toBe(true);
+      }),
+  );
 
   it.skipIf(!isRecorded(NO_TARGET, 'listTargets', masters))(
     'show-targets: with no target declared the page lists none',

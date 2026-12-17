@@ -4,6 +4,29 @@ export type ClientOptions = {
     baseUrl: `${string}://${string}` | (string & {});
 };
 
+export type AddTargetMaintenanceScheduleRequest = {
+    /**
+     * The days a window starts on: MONDAY..SUNDAY (or MON..SUN), any case. Absent or empty is every day
+     */
+    days?: Array<string>;
+    /**
+     * When each window starts, HH:mm local time in zone
+     */
+    start: string;
+    /**
+     * When each window ends, HH:mm local time in zone. At or before start ends on the next day (22:00 to 06:00 runs over midnight); equal to start is a whole day
+     */
+    end: string;
+    /**
+     * The IANA time zone the times are read in, such as Europe/Berlin
+     */
+    zone: string;
+    /**
+     * Why, at most 1024 characters
+     */
+    reason?: string;
+};
+
 export type ConfigDetail = {
     id?: string;
     name?: string;
@@ -668,6 +691,25 @@ export type SetLeasePriorityRequest = {
     priority: number;
 };
 
+export type SetTargetMaintenanceRequest = {
+    /**
+     * When the window starts, an ISO-8601 instant; absent is now. It may lie in the future: the target is in maintenance from then
+     */
+    startsAt?: string;
+    /**
+     * When it ends by itself, an ISO-8601 instant after startsAt and after now; absent is until it is cleared by DELETE
+     */
+    until?: string;
+    /**
+     * Why, at most 1024 characters; shown to whoever reads the target
+     */
+    reason?: string;
+    /**
+     * What the window does to the target's running leases when it starts: DRAIN, the DEFAULT when absent (they run to their end; nothing new is granted), or END (they are ended at once when it starts, each lease's detail saying its target went into maintenance; the target's standing release preparer stays). No new lease is granted either way
+     */
+    leases?: 'DRAIN' | 'END';
+};
+
 export type SlotCounts = {
     ci?: number;
     workspace?: number;
@@ -831,6 +873,18 @@ export type Target = {
      * The newest lease the target's runner did not start within the granted deadline and was quarantined for (qits-3565); the gating starts health check fails until its cool-off has passed. Null when there was none
      */
     unstartedLease?: TargetUnstartedLease;
+    /**
+     * Whether a maintenance window holds the target now (qits-3705), and which: while active it takes no new lease of any type, and being disconnected is expected, not an outage. Asked of its windows at the time of the read, so it is never stale. Always present
+     */
+    maintenance?: TargetMaintenance;
+    /**
+     * The target's ad hoc maintenance window as set, active or still to start; null when it holds none (or its end has passed). Set by POST /system/api/targets/{id}/maintenance, cleared by DELETE on that path
+     */
+    maintenanceWindow?: TargetMaintenanceWindow;
+    /**
+     * The target's recurring maintenance windows, oldest first; empty when none. Added by POST /system/api/targets/{id}/maintenance/schedules
+     */
+    maintenanceSchedules?: Array<TargetMaintenanceSchedule>;
 };
 
 export type TargetAuditRow = {
@@ -892,6 +946,99 @@ export type TargetLogin = {
     claude?: string;
     kimi?: string;
     checkedAt?: Instant;
+};
+
+export type TargetMaintenance = {
+    /**
+     * Whether the target is in maintenance now
+     */
+    active?: boolean;
+    /**
+     * AD_HOC or SCHEDULED: the window that holds it, the ad hoc one first; null when not active
+     */
+    kind?: 'AD_HOC' | 'SCHEDULED';
+    /**
+     * That window's reason; null when it gave none
+     */
+    reason?: string;
+    /**
+     * When the maintenance began: the earliest start of the windows active now
+     */
+    startedAt?: Instant;
+    /**
+     * When it ends: the end of the last of the windows that follow one another without a gap; null when an ad hoc window without an end holds it (until cleared)
+     */
+    until?: Instant;
+    /**
+     * Who set the window that holds it
+     */
+    startedBy?: string;
+    /**
+     * What the window does to running leases: DRAIN (they finish; nothing new is granted) or END (they were ended when it started)
+     */
+    leases?: 'DRAIN' | 'END';
+    /**
+     * The scheduled window's id; null for an ad hoc one
+     */
+    scheduleId?: Uuid;
+};
+
+export type TargetMaintenanceSchedule = {
+    id?: Uuid;
+    /**
+     * The days a window starts on, MONDAY..SUNDAY in week order; every day when the schedule was added without days
+     */
+    days?: Array<string>;
+    /**
+     * When each window starts, HH:mm local time in zone
+     */
+    start?: string;
+    /**
+     * When each window ends, HH:mm local time in zone; at or before start is the next day (equal is a whole day)
+     */
+    end?: string;
+    /**
+     * The IANA time zone the times are read in
+     */
+    zone?: string;
+    reason?: string;
+    /**
+     * Who added it
+     */
+    createdBy?: string;
+    createdAt?: Instant;
+    /**
+     * When its next window starts after now; whether one is active now is the target's maintenance.scheduleId
+     */
+    nextStartsAt?: Instant;
+};
+
+export type TargetMaintenanceWindow = {
+    /**
+     * When it starts (or started)
+     */
+    startsAt?: Instant;
+    /**
+     * When it ends by itself; null: until it is cleared
+     */
+    until?: Instant;
+    reason?: string;
+    /**
+     * DRAIN (the default) or END
+     */
+    leases?: 'DRAIN' | 'END';
+    /**
+     * Who set it
+     */
+    setBy?: string;
+    /**
+     * When it was set
+     */
+    setAt?: Instant;
+    /**
+     * Whether it is active now
+     */
+    active?: boolean;
 };
 
 export type TargetMemory = {
@@ -1005,6 +1152,18 @@ export type TargetReleaseMemory = {
      * total less used, never below 0
      */
     free?: number;
+    /**
+     * How many release requests the target is given at once (qits-4005): as many as it builds at once, its total over the request estimate (qits-4016: the 75th percentile of the peaks of the newest 20 ended release requests, each missing one at release.image-build-memory), at most its CPU cores over release.cores-per-build, at least 1
+     */
+    requestsAtOnce?: number;
+    /**
+     * How many release requests the target holds provisioned now (qits-3950, qits-4019): the count requestsAtOnce bounds
+     */
+    provisioned?: number;
+    /**
+     * How many more release requests placement gives the target now (qits-4019): the same check that admits a request to it, asked once more for each, so never more than requestsAtOnce less provisioned, and fewer while its memory or its CPUs say no
+     */
+    requestsFree?: number;
 };
 
 export type TargetSignIn = {
@@ -1289,7 +1448,7 @@ export type CreateLeaseErrors = {
      */
     403: unknown;
     /**
-     * LEASE_EXISTS: a live lease for this ownerRef; WORK_VOLUME_LOST: the work's volume was lost with its offline target (qits-3962), so purge it and hold it again first
+     * LEASE_EXISTS: a live lease for this ownerRef; WORK_VOLUME_LOST: the work's volume was lost with its offline target (qits-3962), so purge it and hold it again first; RELEASE_TARGET_UNAVAILABLE: a RELEASE lease of a request that counts on no target now (it waited at a gate) while the target of its volume holds as many requests as it builds at once (qits-4037), so move it, or purge the volume and hold it again
      */
     409: unknown;
 };
@@ -1582,11 +1741,11 @@ export type LeaseExecLogPageErrors = {
      */
     403: unknown;
     /**
-     * NO_SUCH_EXEC, or no such lease of the caller's
+     * NO_SUCH_EXEC: no such command in the lease, or no such lease of the caller's. Never for a command the lease ran, ended or not
      */
     404: unknown;
     /**
-     * LEASE_NOT_RUNNING: the log went with the container; EXEC_LOG_WITHHELD: started with a secret its runner no longer holds (it restarted), so it cannot be redacted; TARGET_UNAVAILABLE
+     * LEASE_NOT_RUNNING: the log went with the container; EXEC_LOG_WITHHELD: started with a secret its runner no longer holds (it restarted), so it cannot be redacted; EXEC_LOG_GONE: its runner holds no log for it, its container was recreated; TARGET_UNAVAILABLE: the runner is not connected, or does not hold the lease running now
      */
     409: unknown;
     /**
@@ -3237,6 +3396,180 @@ export type RequestTargetLoginCheckResponses = {
     202: unknown;
 };
 
+export type ClearTargetMaintenanceData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/system/api/targets/{id}/maintenance';
+};
+
+export type ClearTargetMaintenanceErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * No such target
+     */
+    404: unknown;
+};
+
+export type ClearTargetMaintenanceResponses = {
+    /**
+     * The target as it now is. Its end has been announced (TargetMaintenanceEnded) before this answers, unless a scheduled window still holds it. Clearing a target without an ad hoc window changes nothing and answers the same
+     */
+    200: Target;
+};
+
+export type ClearTargetMaintenanceResponse = ClearTargetMaintenanceResponses[keyof ClearTargetMaintenanceResponses];
+
+export type SetTargetMaintenanceData = {
+    body: SetTargetMaintenanceRequest;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/system/api/targets/{id}/maintenance';
+};
+
+export type SetTargetMaintenanceErrors = {
+    /**
+     * A malformed startsAt or until, an until not after the start and now, a leases other than DRAIN or END, or a reason over 1024 characters
+     */
+    400: unknown;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * No such target
+     */
+    404: unknown;
+};
+
+export type SetTargetMaintenanceResponses = {
+    /**
+     * The target as it now is; maintenance says whether the window is active. A window that starts now has been announced (TargetMaintenanceStarted) and, with END, its running leases ended, before this answers
+     */
+    200: Target;
+};
+
+export type SetTargetMaintenanceResponse = SetTargetMaintenanceResponses[keyof SetTargetMaintenanceResponses];
+
+export type ListTargetMaintenanceSchedulesData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/system/api/targets/{id}/maintenance/schedules';
+};
+
+export type ListTargetMaintenanceSchedulesErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * No such target
+     */
+    404: unknown;
+};
+
+export type ListTargetMaintenanceSchedulesResponses = {
+    /**
+     * Its schedules; empty when none
+     */
+    200: Array<TargetMaintenanceSchedule>;
+};
+
+export type ListTargetMaintenanceSchedulesResponse = ListTargetMaintenanceSchedulesResponses[keyof ListTargetMaintenanceSchedulesResponses];
+
+export type AddTargetMaintenanceScheduleData = {
+    body: AddTargetMaintenanceScheduleRequest;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/system/api/targets/{id}/maintenance/schedules';
+};
+
+export type AddTargetMaintenanceScheduleErrors = {
+    /**
+     * An unknown day, a start or end that is not HH:mm, an unknown zone, a reason over 1024 characters, or a target that holds 32 schedules already
+     */
+    400: unknown;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * No such target
+     */
+    404: unknown;
+};
+
+export type AddTargetMaintenanceScheduleResponses = {
+    /**
+     * The schedule
+     */
+    201: TargetMaintenanceSchedule;
+};
+
+export type AddTargetMaintenanceScheduleResponse = AddTargetMaintenanceScheduleResponses[keyof AddTargetMaintenanceScheduleResponses];
+
+export type RemoveTargetMaintenanceScheduleData = {
+    body?: never;
+    path: {
+        id: string;
+        scheduleId: string;
+    };
+    query?: never;
+    url: '/system/api/targets/{id}/maintenance/schedules/{scheduleId}';
+};
+
+export type RemoveTargetMaintenanceScheduleErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * No such target, or no such schedule on it
+     */
+    404: unknown;
+};
+
+export type RemoveTargetMaintenanceScheduleResponses = {
+    /**
+     * Removed
+     */
+    204: void;
+};
+
+export type RemoveTargetMaintenanceScheduleResponse = RemoveTargetMaintenanceScheduleResponses[keyof RemoveTargetMaintenanceScheduleResponses];
+
 export type ResetTargetNodeMirrorData = {
     body: ResetTargetNodeMirrorRequest;
     path: {
@@ -3851,6 +4184,10 @@ export type HoldWorkVolumeData = {
     };
     query?: {
         /**
+         * With targetId: hold it there even when the target holds as many requests as it builds at once (qits-4022), a move a person asked for by name
+         */
+        force?: boolean;
+        /**
          * The target a new volume goes on (its UUID, qits-3964); none places it on the least loaded one
          */
         targetId?: string;
@@ -3872,7 +4209,7 @@ export type HoldWorkVolumeErrors = {
      */
     403: unknown;
     /**
-     * WORK_VOLUME_PURGING: the volume is being purged; WORK_VOLUME_LOST: it was lost with its offline target (qits-3962), so purge it and hold it again; NO_RELEASE_TARGET: no available target offers release memory; RELEASE_TARGETS_BUSY: every release target holds as many requests as it runs at once, so ask again later; RELEASE_TARGET_UNAVAILABLE: the target named is unknown, not available, offers no release memory or still holds the request's lost volume (qits-3964)
+     * WORK_VOLUME_PURGING: the volume is being purged; WORK_VOLUME_LOST: it was lost with its offline target (qits-3962), so purge it and hold it again; NO_RELEASE_TARGET: no available target offers release memory; RELEASE_TARGETS_BUSY: every release target holds as many requests as it runs at once, so ask again later; RELEASE_TARGET_UNAVAILABLE: the target named is unknown, not available, offers no release memory or still holds the request's lost volume (qits-3964), or, without force, holds as many requests as it builds at once (qits-4022)
      */
     409: unknown;
 };

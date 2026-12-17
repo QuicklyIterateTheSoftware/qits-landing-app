@@ -80,6 +80,7 @@ import {
   TARGET_TOKEN_ROTATE,
 } from '$core/system/targets.operations';
 import { CopyText } from '$patterns/workspaces/copy-text/copy-text';
+import { TargetMaintenance } from '$patterns/system/target-maintenance/target-maintenance';
 import { TargetSignIn } from '$patterns/system/target-sign-in/target-sign-in';
 import type { Action } from '$ui/components/action-button/action';
 import { ActionButton } from '$ui/components/action-button/action-button';
@@ -133,6 +134,10 @@ import { Spinner } from '$ui/components/spinner/spinner';
  *   on or off: asked on the first press, saying the next build on this target pulls its base
  *   images from the platform again, sent on the second (`{"mirror":"images"}`), never queued
  *   offline.
+ * - Maintenance (qits-3705): an In maintenance chip in the header while a window holds the target,
+ *   and the Maintenance section (`app-target-maintenance`): the window holding it or the ad hoc
+ *   one to come, Start maintenance… / End maintenance, and its recurring Schedules with Add and
+ *   Remove.
  * - Leases: a disclosure reading this target's leases (`TARGET_LEASES`, `listLeases?targetId=`) on
  *   opening, again after a `TargetLeaseChanged` naming it. Its RELEASE leases (qits-3532) are a
  *   table of their own: work key, step (`ownerRef`), the MB each holds, state (a queued one marked
@@ -178,6 +183,7 @@ import { Spinner } from '$ui/components/spinner/spinner';
     QitsEntityList,
     QitsField,
     Spinner,
+    TargetMaintenance,
     TargetSignIn,
   ],
   host: { class: 'block rounded-md border border-line bg-surface px-4 py-3' },
@@ -201,6 +207,15 @@ import { Spinner } from '$ui/components/spinner/spinner';
           [qitsField]="marks.connected"
           data-connection
         />
+        @if (row.maintenance?.active) {
+          <ui-chip
+            label="In maintenance"
+            tone="waiting"
+            [fieldOf]="row"
+            [qitsField]="marks.maintenance"
+            data-maintenance-chip
+          />
+        }
         @if (row.quarantined) {
           <ui-chip
             label="Quarantined"
@@ -474,6 +489,12 @@ import { Spinner } from '$ui/components/spinner/spinner';
         }
       }
 
+      <section
+        app-target-maintenance
+        [target]="row"
+        [attr.aria-label]="row.name + ' maintenance'"
+        (changed)="changed.emit()"
+      ></section>
       <section class="flex flex-col gap-2" [attr.aria-label]="row.name + ' leases'">
         <div>
           <button
@@ -1564,6 +1585,7 @@ export class TargetCard {
 const MARKS = {
   connected: { derived: ['connected', 'connectionState'] },
   quarantined: { derived: ['quarantined'] },
+  maintenance: { derived: ['maintenance.active'] },
   hostname: { derived: ['hostname'] },
   connection: {
     derived: [
