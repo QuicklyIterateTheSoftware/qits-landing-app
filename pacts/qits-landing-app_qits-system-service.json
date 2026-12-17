@@ -13,7 +13,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "add-target-maintenance-schedule",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "system/targets"
           }
         }
       },
@@ -1028,7 +1029,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "end-target-maintenance",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "system/targets"
           }
         }
       },
@@ -7999,7 +8001,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-target-maintenance-schedules",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "system/targets"
           }
         }
       },
@@ -8072,7 +8075,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-target-maintenance-schedules",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "system/targets"
           }
         }
       },
@@ -9425,7 +9429,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-targets",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "system/targets"
           }
         }
       },
@@ -10324,7 +10329,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "start-target-maintenance",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "system/targets"
           }
         }
       },
