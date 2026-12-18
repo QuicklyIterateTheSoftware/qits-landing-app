@@ -1,6 +1,7 @@
 import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { page, userEvent } from 'vitest/browser';
+import { ANDROID_APP_FETCH } from '$core/network-access/android-app';
 import { WIREGUARD_KEYS } from '$core/network-access/wireguard-keys';
 import { goldenMaster, goldenMasterString } from '../../../testing/browser/golden-master';
 import { openRoute, provideAppRoute, type OpenedRoute } from '../../../testing/browser/app-route';
@@ -21,10 +22,17 @@ import { fixedWireGuardKeys } from '../../../testing/wireguard-keys';
  */
 describe('NetworkAccessPage (screenshots)', () => {
   let http: HttpTestingController;
+  /** The public host's `latest.json`: the 404 of a store with no APK yet, unless a test says so. */
+  let latest: () => Response;
 
   beforeEach(() => {
+    latest = () => new Response('not found', { status: 404 });
     TestBed.configureTestingModule({
-      providers: [provideAppRoute(), { provide: WIREGUARD_KEYS, useValue: fixedWireGuardKeys }],
+      providers: [
+        provideAppRoute(),
+        { provide: WIREGUARD_KEYS, useValue: fixedWireGuardKeys },
+        { provide: ANDROID_APP_FETCH, useValue: async () => latest() },
+      ],
     });
     http = TestBed.inject(HttpTestingController);
   });
@@ -83,6 +91,19 @@ describe('NetworkAccessPage (screenshots)', () => {
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('no-private-edge', { kind: 'NO_DATA' });
+  });
+
+  it('offers the Android app once an APK is published', async () => {
+    latest = () => new Response(JSON.stringify({ name: 'qits.apk', version: '2026.1218.1' }));
+    const opened = await render('announced');
+    const view = page.elementLocator(opened.page);
+    await expect.element(view.getByRole('heading', { name: 'Android app' })).toBeVisible();
+    await expect
+      .element(view)
+      .toMatchTextContent('Install, then enroll the app with a device token.');
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('android-app', { kind: 'DATA' });
   });
 
   /**

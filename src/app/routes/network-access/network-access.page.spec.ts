@@ -7,6 +7,8 @@ import {
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { client as networkAccessClient } from '../../api/network-access/client.gen';
 import { provideHeyApiClient } from '../../api/network-access/client/client.gen';
+import { ANDROID_APP_FETCH } from '$core/network-access/android-app';
+import { DomainPlatformOrigins, PlatformOrigins } from '$core/platform/platform-origins';
 import { WIREGUARD_KEYS, type WireGuardKeyMaker } from '$core/network-access/wireguard-keys';
 import { networkAccessGoldenMaster } from '../../../testing/golden-masters';
 import {
@@ -49,10 +51,15 @@ describe('NetworkAccessPage', () => {
   let sent: HttpRequest<unknown>[];
   /** What `WIREGUARD_KEYS` makes: the fixed pair, unless a test says otherwise. */
   let makeKeys: WireGuardKeyMaker;
+  /** What the public host's `latest.json` answers; the 404 of a store with no APK yet. */
+  let latest: () => Response;
+  let latestRequests: string[];
 
   beforeEach(() => {
     sent = [];
     makeKeys = fixedWireGuardKeys;
+    latest = () => new Response('not found', { status: 404 });
+    latestRequests = [];
     TestBed.configureTestingModule({
       providers: [
         provideHttpClient(
@@ -66,6 +73,14 @@ describe('NetworkAccessPage', () => {
         provideHttpClientTesting(),
         provideHeyApiClient(networkAccessClient),
         { provide: WIREGUARD_KEYS, useValue: () => makeKeys() },
+        { provide: PlatformOrigins, useValue: new DomainPlatformOrigins('qits.example.test') },
+        {
+          provide: ANDROID_APP_FETCH,
+          useValue: async (input: RequestInfo | URL) => {
+            latestRequests.push(String(input));
+            return latest();
+          },
+        },
       ],
     });
     http = TestBed.inject(HttpTestingController);
@@ -475,6 +490,40 @@ describe('NetworkAccessPage', () => {
       await redraw();
       http.expectNone({ method: 'POST', url: PEERS });
       expect(section().querySelector('[data-add-refusal]')?.textContent?.trim()).toBe(NO_X25519);
+    });
+  });
+
+  describe('the Android app block', () => {
+    const block = () => element().querySelector('[data-android-app]');
+
+    it('shows the public link, its QR code and the version once an APK is published', async () => {
+      latest = () =>
+        new Response(JSON.stringify({ name: 'qits.apk', version: '2026.1218.1', versionCode: 7 }));
+      await render();
+      expect(latestRequests).toEqual([
+        'https://public.qits.example.test/artifacts/public/apk/qits-landing-kotlinapp/latest.json',
+      ]);
+      expect(block()?.querySelector('[data-android-version]')?.textContent).toBe('2026.1218.1');
+      expect(block()?.querySelector('a[data-android-link]')?.getAttribute('href')).toBe(
+        'https://public.qits.example.test/artifacts/public/apk/qits-landing-kotlinapp/latest',
+      );
+      expect(block()?.querySelector('ui-qr-code')).not.toBeNull();
+      expect(block()?.textContent).toContain('Install, then enroll the app with a device token.');
+    });
+
+    it('is hidden while no APK is published (404)', async () => {
+      await render();
+      expect(latestRequests).toHaveLength(1);
+      expect(block()).toBeNull();
+      expect(element().textContent).not.toContain('Android app');
+    });
+
+    it('is hidden when the read fails', async () => {
+      latest = () => {
+        throw new TypeError('network');
+      };
+      await render();
+      expect(block()).toBeNull();
     });
   });
 });

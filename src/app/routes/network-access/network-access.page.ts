@@ -6,6 +6,7 @@ import {
   DestroyRef,
   inject,
   PLATFORM_ID,
+  resource,
   signal,
 } from '@angular/core';
 import {
@@ -35,6 +36,7 @@ import {
   type PeerManagement,
 } from '$core/network-access/peers';
 import type { PeerEntry, PrivateEdgeEntry } from '$core/network-access/peers.consumes';
+import { ANDROID_APP_FETCH, readAndroidApp } from '$core/network-access/android-app';
 import {
   NODE_LIST,
   PEER_APP_CONFIG,
@@ -46,6 +48,7 @@ import {
 } from '$core/network-access/peers.operations';
 import { WIREGUARD_KEYS, withPrivateKey } from '$core/network-access/wireguard-keys';
 import { utcMinute } from '$core/projects/release-requests';
+import { PlatformOrigins } from '$core/platform/platform-origins';
 import { loadState } from '$core/resources/load-state';
 import { PageLayoutComponent } from '$layout/page-layout/page-layout';
 import { CopyText } from '$patterns/workspaces/copy-text/copy-text';
@@ -328,6 +331,37 @@ type PrivateEdgeRead =
           }
         </section>
 
+        @if (androidApp.value(); as app) {
+          <section
+            class="mb-6 rounded-md border border-line bg-surface px-4 py-3"
+            aria-labelledby="android-heading"
+            data-android-app
+          >
+            <h2 id="android-heading" class="m-0 mb-1 text-base font-semibold text-fg">
+              Android app
+            </h2>
+            <div class="grid gap-4 md:grid-cols-[10rem_minmax(0,1fr)]">
+              <ui-qr-code
+                class="w-40 max-w-full"
+                [text]="app.url"
+                label="Download link of the Android app"
+              />
+              <div class="min-w-0">
+                <p class="mt-0 mb-1 text-sm text-fg-soft">
+                  Scan the QR code on your phone, or
+                  <a class="text-accent underline" [href]="app.url" data-android-link
+                    >download the APK</a
+                  >. Version <span data-android-version>{{ app.version }}</span
+                  >.
+                </p>
+                <p class="m-0 text-sm text-fg-soft">
+                  Install, then enroll the app with a device token.
+                </p>
+              </div>
+            </div>
+          </section>
+        }
+
         <div class="mb-3 flex flex-wrap gap-1" role="group" aria-label="Filter peers">
           @for (option of filters; track option) {
             <button
@@ -519,6 +553,19 @@ export class NetworkAccessPage {
   protected readonly mine = qitsResource(PEER_LIST, () =>
     this.browser && this.mineAsked() ? { query: { owner: 'me' } } : undefined,
   );
+
+  /**
+   * The newest published Android app, from the public host's `latest.json` (an anonymous read, not
+   * a generated client's); undefined while none is published or the read fails, which hides its
+   * block.
+   */
+  protected readonly androidApp = resource({
+    params: () => (this.browser ? {} : undefined),
+    loader: async () =>
+      (await readAndroidApp(this.origins.page('public'), this.androidFetch)) ?? undefined,
+  });
+  private readonly origins = inject(PlatformOrigins);
+  private readonly androidFetch = inject(ANDROID_APP_FETCH);
 
   /** The joined nodes, naming a NODE peer's target. */
   protected readonly nodes = qitsResource(NODE_LIST, () => (this.browser ? {} : undefined));

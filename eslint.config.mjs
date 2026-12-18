@@ -23,9 +23,11 @@ export default tseslint.config(
       // qits-2075: a route's screenshot is a state of that route, so it shows the whole page; the
       // library ships it as a warning.
       'qits/page-screenshot-whole-page': 'error',
+      // ANDROID_APP_FETCH (qits-4179): the public host's anonymous `latest.json`, a plain fetch that
+      // no generated client or pact covers.
       'qits/browser-spec-data-from-golden-masters': [
         'error',
-        { allowTokens: ['EVENT_SOURCE', 'WEB_SOCKET', 'WIREGUARD_KEYS'] },
+        { allowTokens: ['ANDROID_APP_FETCH', 'EVENT_SOURCE', 'WEB_SOCKET', 'WIREGUARD_KEYS'] },
       ],
       // The screenshot specs' app route helper sets every client up, as `app.config.ts` does
       // (qits-1997); it calls none of them.
