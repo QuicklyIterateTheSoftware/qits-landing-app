@@ -1268,6 +1268,7 @@ describe('SystemTargetsPage (screenshots)', () => {
     const checks = card
       .getByRole('listitem')
       .elements()
+      .filter((item) => item.closest('[data-health]'))
       .map((item) => item.textContent?.trim());
     expect(checks).toEqual([
       expect.stringMatching(/Passed\s*docker/),

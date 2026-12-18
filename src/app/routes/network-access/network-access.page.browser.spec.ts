@@ -4,6 +4,7 @@ import { page, userEvent } from 'vitest/browser';
 import { ANDROID_APP_FETCH } from '$core/network-access/android-app';
 import { WIREGUARD_KEYS } from '$core/network-access/wireguard-keys';
 import { goldenMaster, goldenMasterString } from '../../../testing/browser/golden-master';
+import { provideTestPlatformOrigins } from '../../../testing/platform-origins';
 import { openRoute, provideAppRoute, type OpenedRoute } from '../../../testing/browser/app-route';
 import { fixedWireGuardKeys } from '../../../testing/wireguard-keys';
 
@@ -32,6 +33,16 @@ describe('NetworkAccessPage (screenshots)', () => {
         provideAppRoute(),
         { provide: WIREGUARD_KEYS, useValue: fixedWireGuardKeys },
         { provide: ANDROID_APP_FETCH, useValue: async () => latest() },
+        // The public host's page origin, so the Android block has a store to read; provided
+        // after provideAppRoute's, which names idp and artifacts only.
+        provideTestPlatformOrigins(
+          {},
+          {
+            idp: 'https://idp.qits.example.test',
+            artifacts: 'https://registry.qits.example.test',
+            public: 'https://public.qits.example.test',
+          },
+        ),
       ],
     });
     http = TestBed.inject(HttpTestingController);
