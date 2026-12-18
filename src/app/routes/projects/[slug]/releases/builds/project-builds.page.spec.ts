@@ -135,6 +135,41 @@ describe('ProjectBuildsPage', () => {
     );
   });
 
+  it('shows the steps of a REJECTED request as Stopped, with its reason, and counts them apart', async () => {
+    const { element, answered } = await render();
+    // qits-3973: the waiting step's request was rejected; the service answers it STOPPED.
+    const reason = 'The request is REJECTED: An automation failed on a1b2c3d: Golden recordings';
+    read().flush({
+      ...recorded,
+      steps: (recorded.steps ?? []).map((step) =>
+        step.id === 313
+          ? {
+              ...step,
+              requestState: 'REJECTED',
+              queue: { ...step.queue, group: 'STOPPED', reason },
+            }
+          : step,
+      ),
+      counts: { ...recorded.counts, waiting: 0 },
+    });
+    await answered();
+    expect(groups(element).map((group) => [group.group, group.heading, group.ids])).toContainEqual([
+      'STOPPED',
+      'Stopped',
+      ['313'],
+    ]);
+    expect(groups(element).map((group) => group.group)).toEqual([
+      'RUNNING',
+      'NEXT',
+      'STOPPED',
+      'FINISHED',
+    ]);
+    expect(element.querySelector('section[data-group="STOPPED"]')?.textContent).toContain(reason);
+    expect(element.querySelector('[data-counts]')?.textContent?.trim()).toBe(
+      '1 running · 1 next · 0 waiting · 1 stopped · 5 finished',
+    );
+  });
+
   it('keeps the answer’s order inside a group, even one the page would not choose', async () => {
     const { element, answered } = await render();
     const reversed = [...(recorded.steps ?? [])].reverse();

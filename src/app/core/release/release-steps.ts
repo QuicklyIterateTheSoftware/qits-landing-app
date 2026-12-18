@@ -6,8 +6,12 @@ import { formatDuration, formatSeconds } from '$core/time/duration';
  * The service answers the steps in the order the platform runs them; nothing here sorts them.
  */
 
-/** Where a step or a request stands in the platform's order. */
-export type QueueGroup = 'RUNNING' | 'NEXT' | 'WAITING' | 'FINISHED';
+/**
+ * Where a step or a request stands in the platform's order. STOPPED (qits-3973) is a step that
+ * has not started and whose request does not move by itself (REJECTED, for one): it is not part
+ * of the queue, so it is shown and counted apart from Waiting.
+ */
+export type QueueGroup = 'RUNNING' | 'NEXT' | 'WAITING' | 'STOPPED' | 'FINISHED';
 
 /** A place in the queue as the service answers it (`ReleaseQueueDto`). */
 export interface QueueFields {
@@ -23,6 +27,7 @@ export const QUEUE_GROUPS: readonly { readonly group: QueueGroup; readonly label
   { group: 'RUNNING', label: 'Running now' },
   { group: 'NEXT', label: 'Next' },
   { group: 'WAITING', label: 'Waiting' },
+  { group: 'STOPPED', label: 'Stopped' },
   { group: 'FINISHED', label: 'Finished' },
 ];
 
@@ -91,7 +96,7 @@ export function stepStateLabel(state: string | null | undefined): string {
 
 /**
  * A place in the queue as a short chip: `running`, `next #2` (`next` without a position),
- * `waiting`; null once ended or when the answer has no queue.
+ * `waiting`, `stopped`; null once ended or when the answer has no queue.
  */
 export function queueChip(
   queue: QueueFields | null | undefined,
@@ -106,6 +111,8 @@ export function queueChip(
       };
     case 'WAITING':
       return { label: 'waiting', tone: 'neutral' };
+    case 'STOPPED':
+      return { label: 'stopped', tone: 'neutral' };
     default:
       return null;
   }
@@ -127,7 +134,7 @@ export function formatUntil(iso: string | null | undefined, nowMs = Date.now()):
  * `''` when nothing is predicted or it has ended.
  */
 export function queueForecast(queue: QueueFields | null | undefined, nowMs = Date.now()): string {
-  if (!queue || queue.group === 'FINISHED') return '';
+  if (!queue || queue.group === 'FINISHED' || queue.group === 'STOPPED') return '';
   const parts: string[] = [];
   const start = formatUntil(queue.predictedStartAt, nowMs);
   const finish = formatUntil(queue.predictedFinishAt, nowMs);
@@ -330,6 +337,7 @@ export const STATE_FILTERS: readonly { readonly key: string; readonly label: str
   { key: 'RUNNING', label: 'Running' },
   { key: 'NEXT', label: 'Next' },
   { key: 'WAITING', label: 'Waiting' },
+  { key: 'STOPPED', label: 'Stopped' },
   { key: 'FINISHED', label: 'Finished' },
   { key: 'FAILED', label: 'Failed' },
 ];

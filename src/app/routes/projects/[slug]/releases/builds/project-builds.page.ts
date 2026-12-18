@@ -51,7 +51,9 @@ const NO_STEPS: ProjectReleaseSteps = {
  * The open project's builds, at `/projects/<slug>/releases/builds` (qits-3953, replacing the CI
  * pages qits-3382 removed): every step run of its release requests across its repositories, as
  * qits-release runs them. Running now, then Next (`#1`, `#2`, … : the order qits-system grants
- * the release leases), then Waiting (each with the reason it waits), then the newest finished. The
+ * the release leases), then Waiting (each with the reason it waits), then Stopped (the steps of a
+ * request that does not move by itself, a REJECTED one, each with its request's reason:
+ * qits-3973), then the newest finished. The
  * order is the service's (`listProjectReleaseSteps`); the page only cuts it into its groups
  * (`stepSections`) and never sorts.
  *
@@ -412,13 +414,21 @@ export class ProjectBuildsPage {
 
   protected readonly state = computed((): LoadState => loadState(this.steps));
 
-  /** The counts line: `1 running · 2 next · 3 waiting · 10 finished`. */
+  /**
+   * The counts line: `1 running · 2 next · 3 waiting · 10 finished`, with `· 2 stopped` after
+   * waiting when the answer holds STOPPED steps (qits-3973). Those are live, and the service
+   * answers every live step, so the rows count them exactly.
+   */
   protected readonly counts = computed(() => {
     const counts = this.answer().counts;
+    const stopped = (this.answer().steps ?? []).filter(
+      (step) => step.queue?.group === 'STOPPED',
+    ).length;
     return [
       `${counts?.running ?? 0} running`,
       `${counts?.next ?? 0} next`,
       `${counts?.waiting ?? 0} waiting`,
+      ...(stopped ? [`${stopped} stopped`] : []),
       `${counts?.finished ?? 0} finished`,
     ].join(' · ');
   });
