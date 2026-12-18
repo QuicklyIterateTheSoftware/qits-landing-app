@@ -108,6 +108,11 @@ export type TargetEntry = Consumed<ListTargetsResponses[200], typeof LIST_TARGET
  * (`target-maintenance.ts`). The recurring windows are read on their own when the section's
  * Schedules open (`TARGET_MAINTENANCE_SCHEDULES`), so `maintenanceSchedules` is not read here.
  * Every pinned `listTargets` recording holds them (`@qits/system-goservice-golden-masters`).
+ *
+ * `capabilities` (qits-4171, epic qits-2397): what the runner's hello reported, a free object
+ * (`{kvm: true, releaseIsolation: true, arch: 'amd64', slots: 2, ...}`), read whole. The card tags
+ * the flags that are `true` (`capabilityFlags`). No pinned recording holds it yet, so the pact
+ * spec binds it only where one does (`LATE_FIELDS`).
  */
 export const LIST_TARGET_ROWS = [
   '[].id',
@@ -148,6 +153,7 @@ export const LIST_TARGET_ROWS = [
   '[].releaseMemory',
   '[].maintenance',
   '[].maintenanceWindow',
+  '[].capabilities',
 ] as const;
 
 /** One target, cut to what the Targets page reads. */
@@ -197,6 +203,7 @@ export const TARGET_ROW = [
   'releaseMemory',
   'maintenance',
   'maintenanceWindow',
+  'capabilities',
 ] as const;
 
 /** A recalculated target, cut to what its card shows: a {@link TargetRow}. */

@@ -86,3 +86,82 @@ describe('SystemTargetsPage: the queued release count (qits-3532)', () => {
     expect(row).toBe('release 8000 / 8000 MB leased · 0 MB free');
   });
 });
+
+/**
+ * The Targets page's capability tags (qits-4171): a target whose runner reported `kvm: true` shows
+ * the true flags, sorted, as chips; a target with no true flag shows none. Non-boolean reports
+ * (`arch`, `slots`) and `false` flags are no tags.
+ */
+describe('SystemTargetsPage: capability tags (qits-4171)', () => {
+  let http: HttpTestingController;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: PLATFORM_ID, useValue: 'browser' },
+        provideRouter([]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideHeyApiClient(systemClient),
+        { provide: QITS_DOMAIN_EVENTS, useValue: { on: () => NEVER } },
+      ],
+    });
+    http = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => http.verify());
+
+  it('tags the true flags, sorted, and nothing on a target without one', async () => {
+    // A newer golden master records capabilities too: drop them, so "bare" carries none.
+    const [{ capabilities: _recordedCapabilities, ...recorded }] = systemGoldenMaster<TargetRow[]>(
+      CONNECTED_WITH_LEASES,
+      'listTargets',
+    );
+    const rows: TargetRow[] = [
+      {
+        ...recorded,
+        id: '00000000-0000-4000-8000-0000000000a1',
+        name: 'workstation',
+        capabilities: {
+          arch: 'amd64',
+          slots: 2,
+          kvm: true,
+          docker: true,
+          buildkit: true,
+          releaseIsolation: true,
+          labels: {},
+        },
+      },
+      {
+        ...recorded,
+        id: '00000000-0000-4000-8000-0000000000a2',
+        name: 'ws-proof',
+        capabilities: { arch: 'amd64', kvm: false, docker: false },
+      },
+      { ...recorded, id: '00000000-0000-4000-8000-0000000000a3', name: 'bare' },
+    ];
+    const fixture = TestBed.createComponent(SystemTargetsPage);
+    fixture.detectChanges();
+    for (let i = 0; i < 3; i++) {
+      TestBed.tick();
+      await settle();
+    }
+    http.expectOne(LIST).flush(rows);
+    http.expectOne(CAPACITY).flush(null, { status: 403, statusText: 'Forbidden' });
+    for (let i = 0; i < 3; i++) {
+      TestBed.tick();
+      await settle();
+    }
+    fixture.detectChanges();
+    const element = fixture.nativeElement as HTMLElement;
+    const card = (name: string) => element.querySelector(`article[aria-label="${name}"]`);
+    const tags = (name: string) =>
+      Array.from(card(name)?.querySelectorAll('[data-capability]') ?? []).map((chip) =>
+        chip.textContent?.trim(),
+      );
+    expect(tags('workstation')).toEqual(['buildkit', 'docker', 'kvm', 'releaseIsolation']);
+    expect(tags('ws-proof')).toEqual([]);
+    expect(tags('bare')).toEqual([]);
+    expect(card('ws-proof')?.querySelector('[data-capabilities]')).toBeNull();
+  });
+});
