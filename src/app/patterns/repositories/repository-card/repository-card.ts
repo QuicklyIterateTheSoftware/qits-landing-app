@@ -5,7 +5,9 @@ import { languageRows, type LanguageLines, type LineTotals } from '$core/loc/lin
 import { LOC_LIST } from '$core/loc/loc.operations';
 import { ARTIFACT_PUBLISHERS, LIBRARY_ADOPTION } from '$core/maintenance/maintenance.operations';
 import { formatInstant, formatRelativeTime } from '$core/release-requests/release-request-model';
+import { ticking } from '$core/time/clock';
 import { formatSeconds } from '$core/time/duration';
+import { isLiveTicking, liveReleaseSeconds } from '$core/release/last-release';
 import { PROJECT_RELEASES } from '$core/release/project-releases.operations';
 import type { RepositoryFacts } from '$core/repositories/component-facts';
 import type { RepositoryEntry } from '$core/repositories/repository-records.consumes';
@@ -173,10 +175,25 @@ interface Backup {
                     [exitParams]="params()"
                     >{{ release.label }}</a
                   >
-                  @if (release.seconds !== undefined) {
-                    <span class="release-time text-xs font-normal text-fg-soft">{{
-                      duration(release.seconds)
-                    }}</span>
+                  @let elapsed = elapsedSeconds();
+                  @if (elapsed !== undefined || release.p95Seconds !== undefined) {
+                    <span
+                      class="flex flex-wrap items-baseline gap-x-1 text-xs leading-tight font-normal"
+                    >
+                      @if (elapsed !== undefined) {
+                        <span class="release-time text-fg-soft" [title]="releaseTimeTitle()">{{
+                          duration(elapsed)
+                        }}</span>
+                      }
+                      @if (release.p95Seconds !== undefined) {
+                        <span
+                          class="release-p95 text-fg-muted"
+                          title="Historical p95 release duration"
+                          >{{ elapsed !== undefined ? '· ' : '' }}p95
+                          {{ duration(release.p95Seconds) }}</span
+                        >
+                      }
+                    </span>
                   }
                 } @else {
                   <span class="text-fg-soft">–</span>
@@ -373,6 +390,28 @@ export class RepositoryCard {
   protected readonly releaseState = computed(() => {
     const release = this.facts()?.release;
     return release === 'loading' || release === 'none' ? release : 'other';
+  });
+
+  /** Ticks once a second while this card's release is actively running (qits-4160). */
+  private readonly now = ticking(() => isLiveTicking(this.release()?.activeStartedAtMs));
+
+  /** Current release duration in seconds: finalized, paused elapsed, or live-ticking elapsed. */
+  protected readonly elapsedSeconds = computed((): number | undefined => {
+    const release = this.release();
+    return release ? liveReleaseSeconds(release, this.now()) : undefined;
+  });
+
+  /** Tooltip for the release time: live, paused in queue/approval, or finalized. */
+  protected readonly releaseTimeTitle = computed((): string => {
+    const release = this.release();
+    if (!release) return '';
+    if (release.activeStartedAtMs !== undefined) {
+      return 'Live active release duration (excluding queue and approval waits)';
+    }
+    if (release.paused) {
+      return 'Elapsed active release duration so far (paused in queue or waiting on approval)';
+    }
+    return 'Release duration of the latest attempt (excluding queue and approval waits)';
   });
 
   /** A release time as a duration (`30m 0s`), as the shadow panel words one. */

@@ -15,12 +15,15 @@ import {
   shortSha,
   utcMinute,
 } from '$core/projects/release-requests';
+import { isLiveTicking, liveReleaseSeconds, releaseTimingOf } from '$core/release/last-release';
 import {
   placementNode,
   placementNow,
   queueChip,
   queueForecastAt,
 } from '$core/release/release-steps';
+import { ticking } from '$core/time/clock';
+import { formatSeconds } from '$core/time/duration';
 import { attentionOf, lifecycleSummary } from '$core/release-requests/release-lifecycle';
 import { Chip, chipClass } from '$ui/components/chip/chip';
 import { LifecycleLine } from '$ui/components/lifecycle-line/lifecycle-line';
@@ -187,6 +190,33 @@ import { ReleaseWithdraw } from '$patterns/release-requests/release-withdraw/rel
           [qitsField]="{ derived: ['participants', 'sources'] }"
           >{{ participants(row) }}</span
         >
+        @let elapsed = elapsedSeconds();
+        @let p95 = timing().p95Seconds;
+        @if (elapsed !== undefined || p95 !== undefined) {
+          <span
+            class="inline-flex items-baseline gap-1 whitespace-nowrap"
+            data-release-timing
+            [fieldOf]="row"
+            [qitsField]="{ derived: ['releaseSeconds', 'p95ReleaseSeconds', 'timing'] }"
+          >
+            @if (elapsed !== undefined) {
+              <span
+                class="font-mono text-fg-soft"
+                [title]="
+                  timing().paused
+                    ? 'Elapsed active release duration (paused in queue or waiting on approval)'
+                    : 'Active release duration (excluding queue and approval waits)'
+                "
+                >{{ duration(elapsed) }}{{ timing().paused ? ' (paused)' : '' }}</span
+              >
+            }
+            @if (p95 !== undefined) {
+              <span class="font-mono text-fg-faint" title="Historical p95 release duration"
+                >{{ elapsed !== undefined ? '· ' : '' }}p95 {{ duration(p95) }}</span
+              >
+            }
+          </span>
+        }
         <ui-lifecycle-line
           [points]="summary(row)"
           [fieldOf]="row"
@@ -294,6 +324,16 @@ export class ReleaseRequestRow {
   protected readonly forecast = queueForecastAt;
   protected readonly node = placementNode;
   protected readonly now = placementNow;
+  protected readonly duration = formatSeconds;
+
+  /** Extracted finalized/live timing and historical p95 for this request (qits-4160). */
+  protected readonly timing = computed(() => releaseTimingOf(this.request()));
+  /** Ticks once a second while this request is actively executing in the browser. */
+  private readonly clock = ticking(() => isLiveTicking(this.timing().activeStartedAtMs));
+  /** Current release duration in whole seconds (finalized, paused, or live-ticking). */
+  protected readonly elapsedSeconds = computed(() =>
+    liveReleaseSeconds(this.timing(), this.clock()),
+  );
 
   /** What in the request needs a person: the row is ringed, and links the first. */
   protected readonly needs = computed(() => attentionOf(this.request()));

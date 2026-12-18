@@ -836,6 +836,11 @@ export type ReleaseRequestDto = {
      * The release time of the latest attempt in seconds (qits-3996): from its latest trigger (a fold that landed, a rerun, a retry) until main took the release, or until the attempt ended. Time in the queue for a turn or for room, and time waiting for a person's approval, are left out. Null while the attempt runs.
      */
     releaseSeconds?: number | null;
+    /**
+     * The repository's historical p95 release duration in seconds (qits-4160), computed from up to the newest 25 finalized releases using the same non-wait attempt timing as releaseSeconds. Null when the repository has no completed releases yet.
+     */
+    p95ReleaseSeconds?: number | null;
+    timing?: ReleaseTimingDto;
     pipeline?: ReleasePipelineDto | null;
     qualityGates?: Array<ReleaseQualityGateDto>;
     preRun?: ReleasePreRunDto;
@@ -854,6 +859,27 @@ export type ReleaseRequestDto = {
     release?: ReleaseDto | null;
     queue?: ReleaseQueueDto;
     placement?: ReleasePlacementDto;
+};
+
+/**
+ * Live timing of an in-progress release attempt for client-side duration calculation without re-fetching (qits-4160): accumulated non-wait work seconds before the current active segment (excluding queue and approval waits), the start timestamp of the current active work segment (null while paused or once ended), and per-step durations of the current attempt. Always non-null; once ended, elapsedSeconds and activeStartedAt are null and steps is empty.
+ */
+export type ReleaseTimingDto = {
+    elapsedSeconds: number | null;
+    activeStartedAt: Instant | null;
+    steps: Array<ReleaseStepTimingDto>;
+};
+
+/**
+ * One started step run's timing in the current release attempt (qits-4160): completed steps carry durationSeconds, and a currently active step carries startedAt.
+ */
+export type ReleaseStepTimingDto = {
+    stepRunId: number;
+    phase: string;
+    step: string;
+    state: string;
+    durationSeconds: number | null;
+    startedAt: Instant | null;
 };
 
 /**

@@ -83,7 +83,10 @@ import { ReleaseBuilds } from '$patterns/release-requests/release-builds/release
 import { ReleaseLifecycle } from '$patterns/release-requests/release-lifecycle/release-lifecycle';
 import { releaseTabOf, releaseTabs, type ReleaseTab } from '$core/release-requests/release-tabs';
 import { ReleaseLaneHeader } from '$patterns/release-requests/release-lane-header/release-lane-header';
+import { isLiveTicking, liveReleaseSeconds, releaseTimingOf } from '$core/release/last-release';
 import { RELEASE_STEP_EVENTS } from '$core/release/release-step-events';
+import { ticking } from '$core/time/clock';
+import { formatSeconds } from '$core/time/duration';
 import {
   placementNode,
   placementNow,
@@ -629,6 +632,35 @@ const REQUEST_PAGE_EVENTS: readonly string[] = [
                     [qitsField]="{ derived: ['updatedAt'] }"
                     >last change {{ ago(request.updatedAt) }}</span
                   >
+                  @let elapsed = elapsedSeconds();
+                  @let p95 = timing().p95Seconds;
+                  @if (elapsed !== undefined || p95 !== undefined) {
+                    <span
+                      class="inline-flex items-baseline gap-1"
+                      data-release-timing
+                      [fieldOf]="request"
+                      [qitsField]="{ derived: ['releaseSeconds', 'p95ReleaseSeconds', 'timing'] }"
+                    >
+                      @if (elapsed !== undefined) {
+                        <span
+                          [title]="
+                            timing().paused
+                              ? 'Elapsed active release duration (paused in queue or waiting on approval)'
+                              : 'Active release duration (excluding queue and approval waits)'
+                          "
+                          >duration
+                          <span class="font-mono text-fg-soft">{{ duration(elapsed) }}</span
+                          >{{ timing().paused ? ' (paused)' : '' }}</span
+                        >
+                      }
+                      @if (p95 !== undefined) {
+                        <span title="Historical p95 release duration"
+                          >{{ elapsed !== undefined ? '· ' : '' }}p95
+                          <span class="font-mono">{{ duration(p95) }}</span></span
+                        >
+                      }
+                    </span>
+                  }
                   @if (freeze(request); as fact) {
                     <span
                       [title]="frozenTitle"
@@ -1127,6 +1159,17 @@ export class ReleaseRequestView implements OpenReleaseRequest {
 
   /** The request, once read. */
   protected readonly row = computed(() => this.answer()?.request);
+
+  protected readonly duration = formatSeconds;
+
+  /** Extracted finalized/live timing and historical p95 for the open request (qits-4160). */
+  protected readonly timing = computed(() => releaseTimingOf(this.row() ?? {}));
+  /** Ticks once a second while this request is actively executing in the browser. */
+  private readonly clock = ticking(() => isLiveTicking(this.timing().activeStartedAtMs));
+  /** Current release duration in whole seconds (finalized, paused, or live-ticking). */
+  protected readonly elapsedSeconds = computed(() =>
+    liveReleaseSeconds(this.timing(), this.clock()),
+  );
 
   /** The request on show, as the events about it are told apart (a signal of its own type). */
   private readonly shownRequest = computed((): ReleaseRequest | undefined => this.row());

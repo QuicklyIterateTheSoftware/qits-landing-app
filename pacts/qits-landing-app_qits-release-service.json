@@ -131,6 +131,7 @@
               "id": "00000000-0000-4000-8000-000000000011",
               "mergedSha": "0000000000000000000000000000000000000001",
               "mergedToMainAt": null,
+              "p95ReleaseSeconds": null,
               "participants": [
                 "a-person"
               ],
@@ -241,6 +242,7 @@
               "queuedBehindQualifiedId": null,
               "queuedNext": null,
               "queuedNextQualifiedId": null,
+              "releaseSeconds": null,
               "releasedSha": null,
               "repoId": "00000000-0000-4000-8000-000000000002",
               "repoName": "contract-suite-app",
@@ -267,6 +269,10 @@
                 }
               ],
               "state": "READY",
+              "timing": {
+                "activeStartedAt": "2026-01-01T00:00:00Z",
+                "elapsedSeconds": 0
+              },
               "updatedAt": "2026-01-01T00:00:00Z",
               "version": null
             }
@@ -906,6 +912,22 @@
                 }
               ]
             },
+            "$.request.timing.activeStartedAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.timing.elapsedSeconds": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
             "$.request.updatedAt": {
               "combine": "AND",
               "matchers": [
@@ -1430,6 +1452,7 @@
               "id": "00000000-0000-4000-8000-000000000011",
               "mergedSha": "0000000000000000000000000000000000000001",
               "mergedToMainAt": null,
+              "p95ReleaseSeconds": null,
               "participants": [
                 "a-person"
               ],
@@ -1540,6 +1563,7 @@
               "queuedBehindQualifiedId": null,
               "queuedNext": null,
               "queuedNextQualifiedId": null,
+              "releaseSeconds": 0,
               "releasedSha": null,
               "repoId": "00000000-0000-4000-8000-000000000002",
               "repoName": "contract-suite-app",
@@ -1566,6 +1590,10 @@
                 }
               ],
               "state": "REJECTED",
+              "timing": {
+                "activeStartedAt": null,
+                "elapsedSeconds": null
+              },
               "updatedAt": "2026-01-01T00:00:00Z",
               "version": null
             }
@@ -2019,6 +2047,14 @@
                 }
               ]
             },
+            "$.request.releaseSeconds": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
             "$.request.repoId": {
               "combine": "AND",
               "matchers": [
@@ -2252,6 +2288,7 @@
               "id": "00000000-0000-4000-8000-000000000011",
               "mergedSha": "0000000000000000000000000000000000000004",
               "mergedToMainAt": null,
+              "p95ReleaseSeconds": null,
               "participants": [
                 "a-person"
               ],
@@ -2302,6 +2339,7 @@
               "queuedBehindQualifiedId": null,
               "queuedNext": "00000000-0000-4000-8000-000000000012",
               "queuedNextQualifiedId": "csa-rr-2",
+              "releaseSeconds": null,
               "releasedSha": null,
               "repoId": "00000000-0000-4000-8000-000000000002",
               "repoName": "contract-suite-app",
@@ -2337,6 +2375,10 @@
                 }
               ],
               "state": "FOLDED",
+              "timing": {
+                "activeStartedAt": "2026-01-01T00:00:00Z",
+                "elapsedSeconds": 0
+              },
               "updatedAt": "2026-01-01T00:00:00Z",
               "version": null
             },
@@ -2363,6 +2405,7 @@
               "id": "00000000-0000-4000-8000-000000000012",
               "mergedSha": null,
               "mergedToMainAt": null,
+              "p95ReleaseSeconds": null,
               "participants": [
                 "a-person"
               ],
@@ -2392,6 +2435,7 @@
               "queuedBehindQualifiedId": "csa-rr-1",
               "queuedNext": null,
               "queuedNextQualifiedId": null,
+              "releaseSeconds": null,
               "releasedSha": null,
               "repoId": "00000000-0000-4000-8000-000000000002",
               "repoName": "contract-suite-app",
@@ -2427,6 +2471,10 @@
                 }
               ],
               "state": "QUEUED",
+              "timing": {
+                "activeStartedAt": null,
+                "elapsedSeconds": 0
+              },
               "updatedAt": "2026-01-01T00:00:00Z",
               "version": null
             }
@@ -2803,6 +2851,22 @@
                 }
               ]
             },
+            "$.from.timing.activeStartedAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.from.timing.elapsedSeconds": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
             "$.from.updatedAt": {
               "combine": "AND",
               "matchers": [
@@ -3134,6 +3198,14 @@
                 }
               ]
             },
+            "$.to.timing.elapsedSeconds": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
             "$.to.updatedAt": {
               "combine": "AND",
               "matchers": [
@@ -3233,6 +3305,7 @@
                 "id": "00000000-0000-4000-8000-000000000012",
                 "mergedSha": "",
                 "mergedToMainAt": "",
+                "p95ReleaseSeconds": 1800,
                 "participants": [
                   "a-person"
                 ],
@@ -3264,6 +3337,7 @@
                 "queuedBehindQualifiedId": "",
                 "queuedNext": "",
                 "queuedNextQualifiedId": "",
+                "releaseSeconds": "",
                 "releasedSha": "",
                 "repoId": "00000000-0000-4000-8000-000000000002",
                 "repoName": "contract-suite-app",
@@ -3273,6 +3347,10 @@
                   }
                 ],
                 "state": "PENDING",
+                "timing": {
+                  "activeStartedAt": "2026-01-01T00:00:00Z",
+                  "elapsedSeconds": 0
+                },
                 "updatedAt": "2026-01-01T00:00:00Z",
                 "version": ""
               }
@@ -4165,6 +4243,50 @@
                               "match": "null"
                             }
                           ]
+                        },
+                        "$.releaseSeconds": {
+                          "combine": "OR",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "null"
+                            }
+                          ]
+                        },
+                        "$.p95ReleaseSeconds": {
+                          "combine": "OR",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "null"
+                            }
+                          ]
+                        },
+                        "$.timing.elapsedSeconds": {
+                          "combine": "OR",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "null"
+                            }
+                          ]
+                        },
+                        "$.timing.activeStartedAt": {
+                          "combine": "OR",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "null"
+                            }
+                          ]
                         }
                       },
                       "generators": {}
@@ -4293,6 +4415,7 @@
               "id": "00000000-0000-4000-8000-000000000011",
               "mergedSha": "0000000000000000000000000000000000000003",
               "mergedToMainAt": null,
+              "p95ReleaseSeconds": null,
               "participants": [
                 "a-person"
               ],
@@ -4385,6 +4508,7 @@
               "queuedBehindQualifiedId": null,
               "queuedNext": null,
               "queuedNextQualifiedId": null,
+              "releaseSeconds": null,
               "releasedSha": null,
               "repoId": "00000000-0000-4000-8000-000000000002",
               "repoName": "contract-suite-app",
@@ -4411,6 +4535,10 @@
                 }
               ],
               "state": "FOLDED",
+              "timing": {
+                "activeStartedAt": "2026-01-01T00:00:00Z",
+                "elapsedSeconds": 0
+              },
               "updatedAt": "2026-01-01T00:00:00Z",
               "version": null
             }
@@ -4831,6 +4959,22 @@
                 }
               ]
             },
+            "$.request.timing.activeStartedAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.timing.elapsedSeconds": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
             "$.request.updatedAt": {
               "combine": "AND",
               "matchers": [
@@ -5117,6 +5261,7 @@
               "id": "00000000-0000-4000-8000-000000000011",
               "mergedSha": "0000000000000000000000000000000000000003",
               "mergedToMainAt": null,
+              "p95ReleaseSeconds": null,
               "participants": [
                 "a-person"
               ],
@@ -5227,6 +5372,7 @@
               "queuedBehindQualifiedId": null,
               "queuedNext": null,
               "queuedNextQualifiedId": null,
+              "releaseSeconds": null,
               "releasedSha": null,
               "repoId": "00000000-0000-4000-8000-000000000002",
               "repoName": "contract-suite-app",
@@ -5253,6 +5399,10 @@
                 }
               ],
               "state": "REJECTED",
+              "timing": {
+                "activeStartedAt": null,
+                "elapsedSeconds": null
+              },
               "updatedAt": "2026-01-01T00:00:00Z",
               "version": null
             }
@@ -6270,6 +6420,7 @@
               "id": "00000000-0000-4000-8000-000000000011",
               "mergedSha": "0000000000000000000000000000000000000001",
               "mergedToMainAt": null,
+              "p95ReleaseSeconds": null,
               "participants": [
                 "a-person"
               ],
@@ -6320,6 +6471,7 @@
               "queuedBehindQualifiedId": null,
               "queuedNext": null,
               "queuedNextQualifiedId": null,
+              "releaseSeconds": null,
               "releasedSha": null,
               "repoId": "00000000-0000-4000-8000-000000000002",
               "repoName": "contract-suite-app",
@@ -6355,6 +6507,10 @@
                 }
               ],
               "state": "FOLDED",
+              "timing": {
+                "activeStartedAt": "2026-01-01T00:00:00Z",
+                "elapsedSeconds": 0
+              },
               "updatedAt": "2026-01-01T00:00:00Z",
               "version": null
             }
@@ -6703,6 +6859,22 @@
                 }
               ]
             },
+            "$.request.timing.activeStartedAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.timing.elapsedSeconds": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
             "$.request.updatedAt": {
               "combine": "AND",
               "matchers": [
@@ -6818,6 +6990,7 @@
               "id": "00000000-0000-4000-8000-000000000011",
               "mergedSha": "0000000000000000000000000000000000000001",
               "mergedToMainAt": null,
+              "p95ReleaseSeconds": null,
               "participants": [
                 "a-person"
               ],
@@ -6868,6 +7041,7 @@
               "queuedBehindQualifiedId": null,
               "queuedNext": null,
               "queuedNextQualifiedId": null,
+              "releaseSeconds": null,
               "releasedSha": null,
               "repoId": "00000000-0000-4000-8000-000000000002",
               "repoName": "contract-suite-app",
@@ -6903,6 +7077,10 @@
                 }
               ],
               "state": "FOLDED",
+              "timing": {
+                "activeStartedAt": "2026-01-01T00:00:00Z",
+                "elapsedSeconds": 0
+              },
               "updatedAt": "2026-01-01T00:00:00Z",
               "version": null
             }
@@ -7226,6 +7404,22 @@
                 }
               ]
             },
+            "$.request.timing.activeStartedAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.timing.elapsedSeconds": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
             "$.request.updatedAt": {
               "combine": "AND",
               "matchers": [
@@ -7307,10 +7501,15 @@
               {
                 "createdAt": "2026-01-01T00:00:00Z",
                 "id": "00000000-0000-4000-8000-000000000012",
+                "p95ReleaseSeconds": 1800,
                 "qualifiedId": "csa-rr-2",
                 "releaseSeconds": null,
                 "repoId": "00000000-0000-4000-8000-000000000002",
                 "state": "PENDING",
+                "timing": {
+                  "activeStartedAt": "2026-01-01T00:00:00Z",
+                  "elapsedSeconds": 0
+                },
                 "version": null
               }
             ]
@@ -7353,6 +7552,14 @@
                 }
               ]
             },
+            "$.requests[*].p95ReleaseSeconds": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
             "$.requests[*].qualifiedId": {
               "combine": "AND",
               "matchers": [
@@ -7371,6 +7578,22 @@
               ]
             },
             "$.requests[*].state": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.requests[*].timing.activeStartedAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.requests[*].timing.elapsedSeconds": {
               "combine": "AND",
               "matchers": [
                 {
@@ -8812,6 +9035,7 @@
                 "id": "00000000-0000-4000-8000-000000000012",
                 "mergedSha": "",
                 "mergedToMainAt": "",
+                "p95ReleaseSeconds": 1800,
                 "participants": [
                   "a-person"
                 ],
@@ -8843,6 +9067,7 @@
                 "queuedBehindQualifiedId": "",
                 "queuedNext": "",
                 "queuedNextQualifiedId": "",
+                "releaseSeconds": "",
                 "releasedSha": "",
                 "repoId": "00000000-0000-4000-8000-000000000002",
                 "repoName": "contract-suite-app",
@@ -8852,6 +9077,10 @@
                   }
                 ],
                 "state": "PENDING",
+                "timing": {
+                  "activeStartedAt": "2026-01-01T00:00:00Z",
+                  "elapsedSeconds": 0
+                },
                 "updatedAt": "2026-01-01T00:00:00Z",
                 "version": ""
               }
@@ -9735,6 +9964,50 @@
                           ]
                         },
                         "$.placement.stepRunId": {
+                          "combine": "OR",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "null"
+                            }
+                          ]
+                        },
+                        "$.releaseSeconds": {
+                          "combine": "OR",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "null"
+                            }
+                          ]
+                        },
+                        "$.p95ReleaseSeconds": {
+                          "combine": "OR",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "null"
+                            }
+                          ]
+                        },
+                        "$.timing.elapsedSeconds": {
+                          "combine": "OR",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "null"
+                            }
+                          ]
+                        },
+                        "$.timing.activeStartedAt": {
                           "combine": "OR",
                           "matchers": [
                             {
@@ -9839,6 +10112,7 @@
                 "id": "00000000-0000-4000-8000-000000000024",
                 "mergedSha": "0000000000000000000000000000000000000003",
                 "mergedToMainAt": "",
+                "p95ReleaseSeconds": "",
                 "participants": [
                   "a-person"
                 ],
@@ -9880,6 +10154,7 @@
                 "queuedBehindQualifiedId": "",
                 "queuedNext": "",
                 "queuedNextQualifiedId": "",
+                "releaseSeconds": "",
                 "releasedSha": "",
                 "repoId": "00000000-0000-4000-8000-000000000002",
                 "repoName": "contract-suite-app",
@@ -9889,6 +10164,10 @@
                   }
                 ],
                 "state": "FOLDED",
+                "timing": {
+                  "activeStartedAt": "2026-01-01T00:00:00Z",
+                  "elapsedSeconds": 0
+                },
                 "updatedAt": "2026-01-01T00:00:00Z",
                 "version": ""
               }
@@ -10772,6 +11051,50 @@
                           ]
                         },
                         "$.placement.stepRunId": {
+                          "combine": "OR",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "null"
+                            }
+                          ]
+                        },
+                        "$.releaseSeconds": {
+                          "combine": "OR",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "null"
+                            }
+                          ]
+                        },
+                        "$.p95ReleaseSeconds": {
+                          "combine": "OR",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "null"
+                            }
+                          ]
+                        },
+                        "$.timing.elapsedSeconds": {
+                          "combine": "OR",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "null"
+                            }
+                          ]
+                        },
+                        "$.timing.activeStartedAt": {
                           "combine": "OR",
                           "matchers": [
                             {
@@ -12241,6 +12564,7 @@
               "id": "00000000-0000-4000-8000-000000000011",
               "mergedSha": "0000000000000000000000000000000000000001",
               "mergedToMainAt": null,
+              "p95ReleaseSeconds": null,
               "participants": [
                 "a-person"
               ],
@@ -12292,6 +12616,7 @@
               "queuedBehindQualifiedId": null,
               "queuedNext": null,
               "queuedNextQualifiedId": null,
+              "releaseSeconds": null,
               "releasedSha": null,
               "repoId": "00000000-0000-4000-8000-000000000002",
               "repoName": "contract-suite-app",
@@ -12327,6 +12652,10 @@
                 }
               ],
               "state": "FOLDED",
+              "timing": {
+                "activeStartedAt": "2026-01-01T00:00:00Z",
+                "elapsedSeconds": 0
+              },
               "updatedAt": "2026-01-01T00:00:00Z",
               "version": null
             }
@@ -12658,6 +12987,22 @@
                 }
               ]
             },
+            "$.request.timing.activeStartedAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.timing.elapsedSeconds": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
             "$.request.updatedAt": {
               "combine": "AND",
               "matchers": [
@@ -12764,6 +13109,7 @@
               "id": "00000000-0000-4000-8000-000000000011",
               "mergedSha": "0000000000000000000000000000000000000003",
               "mergedToMainAt": null,
+              "p95ReleaseSeconds": null,
               "participants": [
                 "a-person"
               ],
@@ -12875,6 +13221,7 @@
               "queuedBehindQualifiedId": null,
               "queuedNext": null,
               "queuedNextQualifiedId": null,
+              "releaseSeconds": null,
               "releasedSha": null,
               "repoId": "00000000-0000-4000-8000-000000000002",
               "repoName": "contract-suite-app",
@@ -12901,6 +13248,10 @@
                 }
               ],
               "state": "FOLDED",
+              "timing": {
+                "activeStartedAt": "2026-01-01T00:00:00Z",
+                "elapsedSeconds": 0
+              },
               "updatedAt": "2026-01-01T00:00:00Z",
               "version": null
             }
@@ -13446,6 +13797,22 @@
                 }
               ]
             },
+            "$.request.timing.activeStartedAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.timing.elapsedSeconds": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
             "$.request.updatedAt": {
               "combine": "AND",
               "matchers": [
@@ -13552,6 +13919,7 @@
               "id": "00000000-0000-4000-8000-000000000011",
               "mergedSha": "0000000000000000000000000000000000000003",
               "mergedToMainAt": null,
+              "p95ReleaseSeconds": null,
               "participants": [
                 "a-person"
               ],
@@ -13663,6 +14031,7 @@
               "queuedBehindQualifiedId": null,
               "queuedNext": null,
               "queuedNextQualifiedId": null,
+              "releaseSeconds": null,
               "releasedSha": null,
               "repoId": "00000000-0000-4000-8000-000000000002",
               "repoName": "contract-suite-app",
@@ -13689,6 +14058,10 @@
                 }
               ],
               "state": "FOLDED",
+              "timing": {
+                "activeStartedAt": "2026-01-01T00:00:00Z",
+                "elapsedSeconds": 0
+              },
               "updatedAt": "2026-01-01T00:00:00Z",
               "version": null
             }
@@ -14251,6 +14624,22 @@
               ]
             },
             "$.request.state": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.timing.activeStartedAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.timing.elapsedSeconds": {
               "combine": "AND",
               "matchers": [
                 {
@@ -15892,6 +16281,7 @@
               "id": "00000000-0000-4000-8000-000000000011",
               "mergedSha": "0000000000000000000000000000000000000001",
               "mergedToMainAt": null,
+              "p95ReleaseSeconds": null,
               "participants": [
                 "a-person"
               ],
@@ -16002,6 +16392,7 @@
               "queuedBehindQualifiedId": null,
               "queuedNext": null,
               "queuedNextQualifiedId": null,
+              "releaseSeconds": null,
               "releasedSha": null,
               "repoId": "00000000-0000-4000-8000-000000000002",
               "repoName": "contract-suite-app",
@@ -16028,6 +16419,10 @@
                 }
               ],
               "state": "FOLDED",
+              "timing": {
+                "activeStartedAt": "2026-01-01T00:00:00Z",
+                "elapsedSeconds": 0
+              },
               "updatedAt": "2026-01-01T00:00:00Z",
               "version": null
             }
@@ -16533,6 +16928,22 @@
                 }
               ]
             },
+            "$.request.timing.activeStartedAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.timing.elapsedSeconds": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
             "$.request.updatedAt": {
               "combine": "AND",
               "matchers": [
@@ -16647,6 +17058,7 @@
               "id": "00000000-0000-4000-8000-000000000011",
               "mergedSha": "0000000000000000000000000000000000000001",
               "mergedToMainAt": null,
+              "p95ReleaseSeconds": null,
               "participants": [
                 "a-person"
               ],
@@ -16697,6 +17109,7 @@
               "queuedBehindQualifiedId": null,
               "queuedNext": null,
               "queuedNextQualifiedId": null,
+              "releaseSeconds": 0,
               "releasedSha": null,
               "repoId": "00000000-0000-4000-8000-000000000002",
               "repoName": "contract-suite-app",
@@ -16732,6 +17145,10 @@
                 }
               ],
               "state": "WITHDRAWN",
+              "timing": {
+                "activeStartedAt": null,
+                "elapsedSeconds": null
+              },
               "updatedAt": "2026-01-01T00:00:00Z",
               "version": null
             }
@@ -16893,6 +17310,14 @@
               ]
             },
             "$.request.queue.group": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.releaseSeconds": {
               "combine": "AND",
               "matchers": [
                 {

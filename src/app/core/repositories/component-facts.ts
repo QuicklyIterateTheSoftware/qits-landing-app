@@ -150,6 +150,7 @@ export class ComponentFacts {
     {
       refreshOn: {
         names: RELEASE_STATE_EVENTS,
+        debounceMs: DEPLOYMENT_DEBOUNCE_MS,
         when: (event) => movesLastRelease(event, this.repositoryIds()),
       },
     },

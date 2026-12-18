@@ -1,6 +1,13 @@
 import { releaseGoldenMasters, REPO_ID } from '../../../testing/golden-masters';
 import type { ProjectRelease } from './project-releases.consumes';
-import { lastRelease, movesLastRelease, releaseSeconds } from './last-release';
+import {
+  isLiveTicking,
+  lastRelease,
+  liveReleaseSeconds,
+  movesLastRelease,
+  releaseSeconds,
+  releaseTimingOf,
+} from './last-release';
 
 /** A finalized request of repository `r`, opened at 10:00, whose release took an hour. */
 const request = (fields: Partial<ProjectRelease> = {}): ProjectRelease => ({
@@ -25,15 +32,106 @@ describe('releaseSeconds', () => {
   });
 });
 
+describe('releaseTimingOf and liveReleaseSeconds', () => {
+  const startIso = '2026-12-18T14:00:00Z';
+  const startMs = Date.parse(startIso);
+
+  it('returns finalized duration and historical p95 when finished', () => {
+    const timing = releaseTimingOf(
+      request({
+        releaseSeconds: 300,
+        p95ReleaseSeconds: 420,
+        timing: { elapsedSeconds: null, activeStartedAt: null },
+      }),
+    );
+    expect(timing).toEqual({
+      seconds: 300,
+      activeStartedAtMs: undefined,
+      p95Seconds: 420,
+      paused: false,
+    });
+    expect(liveReleaseSeconds(timing, startMs + 60_000)).toBe(300);
+    expect(isLiveTicking(timing.activeStartedAtMs, startMs + 60_000)).toBe(false);
+  });
+
+  it('ticks client-side from elapsedSeconds + activeStartedAt when actively running', () => {
+    const timing = releaseTimingOf(
+      request({
+        state: 'RELEASED',
+        releaseSeconds: null,
+        p95ReleaseSeconds: 240,
+        timing: { elapsedSeconds: 90, activeStartedAt: startIso },
+      }),
+    );
+    expect(timing).toEqual({
+      seconds: 90,
+      activeStartedAtMs: startMs,
+      p95Seconds: 240,
+      paused: false,
+    });
+    expect(liveReleaseSeconds(timing, startMs + 45_000)).toBe(135);
+    expect(liveReleaseSeconds(timing, startMs + 46_000)).toBe(136);
+    // Minor negative clock skew clamps active delta to 0.
+    expect(liveReleaseSeconds(timing, startMs - 2_000)).toBe(90);
+    expect(isLiveTicking(timing.activeStartedAtMs, startMs + 45_000)).toBe(true);
+  });
+
+  it('freezes at elapsedSeconds when paused in queue or waiting on approval', () => {
+    const timing = releaseTimingOf(
+      request({
+        state: 'FOLDED',
+        releaseSeconds: null,
+        p95ReleaseSeconds: 240,
+        timing: { elapsedSeconds: 120, activeStartedAt: null },
+      }),
+    );
+    expect(timing).toEqual({
+      seconds: 120,
+      activeStartedAtMs: undefined,
+      p95Seconds: 240,
+      paused: true,
+    });
+    expect(liveReleaseSeconds(timing, startMs + 300_000)).toBe(120);
+    expect(isLiveTicking(timing.activeStartedAtMs, startMs + 300_000)).toBe(false);
+  });
+
+  it('stops ticking and omits stale active timestamps older than a day', () => {
+    const timing = releaseTimingOf(
+      request({
+        state: 'PENDING',
+        releaseSeconds: null,
+        p95ReleaseSeconds: 1800,
+        timing: { elapsedSeconds: 0, activeStartedAt: '2026-01-01T00:00:00Z' },
+      }),
+    );
+    expect(liveReleaseSeconds(timing, startMs)).toBeUndefined();
+    expect(isLiveTicking(timing.activeStartedAtMs, startMs)).toBe(false);
+  });
+});
+
 describe('lastRelease', () => {
   it('takes the repository’s newest released request when none is open', () => {
     const requests = [
       request({ id: 'old', version: '1', createdAt: '2026-12-01T10:00:00Z' }),
-      request({ id: 'new', version: '2', state: 'RELEASED', releaseSeconds: null }),
+      request({
+        id: 'new',
+        version: '2',
+        state: 'RELEASED',
+        releaseSeconds: null,
+        p95ReleaseSeconds: 400,
+        timing: { elapsedSeconds: 120, activeStartedAt: '2026-12-18T14:00:00Z' },
+      }),
       request({ id: 'gone', state: 'WITHDRAWN', createdAt: '2026-12-10T10:00:00Z' }),
       request({ id: 'other', repoId: 'x', state: 'READY', createdAt: '2026-12-11T10:00:00Z' }),
     ];
-    expect(lastRelease(requests, 'r')).toEqual({ label: '2', tone: 'ok', seconds: undefined });
+    expect(lastRelease(requests, 'r')).toEqual({
+      label: '2',
+      tone: 'ok',
+      seconds: 120,
+      activeStartedAtMs: Date.parse('2026-12-18T14:00:00Z'),
+      p95Seconds: 400,
+      paused: false,
+    });
   });
 
   it('takes an open request over a released one, by its id while it has no version', () => {
@@ -52,6 +150,9 @@ describe('lastRelease', () => {
       label: 'rr-2',
       tone: 'waiting',
       seconds: undefined,
+      activeStartedAtMs: undefined,
+      p95Seconds: undefined,
+      paused: false,
     });
   });
 
@@ -64,9 +165,17 @@ describe('lastRelease', () => {
         state: 'REJECTED',
         createdAt: '2026-12-10T10:00:00Z',
         releaseSeconds: 300,
+        p95ReleaseSeconds: 600,
       }),
     ];
-    expect(lastRelease(requests, 'r')).toEqual({ label: '2', tone: 'failed', seconds: 300 });
+    expect(lastRelease(requests, 'r')).toEqual({
+      label: '2',
+      tone: 'failed',
+      seconds: 300,
+      activeStartedAtMs: undefined,
+      p95Seconds: 600,
+      paused: false,
+    });
   });
 
   it('is none for a repository with no open or released request', () => {
@@ -84,7 +193,6 @@ describe('lastRelease of the recorded project', () => {
   it('is the open request, by its id: it has no version yet', () => {
     const shown = lastRelease(recorded().requests, REPO_ID);
     expect(shown?.tone).toBe('waiting');
-    expect(shown?.seconds).toBeUndefined();
     const id = recorded().requests.find((request) => request.state === 'PENDING')?.qualifiedId;
     expect(id?.endsWith(`-${shown?.label}`)).toBe(true);
     expect(shown?.label).toMatch(/^rr-\d+$/);
@@ -102,6 +210,9 @@ describe('lastRelease of the recorded project', () => {
       label: '2026.1209.104500',
       tone: 'ok',
       seconds: released[0].releaseSeconds ?? undefined,
+      activeStartedAtMs: undefined,
+      p95Seconds: released[0].p95ReleaseSeconds ?? undefined,
+      paused: false,
     });
   });
 });
@@ -109,9 +220,11 @@ describe('lastRelease of the recorded project', () => {
 describe('movesLastRelease', () => {
   const event = (name: string, payload: object) => ({ name, payload: JSON.stringify(payload) });
 
-  it('follows release state moves of the page’s repositories', () => {
+  it('follows release state, request, and step moves of the page’s repositories', () => {
     const ids = new Set(['r']);
     expect(movesLastRelease(event('ReleaseRequestStateChanged', { repoId: 'r' }), ids)).toBe(true);
+    expect(movesLastRelease(event('ReleaseRequestStepChanged', { repoId: 'r' }), ids)).toBe(true);
+    expect(movesLastRelease(event('ReleaseRequestChanged', { repoId: 'r' }), ids)).toBe(true);
     expect(movesLastRelease(event('ReleaseRequestStateChanged', { repoId: 'x' }), ids)).toBe(false);
     expect(movesLastRelease(event('BuildSuccessful', { repoId: 'r' }), ids)).toBe(false);
   });

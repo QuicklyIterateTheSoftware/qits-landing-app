@@ -116,6 +116,10 @@ export const LIST_PROJECT_RELEASE_REQUESTS = [
   'requests[].placement.waitNode',
   'requests[].placement.detail',
   'requests[].placement.stepRunId',
+  'requests[].releaseSeconds',
+  'requests[].p95ReleaseSeconds',
+  'requests[].timing.elapsedSeconds',
+  'requests[].timing.activeStartedAt',
 ] as const;
 
 /**

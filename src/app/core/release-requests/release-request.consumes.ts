@@ -169,6 +169,10 @@ export const GET_RELEASE_REQUEST = [
   'request.buildVerdict.failures[].kind',
   'request.buildVerdict.failures[].name',
   'request.buildVerdict.failures[].lines',
+  'request.releaseSeconds',
+  'request.p95ReleaseSeconds',
+  'request.timing.elapsedSeconds',
+  'request.timing.activeStartedAt',
 ] as const;
 
 /**
