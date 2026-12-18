@@ -112,7 +112,11 @@ describe('SystemTargetsPage: capability tags (qits-4171)', () => {
   afterEach(() => http.verify());
 
   it('tags the true flags, sorted, and nothing on a target without one', async () => {
-    const [recorded] = systemGoldenMaster<TargetRow[]>(CONNECTED_WITH_LEASES, 'listTargets');
+    // A newer golden master records capabilities too: drop them, so "bare" carries none.
+    const [{ capabilities: _recordedCapabilities, ...recorded }] = systemGoldenMaster<TargetRow[]>(
+      CONNECTED_WITH_LEASES,
+      'listTargets',
+    );
     const rows: TargetRow[] = [
       {
         ...recorded,
