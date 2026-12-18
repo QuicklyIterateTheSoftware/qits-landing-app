@@ -58,6 +58,19 @@ describe('stepSections', () => {
     expect(sections[0].steps.map((step) => step.id)).toEqual([1, 2]);
   });
 
+  it('shows a STOPPED step apart, after the waiting ones (qits-3973)', () => {
+    const steps = [
+      { id: 1, queue: { group: 'STOPPED' } },
+      { id: 2, queue: { group: 'FINISHED' } },
+      { id: 3, queue: { group: 'WAITING' } },
+    ];
+    expect(stepSections(steps).map((section) => [section.group, section.label])).toEqual([
+      ['WAITING', 'Waiting'],
+      ['STOPPED', 'Stopped'],
+      ['FINISHED', 'Finished'],
+    ]);
+  });
+
   it('puts a step of a group it does not know with the finished ones', () => {
     expect(stepSections([{ queue: { group: 'LATER' } }])[0].group).toBe('FINISHED');
   });
@@ -88,6 +101,7 @@ describe('queue', () => {
     });
     expect(queueChip({ group: 'NEXT' })?.label).toBe('next');
     expect(queueChip({ group: 'WAITING' })?.label).toBe('waiting');
+    expect(queueChip({ group: 'STOPPED' })).toEqual({ label: 'stopped', tone: 'neutral' });
     expect(queueChip({ group: 'FINISHED' })).toBeNull();
     expect(queueChip(null)).toBeNull();
   });
@@ -176,6 +190,7 @@ describe('filters', () => {
   });
 
   it('drops a state it does not offer', () => {
+    expect(stepFiltersOf(convertToParamMap({ state: 'stopped' })).state).toBe('STOPPED');
     const filters = stepFiltersOf(convertToParamMap({ state: 'everything' }));
     expect(filters.state).toBe('');
     expect(filtered(filters)).toBe(false);

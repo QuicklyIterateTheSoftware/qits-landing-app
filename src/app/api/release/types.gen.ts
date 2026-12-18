@@ -102,10 +102,10 @@ export type ReleaseAutomationsDto = {
 };
 
 /**
- * Where a release request or a step stands in the order the platform runs work (qits-3953). group: RUNNING (a step of it runs now), NEXT (a step waits at qits-system for a target or release memory, or for its turn on the target), WAITING (it waits for something else: its pipeline's earlier step, the object store, a request ahead of it, approval, a failed step, a conflict), FINISHED (ended). The list reads answer in this order: RUNNING, then NEXT in the scheduler's order (qits-system grants release leases by the request's priority, then the run that started first, then the oldest ask: qits-3950, qits-3961), then WAITING, then FINISHED newest first. position counts from 1 in NEXT across the whole answer, else null. predictedStartAt and predictedFinishAt come from the median duration of the last five good runs of the same step of the same repository; null when there is no such run.
+ * Where a release request or a step stands in the order the platform runs work (qits-3953). group: RUNNING (a step of it runs now), NEXT (a step waits at qits-system for a target or release memory, or for its turn on the target), WAITING (it waits for something else: its pipeline's earlier step, the object store, a request ahead of it, approval, a failed step, a conflict), STOPPED (steps only, qits-3973: a step that has not started, whose request does not move by itself — REJECTED, CONFLICTED, SOURCE_MISSING, FAILED or ended — and before which nothing of its pipeline runs or asks for its lease; reason names the request's state and detail. A push folds the request again and makes new steps; a QA rerun or an approval moves it on), FINISHED (ended). The list reads answer in this order: RUNNING, then NEXT in the scheduler's order (qits-system grants release leases by the request's priority, then the run that started first, then the oldest ask: qits-3950, qits-3961), then WAITING, then STOPPED, then FINISHED newest first. position counts from 1 in NEXT across the whole answer, else null. predictedStartAt and predictedFinishAt come from the median duration of the last five good runs of the same step of the same repository; null when there is no such run.
  */
 export type ReleaseQueueDto = {
-    group: 'RUNNING' | 'NEXT' | 'WAITING' | 'FINISHED';
+    group: 'RUNNING' | 'NEXT' | 'WAITING' | 'STOPPED' | 'FINISHED';
     position: number | null;
     /**
      * Why it is not running: the lease's wait (for example 'target workstation has 4000 of 10000 MB free'), the step it waits for, or the request's gate. Null while it runs and once it ended.
@@ -159,12 +159,13 @@ export type ReleasePlacementDto = {
 export type ReleaseProjectStepRunsDto = {
     steps: Array<ReleaseProjectStepRunDto>;
     /**
-     * How many steps of each group the filters match; finished counts only the rows answered (limit).
+     * How many steps of each group the filters match; finished counts only the rows answered (limit). stopped (qits-3973) counts the STOPPED steps, which waiting leaves out.
      */
     counts: {
         running: number;
         next: number;
         waiting: number;
+        stopped: number;
         finished: number;
     };
 };
@@ -225,6 +226,9 @@ export type ReleaseProjectStepRunDto = {
     id: number;
     requestId: string;
     requestQualifiedId: string;
+    /**
+     * The request's state (QUEUED, PENDING, FOLDED, REJECTED, …): a STOPPED step's request is one that does not move by itself (qits-3973).
+     */
     requestState: string;
     projectId: string;
     repoId: string;
