@@ -225,11 +225,11 @@
                     "subjectState": "RUNNING",
                     "subjectStateAt": "2026-01-01T00:00:00Z",
                     "targetStates": [
-                      "SUCCESS",
-                      "SUCCESS",
-                      "SUCCESS",
-                      "SUCCESS",
-                      "SUCCESS"
+                      "SUCCEEDED",
+                      "SUCCEEDED",
+                      "SUCCEEDED",
+                      "SUCCEEDED",
+                      "SUCCEEDED"
                     ]
                   }
                 ],
@@ -4592,11 +4592,11 @@
                     "subjectState": "RUNNING",
                     "subjectStateAt": "2026-01-01T00:00:00Z",
                     "targetStates": [
-                      "SUCCESS",
-                      "SUCCESS",
-                      "SUCCESS",
-                      "SUCCESS",
-                      "SUCCESS"
+                      "SUCCEEDED",
+                      "SUCCEEDED",
+                      "SUCCEEDED",
+                      "SUCCEEDED",
+                      "SUCCEEDED"
                     ]
                   }
                 ],

@@ -172,7 +172,10 @@ export const projectsDaemonGoldenMasters = goldenMasters(
   'qits-projects-daemon',
 );
 
-/** qits-system's golden masters (epic qits-112), from its npm package. */
+/**
+ * qits-system's golden masters (epic qits-112), from its npm package (`@qits/system-golden-masters`),
+ * published by qits-system-goservice.
+ */
 export const systemGoldenMasters = goldenMasters('@qits/system-golden-masters', 'qits-system');
 
 /** qits-artifacts' golden masters (qits-1951: the docs store), from its npm package. */

@@ -28,10 +28,9 @@ export interface PollWhileOptions {
 
 /**
  * The one poll the staleness rule (qits-1270) allows, for what no domain event announces: a
- * running CI run's live step writes output, and qits-ci sends an event only when a run changes
- * status (`BuildStatusChanged`), never per line (qits-2321). So while `active()` holds AND the
- * document is visible, `refresh` runs every `everyMs`; it stops as soon as either ends (a finished
- * run, a hidden tab) and starts again when both hold. Everything an event does announce still
+ * runner's sign-in flow, which moves on with no event (`target-sign-in.ts`; it was a qits-ci run's
+ * live output until qits-ci was retired). So while `active()` holds AND the document is visible,
+ * `refresh` runs every `everyMs`; it stops as soon as either ends (a finished flow, a hidden tab) and starts again when both hold. Everything an event does announce still
  * follows the event (`refreshOn`), never this.
  *
  * Called in an injection context (a component's field or constructor); stops with `destroy`, the

@@ -216,7 +216,7 @@ describe('qits-landing-app → qits-workspaces-service pact: the Agents page’s
         expect(blocked?.blockedAt).toBeTruthy();
         const overdue = agents.find((a) => a.attention?.code === 'WAIT_OVERDUE');
         expect(overdue?.waits?.[0]?.subjectKind).toBe('CI_RUN');
-        expect(overdue?.waits?.[0]?.targetStates).toContain('SUCCESS');
+        expect(overdue?.waits?.[0]?.targetStates).toContain('SUCCEEDED');
         const noAttention = agents.find((a) => !a.attention);
         expect(noAttention?.waits?.length).toBeGreaterThan(0);
       },

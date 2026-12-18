@@ -25,7 +25,7 @@ import { goldenMaster } from '../../../../testing/browser/golden-master';
  * format" ticket's agent waits on another item and its comments (not overdue, no badge). The open
  * project is qits-projects' recorded one ("a project exists", slug `contract-00000001`), which the
  * state's entity ids name (the two providers' frozen ids are unrelated). The run wait links the
- * run's page in this app (qits-3040); the project has no release requests ("a project with no release
+ * step's page (a CI run is a qits-release step run, qits-4063); the project has no release requests ("a project with no release
  * requests", `ProjectReleaseRequests`), so the request wait falls back to its own state and no
  * lifecycle line. The menu is drawn as the shell draws it (`Shell`), handed `ProjectActiveAgents`'
  * resource (qits-2146).
@@ -39,9 +39,9 @@ import { goldenMaster } from '../../../../testing/browser/golden-master';
  * for hours, so its action opens the request, and a wait on the item's comments.
  *
  * Its links are declared exits (epic qits-2000), each followed once to a stub of its page:
- * `open-menu-agent` (`agent`), `open-menu-agent-wait` (`releaseRequest`, `workItem`, `comments`),
- * `act-on-menu-agent-attention` (`prompt`, `openItem`, `overdueRequest`) and `open-all-agents`
- * (`agents`). A run stays qits-ci's link, no outcome.
+ * `open-menu-agent` (`agent`), `open-menu-agent-wait` (`releaseRequest`, `workItem`, `comments`,
+ * `step`), `act-on-menu-agent-attention` (`prompt`, `openItem`, `overdueRequest`, `overdueStep`)
+ * and `open-all-agents` (`agents`).
  */
 
 const NEEDING_ATTENTION = 'a project with agents needing attention';
@@ -85,6 +85,7 @@ describe('AgentsMenu (screenshots)', () => {
           { path: 'projects/:slug/releases/agents/:agentId/chat', component: TestPage },
           { path: 'projects/:slug/releases/requests/:requestId', component: TestPage },
           { path: 'projects/:slug/work/detail/:id', component: TestPage },
+          { path: 'projects/:slug/releases/builds/:stepRunId', component: TestPage },
         ]),
         provideHttpClient(),
         provideHttpClientTesting(),
@@ -176,7 +177,7 @@ describe('AgentsMenu (screenshots)', () => {
         `/projects/${slug}/releases/agents/00000000-0000-4000-8000-0000000000a6`,
       );
     await expect.element(panel).toMatchTextContent('Blocked 50 min by contract-person');
-    await expect.element(panel).toMatchTextContent('CI run 00000000');
+    await expect.element(panel).toMatchTextContent('Step run 00000000-0000-4000-8000-0000000000c2');
     await expect.element(panel.getByRole('link', { name: 'Open item' })).toBeVisible();
     await expect.element(panel.getByRole('link', { name: 'Prompt agent' }).first()).toBeVisible();
     await expect.element(frame).toMatchScreenshot('open', { kind: 'DATA' });
@@ -265,6 +266,17 @@ describe('AgentsMenu (screenshots)', () => {
     expect(reached).toEqual(['open-menu-agent-wait:comments']);
   });
 
+  it('open-menu-agent-wait step: a wait on a CI run opens the step', async () => {
+    const { row } = await opened(NEEDING_ATTENTION);
+    const { url, reached } = await follow(
+      row('contract-00000001-4')
+        .getByRole('link', { name: 'Step run 00000000-0000-4000-8000-0000000000c2' })
+        .first(),
+    );
+    expect(url).toBe(`/projects/${slug}/releases/builds/00000000-0000-4000-8000-0000000000c2`);
+    expect(reached).toEqual(['open-menu-agent-wait:step']);
+  });
+
   it('act-on-menu-agent-attention prompt: Prompt agent opens the agent’s Chat tab', async () => {
     const { row } = await opened(NEEDING_ATTENTION);
     const listed = await goldenMaster(NEEDING_ATTENTION, 'listAgents', 'qits-workspaces');
@@ -294,6 +306,17 @@ describe('AgentsMenu (screenshots)', () => {
     );
     expect(url).toBe(`/projects/${slug}/releases/requests/contract-qits-rr-369`);
     expect(reached).toEqual(['act-on-menu-agent-attention:overdueRequest']);
+  });
+
+  it('act-on-menu-agent-attention overdueStep: an overdue CI run’s action opens its step', async () => {
+    const { row } = await opened(NEEDING_ATTENTION);
+    const { url, reached } = await follow(
+      row('contract-00000001-4')
+        .getByRole('link', { name: 'Step run 00000000-0000-4000-8000-0000000000c2' })
+        .last(),
+    );
+    expect(url).toBe(`/projects/${slug}/releases/builds/00000000-0000-4000-8000-0000000000c2`);
+    expect(reached).toEqual(['act-on-menu-agent-attention:overdueStep']);
   });
 
   it('open-all-agents agents: All agents opens the project’s Agents page', async () => {

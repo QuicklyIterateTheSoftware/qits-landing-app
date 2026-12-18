@@ -115,12 +115,12 @@ describe('NodesMenu', () => {
     const { fixture, element, panel } = await openedWithSlots();
     // Joined by id: the recorded target is the use's node.
     const slots = panel.querySelector('[data-testid="node-row"] [data-testid="node-slots"]');
-    expect(text(slots)).toContain('1 / 6 in use');
-    expect(text(slots)).toContain('workspaces 1/2 · desk 0/1 · agents 0/0');
-    expect(slots?.querySelector('[role="meter"]')?.getAttribute('aria-valuenow')).toBe('17');
+    expect(text(slots)).toContain('2 / 6 in use');
+    expect(text(slots)).toContain('workspaces 1/2 · desk 0/1 · agents 1/0');
+    expect(slots?.querySelector('[role="meter"]')?.getAttribute('aria-valuenow')).toBe('33');
     expect(slots?.getAttribute('data-qits-item')).toBe('id=00000000-0000-4000-8000-000000000001');
     expect(text(panel.querySelector('[data-testid="nodes-fleet"]'))).toBe(
-      '1 runner·slots 1 / 6·release 4000 / 8000 MB',
+      '1 runner·slots 2 / 6·release 4000 / 8000 MB',
     );
     // A second opening reads nothing more.
     element.querySelector('button')!.click();

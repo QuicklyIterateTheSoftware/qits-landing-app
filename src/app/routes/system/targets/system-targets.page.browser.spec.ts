@@ -17,6 +17,7 @@ import {
   CONNECTED,
   CONNECTED_WITH_LEASES,
   DECLARED,
+  IN_MAINTENANCE,
   NO_TARGET,
   OWN_RESERVE,
   QUARANTINED,
@@ -26,6 +27,7 @@ import {
   WITHOUT_ARTIFACTS_MIRROR,
   WITHOUT_IMAGE_MIRROR,
   WITHOUT_MIRROR,
+  WITH_MAINTENANCE_SCHEDULE,
 } from '../../../../testing/system-states';
 
 const SYSTEM = 'qits-system';
@@ -38,6 +40,11 @@ const LEASES = `/system/api/leases?targetId=${ID}`;
 const CAPACITY = '/system/api/targets/capacity?slotType=RELEASE';
 /** The recorded claude sign-in's id ("a connected target", and the one awaiting its code). */
 const SIGN_IN = `${TARGET}/sign-ins/00000000-0000-4000-8000-000000000003`;
+/** The target's ad hoc maintenance window, and its recurring ones (qits-3705). */
+const MAINTENANCE = `${TARGET}/maintenance`;
+const SCHEDULES = `${MAINTENANCE}/schedules`;
+/** "a target with a maintenance schedule"'s one schedule. */
+const SCHEDULE = `${SCHEDULES}/00000000-0000-4000-8000-000000000003`;
 
 /** The event stream the app opens, fed by hand. */
 interface FakeStream {
@@ -88,6 +95,13 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
  * of a role (403), all statuses only; no recording patches it, so a Save that lands, a card
  * offering release memory and a target's RELEASE leases are the plain spec's
  * (`target-card.spec.ts`).
+ *
+ * Maintenance (qits-3705): a target in an ad hoc window, holding a schedule, is "a target with a
+ * maintenance schedule"'s list (`maintenance`); Start maintenance is "a connected target"'s
+ * (`start-maintenance`, `maintenance-started`), End maintenance "a target in maintenance"'s
+ * (`maintenance-ended`), the Schedules and Remove "a target with a maintenance schedule"'s
+ * (`maintenance-schedules`), Add schedule "a target in maintenance"'s (`add-maintenance-schedule`),
+ * and a refusal a status only (`start-maintenance-refused`).
  *
  * The shell's outcomes are shot once (`shootShellMenus`). The live stream (`EVENT_SOURCE`, the
  * transport seam) is fed a `TargetConnectionChanged` and a `TargetLeaseChanged` by hand.
@@ -968,6 +982,149 @@ describe('SystemTargetsPage (screenshots)', () => {
       .element(card.getByRole('alert'))
       .toHaveTextContent('qits-system has no reset for this mirror.');
     expect(reads()).toHaveLength(0);
+  });
+
+  it('shows a target in maintenance: the chip, until when and why, which kind and who started it', async () => {
+    const { opened, card } = await render(WITH_MAINTENANCE_SCHEDULE);
+    await expect.element(card.getByText('In maintenance', { exact: true })).toBeVisible();
+    await expect.element(card).toMatchTextContent('In maintenance until cleared (kernel upgrade)');
+    await expect.element(card).toMatchTextContent(/Ad hoc · started by an-operator/);
+    await expect.element(card.getByRole('button', { name: 'End maintenance' })).toBeVisible();
+    expect(card.getByRole('button', { name: 'Start maintenance…' }).elements()).toHaveLength(0);
+    await shot(opened).toMatchScreenshot('maintenance', { kind: 'DATA' });
+  });
+
+  it('start-target-maintenance sent: Start puts the target in maintenance, and the list is read again', async () => {
+    const { opened, card } = await render();
+    await expect.element(card).toMatchTextContent('Not in maintenance.');
+    await card.getByRole('button', { name: 'Start maintenance…' }).click();
+    const form = card.getByRole('form', { name: 'Start maintenance on lab' });
+    await userEvent.fill(form.getByLabelText('Until (optional)'), '2099-01-01T00:00');
+    await userEvent.fill(form.getByRole('textbox', { name: 'Reason' }), 'kernel upgrade');
+    await expect
+      .element(form.getByRole('checkbox', { name: 'End running leases' }))
+      .not.toBeChecked();
+    await opened.settled();
+    await shot(opened).toMatchScreenshot('start-maintenance', { kind: 'DATA' });
+    await form.getByRole('button', { name: 'Start maintenance', exact: true }).click();
+    await opened.idle();
+    const sent = one('POST', MAINTENANCE);
+    // `a connected target`'s recorded request: until 2099, its reason, and the leases drained.
+    expect(sent.request.body).toEqual({
+      until: new Date('2099-01-01T00:00').toISOString(),
+      reason: 'kernel upgrade',
+      leases: 'DRAIN',
+    });
+    sent.flush(await goldenMaster(CONNECTED, 'setTargetMaintenance', SYSTEM));
+    await opened.idle();
+    await answer(opened, WITH_MAINTENANCE_SCHEDULE);
+    expect(reached()).toEqual(['start-target-maintenance:sent']);
+    await expect
+      .element(card.getByRole('status'))
+      .toMatchTextContent('In maintenance: running leases finish, and no new lease starts here.');
+    await shot(opened).toMatchScreenshot('maintenance-started', { kind: 'DATA' });
+  });
+
+  it('start-target-maintenance sent: a refusal stays on the card, the form still open', async () => {
+    const { opened, card } = await render();
+    await card.getByRole('button', { name: 'Start maintenance…' }).click();
+    const form = card.getByRole('form', { name: 'Start maintenance on lab' });
+    await form.getByRole('button', { name: 'Start maintenance', exact: true }).click();
+    await opened.idle();
+    one('POST', MAINTENANCE).flush(null, { status: 403, statusText: 'Forbidden' });
+    await opened.settled();
+    expect(reached()).toEqual(['start-target-maintenance:sent']);
+    await expect.element(card.getByRole('alert')).toHaveTextContent('This needs an admin role.');
+    await expect.element(form).toBeVisible();
+    expect(reads()).toHaveLength(0);
+    await shot(opened).toMatchScreenshot('start-maintenance-refused', { kind: 'ERROR' });
+  });
+
+  it('end-target-maintenance sent: End maintenance ends the window, and the list is read again', async () => {
+    const { opened, card } = await render(WITH_MAINTENANCE_SCHEDULE);
+    await card.getByRole('button', { name: 'End maintenance' }).click();
+    await opened.idle();
+    one('DELETE', MAINTENANCE).flush(
+      await goldenMaster(IN_MAINTENANCE, 'clearTargetMaintenance', SYSTEM),
+    );
+    await opened.idle();
+    await answer(opened, CONNECTED_WITH_LEASES);
+    expect(reached()).toEqual(['end-target-maintenance:sent']);
+    await expect.element(card.getByRole('status')).toMatchTextContent('Maintenance ended.');
+    await expect.element(card).toMatchTextContent('Not in maintenance.');
+    await shot(opened).toMatchScreenshot('maintenance-ended', { kind: 'DATA' });
+  });
+
+  it('remove-target-maintenance-schedule sent: the Schedules list the recurring windows, and Remove takes one away', async () => {
+    const { opened, card } = await render(WITH_MAINTENANCE_SCHEDULE);
+    await card.getByRole('button', { name: 'Schedules' }).click();
+    await opened.idle();
+    one('GET', SCHEDULES).flush(
+      await goldenMaster(WITH_MAINTENANCE_SCHEDULE, 'listTargetMaintenanceSchedules', SYSTEM),
+    );
+    await opened.settled();
+    const table = card.getByRole('table', { name: 'lab maintenance schedules' });
+    await expect.element(table).toMatchTextContent('Sat');
+    await expect.element(table).toMatchTextContent('22:00–06:00 (next day) Europe/Berlin');
+    await expect.element(table).toMatchTextContent('nightly backups');
+    await shot(opened).toMatchScreenshot('maintenance-schedules', { kind: 'DATA' });
+    await table.getByRole('button', { name: 'Remove' }).click();
+    await opened.idle();
+    // `a target with a maintenance schedule`'s recorded 204, which has no body.
+    one('DELETE', SCHEDULE).flush(null, { status: 204, statusText: 'No Content' });
+    await opened.idle();
+    one('GET', SCHEDULES).flush(
+      await goldenMaster(IN_MAINTENANCE, 'listTargetMaintenanceSchedules', SYSTEM),
+    );
+    await answer(opened, WITH_MAINTENANCE_SCHEDULE);
+    expect(reached()).toEqual(['remove-target-maintenance-schedule:sent']);
+    await expect.element(card.getByText('No recurring maintenance windows.')).toBeVisible();
+    await expect.element(card.getByText('Schedule removed.')).toBeVisible();
+  });
+
+  it('add-target-maintenance-schedule sent: Add schedule sends the days, times and zone, and the Schedules are read again', async () => {
+    const { opened, card } = await render(WITH_MAINTENANCE_SCHEDULE);
+    await card.getByRole('button', { name: 'Schedules' }).click();
+    await opened.idle();
+    one('GET', SCHEDULES).flush(
+      await goldenMaster(IN_MAINTENANCE, 'listTargetMaintenanceSchedules', SYSTEM),
+    );
+    await opened.settled();
+    await card.getByRole('button', { name: 'Add schedule…' }).click();
+    const form = card.getByRole('form', { name: 'Add a maintenance schedule to lab' });
+    await form.getByRole('checkbox', { name: 'Sat' }).click();
+    await form.getByRole('checkbox', { name: 'Sun' }).click();
+    await userEvent.fill(form.getByLabelText('Start', { exact: true }), '22:00');
+    await userEvent.fill(form.getByLabelText('End', { exact: true }), '06:00');
+    await userEvent.fill(form.getByRole('textbox', { name: 'Time zone' }), 'Europe/Berlin');
+    await userEvent.fill(form.getByRole('textbox', { name: 'Reason' }), 'nightly backups');
+    await opened.settled();
+    await shot(opened).toMatchScreenshot('add-maintenance-schedule', { kind: 'DATA' });
+    await form.getByRole('button', { name: 'Add schedule', exact: true }).click();
+    await opened.idle();
+    const sent = one('POST', SCHEDULES);
+    // `a target in maintenance`'s recorded request.
+    expect(sent.request.body).toEqual({
+      days: ['SATURDAY', 'SUNDAY'],
+      start: '22:00',
+      end: '06:00',
+      zone: 'Europe/Berlin',
+      reason: 'nightly backups',
+    });
+    sent.flush(await goldenMaster(IN_MAINTENANCE, 'addTargetMaintenanceSchedule', SYSTEM), {
+      status: 201,
+      statusText: 'Created',
+    });
+    await opened.idle();
+    one('GET', SCHEDULES).flush(
+      await goldenMaster(WITH_MAINTENANCE_SCHEDULE, 'listTargetMaintenanceSchedules', SYSTEM),
+    );
+    await answer(opened, WITH_MAINTENANCE_SCHEDULE);
+    expect(reached()).toEqual(['add-target-maintenance-schedule:sent']);
+    await expect.element(card.getByText('Schedule added.')).toBeVisible();
+    await expect
+      .element(card.getByRole('table', { name: 'lab maintenance schedules' }))
+      .toMatchTextContent('nightly backups');
   });
 
   it('recalculate-target-slots sent: a refusal stays on the card', async () => {

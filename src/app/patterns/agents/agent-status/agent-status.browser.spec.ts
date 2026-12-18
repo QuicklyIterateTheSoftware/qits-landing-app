@@ -24,7 +24,7 @@ const OVERDUE = 'a project with an agent overdue on a release request';
  * Screenshots of what agents wait on and need a person for (epic qits-1681), 40rem wide, one block
  * per agent of a recorded `listAgents` of qits-workspaces: "a project with agents needing
  * attention" (a request wait already FINALIZED → Prompt agent; blocked with no `@desk` answer →
- * Open item; idle → Prompt agent; overdue on a CI run → the run's page in this app, qits-3040; a wait on another
+ * Open item; idle → Prompt agent; overdue on a CI run → the step's page, qits-4063; a wait on another
  * item and on its comments, not overdue) and "a project with an agent overdue on a release
  * request" (qits-2040: the request unchanged for hours → the request; and a wait on the item's
  * comments). The open project is qits-projects' "a project exists" (slug `contract-00000001`),
@@ -32,8 +32,9 @@ const OVERDUE = 'a project with an agent overdue on a release request';
  * falls back to what the wait names.
  *
  * Its links are declared exits (epic qits-2000), each followed once to a stub of its page:
- * `open-agent-wait` (`releaseRequest`, `workItem`, `comments`) and `act-on-agent-attention`
- * (`prompt`, `openItem`, `overdueRequest`). A run stays qits-ci's link, no outcome.
+ * `open-agent-wait` (`releaseRequest`, `workItem`, `comments`, `step`) and `act-on-agent-attention`
+ * (`prompt`, `openItem`, `overdueRequest`, `overdueStep`). A CI run is a qits-release step run, so
+ * both open the step's page (qits-4063).
  */
 @Component({
   imports: [AgentStatus],
@@ -63,6 +64,7 @@ describe('AgentStatus (screenshots)', () => {
           { path: 'projects/:slug/releases/requests/:requestId', children: [] },
           { path: 'projects/:slug/work/detail/:id', children: [] },
           { path: 'projects/:slug/releases/agents/:agentId/chat', children: [] },
+          { path: 'projects/:slug/releases/builds/:stepRunId', children: [] },
         ]),
         provideHttpClient(),
         provideHttpClientTesting(),
@@ -129,7 +131,9 @@ describe('AgentStatus (screenshots)', () => {
     await expect
       .element(agent('contract-00000001-9').getByRole('link', { name: 'contract-qits-rr-368' }))
       .toHaveAttribute('href', `/projects/${slug}/releases/requests/contract-qits-rr-368`);
-    await expect.element(agent('contract-00000001-4')).toMatchTextContent('CI run 00000000');
+    await expect
+      .element(agent('contract-00000001-4'))
+      .toMatchTextContent('Step run 00000000-0000-4000-8000-0000000000c2');
     await expect
       .element(agent('contract-00000001-10').getByRole('link', { name: 'contract-00000001-4' }))
       .toBeVisible();
@@ -177,6 +181,17 @@ describe('AgentStatus (screenshots)', () => {
     expect(reached).toEqual(['open-agent-wait:comments']);
   });
 
+  it('open-agent-wait step: a wait on a CI run opens the step', async () => {
+    const { agent } = await shown(NEEDING_ATTENTION);
+    const { url, reached } = await follow(
+      agent('contract-00000001-4')
+        .getByRole('link', { name: 'Step run 00000000-0000-4000-8000-0000000000c2' })
+        .first(),
+    );
+    expect(url).toBe(`/projects/${slug}/releases/builds/00000000-0000-4000-8000-0000000000c2`);
+    expect(reached).toEqual(['open-agent-wait:step']);
+  });
+
   it('act-on-agent-attention prompt: Prompt agent opens the agent’s Chat tab', async () => {
     const { agent, agents } = await shown(NEEDING_ATTENTION);
     const idle = agents.find((a: ProjectStatusAgent) => a.attention?.code === 'IDLE_NO_WAIT');
@@ -203,5 +218,16 @@ describe('AgentStatus (screenshots)', () => {
     );
     expect(url).toBe(`/projects/${slug}/releases/requests/contract-qits-rr-369`);
     expect(reached).toEqual(['act-on-agent-attention:overdueRequest']);
+  });
+
+  it('act-on-agent-attention overdueStep: an overdue CI run’s action opens its step', async () => {
+    const { agent } = await shown(NEEDING_ATTENTION);
+    const { url, reached } = await follow(
+      agent('contract-00000001-4')
+        .getByRole('link', { name: 'Step run 00000000-0000-4000-8000-0000000000c2' })
+        .last(),
+    );
+    expect(url).toBe(`/projects/${slug}/releases/builds/00000000-0000-4000-8000-0000000000c2`);
+    expect(reached).toEqual(['act-on-agent-attention:overdueStep']);
   });
 });

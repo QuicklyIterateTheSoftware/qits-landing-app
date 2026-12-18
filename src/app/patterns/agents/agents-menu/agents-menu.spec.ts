@@ -371,7 +371,7 @@ describe('AgentsMenu', () => {
             {
               id: 'run',
               subjectKind: 'CI_RUN',
-              subjectId: 'abcdef1234567',
+              subjectId: '108974',
               subjectState: 'RUNNING',
             },
             {
@@ -396,8 +396,10 @@ describe('AgentsMenu', () => {
     );
     expect(rr.textContent).toContain(request.state!);
     expect(rr.querySelector('ui-lifecycle-line')).not.toBeNull();
-    expect(run.querySelector('a')).toBeNull();
-    expect(run.textContent).toContain('CI run abcdef12');
+    expect(run.querySelector('a')!.getAttribute('href')).toBe(
+      `/projects/${slug}/releases/builds/108974`,
+    );
+    expect(run.textContent).toContain('Step run 108974');
     expect(run.textContent).toContain('RUNNING');
     expect(item.querySelector('a')!.getAttribute('href')).toBe(
       `/projects/${slug}/work/detail/${slug}-9`,
@@ -461,9 +463,9 @@ describe('AgentsMenu', () => {
     const blocked = byReason('BLOCKED_NO_DESK')[0];
     expect(action(blocked).textContent?.trim()).toBe('Open item');
     expect(action(blocked).getAttribute('href')).toBe(`/projects/${slug}/work/detail/${slug}-3`);
-    // Newest activity first: agent 5 (the request) before agent 4 (the run, no link).
+    // Newest activity first: agent 5 (the request) before agent 4 (the CI run: its step, qits-4063).
     const [rr, run] = byReason('WAIT_OVERDUE');
-    expect(run.querySelector('[data-action]')).toBeNull();
+    expect(action(run).getAttribute('href')).toBe(`/projects/${slug}/releases/builds/run-4`);
     expect(action(rr).getAttribute('href')).toBe(
       `/projects/${slug}/releases/requests/qits-landing-rr-5`,
     );
