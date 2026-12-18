@@ -1447,6 +1447,18 @@
         "body": {
           "content": {
             "artifactsMirror": false,
+            "capabilities": {
+              "arch": "amd64",
+              "buildkit": true,
+              "credentialVolume": "qits-system-runner-dot-claude-00000000",
+              "docker": true,
+              "engineId": "ENGINE-LAB",
+              "hostname": "lab-host",
+              "kvm": true,
+              "os": "linux",
+              "runnerVersion": "2026.1023.1",
+              "slots": 6
+            },
             "connected": false,
             "connectedSince": null,
             "connectionState": "DISCONNECTED",
@@ -1534,6 +1546,86 @@
         "matchingRules": {
           "body": {
             "$.artifactsMirror": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.capabilities.arch": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.capabilities.buildkit": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.capabilities.credentialVolume": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.capabilities.docker": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.capabilities.engineId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.capabilities.hostname": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.capabilities.kvm": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.capabilities.os": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.capabilities.runnerVersion": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.capabilities.slots": {
               "combine": "AND",
               "matchers": [
                 {
@@ -8276,6 +8368,17 @@
           "content": [
             {
               "artifactsMirror": false,
+              "capabilities": {
+                "arch": "amd64",
+                "buildkit": true,
+                "credentialVolume": "qits-system-runner-dot-claude-00000000",
+                "docker": true,
+                "engineId": "ENGINE-1",
+                "hostname": "node-1",
+                "os": "linux",
+                "releaseIsolation": true,
+                "slots": 6
+              },
               "connected": true,
               "connectedSince": "2026-01-01T00:00:00Z",
               "connectionState": "CONNECTED",
@@ -8374,6 +8477,78 @@
               ]
             },
             "$[*].artifactsMirror": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].capabilities.arch": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].capabilities.buildkit": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].capabilities.credentialVolume": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].capabilities.docker": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].capabilities.engineId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].capabilities.hostname": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].capabilities.os": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].capabilities.releaseIsolation": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].capabilities.slots": {
               "combine": "AND",
               "matchers": [
                 {
@@ -8669,6 +8844,18 @@
           "content": [
             {
               "artifactsMirror": false,
+              "capabilities": {
+                "arch": "amd64",
+                "buildkit": true,
+                "credentialVolume": "qits-system-runner-dot-claude-00000000",
+                "docker": true,
+                "engineId": "ENGINE-LAB",
+                "hostname": "lab-host",
+                "kvm": true,
+                "os": "linux",
+                "runnerVersion": "2026.1023.1",
+                "slots": 6
+              },
               "connected": false,
               "connectedSince": null,
               "connectionState": "DISCONNECTED",
@@ -8767,6 +8954,86 @@
               ]
             },
             "$[*].artifactsMirror": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].capabilities.arch": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].capabilities.buildkit": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].capabilities.credentialVolume": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].capabilities.docker": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].capabilities.engineId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].capabilities.hostname": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].capabilities.kvm": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].capabilities.os": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].capabilities.runnerVersion": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].capabilities.slots": {
               "combine": "AND",
               "matchers": [
                 {
@@ -9053,6 +9320,18 @@
           "content": [
             {
               "artifactsMirror": false,
+              "capabilities": {
+                "arch": "amd64",
+                "buildkit": true,
+                "credentialVolume": "qits-system-runner-dot-claude-00000000",
+                "docker": true,
+                "engineId": "ENGINE-LAB",
+                "hostname": "lab-host",
+                "kvm": true,
+                "os": "linux",
+                "runnerVersion": "2026.1023.1",
+                "slots": 6
+              },
               "connected": false,
               "connectedSince": null,
               "connectionState": "DISCONNECTED",
@@ -9151,6 +9430,86 @@
               ]
             },
             "$[*].artifactsMirror": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].capabilities.arch": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].capabilities.buildkit": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].capabilities.credentialVolume": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].capabilities.docker": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].capabilities.engineId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].capabilities.hostname": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].capabilities.kvm": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].capabilities.os": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].capabilities.runnerVersion": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].capabilities.slots": {
               "combine": "AND",
               "matchers": [
                 {
@@ -9455,6 +9814,17 @@
           "content": [
             {
               "artifactsMirror": false,
+              "capabilities": {
+                "arch": "amd64",
+                "buildkit": true,
+                "credentialVolume": "qits-system-runner-dot-claude-00000000",
+                "docker": true,
+                "engineId": "ENGINE-1",
+                "hostname": "node-1",
+                "os": "linux",
+                "releaseIsolation": true,
+                "slots": 4
+              },
               "connected": true,
               "connectedSince": "2026-01-01T00:00:00Z",
               "connectionState": "CONNECTED",
@@ -9561,6 +9931,78 @@
               ]
             },
             "$[*].artifactsMirror": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].capabilities.arch": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].capabilities.buildkit": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].capabilities.credentialVolume": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].capabilities.docker": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].capabilities.engineId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].capabilities.hostname": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].capabilities.os": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].capabilities.releaseIsolation": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].capabilities.slots": {
               "combine": "AND",
               "matchers": [
                 {
@@ -9913,6 +10355,18 @@
           "content": [
             {
               "artifactsMirror": false,
+              "capabilities": {
+                "arch": "amd64",
+                "buildkit": true,
+                "credentialVolume": "qits-system-runner-dot-claude-00000000",
+                "docker": true,
+                "engineId": "ENGINE-LAB",
+                "hostname": "lab-host",
+                "kvm": true,
+                "os": "linux",
+                "runnerVersion": "2026.1023.1",
+                "slots": 6
+              },
               "connected": false,
               "connectedSince": null,
               "connectionState": "DISCONNECTED",
@@ -10011,6 +10465,86 @@
               ]
             },
             "$[*].artifactsMirror": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].capabilities.arch": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].capabilities.buildkit": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].capabilities.credentialVolume": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].capabilities.docker": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].capabilities.engineId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].capabilities.hostname": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].capabilities.kvm": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].capabilities.os": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].capabilities.runnerVersion": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].capabilities.slots": {
               "combine": "AND",
               "matchers": [
                 {
