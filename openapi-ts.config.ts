@@ -16,8 +16,8 @@ const siblings = process.env['QITS_SIBLINGS'] ?? '../..';
 const services = [
   'qits-projects/qits-projects-goservice',
   'qits-githost/qits-githost-goservice',
-  'qits-events/qits-events-service',
-  'qits-maintenance/qits-maintenance-service',
+  'qits-events/qits-events-goservice',
+  'qits-maintenance/qits-maintenance-goservice',
   'qits-workspaces/qits-workspaces-goservice',
   // The workspace daemon (epic qits-1230): its paths are its own (`/commands`), reached through
   // qits-workspaces' container proxy, so a call sets its `baseUrl` to the container's prefix.
@@ -42,7 +42,7 @@ const services = [
   // The Toggles section (qits-2704): the declared toggles and their ordered rules.
   'qits-toggles/qits-toggles-service',
   // The Toggles rule editor's person picker (qits-2725): the idp's user subjects.
-  'qits-idp/qits-idp-service',
+  'qits-idp/qits-idp-goservice',
   // The Go release service (epic qits-3367): every release request read and change, and a
   // request's builds by fold (qits-3929).
   'qits-release/qits-release-service',

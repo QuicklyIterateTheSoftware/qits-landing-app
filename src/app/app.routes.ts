@@ -158,8 +158,10 @@ import { projectIdToSlug } from '$core/projects/project-id-redirect';
  * where the old `swarm/secrets` hands off. `system/targets` (`SystemTargetsPage`, qits-2351) is
  * qits-system's execution targets, each with its slots, sign-ins, health and leases, and the
  * writes that declare, edit, commission and delete them; an entry point too, where the old
- * `targets` hands off. Below the root sidebar's System, its pages are listed while the section is
- * open (Services, Nodes, Configs, Secrets, Targets); qits-2345…qits-2356 add the section's other
+ * `targets` hands off. `system/signing-keys` (`SystemSigningKeysPage`, qits-4182) is qits-release's
+ * Android signing key: its fingerprint, Generate while none exists, Export with a confirmation.
+ * Below the root sidebar's System, its pages are listed while the section is
+ * open (Services, Nodes, Configs, Secrets, Targets, Signing keys); qits-2345…qits-2356 add the section's other
  * pages under `system/...`, qits-2347…qits-2356 each with its own entry there.
  * `system/swarm/services/<id>` (`SwarmServicePage`, qits-2345) is one service of that swarm, by
  * its name or id: its facts, rollout, environment keys, labels, mounts, networks and tasks; each
@@ -1183,6 +1185,15 @@ export const routes: Routes = [
             loadComponent: () =>
               import('./routes/system/targets/system-targets.page').then(
                 (m) => m.SystemTargetsPage,
+              ),
+          },
+          {
+            path: 'signing-keys',
+            // The platform's Android signing key (qits-4182): its fingerprint, generated once,
+            // exported with a confirmation. Signing keys below the sidebar's System leads here.
+            loadComponent: () =>
+              import('./routes/system/signing-keys/system-signing-keys.page').then(
+                (m) => m.SystemSigningKeysPage,
               ),
           },
           {

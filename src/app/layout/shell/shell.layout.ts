@@ -126,6 +126,7 @@ export type GlobalPath =
   | 'system/swarm/configs'
   | 'system/swarm/secrets'
   | 'system/targets'
+  | 'system/signing-keys'
   | 'mirror'
   | 'mirror/repositories'
   | 'mirror/upstreams'
@@ -834,7 +835,7 @@ export class ShellLayout {
   /**
    * The System section's pages below the sidebar's System, one exit per page (qits-2346), listed
    * while the section is open: the swarm's Services, Nodes and Configs (qits-2348), then Targets
-   * (qits-2351). qits-2347…qits-2356 each add one more.
+   * (qits-2351) and Signing keys (qits-4182). qits-2347…qits-2356 each add one more.
    */
   private readonly systemPages = outcomes('open-sidebar-system-page', {
     services: exit('system/swarm/services'),
@@ -842,6 +843,7 @@ export class ShellLayout {
     configs: exit('system/swarm/configs'),
     secrets: exit('system/swarm/secrets'),
     targets: exit('system/targets'),
+    signingKeys: exit('system/signing-keys'),
   });
 
   /**
@@ -897,7 +899,8 @@ export class ShellLayout {
    * qits-2316 is gone, qits-2477), Mirror (qits-2357), Orchestrator (qits-2359) and IdP admin
    * (qits-2481), in-app sections. An in-app section may list its own pages
    * below it (`children`, qits-2346): System's Services, Nodes, Configs (qits-2348), Secrets
-   * (qits-2350) and Targets (qits-2351), one exit each of `open-sidebar-system-page`, and IdP
+   * (qits-2350), Targets (qits-2351) and Signing keys (qits-4182), one exit each of
+   * `open-sidebar-system-page`, and IdP
    * admin's Clients, Users and Signed-in devices, one exit each of `open-sidebar-idp-page`;
    * qits-2347…qits-2356 each add one child there. Mirror lists Caches and OCI upstreams
    * (qits-2479), one exit each of `open-sidebar-mirror-page`; Orchestrator lists its processes
@@ -929,6 +932,11 @@ export class ShellLayout {
           { label: 'Configs', exit: system.configs, path: system.configs.url() },
           { label: 'Secrets', exit: system.secrets, path: system.secrets.url() },
           { label: 'Targets', exit: system.targets, path: system.targets.url() },
+          {
+            label: 'Signing keys',
+            exit: system.signingKeys,
+            path: system.signingKeys.url(),
+          },
         ],
       },
       {

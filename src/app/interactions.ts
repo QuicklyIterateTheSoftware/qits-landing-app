@@ -1072,6 +1072,37 @@ export const INTERACTIONS = {
   'show-swarm-secrets':
     'The swarm secrets page lists the swarm’s secrets and the services using them',
   /**
+   * `system-signing-keys.page.ts` via `SIGNING_KEY` (qits-4182): the System section's Signing keys
+   * page shows the platform's Android signing key, its fingerprint, source, created at and by, or
+   * says there is none yet (a 404). Refresh, and a `SigningKeyCreated`, read it again.
+   */
+  'show-signing-key': 'The Signing keys page shows the Android signing key, or that there is none',
+  /**
+   * `system-signing-keys.page.ts`: Generate (offered only while no key exists) opens a dialog that
+   * asks before a key is made; Cancel, Escape or the backdrop take it back. No request (qits-4182).
+   */
+  'ask-generate-signing-key':
+    'Generate on the Signing keys page asks for a confirmation before it makes a key',
+  /**
+   * `system-signing-keys.page.ts` via `SIGNING_KEY_GENERATE` (qits-4182): the confirmed Generate
+   * makes the key once and shows its fingerprint, or says why it did not (a missing sealing key, a
+   * key stored already, a role that may not).
+   */
+  'generate-signing-key': 'The confirmed Generate makes the signing key and shows it',
+  /**
+   * `system-signing-keys.page.ts`: Export opens a dialog that asks for the fingerprint's first 8 hex
+   * characters and says every export is recorded; Cancel, Escape or the backdrop close it. No
+   * request (qits-4182).
+   */
+  'ask-export-signing-key':
+    'Export on the Signing keys page asks for the fingerprint before it hands the key out',
+  /**
+   * `system-signing-keys.page.ts` via `SIGNING_KEY_EXPORT` (qits-4182): the confirmed Export sends
+   * the stored fingerprint as `confirm`, saves the keystore and its password as two files, and
+   * stays; a refusal (a missing sealing key, a role that may not) is said in the dialog.
+   */
+  'export-signing-key': 'The confirmed Export saves the signing key’s keystore and password',
+  /**
    * `system-targets.page.ts` via `TARGET_ROWS` (qits-2351): the System section's Targets page lists
    * qits-system's execution targets, each with its connection, quarantine, slots, sign-ins, last
    * health check and memory. Refresh, and a target event (`TARGET_EVENTS`, `TargetDeleted`,
@@ -2024,7 +2055,7 @@ export const INTERACTIONS = {
   /**
    * `shell.layout.ts`: the System section's pages, listed below the sidebar's System while the
    * section is open, open their page (Services, Nodes; qits-2346; Configs, qits-2348; Targets,
-   * qits-2351). Navigates only, and names no pact.
+   * qits-2351; Signing keys, qits-4182). Navigates only, and names no pact.
    */
   'open-sidebar-system-page': 'A System page below the sidebar’s System entry opens that page',
   /**

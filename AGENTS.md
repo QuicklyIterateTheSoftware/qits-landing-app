@@ -429,10 +429,11 @@ qits-2359), IdP admin and Toggles (below). Such a section may list its own pages
 while the URL is within the section (`openGlobalChildren`), with the same markup, each its own
 exit (a `GlobalPath`); the entry is then marked by `globalCurrentOf`, `currentOf`'s rule: `page`
 on its own page, `true` while one of its pages below it is the current one (that page `page`).
-System's are Services, Nodes, Configs, Secrets and Targets (`open-sidebar-system-page`,
-`services`/`nodes`/`configs`/`secrets`/`targets`, `exit('system/swarm/services')`,
-`exit('system/swarm/nodes')`, `exit('system/swarm/configs')` (qits-2348),
-`exit('system/swarm/secrets')` (qits-2350), `exit('system/targets')` (qits-2351));
+System's are Services, Nodes, Configs, Secrets, Targets and Signing keys
+(`open-sidebar-system-page`, `services`/`nodes`/`configs`/`secrets`/`targets`/`signingKeys`,
+`exit('system/swarm/services')`, `exit('system/swarm/nodes')`, `exit('system/swarm/configs')`
+(qits-2348), `exit('system/swarm/secrets')` (qits-2350), `exit('system/targets')` (qits-2351),
+`exit('system/signing-keys')` (qits-4182));
 qits-2347…qits-2356 add one each.
 Mirror's are Caches and OCI upstreams (`open-sidebar-mirror-page`, `caches`/`upstreams`,
 `exit('mirror/repositories')`, `exit('mirror/upstreams')`, qits-2479); Caches stays current on one
@@ -1039,6 +1040,33 @@ recordings are qits-system-goservice's (`@qits/system-goservice-golden-masters`,
 retired Java service's `@qits/system-golden-masters` with the same states and more); the pact keeps
 the provider name `qits-system-service`, as the CLI's does, until both move. The provider states are
 named once, in `src/testing/system-states.ts`.
+`system/signing-keys` (`SystemSigningKeysPage`, qits-4182) is the platform's Android signing key,
+which qits-release keeps sealed and signs every release APK with (qits-4180). One read, `SIGNING_KEY`
+(`getSigningKey`, `core/release/signing-key.operations.ts`, its consumes in
+`signing-key.consumes.ts`: `certificateSha256`, `source`, `createdAt`, `createdBy`, never the key):
+the fingerprint, Generated / Imported, created at (`formatInstant`) and by. A 404 is "No signing key
+yet."; a 403 names the read roles; anything else could not be read, with Retry. **Generate…** is
+offered only while the read said 404: a native `<dialog>` (`showModal()`, else its `open` attribute)
+says the key is made once and never replaced (`ask-generate-signing-key` asked / withdrawn: Cancel,
+Escape, the backdrop), and its Generate sends `SIGNING_KEY_GENERATE` (`createSigningKey`,
+`online-only`, `generate-signing-key` generated / refused), after which the key is read again
+(`affects`). **Export…** (with a key) opens a dialog asking for the fingerprint's first 8 hex
+characters (any case, colons or not, `confirmsFingerprint` in `core/release/signing-key.ts`) and
+saying every export is recorded (`ask-export-signing-key` opened / closed); its Export sends the
+whole stored fingerprint as `confirm` (`SIGNING_KEY_EXPORT`, `exportSigningKey`) and saves
+`qits-android-signing.p12` (the keystore's bytes, `application/x-pkcs12`) and
+`qits-android-signing.password` (the password and a newline, as the CLI writes it) as Blobs through
+`saveFile` (`export-signing-key` saved / refused; a refusal stays in the dialog). A refusal is said
+in the page's words (`signingKeyRefusal`): 503 `sealing-key-missing` (no `QITS_RELEASE_SEALING_KEY`),
+409 `signing-key-exists` (the key read again), 400 `confirm-mismatch`, 403 (a person's admin sign-in
+only: qits-release refuses `qits:admin-agent`, the desk and agents). Staleness: `refreshOn`
+`SigningKeyCreated` (a key generated or imported by the CLI or the bootstrap) → the key; Refresh. The
+pact (`signing-key.operations.pact.spec.ts`, its part of the qits-release-service file) reads the key
+in "a generated android signing key" and "no signing key" (404, status only), generates in "no
+signing key" (201) and is refused in "a generated android signing key" (409, `code` and `message`),
+and exports in "a generated android signing key" (`@qits/release-golden-masters` 2026.1218.200555
+on). No recording holds a 503: the plain and browser specs answer it with a status and the door's
+documented body. The browser spec shoots both states (`key`, `none`) and every outcome.
 The Mirror section (qits-2357) is qits-mirror's pull-through caches, which no project joins:
 `mirror/upstreams` (`MirrorUpstreamsPage`, replacing qits-mirror-frontend's `upstreams`), at
 `https://qits.<domain>/mirror/upstreams`; `mirror` redirects to the Caches page (qits-2479, below), and one cache root's page is

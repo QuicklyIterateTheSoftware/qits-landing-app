@@ -1054,6 +1054,62 @@ export type SetReleaseSourcePriority = {
     priority: string;
 };
 
+/**
+ * The platform's signing key of one kind, never the key itself (qits-4180).
+ */
+export type SigningKeyDto = {
+    kind?: 'android';
+    /**
+     * The SHA-256 of the key's DER certificate, uppercase hex in pairs joined by colons, as apksigner verify --print-certs and keytool -list print it.
+     */
+    certificateSha256?: string;
+    source?: 'generated' | 'imported';
+    createdAt?: Instant;
+    /**
+     * The principal name of the admin who generated or imported it.
+     */
+    createdBy?: string;
+};
+
+export type ImportSigningKey = {
+    /**
+     * A PKCS#12 keystore holding exactly one private key and its certificate.
+     */
+    keystore: string;
+    /**
+     * The keystore's password, which is also its key's; the stored keystore keeps it.
+     */
+    password: string;
+};
+
+export type ExportSigningKey = {
+    /**
+     * The stored key's certificateSha256 (case does not matter); it is the confirmation.
+     */
+    confirm: string;
+};
+
+export type SigningKeyExportDto = {
+    /**
+     * The PKCS#12 keystore, its key under alias.
+     */
+    keystore?: string;
+    /**
+     * The keystore's password, which is also its key's.
+     */
+    password?: string;
+    alias?: 'qits-release';
+    certificateSha256?: string;
+};
+
+export type SigningKeyProblem = {
+    message?: string;
+    /**
+     * sealing-key-missing, no-signing-key, signing-key-exists, signing-key-differs, confirm-mismatch or invalid-keystore
+     */
+    code?: string;
+};
+
 export type SubmoduleChangesDto = {
     path?: string;
     repositoryId?: string | null;
@@ -2630,3 +2686,159 @@ export type WithdrawReleaseRequestResponses = {
 };
 
 export type WithdrawReleaseRequestResponse = WithdrawReleaseRequestResponses[keyof WithdrawReleaseRequestResponses];
+
+export type GetSigningKeyData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/release/api/signing-keys/android';
+};
+
+export type GetSigningKeyErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * no-signing-key: none is stored
+     */
+    404: SigningKeyProblem;
+};
+
+export type GetSigningKeyError = GetSigningKeyErrors[keyof GetSigningKeyErrors];
+
+export type GetSigningKeyResponses = {
+    /**
+     * OK
+     */
+    200: SigningKeyDto;
+};
+
+export type GetSigningKeyResponse = GetSigningKeyResponses[keyof GetSigningKeyResponses];
+
+export type CreateSigningKeyData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/release/api/signing-keys/android';
+};
+
+export type CreateSigningKeyErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * signing-key-exists: a key is stored, and is never replaced
+     */
+    409: SigningKeyProblem;
+    /**
+     * sealing-key-missing
+     */
+    503: SigningKeyProblem;
+};
+
+export type CreateSigningKeyError = CreateSigningKeyErrors[keyof CreateSigningKeyErrors];
+
+export type CreateSigningKeyResponses = {
+    /**
+     * Generated
+     */
+    201: SigningKeyDto;
+};
+
+export type CreateSigningKeyResponse = CreateSigningKeyResponses[keyof CreateSigningKeyResponses];
+
+export type ImportSigningKeyData = {
+    body: ImportSigningKey;
+    path?: never;
+    query?: never;
+    url: '/release/api/signing-keys/android/keystore';
+};
+
+export type ImportSigningKeyErrors = {
+    /**
+     * invalid-keystore, or a body that is no JSON
+     */
+    400: SigningKeyProblem;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * signing-key-differs: another key is stored; the message names both fingerprints
+     */
+    409: SigningKeyProblem;
+    /**
+     * sealing-key-missing
+     */
+    503: SigningKeyProblem;
+};
+
+export type ImportSigningKeyError = ImportSigningKeyErrors[keyof ImportSigningKeyErrors];
+
+export type ImportSigningKeyResponses = {
+    /**
+     * The same key is stored already; nothing changed
+     */
+    200: SigningKeyDto;
+    /**
+     * Imported
+     */
+    201: SigningKeyDto;
+};
+
+export type ImportSigningKeyResponse = ImportSigningKeyResponses[keyof ImportSigningKeyResponses];
+
+export type ExportSigningKeyData = {
+    body: ExportSigningKey;
+    path?: never;
+    query?: never;
+    url: '/release/api/signing-keys/android/export';
+};
+
+export type ExportSigningKeyErrors = {
+    /**
+     * confirm-mismatch, or a body that is no JSON
+     */
+    400: SigningKeyProblem;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * no-signing-key
+     */
+    404: SigningKeyProblem;
+    /**
+     * sealing-key-missing
+     */
+    503: SigningKeyProblem;
+};
+
+export type ExportSigningKeyError = ExportSigningKeyErrors[keyof ExportSigningKeyErrors];
+
+export type ExportSigningKeyResponses = {
+    /**
+     * OK
+     */
+    200: SigningKeyExportDto;
+};
+
+export type ExportSigningKeyResponse = ExportSigningKeyResponses[keyof ExportSigningKeyResponses];

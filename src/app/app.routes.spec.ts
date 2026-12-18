@@ -60,6 +60,7 @@ import { SwarmConfigsPage } from './routes/system/swarm/configs/swarm-configs.pa
 import { SwarmConfigPage } from './routes/system/swarm/configs/[id]/swarm-config.page';
 import { SwarmSecretsPage } from './routes/system/swarm/secrets/swarm-secrets.page';
 import { SystemTargetsPage } from './routes/system/targets/system-targets.page';
+import { SystemSigningKeysPage } from './routes/system/signing-keys/system-signing-keys.page';
 import { SystemTerminalPage } from './routes/system/terminals/[id]/system-terminal.page';
 
 /** The work section's own routes, under the layout, without its session guard. */
@@ -540,6 +541,11 @@ describe('system routes (qits-2344)', () => {
   it('opens the execution targets at system/targets (qits-2351)', async () => {
     expect(await pages('/system/targets')).toEqual([SystemTargetsPage]);
     expect(TestBed.inject(Router).url).toBe('/system/targets');
+  });
+
+  it('opens the signing keys at system/signing-keys (qits-4182)', async () => {
+    expect(await pages('/system/signing-keys')).toEqual([SystemSigningKeysPage]);
+    expect(TestBed.inject(Router).url).toBe('/system/signing-keys');
   });
 
   it('opens one terminal at system/terminals/:id, its ?node= kept (qits-2356)', async () => {

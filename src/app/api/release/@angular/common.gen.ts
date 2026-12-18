@@ -4,7 +4,7 @@ import { type HttpRequest, httpResource } from '@angular/common/http';
 
 import { client } from '../client.gen';
 import type { Options } from '../sdk.gen';
-import type { AddReleaseRequestSourceData, AddReleaseRequestSourceResponse, AddReleaseRequestThreadCommentData, AddReleaseRequestThreadCommentResponse, ApproveReleaseRequestData, ApproveReleaseRequestResponse, CancelReleaseRequestStepData, CancelReleaseRequestStepResponse, CreateReleaseRequestData, CreateReleaseRequestResponse, DeclineReleaseRequestData, DeclineReleaseRequestResponse, EditReleaseRequestThreadCommentData, EditReleaseRequestThreadCommentResponse, GetBranchDeliveriesData, GetBranchDeliveriesResponse, GetProjectReleaseRequestData, GetProjectReleaseRequestResponse, GetProjectReleaseStepData, GetProjectReleaseStepResponse, GetReleaseRequestApprovalEligibilityData, GetReleaseRequestApprovalEligibilityResponse, GetReleaseRequestArtifactsData, GetReleaseRequestArtifactsResponse, GetReleaseRequestBuildsData, GetReleaseRequestBuildsResponse, GetReleaseRequestChangeDiffData, GetReleaseRequestChangeDiffResponse, GetReleaseRequestCheckoutData, GetReleaseRequestCheckoutResponse, GetReleaseRequestData, GetReleaseRequestPipelinesData, GetReleaseRequestPipelinesResponse, GetReleaseRequestResponse, GetReleaseRequestStepLogData, GetReleaseRequestStepLogResponse, GetReleaseRequestStepsData, GetReleaseRequestStepsResponse, GetReleaseRequestSubmoduleChangeDiffData, GetReleaseRequestSubmoduleChangeDiffResponse, GetReleaseRequestSubmoduleChangesData, GetReleaseRequestSubmoduleChangesResponse, ListProjectLastReleasesData, ListProjectLastReleasesResponse, ListProjectReleaseRequestsData, ListProjectReleaseRequestsResponse, ListProjectReleaseStepsData, ListProjectReleaseStepsResponse, ListReleaseRequestApprovalsData, ListReleaseRequestApprovalsResponse, ListReleaseRequestAutomationsData, ListReleaseRequestAutomationsResponse, ListReleaseRequestChangesData, ListReleaseRequestChangesResponse, ListReleaseRequestCommitsData, ListReleaseRequestCommitsResponse, ListReleaseRequestDependencyChangesData, ListReleaseRequestDependencyChangesResponse, ListReleaseRequestThreadsData, ListReleaseRequestThreadsResponse, ListRepositoryReleaseRequestsData, ListRepositoryReleaseRequestsResponse, MoveReleaseRequestSourceData, MoveReleaseRequestSourceResponse2, OverrideReleaseRequestUpstreamData, OverrideReleaseRequestUpstreamResponse, RelocateReleaseRequestData, RelocateReleaseRequestResponse, RerunReleasePipelinePhaseData, RerunReleasePipelinePhaseResponse, RerunReleaseRequestAutomationData, RerunReleaseRequestAutomationResponse, RerunReleaseRequestStepData, RerunReleaseRequestStepResponse, SetReleaseRequestDeployHoldData, SetReleaseRequestDeployHoldResponse2, SetReleaseRequestThreadResolvedData, SetReleaseRequestThreadResolvedResponse, SetReleaseSourcePriorityData, SetReleaseSourcePriorityResponse, StartReleaseRequestThreadData, StartReleaseRequestThreadResponse, WaiveReleaseRequestAutomationsData, WaiveReleaseRequestAutomationsResponse, WithdrawReleaseRequestData, WithdrawReleaseRequestResponse } from '../types.gen';
+import type { AddReleaseRequestSourceData, AddReleaseRequestSourceResponse, AddReleaseRequestThreadCommentData, AddReleaseRequestThreadCommentResponse, ApproveReleaseRequestData, ApproveReleaseRequestResponse, CancelReleaseRequestStepData, CancelReleaseRequestStepResponse, CreateReleaseRequestData, CreateReleaseRequestResponse, CreateSigningKeyData, CreateSigningKeyResponse, DeclineReleaseRequestData, DeclineReleaseRequestResponse, EditReleaseRequestThreadCommentData, EditReleaseRequestThreadCommentResponse, ExportSigningKeyData, ExportSigningKeyResponse, GetBranchDeliveriesData, GetBranchDeliveriesResponse, GetProjectReleaseRequestData, GetProjectReleaseRequestResponse, GetProjectReleaseStepData, GetProjectReleaseStepResponse, GetReleaseRequestApprovalEligibilityData, GetReleaseRequestApprovalEligibilityResponse, GetReleaseRequestArtifactsData, GetReleaseRequestArtifactsResponse, GetReleaseRequestBuildsData, GetReleaseRequestBuildsResponse, GetReleaseRequestChangeDiffData, GetReleaseRequestChangeDiffResponse, GetReleaseRequestCheckoutData, GetReleaseRequestCheckoutResponse, GetReleaseRequestData, GetReleaseRequestPipelinesData, GetReleaseRequestPipelinesResponse, GetReleaseRequestResponse, GetReleaseRequestStepLogData, GetReleaseRequestStepLogResponse, GetReleaseRequestStepsData, GetReleaseRequestStepsResponse, GetReleaseRequestSubmoduleChangeDiffData, GetReleaseRequestSubmoduleChangeDiffResponse, GetReleaseRequestSubmoduleChangesData, GetReleaseRequestSubmoduleChangesResponse, GetSigningKeyData, GetSigningKeyResponse, ImportSigningKeyData, ImportSigningKeyResponse, ListProjectLastReleasesData, ListProjectLastReleasesResponse, ListProjectReleaseRequestsData, ListProjectReleaseRequestsResponse, ListProjectReleaseStepsData, ListProjectReleaseStepsResponse, ListReleaseRequestApprovalsData, ListReleaseRequestApprovalsResponse, ListReleaseRequestAutomationsData, ListReleaseRequestAutomationsResponse, ListReleaseRequestChangesData, ListReleaseRequestChangesResponse, ListReleaseRequestCommitsData, ListReleaseRequestCommitsResponse, ListReleaseRequestDependencyChangesData, ListReleaseRequestDependencyChangesResponse, ListReleaseRequestThreadsData, ListReleaseRequestThreadsResponse, ListRepositoryReleaseRequestsData, ListRepositoryReleaseRequestsResponse, MoveReleaseRequestSourceData, MoveReleaseRequestSourceResponse2, OverrideReleaseRequestUpstreamData, OverrideReleaseRequestUpstreamResponse, RelocateReleaseRequestData, RelocateReleaseRequestResponse, RerunReleasePipelinePhaseData, RerunReleasePipelinePhaseResponse, RerunReleaseRequestAutomationData, RerunReleaseRequestAutomationResponse, RerunReleaseRequestStepData, RerunReleaseRequestStepResponse, SetReleaseRequestDeployHoldData, SetReleaseRequestDeployHoldResponse2, SetReleaseRequestThreadResolvedData, SetReleaseRequestThreadResolvedResponse, SetReleaseSourcePriorityData, SetReleaseSourcePriorityResponse, StartReleaseRequestThreadData, StartReleaseRequestThreadResponse, WaiveReleaseRequestAutomationsData, WaiveReleaseRequestAutomationsResponse, WithdrawReleaseRequestData, WithdrawReleaseRequestResponse } from '../types.gen';
 
 /**
  * Where a branch stands on its way to production, in each repository
@@ -523,6 +523,54 @@ export const withdrawReleaseRequestRequest = <ThrowOnError extends boolean = fal
 });
 
 /**
+ * The Android signing key
+ *
+ * What Android signing key the platform holds (qits-4180): its fingerprint, where it came from, when and by whom. Never the key itself. 404 no-signing-key before one is generated or imported. Answered without the sealing key.
+ */
+export const getSigningKeyRequest = <ThrowOnError extends boolean = false>(options?: Options<GetSigningKeyData, ThrowOnError>): HttpRequest<GetSigningKeyResponse> => (options?.client ?? client).requestOptions<GetSigningKeyResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/release/api/signing-keys/android',
+    ...options
+});
+
+/**
+ * Generate the Android signing key
+ *
+ * Generates the platform's Android signing key once (qits-4180): RSA 4096, a self-signed SHA256withRSA certificate for CN=qits, O=<QITS_DOMAIN> valid 50 years, in a PKCS#12 keystore under the alias qits-release with a random password, sealed at rest. Publishes SigningKeyCreated. A key is never replaced: 409 signing-key-exists when one is stored. A person's admin sign-in only: qits:admin-agent, the desk and agents are refused. 503 sealing-key-missing without QITS_RELEASE_SEALING_KEY.
+ */
+export const createSigningKeyRequest = <ThrowOnError extends boolean = false>(options?: Options<CreateSigningKeyData, ThrowOnError>): HttpRequest<CreateSigningKeyResponse> => (options?.client ?? client).requestOptions<CreateSigningKeyResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'POST',
+    url: '/release/api/signing-keys/android',
+    ...options
+});
+
+/**
+ * Import the Android signing key
+ *
+ * Stores an existing key (qits-4180): a PKCS#12 keystore (base64) holding exactly one private key and its certificate, opened with password. It is stored under the alias qits-release with the same password, sealed at rest, and SigningKeyCreated is published. 201 when none was stored; 200 and no change when the stored key has the same fingerprint; 409 signing-key-differs naming both fingerprints otherwise: a key is never replaced. 400 invalid-keystore for a keystore that does not open or holds anything else. A person's admin sign-in only. 503 sealing-key-missing without QITS_RELEASE_SEALING_KEY.
+ */
+export const importSigningKeyRequest = <ThrowOnError extends boolean = false>(options: Options<ImportSigningKeyData, ThrowOnError>): HttpRequest<ImportSigningKeyResponse> => (options?.client ?? client).requestOptions<ImportSigningKeyResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'PUT',
+    url: '/release/api/signing-keys/android/keystore',
+    ...options
+});
+
+/**
+ * Export the Android signing key
+ *
+ * Hands the key to an admin who names its fingerprint (qits-4180): the PKCS#12 keystore (base64), its password, the alias and the fingerprint. confirm must equal the stored certificateSha256 (400 confirm-mismatch otherwise): that is the confirmation. Every export is published as SigningKeyExported naming the caller, and an export that cannot be recorded is refused (500). It may be done again. A person's admin sign-in only: qits:admin-agent, the desk and agents are refused, as an agent must never hold the key. 404 no-signing-key, 503 sealing-key-missing.
+ */
+export const exportSigningKeyRequest = <ThrowOnError extends boolean = false>(options: Options<ExportSigningKeyData, ThrowOnError>): HttpRequest<ExportSigningKeyResponse> => (options?.client ?? client).requestOptions<ExportSigningKeyResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'POST',
+    url: '/release/api/signing-keys/android/export',
+    ...options
+});
+
+/**
  * Where a branch stands on its way to production, in each repository
  *
  * The branch's delivery ledger rows: per repository the last step it reached (PUSHED, JOINED, MOVED, FAILED, CONFLICTED, WITHDRAWN, RELEASED, LIVE), the request carrying it and the fold, run and version of that step. `everywhere` is the least advanced step over the repositories of the project the branch still ships to, leaving out the agent configuration and withdrawn rows. An unknown branch answers 200 with no deliveries and `everywhere` null; a branch in several projects needs `project`, else 400.
@@ -950,4 +998,44 @@ export const overrideReleaseRequestUpstreamResource = <ThrowOnError extends bool
 export const withdrawReleaseRequestResource = <ThrowOnError extends boolean = false>(options: () => Options<WithdrawReleaseRequestData, ThrowOnError> | undefined) => httpResource<WithdrawReleaseRequestResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? withdrawReleaseRequestRequest(opts) : undefined;
+});
+
+/**
+ * The Android signing key
+ *
+ * What Android signing key the platform holds (qits-4180): its fingerprint, where it came from, when and by whom. Never the key itself. 404 no-signing-key before one is generated or imported. Answered without the sealing key.
+ */
+export const getSigningKeyResource = <ThrowOnError extends boolean = false>(options?: () => Options<GetSigningKeyData, ThrowOnError> | undefined) => httpResource<GetSigningKeyResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? getSigningKeyRequest(opts) : undefined;
+});
+
+/**
+ * Generate the Android signing key
+ *
+ * Generates the platform's Android signing key once (qits-4180): RSA 4096, a self-signed SHA256withRSA certificate for CN=qits, O=<QITS_DOMAIN> valid 50 years, in a PKCS#12 keystore under the alias qits-release with a random password, sealed at rest. Publishes SigningKeyCreated. A key is never replaced: 409 signing-key-exists when one is stored. A person's admin sign-in only: qits:admin-agent, the desk and agents are refused. 503 sealing-key-missing without QITS_RELEASE_SEALING_KEY.
+ */
+export const createSigningKeyResource = <ThrowOnError extends boolean = false>(options?: () => Options<CreateSigningKeyData, ThrowOnError> | undefined) => httpResource<CreateSigningKeyResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? createSigningKeyRequest(opts) : undefined;
+});
+
+/**
+ * Import the Android signing key
+ *
+ * Stores an existing key (qits-4180): a PKCS#12 keystore (base64) holding exactly one private key and its certificate, opened with password. It is stored under the alias qits-release with the same password, sealed at rest, and SigningKeyCreated is published. 201 when none was stored; 200 and no change when the stored key has the same fingerprint; 409 signing-key-differs naming both fingerprints otherwise: a key is never replaced. 400 invalid-keystore for a keystore that does not open or holds anything else. A person's admin sign-in only. 503 sealing-key-missing without QITS_RELEASE_SEALING_KEY.
+ */
+export const importSigningKeyResource = <ThrowOnError extends boolean = false>(options: () => Options<ImportSigningKeyData, ThrowOnError> | undefined) => httpResource<ImportSigningKeyResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? importSigningKeyRequest(opts) : undefined;
+});
+
+/**
+ * Export the Android signing key
+ *
+ * Hands the key to an admin who names its fingerprint (qits-4180): the PKCS#12 keystore (base64), its password, the alias and the fingerprint. confirm must equal the stored certificateSha256 (400 confirm-mismatch otherwise): that is the confirmation. Every export is published as SigningKeyExported naming the caller, and an export that cannot be recorded is refused (500). It may be done again. A person's admin sign-in only: qits:admin-agent, the desk and agents are refused, as an agent must never hold the key. 404 no-signing-key, 503 sealing-key-missing.
+ */
+export const exportSigningKeyResource = <ThrowOnError extends boolean = false>(options: () => Options<ExportSigningKeyData, ThrowOnError> | undefined) => httpResource<ExportSigningKeyResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? exportSigningKeyRequest(opts) : undefined;
 });

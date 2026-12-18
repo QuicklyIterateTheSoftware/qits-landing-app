@@ -4923,6 +4923,32 @@
       "route": "projects"
     }
   ],
+  "src/app/routes/system/signing-keys/system-signing-keys.page.browser.spec.ts": [
+    {
+      "provider": "qits-release-service",
+      "state": "a generated android signing key",
+      "operationId": "exportSigningKey",
+      "route": "system/signing-keys"
+    },
+    {
+      "provider": "qits-release-service",
+      "state": "a generated android signing key",
+      "operationId": "getSigningKey",
+      "route": "system/signing-keys"
+    },
+    {
+      "provider": "qits-release-service",
+      "state": "no signing key",
+      "operationId": "createSigningKey",
+      "route": "system/signing-keys"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "system/signing-keys"
+    }
+  ],
   "src/app/routes/system/swarm/configs/[id]/swarm-config.page.browser.spec.ts": [
     {
       "provider": "qits-system-goservice",

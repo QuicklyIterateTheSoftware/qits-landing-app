@@ -101,6 +101,7 @@ export type RoutePath =
   | 'projects/:slug/work/schedule'
   | 'projects/:slug/workspaces/:slotId'
   | 'system'
+  | 'system/signing-keys'
   | 'system/swarm/configs'
   | 'system/swarm/configs/:id'
   | 'system/swarm/nodes'

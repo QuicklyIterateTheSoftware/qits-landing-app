@@ -177,6 +177,7 @@ describe('ShellLayout (screenshots)', () => {
           { path: 'system/swarm/configs/:id', component: TestPage },
           { path: 'system/swarm/secrets', component: TestPage },
           { path: 'system/targets', component: TestPage },
+          { path: 'system/signing-keys', component: TestPage },
           { path: 'system/terminals/:id', component: TestPage },
           { path: 'mirror', component: TestPage },
           { path: 'network-access', component: TestPage },
@@ -1498,6 +1499,7 @@ describe('ShellLayout (screenshots)', () => {
       'Configs',
       'Secrets',
       'Targets',
+      'Signing keys',
       'Mirror',
       'Orchestrator',
       'IdP admin',
@@ -1538,7 +1540,7 @@ describe('ShellLayout (screenshots)', () => {
     }
   });
 
-  /** The System section's pages below System in the sidebar (qits-2346, qits-2348, qits-2350, qits-2351), each from another. */
+  /** The System section's pages below System in the sidebar (qits-2346, qits-2348, qits-2350, qits-2351, qits-4182), each from another. */
   const SYSTEM_PAGES = [
     {
       label: 'Services',
@@ -1569,6 +1571,12 @@ describe('ShellLayout (screenshots)', () => {
       path: '/system/targets',
       from: '/system/swarm/services',
       outcome: 'targets',
+    },
+    {
+      label: 'Signing keys',
+      path: '/system/signing-keys',
+      from: '/system/targets',
+      outcome: 'signingKeys',
     },
   ] as const;
 
@@ -1664,6 +1672,7 @@ describe('ShellLayout (screenshots)', () => {
       'Configs',
       'Secrets',
       'Targets',
+      'Signing keys',
       'Caches',
       'OCI upstreams',
     ]) {
@@ -1778,7 +1787,7 @@ describe('ShellLayout (screenshots)', () => {
         navigation.getByRole('link', { name: 'Orchestrator', exact: true, includeHidden: true }),
       )
       .not.toBeInTheDocument();
-    for (const label of ['Services', 'Nodes', 'Configs', 'Secrets', 'Targets']) {
+    for (const label of ['Services', 'Nodes', 'Configs', 'Secrets', 'Targets', 'Signing keys']) {
       await expect
         .element(navigation.getByRole('link', { name: label, exact: true, includeHidden: true }))
         .not.toBeInTheDocument();
@@ -1841,6 +1850,7 @@ describe('ShellLayout (screenshots)', () => {
     { url: '/system/swarm/configs', marked: 'Configs', current: 'location' },
     { url: '/system/swarm/secrets', marked: 'Secrets', current: 'location' },
     { url: '/system/targets', marked: 'Targets', current: 'location' },
+    { url: '/system/signing-keys', marked: 'Signing keys', current: 'location' },
     { url: '/mirror/repositories', marked: 'Caches', current: 'location' },
     { url: '/mirror/upstreams', marked: 'OCI upstreams', current: 'location' },
     { url: '/orchestrator/processes/gc', marked: 'Garbage collection', current: 'location' },
