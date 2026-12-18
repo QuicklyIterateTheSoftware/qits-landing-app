@@ -84,6 +84,7 @@ contracts:
     excluded:
       qits-agents-service: "qits-landing-app calls no qits-agents-service door; CLI commands: qits work list --assigned-to-me"
       qits-artifacts-goservice:
+        getApk: "qits artifacts apk download (epic qits-2397); the network-access page links the anonymous public latest download instead"
         getContentHash: "qits artifacts publish contract; qits-landing-app has no page for it yet"
         getMavenFile: "qits artifacts fetch deployed-pacts; qits-landing-app has no page for it yet"
         getMavenMetadata: "qits changelog bump-message (qits-3431); qits-landing-app has no page for it yet"
@@ -92,6 +93,8 @@ contracts:
         headBlob: "qits artifacts baselines push; qits-landing-app has no page for it yet"
         headDaemon: "qits artifacts publish daemon submit; qits-landing-app has no page for it yet"
         headSbom: "qits artifacts publish exists; qits-landing-app has no page for it yet"
+        listApkVersions: "qits artifacts apk list --name (epic qits-2397); the network-access page reads only the public latest.json"
+        listApks: "qits artifacts apk list (epic qits-2397); the network-access page shows one app, from the public latest.json"
         listDaemons: "qits update; qits-landing-app has no page for it yet"
         listReleaseOrigins: "qits artifacts publish --if-changed reads it in CI; no page shows release origins"
         putDaemon: "qits artifacts publish daemon submit; qits-landing-app has no page for it yet"
