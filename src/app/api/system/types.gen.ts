@@ -102,7 +102,7 @@ export type ContainerSummary = {
 
 export type CreateLeaseRequest = {
     /**
-     * CI, WORKSPACE, DESK, AGENT, RELEASE or IMAGE_BUILD; must be the caller's
+     * WORKSPACE, DESK, AGENT, RELEASE or IMAGE_BUILD; must be the caller's
      */
     slotType: string;
     /**
@@ -137,10 +137,6 @@ export type CreateLeaseRequest = {
      */
     avoidTargetId?: Uuid;
     /**
-     * The lease sends image builds to the target's shared builder (qits-2568); placement caps such leases per target at the builder gate's width plus one. Kept only on a CI lease; default false
-     */
-    builds?: boolean;
-    /**
      * The MB of release memory a RELEASE lease takes (qits-3371); required on one, refused on any other type. Its container's memory limit becomes this many MB. 0 is idle: it runs under the small qits.system.targets.release.idle-memory limit (128m) and holds that much of the target's release memory (qits-3950: a lease holds the larger of its MB and its limit); its owner grows it for each command. On an IMAGE_BUILD lease (qits-3886) it is what the build takes of the target's shared builder as well: absent or 0 is qits.system.targets.release.image-build-memory (4000), and the lease waits while the builder's image builds would exceed its memory
      */
     releaseMemory?: number;
@@ -152,6 +148,10 @@ export type CreateLeaseRequest = {
      * Structured build specification of an IMAGE_BUILD lease (qits-3379): {worktree, context, dockerfileDir, dockerfile, target, image, push, outputDir, buildArgs, tags, cacheFrom, cacheInline}. Required on IMAGE_BUILD, refused on every other type
      */
     imageBuild?: JsonNode;
+    /**
+     * The capabilities the lease's target must report true in its runner's hello (qits-4171), each named once: kvm. Stored in the lease's spec as spec.requires, which a replaced spec keeps. Anything else answers 400 UNKNOWN_CAPABILITY. The lease is placed only on a target that reports them; while no connected target does, it waits QUEUED with the detail "waits for a target with kvm (connected: <name>=no, ...)", and one whose work volume or pin is on a target without them waits with "waits for a target with kvm (pinned to: <name>=no)". Pinned (pinTargetId) to a target whose runner reported it as not true, the create answers 409 CAPABILITY_UNSUPPORTED
+     */
+    requires?: Array<'kvm'>;
 };
 
 export type CreateTargetRequest = {
@@ -286,10 +286,6 @@ export type Lease = {
     workKey?: string;
     pinTargetId?: Uuid;
     avoidTargetId?: Uuid;
-    /**
-     * The lease sends image builds to the target's shared builder (qits-2568); placement caps such leases per target at the builder gate's width plus one
-     */
-    builds?: boolean;
     targetId?: Uuid;
     priority?: number;
     state?: string;
@@ -342,7 +338,7 @@ export type Lease = {
      */
     releaseMemoryRequested?: number;
     /**
-     * The container's memory limit in bytes, as its runner last applied and reported it (qits-3601); null until a runner reported one
+     * The container's memory limit in bytes, as its runner last applied and reported it (qits-3601); null until a runner reported one, and null while the runner's report names an earlier memory generation than the limit the lease asks for now (qits-3983)
      */
     memoryLimitBytes?: number;
     /**
@@ -545,7 +541,6 @@ export type PatchTargetRequest = {
      * The most leases per type the target runs at once, 0..1024 and at least that type's reservation; absent members leave theirs, an explicit null clears one (no ceiling). 0 is a ceiling: that type never runs here
      */
     maximums?: {
-        ci?: number;
         workspace?: number;
         desk?: number;
         agent?: number;
@@ -711,13 +706,12 @@ export type SetTargetMaintenanceRequest = {
 };
 
 export type SlotCounts = {
-    ci?: number;
     workspace?: number;
     desk?: number;
     agent?: number;
 };
 
-export type SlotType = 'CI' | 'WORKSPACE' | 'DESK' | 'AGENT' | 'RELEASE' | 'IMAGE_BUILD';
+export type SlotType = 'WORKSPACE' | 'DESK' | 'AGENT' | 'RELEASE' | 'IMAGE_BUILD';
 
 export type StartExecRequest = {
     /**
@@ -837,6 +831,12 @@ export type Target = {
      * docker info's engine ID, from the runner's hello; null before one
      */
     engineId?: string;
+    /**
+     * The capabilities the runner's hello reported (qits-4171), e.g. {"kvm": true, "releaseIsolation": true}; a lease that requires one is placed only where it is true. Absent before a hello
+     */
+    capabilities?: {
+        [key: string]: unknown;
+    };
     registered?: boolean;
     registeredAt?: Instant;
     lastSeenAt?: Instant;
@@ -1059,11 +1059,11 @@ export type TargetMemory = {
      */
     memoryTotalBytes?: number;
     /**
-     * The memory cap of the target's shared buildkitd (qits-2503); null from an older runner. Image builds run there, outside a CI lease's own limit, so placement charges it on a target that takes CI
+     * The memory cap of the target's shared buildkitd (qits-2503); null from an older runner. Since qits-3957 it is the target's release memory, which its IMAGE_BUILD leases share
      */
     builderMemoryBytes?: number;
     /**
-     * How many image builds the target's builder gate lets onto its buildkitd at once (qits-2568); null from an older runner. Placement grants a CI lease that builds only while fewer than this plus one such leases occupy the target
+     * How many image builds the target's builder gate lets onto its buildkitd at once (qits-2568); null from an older runner. Shown only; placement does not read it
      */
     builderConcurrentBuilds?: number;
     /**
@@ -1206,7 +1206,7 @@ export type TargetSlots = {
      */
     setting?: number;
     /**
-     * The most leases of one type the target's memory holds at the last recalculation: its capacity less its node memory reserve (and its builder for CI, or for every type once CI is reserved) over each type's last charge there, else the estate's newest; null when it reported no memory or no type has a price
+     * The most leases of one type the target's memory holds at the last recalculation: its capacity less its node memory reserve over each type's last charge there, else the estate's newest; null when it reported no memory or no type has a price
      */
     byMemory?: number;
     /**
@@ -1436,7 +1436,7 @@ export type CreateLeaseData = {
 
 export type CreateLeaseErrors = {
     /**
-     * A malformed request, IMAGE_NOT_ALLOWED, NOT_A_RELEASE_WORK_KEY: a RELEASE lease's work key does not start with rel-, or MOUNT_POLICY_NOT_ALLOWED: a mountPolicy on a lease that is not a RELEASE request's
+     * A malformed request, IMAGE_NOT_ALLOWED, NOT_A_RELEASE_WORK_KEY: a RELEASE lease's work key does not start with rel-, or MOUNT_POLICY_NOT_ALLOWED: a mountPolicy on a lease that is not a RELEASE request's; UNKNOWN_CAPABILITY: requires names a capability other than kvm, or one twice (qits-4171)
      */
     400: unknown;
     /**
@@ -1448,7 +1448,7 @@ export type CreateLeaseErrors = {
      */
     403: unknown;
     /**
-     * LEASE_EXISTS: a live lease for this ownerRef; WORK_VOLUME_LOST: the work's volume was lost with its offline target (qits-3962), so purge it and hold it again first; RELEASE_TARGET_UNAVAILABLE: a RELEASE lease of a request that counts on no target now (it waited at a gate) while the target of its volume holds as many requests as it builds at once (qits-4037), so move it, or purge the volume and hold it again
+     * LEASE_EXISTS: a live lease for this ownerRef; WORK_VOLUME_LOST: the work's volume was lost with its offline target (qits-3962), so purge it and hold it again first; RELEASE_TARGET_UNAVAILABLE: a RELEASE lease of a request that counts on no target now (it waited at a gate) while the target of its volume holds as many requests as it builds at once (qits-4037), so move it, or purge the volume and hold it again; CAPABILITY_UNSUPPORTED: pinTargetId names a target whose runner reports a required capability as not true (qits-4171)
      */
     409: unknown;
 };
@@ -1469,7 +1469,7 @@ export type EndLeaseData = {
     };
     query?: {
         /**
-         * Why; it lands in the lease's detail, and an operator's in the audit too. An owner's never-dialled-back on a RUNNING CI lease, or on an EXITED one that ran, counts toward its target's dial-back quarantine (qits-1809, qits-2382)
+         * Why; it lands in the lease's detail, and an operator's in the audit too
          */
         reason?: string;
     };
@@ -4191,6 +4191,10 @@ export type HoldWorkVolumeData = {
          * The target a new volume goes on (its UUID, qits-3964); none places it on the least loaded one
          */
         targetId?: string;
+        /**
+         * The capabilities the request's leases require (qits-4171), repeated or comma separated: kvm. A new volume goes only on a target that reports them; anything else answers 400 UNKNOWN_CAPABILITY
+         */
+        requires?: Array<string>;
     };
     url: '/system/api/work-volumes/{workKey}';
 };
@@ -4209,7 +4213,7 @@ export type HoldWorkVolumeErrors = {
      */
     403: unknown;
     /**
-     * WORK_VOLUME_PURGING: the volume is being purged; WORK_VOLUME_LOST: it was lost with its offline target (qits-3962), so purge it and hold it again; NO_RELEASE_TARGET: no available target offers release memory; RELEASE_TARGETS_BUSY: every release target holds as many requests as it runs at once, so ask again later; RELEASE_TARGET_UNAVAILABLE: the target named is unknown, not available, offers no release memory or still holds the request's lost volume (qits-3964), or, without force, holds as many requests as it builds at once (qits-4022)
+     * WORK_VOLUME_PURGING: the volume is being purged; WORK_VOLUME_LOST: it was lost with its offline target (qits-3962), so purge it and hold it again; NO_RELEASE_TARGET: no available target offers release memory; RELEASE_TARGETS_BUSY: every release target holds as many requests as it runs at once, so ask again later; RELEASE_TARGET_UNAVAILABLE: the target named is unknown, not available, offers no release memory or still holds the request's lost volume (qits-3964), or, without force, holds as many requests as it builds at once (qits-4022); CAPABILITY_UNSUPPORTED: the target named reports a required capability as not true (qits-4171); RELEASE_TARGETS_BUSY as well while no connected release target reports the required capabilities: "Waits for a target with kvm (connected: <name>=no, ...)"
      */
     409: unknown;
 };

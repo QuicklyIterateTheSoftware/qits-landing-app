@@ -56,7 +56,7 @@ const TARGET_PAGE_EVENTS = [
  * session).
  *
  * - Header: "Targets", Refresh, and "N targets".
- * - Each card: header, connection, quarantine and Greenlight, slots, sign-in per harness, health,
+ * - Each card: header (with the runner's true capability flags as chips, qits-4171), connection, quarantine and Greenlight, slots, sign-in per harness, health,
  *   memory, maintenance (qits-3705), leases, Edit, Rotate registration token, Delete
  *   (`target-card.ts`).
  * - Declare a target (`app-declare-target`), shown with or without targets: its one-time install

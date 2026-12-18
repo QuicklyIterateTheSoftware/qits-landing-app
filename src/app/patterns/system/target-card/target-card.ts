@@ -45,6 +45,7 @@ import {
 } from '$core/system/target-refusals';
 import {
   artifactsMirrorLine,
+  capabilityFlags,
   ceilingValid,
   draftOf,
   gitMirrorLine,
@@ -93,7 +94,9 @@ import { Spinner } from '$ui/components/spinner/spinner';
  * answer and carries the data marks (the card is the target by `id`, each value its field or the
  * fields it is derived from, `MARKS`).
  *
- * - Header: name, description, the runner's hostname.
+ * - Header: name, description, the runner's hostname, and below it one chip per capability the
+ *   runner reported as `true` (qits-4171: `buildkit`, `docker`, `kvm`, `releaseIsolation`, sorted),
+ *   nothing while none is.
  * - Connection: Connected / Upgrading / Disconnected (qits-3630), since when or when last seen, the
  *   runner's version; while upgrading, from which version to which, and that it finishes its
  *   leases first and takes no new ones.
@@ -228,6 +231,19 @@ import { Spinner } from '$ui/components/spinner/spinner';
           {{ row.hostname || 'no hostname yet' }}
         </span>
       </header>
+      @if (capabilities().length > 0) {
+        <ul
+          class="m-0 flex list-none flex-wrap items-center gap-1.5 p-0"
+          [attr.aria-label]="row.name + ' capabilities'"
+          data-capabilities
+        >
+          @for (flag of capabilities(); track flag) {
+            <li class="contents" [fieldOf]="row" [qitsField]="marks.capabilities">
+              <ui-chip [label]="flag" tone="neutral" data-capability />
+            </li>
+          }
+        </ul>
+      }
       @if (row.description) {
         <p class="m-0 text-sm text-fg-soft" [fieldOf]="row" qitsField="description">
           {{ row.description }}
@@ -1068,6 +1084,7 @@ export class TargetCard {
     return `Quarantined: ${row.quarantineReason || 'no reason given'}, since ${formatInstant(row.quarantinedAt)}.`;
   });
 
+  protected readonly capabilities = computed(() => capabilityFlags(this.target()));
   protected readonly inUse = computed(() => slotsInUse(this.target()));
   protected readonly slots = computed(() => slotLines(this.target()));
   protected readonly total = computed(() => slotsTotalLine(this.target()));
@@ -1587,6 +1604,7 @@ const MARKS = {
   quarantined: { derived: ['quarantined'] },
   maintenance: { derived: ['maintenance.active'] },
   hostname: { derived: ['hostname'] },
+  capabilities: { derived: ['capabilities'] },
   connection: {
     derived: [
       'connected',

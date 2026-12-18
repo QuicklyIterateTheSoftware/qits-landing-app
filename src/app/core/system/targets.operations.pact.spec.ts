@@ -176,6 +176,8 @@ const LATE_FIELDS = [
   'upgradingFrom',
   'upgradingTo',
   'upgradingSince',
+  // qits-4171: what the runner's hello reported; binds once a pinned recording holds it.
+  'capabilities',
 ] as const;
 
 /** Whether `target`, one recorded target, holds `field`. */

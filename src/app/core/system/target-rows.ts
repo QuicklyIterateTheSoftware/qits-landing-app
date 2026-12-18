@@ -401,3 +401,17 @@ function reserveChange(opened: string, typed: string): string | null | undefined
  * global default" (qits-2939), "no ceiling" (qits-2940) and "offers no release memory" (qits-3532).
  */
 export const patchBody = (patch: TargetPatch): PatchTargetRequest => patch as PatchTargetRequest;
+
+/**
+ * The capability flags a target's runner reported as `true` (qits-4171), sorted: `buildkit`,
+ * `docker`, `kvm`, `releaseIsolation`. Reported values that are not boolean `true` (`arch`,
+ * `slots`, `labels`, a `false` flag) are not tags.
+ */
+export function capabilityFlags(row: Pick<TargetRow, 'capabilities'>): string[] {
+  const reported = row.capabilities;
+  if (reported === null || typeof reported !== 'object') return [];
+  return Object.entries(reported)
+    .filter(([, value]) => value === true)
+    .map(([name]) => name)
+    .sort();
+}
