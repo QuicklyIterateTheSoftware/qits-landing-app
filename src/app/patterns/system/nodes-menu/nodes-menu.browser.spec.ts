@@ -94,10 +94,10 @@ describe('NodesMenu (screenshots)', () => {
       .toHaveAttribute('aria-valuenow', '43');
     await expect
       .element(page.getByRole('meter', { name: 'lab Slots' }))
-      .toHaveAttribute('aria-valuenow', '33');
+      .toHaveAttribute('aria-valuenow', '17');
     await expect
       .element(page.getByTestId('nodes-fleet'))
-      .toHaveTextContent('1 runner·slots 2 / 6·release 4000 / 8000 MB');
+      .toHaveTextContent('1 runner·slots 1 / 6·release 4000 / 8000 MB');
     await expect.element(frame).toMatchScreenshot('open', { kind: 'DATA' });
   });
 

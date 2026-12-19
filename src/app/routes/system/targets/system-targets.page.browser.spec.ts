@@ -215,16 +215,15 @@ describe('SystemTargetsPage (screenshots)', () => {
     await expect
       .element(card)
       .toMatchTextContent('Connected since 1 Jan 2026 · runner frozen-token-1');
-    await expect.element(card).toMatchTextContent('Slots · 2/6 slots in use');
+    await expect.element(card).toMatchTextContent('Slots · 1/6 slots in use');
     const slots = card
       .getByRole('row')
       .elements()
       .map((row) => row.textContent?.trim());
     expect(slots[1]).toMatch(/workspace\s*1\s*2\s*—/);
     expect(slots[2]).toMatch(/desk\s*0\s*1\s*—/);
-    expect(slots[3]).toMatch(/agent\s*1\s*0\s*—/);
     // Release memory (qits-3532) is a row of its own, as memory; the recorded target offers none.
-    expect(slots[4]).toMatch(/^release\s*none$/);
+    expect(slots[3]).toMatch(/^release\s*none$/);
     await expect.element(card.getByText('PRESENT', { exact: true })).toBeVisible();
     await expect.element(card.getByText('ABSENT', { exact: true })).toBeVisible();
     await expect
@@ -305,7 +304,7 @@ describe('SystemTargetsPage (screenshots)', () => {
     expect(create.request.body).toEqual({
       name: 'lab',
       description: 'the lab box',
-      reservations: { workspace: 2, desk: 1, agent: 0 },
+      reservations: { workspace: 2, desk: 1 },
     });
     create.flush(await goldenMaster(NO_TARGET, 'createTarget', SYSTEM), {
       status: 201,
@@ -1138,7 +1137,7 @@ describe('SystemTargetsPage (screenshots)', () => {
     await opened.settled();
     expect(reached()).toEqual(['recalculate-target-slots:sent']);
     await expect.element(card.getByRole('alert')).toHaveTextContent('This needs an admin role.');
-    await expect.element(card).toMatchTextContent('Slots · 2/6 slots in use');
+    await expect.element(card).toMatchTextContent('Slots · 1/6 slots in use');
     expect(reads()).toHaveLength(0);
     await shot(opened).toMatchScreenshot('recalculate-refused', { kind: 'ERROR' });
   });
