@@ -1,6 +1,7 @@
 import type {
   DismissErrorIssueResponses,
   GetErrorIssueResponses,
+  GetMemoryReportResponses,
   GetMetricRuleResponses,
   GetTelemetryStoreResponses,
   GetTelemetryTraceResponses,
@@ -261,6 +262,30 @@ export const LIST_TELEMETRY_TRACES = [
   'truncated',
 ] as const;
 
+/**
+ * `getMemoryReport` (qits-3830): the window (its days, first and last UTC day), and per service its
+ * newest limit, its peak over the window and the day of it, its OOM kills and limit hits, and per
+ * deployed version the same with the first and last day it ran. The per-day list is not read.
+ */
+export const GET_MEMORY_REPORT = [
+  'days',
+  'from',
+  'until',
+  'services[].service',
+  'services[].peakBytes',
+  'services[].limitBytes',
+  'services[].oomKills',
+  'services[].limitHits',
+  'services[].peakDay',
+  'services[].versions[].version',
+  'services[].versions[].peakBytes',
+  'services[].versions[].limitBytes',
+  'services[].versions[].oomKills',
+  'services[].versions[].limitHits',
+  'services[].versions[].firstDay',
+  'services[].versions[].lastDay',
+] as const;
+
 /** The buffer's sources, cut to what the picker reads. */
 export type TelemetrySources = Consumed<
   ListTelemetrySourcesResponses[200],
@@ -352,3 +377,12 @@ export type MetricRuleTransition = NonNullable<MetricRuleDetail['transitions']>[
 
 /** One aggregated point of a rule's window. */
 export type MetricRulePoint = NonNullable<MetricRuleDetail['points']>[number];
+
+/** The daily memory table over a window, cut to what the Memory page reads. */
+export type MemoryReport = Consumed<GetMemoryReportResponses[200], typeof GET_MEMORY_REPORT>;
+
+/** One service's memory over the window. */
+export type MemoryServiceRow = NonNullable<MemoryReport['services']>[number];
+
+/** One deployed version of a service. */
+export type MemoryVersionRow = NonNullable<MemoryServiceRow['versions']>[number];

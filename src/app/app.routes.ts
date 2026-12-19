@@ -92,6 +92,7 @@ import { projectIdToSlug } from '$core/projects/project-id-redirect';
  * (`ObservabilityErrorsPage`, qits-2538) is the stored error issues, `errors/<fingerprint>`
  * (`ObservabilityErrorPage`) one of them;
  * `metrics` (`ObservabilityMetricsPage`, qits-2340) the latest value of each of its metric series;
+ * `memory` (`ObservabilityMemoryPage`, qits-3830) each service's container memory against its limit;
  * `traces` (`ObservabilityTracesPage`, qits-2342) its traces, grouped by path.
  * `slow-spans` is no page any more (qits-2536): it redirects to `traces` with the floor the Slow
  * spans page opened on (`threshold=500`) slowest first (`sort=duration`), keeping `source`,
@@ -866,6 +867,14 @@ export const routes: Routes = [
             loadComponent: () =>
               import('./routes/projects/[slug]/observability/metrics/observability-metrics.page').then(
                 (m) => m.ObservabilityMetricsPage,
+              ),
+          },
+          {
+            // Each service's container memory against its limit (qits-3830).
+            path: 'memory',
+            loadComponent: () =>
+              import('./routes/projects/[slug]/observability/memory/observability-memory.page').then(
+                (m) => m.ObservabilityMemoryPage,
               ),
           },
           { path: 'slow-spans', data: { qitsEntry: true }, redirectTo: slowSpansToTraces },

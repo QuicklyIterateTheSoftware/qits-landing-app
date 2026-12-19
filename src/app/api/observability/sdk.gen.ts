@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { DismissErrorIssueData, DismissErrorIssueErrors, DismissErrorIssueResponses, GetErrorIssueData, GetErrorIssueErrors, GetErrorIssueResponses, GetMetricRuleData, GetMetricRuleErrors, GetMetricRuleResponses, GetTelemetryStoreData, GetTelemetryStoreErrors, GetTelemetryStoreResponses, GetTelemetryTraceData, GetTelemetryTraceErrors, GetTelemetryTraceResponses, ListErrorIssuesData, ListErrorIssuesErrors, ListErrorIssuesResponses, ListMetricRulesData, ListMetricRulesErrors, ListMetricRulesResponses, ListSlowSpansData, ListSlowSpansErrors, ListSlowSpansResponses, ListTelemetryErrorsData, ListTelemetryErrorsErrors, ListTelemetryErrorsResponses, ListTelemetryMetricsData, ListTelemetryMetricSeriesData, ListTelemetryMetricSeriesErrors, ListTelemetryMetricSeriesResponses, ListTelemetryMetricsErrors, ListTelemetryMetricsResponses, ListTelemetrySourcesData, ListTelemetrySourcesErrors, ListTelemetrySourcesResponses, ListTelemetryTracesData, ListTelemetryTracesErrors, ListTelemetryTracesResponses, SearchTelemetryLogsData, SearchTelemetryLogsErrors, SearchTelemetryLogsResponses, SearchTelemetryRecordsData, SearchTelemetryRecordsErrors, SearchTelemetryRecordsResponses } from './types.gen';
+import type { DismissErrorIssueData, DismissErrorIssueErrors, DismissErrorIssueResponses, GetErrorIssueData, GetErrorIssueErrors, GetErrorIssueResponses, GetMemoryReportData, GetMemoryReportErrors, GetMemoryReportResponses, GetMetricRuleData, GetMetricRuleErrors, GetMetricRuleResponses, GetTelemetryStoreData, GetTelemetryStoreErrors, GetTelemetryStoreResponses, GetTelemetryTraceData, GetTelemetryTraceErrors, GetTelemetryTraceResponses, ListErrorIssuesData, ListErrorIssuesErrors, ListErrorIssuesResponses, ListMetricRulesData, ListMetricRulesErrors, ListMetricRulesResponses, ListSlowSpansData, ListSlowSpansErrors, ListSlowSpansResponses, ListTelemetryErrorsData, ListTelemetryErrorsErrors, ListTelemetryErrorsResponses, ListTelemetryMetricsData, ListTelemetryMetricSeriesData, ListTelemetryMetricSeriesErrors, ListTelemetryMetricSeriesResponses, ListTelemetryMetricsErrors, ListTelemetryMetricsResponses, ListTelemetrySourcesData, ListTelemetrySourcesErrors, ListTelemetrySourcesResponses, ListTelemetryTracesData, ListTelemetryTracesErrors, ListTelemetryTracesResponses, SearchTelemetryLogsData, SearchTelemetryLogsErrors, SearchTelemetryLogsResponses, SearchTelemetryRecordsData, SearchTelemetryRecordsErrors, SearchTelemetryRecordsResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -42,6 +42,17 @@ export const getErrorIssue = <ThrowOnError extends boolean = false>(options: Opt
 export const dismissErrorIssue = <ThrowOnError extends boolean = false>(options: Options<DismissErrorIssueData, ThrowOnError>): RequestResult<DismissErrorIssueResponses, DismissErrorIssueErrors, ThrowOnError> => (options.client ?? client).post<DismissErrorIssueResponses, DismissErrorIssueErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/observability/api/error-issues/{fingerprint}/dismiss',
+    ...options
+});
+
+/**
+ * Memory report
+ *
+ * Per service: the memory limit in force, the peak, OOM kills and limit hits over the last `days` UTC days, from the daily memory table kept for 35 days (qits-3830).
+ */
+export const getMemoryReport = <ThrowOnError extends boolean = false>(options?: Options<GetMemoryReportData, ThrowOnError>): RequestResult<GetMemoryReportResponses, GetMemoryReportErrors, ThrowOnError> => (options?.client ?? client).get<GetMemoryReportResponses, GetMemoryReportErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/observability/api/memory',
     ...options
 });
 

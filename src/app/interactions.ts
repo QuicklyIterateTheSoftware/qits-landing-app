@@ -293,6 +293,13 @@ export const INTERACTIONS = {
    */
   'open-metric-rule-issue': 'The open issue on a rule’s page opens that work item’s page',
   /**
+   * `observability-memory.page.ts` via `MEMORY_REPORT` (qits-3830): the Memory page shows each
+   * service's peak container memory over a window against its limit, its OOM kills and limit hits,
+   * per version too.
+   */
+  'show-memory-report':
+    'The Memory page shows each service’s peak memory against its limit, OOM kills and limit hits',
+  /**
    * `observability-traces.page.ts` via `TELEMETRY_TRACES` (qits-2342): the Traces page shows the
    * chosen source's buffered traces, grouped by path or one row each, newest or slowest first.
    */
@@ -1947,7 +1954,7 @@ export const INTERACTIONS = {
   /**
    * `shell.layout.ts`: an Observability page listed below Observability in the sidebar opens it,
    * one exit per page (qits-3215: Rules; qits-2313: Logs; qits-2339: Errors; qits-2340: Metrics;
-   * qits-2341: Slow spans; qits-2342: Traces). Navigates only, and names no pact.
+   * qits-3830: Memory; qits-2341: Slow spans; qits-2342: Traces). Navigates only, and names no pact.
    */
   'open-sidebar-observability-page':
     'An Observability page below Observability in the sidebar opens that page',
