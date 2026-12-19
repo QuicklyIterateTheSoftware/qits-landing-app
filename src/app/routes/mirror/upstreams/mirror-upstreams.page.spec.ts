@@ -2,23 +2,23 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { PLATFORM_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { client as mirrorClient } from '../../../api/mirror/client.gen';
-import { provideHeyApiClient } from '../../../api/mirror/client/client.gen';
+import { client as artifactsClient } from '../../../api/artifacts/client.gen';
+import { provideHeyApiClient } from '../../../api/artifacts/client/client.gen';
 import type { Upstreams } from '$core/mirror/upstreams.consumes';
-import { mirrorGoldenMaster } from '../../../../testing/golden-masters';
+import { artifactsGoldenMaster } from '../../../../testing/golden-masters';
 import { MirrorUpstreamsPage } from './mirror-upstreams.page';
 
 /** The generated client builds its request after a few awaits; let them run. */
 const settle = () => new Promise((resolve) => setTimeout(resolve));
 
-const UPSTREAMS = '/mirror/api/upstreams';
+const UPSTREAMS = '/artifacts/api/mirror/upstreams';
 
 /** The recorded upstreams: docker.io, quay.io and registry.access.redhat.com, no images cached. */
 const recorded = (): Upstreams =>
-  mirrorGoldenMaster<Upstreams>('the default caches', 'listUpstreams');
+  artifactsGoldenMaster<Upstreams>('the default caches', 'listMirrorUpstreams');
 
 /**
- * The OCI upstreams page (qits-2357) on answers derived from qits-mirror's recording ("the default
+ * The OCI upstreams page (qits-2357) on answers derived from qits-artifacts' recording ("the default
  * caches"): the rows in the server's order with their columns, a mirror fronting no registry (the
  * recording with no rows), and a failed read. Its screenshots are its browser spec's.
  */
@@ -31,7 +31,7 @@ describe('MirrorUpstreamsPage', () => {
         { provide: PLATFORM_ID, useValue: 'browser' },
         provideHttpClient(),
         provideHttpClientTesting(),
-        provideHeyApiClient(mirrorClient),
+        provideHeyApiClient(artifactsClient),
       ],
     });
     http = TestBed.inject(HttpTestingController);

@@ -5,29 +5,25 @@ import { PactV4 } from '@pact-foundation/pact';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { client as mirrorClient } from '../../api/mirror/client.gen';
-import { provideHeyApiClient } from '../../api/mirror/client/client.gen';
-import { addGoldenInteraction, assertPactPart } from '@qits/angular/testing';
-import { isRecorded, mirrorGoldenMasters as masters } from '../../../testing/golden-masters';
+import { client as artifactsClient } from '../../api/artifacts/client.gen';
+import { provideHeyApiClient } from '../../api/artifacts/client/client.gen';
+import { addGoldenInteraction } from '@qits/angular/testing';
+import { assertPactPart } from '../../../testing/pact-part';
+import { isRecorded, artifactsGoldenMasters as masters } from '../../../testing/golden-masters';
 import { UPSTREAM_LIST } from './upstreams.operations';
 
 /**
- * The upstreams' part of qits-landing-app's pact with qits-mirror-service (qits-2357,
- * `upstreams.operations.ts`), in `pacts/qits-landing-app_qits-mirror-service.json` — the same file
- * `repository-packages.operations.pact.spec.ts` owns its operation of (`assertPactPart`).
- *
- * The Mirror section's upstreams page lists the image registries the mirror fronts
- * (`show-mirror-upstreams`): in "the default caches" (docker.io, quay.io and
- * registry.access.redhat.com), and in "a mirror fronting no registries" (`upstreams: []`, recorded
- * from `@qits/mirror-golden-masters` 2026.1120.232746 on), which skips itself on an older pin. The test runs the
- * operation's own `fetch`; the interaction's `operationId` and `consumes` are the operation's.
+ * The upstreams' part of qits-landing-app's pact with qits-artifacts-goservice (qits-2357,
+ * qits-4207, `upstreams.operations.ts`), in `pacts/qits-landing-app_qits-artifacts-goservice.json`
+ * — the same file `repository-packages.operations.pact.spec.ts` and `artifacts.operations.pact.spec.ts`
+ * own their operations of (`assertPactPart`).
  */
 const CONSUMER = 'qits-landing-app';
-const PROVIDER = 'qits-mirror-service';
+const PROVIDER = 'qits-artifacts-goservice';
 const COMMITTED = resolve(process.cwd(), `pacts/${CONSUMER}_${PROVIDER}.json`);
 
 /** The operations this spec owns in that file. */
-const OPERATIONS = ['listUpstreams'];
+const OPERATIONS = ['listMirrorUpstreams'];
 
 const DEFAULT_CACHES = 'the default caches';
 const NO_REGISTRIES = 'a mirror fronting no registries';
@@ -41,16 +37,16 @@ function at<T>(url: string, call: () => Promise<T>): Promise<T> {
     providers: [
       { provide: PLATFORM_ID, useValue: 'server' },
       provideHttpClient(withFetch()),
-      provideHeyApiClient(mirrorClient),
+      provideHeyApiClient(artifactsClient),
     ],
   });
-  mirrorClient.setConfig({ baseUrl: url });
+  artifactsClient.setConfig({ baseUrl: url });
   return TestBed.runInInjectionContext(call);
 }
 
-describe('qits-landing-app → qits-mirror-service pact: the OCI upstreams', () => {
+describe('qits-landing-app → qits-artifacts-goservice pact: the OCI upstreams', () => {
   afterAll(() => {
-    mirrorClient.setConfig({ baseUrl: '' });
+    artifactsClient.setConfig({ baseUrl: '' });
     try {
       assertPactPart(
         join(dir, `${CONSUMER}-${PROVIDER}.json`),

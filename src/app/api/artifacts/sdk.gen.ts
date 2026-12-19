@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { GetBlobData, GetBlobErrors, GetBlobResponses, GetContentHashData, GetContentHashErrors, GetContentHashResponses, GetDaemonData, GetDaemonErrors, GetDaemonResponses, GetDocsFileData, GetDocsFileErrors, GetDocsFileResponses, GetDocsVersionData, GetDocsVersionErrors, GetDocsVersionResponses, GetGcPlanData, GetGcPlanErrors, GetGcPlanResponses, GetImageManifestData, GetImageManifestErrors, GetImageManifestResponses, GetMavenFileData, GetMavenFileErrors, GetMavenFileResponses, GetMavenMetadataData, GetMavenMetadataErrors, GetMavenMetadataResponses, GetNewestContentHashData, GetNewestContentHashErrors, GetNewestContentHashResponses, GetNpmPackumentData, GetNpmPackumentErrors, GetNpmPackumentResponses, GetSbomData, GetSbomErrors, GetSbomResponses, GetStoreSummaryData, GetStoreSummaryErrors, GetStoreSummaryResponses, HeadBlobData, HeadBlobErrors, HeadBlobResponses, HeadDaemonData, HeadDaemonErrors, HeadDaemonResponses, HeadImageManifestData, HeadImageManifestErrors, HeadImageManifestResponses, HeadNpmTarballData, HeadNpmTarballErrors, HeadNpmTarballResponses, HeadSbomData, HeadSbomErrors, HeadSbomResponses, ListArtifactRecordsData, ListArtifactRecordsErrors, ListArtifactRecordsResponses, ListDaemonsData, ListDaemonsErrors, ListDaemonsResponses, ListDaemonVersionsData, ListDaemonVersionsErrors, ListDaemonVersionsResponses, ListDocsSitesData, ListDocsSitesResponses, ListDocsSiteSummariesData, ListDocsSiteSummariesErrors, ListDocsSiteSummariesResponses, ListDocsVersionsData, ListDocsVersionsErrors, ListDocsVersionsResponses, ListDocsVersionSummariesData, ListDocsVersionSummariesErrors, ListDocsVersionSummariesResponses, ListGoModuleVersionsData, ListGoModuleVersionsErrors, ListGoModuleVersionsResponses, ListImageManifestSummariesData, ListImageManifestSummariesErrors, ListImageManifestSummariesResponses, ListImagesData, ListImagesErrors, ListImagesResponses, ListImageTagsData, ListImageTagsResponses, ListImageTagSummariesData, ListImageTagSummariesErrors, ListImageTagSummariesResponses, ListMavenPackagesData, ListMavenPackagesErrors, ListMavenPackagesResponses, ListMavenVersionSummariesData, ListMavenVersionSummariesErrors, ListMavenVersionSummariesResponses, ListNpmPackagesData, ListNpmPackagesErrors, ListNpmPackagesResponses, ListNpmVersionSummariesData, ListNpmVersionSummariesErrors, ListNpmVersionSummariesResponses, ListReleaseOriginsData, ListReleaseOriginsErrors, ListReleaseOriginsResponses, ListRepositoriesData, ListRepositoriesErrors, ListRepositoriesResponses, ListSbomVersionsData, ListSbomVersionsErrors, ListSbomVersionsResponses, PlanGcRepositoriesWithSuppliedPinsData, PlanGcRepositoriesWithSuppliedPinsErrors, PlanGcRepositoriesWithSuppliedPinsResponses, PlanGcWithSuppliedPinsData, PlanGcWithSuppliedPinsErrors, PlanGcWithSuppliedPinsResponses, PurgeApplicationData, PurgeApplicationErrors, PurgeApplicationResponses, PutDaemonData, PutDaemonErrors, PutDaemonResponses, PutDocsData, PutDocsErrors, PutDocsResponses, PutGoModuleModData, PutGoModuleModResponses, PutGoModuleZipData, PutGoModuleZipResponses, PutMavenFileData, PutMavenFileErrors, PutMavenFileResponses, PutNpmDistTagData, PutNpmDistTagErrors, PutNpmDistTagResponses, PutNpmPackageData, PutNpmPackageErrors, PutNpmPackageResponses, PutSbomData, PutSbomResponses, SweepGcData, SweepGcErrors, SweepGcResponses, UploadBlobData, UploadBlobErrors, UploadBlobResponses } from './types.gen';
+import type { EvictCacheEntryData, EvictCacheEntryErrors, EvictCacheEntryResponses, GetApkData, GetApkErrors, GetApkResponses, GetBlobData, GetBlobErrors, GetBlobResponses, GetContentHashData, GetContentHashErrors, GetContentHashResponses, GetDaemonData, GetDaemonErrors, GetDaemonResponses, GetDocsFileData, GetDocsFileErrors, GetDocsFileResponses, GetDocsVersionData, GetDocsVersionErrors, GetDocsVersionResponses, GetGcPlanData, GetGcPlanErrors, GetGcPlanResponses, GetImageManifestData, GetImageManifestErrors, GetImageManifestResponses, GetMavenFileData, GetMavenFileErrors, GetMavenFileResponses, GetMavenMetadataData, GetMavenMetadataErrors, GetMavenMetadataResponses, GetNewestContentHashData, GetNewestContentHashErrors, GetNewestContentHashResponses, GetNpmPackumentData, GetNpmPackumentErrors, GetNpmPackumentResponses, GetSbomData, GetSbomErrors, GetSbomResponses, GetStoreSummaryData, GetStoreSummaryErrors, GetStoreSummaryResponses, HeadApkData, HeadApkErrors, HeadApkResponses, HeadBlobData, HeadBlobErrors, HeadBlobResponses, HeadDaemonData, HeadDaemonErrors, HeadDaemonResponses, HeadImageManifestData, HeadImageManifestErrors, HeadImageManifestResponses, HeadNpmTarballData, HeadNpmTarballErrors, HeadNpmTarballResponses, HeadSbomData, HeadSbomErrors, HeadSbomResponses, ListApksData, ListApksErrors, ListApksResponses, ListApkVersionsData, ListApkVersionsErrors, ListApkVersionsResponses, ListArtifactRecordsData, ListArtifactRecordsErrors, ListArtifactRecordsResponses, ListDaemonsData, ListDaemonsErrors, ListDaemonsResponses, ListDaemonVersionsData, ListDaemonVersionsErrors, ListDaemonVersionsResponses, ListDocsSitesData, ListDocsSitesResponses, ListDocsSiteSummariesData, ListDocsSiteSummariesErrors, ListDocsSiteSummariesResponses, ListDocsVersionsData, ListDocsVersionsErrors, ListDocsVersionsResponses, ListDocsVersionSummariesData, ListDocsVersionSummariesErrors, ListDocsVersionSummariesResponses, ListGoModuleVersionsData, ListGoModuleVersionsErrors, ListGoModuleVersionsResponses, ListImageManifestSummariesData, ListImageManifestSummariesErrors, ListImageManifestSummariesResponses, ListImagesData, ListImagesErrors, ListImagesResponses, ListImageTagsData, ListImageTagsResponses, ListImageTagSummariesData, ListImageTagSummariesErrors, ListImageTagSummariesResponses, ListInventoryDigestsData, ListInventoryDigestsErrors, ListInventoryDigestsResponses, ListInventoryFilesData, ListInventoryFilesErrors, ListInventoryFilesResponses, ListMavenPackagesData, ListMavenPackagesErrors, ListMavenPackagesResponses, ListMavenVersionSummariesData, ListMavenVersionSummariesErrors, ListMavenVersionSummariesResponses, ListMirrorRepositoriesData, ListMirrorRepositoriesErrors, ListMirrorRepositoriesResponses, ListMirrorRepositoryPackagesData, ListMirrorRepositoryPackagesErrors, ListMirrorRepositoryPackagesResponses, ListMirrorUpstreamsData, ListMirrorUpstreamsErrors, ListMirrorUpstreamsResponses, ListNpmPackagesData, ListNpmPackagesErrors, ListNpmPackagesResponses, ListNpmVersionSummariesData, ListNpmVersionSummariesErrors, ListNpmVersionSummariesResponses, ListReleaseOriginsData, ListReleaseOriginsErrors, ListReleaseOriginsResponses, ListRepositoriesData, ListRepositoriesErrors, ListRepositoriesResponses, ListSbomVersionsData, ListSbomVersionsErrors, ListSbomVersionsResponses, PlanGcRepositoriesWithSuppliedPinsData, PlanGcRepositoriesWithSuppliedPinsErrors, PlanGcRepositoriesWithSuppliedPinsResponses, PlanGcWithSuppliedPinsData, PlanGcWithSuppliedPinsErrors, PlanGcWithSuppliedPinsResponses, PurgeApplicationData, PurgeApplicationErrors, PurgeApplicationResponses, PutApkData, PutApkErrors, PutApkResponses, PutDaemonData, PutDaemonErrors, PutDaemonResponses, PutDocsData, PutDocsErrors, PutDocsResponses, PutGoModuleModData, PutGoModuleModResponses, PutGoModuleZipData, PutGoModuleZipResponses, PutMavenFileData, PutMavenFileErrors, PutMavenFileResponses, PutNpmDistTagData, PutNpmDistTagErrors, PutNpmDistTagResponses, PutNpmPackageData, PutNpmPackageErrors, PutNpmPackageResponses, PutSbomData, PutSbomResponses, SweepGcData, SweepGcErrors, SweepGcResponses, SweepMirrorGcData, SweepMirrorGcErrors, SweepMirrorGcResponses, UploadBlobData, UploadBlobErrors, UploadBlobResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -97,6 +97,38 @@ export const putDaemon = <ThrowOnError extends boolean = false>(options: Options
     ...options,
     headers: {
         'Content-Type': 'application/octet-stream',
+        ...options.headers
+    }
+});
+
+/**
+ * One Android package version's bytes, application/vnd.android.package-archive, with Content-Disposition attachment; filename="<name>-<version>.apk".
+ */
+export const getApk = <ThrowOnError extends boolean = false>(options: Options<GetApkData, ThrowOnError>): RequestResult<GetApkResponses, GetApkErrors, ThrowOnError> => (options.client ?? client).get<GetApkResponses, GetApkErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/artifacts/apk/{name}/{version}',
+    ...options
+});
+
+/**
+ * Whether one Android package version is published; the headers of getApk.
+ */
+export const headApk = <ThrowOnError extends boolean = false>(options: Options<HeadApkData, ThrowOnError>): RequestResult<HeadApkResponses, HeadApkErrors, ThrowOnError> => (options.client ?? client).head<HeadApkResponses, HeadApkErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/artifacts/apk/{name}/{version}',
+    ...options
+});
+
+/**
+ * Publishes one signed Android package version (a CI run only). The store does not read the APK: the publisher states its versionCode and the SHA-256 of its signing certificate in two required headers.
+ */
+export const putApk = <ThrowOnError extends boolean = false>(options: Options<PutApkData, ThrowOnError>): RequestResult<PutApkResponses, PutApkErrors, ThrowOnError> => (options.client ?? client).put<PutApkResponses, PutApkErrors, ThrowOnError>({
+    bodySerializer: null,
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/artifacts/apk/{name}/{version}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/vnd.android.package-archive',
         ...options.headers
     }
 });
@@ -276,6 +308,77 @@ export const sweepGc = <ThrowOnError extends boolean = false>(options?: Options<
 });
 
 /**
+ * Inventory of image digests
+ *
+ * Every OCI digest this store holds, in order: each manifest, and each config, layer and child manifest a held manifest names. What a node mirror reads to drop the images the GC removed. Paged by keyset: pass the page's next as after until next is null. Only a list read to its end is the whole store.
+ */
+export const listInventoryDigests = <ThrowOnError extends boolean = false>(options?: Options<ListInventoryDigestsData, ThrowOnError>): RequestResult<ListInventoryDigestsResponses, ListInventoryDigestsErrors, ThrowOnError> => (options?.client ?? client).get<ListInventoryDigestsResponses, ListInventoryDigestsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/artifacts/api/inventory/digests',
+    ...options
+});
+
+/**
+ * Inventory of stored files
+ *
+ * Every file of the maven, npm and go repositories that a client reads by URL path, in path order: each stored file, and the .info of each published Go version. Maven checksums are derived and not listed. What a node mirror reads to drop the files the GC removed. Paged by keyset: pass the page's next as after until next is null. Only a list read to its end is the whole store.
+ */
+export const listInventoryFiles = <ThrowOnError extends boolean = false>(options?: Options<ListInventoryFilesData, ThrowOnError>): RequestResult<ListInventoryFilesResponses, ListInventoryFilesErrors, ThrowOnError> => (options?.client ?? client).get<ListInventoryFilesResponses, ListInventoryFilesErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/artifacts/api/inventory/files',
+    ...options
+});
+
+/**
+ * Sweep mirror caches
+ */
+export const sweepMirrorGc = <ThrowOnError extends boolean = false>(options?: Options<SweepMirrorGcData, ThrowOnError>): RequestResult<SweepMirrorGcResponses, SweepMirrorGcErrors, ThrowOnError> => (options?.client ?? client).post<SweepMirrorGcResponses, SweepMirrorGcErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/artifacts/api/mirror/gc/sweep',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options?.headers
+    }
+});
+
+/**
+ * List mirror cache roots
+ */
+export const listMirrorRepositories = <ThrowOnError extends boolean = false>(options?: Options<ListMirrorRepositoriesData, ThrowOnError>): RequestResult<ListMirrorRepositoriesResponses, ListMirrorRepositoriesErrors, ThrowOnError> => (options?.client ?? client).get<ListMirrorRepositoriesResponses, ListMirrorRepositoriesErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/artifacts/api/mirror/repositories',
+    ...options
+});
+
+/**
+ * Evict cached entry
+ */
+export const evictCacheEntry = <ThrowOnError extends boolean = false>(options: Options<EvictCacheEntryData, ThrowOnError>): RequestResult<EvictCacheEntryResponses, EvictCacheEntryErrors, ThrowOnError> => (options.client ?? client).delete<EvictCacheEntryResponses, EvictCacheEntryErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/artifacts/api/mirror/repositories/{repository}/entries',
+    ...options
+});
+
+/**
+ * List cached packages in mirror repository
+ */
+export const listMirrorRepositoryPackages = <ThrowOnError extends boolean = false>(options: Options<ListMirrorRepositoryPackagesData, ThrowOnError>): RequestResult<ListMirrorRepositoryPackagesResponses, ListMirrorRepositoryPackagesErrors, ThrowOnError> => (options.client ?? client).get<ListMirrorRepositoryPackagesResponses, ListMirrorRepositoryPackagesErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/artifacts/api/mirror/repositories/{repository}/packages',
+    ...options
+});
+
+/**
+ * List mirrored OCI upstreams
+ */
+export const listMirrorUpstreams = <ThrowOnError extends boolean = false>(options?: Options<ListMirrorUpstreamsData, ThrowOnError>): RequestResult<ListMirrorUpstreamsResponses, ListMirrorUpstreamsErrors, ThrowOnError> => (options?.client ?? client).get<ListMirrorUpstreamsResponses, ListMirrorUpstreamsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/artifacts/api/mirror/upstreams',
+    ...options
+});
+
+/**
  * List
  */
 export const listReleaseOrigins = <ThrowOnError extends boolean = false>(options?: Options<ListReleaseOriginsData, ThrowOnError>): RequestResult<ListReleaseOriginsResponses, ListReleaseOriginsErrors, ThrowOnError> => (options?.client ?? client).get<ListReleaseOriginsResponses, ListReleaseOriginsErrors, ThrowOnError>({
@@ -333,6 +436,24 @@ export const getBlob = <ThrowOnError extends boolean = false>(options: Options<G
 export const headBlob = <ThrowOnError extends boolean = false>(options: Options<HeadBlobData, ThrowOnError>): RequestResult<HeadBlobResponses, HeadBlobErrors, ThrowOnError> => (options.client ?? client).head<HeadBlobResponses, HeadBlobErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/artifacts/api/repositories/{repo}/blobs/{id}',
+    ...options
+});
+
+/**
+ * Android packages
+ */
+export const listApks = <ThrowOnError extends boolean = false>(options: Options<ListApksData, ThrowOnError>): RequestResult<ListApksResponses, ListApksErrors, ThrowOnError> => (options.client ?? client).get<ListApksResponses, ListApksErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/artifacts/api/repositories/{repo}/apks',
+    ...options
+});
+
+/**
+ * Versions, newest first by publish time
+ */
+export const listApkVersions = <ThrowOnError extends boolean = false>(options: Options<ListApkVersionsData, ThrowOnError>): RequestResult<ListApkVersionsResponses, ListApkVersionsErrors, ThrowOnError> => (options.client ?? client).get<ListApkVersionsResponses, ListApkVersionsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/artifacts/api/repositories/{repo}/apks/{apk}/versions',
     ...options
 });
 

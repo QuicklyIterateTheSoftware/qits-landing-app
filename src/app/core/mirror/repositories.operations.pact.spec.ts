@@ -5,34 +5,35 @@ import { PactV4 } from '@pact-foundation/pact';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { client as mirrorClient } from '../../api/mirror/client.gen';
-import { provideHeyApiClient } from '../../api/mirror/client/client.gen';
-import { addGoldenInteraction, assertPactPart } from '@qits/angular/testing';
-import { isRecorded, mirrorGoldenMasters as masters } from '../../../testing/golden-masters';
+import { client as artifactsClient } from '../../api/artifacts/client.gen';
+import { provideHeyApiClient } from '../../api/artifacts/client/client.gen';
+import { addGoldenInteraction } from '@qits/angular/testing';
+import { assertPactPart } from '../../../testing/pact-part';
+import { isRecorded, artifactsGoldenMasters as masters } from '../../../testing/golden-masters';
 import { REPOSITORY_LIST } from './repositories.operations';
 
 /**
- * The cache roots' part of qits-landing-app's pact with qits-mirror-service (qits-2471,
- * `repositories.operations.ts`), in `pacts/qits-landing-app_qits-mirror-service.json` — the same
- * file the upstreams' and repository packages' specs own their operations of (`assertPactPart`).
+ * The cache roots' part of qits-landing-app's pact with qits-artifacts-goservice (qits-2471,
+ * qits-4207, `repositories.operations.ts`), in `pacts/qits-landing-app_qits-artifacts-goservice.json`
+ * — the same file the artifacts, upstreams' and repository packages' specs own their operations of
+ * (`assertPactPart`).
  *
  * The Mirror section's Caches page lists every cache root the mirror holds
- * (`show-mirror-repositories`): in "the default caches" (central, hub, npmjs, quay, redhat), and in
- * "a mirror holding no cache roots" (`repositories: []`, recorded from qits-mirror's qits-2471
- * release on), which skips itself on an older pin. The test runs the operation's own `fetch`; the
- * interaction's `operationId` and `consumes` are the operation's.
+ * (`show-mirror-repositories`): in "the default caches" (central, golang, google, hub, npmjs, quay,
+ * redhat), and in "a mirror holding no cache roots" (`repositories: []`). The test runs the
+ * operation's own `fetch`; the interaction's `operationId` and `consumes` are the operation's.
  *
  * "The default caches" binds the list as "each like, at least 1" (qits-3107), not with the exact
- * length a recorded list keeps by default: the mirror adds roots (`golang`), and the page shows
- * however many there are. `lists: { '$.repositories': 'atLeastOne' }` asks the helper for that
- * (qits-3132); the mock still answers every recorded root.
+ * length a recorded list keeps by default: the mirror adds roots (`golang`, `google`), and the page
+ * shows however many there are. `lists: { '$.repositories': 'atLeastOne' }` asks the helper for
+ * that (qits-3132); the mock still answers every recorded root.
  */
 const CONSUMER = 'qits-landing-app';
-const PROVIDER = 'qits-mirror-service';
+const PROVIDER = 'qits-artifacts-goservice';
 const COMMITTED = resolve(process.cwd(), `pacts/${CONSUMER}_${PROVIDER}.json`);
 
 /** The operations this spec owns in that file. */
-const OPERATIONS = ['listRepositories'];
+const OPERATIONS = ['listMirrorRepositories'];
 
 const DEFAULT_CACHES = 'the default caches';
 const NO_ROOTS = 'a mirror holding no cache roots';
@@ -46,16 +47,16 @@ function at<T>(url: string, call: () => Promise<T>): Promise<T> {
     providers: [
       { provide: PLATFORM_ID, useValue: 'server' },
       provideHttpClient(withFetch()),
-      provideHeyApiClient(mirrorClient),
+      provideHeyApiClient(artifactsClient),
     ],
   });
-  mirrorClient.setConfig({ baseUrl: url });
+  artifactsClient.setConfig({ baseUrl: url });
   return TestBed.runInInjectionContext(call);
 }
 
-describe('qits-landing-app → qits-mirror-service pact: the cache roots', () => {
+describe('qits-landing-app → qits-artifacts-goservice pact: the cache roots', () => {
   afterAll(() => {
-    mirrorClient.setConfig({ baseUrl: '' });
+    artifactsClient.setConfig({ baseUrl: '' });
     try {
       assertPactPart(
         join(dir, `${CONSUMER}-${PROVIDER}.json`),

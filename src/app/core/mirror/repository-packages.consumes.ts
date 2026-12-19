@@ -1,4 +1,4 @@
-import type { ListRepositoryPackagesResponses } from '../../api/mirror';
+import type { ListMirrorRepositoryPackagesResponses } from '../../api/artifacts';
 import type { Consumed } from '@qits/angular';
 
 /**
@@ -29,7 +29,7 @@ export const LIST_REPOSITORY_PACKAGES = [
 
 /** The packages envelope, cut to what the page reads. */
 export type RepositoryPackages = Consumed<
-  ListRepositoryPackagesResponses[200],
+  ListMirrorRepositoryPackagesResponses[200],
   typeof LIST_REPOSITORY_PACKAGES
 >;
 

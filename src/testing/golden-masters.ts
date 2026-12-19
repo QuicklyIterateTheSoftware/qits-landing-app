@@ -180,7 +180,7 @@ export const systemGoldenMasters = goldenMasters('@qits/system-golden-masters', 
 
 /** qits-artifacts' golden masters (qits-1951: the docs store), from its npm package. */
 export const artifactsGoldenMasters = goldenMasters(
-  '@qits/artifacts-golden-masters',
+  '@qits/artifacts-goservice-golden-masters',
   'qits-artifacts',
 );
 
@@ -226,9 +226,6 @@ export const orchestratorGoldenMasters = goldenMasters(
   '@qits/orchestrator-golden-masters',
   'qits-orchestrator',
 );
-
-/** qits-mirror's golden masters (qits-2357: the OCI registries the mirror fronts), from npm. */
-export const mirrorGoldenMasters = goldenMasters('@qits/mirror-golden-masters', 'qits-mirror');
 
 /** qits-toggles' golden masters (qits-2704: the declared toggles and their rules), from npm. */
 export const togglesGoldenMasters = goldenMasters('@qits/toggles-golden-masters', 'qits-toggles');
@@ -316,6 +313,10 @@ export const projectsDaemonGoldenMaster = <T = any>(state: string, operationId: 
 export const systemGoldenMaster = <T = any>(state: string, operationId: string): T =>
   systemGoldenMasters.body<T>(state, operationId);
 
+/** The body qits-artifacts recorded for `operationId` in `state`, for a spec to `flush(...)`. */
+export const artifactsGoldenMaster = <T = any>(state: string, operationId: string): T =>
+  artifactsGoldenMasters.body<T>(state, operationId);
+
 /** The body qits-network-access recorded for `operationId` in `state`, for a spec to `flush(...)`. */
 export const networkAccessGoldenMaster = <T = any>(state: string, operationId: string): T =>
   networkAccessGoldenMasters.body<T>(state, operationId);
@@ -327,10 +328,6 @@ export const deploymentsGoldenMaster = <T = any>(state: string, operationId: str
 /** The body qits-orchestrator recorded for `operationId` in `state`, for a spec to `flush(...)`. */
 export const orchestratorGoldenMaster = <T = any>(state: string, operationId: string): T =>
   orchestratorGoldenMasters.body<T>(state, operationId);
-
-/** The body qits-mirror recorded for `operationId` in `state`, for a spec to `flush(...)`. */
-export const mirrorGoldenMaster = <T = any>(state: string, operationId: string): T =>
-  mirrorGoldenMasters.body<T>(state, operationId);
 
 /** The body qits-toggles recorded for `operationId` in `state`, for a spec to `flush(...)`. */
 export const togglesGoldenMaster = <T = any>(state: string, operationId: string): T =>

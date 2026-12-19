@@ -3,20 +3,20 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { PLATFORM_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { client as mirrorClient } from '../../../api/mirror/client.gen';
-import { provideHeyApiClient } from '../../../api/mirror/client/client.gen';
+import { client as artifactsClient } from '../../../api/artifacts/client.gen';
+import { provideHeyApiClient } from '../../../api/artifacts/client/client.gen';
 import type { CacheRoots } from '$core/mirror/repositories.consumes';
-import { mirrorGoldenMaster } from '../../../../testing/golden-masters';
+import { artifactsGoldenMaster } from '../../../../testing/golden-masters';
 import { MirrorRepositoriesPage } from './mirror-repositories.page';
 
 /** The generated client builds its request after a few awaits; let them run. */
 const settle = () => new Promise((resolve) => setTimeout(resolve));
 
-const ROOTS = '/mirror/api/repositories';
+const ROOTS = '/artifacts/api/mirror/repositories';
 
-/** The recorded roots (central, hub, npmjs, quay, redhat and more as the mirror grows). */
+/** The recorded roots (central, golang, google, hub, npmjs, quay, redhat and more as the mirror grows). */
 const recorded = (): CacheRoots =>
-  mirrorGoldenMaster<CacheRoots>('the default caches', 'listRepositories');
+  artifactsGoldenMaster<CacheRoots>('the default caches', 'listMirrorRepositories');
 
 /** The recorded roots' names, in the server's order. */
 const recordedNames = (): string[] => (recorded().repositories ?? []).map((root) => root.name!);
@@ -36,7 +36,7 @@ describe('MirrorRepositoriesPage', () => {
         { provide: PLATFORM_ID, useValue: 'browser' },
         provideHttpClient(),
         provideHttpClientTesting(),
-        provideHeyApiClient(mirrorClient),
+        provideHeyApiClient(artifactsClient),
         provideRouter([]),
       ],
     });

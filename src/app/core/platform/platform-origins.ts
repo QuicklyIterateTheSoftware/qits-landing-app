@@ -17,7 +17,6 @@ export type PlatformApp =
   | 'network-access'
   | 'observability'
   | 'orchestrator'
-  | 'mirror'
   | 'toggles'
   | 'release'
   | 'public';
@@ -40,7 +39,6 @@ export const HOST_LABELS: Readonly<Record<PlatformApp, string>> = {
   'network-access': 'network-access',
   observability: 'observability',
   orchestrator: 'orchestrator',
-  mirror: 'mirror',
   toggles: 'toggles',
   release: 'release',
   public: 'public',

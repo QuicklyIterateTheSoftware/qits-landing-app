@@ -42,7 +42,6 @@ import { client as eventsClient } from '../../app/api/events/client.gen';
 import { client as githostClient } from '../../app/api/githost/client.gen';
 import { client as idpClient } from '../../app/api/idp/client.gen';
 import { client as maintenanceClient } from '../../app/api/maintenance/client.gen';
-import { client as mirrorClient } from '../../app/api/mirror/client.gen';
 import { client as networkAccessClient } from '../../app/api/network-access/client.gen';
 import { client as observabilityClient } from '../../app/api/observability/client.gen';
 import { client as orchestratorClient } from '../../app/api/orchestrator/client.gen';
@@ -100,7 +99,6 @@ export function provideAppRoute(): (Provider | EnvironmentProviders)[] {
     provideHeyApiClient(observabilityClient),
     provideHeyApiClient(deploymentsClient),
     provideHeyApiClient(orchestratorClient),
-    provideHeyApiClient(mirrorClient),
     provideHeyApiClient(releaseClient),
     provideHeyApiClient(togglesClient),
     provideHeyApiClient(idpClient),

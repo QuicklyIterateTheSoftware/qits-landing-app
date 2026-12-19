@@ -1,19 +1,20 @@
 import { qitsOperation } from '@qits/angular';
-import { listUpstreams } from '../../api/mirror';
+import { listMirrorUpstreams } from '../../api/artifacts';
 import { LIST_UPSTREAMS } from './upstreams.consumes';
 
 /**
- * qits-mirror's OCI upstreams (qits-2357) declared as operations, read by the Mirror section's
- * pages through their own `qitsResource`; `upstreams.operations.pact.spec.ts` binds them.
+ * qits-artifacts' mirrored OCI upstreams (qits-2357, qits-4207) declared as operations, read by the
+ * Mirror section's pages through their own `qitsResource`; `upstreams.operations.pact.spec.ts`
+ * binds them.
  *
  * `UPSTREAM_LIST`: the image registries the mirror fronts, `{ upstreams: [...] }` in namespace
  * order; `upstreams: []` when it fronts none (an operator deleted them), a 5xx when the database
  * cannot be read (never an empty list).
  */
 export const UPSTREAM_LIST = qitsOperation({
-  provider: 'qits-mirror-service',
-  operationId: 'listUpstreams',
+  provider: 'qits-artifacts-goservice',
+  operationId: 'listMirrorUpstreams',
   method: 'GET',
-  call: listUpstreams,
+  call: listMirrorUpstreams,
   consumes: LIST_UPSTREAMS,
 });
