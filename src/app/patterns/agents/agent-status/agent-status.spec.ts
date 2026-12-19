@@ -48,7 +48,7 @@ describe('AgentStatus', () => {
   });
 
   it('says nothing about an agent that is not stopped', () => {
-    for (const runState of ['RUNNING', 'YIELDED', 'QUEUED', undefined] as const) {
+    for (const runState of ['RUNNING', 'QUEUED', undefined] as const) {
       const element = render({ agentId: 'a-1', runState });
       expect(element.querySelector('[data-stopped]')).toBeNull();
       expect(element.textContent?.trim()).toBe('');

@@ -52,7 +52,7 @@ import {
  * Moved here from `agents.store.pact.spec.ts` with `AgentsStore` (qits-2146), unchanged:
  *
  * - "a workspace slot hosting agents" (`show-workspace-slot`, `show-agent`): one slot RUNNING, the
- *   bug ticket's agent holding it and waiting on a release request, the epic's agent yielded in it,
+ *   bug ticket's agent holding it and waiting on a release request, the epic's agent stopped in it,
  *   read by the slot (no start is running), with the agents it hosts (`listWorkspaceAgents`, epic
  *   qits-1667); and the agent page's start, asked of the agent (`getAgentActiveProcess`): none is
  *   running;
@@ -184,7 +184,7 @@ describe('qits-landing-app → qits-workspaces-service pact: the Agents page’s
     given(LIST_WRAPPER_AGENTS, PROJECT, 'show-project-workspaces').executeTest(async (server) => {
       const { data } = await at(server.url, () => LIST_WRAPPER_AGENTS.fetch({}));
       const agents = data?.agents ?? [];
-      // One shape per null pattern: the queued agent (no slot), the waiting one, the yielded one.
+      // One shape per null pattern: the queued agent (no slot), the waiting one, the stopped one.
       expect(agents.some((a) => a.runState === 'QUEUED' && a.workspaceRowId === null)).toBe(true);
       expect(agents.some((a) => !!a.waitingOn && !!a.waitingOnSince)).toBe(true);
     }));
@@ -265,7 +265,11 @@ describe('qits-landing-app → qits-workspaces-service pact: the Agents page’s
     given(SLOT_AGENTS, SLOT, 'show-workspace-slot').executeTest(async (server) => {
       const id = Number(param(SLOT, 'listWorkspaceAgents', 'workspaceId'));
       const { data } = await at(server.url, () => SLOT_AGENTS.fetch({ path: { id } }));
-      expect(data?.agents?.map((agent) => agent.runState).sort()).toEqual(['RUNNING', 'YIELDED']);
+      // The epic's agent is STOPPED in it since qits-4237; recordings older than that say YIELDED.
+      expect(data?.agents?.map((agent) => agent.runState).sort()).toEqual([
+        'RUNNING',
+        expect.stringMatching(/^(STOPPED|YIELDED)$/),
+      ]);
     }));
 
   it('show-agent: the start running against its slot, asked of the agent: none', () =>

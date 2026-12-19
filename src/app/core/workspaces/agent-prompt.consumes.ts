@@ -34,7 +34,7 @@ export const DELETE_PROMPT_DRAFT = [] as const;
 /**
  * `AGENT_PROMPT`: what became of a prompt sent to the agent by its id (`promptAgent`, epic
  * qits-1667; it answers as the work item's delivery door did): said at its next turn, as its first
- * turn, or to a yielded or stopped agent that resumes to hear it.
+ * turn, or to a stopped agent that resumes to hear it.
  */
 export const PROMPT_AGENT = ['agentId', 'delivered', 'launched', 'resumed', 'detail'] as const;
 

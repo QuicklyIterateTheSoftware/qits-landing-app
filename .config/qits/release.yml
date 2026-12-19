@@ -226,4 +226,3 @@ contracts:
         listAgentSessions: "qits agents sessions; qits-landing-app has no page for it yet"
         listAgentWaits: "qits wait list; qits-landing-app has no page for it yet"
         listProjectAgentWaits: "qits wait list, as a project's long-running agent (qits-2520); qits-landing-app has no page for it yet"
-        yieldAgent: "qits agents yield; qits-landing-app has no page for it yet"

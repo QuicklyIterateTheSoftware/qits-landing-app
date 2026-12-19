@@ -58,8 +58,8 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
  * how it runs (its lifecycle and run state, what it is doing); what it waits on (qits-1229; "waiting
  * on you" only when a person is awaited) with a line per open wait and, when it needs a person, why
  * and what to do (`app-agent-status`); its branch; its verbs (`app-agent-run-actions`, epic
- * qits-1667: Interrupt while it runs, Stop unless it is stopped, Restart while it runs, is yielded
- * or stopped, the last two confirmed; by the agent, never by its slot); Discard
+ * qits-1667: Interrupt while it runs, Stop unless it is stopped, Restart while it runs
+ * or is stopped, the last two confirmed; by the agent, never by its slot); Discard
  * (`app-agent-discard`: confirmed, and with force after the service refused); and a **Workspace** field — `ws-<slot id>`, a link to the slot's
  * page, where its container's status and verbs are (epic qits-1667: the agent page asks nothing of
  * the slot) — and the log of the start bringing the slot's container up while one runs

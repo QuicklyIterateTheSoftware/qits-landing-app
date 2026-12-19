@@ -53,7 +53,7 @@ export const PROMPT_DRAFT_DELETE = qitsOperation({
 
 /**
  * Send a prompt to the agent by its id (`promptAgent`, epic qits-1667; `compactFirst: false`),
- * which resumes a yielded or stopped agent to hear it: the browser never starts a harness itself.
+ * which resumes a stopped agent to hear it: the browser never starts a harness itself.
  */
 export const AGENT_PROMPT = qitsOperation({
   provider: 'qits-workspaces-goservice',

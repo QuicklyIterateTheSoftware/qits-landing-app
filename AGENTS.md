@@ -354,7 +354,7 @@ a `qitsResource`, `PROMPT_DRAFT_SAVE` and `PROMPT_DRAFT_DELETE` through `qitsMut
 /workspaces/api/agents/{id}/prompt-draft`, a 404 is no draft; saved 750 ms after typing stops),
 refines rough notes in the agent's container (`PROMPT_REFINEMENT`, `POST …/workspaces/agent/<agent
 id>/prompt-refinements`, the daemon's `refinePrompt`) and sends the prompt to the agent by its id
-(`AGENT_PROMPT`, `POST /workspaces/api/agents/{id}/prompt`, `promptAgent`), which resumes a yielded or stopped agent to
+(`AGENT_PROMPT`, `POST /workspaces/api/agents/{id}/prompt`, `promptAgent`), which resumes a stopped agent to
 hear it. The tab also reads the slot's hint channel (`WorkspaceHints`,
 `/workspaces/api/workspaces/{id}/events` through `EVENT_SOURCE`): `prompt-draft` adopts another
 device's draft (it reads the draft again). There is no speech input. The chat operations' pact
@@ -388,7 +388,7 @@ Recreate are confirmed naming the slot's agents, from `listWorkspaceAgents`, and
 agents the answer's `affectedAgentIds` lists), the agent's own verbs on the agent page
 (`AGENT_INTERRUPT`, `AGENT_STOP`, `AGENT_RESTART`, `patterns/workspaces/agent-run-actions/`, epic
 qits-1667: Interrupt while RUNNING, Stop unless
-STOPPED and Restart while RUNNING, YIELDED or STOPPED, the last two confirmed; `interruptAgent`,
+STOPPED and Restart while RUNNING or STOPPED, the last two confirmed; `interruptAgent`,
 `stopAgent`, `restartAgent`) and Discard on the agent page (`patterns/workspaces/agent-discard/`:
 confirmed, then `force` after the service's 409). A STOPPED agent says so wherever its status shows
 (`app-agent-status`, `runStateLabel`). A
@@ -2099,6 +2099,16 @@ as a Blob (so it carries the cookie or the dev bearer), at full commit shas: the
 pact interaction (`raw-images.operations.pact.spec.ts`, state `a repository with an image on main`)
 binds the status and an `image/png` body, not the bytes. Each githost pact spec owns its
 operations' part of the file (`assertPactPart`).
+
+`ui-image-diff` compares a two-sided change itself (qits-3407), all inside the component: one row
+above the images states pixel size and byte size as before → after, and four tabs open once both
+sides have loaded, always on Side by side (never remembered). Delta decodes both Blobs on a canvas
+(`image-rasters.ts`, `ImageRasters`, which a jsdom spec replaces) only when first opened, and
+compares them exactly in the pure `image-delta.ts` (different sizes anchored top left, a pixel only
+one side covers differs; not offered above 16 MP); the differing pixels are a mask PNG drawn as a
+CSS mask over `bg-danger`, so the highlight follows the scheme. Overlay's divider is a
+`role="slider"` dragged by pointer (with capture) or moved by keys. Metadata reads a PNG's IHDR
+(`image-metadata.ts`) and shows blob ids only when a caller passes `ids` (neither call site does yet).
 
 A manifest a dependency bump in the fold moved (qits-2913) shows on the Changes tab as what the
 bump moved, instead of its text diff: `app-release-changes` reads qits-projects'

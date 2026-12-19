@@ -185,8 +185,8 @@ describe('AgentTerminalPage', () => {
     expect(text()).toContain('The agent was stopped');
   });
 
-  it('opens no terminal for a yielded agent', async () => {
-    agent = { ...AGENT, runState: 'YIELDED' };
+  it('opens no terminal for a placed agent that is not running', async () => {
+    agent = { ...AGENT, runState: 'QUEUED' };
     await open();
     expect(sockets).toEqual([]);
     expect(text()).toContain('The agent’s harness is not running.');

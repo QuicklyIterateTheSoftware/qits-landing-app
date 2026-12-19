@@ -43,8 +43,8 @@ export type StoppedAgent = Consumed<StopAgentResponses[200], typeof STOP_AGENT>;
 
 /**
  * `AGENT_RESTART` (epic qits-1667, `restartAgent`): the agent, started
- * again on its session (RUNNING) or handed back to the scheduler (YIELDED, or QUEUED without a
- * workspace).
+ * again on its session (RUNNING, its workspace started again if it stopped) or handed back to the
+ * scheduler (RUNNING, or QUEUED without a workspace).
  */
 export const RESTART_AGENT = ['runState'] as const;
 

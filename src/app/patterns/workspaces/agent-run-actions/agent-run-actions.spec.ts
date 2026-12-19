@@ -65,7 +65,6 @@ describe('AgentRunActions', () => {
 
   it('offers each verb only in the run states it applies to', () => {
     expect(render('RUNNING').labels()).toEqual(['Interrupt', 'Stop', 'Restart']);
-    expect(render('YIELDED').labels()).toEqual(['Stop', 'Restart']);
     expect(render('STOPPED').labels()).toEqual(['Restart']);
     expect(render('QUEUED').labels()).toEqual(['Stop']);
   });
@@ -85,7 +84,7 @@ describe('AgentRunActions', () => {
   });
 
   it('stops the agent only once the stop is confirmed', async () => {
-    const { fixture, button, text } = render('YIELDED');
+    const { fixture, button, text } = render('RUNNING');
     button('Stop').click();
     fixture.detectChanges();
     http.expectNone(`${API}/stop`);

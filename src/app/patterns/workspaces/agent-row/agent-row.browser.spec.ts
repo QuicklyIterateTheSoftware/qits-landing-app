@@ -15,7 +15,7 @@ const NOW = new Date('2026-01-01T00:04:00Z');
 /**
  * Screenshots of an agent's row (epic qits-1681), 40rem wide, one per agent of qits-workspaces'
  * "a project with workspace slots hosting agents" (`listAgents`): the bug ticket's agent holding
- * the slot and waiting on a release request, the epic's yielded in it, the improvement ticket's
+ * the slot and waiting on a release request, the epic's stopped in it, the improvement ticket's
  * queued. The slug is qits-projects' recorded project's ("a project exists"), which the state's
  * entity ids name. The clock is pinned four minutes after the recording's instants, so a wait
  * reads "4m ago".
