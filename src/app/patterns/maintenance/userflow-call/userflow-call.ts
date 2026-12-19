@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { exit, outcomes, QitsEntity, QitsExit, QitsField } from '@qits/angular';
-import { QitsBadge } from '@qits/ui-components';
+import { QitsBadge } from '$ui/components/badge/badge';
 import type { CallDto } from '../../../api/maintenance';
 import { stateSlug } from '$core/maintenance/userflow-traces';
 

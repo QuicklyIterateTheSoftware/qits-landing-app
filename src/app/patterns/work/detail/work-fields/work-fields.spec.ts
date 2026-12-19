@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { provideQitsWorkBriefs } from '@qits/ui-components';
+import { provideQitsWorkBriefs } from '$core/work/work-briefs';
 import { WorkFields, type WorkField } from './work-fields';
 import { testWorkLink } from '../../../../../testing/work-link';
 

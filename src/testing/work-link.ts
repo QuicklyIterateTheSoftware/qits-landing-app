@@ -1,5 +1,9 @@
 import type { ValueProvider } from '@angular/core';
-import { QITS_WORK_LINK, qitsWorkDetailPath, type QitsWorkLinkFactory } from '@qits/ui-components';
+import {
+  QITS_WORK_LINK,
+  qitsWorkDetailPath,
+  type QitsWorkLinkFactory,
+} from '$core/work/work-briefs';
 
 /**
  * Work references lead to the bare work item path, for a spec that renders them without the app's

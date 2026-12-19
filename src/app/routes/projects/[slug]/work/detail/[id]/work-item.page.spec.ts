@@ -4,7 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { QITS_DOMAIN_EVENTS } from '@qits/angular';
-import { provideQitsWorkBriefs } from '@qits/ui-components';
+import { provideQitsWorkBriefs } from '$core/work/work-briefs';
 import { client as projectsClient } from '../../../../../../api/projects/client.gen';
 import { provideHeyApiClient } from '../../../../../../api/projects/client/client.gen';
 import { client as workspacesClient } from '../../../../../../api/workspaces/client.gen';

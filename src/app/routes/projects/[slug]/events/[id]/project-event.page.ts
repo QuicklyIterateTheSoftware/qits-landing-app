@@ -11,7 +11,7 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { exit, outcomes, QitsEntity, QitsExit, QitsField, qitsResource } from '@qits/angular';
-import { QitsBadge } from '@qits/ui-components';
+import { QitsBadge } from '$ui/components/badge/badge';
 import { PROJECT_CHAIN_READER, walkChain, type Chain } from '$core/events/event-chain';
 import type { ProjectEventDetail } from '$core/events/events.consumes';
 import { PROJECT_EVENT } from '$core/events/events.operations';

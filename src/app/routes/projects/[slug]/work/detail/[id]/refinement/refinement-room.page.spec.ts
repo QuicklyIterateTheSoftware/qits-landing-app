@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { provideQitsWorkBriefs } from '@qits/ui-components';
+import { provideQitsWorkBriefs } from '$core/work/work-briefs';
 import { client as projectsClient } from '../../../../../../../api/projects/client.gen';
 import { provideHeyApiClient } from '../../../../../../../api/projects/client/client.gen';
 import { EVENT_SOURCE } from '$core/events/domain-events';

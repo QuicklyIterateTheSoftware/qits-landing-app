@@ -11,8 +11,8 @@ import { shootShellMenus } from '../../../../testing/browser/shell-menus';
 
 const DEFAULT_CACHES = 'the default caches';
 const NO_REGISTRIES = 'a mirror fronting no registries';
-const MIRROR = 'qits-mirror';
-const UPSTREAMS = '/mirror/api/upstreams';
+const ARTIFACTS = 'qits-artifacts';
+const UPSTREAMS = '/artifacts/api/mirror/upstreams';
 
 /**
  * Screenshots of the Mirror section's OCI upstreams page (qits-2357) inside the shell
@@ -46,7 +46,7 @@ describe('MirrorUpstreamsPage (screenshots)', () => {
 
   /** Answers the read from `state`'s recording. */
   async function answer(opened: OpenedRoute, state: string) {
-    http.expectOne(UPSTREAMS).flush(await goldenMaster(state, 'listUpstreams', MIRROR));
+    http.expectOne(UPSTREAMS).flush(await goldenMaster(state, 'listMirrorUpstreams', ARTIFACTS));
     await opened.settled();
   }
 
@@ -89,7 +89,7 @@ describe('MirrorUpstreamsPage (screenshots)', () => {
   it('says a mirror fronting no registry fronts none', async (context) => {
     // qits-mirror records the state from a later release than the pinned one: until the pin
     // reaches it (and the pact holds it), the reader refuses it and the test skips itself.
-    const recorded = await goldenMaster(NO_REGISTRIES, 'listUpstreams', MIRROR).catch(
+    const recorded = await goldenMaster(NO_REGISTRIES, 'listMirrorUpstreams', ARTIFACTS).catch(
       () => undefined,
     );
     if (!recorded) context.skip();

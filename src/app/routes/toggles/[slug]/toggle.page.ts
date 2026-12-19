@@ -23,7 +23,7 @@ import {
   QitsTriggers,
   stay,
 } from '@qits/angular';
-import { QITS_WORK_LINK, type QitsWorkExitLink } from '@qits/ui-components';
+import { QITS_WORK_LINK, type QitsWorkExitLink } from '$core/work/work-briefs';
 import { map } from 'rxjs';
 import { loadState } from '$core/resources/load-state';
 import { explainToggleRefusal, toggleRefusalOf } from '$core/toggles/toggle-refusals';

@@ -5,40 +5,29 @@ import { PactV4 } from '@pact-foundation/pact';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { client as mirrorClient } from '../../api/mirror/client.gen';
-import { provideHeyApiClient } from '../../api/mirror/client/client.gen';
-import { addGoldenInteraction, assertPactPart } from '@qits/angular/testing';
+import { client as artifactsClient } from '../../api/artifacts/client.gen';
+import { provideHeyApiClient } from '../../api/artifacts/client/client.gen';
+import { addGoldenInteraction } from '@qits/angular/testing';
+import { assertPactPart } from '../../../testing/pact-part';
 import {
   heldBy,
   isRecorded,
-  mirrorGoldenMasters as masters,
+  artifactsGoldenMasters as masters,
 } from '../../../testing/golden-masters';
 import { REPOSITORY_PACKAGES } from './repository-packages.operations';
 
 /**
- * One cache root's part of qits-landing-app's pact with qits-mirror-service (qits-2358,
- * `repository-packages.operations.ts`), in `pacts/qits-landing-app_qits-mirror-service.json` — the
- * same file `upstreams.operations.pact.spec.ts` owns its operation of (`assertPactPart`).
- *
- * The Mirror section's repository page reads one root's contents (`show-mirror-repository`): in "a
- * mirror holding a pinned and an unpinned tag" (`hub`, an OCI root: `library/node` with two digests
- * tagged `24-alpine` and `22-alpine`), in "a maven cache holding a cached artifact" (`central`:
- * `org.example:contract-library` 1.0.0 with its jar and pom), in "an npm cache holding a package"
- * (`npmjs`: `left-pad` 1.3.0 tagged `latest`, which the page's `npm` screenshot shows, so the pact
- * must hold it), in "the default caches" (`hub`, which
- * nobody has pulled through: `packages: []`) and
- * in "no cache root of that name" (a 404 binding the status only: the page reads nothing of the
- * body). Each but the npm one skips itself until the `@qits/mirror-golden-masters` pin records it
- * (qits-mirror records them from its qits-2358 release on); the npm one binds the fields its
- * recording holds (`evictionWindow` from that release on). The test runs the operation's own `fetch`; the
- * interaction's `operationId` and `consumes` are the operation's.
+ * One cache root's part of qits-landing-app's pact with qits-artifacts-goservice (qits-2358,
+ * qits-4207, `repository-packages.operations.ts`), in
+ * `pacts/qits-landing-app_qits-artifacts-goservice.json` — the same file `upstreams.operations.pact.spec.ts`
+ * and `artifacts.operations.pact.spec.ts` own their operations of (`assertPactPart`).
  */
 const CONSUMER = 'qits-landing-app';
-const PROVIDER = 'qits-mirror-service';
+const PROVIDER = 'qits-artifacts-goservice';
 const COMMITTED = resolve(process.cwd(), `pacts/${CONSUMER}_${PROVIDER}.json`);
 
 /** The operations this spec owns in that file. */
-const OPERATIONS = ['listRepositoryPackages'];
+const OPERATIONS = ['listMirrorRepositoryPackages'];
 
 const OCI = 'a mirror holding a pinned and an unpinned tag';
 const MAVEN = 'a maven cache holding a cached artifact';
@@ -63,10 +52,10 @@ function at<T>(url: string, call: () => Promise<T>): Promise<T> {
     providers: [
       { provide: PLATFORM_ID, useValue: 'server' },
       provideHttpClient(withFetch()),
-      provideHeyApiClient(mirrorClient),
+      provideHeyApiClient(artifactsClient),
     ],
   });
-  mirrorClient.setConfig({ baseUrl: url });
+  artifactsClient.setConfig({ baseUrl: url });
   return TestBed.runInInjectionContext(call);
 }
 
@@ -80,9 +69,9 @@ const given = (state: string, consumes: readonly string[] = REPOSITORY_PACKAGES.
     consumes,
   });
 
-describe('qits-landing-app → qits-mirror-service pact: one cache root', () => {
+describe('qits-landing-app → qits-artifacts-goservice pact: one cache root', () => {
   afterAll(() => {
-    mirrorClient.setConfig({ baseUrl: '' });
+    artifactsClient.setConfig({ baseUrl: '' });
     try {
       assertPactPart(
         join(dir, `${CONSUMER}-${PROVIDER}.json`),

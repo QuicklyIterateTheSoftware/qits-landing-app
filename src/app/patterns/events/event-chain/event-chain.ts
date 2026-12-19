@@ -1,7 +1,7 @@
 import { projectRef } from '$core/events/project-ref';
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { QitsEntity, QitsExit, QitsField, type ExitOutcome } from '@qits/angular';
-import { QitsBadge } from '@qits/ui-components';
+import { QitsBadge } from '$ui/components/badge/badge';
 import {
   chainCaption,
   DOWN_DEPTH_CAP,

@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { provideQitsWorkBriefs, type QitsWorkBrief } from '@qits/ui-components';
+import { provideQitsWorkBriefs, type QitsWorkBrief } from '$core/work/work-briefs';
 import { commands, page, userEvent } from 'vitest/browser';
 import { goldenMaster } from '../../../../testing/browser/golden-master';
 import { branchGraph, type BranchCommit } from '$core/release-requests/branch-graph';

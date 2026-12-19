@@ -29,7 +29,7 @@ import {
  * sbom-check today (qits-2490), each with whether it has a dry run.
  */
 export const PROCESS_LIST = qitsOperation({
-  provider: 'qits-orchestrator-service',
+  provider: 'qits-orchestrator-goservice',
   operationId: 'listProcesses',
   method: 'GET',
   call: listProcesses,
@@ -41,7 +41,7 @@ export const PROCESS_LIST = qitsOperation({
  * (the door's default `limit`, which the page does not send). 404: no process of that kind.
  */
 export const PROCESS_RUNS = qitsOperation({
-  provider: 'qits-orchestrator-service',
+  provider: 'qits-orchestrator-goservice',
   operationId: 'listProcessRuns',
   method: 'GET',
   call: listProcessRuns,
@@ -55,7 +55,7 @@ export const PROCESS_RUNS = qitsOperation({
  * `PROCESS_RUN_STEP` when it is opened. 404: no such run.
  */
 export const PROCESS_RUN = qitsOperation({
-  provider: 'qits-orchestrator-service',
+  provider: 'qits-orchestrator-goservice',
   operationId: 'getProcessRun',
   method: 'GET',
   call: getProcessRun,
@@ -67,7 +67,7 @@ export const PROCESS_RUN = qitsOperation({
  * and its response. 404: no such run, or no such step in it.
  */
 export const PROCESS_RUN_STEP = qitsOperation({
-  provider: 'qits-orchestrator-service',
+  provider: 'qits-orchestrator-goservice',
   operationId: 'getProcessRunStep',
   method: 'GET',
   call: getProcessRunStep,
@@ -82,7 +82,7 @@ export const PROCESS_RUN_STEP = qitsOperation({
  * artifacts cleanup sweep is in flight, in the service's words (`message`).
  */
 export const START_PROCESS_RUN = qitsOperation({
-  provider: 'qits-orchestrator-service',
+  provider: 'qits-orchestrator-goservice',
   operationId: 'startProcessRun',
   method: 'POST',
   call: startProcessRun,

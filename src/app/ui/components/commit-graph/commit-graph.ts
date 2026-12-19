@@ -7,7 +7,7 @@ import {
   output,
   type TemplateRef,
 } from '@angular/core';
-import { QitsCommitMessage } from '@qits/ui-components';
+import { QitsCommitMessage } from '$ui/components/work-refs/commit-message';
 import type { CommitGraph, GraphRow } from '$core/release-requests/commit-graph';
 
 /** What a row says beside its dot. */

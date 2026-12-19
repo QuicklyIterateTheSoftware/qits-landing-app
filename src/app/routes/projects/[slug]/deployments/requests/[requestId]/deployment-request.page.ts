@@ -20,7 +20,7 @@ import {
   qitsResource,
   type QitsFieldMark,
 } from '@qits/angular';
-import { QitsBadge } from '@qits/ui-components';
+import { QitsBadge } from '$ui/components/badge/badge';
 import { map } from 'rxjs';
 import {
   affectsDeploymentRequest,

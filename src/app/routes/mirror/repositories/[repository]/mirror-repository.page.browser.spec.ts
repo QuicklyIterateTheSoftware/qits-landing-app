@@ -15,8 +15,8 @@ const OCI = 'a mirror holding a pinned and an unpinned tag';
 const MAVEN = 'a maven cache holding a cached artifact';
 const NPM = 'an npm cache holding a package';
 const EMPTY = 'the default caches';
-const MIRROR = 'qits-mirror';
-const OPERATION = 'listRepositoryPackages';
+const ARTIFACTS = 'qits-artifacts';
+const OPERATION = 'listMirrorRepositoryPackages';
 const MAINTENANCE = 'qits-maintenance';
 /** The maintenance states the selected package's releases and pins are answered from (qits-2488). */
 const EMBEDDED = 'an external package our releases embed';
@@ -29,10 +29,10 @@ const DEPENDENTS = '/maintenance/api/dependencies/dependents';
 
 /** A request URL's path, without its query. */
 const pathOf = (url: string) => url.split('?')[0];
-const DIGEST = 'sha256:555492b05ef577ef6c299325de61258ce08a7d971cfb906d5b9156451dd9b3fe';
+const DIGEST = 'sha256:92aacfdf780394ff311f8f25934fc0223711897cd6cf8e1bd3ebe1026fe15e2d';
 
 /** The packages door of the cache root `name`. */
-const packagesOf = (name: string) => `/mirror/api/repositories/${name}/packages`;
+const packagesOf = (name: string) => `/artifacts/api/mirror/repositories/${name}/packages`;
 
 /**
  * Screenshots of one cache root's page in the Mirror section (qits-2358) inside the shell
@@ -86,7 +86,7 @@ describe('MirrorRepositoryPage (screenshots)', () => {
     dependents = NOTHING_RELEASED,
     pins = NO_EXTERNAL_MATCHING,
   ) {
-    http.expectOne(packagesOf(name)).flush(await goldenMaster(state, OPERATION, MIRROR));
+    http.expectOne(packagesOf(name)).flush(await goldenMaster(state, OPERATION, ARTIFACTS));
     await opened.settled();
     await releases(opened, dependents, pins);
   }
@@ -114,7 +114,7 @@ describe('MirrorRepositoryPage (screenshots)', () => {
   async function recordedOrSkip(state: string, context: { skip: () => void }) {
     // qits-mirror records the state from a later release than the pinned one: until the pin
     // reaches it (and the pact holds it), the reader refuses it and the test skips itself.
-    const recorded = await goldenMaster(state, OPERATION, MIRROR).catch(() => undefined);
+    const recorded = await goldenMaster(state, OPERATION, ARTIFACTS).catch(() => undefined);
     if (!recorded) context.skip();
   }
 
@@ -134,7 +134,7 @@ describe('MirrorRepositoryPage (screenshots)', () => {
     const packages = view.getByRole('table', { name: 'Packages' });
     await expect.element(packages).toMatchTextContent('library/node');
     const versions = view.getByRole('table', { name: 'Versions' });
-    await expect.element(versions).toMatchTextContent('sha256:555492b05ef5');
+    await expect.element(versions).toMatchTextContent('sha256:92aacfdf7803');
     await expect.element(versions).toMatchTextContent('24-alpine');
     await expect.element(versions).toMatchTextContent('22-alpine');
     expect(versions.element().textContent).not.toContain(DIGEST);
@@ -157,7 +157,7 @@ describe('MirrorRepositoryPage (screenshots)', () => {
   it('select-mirror-package selected: a maven root’s coordinate shows its versions with their files', async (context) => {
     await recordedOrSkip(MAVEN, context);
     const { opened, view } = await render('central', MAVEN);
-    await expect.element(view).toMatchTextContent('1 coordinate · 1 cached version · 160 B');
+    await expect.element(view).toMatchTextContent('1 coordinate · 1 cached version · 19 B');
     await expect
       .element(view)
       .toMatchTextContent('Entries unused for 90 days are evicted by the next sweep.');
@@ -183,7 +183,7 @@ describe('MirrorRepositoryPage (screenshots)', () => {
     const { opened, view } = await render('npmjs', NPM);
     await expect.element(view).toMatchTextContent('npm-proxy');
     await expect.element(view).toMatchTextContent('a cache of https://registry.npmjs.org');
-    await expect.element(view).toMatchTextContent('1 package · 1 cached version · 70 B');
+    await expect.element(view).toMatchTextContent('1 package · 1 cached version · 8 B');
     await expect
       .element(view.getByRole('table', { name: 'Packages' }))
       .toMatchTextContent('left-pad');

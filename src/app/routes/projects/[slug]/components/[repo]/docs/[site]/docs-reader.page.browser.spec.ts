@@ -2,7 +2,7 @@ import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { outcomeRecords } from '@qits/angular/testing/browser';
-import { provideQitsMermaid } from '@qits/ui-components/mermaid';
+import { provideQitsMermaid } from '$ui/components/mermaid-diagram/provide-mermaid';
 import { page, userEvent } from 'vitest/browser';
 import {
   goldenMaster,

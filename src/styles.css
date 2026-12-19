@@ -8,7 +8,7 @@
 @source not './**/__screenshots__';
 @source not '../.baselines';
 /* The one qits look: palette, semantic tokens and their dark values, the `dark:` variant (qits-2085). */
-@import '@qits/ui-components/theme.css';
+@import './theme.css';
 /* The terminal screen's own layout (xterm.js, ui/components/terminal-screen). */
 @import '@xterm/xterm/css/xterm.css';
 

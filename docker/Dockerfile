@@ -85,7 +85,7 @@ ARG QITS_NPM_PROXY_URL
 ARG QITS_NPM_REPLACE_REGISTRY_HOST
 RUN --mount=type=secret,id=qits-npm-token \
     hosted_url="https://registry.qits.$QITS_DOMAIN/artifacts/npm/npm/"; \
-    proxy_url="https://mirror.qits.$QITS_DOMAIN/npm/npmjs/"; \
+    proxy_url="https://registry.qits.$QITS_DOMAIN/artifacts/npm/npmjs/"; \
     token=$(cat /run/secrets/qits-npm-token 2>/dev/null || true); \
     ( umask 077; \
       printf 'registry=%s\n@qits:registry=%s\n' \

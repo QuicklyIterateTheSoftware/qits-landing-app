@@ -13,7 +13,7 @@ import {
   untracked,
 } from '@angular/core';
 import { isPlatformUrl, QITS_SIGN_IN, QitsBearerFetch } from '@qits/angular';
-import { QitsWorkRefs } from '@qits/ui-components';
+import { QitsWorkRefs } from '$ui/components/work-refs/work-refs';
 
 /** Turns Markdown into HTML; `resolveUrl` rewrites each image's address first. */
 type Render = (text: string, resolveUrl: (url: string) => string) => string;

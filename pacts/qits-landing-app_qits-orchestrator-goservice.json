@@ -7,7 +7,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-orchestrator-service",
+            "app": "qits-orchestrator-goservice",
             "operationId": "getProcessRunStep"
           },
           "qits-trigger": {
@@ -142,7 +142,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-orchestrator-service",
+            "app": "qits-orchestrator-goservice",
             "operationId": "getProcessRunStep"
           },
           "qits-trigger": {
@@ -269,7 +269,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-orchestrator-service",
+            "app": "qits-orchestrator-goservice",
             "operationId": "getProcessRunStep"
           },
           "qits-trigger": {
@@ -396,7 +396,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-orchestrator-service",
+            "app": "qits-orchestrator-goservice",
             "operationId": "getProcessRun"
           },
           "qits-trigger": {
@@ -1198,7 +1198,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-orchestrator-service",
+            "app": "qits-orchestrator-goservice",
             "operationId": "getProcessRun"
           },
           "qits-trigger": {
@@ -1458,7 +1458,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-orchestrator-service",
+            "app": "qits-orchestrator-goservice",
             "operationId": "getProcessRun"
           },
           "qits-trigger": {
@@ -1855,7 +1855,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-orchestrator-service",
+            "app": "qits-orchestrator-goservice",
             "operationId": "getProcessRun"
           },
           "qits-trigger": {
@@ -2462,7 +2462,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-orchestrator-service",
+            "app": "qits-orchestrator-goservice",
             "operationId": "listProcessRuns"
           },
           "qits-trigger": {
@@ -2624,7 +2624,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-orchestrator-service",
+            "app": "qits-orchestrator-goservice",
             "operationId": "listProcessRuns"
           },
           "qits-trigger": {
@@ -2786,7 +2786,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-orchestrator-service",
+            "app": "qits-orchestrator-goservice",
             "operationId": "listProcessRuns"
           },
           "qits-trigger": {
@@ -2948,7 +2948,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-orchestrator-service",
+            "app": "qits-orchestrator-goservice",
             "operationId": "listProcessRuns"
           },
           "qits-trigger": {
@@ -3092,7 +3092,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-orchestrator-service",
+            "app": "qits-orchestrator-goservice",
             "operationId": "listProcessRuns"
           },
           "qits-trigger": {
@@ -3166,7 +3166,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-orchestrator-service",
+            "app": "qits-orchestrator-goservice",
             "operationId": "listProcesses"
           },
           "qits-trigger": {
@@ -3309,7 +3309,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-orchestrator-service",
+            "app": "qits-orchestrator-goservice",
             "operationId": "listProcesses"
           },
           "qits-trigger": {
@@ -3452,7 +3452,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-orchestrator-service",
+            "app": "qits-orchestrator-goservice",
             "operationId": "listProcesses"
           },
           "qits-trigger": {
@@ -3595,7 +3595,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-orchestrator-service",
+            "app": "qits-orchestrator-goservice",
             "operationId": "startProcessRun"
           },
           "qits-trigger": {
@@ -3693,7 +3693,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-orchestrator-service",
+            "app": "qits-orchestrator-goservice",
             "operationId": "startProcessRun"
           },
           "qits-trigger": {
@@ -3792,7 +3792,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-orchestrator-service",
+            "app": "qits-orchestrator-goservice",
             "operationId": "startProcessRun"
           },
           "qits-trigger": {
@@ -3891,7 +3891,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-orchestrator-service",
+            "app": "qits-orchestrator-goservice",
             "operationId": "startProcessRun"
           },
           "qits-trigger": {
@@ -4000,6 +4000,6 @@
     }
   },
   "provider": {
-    "name": "qits-orchestrator-service"
+    "name": "qits-orchestrator-goservice"
   }
 }

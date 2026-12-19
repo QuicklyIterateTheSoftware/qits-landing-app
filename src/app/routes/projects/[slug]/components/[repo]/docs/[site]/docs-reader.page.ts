@@ -25,7 +25,7 @@ import {
   QitsTriggers,
   type QitsDomainEvent,
 } from '@qits/angular';
-import { QitsMermaidDiagram } from '@qits/ui-components';
+import { QitsMermaidDiagram } from '$ui/components/mermaid-diagram/mermaid-diagram';
 import {
   bundlePathOf,
   categoriesOf,

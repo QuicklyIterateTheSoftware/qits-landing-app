@@ -10,7 +10,7 @@ import { provideHeyApiClient } from '../../../api/projects/client/client.gen';
 import { DomainEvents, EVENT_SOURCE } from '$core/events/domain-events';
 import { goldenMaster } from '../../../../testing/browser/golden-master';
 import { provideTestPlatformOrigins } from '../../../../testing/platform-origins';
-import { provideQitsWorkBriefs } from '@qits/ui-components';
+import { provideQitsWorkBriefs } from '$core/work/work-briefs';
 import { testWorkLink } from '../../../../testing/work-link';
 import { OpenIssues } from './open-issues';
 

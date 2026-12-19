@@ -12,8 +12,8 @@ import { shootShellMenus } from '../../../../testing/browser/shell-menus';
 
 const DEFAULT_CACHES = 'the default caches';
 const NO_ROOTS = 'a mirror holding no cache roots';
-const MIRROR = 'qits-mirror';
-const ROOTS = '/mirror/api/repositories';
+const ARTIFACTS = 'qits-artifacts';
+const ROOTS = '/artifacts/api/mirror/repositories';
 
 /**
  * Screenshots of the Mirror section's Caches page (qits-2471) inside the shell (`openRoute`), with
@@ -49,7 +49,7 @@ describe('MirrorRepositoriesPage (screenshots)', () => {
 
   /** Answers the read from `state`'s recording. */
   async function answer(opened: OpenedRoute, state: string) {
-    http.expectOne(ROOTS).flush(await goldenMaster(state, 'listRepositories', MIRROR));
+    http.expectOne(ROOTS).flush(await goldenMaster(state, 'listMirrorRepositories', ARTIFACTS));
     await opened.settled();
   }
 
@@ -66,7 +66,7 @@ describe('MirrorRepositoriesPage (screenshots)', () => {
       .element(view.getByRole('heading', { name: 'Cached repositories', exact: true }))
       .toBeVisible();
     // The count and the known roots come from the recording, by name: the mirror's roots grow.
-    const recorded = (await goldenMaster(DEFAULT_CACHES, 'listRepositories', MIRROR)) as {
+    const recorded = (await goldenMaster(DEFAULT_CACHES, 'listMirrorRepositories', ARTIFACTS)) as {
       repositories: { name: string }[];
     };
     const count = recorded.repositories.length;
@@ -109,7 +109,7 @@ describe('MirrorRepositoriesPage (screenshots)', () => {
     await opened.idle();
     http
       .expectOne(`${ROOTS}/hub/packages`)
-      .flush(await goldenMaster(DEFAULT_CACHES, 'listRepositoryPackages', MIRROR));
+      .flush(await goldenMaster(DEFAULT_CACHES, 'listMirrorRepositoryPackages', ARTIFACTS));
     await opened.settled();
     expect(TestBed.inject(Router).url).toBe('/mirror/repositories/hub');
   });
@@ -117,7 +117,7 @@ describe('MirrorRepositoriesPage (screenshots)', () => {
   it('says a mirror holding no cache root holds none', async (context) => {
     // qits-mirror records the state from a later release than the pinned one: until the pin
     // reaches it (and the pact holds it), the reader refuses it and the test skips itself.
-    const recorded = await goldenMaster(NO_ROOTS, 'listRepositories', MIRROR).catch(
+    const recorded = await goldenMaster(NO_ROOTS, 'listMirrorRepositories', ARTIFACTS).catch(
       () => undefined,
     );
     if (!recorded) context.skip();

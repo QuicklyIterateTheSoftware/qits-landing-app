@@ -12,7 +12,7 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { exit, outcomes, QitsExit } from '@qits/angular';
-import { QitsMermaidDiagram } from '@qits/ui-components';
+import { QitsMermaidDiagram } from '$ui/components/mermaid-diagram/mermaid-diagram';
 import { map } from 'rxjs';
 import { ContractsBundles } from '$core/contracts/contracts-bundles';
 import { CONTRACTS_MARKS } from '$core/contracts/contracts-marks';

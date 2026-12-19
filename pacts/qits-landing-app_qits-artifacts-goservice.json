@@ -6894,6 +6894,1361 @@
         "references": {
           "qits-call": {
             "app": "qits-artifacts-goservice",
+            "operationId": "listMirrorRepositories"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-mirror-repositories",
+            "kind": "ui",
+            "route": "mirror/repositories"
+          }
+        }
+      },
+      "description": "show-mirror-repositories: listMirrorRepositories",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a mirror holding no cache roots"
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "path": "/artifacts/api/mirror/repositories"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "repositories": []
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-artifacts-goservice",
+            "operationId": "listMirrorRepositories"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-mirror-repositories",
+            "kind": "ui",
+            "route": "mirror/repositories"
+          }
+        }
+      },
+      "description": "show-mirror-repositories: listMirrorRepositories",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "the default caches",
+          "params": {
+            "repository": "hub"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "path": "/artifacts/api/mirror/repositories"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "repositories": [
+              {
+                "createdAt": "2026-01-01T00:00:00Z",
+                "evictionWindow": "P90D",
+                "name": "central",
+                "type": "maven-proxy",
+                "upstream": "https://repo1.maven.org/maven2"
+              },
+              {
+                "createdAt": "2026-01-01T00:00:00Z",
+                "evictionWindow": "P90D",
+                "name": "central",
+                "type": "maven-proxy",
+                "upstream": "https://repo1.maven.org/maven2"
+              },
+              {
+                "createdAt": "2026-01-01T00:00:00Z",
+                "evictionWindow": "P90D",
+                "name": "central",
+                "type": "maven-proxy",
+                "upstream": "https://repo1.maven.org/maven2"
+              },
+              {
+                "createdAt": "2026-01-01T00:00:00Z",
+                "evictionWindow": "P90D",
+                "name": "central",
+                "type": "maven-proxy",
+                "upstream": "https://repo1.maven.org/maven2"
+              },
+              {
+                "createdAt": "2026-01-01T00:00:00Z",
+                "evictionWindow": "P90D",
+                "name": "central",
+                "type": "maven-proxy",
+                "upstream": "https://repo1.maven.org/maven2"
+              },
+              {
+                "createdAt": "2026-01-01T00:00:00Z",
+                "evictionWindow": "P90D",
+                "name": "central",
+                "type": "maven-proxy",
+                "upstream": "https://repo1.maven.org/maven2"
+              },
+              {
+                "createdAt": "2026-01-01T00:00:00Z",
+                "evictionWindow": "P90D",
+                "name": "central",
+                "type": "maven-proxy",
+                "upstream": "https://repo1.maven.org/maven2"
+              }
+            ]
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.repositories": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "min": 1
+                }
+              ]
+            },
+            "$.repositories[*].createdAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                },
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                },
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                },
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                },
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                },
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                },
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            },
+            "$.repositories[*].evictionWindow": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.repositories[*].name": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.repositories[*].type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.repositories[*].upstream": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-artifacts-goservice",
+            "operationId": "listMirrorRepositoryPackages"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-mirror-repository",
+            "kind": "ui",
+            "route": "mirror/repositories/:repository"
+          }
+        }
+      },
+      "description": "show-mirror-repository: listMirrorRepositoryPackages",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a maven cache holding a cached artifact",
+          "params": {
+            "repository": "central"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "path": {
+            "expression": "/artifacts/api/mirror/repositories/${repository}/packages",
+            "type": "ProviderState"
+          }
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/artifacts/api/mirror/repositories/central/packages$"
+              }
+            ]
+          }
+        },
+        "method": "GET",
+        "path": "/artifacts/api/mirror/repositories/central/packages"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "packages": [
+              {
+                "lastAccessedAt": null,
+                "name": "org.example:contract-library",
+                "sizeBytes": 19,
+                "versions": [
+                  {
+                    "cachedAt": "2026-01-01T00:00:00Z",
+                    "files": [
+                      "contract-library-1.0.0.jar",
+                      "contract-library-1.0.0.jar"
+                    ],
+                    "labels": [],
+                    "lastAccessedAt": null,
+                    "sizeBytes": 19,
+                    "version": "1.0.0"
+                  }
+                ]
+              }
+            ],
+            "repository": {
+              "evictionWindow": "P90D",
+              "name": "central",
+              "type": "maven-proxy",
+              "upstream": "https://repo1.maven.org/maven2"
+            }
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.packages": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$.packages[*].name": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.packages[*].sizeBytes": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.packages[*].versions": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$.packages[*].versions[*].cachedAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            },
+            "$.packages[*].versions[*].files": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 2,
+                  "min": 2
+                }
+              ]
+            },
+            "$.packages[*].versions[*].files[*]": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.packages[*].versions[*].sizeBytes": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.packages[*].versions[*].version": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.repository.evictionWindow": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.repository.name": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.repository.type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.repository.upstream": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-artifacts-goservice",
+            "operationId": "listMirrorRepositoryPackages"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-mirror-repository",
+            "kind": "ui",
+            "route": "mirror/repositories/:repository"
+          }
+        }
+      },
+      "description": "show-mirror-repository: listMirrorRepositoryPackages",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a mirror holding a pinned and an unpinned tag",
+          "params": {
+            "repository": "hub"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "path": {
+            "expression": "/artifacts/api/mirror/repositories/${repository}/packages",
+            "type": "ProviderState"
+          }
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/artifacts/api/mirror/repositories/hub/packages$"
+              }
+            ]
+          }
+        },
+        "method": "GET",
+        "path": "/artifacts/api/mirror/repositories/hub/packages"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "packages": [
+              {
+                "lastAccessedAt": null,
+                "name": "library/node",
+                "sizeBytes": 800,
+                "versions": [
+                  {
+                    "cachedAt": "2026-01-01T00:00:00Z",
+                    "files": [],
+                    "labels": [
+                      "24-alpine"
+                    ],
+                    "lastAccessedAt": null,
+                    "sizeBytes": 400,
+                    "version": "sha256:92aacfdf780394ff311f8f25934fc0223711897cd6cf8e1bd3ebe1026fe15e2d"
+                  },
+                  {
+                    "cachedAt": "2026-01-01T00:00:00Z",
+                    "files": [],
+                    "labels": [
+                      "24-alpine"
+                    ],
+                    "lastAccessedAt": null,
+                    "sizeBytes": 400,
+                    "version": "sha256:92aacfdf780394ff311f8f25934fc0223711897cd6cf8e1bd3ebe1026fe15e2d"
+                  }
+                ]
+              }
+            ],
+            "repository": {
+              "evictionWindow": "P30D",
+              "name": "hub",
+              "type": "oci-mirror",
+              "upstream": "docker.io"
+            }
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.packages": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$.packages[*].name": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.packages[*].sizeBytes": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.packages[*].versions": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 2,
+                  "min": 2
+                }
+              ]
+            },
+            "$.packages[*].versions[*].cachedAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                },
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            },
+            "$.packages[*].versions[*].labels": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                },
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$.packages[*].versions[*].labels[*]": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.packages[*].versions[*].sizeBytes": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.packages[*].versions[*].version": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.repository.evictionWindow": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.repository.name": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.repository.type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.repository.upstream": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-artifacts-goservice",
+            "operationId": "listMirrorRepositoryPackages"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-mirror-repository",
+            "kind": "ui",
+            "route": "mirror/repositories/:repository"
+          }
+        }
+      },
+      "description": "show-mirror-repository: listMirrorRepositoryPackages",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "an npm cache holding a package",
+          "params": {
+            "repository": "npmjs"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "path": {
+            "expression": "/artifacts/api/mirror/repositories/${repository}/packages",
+            "type": "ProviderState"
+          }
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/artifacts/api/mirror/repositories/npmjs/packages$"
+              }
+            ]
+          }
+        },
+        "method": "GET",
+        "path": "/artifacts/api/mirror/repositories/npmjs/packages"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "packages": [
+              {
+                "lastAccessedAt": null,
+                "name": "left-pad",
+                "sizeBytes": 8,
+                "versions": [
+                  {
+                    "cachedAt": "2026-01-01T00:00:00Z",
+                    "files": [],
+                    "labels": [
+                      "latest"
+                    ],
+                    "lastAccessedAt": null,
+                    "sizeBytes": 8,
+                    "version": "1.3.0"
+                  }
+                ]
+              }
+            ],
+            "repository": {
+              "evictionWindow": "P30D",
+              "name": "npmjs",
+              "type": "npm-proxy",
+              "upstream": "https://registry.npmjs.org"
+            }
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.packages": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$.packages[*].name": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.packages[*].sizeBytes": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.packages[*].versions": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$.packages[*].versions[*].cachedAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            },
+            "$.packages[*].versions[*].labels": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$.packages[*].versions[*].labels[*]": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.packages[*].versions[*].sizeBytes": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.packages[*].versions[*].version": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.repository.evictionWindow": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.repository.name": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.repository.type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.repository.upstream": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-artifacts-goservice",
+            "operationId": "listMirrorRepositoryPackages"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-mirror-repository",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "show-mirror-repository: listMirrorRepositoryPackages",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "no cache root of that name",
+          "params": {
+            "repository": "contract-absent-root"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "path": {
+            "expression": "/artifacts/api/mirror/repositories/${repository}/packages",
+            "type": "ProviderState"
+          }
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/artifacts/api/mirror/repositories/contract-absent-root/packages$"
+              }
+            ]
+          }
+        },
+        "method": "GET",
+        "path": "/artifacts/api/mirror/repositories/contract-absent-root/packages"
+      },
+      "response": {
+        "status": 404
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-artifacts-goservice",
+            "operationId": "listMirrorRepositoryPackages"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-mirror-repository",
+            "kind": "ui",
+            "route": "mirror/repositories/:repository"
+          }
+        }
+      },
+      "description": "show-mirror-repository: listMirrorRepositoryPackages",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "the default caches",
+          "params": {
+            "repository": "hub"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "path": {
+            "expression": "/artifacts/api/mirror/repositories/${repository}/packages",
+            "type": "ProviderState"
+          }
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/artifacts/api/mirror/repositories/hub/packages$"
+              }
+            ]
+          }
+        },
+        "method": "GET",
+        "path": "/artifacts/api/mirror/repositories/hub/packages"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "packages": [],
+            "repository": {
+              "evictionWindow": "P30D",
+              "name": "hub",
+              "type": "oci-mirror",
+              "upstream": "docker.io"
+            }
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.repository.evictionWindow": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.repository.name": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.repository.type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.repository.upstream": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-artifacts-goservice",
+            "operationId": "listMirrorUpstreams"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-mirror-upstreams",
+            "kind": "ui",
+            "route": "mirror/upstreams"
+          }
+        }
+      },
+      "description": "show-mirror-upstreams: listMirrorUpstreams",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a mirror fronting no registries"
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "path": "/artifacts/api/mirror/upstreams"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "upstreams": []
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-artifacts-goservice",
+            "operationId": "listMirrorUpstreams"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-mirror-upstreams",
+            "kind": "ui",
+            "route": "mirror/upstreams"
+          }
+        }
+      },
+      "description": "show-mirror-upstreams: listMirrorUpstreams",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "the default caches",
+          "params": {
+            "repository": "hub"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "path": "/artifacts/api/mirror/upstreams"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "upstreams": [
+              {
+                "cachedImages": 0,
+                "createdAt": "2026-01-01T00:00:00Z",
+                "host": "docker.io",
+                "namespace": "hub"
+              },
+              {
+                "cachedImages": 0,
+                "createdAt": "2026-01-01T00:00:00Z",
+                "host": "docker.io",
+                "namespace": "hub"
+              },
+              {
+                "cachedImages": 0,
+                "createdAt": "2026-01-01T00:00:00Z",
+                "host": "docker.io",
+                "namespace": "hub"
+              }
+            ]
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.upstreams": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 3,
+                  "min": 3
+                }
+              ]
+            },
+            "$.upstreams[*].cachedImages": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.upstreams[*].createdAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                },
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                },
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            },
+            "$.upstreams[*].host": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.upstreams[*].namespace": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-artifacts-goservice",
             "operationId": "listNpmVersionSummaries"
           },
           "qits-trigger": {

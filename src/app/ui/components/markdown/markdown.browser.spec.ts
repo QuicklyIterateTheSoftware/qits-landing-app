@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { outcomeRecords } from '@qits/angular/testing/browser';
-import { provideQitsWorkBriefs, type QitsWorkBrief } from '@qits/ui-components';
+import { provideQitsWorkBriefs, type QitsWorkBrief } from '$core/work/work-briefs';
 import { commands, page, userEvent } from 'vitest/browser';
 import { workLink } from '$core/work/work-briefs';
 import { goldenMaster } from '../../../../testing/browser/golden-master';

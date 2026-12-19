@@ -19,7 +19,7 @@ import {
   sourceMark,
   type QitsResourceRef,
 } from '@qits/angular';
-import { QitsCommitMessage } from '@qits/ui-components';
+import { QitsCommitMessage } from '$ui/components/work-refs/commit-message';
 import { map } from 'rxjs';
 import type {
   ChangedFile,

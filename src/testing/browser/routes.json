@@ -101,6 +101,30 @@
   ],
   "src/app/routes/mirror/repositories/[repository]/mirror-repository.page.browser.spec.ts": [
     {
+      "provider": "qits-artifacts-goservice",
+      "state": "a maven cache holding a cached artifact",
+      "operationId": "listMirrorRepositoryPackages",
+      "route": "mirror/repositories/:repository"
+    },
+    {
+      "provider": "qits-artifacts-goservice",
+      "state": "a mirror holding a pinned and an unpinned tag",
+      "operationId": "listMirrorRepositoryPackages",
+      "route": "mirror/repositories/:repository"
+    },
+    {
+      "provider": "qits-artifacts-goservice",
+      "state": "an npm cache holding a package",
+      "operationId": "listMirrorRepositoryPackages",
+      "route": "mirror/repositories/:repository"
+    },
+    {
+      "provider": "qits-artifacts-goservice",
+      "state": "the default caches",
+      "operationId": "listMirrorRepositoryPackages",
+      "route": "mirror/repositories/:repository"
+    },
+    {
       "provider": "qits-maintenance-service",
       "state": "an external package our releases embed",
       "operationId": "listDependencies",
@@ -137,30 +161,6 @@
       "route": "mirror/repositories/:repository"
     },
     {
-      "provider": "qits-mirror-service",
-      "state": "a maven cache holding a cached artifact",
-      "operationId": "listRepositoryPackages",
-      "route": "mirror/repositories/:repository"
-    },
-    {
-      "provider": "qits-mirror-service",
-      "state": "a mirror holding a pinned and an unpinned tag",
-      "operationId": "listRepositoryPackages",
-      "route": "mirror/repositories/:repository"
-    },
-    {
-      "provider": "qits-mirror-service",
-      "state": "an npm cache holding a package",
-      "operationId": "listRepositoryPackages",
-      "route": "mirror/repositories/:repository"
-    },
-    {
-      "provider": "qits-mirror-service",
-      "state": "the default caches",
-      "operationId": "listRepositoryPackages",
-      "route": "mirror/repositories/:repository"
-    },
-    {
       "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
@@ -169,21 +169,21 @@
   ],
   "src/app/routes/mirror/repositories/mirror-repositories.page.browser.spec.ts": [
     {
-      "provider": "qits-mirror-service",
+      "provider": "qits-artifacts-goservice",
       "state": "a mirror holding no cache roots",
-      "operationId": "listRepositories",
+      "operationId": "listMirrorRepositories",
       "route": "mirror/repositories"
     },
     {
-      "provider": "qits-mirror-service",
+      "provider": "qits-artifacts-goservice",
       "state": "the default caches",
-      "operationId": "listRepositories",
+      "operationId": "listMirrorRepositories",
       "route": "mirror/repositories"
     },
     {
-      "provider": "qits-mirror-service",
+      "provider": "qits-artifacts-goservice",
       "state": "the default caches",
-      "operationId": "listRepositoryPackages",
+      "operationId": "listMirrorRepositoryPackages",
       "route": "mirror/repositories/:repository"
     },
     {
@@ -195,15 +195,15 @@
   ],
   "src/app/routes/mirror/upstreams/mirror-upstreams.page.browser.spec.ts": [
     {
-      "provider": "qits-mirror-service",
+      "provider": "qits-artifacts-goservice",
       "state": "a mirror fronting no registries",
-      "operationId": "listUpstreams",
+      "operationId": "listMirrorUpstreams",
       "route": "mirror/upstreams"
     },
     {
-      "provider": "qits-mirror-service",
+      "provider": "qits-artifacts-goservice",
       "state": "the default caches",
-      "operationId": "listUpstreams",
+      "operationId": "listMirrorUpstreams",
       "route": "mirror/upstreams"
     },
     {
@@ -253,109 +253,109 @@
   ],
   "src/app/routes/orchestrator/processes/[kind]/orchestrator-process.page.browser.spec.ts": [
     {
-      "provider": "qits-orchestrator-service",
+      "provider": "qits-orchestrator-goservice",
       "state": "a finished gc dry run",
       "operationId": "getProcessRun",
       "route": "orchestrator/processes/:kind"
     },
     {
-      "provider": "qits-orchestrator-service",
+      "provider": "qits-orchestrator-goservice",
       "state": "a finished gc dry run",
       "operationId": "getProcessRunStep",
       "route": "orchestrator/processes/:kind"
     },
     {
-      "provider": "qits-orchestrator-service",
+      "provider": "qits-orchestrator-goservice",
       "state": "a finished gc dry run",
       "operationId": "listProcessRuns",
       "route": "orchestrator/processes/:kind"
     },
     {
-      "provider": "qits-orchestrator-service",
+      "provider": "qits-orchestrator-goservice",
       "state": "a finished sbom-check run",
       "operationId": "getProcessRun",
       "route": "orchestrator/processes/:kind"
     },
     {
-      "provider": "qits-orchestrator-service",
+      "provider": "qits-orchestrator-goservice",
       "state": "a finished sbom-check run",
       "operationId": "getProcessRunStep",
       "route": "orchestrator/processes/:kind"
     },
     {
-      "provider": "qits-orchestrator-service",
+      "provider": "qits-orchestrator-goservice",
       "state": "a finished sbom-check run",
       "operationId": "listProcessRuns",
       "route": "orchestrator/processes/:kind"
     },
     {
-      "provider": "qits-orchestrator-service",
+      "provider": "qits-orchestrator-goservice",
       "state": "a finished scan run",
       "operationId": "getProcessRun",
       "route": "orchestrator/processes/:kind"
     },
     {
-      "provider": "qits-orchestrator-service",
+      "provider": "qits-orchestrator-goservice",
       "state": "a finished scan run",
       "operationId": "getProcessRunStep",
       "route": "orchestrator/processes/:kind"
     },
     {
-      "provider": "qits-orchestrator-service",
+      "provider": "qits-orchestrator-goservice",
       "state": "a finished scan run",
       "operationId": "listProcessRuns",
       "route": "orchestrator/processes/:kind"
     },
     {
-      "provider": "qits-orchestrator-service",
+      "provider": "qits-orchestrator-goservice",
       "state": "a running gc run",
       "operationId": "getProcessRun",
       "route": "orchestrator/processes/:kind"
     },
     {
-      "provider": "qits-orchestrator-service",
+      "provider": "qits-orchestrator-goservice",
       "state": "a running gc run",
       "operationId": "listProcessRuns",
       "route": "orchestrator/processes/:kind"
     },
     {
-      "provider": "qits-orchestrator-service",
+      "provider": "qits-orchestrator-goservice",
       "state": "no active gc run",
       "operationId": "startProcessRun",
       "route": "orchestrator/processes/:kind"
     },
     {
-      "provider": "qits-orchestrator-service",
+      "provider": "qits-orchestrator-goservice",
       "state": "no active sbom-check run",
       "operationId": "startProcessRun",
       "route": "orchestrator/processes/:kind"
     },
     {
-      "provider": "qits-orchestrator-service",
+      "provider": "qits-orchestrator-goservice",
       "state": "no active scan run",
       "operationId": "startProcessRun",
       "route": "orchestrator/processes/:kind"
     },
     {
-      "provider": "qits-orchestrator-service",
+      "provider": "qits-orchestrator-goservice",
       "state": "the gc process",
       "operationId": "listProcesses",
       "route": "orchestrator/processes/:kind"
     },
     {
-      "provider": "qits-orchestrator-service",
+      "provider": "qits-orchestrator-goservice",
       "state": "the gc process before its first run",
       "operationId": "listProcessRuns",
       "route": "orchestrator/processes/:kind"
     },
     {
-      "provider": "qits-orchestrator-service",
+      "provider": "qits-orchestrator-goservice",
       "state": "the sbom-check process",
       "operationId": "listProcesses",
       "route": "orchestrator/processes/:kind"
     },
     {
-      "provider": "qits-orchestrator-service",
+      "provider": "qits-orchestrator-goservice",
       "state": "the scan process",
       "operationId": "listProcesses",
       "route": "orchestrator/processes/:kind"
