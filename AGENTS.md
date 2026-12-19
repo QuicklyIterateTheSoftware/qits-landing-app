@@ -2100,6 +2100,16 @@ pact interaction (`raw-images.operations.pact.spec.ts`, state `a repository with
 binds the status and an `image/png` body, not the bytes. Each githost pact spec owns its
 operations' part of the file (`assertPactPart`).
 
+`ui-image-diff` compares a two-sided change itself (qits-3407), all inside the component: one row
+above the images states pixel size and byte size as before → after, and four tabs open once both
+sides have loaded, always on Side by side (never remembered). Delta decodes both Blobs on a canvas
+(`image-rasters.ts`, `ImageRasters`, which a jsdom spec replaces) only when first opened, and
+compares them exactly in the pure `image-delta.ts` (different sizes anchored top left, a pixel only
+one side covers differs; not offered above 16 MP); the differing pixels are a mask PNG drawn as a
+CSS mask over `bg-danger`, so the highlight follows the scheme. Overlay's divider is a
+`role="slider"` dragged by pointer (with capture) or moved by keys. Metadata reads a PNG's IHDR
+(`image-metadata.ts`) and shows blob ids only when a caller passes `ids` (neither call site does yet).
+
 A manifest a dependency bump in the fold moved (qits-2913) shows on the Changes tab as what the
 bump moved, instead of its text diff: `app-release-changes` reads qits-projects'
 `listReleaseRequestDependencyChanges` once per fold (`RELEASE_DEPENDENCY_CHANGES` in
