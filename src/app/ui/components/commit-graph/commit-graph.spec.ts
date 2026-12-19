@@ -1,7 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { provideQitsWorkBriefs, type QitsWorkBrief } from '@qits/ui-components';
+import { provideQitsWorkBriefs, type QitsWorkBrief } from '$core/work/work-briefs';
 import { layoutGraph } from '$core/release-requests/commit-graph';
 import { goldenMaster } from '../../../../testing/golden-masters';
 import { CommitGraphView, type GraphEntry } from './commit-graph';

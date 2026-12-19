@@ -1,7 +1,7 @@
 import { isPlatformBrowser } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, input, PLATFORM_ID } from '@angular/core';
 import { QitsEntity, QitsField, qitsResource } from '@qits/angular';
-import { QitsCommitMessage } from '@qits/ui-components';
+import { QitsCommitMessage } from '$ui/components/work-refs/commit-message';
 import { WORK_ITEM } from '$core/work/work.operations';
 
 /**

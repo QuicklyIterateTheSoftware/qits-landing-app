@@ -1,4 +1,4 @@
-import type { QitsBadgeTone } from '@qits/ui-components';
+import type { QitsBadgeTone } from '$ui/components/badge/badge';
 import { payloadField, payloadIds, type WithPayload } from '$core/events/refresh-on';
 import { formatInstant } from '$core/release-requests/release-request-model';
 

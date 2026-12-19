@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { QitsCommitMessage } from '@qits/ui-components';
+import { QitsCommitMessage } from '$ui/components/work-refs/commit-message';
 import type { ValueMarks } from '$ui/dom/value-marks';
 
 /** One fact about a work item: a label and its value. */

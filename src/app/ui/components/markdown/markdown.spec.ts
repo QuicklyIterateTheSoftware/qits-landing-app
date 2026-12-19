@@ -1,7 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { QITS_SIGN_IN, QitsBearerFetch } from '@qits/angular';
-import { provideQitsWorkBriefs, type QitsWorkBrief } from '@qits/ui-components';
+import { provideQitsWorkBriefs, type QitsWorkBrief } from '$core/work/work-briefs';
 import { Markdown } from './markdown';
 import { testWorkLink } from '../../../../testing/work-link';
 

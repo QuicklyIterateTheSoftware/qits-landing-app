@@ -13,7 +13,7 @@ import {
   QITS_DOMAIN_EVENTS,
   qitsBearerInterceptor,
 } from '@qits/angular';
-import { provideQitsMermaid } from '@qits/ui-components/mermaid';
+import { provideQitsMermaid } from '$ui/components/mermaid-diagram/provide-mermaid';
 import { client as artifactsClient } from './api/artifacts/client.gen';
 import { client as deploymentsClient } from './api/deployments/client.gen';
 import { client as eventsClient } from './api/events/client.gen';

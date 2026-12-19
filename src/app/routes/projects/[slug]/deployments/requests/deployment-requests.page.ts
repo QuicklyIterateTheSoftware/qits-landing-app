@@ -10,7 +10,7 @@ import {
   QitsField,
   qitsResource,
 } from '@qits/angular';
-import { QitsBadge } from '@qits/ui-components';
+import { QitsBadge } from '$ui/components/badge/badge';
 import {
   affectsDeploymentRequests,
   COMPLETED_SHOWN,

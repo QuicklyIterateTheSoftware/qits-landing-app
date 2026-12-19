@@ -1,5 +1,8 @@
 import type { HttpTestingController } from '@angular/common/http/testing';
-import { QITS_MERMAID_LOADER, type QitsMermaid } from '@qits/ui-components';
+import {
+  QITS_MERMAID_LOADER,
+  type QitsMermaid,
+} from '$ui/components/mermaid-diagram/mermaid-diagram';
 import { client as artifactsClient } from '../../../../../../../api/artifacts/client.gen';
 import { provideHeyApiClient } from '../../../../../../../api/artifacts/client/client.gen';
 import type { GoldenIndex } from '$core/ui-builder/golden-masters';

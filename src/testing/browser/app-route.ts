@@ -57,7 +57,7 @@ import { client as workspacesClient } from '../../app/api/workspaces/client.gen'
 import { DomainEvents, EVENT_SOURCE } from '$core/events/domain-events';
 import { provideTestPlatformOrigins } from '../platform-origins';
 import { testWorkLink } from '../work-link';
-import { provideQitsWorkBriefs } from '@qits/ui-components';
+import { provideQitsWorkBriefs } from '$core/work/work-briefs';
 import { finalize } from 'rxjs';
 import { goldenMaster } from './golden-master';
 
