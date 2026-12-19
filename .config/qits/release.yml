@@ -81,7 +81,6 @@ contracts:
     repository: qits-platform-access-monorepo
     framework: pact-js
     excluded:
-      qits-agents-service: "qits-landing-app calls no qits-agents-service door; CLI commands: qits work list --assigned-to-me"
       qits-artifacts-goservice:
         getApk: "qits artifacts apk download (epic qits-2397); the network-access page links the anonymous public latest download instead"
         getContentHash: "qits artifacts publish contract; qits-landing-app has no page for it yet"
@@ -223,6 +222,7 @@ contracts:
         createAgentWait: "qits wait; qits-landing-app has no page for it yet"
         createProjectAgentWait: "qits wait --work, as a project's long-running agent (qits-2520); qits-landing-app has no page for it yet"
         getAgentTranscript: "qits agents transcript; qits-landing-app has no page for it yet"
+        getMe: "agent-token CLI self-lookup (qits work list --assigned-to-me, qits worktree take); qits-landing-app has no page for it"
         listAgentSessions: "qits agents sessions; qits-landing-app has no page for it yet"
         listAgentWaits: "qits wait list; qits-landing-app has no page for it yet"
         listProjectAgentWaits: "qits wait list, as a project's long-running agent (qits-2520); qits-landing-app has no page for it yet"

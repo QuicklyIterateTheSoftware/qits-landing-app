@@ -16,13 +16,13 @@ describe('runner slots', () => {
 
   it('gives one node every slot type, its use over them and its total', () => {
     const slots = nodeSlots(target(8, { workspace: 1 }, { workspace: 2, desk: 2 }));
-    expect(column(slots)).toEqual(['workspaces 1/2', 'desk 0/2', 'agents 0/0']);
+    expect(column(slots)).toEqual(['workspaces 1/2', 'desk 0/2']);
     expect([slots.used, slots.total]).toEqual([1, 8]);
   });
 
   it('shows a type above its reservation as it is', () => {
-    const slots = nodeSlots(target(4, { workspace: 3, agent: 1 }, { workspace: 1 }));
-    expect(column(slots)).toEqual(['workspaces 3/1', 'desk 0/0', 'agents 1/0']);
+    const slots = nodeSlots(target(4, { workspace: 3, desk: 1 }, { workspace: 1 }));
+    expect(column(slots)).toEqual(['workspaces 3/1', 'desk 1/0']);
     expect(slots.used).toBe(4);
   });
 
@@ -30,7 +30,7 @@ describe('runner slots', () => {
     const line = runnerSlots([
       target(6, { desk: 1 }, { workspace: 2, desk: 1 }, false),
       target(8, { workspace: 1 }, { workspace: 2, desk: 2 }),
-      target(2, { agent: 1 }, {}),
+      target(2, { desk: 1 }, {}),
     ]);
     expect(line).toEqual({ runners: 2, used: 2, total: 10 });
   });

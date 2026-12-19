@@ -18,7 +18,7 @@ export interface NodeSlots {
   readonly used: number;
   /** The node's real slot count (`slotsTotal`). Not a reservation. */
   readonly total: number;
-  /** One row per slot type: workspaces, desk, agents. */
+  /** One row per slot type: workspaces, desk. */
   readonly types: readonly SlotTypeRow[];
 }
 
@@ -36,7 +36,6 @@ export interface RunnerSlots {
 const LABELS: Readonly<Record<SlotType, string>> = {
   workspace: 'workspaces',
   desk: 'desk',
-  agent: 'agents',
 };
 
 /**

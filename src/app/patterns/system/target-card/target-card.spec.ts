@@ -135,7 +135,7 @@ describe('TargetCard: release memory (qits-3532)', () => {
     const cells = [...element.querySelectorAll('tbody tr')].map((row) =>
       text(row.firstElementChild),
     );
-    expect(cells).toEqual(['workspace', 'desk', 'agent', 'release']);
+    expect(cells).toEqual(['workspace', 'desk', 'release']);
   });
 
   it('shows release memory as memory: leased of offered, free, and the queued leases', async () => {

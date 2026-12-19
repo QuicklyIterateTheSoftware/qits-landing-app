@@ -1,7 +1,7 @@
 import type { SlotType } from './target-rows';
 import type { TargetEntry } from './targets.consumes';
 
-/** Slot counts by slot type, as qits-system names the types (`workspace`, `desk`, `agent`). */
+/** Slot counts by slot type, as qits-system names the types (`workspace`, `desk`). */
 export type SlotCounts = Readonly<Partial<Record<SlotType, number>>>;
 
 /** One execution target, as this app reads it. */

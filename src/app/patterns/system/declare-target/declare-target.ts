@@ -17,8 +17,8 @@ function emptyReservations(): Readonly<Record<SlotType, string>> {
 
 /**
  * The Targets page's Declare a target form (qits-2351, `createTarget`): a name (required,
- * qits-system's pattern, checked here), a description, the slots reserved for workspace, desk
- * and agent, and an optional slots total (0..1024) for the install line (else the reservations'
+ * qits-system's pattern, checked here), a description, the slots reserved for workspace and desk,
+ * and an optional slots total (0..1024) for the install line (else the reservations'
  * sum).
  *
  * On 201 the answer's one-time install line is shown once, with Copy: the registration token in it

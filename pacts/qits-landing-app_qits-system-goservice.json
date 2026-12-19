@@ -1489,7 +1489,6 @@
             },
             "maintenanceWindow": null,
             "maximums": {
-              "agent": null,
               "desk": null,
               "workspace": null
             },
@@ -1514,7 +1513,6 @@
             "quarantinedAt": null,
             "releaseMemory": null,
             "reservations": {
-              "agent": 0,
               "desk": 0,
               "workspace": 1
             },
@@ -1530,7 +1528,6 @@
             "upgradingSince": null,
             "upgradingTo": null,
             "used": {
-              "agent": 0,
               "desk": 0,
               "workspace": 0
             }
@@ -1797,14 +1794,6 @@
                 }
               ]
             },
-            "$.reservations.agent": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                }
-              ]
-            },
             "$.reservations.desk": {
               "combine": "AND",
               "matchers": [
@@ -1854,14 +1843,6 @@
               ]
             },
             "$.slotsTotal": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                }
-              ]
-            },
-            "$.used.agent": {
               "combine": "AND",
               "matchers": [
                 {
@@ -2855,13 +2836,11 @@
               "connected": true,
               "id": "00000000-0000-4000-8000-000000000001",
               "reservations": {
-                "agent": 0,
                 "desk": 1,
                 "workspace": 2
               },
               "slotsTotal": 6,
               "used": {
-                "agent": 1,
                 "desk": 0,
                 "workspace": 1
               }
@@ -2904,14 +2883,6 @@
                 }
               ]
             },
-            "$[*].reservations.agent": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                }
-              ]
-            },
             "$[*].reservations.desk": {
               "combine": "AND",
               "matchers": [
@@ -2929,14 +2900,6 @@
               ]
             },
             "$[*].slotsTotal": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                }
-              ]
-            },
-            "$[*].used.agent": {
               "combine": "AND",
               "matchers": [
                 {
@@ -8409,7 +8372,6 @@
               },
               "maintenanceWindow": null,
               "maximums": {
-                "agent": null,
                 "desk": null,
                 "workspace": null
               },
@@ -8434,7 +8396,6 @@
               "quarantinedAt": null,
               "releaseMemory": null,
               "reservations": {
-                "agent": 0,
                 "desk": 1,
                 "workspace": 2
               },
@@ -8450,7 +8411,6 @@
               "upgradingSince": null,
               "upgradingTo": null,
               "used": {
-                "agent": 1,
                 "desk": 0,
                 "workspace": 1
               }
@@ -8713,14 +8673,6 @@
                 }
               ]
             },
-            "$[*].reservations.agent": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                }
-              ]
-            },
             "$[*].reservations.desk": {
               "combine": "AND",
               "matchers": [
@@ -8762,14 +8714,6 @@
               ]
             },
             "$[*].slotsTotal": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                }
-              ]
-            },
-            "$[*].used.agent": {
               "combine": "AND",
               "matchers": [
                 {
@@ -8886,7 +8830,6 @@
               },
               "maintenanceWindow": null,
               "maximums": {
-                "agent": null,
                 "desk": null,
                 "workspace": null
               },
@@ -8911,7 +8854,6 @@
               "quarantinedAt": null,
               "releaseMemory": null,
               "reservations": {
-                "agent": 0,
                 "desk": 1,
                 "workspace": 2
               },
@@ -8927,7 +8869,6 @@
               "upgradingSince": null,
               "upgradingTo": null,
               "used": {
-                "agent": 0,
                 "desk": 0,
                 "workspace": 0
               }
@@ -9189,14 +9130,6 @@
                 }
               ]
             },
-            "$[*].reservations.agent": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                }
-              ]
-            },
             "$[*].reservations.desk": {
               "combine": "AND",
               "matchers": [
@@ -9238,14 +9171,6 @@
               ]
             },
             "$[*].slotsTotal": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                }
-              ]
-            },
-            "$[*].used.agent": {
               "combine": "AND",
               "matchers": [
                 {
@@ -9362,7 +9287,6 @@
               },
               "maintenanceWindow": null,
               "maximums": {
-                "agent": null,
                 "desk": null,
                 "workspace": null
               },
@@ -9387,7 +9311,6 @@
               "quarantinedAt": "2026-01-01T00:00:00Z",
               "releaseMemory": null,
               "reservations": {
-                "agent": 0,
                 "desk": 1,
                 "workspace": 2
               },
@@ -9403,7 +9326,6 @@
               "upgradingSince": null,
               "upgradingTo": null,
               "used": {
-                "agent": 0,
                 "desk": 0,
                 "workspace": 0
               }
@@ -9682,14 +9604,6 @@
                 }
               ]
             },
-            "$[*].reservations.agent": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                }
-              ]
-            },
             "$[*].reservations.desk": {
               "combine": "AND",
               "matchers": [
@@ -9731,14 +9645,6 @@
               ]
             },
             "$[*].slotsTotal": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                }
-              ]
-            },
-            "$[*].used.agent": {
               "combine": "AND",
               "matchers": [
                 {
@@ -9863,7 +9769,6 @@
                 "until": null
               },
               "maximums": {
-                "agent": null,
                 "desk": null,
                 "workspace": null
               },
@@ -9888,7 +9793,6 @@
               "quarantinedAt": null,
               "releaseMemory": null,
               "reservations": {
-                "agent": 0,
                 "desk": 0,
                 "workspace": 0
               },
@@ -9904,7 +9808,6 @@
               "upgradingSince": null,
               "upgradingTo": null,
               "used": {
-                "agent": 0,
                 "desk": 0,
                 "workspace": 0
               }
@@ -10224,14 +10127,6 @@
                 }
               ]
             },
-            "$[*].reservations.agent": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                }
-              ]
-            },
             "$[*].reservations.desk": {
               "combine": "AND",
               "matchers": [
@@ -10273,14 +10168,6 @@
               ]
             },
             "$[*].slotsTotal": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                }
-              ]
-            },
-            "$[*].used.agent": {
               "combine": "AND",
               "matchers": [
                 {
@@ -10397,7 +10284,6 @@
               },
               "maintenanceWindow": null,
               "maximums": {
-                "agent": null,
                 "desk": null,
                 "workspace": null
               },
@@ -10422,7 +10308,6 @@
               "quarantinedAt": null,
               "releaseMemory": null,
               "reservations": {
-                "agent": 0,
                 "desk": 1,
                 "workspace": 2
               },
@@ -10438,7 +10323,6 @@
               "upgradingSince": null,
               "upgradingTo": null,
               "used": {
-                "agent": 0,
                 "desk": 0,
                 "workspace": 0
               }
@@ -10700,14 +10584,6 @@
                 }
               ]
             },
-            "$[*].reservations.agent": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                }
-              ]
-            },
             "$[*].reservations.desk": {
               "combine": "AND",
               "matchers": [
@@ -10749,14 +10625,6 @@
               ]
             },
             "$[*].slotsTotal": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                }
-              ]
-            },
-            "$[*].used.agent": {
               "combine": "AND",
               "matchers": [
                 {

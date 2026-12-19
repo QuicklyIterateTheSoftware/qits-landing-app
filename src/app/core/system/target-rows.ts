@@ -5,7 +5,7 @@ import { releaseMemoryChange, releaseMemoryDraft, releaseMemoryValid } from './r
 import type { TargetRow } from './targets.consumes';
 
 /** The slot types a target's card lists, in this order (qits-system's `SlotCounts`). */
-export const SLOT_TYPES = ['workspace', 'desk', 'agent'] as const;
+export const SLOT_TYPES = ['workspace', 'desk'] as const;
 
 /** A slot type a target serves. */
 export type SlotType = (typeof SLOT_TYPES)[number];
