@@ -17,6 +17,16 @@ import {
 import { assertPactPart, type OwnedOperation } from '../../../testing/pact-part';
 import { asDatabaseIndex } from '$core/contracts/database-diagram';
 import {
+  asExcludedReport,
+  asExcludedSummary,
+  CONTRACTS_FILE,
+  EXCLUDED_CALLS_FILE,
+  excludedCount,
+  excludedRows,
+  mirrorGroups,
+} from '$core/contracts/excluded-calls';
+import { asGoldenIndex, GOLDEN_INDEX_FILE } from './golden-masters';
+import {
   categoriesOf,
   markdownParts,
   openapiPathOf,
@@ -142,6 +152,49 @@ async function contractsFileFound(
   const file = await fileOf(site, path);
   return file.failed ? null : file.data;
 }
+
+/**
+ * The version's `golden-masters/index.json`, as `ContractsBundles.indexRead` makes it: `none` for a
+ * 404 (a consumer-only bundle, qits-3877), null when it fails otherwise or is not an index.
+ */
+async function goldenIndexFound(site: ContractsSite | BundleVersion) {
+  const file = await fileOf(site, GOLDEN_INDEX_FILE);
+  if (file.status === 404) return 'none' as const;
+  return file.failed ? null : asGoldenIndex(file.data);
+}
+
+/** The `excluded` block of the version's `contracts.json`, as `ContractsBundles.summaryRead` makes it. */
+async function excludedSummaryFound(site: ContractsSite | BundleVersion) {
+  const file = await fileOf(site, CONTRACTS_FILE);
+  if (file.status === 404) return 'none' as const;
+  return file.failed ? null : asExcludedSummary(file.data);
+}
+
+/** The version's `excluded-calls.json`, as `ContractsBundles.excludedRead` makes it. */
+async function excludedReportFound(site: ContractsSite | BundleVersion) {
+  const file = await fileOf(site, EXCLUDED_CALLS_FILE);
+  if (file.status === 404) return 'none' as const;
+  return file.failed ? null : asExcludedReport(file.data);
+}
+
+/** qits-3877: `@contracts/qits-events` (qits-events-goservice) with an `excluded` block, in a catalog of two. */
+const EXCLUDED = 'a contracts site with excluded calls';
+/** qits-3877: `@contracts/qits-events`' `excluded-calls.json` (the Go guard, one entry stale). */
+const EXCLUDED_REPORT = 'a contracts site with an excluded-calls report';
+/** qits-3877: `@contracts/qits-events`' `golden-masters/index.json`. */
+const EXCLUDED_INDEX = 'a contracts site with excluded calls and a golden-master index';
+/** qits-3877: `@contracts/qits-stt` (qits-stt-service), consumer-only: no golden masters. */
+const CONSUMER_ONLY = 'a consumer-only contracts site';
+/** qits-3877: `@contracts/qits-stt`'s `excluded-calls.json` (the Java guard). */
+const CONSUMER_REPORT = 'a consumer-only contracts site with an excluded-calls report';
+/** qits-3877: `@contracts/qits-stt`'s `golden-masters/index.json`, answered 404. */
+const NO_GOLDEN_MASTERS = 'a consumer-only contracts site without golden masters';
+
+/** `@contracts/qits-stt` as the catalog of `EXCLUDED` lists it. */
+const consumerOnlySite = (): DocsSite =>
+  masters
+    .body<{ sites: DocsSite[] }>(EXCLUDED, 'listDocsSites')
+    .sites.find((site) => site.name === '@contracts/qits-stt')!;
 
 /** The version's `entities.json`, as `ContractsCatalog.mapRead` makes it. */
 async function entityMapFound(
@@ -724,6 +777,98 @@ async function dataUrlFound(bundle: BundleVersion, path: string): Promise<string
         ));
     }
 
+    // qits-3877: a version without `golden-masters/` answers its index 404, which every reader of
+    // the index takes as no golden masters (`indexRead`'s `none`), never as an error.
+    for (const slug of INDEX_READERS) {
+      it(`${slug}: takes a consumer-only site’s missing index as no golden masters`, () =>
+        given(slug, 'getDocsFile', [], undefined, NO_GOLDEN_MASTERS).executeTest(async (server) => {
+          const index = await at(server.url, () =>
+            goldenIndexFound(siteOf(NO_GOLDEN_MASTERS, 'qits-stt-service')),
+          );
+          expect(index).toBe('none');
+        }));
+    }
+
+    // qits-3877: the contracts list reads the bundle's `contracts.json` for the Excluded calls
+    // tab's count, against `@contracts/qits-events` (excluded calls and an index) and the
+    // consumer-only `@contracts/qits-stt`.
+    it('show-repository-contracts: finds a contracts site with excluded calls in a catalog of two', () => {
+      given('show-repository-contracts', 'listDocsSites', LIST_DOCS_SITES, undefined, EXCLUDED);
+      return given(
+        'show-repository-contracts',
+        'listDocsVersions',
+        LIST_DOCS_VERSIONS,
+        undefined,
+        EXCLUDED,
+      ).executeTest(async (server) => {
+        const found = await at(server.url, () => contractsSitesFound());
+        // Bound by the recorded first element, `@contracts/qits-events`, repeated.
+        const events = JSON.stringify(siteOf(EXCLUDED, 'qits-events-goservice'));
+        expect(found?.unreadable).toEqual([]);
+        expect(found?.sites.length).toBeGreaterThan(0);
+        expect(found?.sites.every((s) => JSON.stringify(s) === events)).toBe(true);
+      });
+    });
+
+    it('show-repository-contracts: finds the consumer-only site by its versions', () =>
+      given(
+        'show-repository-contracts',
+        'listDocsVersions',
+        LIST_DOCS_VERSIONS,
+        undefined,
+        CONSUMER_ONLY,
+      ).executeTest(async (server) => {
+        const answer = await at(server.url, () =>
+          DOCS_VERSIONS.fetch({ path: { ...DOCS, site: '@contracts/qits-stt' } }),
+        );
+        const named = contractsSiteOf(consumerOnlySite(), answer.data);
+        expect(named).toEqual(siteOf(CONSUMER_ONLY, 'qits-stt-service'));
+      }));
+
+    it('show-repository-contracts: counts the excluded calls of a site’s contracts.json', () =>
+      given(
+        'show-repository-contracts',
+        'getDocsFile',
+        GET_DOCS_FILE,
+        recordedFileOf(EXCLUDED),
+        EXCLUDED,
+      ).executeTest(async (server) => {
+        const summary = await at(server.url, () =>
+          excludedSummaryFound(siteOf(EXCLUDED, 'qits-events-goservice')),
+        );
+        expect(summary).not.toBeNull();
+        expect(summary !== null && summary !== 'none' && excludedCount(summary)).toBe(6);
+      }));
+
+    it('show-repository-contracts: counts the excluded calls of a consumer-only site', () =>
+      given(
+        'show-repository-contracts',
+        'getDocsFile',
+        GET_DOCS_FILE,
+        recordedFileOf(CONSUMER_ONLY),
+        CONSUMER_ONLY,
+      ).executeTest(async (server) => {
+        const summary = await at(server.url, () =>
+          excludedSummaryFound(siteOf(CONSUMER_ONLY, 'qits-stt-service')),
+        );
+        expect(summary).toEqual({ callSites: 2, mirror: [] });
+      }));
+
+    it('show-repository-contracts: reads the index beside the excluded calls', () =>
+      given(
+        'show-repository-contracts',
+        'getDocsFile',
+        GET_DOCS_FILE,
+        recordedFileOf(EXCLUDED_INDEX),
+        EXCLUDED_INDEX,
+      ).executeTest(async (server) => {
+        const index = await at(server.url, () =>
+          goldenIndexFound(siteOf(EXCLUDED_INDEX, 'qits-events-goservice')),
+        );
+        expect(index).toEqual(asGoldenIndex(masters.body(EXCLUDED_INDEX, 'getDocsFile')));
+        expect(index !== null && index !== 'none' && index.states?.length).toBeGreaterThan(0);
+      }));
+
     it('show-contract-state: reads the index a dependency points into', () =>
       given(
         'show-contract-state',
@@ -793,6 +938,183 @@ async function dataUrlFound(bundle: BundleVersion, path: string): Promise<string
         );
         expect(markdown.failed).toBe(false);
         expect(typeof markdown.data).toBe('string');
+      }));
+  });
+}
+
+{
+  /**
+   * qits-landing-app's pact with qits-artifacts-goservice, the excluded calls page's part
+   * (qits-3877): `pacts/qits-landing-app_qits-artifacts-goservice.json`, shared with the other
+   * parts. This spec owns the docs operations' interactions for `show-excluded-calls` alone.
+   *
+   * The page finds the repository's bundle from the catalog (`listDocsSites`, each `@contracts/`
+   * site's `listDocsVersions`) and reads two files of it (`getDocsFile`): `contracts.json`, whose
+   * `excluded` block counts the call sites the guard excludes and names the provider operations the
+   * mirror leaves out, and `excluded-calls.json`, the guard's report. Against qits-artifacts-goservice's
+   * recordings: `a contracts site with excluded calls` (`@contracts/qits-events`, naming
+   * qits-events-goservice, in a catalog listing `@contracts/qits-stt` too; its `contracts.json`), `a
+   * contracts site with an excluded-calls report` (its report: the Go guard, four entries, one
+   * stale), `a consumer-only contracts site` (`@contracts/qits-stt`'s versions, naming
+   * qits-stt-service, and its `contracts.json`) and `a consumer-only contracts site with an
+   * excluded-calls report` (the Java guard). Each file read sends its state's own path, which the pact
+   * pins; `getDocsFile` binds the status and media type only (`NonJsonResponse`), its example body
+   * the state's recorded file.
+   */
+  const CONSUMER = 'qits-landing-app';
+  const PROVIDER = 'qits-artifacts-goservice';
+  const COMMITTED = resolve(process.cwd(), `pacts/${CONSUMER}_${PROVIDER}.json`);
+  const SLUG: InteractionSlug = 'show-excluded-calls';
+  const OPERATIONS: readonly OwnedOperation[] = [
+    'listDocsSites',
+    'listDocsVersions',
+    'getDocsFile',
+  ].map((operationId) => ({ operationId, interactions: [SLUG] }));
+
+  const given = (
+    operationId: string,
+    consumes: readonly string[],
+    state: string,
+    response?: NonJsonResponse,
+  ) =>
+    addGoldenInteraction(pact, masters, {
+      provider: PROVIDER,
+      state,
+      operationId,
+      trigger: { kind: 'ui', app: CONSUMER, interaction: SLUG },
+      consumes,
+      response,
+    });
+
+  /** Runs `call` against the mock server at `url`, in an injection context. */
+  function at<T>(url: string, call: () => Promise<T>): Promise<T> {
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: PLATFORM_ID, useValue: 'server' },
+        provideHttpClient(withFetch()),
+        provideHeyApiClient(artifactsClient),
+      ],
+    });
+    artifactsClient.setConfig({ baseUrl: url });
+    return TestBed.runInInjectionContext(call);
+  }
+
+  /** The contracts site `state`'s `getDocsFile` reads, naming `repository`. */
+  const siteOf = (state: string, repository: string): ContractsSite => ({
+    site: masters.operation(state, 'getDocsFile').params['site'],
+    version: masters.operation(state, 'getDocsFile').params['version'],
+    repository,
+  });
+
+  /** `state`'s recorded file, as `getDocsFile` answers it. */
+  const recordedFileOf = (state: string): NonJsonResponse => ({
+    contentType: 'application/json',
+    body: new TextEncoder().encode(JSON.stringify(masters.body(state, 'getDocsFile'))),
+  });
+
+  let dir = '';
+  let pact: PactV4;
+
+  describe('qits-landing-app → qits-artifacts-goservice pact: excluded calls', () => {
+    beforeAll(() => {
+      dir = mkdtempSync(join(tmpdir(), 'qits-landing-artifacts-excluded-pact-'));
+      pact = new PactV4({ consumer: CONSUMER, provider: PROVIDER, dir, logLevel: 'warn' });
+    });
+
+    afterAll(() => {
+      artifactsClient.setConfig({ baseUrl: '' });
+      try {
+        assertPactPart(
+          join(dir, `${CONSUMER}-${PROVIDER}.json`),
+          COMMITTED,
+          OPERATIONS,
+          'QITS_GOLDEN_UPDATE',
+        );
+      } finally {
+        rmSync(dir, { recursive: true, force: true });
+      }
+    });
+
+    it('show-excluded-calls: finds the repository’s contracts site in a catalog of two', () => {
+      given('listDocsSites', LIST_DOCS_SITES, EXCLUDED);
+      return given('listDocsVersions', LIST_DOCS_VERSIONS, EXCLUDED).executeTest(async (server) => {
+        const found = await at(server.url, () => contractsSitesFound());
+        // Bound by the recorded first element, `@contracts/qits-events`, repeated.
+        const events = JSON.stringify(siteOf(EXCLUDED, 'qits-events-goservice'));
+        expect(found?.unreadable).toEqual([]);
+        expect(found?.sites.length).toBeGreaterThan(0);
+        expect(found?.sites.every((s) => JSON.stringify(s) === events)).toBe(true);
+      });
+    });
+
+    it('show-excluded-calls: finds the consumer-only site by its versions', () =>
+      given('listDocsVersions', LIST_DOCS_VERSIONS, CONSUMER_ONLY).executeTest(async (server) => {
+        const answer = await at(server.url, () =>
+          DOCS_VERSIONS.fetch({ path: { ...DOCS, site: '@contracts/qits-stt' } }),
+        );
+        const named = contractsSiteOf(consumerOnlySite(), answer.data);
+        expect(named).toEqual(siteOf(CONSUMER_ONLY, 'qits-stt-service'));
+      }));
+
+    it('show-excluded-calls: reads the mirror’s exclusions from contracts.json', () =>
+      given('getDocsFile', GET_DOCS_FILE, EXCLUDED, recordedFileOf(EXCLUDED)).executeTest(
+        async (server) => {
+          const summary = await at(server.url, () =>
+            excludedSummaryFound(siteOf(EXCLUDED, 'qits-events-goservice')),
+          );
+          expect(summary).not.toBeNull();
+          if (summary === null || summary === 'none') return;
+          expect(summary.callSites).toBe(4);
+          const groups = mirrorGroups(summary.mirror);
+          expect(groups.flatMap((g) => g.rows).some((r) => r.all)).toBe(true);
+          expect(groups.map((g) => g.provider)).toEqual([...groups.map((g) => g.provider)].sort());
+        },
+      ));
+
+    it('show-excluded-calls: reads a consumer-only site’s contracts.json', () =>
+      given('getDocsFile', GET_DOCS_FILE, CONSUMER_ONLY, recordedFileOf(CONSUMER_ONLY)).executeTest(
+        async (server) => {
+          const summary = await at(server.url, () =>
+            excludedSummaryFound(siteOf(CONSUMER_ONLY, 'qits-stt-service')),
+          );
+          expect(summary).toEqual({ callSites: 2, mirror: [] });
+        },
+      ));
+
+    it('show-excluded-calls: reads the Go guard’s excluded-calls.json', () =>
+      given(
+        'getDocsFile',
+        GET_DOCS_FILE,
+        EXCLUDED_REPORT,
+        recordedFileOf(EXCLUDED_REPORT),
+      ).executeTest(async (server) => {
+        const report = await at(server.url, () =>
+          excludedReportFound(siteOf(EXCLUDED_REPORT, 'qits-events-goservice')),
+        );
+        expect(report).not.toBeNull();
+        if (report === null || report === 'none') return;
+        expect(report.guard).toBe('go');
+        const rows = excludedRows(report);
+        expect(rows).toHaveLength(4);
+        // The stale exclusion comes last.
+        expect(rows.at(-1)?.stale).toBe(true);
+        expect(rows.slice(0, -1).every((r) => !r.stale && r.where.length > 0)).toBe(true);
+      }));
+
+    it('show-excluded-calls: reads the Java guard’s excluded-calls.json', () =>
+      given(
+        'getDocsFile',
+        GET_DOCS_FILE,
+        CONSUMER_REPORT,
+        recordedFileOf(CONSUMER_REPORT),
+      ).executeTest(async (server) => {
+        const report = await at(server.url, () =>
+          excludedReportFound(siteOf(CONSUMER_REPORT, 'qits-stt-service')),
+        );
+        expect(report).not.toBeNull();
+        if (report === null || report === 'none') return;
+        expect(report.guard).toBe('java');
+        expect(excludedRows(report).every((r) => r.reason && r.count > 0)).toBe(true);
       }));
   });
 }
@@ -894,6 +1216,16 @@ async function dataUrlFound(bundle: BundleVersion, path: string): Promise<string
           ),
         );
         expect(file).toEqual(masters.body(CONTRACTS, 'getDocsFile'));
+      }));
+
+    // qits-3877: a consumer-only provider publishes no index; the popover lists no state for it.
+    it('show-ui-builder-call-details: takes a consumer-only site’s missing index as no golden masters', () =>
+      given('getDocsFile', [], undefined, NO_GOLDEN_MASTERS).executeTest(async (server) => {
+        const op = masters.operation(NO_GOLDEN_MASTERS, 'getDocsFile');
+        const index = await at(server.url, () =>
+          goldenIndexFound({ site: op.params['site'], version: op.params['version'] }),
+        );
+        expect(index).toBe('none');
       }));
 
     it('show-ui-builder-call-details: reads the githost contracts site’s golden-masters/index.json', () =>

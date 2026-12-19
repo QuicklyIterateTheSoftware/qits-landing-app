@@ -2,7 +2,10 @@ import type { HttpTestingController } from '@angular/common/http/testing';
 import { client as artifactsClient } from '../../../../../../api/artifacts/client.gen';
 import { provideHeyApiClient } from '../../../../../../api/artifacts/client/client.gen';
 import type { GoldenIndex } from '$core/ui-builder/golden-masters';
-import { projectsGoldenIndex } from '../../../../../../../testing/golden-masters';
+import {
+  artifactsGoldenMasters,
+  projectsGoldenIndex,
+} from '../../../../../../../testing/golden-masters';
 import {
   annotateLoadingPage,
   configureContractsPage,
@@ -41,6 +44,9 @@ describe('ContractsPage', () => {
   it('lists every state with its operations, links each, and filters by name', async () => {
     const { element, answer, update } = await openContractsPage(http, url());
     await answer('golden-masters/index.json', INDEX);
+    // A version without contracts.json counts no excluded call (qits-3877).
+    await answer('contracts.json', null, undefined, 404);
+    expect(element.querySelector('.excluded-count')).toBeNull();
 
     expect(text(element.querySelector('.site'))).toBe(`${SITE} ${VERSION}`);
     expect(element.querySelector('a.docs')).toBeNull();
@@ -71,6 +77,39 @@ describe('ContractsPage', () => {
     expect(text(element)).toContain('No state matches the filter.');
   });
 
+  it('counts the excluded calls on the Excluded calls tab (qits-3877)', async () => {
+    const { element, answer } = await openContractsPage(http, url(), versionsAt('2100.1.2'));
+    await answer('golden-masters/index.json', INDEX, '2100.1.2');
+    await answer(
+      'contracts.json',
+      artifactsGoldenMasters.body('a contracts site with excluded calls', 'getDocsFile'),
+      '2100.1.2',
+    );
+    const tab = [...element.querySelectorAll('a.section')].find((a) =>
+      text(a).startsWith('Excluded calls'),
+    );
+    expect(text(tab?.querySelector('.excluded-count'))).toBe('6');
+    expect(tab?.getAttribute('href')).toBe(
+      `/projects/${SLUG}/components/${REPO}/contracts/excluded`,
+    );
+    expect(element.querySelectorAll('tr.state')).toHaveLength(INDEX.states!.length);
+  });
+
+  it('says a version without golden masters records no states, not an error (qits-3877)', async () => {
+    const { element, answer } = await openContractsPage(http, url(), versionsAt('2100.1.3'));
+    await answer('golden-masters/index.json', null, '2100.1.3', 404);
+    await answer(
+      'contracts.json',
+      artifactsGoldenMasters.body('a consumer-only contracts site', 'getDocsFile'),
+      '2100.1.3',
+    );
+    expect(text(element.querySelector('.no-index'))).toBe(
+      `${SITE} 2100.1.3 publishes no golden masters: ${REPO} records no provider states.`,
+    );
+    expect(element.querySelector('.index-error')).toBeNull();
+    expect(text(element.querySelector('.excluded-count'))).toBe('2');
+  });
+
   it('says so when no contracts bundle names the repository', async () => {
     const { element } = await openContractsPage(http, url('contract-frontend'));
     expect(text(element.querySelector('.none'))).toBe(
@@ -81,6 +120,7 @@ describe('ContractsPage', () => {
   it('says so when the index cannot be read', async () => {
     const { element, answer } = await openContractsPage(http, url(), versionsAt('2100.1.1'));
     await answer('golden-masters/index.json', null, '2100.1.1', 500);
+    await answer('contracts.json', null, '2100.1.1', 404);
     expect(text(element.querySelector('.index-error'))).toBe(
       `Could not read the golden masters of ${SITE} 2100.1.1.`,
     );

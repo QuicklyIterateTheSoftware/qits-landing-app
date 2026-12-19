@@ -18,6 +18,14 @@ import {
   unitOf,
   type DatabaseIndex,
 } from './database-diagram';
+import {
+  asExcludedReport,
+  asExcludedSummary,
+  CONTRACTS_FILE,
+  EXCLUDED_CALLS_FILE,
+  type ExcludedReport,
+  type ExcludedSummary,
+} from './excluded-calls';
 
 /** The ER diagrams' index in a contracts site's version (qits-2014). */
 const DATABASE_INDEX = 'database/index.json';
@@ -34,7 +42,30 @@ export type GoldenIndexRead =
   | { readonly status: 'loading' }
   /** Unreadable, or not an index. */
   | { readonly status: 'error' }
+  /**
+   * The version publishes no index (a 404): a consumer-only bundle records no golden masters
+   * (qits-3877). No states, not an error.
+   */
+  | { readonly status: 'none' }
   | { readonly status: 'loaded'; readonly index: GoldenIndex };
+
+/** One bundle's `excluded` block of `contracts.json` (qits-3877). */
+export type ExcludedSummaryRead =
+  | { readonly status: 'loading' }
+  /** Unreadable, or not a JSON object. */
+  | { readonly status: 'error' }
+  /** The version publishes no `contracts.json` (a 404): nothing excluded that it says. */
+  | { readonly status: 'none' }
+  | { readonly status: 'loaded'; readonly summary: ExcludedSummary };
+
+/** One bundle's `excluded-calls.json` (qits-3877). */
+export type ExcludedReportRead =
+  | { readonly status: 'loading' }
+  /** Unreadable, or not a report. */
+  | { readonly status: 'error' }
+  /** The version publishes no report (a 404, an older release): no excluded call it lists. */
+  | { readonly status: 'none' }
+  | { readonly status: 'loaded'; readonly report: ExcludedReport };
 
 /** One recorded response. */
 export type RecordingRead =
@@ -89,6 +120,13 @@ const pretty = (value: unknown): string => JSON.stringify(value, null, 2);
  * and its `entities.json`, come from `ContractsCatalog`.
  *
  * - `readIndex(site)` reads the version's `golden-masters/index.json`, checked by `asGoldenIndex`.
+ *   A 404 is `none`: a consumer-only bundle publishes no golden masters (qits-3877), which is no
+ *   error, and is not read again.
+ * - `readSummary(site)` (qits-3877) reads the version's `contracts.json` and keeps its `excluded`
+ *   block (`asExcludedSummary`): how many call sites the guard excludes and which provider
+ *   operations the mirror leaves out. A 404 is `none`.
+ * - `readExcluded(site)` (qits-3877) reads the version's `excluded-calls.json`, checked by
+ *   `asExcludedReport`. A 404 is `none` (a release from before the report).
  * - `readRecording(site, operation)` reads one recorded response, never a file outside the index's
  *   own tree (`recordedFilePath`, `safeRecordedFile`) nor one the index records none for (a byte
  *   answer, qits-1934), nor a 204's.
@@ -127,12 +165,12 @@ export class ContractsBundles {
     });
   }
 
-  /** Starts reading the site's index, unless held (again after an error). */
+  /** Starts reading the site's index, unless held (again after an error, never after a 404). */
   readIndex(site: ContractsSite): void {
-    this.readFile(site, GOLDEN_INDEX_FILE, false, true);
+    this.readFile(site, GOLDEN_INDEX_FILE);
   }
 
-  /** What is held for the site's index. */
+  /** What is held for the site's index; `none` when the version publishes none. */
   indexRead(site: ContractsSite): GoldenIndexRead | undefined {
     const read = this.files.get(fileKey(site, GOLDEN_INDEX_FILE));
     if (!read) return undefined;
@@ -140,7 +178,42 @@ export class ContractsBundles {
       const index = this.check(read.value(), asGoldenIndex);
       return index ? { status: 'loaded', index } : { status: 'error' };
     }
-    return read.status() === 'error' ? { status: 'error' } : { status: 'loading' };
+    if (read.status() !== 'error') return { status: 'loading' };
+    return isMissing(read) ? { status: 'none' } : { status: 'error' };
+  }
+
+  /** Starts reading the site's `contracts.json`, unless held (again after an error). */
+  readSummary(site: ContractsSite): void {
+    this.readFile(site, CONTRACTS_FILE);
+  }
+
+  /** What is held for the `excluded` block of the site's `contracts.json`. */
+  summaryRead(site: ContractsSite): ExcludedSummaryRead | undefined {
+    const read = this.files.get(fileKey(site, CONTRACTS_FILE));
+    if (!read) return undefined;
+    if (read.hasValue()) {
+      const summary = this.check(read.value(), asExcludedSummary);
+      return summary ? { status: 'loaded', summary } : { status: 'error' };
+    }
+    if (read.status() !== 'error') return { status: 'loading' };
+    return isMissing(read) ? { status: 'none' } : { status: 'error' };
+  }
+
+  /** Starts reading the site's `excluded-calls.json`, unless held (again after an error). */
+  readExcluded(site: ContractsSite): void {
+    this.readFile(site, EXCLUDED_CALLS_FILE);
+  }
+
+  /** What is held for the site's `excluded-calls.json`. */
+  excludedRead(site: ContractsSite): ExcludedReportRead | undefined {
+    const read = this.files.get(fileKey(site, EXCLUDED_CALLS_FILE));
+    if (!read) return undefined;
+    if (read.hasValue()) {
+      const report = this.check(read.value(), asExcludedReport);
+      return report ? { status: 'loaded', report } : { status: 'error' };
+    }
+    if (read.status() !== 'error') return { status: 'loading' };
+    return isMissing(read) ? { status: 'none' } : { status: 'error' };
   }
 
   /**

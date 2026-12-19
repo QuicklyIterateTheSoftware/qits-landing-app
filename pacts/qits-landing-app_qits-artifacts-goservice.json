@@ -2134,6 +2134,58 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-contract-state",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "show-contract-state: getDocsFile",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a consumer-only contracts site without golden masters",
+          "params": {
+            "path": "golden-masters/index.json",
+            "site": "@contracts/qits-stt",
+            "version": "2100.1.0"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "path": {
+            "expression": "/artifacts/docs/docs/${site}/-/${version}/${path}",
+            "type": "ProviderState"
+          }
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/artifacts/docs/docs/%40contracts%2Fqits-stt/-/2100\\.1\\.0/golden-masters%2Findex\\.json$"
+              }
+            ]
+          }
+        },
+        "method": "GET",
+        "path": "/artifacts/docs/docs/%40contracts%2Fqits-stt/-/2100.1.0/golden-masters%2Findex.json"
+      },
+      "response": {
+        "status": 404
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-artifacts-goservice",
+            "operationId": "getDocsFile"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-contract-state",
             "kind": "ui",
             "route": "projects/:slug/components/:repo/contracts/:state"
           }
@@ -2396,7 +2448,7 @@
             "app": "qits-landing-app",
             "interaction": "show-contract-state",
             "kind": "ui",
-            "route": "projects/:slug/components/:repo/contracts, projects/:slug/components/:repo/contracts/:state, projects/:slug/components/:repo/entities/:entity"
+            "route": "projects/:slug/components/:repo/contracts, projects/:slug/components/:repo/contracts/:state, projects/:slug/components/:repo/contracts/excluded, projects/:slug/components/:repo/entities/:entity"
           }
         }
       },
@@ -2679,7 +2731,7 @@
             "app": "qits-landing-app",
             "interaction": "show-contract-state",
             "kind": "ui",
-            "route": "projects/:slug/components/:repo/contracts, projects/:slug/components/:repo/contracts/:state, projects/:slug/components/:repo/entities/:entity"
+            "route": "projects/:slug/components/:repo/contracts, projects/:slug/components/:repo/contracts/:state, projects/:slug/components/:repo/contracts/excluded, projects/:slug/components/:repo/entities/:entity"
           }
         }
       },
@@ -2810,7 +2862,7 @@
             "app": "qits-landing-app",
             "interaction": "show-contract-state",
             "kind": "ui",
-            "route": "projects/:slug/components/:repo/contracts, projects/:slug/components/:repo/contracts/:state, projects/:slug/components/:repo/entities, projects/:slug/components/:repo/entities/:entity, projects/:slug/components/:repo/ui-builder"
+            "route": "projects/:slug/components/:repo/contracts, projects/:slug/components/:repo/contracts/:state, projects/:slug/components/:repo/contracts/excluded, projects/:slug/components/:repo/entities, projects/:slug/components/:repo/entities/:entity, projects/:slug/components/:repo/ui-builder"
           }
         }
       },
@@ -4528,6 +4580,58 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-entity",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "show-entity: getDocsFile",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a consumer-only contracts site without golden masters",
+          "params": {
+            "path": "golden-masters/index.json",
+            "site": "@contracts/qits-stt",
+            "version": "2100.1.0"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "path": {
+            "expression": "/artifacts/docs/docs/${site}/-/${version}/${path}",
+            "type": "ProviderState"
+          }
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/artifacts/docs/docs/%40contracts%2Fqits-stt/-/2100\\.1\\.0/golden-masters%2Findex\\.json$"
+              }
+            ]
+          }
+        },
+        "method": "GET",
+        "path": "/artifacts/docs/docs/%40contracts%2Fqits-stt/-/2100.1.0/golden-masters%2Findex.json"
+      },
+      "response": {
+        "status": 404
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-artifacts-goservice",
+            "operationId": "getDocsFile"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-entity",
             "kind": "ui",
             "route": "projects/:slug/components/:repo/contracts, projects/:slug/components/:repo/contracts/:state, projects/:slug/components/:repo/entities/:entity"
           }
@@ -4860,7 +4964,7 @@
             "app": "qits-landing-app",
             "interaction": "show-entity",
             "kind": "ui",
-            "route": "projects/:slug/components/:repo/contracts, projects/:slug/components/:repo/contracts/:state, projects/:slug/components/:repo/entities/:entity"
+            "route": "projects/:slug/components/:repo/contracts, projects/:slug/components/:repo/contracts/:state, projects/:slug/components/:repo/contracts/excluded, projects/:slug/components/:repo/entities/:entity"
           }
         }
       },
@@ -5143,7 +5247,7 @@
             "app": "qits-landing-app",
             "interaction": "show-entity",
             "kind": "ui",
-            "route": "projects/:slug/components/:repo/contracts, projects/:slug/components/:repo/contracts/:state, projects/:slug/components/:repo/entities/:entity"
+            "route": "projects/:slug/components/:repo/contracts, projects/:slug/components/:repo/contracts/:state, projects/:slug/components/:repo/contracts/excluded, projects/:slug/components/:repo/entities/:entity"
           }
         }
       },
@@ -5274,7 +5378,7 @@
             "app": "qits-landing-app",
             "interaction": "show-entity",
             "kind": "ui",
-            "route": "projects/:slug/components/:repo/contracts, projects/:slug/components/:repo/contracts/:state, projects/:slug/components/:repo/entities, projects/:slug/components/:repo/entities/:entity, projects/:slug/components/:repo/ui-builder"
+            "route": "projects/:slug/components/:repo/contracts, projects/:slug/components/:repo/contracts/:state, projects/:slug/components/:repo/contracts/excluded, projects/:slug/components/:repo/entities, projects/:slug/components/:repo/entities/:entity, projects/:slug/components/:repo/ui-builder"
           }
         }
       },
@@ -5320,6 +5424,748 @@
                   "content.hash": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
                   "git.commit.hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
                   "git.repository.name": "qits-projects-service"
+                },
+                "version": "2100.1.0"
+              }
+            ]
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.versions": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$.versions[*].metadata['content.hash']": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.versions[*].metadata['git.commit.hash']": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.versions[*].metadata['git.repository.name']": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.versions[*].version": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-artifacts-goservice",
+            "operationId": "getDocsFile"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-excluded-calls",
+            "kind": "ui",
+            "route": "projects/:slug/components/:repo/contracts, projects/:slug/components/:repo/contracts/excluded"
+          }
+        }
+      },
+      "description": "show-excluded-calls: getDocsFile",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a consumer-only contracts site",
+          "params": {
+            "path": "contracts.json",
+            "site": "@contracts/qits-stt",
+            "version": "2100.1.0"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "path": {
+            "expression": "/artifacts/docs/docs/${site}/-/${version}/${path}",
+            "type": "ProviderState"
+          }
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/artifacts/docs/docs/%40contracts%2Fqits-stt/-/2100\\.1\\.0/contracts\\.json$"
+              }
+            ]
+          }
+        },
+        "method": "GET",
+        "path": "/artifacts/docs/docs/%40contracts%2Fqits-stt/-/2100.1.0/contracts.json"
+      },
+      "response": {
+        "body": {
+          "content": "eyJmb3JtYXRWZXJzaW9uIjoxLCJhcHBsaWNhdGlvbiI6InFpdHMtc3R0IiwidmVyc2lvbiI6IjIxMDAuMS4wIiwicGFja2FnZXMiOltdLCJleGNsdWRlZCI6eyJjYWxsU2l0ZXMiOjIsIm1pcnJvciI6W119fQ==",
+          "contentType": "*/*",
+          "encoded": "base64"
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "contentType",
+                  "value": "application/json"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-artifacts-goservice",
+            "operationId": "getDocsFile"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-excluded-calls",
+            "kind": "ui",
+            "route": "projects/:slug/components/:repo/contracts/excluded"
+          }
+        }
+      },
+      "description": "show-excluded-calls: getDocsFile",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a consumer-only contracts site with an excluded-calls report",
+          "params": {
+            "path": "excluded-calls.json",
+            "site": "@contracts/qits-stt",
+            "version": "2100.1.0"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "path": {
+            "expression": "/artifacts/docs/docs/${site}/-/${version}/${path}",
+            "type": "ProviderState"
+          }
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/artifacts/docs/docs/%40contracts%2Fqits-stt/-/2100\\.1\\.0/excluded-calls\\.json$"
+              }
+            ]
+          }
+        },
+        "method": "GET",
+        "path": "/artifacts/docs/docs/%40contracts%2Fqits-stt/-/2100.1.0/excluded-calls.json"
+      },
+      "response": {
+        "body": {
+          "content": "eyJmb3JtYXRWZXJzaW9uIjoxLCJyZXBvc2l0b3J5IjoicWl0cy1zdHQtc2VydmljZSIsImd1YXJkIjoiamF2YSIsImV4Y2x1ZGVkIjpbeyJraW5kIjoiY2FsbC1zaXRlIiwibmFtZSI6IldoaXNwZXJDbGllbnQudHJhbnNjcmliZSIsInJlYXNvbiI6InRoZSBzcGVlY2ggbW9kZWwgcnVucyBvdXRzaWRlIHRoZSBwbGF0Zm9ybSIsIndoZXJlIjpbInNyYy9tYWluL2phdmEvZXUvd29obGJlbi9xaXRzL3N0dC9XaGlzcGVyQ2xpZW50LmphdmE6NTciXSwiY291bnQiOjIsInN0YWxlIjpmYWxzZX0seyJraW5kIjoibGlicmFyeSIsIm5hbWUiOiJqYXZhLm5ldC5odHRwLkh0dHBDbGllbnQiLCJyZWFzb24iOiJkb3dubG9hZHMgdGhlIG1vZGVsIHdlaWdodHMgb25jZSBhdCBzdGFydCIsIndoZXJlIjpbInNyYy9tYWluL2phdmEvZXUvd29obGJlbi9xaXRzL3N0dC9Nb2RlbFN0b3JlLmphdmE6MzEiXSwiY291bnQiOjEsInN0YWxlIjpmYWxzZX1dfQ==",
+          "contentType": "*/*",
+          "encoded": "base64"
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "contentType",
+                  "value": "application/json"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-artifacts-goservice",
+            "operationId": "getDocsFile"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-excluded-calls",
+            "kind": "ui",
+            "route": "projects/:slug/components/:repo/contracts/excluded"
+          }
+        }
+      },
+      "description": "show-excluded-calls: getDocsFile",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a contracts site with an excluded-calls report",
+          "params": {
+            "path": "excluded-calls.json",
+            "site": "@contracts/qits-events",
+            "version": "2100.1.0"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "path": {
+            "expression": "/artifacts/docs/docs/${site}/-/${version}/${path}",
+            "type": "ProviderState"
+          }
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/artifacts/docs/docs/%40contracts%2Fqits-events/-/2100\\.1\\.0/excluded-calls\\.json$"
+              }
+            ]
+          }
+        },
+        "method": "GET",
+        "path": "/artifacts/docs/docs/%40contracts%2Fqits-events/-/2100.1.0/excluded-calls.json"
+      },
+      "response": {
+        "body": {
+          "content": "eyJmb3JtYXRWZXJzaW9uIjoxLCJyZXBvc2l0b3J5IjoicWl0cy1ldmVudHMtZ29zZXJ2aWNlIiwiZ3VhcmQiOiJnbyIsImV4Y2x1ZGVkIjpbeyJraW5kIjoiY2FsbC1zaXRlIiwibmFtZSI6ImludGVybmFsL2dvbmUuQ2FsbCIsInJlYXNvbiI6InRoZSBvbGQgZmFuLW91dCwgcmVtb3ZlZCB3aXRoIHFpdHMtMzg3NyIsIndoZXJlIjpbXSwiY291bnQiOjAsInN0YWxlIjp0cnVlfSx7ImtpbmQiOiJjYWxsLXNpdGUiLCJuYW1lIjoiaW50ZXJuYWwvcHJvYmUuUGluZyIsInJlYXNvbiI6ImEgbGl2ZW5lc3MgcHJvYmUgb2YgdGhlIHN1YnNjcmliZXIncyBvd24gVVJMIiwid2hlcmUiOlsiaW50ZXJuYWwvcHJvYmUvcHJvYmUuZ286NDIiLCJpbnRlcm5hbC9wcm9iZS9wcm9iZS5nbzo1NyJdLCJjb3VudCI6Mywic3RhbGUiOmZhbHNlfSx7ImtpbmQiOiJsaWJyYXJ5IiwibmFtZSI6InRlbGVtZXRyeS5TZXR1cCIsInJlYXNvbiI6ImV4cG9ydHMgdHJhY2VzIHRvIHRoZSBjb2xsZWN0b3IsIG5vIEFQSSBvZiB0aGUgcGxhdGZvcm0iLCJ3aGVyZSI6WyJtYWluLmdvOjMxIl0sImNvdW50IjoxLCJzdGFsZSI6ZmFsc2V9LHsia2luZCI6ImxpYnJhcnktZXhlbXB0IiwibmFtZSI6ImF1dGguU2Vzc2lvbkdhdGUiLCJyZWFzb24iOiJ0aGUgZ2F0ZSBjaGVja3MgdGhlIHRva2VuIHRoZSBlZGdlIGFscmVhZHkgdmVyaWZpZWQiLCJ3aGVyZSI6WyJpbnRlcm5hbC9hcGkvcm91dGVyLmdvOjE4Il0sImNvdW50IjoxLCJzdGFsZSI6ZmFsc2V9XX0=",
+          "contentType": "*/*",
+          "encoded": "base64"
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "contentType",
+                  "value": "application/json"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-artifacts-goservice",
+            "operationId": "getDocsFile"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-excluded-calls",
+            "kind": "ui",
+            "route": "projects/:slug/components/:repo/contracts, projects/:slug/components/:repo/contracts/excluded"
+          }
+        }
+      },
+      "description": "show-excluded-calls: getDocsFile",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a contracts site with excluded calls",
+          "params": {
+            "path": "contracts.json",
+            "site": "@contracts/qits-events",
+            "version": "2100.1.0"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "path": {
+            "expression": "/artifacts/docs/docs/${site}/-/${version}/${path}",
+            "type": "ProviderState"
+          }
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/artifacts/docs/docs/%40contracts%2Fqits-events/-/2100\\.1\\.0/contracts\\.json$"
+              }
+            ]
+          }
+        },
+        "method": "GET",
+        "path": "/artifacts/docs/docs/%40contracts%2Fqits-events/-/2100.1.0/contracts.json"
+      },
+      "response": {
+        "body": {
+          "content": "eyJmb3JtYXRWZXJzaW9uIjoxLCJhcHBsaWNhdGlvbiI6InFpdHMtZXZlbnRzIiwidmVyc2lvbiI6IjIxMDAuMS4wIiwicGFja2FnZXMiOlt7ImVjb3N5c3RlbSI6Im5wbSIsImNvb3JkaW5hdGUiOiJAcWl0cy9ldmVudHMtZ29sZGVuLW1hc3RlcnMiLCJ2ZXJzaW9uIjoiMjEwMC4xLjAiLCJwdWJsaXNoZWQiOnRydWV9XSwiZXhjbHVkZWQiOnsiY2FsbFNpdGVzIjo0LCJtaXJyb3IiOlt7InByb3ZpZGVyIjoicWl0cy1pZHAtc2VydmljZSIsIm9wZXJhdGlvbiI6ImRlbGV0ZVVzZXIiLCJyZWFzb24iOiJ0aGUgaWRwJ3MgdXNlcnMgcGFnZSBkZWxldGVzIHVzZXJzIn0seyJwcm92aWRlciI6InFpdHMtb2JzZXJ2YWJpbGl0eS1zZXJ2aWNlIiwib3BlcmF0aW9uIjoiKiIsInJlYXNvbiI6InRoZSBtaXJyb3IgY2FsbHMgbm8gZG9vciBvZiBpdCJ9XX19",
+          "contentType": "*/*",
+          "encoded": "base64"
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "contentType",
+                  "value": "application/json"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-artifacts-goservice",
+            "operationId": "listDocsSites"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-excluded-calls",
+            "kind": "ui",
+            "route": "projects/:slug/components/:repo/contracts, projects/:slug/components/:repo/contracts/excluded"
+          }
+        }
+      },
+      "description": "show-excluded-calls: listDocsSites",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a contracts site with excluded calls",
+          "params": {
+            "path": "contracts.json",
+            "site": "@contracts/qits-events",
+            "version": "2100.1.0"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "path": "/artifacts/docs/docs"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "sites": [
+              {
+                "latestPublishedAt": "2026-01-01T00:00:00Z",
+                "latestVersion": "2100.1.0",
+                "name": "@contracts/qits-events",
+                "versionCount": 1
+              },
+              {
+                "latestPublishedAt": "2026-01-01T00:00:00Z",
+                "latestVersion": "2100.1.0",
+                "name": "@contracts/qits-events",
+                "versionCount": 1
+              }
+            ]
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.sites": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 2,
+                  "min": 2
+                }
+              ]
+            },
+            "$.sites[*].latestPublishedAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                },
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            },
+            "$.sites[*].latestVersion": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.sites[*].name": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.sites[*].versionCount": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-artifacts-goservice",
+            "operationId": "listDocsVersions"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-excluded-calls",
+            "kind": "ui",
+            "route": "projects/:slug/components/:repo/contracts, projects/:slug/components/:repo/contracts/excluded"
+          }
+        }
+      },
+      "description": "show-excluded-calls: listDocsVersions",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a consumer-only contracts site",
+          "params": {
+            "path": "contracts.json",
+            "site": "@contracts/qits-stt",
+            "version": "2100.1.0"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "path": {
+            "expression": "/artifacts/docs/docs/${site}",
+            "type": "ProviderState"
+          }
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/artifacts/docs/docs/%40contracts%2Fqits-stt$"
+              }
+            ]
+          }
+        },
+        "method": "GET",
+        "path": "/artifacts/docs/docs/%40contracts%2Fqits-stt"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "versions": [
+              {
+                "metadata": {
+                  "content.hash": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+                  "git.commit.hash": "7777777777777777777777777777777777777777",
+                  "git.repository.name": "qits-stt-service"
+                },
+                "version": "2100.1.0"
+              }
+            ]
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.versions": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$.versions[*].metadata['content.hash']": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.versions[*].metadata['git.commit.hash']": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.versions[*].metadata['git.repository.name']": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.versions[*].version": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-artifacts-goservice",
+            "operationId": "listDocsVersions"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-excluded-calls",
+            "kind": "ui",
+            "route": "projects/:slug/components/:repo/contracts, projects/:slug/components/:repo/contracts/excluded"
+          }
+        }
+      },
+      "description": "show-excluded-calls: listDocsVersions",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a contracts site with excluded calls",
+          "params": {
+            "path": "contracts.json",
+            "site": "@contracts/qits-events",
+            "version": "2100.1.0"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "path": {
+            "expression": "/artifacts/docs/docs/${site}",
+            "type": "ProviderState"
+          }
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/artifacts/docs/docs/%40contracts%2Fqits-events$"
+              }
+            ]
+          }
+        },
+        "method": "GET",
+        "path": "/artifacts/docs/docs/%40contracts%2Fqits-events"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "versions": [
+              {
+                "metadata": {
+                  "content.hash": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+                  "git.commit.hash": "8888888888888888888888888888888888888888",
+                  "git.repository.name": "qits-events-goservice"
                 },
                 "version": "2100.1.0"
               }
@@ -8069,6 +8915,319 @@
             "app": "qits-landing-app",
             "interaction": "show-repository-contracts",
             "kind": "ui",
+            "route": "projects/:slug/components/:repo/contracts, projects/:slug/components/:repo/contracts/excluded"
+          }
+        }
+      },
+      "description": "show-repository-contracts: getDocsFile",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a consumer-only contracts site",
+          "params": {
+            "path": "contracts.json",
+            "site": "@contracts/qits-stt",
+            "version": "2100.1.0"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "path": {
+            "expression": "/artifacts/docs/docs/${site}/-/${version}/${path}",
+            "type": "ProviderState"
+          }
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/artifacts/docs/docs/%40contracts%2Fqits-stt/-/2100\\.1\\.0/contracts\\.json$"
+              }
+            ]
+          }
+        },
+        "method": "GET",
+        "path": "/artifacts/docs/docs/%40contracts%2Fqits-stt/-/2100.1.0/contracts.json"
+      },
+      "response": {
+        "body": {
+          "content": "eyJmb3JtYXRWZXJzaW9uIjoxLCJhcHBsaWNhdGlvbiI6InFpdHMtc3R0IiwidmVyc2lvbiI6IjIxMDAuMS4wIiwicGFja2FnZXMiOltdLCJleGNsdWRlZCI6eyJjYWxsU2l0ZXMiOjIsIm1pcnJvciI6W119fQ==",
+          "contentType": "*/*",
+          "encoded": "base64"
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "contentType",
+                  "value": "application/json"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-artifacts-goservice",
+            "operationId": "getDocsFile"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-repository-contracts",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "show-repository-contracts: getDocsFile",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a consumer-only contracts site without golden masters",
+          "params": {
+            "path": "golden-masters/index.json",
+            "site": "@contracts/qits-stt",
+            "version": "2100.1.0"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "path": {
+            "expression": "/artifacts/docs/docs/${site}/-/${version}/${path}",
+            "type": "ProviderState"
+          }
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/artifacts/docs/docs/%40contracts%2Fqits-stt/-/2100\\.1\\.0/golden-masters%2Findex\\.json$"
+              }
+            ]
+          }
+        },
+        "method": "GET",
+        "path": "/artifacts/docs/docs/%40contracts%2Fqits-stt/-/2100.1.0/golden-masters%2Findex.json"
+      },
+      "response": {
+        "status": 404
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-artifacts-goservice",
+            "operationId": "getDocsFile"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-repository-contracts",
+            "kind": "ui",
+            "route": "projects/:slug/components/:repo/contracts, projects/:slug/components/:repo/contracts/excluded"
+          }
+        }
+      },
+      "description": "show-repository-contracts: getDocsFile",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a contracts site with excluded calls",
+          "params": {
+            "path": "contracts.json",
+            "site": "@contracts/qits-events",
+            "version": "2100.1.0"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "path": {
+            "expression": "/artifacts/docs/docs/${site}/-/${version}/${path}",
+            "type": "ProviderState"
+          }
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/artifacts/docs/docs/%40contracts%2Fqits-events/-/2100\\.1\\.0/contracts\\.json$"
+              }
+            ]
+          }
+        },
+        "method": "GET",
+        "path": "/artifacts/docs/docs/%40contracts%2Fqits-events/-/2100.1.0/contracts.json"
+      },
+      "response": {
+        "body": {
+          "content": "eyJmb3JtYXRWZXJzaW9uIjoxLCJhcHBsaWNhdGlvbiI6InFpdHMtZXZlbnRzIiwidmVyc2lvbiI6IjIxMDAuMS4wIiwicGFja2FnZXMiOlt7ImVjb3N5c3RlbSI6Im5wbSIsImNvb3JkaW5hdGUiOiJAcWl0cy9ldmVudHMtZ29sZGVuLW1hc3RlcnMiLCJ2ZXJzaW9uIjoiMjEwMC4xLjAiLCJwdWJsaXNoZWQiOnRydWV9XSwiZXhjbHVkZWQiOnsiY2FsbFNpdGVzIjo0LCJtaXJyb3IiOlt7InByb3ZpZGVyIjoicWl0cy1pZHAtc2VydmljZSIsIm9wZXJhdGlvbiI6ImRlbGV0ZVVzZXIiLCJyZWFzb24iOiJ0aGUgaWRwJ3MgdXNlcnMgcGFnZSBkZWxldGVzIHVzZXJzIn0seyJwcm92aWRlciI6InFpdHMtb2JzZXJ2YWJpbGl0eS1zZXJ2aWNlIiwib3BlcmF0aW9uIjoiKiIsInJlYXNvbiI6InRoZSBtaXJyb3IgY2FsbHMgbm8gZG9vciBvZiBpdCJ9XX19",
+          "contentType": "*/*",
+          "encoded": "base64"
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "contentType",
+                  "value": "application/json"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-artifacts-goservice",
+            "operationId": "getDocsFile"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-repository-contracts",
+            "kind": "ui",
+            "route": "projects/:slug/components/:repo/contracts"
+          }
+        }
+      },
+      "description": "show-repository-contracts: getDocsFile",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a contracts site with excluded calls and a golden-master index",
+          "params": {
+            "path": "golden-masters/index.json",
+            "site": "@contracts/qits-events",
+            "version": "2100.1.0"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "path": {
+            "expression": "/artifacts/docs/docs/${site}/-/${version}/${path}",
+            "type": "ProviderState"
+          }
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/artifacts/docs/docs/%40contracts%2Fqits-events/-/2100\\.1\\.0/golden-masters%2Findex\\.json$"
+              }
+            ]
+          }
+        },
+        "method": "GET",
+        "path": "/artifacts/docs/docs/%40contracts%2Fqits-events/-/2100.1.0/golden-masters%2Findex.json"
+      },
+      "response": {
+        "body": {
+          "content": "eyJmb3JtYXRWZXJzaW9uIjoxLCJwcm92aWRlciI6InFpdHMtZXZlbnRzIiwic3RhdGVzIjpbeyJuYW1lIjoiYSB0b3BpYyB3aXRoIGV2ZW50cyIsInNsdWciOiJhLXRvcGljLXdpdGgtZXZlbnRzIiwicGFyYW1zIjp7InRvcGljIjoicWl0cy1yZWxlYXNlIn0sImRlcGVuZHNPbiI6W10sIm9wZXJhdGlvbnMiOlt7Im9wZXJhdGlvbklkIjoibGlzdFRvcGljRXZlbnRzIiwibWV0aG9kIjoiR0VUIiwicGF0aCI6Ii9ldmVudHMvYXBpL3RvcGljcy97dG9waWN9L2V2ZW50cyIsInN0YXR1cyI6MjAwLCJmaWxlIjoiYS10b3BpYy13aXRoLWV2ZW50cy9saXN0VG9waWNFdmVudHMuanNvbiIsImZyb3plbiI6eyJpZHMiOltdLCJpbnN0YW50cyI6W10sInN0cmluZ3MiOltdLCJsaXN0RmlsdGVyZWRUbyI6bnVsbH19XX1dfQ==",
+          "contentType": "*/*",
+          "encoded": "base64"
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "contentType",
+                  "value": "application/json"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-artifacts-goservice",
+            "operationId": "getDocsFile"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-repository-contracts",
+            "kind": "ui",
             "route": "projects/:slug/components/:repo/contracts, projects/:slug/components/:repo/contracts/:state, projects/:slug/components/:repo/entities/:entity"
           }
         }
@@ -8243,7 +9402,139 @@
             "app": "qits-landing-app",
             "interaction": "show-repository-contracts",
             "kind": "ui",
-            "route": "projects/:slug/components/:repo/contracts, projects/:slug/components/:repo/contracts/:state, projects/:slug/components/:repo/entities/:entity"
+            "route": "projects/:slug/components/:repo/contracts, projects/:slug/components/:repo/contracts/excluded"
+          }
+        }
+      },
+      "description": "show-repository-contracts: listDocsSites",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a contracts site with excluded calls",
+          "params": {
+            "path": "contracts.json",
+            "site": "@contracts/qits-events",
+            "version": "2100.1.0"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "path": "/artifacts/docs/docs"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "sites": [
+              {
+                "latestPublishedAt": "2026-01-01T00:00:00Z",
+                "latestVersion": "2100.1.0",
+                "name": "@contracts/qits-events",
+                "versionCount": 1
+              },
+              {
+                "latestPublishedAt": "2026-01-01T00:00:00Z",
+                "latestVersion": "2100.1.0",
+                "name": "@contracts/qits-events",
+                "versionCount": 1
+              }
+            ]
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.sites": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 2,
+                  "min": 2
+                }
+              ]
+            },
+            "$.sites[*].latestPublishedAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                },
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            },
+            "$.sites[*].latestVersion": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.sites[*].name": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.sites[*].versionCount": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-artifacts-goservice",
+            "operationId": "listDocsSites"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-repository-contracts",
+            "kind": "ui",
+            "route": "projects/:slug/components/:repo/contracts, projects/:slug/components/:repo/contracts/:state, projects/:slug/components/:repo/contracts/excluded, projects/:slug/components/:repo/entities/:entity"
           }
         }
       },
@@ -8526,7 +9817,269 @@
             "app": "qits-landing-app",
             "interaction": "show-repository-contracts",
             "kind": "ui",
-            "route": "projects/:slug/components/:repo/contracts, projects/:slug/components/:repo/contracts/:state, projects/:slug/components/:repo/entities/:entity"
+            "route": "projects/:slug/components/:repo/contracts, projects/:slug/components/:repo/contracts/excluded"
+          }
+        }
+      },
+      "description": "show-repository-contracts: listDocsVersions",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a consumer-only contracts site",
+          "params": {
+            "path": "contracts.json",
+            "site": "@contracts/qits-stt",
+            "version": "2100.1.0"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "path": {
+            "expression": "/artifacts/docs/docs/${site}",
+            "type": "ProviderState"
+          }
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/artifacts/docs/docs/%40contracts%2Fqits-stt$"
+              }
+            ]
+          }
+        },
+        "method": "GET",
+        "path": "/artifacts/docs/docs/%40contracts%2Fqits-stt"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "versions": [
+              {
+                "metadata": {
+                  "content.hash": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+                  "git.commit.hash": "7777777777777777777777777777777777777777",
+                  "git.repository.name": "qits-stt-service"
+                },
+                "version": "2100.1.0"
+              }
+            ]
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.versions": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$.versions[*].metadata['content.hash']": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.versions[*].metadata['git.commit.hash']": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.versions[*].metadata['git.repository.name']": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.versions[*].version": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-artifacts-goservice",
+            "operationId": "listDocsVersions"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-repository-contracts",
+            "kind": "ui",
+            "route": "projects/:slug/components/:repo/contracts, projects/:slug/components/:repo/contracts/excluded"
+          }
+        }
+      },
+      "description": "show-repository-contracts: listDocsVersions",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a contracts site with excluded calls",
+          "params": {
+            "path": "contracts.json",
+            "site": "@contracts/qits-events",
+            "version": "2100.1.0"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "path": {
+            "expression": "/artifacts/docs/docs/${site}",
+            "type": "ProviderState"
+          }
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/artifacts/docs/docs/%40contracts%2Fqits-events$"
+              }
+            ]
+          }
+        },
+        "method": "GET",
+        "path": "/artifacts/docs/docs/%40contracts%2Fqits-events"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "versions": [
+              {
+                "metadata": {
+                  "content.hash": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+                  "git.commit.hash": "8888888888888888888888888888888888888888",
+                  "git.repository.name": "qits-events-goservice"
+                },
+                "version": "2100.1.0"
+              }
+            ]
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.versions": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$.versions[*].metadata['content.hash']": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.versions[*].metadata['git.commit.hash']": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.versions[*].metadata['git.repository.name']": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.versions[*].version": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-artifacts-goservice",
+            "operationId": "listDocsVersions"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-repository-contracts",
+            "kind": "ui",
+            "route": "projects/:slug/components/:repo/contracts, projects/:slug/components/:repo/contracts/:state, projects/:slug/components/:repo/contracts/excluded, projects/:slug/components/:repo/entities/:entity"
           }
         }
       },
@@ -8657,7 +10210,7 @@
             "app": "qits-landing-app",
             "interaction": "show-repository-contracts",
             "kind": "ui",
-            "route": "projects/:slug/components/:repo/contracts, projects/:slug/components/:repo/contracts/:state, projects/:slug/components/:repo/entities, projects/:slug/components/:repo/entities/:entity, projects/:slug/components/:repo/ui-builder"
+            "route": "projects/:slug/components/:repo/contracts, projects/:slug/components/:repo/contracts/:state, projects/:slug/components/:repo/contracts/excluded, projects/:slug/components/:repo/entities, projects/:slug/components/:repo/entities/:entity, projects/:slug/components/:repo/ui-builder"
           }
         }
       },
@@ -9238,7 +10791,7 @@
             "app": "qits-landing-app",
             "interaction": "show-repository-entities",
             "kind": "ui",
-            "route": "projects/:slug/components/:repo/contracts, projects/:slug/components/:repo/contracts/:state, projects/:slug/components/:repo/entities, projects/:slug/components/:repo/entities/:entity, projects/:slug/components/:repo/ui-builder"
+            "route": "projects/:slug/components/:repo/contracts, projects/:slug/components/:repo/contracts/:state, projects/:slug/components/:repo/contracts/excluded, projects/:slug/components/:repo/entities, projects/:slug/components/:repo/entities/:entity, projects/:slug/components/:repo/ui-builder"
           }
         }
       },
@@ -9670,6 +11223,58 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-ui-builder-call-details",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "show-ui-builder-call-details: getDocsFile",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a consumer-only contracts site without golden masters",
+          "params": {
+            "path": "golden-masters/index.json",
+            "site": "@contracts/qits-stt",
+            "version": "2100.1.0"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "path": {
+            "expression": "/artifacts/docs/docs/${site}/-/${version}/${path}",
+            "type": "ProviderState"
+          }
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/artifacts/docs/docs/%40contracts%2Fqits-stt/-/2100\\.1\\.0/golden-masters%2Findex\\.json$"
+              }
+            ]
+          }
+        },
+        "method": "GET",
+        "path": "/artifacts/docs/docs/%40contracts%2Fqits-stt/-/2100.1.0/golden-masters%2Findex.json"
+      },
+      "response": {
+        "status": 404
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-artifacts-goservice",
+            "operationId": "getDocsFile"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-ui-builder-call-details",
             "kind": "ui",
             "route": "projects/:slug/components/:repo/contracts, projects/:slug/components/:repo/contracts/:state, projects/:slug/components/:repo/entities/:entity"
           }
@@ -10064,7 +11669,7 @@
             "app": "qits-landing-app",
             "interaction": "show-ui-builder-entities",
             "kind": "ui",
-            "route": "projects/:slug/components/:repo/contracts, projects/:slug/components/:repo/contracts/:state, projects/:slug/components/:repo/entities, projects/:slug/components/:repo/entities/:entity, projects/:slug/components/:repo/ui-builder"
+            "route": "projects/:slug/components/:repo/contracts, projects/:slug/components/:repo/contracts/:state, projects/:slug/components/:repo/contracts/excluded, projects/:slug/components/:repo/entities, projects/:slug/components/:repo/entities/:entity, projects/:slug/components/:repo/ui-builder"
           }
         }
       },

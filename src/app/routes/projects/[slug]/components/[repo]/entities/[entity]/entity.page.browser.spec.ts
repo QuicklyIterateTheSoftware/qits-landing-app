@@ -69,7 +69,8 @@ describe('EntityPage (screenshots)', () => {
       .flush(await goldenMaster(CONTRACTS, 'getDocsFile', 'qits-artifacts'));
     http
       .expectOne((req) => req.url.endsWith('/golden-masters%2Findex.json'))
-      .flush(null, { status: 404, statusText: 'Not Found' });
+      // A 404 is a bundle without golden masters (qits-3877); a failed read is any other error.
+      .flush(null, { status: 500, statusText: 'Server Error' });
     http
       .expectOne((req) => req.url.endsWith('/database%2Findex.json'))
       .flush(null, { status: 404, statusText: 'Not Found' });

@@ -717,6 +717,14 @@ export const routes: Routes = [
           ),
       },
       {
+        // The outbound calls the bundle excludes (qits-3877), before `:state` so it wins.
+        path: 'projects/:slug/components/:repo/contracts/excluded',
+        loadComponent: () =>
+          import('./routes/projects/[slug]/components/[repo]/contracts/excluded/excluded-calls.page').then(
+            (m) => m.ExcludedCallsPage,
+          ),
+      },
+      {
         path: 'projects/:slug/components/:repo/contracts/:state',
         loadComponent: () =>
           import('./routes/projects/[slug]/components/[repo]/contracts/[state]/contract-state.page').then(

@@ -24,6 +24,8 @@ import {
   sortedDtos,
   stateRows,
   statesRecording,
+  heldIndex,
+  NO_STATES,
 } from './contracts-view';
 
 const PROJECTS: ContractsSite = {
@@ -62,6 +64,18 @@ describe('bundleOf', () => {
     expect(
       bundleOf({ status: 'loaded', sites: [CI], unreadable: ['@contracts/qits-y'] }, 'x'),
     ).toEqual({ status: 'unreadable', sites: ['@contracts/qits-y'] });
+  });
+});
+
+describe('heldIndex', () => {
+  it('holds the read index, no states for a missing one, and nothing otherwise (qits-3877)', () => {
+    const index: GoldenIndex = { states: [] };
+    expect(heldIndex({ status: 'loaded', index })).toBe(index);
+    expect(heldIndex({ status: 'none' })).toBe(NO_STATES);
+    expect(stateRows(NO_STATES)).toEqual([]);
+    expect(heldIndex({ status: 'error' })).toBeNull();
+    expect(heldIndex({ status: 'loading' })).toBeNull();
+    expect(heldIndex(undefined)).toBeNull();
   });
 });
 

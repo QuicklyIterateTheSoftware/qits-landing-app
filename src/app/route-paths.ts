@@ -41,6 +41,7 @@ export type RoutePath =
   | 'projects/:slug/components/:repo/commits/:sha'
   | 'projects/:slug/components/:repo/contracts'
   | 'projects/:slug/components/:repo/contracts/:state'
+  | 'projects/:slug/components/:repo/contracts/excluded'
   | 'projects/:slug/components/:repo/dependents'
   | 'projects/:slug/components/:repo/depends-on'
   | 'projects/:slug/components/:repo/docs'

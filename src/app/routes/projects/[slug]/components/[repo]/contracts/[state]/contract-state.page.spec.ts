@@ -117,6 +117,15 @@ describe('ContractStatePage', () => {
     expect(text(element.querySelector('.site'))).toBe(`${SITE} ${VERSION}`);
   });
 
+  it('takes a version without golden masters as listing no state, not an error (qits-3877)', async () => {
+    const { element, answer } = await openContractsPage(http, url('a-project-exists'));
+    await answer('golden-masters/index.json', null, undefined, 404);
+    expect(element.querySelector('.index-error')).toBeNull();
+    expect(text(element.querySelector('.unknown'))).toBe(
+      `No such state in ${SITE} ${VERSION}. All states`,
+    );
+  });
+
   // The server render (qits-2504).
   it('serializes for hydration while the bundle is still loading', async () => {
     await expect(annotateLoadingPage(http, url('some-state'))).resolves.toBeUndefined();
