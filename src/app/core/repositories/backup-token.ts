@@ -1,0 +1,107 @@
+import type { RepositoryEntry } from './repository-records.consumes';
+
+/**
+ * The GitHub token a project's backups push with (qits-3838), and what a person does to put a new
+ * one in place when it is missing or GitHub refuses it.
+ *
+ * The backups reach GitHub through qits-egress-goservice (qits-3837): the project wrapper's
+ * `.config/qits/egress.yml` grants `qits-githost-goservice` the routes `backup-git` and `backup-api`
+ * with `secret: GITHUB_BACKUP`, which qits-deployments resolves to the project-namespaced setting
+ * `QITS_EGRESS_SECRET_PROJECT_<SLUG>_GITHUB_BACKUP` of application `qits-egress-goservice` (the slug
+ * upper-cased, `-` → `_`; `EgressDeclarationParser.projectSecret`). The egress reads its secrets
+ * once at boot, so a new value needs a redeploy.
+ *
+ * Everything here is derived from the githost's repository rows the page already reads: the backup
+ * organisation is the GitHub organisation of the wrapper's backup url (else of any repository's
+ * absolute github.com backup url). The environment is the platform's one environment, `dev`: the
+ * rows do not name it.
+ */
+
+/** The secret's name in the project's `egress.yml` (`secret: GITHUB_BACKUP`). */
+export const BACKUP_SECRET = 'GITHUB_BACKUP';
+
+/** The application whose settings hold the egress secrets. */
+export const EGRESS_APPLICATION = 'qits-egress-goservice';
+
+/** The platform's one environment, where qits-egress-goservice runs. */
+export const BACKUP_ENVIRONMENT = 'dev';
+
+/**
+ * Whether a last backup says the token is missing or refused: `AUTH_REQUIRED` (GitHub refused the
+ * credentials), or a failure whose git output carries the egress's answer for a route whose secret
+ * is not configured (`502`, `{"error":"secret not configured"}`).
+ */
+export function backupTokenNeeded(entries: readonly RepositoryEntry[]): boolean {
+  return entries.some((entry) => {
+    const last = entry.repository?.lastBackup;
+    if (!entry.repository?.backupUrl || !last) return false;
+    if (last.outcome === 'AUTH_REQUIRED') return true;
+    const detail = last.detail ?? '';
+    return (
+      last.outcome === 'FAILED' &&
+      (detail.includes('secret not configured') || detail.includes('returned error: 502'))
+    );
+  });
+}
+
+/** The GitHub organisation of an absolute `https://github.com/<org>/…` url, or null. */
+export function githubOrganisation(url: string | null | undefined): string | null {
+  if (!url) return null;
+  let parsed: URL;
+  try {
+    parsed = new URL(url);
+  } catch {
+    return null;
+  }
+  if (parsed.protocol !== 'https:' || parsed.hostname.toLowerCase() !== 'github.com') return null;
+  const org = parsed.pathname.split('/').filter(Boolean)[0];
+  return org && /^[A-Za-z0-9][A-Za-z0-9-]*$/.test(org) ? org : null;
+}
+
+/**
+ * The project's backup organisation: the wrapper's backup url's, else the first repository's with
+ * an absolute github.com backup url. Null when no backup url names one.
+ */
+export function backupOrganisation(
+  entries: readonly RepositoryEntry[],
+  wrapperId: string | null | undefined,
+): string | null {
+  const wrapper = entries.find((entry) => entry.repository?.id === wrapperId);
+  const fromWrapper = githubOrganisation(wrapper?.repository?.backupUrl);
+  if (fromWrapper) return fromWrapper;
+  for (const entry of entries) {
+    const org = githubOrganisation(entry.repository?.backupUrl);
+    if (org) return org;
+  }
+  return null;
+}
+
+/**
+ * GitHub's "new fine-grained personal access token" form, prefilled for the project's backups:
+ * owned by the organisation, contents and administration write (push, and the twin's rename on
+ * archive), a year's expiry. GitHub cannot preselect "All repositories"; the person picks it.
+ */
+export function backupTokenUrl(org: string, slug: string): string {
+  const query = new URLSearchParams({
+    name: `qits-backup-${org}`,
+    description: `qits-egress backup git push and archive twin rename for project ${slug}`,
+    target_name: org,
+    contents: 'write',
+    administration: 'write',
+    expires_in: '365',
+  });
+  return `https://github.com/settings/personal-access-tokens/new?${query.toString()}`;
+}
+
+/** The qits-egress-goservice setting the project's backup token goes into. */
+export function backupSecretKey(slug: string): string {
+  return `QITS_EGRESS_SECRET_PROJECT_${slug.toUpperCase().replace(/-/g, '_')}_${BACKUP_SECRET}`;
+}
+
+/** The command that stores the token (it prompts for the value). */
+export function backupSecretCommand(slug: string, environment = BACKUP_ENVIRONMENT): string {
+  return (
+    `qits deployments settings set --application ${EGRESS_APPLICATION} ` +
+    `--environment ${environment} --key ${backupSecretKey(slug)} --secret`
+  );
+}

@@ -19,6 +19,12 @@ import {
 import { SelectedProject } from '$core/projects/selected-project';
 import { ComponentFacts, type RepositoryFacts } from '$core/repositories/component-facts';
 import { needsBackupSignIn, signInRepositoryId } from '$core/repositories/remote-login';
+import {
+  backupOrganisation,
+  backupSecretCommand,
+  backupTokenNeeded,
+  backupTokenUrl,
+} from '$core/repositories/backup-token';
 import { BACKUP_SYNC } from '$core/repositories/repositories.operations';
 import { PROJECT_REPOSITORIES } from '$core/repositories/repository-records.operations';
 import { movesWrapper } from '$core/repositories/wrapper-commits';
@@ -48,7 +54,10 @@ import { rereadAfterFollowLag } from '$core/events/reread-after-follow-lag';
  * backup remote first). The terminal is `app-remote-login-panel`; when its session ends the page
  * does what the old panel did: reads the repositories again and nudges every backup
  * (`BACKUP_SYNC`, a `qitsMutation`). A refused sync is a quiet note: the backups still
- * run on their own schedule. The old panel also read the list again 3 s after an accepted sync; that
+ * run on their own schedule. When a backup says the GitHub token itself is missing or refused
+ * (`backupTokenNeeded`, qits-3838), the alert also links GitHub's fine-grained token form prefilled
+ * for the backup organisation and names the `qits deployments settings set` that stores it as the
+ * project's qits-egress-goservice secret (`core/repositories/backup-token.ts`). The old panel also read the list again 3 s after an accepted sync; that
  * was a refresh timer, which qits-1270 forbids, and the githost emits no event for a backup's
  * outcome, so an "Auth needed" turns back into an outcome on the next read.
  *
@@ -84,24 +93,56 @@ import { rereadAfterFollowLag } from '$core/events/reread-after-follow-lag';
   template: `
     <div class="mx-auto max-w-[72rem] px-6 pt-8 pb-12">
       <app-page-layout title="Components" [actions]="headerActions()">
-        @if (needsSignIn() && !terminalRepoId()) {
+        @if ((needsSignIn() || tokenNeeded()) && !terminalRepoId()) {
           <div
             class="mb-4 flex flex-col items-start gap-2 rounded-md border border-warning-line bg-warning-soft px-3 py-2.5 text-sm"
             role="alert"
           >
-            <p class="m-0 text-warning-strong">
-              The backup remote refused the platform’s credentials.
-            </p>
-            <p class="m-0 text-warning-strong">
-              Sign in once and every repository’s backup works again: the credentials go to the
-              platform’s shared store.
-            </p>
-            @if (signInRepoId()) {
-              <ui-action-button [action]="alertSignIn" />
-            } @else {
+            @if (needsSignIn()) {
               <p class="m-0 text-warning-strong">
-                No repository of this project has a backup remote to sign in through.
+                The backup remote refused the platform’s credentials.
               </p>
+              <p class="m-0 text-warning-strong">
+                Sign in once and every repository’s backup works again: the credentials go to the
+                platform’s shared store.
+              </p>
+              @if (signInRepoId()) {
+                <ui-action-button [action]="alertSignIn" />
+              } @else {
+                <p class="m-0 text-warning-strong">
+                  No repository of this project has a backup remote to sign in through.
+                </p>
+              }
+            }
+            @if (tokenNeeded()) {
+              <div
+                class="backup-token flex flex-col items-start gap-1.5 text-warning-strong"
+                data-qits-source="qits-githost-goservice#listProjectRepositoryRecords"
+                data-qits-derived="entries.repository.backupUrl entries.repository.lastBackup wrapper.repositoryId"
+              >
+                <p class="m-0">
+                  The project’s GitHub backup token is missing or was rejected. Create a new
+                  fine-grained token, select <strong>All repositories</strong>, then store it and
+                  redeploy qits-egress-goservice.
+                </p>
+                @if (tokenUrl(); as url) {
+                  <a
+                    class="font-medium underline"
+                    [href]="url"
+                    [attr.title]="'A fine-grained token owned by ' + backupOrg()"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >Create the prefilled token on GitHub</a
+                  >
+                } @else {
+                  <p class="m-0">
+                    No backup url names a GitHub organisation to prefill the token for.
+                  </p>
+                }
+                <code class="block max-w-full font-mono text-xs break-all">{{
+                  secretCommand()
+                }}</code>
+              </div>
             }
           </div>
         }
@@ -276,6 +317,24 @@ export class ProjectRepositoriesPage {
 
   /** Whether any repository's last backup asked for a sign-in. */
   protected readonly needsSignIn = computed(() => needsBackupSignIn(this.answer()?.entries ?? []));
+
+  /** Whether a backup says the project's GitHub backup token is missing or refused (qits-3838). */
+  protected readonly tokenNeeded = computed(() => backupTokenNeeded(this.answer()?.entries ?? []));
+
+  /** The project's backup organisation on GitHub, off the backup urls; null when none names one. */
+  protected readonly backupOrg = computed(() => {
+    const repositories = this.answer();
+    return backupOrganisation(repositories?.entries ?? [], repositories?.wrapper?.repositoryId);
+  });
+
+  /** GitHub's fine-grained token form, prefilled for the backup organisation and this project. */
+  protected readonly tokenUrl = computed(() => {
+    const org = this.backupOrg();
+    return org && this.slug() ? backupTokenUrl(org, this.slug()) : null;
+  });
+
+  /** The command that stores the token as the project's backup secret of qits-egress-goservice. */
+  protected readonly secretCommand = computed(() => backupSecretCommand(this.slug()));
 
   /** The repository the sign-in terminal pushes through; null when none has a backup remote. */
   protected readonly signInRepoId = computed(() => {

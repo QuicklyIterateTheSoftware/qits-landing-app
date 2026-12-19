@@ -337,6 +337,71 @@ describe('ProjectRepositoriesPage', () => {
     expect(button('Sign in to backup remote')).toBeUndefined();
   });
 
+  /** The recording with the wrapper's backup remote on GitHub, in organisation `acme` (qits-3838). */
+  function withGithubWrapper(answer: Answer): Answer {
+    return {
+      ...answer,
+      entries: answer.entries.map((entry) =>
+        entry.repository?.id === answer.wrapper.repositoryId
+          ? {
+              ...entry,
+              repository: { ...entry.repository, backupUrl: 'https://github.com/acme/w.git' },
+            }
+          : entry,
+      ),
+    };
+  }
+
+  it('links the prefilled GitHub token form when a backup is AUTH_REQUIRED (qits-3838)', async () => {
+    const { alert } = await render(withGithubWrapper(recorded()));
+    const link = alert()?.querySelector<HTMLAnchorElement>('.backup-token a');
+    expect(link?.textContent).toContain('Create the prefilled token on GitHub');
+    expect(link?.title).toBe('A fine-grained token owned by acme');
+    const params = new URL(link!.href).searchParams;
+    expect(link!.href).toMatch(/^https:\/\/github\.com\/settings\/personal-access-tokens\/new\?/);
+    expect(params.get('name')).toBe('qits-backup-acme');
+    expect(params.get('description')).toBe(
+      'qits-egress backup git push and archive twin rename for project p',
+    );
+    expect(params.get('target_name')).toBe('acme');
+    expect(params.get('contents')).toBe('write');
+    expect(params.get('administration')).toBe('write');
+    expect(alert()?.querySelector('.backup-token code')?.textContent).toBe(
+      'qits deployments settings set --application qits-egress-goservice --environment dev ' +
+        '--key QITS_EGRESS_SECRET_PROJECT_P_GITHUB_BACKUP --secret',
+    );
+    expect(alert()?.textContent).toContain('All repositories');
+  });
+
+  it('alerts with the token form alone when the egress secret is missing (qits-3838)', async () => {
+    const answer = withGithubWrapper(withoutAuthRequired(recorded()));
+    const missing = {
+      ...answer,
+      entries: answer.entries.map((entry) =>
+        entry.repository?.name === 'contract-old-service'
+          ? {
+              ...entry,
+              repository: {
+                ...entry.repository,
+                lastBackup: {
+                  outcome: 'FAILED' as const,
+                  detail: 'fatal: unable to access: The requested URL returned error: 502',
+                },
+              },
+            }
+          : entry,
+      ),
+    } as Answer;
+    const { alert } = await render(missing);
+    expect(alert()?.textContent).not.toContain('refused the platform’s credentials');
+    expect(alert()?.querySelector('.backup-token a')).not.toBeNull();
+  });
+
+  it('shows no token form while every backup is fine (qits-3838)', async () => {
+    const { element } = await render(withoutAuthRequired(withGithubWrapper(recorded())));
+    expect(element.querySelector('.backup-token')).toBeNull();
+  });
+
   it('opens the sign-in terminal on the project repository’s remote-login socket', async () => {
     const answer = withWrapperTwin(recorded());
     const { fixture, button, text } = await render(answer);

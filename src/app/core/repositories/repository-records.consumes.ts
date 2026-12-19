@@ -13,7 +13,9 @@ import type { Consumed } from '@qits/angular';
  * too):
  * - the Repositories page shows each repository as a card (name, archetype, backup state, when the
  *   last backup ran and last succeeded, and how many commits its twin misses after a failure; clone URL, backup URL and main branch in its expandable section), placed in a tree by the wrapper's paths
- *   (`components/<component>/<name>`), the wrapper itself at the top;
+ *   (`components/<component>/<name>`), the wrapper itself at the top; above it, when a backup's
+ *   token is missing or refused (`lastBackup.detail` tells a missing egress secret apart), a
+ *   prefilled link to GitHub's token form for the backup organisation (qits-3838);
  * - the UI builder (qits-1951) reads each repository's `component`: a frontend other than the
  *   project's landing app shows only the calls to providers of its own component.
  */
@@ -27,6 +29,7 @@ export const LIST_PROJECT_REPOSITORIES = [
   'entries[].repository.cloneUrl',
   'entries[].repository.lastBackup.outcome',
   'entries[].repository.lastBackup.at',
+  'entries[].repository.lastBackup.detail',
   'entries[].repository.lastBackup.succeededAt',
   'entries[].repository.lastBackup.unsyncedCommits',
   'wrapper.repositoryId',
