@@ -780,7 +780,6 @@ export const routes: Routes = [
         ':repo/release-requests/:requestId',
         ':repo/ui-builder',
         ':repo/contracts',
-        ':repo/contracts/excluded',
         ':repo/contracts/:state',
         ':repo/entities',
         ':repo/entities/:entity',
