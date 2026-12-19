@@ -36,7 +36,7 @@ const services = [
   // The Deployments section (qits-2315): a project's deployment requests.
   'qits-deployments/qits-deployments-service',
   // The Artifacts section's cleanup page (qits-2329): one repository's gc plan and its sweep.
-  'qits-orchestrator/qits-orchestrator-service',
+  'qits-orchestrator/qits-orchestrator-goservice',
   // The Mirror section (qits-2357): the OCI registries the mirror fronts.
   'qits-mirror/qits-mirror-service',
   // The Toggles section (qits-2704): the declared toggles and their ordered rules.

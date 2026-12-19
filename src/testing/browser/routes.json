@@ -253,109 +253,109 @@
   ],
   "src/app/routes/orchestrator/processes/[kind]/orchestrator-process.page.browser.spec.ts": [
     {
-      "provider": "qits-orchestrator-service",
+      "provider": "qits-orchestrator-goservice",
       "state": "a finished gc dry run",
       "operationId": "getProcessRun",
       "route": "orchestrator/processes/:kind"
     },
     {
-      "provider": "qits-orchestrator-service",
+      "provider": "qits-orchestrator-goservice",
       "state": "a finished gc dry run",
       "operationId": "getProcessRunStep",
       "route": "orchestrator/processes/:kind"
     },
     {
-      "provider": "qits-orchestrator-service",
+      "provider": "qits-orchestrator-goservice",
       "state": "a finished gc dry run",
       "operationId": "listProcessRuns",
       "route": "orchestrator/processes/:kind"
     },
     {
-      "provider": "qits-orchestrator-service",
+      "provider": "qits-orchestrator-goservice",
       "state": "a finished sbom-check run",
       "operationId": "getProcessRun",
       "route": "orchestrator/processes/:kind"
     },
     {
-      "provider": "qits-orchestrator-service",
+      "provider": "qits-orchestrator-goservice",
       "state": "a finished sbom-check run",
       "operationId": "getProcessRunStep",
       "route": "orchestrator/processes/:kind"
     },
     {
-      "provider": "qits-orchestrator-service",
+      "provider": "qits-orchestrator-goservice",
       "state": "a finished sbom-check run",
       "operationId": "listProcessRuns",
       "route": "orchestrator/processes/:kind"
     },
     {
-      "provider": "qits-orchestrator-service",
+      "provider": "qits-orchestrator-goservice",
       "state": "a finished scan run",
       "operationId": "getProcessRun",
       "route": "orchestrator/processes/:kind"
     },
     {
-      "provider": "qits-orchestrator-service",
+      "provider": "qits-orchestrator-goservice",
       "state": "a finished scan run",
       "operationId": "getProcessRunStep",
       "route": "orchestrator/processes/:kind"
     },
     {
-      "provider": "qits-orchestrator-service",
+      "provider": "qits-orchestrator-goservice",
       "state": "a finished scan run",
       "operationId": "listProcessRuns",
       "route": "orchestrator/processes/:kind"
     },
     {
-      "provider": "qits-orchestrator-service",
+      "provider": "qits-orchestrator-goservice",
       "state": "a running gc run",
       "operationId": "getProcessRun",
       "route": "orchestrator/processes/:kind"
     },
     {
-      "provider": "qits-orchestrator-service",
+      "provider": "qits-orchestrator-goservice",
       "state": "a running gc run",
       "operationId": "listProcessRuns",
       "route": "orchestrator/processes/:kind"
     },
     {
-      "provider": "qits-orchestrator-service",
+      "provider": "qits-orchestrator-goservice",
       "state": "no active gc run",
       "operationId": "startProcessRun",
       "route": "orchestrator/processes/:kind"
     },
     {
-      "provider": "qits-orchestrator-service",
+      "provider": "qits-orchestrator-goservice",
       "state": "no active sbom-check run",
       "operationId": "startProcessRun",
       "route": "orchestrator/processes/:kind"
     },
     {
-      "provider": "qits-orchestrator-service",
+      "provider": "qits-orchestrator-goservice",
       "state": "no active scan run",
       "operationId": "startProcessRun",
       "route": "orchestrator/processes/:kind"
     },
     {
-      "provider": "qits-orchestrator-service",
+      "provider": "qits-orchestrator-goservice",
       "state": "the gc process",
       "operationId": "listProcesses",
       "route": "orchestrator/processes/:kind"
     },
     {
-      "provider": "qits-orchestrator-service",
+      "provider": "qits-orchestrator-goservice",
       "state": "the gc process before its first run",
       "operationId": "listProcessRuns",
       "route": "orchestrator/processes/:kind"
     },
     {
-      "provider": "qits-orchestrator-service",
+      "provider": "qits-orchestrator-goservice",
       "state": "the sbom-check process",
       "operationId": "listProcesses",
       "route": "orchestrator/processes/:kind"
     },
     {
-      "provider": "qits-orchestrator-service",
+      "provider": "qits-orchestrator-goservice",
       "state": "the scan process",
       "operationId": "listProcesses",
       "route": "orchestrator/processes/:kind"

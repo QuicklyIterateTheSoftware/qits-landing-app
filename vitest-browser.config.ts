@@ -112,7 +112,7 @@ const READERS = {
   ),
   'qits-orchestrator': pactedGoldenMasters(
     orchestratorGoldenMasters,
-    pactWith('qits-orchestrator-service'),
+    pactWith('qits-orchestrator-goservice'),
   ),
   'qits-mirror': pactedGoldenMasters(mirrorGoldenMasters, pactWith('qits-mirror-service')),
   'qits-toggles': pactedGoldenMasters(togglesGoldenMasters, pactWith('qits-toggles-service')),
