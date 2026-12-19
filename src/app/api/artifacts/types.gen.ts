@@ -75,6 +75,25 @@ export type ArtifactRecordDto = {
     };
 };
 
+export type ApkSummary = {
+    name?: string;
+    versionCount?: number;
+    latestVersion?: string;
+    latestVersionCode?: number;
+    latestPublishedAt?: Instant;
+    sizeBytes?: number;
+};
+
+export type ApkVersionSummary = {
+    version?: string;
+    versionCode?: number;
+    digest?: string;
+    sizeBytes?: number;
+    certificateSha256?: string;
+    publishedAt?: Instant;
+    accessedAt?: Instant;
+};
+
 export type DaemonSummary = {
     name?: string;
     versionCount?: number;
@@ -128,6 +147,20 @@ export type GcIdentity = {
     rule?: string;
 };
 
+export type GcWarning = {
+    type?: string;
+    repository?: string;
+    identity?: string;
+    /**
+     * What was wrong.
+     */
+    problem?: string;
+    /**
+     * What the GC did about it.
+     */
+    action?: string;
+};
+
 export type GcPinSource = {
     source?: string;
     url?: string;
@@ -152,6 +185,10 @@ export type GcPlanReport = {
     repositories?: Array<GcRepositoryPlanSummary>;
     sweep?: GcSweepPlan;
     untouchable?: GcUntouchablePool;
+    /**
+     * The broken items the plan works around instead of refusing a type. Absent when there are none.
+     */
+    warnings?: Array<GcWarning>;
 };
 
 export type GcPlanSummary = {
@@ -216,6 +253,10 @@ export type GcSweepReport = {
     disk?: GcDiskReport;
     untouchable?: GcUntouchablePool;
     runId?: string;
+    /**
+     * The broken items the run found. Each says what was wrong and what the GC did (kept the whole type, collected the dead item, or kept an image's blobs). Absent when there are none.
+     */
+    warnings?: Array<GcWarning>;
 };
 
 export type GcTypeConfiguration = {
@@ -279,6 +320,14 @@ export type ImageTagSummary = {
 
 export type Instant = string;
 
+export type ListApkVersionsResponse = {
+    versions?: Array<ApkVersionSummary>;
+};
+
+export type ListApksResponse = {
+    apks?: Array<ApkSummary>;
+};
+
 export type ListBlobsResponse = {
     records?: Array<ArtifactRecordDto>;
 };
@@ -321,6 +370,28 @@ export type ListNpmPackagesResponse = {
 
 export type ListNpmVersionsResponse = {
     versions?: Array<PackageVersionSummary>;
+};
+
+export type InventoryDigestsPage = {
+    /**
+     * sha256:<hex>, in order
+     */
+    digests?: Array<string>;
+    /**
+     * The after of the next page; null on the last page
+     */
+    next?: string;
+};
+
+export type InventoryFilesPage = {
+    /**
+     * URL paths such as /artifacts/maven/maven/org/x/lib/1.0/lib-1.0.jar, in order
+     */
+    paths?: Array<string>;
+    /**
+     * The after of the next page; null on the last page
+     */
+    next?: string;
 };
 
 export type ListReleaseOriginsResponse = {
@@ -401,6 +472,97 @@ export type StoreSummary = {
     sbomBytes?: number;
     goModuleBytes?: number;
     diskTotalBytes?: number;
+};
+
+export type MirrorBlobs = {
+    reclaimable?: number;
+    reclaimableBytes?: number;
+    unlinked?: number;
+    reclaimedBytes?: number;
+    withheld?: number;
+    withheldBytes?: number;
+    stillReferenced?: number;
+    alreadyGone?: number;
+};
+
+export type MirrorCachedPackageRow = {
+    name?: string;
+    versions?: Array<MirrorCachedPackageVersionRow>;
+    sizeBytes?: number;
+    lastAccessedAt?: string;
+};
+
+export type MirrorCachedPackageVersionRow = {
+    version?: string;
+    labels?: Array<string>;
+    files?: Array<string>;
+    sizeBytes?: number;
+    cachedAt?: string;
+    lastAccessedAt?: string;
+};
+
+export type MirrorEvicted = {
+    repository?: string;
+    path?: string;
+    kind?: string;
+    rowsRemoved?: number;
+};
+
+export type MirrorListPackagesResponse = {
+    repository?: MirrorRepositoryRow;
+    packages?: Array<MirrorCachedPackageRow>;
+};
+
+export type MirrorListRepositoriesResponse = {
+    repositories?: Array<MirrorRepositoryRow>;
+};
+
+export type MirrorListUpstreamsResponse = {
+    upstreams?: Array<MirrorOciUpstreamRow>;
+};
+
+export type MirrorOciUpstreamRow = {
+    host?: string;
+    namespace?: string;
+    cachedImages?: number;
+    createdAt?: string;
+};
+
+export type MirrorPins = {
+    supplied?: boolean;
+    images?: number;
+};
+
+export type MirrorRepositoryRow = {
+    name?: string;
+    type?: string;
+    upstream?: string;
+    createdAt?: string;
+    evictionWindow?: string;
+};
+
+export type MirrorSweepReport = {
+    startedAt?: string;
+    dryRun?: boolean;
+    pins?: MirrorPins;
+    types?: Array<MirrorTypeLine>;
+    blobs?: MirrorBlobs;
+    summary?: string;
+};
+
+export type MirrorTypeLine = {
+    type?: string;
+    window?: string;
+    condemned?: number;
+    superseded?: number;
+    unpinned?: number;
+    deleted?: number;
+    kept?: number;
+    pinned?: number;
+    withheld?: number;
+    errors?: Array<string>;
+    failure?: string;
+    note?: string;
 };
 
 export type UploadResult = {
@@ -700,6 +862,96 @@ export type PutDaemonErrors = {
 export type PutDaemonResponses = {
     /**
      * The receipt, {name, version, digest, sizeBytes, publishedAt}.
+     */
+    201: unknown;
+};
+
+export type GetApkData = {
+    body?: never;
+    path: {
+        name: string;
+        version: string;
+    };
+    query?: never;
+    url: '/artifacts/apk/{name}/{version}';
+};
+
+export type GetApkErrors = {
+    /**
+     * Not published.
+     */
+    404: unknown;
+};
+
+export type GetApkResponses = {
+    /**
+     * The APK. X-Artifacts-Apk-Version-Code and X-Artifacts-Apk-Certificate-Sha256 carry what the publisher stated; ETag is the sha256 of the bytes.
+     */
+    200: unknown;
+};
+
+export type HeadApkData = {
+    body?: never;
+    path: {
+        name: string;
+        version: string;
+    };
+    query?: never;
+    url: '/artifacts/apk/{name}/{version}';
+};
+
+export type HeadApkErrors = {
+    /**
+     * Not published.
+     */
+    404: unknown;
+};
+
+export type HeadApkResponses = {
+    /**
+     * Published.
+     */
+    200: unknown;
+};
+
+export type PutApkData = {
+    body: Blob | File;
+    headers: {
+        /**
+         * The package's versionCode, a positive integer.
+         */
+        'X-Artifacts-Apk-Version-Code': number;
+        /**
+         * The SHA-256 of the signing certificate: 64 hex characters, or 32 upper-case pairs separated by colons. Stored as 64 lower-case hex characters.
+         */
+        'X-Artifacts-Apk-Certificate-Sha256': string;
+    };
+    path: {
+        name: string;
+        version: string;
+    };
+    query?: never;
+    url: '/artifacts/apk/{name}/{version}';
+};
+
+export type PutApkErrors = {
+    /**
+     * A header is missing or malformed, or the body is empty.
+     */
+    400: unknown;
+    /**
+     * The version exists; versions are immutable.
+     */
+    409: unknown;
+    /**
+     * Over QITS_ARTIFACTS_APK_MAX_SIZE (default 256 MiB).
+     */
+    413: unknown;
+};
+
+export type PutApkResponses = {
+    /**
+     * The receipt, {name, version, versionCode, digest, sizeBytes, certificateSha256, publishedAt}.
      */
     201: unknown;
 };
@@ -1235,6 +1487,257 @@ export type SweepGcResponses = {
 
 export type SweepGcResponse = SweepGcResponses[keyof SweepGcResponses];
 
+export type ListInventoryDigestsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * The next of the page before; absent for the first page
+         */
+        after?: string;
+        /**
+         * Entries per page, 1 to 5000; more is read as 5000
+         */
+        limit?: number;
+    };
+    url: '/artifacts/api/inventory/digests';
+};
+
+export type ListInventoryDigestsErrors = {
+    /**
+     * Bad Request
+     */
+    400: unknown;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+};
+
+export type ListInventoryDigestsResponses = {
+    /**
+     * OK
+     */
+    200: InventoryDigestsPage;
+};
+
+export type ListInventoryDigestsResponse = ListInventoryDigestsResponses[keyof ListInventoryDigestsResponses];
+
+export type ListInventoryFilesData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * The next of the page before; absent for the first page
+         */
+        after?: string;
+        /**
+         * Entries per page, 1 to 5000; more is read as 5000
+         */
+        limit?: number;
+    };
+    url: '/artifacts/api/inventory/files';
+};
+
+export type ListInventoryFilesErrors = {
+    /**
+     * Bad Request
+     */
+    400: unknown;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+};
+
+export type ListInventoryFilesResponses = {
+    /**
+     * OK
+     */
+    200: InventoryFilesPage;
+};
+
+export type ListInventoryFilesResponse = ListInventoryFilesResponses[keyof ListInventoryFilesResponses];
+
+export type SweepMirrorGcData = {
+    body?: {
+        [key: string]: unknown;
+    };
+    path?: never;
+    query?: never;
+    url: '/artifacts/api/mirror/gc/sweep';
+};
+
+export type SweepMirrorGcErrors = {
+    /**
+     * Bad Request
+     */
+    400: unknown;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * Sweep Already Running
+     */
+    409: unknown;
+    /**
+     * Mirror Eviction Disabled
+     */
+    503: unknown;
+};
+
+export type SweepMirrorGcResponses = {
+    /**
+     * OK
+     */
+    200: MirrorSweepReport;
+};
+
+export type SweepMirrorGcResponse = SweepMirrorGcResponses[keyof SweepMirrorGcResponses];
+
+export type ListMirrorRepositoriesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/artifacts/api/mirror/repositories';
+};
+
+export type ListMirrorRepositoriesErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+};
+
+export type ListMirrorRepositoriesResponses = {
+    /**
+     * OK
+     */
+    200: MirrorListRepositoriesResponse;
+};
+
+export type ListMirrorRepositoriesResponse = ListMirrorRepositoriesResponses[keyof ListMirrorRepositoriesResponses];
+
+export type EvictCacheEntryData = {
+    body?: never;
+    path: {
+        repository: string;
+    };
+    query?: {
+        path?: string;
+    };
+    url: '/artifacts/api/mirror/repositories/{repository}/entries';
+};
+
+export type EvictCacheEntryErrors = {
+    /**
+     * Bad Request
+     */
+    400: unknown;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * Not Found
+     */
+    404: unknown;
+    /**
+     * Unsupported Cache Type
+     */
+    409: unknown;
+};
+
+export type EvictCacheEntryResponses = {
+    /**
+     * OK
+     */
+    200: MirrorEvicted;
+};
+
+export type EvictCacheEntryResponse = EvictCacheEntryResponses[keyof EvictCacheEntryResponses];
+
+export type ListMirrorRepositoryPackagesData = {
+    body?: never;
+    path: {
+        repository: string;
+    };
+    query?: never;
+    url: '/artifacts/api/mirror/repositories/{repository}/packages';
+};
+
+export type ListMirrorRepositoryPackagesErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * Not Found
+     */
+    404: unknown;
+};
+
+export type ListMirrorRepositoryPackagesResponses = {
+    /**
+     * OK
+     */
+    200: MirrorListPackagesResponse;
+};
+
+export type ListMirrorRepositoryPackagesResponse = ListMirrorRepositoryPackagesResponses[keyof ListMirrorRepositoryPackagesResponses];
+
+export type ListMirrorUpstreamsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/artifacts/api/mirror/upstreams';
+};
+
+export type ListMirrorUpstreamsErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+};
+
+export type ListMirrorUpstreamsResponses = {
+    /**
+     * OK
+     */
+    200: MirrorListUpstreamsResponse;
+};
+
+export type ListMirrorUpstreamsResponse = ListMirrorUpstreamsResponses[keyof ListMirrorUpstreamsResponses];
+
 export type ListReleaseOriginsData = {
     body?: never;
     path?: never;
@@ -1441,6 +1944,65 @@ export type HeadBlobResponses = {
      */
     200: unknown;
 };
+
+export type ListApksData = {
+    body?: never;
+    path: {
+        repo: string;
+    };
+    query?: never;
+    url: '/artifacts/api/repositories/{repo}/apks';
+};
+
+export type ListApksErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+};
+
+export type ListApksResponses = {
+    /**
+     * OK
+     */
+    200: ListApksResponse;
+};
+
+export type ListApksResponse2 = ListApksResponses[keyof ListApksResponses];
+
+export type ListApkVersionsData = {
+    body?: never;
+    path: {
+        apk: string;
+        repo: string;
+    };
+    query?: never;
+    url: '/artifacts/api/repositories/{repo}/apks/{apk}/versions';
+};
+
+export type ListApkVersionsErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+};
+
+export type ListApkVersionsResponses = {
+    /**
+     * OK
+     */
+    200: ListApkVersionsResponse;
+};
+
+export type ListApkVersionsResponse2 = ListApkVersionsResponses[keyof ListApkVersionsResponses];
 
 export type ListDaemonsData = {
     body?: never;

@@ -4,22 +4,22 @@ import { PLATFORM_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap } from '@angular/router';
 import { of } from 'rxjs';
-import { client as mirrorClient } from '../../../../api/mirror/client.gen';
-import { provideHeyApiClient } from '../../../../api/mirror/client/client.gen';
+import { client as artifactsClient } from '../../../../api/artifacts/client.gen';
+import { provideHeyApiClient } from '../../../../api/artifacts/client/client.gen';
 import { client as maintenanceClient } from '../../../../api/maintenance/client.gen';
 import { provideHeyApiClient as provideMaintenanceClient } from '../../../../api/maintenance/client/client.gen';
 import type { RepositoryPackages } from '$core/mirror/repository-packages.consumes';
 import {
   isRecorded,
-  mirrorGoldenMaster,
-  mirrorGoldenMasters,
+  artifactsGoldenMaster,
+  artifactsGoldenMasters,
 } from '../../../../../testing/golden-masters';
 import { MirrorRepositoryPage } from './mirror-repository.page';
 
 /** The generated client builds its request after a few awaits; let them run. */
 const settle = () => new Promise((resolve) => setTimeout(resolve));
 
-const OPERATION = 'listRepositoryPackages';
+const OPERATION = 'listMirrorRepositoryPackages';
 const OCI = 'a mirror holding a pinned and an unpinned tag';
 const MAVEN = 'a maven cache holding a cached artifact';
 const NPM = 'an npm cache holding a package';
@@ -27,10 +27,10 @@ const EMPTY = 'the default caches';
 
 /** What `state` recorded for the page's read. */
 const recorded = (state: string): RepositoryPackages =>
-  mirrorGoldenMaster<RepositoryPackages>(state, OPERATION);
+  artifactsGoldenMaster<RepositoryPackages>(state, OPERATION);
 
-/** Whether the pinned golden masters record `state` (qits-mirror records most from qits-2358 on). */
-const holds = (state: string) => isRecorded(state, OPERATION, mirrorGoldenMasters);
+/** Whether the pinned golden masters record `state`. */
+const holds = (state: string) => isRecorded(state, OPERATION, artifactsGoldenMasters);
 
 /**
  * A cache root's page (qits-2358) on answers derived from qits-mirror's recordings: an OCI root
@@ -49,7 +49,7 @@ describe('MirrorRepositoryPage', () => {
         { provide: PLATFORM_ID, useValue: 'browser' },
         provideHttpClient(),
         provideHttpClientTesting(),
-        provideHeyApiClient(mirrorClient),
+        provideHeyApiClient(artifactsClient),
         provideMaintenanceClient(maintenanceClient),
         {
           provide: ActivatedRoute,
@@ -89,7 +89,7 @@ describe('MirrorRepositoryPage', () => {
     const fixture = TestBed.createComponent(MirrorRepositoryPage);
     fixture.detectChanges();
     await ticked();
-    answer(http.expectOne(`/mirror/api/repositories/${name}/packages`));
+    answer(http.expectOne(`/artifacts/api/mirror/repositories/${name}/packages`));
     await ticked();
     fixture.detectChanges();
     return fixture;
@@ -126,9 +126,7 @@ describe('MirrorRepositoryPage', () => {
           'qits-maintenance names is kept whatever its age; the pins reach the mirror only at ' +
           'sweep time, so they are not shown here.',
       );
-      expect(cells(element, 'Packages')).toEqual([
-        ['library/node', '2', '800 B', '1 Jan 2026 00:00:00Z'],
-      ]);
+      expect(cells(element, 'Packages')).toEqual([['library/node', '2', '800 B', 'never']]);
       expect(headers(element, 'Versions')).toEqual([
         'Version',
         'Tags',
@@ -137,20 +135,8 @@ describe('MirrorRepositoryPage', () => {
         'Last used',
       ]);
       expect(cells(element, 'Versions')).toEqual([
-        [
-          'sha256:555492b05ef5',
-          '24-alpine',
-          '400 B',
-          '1 Jan 2026 00:00:00Z',
-          '1 Jan 2026 00:00:00Z',
-        ],
-        [
-          'sha256:a88d1a5183df',
-          '22-alpine',
-          '400 B',
-          '1 Jan 2026 00:00:00Z',
-          '1 Jan 2026 00:00:00Z',
-        ],
+        ['sha256:92aacfdf7803', '24-alpine', '400 B', '1 Jan 2026 00:00:00Z', 'never'],
+        ['sha256:e2754fa8ebac', '22-alpine', '400 B', '1 Jan 2026 00:00:00Z', 'never'],
       ]);
       const digest = table(element, 'Versions')?.querySelector('tbody td');
       expect(digest?.getAttribute('title')).toBe(recorded(OCI).packages?.[0].versions?.[0].version);
@@ -162,7 +148,7 @@ describe('MirrorRepositoryPage', () => {
     const element = (await shown('central', (request) => request.flush(recorded(MAVEN))))
       .nativeElement as HTMLElement;
     expect(text(element.querySelector('[data-lede]'))).toBe(
-      '1 coordinate · 1 cached version · 160 B',
+      '1 coordinate · 1 cached version · 19 B',
     );
     expect(text(element.querySelector('[data-eviction]'))).toBe(
       'Entries unused for 90 days are evicted by the next sweep.',
@@ -179,8 +165,8 @@ describe('MirrorRepositoryPage', () => {
   it('shows an npm root’s packages with their tags and no Files column', async () => {
     const element = (await shown('npmjs', (request) => request.flush(recorded(NPM))))
       .nativeElement as HTMLElement;
-    expect(text(element.querySelector('[data-lede]'))).toBe('1 package · 1 cached version · 70 B');
-    expect(cells(element, 'Packages')).toEqual([['left-pad', '1', '70 B', '1 Jan 2026 00:00:00Z']]);
+    expect(text(element.querySelector('[data-lede]'))).toBe('1 package · 1 cached version · 8 B');
+    expect(cells(element, 'Packages')).toEqual([['left-pad', '1', '8 B', 'never']]);
     expect(headers(element, 'Versions')).not.toContain('Files');
     expect(cells(element, 'Versions')[0].slice(0, 2)).toEqual(['1.3.0', 'latest']);
   });

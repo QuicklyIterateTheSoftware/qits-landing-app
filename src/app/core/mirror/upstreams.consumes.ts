@@ -1,4 +1,4 @@
-import type { ListUpstreamsResponses } from '../../api/mirror';
+import type { ListMirrorUpstreamsResponses } from '../../api/artifacts';
 import type { Consumed } from '@qits/angular';
 
 /**
@@ -16,7 +16,7 @@ export const LIST_UPSTREAMS = [
 ] as const;
 
 /** The upstreams envelope, cut to what the page reads. */
-export type Upstreams = Consumed<ListUpstreamsResponses[200], typeof LIST_UPSTREAMS>;
+export type Upstreams = Consumed<ListMirrorUpstreamsResponses[200], typeof LIST_UPSTREAMS>;
 
 /** One OCI upstream, cut to what the page reads. */
 export type OciUpstream = NonNullable<Upstreams['upstreams']>[number];

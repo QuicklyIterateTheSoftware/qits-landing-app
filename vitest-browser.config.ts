@@ -17,7 +17,6 @@ import {
   githostGoldenMasters,
   idpGoldenMasters,
   maintenanceGoldenMasters,
-  mirrorGoldenMasters,
   networkAccessGoldenMasters,
   observabilityGoldenMasters,
   orchestratorGoldenMasters,
@@ -114,7 +113,6 @@ const READERS = {
     orchestratorGoldenMasters,
     pactWith('qits-orchestrator-service'),
   ),
-  'qits-mirror': pactedGoldenMasters(mirrorGoldenMasters, pactWith('qits-mirror-service')),
   'qits-toggles': pactedGoldenMasters(togglesGoldenMasters, pactWith('qits-toggles-service')),
   'qits-release': pactedGoldenMasters(releaseGoldenMasters, pactWith('qits-release-service')),
   // The one reader no pact of this app gates (qits-2044): the sign-in's code swap (`issueToken`)

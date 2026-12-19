@@ -137,27 +137,27 @@
       "route": "mirror/repositories/:repository"
     },
     {
-      "provider": "qits-mirror-service",
+      "provider": "qits-artifacts-goservice",
       "state": "a maven cache holding a cached artifact",
-      "operationId": "listRepositoryPackages",
+      "operationId": "listMirrorRepositoryPackages",
       "route": "mirror/repositories/:repository"
     },
     {
-      "provider": "qits-mirror-service",
+      "provider": "qits-artifacts-goservice",
       "state": "a mirror holding a pinned and an unpinned tag",
-      "operationId": "listRepositoryPackages",
+      "operationId": "listMirrorRepositoryPackages",
       "route": "mirror/repositories/:repository"
     },
     {
-      "provider": "qits-mirror-service",
+      "provider": "qits-artifacts-goservice",
       "state": "an npm cache holding a package",
-      "operationId": "listRepositoryPackages",
+      "operationId": "listMirrorRepositoryPackages",
       "route": "mirror/repositories/:repository"
     },
     {
-      "provider": "qits-mirror-service",
+      "provider": "qits-artifacts-goservice",
       "state": "the default caches",
-      "operationId": "listRepositoryPackages",
+      "operationId": "listMirrorRepositoryPackages",
       "route": "mirror/repositories/:repository"
     },
     {
@@ -169,21 +169,21 @@
   ],
   "src/app/routes/mirror/repositories/mirror-repositories.page.browser.spec.ts": [
     {
-      "provider": "qits-mirror-service",
+      "provider": "qits-artifacts-goservice",
       "state": "a mirror holding no cache roots",
-      "operationId": "listRepositories",
+      "operationId": "listMirrorRepositories",
       "route": "mirror/repositories"
     },
     {
-      "provider": "qits-mirror-service",
+      "provider": "qits-artifacts-goservice",
       "state": "the default caches",
-      "operationId": "listRepositories",
+      "operationId": "listMirrorRepositories",
       "route": "mirror/repositories"
     },
     {
-      "provider": "qits-mirror-service",
+      "provider": "qits-artifacts-goservice",
       "state": "the default caches",
-      "operationId": "listRepositoryPackages",
+      "operationId": "listMirrorRepositoryPackages",
       "route": "mirror/repositories/:repository"
     },
     {
@@ -195,15 +195,15 @@
   ],
   "src/app/routes/mirror/upstreams/mirror-upstreams.page.browser.spec.ts": [
     {
-      "provider": "qits-mirror-service",
+      "provider": "qits-artifacts-goservice",
       "state": "a mirror fronting no registries",
-      "operationId": "listUpstreams",
+      "operationId": "listMirrorUpstreams",
       "route": "mirror/upstreams"
     },
     {
-      "provider": "qits-mirror-service",
+      "provider": "qits-artifacts-goservice",
       "state": "the default caches",
-      "operationId": "listUpstreams",
+      "operationId": "listMirrorUpstreams",
       "route": "mirror/upstreams"
     },
     {

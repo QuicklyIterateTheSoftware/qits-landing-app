@@ -1,4 +1,4 @@
-import type { ListRepositoriesResponses } from '../../api/mirror';
+import type { ListMirrorRepositoriesResponses } from '../../api/artifacts';
 import type { Consumed } from '@qits/angular';
 
 /**
@@ -17,7 +17,7 @@ export const LIST_REPOSITORIES = [
 ] as const;
 
 /** The cache roots envelope, cut to what the page reads. */
-export type CacheRoots = Consumed<ListRepositoriesResponses[200], typeof LIST_REPOSITORIES>;
+export type CacheRoots = Consumed<ListMirrorRepositoriesResponses[200], typeof LIST_REPOSITORIES>;
 
 /** One cache root, cut to what the page reads. */
 export type CacheRoot = NonNullable<CacheRoots['repositories']>[number];
