@@ -347,7 +347,7 @@ describe('AgentsMenu', () => {
     );
   });
 
-  it('keeps the old chip for an agent with no phase: yielded, stopped, an older service', () => {
+  it('keeps the old chip for an agent with no phase: stopped, an older service', () => {
     expect(activityChip({ activity: null })).toEqual({ label: 'Idle', tone: 'neutral' });
     expect(activityChip({ phase: null, activity: undefined, waitingSince: null })).toEqual({
       label: 'Idle',

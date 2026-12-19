@@ -99,8 +99,7 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
             >
               <p class="m-0 max-w-[48rem] text-sm text-fg-soft">
                 A workspace is a slot that hosts agents. It runs one working agent at a time; an
-                agent that waits for a person keeps its harness and terminal, but yields the slot to
-                the next one.
+                agent that waits for a person keeps its harness, its terminal and its slot.
               </p>
               <app-slot-status
                 [slot]="slot"

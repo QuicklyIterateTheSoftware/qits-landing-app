@@ -49,7 +49,7 @@ function elapsed(since: string | null | undefined, now: number): string {
  * slot, its workspace provisioning, its session launching (a READY agent with no activity yet is
  * still launching too). Last: idle, since when it went idle. A READY agent shows Idle only on an
  * IDLE activity (or WAITING, the harness blocked on its user, which reads as idle here as it always
- * did). An agent with no phase (yielded, stopped, an older qits-workspaces) keeps the old fallback,
+ * did). An agent with no phase (stopped, its workspace stopped, an older qits-workspaces) keeps the old fallback,
  * Idle on any activity.
  */
 export function activityChip(

@@ -80,7 +80,7 @@ const whyNot = (error: unknown) => why(runRefusal(error).status);
  *   Without a container (a queued agent) there is no rewrite.
  * - **Flush, then send.** The draft is written first and a failed write stops the send; the prompt
  *   goes to the agent by its id (`qitsMutation(AGENT_PROMPT)`, `promptAgent`), which resumes a
- *   yielded or stopped agent to hear it. A delivered prompt empties the box and the draft.
+ *   stopped agent to hear it. A delivered prompt empties the box and the draft.
  * - **Picked context.** The line ranges picked in the agent's Files tab (`PickedContext`) are
  *   listed under the prompt: pressing one puts its label and lines in the prompt, ↗ opens it in the
  *   Files tab (`openReference`), ✕ drops it. They are saved with the draft (`picked`) and restored

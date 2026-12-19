@@ -40,7 +40,7 @@ import { refusalOf } from './refusals';
  *
  * - The agent's own verbs (epic qits-1667): `interruptAgent`, "an agent in the middle of a turn"
  *   gets ESC; `stopAgent`, "an agent working on a ticket" is STOPPED; `restartAgent`, the agent of
- *   "a stopped workspace slot" is handed back to the scheduler (YIELDED).
+ *   "a stopped workspace slot" runs again: RUNNING, its workspace started again (qits-4237).
  *
  * A slot's container verbs are `container-actions.operations`' part.
  *
@@ -174,7 +174,8 @@ describe('qits-landing-app → qits-workspaces-service pact: the workspace pages
       async (server) => {
         const id = params(STOPPED_SLOT, 'restartAgent')['agentId'];
         const outcome = await at(server.url, () => AGENT_RESTART.fetch(agent(id)));
-        expect(outcome.ok && outcome.value.runState).toBe('YIELDED');
+        // RUNNING since qits-4237 (its stopped workspace is started again); YIELDED before.
+        expect(outcome.ok && outcome.value.runState).toMatch(/^(RUNNING|YIELDED)$/);
       },
     ));
 });

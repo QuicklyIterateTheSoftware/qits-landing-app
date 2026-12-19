@@ -45,7 +45,7 @@ export const AGENT_INTERRUPT = qitsOperation({
 });
 
 /**
- * Stop (`…/agents/{id}/stop`): the agent becomes STOPPED, yielding a running harness first; the
+ * Stop (`…/agents/{id}/stop`): the agent becomes STOPPED, stopping a running harness first; the
  * container is never touched.
  */
 export const AGENT_STOP = qitsOperation({
@@ -58,8 +58,8 @@ export const AGENT_STOP = qitsOperation({
 });
 
 /**
- * Restart (`…/agents/{id}/restart`): a running agent started again on its session, a yielded or
- * stopped one handed back to the scheduler (409 for a queued or removed agent).
+ * Restart (`…/agents/{id}/restart`): a running agent started again on its session (or its stopped
+ * workspace started again), a stopped one handed back to the scheduler (409 for a queued or removed agent).
  */
 export const AGENT_RESTART = qitsOperation({
   provider: 'qits-workspaces-goservice',

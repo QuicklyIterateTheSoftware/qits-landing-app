@@ -18,7 +18,7 @@ const WORK_WITH_NEEDS = 'a ticket that needs another';
  * Screenshots of one workspace slot's page inside the shell (`openRoute`), answered with
  * qits-workspaces' "a workspace slot hosting agents": the slot RUNNING on runner `localhost` (its
  * daemon not reported), no start running against it, and its two agents — the bug ticket's, holding
- * it and waiting on a release request, and the epic's, yielded. The project is qits-projects'
+ * it and waiting on a release request, and the epic's, stopped. The project is qits-projects'
  * recorded one ("a project exists"); the slot is the state's first row (`workspaceId`, frozen to
  * 1).
  *
@@ -133,7 +133,10 @@ describe('WorkspaceSlotPage (screenshots)', () => {
     await expect
       .element(view.getByRole('link', { name: 'contract-00000001-1' }))
       .toHaveAttribute('href', `/projects/${project.slug}/releases/agents/${agentId}`);
-    await expect.element(view).toMatchTextContent('yielded — idle, terminal stays live');
+    // STOPPED since qits-4237; recordings older than that say YIELDED, read as its bare name.
+    await expect
+      .element(view)
+      .toMatchTextContent(/stopped — by a person; starts again when restarted or prompted|yielded/);
     await expect
       .element(view.getByRole('group', { name: 'Container' }).getByRole('button', { name: 'Stop' }))
       .toBeVisible();

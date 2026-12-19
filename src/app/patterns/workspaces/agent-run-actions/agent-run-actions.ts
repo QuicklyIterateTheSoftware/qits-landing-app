@@ -17,8 +17,8 @@ import { ActionButton } from '$ui/components/action-button/action-button';
 /** An agent verb. */
 export type AgentVerb = 'interrupt' | 'stop' | 'restart';
 
-/** The run states Restart is offered in: a running, yielded or stopped agent. */
-const RESTARTABLE: ReadonlySet<string> = new Set(['RUNNING', 'YIELDED', 'STOPPED']);
+/** The run states Restart is offered in: a running or stopped agent. */
+const RESTARTABLE: ReadonlySet<string> = new Set(['RUNNING', 'STOPPED']);
 
 /**
  * An agent's own verbs (epic qits-1667), addressed by the agent, never by its slot:
@@ -27,9 +27,9 @@ const RESTARTABLE: ReadonlySet<string> = new Set(['RUNNING', 'YIELDED', 'STOPPED
  *   which stops the turn in flight and changes no run state;
  * - **Stop**, unless it is STOPPED, confirmed ("Confirm stop?"): the agent becomes STOPPED and the
  *   scheduler leaves it alone until a person restarts or prompts it; its container is untouched;
- * - **Restart**, while it is RUNNING, YIELDED or STOPPED, confirmed ("Confirm restart?"): a running
- *   harness is started again on its session, a yielded or stopped agent handed back to the
- *   scheduler.
+ * - **Restart**, while it is RUNNING or STOPPED, confirmed ("Confirm restart?"): a running
+ *   harness is started again on its session (or its stopped workspace started again), a stopped
+ *   agent handed back to the scheduler.
  *
  * A refusal is said below the buttons in the service's words; an interrupt says what the service
  * said it did. Every answer, a refusal included, emits `changed`, so the page reads the agent again.
@@ -116,7 +116,7 @@ export class AgentRunActions {
       title: 'Restart the agent',
       items: [
         'A running harness is stopped and started again on its session.',
-        'A yielded or stopped agent runs again once its workspace has room.',
+        'A stopped agent, or one whose workspace stopped, runs again once its workspace is up.',
       ],
     }),
   );

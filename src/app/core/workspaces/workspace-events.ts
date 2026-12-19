@@ -3,7 +3,7 @@ import { payloadOf, type PayloadIds, type WithPayload } from '$core/events/refre
 
 /**
  * qits-workspaces' lifecycle events (qits-1236, its `qits-workspaces-events` vocabulary): an agent
- * placed in a slot, started, refused, requeued, yielded, resumed, obsolete, deferred, removed, or
+ * placed in a slot, started, refused, requeued, obsolete, deferred, removed, or
  * its harness gone; a slot started, failed or removed. Each names its ids flat and top-level, as
  * strings: `agentId`, `workId`, `workspaceId` (the slot's row id, as a string) and `repositoryId`
  * (the wrapper). A field the row does not have (a queued agent's slot) is absent.
@@ -18,8 +18,6 @@ export const WORKSPACE_EVENTS = [
   'AgentStarted',
   'AgentStartRefused',
   'AgentRequeued',
-  'AgentYielded',
-  'AgentResumed',
   'AgentObsolete',
   'AgentCleanupDeferred',
   'AgentRemoved',
@@ -37,15 +35,13 @@ export const WORKSPACE_EVENTS = [
 
 /**
  * The lifecycle events that can change an agent's harness (which command its terminal or chat
- * attaches to, and whether it runs): a start, a refused start, a yield or a resume, its exit, its
+ * attaches to, and whether it runs): a start, a refused start, its exit, its
  * removal, and its slot's container starting, failing or going. A placement is not among them: it
  * gives the agent a slot, which the agent page reads (`loadAgent`), and the tab follows that slot.
  */
 export const HARNESS_EVENTS = [
   'AgentStarted',
   'AgentStartRefused',
-  'AgentYielded',
-  'AgentResumed',
   'AgentHarnessExited',
   'AgentRemoved',
   'WorkspaceStarted',

@@ -4,7 +4,7 @@
  * slot. Its routes are its own, and the service maps each onto the daemon's path:
  *
  * - `WS terminal`, `WS chat`: the agent's running harness command's terminal or chat socket;
- * - `GET log`: its harness command's log (the last one of a yielded or stopped agent too);
+ * - `GET log`: its harness command's log (the last one of a stopped agent too);
  * - `POST prompt-refinements`: the daemon's prompt rewrite, over the harness installed in the
  *   agent's container;
  * - `GET files[/…]`, `GET detection`, `GET component-map`: its worktree

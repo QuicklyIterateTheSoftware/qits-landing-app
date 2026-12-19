@@ -34,13 +34,11 @@ export function relativeSince(iso: string, now: Date = new Date()): string {
   return `${Math.floor(seconds / 86400)}d ago`;
 }
 
-/** How an agent's run state reads: whether it holds its slot's one harness, yielded it, or waits. */
+/** How an agent's run state reads: whether it runs in its slot, waits for one, or was stopped. */
 export function runStateLabel(agent: RunStated): string {
   switch (agent.runState) {
     case 'RUNNING':
       return 'running';
-    case 'YIELDED':
-      return 'yielded — idle, terminal stays live';
     case 'QUEUED':
       return 'queued — no free slot yet';
     case 'STOPPED':

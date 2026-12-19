@@ -13,7 +13,7 @@ import { GET_TRANSCRIPT, REFINE_PROMPT } from './agent-chat.consumes';
 
 /**
  * The agent's harness transcript (`GET …/log?channel=TRANSCRIPT`, which the service maps to the
- * daemon's `getCommandLog` of the agent's command, the last one of a yielded or stopped agent too).
+ * daemon's `getCommandLog` of the agent's command, the last one of a stopped agent too).
  */
 export const AGENT_TRANSCRIPT = qitsOperation({
   provider: 'qits-workspace-daemon',

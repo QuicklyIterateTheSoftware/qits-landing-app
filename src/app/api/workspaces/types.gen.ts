@@ -55,7 +55,7 @@ export type AgentLaunch = 'SCHEDULED' | 'SKIPPED_RUNNING' | 'QUEUED';
 
 export type AgentPhase = 'QUEUED' | 'PROVISIONING' | 'STARTING' | 'READY';
 
-export type AgentRunState = 'QUEUED' | 'RUNNING' | 'YIELDED' | 'STOPPED';
+export type AgentRunState = 'QUEUED' | 'RUNNING' | 'STOPPED';
 
 export type AgentState = 'ACTIVE' | 'OBSOLETE' | 'REMOVED';
 
@@ -671,7 +671,7 @@ export type DeliverAgentTurnError = DeliverAgentTurnErrors[keyof DeliverAgentTur
 
 export type DeliverAgentTurnResponses = {
     /**
-     * Answered. `agentId: null` means no agent works on the item: nothing was said and nothing created — a normal outcome. Otherwise one of `delivered` (queued for the running agent: said once it is not busy, or after the launch window), `launched` (its first turn, once it starts) or `resumed` (a yielded agent resumes to hear it).
+     * Answered. `agentId: null` means no agent works on the item: nothing was said and nothing created — a normal outcome. Otherwise one of `delivered` (queued for the running agent: said once it is not busy, or after the launch window), `launched` (its first turn once it starts, or a turn that starts its stopped workspace again).
      */
     200: Delivery;
 };
@@ -1118,7 +1118,7 @@ export type PromptAgentError = PromptAgentErrors[keyof PromptAgentErrors];
 
 export type PromptAgentResponses = {
     /**
-     * Answered, as the work-item delivery door answers: `delivered` (queued for the running agent), `launched` (its first turn, once it starts) or `resumed` (a yielded or stopped agent runs again to hear it).
+     * Answered, as the work-item delivery door answers: `delivered` (queued for the running agent), `launched` (its first turn, once it starts) or `resumed` (a stopped agent runs again to hear it). An agent whose workspace stopped starts that workspace again to hear it.
      */
     200: Delivery;
 };
@@ -1466,7 +1466,7 @@ export type RestartAgentError = RestartAgentErrors[keyof RestartAgentErrors];
 
 export type RestartAgentResponses = {
     /**
-     * A RUNNING agent's harness is stopped and started again on its session; a STOPPED or YIELDED one is handed back to the scheduler as YIELDED (QUEUED without a workspace).
+     * A RUNNING agent's harness is stopped and started again on its session, or its workspace is started again if it stopped; a STOPPED one is handed back to the scheduler as RUNNING (QUEUED without a workspace).
      */
     200: AgentDto;
 };
@@ -1582,45 +1582,6 @@ export type StopAgentResponses = {
 };
 
 export type StopAgentResponse = StopAgentResponses[keyof StopAgentResponses];
-
-export type YieldAgentData = {
-    body?: never;
-    path: {
-        id: string;
-    };
-    query?: never;
-    url: '/workspaces/api/agents/{id}/yield';
-};
-
-export type YieldAgentErrors = {
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * A `qits:agent` caller that is not this agent, or a desk caller of another project.
-     */
-    403: ApiError;
-    /**
-     * No such agent.
-     */
-    404: ApiError;
-    /**
-     * AGENT_NOT_RUNNING: only a running agent yields.
-     */
-    409: ApiError;
-};
-
-export type YieldAgentError = YieldAgentErrors[keyof YieldAgentErrors];
-
-export type YieldAgentResponses = {
-    /**
-     * YIELDED: the slot is free at once and the harness keeps running. Anything the agent should hear brings it back.
-     */
-    200: AgentDto;
-};
-
-export type YieldAgentResponse = YieldAgentResponses[keyof YieldAgentResponses];
 
 export type PostWorkspacesApiBranchesCleanupData = {
     body: CleanupBranchRequest;

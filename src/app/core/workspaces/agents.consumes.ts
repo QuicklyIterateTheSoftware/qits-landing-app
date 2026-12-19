@@ -188,8 +188,8 @@ export type AgentDetail = Consumed<GetAgentResponses[200], typeof GET_AGENT>;
  * needs a person for (epic qits-1681): `listAgents?projectId=&state=ACTIVE`, every ACTIVE agent
  * whose repository is one of the project's. Each with its item (and the item's status and block),
  * its slot, how it runs, its activity, its open waits with their subjects, and its attention; and
- * its start-up phase (qits-2007: `phase` QUEUED, PROVISIONING, STARTING or READY, null once yielded
- * or stopped, and `phaseSince`, when it entered it), which the agents menu's chip reads. Its
+ * its start-up phase (qits-2007: `phase` QUEUED, PROVISIONING, STARTING or READY, null once stopped
+ * or while its stopped workspace waits for a turn, and `phaseSince`, when it entered it), which the agents menu's chip reads. Its
  * harness and its branch in the wrapper, which the Agents page's rows show (`app-agent-row`): read
  * since qits-2143, when the row's input took this type; until then the rows showed them from the
  * answer without the pact binding them.
