@@ -23,8 +23,8 @@ import {
 } from './processes.operations';
 
 /**
- * The process page's part of qits-landing-app's pact with qits-orchestrator-service (qits-2359,
- * `processes.operations.ts`), in `pacts/qits-landing-app_qits-orchestrator-service.json`, the one
+ * The process page's part of qits-landing-app's pact with qits-orchestrator-goservice (qits-2359,
+ * `processes.operations.ts`), in `pacts/qits-landing-app_qits-orchestrator-goservice.json`, the one
  * part left of that file (the cleanup doors are gone, qits-2477; `assertPactPart`).
  *
  * The Orchestrator section's process page (`show-orchestrator-process`) reads the process in "the
@@ -57,7 +57,7 @@ import {
  * operation's.
  */
 const CONSUMER = 'qits-landing-app';
-const PROVIDER = 'qits-orchestrator-service';
+const PROVIDER = 'qits-orchestrator-goservice';
 const COMMITTED = resolve(process.cwd(), `pacts/${CONSUMER}_${PROVIDER}.json`);
 
 /** The operations this spec owns in that file. */
@@ -186,7 +186,7 @@ const param = (state: string, operationId: string, name: string): string =>
 const sentDryRun = (state: string): boolean =>
   (masters.operation(state, START_PROCESS_RUN.operationId).body as { dryRun: boolean }).dryRun;
 
-describe('qits-landing-app → qits-orchestrator-service pact: the process page', () => {
+describe('qits-landing-app → qits-orchestrator-goservice pact: the process page', () => {
   afterAll(() => {
     orchestratorClient.setConfig({ baseUrl: '' });
     try {

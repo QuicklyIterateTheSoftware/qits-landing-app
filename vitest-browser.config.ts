@@ -111,7 +111,7 @@ const READERS = {
   ),
   'qits-orchestrator': pactedGoldenMasters(
     orchestratorGoldenMasters,
-    pactWith('qits-orchestrator-service'),
+    pactWith('qits-orchestrator-goservice'),
   ),
   'qits-toggles': pactedGoldenMasters(togglesGoldenMasters, pactWith('qits-toggles-service')),
   'qits-release': pactedGoldenMasters(releaseGoldenMasters, pactWith('qits-release-service')),
