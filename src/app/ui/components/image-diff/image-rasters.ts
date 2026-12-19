@@ -41,9 +41,11 @@ export class ImageRasters {
       if (delta.mask[i]) image.data[i * 4 + 3] = 255;
     }
     context.putImageData(image, 0, 0);
-    const blob = await new Promise<Blob | null>((resolve) => context.canvas.toBlob(resolve));
-    if (!blob) throw new Error('The delta could not be drawn.');
-    return URL.createObjectURL(blob);
+    // Encoded at once with `toDataURL`, not `toBlob`: Chromium encodes a `toBlob` of a
+    // `willReadFrequently` canvas in idle time, which a busy page may not give it for seconds.
+    const [, base64] = context.canvas.toDataURL('image/png').split(',');
+    const bytes = Uint8Array.from(atob(base64), (char) => char.charCodeAt(0));
+    return URL.createObjectURL(new Blob([bytes], { type: 'image/png' }));
   }
 
   private canvas(width: number, height: number): CanvasRenderingContext2D {
