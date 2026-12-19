@@ -19,6 +19,7 @@ import {
   bundleOf,
   dependencyRows,
   dependencySites,
+  heldIndex,
   keyValues,
   statesOf,
 } from '$core/contracts/contracts-view';
@@ -57,8 +58,7 @@ import { JsonBlock } from '$ui/components/json-block/json-block';
       [repo]="repo()"
       [lookup]="lookup()"
     >
-      @let read = indexRead();
-      @switch (read?.status) {
+      @switch (indexStatus()) {
         @case ('error') {
           <p class="index-error m-0 text-sm text-danger">
             Could not read the golden masters of {{ siteLabel() }}.
@@ -294,10 +294,16 @@ export class ContractStatePage {
     return site ? this.bundles.indexRead(site) : undefined;
   });
 
-  private readonly index = computed(() => {
-    const read = this.indexRead();
-    return read?.status === 'loaded' ? read.index : null;
+  /**
+   * Where the index stands, a version publishing none (a consumer-only bundle, qits-3877) read as
+   * an index listing no state: the slug is then unknown, never an error.
+   */
+  protected readonly indexStatus = computed(() => {
+    const status = this.indexRead()?.status;
+    return status === 'none' ? 'loaded' : status;
   });
+
+  private readonly index = computed(() => heldIndex(this.indexRead()));
 
   /** The index's provider (`qits-projects`), else the site's name. */
   protected readonly application = computed(
@@ -334,10 +340,9 @@ export class ContractStatePage {
     const index = this.index();
     const state = this.state();
     if (!site || !index || !state) return [];
-    return dependencyRows(state.dependsOn, { site, index }, this.sites(), (other) => {
-      const read = this.bundles.indexRead(other);
-      return read?.status === 'loaded' ? read.index : null;
-    });
+    return dependencyRows(state.dependsOn, { site, index }, this.sites(), (other) =>
+      heldIndex(this.bundles.indexRead(other)),
+    );
   });
 
   constructor() {

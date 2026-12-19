@@ -38,6 +38,23 @@ export function bundleOf(catalog: CatalogRead | null, repo: string): BundleLooku
 /** A class's simple name: `eu.wohlben.qits.Project` → `Project`. */
 export const simpleName = (fqn: string): string => fqn.split('.').at(-1) ?? fqn;
 
+/**
+ * The index a version without `golden-masters/` stands for (qits-3877): a consumer-only bundle
+ * records no provider state, which is not an error.
+ */
+export const NO_STATES: GoldenIndex = { states: [] };
+
+/**
+ * The index a read holds: the index read, {@link NO_STATES} when the version publishes none (a
+ * 404), null while it is read or when it could not be.
+ */
+export function heldIndex(
+  read: { readonly status: string; readonly index?: GoldenIndex } | undefined,
+): GoldenIndex | null {
+  if (read?.status === 'none') return NO_STATES;
+  return read?.status === 'loaded' ? (read.index ?? null) : null;
+}
+
 /** The states of an index; none when it lists none. */
 export const statesOf = (index: GoldenIndex): readonly GoldenState[] =>
   Array.isArray(index.states) ? index.states : [];

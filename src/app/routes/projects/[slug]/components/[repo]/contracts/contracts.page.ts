@@ -17,6 +17,7 @@ import { map } from 'rxjs';
 import { ContractsBundles } from '$core/contracts/contracts-bundles';
 import { CONTRACTS_MARKS } from '$core/contracts/contracts-marks';
 import { bundleOf, filterRows, stateRows } from '$core/contracts/contracts-view';
+import { excludedCount } from '$core/contracts/excluded-calls';
 import { ContractsCatalog } from '$core/ui-builder/contracts-catalog';
 import { ContractsFrame } from '$patterns/contracts/contracts-frame/contracts-frame';
 
@@ -25,14 +26,20 @@ import { ContractsFrame } from '$patterns/contracts/contracts-frame/contracts-fr
  * every state the service's published contracts bundle records, from its
  * `golden-masters/index.json`, one row each (name, how many operations it records, which), linking
  * to the state's page (a declared exit, `open-listed-contract-state` `state`, epic qits-2000), with a
- * filter on the name.
+ * filter on the name. A version publishing no golden masters (a 404: a consumer-only bundle,
+ * qits-3877) records no state, and says so; it is no error.
+ *
+ * It also reads the version's `contracts.json` (`ContractsBundles.readSummary`, qits-3877), whose
+ * `excluded` block counts the outbound calls the bundle excludes: the frame's Excluded calls tab
+ * shows that count (`excludedCount`) when it is above zero.
  *
  * The bundle is the `@contracts/` site whose newest version's `git.repository.name` is the
  * repository (`ContractsCatalog`'s catalog, `contractsSiteOf`); its index is read through
  * `ContractsBundles.readIndex`. The data is read in the browser only.
  *
  * Staleness (qits-1270): a release of the repository → the catalog (`ContractsCatalog.follow`); the
- * index is keyed by its version, which never changes, so it never goes stale.
+ * index and `contracts.json` are keyed by their version, which never changes, so they never go
+ * stale.
  */
 @Component({
   selector: 'app-contracts-page',
@@ -40,12 +47,23 @@ import { ContractsFrame } from '$patterns/contracts/contracts-frame/contracts-fr
   imports: [ContractsFrame, QitsExit],
   host: { class: 'block' },
   template: `
-    <app-contracts-frame heading="Contracts" [slug]="slug()" [repo]="repo()" [lookup]="lookup()">
+    <app-contracts-frame
+      heading="Contracts"
+      [slug]="slug()"
+      [repo]="repo()"
+      [lookup]="lookup()"
+      [excludedCount]="excludedCount()"
+    >
       @let read = indexRead();
       @switch (read?.status) {
         @case ('error') {
           <p class="index-error m-0 text-sm text-danger">
             Could not read the golden masters of {{ siteLabel() }}.
+          </p>
+        }
+        @case ('none') {
+          <p class="no-index m-0 text-sm text-fg-soft">
+            {{ siteLabel() }} publishes no golden masters: {{ repo() }} records no provider states.
           </p>
         }
         @case ('loaded') {
@@ -156,6 +174,13 @@ export class ContractsPage {
     return site ? this.bundles.indexRead(site) : undefined;
   });
 
+  /** How many outbound calls the bundle excludes, once its `contracts.json` is read. */
+  protected readonly excludedCount = computed(() => {
+    const site = this.site();
+    const read = site ? this.bundles.summaryRead(site) : undefined;
+    return read?.status === 'loaded' ? excludedCount(read.summary) : undefined;
+  });
+
   protected readonly rows = computed(() => {
     const read = this.indexRead();
     return read?.status === 'loaded' ? stateRows(read.index) : [];
@@ -172,7 +197,12 @@ export class ContractsPage {
     if (browser) this.entityMaps.load();
     effect(() => {
       const site = this.site();
-      if (browser && site) untracked(() => this.bundles.readIndex(site));
+      if (browser && site) {
+        untracked(() => {
+          this.bundles.readIndex(site);
+          this.bundles.readSummary(site);
+        });
+      }
     });
     this.entityMaps.follow(() => this.repo() || undefined, inject(DestroyRef));
   }

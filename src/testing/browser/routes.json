@@ -1084,6 +1084,42 @@
   "src/app/routes/projects/[slug]/components/[repo]/contracts/contracts.page.browser.spec.ts": [
     {
       "provider": "qits-artifacts-goservice",
+      "state": "a consumer-only contracts site",
+      "operationId": "getDocsFile",
+      "route": "projects/:slug/components/:repo/contracts"
+    },
+    {
+      "provider": "qits-artifacts-goservice",
+      "state": "a consumer-only contracts site",
+      "operationId": "listDocsVersions",
+      "route": "projects/:slug/components/:repo/contracts"
+    },
+    {
+      "provider": "qits-artifacts-goservice",
+      "state": "a contracts site with excluded calls",
+      "operationId": "getDocsFile",
+      "route": "projects/:slug/components/:repo/contracts"
+    },
+    {
+      "provider": "qits-artifacts-goservice",
+      "state": "a contracts site with excluded calls",
+      "operationId": "listDocsSites",
+      "route": "projects/:slug/components/:repo/contracts"
+    },
+    {
+      "provider": "qits-artifacts-goservice",
+      "state": "a contracts site with excluded calls",
+      "operationId": "listDocsVersions",
+      "route": "projects/:slug/components/:repo/contracts"
+    },
+    {
+      "provider": "qits-artifacts-goservice",
+      "state": "a contracts site with excluded calls and a golden-master index",
+      "operationId": "getDocsFile",
+      "route": "projects/:slug/components/:repo/contracts"
+    },
+    {
+      "provider": "qits-artifacts-goservice",
       "state": "a published contracts bundle with a golden-master index",
       "operationId": "getDocsFile",
       "route": "projects/:slug/components/:repo/contracts"
@@ -1147,6 +1183,98 @@
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
       "route": "projects/:slug/components/:repo/contracts"
+    }
+  ],
+  "src/app/routes/projects/[slug]/components/[repo]/contracts/excluded/excluded-calls.page.browser.spec.ts": [
+    {
+      "provider": "qits-artifacts-goservice",
+      "state": "a consumer-only contracts site",
+      "operationId": "getDocsFile",
+      "route": "projects/:slug/components/:repo/contracts/excluded"
+    },
+    {
+      "provider": "qits-artifacts-goservice",
+      "state": "a consumer-only contracts site",
+      "operationId": "listDocsVersions",
+      "route": "projects/:slug/components/:repo/contracts/excluded"
+    },
+    {
+      "provider": "qits-artifacts-goservice",
+      "state": "a consumer-only contracts site with an excluded-calls report",
+      "operationId": "getDocsFile",
+      "route": "projects/:slug/components/:repo/contracts/excluded"
+    },
+    {
+      "provider": "qits-artifacts-goservice",
+      "state": "a contracts site with an excluded-calls report",
+      "operationId": "getDocsFile",
+      "route": "projects/:slug/components/:repo/contracts/excluded"
+    },
+    {
+      "provider": "qits-artifacts-goservice",
+      "state": "a contracts site with excluded calls",
+      "operationId": "getDocsFile",
+      "route": "projects/:slug/components/:repo/contracts/excluded"
+    },
+    {
+      "provider": "qits-artifacts-goservice",
+      "state": "a contracts site with excluded calls",
+      "operationId": "listDocsSites",
+      "route": "projects/:slug/components/:repo/contracts/excluded"
+    },
+    {
+      "provider": "qits-artifacts-goservice",
+      "state": "a contracts site with excluded calls",
+      "operationId": "listDocsVersions",
+      "route": "projects/:slug/components/:repo/contracts/excluded"
+    },
+    {
+      "provider": "qits-artifacts-goservice",
+      "state": "a published contracts bundle with a golden-master index",
+      "operationId": "listDocsSites",
+      "route": "projects/:slug/components/:repo/contracts/excluded"
+    },
+    {
+      "provider": "qits-artifacts-goservice",
+      "state": "a published contracts bundle with a golden-master index",
+      "operationId": "listDocsVersions",
+      "route": "projects/:slug/components/:repo/contracts/excluded"
+    },
+    {
+      "provider": "qits-artifacts-goservice",
+      "state": "a published contracts bundle with an entity map",
+      "operationId": "listDocsVersions",
+      "route": "projects/:slug/components/:repo/contracts/excluded"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project exists",
+      "operationId": "listProjects",
+      "route": "projects/:slug/components/:repo/contracts/excluded"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no release requests",
+      "operationId": "listProjectReleaseRequests",
+      "route": "projects/:slug/components/:repo/contracts/excluded"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listProjectWork",
+      "route": "projects/:slug/components/:repo/contracts/excluded"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "projects/:slug/components/:repo/contracts/excluded"
+    },
+    {
+      "provider": "qits-workspaces-goservice",
+      "state": "a work item with no workspaces",
+      "operationId": "listAgents",
+      "route": "projects/:slug/components/:repo/contracts/excluded"
     }
   ],
   "src/app/routes/projects/[slug]/components/[repo]/dependents/repository-dependents.page.browser.spec.ts": [

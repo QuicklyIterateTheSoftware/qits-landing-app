@@ -1659,11 +1659,21 @@ export const INTERACTIONS = {
   'show-ui-builder-call-details':
     'Opening a call in the UI builder shows its state and recorded response',
   /**
-   * `contracts.page.ts` via `ContractsCatalog.load` and `ContractsBundles.readIndex` (qits-1994):
-   * finds the repository's `@contracts/` docs site by its newest version's `git.repository.name`
-   * and reads its `golden-masters/index.json`, to list the provider states it records.
+   * `contracts.page.ts` via `ContractsCatalog.load`, `ContractsBundles.readIndex` and
+   * `readSummary` (qits-1994, qits-3877): finds the repository's `@contracts/` docs site by its
+   * newest version's `git.repository.name` and reads its `golden-masters/index.json`, to list the
+   * provider states it records (none when the version publishes no index), and its
+   * `contracts.json`, whose `excluded` block counts the Excluded calls tab.
    */
   'show-repository-contracts': 'The contracts page lists the provider states a service records',
+  /**
+   * `excluded-calls.page.ts` via `ContractsCatalog.load`, `ContractsBundles.readSummary` and
+   * `readExcluded` (qits-3877): finds the repository's `@contracts/` docs site and reads its
+   * `contracts.json` (the `excluded` block: the call sites the guard excludes, the provider
+   * operations the mirror leaves out) and `excluded-calls.json` (each excluded call site with its
+   * places, reason and count).
+   */
+  'show-excluded-calls': 'The excluded calls page lists the outbound calls a repository excludes',
   /**
    * `contract-state.page.ts` via `ContractsBundles.readIndex` and `readRecording` (qits-1994):
    * reads the bundle's `golden-masters/index.json` and each recorded response of the state.
@@ -1767,10 +1777,12 @@ export const INTERACTIONS = {
    */
   'leave-sidebar-ui-builder': 'The UI builder’s sidebar “← <repo>” goes back to the repository',
   /**
-   * `contracts-frame.ts`: the Contracts and Entities tabs of a repository's contracts and entity
-   * pages, one exit each. Navigates only, and names no pact (epic qits-2000).
+   * `contracts-frame.ts`: the Contracts, Entities and Excluded calls tabs of a repository's
+   * contracts and entity pages, one exit each (Excluded calls: qits-3877). Navigates only, and
+   * names no pact (epic qits-2000).
    */
-  'switch-contracts-section': 'The Contracts and Entities tabs switch between a bundle’s two lists',
+  'switch-contracts-section':
+    'The Contracts, Entities and Excluded calls tabs switch between a bundle’s lists',
   /**
    * `contracts.page.ts`: a state's name in a repository's contracts list opens the state's page.
    * Navigates only, and names no pact (epic qits-2000).

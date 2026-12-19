@@ -2373,6 +2373,22 @@ each recorded response, one `qitsResource` per file, shared with the call popove
 contracts pages are covered by plain specs answering with qits-projects' own published index
 (`projectsGoldenIndex()`); their browser specs show the bundle with its index refused.
 
+A bundle may publish no `golden-masters/` at all (a consumer-only service, qits-3877): its index
+answers 404, which `ContractsBundles.indexRead` reports as `none` and every reader takes as an
+index listing no state (`heldIndex`, `NO_STATES` in `contracts-view.ts`; the call popover and the
+UI builder already treat anything unloaded as no states), never as an error and never read again. A
+failed index read is any other error status. The excluded outbound calls (qits-3877) are the
+frame's third tab, `contracts/excluded` (`ExcludedCallsPage`, routed before `contracts/:state`,
+`section="excluded"` keeps the Contracts tab from being current there): the guard's report
+`excluded-calls.json` (`readExcluded`, `asExcludedReport`: call site, places, kind, reason, count,
+stale ones last) and `contracts.json`'s `excluded` block (`readSummary`, `asExcludedSummary`: the
+call-site count and the mirror's left-out provider operations, `*` as "all operations"), both in
+`core/contracts/excluded-calls.ts`. A 404 on either is `none`. The contracts list and the excluded
+calls page hand the frame `excludedCount` (call sites plus mirror rows), shown as a count on the
+tab when above zero. Their recordings are qits-artifacts-goservice's
+(`@qits/artifacts-goservice-golden-masters`), read through `artifactsGoldenMasters` only for the
+states the older `@qits/artifacts-golden-masters` does not record (`stateByState`).
+
 The entity page also draws the ER diagram of the persistence unit holding the entity (qits-2014):
 `ContractsBundles.readDiagram` reads the bundle's `database/index.json` (
 checked by `asDatabaseIndex` in `core/contracts/database-diagram.ts`), finds the unit listing the

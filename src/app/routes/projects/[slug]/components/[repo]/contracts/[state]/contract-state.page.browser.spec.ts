@@ -63,7 +63,8 @@ describe('ContractStatePage (screenshots)', () => {
     await opened.settled();
     http
       .expectOne((req) => req.url.endsWith('/golden-masters%2Findex.json'))
-      .flush(null, { status: 404, statusText: 'Not Found' });
+      // A 404 is a bundle without golden masters (qits-3877); a failed read is any other error.
+      .flush(null, { status: 500, statusText: 'Server Error' });
     await opened.settled();
     const view = page.elementLocator(opened.page);
     await expect.element(view.getByRole('heading', { name: 'Provider state' })).toBeVisible();

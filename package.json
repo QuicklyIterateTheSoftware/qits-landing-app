@@ -57,6 +57,7 @@
     "@hey-api/openapi-ts": "0.99.0",
     "@pact-foundation/pact": "17.1.4",
     "@qits/artifacts-golden-masters": "2026.1210.125834",
+    "@qits/artifacts-goservice-golden-masters": "2026.1219.154657",
     "@qits/deployments-golden-masters": "2026.1216.174828",
     "@qits/events-golden-masters": "2026.1210.191756",
     "@qits/githost-golden-masters": "2026.1217.92235",

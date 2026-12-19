@@ -180,7 +180,7 @@ describe('EntityPage', () => {
       ),
     };
     await answer('entities.json', projected, '2100.1.2');
-    await answer('golden-masters/index.json', null, '2100.1.2', 404);
+    await answer('golden-masters/index.json', null, '2100.1.2', 500);
     await answer('database/index.json', null, '2100.1.2', 404);
     const projection = element.querySelector('.projection a');
     expect(text(projection)).toBe('qits-projects:Project');
@@ -188,6 +188,17 @@ describe('EntityPage', () => {
       `/projects/${SLUG}/components/${REPO}/entities/${PROJECT}`,
     );
     expect(text(element)).toContain('Could not read the golden masters');
+  });
+
+  it('records the operations in no state when the version has no golden masters (qits-3877)', async () => {
+    const { element, answer } = await openContractsPage(http, url(PROJECT), versionsAt('2100.1.5'));
+    await answer('entities.json', MAP, '2100.1.5');
+    await answer('golden-masters/index.json', null, '2100.1.5', 404);
+    await answer('database/index.json', null, '2100.1.5', 404);
+    expect(element.querySelectorAll('.operation')).toHaveLength(2);
+    expect(element.querySelector('.operation .states')).toBeNull();
+    expect(text(element)).not.toContain('Could not read the golden masters');
+    expect(text(element)).not.toContain('Reading the golden masters');
   });
 
   it('says so for a class the map does not list', async () => {

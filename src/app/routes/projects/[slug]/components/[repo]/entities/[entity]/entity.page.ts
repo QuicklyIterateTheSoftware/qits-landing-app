@@ -20,6 +20,7 @@ import {
   bundleOf,
   byKind,
   DTO_KINDS,
+  heldIndex,
   kindNote,
   OPERATION_KINDS,
   projectionLink,
@@ -404,8 +405,9 @@ export class EntityPage {
 
   /** The states that record `operationId`; null until the index is read. */
   protected recordedBy(operationId: string): readonly GoldenState[] | null {
-    const read = this.indexRead();
-    return read?.status === 'loaded' ? statesRecording(read.index, operationId) : null;
+    // A version publishing no golden masters (qits-3877) records the operation in no state.
+    const index = heldIndex(this.indexRead());
+    return index ? statesRecording(index, operationId) : null;
   }
 
   protected name(entity: string): string {
