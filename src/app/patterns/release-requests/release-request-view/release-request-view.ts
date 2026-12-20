@@ -80,6 +80,7 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
 import { CommitChangesView } from '$patterns/release-requests/commit-changes/commit-changes';
 import { ReleaseChangesView } from '$patterns/release-requests/release-changes/release-changes';
 import { ReleaseBuilds } from '$patterns/release-requests/release-builds/release-builds';
+import { ReleaseParity } from '$patterns/release-requests/release-parity/release-parity';
 import { ReleaseLifecycle } from '$patterns/release-requests/release-lifecycle/release-lifecycle';
 import { releaseTabOf, releaseTabs, type ReleaseTab } from '$core/release-requests/release-tabs';
 import { ReleaseLaneHeader } from '$patterns/release-requests/release-lane-header/release-lane-header';
@@ -134,12 +135,13 @@ const UNATTENDED_TITLE =
  * its participants, comma-joined. A request the project does not have (404) is "not found" here; a
  * read that fails otherwise says so, with Retry.
  *
- * Four tabs, in `?tab=`. The overview: the head, the facts, the release's whole lifecycle, the
+ * Five tabs, in `?tab=`. The overview: the head, the facts, the release's whole lifecycle, the
  * release and what it published. Builds (qits-3929, `app-release-builds`): every fold the request
  * landed on, the current one first and the earlier ones newest first, each with its build verdict,
  * its release and attempts, its phases and its pipelines, read only while the tab is open.
  * Commits: the commits the fold brought in, as a graph under its sources (each opens its
- * changeset). Changes: what the fold changes, file by file (`?path=`). The lifecycle is on the
+ * changeset). Changes: what the fold changes, file by file (`?path=`). Reports (qits-3721,
+ * `app-release-parity`): the fold's feature parity report, read only while the tab is open. The lifecycle is on the
  * overview only; the head (title, chips, tabs) is on every tab.
  *
  * The overview shows the request's current fold (`mergedSha`) alone: its phases and gates are the
@@ -208,6 +210,7 @@ const REQUEST_PAGE_EVENTS: readonly string[] = [
     QitsField,
     ReleaseBuilds,
     ReleaseChangesView,
+    ReleaseParity,
     ReleaseDeployHold,
     ReleaseRelocate,
     ReleaseLifecycle,
@@ -549,6 +552,8 @@ const REQUEST_PAGE_EVENTS: readonly string[] = [
                 <app-release-changes class="mt-4" [request]="request" [slug]="slug()" />
               } @else if (tab() === 'builds') {
                 <app-release-builds class="mt-4" [request]="request" [slug]="slug()" />
+              } @else if (tab() === 'reports') {
+                <app-release-parity class="mt-4" [request]="request" [slug]="slug()" />
               } @else {
                 <!-- A failed build: what the failing step printed is the open question (qits-4008). -->
                 @if (failedStep(); as failed) {

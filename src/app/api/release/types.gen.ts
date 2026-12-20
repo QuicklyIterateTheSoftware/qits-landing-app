@@ -635,6 +635,131 @@ export type ReleaseArtifactDto = {
     version?: string;
 };
 
+export type ParityEntryDto = {
+    provider: string;
+    operationId: string;
+    madeBy: string;
+    lackedBy: string;
+    status: 'unmatched' | 'ignored';
+    /**
+     * The exclusion's reason for an ignored entry; empty for an unmatched one.
+     */
+    reason: string;
+    pact: string;
+    introduction?: ParityIntroductionDto;
+};
+
+/**
+ * The commit of madeBy that added the interaction to its pact file, and the tickets its subject names (the githost's findIntroductions, read when the report is stored). Absent when it could not be traced.
+ */
+export type ParityIntroductionDto = {
+    sha: string;
+    shortSha: string;
+    subject: string;
+    author: string;
+    date: string;
+    tickets: Array<string>;
+};
+
+export type ParityClosedEntryDto = {
+    provider: string;
+    operationId: string;
+    madeBy: string;
+    lackedBy: string;
+    status: 'unmatched' | 'ignored';
+    reason: string;
+    pact: string;
+    introduction?: ParityIntroductionDto;
+    now: 'matched' | 'ignored';
+};
+
+export type ParityBaselineDto = {
+    version?: string;
+    sha?: string;
+    unmatched?: number;
+};
+
+export type ParityReportDto = {
+    repository?: string;
+    counterpart?: string;
+    counterpartAt?: string;
+    failures?: Array<string>;
+    entries?: Array<ParityEntryDto>;
+    unmatched?: number;
+    ignored?: number;
+    main?: ParityBaselineDto | null;
+    added?: Array<ParityEntryDto>;
+    closed?: Array<ParityClosedEntryDto>;
+};
+
+export type ReleaseRequestReportsDto = {
+    sha?: string | null;
+    parity?: ParityReportDto | null;
+};
+
+export type RepositoryParityDto = {
+    repoId?: string;
+    repoName?: string | null;
+    version?: string;
+    sha?: string;
+    counterpart?: string;
+    counterpartAt?: string;
+    unmatched?: number;
+    ignored?: number;
+    entries?: Array<ParityEntryViewDto>;
+};
+
+/**
+ * An entry of the project's parity, with what was done about it from the parity view (qits-3721).
+ */
+export type ParityEntryViewDto = ParityEntryDto & {
+    actions: ParityActionsDto;
+};
+
+/**
+ * An entry's actions by kind, each null until done.
+ */
+export type ParityActionsDto = {
+    add?: ParityActionDto | null;
+    remove?: ParityActionDto | null;
+    ignore?: ParityActionDto | null;
+};
+
+/**
+ * What was done about a parity entry. add and remove carry the ticket they filed; ignore carries the repository whose release.yml it changes (the one that lacks the operation), the maintenance branch and commit it wrote, and the release request that carries it, with its reason. state is pending while the outside call runs.
+ */
+export type ParityActionDto = {
+    kind: 'add' | 'remove' | 'ignore';
+    state: 'pending' | 'done';
+    ticket?: string | null;
+    repoId?: string | null;
+    branch?: string | null;
+    commit?: string | null;
+    requestId?: string | null;
+    request?: string | null;
+    reason?: string | null;
+    actor: string;
+    at: string;
+};
+
+export type ParityTicketRequest = {
+    provider: string;
+    operationId: string;
+    madeBy: string;
+    kind: 'add' | 'remove';
+};
+
+export type ParityIgnoreRequest = {
+    provider: string;
+    operationId: string;
+    madeBy: string;
+    reason: string;
+};
+
+export type ProjectParityDto = {
+    repositories?: Array<RepositoryParityDto>;
+};
+
 export type ReleaseArtifactsDto = {
     version?: string | null;
     releasedSha?: string | null;
@@ -1306,6 +1431,137 @@ export type ListProjectLastReleasesResponses = {
 
 export type ListProjectLastReleasesResponse = ListProjectLastReleasesResponses[keyof ListProjectLastReleasesResponses];
 
+export type GetProjectParityData = {
+    body?: never;
+    path: {
+        projectId: string;
+    };
+    query?: never;
+    url: '/release/api/projects/{projectId}/parity';
+};
+
+export type GetProjectParityErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+};
+
+export type GetProjectParityResponses = {
+    /**
+     * OK
+     */
+    200: ProjectParityDto;
+};
+
+export type GetProjectParityResponse = GetProjectParityResponses[keyof GetProjectParityResponses];
+
+export type FileParityTicketData = {
+    body: ParityTicketRequest;
+    path: {
+        projectId: string;
+    };
+    query?: never;
+    url: '/release/api/projects/{projectId}/parity/tickets';
+};
+
+export type FileParityTicketErrors = {
+    /**
+     * Bad Request
+     */
+    400: unknown;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * Not Found
+     */
+    404: unknown;
+    /**
+     * Conflict
+     */
+    409: unknown;
+    /**
+     * Bad Gateway
+     */
+    502: unknown;
+};
+
+export type FileParityTicketResponses = {
+    /**
+     * OK
+     */
+    200: ParityActionDto;
+    /**
+     * Created
+     */
+    201: ParityActionDto;
+};
+
+export type FileParityTicketResponse = FileParityTicketResponses[keyof FileParityTicketResponses];
+
+export type IgnoreParityEntryData = {
+    body: ParityIgnoreRequest;
+    path: {
+        projectId: string;
+    };
+    query?: never;
+    url: '/release/api/projects/{projectId}/parity/ignores';
+};
+
+export type IgnoreParityEntryErrors = {
+    /**
+     * Bad Request
+     */
+    400: unknown;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * Not Found
+     */
+    404: unknown;
+    /**
+     * Conflict
+     */
+    409: unknown;
+    /**
+     * Bad Gateway
+     */
+    502: unknown;
+    /**
+     * Service Unavailable
+     */
+    503: unknown;
+};
+
+export type IgnoreParityEntryResponses = {
+    /**
+     * OK
+     */
+    200: ParityActionDto;
+    /**
+     * Created
+     */
+    201: ParityActionDto;
+};
+
+export type IgnoreParityEntryResponse = IgnoreParityEntryResponses[keyof IgnoreParityEntryResponses];
+
 export type GetProjectReleaseRequestData = {
     body?: never;
     path: {
@@ -1577,6 +1833,40 @@ export type GetReleaseRequestArtifactsResponses = {
 };
 
 export type GetReleaseRequestArtifactsResponse = GetReleaseRequestArtifactsResponses[keyof GetReleaseRequestArtifactsResponses];
+
+export type GetReleaseRequestReportsData = {
+    body?: never;
+    path: {
+        repoId: string;
+        requestId: string;
+    };
+    query?: never;
+    url: '/release/api/repositories/{repoId}/release-requests/{requestId}/reports';
+};
+
+export type GetReleaseRequestReportsErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * Not Found
+     */
+    404: unknown;
+};
+
+export type GetReleaseRequestReportsResponses = {
+    /**
+     * OK
+     */
+    200: ReleaseRequestReportsDto;
+};
+
+export type GetReleaseRequestReportsResponse = GetReleaseRequestReportsResponses[keyof GetReleaseRequestReportsResponses];
 
 export type ListReleaseRequestAutomationsData = {
     body?: never;

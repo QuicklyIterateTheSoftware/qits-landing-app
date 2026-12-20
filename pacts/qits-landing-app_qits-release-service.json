@@ -2300,6 +2300,230 @@
         "references": {
           "qits-call": {
             "app": "qits-release-service",
+            "operationId": "fileParityTicket"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "file-parity-ticket",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "file-parity-ticket: fileParityTicket",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a parity entry whose add ticket is filed",
+          "params": {
+            "cliRepoId": "00000000-0000-4000-8000-000000000005",
+            "projectId": "00000000-0000-4000-8000-000000000001",
+            "repoId": "00000000-0000-4000-8000-000000000002",
+            "requestId": "00000000-0000-4000-8000-000000000043"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "kind": "add",
+            "madeBy": "contract-suite-app",
+            "operationId": "getMemoryReport",
+            "provider": "qits-observability-goservice"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "path": {
+            "expression": "/release/api/projects/${projectId}/parity/tickets",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/release/api/projects/00000000-0000-4000-8000-000000000001/parity/tickets$"
+              }
+            ]
+          }
+        },
+        "method": "POST",
+        "path": "/release/api/projects/00000000-0000-4000-8000-000000000001/parity/tickets"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "kind": "add",
+            "ticket": "qits-900"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.kind": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.ticket": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-release-service",
+            "operationId": "fileParityTicket"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "file-parity-ticket",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "file-parity-ticket: fileParityTicket",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a project whose mirrored apps released parity reports",
+          "params": {
+            "cliRepoId": "00000000-0000-4000-8000-000000000005",
+            "projectId": "00000000-0000-4000-8000-000000000001",
+            "repoId": "00000000-0000-4000-8000-000000000002",
+            "requestId": "00000000-0000-4000-8000-000000000043"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "kind": "add",
+            "madeBy": "contract-suite-cli",
+            "operationId": "getWorkDossierPage",
+            "provider": "qits-projects-goservice"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "path": {
+            "expression": "/release/api/projects/${projectId}/parity/tickets",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/release/api/projects/00000000-0000-4000-8000-000000000001/parity/tickets$"
+              }
+            ]
+          }
+        },
+        "method": "POST",
+        "path": "/release/api/projects/00000000-0000-4000-8000-000000000001/parity/tickets"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "kind": "add",
+            "ticket": "qits-901"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.kind": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.ticket": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 201
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-release-service",
             "operationId": "createSigningKey"
           },
           "qits-trigger": {
@@ -2411,6 +2635,289 @@
         "matchingRules": {
           "body": {
             "$.certificateSha256": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 201
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-release-service",
+            "operationId": "ignoreParityEntry"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "ignore-parity-entry",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "ignore-parity-entry: ignoreParityEntry",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a parity entry an agent asks to ignore",
+          "params": {
+            "cliRepoId": "00000000-0000-4000-8000-000000000005",
+            "projectId": "00000000-0000-4000-8000-000000000001",
+            "repoId": "00000000-0000-4000-8000-000000000002",
+            "requestId": "00000000-0000-4000-8000-000000000043"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "madeBy": "contract-suite-app",
+            "operationId": "getMemoryReport",
+            "provider": "qits-observability-goservice",
+            "reason": "the qits CLI shows no memory report yet"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "path": {
+            "expression": "/release/api/projects/${projectId}/parity/ignores",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/release/api/projects/00000000-0000-4000-8000-000000000001/parity/ignores$"
+              }
+            ]
+          }
+        },
+        "method": "POST",
+        "path": "/release/api/projects/00000000-0000-4000-8000-000000000001/parity/ignores"
+      },
+      "response": {
+        "status": 403
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-release-service",
+            "operationId": "ignoreParityEntry"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "ignore-parity-entry",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "ignore-parity-entry: ignoreParityEntry",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a parity entry its lacking app already ignores",
+          "params": {
+            "cliRepoId": "00000000-0000-4000-8000-000000000005",
+            "projectId": "00000000-0000-4000-8000-000000000001",
+            "repoId": "00000000-0000-4000-8000-000000000002",
+            "requestId": "00000000-0000-4000-8000-000000000043"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "madeBy": "contract-suite-app",
+            "operationId": "listDaemonVersions",
+            "provider": "qits-artifacts-goservice",
+            "reason": "the qits CLI has no command for the daemon versions yet"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "path": {
+            "expression": "/release/api/projects/${projectId}/parity/ignores",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/release/api/projects/00000000-0000-4000-8000-000000000001/parity/ignores$"
+              }
+            ]
+          }
+        },
+        "method": "POST",
+        "path": "/release/api/projects/00000000-0000-4000-8000-000000000001/parity/ignores"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "message": "contract-suite-cli already excludes qits-artifacts-goservice listDaemonVersions: the qits CLI has no command for the daemon versions yet"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.message": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 409
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-release-service",
+            "operationId": "ignoreParityEntry"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "ignore-parity-entry",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "ignore-parity-entry: ignoreParityEntry",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a project whose mirrored apps released parity reports",
+          "params": {
+            "cliRepoId": "00000000-0000-4000-8000-000000000005",
+            "projectId": "00000000-0000-4000-8000-000000000001",
+            "repoId": "00000000-0000-4000-8000-000000000002",
+            "requestId": "00000000-0000-4000-8000-000000000043"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "madeBy": "contract-suite-app",
+            "operationId": "getMemoryReport",
+            "provider": "qits-observability-goservice",
+            "reason": "the qits CLI shows no memory report yet"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "path": {
+            "expression": "/release/api/projects/${projectId}/parity/ignores",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/release/api/projects/00000000-0000-4000-8000-000000000001/parity/ignores$"
+              }
+            ]
+          }
+        },
+        "method": "POST",
+        "path": "/release/api/projects/00000000-0000-4000-8000-000000000001/parity/ignores"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "branch": "maintenance/automations/parity-ignore/qits-observability-goservice/getMemoryReport",
+            "request": "csc-rr-2"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.branch": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request": {
               "combine": "AND",
               "matchers": [
                 {
@@ -7859,6 +8366,633 @@
         "references": {
           "qits-call": {
             "app": "qits-release-service",
+            "operationId": "getProjectParity"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-component-parity",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "show-component-parity: getProjectParity",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a project whose mirrored apps released parity reports",
+          "params": {
+            "cliRepoId": "00000000-0000-4000-8000-000000000005",
+            "projectId": "00000000-0000-4000-8000-000000000001",
+            "repoId": "00000000-0000-4000-8000-000000000002",
+            "requestId": "00000000-0000-4000-8000-000000000043"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "path": {
+            "expression": "/release/api/projects/${projectId}/parity",
+            "type": "ProviderState"
+          }
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/release/api/projects/00000000-0000-4000-8000-000000000001/parity$"
+              }
+            ]
+          }
+        },
+        "method": "GET",
+        "path": "/release/api/projects/00000000-0000-4000-8000-000000000001/parity"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "repositories": [
+              {
+                "counterpart": "contract-suite-cli",
+                "counterpartAt": "release 2026.1208.170000",
+                "entries": [
+                  {
+                    "actions": {
+                      "add": null
+                    },
+                    "introduction": {
+                      "shortSha": "c7310f16d",
+                      "subject": "chore(qits-3560): the artifacts page lists the daemon versions",
+                      "tickets": [
+                        "qits-3560"
+                      ]
+                    },
+                    "lackedBy": "contract-suite-cli",
+                    "madeBy": "contract-suite-app",
+                    "operationId": "listDaemonVersions",
+                    "provider": "qits-artifacts-goservice",
+                    "reason": "the qits CLI has no command for the daemon versions yet",
+                    "status": "ignored"
+                  },
+                  {
+                    "actions": {
+                      "add": {
+                        "ticket": "qits-900"
+                      }
+                    },
+                    "introduction": {
+                      "shortSha": "4539b547c",
+                      "subject": "feat(qits-3830): Observability › Memory: the memory report page",
+                      "tickets": [
+                        "qits-3830"
+                      ]
+                    },
+                    "lackedBy": "contract-suite-cli",
+                    "madeBy": "contract-suite-app",
+                    "operationId": "getMemoryReport",
+                    "provider": "qits-observability-goservice",
+                    "reason": "",
+                    "status": "unmatched"
+                  }
+                ],
+                "ignored": 1,
+                "repoId": "00000000-0000-4000-8000-000000000002",
+                "repoName": "contract-suite-app",
+                "unmatched": 2,
+                "version": "2026.1209.104500"
+              },
+              {
+                "counterpart": "contract-suite-app",
+                "counterpartAt": "release 2026.1208.120000",
+                "entries": [
+                  {
+                    "actions": {
+                      "add": null
+                    },
+                    "introduction": {
+                      "shortSha": "d13fe522a",
+                      "subject": "feat(qits-2397): qits artifacts apk download",
+                      "tickets": [
+                        "qits-2397"
+                      ]
+                    },
+                    "lackedBy": "contract-suite-app",
+                    "madeBy": "contract-suite-cli",
+                    "operationId": "getApk",
+                    "provider": "qits-artifacts-goservice",
+                    "reason": "the landing offers no APK download",
+                    "status": "ignored"
+                  },
+                  {
+                    "actions": {
+                      "add": null
+                    },
+                    "introduction": {
+                      "shortSha": "d13fe522a",
+                      "subject": "feat(qits-2397): qits artifacts apk download",
+                      "tickets": [
+                        "qits-2397"
+                      ]
+                    },
+                    "lackedBy": "contract-suite-app",
+                    "madeBy": "contract-suite-cli",
+                    "operationId": "getApk",
+                    "provider": "qits-artifacts-goservice",
+                    "reason": "the landing offers no APK download",
+                    "status": "ignored"
+                  }
+                ],
+                "ignored": 1,
+                "repoId": "00000000-0000-4000-8000-000000000005",
+                "repoName": "contract-suite-cli",
+                "unmatched": 1,
+                "version": "2026.1208.170000"
+              }
+            ]
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.repositories": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "arrayContains",
+                  "variants": [
+                    {
+                      "index": 0,
+                      "rules": {
+                        "$.counterpart": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.counterpartAt": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.entries": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "arrayContains",
+                              "variants": [
+                                {
+                                  "index": 0,
+                                  "rules": {
+                                    "$.introduction.shortSha": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type"
+                                        }
+                                      ]
+                                    },
+                                    "$.introduction.subject": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type"
+                                        }
+                                      ]
+                                    },
+                                    "$.introduction.tickets": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type",
+                                          "max": 1,
+                                          "min": 1
+                                        }
+                                      ]
+                                    },
+                                    "$.introduction.tickets[*]": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type"
+                                        }
+                                      ]
+                                    },
+                                    "$.lackedBy": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type"
+                                        }
+                                      ]
+                                    },
+                                    "$.madeBy": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type"
+                                        }
+                                      ]
+                                    },
+                                    "$.operationId": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type"
+                                        }
+                                      ]
+                                    },
+                                    "$.provider": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type"
+                                        }
+                                      ]
+                                    },
+                                    "$.reason": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type"
+                                        }
+                                      ]
+                                    },
+                                    "$.status": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type"
+                                        }
+                                      ]
+                                    }
+                                  }
+                                },
+                                {
+                                  "index": 1,
+                                  "rules": {
+                                    "$.actions.add.ticket": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type"
+                                        }
+                                      ]
+                                    },
+                                    "$.introduction.shortSha": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type"
+                                        }
+                                      ]
+                                    },
+                                    "$.introduction.subject": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type"
+                                        }
+                                      ]
+                                    },
+                                    "$.introduction.tickets": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type",
+                                          "max": 1,
+                                          "min": 1
+                                        }
+                                      ]
+                                    },
+                                    "$.introduction.tickets[*]": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type"
+                                        }
+                                      ]
+                                    },
+                                    "$.lackedBy": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type"
+                                        }
+                                      ]
+                                    },
+                                    "$.madeBy": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type"
+                                        }
+                                      ]
+                                    },
+                                    "$.operationId": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type"
+                                        }
+                                      ]
+                                    },
+                                    "$.provider": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type"
+                                        }
+                                      ]
+                                    },
+                                    "$.reason": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type"
+                                        }
+                                      ]
+                                    },
+                                    "$.status": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type"
+                                        }
+                                      ]
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        "$.ignored": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.repoId": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "regex",
+                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                            }
+                          ]
+                        },
+                        "$.repoName": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.unmatched": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.version": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "index": 1,
+                      "rules": {
+                        "$.counterpart": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.counterpartAt": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.entries": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type",
+                              "max": 2,
+                              "min": 2
+                            }
+                          ]
+                        },
+                        "$.entries[*].introduction.shortSha": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.entries[*].introduction.subject": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.entries[*].introduction.tickets": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type",
+                              "max": 1,
+                              "min": 1
+                            },
+                            {
+                              "match": "type",
+                              "max": 1,
+                              "min": 1
+                            }
+                          ]
+                        },
+                        "$.entries[*].introduction.tickets[*]": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.entries[*].lackedBy": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.entries[*].madeBy": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.entries[*].operationId": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.entries[*].provider": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.entries[*].reason": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.entries[*].status": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.ignored": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.repoId": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "regex",
+                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                            }
+                          ]
+                        },
+                        "$.repoName": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.unmatched": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.version": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-release-service",
             "operationId": "listProjectReleaseSteps"
           },
           "qits-trigger": {
@@ -12729,6 +13863,753 @@
         "references": {
           "qits-call": {
             "app": "qits-release-service",
+            "operationId": "getReleaseRequestReports"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-release-request-parity",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "show-release-request-parity: getReleaseRequestReports",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a project whose mirrored apps released parity reports",
+          "params": {
+            "cliRepoId": "00000000-0000-4000-8000-000000000005",
+            "projectId": "00000000-0000-4000-8000-000000000001",
+            "repoId": "00000000-0000-4000-8000-000000000002",
+            "requestId": "00000000-0000-4000-8000-000000000043"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "path": {
+            "expression": "/release/api/repositories/${repoId}/release-requests/${requestId}/reports",
+            "type": "ProviderState"
+          }
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/release/api/repositories/00000000-0000-4000-8000-000000000002/release-requests/00000000-0000-4000-8000-000000000043/reports$"
+              }
+            ]
+          }
+        },
+        "method": "GET",
+        "path": "/release/api/repositories/00000000-0000-4000-8000-000000000002/release-requests/00000000-0000-4000-8000-000000000043/reports"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "parity": {
+              "added": [
+                {
+                  "introduction": {
+                    "shortSha": "a46c2d33e",
+                    "subject": "feat(qits-3721): the release request page shows its parity report",
+                    "tickets": [
+                      "qits-3721"
+                    ]
+                  },
+                  "lackedBy": "contract-suite-cli",
+                  "madeBy": "contract-suite-app",
+                  "operationId": "getReleaseRequestReports",
+                  "provider": "qits-release-service",
+                  "reason": "",
+                  "status": "unmatched"
+                }
+              ],
+              "closed": [
+                {
+                  "introduction": {
+                    "shortSha": "f35b1c22d",
+                    "subject": "feat(qits-3639): the release request page lists its review threads",
+                    "tickets": [
+                      "qits-3639"
+                    ]
+                  },
+                  "lackedBy": "contract-suite-cli",
+                  "madeBy": "contract-suite-app",
+                  "now": "matched",
+                  "operationId": "listReleaseRequestThreads",
+                  "provider": "qits-release-service",
+                  "reason": "",
+                  "status": "unmatched"
+                }
+              ],
+              "counterpart": "contract-suite-cli",
+              "counterpartAt": "release 2026.1208.170000",
+              "entries": [
+                {
+                  "introduction": {
+                    "shortSha": "d13fe522a",
+                    "subject": "feat(qits-2397): qits artifacts apk download",
+                    "tickets": [
+                      "qits-2397"
+                    ]
+                  },
+                  "lackedBy": "contract-suite-app",
+                  "madeBy": "contract-suite-cli",
+                  "operationId": "getApk",
+                  "provider": "qits-artifacts-goservice",
+                  "reason": "the landing offers no APK download",
+                  "status": "ignored"
+                },
+                {
+                  "introduction": {
+                    "shortSha": "d13fe522a",
+                    "subject": "feat(qits-2397): qits artifacts apk download",
+                    "tickets": [
+                      "qits-2397"
+                    ]
+                  },
+                  "lackedBy": "contract-suite-app",
+                  "madeBy": "contract-suite-cli",
+                  "operationId": "getApk",
+                  "provider": "qits-artifacts-goservice",
+                  "reason": "the landing offers no APK download",
+                  "status": "ignored"
+                },
+                {
+                  "introduction": {
+                    "shortSha": "d13fe522a",
+                    "subject": "feat(qits-2397): qits artifacts apk download",
+                    "tickets": [
+                      "qits-2397"
+                    ]
+                  },
+                  "lackedBy": "contract-suite-app",
+                  "madeBy": "contract-suite-cli",
+                  "operationId": "getApk",
+                  "provider": "qits-artifacts-goservice",
+                  "reason": "the landing offers no APK download",
+                  "status": "ignored"
+                },
+                {
+                  "introduction": {
+                    "shortSha": "d13fe522a",
+                    "subject": "feat(qits-2397): qits artifacts apk download",
+                    "tickets": [
+                      "qits-2397"
+                    ]
+                  },
+                  "lackedBy": "contract-suite-app",
+                  "madeBy": "contract-suite-cli",
+                  "operationId": "getApk",
+                  "provider": "qits-artifacts-goservice",
+                  "reason": "the landing offers no APK download",
+                  "status": "ignored"
+                },
+                {
+                  "introduction": {
+                    "shortSha": "d13fe522a",
+                    "subject": "feat(qits-2397): qits artifacts apk download",
+                    "tickets": [
+                      "qits-2397"
+                    ]
+                  },
+                  "lackedBy": "contract-suite-app",
+                  "madeBy": "contract-suite-cli",
+                  "operationId": "getApk",
+                  "provider": "qits-artifacts-goservice",
+                  "reason": "the landing offers no APK download",
+                  "status": "ignored"
+                }
+              ],
+              "ignored": 2,
+              "main": {
+                "unmatched": 3,
+                "version": "2026.1209.104500"
+              },
+              "repository": "contract-suite-app",
+              "unmatched": 3
+            }
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.parity.added": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$.parity.added[*].introduction.shortSha": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.parity.added[*].introduction.subject": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.parity.added[*].introduction.tickets": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$.parity.added[*].introduction.tickets[*]": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.parity.added[*].lackedBy": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.parity.added[*].madeBy": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.parity.added[*].operationId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.parity.added[*].provider": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.parity.added[*].reason": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.parity.added[*].status": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.parity.closed": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$.parity.closed[*].introduction.shortSha": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.parity.closed[*].introduction.subject": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.parity.closed[*].introduction.tickets": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$.parity.closed[*].introduction.tickets[*]": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.parity.closed[*].lackedBy": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.parity.closed[*].madeBy": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.parity.closed[*].now": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.parity.closed[*].operationId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.parity.closed[*].provider": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.parity.closed[*].reason": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.parity.closed[*].status": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.parity.counterpart": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.parity.counterpartAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.parity.entries": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 5,
+                  "min": 5
+                }
+              ]
+            },
+            "$.parity.entries[*].introduction.shortSha": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.parity.entries[*].introduction.subject": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.parity.entries[*].introduction.tickets": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                },
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                },
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                },
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                },
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$.parity.entries[*].introduction.tickets[*]": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.parity.entries[*].lackedBy": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.parity.entries[*].madeBy": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.parity.entries[*].operationId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.parity.entries[*].provider": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.parity.entries[*].reason": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.parity.entries[*].status": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.parity.ignored": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.parity.main.unmatched": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.parity.main.version": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.parity.repository": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.parity.unmatched": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-release-service",
+            "operationId": "getReleaseRequestReports"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-release-request-parity",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "show-release-request-parity: getReleaseRequestReports",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a release request whose fold has no parity report",
+          "params": {
+            "projectId": "00000000-0000-4000-8000-000000000001",
+            "repoId": "00000000-0000-4000-8000-000000000002",
+            "requestId": "00000000-0000-4000-8000-000000000011"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "path": {
+            "expression": "/release/api/repositories/${repoId}/release-requests/${requestId}/reports",
+            "type": "ProviderState"
+          }
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/release/api/repositories/00000000-0000-4000-8000-000000000002/release-requests/00000000-0000-4000-8000-000000000011/reports$"
+              }
+            ]
+          }
+        },
+        "method": "GET",
+        "path": "/release/api/repositories/00000000-0000-4000-8000-000000000002/release-requests/00000000-0000-4000-8000-000000000011/reports"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "parity": null
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-release-service",
             "operationId": "getProjectReleaseRequest"
           },
           "qits-trigger": {
@@ -15925,6 +17806,633 @@
       },
       "response": {
         "status": 404
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-release-service",
+            "operationId": "getProjectParity"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-repository-parity",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "show-repository-parity: getProjectParity",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a project whose mirrored apps released parity reports",
+          "params": {
+            "cliRepoId": "00000000-0000-4000-8000-000000000005",
+            "projectId": "00000000-0000-4000-8000-000000000001",
+            "repoId": "00000000-0000-4000-8000-000000000002",
+            "requestId": "00000000-0000-4000-8000-000000000043"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "path": {
+            "expression": "/release/api/projects/${projectId}/parity",
+            "type": "ProviderState"
+          }
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/release/api/projects/00000000-0000-4000-8000-000000000001/parity$"
+              }
+            ]
+          }
+        },
+        "method": "GET",
+        "path": "/release/api/projects/00000000-0000-4000-8000-000000000001/parity"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "repositories": [
+              {
+                "counterpart": "contract-suite-cli",
+                "counterpartAt": "release 2026.1208.170000",
+                "entries": [
+                  {
+                    "actions": {
+                      "add": null
+                    },
+                    "introduction": {
+                      "shortSha": "c7310f16d",
+                      "subject": "chore(qits-3560): the artifacts page lists the daemon versions",
+                      "tickets": [
+                        "qits-3560"
+                      ]
+                    },
+                    "lackedBy": "contract-suite-cli",
+                    "madeBy": "contract-suite-app",
+                    "operationId": "listDaemonVersions",
+                    "provider": "qits-artifacts-goservice",
+                    "reason": "the qits CLI has no command for the daemon versions yet",
+                    "status": "ignored"
+                  },
+                  {
+                    "actions": {
+                      "add": {
+                        "ticket": "qits-900"
+                      }
+                    },
+                    "introduction": {
+                      "shortSha": "4539b547c",
+                      "subject": "feat(qits-3830): Observability › Memory: the memory report page",
+                      "tickets": [
+                        "qits-3830"
+                      ]
+                    },
+                    "lackedBy": "contract-suite-cli",
+                    "madeBy": "contract-suite-app",
+                    "operationId": "getMemoryReport",
+                    "provider": "qits-observability-goservice",
+                    "reason": "",
+                    "status": "unmatched"
+                  }
+                ],
+                "ignored": 1,
+                "repoId": "00000000-0000-4000-8000-000000000002",
+                "repoName": "contract-suite-app",
+                "unmatched": 2,
+                "version": "2026.1209.104500"
+              },
+              {
+                "counterpart": "contract-suite-app",
+                "counterpartAt": "release 2026.1208.120000",
+                "entries": [
+                  {
+                    "actions": {
+                      "add": null
+                    },
+                    "introduction": {
+                      "shortSha": "d13fe522a",
+                      "subject": "feat(qits-2397): qits artifacts apk download",
+                      "tickets": [
+                        "qits-2397"
+                      ]
+                    },
+                    "lackedBy": "contract-suite-app",
+                    "madeBy": "contract-suite-cli",
+                    "operationId": "getApk",
+                    "provider": "qits-artifacts-goservice",
+                    "reason": "the landing offers no APK download",
+                    "status": "ignored"
+                  },
+                  {
+                    "actions": {
+                      "add": null
+                    },
+                    "introduction": {
+                      "shortSha": "d13fe522a",
+                      "subject": "feat(qits-2397): qits artifacts apk download",
+                      "tickets": [
+                        "qits-2397"
+                      ]
+                    },
+                    "lackedBy": "contract-suite-app",
+                    "madeBy": "contract-suite-cli",
+                    "operationId": "getApk",
+                    "provider": "qits-artifacts-goservice",
+                    "reason": "the landing offers no APK download",
+                    "status": "ignored"
+                  }
+                ],
+                "ignored": 1,
+                "repoId": "00000000-0000-4000-8000-000000000005",
+                "repoName": "contract-suite-cli",
+                "unmatched": 1,
+                "version": "2026.1208.170000"
+              }
+            ]
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.repositories": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "arrayContains",
+                  "variants": [
+                    {
+                      "index": 0,
+                      "rules": {
+                        "$.counterpart": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.counterpartAt": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.entries": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "arrayContains",
+                              "variants": [
+                                {
+                                  "index": 0,
+                                  "rules": {
+                                    "$.introduction.shortSha": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type"
+                                        }
+                                      ]
+                                    },
+                                    "$.introduction.subject": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type"
+                                        }
+                                      ]
+                                    },
+                                    "$.introduction.tickets": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type",
+                                          "max": 1,
+                                          "min": 1
+                                        }
+                                      ]
+                                    },
+                                    "$.introduction.tickets[*]": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type"
+                                        }
+                                      ]
+                                    },
+                                    "$.lackedBy": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type"
+                                        }
+                                      ]
+                                    },
+                                    "$.madeBy": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type"
+                                        }
+                                      ]
+                                    },
+                                    "$.operationId": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type"
+                                        }
+                                      ]
+                                    },
+                                    "$.provider": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type"
+                                        }
+                                      ]
+                                    },
+                                    "$.reason": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type"
+                                        }
+                                      ]
+                                    },
+                                    "$.status": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type"
+                                        }
+                                      ]
+                                    }
+                                  }
+                                },
+                                {
+                                  "index": 1,
+                                  "rules": {
+                                    "$.actions.add.ticket": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type"
+                                        }
+                                      ]
+                                    },
+                                    "$.introduction.shortSha": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type"
+                                        }
+                                      ]
+                                    },
+                                    "$.introduction.subject": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type"
+                                        }
+                                      ]
+                                    },
+                                    "$.introduction.tickets": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type",
+                                          "max": 1,
+                                          "min": 1
+                                        }
+                                      ]
+                                    },
+                                    "$.introduction.tickets[*]": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type"
+                                        }
+                                      ]
+                                    },
+                                    "$.lackedBy": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type"
+                                        }
+                                      ]
+                                    },
+                                    "$.madeBy": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type"
+                                        }
+                                      ]
+                                    },
+                                    "$.operationId": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type"
+                                        }
+                                      ]
+                                    },
+                                    "$.provider": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type"
+                                        }
+                                      ]
+                                    },
+                                    "$.reason": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type"
+                                        }
+                                      ]
+                                    },
+                                    "$.status": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type"
+                                        }
+                                      ]
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        "$.ignored": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.repoId": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "regex",
+                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                            }
+                          ]
+                        },
+                        "$.repoName": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.unmatched": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.version": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "index": 1,
+                      "rules": {
+                        "$.counterpart": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.counterpartAt": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.entries": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type",
+                              "max": 2,
+                              "min": 2
+                            }
+                          ]
+                        },
+                        "$.entries[*].introduction.shortSha": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.entries[*].introduction.subject": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.entries[*].introduction.tickets": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type",
+                              "max": 1,
+                              "min": 1
+                            },
+                            {
+                              "match": "type",
+                              "max": 1,
+                              "min": 1
+                            }
+                          ]
+                        },
+                        "$.entries[*].introduction.tickets[*]": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.entries[*].lackedBy": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.entries[*].madeBy": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.entries[*].operationId": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.entries[*].provider": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.entries[*].reason": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.entries[*].status": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.ignored": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.repoId": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "regex",
+                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                            }
+                          ]
+                        },
+                        "$.repoName": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.unmatched": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.version": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
       },
       "type": "Synchronous/HTTP"
     },

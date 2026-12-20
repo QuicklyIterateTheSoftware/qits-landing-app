@@ -30,6 +30,11 @@ const WRAPPER = 'a project with a wrapper repository';
 const ROWS = 'a project with repository rows';
 /** qits-release's last release request of each recorded repository (qits-4011). */
 const RELEASES = 'a project with a finalized release request';
+/**
+ * qits-release's feature parity (qits-3721): it names contract-suite-app and contract-suite-cli,
+ * which no recorded repository is, so no tile shows an unmatched badge here (the plain spec does).
+ */
+const PARITY = 'a project whose mirrored apps released parity reports';
 
 describe('ProjectRepositoriesPage (screenshots)', () => {
   let http: HttpTestingController;
@@ -101,6 +106,9 @@ describe('ProjectRepositoriesPage (screenshots)', () => {
     request.flush(await goldenMaster(state, 'listProjectRepositoryRecords', 'qits-githost'));
     await opened.idle();
     await answerReleases(releaseRead(opened));
+    read(`/release/api/projects/${opened.project.id}/parity`).flush(
+      await goldenMaster(PARITY, 'getProjectParity', 'qits-release'),
+    );
     await opened.settled();
   }
 
@@ -138,7 +146,7 @@ describe('ProjectRepositoriesPage (screenshots)', () => {
     await expect.element(view).toMatchTextContent('contract-service');
     // contract-service's facts (qits-3653): its release request and its lines.
     await expect.element(view).toMatchTextContent(/Release\s*rr-\d+/);
-    await expect.element(view).toMatchTextContent('loc 0k');
+    await expect.element(view).toMatchTextContent('loc: 0k, test: 0k');
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('rows', { kind: 'DATA' });

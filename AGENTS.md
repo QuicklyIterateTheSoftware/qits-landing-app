@@ -90,6 +90,25 @@ counts, a mirror upstream registered or deleted or an image pulled through (qits
 cache entry pulled through, evicted or swept (qits-2358), a mirror cache root registered or deleted
 (qits-2471).
 
+CLI/landing feature parity (qits-3721): qits-release-service compares this app's pacts with the
+qits CLI's (qits-platform-access-monorepo) on every release request and reports the drift, never
+refusing it. Three views read it through `core/release/parity.operations.ts` (one pact spec
+beside it, answers from `@qits/release-golden-masters` 2026.1220.170733 on): a release request's
+Reports tab (`app-release-parity`, `RELEASE_REQUEST_REPORTS`, `getReleaseRequestReports`, read
+only while the tab is open: the counts against main, what the fold adds and closes, and every entry
+with the commit and ticket that introduced it; `parity: null` says the fold has no report yet); a
+repository's Feature parity page (`components/<repo>/parity`, `RepositoryParityPage`, the
+repository sidebar's Feature parity, `PROJECT_PARITY`, `getProjectParity`), whose unmatched entries
+offer Add and Remove (`FILE_PARITY_TICKET_WRITE`, a linked ticket, 200 with the same ticket on a
+repeat) and Ignore with a reason (`IGNORE_PARITY_ENTRY_WRITE`, qits:admin only: the app knows no
+roles, so a 403 says so and takes Ignore off every row; the answer names the maintenance branch and
+the release request shipping the exclusion); and the Components tiles' `<n> unmatched` badge
+(`ComponentFacts`, the same read; bottom left, only when n > 0, opening the Feature parity page;
+the lines of code are one badge on the right, `loc: <n>k, test: <n>k`). The pact binds no nullable
+action field: of an entry's `actions` only `add.ticket` (the one row recorded), so a remove or an
+ignore shows from its own write's answer until the read is reloaded. The project's parity is read
+again after a `ReleaseRequestStateChanged` of one of its repositories.
+
 Ideas (epic qits-888): `projects/<slug>/ideas` (`ProjectIdeasPage`), `ideas/create`,
 `ideas/detail/<idea ref>` and its `edit` (the ref is the idea's logical id, `<slug>-i-<n>`, which every
 idea is shown and linked by, `ideaRef` in `core/ideas/idea-path.ts`, qits-3611; the id where an

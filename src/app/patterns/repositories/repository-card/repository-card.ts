@@ -9,6 +9,7 @@ import { ticking } from '$core/time/clock';
 import { formatSeconds } from '$core/time/duration';
 import { isLiveTicking, liveReleaseSeconds } from '$core/release/last-release';
 import { PROJECT_RELEASES } from '$core/release/project-releases.operations';
+import { PROJECT_PARITY } from '$core/release/parity.operations';
 import type { RepositoryFacts } from '$core/repositories/component-facts';
 import type { RepositoryEntry } from '$core/repositories/repository-records.consumes';
 import { SWARM_SERVICE_STATES } from '$core/system/swarm.operations';
@@ -63,8 +64,10 @@ interface Backup {
  *   first one. Coloured by outcome; the tooltip says when.
  * - Top right: its CI pipeline, the release archetype its `release.yml` names (`app`,
  *   `java-service`, …), linking its CI runs (`open-repository-facts` `ci`).
- * - Bottom left: `loc <n>k`, its main lines of code; bottom right: `test loc <n>k`, its test lines.
- *   Always in thousands, rounded (`thousands`), so 400 lines read `0k` and 1.2 million `1200k`. They
+ * - Bottom left: `<n> unmatched`, its unmatched CLI/landing feature parity entries (qits-3721,
+ *   only when n > 0; ignored entries do not count), opening its Feature parity page (`parity`).
+ *   Bottom right: `loc: <n>k, test: <n>k`, its main and test lines of code in one badge. Always in
+ *   thousands, rounded (`thousands`), so 400 lines read `0k` and 1.2 million `1200k`. They
  *   sit in the card's footer, below the expandable section, so they stay at the tile's bottom edge
  *   when it opens.
  *
@@ -303,12 +306,20 @@ interface Backup {
         [attr.data-qits-source]="marks.lines"
         data-qits-derived="entries.languages"
       >
-        @if (lines) {
-          <span class="loc corner absolute bottom-0 left-0 rounded-tr-lg text-fg"
-            >loc {{ thousands(lines.main) }}</span
+        @if (unmatched(); as count) {
+          <a
+            class="unmatched corner absolute bottom-0 left-0 rounded-tr-lg text-warning-strong"
+            title="Operations this app makes that the other app does not (ignored ones not counted)"
+            [qitsExit]="factLinks.parity"
+            [exitParams]="params()"
+            [attr.data-qits-source]="marks.parity"
+            data-qits-derived="repositories.unmatched"
+            >{{ count }} unmatched</a
           >
-          <span class="test-loc corner absolute right-0 bottom-0 rounded-tl-lg text-fg"
-            >test loc {{ thousands(lines.test) }}</span
+        }
+        @if (lines) {
+          <span class="loc corner absolute right-0 bottom-0 rounded-tl-lg text-fg"
+            >loc: {{ thousands(lines.main) }}, test: {{ thousands(lines.test) }}</span
           >
         }
       </card-footer>
@@ -346,6 +357,7 @@ export class RepositoryCard {
     services: `${sourceMark(APPLICATION_CONTAINERS)} ${sourceMark(SWARM_SERVICE_STATES)}`,
     release: sourceMark(PROJECT_RELEASES),
     adoption: sourceMark(LIBRARY_ADOPTION),
+    parity: sourceMark(PROJECT_PARITY),
   } as const;
 
   /** The facts' links: Artifacts, the swarm service's page, the release requests. */
@@ -354,7 +366,11 @@ export class RepositoryCard {
     service: exit('system/swarm/services/:id'),
     releases: exit('projects/:slug/components/:repo/release-requests'),
     adoption: exit('projects/:slug/components/:repo/adoption/:version'),
+    parity: exit('projects/:slug/components/:repo/parity'),
   });
+
+  /** Its unmatched parity entries (qits-3721), when there are any; undefined otherwise. */
+  protected readonly unmatched = computed(() => this.facts()?.unmatched || undefined);
 
   /** The lines, once read; undefined while unread or failed. */
   protected readonly totals = computed((): LineTotals | undefined => {

@@ -1,5 +1,5 @@
 /** A release request page's tabs, in `?tab=`, in order. */
-export const RELEASE_TABS = ['overview', 'builds', 'commits', 'changes'] as const;
+export const RELEASE_TABS = ['overview', 'builds', 'commits', 'changes', 'reports'] as const;
 
 /** One of the page's tabs. */
 export type ReleaseTab = (typeof RELEASE_TABS)[number];
@@ -23,5 +23,7 @@ export function releaseTabs(counts: { readonly commits?: number }): readonly Rel
     { key: 'builds', label: 'Builds' },
     { key: 'commits', label: 'Commits', count: counts.commits },
     { key: 'changes', label: 'Changes' },
+    // The fold's reports (qits-3721: feature parity), read only while the tab is open.
+    { key: 'reports', label: 'Reports' },
   ];
 }

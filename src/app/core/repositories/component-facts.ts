@@ -26,6 +26,8 @@ import {
   type LastRelease,
 } from '$core/release/last-release';
 import { PROJECT_RELEASES } from '$core/release/project-releases.operations';
+import { unmatchedCounts } from '$core/release/parity';
+import { PROJECT_PARITY } from '$core/release/parity.operations';
 import { ResourceFamily } from '$core/resources/resource-family';
 import { SWARM_SERVICE_STATES } from '$core/system/swarm.operations';
 import { DEPLOYMENT_EVENTS } from '$core/updates/app-updates';
@@ -50,6 +52,12 @@ export interface RepositoryFacts {
    * consumes its newest release.
    */
   readonly adoption: Adoption | undefined;
+  /**
+   * How many of its CLI/landing feature parity entries are unmatched at its newest release
+   * (qits-3721; ignored ones do not count); undefined while unknown, or when the project's parity
+   * view holds no report of it (not a mirrored app).
+   */
+  readonly unmatched?: number;
 }
 
 /** How far a repository's newest release got adopted (qits-3653). */
@@ -88,6 +96,8 @@ const DEPLOYMENT_DEBOUNCE_MS = 1_000;
  *   (`PROJECT_RELEASES`, `listProjectLastReleases`, qits-4011): its open request, else its newest
  *   released one (`lastRelease`). One read, one request a repository; not the project's whole
  *   history (`listProjectReleaseRequests?state=all`), which took seconds while every tile waited.
+ * - Parity: qits-release-service's CLI/landing feature parity state (`PROJECT_PARITY`,
+ *   `getProjectParity`, qits-3721): each mirrored app's unmatched count at its newest release.
  * - Adoption: qits-maintenance's count of the downstream repositories that adopted each
  *   repository's newest release (`LIBRARY_ADOPTION`), read again after a downstream release
  *   (`ADOPTION_EVENTS`).
@@ -98,7 +108,8 @@ const DEPLOYMENT_DEBOUNCE_MS = 1_000;
  * Staleness (qits-1270): `DEPLOYMENT_EVENTS` (`DeploymentActive`, `DeploymentFailed`) → the
  * applications, each tier's deployments and the swarm's services, debounced 1 s; a service changed
  * outside a deployment is not followed. `ReleaseRequestStateChanged` of one of the page's
- * repositories, or one naming none (`movesLastRelease`) → the repositories' last releases. No event says a release published an
+ * repositories, or one naming none (`movesLastRelease`) → the repositories' last releases and the
+ * parity counts (a release of either app moves them). No event says a release published an
  * artifact, nor that qits-githost counted a commit, so the artifacts and the lines are read once. A
  * pipeline changes only with a repository's `release.yml`, so the summaries are read once too.
  */
@@ -154,6 +165,27 @@ export class ComponentFacts {
         when: (event) => movesLastRelease(event, this.repositoryIds()),
       },
     },
+  );
+
+  /** Each mirrored app's unmatched parity count at its newest release (qits-3721). */
+  private readonly parity = qitsResource(
+    PROJECT_PARITY,
+    () => {
+      const projectId = this.projectId();
+      return projectId ? { path: { projectId } } : undefined;
+    },
+    {
+      refreshOn: {
+        names: RELEASE_STATE_EVENTS,
+        debounceMs: DEPLOYMENT_DEBOUNCE_MS,
+        when: (event) => movesLastRelease(event, this.repositoryIds()),
+      },
+    },
+  );
+
+  /** The unmatched counts by repository id and name, once read. */
+  private readonly unmatched = computed(() =>
+    this.parity.hasValue() ? unmatchedCounts(this.parity.value()) : undefined,
   );
 
   /** How far each repository's newest release got adopted downstream, in the open project. */
@@ -260,6 +292,9 @@ export class ComponentFacts {
       adoption:
         (repository.id ? this.adoptions().get(repository.id) : undefined) ??
         this.adoptions().get(repository.name ?? ''),
+      unmatched:
+        (repository.id ? this.unmatched()?.get(repository.id) : undefined) ??
+        this.unmatched()?.get(repository.name ?? ''),
     };
   }
 

@@ -470,6 +470,45 @@ export const INTERACTIONS = {
   'show-release-request-builds':
     'The Builds tab of a release request lists each fold with its release and build attempts',
   /**
+   * `release-parity.ts` via `RELEASE_REQUEST_REPORTS` (qits-3721): the Reports tab of a release
+   * request shows its fold's CLI/landing parity report, the delta against main (added, closed) and
+   * the commit and ticket that introduced each entry.
+   */
+  'show-release-request-parity':
+    'The Reports tab of a release request shows its feature parity report and delta',
+  /**
+   * `repository-parity.page.ts` via `PROJECT_PARITY` (qits-3721): a repository's Feature parity
+   * page lists every operation it makes that the other app does not, with status and actions.
+   */
+  'show-repository-parity':
+    'The Feature parity page lists a repository’s parity entries with their actions',
+  /**
+   * `component-facts.ts` via `PROJECT_PARITY` (qits-3721): each Components tile counts its
+   * repository's unmatched parity entries (`<n> unmatched`).
+   */
+  'show-component-parity': 'A Components tile shows how many parity entries are unmatched',
+  /**
+   * `repository-parity.page.ts` via `FILE_PARITY_TICKET_WRITE` (qits-3721): Add or Remove files a
+   * ticket for the entry (or answers the one filed before) and shows it.
+   */
+  'file-parity-ticket': 'Add or Remove on a parity entry files a linked ticket',
+  /**
+   * `repository-parity.page.ts`: Ignore opens the reason field under the entry; Cancel closes it.
+   * No request (qits-3721).
+   */
+  'ask-ignore-parity-entry': 'Ignore on a parity entry asks for a reason',
+  /**
+   * `repository-parity.page.ts` via `IGNORE_PARITY_ENTRY_WRITE` (qits-3721): the confirmed Ignore
+   * commits the exclusion on a maintenance branch and names the release request shipping it, or
+   * says why not (admins only, already ignored).
+   */
+  'ignore-parity-entry': 'The confirmed Ignore excludes a parity entry, with its reason',
+  /**
+   * `repository-parity.page.ts` and `release-parity.ts`: the ticket that introduced an entry, or
+   * the ticket an action filed, opens its work item; an ignore's request opens that request.
+   */
+  'open-parity-work': 'A parity entry’s ticket or request opens it',
+  /**
    * `release-changes.ts` via `RELEASE_DEPENDENCY_CHANGES` (qits-2913): choosing a manifest the
    * fold's dependency bumps moved shows each moved dependency, its two versions and the upstream
    * releases in between, with their release requests and tickets, instead of the text diff.

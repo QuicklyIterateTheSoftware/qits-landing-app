@@ -4,7 +4,7 @@ import { type HttpRequest, httpResource } from '@angular/common/http';
 
 import { client } from '../client.gen';
 import type { Options } from '../sdk.gen';
-import type { AddReleaseRequestSourceData, AddReleaseRequestSourceResponse, AddReleaseRequestThreadCommentData, AddReleaseRequestThreadCommentResponse, ApproveReleaseRequestData, ApproveReleaseRequestResponse, CancelReleaseRequestStepData, CancelReleaseRequestStepResponse, CreateReleaseRequestData, CreateReleaseRequestResponse, CreateSigningKeyData, CreateSigningKeyResponse, DeclineReleaseRequestData, DeclineReleaseRequestResponse, EditReleaseRequestThreadCommentData, EditReleaseRequestThreadCommentResponse, ExportSigningKeyData, ExportSigningKeyResponse, GetBranchDeliveriesData, GetBranchDeliveriesResponse, GetProjectReleaseRequestData, GetProjectReleaseRequestResponse, GetProjectReleaseStepData, GetProjectReleaseStepResponse, GetReleaseRequestApprovalEligibilityData, GetReleaseRequestApprovalEligibilityResponse, GetReleaseRequestArtifactsData, GetReleaseRequestArtifactsResponse, GetReleaseRequestBuildsData, GetReleaseRequestBuildsResponse, GetReleaseRequestChangeDiffData, GetReleaseRequestChangeDiffResponse, GetReleaseRequestCheckoutData, GetReleaseRequestCheckoutResponse, GetReleaseRequestData, GetReleaseRequestPipelinesData, GetReleaseRequestPipelinesResponse, GetReleaseRequestResponse, GetReleaseRequestStepLogData, GetReleaseRequestStepLogResponse, GetReleaseRequestStepsData, GetReleaseRequestStepsResponse, GetReleaseRequestSubmoduleChangeDiffData, GetReleaseRequestSubmoduleChangeDiffResponse, GetReleaseRequestSubmoduleChangesData, GetReleaseRequestSubmoduleChangesResponse, GetSigningKeyData, GetSigningKeyResponse, ImportSigningKeyData, ImportSigningKeyResponse, ListProjectLastReleasesData, ListProjectLastReleasesResponse, ListProjectReleaseRequestsData, ListProjectReleaseRequestsResponse, ListProjectReleaseStepsData, ListProjectReleaseStepsResponse, ListReleaseRequestApprovalsData, ListReleaseRequestApprovalsResponse, ListReleaseRequestAutomationsData, ListReleaseRequestAutomationsResponse, ListReleaseRequestChangesData, ListReleaseRequestChangesResponse, ListReleaseRequestCommitsData, ListReleaseRequestCommitsResponse, ListReleaseRequestDependencyChangesData, ListReleaseRequestDependencyChangesResponse, ListReleaseRequestThreadsData, ListReleaseRequestThreadsResponse, ListRepositoryReleaseRequestsData, ListRepositoryReleaseRequestsResponse, MoveReleaseRequestSourceData, MoveReleaseRequestSourceResponse2, OverrideReleaseRequestUpstreamData, OverrideReleaseRequestUpstreamResponse, RelocateReleaseRequestData, RelocateReleaseRequestResponse, RerunReleasePipelinePhaseData, RerunReleasePipelinePhaseResponse, RerunReleaseRequestAutomationData, RerunReleaseRequestAutomationResponse, RerunReleaseRequestStepData, RerunReleaseRequestStepResponse, SetReleaseRequestDeployHoldData, SetReleaseRequestDeployHoldResponse2, SetReleaseRequestThreadResolvedData, SetReleaseRequestThreadResolvedResponse, SetReleaseSourcePriorityData, SetReleaseSourcePriorityResponse, StartReleaseRequestThreadData, StartReleaseRequestThreadResponse, WaiveReleaseRequestAutomationsData, WaiveReleaseRequestAutomationsResponse, WithdrawReleaseRequestData, WithdrawReleaseRequestResponse } from '../types.gen';
+import type { AddReleaseRequestSourceData, AddReleaseRequestSourceResponse, AddReleaseRequestThreadCommentData, AddReleaseRequestThreadCommentResponse, ApproveReleaseRequestData, ApproveReleaseRequestResponse, CancelReleaseRequestStepData, CancelReleaseRequestStepResponse, CreateReleaseRequestData, CreateReleaseRequestResponse, CreateSigningKeyData, CreateSigningKeyResponse, DeclineReleaseRequestData, DeclineReleaseRequestResponse, EditReleaseRequestThreadCommentData, EditReleaseRequestThreadCommentResponse, ExportSigningKeyData, ExportSigningKeyResponse, FileParityTicketData, FileParityTicketResponse, GetBranchDeliveriesData, GetBranchDeliveriesResponse, GetProjectParityData, GetProjectParityResponse, GetProjectReleaseRequestData, GetProjectReleaseRequestResponse, GetProjectReleaseStepData, GetProjectReleaseStepResponse, GetReleaseRequestApprovalEligibilityData, GetReleaseRequestApprovalEligibilityResponse, GetReleaseRequestArtifactsData, GetReleaseRequestArtifactsResponse, GetReleaseRequestBuildsData, GetReleaseRequestBuildsResponse, GetReleaseRequestChangeDiffData, GetReleaseRequestChangeDiffResponse, GetReleaseRequestCheckoutData, GetReleaseRequestCheckoutResponse, GetReleaseRequestData, GetReleaseRequestPipelinesData, GetReleaseRequestPipelinesResponse, GetReleaseRequestReportsData, GetReleaseRequestReportsResponse, GetReleaseRequestResponse, GetReleaseRequestStepLogData, GetReleaseRequestStepLogResponse, GetReleaseRequestStepsData, GetReleaseRequestStepsResponse, GetReleaseRequestSubmoduleChangeDiffData, GetReleaseRequestSubmoduleChangeDiffResponse, GetReleaseRequestSubmoduleChangesData, GetReleaseRequestSubmoduleChangesResponse, GetSigningKeyData, GetSigningKeyResponse, IgnoreParityEntryData, IgnoreParityEntryResponse, ImportSigningKeyData, ImportSigningKeyResponse, ListProjectLastReleasesData, ListProjectLastReleasesResponse, ListProjectReleaseRequestsData, ListProjectReleaseRequestsResponse, ListProjectReleaseStepsData, ListProjectReleaseStepsResponse, ListReleaseRequestApprovalsData, ListReleaseRequestApprovalsResponse, ListReleaseRequestAutomationsData, ListReleaseRequestAutomationsResponse, ListReleaseRequestChangesData, ListReleaseRequestChangesResponse, ListReleaseRequestCommitsData, ListReleaseRequestCommitsResponse, ListReleaseRequestDependencyChangesData, ListReleaseRequestDependencyChangesResponse, ListReleaseRequestThreadsData, ListReleaseRequestThreadsResponse, ListRepositoryReleaseRequestsData, ListRepositoryReleaseRequestsResponse, MoveReleaseRequestSourceData, MoveReleaseRequestSourceResponse2, OverrideReleaseRequestUpstreamData, OverrideReleaseRequestUpstreamResponse, RelocateReleaseRequestData, RelocateReleaseRequestResponse, RerunReleasePipelinePhaseData, RerunReleasePipelinePhaseResponse, RerunReleaseRequestAutomationData, RerunReleaseRequestAutomationResponse, RerunReleaseRequestStepData, RerunReleaseRequestStepResponse, SetReleaseRequestDeployHoldData, SetReleaseRequestDeployHoldResponse2, SetReleaseRequestThreadResolvedData, SetReleaseRequestThreadResolvedResponse, SetReleaseSourcePriorityData, SetReleaseSourcePriorityResponse, StartReleaseRequestThreadData, StartReleaseRequestThreadResponse, WaiveReleaseRequestAutomationsData, WaiveReleaseRequestAutomationsResponse, WithdrawReleaseRequestData, WithdrawReleaseRequestResponse } from '../types.gen';
 
 /**
  * Where a branch stands on its way to production, in each repository
@@ -63,6 +63,42 @@ export const listProjectLastReleasesRequest = <ThrowOnError extends boolean = fa
     responseStyle: 'data',
     method: 'GET',
     url: '/release/api/projects/{projectId}/last-releases',
+    ...options
+});
+
+/**
+ * The current pact parity of the project's mirrored consumers
+ *
+ * One entry per repository whose newest release (tagged, real) carries a parity report (qits-3721): the version and fold commit it was read at, its counterpart and where that was read, and the operations this repository makes that its counterpart does not, unmatched or ignored with the reason. Whether an entry is ignored is read from the released report of the repository that lacks the operation when that report names the entry, since the exclusion is in its release.yml. Each entry carries actions: the add or remove ticket filed and the ignore requested from the parity view. unmatched counts only the unmatched ones. A repository with no such release is left out.
+ */
+export const getProjectParityRequest = <ThrowOnError extends boolean = false>(options: Options<GetProjectParityData, ThrowOnError>): HttpRequest<GetProjectParityResponse> => (options?.client ?? client).requestOptions<GetProjectParityResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/release/api/projects/{projectId}/parity',
+    ...options
+});
+
+/**
+ * File the add or remove ticket of a parity entry
+ *
+ * From an entry of the project's parity (named by provider, operationId and madeBy, as GET …/parity answers it; 404 when it has none), files a TICKET (IMPROVEMENT) in the project through qits-projects (qits-3721). add asks for the operation in the app that lacks it, and remove asks for it to be dropped from the app that makes it. The description names the commit and the ticket that introduced the interaction. One ticket per entry and kind: 201 for the ticket this call filed, 200 with the earlier ticket when it was filed before, and 409 while another call is filing it. 502 when qits-projects did not file it. Nothing is then recorded, so asking again files it.
+ */
+export const fileParityTicketRequest = <ThrowOnError extends boolean = false>(options: Options<FileParityTicketData, ThrowOnError>): HttpRequest<FileParityTicketResponse> => (options?.client ?? client).requestOptions<FileParityTicketResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'POST',
+    url: '/release/api/projects/{projectId}/parity/tickets',
+    ...options
+});
+
+/**
+ * Ignore a parity entry: commit its exclusion and ship it through a release request
+ *
+ * A person's alone (qits:admin; qits-3721). It writes the exclusion, with its reason, into contracts.mirror.excluded of .config/qits/release.yml in the repository that LACKS the operation, which is where the check reads exclusions. The line is inserted as text among its siblings, so the rest of the file is left as it is. The change is one commit on the new branch maintenance/automations/parity-ignore/<provider>/<operationId>, off that repository's main, and the branch goes on the repository's release request. The entry reads ignored once that request releases. 201 for the ignore this call did, and 200 with the earlier one when it was done before, or when the entry already reads ignored. 404 when the project's parity has no such entry. 409 when the lacking app's main already excludes the operation, declares no contracts.mirror, or writes it in flow style; nothing is written then. 400 for a blank reason, a reason of more than one line, or one over 500 characters.
+ */
+export const ignoreParityEntryRequest = <ThrowOnError extends boolean = false>(options: Options<IgnoreParityEntryData, ThrowOnError>): HttpRequest<IgnoreParityEntryResponse> => (options?.client ?? client).requestOptions<IgnoreParityEntryResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'POST',
+    url: '/release/api/projects/{projectId}/parity/ignores',
     ...options
 });
 
@@ -159,6 +195,18 @@ export const getReleaseRequestArtifactsRequest = <ThrowOnError extends boolean =
     responseStyle: 'data',
     method: 'GET',
     url: '/release/api/repositories/{repoId}/release-requests/{requestId}/artifacts',
+    ...options
+});
+
+/**
+ * The reports this request's current fold submitted
+ *
+ * Information, never a gate (qits-3721). parity is the pact parity check's report at the fold commit sha: every operation one of two mirrored consumers (contracts.mirror) makes and the other does not, unmatched, or ignored with the exclusion's reason from the side that lacks it; the counterpart is read at its newest release. main is the report of the repository's newest release (another request's), and added and closed are what this fold adds to its unmatched entries and which of them it closes (now matched, or now ignored); main is null and both lists empty when no release has a report yet. parity is null while the fold has none: the repository declares no mirror, or its check has not run at this fold. sha is null before the first fold. 404 for an unknown request or one that is not this repository's.
+ */
+export const getReleaseRequestReportsRequest = <ThrowOnError extends boolean = false>(options: Options<GetReleaseRequestReportsData, ThrowOnError>): HttpRequest<GetReleaseRequestReportsResponse> => (options?.client ?? client).requestOptions<GetReleaseRequestReportsResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/release/api/repositories/{repoId}/release-requests/{requestId}/reports',
     ...options
 });
 
@@ -501,7 +549,7 @@ export const setReleaseRequestThreadResolvedRequest = <ThrowOnError extends bool
 /**
  * Let this request start QA although one upstream request is still building
  *
- * Gate 3 (upstream-in-flight) holds a PENDING request before QA while a release request in a repository upstream of it is building: a QA run going at its fold, READY, or publishing. This override lifts gate 3 for the one upstream request named by upstreamRequestId (a uuid or a qualified id, in this request's project) and lifts nothing else: another active upstream still holds, and every other gate is untouched. The override is about the pair, not a fold: a re-fold of either request keeps it, and so does the upstream going inactive and building again; overriding the same pair again rewrites it. The gate is re-asked immediately and the request comes back as it then stands, the upstream's check PASSED and naming who overrode. 404 for a request or upstream request that does not exist; 409 unless the request is PENDING with a fold and no QA verdict at it; 409 'The override is moot' unless the upstream request is building now and upstream of this one. Only a person — qits:admin, verified by this service from a browser session or a person's qits CLI token — or the project's delivery desk (qits:desk, its own delivery token, in its own project; recorded under its token subject). Asserted identity headers, service clients, agents, qits:system and another project's desk answer 403.
+ * Gate 3 (upstream-in-flight) holds a PENDING request before QA while a release request in a repository directly upstream of it (one it pins itself; an indirect upstream never holds it, qits-4222) is building: a QA run going at its fold, READY, or publishing. This override lifts gate 3 for the one upstream request named by upstreamRequestId (a uuid or a qualified id, in this request's project) and lifts nothing else: another active upstream still holds, and every other gate is untouched. The override is about the pair, not a fold: a re-fold of either request keeps it, and so does the upstream going inactive and building again; overriding the same pair again rewrites it. The gate is re-asked immediately and the request comes back as it then stands, the upstream's check PASSED and naming who overrode. 404 for a request or upstream request that does not exist; 409 unless the request is PENDING with a fold and no QA verdict at it; 409 'The override is moot' unless the upstream request is building now and directly upstream of this one. Only a person — qits:admin, verified by this service from a browser session or a person's qits CLI token — or the project's delivery desk (qits:desk, its own delivery token, in its own project; recorded under its token subject). Asserted identity headers, service clients, agents, qits:system and another project's desk answer 403.
  */
 export const overrideReleaseRequestUpstreamRequest = <ThrowOnError extends boolean = false>(options: Options<OverrideReleaseRequestUpstreamData, ThrowOnError>): HttpRequest<OverrideReleaseRequestUpstreamResponse> => (options?.client ?? client).requestOptions<OverrideReleaseRequestUpstreamResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -621,6 +669,36 @@ export const listProjectLastReleasesResource = <ThrowOnError extends boolean = f
 });
 
 /**
+ * The current pact parity of the project's mirrored consumers
+ *
+ * One entry per repository whose newest release (tagged, real) carries a parity report (qits-3721): the version and fold commit it was read at, its counterpart and where that was read, and the operations this repository makes that its counterpart does not, unmatched or ignored with the reason. Whether an entry is ignored is read from the released report of the repository that lacks the operation when that report names the entry, since the exclusion is in its release.yml. Each entry carries actions: the add or remove ticket filed and the ignore requested from the parity view. unmatched counts only the unmatched ones. A repository with no such release is left out.
+ */
+export const getProjectParityResource = <ThrowOnError extends boolean = false>(options: () => Options<GetProjectParityData, ThrowOnError> | undefined) => httpResource<GetProjectParityResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? getProjectParityRequest(opts) : undefined;
+});
+
+/**
+ * File the add or remove ticket of a parity entry
+ *
+ * From an entry of the project's parity (named by provider, operationId and madeBy, as GET …/parity answers it; 404 when it has none), files a TICKET (IMPROVEMENT) in the project through qits-projects (qits-3721). add asks for the operation in the app that lacks it, and remove asks for it to be dropped from the app that makes it. The description names the commit and the ticket that introduced the interaction. One ticket per entry and kind: 201 for the ticket this call filed, 200 with the earlier ticket when it was filed before, and 409 while another call is filing it. 502 when qits-projects did not file it. Nothing is then recorded, so asking again files it.
+ */
+export const fileParityTicketResource = <ThrowOnError extends boolean = false>(options: () => Options<FileParityTicketData, ThrowOnError> | undefined) => httpResource<FileParityTicketResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? fileParityTicketRequest(opts) : undefined;
+});
+
+/**
+ * Ignore a parity entry: commit its exclusion and ship it through a release request
+ *
+ * A person's alone (qits:admin; qits-3721). It writes the exclusion, with its reason, into contracts.mirror.excluded of .config/qits/release.yml in the repository that LACKS the operation, which is where the check reads exclusions. The line is inserted as text among its siblings, so the rest of the file is left as it is. The change is one commit on the new branch maintenance/automations/parity-ignore/<provider>/<operationId>, off that repository's main, and the branch goes on the repository's release request. The entry reads ignored once that request releases. 201 for the ignore this call did, and 200 with the earlier one when it was done before, or when the entry already reads ignored. 404 when the project's parity has no such entry. 409 when the lacking app's main already excludes the operation, declares no contracts.mirror, or writes it in flow style; nothing is written then. 400 for a blank reason, a reason of more than one line, or one over 500 characters.
+ */
+export const ignoreParityEntryResource = <ThrowOnError extends boolean = false>(options: () => Options<IgnoreParityEntryData, ThrowOnError> | undefined) => httpResource<IgnoreParityEntryResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? ignoreParityEntryRequest(opts) : undefined;
+});
+
+/**
  * One of the project's release requests, by its id or qualified id
  *
  * The same answer as the repository's own single read, addressed through the project: {ref} is the request's uuid or its qualified id (e.g. qits-qits-rr-131). A request that does not exist, or belongs to another project, is a 404.
@@ -698,6 +776,16 @@ export const approveReleaseRequestResource = <ThrowOnError extends boolean = fal
 export const getReleaseRequestArtifactsResource = <ThrowOnError extends boolean = false>(options: () => Options<GetReleaseRequestArtifactsData, ThrowOnError> | undefined) => httpResource<GetReleaseRequestArtifactsResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? getReleaseRequestArtifactsRequest(opts) : undefined;
+});
+
+/**
+ * The reports this request's current fold submitted
+ *
+ * Information, never a gate (qits-3721). parity is the pact parity check's report at the fold commit sha: every operation one of two mirrored consumers (contracts.mirror) makes and the other does not, unmatched, or ignored with the exclusion's reason from the side that lacks it; the counterpart is read at its newest release. main is the report of the repository's newest release (another request's), and added and closed are what this fold adds to its unmatched entries and which of them it closes (now matched, or now ignored); main is null and both lists empty when no release has a report yet. parity is null while the fold has none: the repository declares no mirror, or its check has not run at this fold. sha is null before the first fold. 404 for an unknown request or one that is not this repository's.
+ */
+export const getReleaseRequestReportsResource = <ThrowOnError extends boolean = false>(options: () => Options<GetReleaseRequestReportsData, ThrowOnError> | undefined) => httpResource<GetReleaseRequestReportsResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? getReleaseRequestReportsRequest(opts) : undefined;
 });
 
 /**
@@ -983,7 +1071,7 @@ export const setReleaseRequestThreadResolvedResource = <ThrowOnError extends boo
 /**
  * Let this request start QA although one upstream request is still building
  *
- * Gate 3 (upstream-in-flight) holds a PENDING request before QA while a release request in a repository upstream of it is building: a QA run going at its fold, READY, or publishing. This override lifts gate 3 for the one upstream request named by upstreamRequestId (a uuid or a qualified id, in this request's project) and lifts nothing else: another active upstream still holds, and every other gate is untouched. The override is about the pair, not a fold: a re-fold of either request keeps it, and so does the upstream going inactive and building again; overriding the same pair again rewrites it. The gate is re-asked immediately and the request comes back as it then stands, the upstream's check PASSED and naming who overrode. 404 for a request or upstream request that does not exist; 409 unless the request is PENDING with a fold and no QA verdict at it; 409 'The override is moot' unless the upstream request is building now and upstream of this one. Only a person — qits:admin, verified by this service from a browser session or a person's qits CLI token — or the project's delivery desk (qits:desk, its own delivery token, in its own project; recorded under its token subject). Asserted identity headers, service clients, agents, qits:system and another project's desk answer 403.
+ * Gate 3 (upstream-in-flight) holds a PENDING request before QA while a release request in a repository directly upstream of it (one it pins itself; an indirect upstream never holds it, qits-4222) is building: a QA run going at its fold, READY, or publishing. This override lifts gate 3 for the one upstream request named by upstreamRequestId (a uuid or a qualified id, in this request's project) and lifts nothing else: another active upstream still holds, and every other gate is untouched. The override is about the pair, not a fold: a re-fold of either request keeps it, and so does the upstream going inactive and building again; overriding the same pair again rewrites it. The gate is re-asked immediately and the request comes back as it then stands, the upstream's check PASSED and naming who overrode. 404 for a request or upstream request that does not exist; 409 unless the request is PENDING with a fold and no QA verdict at it; 409 'The override is moot' unless the upstream request is building now and directly upstream of this one. Only a person — qits:admin, verified by this service from a browser session or a person's qits CLI token — or the project's delivery desk (qits:desk, its own delivery token, in its own project; recorded under its token subject). Asserted identity headers, service clients, agents, qits:system and another project's desk answer 403.
  */
 export const overrideReleaseRequestUpstreamResource = <ThrowOnError extends boolean = false>(options: () => Options<OverrideReleaseRequestUpstreamData, ThrowOnError> | undefined) => httpResource<OverrideReleaseRequestUpstreamResponse>(() => {
     const opts = options ? options() : undefined;
