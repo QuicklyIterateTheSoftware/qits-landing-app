@@ -1806,6 +1806,18 @@ significant digits, exponential under 1e-4; `unitGloss`) are `core/observability
 ported from the old `metric-series.ts`. `?name=` narrows the cards by a case-insensitive substring
 in the browser; the door's own exact `name` is never sent. No recording holds a name with several
 series, so the bars are the page's plain spec's, derived from the recorded series.
+A metric whose sender declares `qits.chart=pie` and `qits.chart.levels=<a>,<b>` in its `metadata`
+(qits-4268, read only by `metricMetadata` in `core/observability/metric-metadata.ts`) is a
+drill-down pie instead (qits-4269, `patterns/observability/metric-pie/` on `ui/components/pie-chart`,
+plain SVG): its series summed per value of the first level's attribute, a slice drilling to the
+next level for that value, the last level leading nowhere, a trail back up ("all databases ›
+qits_ci · qits-ci"). Slices past the largest 8 or under 2% merge into "other", which lists them as
+bars. The drill is `?drill=<v1>[,<v2>]` with `?pie=<metric name>` (absent: the only pie card).
+Where the series carry `application`, the page reads `DEPLOYED_APPLICATIONS` and
+`PROJECT_REPOSITORY_NAMES` (`link-metric-application`) and links it to the repository that builds
+it (`open-metric-application`). The grouping is `core/observability/metric-pie.ts`. No recording
+holds a pie metric, so the page's pie cases are its plain spec's and the drill's browser test is
+the pattern's (`metric-pie.browser.spec.ts`, inputs only).
 `observability/slow-spans` is no page any more (qits-2536): Slow spans and Traces showed the same
 span data, so the old address redirects (`slowSpansToTraces` in `app.routes.ts`, a `UrlTree`: a
 string redirect keeps the old query and drops its own) to `observability/traces?threshold=500&

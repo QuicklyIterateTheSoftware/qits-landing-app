@@ -341,16 +341,19 @@ describe('qits-landing-app → qits-deployments-service pact: the Deployments se
       }),
   );
 
-  it('show-component-facts: every application, with the repository it is built from', () =>
-    given(DEPLOYED_APPLICATIONS, RUNNING, 'show-component-facts').executeTest(async (server) => {
-      const { data, error } = await at(server.url, () => DEPLOYED_APPLICATIONS.fetch({}));
-      expect(error).toBeUndefined();
-      const [application] = data?.applications ?? [];
-      expect(application?.id).toBeTruthy();
-      expect(application?.name).toBeTruthy();
-      expect(application?.repoId).toBeTruthy();
-      expect(application?.environmentId).toBeTruthy();
-    }));
+  it.each(['show-component-facts', 'link-metric-application'] as const)(
+    '%s: every application, with the repository it is built from',
+    (interaction) =>
+      given(DEPLOYED_APPLICATIONS, RUNNING, interaction).executeTest(async (server) => {
+        const { data, error } = await at(server.url, () => DEPLOYED_APPLICATIONS.fetch({}));
+        expect(error).toBeUndefined();
+        const [application] = data?.applications ?? [];
+        expect(application?.id).toBeTruthy();
+        expect(application?.name).toBeTruthy();
+        expect(application?.repoId).toBeTruthy();
+        expect(application?.environmentId).toBeTruthy();
+      }),
+  );
 
   it('show-component-facts: the tier’s deployments, with the swarm service each runs as', () =>
     given(APPLICATION_CONTAINERS, IN_TIER, 'show-component-facts').executeTest(async (server) => {

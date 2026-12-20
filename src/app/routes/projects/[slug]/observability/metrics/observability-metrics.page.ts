@@ -16,6 +16,15 @@ import {
   sortedHistory,
   type MetricCard,
 } from '$core/observability/metric-series';
+import { applicationRepositories } from '$core/observability/application-repositories';
+import {
+  APPLICATION_ATTRIBUTE,
+  drillParam,
+  parseDrill,
+  pieSpec,
+  pieView,
+  type PieView,
+} from '$core/observability/metric-pie';
 import type { TelemetryMetricHistory } from '$core/observability/observability.consumes';
 import {
   TELEMETRY_METRIC_SERIES,
@@ -23,8 +32,12 @@ import {
   TELEMETRY_SOURCES,
 } from '$core/observability/observability.operations';
 import { lineTime, refused } from '$core/observability/telemetry';
+import { DEPLOYED_APPLICATIONS } from '$core/deployments/deployments.operations';
+import { SelectedProject } from '$core/projects/selected-project';
+import { PROJECT_REPOSITORY_NAMES } from '$core/repositories/repository-records.operations';
 import { loadState } from '$core/resources/load-state';
 import { PageLayoutComponent } from '$layout/page-layout/page-layout';
+import { MetricPie } from '$patterns/observability/metric-pie/metric-pie';
 import { TelemetrySourcePicker } from '$patterns/observability/source-picker/source-picker';
 import type { Action } from '$ui/components/action-button/action';
 import { Chip } from '$ui/components/chip/chip';
@@ -34,12 +47,15 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
 
 /**
  * What the page reads of the URL's query (`?source=&name=`, the old frontend's names; `history`,
- * the metric name whose history is open, qits-3215).
+ * the metric name whose history is open, qits-3215; `drill`, the values chosen on a pie, and
+ * `pie`, the metric they were chosen on, qits-4269).
  */
 interface MetricsQuery {
   readonly source: string | undefined;
   readonly name: string | undefined;
   readonly history: string | undefined;
+  readonly drill: string | undefined;
+  readonly pie: string | undefined;
 }
 
 /**
@@ -72,14 +88,25 @@ interface MetricsQuery {
  * a delta counter per point, a histogram as its mean per point (with its latest count), a gauge or
  * up-down counter as its value. Close clears it.
  *
- * Both reads run in the browser only (the server has no session), through `qitsResource`. A refusal
+ * Pie (qits-4269): a metric whose sender declares `qits.chart=pie` with `qits.chart.levels` (the
+ * metadata qits-observability passes through, `metric-metadata.ts`) is drawn as a drill-down pie
+ * instead (`app-metric-pie`, `metric-pie.ts`): its series summed per value of the first level's
+ * attribute; a slice drills to the next level for that value, the last level leads nowhere; small
+ * slices merge into "other", which lists them as bars. The drill is in the URL, `?drill=<v1>[,<v2>]`
+ * with `?pie=<metric name>` naming the card it belongs to (absent, it belongs to the only pie card,
+ * so a hand-written `?drill=` works), and survives a reload. Where a pie's series carry an
+ * `application`, the page reads qits-deployments' applications (`DEPLOYED_APPLICATIONS`) and the
+ * project's repositories (`PROJECT_REPOSITORY_NAMES`) to link each application to the repository
+ * that builds it (`link-metric-application`); without one it reads neither.
+ *
+ * The reads run in the browser only (the server has no session), through `qitsResource`. A refusal
  * (403: only `qits:admin`, `qits:admin-agent`, `qits:desk-admin` and `qits:agent` may read
  * telemetry) is said as such; any other failure offers Retry. Empty states, in order: no source
  * chosen, no series in this source, no name matching the filter. Marks (qits-2141): the picker is
  * the sources read; the card list is the metrics read, each card and each bar a series by its
  * `name`.
  *
- * Staleness (qits-1270): none, no domain event; Refresh re-reads.
+ * Staleness (qits-1270): none, no domain event; Refresh re-reads (the links' reads too).
  */
 @Component({
   selector: 'app-observability-metrics-page',
@@ -88,6 +115,7 @@ interface MetricsQuery {
     Chip,
     LineChart,
     LoadFailure,
+    MetricPie,
     PageLayoutComponent,
     QitsEntity,
     QitsEntityList,
@@ -311,7 +339,20 @@ interface MetricsQuery {
                   >
                     {{ card.description }}
                   </p>
-                  @if (card.chart) {
+                  @if (pieViews().get(card.name); as view) {
+                    <app-metric-pie
+                      class="mt-2"
+                      [name]="card.name"
+                      [unit]="card.unit"
+                      [view]="view"
+                      [repositories]="links()"
+                      [slug]="slug()"
+                      [fieldOf]="card.series[0].point"
+                      [qitsField]="marks.pie"
+                      (drill)="drillTo(card.name, $event)"
+                      data-pie
+                    />
+                  } @else if (card.chart) {
                     <ul
                       class="m-0 mt-2 flex list-none flex-col gap-1.5 p-0"
                       [attr.aria-label]="card.name + ' series'"
@@ -399,6 +440,7 @@ export class ObservabilityMetricsPage {
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly selected = inject(SelectedProject);
 
   protected readonly marks = MARKS;
 
@@ -409,6 +451,8 @@ export class ObservabilityMetricsPage {
     source: this.params()?.get('source') || undefined,
     name: this.params()?.get('name')?.trim() || undefined,
     history: this.params()?.get('history') || undefined,
+    drill: this.params()?.get('drill') || undefined,
+    pie: this.params()?.get('pie') || undefined,
   }));
 
   /** The buffer's sources, in the browser only (the server has no session). */
@@ -471,6 +515,77 @@ export class ObservabilityMetricsPage {
   /** The cards, narrowed by `?name=`. */
   protected readonly cards = computed(() => metricCards(this.points(), this.query().name ?? ''));
 
+  /** The cards a sender asked to draw as a pie, by name, with their levels. */
+  private readonly pies = computed(() => {
+    const specs = new Map<string, NonNullable<ReturnType<typeof pieSpec>>>();
+    for (const card of this.cards()) {
+      const spec = pieSpec(card.series.map((series) => series.point));
+      if (spec) specs.set(card.name, spec);
+    }
+    return specs;
+  });
+
+  /** The pie card the URL's drill belongs to: `?pie=`, else the only pie card. */
+  private readonly drilledPie = computed(() => {
+    const named = this.query().pie;
+    if (named) return named;
+    const names = [...this.pies().keys()];
+    return names.length === 1 ? names[0] : undefined;
+  });
+
+  /** What each pie card shows at its drill. */
+  protected readonly pieViews = computed(() => {
+    const views = new Map<string, PieView>();
+    for (const card of this.cards()) {
+      const spec = this.pies().get(card.name);
+      if (!spec) continue;
+      const drill =
+        card.name === this.drilledPie() ? parseDrill(this.query().drill, spec.levels) : [];
+      views.set(
+        card.name,
+        pieView(
+          card.series.map((series) => series.point),
+          spec,
+          drill,
+        ),
+      );
+    }
+    return views;
+  });
+
+  /** Whether a pie's series name an application, which is linked to its repository. */
+  private readonly needsLinks = computed(() =>
+    this.cards().some(
+      (card) =>
+        this.pies().has(card.name) &&
+        card.series.some((series) => !!series.point.attributes?.[APPLICATION_ATTRIBUTE]),
+    ),
+  );
+
+  /** The open project's slug, which a repository link is under. */
+  protected readonly slug = computed(() => this.selected.slug());
+
+  /** Every application and the repository it is built from, once a pie names an application. */
+  protected readonly applications = qitsResource(DEPLOYED_APPLICATIONS, () =>
+    this.browser && this.needsLinks() ? {} : undefined,
+  );
+
+  /** The open project's repositories, once a pie names an application. */
+  protected readonly repositories = qitsResource(PROJECT_REPOSITORY_NAMES, () => {
+    const project = this.selected.project()?.id;
+    return this.browser && project && this.needsLinks() ? { path: { project } } : undefined;
+  });
+
+  /** The repository of the open project that builds each application, by application name. */
+  protected readonly links = computed(() =>
+    applicationRepositories(
+      this.applications.hasValue() ? (this.applications.value()?.applications ?? []) : [],
+      this.repositories.hasValue()
+        ? (this.repositories.value()?.entries ?? []).map((entry) => entry.repository ?? {})
+        : [],
+    ),
+  );
+
   /** `2 series of 2 metrics · latest values as of 2026-01-01 00:00:01.000 UTC`. */
   protected readonly summary = computed(() => {
     const cards = this.cards();
@@ -495,6 +610,10 @@ export class ObservabilityMetricsPage {
         this.sources.reload();
         this.metrics.reload();
         if (this.historyOf()) this.history.reload();
+        if (this.needsLinks()) {
+          this.applications.reload();
+          this.repositories.reload();
+        }
       },
     },
   ];
@@ -528,6 +647,12 @@ export class ObservabilityMetricsPage {
       : 'No value to draw yet.';
   }
 
+  /** A pie's drill into the URL, with the card it belongs to; back at the top clears both. */
+  protected drillTo(name: string, drill: readonly string[]): void {
+    const value = drillParam(drill);
+    this.setQuery({ drill: value, pie: value === null ? null : name });
+  }
+
   protected value(event: Event): string {
     return (event.target as HTMLInputElement).value.trim();
   }
@@ -549,4 +674,5 @@ const MARKS = {
   mode: { derived: ['type', 'temporality', 'unit'] },
   count: { derived: ['type', 'points'] },
   points: { derived: ['points', 'type', 'temporality', 'unit'] },
+  pie: { derived: ['attributes', 'value', 'unit'] },
 } as const;
