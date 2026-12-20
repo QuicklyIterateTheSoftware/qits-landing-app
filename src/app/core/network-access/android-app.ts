@@ -3,13 +3,6 @@ import { InjectionToken } from '@angular/core';
 /** The artifact store's public download of the Android app: `<public origin>` + this. */
 export const ANDROID_APP_LATEST_PATH = '/artifacts/public/apk/qits-landing-kotlinapp/latest';
 
-/** The newest published APK, as `latest.json` answers it (epic qits-2397). */
-export interface AndroidApp {
-  /** Where the APK is downloaded: `<public origin>/artifacts/public/apk/…/latest`. */
-  readonly url: string;
-  readonly version: string;
-}
-
 /**
  * The `fetch` that reads `latest.json`. The public host is anonymous and is not an API the
  * generated clients cover, so this is a plain `fetch` that sends no bearer and no cookie; a spec
@@ -21,17 +14,19 @@ export const ANDROID_APP_FETCH = new InjectionToken<typeof fetch>('ANDROID_APP_F
 });
 
 /**
- * The newest published Android app on `origin` (the `public` host, `PlatformOrigins.page('public')`),
- * or null while none is published (a 404) or the read fails: the page then shows nothing.
+ * The version of the newest published Android app on `origin` (the `public` host,
+ * `PlatformOrigins.page('public')`), as its `latest.json` answers it; null when it cannot be read:
+ * none is published (a 404), the read fails (a browser on the platform reaches the public host
+ * through the private edge, which refuses it) or the body names no version. The download link
+ * (`origin` + `ANDROID_APP_LATEST_PATH`) works regardless, so a null only drops the version line.
  */
-export async function readAndroidApp(
+export async function readAndroidVersion(
   origin: string,
   fetcher: typeof fetch,
-): Promise<AndroidApp | null> {
+): Promise<string | null> {
   if (!origin) return null;
-  const url = `${origin}${ANDROID_APP_LATEST_PATH}`;
   try {
-    const response = await fetcher(`${url}.json`, {
+    const response = await fetcher(`${origin}${ANDROID_APP_LATEST_PATH}.json`, {
       credentials: 'omit',
       headers: { accept: 'application/json' },
     });
@@ -39,7 +34,7 @@ export async function readAndroidApp(
     const body: unknown = await response.json();
     const version =
       typeof body === 'object' && body !== null && 'version' in body ? body.version : undefined;
-    return typeof version === 'string' && version !== '' ? { url, version } : null;
+    return typeof version === 'string' && version !== '' ? version : null;
   } catch {
     return null;
   }

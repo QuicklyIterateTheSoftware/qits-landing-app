@@ -36,7 +36,11 @@ import {
   type PeerManagement,
 } from '$core/network-access/peers';
 import type { PeerEntry, PrivateEdgeEntry } from '$core/network-access/peers.consumes';
-import { ANDROID_APP_FETCH, readAndroidApp } from '$core/network-access/android-app';
+import {
+  ANDROID_APP_FETCH,
+  ANDROID_APP_LATEST_PATH,
+  readAndroidVersion,
+} from '$core/network-access/android-app';
 import {
   NODE_LIST,
   PEER_APP_CONFIG,
@@ -331,7 +335,7 @@ type PrivateEdgeRead =
           }
         </section>
 
-        @if (androidApp.value(); as app) {
+        @if (androidUrl(); as androidLink) {
           <section
             class="mb-6 rounded-md border border-line bg-surface px-4 py-3"
             aria-labelledby="android-heading"
@@ -343,16 +347,21 @@ type PrivateEdgeRead =
             <div class="grid gap-4 md:grid-cols-[10rem_minmax(0,1fr)]">
               <ui-qr-code
                 class="w-40 max-w-full"
-                [text]="app.url"
+                [text]="androidLink"
                 label="Download link of the Android app"
               />
               <div class="min-w-0">
                 <p class="mt-0 mb-1 text-sm text-fg-soft">
                   Scan the QR code on your phone, or
-                  <a class="text-accent underline" [href]="app.url" data-android-link
+                  <a class="text-accent underline" [href]="androidLink" data-android-link
                     >download the APK</a
-                  >. Version <span data-android-version>{{ app.version }}</span
                   >.
+                  @if (androidVersion.value(); as version) {
+                    Version <span data-android-version>{{ version }}</span
+                    >.
+                  } @else {
+                    <span data-android-newest>The newest version downloads from this link.</span>
+                  }
                 </p>
                 <p class="m-0 text-sm text-fg-soft">
                   Install, then enroll the app with a device token.
@@ -555,14 +564,25 @@ export class NetworkAccessPage {
   );
 
   /**
-   * The newest published Android app, from the public host's `latest.json` (an anonymous read, not
-   * a generated client's); undefined while none is published or the read fails, which hides its
-   * block.
+   * The Android app's download link on the public host (the fixed `latest` URL), or '' on the
+   * server render, which hides the block. It does not depend on `latest.json` being readable: a
+   * browser on the platform reaches the public host through the private edge, which refuses it,
+   * while the phone downloads over the internet.
    */
-  protected readonly androidApp = resource({
+  protected readonly androidUrl = computed(() => {
+    const origin = this.browser ? this.origins.page('public') : '';
+    return origin ? `${origin}${ANDROID_APP_LATEST_PATH}` : '';
+  });
+
+  /**
+   * The newest published version, from the public host's `latest.json` (an anonymous read, not a
+   * generated client's); undefined while it cannot be read (none published, or the read is
+   * refused), which swaps the version line for a neutral one.
+   */
+  protected readonly androidVersion = resource({
     params: () => (this.browser ? {} : undefined),
     loader: async () =>
-      (await readAndroidApp(this.origins.page('public'), this.androidFetch)) ?? undefined,
+      (await readAndroidVersion(this.origins.page('public'), this.androidFetch)) ?? undefined,
   });
   private readonly origins = inject(PlatformOrigins);
   private readonly androidFetch = inject(ANDROID_APP_FETCH);

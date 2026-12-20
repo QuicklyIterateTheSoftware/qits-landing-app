@@ -496,7 +496,7 @@ describe('NetworkAccessPage', () => {
   describe('the Android app block', () => {
     const block = () => element().querySelector('[data-android-app]');
 
-    it('shows the public link, its QR code and the version once an APK is published', async () => {
+    it('shows the public link, its QR code and the version when latest.json is read', async () => {
       latest = () =>
         new Response(JSON.stringify({ name: 'qits.apk', version: '2026.1218.1', versionCode: 7 }));
       await render();
@@ -508,22 +508,32 @@ describe('NetworkAccessPage', () => {
         'https://public.qits.example.test/artifacts/public/apk/qits-landing-kotlinapp/latest',
       );
       expect(block()?.querySelector('ui-qr-code')).not.toBeNull();
+      expect(block()?.textContent).not.toContain('The newest version downloads');
       expect(block()?.textContent).toContain('Install, then enroll the app with a device token.');
     });
 
-    it('is hidden while no APK is published (404)', async () => {
+    const LINK =
+      'https://public.qits.example.test/artifacts/public/apk/qits-landing-kotlinapp/latest';
+
+    it('still offers the link and QR code, without a version, while latest.json answers 404', async () => {
       await render();
       expect(latestRequests).toHaveLength(1);
-      expect(block()).toBeNull();
-      expect(element().textContent).not.toContain('Android app');
+      expect(block()?.querySelector('a[data-android-link]')?.getAttribute('href')).toBe(LINK);
+      expect(block()?.querySelector('ui-qr-code')).not.toBeNull();
+      expect(block()?.querySelector('[data-android-version]')).toBeNull();
+      expect(block()?.textContent).toContain('The newest version downloads from this link.');
+      expect(block()?.textContent).toContain('Install, then enroll the app with a device token.');
     });
 
-    it('is hidden when the read fails', async () => {
+    it('still offers the link and QR code when the read fails (a browser behind the private edge)', async () => {
       latest = () => {
         throw new TypeError('network');
       };
       await render();
-      expect(block()).toBeNull();
+      expect(block()?.querySelector('a[data-android-link]')?.getAttribute('href')).toBe(LINK);
+      expect(block()?.querySelector('ui-qr-code')).not.toBeNull();
+      expect(block()?.querySelector('[data-android-version]')).toBeNull();
+      expect(block()?.textContent).toContain('The newest version downloads from this link.');
     });
   });
 });
