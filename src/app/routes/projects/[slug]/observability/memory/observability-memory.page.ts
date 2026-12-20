@@ -4,6 +4,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { QitsEntity, QitsEntityList, QitsField, qitsResource } from '@qits/angular';
 import {
+  anonBytes,
   barWidth,
   byPressure,
   counted,
@@ -44,11 +45,16 @@ interface MemoryQuery {
  * It reads `MEMORY_REPORT` (`getMemoryReport`), the lens in the URL: `?days=` (1, 7, 10 or 35 UTC
  * days; 10, the default, is sent too, as the door's own default) and `?service=` (→ `service`, shown
  * as a filter to clear). Each row is a service, worst first (`byPressure`: OOM-killed, at the limit,
- * near it, with headroom, with no limit): its peak over the window against its newest limit, as a
- * figure, a share and a bar, the day of the peak, its OOM kills and limit hits, and a chip saying
- * how close it came. Its versions open below it (a native `<details>`), each with its own peak,
- * limit, kills, hits and the days it ran: a service whose limit was raised shows the old version
- * squeezed and the new one with headroom.
+ * near it, with headroom, anon unknown, with no limit): its peak anon memory over the window against
+ * its newest limit, as a figure, a share and a bar, its cgroup peak (which includes the page cache)
+ * and the day of it, its OOM kills and limit hits (which count cache reclaim too), and a chip saying
+ * how close it came. Its versions open below it (a native `<details>`), each with its own peak anon,
+ * cgroup peak, limit, kills, hits and the days it ran: a service whose limit was raised shows the
+ * old version squeezed and the new one with headroom.
+ *
+ * Everything that says how close a service came is judged on the peak anon memory (qits-4289): the
+ * cgroup peak grows with the page cache until the limit stops it, so it read ~100% for every service
+ * doing file I/O. Days the table kept before it recorded anon memory show it as unknown, never 0%.
  *
  * The read runs in the browser only (the server has no session), through `qitsResource`. A refusal
  * (403: only `qits:admin`, `qits:admin-agent`, `qits:desk-admin` and `qits:agent` may read it) is
@@ -66,9 +72,10 @@ interface MemoryQuery {
     <div class="mx-auto max-w-[72rem] px-6 pt-8 pb-12">
       <app-page-layout title="Memory" [actions]="actions">
         <p class="mt-0 mb-4 text-sm text-fg-soft">
-          How much memory each service’s containers used against their limit: the highest peak of
-          each day, the limit in force, and how often the limit was hit or the kernel killed the
-          container, kept for 35 days.
+          How much memory each service’s containers used against their limit: the highest anon
+          memory of each day (the process’s own memory, which the limit is judged on), the cgroup
+          peak (which includes the page cache, so it fills up to the limit), the limit in force, and
+          how often the limit was hit or the kernel killed the container, kept for 35 days.
         </p>
         <p
           class="m-0 mb-4 rounded-md border border-line bg-surface-muted px-3 py-2 text-sm text-fg"
@@ -162,7 +169,7 @@ interface MemoryQuery {
                     <span
                       class="order-last col-span-2 flex h-2 overflow-hidden rounded-full bg-surface-muted sm:order-none sm:col-span-1 sm:self-center"
                       role="meter"
-                      aria-label="Peak of the limit"
+                      aria-label="Peak anon memory of the limit"
                       aria-valuemin="0"
                       aria-valuemax="100"
                       [attr.aria-valuenow]="width(row)"
@@ -181,7 +188,7 @@ interface MemoryQuery {
                       [qitsField]="marks.share"
                       data-peak
                     >
-                      <span class="font-semibold">{{ bytes(row.peakBytes) }}</span>
+                      <span class="font-semibold">{{ anon(row) }}</span>
                       <span class="text-fg-muted"> / {{ limit(row.limitBytes) }}</span>
                       @if (share(row)) {
                         <span class="ml-1 text-fg-soft">{{ share(row) }}</span>
@@ -189,10 +196,13 @@ interface MemoryQuery {
                     </span>
                   </div>
                   <p class="m-0 mt-1 flex flex-wrap gap-x-2 text-xs text-fg-muted">
-                    @if (row.peakDay) {
-                      <span [fieldOf]="row" qitsField="peakDay">peak on {{ row.peakDay }}</span>
-                      <span aria-hidden="true">·</span>
-                    }
+                    <span [fieldOf]="row" [qitsField]="marks.cgroup" data-cgroup-peak
+                      >cgroup peak (incl. page cache) {{ bytes(row.peakBytes) }}
+                      @if (row.peakDay) {
+                        on {{ row.peakDay }}
+                      }
+                    </span>
+                    <span aria-hidden="true">·</span>
                     <span
                       [class.font-semibold]="(row.oomKills ?? 0) > 0"
                       [class.text-danger-strong]="(row.oomKills ?? 0) > 0"
@@ -208,7 +218,8 @@ interface MemoryQuery {
                       [fieldOf]="row"
                       [qitsField]="{ derived: ['limitHits'] }"
                       data-limit-hits
-                      >{{ count(row.limitHits, 'limit hit', 'limit hits') }}</span
+                      >{{ count(row.limitHits, 'limit hit', 'limit hits') }} (incl. cache
+                      reclaim)</span
                     >
                   </p>
                   @if ((row.versions ?? []).length > 0) {
@@ -225,12 +236,19 @@ interface MemoryQuery {
                           <tr>
                             <th class="py-0.5 pr-3 font-semibold" scope="col">Version</th>
                             <th class="py-0.5 pr-3 font-semibold" scope="col">Days</th>
-                            <th class="py-0.5 pr-3 text-right font-semibold" scope="col">Peak</th>
+                            <th class="py-0.5 pr-3 text-right font-semibold" scope="col">
+                              Peak anon
+                            </th>
+                            <th class="py-0.5 pr-3 text-right font-semibold" scope="col">
+                              cgroup peak (incl. page cache)
+                            </th>
                             <th class="py-0.5 pr-3 text-right font-semibold" scope="col">Limit</th>
                             <th class="py-0.5 pr-3 text-right font-semibold" scope="col">
                               OOM kills
                             </th>
-                            <th class="py-0.5 text-right font-semibold" scope="col">Limit hits</th>
+                            <th class="py-0.5 text-right font-semibold" scope="col">
+                              Limit hits (incl. cache reclaim)
+                            </th>
                           </tr>
                         </thead>
                         <tbody>
@@ -269,10 +287,18 @@ interface MemoryQuery {
                                 [fieldOf]="version"
                                 [qitsField]="marks.share"
                               >
-                                {{ bytes(version.peakBytes) }}
+                                {{ anon(version) }}
                                 @if (share(version)) {
                                   <span class="text-fg-soft">{{ share(version) }}</span>
                                 }
+                              </td>
+                              <td
+                                class="py-0.5 pr-3 text-right font-mono whitespace-nowrap text-fg-muted"
+                                [fieldOf]="version"
+                                [qitsField]="{ derived: ['peakBytes'] }"
+                                data-cgroup-peak
+                              >
+                                {{ bytes(version.peakBytes) }}
                               </td>
                               <td
                                 class="py-0.5 pr-3 text-right font-mono whitespace-nowrap text-fg"
@@ -331,6 +357,7 @@ export class ObservabilityMemoryPage {
   protected readonly width = barWidth;
   protected readonly share = sharePercent;
   protected readonly bytes = memoryBytes;
+  protected readonly anon = anonBytes;
   protected readonly count = counted;
   protected readonly days = versionDays;
   protected readonly marks = MARKS;
@@ -408,8 +435,11 @@ export class ObservabilityMemoryPage {
 /** The marks of what a row computes from its service or version. */
 const MARKS = {
   window: { derived: ['from', 'until', 'services'] },
-  pressure: { derived: ['oomKills', 'limitHits', 'peakBytes', 'limitBytes'] },
-  share: { derived: ['peakBytes', 'limitBytes'] },
+  pressure: {
+    derived: ['oomKills', 'limitHits', 'workingSetPeakBytes', 'peakBytes', 'limitBytes'],
+  },
+  share: { derived: ['workingSetPeakBytes', 'limitBytes'] },
+  cgroup: { derived: ['peakBytes', 'peakDay'] },
   days: { derived: ['firstDay', 'lastDay'] },
   versions: { derived: ['versions'] },
 } as const;

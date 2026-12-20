@@ -113,6 +113,10 @@ export type MemoryDayDto = {
      */
     peakBytes?: number;
     /**
+     * Highest container.memory.anon (bytes), the working set without page cache that a memory limit is judged on (qits-3831); null when none was read.
+     */
+    workingSetPeakBytes?: number;
+    /**
      * container.memory.limit in force (bytes); null when unlimited or unread.
      */
     limitBytes?: number;
@@ -150,6 +154,10 @@ export type MemoryServiceDto = {
      */
     peakBytes?: number;
     /**
+     * Highest container.memory.anon (bytes), the working set without page cache that a memory limit is judged on (qits-3831); null when none was read.
+     */
+    workingSetPeakBytes?: number;
+    /**
      * container.memory.limit in force (bytes); null when unlimited or unread.
      */
     limitBytes?: number;
@@ -180,6 +188,10 @@ export type MemoryVersionDto = {
      */
     peakBytes?: number;
     /**
+     * Highest container.memory.anon (bytes), the working set without page cache that a memory limit is judged on (qits-3831); null when none was read.
+     */
+    workingSetPeakBytes?: number;
+    /**
      * container.memory.limit in force (bytes); null when unlimited or unread.
      */
     limitBytes?: number;
@@ -197,6 +209,10 @@ export type MemoryVersionDto = {
     oomEvents?: number;
     firstDay?: string;
     lastDay?: string;
+    /**
+     * The version's earliest reading within the window (UTC), to the sample, so a version's age is known by the hour (qits-3831); null when the rows of its firstDay were written before the first sighting was kept.
+     */
+    firstSeenAt?: string;
 };
 
 export type MetricRuleDto = {

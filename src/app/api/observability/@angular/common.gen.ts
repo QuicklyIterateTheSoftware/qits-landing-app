@@ -39,7 +39,7 @@ export const dismissErrorIssueRequest = <ThrowOnError extends boolean = false>(o
 /**
  * Memory report
  *
- * Per service: the memory limit in force, the peak, OOM kills and limit hits over the last `days` UTC days, from the daily memory table kept for 35 days (qits-3830).
+ * Per service: the memory limit in force, the peak, the working-set peak (container.memory.anon), OOM kills and limit hits over the last `days` UTC days, and per version when it was first seen, from the daily memory table kept for 35 days (qits-3830, qits-3831). qits:system (qits-maintenance) reads it to keep each service's memory limit.
  */
 export const getMemoryReportRequest = <ThrowOnError extends boolean = false>(options?: Options<GetMemoryReportData, ThrowOnError>): HttpRequest<GetMemoryReportResponse> => (options?.client ?? client).requestOptions<GetMemoryReportResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -195,7 +195,7 @@ export const dismissErrorIssueResource = <ThrowOnError extends boolean = false>(
 /**
  * Memory report
  *
- * Per service: the memory limit in force, the peak, OOM kills and limit hits over the last `days` UTC days, from the daily memory table kept for 35 days (qits-3830).
+ * Per service: the memory limit in force, the peak, the working-set peak (container.memory.anon), OOM kills and limit hits over the last `days` UTC days, and per version when it was first seen, from the daily memory table kept for 35 days (qits-3830, qits-3831). qits:system (qits-maintenance) reads it to keep each service's memory limit.
  */
 export const getMemoryReportResource = <ThrowOnError extends boolean = false>(options?: () => Options<GetMemoryReportData, ThrowOnError> | undefined) => httpResource<GetMemoryReportResponse>(() => {
     const opts = options ? options() : undefined;

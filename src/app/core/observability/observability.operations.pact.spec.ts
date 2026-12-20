@@ -78,7 +78,8 @@ import {
  * The daily memory table (qits-3830, `daily memory of two platform services`, from
  * `@qits/observability-golden-masters` 2026.1219.210944 on; it skips itself on an older pin): the
  * report as the Memory page asks for it by default (`days=10` alone: the page always sends its
- * window, and the service lens is not recorded), per service its limit, peak and its day, OOM kills
+ * window, and the service lens is not recorded), per service its limit, peak anon memory
+ * (`workingSetPeakBytes`, qits-4289, from 2026.1220.160711 on), cgroup peak and its day, OOM kills
  * and limit hits, and the same per version.
  *
  * Each interaction comes from the operation itself (`OP.operationId`, `OP.consumes`; `OP.provider`
@@ -608,6 +609,9 @@ describe('qits-landing-app → qits-observability-goservice pact: the Observabil
         const report = masters.body<MemoryReport>(MEMORY, 'getMemoryReport').services ?? [];
         const killed = report.find((service) => (service.oomKills ?? 0) > 0);
         expect(killed?.versions?.some((version) => (version.limitHits ?? 0) > 0)).toBe(true);
+        // The peak anon memory the page judges the limit on (qits-4289), below the cgroup peak.
+        expect(killed?.workingSetPeakBytes).toBeGreaterThan(0);
+        expect(killed?.workingSetPeakBytes ?? 0).toBeLessThanOrEqual(killed?.peakBytes ?? 0);
         expect(report.some((service) => service.limitBytes === null)).toBe(true);
       }),
   );

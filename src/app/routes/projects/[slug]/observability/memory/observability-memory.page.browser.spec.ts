@@ -12,9 +12,10 @@ import { shootShellMenus } from '../../../../../../testing/browser/shell-menus';
  * (`openRoute`), at the recorded project's slug (qits-projects' "a project exists").
  *
  * `getMemoryReport` is answered from qits-observability's golden masters, "daily memory of two
- * platform services": over ten days, `qits-example` peaked at 260000000 bytes on 2025-12-31 with
- * one OOM kill and seven limit hits, all in its older version (2026.1230.100000, limit 256 MiB),
- * while its newer version runs under 512 MiB; `qits-other` peaked at 50000000 bytes with no limit.
+ * platform services": over ten days, `qits-example` peaked at 250000000 bytes of anon memory (its
+ * cgroup peak, page cache included, 260000000 on 2025-12-31) with one OOM kill and seven limit hits, all in its older version (2026.1230.100000, limit 256 MiB),
+ * while its newer version runs under 512 MiB; `qits-other` peaked at 50000000 bytes with no limit and
+ * no anon reading (unknown).
  * No recording holds an empty report or a service near its limit without a kill, so those are the
  * plain spec's (`observability-memory.page.spec.ts`); the other windows and the service filter are
  * checked by what they send. A refusal is a 403 with no body, as the service answers a credential
@@ -74,17 +75,23 @@ describe('ObservabilityMemoryPage (screenshots)', () => {
     return { ...rendered, services };
   }
 
-  it('lists each service’s peak against its limit, the OOM-killed one first', async () => {
+  it('lists each service’s peak anon against its limit, the OOM-killed one first', async () => {
     const { opened, services } = await loaded();
     const rows = services.getByRole('listitem');
     await expect.element(rows.nth(0)).toMatchTextContent('qits-example');
     await expect.element(rows.nth(0)).toMatchTextContent('OOM-killed');
-    await expect.element(rows.nth(0)).toMatchTextContent('248 MiB / 512 MiB');
-    await expect.element(rows.nth(0)).toMatchTextContent('peak on 2025-12-31');
+    await expect.element(rows.nth(0)).toMatchTextContent('238 MiB / 512 MiB');
+    await expect
+      .element(rows.nth(0))
+      .toMatchTextContent(/cgroup peak \(incl\. page cache\) 248 MiB/);
+    await expect.element(rows.nth(0)).toMatchTextContent(/on 2025-12-31/);
     await expect.element(rows.nth(0)).toMatchTextContent('1 OOM kill');
     await expect.element(rows.nth(0)).toMatchTextContent('7 limit hits');
     await expect.element(rows.nth(1)).toMatchTextContent('qits-other');
-    await expect.element(rows.nth(1)).toMatchTextContent('47.7 MiB / no limit');
+    await expect.element(rows.nth(1)).toMatchTextContent('unknown / no limit');
+    await expect
+      .element(rows.nth(1))
+      .toMatchTextContent(/cgroup peak \(incl\. page cache\) 47\.7 MiB/);
     await expect
       .element(services.getByRole('button', { name: '10 days' }))
       .toHaveAttribute('aria-pressed', 'true');

@@ -1061,7 +1061,8 @@
                     "limitHits": 0,
                     "oomKills": 0,
                     "peakBytes": 150000000,
-                    "version": "2026.1231.120000"
+                    "version": "2026.1231.120000",
+                    "workingSetPeakBytes": 80000000
                   },
                   {
                     "firstDay": "2026-01-01",
@@ -1070,9 +1071,11 @@
                     "limitHits": 0,
                     "oomKills": 0,
                     "peakBytes": 150000000,
-                    "version": "2026.1231.120000"
+                    "version": "2026.1231.120000",
+                    "workingSetPeakBytes": 80000000
                   }
-                ]
+                ],
+                "workingSetPeakBytes": 250000000
               },
               {
                 "limitBytes": null,
@@ -1089,9 +1092,11 @@
                     "limitHits": 0,
                     "oomKills": 0,
                     "peakBytes": 50000000,
-                    "version": "2026.1231.120000"
+                    "version": "2026.1231.120000",
+                    "workingSetPeakBytes": null
                   }
-                ]
+                ],
+                "workingSetPeakBytes": null
               }
             ],
             "until": "2026-01-01"
@@ -1261,6 +1266,25 @@
                             {
                               "match": "type"
                             },
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.versions[*].workingSetPeakBytes": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.workingSetPeakBytes": {
+                          "combine": "AND",
+                          "matchers": [
                             {
                               "match": "type"
                             }

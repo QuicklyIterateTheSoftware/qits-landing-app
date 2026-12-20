@@ -18,7 +18,8 @@ const MiB = 1024 * 1024;
 
 /**
  * The recorded report: `qits-example`, OOM-killed once and its limit hit seven times in its older
- * version, and `qits-other`, with no limit.
+ * version (peak anon 250000000 bytes, cgroup peak 260000000), and `qits-other`, with no limit and
+ * no anon reading.
  */
 const recorded = (): MemoryReport =>
   observabilityGoldenMasters.body<MemoryReport>(MEMORY, 'getMemoryReport');
@@ -80,23 +81,32 @@ describe.skipIf(!isRecorded(MEMORY, 'getMemoryReport', observabilityGoldenMaster
       expect(rows).toHaveLength(2);
       expect(rows[0].textContent).toContain('qits-example');
       expect(rows[0].querySelector('[data-pressure]')?.textContent).toContain('OOM-killed');
-      expect(rows[0].querySelector('[data-peak]')?.textContent).toContain('248 MiB');
+      // The peak anon memory (qits-4289), the cgroup peak beside it as including the page cache.
+      expect(rows[0].querySelector('[data-peak]')?.textContent).toContain('238 MiB');
       expect(rows[0].querySelector('[data-peak]')?.textContent).toContain('512 MiB');
-      expect(rows[0].querySelector('[data-peak]')?.textContent).toContain('48%');
-      expect(rows[0].querySelector('[role="meter"]')?.getAttribute('aria-valuenow')).toBe('48.4');
+      expect(rows[0].querySelector('[data-peak]')?.textContent).toContain('47%');
+      expect(rows[0].querySelector('[role="meter"]')?.getAttribute('aria-valuenow')).toBe('46.6');
+      expect(rows[0].querySelector('[data-cgroup-peak]')?.textContent).toMatch(
+        /cgroup peak \(incl\. page cache\) 248 MiB\s+on 2025-12-31/,
+      );
       expect(rows[0].querySelector('[data-oom-kills]')?.textContent).toContain('1 OOM kill');
-      expect(rows[0].querySelector('[data-limit-hits]')?.textContent).toContain('7 limit hits');
+      expect(rows[0].querySelector('[data-limit-hits]')?.textContent).toMatch(
+        /7 limit hits \(incl\. cache\s+reclaim\)/,
+      );
       const versions = [...rows[0].querySelectorAll('[data-version]')];
       expect(versions.map((row) => row.querySelector('td')?.textContent?.trim())).toEqual([
         '2026.1231.120000',
         expect.stringContaining('2026.1230.100000'),
       ]);
       expect(versions[1].textContent).toContain('OOM-killed');
-      expect(versions[1].textContent).toContain('97%');
+      expect(versions[1].textContent).toContain('93%');
+      expect(versions[1].querySelector('[data-cgroup-peak]')?.textContent).toContain('248 MiB');
       expect(versions[1].textContent).toContain('2025-12-30 – 2025-12-31');
       expect(rows[1].textContent).toContain('qits-other');
       expect(rows[1].querySelector('[data-pressure]')?.textContent).toContain('no limit');
       expect(rows[1].querySelector('[data-peak]')?.textContent).toContain('no limit');
+      expect(rows[1].querySelector('[data-peak]')?.textContent).toContain('unknown');
+      expect(rows[1].querySelector('[data-peak]')?.textContent).not.toContain('%');
       expect(element.querySelector('[data-summary]')?.textContent).toContain(
         '2025-12-23 to 2026-01-01 (UTC) · 2 services: 1 OOM-killed',
       );
@@ -105,7 +115,7 @@ describe.skipIf(!isRecorded(MEMORY, 'getMemoryReport', observabilityGoldenMaster
     it('marks a service near its limit, and leaves one with headroom without a chip', async () => {
       const [example, other] = recorded().services ?? [];
       const roomy = { ...example, oomKills: 0, limitHits: 0 };
-      const near = { ...other, limitBytes: 52_000_000 };
+      const near = { ...other, workingSetPeakBytes: 50_000_000, limitBytes: 52_000_000 };
       const { rows, element } = await shown({ ...recorded(), services: [roomy, near] });
       expect(rows[0].textContent).toContain('qits-other');
       expect(rows[0].querySelector('[data-pressure]')?.textContent).toContain('near limit');
@@ -137,12 +147,41 @@ describe.skipIf(!isRecorded(MEMORY, 'getMemoryReport', observabilityGoldenMaster
       expect(element.querySelector('[data-summary]')?.classList).toContain('hidden');
     });
 
-    it('shows the limit hit by a peak at it as at the limit', async () => {
+    it('shows the limit hit by a peak anon at it as at the limit', async () => {
       const [, other] = recorded().services ?? [];
-      const at = { ...other, peakBytes: 256 * MiB, limitBytes: 256 * MiB };
+      const at = { ...other, workingSetPeakBytes: 256 * MiB, limitBytes: 256 * MiB };
       const { rows } = await shown({ ...recorded(), services: [at] });
       expect(rows[0].querySelector('[data-pressure]')?.textContent).toContain('at limit');
       expect(rows[0].querySelector('[data-peak]')?.textContent).toContain('100%');
+    });
+
+    it('does not show a service whose page cache fills its limit as near it (qits-4289)', async () => {
+      const [, other] = recorded().services ?? [];
+      const cached = {
+        ...other,
+        peakBytes: 256 * MiB,
+        workingSetPeakBytes: 16 * MiB,
+        limitBytes: 256 * MiB,
+        limitHits: 1_490_000,
+      };
+      const { rows, element } = await shown({ ...recorded(), services: [cached] });
+      expect(rows[0].querySelector('[data-pressure]')).toBeNull();
+      expect(rows[0].querySelector('[data-peak]')?.textContent).toContain('16.0 MiB');
+      expect(rows[0].querySelector('[data-peak]')?.textContent).toContain('6%');
+      expect(rows[0].querySelector('[data-cgroup-peak]')?.textContent).toContain('256 MiB');
+      expect(element.querySelector('[data-summary]')?.textContent).toContain(
+        '1 service, none near its limit',
+      );
+    });
+
+    it('shows a service whose days predate the anon reading as unknown, never 0%', async () => {
+      const [, other] = recorded().services ?? [];
+      const old = { ...other, peakBytes: 200 * MiB, limitBytes: 256 * MiB };
+      const { rows } = await shown({ ...recorded(), services: [old] });
+      expect(rows[0].querySelector('[data-pressure]')?.textContent).toContain('anon unknown');
+      expect(rows[0].querySelector('[data-peak]')?.textContent).toContain('unknown');
+      expect(rows[0].querySelector('[data-peak]')?.textContent).not.toContain('%');
+      expect(rows[0].querySelector('[role="meter"]')?.getAttribute('aria-valuenow')).toBe('0');
     });
   },
 );

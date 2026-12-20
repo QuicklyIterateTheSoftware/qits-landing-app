@@ -267,8 +267,10 @@ export const LIST_TELEMETRY_TRACES = [
 
 /**
  * `getMemoryReport` (qits-3830): the window (its days, first and last UTC day), and per service its
- * newest limit, its peak over the window and the day of it, its OOM kills and limit hits, and per
- * deployed version the same with the first and last day it ran. The per-day list is not read.
+ * newest limit, its peak anon memory over the window (`workingSetPeakBytes`, which the page judges
+ * the limit on, qits-4289; null for days before the table kept it), its cgroup peak (which includes
+ * the page cache) and the day of it, its OOM kills and limit hits, and per deployed version the same
+ * with the first and last day it ran. The per-day list is not read.
  */
 export const GET_MEMORY_REPORT = [
   'days',
@@ -276,12 +278,14 @@ export const GET_MEMORY_REPORT = [
   'until',
   'services[].service',
   'services[].peakBytes',
+  'services[].workingSetPeakBytes',
   'services[].limitBytes',
   'services[].oomKills',
   'services[].limitHits',
   'services[].peakDay',
   'services[].versions[].version',
   'services[].versions[].peakBytes',
+  'services[].versions[].workingSetPeakBytes',
   'services[].versions[].limitBytes',
   'services[].versions[].oomKills',
   'services[].versions[].limitHits',

@@ -4,7 +4,8 @@ import type { MemoryServiceRow, MemoryVersionRow } from './observability.consume
 
 /**
  * What the Memory page (qits-3830) makes of qits-observability's daily memory table: how close a
- * service or one of its versions came to its limit, how that reads, and the order of the rows.
+ * service or one of its versions came to its limit, by its peak anon memory (qits-4289), how that
+ * reads, and the order of the rows.
  */
 
 /** The windows the Memory page offers, in UTC days; 10 is the default (the door's own). */
@@ -24,38 +25,51 @@ export function memoryDaysOf(value: string | null | undefined): number {
   return (MEMORY_DAYS as readonly number[]).includes(days) ? days : DEFAULT_MEMORY_DAYS;
 }
 
-/** The share of the limit a peak at or above which counts as near it. */
+/** The share of the limit a peak anon at or above which counts as near it. */
 export const NEAR_LIMIT = 0.9;
 
 /**
- * How close memory came to its limit, worst first: OOM-killed, at the limit (it was hit, or the
- * peak reached it), near it, with headroom, with no limit (or none read), or not measured.
+ * How close memory came to its limit, worst first: OOM-killed, at the limit, near it, with
+ * headroom, anon memory unknown (the days predate the table keeping it), with no limit (or none
+ * read), or not measured.
+ *
+ * It is judged on the peak anon memory (`workingSetPeakBytes`, container.memory.anon: the process's
+ * own memory), never on the cgroup peak (`peakBytes`, memory.peak), which includes the page cache:
+ * the cache grows until the limit stops it, so any service doing file I/O reads ~100% on it
+ * (qits-4289). For the same reason a limit hit (memory.events max, which counts every cache reclaim)
+ * makes a service at the limit only while its anon memory is near the limit too.
  */
-export type MemoryPressure = 'oom' | 'limit' | 'near' | 'ok' | 'unlimited' | 'unmeasured';
+export type MemoryPressure =
+  'oom' | 'limit' | 'near' | 'ok' | 'unknown' | 'unlimited' | 'unmeasured';
 
 /** What `pressureOf` reads: a service's or a version's figures. */
-type MemoryFigures = Pick<MemoryVersionRow, 'peakBytes' | 'limitBytes' | 'oomKills' | 'limitHits'>;
+type MemoryFigures = Pick<
+  MemoryVersionRow,
+  'peakBytes' | 'workingSetPeakBytes' | 'limitBytes' | 'oomKills' | 'limitHits'
+>;
 
 /** A byte figure the table may answer null: a positive number, else null. */
 function bytes(value: number | null | undefined): number | null {
   return typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : null;
 }
 
-/** The peak's share of the limit (0.97 is 97%), or null with either unknown. */
+/** The peak anon memory's share of the limit (0.97 is 97%), or null with either unknown. */
 export function limitShare(row: MemoryFigures): number | null {
-  const peak = bytes(row.peakBytes);
+  const anon = bytes(row.workingSetPeakBytes);
   const limit = bytes(row.limitBytes);
-  return peak === null || limit === null ? null : peak / limit;
+  return anon === null || limit === null ? null : anon / limit;
 }
 
-/** How close `row` came to its limit. */
+/** How close `row` came to its limit, by its peak anon memory. */
 export function pressureOf(row: MemoryFigures): MemoryPressure {
   if ((row.oomKills ?? 0) > 0) return 'oom';
+  const measured = bytes(row.workingSetPeakBytes) !== null || bytes(row.peakBytes) !== null;
+  if (bytes(row.limitBytes) === null) return measured ? 'unlimited' : 'unmeasured';
   const share = limitShare(row);
-  if ((row.limitHits ?? 0) > 0 || (share !== null && share >= 1)) return 'limit';
-  if (share !== null && share >= NEAR_LIMIT) return 'near';
-  if (share !== null) return 'ok';
-  return bytes(row.peakBytes) === null ? 'unmeasured' : 'unlimited';
+  if (share === null) return measured ? 'unknown' : 'unmeasured';
+  if (share >= 1 || (share >= NEAR_LIMIT && (row.limitHits ?? 0) > 0)) return 'limit';
+  if (share >= NEAR_LIMIT) return 'near';
+  return 'ok';
 }
 
 /** A pressure's chip label; empty for headroom, which shows no chip. */
@@ -67,6 +81,8 @@ export function pressureLabel(pressure: MemoryPressure): string {
       return 'at limit';
     case 'near':
       return 'near limit';
+    case 'unknown':
+      return 'anon unknown';
     case 'unlimited':
       return 'no limit';
     case 'unmeasured':
@@ -109,19 +125,21 @@ const RANK: Readonly<Record<MemoryPressure, number>> = {
   limit: 1,
   near: 2,
   ok: 3,
-  unlimited: 4,
-  unmeasured: 5,
+  unknown: 4,
+  unlimited: 5,
+  unmeasured: 6,
 };
 
 /**
  * The services worst first: by pressure, then by the larger share of the limit, then by the larger
- * peak, then by name.
+ * peak anon, then by the larger cgroup peak, then by name.
  */
 export function byPressure(services: readonly MemoryServiceRow[]): MemoryServiceRow[] {
   return [...services].sort(
     (a, b) =>
       RANK[pressureOf(a)] - RANK[pressureOf(b)] ||
       (limitShare(b) ?? -1) - (limitShare(a) ?? -1) ||
+      (bytes(b.workingSetPeakBytes) ?? 0) - (bytes(a.workingSetPeakBytes) ?? 0) ||
       (bytes(b.peakBytes) ?? 0) - (bytes(a.peakBytes) ?? 0) ||
       (a.service ?? '').localeCompare(b.service ?? ''),
   );
@@ -132,7 +150,15 @@ export function memoryBytes(value: number | null | undefined): string {
   return bytes(value) === null ? '—' : formatBytes(value);
 }
 
-/** The peak's share of the limit as a whole percentage (`97%`), or empty. */
+/** The peak anon memory as the page shows it: `unknown` when none was kept, never `0`. */
+export function anonBytes(row: Pick<MemoryFigures, 'workingSetPeakBytes'>): string {
+  return bytes(row.workingSetPeakBytes) === null ? 'unknown' : formatBytes(row.workingSetPeakBytes);
+}
+
+/**
+ * The peak anon memory's share of the limit as a whole percentage (`97%`), or empty with either
+ * unknown: an unknown anon peak shows as `unknown` (`anonBytes`), never as `0%`.
+ */
 export function sharePercent(row: MemoryFigures): string {
   const share = limitShare(row);
   return share === null ? '' : `${Math.round(share * 100)}%`;
