@@ -21,7 +21,6 @@ import {
   observabilityGoldenMasters,
   onboardingGoldenMasters,
   orchestratorGoldenMasters,
-  projectsDaemonGoldenMasters,
   projectsGoldenMasters,
   releaseGoldenMasters,
   systemGoldenMasters,
@@ -89,10 +88,6 @@ const READERS = {
     workspaceDaemonGoldenMasters,
     pactWith('qits-workspace-daemon'),
   ),
-  'qits-projects-daemon': pactedGoldenMasters(
-    projectsDaemonGoldenMasters,
-    pactWith('qits-projects-daemon'),
-  ),
   'qits-system': pactedGoldenMasters(systemGoldenMasters, pactWith('qits-system-goservice')),
   'qits-artifacts': pactedGoldenMasters(
     artifactsGoldenMasters,
@@ -108,7 +103,7 @@ const READERS = {
   ),
   'qits-deployments': pactedGoldenMasters(
     deploymentsGoldenMasters,
-    pactWith('qits-deployments-service'),
+    pactWith('qits-deployments-goservice'),
   ),
   'qits-orchestrator': pactedGoldenMasters(
     orchestratorGoldenMasters,

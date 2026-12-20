@@ -2131,13 +2131,13 @@
   ],
   "src/app/routes/projects/[slug]/components/project-repositories.page.browser.spec.ts": [
     {
-      "provider": "qits-deployments-service",
+      "provider": "qits-deployments-goservice",
       "state": "an application deployed in an environment",
       "operationId": "listDeployments",
       "route": "projects/:slug/components"
     },
     {
-      "provider": "qits-deployments-service",
+      "provider": "qits-deployments-goservice",
       "state": "an application running in an environment",
       "operationId": "listApplications",
       "route": "projects/:slug/components"
@@ -2217,25 +2217,25 @@
   ],
   "src/app/routes/projects/[slug]/deployments/requests/[requestId]/deployment-request.page.browser.spec.ts": [
     {
-      "provider": "qits-deployments-service",
+      "provider": "qits-deployments-goservice",
       "state": "a deployment request held for approval",
       "operationId": "getDeploymentRequest",
       "route": "projects/:slug/deployments/requests/:requestId"
     },
     {
-      "provider": "qits-deployments-service",
+      "provider": "qits-deployments-goservice",
       "state": "a deployment request that deployed",
       "operationId": "getDeploymentRequest",
       "route": "projects/:slug/deployments/requests/:requestId"
     },
     {
-      "provider": "qits-deployments-service",
+      "provider": "qits-deployments-goservice",
       "state": "an application deployed in an environment",
       "operationId": "listDeployments",
       "route": "projects/:slug/deployments/requests/:requestId"
     },
     {
-      "provider": "qits-deployments-service",
+      "provider": "qits-deployments-goservice",
       "state": "an environment",
       "operationId": "listEnvironments",
       "route": "projects/:slug/deployments/requests/:requestId"
@@ -2273,19 +2273,19 @@
   ],
   "src/app/routes/projects/[slug]/deployments/requests/by-release/[repoId]/[version]/deployment-requests-by-release.page.browser.spec.ts": [
     {
-      "provider": "qits-deployments-service",
+      "provider": "qits-deployments-goservice",
       "state": "a release with a variant deployed",
       "operationId": "listDeploymentRequests",
       "route": "projects/:slug/deployments/requests/by-release/:repoId/:version"
     },
     {
-      "provider": "qits-deployments-service",
+      "provider": "qits-deployments-goservice",
       "state": "a release with no deployment requests",
       "operationId": "listDeploymentRequests",
       "route": "projects/:slug/deployments/requests/by-release/:repoId/:version"
     },
     {
-      "provider": "qits-deployments-service",
+      "provider": "qits-deployments-goservice",
       "state": "a release with one deployment request",
       "operationId": "listDeploymentRequests",
       "route": "projects/:slug/deployments/requests/by-release/:repoId/:version"
@@ -2329,13 +2329,13 @@
   ],
   "src/app/routes/projects/[slug]/deployments/requests/deployment-requests.page.browser.spec.ts": [
     {
-      "provider": "qits-deployments-service",
+      "provider": "qits-deployments-goservice",
       "state": "a project with deployment requests",
       "operationId": "listDeploymentRequests",
       "route": "projects/:slug/deployments/requests"
     },
     {
-      "provider": "qits-deployments-service",
+      "provider": "qits-deployments-goservice",
       "state": "a project with no deployment requests",
       "operationId": "listDeploymentRequests",
       "route": "projects/:slug/deployments/requests"
@@ -4263,12 +4263,6 @@
   ],
   "src/app/routes/projects/[slug]/work/detail/[id]/refinement/refinement-room.page.browser.spec.ts": [
     {
-      "provider": "qits-projects-daemon",
-      "state": "a daemon that drove one agent session",
-      "operationId": "listAgentSessions",
-      "route": "projects/:slug/work/detail/:id/refinement"
-    },
-    {
       "provider": "qits-projects-goservice",
       "state": "a project exists",
       "operationId": "listProjects",
@@ -4350,6 +4344,12 @@
       "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
+      "route": "projects/:slug/work/detail/:id/refinement"
+    },
+    {
+      "provider": "qits-workspace-daemon",
+      "state": "a daemon that drove one agent session",
+      "operationId": "listAgentSessions",
       "route": "projects/:slug/work/detail/:id/refinement"
     },
     {

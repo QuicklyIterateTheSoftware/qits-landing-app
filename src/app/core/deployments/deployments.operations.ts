@@ -33,7 +33,7 @@ import {
  * finished with, and the ten newest settled ones (the server caps them).
  */
 export const PROJECT_DEPLOYMENT_REQUESTS = qitsOperation({
-  provider: 'qits-deployments-service',
+  provider: 'qits-deployments-goservice',
   operationId: 'listDeploymentRequests',
   method: 'GET',
   call: listDeploymentRequests,
@@ -47,7 +47,7 @@ export const PROJECT_DEPLOYMENT_REQUESTS = qitsOperation({
  * application's rows alone.
  */
 export const RELEASE_DEPLOYMENT_REQUESTS = qitsOperation({
-  provider: 'qits-deployments-service',
+  provider: 'qits-deployments-goservice',
   operationId: 'listDeploymentRequests',
   method: 'GET',
   call: listDeploymentRequests,
@@ -59,7 +59,7 @@ export const RELEASE_DEPLOYMENT_REQUESTS = qitsOperation({
  * (`null` when it queued none); 404 for an id nothing matches.
  */
 export const DEPLOYMENT_REQUEST = qitsOperation({
-  provider: 'qits-deployments-service',
+  provider: 'qits-deployments-goservice',
   operationId: 'getDeploymentRequest',
   method: 'GET',
   call: getDeploymentRequest,
@@ -68,7 +68,7 @@ export const DEPLOYMENT_REQUEST = qitsOperation({
 
 /** One tier's recorded deployments (`listDeployments?environmentId=`), newest first. */
 export const TIER_DEPLOYMENTS = qitsOperation({
-  provider: 'qits-deployments-service',
+  provider: 'qits-deployments-goservice',
   operationId: 'listDeployments',
   method: 'GET',
   call: listDeployments,
@@ -80,7 +80,7 @@ export const TIER_DEPLOYMENTS = qitsOperation({
  * the Components page's deployment lines.
  */
 export const DEPLOYED_APPLICATIONS = qitsOperation({
-  provider: 'qits-deployments-service',
+  provider: 'qits-deployments-goservice',
   operationId: 'listApplications',
   method: 'GET',
   call: listApplications,
@@ -92,7 +92,7 @@ export const DEPLOYED_APPLICATIONS = qitsOperation({
  * application runs as: the Components page's deployment lines.
  */
 export const APPLICATION_CONTAINERS = qitsOperation({
-  provider: 'qits-deployments-service',
+  provider: 'qits-deployments-goservice',
   operationId: 'listDeployments',
   method: 'GET',
   call: listDeployments,
@@ -101,7 +101,7 @@ export const APPLICATION_CONTAINERS = qitsOperation({
 
 /** Every tier (`listEnvironments`), for the name of the one a request names by id. */
 export const ENVIRONMENTS = qitsOperation({
-  provider: 'qits-deployments-service',
+  provider: 'qits-deployments-goservice',
   operationId: 'listEnvironments',
   method: 'GET',
   call: listEnvironments,
@@ -115,7 +115,7 @@ export const ENVIRONMENTS = qitsOperation({
  * could not be read.
  */
 export const APPROVE_DEPLOYMENT_REQUEST = qitsOperation({
-  provider: 'qits-deployments-service',
+  provider: 'qits-deployments-goservice',
   operationId: 'approveDeploymentRequest',
   method: 'POST',
   call: approveDeploymentRequest,
@@ -128,7 +128,7 @@ export const APPROVE_DEPLOYMENT_REQUEST = qitsOperation({
  * no deployment. 409: no longer held; 404: no such request.
  */
 export const DECLINE_DEPLOYMENT_REQUEST = qitsOperation({
-  provider: 'qits-deployments-service',
+  provider: 'qits-deployments-goservice',
   operationId: 'declineDeploymentRequest',
   method: 'POST',
   call: declineDeploymentRequest,

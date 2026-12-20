@@ -350,6 +350,8 @@ describe('qits-landing-app → qits-observability-goservice pact: the Observabil
         expect(metric.epochNanos).toBeGreaterThan(0);
         expect(metric.serviceName).toBeTruthy();
         expect(metric.attributes).toBeDefined();
+        // qits-4269: the sender's qits.* metadata, an empty map where it declares nothing.
+        expect(metric.metadata).toBeDefined();
       }
       expect(metrics.some((metric) => metric.unit === 'By')).toBe(true);
     }));
@@ -473,6 +475,14 @@ describe('qits-landing-app → qits-observability-goservice pact: the Observabil
         expect(new Set(recordedTypes)).toEqual(
           new Set(['GAUGE', 'COUNTER', 'UP_DOWN_COUNTER', 'HISTOGRAM', 'EXPONENTIAL_HISTOGRAM']),
         );
+        // qits-4269: the recording holds a metric that declares a chart.
+        const declared = (
+          masters.body<{ metrics: { metadata?: Record<string, string> }[] }>(
+            HISTORY,
+            'listTelemetryMetrics',
+          ).metrics ?? []
+        ).map((metric) => metric.metadata?.['qits.chart']);
+        expect(declared).toContain('line');
       }),
   );
 

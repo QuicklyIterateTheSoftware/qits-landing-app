@@ -19,7 +19,7 @@ import { shootShellMenus } from '../../../../../../../../testing/browser/shell-m
  * qualified id over another seed: the page finds the room by the item's qualified id), the draft
  * from "a refinement room with a prompt draft" and the images from "an epic with a sketch to
  * inline" (both room 1). "a reported ticket" also records the item with no room. The Session
- * tab's history is qits-projects-daemon's "a daemon that drove one agent session", whose one session
+ * tab's history is qits-workspace-daemon's "a daemon that drove one agent session", whose one session
  * the desk ran for no room, so the tab says the room has none (qits-3089).
  *
  * - `room-item`, `room-session`, `room-chat`, `room-dossier`, `room-sketch`, `room-designs`: each
@@ -39,7 +39,7 @@ const IMAGES = 'an epic with a sketch to inline';
 const ID = 'contract-00000001-1';
 const ITEM = `/projects/api/work/${ID}`;
 const REFINEMENT = '/projects/api/refinements/1';
-/** The room's desk (its `deskBase`) and its sessions, from qits-projects-daemon (qits-3089). */
+/** The room's desk (its `deskBase`) and its sessions, from qits-workspace-daemon (qits-3089). */
 const DESK = 'a daemon that drove one agent session';
 const DESK_SESSIONS = '/projects/container/00000000-0000-4000-8000-000000000002/agent-sessions';
 
@@ -85,7 +85,7 @@ describe('RefinementRoomPage (screenshots)', () => {
     await opened.settled();
     await answer(`${REFINEMENT}/prompt-draft`, DRAFT, 'getRefinementPromptDraft');
     await answer(`${REFINEMENT}/designs`, ROOM, 'listRefinementDesigns');
-    await answer(DESK_SESSIONS, DESK, 'listAgentSessions', 'qits-projects-daemon');
+    await answer(DESK_SESSIONS, DESK, 'listAgentSessions', 'qits-workspace-daemon');
     await opened.settled();
     const view = page.elementLocator(opened.page);
     const frame = page.elementLocator(opened.frame);

@@ -34,8 +34,8 @@ import {
 } from './deployments.operations';
 
 /**
- * qits-landing-app's pact with qits-deployments-service (qits-2315), in
- * `pacts/qits-landing-app_qits-deployments-service.json`: the Deployments section's reads
+ * qits-landing-app's pact with qits-deployments-goservice (qits-2315), in
+ * `pacts/qits-landing-app_qits-deployments-goservice.json`: the Deployments section's reads
  * (`deployments.operations.ts`). The operations are the only users of qits-deployments' client, so
  * this file is the whole pact.
  *
@@ -62,7 +62,7 @@ import {
  * checked against the spec's literal provider), and each test runs the operation's own `fetch`.
  */
 const CONSUMER = 'qits-landing-app';
-const PROVIDER = 'qits-deployments-service';
+const PROVIDER = 'qits-deployments-goservice';
 const COMMITTED = resolve(process.cwd(), `pacts/${CONSUMER}_${PROVIDER}.json`);
 
 const WITH_REQUESTS = 'a project with deployment requests';
@@ -129,7 +129,7 @@ const releaseOf = (state: string) => {
 /** The project `state` recorded its requests read for. */
 const projectOf = (state: string): string => masters.operation(state, LIST).params['projectId'];
 
-describe('qits-landing-app → qits-deployments-service pact: the Deployments section', () => {
+describe('qits-landing-app → qits-deployments-goservice pact: the Deployments section', () => {
   afterAll(() => {
     deploymentsClient.setConfig({ baseUrl: '' });
     try {
@@ -341,16 +341,19 @@ describe('qits-landing-app → qits-deployments-service pact: the Deployments se
       }),
   );
 
-  it('show-component-facts: every application, with the repository it is built from', () =>
-    given(DEPLOYED_APPLICATIONS, RUNNING, 'show-component-facts').executeTest(async (server) => {
-      const { data, error } = await at(server.url, () => DEPLOYED_APPLICATIONS.fetch({}));
-      expect(error).toBeUndefined();
-      const [application] = data?.applications ?? [];
-      expect(application?.id).toBeTruthy();
-      expect(application?.name).toBeTruthy();
-      expect(application?.repoId).toBeTruthy();
-      expect(application?.environmentId).toBeTruthy();
-    }));
+  it.each(['show-component-facts', 'link-metric-application'] as const)(
+    '%s: every application, with the repository it is built from',
+    (interaction) =>
+      given(DEPLOYED_APPLICATIONS, RUNNING, interaction).executeTest(async (server) => {
+        const { data, error } = await at(server.url, () => DEPLOYED_APPLICATIONS.fetch({}));
+        expect(error).toBeUndefined();
+        const [application] = data?.applications ?? [];
+        expect(application?.id).toBeTruthy();
+        expect(application?.name).toBeTruthy();
+        expect(application?.repoId).toBeTruthy();
+        expect(application?.environmentId).toBeTruthy();
+      }),
+  );
 
   it('show-component-facts: the tier’s deployments, with the swarm service each runs as', () =>
     given(APPLICATION_CONTAINERS, IN_TIER, 'show-component-facts').executeTest(async (server) => {

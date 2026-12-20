@@ -277,6 +277,19 @@ export const INTERACTIONS = {
    */
   'show-metric-history': 'History on a metric’s card graphs its series over the buffered points',
   /**
+   * `observability-metrics.page.ts` via `DEPLOYED_APPLICATIONS` and `PROJECT_REPOSITORY_NAMES`
+   * (qits-4269): a pie whose series name an application finds the project's repository that builds
+   * it, to link the slice's application.
+   */
+  'link-metric-application':
+    'A metric pie whose series name an application finds the repository that builds it',
+  /**
+   * `metric-pie.ts` (qits-4269): a pie slice's application opens the page of the repository that
+   * builds it. Navigates only, and names no pact.
+   */
+  'open-metric-application':
+    'A metric pie slice’s application opens the page of the repository that builds it',
+  /**
    * `observability-rules.page.ts` via `METRIC_RULES` (qits-3215): the Rules page, the Observability
    * section's landing, lists the project's metric rules with their states, what is not OK first.
    */
@@ -2364,7 +2377,7 @@ export const INTERACTIONS = {
   /** `room-sketch.ts` via `REPLACE_REFINEMENT_ATTACHMENT`: Save over an opened sketch. */
   'replace-refinement-sketch': 'Saving an opened sketch replaces it in place',
   /**
-   * `room-session-tree.ts` via `ROOM_SESSION_TREE` (qits-3089, qits-projects-daemon's
+   * `room-session-tree.ts` via `ROOM_SESSION_TREE` (qits-3089, qits-workspace-daemon's
    * `listAgentSessions`): the Session tab lists the room's sessions, forks nested under their origin.
    */
   'show-refinement-sessions': 'The room’s Session tab lists the room’s sessions and their forks',
