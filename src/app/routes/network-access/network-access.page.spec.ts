@@ -100,7 +100,7 @@ describe('NetworkAccessPage', () => {
   const button = (label: string, within: ParentNode = element()) =>
     Array.from(within.querySelectorAll('button')).find((b) => b.textContent?.trim() === label);
   const rows = () => Array.from(element().querySelectorAll('tbody tr'));
-  /** The rows of one list (qits-3503): PLATFORM, CLI or MANUAL. */
+  /** The rows of one list (qits-3503): PLATFORM, CLIENT or MANUAL. */
   const rowsOf = (management: string) =>
     Array.from(element().querySelectorAll(`[data-peer-list="${management}"] tbody tr`));
 
@@ -132,9 +132,9 @@ describe('NetworkAccessPage', () => {
     const [node] = rowsOf('PLATFORM');
     const [device] = rowsOf('MANUAL');
     expect(rowsOf('PLATFORM')).toHaveLength(1);
-    expect(rowsOf('CLI')).toHaveLength(0);
+    expect(rowsOf('CLIENT')).toHaveLength(0);
     expect(rowsOf('MANUAL')).toHaveLength(1);
-    expect(element().querySelector('[data-peer-list="CLI"]')?.textContent).toContain(
+    expect(element().querySelector('[data-peer-list="CLIENT"]')?.textContent).toContain(
       'No peers match this filter.',
     );
     expect(device.textContent).toContain('laptop');
@@ -160,6 +160,7 @@ describe('NetworkAccessPage', () => {
     http.expectOne(PEERS).flush([
       { ...stale, id: '00000000-0000-4000-8000-00000000000a', name: 'phone', management: 'MANUAL' },
       { ...stale, id: '00000000-0000-4000-8000-00000000000b', name: 'desk', management: 'CLI' },
+      { ...stale, id: '00000000-0000-4000-8000-00000000000d', name: 'pixel', management: 'CLIENT' },
       {
         ...stale,
         id: '00000000-0000-4000-8000-00000000000c',
@@ -174,13 +175,16 @@ describe('NetworkAccessPage', () => {
 
     const hint = (row: Element) => row.querySelector('[data-config-hint]')?.textContent?.trim();
     const [manual] = rowsOf('MANUAL');
-    const [cli] = rowsOf('CLI');
+    const [cli, pixel] = rowsOf('CLIENT');
     const [node] = rowsOf('PLATFORM');
     expect(manual.querySelector('[data-config-state] ui-chip')?.textContent?.trim()).toBe(
       'not current',
     );
     expect(hint(manual)).toBe('Download the config again.');
-    expect(hint(cli)).toBe('The CLI on that machine brings it up to date.');
+    // A peer answered as CLI (an older service) and one answered as CLIENT share the one list.
+    expect(rowsOf('CLIENT')).toHaveLength(2);
+    expect(hint(cli)).toBe('The qits client on that device brings it up to date.');
+    expect(hint(pixel)).toBe('The qits client on that device brings it up to date.');
     expect(hint(node)).toBe('Its runner brings it up to date.');
     expect(
       element().textContent?.match(/download it again|Download the config again/gi),
@@ -188,6 +192,7 @@ describe('NetworkAccessPage', () => {
     // Only the row managed by hand offers its config: the CLI and the runners fetch their own.
     expect(button('Download WireGuard config', manual)).toBeTruthy();
     expect(button('Download WireGuard config', cli)).toBeUndefined();
+    expect(button('Download WireGuard config', pixel)).toBeUndefined();
     expect(button('Download WireGuard config', node)).toBeUndefined();
   });
 

@@ -122,7 +122,7 @@ type PrivateEdgeRead =
  * send, so every params stays `undefined` there):
  *
  * - The peers (`peers`, `PEER_LIST`) in three lists, never merged (qits-3503): platform managed
- *   (nodes), CLI connections and managed by hand (`PEER_LISTS`, by `management`). Each row: name,
+ *   (nodes), qits clients and managed by hand (`PEER_LISTS`, by `management`). Each row: name,
  *   tunnel IP, owner (a DEVICE's user, a NODE's joined node, `nodes`, `NODE_LIST`), status, config
  *   state (current or not, and who brings it up to date: only a row managed by hand asks a person
  *   to download it again) and created, newest first. The filters All and Revoked narrow every
@@ -700,7 +700,7 @@ export class NetworkAccessPage {
       const shown = this.shown();
       return {
         PLATFORM: peersOf(shown, 'PLATFORM'),
-        CLI: peersOf(shown, 'CLI'),
+        CLIENT: peersOf(shown, 'CLIENT'),
         MANUAL: peersOf(shown, 'MANUAL'),
       };
     },
