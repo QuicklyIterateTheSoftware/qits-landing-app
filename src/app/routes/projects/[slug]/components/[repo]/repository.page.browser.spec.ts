@@ -15,6 +15,8 @@ const REPOSITORIES = 'a project with repository rows';
 const RELEASED = 'released artifacts, some behind';
 const NOTHING_RELEASED = 'no released artifacts';
 const CATALOG = 'a docs catalog naming contract repositories';
+/** contract-service's memory-limit decision: OOM-killed at 256m, raised to 384m (qits-3831). */
+const MEMORY = 'the memory-limit decision of one repository';
 /** A few days after the recorded releases, so "how long ago" is stable. */
 const NOW = new Date('2026-01-20T00:00:00Z');
 
@@ -28,6 +30,8 @@ const NOW = new Date('2026-01-20T00:00:00Z');
  * nothing released (`nothing`), the artifacts refused (`refused`), an unknown name (`unknown`) and
  * the reads open (`loading`). No githost recording holds a frontend or a daemon: the Artifacts
  * page's spec shows their artifacts, and the repository card's spec a frontend's UI builder link.
+ * Its Memory card (qits-3831) is answered with qits-maintenance's "the memory-limit decision of one
+ * repository" (contract-service, OOM-killed at 256m and raised to 384m).
  * The repositories are answered under the open project's id. The tech stack (qits-3653) comes from
  * qits-githost's "a repository with counted lines", whose counted repository is `contract-service`.
  */
@@ -59,6 +63,8 @@ describe('RepositoryPage (screenshots)', () => {
         http.expectOne(`/githost/api/projects/${opened.project.id}/repositories`),
       artifacts: (): TestRequest => http.expectOne('/maintenance/api/artifacts'),
       catalog: (): TestRequest => http.expectOne('/artifacts/docs/docs'),
+      memory: (): TestRequest =>
+        http.expectOne((request) => request.url.split('?')[0] === '/maintenance/api/memory-limits'),
     };
   }
 
@@ -70,6 +76,7 @@ describe('RepositoryPage (screenshots)', () => {
       .flush(await goldenMaster(REPOSITORIES, 'listProjectRepositoryRecords', 'qits-githost'));
     reads.artifacts().flush(await goldenMaster(released, 'listArtifacts', 'qits-maintenance'));
     reads.catalog().flush(await goldenMaster(CATALOG, 'listDocsSites', 'qits-artifacts'));
+    reads.memory().flush(await goldenMaster(MEMORY, 'getMemoryLimits', 'qits-maintenance'));
     await reads.opened.settled();
     return reads.opened;
   }
@@ -122,6 +129,12 @@ describe('RepositoryPage (screenshots)', () => {
         `/projects/${opened.project.slug}/components/contract-service/artifacts/maven/maven-packages/eu.wohlben.qits:contract-service-client`,
       );
     expect(names(opened, 'Docs sites')).toEqual(['@contracts/contract-service']);
+    // Its Memory card: the service's limit, ten-day working-set peak, headroom and decision.
+    const memory = view.getByRole('list', { name: 'Memory limits' });
+    await expect.element(memory).toMatchTextContent(/contract-service\s*Raise to 384m/);
+    await expect.element(memory).toMatchTextContent(/256m/);
+    await expect.element(memory).toMatchTextContent(/240 MiB/);
+    await expect.element(memory).toMatchTextContent(/16\.0 MiB \(6%\)/);
     // The repository sidebar is open, its Overview current (qits-2492), and the trail names it.
     await expect
       .element(
@@ -155,6 +168,7 @@ describe('RepositoryPage (screenshots)', () => {
       .flush(await goldenMaster(REPOSITORIES, 'listProjectRepositoryRecords', 'qits-githost'));
     reads.artifacts().flush(null, { status: 403, statusText: 'Forbidden' });
     reads.catalog().flush(await goldenMaster(CATALOG, 'listDocsSites', 'qits-artifacts'));
+    reads.memory().flush(null, { status: 403, statusText: 'Forbidden' });
     await reads.opened.settled();
     const view = page.elementLocator(reads.opened.page);
     await expect
@@ -189,6 +203,7 @@ describe('RepositoryPage (screenshots)', () => {
       .flush(await goldenMaster(REPOSITORIES, 'listProjectRepositoryRecords', 'qits-githost'));
     reads.artifacts().flush(await goldenMaster(RELEASED, 'listArtifacts', 'qits-maintenance'));
     reads.catalog().flush(await goldenMaster(CATALOG, 'listDocsSites', 'qits-artifacts'));
+    reads.memory().flush(await goldenMaster(MEMORY, 'getMemoryLimits', 'qits-maintenance'));
     await reads.opened.settled();
   });
 
@@ -286,6 +301,30 @@ describe('RepositoryPage (screenshots)', () => {
       `/projects/${opened.project.slug}/components/contract-service/docs?section=contracts`,
     );
     expect(reached()).toEqual(['open-repository-docs-category:section']);
+  });
+
+  it('open-repository-memory page: “Memory page →” opens the project’s Memory page', async () => {
+    const opened = await render('contract-service');
+    await userEvent.click(
+      page.elementLocator(opened.page).getByRole('link', { name: 'Memory page →' }),
+    );
+    await leftFor(opened);
+    expect(TestBed.inject(Router).url).toBe(
+      `/projects/${opened.project.slug}/observability/memory`,
+    );
+    expect(reached()).toEqual(['open-repository-memory:page']);
+  });
+
+  it('open-repository-memory service: “Its memory →” opens the Memory page at that service', async () => {
+    const opened = await render('contract-service');
+    await userEvent.click(
+      page.elementLocator(opened.page).getByRole('link', { name: 'Its memory →' }),
+    );
+    await leftFor(opened);
+    expect(TestBed.inject(Router).url).toBe(
+      `/projects/${opened.project.slug}/observability/memory?service=contract-service`,
+    );
+    expect(reached()).toEqual(['open-repository-memory:service']);
   });
 
   it('leave-repository repositories: “← Components” goes back to the list', async () => {

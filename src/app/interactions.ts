@@ -313,6 +313,19 @@ export const INTERACTIONS = {
   'show-memory-report':
     'The Memory page shows each service’s peak memory against its limit, OOM kills and limit hits',
   /**
+   * `memory-limits-card.ts` via `MEMORY_LIMITS_READ` (qits-3831): a repository's page shows, for
+   * each application it deploys, the limit, the ten-day working-set peak, the headroom and what
+   * qits-maintenance's memory-limit rule decides, and why.
+   */
+  'show-repository-memory':
+    'A repository’s Memory card shows each service’s limit, ten-day peak, headroom and decision',
+  /**
+   * `memory-limits-card.ts` (qits-3831): the Memory card's heading opens the project's Memory page
+   * (`page`), and each service's card opens it narrowed to that service (`service`, `?service=`).
+   * Navigates only, and names no pact.
+   */
+  'open-repository-memory': 'The Memory card opens the project’s Memory page, whole or per service',
+  /**
    * `observability-traces.page.ts` via `TELEMETRY_TRACES` (qits-2342): the Traces page shows the
    * chosen source's buffered traces, grouped by path or one row each, newest or slowest first.
    */

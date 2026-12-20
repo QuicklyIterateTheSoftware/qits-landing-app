@@ -4,7 +4,7 @@ import { type HttpRequest, httpResource } from '@angular/common/http';
 
 import { client } from '../client.gen';
 import type { Options } from '../sdk.gen';
-import type { GetAdoptionByReleaseData, GetAdoptionByReleaseResponse, GetBumpData, GetBumpResponse, GetBumpStandingData, GetBumpStandingResponse, GetReleaseRequestMemoryData, GetReleaseRequestMemoryResponse, GetRepositoryData, GetRepositoryDownstreamData, GetRepositoryDownstreamResponse, GetRepositoryResponse, GetSbomCheckReportData, GetSbomCheckReportResponse, GetScanData, GetScanResponse, IngestArtifactSbomData, ListArtifactsData, ListArtifactsResponse, ListArtifactVersionsData, ListArtifactVersionsResponse, ListAutomationKindsData, ListAutomationKindsResponse, ListBumpsData, ListBumpsResponse, ListDependenciesData, ListDependenciesResponse, ListDependencyChangesData, ListDependencyChangesResponse, ListDependencyDependentsData, ListDependencyDependentsResponse, ListDependencyPinsData, ListDependencyPinsResponse, ListDeployedPactInteractionsData, ListDeployedPactInteractionsResponse, ListDeployedPactsData, ListDeployedPactsResponse, ListImagePinsData, ListImagePinsResponse, ListLatestAdoptionData, ListLatestAdoptionResponse, ListPendingBumpsData, ListPendingBumpsResponse, ListReleaseRequestAutomationsData, ListReleaseRequestAutomationsResponse, ListRepositoriesData, ListRepositoriesResponse, ListRepositoryDependentsData, ListRepositoryDependentsResponse, ListUserflowTracesData, ListUserflowTracesResponse, RequestScanData, RunReleaseRequestAutomationData, RunSbomCheckData, TriggerReleaseRequestAutomationsData, TriggerReleaseRequestAutomationsResponse } from '../types.gen';
+import type { GetAdoptionByReleaseData, GetAdoptionByReleaseResponse, GetBumpData, GetBumpResponse, GetBumpStandingData, GetBumpStandingResponse, GetMemoryLimitsData, GetMemoryLimitsResponse, GetRepositoryArchiveBlockersData, GetRepositoryArchiveBlockersResponse, GetRepositoryData, GetRepositoryDownstreamData, GetRepositoryDownstreamResponse, GetRepositoryResponse, GetSbomCheckReportData, GetSbomCheckReportResponse, GetScanData, GetScanResponse, IngestArtifactSbomData, ListArtifactsData, ListArtifactsResponse, ListArtifactVersionsData, ListArtifactVersionsResponse, ListBumpsData, ListBumpsResponse, ListDependenciesData, ListDependenciesResponse, ListDependencyChangesData, ListDependencyChangesResponse, ListDependencyDependentsData, ListDependencyDependentsResponse, ListDependencyPinsData, ListDependencyPinsResponse, ListDeployedPactInteractionsData, ListDeployedPactInteractionsResponse, ListDeployedPactsData, ListDeployedPactsResponse, ListImagePinsData, ListImagePinsResponse, ListLatestAdoptionData, ListLatestAdoptionResponse, ListPendingBumpsData, ListPendingBumpsResponse, ListRepositoriesData, ListRepositoriesResponse, ListRepositoryDependentsData, ListRepositoryDependentsResponse, ListUserflowTracesData, ListUserflowTracesResponse, RequestScanData, RunSbomCheckData } from '../types.gen';
 
 /**
  * How far one released repository and version got
@@ -17,7 +17,7 @@ export const getAdoptionByReleaseRequest = <ThrowOnError extends boolean = false
 });
 
 /**
- * How far each repository's newest release got adopted
+ * How far each library's newest release got adopted
  */
 export const listLatestAdoptionRequest = <ThrowOnError extends boolean = false>(options?: Options<ListLatestAdoptionData, ThrowOnError>): HttpRequest<ListLatestAdoptionResponse> => (options?.client ?? client).requestOptions<ListLatestAdoptionResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -53,16 +53,6 @@ export const listArtifactVersionsRequest = <ThrowOnError extends boolean = false
     responseStyle: 'data',
     method: 'GET',
     url: '/maintenance/api/artifacts/versions',
-    ...options
-});
-
-/**
- * Every release-request automation kind this build offers
- */
-export const listAutomationKindsRequest = <ThrowOnError extends boolean = false>(options?: Options<ListAutomationKindsData, ThrowOnError>): HttpRequest<ListAutomationKindsResponse> => (options?.client ?? client).requestOptions<ListAutomationKindsResponse, ThrowOnError>({
-    responseStyle: 'data',
-    method: 'GET',
-    url: '/maintenance/api/automations/kinds',
     ...options
 });
 
@@ -157,6 +147,16 @@ export const listDeployedPactInteractionsRequest = <ThrowOnError extends boolean
 });
 
 /**
+ * The memory limit the rule would set for each deployed application, and why (a dry run: nothing is proposed)
+ */
+export const getMemoryLimitsRequest = <ThrowOnError extends boolean = false>(options?: Options<GetMemoryLimitsData, ThrowOnError>): HttpRequest<GetMemoryLimitsResponse> => (options?.client ?? client).requestOptions<GetMemoryLimitsResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/maintenance/api/memory-limits',
+    ...options
+});
+
+/**
  * Every internal artifact version the platform's manifests still pin
  */
 export const listDependencyPinsRequest = <ThrowOnError extends boolean = false>(options?: Options<ListDependencyPinsData, ThrowOnError>): HttpRequest<ListDependencyPinsResponse> => (options?.client ?? client).requestOptions<ListDependencyPinsResponse, ThrowOnError>({
@@ -177,46 +177,6 @@ export const listImagePinsRequest = <ThrowOnError extends boolean = false>(optio
 });
 
 /**
- * What qits-maintenance remembers about one release request
- */
-export const getReleaseRequestMemoryRequest = <ThrowOnError extends boolean = false>(options: Options<GetReleaseRequestMemoryData, ThrowOnError>): HttpRequest<GetReleaseRequestMemoryResponse> => (options?.client ?? client).requestOptions<GetReleaseRequestMemoryResponse, ThrowOnError>({
-    responseStyle: 'data',
-    method: 'GET',
-    url: '/maintenance/api/release-requests/{requestId}',
-    ...options
-});
-
-/**
- * A release request's automations at one fold
- */
-export const listReleaseRequestAutomationsRequest = <ThrowOnError extends boolean = false>(options: Options<ListReleaseRequestAutomationsData, ThrowOnError>): HttpRequest<ListReleaseRequestAutomationsResponse> => (options?.client ?? client).requestOptions<ListReleaseRequestAutomationsResponse, ThrowOnError>({
-    responseStyle: 'data',
-    method: 'GET',
-    url: '/maintenance/api/release-requests/{requestId}/automations',
-    ...options
-});
-
-/**
- * Settle a release request's automations at one fold
- */
-export const triggerReleaseRequestAutomationsRequest = <ThrowOnError extends boolean = false>(options: Options<TriggerReleaseRequestAutomationsData, ThrowOnError>): HttpRequest<TriggerReleaseRequestAutomationsResponse> => (options?.client ?? client).requestOptions<TriggerReleaseRequestAutomationsResponse, ThrowOnError>({
-    responseStyle: 'data',
-    method: 'POST',
-    url: '/maintenance/api/release-requests/{requestId}/automations',
-    ...options
-});
-
-/**
- * Re-run one automation on a release request's current fold
- */
-export const runReleaseRequestAutomationRequest = <ThrowOnError extends boolean = false>(options: Options<RunReleaseRequestAutomationData, ThrowOnError>): HttpRequest<unknown> => (options?.client ?? client).requestOptions<unknown, ThrowOnError>({
-    responseStyle: 'data',
-    method: 'POST',
-    url: '/maintenance/api/release-requests/{requestId}/automations/{kind}/runs',
-    ...options
-});
-
-/**
  * Every repository in the inventory, with its groups and what is pending
  */
 export const listRepositoriesRequest = <ThrowOnError extends boolean = false>(options?: Options<ListRepositoriesData, ThrowOnError>): HttpRequest<ListRepositoriesResponse> => (options?.client ?? client).requestOptions<ListRepositoriesResponse, ThrowOnError>({
@@ -233,6 +193,16 @@ export const getRepositoryRequest = <ThrowOnError extends boolean = false>(optio
     responseStyle: 'data',
     method: 'GET',
     url: '/maintenance/api/repositories/{name}',
+    ...options
+});
+
+/**
+ * Live repositories that still depend on this repository and block archiving it
+ */
+export const getRepositoryArchiveBlockersRequest = <ThrowOnError extends boolean = false>(options: Options<GetRepositoryArchiveBlockersData, ThrowOnError>): HttpRequest<GetRepositoryArchiveBlockersResponse> => (options?.client ?? client).requestOptions<GetRepositoryArchiveBlockersResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/maintenance/api/repositories/{name}/archive-blockers',
     ...options
 });
 
@@ -315,7 +285,7 @@ export const getAdoptionByReleaseResource = <ThrowOnError extends boolean = fals
 });
 
 /**
- * How far each repository's newest release got adopted
+ * How far each library's newest release got adopted
  */
 export const listLatestAdoptionResource = <ThrowOnError extends boolean = false>(options?: () => Options<ListLatestAdoptionData, ThrowOnError> | undefined) => httpResource<ListLatestAdoptionResponse>(() => {
     const opts = options ? options() : undefined;
@@ -344,14 +314,6 @@ export const ingestArtifactSbomResource = <ThrowOnError extends boolean = false>
 export const listArtifactVersionsResource = <ThrowOnError extends boolean = false>(options?: () => Options<ListArtifactVersionsData, ThrowOnError> | undefined) => httpResource<ListArtifactVersionsResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? listArtifactVersionsRequest(opts) : undefined;
-});
-
-/**
- * Every release-request automation kind this build offers
- */
-export const listAutomationKindsResource = <ThrowOnError extends boolean = false>(options?: () => Options<ListAutomationKindsData, ThrowOnError> | undefined) => httpResource<ListAutomationKindsResponse>(() => {
-    const opts = options ? options() : undefined;
-    return opts ? listAutomationKindsRequest(opts) : undefined;
 });
 
 /**
@@ -427,6 +389,14 @@ export const listDeployedPactInteractionsResource = <ThrowOnError extends boolea
 });
 
 /**
+ * The memory limit the rule would set for each deployed application, and why (a dry run: nothing is proposed)
+ */
+export const getMemoryLimitsResource = <ThrowOnError extends boolean = false>(options?: () => Options<GetMemoryLimitsData, ThrowOnError> | undefined) => httpResource<GetMemoryLimitsResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? getMemoryLimitsRequest(opts) : undefined;
+});
+
+/**
  * Every internal artifact version the platform's manifests still pin
  */
 export const listDependencyPinsResource = <ThrowOnError extends boolean = false>(options?: () => Options<ListDependencyPinsData, ThrowOnError> | undefined) => httpResource<ListDependencyPinsResponse>(() => {
@@ -443,38 +413,6 @@ export const listImagePinsResource = <ThrowOnError extends boolean = false>(opti
 });
 
 /**
- * What qits-maintenance remembers about one release request
- */
-export const getReleaseRequestMemoryResource = <ThrowOnError extends boolean = false>(options: () => Options<GetReleaseRequestMemoryData, ThrowOnError> | undefined) => httpResource<GetReleaseRequestMemoryResponse>(() => {
-    const opts = options ? options() : undefined;
-    return opts ? getReleaseRequestMemoryRequest(opts) : undefined;
-});
-
-/**
- * A release request's automations at one fold
- */
-export const listReleaseRequestAutomationsResource = <ThrowOnError extends boolean = false>(options: () => Options<ListReleaseRequestAutomationsData, ThrowOnError> | undefined) => httpResource<ListReleaseRequestAutomationsResponse>(() => {
-    const opts = options ? options() : undefined;
-    return opts ? listReleaseRequestAutomationsRequest(opts) : undefined;
-});
-
-/**
- * Settle a release request's automations at one fold
- */
-export const triggerReleaseRequestAutomationsResource = <ThrowOnError extends boolean = false>(options: () => Options<TriggerReleaseRequestAutomationsData, ThrowOnError> | undefined) => httpResource<TriggerReleaseRequestAutomationsResponse>(() => {
-    const opts = options ? options() : undefined;
-    return opts ? triggerReleaseRequestAutomationsRequest(opts) : undefined;
-});
-
-/**
- * Re-run one automation on a release request's current fold
- */
-export const runReleaseRequestAutomationResource = <ThrowOnError extends boolean = false>(options: () => Options<RunReleaseRequestAutomationData, ThrowOnError> | undefined) => httpResource<unknown>(() => {
-    const opts = options ? options() : undefined;
-    return opts ? runReleaseRequestAutomationRequest(opts) : undefined;
-});
-
-/**
  * Every repository in the inventory, with its groups and what is pending
  */
 export const listRepositoriesResource = <ThrowOnError extends boolean = false>(options?: () => Options<ListRepositoriesData, ThrowOnError> | undefined) => httpResource<ListRepositoriesResponse>(() => {
@@ -488,6 +426,14 @@ export const listRepositoriesResource = <ThrowOnError extends boolean = false>(o
 export const getRepositoryResource = <ThrowOnError extends boolean = false>(options: () => Options<GetRepositoryData, ThrowOnError> | undefined) => httpResource<GetRepositoryResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? getRepositoryRequest(opts) : undefined;
+});
+
+/**
+ * Live repositories that still depend on this repository and block archiving it
+ */
+export const getRepositoryArchiveBlockersResource = <ThrowOnError extends boolean = false>(options: () => Options<GetRepositoryArchiveBlockersData, ThrowOnError> | undefined) => httpResource<GetRepositoryArchiveBlockersResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? getRepositoryArchiveBlockersRequest(opts) : undefined;
 });
 
 /**

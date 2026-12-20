@@ -26,6 +26,7 @@ import type { RepositoryEntry } from '$core/repositories/repository-records.cons
 import { PROJECT_REPOSITORY_PAGE } from '$core/repositories/repository-records.operations';
 import { movesWrapper } from '$core/repositories/wrapper-commits';
 import { loadState } from '$core/resources/load-state';
+import { MemoryLimitsCard } from '$patterns/maintenance/memory-limits-card/memory-limits-card';
 import { RepositoryPages } from '$patterns/repositories/repository-pages/repository-pages';
 import { RepositoryPublished } from '$patterns/repositories/repository-published/repository-published';
 import { PageLayoutComponent } from '$layout/page-layout/page-layout';
@@ -49,11 +50,16 @@ const NO_REPOSITORY: NonNullable<RepositoryEntry['repository']> = {};
  * Repositories page) and its archetype read, which decides the links. What the repository
  * publishes is `app-repository-published`, which reads it itself.
  *
+ * For a repository that deploys a service, its Memory card (qits-3831, `app-memory-limits-card`,
+ * which reads qits-maintenance's memory-limit decisions itself) shows each application's limit,
+ * ten-day working-set peak, headroom and the rule's decision.
+ *
  * Its tech stack (qits-3653) follows the name: its largest code languages (`techStack`), from
  * `LinesOfCode` (root, one read for the whole app), loaded when the page opens.
  *
  * Staleness (qits-1270): `SCMPublishCommit` to the wrapper's main branch (`movesWrapper`) → the
- * project's repositories. Refresh reads them and what the repository publishes again. The lines of
+ * project's repositories. Refresh reads them, what the repository publishes and its memory limits
+ * again. The lines of
  * code are read once: qits-githost sends no event when it counted a commit.
  */
 @Component({
@@ -61,6 +67,7 @@ const NO_REPOSITORY: NonNullable<RepositoryEntry['repository']> = {};
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     LoadFailure,
+    MemoryLimitsCard,
     PageLayoutComponent,
     RepositoryPages,
     RepositoryPublished,
@@ -144,6 +151,8 @@ const NO_REPOSITORY: NonNullable<RepositoryEntry['repository']> = {};
             </nav>
 
             <app-repository-published [repo]="repo()" [slug]="slug()" />
+
+            <app-memory-limits-card [repo]="repo()" [slug]="slug()" />
           </div>
         </ui-spinner>
       </app-page-layout>
@@ -192,6 +201,9 @@ export class RepositoryPage {
 
   /** What the repository publishes, for Refresh. */
   private readonly published = viewChild(RepositoryPublished);
+
+  /** The repository's memory limits, for Refresh. */
+  private readonly memory = viewChild(MemoryLimitsCard);
 
   /** The open project's repositories, read again after a commit to its wrapper's main branch. */
   protected readonly repositories = qitsResource(
@@ -246,6 +258,7 @@ export class RepositoryPage {
       callback: () => {
         this.repositories.reload();
         this.published()?.reload();
+        this.memory()?.reload();
       },
     },
   ];

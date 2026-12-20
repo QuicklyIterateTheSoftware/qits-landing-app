@@ -2,6 +2,7 @@ import type {
   GetAdoptionByReleaseResponses,
   GetBumpResponses,
   GetBumpStandingResponses,
+  GetMemoryLimitsResponses,
   GetRepositoryDownstreamResponses,
   GetRepositoryResponses,
   ListArtifactsResponses,
@@ -385,3 +386,38 @@ export const LATEST_ADOPTION = [
   'repositories[].adopted',
   'repositories[].adopters',
 ] as const;
+
+/**
+ * `MEMORY_LIMITS` (`getMemoryLimits?repository=`, qits-3831): what qits-maintenance's memory-limit
+ * rule decides for each application one repository deploys, as the component page's Memory card
+ * shows it. The window the rule judged (`window.from`, `window.until`, UTC days); per application
+ * the deployment file declaring it, the declared limit (`current`, `currentBytes`; null when none
+ * is declared), the window's working-set peak (`workingSetPeakBytes`: the daily max of the
+ * container's anonymous memory, the process's own, not memory.peak with its page cache, qits-4289)
+ * and the headroom the service computes from the two (`headroomBytes`, limit − working set), the
+ * OOM kills in the window, and the decision: `reason` (RAISE_OOM, RAISE_SQUEEZED, RAISE_PEAK,
+ * RAISE_FLOOR, LOWER, KEEP, HELD_GATE, HELD_BUDGET, NO_LIMIT, NO_HISTORY, DISABLED), the limit it
+ * proposes (`proposed`, null unless it moves), why a move is held (`heldBecause`) and the rule's
+ * own sentence (`explanation`).
+ */
+export const MEMORY_LIMITS = [
+  'window.from',
+  'window.until',
+  'decisions[].application',
+  'decisions[].file',
+  'decisions[].current',
+  'decisions[].currentBytes',
+  'decisions[].workingSetPeakBytes',
+  'decisions[].headroomBytes',
+  'decisions[].oomKills',
+  'decisions[].reason',
+  'decisions[].proposed',
+  'decisions[].heldBecause',
+  'decisions[].explanation',
+] as const;
+
+/** One repository's memory-limit decisions, cut to what the Memory card reads. */
+export type MemoryLimits = Consumed<GetMemoryLimitsResponses[200], typeof MEMORY_LIMITS>;
+
+/** One application's decision, as the Memory card shows it. */
+export type MemoryLimitDecision = NonNullable<MemoryLimits['decisions']>[number];

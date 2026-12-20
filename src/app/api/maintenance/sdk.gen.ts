@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { GetAdoptionByReleaseData, GetAdoptionByReleaseErrors, GetAdoptionByReleaseResponses, GetBumpData, GetBumpErrors, GetBumpResponses, GetBumpStandingData, GetBumpStandingErrors, GetBumpStandingResponses, GetReleaseRequestMemoryData, GetReleaseRequestMemoryErrors, GetReleaseRequestMemoryResponses, GetRepositoryData, GetRepositoryDownstreamData, GetRepositoryDownstreamErrors, GetRepositoryDownstreamResponses, GetRepositoryErrors, GetRepositoryResponses, GetSbomCheckReportData, GetSbomCheckReportErrors, GetSbomCheckReportResponses, GetScanData, GetScanErrors, GetScanResponses, IngestArtifactSbomData, IngestArtifactSbomErrors, IngestArtifactSbomResponses, ListArtifactsData, ListArtifactsErrors, ListArtifactsResponses, ListArtifactVersionsData, ListArtifactVersionsErrors, ListArtifactVersionsResponses, ListAutomationKindsData, ListAutomationKindsErrors, ListAutomationKindsResponses, ListBumpsData, ListBumpsErrors, ListBumpsResponses, ListDependenciesData, ListDependenciesErrors, ListDependenciesResponses, ListDependencyChangesData, ListDependencyChangesErrors, ListDependencyChangesResponses, ListDependencyDependentsData, ListDependencyDependentsErrors, ListDependencyDependentsResponses, ListDependencyPinsData, ListDependencyPinsErrors, ListDependencyPinsResponses, ListDeployedPactInteractionsData, ListDeployedPactInteractionsErrors, ListDeployedPactInteractionsResponses, ListDeployedPactsData, ListDeployedPactsErrors, ListDeployedPactsResponses, ListImagePinsData, ListImagePinsErrors, ListImagePinsResponses, ListLatestAdoptionData, ListLatestAdoptionErrors, ListLatestAdoptionResponses, ListPendingBumpsData, ListPendingBumpsErrors, ListPendingBumpsResponses, ListReleaseRequestAutomationsData, ListReleaseRequestAutomationsErrors, ListReleaseRequestAutomationsResponses, ListRepositoriesData, ListRepositoriesErrors, ListRepositoriesResponses, ListRepositoryDependentsData, ListRepositoryDependentsErrors, ListRepositoryDependentsResponses, ListUserflowTracesData, ListUserflowTracesErrors, ListUserflowTracesResponses, RequestScanData, RequestScanErrors, RequestScanResponses, RunReleaseRequestAutomationData, RunReleaseRequestAutomationErrors, RunReleaseRequestAutomationResponses, RunSbomCheckData, RunSbomCheckErrors, RunSbomCheckResponses, TriggerReleaseRequestAutomationsData, TriggerReleaseRequestAutomationsErrors, TriggerReleaseRequestAutomationsResponses } from './types.gen';
+import type { GetAdoptionByReleaseData, GetAdoptionByReleaseErrors, GetAdoptionByReleaseResponses, GetBumpData, GetBumpErrors, GetBumpResponses, GetBumpStandingData, GetBumpStandingErrors, GetBumpStandingResponses, GetMemoryLimitsData, GetMemoryLimitsErrors, GetMemoryLimitsResponses, GetRepositoryArchiveBlockersData, GetRepositoryArchiveBlockersErrors, GetRepositoryArchiveBlockersResponses, GetRepositoryData, GetRepositoryDownstreamData, GetRepositoryDownstreamErrors, GetRepositoryDownstreamResponses, GetRepositoryErrors, GetRepositoryResponses, GetSbomCheckReportData, GetSbomCheckReportErrors, GetSbomCheckReportResponses, GetScanData, GetScanErrors, GetScanResponses, IngestArtifactSbomData, IngestArtifactSbomErrors, IngestArtifactSbomResponses, ListArtifactsData, ListArtifactsErrors, ListArtifactsResponses, ListArtifactVersionsData, ListArtifactVersionsErrors, ListArtifactVersionsResponses, ListBumpsData, ListBumpsErrors, ListBumpsResponses, ListDependenciesData, ListDependenciesErrors, ListDependenciesResponses, ListDependencyChangesData, ListDependencyChangesErrors, ListDependencyChangesResponses, ListDependencyDependentsData, ListDependencyDependentsErrors, ListDependencyDependentsResponses, ListDependencyPinsData, ListDependencyPinsErrors, ListDependencyPinsResponses, ListDeployedPactInteractionsData, ListDeployedPactInteractionsErrors, ListDeployedPactInteractionsResponses, ListDeployedPactsData, ListDeployedPactsErrors, ListDeployedPactsResponses, ListImagePinsData, ListImagePinsErrors, ListImagePinsResponses, ListLatestAdoptionData, ListLatestAdoptionErrors, ListLatestAdoptionResponses, ListPendingBumpsData, ListPendingBumpsErrors, ListPendingBumpsResponses, ListRepositoriesData, ListRepositoriesErrors, ListRepositoriesResponses, ListRepositoryDependentsData, ListRepositoryDependentsErrors, ListRepositoryDependentsResponses, ListUserflowTracesData, ListUserflowTracesErrors, ListUserflowTracesResponses, RequestScanData, RequestScanErrors, RequestScanResponses, RunSbomCheckData, RunSbomCheckErrors, RunSbomCheckResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -28,7 +28,7 @@ export const getAdoptionByRelease = <ThrowOnError extends boolean = false>(optio
 });
 
 /**
- * How far each repository's newest release got adopted
+ * How far each library's newest release got adopted
  */
 export const listLatestAdoption = <ThrowOnError extends boolean = false>(options?: Options<ListLatestAdoptionData, ThrowOnError>): RequestResult<ListLatestAdoptionResponses, ListLatestAdoptionErrors, ThrowOnError> => (options?.client ?? client).get<ListLatestAdoptionResponses, ListLatestAdoptionErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -64,15 +64,6 @@ export const ingestArtifactSbom = <ThrowOnError extends boolean = false>(options
 export const listArtifactVersions = <ThrowOnError extends boolean = false>(options?: Options<ListArtifactVersionsData, ThrowOnError>): RequestResult<ListArtifactVersionsResponses, ListArtifactVersionsErrors, ThrowOnError> => (options?.client ?? client).get<ListArtifactVersionsResponses, ListArtifactVersionsErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/maintenance/api/artifacts/versions',
-    ...options
-});
-
-/**
- * Every release-request automation kind this build offers
- */
-export const listAutomationKinds = <ThrowOnError extends boolean = false>(options?: Options<ListAutomationKindsData, ThrowOnError>): RequestResult<ListAutomationKindsResponses, ListAutomationKindsErrors, ThrowOnError> => (options?.client ?? client).get<ListAutomationKindsResponses, ListAutomationKindsErrors, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/maintenance/api/automations/kinds',
     ...options
 });
 
@@ -158,6 +149,15 @@ export const listDeployedPactInteractions = <ThrowOnError extends boolean = fals
 });
 
 /**
+ * The memory limit the rule would set for each deployed application, and why (a dry run: nothing is proposed)
+ */
+export const getMemoryLimits = <ThrowOnError extends boolean = false>(options?: Options<GetMemoryLimitsData, ThrowOnError>): RequestResult<GetMemoryLimitsResponses, GetMemoryLimitsErrors, ThrowOnError> => (options?.client ?? client).get<GetMemoryLimitsResponses, GetMemoryLimitsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/maintenance/api/memory-limits',
+    ...options
+});
+
+/**
  * Every internal artifact version the platform's manifests still pin
  */
 export const listDependencyPins = <ThrowOnError extends boolean = false>(options?: Options<ListDependencyPinsData, ThrowOnError>): RequestResult<ListDependencyPinsResponses, ListDependencyPinsErrors, ThrowOnError> => (options?.client ?? client).get<ListDependencyPinsResponses, ListDependencyPinsErrors, ThrowOnError>({
@@ -176,50 +176,6 @@ export const listImagePins = <ThrowOnError extends boolean = false>(options?: Op
 });
 
 /**
- * What qits-maintenance remembers about one release request
- */
-export const getReleaseRequestMemory = <ThrowOnError extends boolean = false>(options: Options<GetReleaseRequestMemoryData, ThrowOnError>): RequestResult<GetReleaseRequestMemoryResponses, GetReleaseRequestMemoryErrors, ThrowOnError> => (options.client ?? client).get<GetReleaseRequestMemoryResponses, GetReleaseRequestMemoryErrors, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/maintenance/api/release-requests/{requestId}',
-    ...options
-});
-
-/**
- * A release request's automations at one fold
- */
-export const listReleaseRequestAutomations = <ThrowOnError extends boolean = false>(options: Options<ListReleaseRequestAutomationsData, ThrowOnError>): RequestResult<ListReleaseRequestAutomationsResponses, ListReleaseRequestAutomationsErrors, ThrowOnError> => (options.client ?? client).get<ListReleaseRequestAutomationsResponses, ListReleaseRequestAutomationsErrors, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/maintenance/api/release-requests/{requestId}/automations',
-    ...options
-});
-
-/**
- * Settle a release request's automations at one fold
- */
-export const triggerReleaseRequestAutomations = <ThrowOnError extends boolean = false>(options: Options<TriggerReleaseRequestAutomationsData, ThrowOnError>): RequestResult<TriggerReleaseRequestAutomationsResponses, TriggerReleaseRequestAutomationsErrors, ThrowOnError> => (options.client ?? client).post<TriggerReleaseRequestAutomationsResponses, TriggerReleaseRequestAutomationsErrors, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/maintenance/api/release-requests/{requestId}/automations',
-    ...options,
-    headers: {
-        'Content-Type': 'application/json',
-        ...options.headers
-    }
-});
-
-/**
- * Re-run one automation on a release request's current fold
- */
-export const runReleaseRequestAutomation = <ThrowOnError extends boolean = false>(options: Options<RunReleaseRequestAutomationData, ThrowOnError>): RequestResult<RunReleaseRequestAutomationResponses, RunReleaseRequestAutomationErrors, ThrowOnError> => (options.client ?? client).post<RunReleaseRequestAutomationResponses, RunReleaseRequestAutomationErrors, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/maintenance/api/release-requests/{requestId}/automations/{kind}/runs',
-    ...options,
-    headers: {
-        'Content-Type': 'application/json',
-        ...options.headers
-    }
-});
-
-/**
  * Every repository in the inventory, with its groups and what is pending
  */
 export const listRepositories = <ThrowOnError extends boolean = false>(options?: Options<ListRepositoriesData, ThrowOnError>): RequestResult<ListRepositoriesResponses, ListRepositoriesErrors, ThrowOnError> => (options?.client ?? client).get<ListRepositoriesResponses, ListRepositoriesErrors, ThrowOnError>({
@@ -234,6 +190,15 @@ export const listRepositories = <ThrowOnError extends boolean = false>(options?:
 export const getRepository = <ThrowOnError extends boolean = false>(options: Options<GetRepositoryData, ThrowOnError>): RequestResult<GetRepositoryResponses, GetRepositoryErrors, ThrowOnError> => (options.client ?? client).get<GetRepositoryResponses, GetRepositoryErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/maintenance/api/repositories/{name}',
+    ...options
+});
+
+/**
+ * Live repositories that still depend on this repository and block archiving it
+ */
+export const getRepositoryArchiveBlockers = <ThrowOnError extends boolean = false>(options: Options<GetRepositoryArchiveBlockersData, ThrowOnError>): RequestResult<GetRepositoryArchiveBlockersResponses, GetRepositoryArchiveBlockersErrors, ThrowOnError> => (options.client ?? client).get<GetRepositoryArchiveBlockersResponses, GetRepositoryArchiveBlockersErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/maintenance/api/repositories/{name}/archive-blockers',
     ...options
 });
 

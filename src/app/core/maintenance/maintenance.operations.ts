@@ -3,6 +3,7 @@ import {
   getAdoptionByRelease,
   getBump,
   getBumpStanding,
+  getMemoryLimits,
   getRepository,
   getRepositoryDownstream,
   listLatestAdoption,
@@ -27,6 +28,7 @@ import {
   LIST_ARTIFACTS,
   LIST_DEPENDENCIES,
   LIST_DEPENDENCY_DEPENDENTS,
+  MEMORY_LIMITS,
   REPOSITORY,
   REPOSITORY_BUMPS,
   REPOSITORY_DEPENDENTS,
@@ -252,4 +254,19 @@ export const MAINTENANCE_USERFLOW_TRACES = qitsOperation({
   method: 'GET',
   call: listUserflowTraces,
   consumes: USERFLOW_TRACES,
+});
+
+/**
+ * What the memory-limit rule decides for each application one repository deploys
+ * (`getMemoryLimits?repository=`, `/maintenance/api/memory-limits`, qits-3831): the component
+ * page's Memory card. A repository that deploys nothing answers no decisions. Staff roles and
+ * `qits:agent` may read it; anyone else gets a 403, and a 503 when qits-observability cannot
+ * answer.
+ */
+export const MEMORY_LIMITS_READ = qitsOperation({
+  provider: 'qits-maintenance-service',
+  operationId: 'getMemoryLimits',
+  method: 'GET',
+  call: getMemoryLimits,
+  consumes: MEMORY_LIMITS,
 });

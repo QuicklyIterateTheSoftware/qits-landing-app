@@ -1939,6 +1939,12 @@
       "route": "projects/:slug/components/:repo"
     },
     {
+      "provider": "qits-maintenance-service",
+      "state": "the memory-limit decision of one repository",
+      "operationId": "getMemoryLimits",
+      "route": "projects/:slug/components/:repo"
+    },
+    {
       "provider": "qits-projects-goservice",
       "state": "a project exists",
       "operationId": "listProjects",

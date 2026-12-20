@@ -24,6 +24,12 @@ export type AdoptionJourneyDto = {
     adopters?: Array<AdopterDto>;
 };
 
+export type ArchiveBlockersDto = {
+    repository?: string;
+    blocked?: boolean;
+    blockers?: Array<BlockerDto>;
+};
+
 export type ArtifactDependentsDto = {
     ecosystem?: string;
     name?: string;
@@ -61,22 +67,10 @@ export type ArtifactVersionDto = {
     ingestedAt?: Instant;
 };
 
-export type AutomationDto = {
-    kind?: string;
-    label?: string;
-    state?: string;
-    detail?: string;
-    bumpId?: string;
-    runIds?: Array<string>;
-    branch?: string;
-    resultSha?: string;
-    updatedAt?: Instant;
-    failure?: FailureDto;
-    reason?: string;
-};
-
-export type AutomationKindsDto = {
-    kinds?: Array<KindDto>;
+export type BlockerDto = {
+    repository?: string;
+    pacts?: boolean;
+    pins?: Array<string>;
 };
 
 export type BumpDto = {
@@ -294,15 +288,75 @@ export type InteractionDto = {
     providerStates?: Array<ProviderStateDto>;
 };
 
-export type KindDto = {
-    kind?: string;
-    label?: string;
-    committablePaths?: Array<string>;
-    approvalRoles?: Array<string>;
-};
-
 export type LatestAdoptionDto = {
     repositories?: Array<EntryDto>;
+};
+
+/**
+ * The bounds on a raise: the summed declared limits may not pass budgetBytes (percent of nodeBytes), nor one limit maxLimitBytes
+ */
+export type MemoryLimitBudgetDto = {
+    nodeBytes?: number;
+    percent?: number;
+    budgetBytes?: number;
+    maxLimitBytes?: number;
+    declaredBytes?: number;
+    afterRaisesBytes?: number;
+};
+
+/**
+ * What the memory-limit rule decides for one application: the declared limit, the step its working set asks for, and why
+ */
+export type MemoryLimitDecisionDto = {
+    repository?: string;
+    file?: string;
+    application?: string;
+    current?: string | null;
+    currentBytes?: number | null;
+    proposed?: string | null;
+    proposedBytes?: number | null;
+    step?: string | null;
+    reason?: 'RAISE_OOM' | 'RAISE_SQUEEZED' | 'RAISE_PEAK' | 'RAISE_FLOOR' | 'LOWER' | 'KEEP' | 'HELD_GATE' | 'HELD_BUDGET' | 'NO_LIMIT' | 'NO_HISTORY' | 'DISABLED';
+    heldBecause?: string | null;
+    explanation?: string;
+    peakBytes?: number | null;
+    workingSetPeakBytes?: number | null;
+    effectivePeakBytes?: number | null;
+    headroomBytes?: number | null;
+    oomKills?: number;
+    limitHits?: number;
+    squeezedDays?: number;
+    window?: MemoryLimitWindowDto;
+    version?: string | null;
+    versionFirstSeenAt?: string | null;
+    firstSeenEstimated?: boolean;
+    gateOpensAt?: string | null;
+    floor?: string | null;
+    problem?: string | null;
+};
+
+/**
+ * A service qits-observability measures that no deployment file declares
+ */
+export type MemoryLimitUnclaimedDto = {
+    service?: string;
+    limitBytes?: number | null;
+    peakBytes?: number | null;
+    workingSetPeakBytes?: number | null;
+    lastDay?: string;
+};
+
+export type MemoryLimitWindowDto = {
+    from?: string;
+    until?: string;
+};
+
+export type MemoryLimitsDto = {
+    evaluatedAt?: string;
+    window?: MemoryLimitWindowDto;
+    budget?: MemoryLimitBudgetDto;
+    decisions?: Array<MemoryLimitDecisionDto>;
+    unclaimed?: Array<MemoryLimitUnclaimedDto>;
 };
 
 export type PackageDto = {
@@ -348,30 +402,6 @@ export type PublishedEventDto = {
     cycle?: boolean;
 };
 
-export type ReleaseRequestAutomationsDto = {
-    requestId?: string;
-    foldSha?: string;
-    automations?: Array<AutomationDto>;
-};
-
-export type ReleaseRequestMemoryDto = {
-    requestId?: string;
-    repository?: string;
-    opened?: boolean;
-    purpose?: string;
-    branch?: string;
-    changes?: Array<{
-        [key: string]: unknown;
-    }>;
-    openedAt?: Instant;
-    upstreamRestarts?: number;
-    upstreamRestartedAt?: Instant;
-    starved?: boolean;
-    withdrawnAt?: Instant;
-    withdrawnReason?: string;
-    updatedAt?: Instant;
-};
-
 export type RepositoryDependentsDto = {
     repository?: string;
     artifacts?: Array<ArtifactDependentsDto>;
@@ -408,11 +438,6 @@ export type RepositoryStateDto = {
     status?: string;
     lastScanAt?: Instant;
     headSha?: string;
-};
-
-export type RunRequest = {
-    workItem?: string;
-    repository?: string;
 };
 
 export type SbomCheckReportDto = {
@@ -489,18 +514,6 @@ export type TransitiveDto = {
     behind?: boolean;
 };
 
-export type TriggerRequest = {
-    repository?: string;
-    foldSha?: string;
-    previousFoldSha?: string;
-    changedSincePrevious?: Array<string>;
-    sourceBranches?: Array<string>;
-    workItem?: string;
-    accepts?: Array<string>;
-    backingBranch?: string;
-    qualifiedId?: string;
-};
-
 export type Uuid = string;
 
 export type UserflowTracesDto = {
@@ -565,7 +578,7 @@ export type ListLatestAdoptionErrors = {
 
 export type ListLatestAdoptionResponses = {
     /**
-     * One entry per released repository
+     * One entry per released library
      */
     200: LatestAdoptionDto;
 };
@@ -661,33 +674,6 @@ export type ListArtifactVersionsResponses = {
 };
 
 export type ListArtifactVersionsResponse = ListArtifactVersionsResponses[keyof ListArtifactVersionsResponses];
-
-export type ListAutomationKindsData = {
-    body?: never;
-    path?: never;
-    query?: never;
-    url: '/maintenance/api/automations/kinds';
-};
-
-export type ListAutomationKindsErrors = {
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * Not Allowed
-     */
-    403: unknown;
-};
-
-export type ListAutomationKindsResponses = {
-    /**
-     * Every registered, switched-on kind, by id
-     */
-    200: AutomationKindsDto;
-};
-
-export type ListAutomationKindsResponse = ListAutomationKindsResponses[keyof ListAutomationKindsResponses];
 
 export type ListBumpsData = {
     body?: never;
@@ -988,6 +974,39 @@ export type ListDeployedPactInteractionsResponses = {
 
 export type ListDeployedPactInteractionsResponse = ListDeployedPactInteractionsResponses[keyof ListDeployedPactInteractionsResponses];
 
+export type GetMemoryLimitsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        repository?: string;
+    };
+    url: '/maintenance/api/memory-limits';
+};
+
+export type GetMemoryLimitsErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * The memory report could not be read from qits-observability
+     */
+    503: unknown;
+};
+
+export type GetMemoryLimitsResponses = {
+    /**
+     * Each application's decision, the budget, and services no deployment file declares
+     */
+    200: MemoryLimitsDto;
+};
+
+export type GetMemoryLimitsResponse = GetMemoryLimitsResponses[keyof GetMemoryLimitsResponses];
+
 export type ListDependencyPinsData = {
     body?: never;
     path?: never;
@@ -1050,155 +1069,6 @@ export type ListImagePinsResponses = {
 
 export type ListImagePinsResponse = ListImagePinsResponses[keyof ListImagePinsResponses];
 
-export type GetReleaseRequestMemoryData = {
-    body?: never;
-    path: {
-        requestId: string;
-    };
-    query?: never;
-    url: '/maintenance/api/release-requests/{requestId}';
-};
-
-export type GetReleaseRequestMemoryErrors = {
-    /**
-     * Not a request id
-     */
-    400: unknown;
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * Not Allowed
-     */
-    403: unknown;
-    /**
-     * Nothing remembered about the request: never opened, restarted or withdrawn here
-     */
-    404: unknown;
-};
-
-export type GetReleaseRequestMemoryResponses = {
-    /**
-     * Whether it opened the request and why, its upstream restarts, its withdrawal
-     */
-    200: ReleaseRequestMemoryDto;
-};
-
-export type GetReleaseRequestMemoryResponse = GetReleaseRequestMemoryResponses[keyof GetReleaseRequestMemoryResponses];
-
-export type ListReleaseRequestAutomationsData = {
-    body?: never;
-    path: {
-        requestId: string;
-    };
-    query?: {
-        foldSha?: string;
-    };
-    url: '/maintenance/api/release-requests/{requestId}/automations';
-};
-
-export type ListReleaseRequestAutomationsErrors = {
-    /**
-     * Not a request id, or not a sha
-     */
-    400: unknown;
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * Not Allowed
-     */
-    403: unknown;
-};
-
-export type ListReleaseRequestAutomationsResponses = {
-    /**
-     * Every kind with a row or a deferral at the fold
-     */
-    200: ReleaseRequestAutomationsDto;
-};
-
-export type ListReleaseRequestAutomationsResponse = ListReleaseRequestAutomationsResponses[keyof ListReleaseRequestAutomationsResponses];
-
-export type TriggerReleaseRequestAutomationsData = {
-    body: TriggerRequest;
-    path: {
-        requestId: string;
-    };
-    query?: never;
-    url: '/maintenance/api/release-requests/{requestId}/automations';
-};
-
-export type TriggerReleaseRequestAutomationsErrors = {
-    /**
-     * Not a request id, not a sha, or not a work item
-     */
-    400: unknown;
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * Not Allowed
-     */
-    403: unknown;
-    /**
-     * No such repository in the inventory yet; a scan of it is queued
-     */
-    404: unknown;
-};
-
-export type TriggerReleaseRequestAutomationsResponses = {
-    /**
-     * Every applicable kind's state at the fold; UNKNOWN "settling" for a kind still being decided when the settle outlasts its budget
-     */
-    200: ReleaseRequestAutomationsDto;
-};
-
-export type TriggerReleaseRequestAutomationsResponse = TriggerReleaseRequestAutomationsResponses[keyof TriggerReleaseRequestAutomationsResponses];
-
-export type RunReleaseRequestAutomationData = {
-    body: RunRequest;
-    path: {
-        kind: string;
-        requestId: string;
-    };
-    query?: never;
-    url: '/maintenance/api/release-requests/{requestId}/automations/{kind}/runs';
-};
-
-export type RunReleaseRequestAutomationErrors = {
-    /**
-     * Not a request id, or not a work item
-     */
-    400: unknown;
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * Not Allowed
-     */
-    403: unknown;
-    /**
-     * No such kind, or no such repository
-     */
-    404: unknown;
-    /**
-     * The request takes no branch or has no fold, one is already active for (request, kind), or bumping is disabled
-     */
-    409: unknown;
-};
-
-export type RunReleaseRequestAutomationResponses = {
-    /**
-     * Requested; poll GET /bumps/{id}
-     */
-    202: unknown;
-};
-
 export type ListRepositoriesData = {
     body?: never;
     path?: never;
@@ -1258,6 +1128,35 @@ export type GetRepositoryResponses = {
 };
 
 export type GetRepositoryResponse = GetRepositoryResponses[keyof GetRepositoryResponses];
+
+export type GetRepositoryArchiveBlockersData = {
+    body?: never;
+    path: {
+        name: string;
+    };
+    query?: never;
+    url: '/maintenance/api/repositories/{name}/archive-blockers';
+};
+
+export type GetRepositoryArchiveBlockersErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+};
+
+export type GetRepositoryArchiveBlockersResponses = {
+    /**
+     * The archive blockers, sorted by repository name
+     */
+    200: ArchiveBlockersDto;
+};
+
+export type GetRepositoryArchiveBlockersResponse = GetRepositoryArchiveBlockersResponses[keyof GetRepositoryArchiveBlockersResponses];
 
 export type ListRepositoryDependentsData = {
     body?: never;
