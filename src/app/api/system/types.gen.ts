@@ -711,7 +711,7 @@ export type SlotCounts = {
     agent?: number;
 };
 
-export type SlotType = 'WORKSPACE' | 'DESK' | 'AGENT' | 'RELEASE' | 'IMAGE_BUILD';
+export type SlotType = 'WORKSPACE' | 'DESK' | 'RELEASE' | 'IMAGE_BUILD';
 
 export type StartExecRequest = {
     /**
@@ -4067,7 +4067,7 @@ export type ListWorkVolumesData = {
     path?: never;
     query?: {
         /**
-         * Only this owner's volumes (qits-workspaces, qits-projects, qits-agents)
+         * Only this owner's volumes (qits-workspaces, qits-projects)
          */
         ownerApp?: string;
         /**

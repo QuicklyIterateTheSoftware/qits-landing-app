@@ -2841,7 +2841,7 @@
               },
               "slotsTotal": 6,
               "used": {
-                "desk": 0,
+                "desk": 1,
                 "workspace": 1
               }
             }
@@ -7851,11 +7851,11 @@
               "detail": null,
               "grantedAt": "2026-01-01T00:00:00Z",
               "id": "00000000-0000-4000-8000-000000000003",
-              "ownerApp": "qits-agents",
+              "ownerApp": "qits-projects",
               "ownerRef": "00000000-0000-4000-8000-000000000004",
               "releaseMemory": null,
               "requestedAt": "2026-01-01T00:00:00Z",
-              "slotType": "AGENT",
+              "slotType": "DESK",
               "state": "RUNNING",
               "workKey": null
             },
@@ -8411,7 +8411,7 @@
               "upgradingSince": null,
               "upgradingTo": null,
               "used": {
-                "desk": 0,
+                "desk": 1,
                 "workspace": 1
               }
             }
