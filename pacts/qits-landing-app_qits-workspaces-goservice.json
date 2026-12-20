@@ -3291,7 +3291,7 @@
       "response": {
         "body": {
           "content": {
-            "runState": "YIELDED"
+            "runState": "RUNNING"
           },
           "contentType": "application/json",
           "encoded": false
@@ -6011,7 +6011,7 @@
                 "entityStatus": "IMPLEMENTING",
                 "entityTitle": "Export invoices for the accountants",
                 "repositoryId": "00000000-0000-4000-8000-000000000013",
-                "runState": "YIELDED",
+                "runState": "STOPPED",
                 "state": "ACTIVE",
                 "waitingOn": null,
                 "waitingOnSince": null,
@@ -7486,7 +7486,7 @@
                 "entityStatus": "IMPLEMENTING",
                 "entityTitle": "Export invoices for the accountants",
                 "harness": "CLAUDE",
-                "runState": "YIELDED",
+                "runState": "STOPPED",
                 "state": "ACTIVE",
                 "waitingOn": null,
                 "waitingOnSince": null,
