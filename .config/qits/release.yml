@@ -154,11 +154,6 @@ contracts:
         listSlowSpans: "qits observe slow-spans; qits-landing-app has no page for it yet"
         listTelemetryErrors: "qits observe errors; the Errors section lists stored error issues instead"
         searchTelemetryRecords: "qits observe query; qits-landing-app has no page for it yet"
-      qits-onboarding-goservice:
-        listAudit: "qits onboarding audit arrives with qits-4233 (epic qits-2749); the CLI has no command for it yet"
-        listTokens: "qits onboarding tokens list arrives with qits-4233 (epic qits-2749); the CLI has no command for it yet"
-        mintToken: "qits onboarding tokens mint arrives with qits-4233 (epic qits-2749); the CLI has no command for it yet"
-        revokeToken: "qits onboarding tokens revoke arrives with qits-4233 (epic qits-2749); the CLI has no command for it yet"
       qits-projects-goservice:
         addPitchVersion: "qits pitches add-version; qits-landing-app has no page for it yet"
         addRefinementDesign: "qits work design put; qits-landing-app has no page for it yet"
