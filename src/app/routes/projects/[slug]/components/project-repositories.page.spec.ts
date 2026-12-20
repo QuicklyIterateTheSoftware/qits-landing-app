@@ -148,6 +148,8 @@ interface Facts {
   /** Each repository's last release request, or a status; `pending` leaves the read open. */
   readonly releases: object | number | 'pending';
   readonly adoption: object | number;
+  /** The project's feature parity (qits-3721), or a status. */
+  readonly parity: object | number;
 }
 
 /** Every facts read refused (403): the tiles show their rows alone. */
@@ -159,6 +161,7 @@ const refusedFacts = (): Facts => ({
   services: 403,
   releases: 403,
   adoption: 403,
+  parity: 403,
 });
 
 /**
@@ -173,6 +176,8 @@ const refusedFacts = (): Facts => ({
  * finalized release request": one repository's open request, qits-4011), moved onto
  * qits-ci-service; every other repository has none. qits-maintenance's adoption
  * ("released libraries, some adopted") names other repositories: a test moves one onto a library.
+ * qits-release's parity ("a project whose mirrored apps released parity reports": contract-suite-app
+ * with 2 unmatched) is moved onto qits-ci-service (qits-3721).
  */
 function answeredFacts(): Facts {
   const loc = githostGoldenMaster('a repository with counted lines', 'listLoc');
@@ -201,7 +206,17 @@ function answeredFacts(): Facts {
     'released libraries, some adopted',
     'listLatestAdoption',
   );
-  return { loc, artifacts, applications, deployments, services, releases, adoption };
+  const parity = releaseGoldenMasters.body(
+    'a project whose mirrored apps released parity reports',
+    'getProjectParity',
+  ) as { repositories: { repoId: string; repoName: string }[] };
+  for (const repository of parity.repositories) {
+    if (repository.repoName === 'contract-suite-app') {
+      repository.repoId = CI_SERVICE;
+      repository.repoName = 'qits-ci-service';
+    }
+  }
+  return { loc, artifacts, applications, deployments, services, releases, adoption, parity };
 }
 
 describe('ProjectRepositoriesPage', () => {
@@ -264,6 +279,9 @@ describe('ProjectRepositoriesPage', () => {
   /** The page's one read of the repositories' last releases (qits-4011). */
   const LAST_RELEASES = `/release/api/projects/${ID}/last-releases`;
 
+  /** The page's one read of the project's feature parity (qits-3721). */
+  const PARITY = `/release/api/projects/${ID}/parity`;
+
   /** Answers the facts' reads, the tiers' deployments once the applications named their tier. */
   async function answerFacts(facts: Facts) {
     TestBed.tick();
@@ -278,6 +296,7 @@ describe('ProjectRepositoriesPage', () => {
     await settle();
     if (typeof facts.applications !== 'number')
       reply('/deployments/api/deployments', facts.deployments);
+    reply(PARITY, facts.parity);
     if (facts.releases !== 'pending') reply(LAST_RELEASES, facts.releases);
     await settle();
   }
@@ -505,8 +524,11 @@ describe('ProjectRepositoriesPage', () => {
       '/projects/p/components/qits-ci-service/artifacts',
     );
     // Java 3 + TypeScript 4 main lines, 2 + 1 test lines: always whole thousands.
-    expect(ci.querySelector('.loc')?.textContent?.trim()).toBe('loc 0k');
-    expect(ci.querySelector('.test-loc')?.textContent?.trim()).toBe('test loc 0k');
+    expect(ci.querySelector('.loc')?.textContent?.trim()).toBe('loc: 0k, test: 0k');
+    // Its parity: 2 unmatched (ignored ones not counted), opening its Feature parity page.
+    const unmatched = ci.querySelector<HTMLAnchorElement>('a.unmatched');
+    expect(unmatched?.textContent?.trim()).toBe('2 unmatched');
+    expect(unmatched?.getAttribute('href')).toBe('/projects/p/components/qits-ci-service/parity');
     const deployment = ci.querySelector<HTMLAnchorElement>('.deployment a');
     expect(deployment?.textContent?.trim()).toBe('Running');
     expect(deployment?.getAttribute('href')).toBe(
@@ -524,6 +546,8 @@ describe('ProjectRepositoriesPage', () => {
     expect(other.querySelector('a.artifacts')?.textContent?.trim()).toBe('Artifacts 0 →');
     expect(other.querySelector('.deployment dd')?.textContent?.trim()).toBe('–');
     expect(other.querySelector('.release dd')?.textContent?.trim()).toBe('No release');
+    // Not a mirrored app: no parity badge.
+    expect(other.querySelector('.unmatched')).toBeNull();
   });
 
   it('shows a tile’s release loading until the last releases are read (qits-4011)', async () => {
@@ -644,7 +668,7 @@ describe('ProjectRepositoriesPage', () => {
     const ci = tile(element, 'qits-ci-service');
     expect(ci.querySelector('a.artifacts')).toBeNull();
     expect(ci.querySelector('.deployment dd')?.textContent?.trim()).toBe('–');
-    expect(ci.querySelector('.loc')?.textContent?.trim()).toBe('loc 0k');
+    expect(ci.querySelector('.loc')?.textContent?.trim()).toBe('loc: 0k, test: 0k');
     expect(ci.querySelector('.release a')).not.toBeNull();
   });
 });

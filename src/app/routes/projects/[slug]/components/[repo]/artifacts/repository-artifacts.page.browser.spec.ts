@@ -87,6 +87,7 @@ describe('RepositoryArtifactsPage (screenshots)', () => {
       'Entities',
       'UI builder',
       'Release requests',
+      'Feature parity',
       'Depends on',
       'Dependents',
     ]);

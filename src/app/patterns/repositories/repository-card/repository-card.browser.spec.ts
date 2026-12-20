@@ -28,6 +28,7 @@ const FACTS: RepositoryFacts = {
   services: [{ name: 'qits-contract-service', state: { label: 'Running', tone: 'ok' } }],
   release: { label: '2026.1209.104500', tone: 'ok', seconds: 1800 },
   adoption: undefined,
+  unmatched: 2,
 };
 
 /** A library's facts: its pipeline, an open request by its id, and its newest release's adoption. */
@@ -43,7 +44,7 @@ const LIBRARY_FACTS: RepositoryFacts = {
  * Screenshots of repository cards, 40rem wide, from qits-githost's "a project whose components back
  * up to twins" (`listProjectRepositoryRecords`, qits-3653): `qits-ci-service`, backed up, with every
  * fact a service's tile shows (`FACTS`: its backup and pipeline in the top corners, its release and
- * deployment in the row, its lines of code in the bottom corners); `qits-release-service`, whose
+ * deployment in the row, its unmatched parity count and its lines of code in the bottom corners); `qits-release-service`, whose
  * last backup failed 3 commits behind, with no facts known; and `contract-ui-jslib`, a library
  * derived from that row (its id, name and archetype changed), counting its adoption where a
  * service shows its deployment (`LIBRARY_FACTS`). The cards and facts are inputs, not answers, so
@@ -78,6 +79,7 @@ describe('RepositoryCard (screenshots)', () => {
         provideRouter([
           { path: 'projects/:slug/components/:repo/artifacts', children: [] },
           { path: 'projects/:slug/components/:repo/adoption/:version', children: [] },
+          { path: 'projects/:slug/components/:repo/parity', children: [] },
         ]),
       ],
     });
@@ -112,8 +114,8 @@ describe('RepositoryCard (screenshots)', () => {
   it('facts', async () => {
     const locator = await shown();
     await expect.element(locator.getByRole('link', { name: '2026.1209.104500' })).toBeVisible();
-    await expect.element(locator.getByText('loc 152k', { exact: true })).toBeVisible();
-    await expect.element(locator.getByText('test loc 160k', { exact: true })).toBeVisible();
+    await expect.element(locator.getByText('loc: 152k, test: 160k', { exact: true })).toBeVisible();
+    await expect.element(locator.getByRole('link', { name: '2 unmatched' })).toBeVisible();
     await expect.element(locator.getByText('Backup 1 Jan 2026', { exact: true })).toBeVisible();
     await expect
       .element(locator.getByText('Backup 3 unsynced', { exact: true }).first())
@@ -127,7 +129,7 @@ describe('RepositoryCard (screenshots)', () => {
     const locator = await shown();
     await userEvent.click(locator.getByRole('button', { name: 'Show more' }).first());
     await expect.element(locator.getByRole('link', { name: 'Artifacts 3 →' })).toBeVisible();
-    await expect.element(locator.getByText('loc 152k', { exact: true })).toBeVisible();
+    await expect.element(locator.getByText('loc: 152k, test: 160k', { exact: true })).toBeVisible();
     await commands.parkPointer();
     await expect.element(locator).toMatchScreenshot('opened', { kind: 'DATA' });
   });
@@ -151,5 +153,13 @@ describe('RepositoryCard (screenshots)', () => {
       `/projects/${slug}/components/contract-ui-jslib/adoption/2026.905.1`,
     );
     expect(fired()).toEqual(['open-repository-facts:adoption']);
+  });
+
+  it('open-repository-facts parity: the unmatched badge opens the Feature parity page', async () => {
+    const locator = await shown();
+    await userEvent.click(locator.getByRole('link', { name: '2 unmatched' }));
+    await settle();
+    expect(TestBed.inject(Router).url).toBe(`/projects/${slug}/components/qits-ci-service/parity`);
+    expect(fired()).toEqual(['open-repository-facts:parity']);
   });
 });

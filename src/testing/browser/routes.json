@@ -1939,6 +1939,12 @@
       "route": "projects/:slug/components/:repo"
     },
     {
+      "provider": "qits-maintenance-service",
+      "state": "the memory-limit decision of one repository",
+      "operationId": "getMemoryLimits",
+      "route": "projects/:slug/components/:repo"
+    },
+    {
       "provider": "qits-projects-goservice",
       "state": "a project exists",
       "operationId": "listProjects",
@@ -2188,6 +2194,12 @@
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listProjectWork",
+      "route": "projects/:slug/components"
+    },
+    {
+      "provider": "qits-release-service",
+      "state": "a project whose mirrored apps released parity reports",
+      "operationId": "getProjectParity",
       "route": "projects/:slug/components"
     },
     {

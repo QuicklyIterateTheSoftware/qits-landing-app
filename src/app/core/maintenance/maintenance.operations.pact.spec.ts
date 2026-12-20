@@ -33,6 +33,7 @@ import {
   MAINTENANCE_REPOSITORY_DOWNSTREAM,
   MAINTENANCE_USERFLOW_TRACES,
   BUMP_STANDING_READ,
+  MEMORY_LIMITS_READ,
 } from './maintenance.operations';
 
 /**
@@ -102,6 +103,13 @@ import {
  * and an event marked `cycle`, calls whose events are not recorded, an `unresolved` call and an
  * unresolved pact at the top (from `@qits/maintenance-golden-masters` 2026.1207.134310 on; the
  * interaction skips itself on an older pin). The calls are bound whole, as the page reads them.
+ *
+ * A component's page (qits-3831) reads what the memory-limit rule decides for each application the
+ * repository deploys (`getMemoryLimits?repository=`, the repository the golden master records and
+ * the interaction requires): "the memory-limit decision of one repository", contract-service
+ * OOM-killed at 256m and raised to 384m (from `@qits/maintenance-golden-masters` 2026.1220.164214
+ * on; the interaction skips itself on an older pin). `heldBecause`, `null` in the recording, is
+ * bound as that `null`.
  *
  * Each interaction comes from the operation itself (`OP.operationId`, `OP.consumes`; `OP.provider`
  * checked against the spec's literal provider), and each test runs the operation's own `fetch`
@@ -231,6 +239,16 @@ const tracesOf = (state: string) => {
   const { query, params } = masters.operation(state, MAINTENANCE_USERFLOW_TRACES.operationId);
   const resolved = (value: string) => value.replace(/\{(\w+)}/g, (_, name: string) => params[name]);
   return { query: { consumer: resolved(query['consumer']) } };
+};
+
+/** A repository's memory-limit decisions, OOM-killed and raised (qits-3831). */
+const MEMORY_DECIDED = 'the memory-limit decision of one repository';
+
+/** The Memory card's request for the repository `state` recorded the decisions of. */
+const limitsOf = (state: string) => {
+  const { query, params } = masters.operation(state, MEMORY_LIMITS_READ.operationId);
+  const resolved = (value: string) => value.replace(/\{(\w+)}/g, (_, name: string) => params[name]);
+  return { query: { repository: resolved(query['repository']) } };
 };
 
 describe('qits-landing-app → qits-maintenance-service pact: the bumps menu’s operation', () => {
@@ -755,4 +773,23 @@ describe('qits-landing-app → qits-maintenance-service pact: the bumps menu’s
         expect(data).toEqual([]);
       },
     ));
+
+  it.skipIf(!isRecorded(MEMORY_DECIDED, MEMORY_LIMITS_READ.operationId, masters))(
+    'show-repository-memory: each service’s limit, ten-day working-set peak, headroom and decision',
+    () =>
+      given(MEMORY_LIMITS_READ, MEMORY_DECIDED, 'show-repository-memory').executeTest(
+        async (server) => {
+          const { data, error } = await at(server.url, () =>
+            MEMORY_LIMITS_READ.fetch(limitsOf(MEMORY_DECIDED)),
+          );
+          expect(error).toBeUndefined();
+          const decisions = data?.decisions ?? [];
+          expect(decisions.length).toBeGreaterThan(0);
+          expect(decisions.every((d) => !!d.application && !!d.reason)).toBe(true);
+          expect(typeof decisions[0]?.workingSetPeakBytes).toBe('number');
+          expect(typeof decisions[0]?.headroomBytes).toBe('number');
+          expect(data?.window?.until).toBeTruthy();
+        },
+      ),
+  );
 });

@@ -75,9 +75,11 @@ contracts:
     # qits-4234: the Onboarding page's tokens and audit, from @qits/onboarding-golden-masters.
     qits-onboarding-goservice: { packages: [maven] }
 
-  # qits-2465: pact parity with qits-platform-access-monorepo (the CLI), checked by qits-ci on
-  # every release request. An operation the CLI makes that this page does not must be listed here
-  # with a reason.
+  # qits-2465: pact parity with qits-platform-access-monorepo (the CLI), checked on every release
+  # request. Since qits-3721 drift is reported, never refused: the release request's Reports tab and
+  # the repository's Feature parity page list it. An entry here excludes an operation the CLI makes
+  # that this app does not, with a reason; Ignore on the Feature parity page (admins only) adds one
+  # through a maintenance branch.
   mirror:
     repository: qits-platform-access-monorepo
     framework: pact-js
@@ -154,6 +156,8 @@ contracts:
         listSlowSpans: "qits observe slow-spans; qits-landing-app has no page for it yet"
         listTelemetryErrors: "qits observe errors; the Errors section lists stored error issues instead"
         searchTelemetryRecords: "qits observe query; qits-landing-app has no page for it yet"
+      qits-onboarding-goservice:
+        redeemToken: "qits onboarding (CLI join); landing redeems nothing, the public page does"
       qits-projects-goservice:
         addPitchVersion: "qits pitches add-version; qits-landing-app has no page for it yet"
         addRefinementDesign: "qits work design put; qits-landing-app has no page for it yet"

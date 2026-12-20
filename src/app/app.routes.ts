@@ -596,6 +596,14 @@ export const routes: Routes = [
           ),
       },
       {
+        // A repository's CLI/landing feature parity (qits-3721): its entries and their actions.
+        path: 'projects/:slug/components/:repo/parity',
+        loadComponent: () =>
+          import('./routes/projects/[slug]/components/[repo]/parity/repository-parity.page').then(
+            (m) => m.RepositoryParityPage,
+          ),
+      },
+      {
         // What a repository depends on (qits-2489): its pins and recent bumps.
         path: 'projects/:slug/components/:repo/depends-on',
         loadComponent: () =>

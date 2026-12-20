@@ -30,6 +30,11 @@ const WRAPPER = 'a project with a wrapper repository';
 const ROWS = 'a project with repository rows';
 /** qits-release's last release request of each recorded repository (qits-4011). */
 const RELEASES = 'a project with a finalized release request';
+/**
+ * qits-release's feature parity (qits-3721): it names contract-suite-app and contract-suite-cli,
+ * which no recorded repository is, so no tile shows an unmatched badge here (the plain spec does).
+ */
+const PARITY = 'a project whose mirrored apps released parity reports';
 
 describe('ProjectRepositoriesPage (screenshots)', () => {
   let http: HttpTestingController;
@@ -101,7 +106,15 @@ describe('ProjectRepositoriesPage (screenshots)', () => {
     request.flush(await goldenMaster(state, 'listProjectRepositoryRecords', 'qits-githost'));
     await opened.idle();
     await answerReleases(releaseRead(opened));
+    await answerParity(opened);
     await opened.settled();
+  }
+
+  /** Answers the tiles' parity read (qits-3721) with `PARITY`'s recording. */
+  async function answerParity(opened: Awaited<ReturnType<typeof openRoute>>) {
+    read(`/release/api/projects/${opened.project.id}/parity`).flush(
+      await goldenMaster(PARITY, 'getProjectParity', 'qits-release'),
+    );
   }
 
   async function render() {
@@ -138,7 +151,7 @@ describe('ProjectRepositoriesPage (screenshots)', () => {
     await expect.element(view).toMatchTextContent('contract-service');
     // contract-service's facts (qits-3653): its release request and its lines.
     await expect.element(view).toMatchTextContent(/Release\s*rr-\d+/);
-    await expect.element(view).toMatchTextContent('loc 0k');
+    await expect.element(view).toMatchTextContent('loc: 0k, test: 0k');
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('rows', { kind: 'DATA' });
@@ -176,6 +189,8 @@ describe('ProjectRepositoriesPage (screenshots)', () => {
     await expect.element(view).not.toMatchTextContent('No release');
     await expect.element(frame).toMatchScreenshot('release-loading', { kind: 'PENDING' });
     await answerReleases(releases);
+    // The parity names no recorded repository: no tile shows an unmatched badge either.
+    await answerParity(opened);
     await opened.settled();
     // Answered: no spinner left (a hidden one is no image), and a tile without one says so.
     await expect
@@ -192,6 +207,7 @@ describe('ProjectRepositoriesPage (screenshots)', () => {
     await expect.element(frame).toMatchScreenshot('loading', { kind: 'PENDING' });
     request.flush(null, { status: 500, statusText: 'Server Error' });
     await answerReleases(releaseRead(opened));
+    await answerParity(opened);
     await opened.settled();
     await expect.element(view.getByRole('img', { name: 'Failed to load' })).toBeVisible();
     await expect.element(frame).toMatchScreenshot('error', { kind: 'ERROR' });

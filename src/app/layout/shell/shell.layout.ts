@@ -695,7 +695,7 @@ export class ShellLayout {
   /**
    * The repository sidebar's entries (qits-2492), one exit per page of the open repository:
    * Overview, Code and Commits (qits-3051), Artifacts, Docs, Contracts, Entities, UI builder,
-   * Release requests (qits-2506), and Depends on and Dependents (qits-2489, the repository's
+   * Release requests (qits-2506), Feature parity (qits-3721), and Depends on and Dependents (qits-2489, the repository's
    * maintenance).
    */
   private readonly repositoryPages = outcomes('open-sidebar-repository-page', {
@@ -708,6 +708,7 @@ export class ShellLayout {
     entities: exit('projects/:slug/components/:repo/entities'),
     uiBuilder: exit('projects/:slug/components/:repo/ui-builder'),
     releaseRequests: exit('projects/:slug/components/:repo/release-requests'),
+    parity: exit('projects/:slug/components/:repo/parity'),
     dependsOn: exit('projects/:slug/components/:repo/depends-on'),
     dependents: exit('projects/:slug/components/:repo/dependents'),
   });
@@ -1194,6 +1195,7 @@ export class ShellLayout {
       { label: 'Entities', exit: pages.entities, current: undefined },
       { label: 'UI builder', exit: pages.uiBuilder, current: undefined },
       { label: 'Release requests', exit: pages.releaseRequests, current: undefined },
+      { label: 'Feature parity', exit: pages.parity, current: undefined },
       { label: 'Depends on', exit: pages.dependsOn, current: below(BUMPS) },
       { label: 'Dependents', exit: pages.dependents, current: below(ADOPTION) },
     ];
