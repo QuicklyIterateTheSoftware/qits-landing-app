@@ -109,7 +109,9 @@ export const DISMISSED_ERROR_ISSUE = ['fingerprint', 'state'] as const;
 /**
  * `listTelemetryMetrics` (qits-2340): one latest point per series, each with its metric's name,
  * description, unit and type, its value, when it was stamped, the service that reported it and its
- * attributes (read whole: the series' identity beside the name, keyed with dots).
+ * attributes (read whole: the series' identity beside the name, keyed with dots), and the `qits.*`
+ * metadata its sender declared (read whole, qits-4269: `qits.chart` and `qits.chart.levels` draw it
+ * as a drill-down pie; `metric-metadata.ts`).
  */
 export const LIST_TELEMETRY_METRICS = [
   'metrics[].name',
@@ -120,6 +122,7 @@ export const LIST_TELEMETRY_METRICS = [
   'metrics[].epochNanos',
   'metrics[].serviceName',
   'metrics[].attributes',
+  'metrics[].metadata',
 ] as const;
 
 /**

@@ -1,5 +1,6 @@
 /**
- * What the refinement room reads from the project desk's daemon, qits-projects-daemon (qits-3089),
+ * What the refinement room reads from the project desk's daemon, qits-workspace-daemon (qits-3089,
+ * unified in qits-4214),
  * through qits-projects' container proxy. The operation declares the list as its `consumes`, and
  * its pact spec binds the same list (the paths its recording holds). The daemon's document leaves
  * the body untyped, so `session-tree.ts` reads it field by field (`asSessionTree`), and only these

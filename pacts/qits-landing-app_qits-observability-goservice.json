@@ -3684,6 +3684,7 @@
                 "attributes": {},
                 "description": "",
                 "epochNanos": 1767225630000000000,
+                "metadata": {},
                 "name": "db.pool.connections.used",
                 "serviceName": "qits-example",
                 "type": "UP_DOWN_COUNTER",
@@ -3696,6 +3697,11 @@
                 },
                 "description": "",
                 "epochNanos": 1767225630000000000,
+                "metadata": {
+                  "qits.chart": "line",
+                  "qits.series-limit": "10",
+                  "qits.series-ttl": "15m"
+                },
                 "name": "http.server.request.duration",
                 "serviceName": "qits-example",
                 "type": "HISTOGRAM",
@@ -3708,6 +3714,7 @@
                 },
                 "description": "",
                 "epochNanos": 1767225630000000000,
+                "metadata": {},
                 "name": "jvm.memory.used",
                 "serviceName": "qits-example",
                 "type": "GAUGE",
@@ -3813,6 +3820,30 @@
                           ]
                         },
                         "$.epochNanos": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.metadata['qits.chart']": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.metadata['qits.series-limit']": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.metadata['qits.series-ttl']": {
                           "combine": "AND",
                           "matchers": [
                             {
@@ -4017,6 +4048,7 @@
                 "attributes": {},
                 "description": "",
                 "epochNanos": 1767225601000000000,
+                "metadata": {},
                 "name": "http.server.requests",
                 "serviceName": "qits-example",
                 "type": "COUNTER",
@@ -4029,6 +4061,7 @@
                 },
                 "description": "",
                 "epochNanos": 1767225601000000000,
+                "metadata": {},
                 "name": "jvm.memory.used",
                 "serviceName": "qits-example",
                 "type": "GAUGE",

@@ -41,7 +41,7 @@ import {
 import type { PeerEntry, PrivateEdgeEntry } from '$core/network-access/peers.consumes';
 import {
   ANDROID_APP_FETCH,
-  ANDROID_APP_LATEST_PATH,
+  androidAppUrl,
   readAndroidVersion,
 } from '$core/network-access/android-app';
 import {
@@ -122,7 +122,7 @@ type PrivateEdgeRead =
  * send, so every params stays `undefined` there):
  *
  * - The peers (`peers`, `PEER_LIST`) in three lists, never merged (qits-3503): platform managed
- *   (nodes), CLI connections and managed by hand (`PEER_LISTS`, by `management`). Each row: name,
+ *   (nodes), qits clients and managed by hand (`PEER_LISTS`, by `management`). Each row: name,
  *   tunnel IP, owner (a DEVICE's user, a NODE's joined node, `nodes`, `NODE_LIST`), status, config
  *   state (current or not, and who brings it up to date: only a row managed by hand asks a person
  *   to download it again) and created, newest first. The filters All and Revoked narrow every
@@ -585,10 +585,9 @@ export class NetworkAccessPage {
    * browser on the platform reaches the public host through the private edge, which refuses it,
    * while the phone downloads over the internet.
    */
-  protected readonly androidUrl = computed(() => {
-    const origin = this.browser ? this.origins.page('public') : '';
-    return origin ? `${origin}${ANDROID_APP_LATEST_PATH}` : '';
-  });
+  protected readonly androidUrl = computed(() =>
+    androidAppUrl(this.browser ? this.origins.page('public') : ''),
+  );
 
   /**
    * The newest published version, from the public host's `latest.json` (an anonymous read, not a
@@ -701,7 +700,7 @@ export class NetworkAccessPage {
       const shown = this.shown();
       return {
         PLATFORM: peersOf(shown, 'PLATFORM'),
-        CLI: peersOf(shown, 'CLI'),
+        CLIENT: peersOf(shown, 'CLIENT'),
         MANUAL: peersOf(shown, 'MANUAL'),
       };
     },

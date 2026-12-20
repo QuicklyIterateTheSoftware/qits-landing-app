@@ -7,7 +7,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-deployments-service",
+            "app": "qits-deployments-goservice",
             "operationId": "approveDeploymentRequest"
           },
           "qits-trigger": {
@@ -266,7 +266,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-deployments-service",
+            "app": "qits-deployments-goservice",
             "operationId": "declineDeploymentRequest"
           },
           "qits-trigger": {
@@ -486,7 +486,125 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-deployments-service",
+            "app": "qits-deployments-goservice",
+            "operationId": "listApplications"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "link-metric-application",
+            "kind": "ui",
+            "route": "projects/:slug/components"
+          }
+        }
+      },
+      "description": "link-metric-application: listApplications",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "an application running in an environment",
+          "params": {
+            "applicationId": "00000000-0000-4000-8000-000000000001:contract-app-00000001",
+            "applicationName": "contract-app-00000001",
+            "environmentId": "00000000-0000-4000-8000-000000000001"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "path": "/deployments/api/applications"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "applications": [
+              {
+                "environmentId": "00000000-0000-4000-8000-000000000001",
+                "id": "00000000-0000-4000-8000-000000000001:contract-app-00000001",
+                "name": "contract-app-00000001",
+                "repoId": "contract-app-00000001"
+              }
+            ]
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.applications": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "arrayContains",
+                  "variants": [
+                    {
+                      "index": 0,
+                      "rules": {
+                        "$.environmentId": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "regex",
+                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                            }
+                          ]
+                        },
+                        "$.id": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.name": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.repoId": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-deployments-goservice",
             "operationId": "listApplications"
           },
           "qits-trigger": {
@@ -604,7 +722,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-deployments-service",
+            "app": "qits-deployments-goservice",
             "operationId": "listDeployments"
           },
           "qits-trigger": {
@@ -725,7 +843,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-deployments-service",
+            "app": "qits-deployments-goservice",
             "operationId": "getDeploymentRequest"
           },
           "qits-trigger": {
@@ -908,7 +1026,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-deployments-service",
+            "app": "qits-deployments-goservice",
             "operationId": "getDeploymentRequest"
           },
           "qits-trigger": {
@@ -1090,7 +1208,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-deployments-service",
+            "app": "qits-deployments-goservice",
             "operationId": "getDeploymentRequest"
           },
           "qits-trigger": {
@@ -1334,7 +1452,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-deployments-service",
+            "app": "qits-deployments-goservice",
             "operationId": "listDeployments"
           },
           "qits-trigger": {
@@ -1484,7 +1602,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-deployments-service",
+            "app": "qits-deployments-goservice",
             "operationId": "listEnvironments"
           },
           "qits-trigger": {
@@ -1582,7 +1700,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-deployments-service",
+            "app": "qits-deployments-goservice",
             "operationId": "listDeploymentRequests"
           },
           "qits-trigger": {
@@ -1865,7 +1983,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-deployments-service",
+            "app": "qits-deployments-goservice",
             "operationId": "listDeploymentRequests"
           },
           "qits-trigger": {
@@ -1950,7 +2068,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-deployments-service",
+            "app": "qits-deployments-goservice",
             "operationId": "listDeploymentRequests"
           },
           "qits-trigger": {
@@ -2288,7 +2406,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-deployments-service",
+            "app": "qits-deployments-goservice",
             "operationId": "listDeploymentRequests"
           },
           "qits-trigger": {
@@ -2393,7 +2511,7 @@
       "comments": {
         "references": {
           "qits-call": {
-            "app": "qits-deployments-service",
+            "app": "qits-deployments-goservice",
             "operationId": "listDeploymentRequests"
           },
           "qits-trigger": {
@@ -2612,6 +2730,6 @@
     }
   },
   "provider": {
-    "name": "qits-deployments-service"
+    "name": "qits-deployments-goservice"
   }
 }

@@ -338,6 +338,12 @@ export type TelemetryMetricDto = {
     zeroCount?: number;
     positive?: TelemetryExponentialBuckets;
     negative?: TelemetryExponentialBuckets;
+    /**
+     * The qits.* keys the sender declared for this metric in the OTLP Metric.metadata field (the newest declaration), for example qits.chart and qits.chart.levels. An empty object when none.
+     */
+    metadata?: {
+        [key: string]: string;
+    };
 };
 
 export type TelemetryMetricSeries = {
@@ -351,6 +357,12 @@ export type TelemetryMetricSeries = {
         [key: string]: string;
     };
     points?: Array<TelemetryMetricSeriesPoint>;
+    /**
+     * The qits.* keys the sender declared for this metric in the OTLP Metric.metadata field (the newest declaration), for example qits.chart and qits.chart.levels. An empty object when none.
+     */
+    metadata?: {
+        [key: string]: string;
+    };
 };
 
 export type TelemetryMetricSeriesPoint = {
@@ -437,6 +449,27 @@ export type TelemetryStoreState = {
     evictedLogs?: number;
     droppedMetricSeries?: number;
     evictedMetricPoints?: number;
+    /**
+     * Each metric, per source, whose sender declared a usable qits.series-limit or qits.series-ttl, with its current series count.
+     */
+    declaredMetrics?: Array<TelemetryDeclaredMetric>;
+};
+
+export type TelemetryDeclaredMetric = {
+    source?: string;
+    metric?: string;
+    /**
+     * The metric's own series limit. Null when the metric shares the per-source cap.
+     */
+    seriesLimit?: number | null;
+    /**
+     * A series with no new point within this Go duration is removed. Null when series do not expire.
+     */
+    seriesTtl?: string | null;
+    /**
+     * The metric's current series count for the source, expired series not counted.
+     */
+    series?: number;
 };
 
 export type TelemetryStreamFrame = {

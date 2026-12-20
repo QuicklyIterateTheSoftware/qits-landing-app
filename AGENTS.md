@@ -144,7 +144,7 @@ which the item's page opens, and the project's rooms, `PROJECT_REFINEMENTS`, eac
 room's Chat, by the item's qualified id or else its entity id), Session (`app-room-session`: state,
 desk line, Start, Stop, Discard asking twice, and the session's terminal on the desk's container
 proxy under the room's `deskBase`, `roomSocketUrl`, `TerminalSocket`; then `app-room-session-tree`,
-qits-3089: the room's sessions from the desk's daemon, `ROOM_SESSION_TREE`, qits-projects-daemon's
+qits-3089: the room's sessions from the desk's daemon, `ROOM_SESSION_TREE`, qits-workspace-daemon's
 `listAgentSessions` at the project of the room's `deskBase` on qits-projects' origin, cut to the
 lineages the desk keyed with the room's entity id, newest first, forks and sub-agents nested, the
 one whose newest command is the running room's marked live; the body is untyped in the daemon's
@@ -1825,6 +1825,18 @@ significant digits, exponential under 1e-4; `unitGloss`) are `core/observability
 ported from the old `metric-series.ts`. `?name=` narrows the cards by a case-insensitive substring
 in the browser; the door's own exact `name` is never sent. No recording holds a name with several
 series, so the bars are the page's plain spec's, derived from the recorded series.
+A metric whose sender declares `qits.chart=pie` and `qits.chart.levels=<a>,<b>` in its `metadata`
+(qits-4268, read only by `metricMetadata` in `core/observability/metric-metadata.ts`) is a
+drill-down pie instead (qits-4269, `patterns/observability/metric-pie/` on `ui/components/pie-chart`,
+plain SVG): its series summed per value of the first level's attribute, a slice drilling to the
+next level for that value, the last level leading nowhere, a trail back up ("all databases ›
+qits_ci · qits-ci"). Slices past the largest 8 or under 2% merge into "other", which lists them as
+bars. The drill is `?drill=<v1>[,<v2>]` with `?pie=<metric name>` (absent: the only pie card).
+Where the series carry `application`, the page reads `DEPLOYED_APPLICATIONS` and
+`PROJECT_REPOSITORY_NAMES` (`link-metric-application`) and links it to the repository that builds
+it (`open-metric-application`). The grouping is `core/observability/metric-pie.ts`. No recording
+holds a pie metric, so the page's pie cases are its plain spec's and the drill's browser test is
+the pattern's (`metric-pie.browser.spec.ts`, inputs only).
 `observability/slow-spans` is no page any more (qits-2536): Slow spans and Traces showed the same
 span data, so the old address redirects (`slowSpansToTraces` in `app.routes.ts`, a `UrlTree`: a
 string redirect keeps the old query and drops its own) to `observability/traces?threshold=500&
@@ -2088,8 +2100,7 @@ file in a folder of that provider's, and published as a jar the provider verifie
 | qits-projects-goservice      | `core/*/*.operations*.ts`, `core/work/*.store*.ts`                                                                                                    | `pacts/qits-landing-app_qits-projects-goservice.json`      | `@qits/projects-goservice-golden-masters` |
 | qits-githost-goservice       | `core/loc/loc.operations*.ts`, `core/githost/raw-images.operations*.ts`, `core/code/code.operations*.ts`                                              | `pacts/qits-landing-app_qits-githost-goservice.json`       | `@qits/githost-golden-masters`            |
 | qits-workspaces-goservice    | `core/workspaces/{workspaces,agents,agent-prompt,agent-actions,container-actions}.store*.ts`                                                          | `pacts/qits-landing-app_qits-workspaces-goservice.json`    | `@qits/workspaces-golden-masters`         |
-| qits-workspace-daemon        | `core/workspaces/{agent-chat,agent-files,agent-sign-in,agent-plugins}.store*.ts`                                                                      | `pacts/qits-landing-app_qits-workspace-daemon.json`        | `@qits/workspace-daemon-golden-masters`   |
-| qits-projects-daemon         | `core/refinement/room-sessions.operations*.ts`                                                                                                        | `pacts/qits-landing-app_qits-projects-daemon.json`         | `@qits/projects-daemon-golden-masters`    |
+| qits-workspace-daemon        | `core/workspaces/{agent-chat,agent-files,agent-sign-in,agent-plugins}.store*.ts`, `core/refinement/room-sessions.operations*.ts`                      | `pacts/qits-landing-app_qits-workspace-daemon.json`        | `@qits/workspace-daemon-golden-masters`   |
 | qits-system-goservice        | `core/system/{targets,target-maintenance,swarm,swarm-service,leases,node-containers,node-images,node-volumes,node-networks,terminals}.operations*.ts` | `pacts/qits-landing-app_qits-system-goservice.json`        | `@qits/system-golden-masters`             |
 | qits-artifacts-goservice     | `core/ui-builder/docs.operations*.ts`, `core/artifacts/artifacts.operations*.ts`                                                                      | `pacts/qits-landing-app_qits-artifacts-goservice.json`     | `@qits/artifacts-golden-masters`          |
 | qits-network-access-service  | `core/network-access/peers.operations*.ts`                                                                                                            | `pacts/qits-landing-app_qits-network-access-service.json`  | `@qits/network-access-golden-masters`     |

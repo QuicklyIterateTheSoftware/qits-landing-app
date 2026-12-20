@@ -99,8 +99,11 @@ export function filterPeers(
   return filter === 'revoked' ? peers.filter((peer) => peer.status === 'REVOKED') : peers;
 }
 
-/** Who keeps a peer's config current (qits-3503); each has its own list, never merged. */
-export type PeerManagement = 'PLATFORM' | 'CLI' | 'MANUAL';
+/**
+ * Who keeps a peer's config current (qits-3503); each has its own list, never merged. CLIENT is a
+ * qits client: the CLI's `qits network-access up`, or the qits Android app (qits-2749).
+ */
+export type PeerManagement = 'PLATFORM' | 'CLIENT' | 'MANUAL';
 
 /** One of the pane's three lists: which peers it holds, its heading and what it says. */
 export interface PeerList {
@@ -117,11 +120,11 @@ export const PEER_LISTS: readonly PeerList[] = [
     note: 'Runner nodes. Each node’s runner brings its config up to date by itself.',
   },
   {
-    management: 'CLI',
-    heading: 'CLI connections',
+    management: 'CLIENT',
+    heading: 'Kept current by a qits client',
     note:
-      'Machines connected with qits network-access up. The qits CLI on each machine brings its ' +
-      'config up to date at its next up or status.',
+      'Machines connected with qits network-access up, and phones with the qits app. Each brings ' +
+      'its own config up to date.',
   },
   {
     management: 'MANUAL',
@@ -134,13 +137,13 @@ export const PEER_LISTS: readonly PeerList[] = [
 
 /**
  * Who keeps `peer`'s config current: its `management`, or for a service older than qits-3503, a
- * NODE the platform and any other peer a person.
+ * NODE the platform and any other peer a person. The service answers CLIENT, and a release before
+ * qits-2749 answered CLI for the same thing: both are the CLIENT list.
  */
 export function managementOf(peer: PeerEntry): PeerManagement {
   const management = peer.management;
-  if (management === 'PLATFORM' || management === 'CLI' || management === 'MANUAL') {
-    return management;
-  }
+  if (management === 'CLI' || management === 'CLIENT') return 'CLIENT';
+  if (management === 'PLATFORM' || management === 'MANUAL') return management;
   return peer.kind === 'NODE' ? 'PLATFORM' : 'MANUAL';
 }
 
@@ -164,8 +167,8 @@ export function configState(
   switch (managementOf(peer)) {
     case 'PLATFORM':
       return { current: false, hint: 'Its runner brings it up to date.' };
-    case 'CLI':
-      return { current: false, hint: 'The CLI on that machine brings it up to date.' };
+    case 'CLIENT':
+      return { current: false, hint: 'The qits client on that device brings it up to date.' };
     default:
       return { current: false, hint: 'Download the config again.' };
   }

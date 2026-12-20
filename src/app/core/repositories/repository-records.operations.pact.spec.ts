@@ -49,6 +49,8 @@ import {
  * - `show-repository-docs` and `search-components` (`PROJECT_REPOSITORY_NAMES`): a repository's
  *   Docs page and the Components search find a repository by name, in the wrapper's state (its
  *   `qits-ci-service` publishes qits-artifacts' `@contracts/qits-ci`);
+ * - `link-metric-application` (`PROJECT_REPOSITORY_NAMES`, qits-4269): the Metrics page finds the
+ *   repository that builds a pie slice's application, in the wrapper's state;
  * - `show-repository` (`PROJECT_REPOSITORY_PAGE`): a repository's page finds the address's
  *   repository by name and reads its archetype, in both;
  * - `show-undeclared-repositories` (`SETUP_REPOSITORIES`): Setup's read of which repositories the
@@ -203,7 +205,7 @@ describe('qits-landing-app → qits-githost-goservice pact: the repository rows'
       },
     ));
 
-  it.each(['show-repository-docs', 'search-components'] as const)(
+  it.each(['show-repository-docs', 'search-components', 'link-metric-application'] as const)(
     '%s: the project’s repositories, found by name',
     (interaction) =>
       given(PROJECT_REPOSITORY_NAMES, WRAPPER, interaction).executeTest(async (server) => {
