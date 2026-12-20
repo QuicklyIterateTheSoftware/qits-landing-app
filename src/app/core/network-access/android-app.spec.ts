@@ -1,7 +1,14 @@
-import { ANDROID_APP_LATEST_PATH, readAndroidVersion } from './android-app';
+import { ANDROID_APP_LATEST_PATH, androidAppUrl, readAndroidVersion } from './android-app';
 
 const ORIGIN = 'https://public.qits.example.test';
 const answer = (status: number, body: string) => async () => new Response(body, { status });
+
+describe('androidAppUrl', () => {
+  it('is the public host’s fixed latest download, or empty while the origin is not known', () => {
+    expect(androidAppUrl(ORIGIN)).toBe(`${ORIGIN}${ANDROID_APP_LATEST_PATH}`);
+    expect(androidAppUrl('')).toBe('');
+  });
+});
 
 describe('readAndroidVersion', () => {
   it('reads the version of the published APK', async () => {

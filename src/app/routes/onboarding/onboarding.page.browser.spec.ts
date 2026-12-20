@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { page, userEvent } from 'vitest/browser';
 import { goldenMaster } from '../../../testing/browser/golden-master';
 import { openRoute, provideAppRoute, type OpenedRoute } from '../../../testing/browser/app-route';
+import { provideTestPlatformOrigins } from '../../../testing/platform-origins';
 
 const ONBOARDING = 'qits-onboarding';
 const NO_TOKENS = 'no onboarding tokens';
@@ -15,13 +16,29 @@ const AUDIT = '/onboarding/api/audit';
  * Screenshots of the Onboarding page inside the shell (`openRoute`), with no project open. Every
  * answer is qits-onboarding's golden master: "an active device token" (one ACTIVE device token and
  * its MINT), "no onboarding tokens" (both lists empty, and the DEVICE token Mint answers); a 403 is
- * a status only.
+ * a status only. A DEVICE token is minted for the qits app by default, whose answer is the
+ * two-step wizard (install the app from the public download, then enroll it); the WireGuard app's
+ * is the plain card.
  */
 describe('OnboardingPage (screenshots)', () => {
   let http: HttpTestingController;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({ providers: [provideAppRoute()] });
+    TestBed.configureTestingModule({
+      providers: [
+        provideAppRoute(),
+        // The public host's page origin, so the wizard's install step has a download to offer;
+        // provided after provideAppRoute's, which names idp and artifacts only.
+        provideTestPlatformOrigins(
+          {},
+          {
+            idp: 'https://idp.qits.example.test',
+            artifacts: 'https://registry.qits.example.test',
+            public: 'https://public.qits.example.test',
+          },
+        ),
+      ],
+    });
     http = TestBed.inject(HttpTestingController);
   });
 
@@ -72,9 +89,63 @@ describe('OnboardingPage (screenshots)', () => {
       .toMatchScreenshot('empty', { kind: 'NO_DATA' });
   });
 
-  it('shows a minted DEVICE token once: its QR code, line, page and token', async () => {
+  /** Mints "laptop" with the form as it stands, and answers the mint and the reads after it. */
+  async function mintLaptop(opened: OpenedRoute) {
+    const view = page.elementLocator(opened.page);
+    await userEvent.fill(view.getByRole('textbox', { name: 'Label' }), 'laptop');
+    await userEvent.click(view.getByRole('button', { name: 'Mint', exact: true }));
+    await opened.settled();
+    http
+      .expectOne({ method: 'POST', url: TOKENS })
+      .flush(await goldenMaster(NO_TOKENS, 'mintToken', ONBOARDING), {
+        status: 201,
+        statusText: 'Created',
+      });
+    await opened.settled();
+    http.expectOne(TOKENS).flush(await goldenMaster(ACTIVE, 'listTokens', ONBOARDING));
+    http.expectOne(AUDIT).flush(await goldenMaster(ACTIVE, 'listAudit', ONBOARDING));
+    await opened.settled();
+  }
+
+  it('walks a qits app’s DEVICE token through installing the app (step 1 of 2)', async () => {
     const opened = await render(NO_TOKENS);
     const view = page.elementLocator(opened.page);
+    await expect.element(view.getByRole('radio', { name: 'qits app' })).toBeChecked();
+    await mintLaptop(opened);
+    await expect.element(view).toMatchTextContent('Step 1 of 2');
+    await expect.element(view.getByRole('heading', { name: 'Install the qits app' })).toBeVisible();
+    await expect
+      .element(view.getByRole('img', { name: 'Download link of the qits app' }))
+      .toBeVisible();
+    await expect.element(view.getByRole('button', { name: 'I have the app' })).toBeVisible();
+    await fitWholePage(opened);
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('minted-qits-app-install', { kind: 'DATA' });
+  });
+
+  it('walks a qits app’s DEVICE token on to enrolling the app (step 2 of 2)', async () => {
+    const opened = await render(NO_TOKENS);
+    const view = page.elementLocator(opened.page);
+    await mintLaptop(opened);
+    await userEvent.click(view.getByRole('button', { name: 'I have the app' }));
+    await opened.settled();
+    await expect.element(view).toMatchTextContent('Step 2 of 2');
+    await expect.element(view.getByRole('heading', { name: 'Enroll the app' })).toBeVisible();
+    await expect.element(view.getByRole('img', { name: 'Redeem page of laptop' })).toBeVisible();
+    await expect.element(view).toMatchTextContent('In the qits app, tap Scan and scan this code.');
+    await expect.element(view.getByRole('button', { name: 'Back' })).toBeVisible();
+    await expect.element(view.getByRole('button', { name: 'Done' })).toBeVisible();
+    await fitWholePage(opened);
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('minted-qits-app-enroll', { kind: 'DATA' });
+  });
+
+  it('shows a WireGuard app’s minted DEVICE token once: its QR code, line, page and token', async () => {
+    const opened = await render(NO_TOKENS);
+    const view = page.elementLocator(opened.page);
+    await userEvent.click(view.getByRole('radio', { name: 'WireGuard app' }));
     await userEvent.fill(view.getByRole('textbox', { name: 'Label' }), 'laptop');
     await userEvent.click(view.getByRole('button', { name: 'Mint', exact: true }));
     await opened.settled();
