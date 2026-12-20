@@ -50,6 +50,7 @@ export type RoutePath =
   | 'projects/:slug/components/:repo/docs/:site/-/:version'
   | 'projects/:slug/components/:repo/entities'
   | 'projects/:slug/components/:repo/entities/:entity'
+  | 'projects/:slug/components/:repo/parity'
   | 'projects/:slug/components/:repo/release-requests'
   | 'projects/:slug/components/:repo/release-requests/:requestId'
   | 'projects/:slug/components/:repo/ui-builder'
