@@ -995,7 +995,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-memory-report",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "projects/:slug/observability/memory"
           }
         }
       },
