@@ -1940,6 +1940,33 @@ export const INTERACTIONS = {
   'show-device-app-config':
     'The Network access page shows a new device’s config once, as a QR code',
   /**
+   * `network-access.page.ts`: "A device without a tunnel? Mint an onboarding token", beside Add
+   * device, opens the Onboarding page, `onboarding` (qits-4234). Navigates only, and names no pact.
+   */
+  'open-onboarding-from-network-access':
+    'The Network access page’s onboarding link opens the Onboarding page',
+  /**
+   * `onboarding.page.ts` via `TOKEN_MINT` (qits-4234): Mint sends the kind, the label, the TTL and,
+   * for a TARGET, the target; the token, its page and its line are shown once.
+   */
+  'mint-onboarding-token': 'Minting a one-time onboarding token on the Onboarding page',
+  /** `onboarding.page.ts` via `TOKEN_LIST` (qits-4234): the Tokens table, every token. */
+  'show-onboarding-tokens': 'The Onboarding page lists the onboarding tokens, newest first',
+  /**
+   * `onboarding.page.ts` via `TOKEN_LIST` with `state` and `kind` (qits-4234): the Tokens table's
+   * filters narrow it to one state, one kind, or both.
+   */
+  'filter-onboarding-tokens': 'The Onboarding page’s filters narrow the tokens by state and kind',
+  /** `onboarding.page.ts` via `TOKEN_REVOKE` (qits-4234): Revoke on an ACTIVE token, confirmed. */
+  'revoke-onboarding-token': 'Revoking an onboarding token on the Onboarding page',
+  /** `onboarding.page.ts` via `AUDIT_LIST` (qits-4234): the Audit table, newest first. */
+  'show-onboarding-audit': 'The Onboarding page lists the onboarding audit, newest first',
+  /**
+   * `onboarding.page.ts` via `AUDIT_LIST` with `tokenId` (qits-4234): a token's Audit narrows the
+   * Audit table to that token.
+   */
+  'show-onboarding-token-audit': 'A token’s Audit narrows the Onboarding page’s audit to it',
+  /**
    * `shell.layout.ts`: a section in the sidebar opens it, one exit per section (Work, Releases,
    * Components, Deployments, Observability, Events). Navigates only, and
    * names no pact (epic qits-2000).
@@ -1998,6 +2025,11 @@ export const INTERACTIONS = {
    * only, and names no pact.
    */
   'open-sidebar-network-access': 'The sidebar’s Network access entry opens the Network access page',
+  /**
+   * `shell.layout.ts`: the sidebar's Onboarding entry, below Network access with no project open
+   * only, opens the Onboarding page, `onboarding` (qits-4234). Navigates only, and names no pact.
+   */
+  'open-sidebar-onboarding': 'The sidebar’s Onboarding entry opens the Onboarding page',
   /**
    * `shell.layout.ts`: the sidebar's IdP admin, a global section shown with no project open, opens
    * the IdP admin section (`idp`, which opens the clients; qits-2481). Navigates only, and names no

@@ -137,6 +137,10 @@ import { projectIdToSlug } from '$core/projects/project-id-redirect';
  * it to qits-network-access' own frontend; qits-3060 brought it back, as the platform is reached
  * from inside it, where this app answers (epic qits-3038).
  *
+ * The Onboarding page (qits-4234, epic qits-2749) is at `onboarding` (`OnboardingPage`):
+ * qits-onboarding's one-time tokens, minted, listed and revoked, and their audit, with no project
+ * open. The Network access page links it for a device without a tunnel.
+ *
  * An artifact's page is below the repository that publishes it (qits-2477, which removed the root
  * Artifacts section of qits-2316, its store pages and the cleanup page of qits-2329):
  * `projects/<slug>/repositories/<repo>/artifacts/<store>/<kind>/<name>`, `<store>` one of
@@ -1340,6 +1344,12 @@ export const routes: Routes = [
         path: 'network-access',
         loadComponent: () =>
           import('./routes/network-access/network-access.page').then((m) => m.NetworkAccessPage),
+      },
+      {
+        // One-time onboarding tokens (qits-4234, epic qits-2749): qits-onboarding's, no project's.
+        path: 'onboarding',
+        loadComponent: () =>
+          import('./routes/onboarding/onboarding.page').then((m) => m.OnboardingPage),
       },
       {
         // The agent configuration (qits-3054, from qits-projects-frontend): one configuration per

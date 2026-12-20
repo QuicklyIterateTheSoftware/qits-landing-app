@@ -251,7 +251,7 @@ export interface NavNote {
  * `open-sidebar-mirror-page`; IdP admin, `open-sidebar-idp`, with its pages below it,
  * `open-sidebar-idp-page`, qits-2481; Toggles, `open-sidebar-toggles`, qits-2704; Events, `open-sidebar-events`,
  * after Projects, the events across every project, qits-2906) and Network access below them (`open-sidebar-network-access`,
- * qits-3060), then Agent configuration (`open-sidebar-agent-configuration`, qits-3054), the desk icon (`open-project-desk`), the sidebar's Settings
+ * qits-3060), Onboarding (`open-sidebar-onboarding`, qits-4234), then Agent configuration (`open-sidebar-agent-configuration`, qits-3054), the desk icon (`open-project-desk`), the sidebar's Settings
  * (`open-project-settings`), and the trail's brand and crumbs (`follow-breadcrumb`: home,
  * the project and the repository, one per layer of the sidebar, qits-2570), handed to
  * `ui-breadcrumbs` as each crumb's exit and params. The agents and release menus declare
@@ -581,7 +581,7 @@ export interface NavNote {
           </ul>
         }
         <!-- The platform's own pages, with no project open only: Network access (qits-2262,
-             qits-3060) and Agent configuration (qits-3054), which are no project's concern
+             qits-3060), Onboarding (qits-4234) and Agent configuration (qits-3054), which are no project's concern
              (qits-2485); then the theme (qits-2792), the browser's and no project's, whose place
              with a project open is the project's Setup page. -->
         @if (!slug()) {
@@ -596,6 +596,14 @@ export interface NavNote {
                 [qitsExit]="platformPages.networkAccess"
                 (click)="closeNav()"
                 >Network access</a
+              >
+            </li>
+            <li>
+              <a
+                class="block rounded-md px-3 py-[0.4rem] text-fg-soft no-underline hover:bg-surface-muted aria-[current=page]:bg-surface-active aria-[current=page]:font-semibold aria-[current=page]:text-fg"
+                [qitsExit]="onboarding.open"
+                (click)="closeNav()"
+                >Onboarding</a
               >
             </li>
             <li>
@@ -780,6 +788,14 @@ export class ShellLayout {
    */
   protected readonly platformPages = outcomes('open-sidebar-network-access', {
     networkAccess: exit('network-access'),
+  });
+
+  /**
+   * The sidebar's Onboarding (qits-4234), below Network access with no project open: the
+   * platform's one-time onboarding tokens, no project's concern either.
+   */
+  protected readonly onboarding = outcomes('open-sidebar-onboarding', {
+    open: exit('onboarding'),
   });
 
   /**

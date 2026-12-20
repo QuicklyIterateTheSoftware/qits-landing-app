@@ -44,6 +44,9 @@ const services = [
   // The Go release service (epic qits-3367): every release request read and change, and a
   // request's builds by fold (qits-3929).
   'qits-release/qits-release-service',
+  // The Onboarding page (qits-4234, epic qits-2749): one-time onboarding tokens, minted, listed and
+  // revoked, and their audit. The public redeem routes are in the document too; the page calls none.
+  'qits-onboarding/qits-onboarding-goservice',
 ];
 
 /** The service's document. */

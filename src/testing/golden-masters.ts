@@ -235,6 +235,45 @@ export const togglesGoldenMasters = goldenMasters('@qits/toggles-golden-masters'
  */
 export const releaseGoldenMasters = goldenMasters('@qits/release-golden-masters', 'qits-release');
 
+/**
+ * `masters` with each `{param}` in a recorded JSON request body replaced by the state's value of
+ * that param. `addGoldenInteraction` sends a recorded body as it is, so a body naming a param
+ * (qits-onboarding's TARGET mint: `"targetId": "{targetId}"`) would otherwise pact the placeholder
+ * itself, which the provider refuses. The params are frozen in the provider's index, so the value
+ * the pact holds is the one the provider's state sets up.
+ */
+function paramsInBody(masters: GoldenMasters): GoldenMasters {
+  const fill = (value: unknown, params: Record<string, string>): unknown => {
+    if (typeof value === 'string') {
+      const whole = /^\{(\w+)}$/.exec(value);
+      return whole && whole[1] in params ? params[whole[1]] : value;
+    }
+    if (Array.isArray(value)) return value.map((v) => fill(v, params));
+    if (value !== null && typeof value === 'object') {
+      return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, fill(v, params)]));
+    }
+    return value;
+  };
+  return {
+    operation(state, operationId) {
+      const op = masters.operation(state, operationId);
+      return op.body === undefined
+        ? op
+        : { ...op, body: fill(op.body, op.params) as GoldenOperation['body'] };
+    },
+    body: (state, operationId) => masters.body(state, operationId),
+    text: (state, operationId) => masters.text(state, operationId),
+  };
+}
+
+/**
+ * qits-onboarding's golden masters (epic qits-2749, qits-4234: the Onboarding page), from npm, a
+ * request body's `{param}` filled from its state (`paramsInBody`).
+ */
+export const onboardingGoldenMasters = paramsInBody(
+  goldenMasters('@qits/onboarding-golden-masters', 'qits-onboarding'),
+);
+
 /** qits-projects' frozen repository id in the recorded release states. */
 export const REPO_ID = '00000000-0000-4000-8000-000000000002';
 /** qits-projects' frozen project id in the recorded release states. */
@@ -332,6 +371,10 @@ export const orchestratorGoldenMaster = <T = any>(state: string, operationId: st
 /** The body qits-toggles recorded for `operationId` in `state`, for a spec to `flush(...)`. */
 export const togglesGoldenMaster = <T = any>(state: string, operationId: string): T =>
   togglesGoldenMasters.body<T>(state, operationId);
+
+/** The body qits-onboarding recorded for `operationId` in `state`, for a spec to `flush(...)`. */
+export const onboardingGoldenMaster = <T = any>(state: string, operationId: string): T =>
+  onboardingGoldenMasters.body<T>(state, operationId);
 
 /**
  * The paths of `consumes` that the recording of `operationId` in `state` holds. A field under a

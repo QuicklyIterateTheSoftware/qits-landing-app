@@ -117,6 +117,15 @@ describe('NetworkAccessPage', () => {
     await redraw();
   }
 
+  it('links the Onboarding page beside Add device, for a device without a tunnel', async () => {
+    await render();
+    const link = element().querySelector('[data-onboarding-link] a');
+    expect(link?.textContent?.trim()).toBe('A device without a tunnel? Mint an onboarding token');
+    expect(link?.getAttribute('data-qits-outcome')).toBe(
+      'open-onboarding-from-network-access:open',
+    );
+  });
+
   it('lists the peers in three lists, with tunnel IP, owner, status, config and created', async () => {
     await render();
     expect(rows()).toHaveLength(2);

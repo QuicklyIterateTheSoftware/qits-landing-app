@@ -251,6 +251,44 @@
       "route": "network-access"
     }
   ],
+  "src/app/routes/onboarding/onboarding.page.browser.spec.ts": [
+    {
+      "provider": "qits-onboarding-goservice",
+      "state": "an active device token",
+      "operationId": "listAudit",
+      "route": "onboarding"
+    },
+    {
+      "provider": "qits-onboarding-goservice",
+      "state": "an active device token",
+      "operationId": "listTokens",
+      "route": "onboarding"
+    },
+    {
+      "provider": "qits-onboarding-goservice",
+      "state": "no onboarding tokens",
+      "operationId": "listAudit",
+      "route": "onboarding"
+    },
+    {
+      "provider": "qits-onboarding-goservice",
+      "state": "no onboarding tokens",
+      "operationId": "listTokens",
+      "route": "onboarding"
+    },
+    {
+      "provider": "qits-onboarding-goservice",
+      "state": "no onboarding tokens",
+      "operationId": "mintToken",
+      "route": "onboarding"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "onboarding"
+    }
+  ],
   "src/app/routes/orchestrator/processes/[kind]/orchestrator-process.page.browser.spec.ts": [
     {
       "provider": "qits-orchestrator-goservice",

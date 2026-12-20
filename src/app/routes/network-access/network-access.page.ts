@@ -10,8 +10,11 @@ import {
   signal,
 } from '@angular/core';
 import {
+  exit,
+  outcomes,
   QitsApiError,
   QitsEntity,
+  QitsExit,
   QitsField,
   qitsMutation,
   qitsResource,
@@ -139,6 +142,9 @@ type PrivateEdgeRead =
  *   closed. The private key is never sent, stored or marked; Done and leaving the page drop it. A
  *   refused add shows the service's own words (`addDeviceRefusal`); a browser without X25519 sends
  *   nothing; a config that cannot be read after the add says to revoke the device and add it again.
+ * - Beside Add device, "A device without a tunnel? Mint an onboarding token" opens the Onboarding
+ *   page (`open-onboarding-from-network-access`, qits-4234): a token redeemed on the public page
+ *   needs no tunnel and no browser here.
  * - The private edge card (`edgeRead`, `PRIVATE_EDGE`): its endpoint, public key and announce time,
  *   or "No private edge has announced itself yet." on the service's 404.
  * - Connect this machine: the copyable `qits network-access up` (pointing a device without the CLI
@@ -165,6 +171,7 @@ type PrivateEdgeRead =
     LoadFailure,
     PageLayoutComponent,
     QitsEntity,
+    QitsExit,
     QitsField,
     QrCode,
     Spinner,
@@ -261,6 +268,11 @@ type PrivateEdgeRead =
           data-add-device
         >
           <h2 id="add-heading" class="m-0 mb-1 text-base font-semibold text-fg">Add device</h2>
+          <p class="mt-0 mb-2 text-sm text-fg-soft" data-onboarding-link>
+            <a class="text-accent underline" [qitsExit]="onboarding.open"
+              >A device without a tunnel? Mint an onboarding token</a
+            >
+          </p>
           <p class="mt-0 mb-2 text-xs text-fg-muted" role="note" data-keepalive-note>
             Configs no longer keep the tunnel awake with a keepalive, which drained phone batteries.
             A device added earlier may still send one every 25 s: in the WireGuard app, edit the
@@ -522,6 +534,10 @@ export class NetworkAccessPage {
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
 
   protected readonly connectCommand = CONNECT_COMMAND;
+  /** The link beside Add device to the Onboarding page (qits-4234). */
+  protected readonly onboarding = outcomes('open-onboarding-from-network-access', {
+    open: exit('onboarding'),
+  });
   protected readonly pacUrl = PAC_URL;
   protected readonly filters = PEER_FILTERS;
   protected readonly lists = PEER_LISTS;

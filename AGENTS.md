@@ -2082,6 +2082,7 @@ file in a folder of that provider's, and published as a jar the provider verifie
 | qits-toggles-service         | `core/toggles/toggles.operations*.ts`                                                                                                                 | `pacts/qits-landing-app_qits-toggles-service.json`         | `@qits/toggles-golden-masters`            |
 | qits-idp-service             | `core/idp/user-subjects.operations*.ts`                                                                                                               | `pacts/qits-landing-app_qits-idp-service.json`             | `@qits/idp-golden-masters`                |
 | qits-release-service         | `core/release/*.operations*.ts`, `core/release-requests/*.operations*.ts`                                                                             | `pacts/qits-landing-app_qits-release-service.json`         | `@qits/release-golden-masters`            |
+| qits-onboarding-goservice    | `core/onboarding/onboarding.operations*.ts`                                                                                                           | `pacts/qits-landing-app_qits-onboarding-goservice.json`    | `@qits/onboarding-golden-masters`         |
 
 The githost pact has one interaction per kind of list a card meets, each from its own provider
 state: a repository counted (the card's language table), one counted at an older commit (`STALE`,

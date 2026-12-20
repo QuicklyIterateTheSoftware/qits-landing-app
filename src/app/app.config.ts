@@ -22,6 +22,7 @@ import { client as idpClient } from './api/idp/client.gen';
 import { client as maintenanceClient } from './api/maintenance/client.gen';
 import { client as networkAccessClient } from './api/network-access/client.gen';
 import { client as observabilityClient } from './api/observability/client.gen';
+import { client as onboardingClient } from './api/onboarding/client.gen';
 import { client as orchestratorClient } from './api/orchestrator/client.gen';
 import { client as projectsClient } from './api/projects/client.gen';
 import { client as projectsDaemonClient } from './api/projects-daemon/client.gen';
@@ -65,6 +66,7 @@ const CLIENTS = [
   [togglesClient, 'toggles'],
   [idpClient, 'idp'],
   [releaseClient, 'release'],
+  [onboardingClient, 'onboarding'],
 ] as const satisfies readonly (readonly [unknown, PlatformApp])[];
 
 /**
@@ -122,6 +124,7 @@ export const appConfig: ApplicationConfig = {
     provideHeyApiClient(togglesClient),
     provideHeyApiClient(idpClient),
     provideHeyApiClient(releaseClient),
+    provideHeyApiClient(onboardingClient),
     provideBackendOrigins(),
     // A `qitsResource`'s `refreshOn` (qits-2145) reads the app's one live stream (qits-1270): the
     // library opens none of its own.

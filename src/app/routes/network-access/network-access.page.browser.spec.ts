@@ -1,5 +1,7 @@
 import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
+import { outcomeRecords } from '@qits/angular/testing/browser';
 import { page, userEvent } from 'vitest/browser';
 import { ANDROID_APP_FETCH } from '$core/network-access/android-app';
 import { WIREGUARD_KEYS } from '$core/network-access/wireguard-keys';
@@ -93,6 +95,27 @@ describe('NetworkAccessPage (screenshots)', () => {
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('loaded', { kind: 'DATA' });
+  });
+
+  it('open-onboarding-from-network-access open: the onboarding link beside Add device opens the Onboarding page', async () => {
+    const opened = await render('announced');
+    const view = page.elementLocator(opened.page);
+    const link = view.getByRole('link', {
+      name: 'A device without a tunnel? Mint an onboarding token',
+    });
+    await expect.element(link).toHaveAttribute('href', '/onboarding');
+    await link.click();
+    // The Onboarding page's own reads are its spec's: answered here with a 404, a status only.
+    for (let round = 0, quiet = 0; round < 20 && quiet < 2; round++) {
+      await opened.idle();
+      const open = http.match(() => true).filter((request) => !request.cancelled);
+      for (const request of open) request.flush(null, { status: 404, statusText: 'Not Found' });
+      quiet = open.length ? 0 : quiet + 1;
+    }
+    expect(outcomeRecords().map((r) => `${r.interaction}:${r.outcome}`)).toEqual([
+      'open-onboarding-from-network-access:open',
+    ]);
+    expect(TestBed.inject(Router).url).toBe('/onboarding');
   });
 
   it('says no private edge has announced itself', async () => {
