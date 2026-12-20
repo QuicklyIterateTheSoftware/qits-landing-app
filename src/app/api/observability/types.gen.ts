@@ -103,6 +103,102 @@ export type ListTelemetryTracesResponse = {
     truncated?: boolean;
 };
 
+/**
+ * One UTC day of a service.
+ */
+export type MemoryDayDto = {
+    day?: string;
+    /**
+     * Highest container.memory.peak (bytes); null when none was read.
+     */
+    peakBytes?: number;
+    /**
+     * container.memory.limit in force (bytes); null when unlimited or unread.
+     */
+    limitBytes?: number;
+    /**
+     * OOM kills (memory.events oom_kill).
+     */
+    oomKills?: number;
+    /**
+     * Times the limit was hit (memory.events max).
+     */
+    limitHits?: number;
+    /**
+     * Times the OOM killer was invoked (memory.events oom).
+     */
+    oomEvents?: number;
+};
+
+/**
+ * The daily memory table (qits-3830) over the last `days` UTC days.
+ */
+export type MemoryReportResponse = {
+    days?: number;
+    from?: string;
+    until?: string;
+    services?: Array<MemoryServiceDto>;
+};
+
+/**
+ * One service's memory over the window; limitBytes is the newest limit read.
+ */
+export type MemoryServiceDto = {
+    service?: string;
+    /**
+     * Highest container.memory.peak (bytes); null when none was read.
+     */
+    peakBytes?: number;
+    /**
+     * container.memory.limit in force (bytes); null when unlimited or unread.
+     */
+    limitBytes?: number;
+    /**
+     * OOM kills (memory.events oom_kill).
+     */
+    oomKills?: number;
+    /**
+     * Times the limit was hit (memory.events max).
+     */
+    limitHits?: number;
+    /**
+     * Times the OOM killer was invoked (memory.events oom).
+     */
+    oomEvents?: number;
+    peakDay?: string;
+    versions?: Array<MemoryVersionDto>;
+    daily?: Array<MemoryDayDto>;
+};
+
+/**
+ * One deployed version of a service.
+ */
+export type MemoryVersionDto = {
+    version?: string;
+    /**
+     * Highest container.memory.peak (bytes); null when none was read.
+     */
+    peakBytes?: number;
+    /**
+     * container.memory.limit in force (bytes); null when unlimited or unread.
+     */
+    limitBytes?: number;
+    /**
+     * OOM kills (memory.events oom_kill).
+     */
+    oomKills?: number;
+    /**
+     * Times the limit was hit (memory.events max).
+     */
+    limitHits?: number;
+    /**
+     * Times the OOM killer was invoked (memory.events oom).
+     */
+    oomEvents?: number;
+    firstDay?: string;
+    lastDay?: string;
+};
+
 export type MetricRuleDto = {
     repositoryId?: string;
     projectId?: string;
@@ -463,6 +559,40 @@ export type DismissErrorIssueResponses = {
 };
 
 export type DismissErrorIssueResponse = DismissErrorIssueResponses[keyof DismissErrorIssueResponses];
+
+export type GetMemoryReportData = {
+    body?: never;
+    path?: never;
+    query?: {
+        days?: number;
+        service?: string;
+    };
+    url: '/observability/api/memory';
+};
+
+export type GetMemoryReportErrors = {
+    /**
+     * days is not 1 to 35
+     */
+    400: unknown;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+};
+
+export type GetMemoryReportResponses = {
+    /**
+     * OK
+     */
+    200: MemoryReportResponse;
+};
+
+export type GetMemoryReportResponse = GetMemoryReportResponses[keyof GetMemoryReportResponses];
 
 export type ListMetricRulesData = {
     body?: never;

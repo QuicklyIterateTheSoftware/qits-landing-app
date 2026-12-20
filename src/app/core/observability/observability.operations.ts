@@ -2,6 +2,7 @@ import { qitsOperation } from '@qits/angular';
 import {
   dismissErrorIssue,
   getErrorIssue,
+  getMemoryReport,
   getMetricRule,
   getTelemetryStore,
   getTelemetryTrace,
@@ -25,6 +26,7 @@ import {
   METRIC_RULE_ROWS,
   LIST_TELEMETRY_SOURCES,
   LIST_TELEMETRY_TRACES,
+  GET_MEMORY_REPORT,
   SEARCH_TELEMETRY_LOGS,
 } from './observability.consumes';
 
@@ -183,4 +185,17 @@ export const METRIC_RULE = qitsOperation({
   method: 'GET',
   call: getMetricRule,
   consumes: METRIC_RULE_DETAIL,
+});
+
+/**
+ * The daily memory table (qits-3830): per service, the limit in force, the peak over the last
+ * `days` UTC days (default 10, 1 to 35, kept for 35) and its day, OOM kills and limit hits, with a
+ * per-version breakdown, narrowed by `service`. Read by the same roles as the buffer.
+ */
+export const MEMORY_REPORT = qitsOperation({
+  provider: 'qits-observability-goservice',
+  operationId: 'getMemoryReport',
+  method: 'GET',
+  call: getMemoryReport,
+  consumes: GET_MEMORY_REPORT,
 });

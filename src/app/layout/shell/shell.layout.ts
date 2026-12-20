@@ -84,6 +84,7 @@ type ProjectPageExit = ExitOutcome<`projects/:slug/${
   | 'observability/logs'
   | 'observability/errors'
   | 'observability/metrics'
+  | 'observability/memory'
   | 'observability/traces'
   | 'events'
   | 'setup'}`>;
@@ -679,6 +680,7 @@ export class ShellLayout {
     logs: exit('projects/:slug/observability/logs'),
     errors: exit('projects/:slug/observability/errors'),
     metrics: exit('projects/:slug/observability/metrics'),
+    memory: exit('projects/:slug/observability/memory'),
     traces: exit('projects/:slug/observability/traces'),
   });
 
@@ -1124,6 +1126,11 @@ export class ShellLayout {
             label: 'Metrics',
             exit: this.observabilityPages.metrics,
             path: this.observabilityPages.metrics.url(params),
+          },
+          {
+            label: 'Memory',
+            exit: this.observabilityPages.memory,
+            path: this.observabilityPages.memory.url(params),
           },
           {
             label: 'Traces',

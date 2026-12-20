@@ -4,7 +4,7 @@ import { type HttpRequest, httpResource } from '@angular/common/http';
 
 import { client } from '../client.gen';
 import type { Options } from '../sdk.gen';
-import type { DismissErrorIssueData, DismissErrorIssueResponse, GetErrorIssueData, GetErrorIssueResponse, GetMetricRuleData, GetMetricRuleResponse2, GetTelemetryStoreData, GetTelemetryStoreResponse, GetTelemetryTraceData, GetTelemetryTraceResponse2, ListErrorIssuesData, ListErrorIssuesResponse2, ListMetricRulesData, ListMetricRulesResponse2, ListSlowSpansData, ListSlowSpansResponse2, ListTelemetryErrorsData, ListTelemetryErrorsResponse2, ListTelemetryMetricsData, ListTelemetryMetricSeriesData, ListTelemetryMetricSeriesResponse2, ListTelemetryMetricsResponse2, ListTelemetrySourcesData, ListTelemetrySourcesResponse2, ListTelemetryTracesData, ListTelemetryTracesResponse2, SearchTelemetryLogsData, SearchTelemetryLogsResponse2, SearchTelemetryRecordsData, SearchTelemetryRecordsResponse2 } from '../types.gen';
+import type { DismissErrorIssueData, DismissErrorIssueResponse, GetErrorIssueData, GetErrorIssueResponse, GetMemoryReportData, GetMemoryReportResponse, GetMetricRuleData, GetMetricRuleResponse2, GetTelemetryStoreData, GetTelemetryStoreResponse, GetTelemetryTraceData, GetTelemetryTraceResponse2, ListErrorIssuesData, ListErrorIssuesResponse2, ListMetricRulesData, ListMetricRulesResponse2, ListSlowSpansData, ListSlowSpansResponse2, ListTelemetryErrorsData, ListTelemetryErrorsResponse2, ListTelemetryMetricsData, ListTelemetryMetricSeriesData, ListTelemetryMetricSeriesResponse2, ListTelemetryMetricsResponse2, ListTelemetrySourcesData, ListTelemetrySourcesResponse2, ListTelemetryTracesData, ListTelemetryTracesResponse2, SearchTelemetryLogsData, SearchTelemetryLogsResponse2, SearchTelemetryRecordsData, SearchTelemetryRecordsResponse2 } from '../types.gen';
 
 /**
  * List
@@ -33,6 +33,18 @@ export const dismissErrorIssueRequest = <ThrowOnError extends boolean = false>(o
     responseStyle: 'data',
     method: 'POST',
     url: '/observability/api/error-issues/{fingerprint}/dismiss',
+    ...options
+});
+
+/**
+ * Memory report
+ *
+ * Per service: the memory limit in force, the peak, OOM kills and limit hits over the last `days` UTC days, from the daily memory table kept for 35 days (qits-3830).
+ */
+export const getMemoryReportRequest = <ThrowOnError extends boolean = false>(options?: Options<GetMemoryReportData, ThrowOnError>): HttpRequest<GetMemoryReportResponse> => (options?.client ?? client).requestOptions<GetMemoryReportResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/observability/api/memory',
     ...options
 });
 
@@ -178,6 +190,16 @@ export const getErrorIssueResource = <ThrowOnError extends boolean = false>(opti
 export const dismissErrorIssueResource = <ThrowOnError extends boolean = false>(options: () => Options<DismissErrorIssueData, ThrowOnError> | undefined) => httpResource<DismissErrorIssueResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? dismissErrorIssueRequest(opts) : undefined;
+});
+
+/**
+ * Memory report
+ *
+ * Per service: the memory limit in force, the peak, OOM kills and limit hits over the last `days` UTC days, from the daily memory table kept for 35 days (qits-3830).
+ */
+export const getMemoryReportResource = <ThrowOnError extends boolean = false>(options?: () => Options<GetMemoryReportData, ThrowOnError> | undefined) => httpResource<GetMemoryReportResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? getMemoryReportRequest(opts) : undefined;
 });
 
 /**

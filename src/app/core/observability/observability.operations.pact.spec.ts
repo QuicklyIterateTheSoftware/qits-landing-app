@@ -12,6 +12,7 @@ import { provideHeyApiClient } from '../../api/observability/client/client.gen';
 import type { InteractionSlug } from '../../interactions';
 import type {
   ErrorIssues,
+  MemoryReport,
   MetricRules,
   TelemetryMetricSeriesList,
   TelemetryTraces,
@@ -21,6 +22,7 @@ import {
   DISMISS_ERROR_ISSUE,
   GET_ERROR_ISSUE,
   LIST_ERROR_ISSUES,
+  MEMORY_REPORT,
   METRIC_RULE,
   METRIC_RULES,
   TELEMETRY_LOGS,
@@ -73,6 +75,12 @@ import {
  * project's id as `project`, which the recording does not hold, so the interaction binds the list
  * without it (the provider filters; the page does not).
  *
+ * The daily memory table (qits-3830, `daily memory of two platform services`, from
+ * `@qits/observability-golden-masters` 2026.1219.210944 on; it skips itself on an older pin): the
+ * report as the Memory page asks for it by default (`days=10` alone: the page always sends its
+ * window, and the service lens is not recorded), per service its limit, peak and its day, OOM kills
+ * and limit hits, and the same per version.
+ *
  * Each interaction comes from the operation itself (`OP.operationId`, `OP.consumes`; `OP.provider`
  * checked against the spec's literal provider), and each test runs the operation's own `fetch`.
  */
@@ -87,6 +95,7 @@ const TWO_SERVICES = 'telemetry from two platform services';
 const STORED = 'stored error issues';
 const HISTORY = 'metric history from one platform service';
 const RULES = 'metric rules of a deployed repository';
+const MEMORY = 'daily memory of two platform services';
 
 /** Whether the installed golden masters record `operationId` in the stored issues' state. */
 const stored = (operationId: string) => isRecorded(STORED, operationId, masters);
@@ -555,6 +564,41 @@ describe('qits-landing-app → qits-observability-goservice pact: the Observabil
           expect(point.at).toBeTruthy();
           expect(point.state).toBeTruthy();
         }
+      }),
+  );
+
+  it.skipIf(!recorded(MEMORY, 'getMemoryReport'))(
+    'show-memory-report: each service’s peak against its limit, OOM kills and limit hits, per version',
+    () =>
+      given(MEMORY_REPORT, MEMORY, 'show-memory-report').executeTest(async (server) => {
+        const days = Number(masters.operation(MEMORY, 'getMemoryReport').params['days']);
+        const { data, error } = await at(server.url, () =>
+          MEMORY_REPORT.fetch({ query: { days } }),
+        );
+        expect(error).toBeUndefined();
+        expect(data?.days).toBe(days);
+        expect(data?.from).toBeTruthy();
+        expect(data?.until).toBeTruthy();
+        const services = data?.services ?? [];
+        expect(services.length).toBeGreaterThan(0);
+        for (const service of services) {
+          expect(service.service).toBeTruthy();
+          expect(service.peakDay).toBeTruthy();
+          expect(service.oomKills).toBeGreaterThanOrEqual(0);
+          expect(service.limitHits).toBeGreaterThanOrEqual(0);
+          expect(service.versions?.length).toBeGreaterThan(0);
+          for (const version of service.versions ?? []) {
+            expect(version.version).toBeTruthy();
+            expect(version.firstDay).toBeTruthy();
+            expect(version.lastDay).toBeTruthy();
+          }
+        }
+        // The recording itself: one service OOM-killed in its older, squeezed version, one with
+        // no limit, which the page tells apart.
+        const report = masters.body<MemoryReport>(MEMORY, 'getMemoryReport').services ?? [];
+        const killed = report.find((service) => (service.oomKills ?? 0) > 0);
+        expect(killed?.versions?.some((version) => (version.limitHits ?? 0) > 0)).toBe(true);
+        expect(report.some((service) => service.limitBytes === null)).toBe(true);
       }),
   );
 });
