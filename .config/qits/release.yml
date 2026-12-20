@@ -154,6 +154,8 @@ contracts:
         listSlowSpans: "qits observe slow-spans; qits-landing-app has no page for it yet"
         listTelemetryErrors: "qits observe errors; the Errors section lists stored error issues instead"
         searchTelemetryRecords: "qits observe query; qits-landing-app has no page for it yet"
+      qits-onboarding-goservice:
+        redeemToken: "qits onboarding (CLI join); landing redeems nothing, the public page does"
       qits-projects-goservice:
         addPitchVersion: "qits pitches add-version; qits-landing-app has no page for it yet"
         addRefinementDesign: "qits work design put; qits-landing-app has no page for it yet"
