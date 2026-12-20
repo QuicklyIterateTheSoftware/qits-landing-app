@@ -1260,7 +1260,7 @@ ring shows the busiest online node's CPU closed; its panel starts with the fleet
 connected runners and their slots used of total, `runnerSlots`; the online nodes' release memory
 leased of offered, `fleetReleaseUse`), then has a row per node with its leases and CPU, memory,
 storage, release memory (while it offers any) and slots bars (in use of its total, each slot type's
-used / reserved: workspaces, desk, agents, `nodeSlots`). The slots are qits-system's targets
+used / reserved: workspaces, desk, `nodeSlots`). The slots are qits-system's targets
 (`TARGET_LIST`, interaction `show-node-slots`), read on the first opening and joined to the use by
 the target's id; while they load, or when they are refused, the rows show no slots bar and the
 fleet line no slots. It reads the use again after `TargetLeaseChanged` and

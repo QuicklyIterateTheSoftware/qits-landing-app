@@ -25,7 +25,7 @@ import { fixedWireGuardKeys } from '../../../testing/wireguard-keys';
  */
 describe('NetworkAccessPage (screenshots)', () => {
   let http: HttpTestingController;
-  /** The public host's `latest.json`: the 404 of a store with no APK yet, unless a test says so. */
+  /** The public host's `latest.json`: a 404 (no version shown, the link still is), unless a test says so. */
   let latest: () => Response;
 
   beforeEach(() => {
@@ -35,7 +35,7 @@ describe('NetworkAccessPage (screenshots)', () => {
         provideAppRoute(),
         { provide: WIREGUARD_KEYS, useValue: fixedWireGuardKeys },
         { provide: ANDROID_APP_FETCH, useValue: async () => latest() },
-        // The public host's page origin, so the Android block has a store to read; provided
+        // The public host's page origin, so the Android block has a link to offer; provided
         // after provideAppRoute's, which names idp and artifacts only.
         provideTestPlatformOrigins(
           {},
@@ -127,7 +127,7 @@ describe('NetworkAccessPage (screenshots)', () => {
       .toMatchScreenshot('no-private-edge', { kind: 'NO_DATA' });
   });
 
-  it('offers the Android app once an APK is published', async () => {
+  it('offers the Android app with its version when latest.json is read', async () => {
     latest = () => new Response(JSON.stringify({ name: 'qits.apk', version: '2026.1218.1' }));
     const opened = await render('announced');
     const view = page.elementLocator(opened.page);
@@ -135,9 +135,17 @@ describe('NetworkAccessPage (screenshots)', () => {
     await expect
       .element(view)
       .toMatchTextContent('Install, then enroll the app with a device token.');
+    await expect.element(view).toMatchTextContent('Version 2026.1218.1.');
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('android-app', { kind: 'DATA' });
+  });
+
+  it('offers the Android app without a version when latest.json cannot be read', async () => {
+    const opened = await render('announced');
+    const view = page.elementLocator(opened.page);
+    await expect.element(view.getByRole('heading', { name: 'Android app' })).toBeVisible();
+    await expect.element(view).toMatchTextContent('The newest version downloads from this link.');
   });
 
   /**
