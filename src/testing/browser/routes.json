@@ -2963,6 +2963,44 @@
       "route": "projects/:slug/observability/logs"
     }
   ],
+  "src/app/routes/projects/[slug]/observability/memory/observability-memory.page.browser.spec.ts": [
+    {
+      "provider": "qits-observability-goservice",
+      "state": "daily memory of two platform services",
+      "operationId": "getMemoryReport",
+      "route": "projects/:slug/observability/memory"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project exists",
+      "operationId": "listProjects",
+      "route": "projects/:slug/observability/memory"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no release requests",
+      "operationId": "listProjectReleaseRequests",
+      "route": "projects/:slug/observability/memory"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listProjectWork",
+      "route": "projects/:slug/observability/memory"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "projects/:slug/observability/memory"
+    },
+    {
+      "provider": "qits-workspaces-goservice",
+      "state": "a work item with no workspaces",
+      "operationId": "listAgents",
+      "route": "projects/:slug/observability/memory"
+    }
+  ],
   "src/app/routes/projects/[slug]/observability/metrics/observability-metrics.page.browser.spec.ts": [
     {
       "provider": "qits-observability-goservice",
