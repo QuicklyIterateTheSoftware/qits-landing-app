@@ -2417,7 +2417,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "file-parity-ticket",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "projects/:slug/components/:repo/parity"
           }
         }
       },
@@ -2840,7 +2841,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "ignore-parity-entry",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "projects/:slug/components/:repo/parity"
           }
         }
       },
@@ -8372,7 +8374,7 @@
             "app": "qits-landing-app",
             "interaction": "show-component-parity",
             "kind": "ui",
-            "route": "projects/:slug/components"
+            "route": "projects/:slug/components, projects/:slug/components/:repo/parity"
           }
         }
       },
@@ -17821,7 +17823,7 @@
             "app": "qits-landing-app",
             "interaction": "show-repository-parity",
             "kind": "ui",
-            "route": "projects/:slug/components"
+            "route": "projects/:slug/components, projects/:slug/components/:repo/parity"
           }
         }
       },
