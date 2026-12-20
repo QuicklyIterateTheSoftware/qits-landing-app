@@ -203,6 +203,9 @@ contracts:
       qits-system-goservice:
         endLease: "qits targets leases end; qits-landing-app has no page for it yet"
         execInTargetContainer: "qits targets docker exec; qits-landing-app has no page for it yet"
+        gcTargetBuildCache: "qits targets docker gc build-cache (qits-3745); qits-landing-app has no page for it yet"
+        gcTargetImages: "qits targets docker gc images (qits-3745); qits-landing-app has no page for it yet"
+        gcTargetVolumes: "qits targets docker gc volumes (qits-3745); qits-landing-app has no page for it yet"
         getLease: "qits targets leases show; qits-landing-app has no page for it yet"
         getTarget: "qits targets show, qits targets sign-in; qits-landing-app has no page for it yet"
         inspectTargetContainer: "qits targets docker inspect; qits-landing-app has no page for it yet"
