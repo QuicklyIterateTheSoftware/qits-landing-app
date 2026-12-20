@@ -66,7 +66,7 @@ contracts:
     qits-artifacts-goservice: { packages: [maven] }
     qits-network-access-service: { packages: [maven] }
     qits-observability-goservice: { packages: [maven] }
-    qits-deployments-service: { packages: [maven] }
+    qits-deployments-goservice: { packages: [maven] }
     qits-orchestrator-goservice: { packages: [maven] }
     qits-toggles-service: { packages: [maven] }
     qits-idp-service: { packages: [maven] }
@@ -104,7 +104,8 @@ contracts:
         putSbom: "qits artifacts publish sbom submit; qits-landing-app has no page for it yet"
         uploadBlob: "qits artifacts baselines push; qits-landing-app has no page for it yet"
       qits-certificates-service: "qits-landing-app calls no qits-certificates-service door; CLI commands: qits certificate issue, qits certificate keep (a workload's own certificate, written to files in its container)"
-      qits-deployments-service:
+      qits-deployments-service: "the retired Java provider (qits-4281): qits-platform-access-monorepo's released pact still names it until its own pact moves to qits-deployments-goservice"
+      qits-deployments-goservice:
         abortDatabaseMove: "qits deployments database abort; qits-landing-app has no page for it yet"
         alignResolvers: "qits deployments resolver-drift align (qits-3508); qits-landing-app has no page for it yet"
         decommissionApplication: "qits deployments decommission (qits-3529); qits-landing-app has no page for it yet"
