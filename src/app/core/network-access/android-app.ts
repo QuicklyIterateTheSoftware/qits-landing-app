@@ -4,6 +4,15 @@ import { InjectionToken } from '@angular/core';
 export const ANDROID_APP_LATEST_PATH = '/artifacts/public/apk/qits-landing-kotlinapp/latest';
 
 /**
+ * The Android app's download link on `origin` (the `public` host, `PlatformOrigins.page('public')`):
+ * the fixed `latest` URL, or '' while the origin is not known (the server render). The Network
+ * access page's Android app box and the Onboarding page's install step both offer it.
+ */
+export function androidAppUrl(origin: string): string {
+  return origin ? `${origin}${ANDROID_APP_LATEST_PATH}` : '';
+}
+
+/**
  * The `fetch` that reads `latest.json`. The public host is anonymous and is not an API the
  * generated clients cover, so this is a plain `fetch` that sends no bearer and no cookie; a spec
  * provides its own.

@@ -20,6 +20,29 @@ export const KIND_LABELS: Readonly<Record<Kind, string>> = {
   TARGET: 'Target (a node joining qits-system)',
 };
 
+/**
+ * The app a DEVICE token is for, a presentation choice only (the mint's body does not carry it):
+ * the qits app enrolls by scanning the redeem page's QR code from inside the app, so its answer is
+ * a two-step wizard (install the app, then enroll it); the stock WireGuard app's device opens the
+ * redeem page with the phone's camera instead.
+ */
+export type DeviceApp = 'QITS' | 'WIREGUARD';
+
+/** One app a DEVICE token can be for, and its label. */
+export interface DeviceAppChoice {
+  readonly app: DeviceApp;
+  readonly label: string;
+}
+
+/** The apps a DEVICE token can be for, the qits app first (and by default). */
+export const DEVICE_APPS: readonly DeviceAppChoice[] = [
+  { app: 'QITS', label: 'qits app' },
+  { app: 'WIREGUARD', label: 'WireGuard app' },
+];
+
+/** The app a DEVICE token is for until another is chosen. */
+export const DEFAULT_DEVICE_APP: DeviceApp = 'QITS';
+
 /** One TTL the form offers: the Go duration sent, and its label. */
 export interface TtlChoice {
   readonly ttl: string;

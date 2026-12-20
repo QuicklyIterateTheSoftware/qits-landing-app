@@ -10,8 +10,12 @@ import {
 } from '@angular/core';
 import { QitsApiError, QitsEntity, QitsField, qitsMutation, qitsResource } from '@qits/angular';
 import type { Kind, State } from '../../api/onboarding';
+import { androidAppUrl } from '$core/network-access/android-app';
 import {
+  DEFAULT_DEVICE_APP,
   DEFAULT_TTL,
+  DEVICE_APPS,
+  type DeviceApp,
   KIND_LABELS,
   LABEL_MAX,
   mintBlocked,
@@ -33,6 +37,7 @@ import {
   TOKEN_REVOKE,
 } from '$core/onboarding/onboarding.operations';
 import { utcMinute } from '$core/projects/release-requests';
+import { PlatformOrigins } from '$core/platform/platform-origins';
 import { loadState } from '$core/resources/load-state';
 import { TARGET_ROWS } from '$core/system/targets.operations';
 import { PageLayoutComponent } from '$layout/page-layout/page-layout';
@@ -97,12 +102,19 @@ function forbidden(read: { status(): string; error(): unknown }): boolean {
  * in the browser only (the server render has no session to send, so every params stays
  * `undefined` there):
  *
- * - **Mint**: kind, label (1 to 64 characters), TTL (1h to 7d, 24h by default) and, for a TARGET,
- *   the target, chosen from qits-system's targets (`TARGET_ROWS`, read once TARGET is chosen).
- *   `minting` (`TOKEN_MINT`) sends them and reads the tokens and the audit again. The answer is
- *   shown once (`minted`): the token, the redeem page (`pageUrl`, the token in its fragment) as a
- *   link and a QR code, the one-line command (`line`), each with Copy, and for a DEVICE "or scan
- *   with the qits app" (the app takes the same QR). Done and leaving the page drop it; it is never
+ * - **Mint**: kind, label (1 to 64 characters), TTL (1h to 7d, 24h by default), for a DEVICE the
+ *   app that will use it ("Which app will use it?": the qits app by default, or the WireGuard app;
+ *   a presentation choice only, the body does not carry it) and, for a TARGET, the target, chosen
+ *   from qits-system's targets (`TARGET_ROWS`, read once TARGET is chosen). `minting`
+ *   (`TOKEN_MINT`) sends them and reads the tokens and the audit again. The answer is shown once
+ *   (`minted`): the token, the redeem page (`pageUrl`, the token in its fragment) as a link and a
+ *   QR code, the one-line command (`line`), each with Copy, and for a WireGuard app's DEVICE "or
+ *   scan with the qits app". A qits app's DEVICE gets a two-step wizard instead, which does not
+ *   assume the app is installed (qits-2749): step 1 "Install the qits app", the public APK
+ *   download's QR code and link (`androidAppUrl`, as the Network access page's Android app box),
+ *   then "I have the app"; step 2 "Enroll the app", the QR code of `pageUrl` to scan from inside
+ *   the app, and the token with Copy to paste, with Back and Done. The step is the card's own
+ *   (`step`); a new mint starts at step 1. Done and leaving the page drop the answer; it is never
  *   stored or marked. A refusal says the role (403) or the service's own `detail`.
  * - **Tokens** (`tokens`, `TOKEN_LIST`), newest first: label, kind, state, minted by and at,
  *   expires, redeemed and the peer it bought. The State and Kind filters narrow the read
@@ -168,42 +180,104 @@ function forbidden(read: { status(): string; error(): unknown }): boolean {
                 This token is shown once and stored nowhere: once you close it, it is gone. If it is
                 lost, revoke it below and mint another.
               </p>
-              <div class="grid gap-4 md:grid-cols-[16rem_minmax(0,1fr)]">
-                <div>
-                  <ui-qr-code
-                    class="w-64 max-w-full"
-                    [text]="token.pageUrl ?? ''"
-                    [label]="'Redeem page of ' + token.label"
-                  />
-                  @if (token.kind === 'DEVICE') {
-                    <p class="mt-1 mb-0 text-xs text-fg-muted" data-app-hint>
-                      Open it with the phone’s camera, or scan with the qits app.
-                    </p>
+              @if (token.kind === 'DEVICE' && mintedApp() === 'QITS') {
+                <div data-wizard [attr.data-step]="step()">
+                  <p class="mt-0 mb-1 text-xs text-fg-muted" data-step-indicator>
+                    Step {{ step() }} of 2
+                  </p>
+                  @if (step() === 1) {
+                    <h3 class="mt-0 mb-2 text-sm font-semibold text-fg">Install the qits app</h3>
+                    <div class="grid gap-4 md:grid-cols-[16rem_minmax(0,1fr)]">
+                      @if (androidUrl(); as androidLink) {
+                        <ui-qr-code
+                          class="w-64 max-w-full"
+                          [text]="androidLink"
+                          label="Download link of the qits app"
+                        />
+                      }
+                      <div class="min-w-0">
+                        <p class="mt-0 mb-2 text-sm text-fg-soft">
+                          Scan with the phone’s camera to download and install the qits app. Skip
+                          this if it is already installed.
+                        </p>
+                        @if (androidUrl(); as androidLink) {
+                          <p class="mt-0 mb-0 text-sm text-fg-soft">
+                            <a
+                              class="break-all text-accent underline"
+                              [href]="androidLink"
+                              data-android-link
+                              >Download the APK</a
+                            >
+                          </p>
+                        }
+                        <div class="mt-3 flex flex-wrap gap-1">
+                          <ui-action-button [action]="haveApp" />
+                        </div>
+                      </div>
+                    </div>
+                  } @else {
+                    <h3 class="mt-0 mb-2 text-sm font-semibold text-fg">Enroll the app</h3>
+                    <div class="grid gap-4 md:grid-cols-[16rem_minmax(0,1fr)]">
+                      <ui-qr-code
+                        class="w-64 max-w-full"
+                        [text]="token.pageUrl ?? ''"
+                        [label]="'Redeem page of ' + token.label"
+                      />
+                      <div class="min-w-0">
+                        <p class="mt-0 mb-2 text-sm text-fg-soft" data-app-hint>
+                          In the qits app, tap Scan and scan this code.
+                        </p>
+                        <h3 class="mt-3 mb-1 text-sm font-semibold text-fg">Token</h3>
+                        <p class="mt-0 mb-1 text-xs text-fg-muted">
+                          Or copy it to paste in the app.
+                        </p>
+                        <app-copy-text [text]="token.token ?? ''" label="Copy" data-minted-token />
+                        <div class="mt-3 flex flex-wrap gap-1">
+                          <ui-action-button [action]="back" />
+                          <ui-action-button [action]="done" />
+                        </div>
+                      </div>
+                    </div>
                   }
                 </div>
-                <div class="min-w-0">
-                  <h3 class="mt-0 mb-1 text-sm font-semibold text-fg">One line</h3>
-                  <p class="mt-0 mb-1 text-xs text-fg-muted">
-                    @if (token.kind === 'TARGET') {
-                      Run it on the node, as root: it installs the node helper and joins the node.
-                    } @else {
-                      Run it on the machine to bring on; it asks for the token.
+              } @else {
+                <div class="grid gap-4 md:grid-cols-[16rem_minmax(0,1fr)]">
+                  <div>
+                    <ui-qr-code
+                      class="w-64 max-w-full"
+                      [text]="token.pageUrl ?? ''"
+                      [label]="'Redeem page of ' + token.label"
+                    />
+                    @if (token.kind === 'DEVICE') {
+                      <p class="mt-1 mb-0 text-xs text-fg-muted" data-app-hint>
+                        Open it with the phone’s camera, or scan with the qits app.
+                      </p>
                     }
-                  </p>
-                  <app-copy-text [text]="token.line ?? ''" label="Copy" data-minted-line />
-                  <h3 class="mt-3 mb-1 text-sm font-semibold text-fg">Redeem page</h3>
-                  <p class="mt-0 mb-1 text-xs text-fg-muted">
-                    Open it on the device: it makes the device’s keys there and shows its WireGuard
-                    config.
-                  </p>
-                  <app-copy-text [text]="token.pageUrl ?? ''" label="Copy" data-minted-page />
-                  <h3 class="mt-3 mb-1 text-sm font-semibold text-fg">Token</h3>
-                  <app-copy-text [text]="token.token ?? ''" label="Copy" data-minted-token />
-                  <div class="mt-3 flex flex-wrap gap-1">
-                    <ui-action-button [action]="done" />
+                  </div>
+                  <div class="min-w-0">
+                    <h3 class="mt-0 mb-1 text-sm font-semibold text-fg">One line</h3>
+                    <p class="mt-0 mb-1 text-xs text-fg-muted">
+                      @if (token.kind === 'TARGET') {
+                        Run it on the node, as root: it installs the node helper and joins the node.
+                      } @else {
+                        Run it on the machine to bring on; it asks for the token.
+                      }
+                    </p>
+                    <app-copy-text [text]="token.line ?? ''" label="Copy" data-minted-line />
+                    <h3 class="mt-3 mb-1 text-sm font-semibold text-fg">Redeem page</h3>
+                    <p class="mt-0 mb-1 text-xs text-fg-muted">
+                      Open it on the device: it makes the device’s keys there and shows its
+                      WireGuard config.
+                    </p>
+                    <app-copy-text [text]="token.pageUrl ?? ''" label="Copy" data-minted-page />
+                    <h3 class="mt-3 mb-1 text-sm font-semibold text-fg">Token</h3>
+                    <app-copy-text [text]="token.token ?? ''" label="Copy" data-minted-token />
+                    <div class="mt-3 flex flex-wrap gap-1">
+                      <ui-action-button [action]="done" />
+                    </div>
                   </div>
                 </div>
-              </div>
+              }
             </div>
           } @else {
             <div class="grid gap-3 md:grid-cols-2">
@@ -222,6 +296,31 @@ function forbidden(read: { status(): string; error(): unknown }): boolean {
                   }
                 </select>
               </label>
+              @if (kind() === 'DEVICE') {
+                <fieldset
+                  class="m-0 flex flex-col gap-1 border-0 p-0 text-sm text-fg-soft"
+                  data-device-app
+                >
+                  <legend class="mb-1 p-0">Which app will use it?</legend>
+                  <div class="flex h-8 flex-wrap items-center gap-4">
+                    @for (choice of deviceApps; track choice.app) {
+                      <label class="flex cursor-pointer items-center gap-2 text-fg">
+                        <input
+                          type="radio"
+                          class="m-0"
+                          name="device-app"
+                          required
+                          [value]="choice.app"
+                          [checked]="deviceApp() === choice.app"
+                          [disabled]="minting()"
+                          (change)="deviceApp.set(choice.app)"
+                        />
+                        {{ choice.label }}
+                      </label>
+                    }
+                  </div>
+                </fieldset>
+              }
               <label class="flex flex-col gap-1 text-sm text-fg-soft">
                 Label
                 <input
@@ -595,6 +694,7 @@ export class OnboardingPage {
   protected readonly kinds = TOKEN_KINDS;
   protected readonly states = TOKEN_STATES;
   protected readonly ttls = TTL_CHOICES;
+  protected readonly deviceApps = DEVICE_APPS;
   protected readonly labelMax = LABEL_MAX;
   protected readonly readForbidden = READ_FORBIDDEN;
   protected readonly shortId = shortId;
@@ -607,12 +707,18 @@ export class OnboardingPage {
   protected readonly label = signal('');
   protected readonly ttl = signal(DEFAULT_TTL);
   protected readonly targetId = signal('');
+  /** The app a DEVICE token is for: how its answer is shown, never sent. */
+  protected readonly deviceApp = signal<DeviceApp>(DEFAULT_DEVICE_APP);
   /** Whether a mint is under way. */
   protected readonly minting = signal(false);
   /** Why the last mint was refused. */
   protected readonly mintFailure = signal<string | null>(null);
   /** The token just minted: shown once, until Done or leaving the page. */
   protected readonly minted = signal<MintedToken | null>(null);
+  /** The app the shown token was minted for, as chosen when it was minted. */
+  protected readonly mintedApp = signal<DeviceApp>(DEFAULT_DEVICE_APP);
+  /** The qits app wizard's step: 1 installs the app, 2 enrolls it. A new mint starts at 1. */
+  protected readonly step = signal<1 | 2>(1);
 
   /** The Tokens table's filters; `''` is All. */
   protected readonly stateFilter = signal<State | ''>('');
@@ -642,6 +748,16 @@ export class OnboardingPage {
     const tokenId = this.auditToken();
     return tokenId ? { query: { tokenId } } : {};
   });
+
+  private readonly origins = inject(PlatformOrigins);
+
+  /**
+   * The qits app's download link on the public host (the fixed `latest` URL, as the Network access
+   * page's Android app box), for the wizard's install step; '' on the server render.
+   */
+  protected readonly androidUrl = computed(() =>
+    androidAppUrl(this.browser ? this.origins.page('public') : ''),
+  );
 
   /** qits-system's targets, for a TARGET token's picker: read once TARGET is chosen. */
   protected readonly targets = qitsResource(TARGET_ROWS, () =>
@@ -715,6 +831,20 @@ export class OnboardingPage {
     label: 'Done',
     variant: 'success',
     callback: () => this.minted.set(null),
+  };
+
+  /** The wizard's install step is done (or skipped): on to enrolling the app. */
+  protected readonly haveApp: Action = {
+    label: 'I have the app',
+    variant: 'success',
+    callback: () => this.step.set(2),
+  };
+
+  /** Back from enrolling to installing the app. */
+  protected readonly back: Action = {
+    label: 'Back',
+    variant: 'muted',
+    callback: () => this.step.set(1),
   };
 
   protected readonly cancel: Action = {
@@ -812,6 +942,7 @@ export class OnboardingPage {
       targetId: this.targetId(),
     };
     if (mintBlocked(form) !== null) return;
+    const app = this.deviceApp();
     this.mintFailure.set(null);
     this.minting.set(true);
     try {
@@ -821,6 +952,8 @@ export class OnboardingPage {
         return;
       }
       this.label.set('');
+      this.mintedApp.set(app);
+      this.step.set(1);
       this.minted.set(token);
     } catch (error) {
       this.mintFailure.set(

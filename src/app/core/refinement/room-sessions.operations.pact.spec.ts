@@ -8,25 +8,25 @@ import { join, resolve } from 'node:path';
 import { addGoldenInteraction } from '@qits/angular/testing';
 import { client as projectsDaemonClient } from '../../api/projects-daemon/client.gen';
 import { provideHeyApiClient } from '../../api/projects-daemon/client/client.gen';
-import { heldBy, projectsDaemonGoldenMasters as masters } from '../../../testing/golden-masters';
+import { heldBy, workspaceDaemonGoldenMasters as masters } from '../../../testing/golden-masters';
 import { assertPactPart } from '../../../testing/pact-part';
 import { LIST_AGENT_SESSIONS } from './room-sessions.consumes';
 import { ROOM_SESSION_TREE } from './room-sessions.operations';
 import { asSessionTree } from './session-tree';
 
 /**
- * qits-landing-app's pact with qits-projects-daemon (qits-3089), the project desk's daemon, in
- * `pacts/qits-landing-app_qits-projects-daemon.json`: what the refinement room reads through
- * `room-sessions.operations.ts`, on qits-projects' container proxy (the daemon's document spells
- * the proxy's paths, so the call goes to the mock server as it is).
+ * qits-landing-app's pact with qits-workspace-daemon (qits-3089, unified in qits-4214), the project
+ * desk's daemon, in `pacts/qits-landing-app_qits-workspace-daemon.json`: what the refinement room
+ * reads through `room-sessions.operations.ts`, on qits-projects' container proxy (the daemon's
+ * document spells the proxy's paths, so the call goes to the mock server as it is).
  *
  * "a daemon that drove one agent session": one root session, counted, without forks or
  * sub-agents, and not keyed. The pact binds the fields the recording holds (`heldBy`): a session's
- * `sessionKey` and `forkedFromSessionId` are read too, and bound once qits-projects-daemon records
+ * `sessionKey` and `forkedFromSessionId` are read too, and bound once qits-workspace-daemon records
  * a keyed session and a fork.
  */
 const CONSUMER = 'qits-landing-app';
-const PROVIDER = 'qits-projects-daemon';
+const PROVIDER = 'qits-workspace-daemon';
 const COMMITTED = resolve(process.cwd(), `pacts/${CONSUMER}_${PROVIDER}.json`);
 
 const DROVE = 'a daemon that drove one agent session';
@@ -49,7 +49,7 @@ function at<T>(call: () => Promise<T>): Promise<T> {
 const dir = mkdtempSync(join(tmpdir(), 'qits-landing-room-sessions-pact-'));
 const pact = new PactV4({ consumer: CONSUMER, provider: PROVIDER, dir, logLevel: 'warn' });
 
-describe('qits-landing-app → qits-projects-daemon pact: the refinement room’s sessions', () => {
+describe('qits-landing-app → qits-workspace-daemon pact: the refinement room’s sessions', () => {
   afterAll(() => {
     try {
       assertPactPart(

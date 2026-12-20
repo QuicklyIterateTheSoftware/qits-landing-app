@@ -43,7 +43,7 @@ const marks = {
 /**
  * A refinement room's session history (qits-3089, ported from qits-projects-frontend's Agents tab
  * session tree): every session the project's desk ran for this room, read from the desk's daemon
- * (`ROOM_SESSION_TREE`, qits-projects-daemon's `listAgentSessions`, at the project of the room's
+ * (`ROOM_SESSION_TREE`, qits-workspace-daemon's `listAgentSessions`, at the project of the room's
  * `deskBase`) and cut to the room's own lineages (`sessionsOfKey`, the room's entity id). Newest
  * lineage first; a fork nested under the session it forked from, a sub-agent under its session;
  * the live session (the one whose newest command is the room's running `commandId`) marked. A count not taken yet says so: the

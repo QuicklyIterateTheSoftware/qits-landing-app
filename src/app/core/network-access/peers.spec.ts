@@ -32,13 +32,17 @@ describe('filterPeers', () => {
   it('splits into the three lists by management (qits-3503)', () => {
     expect(peersOf(peers, 'PLATFORM')).toEqual([node]);
     expect(peersOf(peers, 'MANUAL')).toEqual([device, revoked]);
-    expect(peersOf([{ ...device, management: 'CLI' }], 'CLI')).toHaveLength(1);
+    // The service answered CLI before qits-2749 and answers CLIENT now: one list.
+    expect(peersOf([{ ...device, management: 'CLI' }], 'CLIENT')).toHaveLength(1);
+    expect(peersOf([{ ...device, management: 'CLIENT' }], 'CLIENT')).toHaveLength(1);
+    expect(peersOf([{ ...device, management: 'CLIENT' }], 'MANUAL')).toHaveLength(0);
   });
 });
 
 describe('managementOf', () => {
   it('reads management, else a NODE is the platform’s and any other peer a person’s', () => {
-    expect(managementOf({ kind: 'DEVICE', management: 'CLI' })).toBe('CLI');
+    expect(managementOf({ kind: 'DEVICE', management: 'CLI' })).toBe('CLIENT');
+    expect(managementOf({ kind: 'DEVICE', management: 'CLIENT' })).toBe('CLIENT');
     expect(managementOf({ kind: 'NODE' })).toBe('PLATFORM');
     expect(managementOf({ kind: 'DEVICE' })).toBe('MANUAL');
   });
@@ -51,6 +55,9 @@ describe('configState', () => {
       'Download the config again.',
     );
     expect(configState({ ...stale, management: 'CLI' })?.hint).not.toMatch(/download/i);
+    expect(configState({ ...stale, management: 'CLIENT' })?.hint).toBe(
+      'The qits client on that device brings it up to date.',
+    );
     expect(configState({ ...stale, kind: 'NODE' })?.hint).not.toMatch(/download/i);
     expect(configState({ status: 'ACTIVE', configCurrent: true })).toEqual({
       current: true,

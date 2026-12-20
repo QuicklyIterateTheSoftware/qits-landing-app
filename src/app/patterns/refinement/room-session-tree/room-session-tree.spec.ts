@@ -5,13 +5,13 @@ import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { client as projectsDaemonClient } from '../../../api/projects-daemon/client.gen';
 import { provideHeyApiClient } from '../../../api/projects-daemon/client/client.gen';
 import type { RefinementRoom } from '$core/refinement/refinement.consumes';
-import { goldenMaster, projectsDaemonGoldenMaster } from '../../../../testing/golden-masters';
+import { goldenMaster, workspaceDaemonGoldenMaster } from '../../../../testing/golden-masters';
 import { fakeRoomEvents, pastDebounce } from '../../../../testing/room-events';
 import { RoomSessionTree } from './room-session-tree';
 
 /**
  * The room's session history. The room is qits-projects' "a ticket with a design" (STARTING, its
- * desk at project …0002); the lineage is qits-projects-daemon's "a daemon that drove one agent
+ * desk at project …0002); the lineage is qits-workspace-daemon's "a daemon that drove one agent
  * session" (one root session, counted, never keyed). No recording keys a session to a room, forks
  * one or runs it, so the keyed cases derive their answer from that recording: its session stamped
  * with the room's entity id, a fork of it beneath (not counted yet), and the room RUNNING on the
@@ -28,7 +28,7 @@ describe('RoomSessionTree', () => {
   let fixture: ComponentFixture<RoomSessionTree>;
   let events: ReturnType<typeof fakeRoomEvents>;
   const room = (): RefinementRoom => goldenMaster(ROOM_STATE, 'getWorkRefinement').refinement;
-  const recorded = () => projectsDaemonGoldenMaster(DROVE, 'listAgentSessions');
+  const recorded = () => workspaceDaemonGoldenMaster(DROVE, 'listAgentSessions');
 
   /** The recording with its one session keyed to the room, and a fork of it beneath. */
   function keyed() {

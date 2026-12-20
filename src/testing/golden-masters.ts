@@ -157,19 +157,13 @@ export const workspacesGoldenMasters = goldenMasters(
   'qits-workspaces',
 );
 
-/** qits-workspace-daemon's golden masters (epic qits-1230), from its npm package. */
+/**
+ * qits-workspace-daemon's golden masters (epic qits-1230; also holds the project desk daemon's
+ * states since qits-4214), from its npm package.
+ */
 export const workspaceDaemonGoldenMasters = goldenMasters(
   '@qits/workspace-daemon-golden-masters',
   'qits-workspace-daemon',
-);
-
-/**
- * qits-projects-daemon's golden masters (qits-3089: the desk daemon's session lineage, read by the
- * refinement room), from its npm package.
- */
-export const projectsDaemonGoldenMasters = goldenMasters(
-  '@qits/projects-daemon-golden-masters',
-  'qits-projects-daemon',
 );
 
 /**
@@ -343,10 +337,6 @@ export const workspacesGoldenMaster = <T = any>(state: string, operationId: stri
 /** The body qits-workspace-daemon recorded for `operationId` in `state`, for a spec to `flush(...)`. */
 export const workspaceDaemonGoldenMaster = <T = any>(state: string, operationId: string): T =>
   workspaceDaemonGoldenMasters.body<T>(state, operationId);
-
-/** The body qits-projects-daemon recorded for `operationId` in `state`, for a spec to `flush(...)`. */
-export const projectsDaemonGoldenMaster = <T = any>(state: string, operationId: string): T =>
-  projectsDaemonGoldenMasters.body<T>(state, operationId);
 
 /** The body qits-system recorded for `operationId` in `state`, for a spec to `flush(...)`. */
 export const systemGoldenMaster = <T = any>(state: string, operationId: string): T =>
