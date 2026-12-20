@@ -122,6 +122,14 @@ import {
  * clearing `releaseMemory`, so Save's release memory has no interaction yet.
  */
 const CONSUMER = 'qits-landing-app';
+/**
+ * The one-time install line qits-system answers on declaring a target and on rotating its token:
+ * the public onboarding script piped into `sudo env QITS_ONBOARDING_TOKEN=… … sh`, the token and
+ * the runner's registration riding as env (qits-system-golden-masters 2026.1220.202238 on).
+ */
+const ONBOARDING_INSTALL_LINE =
+  /^curl -fsSL https:\/\/\S+\/onboarding \| sudo env QITS_ONBOARDING_TOKEN='[^']+' .*QITS_SYSTEM_RUNNER_REGISTRATION_TOKEN='[^']+' .* sh$/;
+
 const PROVIDER = 'qits-system-goservice';
 const COMMITTED = resolve(process.cwd(), `pacts/${CONSUMER}_${PROVIDER}.json`);
 
@@ -409,7 +417,7 @@ describe('qits-landing-app → qits-system-goservice pact: the targets', () => {
         );
         const { data, error } = await at(server.url, () => TARGET_CREATE.fetch({ body }));
         expect(error).toBeUndefined();
-        expect(data?.installLine).toContain('install.sh');
+        expect(data?.installLine).toMatch(ONBOARDING_INSTALL_LINE);
       },
     ));
 
@@ -705,7 +713,7 @@ describe('qits-landing-app → qits-system-goservice pact: the targets', () => {
         TARGET_TOKEN_ROTATE.fetch({ path: { id }, body }),
       );
       expect(error).toBeUndefined();
-      expect(data?.installLine).toContain('install.sh');
+      expect(data?.installLine).toMatch(ONBOARDING_INSTALL_LINE);
     }));
 
   it('show-target-health: the last settled health check, each check with its verdict', () =>
