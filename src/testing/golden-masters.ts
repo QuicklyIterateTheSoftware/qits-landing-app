@@ -211,7 +211,7 @@ export const observabilityGoldenMasters = goldenMasters(
 
 /** qits-deployments' golden masters (qits-2315: a project's deployment requests), from npm. */
 export const deploymentsGoldenMasters = goldenMasters(
-  '@qits/deployments-golden-masters',
+  '@qits/deployments-goservice-golden-masters',
   'qits-deployments',
 );
 

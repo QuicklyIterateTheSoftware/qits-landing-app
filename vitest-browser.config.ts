@@ -103,7 +103,7 @@ const READERS = {
   ),
   'qits-deployments': pactedGoldenMasters(
     deploymentsGoldenMasters,
-    pactWith('qits-deployments-service'),
+    pactWith('qits-deployments-goservice'),
   ),
   'qits-orchestrator': pactedGoldenMasters(
     orchestratorGoldenMasters,

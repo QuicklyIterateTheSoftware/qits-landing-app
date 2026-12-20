@@ -35,7 +35,7 @@ const services = [
   // The Observability section (qits-2313): the telemetry buffer's sources and logs.
   'qits-observability/qits-observability-goservice',
   // The Deployments section (qits-2315): a project's deployment requests.
-  'qits-deployments/qits-deployments-service',
+  'qits-deployments/qits-deployments-goservice',
   // The Artifacts section's cleanup page (qits-2329): one repository's gc plan and its sweep.
   'qits-orchestrator/qits-orchestrator-goservice',
   // The Toggles section (qits-2704): the declared toggles and their ordered rules.

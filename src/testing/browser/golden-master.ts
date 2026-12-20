@@ -13,7 +13,7 @@ const REPOSITORY = {
   'qits-artifacts': 'qits-artifacts-goservice',
   'qits-network-access': 'qits-network-access-service',
   'qits-observability': 'qits-observability-goservice',
-  'qits-deployments': 'qits-deployments-service',
+  'qits-deployments': 'qits-deployments-goservice',
   'qits-orchestrator': 'qits-orchestrator-goservice',
   'qits-toggles': 'qits-toggles-service',
   'qits-idp': 'qits-idp-service',
