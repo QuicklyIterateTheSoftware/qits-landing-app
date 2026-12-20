@@ -62,7 +62,7 @@
     "@qits/githost-golden-masters": "2026.1219.203635",
     "@qits/idp-golden-masters": "2026.1219.212634",
     "@qits/maintenance-golden-masters": "2026.1217.174603",
-    "@qits/network-access-golden-masters": "2026.1219.204628",
+    "@qits/network-access-golden-masters": "2026.1220.92706",
     "@qits/observability-golden-masters": "2026.1219.210944",
     "@qits/onboarding-golden-masters": "2026.1219.221500",
     "@qits/orchestrator-golden-masters": "2026.1219.161225",
