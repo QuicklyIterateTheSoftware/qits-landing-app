@@ -9,7 +9,6 @@ const REPOSITORY = {
   'qits-maintenance': 'qits-maintenance-service',
   'qits-workspaces': 'qits-workspaces-goservice',
   'qits-workspace-daemon': 'qits-workspace-daemon',
-  'qits-projects-daemon': 'qits-projects-daemon',
   'qits-system': 'qits-system-goservice',
   'qits-artifacts': 'qits-artifacts-goservice',
   'qits-network-access': 'qits-network-access-service',

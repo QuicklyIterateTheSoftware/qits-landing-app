@@ -62,7 +62,6 @@ contracts:
     qits-maintenance-service: { packages: [maven] }
     qits-workspaces-goservice: { packages: [maven] }
     qits-workspace-daemon: { packages: [maven] }
-    qits-projects-daemon: { packages: [maven] }
     qits-system-goservice: { packages: [maven] }
     qits-artifacts-goservice: { packages: [maven] }
     qits-network-access-service: { packages: [maven] }

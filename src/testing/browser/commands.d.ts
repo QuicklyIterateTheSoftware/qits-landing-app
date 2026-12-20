@@ -18,7 +18,6 @@ declare module 'vitest/browser' {
         | 'qits-maintenance'
         | 'qits-workspaces'
         | 'qits-workspace-daemon'
-        | 'qits-projects-daemon'
         | 'qits-system'
         | 'qits-artifacts'
         | 'qits-network-access'

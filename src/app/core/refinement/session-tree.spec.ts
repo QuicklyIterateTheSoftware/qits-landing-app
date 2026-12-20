@@ -1,4 +1,4 @@
-import { projectsDaemonGoldenMaster } from '../../../testing/golden-masters';
+import { workspaceDaemonGoldenMaster } from '../../../testing/golden-masters';
 import {
   asSessionTree,
   deskProjectId,
@@ -33,7 +33,7 @@ describe('session tree helpers', () => {
 
   it('reads the recorded lineage', () => {
     const tree = asSessionTree(
-      projectsDaemonGoldenMaster('a daemon that drove one agent session', 'listAgentSessions'),
+      workspaceDaemonGoldenMaster('a daemon that drove one agent session', 'listAgentSessions'),
     );
     expect(tree).toEqual([
       {
