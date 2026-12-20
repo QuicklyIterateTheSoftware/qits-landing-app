@@ -2192,6 +2192,12 @@
     },
     {
       "provider": "qits-release-service",
+      "state": "a project whose mirrored apps released parity reports",
+      "operationId": "getProjectParity",
+      "route": "projects/:slug/components"
+    },
+    {
+      "provider": "qits-release-service",
       "state": "a project with a finalized release request",
       "operationId": "listProjectLastReleases",
       "route": "projects/:slug/components"
