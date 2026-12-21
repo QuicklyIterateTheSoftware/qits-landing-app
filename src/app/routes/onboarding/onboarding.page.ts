@@ -79,6 +79,18 @@ function outcomeTone(outcome: string | undefined): ChipTone {
   }
 }
 
+/**
+ * The one line to show and copy. A TARGET's comes from qits-system with its token already in it;
+ * any other kind's is the service's `curl ... | sh`, which gets the token as
+ * `QITS_ONBOARDING_TOKEN='<token>'` before `sh`, so the script does not ask for it.
+ */
+function oneLineOf(minted: MintedToken): string {
+  const line = minted.line ?? '';
+  if (minted.kind === 'TARGET' || !minted.token) return line;
+  const quoted = `'${minted.token.replaceAll("'", "'\\''")}'`;
+  return line.replace(/\|\s*sh\s*$/, `| QITS_ONBOARDING_TOKEN=${quoted} sh`);
+}
+
 /** A select's or input's value, from its event. */
 function valueOf(event: Event): string {
   return (event.target as HTMLInputElement | HTMLSelectElement).value;
@@ -260,10 +272,11 @@ function forbidden(read: { status(): string; error(): unknown }): boolean {
                       @if (token.kind === 'TARGET') {
                         Run it on the node, as root: it installs the node helper and joins the node.
                       } @else {
-                        Run it on the machine to bring on; it asks for the token.
+                        Run it on the machine to bring on. It carries the token, so treat it like
+                        the token: it works once.
                       }
                     </p>
-                    <app-copy-text [text]="token.line ?? ''" label="Copy" data-minted-line />
+                    <app-copy-text [text]="lineOf(token)" label="Copy" data-minted-line />
                     <h3 class="mt-3 mb-1 text-sm font-semibold text-fg">Redeem page</h3>
                     <p class="mt-0 mb-1 text-xs text-fg-muted">
                       Open it on the device: it makes the device’s keys there and shows its
@@ -701,6 +714,7 @@ export class OnboardingPage {
   protected readonly stateTone = stateTone;
   protected readonly outcomeTone = outcomeTone;
   protected readonly value = valueOf;
+  protected readonly lineOf = oneLineOf;
 
   /** The mint form, as typed and chosen. */
   protected readonly kind = signal<Kind>('DEVICE');

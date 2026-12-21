@@ -306,7 +306,28 @@ describe('OnboardingPage', () => {
     );
     expect(minted?.querySelector('[data-minted-token]')?.textContent).toContain(recorded.token);
     expect(minted?.querySelector('[data-minted-page]')?.textContent).toContain(recorded.pageUrl);
-    expect(minted?.querySelector('[data-minted-line]')?.textContent).toContain(recorded.line);
+    // The one line carries the token, so a single paste runs without a prompt.
+    const oneLine = recorded.line.replace(
+      /\|\s*sh\s*$/,
+      `| QITS_ONBOARDING_TOKEN='${recorded.token}' sh`,
+    );
+    expect(oneLine).toContain(`QITS_ONBOARDING_TOKEN='${recorded.token}'`);
+    expect(minted?.querySelector('[data-minted-line]')?.textContent).toContain(oneLine);
+    expect(minted?.querySelector('[data-minted-line]')?.textContent).toMatch(
+      /\| QITS_ONBOARDING_TOKEN='[^']+' sh/,
+    );
+    expect(minted?.textContent).toContain('it works once');
+    const written: string[] = [];
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText: (text: string) => Promise.resolve(void written.push(text)) },
+    });
+    const copy = minted
+      ?.querySelector('[data-minted-line]')
+      ?.querySelector<HTMLButtonElement>('button');
+    copy?.click();
+    await redraw();
+    expect(written).toEqual([oneLine]);
     expect(minted?.querySelector('ui-qr-code')).toBeTruthy();
     expect(minted?.querySelector('[data-app-hint]')?.textContent).toContain(
       'or scan with the qits app',
