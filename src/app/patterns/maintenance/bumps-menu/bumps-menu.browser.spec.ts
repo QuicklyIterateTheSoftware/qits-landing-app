@@ -21,7 +21,7 @@ import { goldenMaster } from '../../../../testing/browser/golden-master';
  * component's release requests in the project (`open-menu-bump`), followed once to a stub.
  */
 
-/** The open project's page and a bump's page under the menu; they render nothing. */
+/** The open project's page and a component's release requests under the menu; they render nothing. */
 @Component({ selector: 'app-test-page', template: `` })
 class TestPage {}
 

@@ -839,56 +839,6 @@
       "route": "projects/:slug/components/:repo/artifacts"
     }
   ],
-  "src/app/routes/projects/[slug]/components/[repo]/bumps/[bumpId]/repository-bump.page.browser.spec.ts": [
-    {
-      "provider": "qits-maintenance-service",
-      "state": "a bump that changed nothing",
-      "operationId": "getBump",
-      "route": "projects/:slug/components/:repo/bumps/:bumpId"
-    },
-    {
-      "provider": "qits-maintenance-service",
-      "state": "a failed bump",
-      "operationId": "getBump",
-      "route": "projects/:slug/components/:repo/bumps/:bumpId"
-    },
-    {
-      "provider": "qits-maintenance-service",
-      "state": "pending bumps",
-      "operationId": "getBump",
-      "route": "projects/:slug/components/:repo/bumps/:bumpId"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a project exists",
-      "operationId": "listProjects",
-      "route": "projects/:slug/components/:repo/bumps/:bumpId"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a project with no release requests",
-      "operationId": "listProjectReleaseRequests",
-      "route": "projects/:slug/components/:repo/bumps/:bumpId"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a project with no work",
-      "operationId": "listProjectWork",
-      "route": "projects/:slug/components/:repo/bumps/:bumpId"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "projects/:slug/components/:repo/bumps/:bumpId"
-    },
-    {
-      "provider": "qits-workspaces-goservice",
-      "state": "a work item with no workspaces",
-      "operationId": "listAgents",
-      "route": "projects/:slug/components/:repo/bumps/:bumpId"
-    }
-  ],
   "src/app/routes/projects/[slug]/components/[repo]/code/repository-code.page.browser.spec.ts": [
     {
       "provider": "qits-githost-goservice",
@@ -1404,26 +1354,8 @@
     },
     {
       "provider": "qits-maintenance-service",
-      "state": "a repository with nothing pinned",
-      "operationId": "listBumps",
-      "route": "projects/:slug/components/:repo/depends-on"
-    },
-    {
-      "provider": "qits-maintenance-service",
       "state": "a repository with pins and bumps",
       "operationId": "getRepository",
-      "route": "projects/:slug/components/:repo/depends-on"
-    },
-    {
-      "provider": "qits-maintenance-service",
-      "state": "a repository with pins and bumps",
-      "operationId": "listBumps",
-      "route": "projects/:slug/components/:repo/depends-on"
-    },
-    {
-      "provider": "qits-maintenance-service",
-      "state": "no such repository",
-      "operationId": "listBumps",
       "route": "projects/:slug/components/:repo/depends-on"
     },
     {
@@ -2855,44 +2787,6 @@
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
       "route": "projects/:slug/ideas"
-    }
-  ],
-  "src/app/routes/projects/[slug]/maintenance/bumps/[bumpId]/bump-redirect.page.browser.spec.ts": [
-    {
-      "provider": "qits-maintenance-service",
-      "state": "a bump that changed nothing",
-      "operationId": "getBump",
-      "route": "projects/:slug/maintenance/bumps/:bumpId"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a project exists",
-      "operationId": "listProjects",
-      "route": "projects/:slug/maintenance/bumps/:bumpId"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a project with no release requests",
-      "operationId": "listProjectReleaseRequests",
-      "route": "projects/:slug/maintenance/bumps/:bumpId"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a project with no work",
-      "operationId": "listProjectWork",
-      "route": "projects/:slug/maintenance/bumps/:bumpId"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "projects/:slug/maintenance/bumps/:bumpId"
-    },
-    {
-      "provider": "qits-workspaces-goservice",
-      "state": "a work item with no workspaces",
-      "operationId": "listAgents",
-      "route": "projects/:slug/maintenance/bumps/:bumpId"
     }
   ],
   "src/app/routes/projects/[slug]/observability/errors/[fingerprint]/observability-error.page.browser.spec.ts": [

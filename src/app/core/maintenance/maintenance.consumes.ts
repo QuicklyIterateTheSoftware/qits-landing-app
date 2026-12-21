@@ -1,13 +1,11 @@
 import type {
   GetAdoptionByReleaseResponses,
-  GetBumpResponses,
   GetBumpStandingResponses,
   GetMemoryLimitsResponses,
   GetRepositoryDownstreamResponses,
   GetRepositoryResponses,
   ListArtifactsResponses,
   ListArtifactVersionsResponses,
-  ListBumpsResponses,
   ListDependencyDependentsResponses,
   ListDependenciesResponses,
   ListRepositoryDependentsResponses,
@@ -145,53 +143,6 @@ export type ArtifactDependents = Consumed<
 >;
 
 /**
- * `MAINTENANCE_BUMP` (qits-2332): one bump, as the bump page shows it. Its group (the automation
- * kind) and repository, its status, mode, trigger and branch; when it started and finished; the
- * commit it produced (`resultSha`) and the pipeline it ran (`configPath`); the release request it
- * belongs to (a uuid, or the sentinels `converged` and `refused`) and how that release stands
- * (`releaseState`, `releaseDetail`, as of `releaseStateAt`); its CI runs (`ciRunIds`, else the
- * comma-joined `ciRunId`) and their status; its `message`; a failed run's `failure` (the failing
- * step, its image and exit code, the log excerpt); and every change it sent.
- */
-export const BUMP = [
-  'id',
-  'repository',
-  'group',
-  'mode',
-  'trigger',
-  'branch',
-  'status',
-  'startedAt',
-  'finishedAt',
-  'resultSha',
-  'configPath',
-  'releaseRequestId',
-  'releaseState',
-  'releaseDetail',
-  'releaseStateAt',
-  'ciRunId',
-  'ciRunIds',
-  'ciRunStatus',
-  'message',
-  'failure.stepIndex',
-  'failure.image',
-  'failure.exitCode',
-  'failure.excerpt',
-  'changes[].ecosystem',
-  'changes[].manifestPath',
-  'changes[].name',
-  'changes[].from',
-  'changes[].to',
-  'changes[].location',
-] as const;
-
-/** One bump, cut to what the bump page reads. */
-export type BumpDetail = Consumed<GetBumpResponses[200], typeof BUMP>;
-
-/** One change a bump sent, as the bump page's table reads it. */
-export type BumpChange = NonNullable<BumpDetail['changes']>[number];
-
-/**
  * `MAINTENANCE_REPOSITORY` (qits-2334): one repository of the inventory by its name, as the
  * Depends on page shows it (qits-2489). Its name, its status (`OK`, `ABSENT`, `UNDECLARED` or any other word),
  * when it was last scanned and the scan's `message`; every pin (where, `manifestPath`; what,
@@ -227,29 +178,6 @@ export type RepositoryPin = NonNullable<RepositoryDetail['pins']>[number];
 
 /** One transitive of a repository, as the Depends on page reads it. */
 export type RepositoryTransitive = NonNullable<RepositoryDetail['transitives']>[number];
-
-/** How many bumps the Depends on page asks for: the newest, one page. */
-export const REPOSITORY_BUMPS_LIMIT = 20;
-
-/**
- * `MAINTENANCE_REPOSITORY_BUMPS` (qits-2334): the newest bumps of one repository
- * (`?repository=&limit=20`), each with its status, its kind (`group`: the automation kind, or a
- * maintenance group), its trigger, when it started, how many changes it sent, the release request
- * it belongs to (a uuid, or the sentinels `converged` and `refused`) and its `message`.
- */
-export const REPOSITORY_BUMPS = [
-  '[].id',
-  '[].group',
-  '[].trigger',
-  '[].status',
-  '[].startedAt',
-  '[].releaseRequestId',
-  '[].message',
-  '[].changes[].name',
-] as const;
-
-/** One bump of a repository, cut to what the Depends on page reads. */
-export type RepositoryBump = Consumed<ListBumpsResponses[200], typeof REPOSITORY_BUMPS>[number];
 
 /**
  * `MAINTENANCE_REPOSITORY_DEPENDENTS` (qits-2334): who embeds what one repository publishes, per

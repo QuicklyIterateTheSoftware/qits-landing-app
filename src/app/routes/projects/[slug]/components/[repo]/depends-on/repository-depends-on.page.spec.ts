@@ -1,4 +1,3 @@
-import { Component } from '@angular/core';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
@@ -15,12 +14,11 @@ import { REFRESH_DEBOUNCE_MS } from '$core/events/refresh-on';
 import { RepositoryDependsOnPage } from './repository-depends-on.page';
 
 /**
- * A repository's Depends on page (qits-2489, the top half of qits-2334's repository page), its two
- * reads answered with qits-maintenance's recordings: "a repository with pins and bumps"
+ * A repository's Depends on page (qits-2489, the top half of qits-2334's repository page), its one
+ * read answered with qits-maintenance's recordings: "a repository with pins and bumps"
  * (contract-javalib: internal, external, REACTOR and UNRESOLVED pins, two pending, a behind
- * transitive, a RUNNING, a SUCCEEDED and a NOTHING_TO_DO bump), "a repository with nothing pinned"
- * (contract-service, OK and empty) and "no such repository" (contract-unknown-service: a 404, no
- * bumps). The open project is qits-projects' recorded one.
+ * transitive), "a repository with nothing pinned" (contract-service, OK and empty) and "no such
+ * repository" (contract-unknown-service: a 404). The address names qits-projects' recorded project.
  */
 const PINS_AND_BUMPS = 'a repository with pins and bumps';
 const NOTHING_PINNED = 'a repository with nothing pinned';
@@ -29,14 +27,11 @@ const MISSING = 'no such repository';
 /** The generated client builds its request after a few awaits; let them run. */
 const settle = () => new Promise((resolve) => setTimeout(resolve));
 
-@Component({ template: 'stub' })
-class Stub {}
-
 describe('RepositoryDependsOnPage', () => {
   let http: HttpTestingController;
   let events: Subject<DomainEvent>;
-  const list = goldenMaster('a project exists', 'listProjects');
-  const project = list.entries[0].project;
+  // The page reads no project: the recorded one only names the address.
+  const project = goldenMaster('a project exists', 'listProjects').entries[0].project;
   const recorded = (state: string, operationId: string) =>
     maintenanceGoldenMaster(state, operationId);
   const nameOf = (state: string) =>
@@ -51,8 +46,6 @@ describe('RepositoryDependsOnPage', () => {
             path: 'projects/:slug/components/:repo/depends-on',
             component: RepositoryDependsOnPage,
           },
-          { path: 'projects/:slug/components/:repo/bumps/:bumpId', component: Stub },
-          { path: 'projects/:slug/releases/requests/:requestId', component: Stub },
         ]),
         provideHttpClient(),
         provideHttpClientTesting(),
@@ -86,28 +79,22 @@ describe('RepositoryDependsOnPage', () => {
   }
 
   const repositoryUrl = (name: string) => `/maintenance/api/repositories/${name}`;
-  const bumpsUrl = (name: string) => `/maintenance/api/bumps?repository=${name}&limit=20`;
 
-  /** Answers the two reads of `name` with `state`'s recordings, or with `status` (no body). */
+  /** Answers the read of `name` with `state`'s recording, or with `status` (no body). */
   function answer(state: string, name: string, status = 200) {
-    const reply = (url: string, operationId: string, code: number) => {
-      const read = http.expectOne(url);
-      if (code === 200) read.flush(recorded(state, operationId));
-      else read.flush(null, { status: code, statusText: 'Error' });
-    };
-    reply(repositoryUrl(name), 'getRepository', state === MISSING ? 404 : status);
-    reply(bumpsUrl(name), 'listBumps', status);
+    const code = state === MISSING ? 404 : status;
+    const read = http.expectOne(repositoryUrl(name));
+    if (code === 200) read.flush(recorded(state, 'getRepository'));
+    else read.flush(null, { status: code, statusText: 'Error' });
   }
 
-  /** The page of the repository `state` recorded, its two reads answered. */
+  /** The page of the repository `state` recorded, its read answered. */
   async function render(state: string, status = 200) {
     const name = nameOf(state);
     const harness = await RouterTestingHarness.create();
     const navigated = harness.navigateByUrl(
       `/projects/${project.slug}/components/${name}/depends-on`,
     );
-    await settle();
-    http.expectOne('/projects/api/projects').flush(list);
     await navigated;
     await answered(harness);
     answer(state, name, status);
@@ -177,32 +164,9 @@ describe('RepositoryDependsOnPage', () => {
     expect(element.querySelector('[data-pin-table="external"] [data-transitives]')).toBeNull();
   });
 
-  it('links each bump to its page under the repository and a uuid release request to its page', async () => {
-    const { element, name } = await render(PINS_AND_BUMPS);
-    const bumps = recorded(PINS_AND_BUMPS, 'listBumps');
-    const rows = [...element.querySelectorAll('table[aria-label="Recent bumps"] tbody tr')];
-    expect(rows).toHaveLength(bumps.length);
-    rows.forEach((row, i) => {
-      const status = row.querySelector<HTMLAnchorElement>('td a')!;
-      expect(status.getAttribute('href')).toBe(
-        `/projects/${project.slug}/components/${name}/bumps/${bumps[i].id}`,
-      );
-      expect(text(row)).toContain(bumps[i].group);
-    });
-    expect(text(rows[0], '[data-release-request]')).toBe('none');
-    const request = rows[1].querySelector<HTMLAnchorElement>('[data-release-request] a')!;
-    expect(request.getAttribute('href')).toBe(
-      `/projects/${project.slug}/releases/requests/${bumps[1].releaseRequestId}`,
-    );
-    // The changes count: the RUNNING bump sends one, the others none.
-    expect(text(rows[0].querySelectorAll('td')[4])).toBe('1');
-    expect(text(rows[1])).toContain('committed the dependency bump');
-  });
-
-  it('says pins and bumps are empty for a repository with nothing pinned', async () => {
+  it('says pins are empty for a repository with nothing pinned', async () => {
     const { element, name } = await render(NOTHING_PINNED);
     expect(text(element, '[data-no-pins]')).toBe(`No pins were read for ${name}.`);
-    expect(text(element, '[data-no-bumps]')).toBe(`No bumps of ${name} yet.`);
     expect(element.querySelector('[data-other-pins]')).toBeNull();
     expect(alerts(element)).toEqual([]);
   });
@@ -211,7 +175,6 @@ describe('RepositoryDependsOnPage', () => {
     const { element, name } = await render(MISSING);
     expect(text(element, '[data-missing]')).toBe(`No repository ${name} in the inventory.`);
     expect(element.querySelector('[data-repository]')).toBeNull();
-    expect(element.querySelector('[data-no-bumps]')).toBeNull();
     expect(element.querySelector('ui-load-failure')?.className).toContain('hidden');
   });
 
@@ -244,11 +207,10 @@ describe('RepositoryDependsOnPage', () => {
     await answered(harness);
   }
 
-  it('reads the repository and its bumps again after a bump event naming it', async () => {
+  it('reads the repository again after a bump event naming it', async () => {
     const { harness, name } = await render(PINS_AND_BUMPS);
     await bumpEvent(harness, { repository: name });
     http.expectOne(repositoryUrl(name)).flush(recorded(PINS_AND_BUMPS, 'getRepository'));
-    http.expectOne(bumpsUrl(name)).flush(recorded(PINS_AND_BUMPS, 'listBumps'));
     await answered(harness);
   });
 
@@ -256,6 +218,5 @@ describe('RepositoryDependsOnPage', () => {
     const { harness, name } = await render(PINS_AND_BUMPS);
     await bumpEvent(harness, { repository: 'qits-ci-service' });
     http.expectNone(repositoryUrl(name));
-    http.expectNone(bumpsUrl(name));
   });
 });

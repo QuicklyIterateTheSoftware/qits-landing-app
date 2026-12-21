@@ -819,51 +819,12 @@ export const INTERACTIONS = {
    */
   'open-related-project-event': 'An event’s cause or an event of its chain opens that event’s page',
   /**
-   * `repository-bump.page.ts` via `MAINTENANCE_BUMP` (qits-2332): the bump page reads one bump by
-   * its id, and again after `BUMP_EVENTS` while it is REQUESTED or RUNNING. Refresh reads it again.
+   * `repository-depends-on.page.ts` via `MAINTENANCE_REPOSITORY` (qits-2489, from qits-2334's
+   * repository page): a repository's Depends on page reads it by its name with its pins and
+   * transitives, again after `BUMP_EVENTS` naming it. Refresh reads it again. Its recent bumps are
+   * gone (qits-4336): qits-maintenance's bump table is no longer written.
    */
-  'show-bump': 'A bump’s page shows how it ran, its release, its CI runs and the changes it sent',
-  /**
-   * `repository-bump.page.ts`: the release request a bump belongs to opens the request's page
-   * (qits-2332). Navigates only, and names no pact.
-   */
-  'open-bump-release-request': 'The release request on a bump’s page opens the request',
-  /**
-   * `repository-bump.page.ts`: a bump read under another repository than its own moves to its own
-   * repository's address, in place (qits-2489). Navigates only, and names no pact.
-   */
-  'follow-bump-repository': 'A bump’s page under another repository moves under the bump’s own',
-  /**
-   * `bump-redirect.page.ts` via `MAINTENANCE_BUMP` (qits-2489): a bump's old address
-   * (`maintenance/bumps/<id>`) reads the bump and replaces itself with the bump's page under its
-   * repository, or links the Components for a bump the service does not know. Navigates only, and
-   * names no pact.
-   */
-  'follow-moved-bump': 'A bump’s old address goes to the bump’s page under its repository',
-  /**
-   * `bump-redirect.page.ts`: a bump the service does not know, or one naming no repository, links
-   * the project's Components. Navigates only, and names no pact.
-   */
-  'leave-moved-bump': 'A bump’s old address with no bump page links the Components',
-  /**
-   * `repository-depends-on.page.ts` via `MAINTENANCE_REPOSITORY` and `MAINTENANCE_REPOSITORY_BUMPS`
-   * (qits-2489, from qits-2334's repository page): a repository's Depends on page reads it by its
-   * name with its pins and transitives, and its newest 20 bumps; both again after `BUMP_EVENTS`
-   * naming it. Refresh reads both again.
-   */
-  'show-repository-depends-on':
-    'A repository’s Depends on page shows its pins, behind ones first, and its recent bumps',
-  /**
-   * `repository-depends-on.page.ts`: a bump in a repository's recent bumps opens the bump's page
-   * under the repository (qits-2334, qits-2489). Navigates only, and names no pact.
-   */
-  'open-repository-bump': 'A bump on a repository’s Depends on page opens the bump’s page',
-  /**
-   * `repository-depends-on.page.ts`: the release request a recent bump belongs to opens the
-   * request's page (qits-2334). Navigates only, and names no pact.
-   */
-  'open-repository-bump-release-request':
-    'The release request of a bump on a repository’s Depends on page opens the request',
+  'show-repository-depends-on': 'A repository’s Depends on page shows its pins, behind ones first',
   /**
    * `repository-dependents.page.ts` via `MAINTENANCE_REPOSITORY_DEPENDENTS`,
    * `MAINTENANCE_REPOSITORY_DOWNSTREAM` and `MAINTENANCE_ADOPTION` (qits-2489, from qits-2334's
@@ -880,11 +841,11 @@ export const INTERACTIONS = {
   'open-repository-adoption': 'A release on a repository’s Dependents page opens its adoption page',
   /**
    * `repository-links.ts` (`MaintenanceRepositoryLinks`, qits-2334, qits-2489): a repository name
-   * on the bump page, the adoption page (an adopter's card the inventory holds) and the Dependents
-   * page (a dependent's, a downstream one's) opens that repository's Depends on page in the open
-   * project. Navigates only, and names no pact.
+   * on the adoption page (an adopter's card the inventory holds) and the Dependents page (a
+   * dependent's, a downstream one's) opens that repository's Depends on page in the open project.
+   * Navigates only, and names no pact.
    */
-  'open-repository-depends-on': 'A repository name of a bump or a dependent opens its Depends on',
+  'open-repository-depends-on': 'A repository name of a dependent opens its Depends on',
   /**
    * `repository-adoption.page.ts` via `MAINTENANCE_ADOPTION` (qits-2333): a release's adoption
    * page reads how far it got (`getAdoptionByRelease?repository=&version=`), every repository

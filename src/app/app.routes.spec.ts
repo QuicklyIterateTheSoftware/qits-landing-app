@@ -28,12 +28,10 @@ import { IdeaCreatePage } from './routes/projects/[slug]/ideas/create/idea-creat
 import { IdeaPage } from './routes/projects/[slug]/ideas/detail/[ideaId]/idea.page';
 import { IdeaEditPage } from './routes/projects/[slug]/ideas/detail/[ideaId]/edit/idea-edit.page';
 import { DocsReadRedirectPage } from './routes/projects/[slug]/docs/read/[site]/docs-read-redirect.page';
-import { BumpRedirectPage } from './routes/projects/[slug]/maintenance/bumps/[bumpId]/bump-redirect.page';
 import { RepositoryDependsOnPage } from './routes/projects/[slug]/components/[repo]/depends-on/repository-depends-on.page';
 import { RepositoryDependentsPage } from './routes/projects/[slug]/components/[repo]/dependents/repository-dependents.page';
 import { RepositoryParityPage } from './routes/projects/[slug]/components/[repo]/parity/repository-parity.page';
 import { UserflowTracesPage } from './routes/projects/[slug]/components/[repo]/userflows/traces/userflow-traces.page';
-import { RepositoryBumpPage } from './routes/projects/[slug]/components/[repo]/bumps/[bumpId]/repository-bump.page';
 import { RepositoryAdoptionPage } from './routes/projects/[slug]/components/[repo]/adoption/[version]/repository-adoption.page';
 import { DocsReaderPage } from './routes/projects/[slug]/components/[repo]/docs/[site]/docs-reader.page';
 import { RepositoryDocsPage } from './routes/projects/[slug]/components/[repo]/docs/repository-docs.page';
@@ -229,14 +227,9 @@ describe('agents and workspaces routes', () => {
     },
   );
 
-  it('opens a bump’s old address on the page that moves it (qits-2489)', async () => {
-    expect(await opened('/projects/x/maintenance/bumps/b-1')).toEqual([BumpRedirectPage]);
-  });
-
   it.each([
     ['depends-on', RepositoryDependsOnPage],
     ['dependents', RepositoryDependentsPage],
-    ['bumps/b-1', RepositoryBumpPage],
     ['adoption/2026.1.1', RepositoryAdoptionPage],
   ])('opens a repository’s %s (qits-2489)', async (rest, page) => {
     expect(await opened(`/projects/x/components/r/${rest}`)).toEqual([page]);
@@ -716,7 +709,6 @@ describe('entry points (qits-2049)', () => {
       'projects/:slug/maintenance/artifacts',
       'projects/:slug/maintenance/repositories/:name',
       'projects/:slug/maintenance/adoption/:repository/:version',
-      'projects/:slug/maintenance/bumps/:bumpId',
       'artifacts/repositories/:store/images/:image',
       'artifacts/repositories/:store/daemons/:daemon',
       'artifacts/repositories/:store/maven-packages/:coordinate',
