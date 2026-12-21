@@ -99,9 +99,26 @@ describe('ReleaseBuilds', () => {
     expect(earlier.querySelector<HTMLDetailsElement>('[data-worktrees]')!.open).toBe(false);
     expect(text(worktrees)).toContain('prepare');
     expect(text(worktrees)).toContain('npm test succeeded');
-    expect(text(earlier.querySelector('[data-worktree-run]'))).toContain('No jobs ran.');
+    // The earlier fold's own build: its one job, at its own commit, and none of the current fold's.
+    const [run, ...others] = Array.from(earlier.querySelectorAll('[data-worktree-run]'));
+    expect(others).toEqual([]);
+    expect(text(run.querySelector('[data-worktree-label]'))).toBe('Fold build');
+    expect(run.querySelector(`[title="${recorded.folds![1].foldSha}"]`)).not.toBeNull();
+    expect(text(run)).toContain('checkout in the preparer');
+    expect(text(run)).not.toContain('No jobs ran.');
+    expect(text(run)).not.toContain('npm test');
     expect(text(element)).not.toContain('build attempt');
     expect(text(element)).not.toMatch(/move \d/);
+  });
+
+  it('says that no jobs ran for a worktree answered without any', async () => {
+    // Derived from the recording, whose every worktree has a job since a fold has one pipeline
+    // (qits-4251): the earlier fold's build without its job.
+    const answer = copy();
+    answer.folds![1].pipelines![0].jobs = [];
+    const [now, earlier] = folds(await render(answer));
+    expect(text(earlier.querySelector('[data-worktree-run]'))).toContain('No jobs ran.');
+    expect(text(now)).not.toContain('No jobs ran.');
   });
 
   /** The recording's current fold run, as qits-release names its worktree from qits-4009 on. */
