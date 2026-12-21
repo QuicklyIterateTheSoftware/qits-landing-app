@@ -44,15 +44,20 @@ export const LIST_PROJECT_REPOSITORIES = [
  * (`entries[].repository.id`, `mainBranch`), the branch a commit to which reads the list again
  * (`SCMPublishCommit`, `movesWrapper`). A part of `LIST_PROJECT_REPOSITORIES`, so its pact
  * interaction binds only these.
- *
- * A project card reads the same (qits-2146): it counts the entries and sums their lines of code by
- * repository id, and reads its count again after a commit to the wrapper's main branch.
  */
 export const PROJECT_WRAPPER = [
   'entries[].repository.id',
   'entries[].repository.mainBranch',
   'wrapper.repositoryId',
 ] as const satisfies readonly (typeof LIST_PROJECT_REPOSITORIES)[number][];
+
+/**
+ * `PROJECT_CARD_REPOSITORIES` (`repository-records.operations.ts`), a project card's read of the
+ * project's repositories: what `PROJECT_WRAPPER` reads, and whether each repository is archived.
+ * The card counts only the live ones as components and sums the archived ones' lines of code in a
+ * row of their own.
+ */
+export const PROJECT_CARD = [...PROJECT_WRAPPER, 'entries[].repository.archived'] as const;
 
 /**
  * `PROJECT_REPOSITORY_NAMES` (`repository-records.operations.ts`, qits-2336), the Docs pages' read

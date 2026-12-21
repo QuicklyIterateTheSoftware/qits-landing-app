@@ -24,8 +24,8 @@ export const INTERACTIONS = {
    */
   'open-project': 'Opening a project fetches its detail',
   /**
-   * `project-card.ts` via `LIST_PROJECT_WRAPPER` (qits-2146): each card counts the project's
-   * components from its repositories.
+   * `project-card.ts` via `PROJECT_CARD_REPOSITORIES` (qits-2146): each card counts the project's
+   * components from its live repositories.
    */
   'show-project-repositories': 'A project card shows how many components the project has',
   /**

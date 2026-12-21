@@ -3984,18 +3984,21 @@
             "entries": [
               {
                 "repository": {
+                  "archived": false,
                   "id": "00000000-0000-4000-8000-000000000004",
                   "mainBranch": "main"
                 }
               },
               {
                 "repository": {
+                  "archived": false,
                   "id": "00000000-0000-4000-8000-000000000004",
                   "mainBranch": "main"
                 }
               },
               {
                 "repository": {
+                  "archived": false,
                   "id": "00000000-0000-4000-8000-000000000004",
                   "mainBranch": "main"
                 }
@@ -4022,6 +4025,20 @@
                   "match": "type",
                   "max": 3,
                   "min": 3
+                }
+              ]
+            },
+            "$.entries[*].repository.archived": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
                 }
               ]
             },
@@ -4134,12 +4151,14 @@
             "entries": [
               {
                 "repository": {
+                  "archived": false,
                   "id": "00000000-0000-4000-8000-000000000002",
                   "mainBranch": "main"
                 }
               },
               {
                 "repository": {
+                  "archived": false,
                   "id": "00000000-0000-4000-8000-000000000003",
                   "mainBranch": null
                 }
@@ -4165,6 +4184,14 @@
                     {
                       "index": 0,
                       "rules": {
+                        "$.repository.archived": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
                         "$.repository.id": {
                           "combine": "AND",
                           "matchers": [
@@ -4186,6 +4213,14 @@
                     {
                       "index": 1,
                       "rules": {
+                        "$.repository.archived": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
                         "$.repository.id": {
                           "combine": "AND",
                           "matchers": [

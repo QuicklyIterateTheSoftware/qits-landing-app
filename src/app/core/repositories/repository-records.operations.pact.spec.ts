@@ -15,6 +15,7 @@ import { assertPactPart } from '../../../testing/pact-part';
 import { repositoryNamed } from './repository-named';
 import {
   LIST_PROJECT_WRAPPER,
+  PROJECT_CARD_REPOSITORIES,
   PROJECT_REPOSITORIES,
   PROJECT_REPOSITORY_NAMES,
   PROJECT_REPOSITORY_PAGE,
@@ -43,7 +44,8 @@ import {
  *
  * - `show-project-workspaces` (`LIST_PROJECT_WRAPPER`): the Agents page's read of the wrapper and
  *   its main branch;
- * - `show-project-repositories` (`LIST_PROJECT_WRAPPER`): a project card's count, in both states;
+ * - `show-project-repositories` (`PROJECT_CARD_REPOSITORIES`): a project card's count and which
+ *   repositories are archived, in both states;
  * - `show-project-repositories-tree` (`PROJECT_REPOSITORIES`): the Repositories page's tree and
  *   cards (the UI builder, the CI pages and the release request page read the same), in both;
  * - `show-repository-docs` and `search-components` (`PROJECT_REPOSITORY_NAMES`): a repository's
@@ -134,6 +136,7 @@ describe('qits-landing-app → qits-githost-goservice pact: the repository rows'
   it('declares the provider this spec binds', () => {
     for (const op of [
       LIST_PROJECT_WRAPPER,
+      PROJECT_CARD_REPOSITORIES,
       PROJECT_REPOSITORIES,
       PROJECT_REPOSITORY_NAMES,
       PROJECT_REPOSITORY_PAGE,
@@ -160,12 +163,13 @@ describe('qits-landing-app → qits-githost-goservice pact: the repository rows'
   it.each([WRAPPER, ROWS])(
     'show-project-repositories: a project card counts the repositories in %s',
     (state) =>
-      given(LIST_PROJECT_WRAPPER, state, 'show-project-repositories').executeTest(
+      given(PROJECT_CARD_REPOSITORIES, state, 'show-project-repositories').executeTest(
         async (server) => {
           const { data } = await at(server.url, () =>
-            LIST_PROJECT_WRAPPER.fetch({ path: { project: projectOf(state) } }),
+            PROJECT_CARD_REPOSITORIES.fetch({ path: { project: projectOf(state) } }),
           );
           expect(data?.entries?.length).toBe(recordedRows(state));
+          expect(data?.entries?.every((entry) => entry.repository?.archived === false)).toBe(true);
         },
       ),
   );

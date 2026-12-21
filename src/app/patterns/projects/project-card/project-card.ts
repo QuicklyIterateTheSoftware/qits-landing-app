@@ -17,9 +17,9 @@ import {
   qitsResource,
   type QitsDomainEvent,
 } from '@qits/angular';
-import { languageRows, LinesOfCode, type LanguageLines } from '$core/loc/lines-of-code';
+import { LinesOfCode, projectLineRows, type LanguageLines } from '$core/loc/lines-of-code';
 import type { Project } from '$core/projects/selected-project';
-import { LIST_PROJECT_WRAPPER } from '$core/repositories/repository-records.operations';
+import { PROJECT_CARD_REPOSITORIES } from '$core/repositories/repository-records.operations';
 import { movesWrapper } from '$core/repositories/wrapper-commits';
 import { loadState } from '$core/resources/load-state';
 import { countsAsWork } from '$core/work/work.consumes';
@@ -37,16 +37,16 @@ import { rereadAfterFollowLag } from '$core/events/reread-after-follow-lag';
  *
  * - Two `ui-stat` tiles side by side: "Work", the project's work entities that count as work
  *   (`countsAsWork` in `core/work/work.consumes.ts`, REFINED for now), and "Components".
- * - Every repository counts as one component. The list answer carries
- *   the project's wrapper in a field of its own, so it is not counted.
- * - Its lines of code per language, summed over its repositories, main and test lines apart,
- *   largest first: the first `LANGUAGES_SHOWN` by name, and the rest summed as "Other"
- *   (`languageRows`; `LinesOfCode`, one request for all cards), drawn by `app-language-lines`. No
- *   grand total: the rows say it.
+ * - Every live repository counts as one component; an archived one does not. The list answer
+ *   carries the project's wrapper in a field of its own, so it is not counted.
+ * - Its lines of code per language, summed over its live repositories, main and test lines apart,
+ *   largest first: the first `LANGUAGES_SHOWN` by name, and the rest summed as "Other"; then the
+ *   archived repositories' lines as one "Archived" row (`projectLineRows`; `LinesOfCode`, one
+ *   request for all cards), drawn by `app-language-lines`. No grand total: the rows say it.
  * - A repository qits-githost counts only at an older commit (`STALE`) shows that count; one never
  *   counted is left out. The table shows its loading spinner only while nothing at all is counted.
  *
- * It reads through `qitsResource` (qits-2146): the project's repositories (`LIST_PROJECT_WRAPPER`)
+ * It reads through `qitsResource` (qits-2146): the project's repositories (`PROJECT_CARD_REPOSITORIES`)
  * and its planning tree (`PROJECT_CARD_WORK`), in the browser only (the server render has no
  * session to send); the lines of code are `LinesOfCode`'s, shared by every card. It marks what it
  * shows (qits-2141): the card is the project, its title the project's name, each tile the read it
@@ -152,7 +152,7 @@ export class ProjectCard {
 
   /** The project's repositories, read again after a commit to its wrapper's main branch. */
   protected readonly repositories = qitsResource(
-    LIST_PROJECT_WRAPPER,
+    PROJECT_CARD_REPOSITORIES,
     () => {
       const projectId = this.projectId();
       return projectId ? { path: { project: projectId } } : undefined;
@@ -194,30 +194,49 @@ export class ProjectCard {
   /** Loading until the repositories answer (or fail). */
   protected readonly componentsState = computed((): LoadState => loadState(this.repositories));
 
-  protected readonly componentCount = computed(() =>
-    this.repositories.hasValue() ? (this.repositories.value()?.entries ?? []).length : undefined,
-  );
+  /** The ids of the project's repositories, live and archived apart; undefined until read. */
+  private readonly repositoryIds = computed(() => {
+    if (!this.repositories.hasValue()) return undefined;
+    const live: string[] = [];
+    const archived: string[] = [];
+    for (const entry of this.repositories.value()?.entries ?? []) {
+      const id = entry.repository?.id;
+      if (id) (entry.repository?.archived ? archived : live).push(id);
+    }
+    return { live, archived };
+  });
 
-  /** The project's lines of code, 'error' when qits-githost failed, undefined until known. */
+  /** How many live repositories the project has. */
+  protected readonly componentCount = computed(() => this.repositoryIds()?.live.length);
+
+  /**
+   * The project's lines of code, its live and its archived repositories apart; 'error' when
+   * qits-githost failed, undefined until known.
+   */
   protected readonly lines = computed(() => {
     if (this.loc.status() === 'error') return 'error' as const;
-    if (!this.repositories.hasValue()) return undefined;
-    const entries = this.repositories.value()?.entries ?? [];
-    return this.loc.totals(entries.flatMap((entry) => entry.repository?.id ?? []));
+    const ids = this.repositoryIds();
+    if (!ids) return undefined;
+    const live = this.loc.totals(ids.live);
+    const archived = this.loc.totals(ids.archived);
+    return live && archived ? { live, archived } : undefined;
   });
 
   /** Loading until something is counted; an error when qits-githost failed. */
   protected readonly linesState = computed((): LoadState => {
     const lines = this.lines();
     if (lines === 'error') return 'error';
-    if (!lines || (lines.uncounted && !lines.languages.length)) return 'loading';
+    if (!lines) return 'loading';
+    const { live, archived } = lines;
+    const uncounted = live.uncounted || archived.uncounted;
+    if (uncounted && !live.languages.length && !archived.languages.length) return 'loading';
     return 'loaded';
   });
 
-  /** The lines per language: the largest `LANGUAGES_SHOWN`, then the rest as "Other". */
+  /** The lines per language (`projectLineRows`): live languages, then one "Archived" row. */
   protected readonly languageRows = computed((): readonly LanguageLines[] => {
     const lines = this.lines();
-    return !lines || lines === 'error' ? [] : languageRows(lines.languages);
+    return !lines || lines === 'error' ? [] : projectLineRows(lines.live, lines.archived);
   });
 
   /** The lines are loaded on first opening only (one request for every card, then shared). */

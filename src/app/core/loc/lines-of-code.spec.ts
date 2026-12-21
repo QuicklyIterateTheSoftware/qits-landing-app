@@ -4,7 +4,13 @@ import { TestBed } from '@angular/core/testing';
 import { provideHeyApiClient } from '../../api/githost/client/client.gen';
 import { client as githostClient } from '../../api/githost/client.gen';
 import { githostGoldenMaster, githostGoldenMasters } from '../../../testing/golden-masters';
-import { languageRows, LinesOfCode, techStack, type LineTotals } from './lines-of-code';
+import {
+  languageRows,
+  LinesOfCode,
+  projectLineRows,
+  techStack,
+  type LineTotals,
+} from './lines-of-code';
 
 /** The generated client builds its request after a few awaits; let them run. */
 const settle = () => new Promise((resolve) => setTimeout(resolve));
@@ -230,5 +236,34 @@ describe('languageRows', () => {
       ['D', 6, 0],
       ['Other', 3, 3],
     ]);
+  });
+});
+
+describe('projectLineRows', () => {
+  it('shows the live languages, then the archived repositories as one row', () => {
+    const live = totals(['Go', 9, 4], ['Java', 2, 1]);
+    const archived = totals(['Java', 50, 60], ['TypeScript', 5, 0]);
+    expect(projectLineRows(live, archived)).toEqual([
+      { language: 'Go', main: 9, test: 4 },
+      { language: 'Java', main: 2, test: 1 },
+      { language: 'Archived', main: 55, test: 60 },
+    ]);
+  });
+
+  it('keeps the archived row after Other', () => {
+    const live = totals(['A', 5, 0], ['B', 4, 0], ['C', 3, 0], ['D', 2, 0], ['E', 1, 0]);
+    expect(projectLineRows(live, totals(['Java', 7, 0])).map((row) => row.language)).toEqual([
+      'A',
+      'B',
+      'C',
+      'D',
+      'Other',
+      'Archived',
+    ]);
+  });
+
+  it('leaves the archived row out when archived repositories hold no lines', () => {
+    const live = totals(['Go', 1, 0]);
+    expect(projectLineRows(live, totals())).toEqual(live.languages);
   });
 });

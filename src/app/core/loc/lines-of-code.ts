@@ -79,6 +79,25 @@ export function languageRows(
   ];
 }
 
+/** The name of the row that sums the lines of a project's archived repositories. */
+export const ARCHIVED_ROW = 'Archived';
+
+/**
+ * The rows of a project's lines table: its live repositories' languages as `languageRows` cuts
+ * them, then one {@link ARCHIVED_ROW} row summing every language of its archived repositories. An
+ * archived repository is code the project replaced, so its lines stay out of the language rows;
+ * the row is left out when the archived repositories hold no lines.
+ */
+export function projectLineRows(
+  live: LineTotals,
+  archived: LineTotals,
+  shown = LANGUAGES_SHOWN,
+): readonly LanguageLines[] {
+  const rows = languageRows(live.languages, shown);
+  if (archived.main + archived.test <= 0) return rows;
+  return [...rows, { language: ARCHIVED_ROW, main: archived.main, test: archived.test }];
+}
+
 /** How many languages a tech stack names at most. */
 export const STACK_SIZE = 3;
 
