@@ -1,7 +1,6 @@
 import { qitsOperation } from '@qits/angular';
 import {
   getAdoptionByRelease,
-  getBump,
   getBumpStanding,
   getMemoryLimits,
   getRepository,
@@ -10,7 +9,6 @@ import {
   ingestArtifactSbom,
   listArtifacts,
   listArtifactVersions,
-  listBumps,
   listDependencies,
   listDependencyDependents,
   listRepositoryDependents,
@@ -20,7 +18,6 @@ import {
   ADOPTION,
   ARTIFACT_REPOSITORIES,
   ARTIFACT_VERSIONS,
-  BUMP,
   BUMP_STANDING,
   INGEST_SBOM,
   LATEST_ADOPTION,
@@ -30,7 +27,6 @@ import {
   LIST_DEPENDENCY_DEPENDENTS,
   MEMORY_LIMITS,
   REPOSITORY,
-  REPOSITORY_BUMPS,
   REPOSITORY_DEPENDENTS,
   REPOSITORY_DOWNSTREAM,
   USERFLOW_TRACES,
@@ -40,7 +36,7 @@ import {
  * qits-maintenance's reads declared as operations (qits-2145), for the top bar's bumps menu, which
  * reads through `qitsResource` instead of a store (qits-2146), for a repository's pages (its
  * published artifacts, qits-2478; its Depends on and Dependents, qits-2489, once qits-2334's
- * repository page; a bump, qits-2332; a release's adoption, qits-2333) and for the Mirror
+ * repository page; a release's adoption, qits-2333) and for the Mirror
  * section's package releases (qits-2488), and for the npm and maven package pages' SBOM status per
  * version and its re-read (qits-2490), and for a component's userflow traces (qits-3318); `maintenance.operations.pact.spec.ts` binds each with
  * the same provider, operationId and `consumes`. The Maintenance section's listings that first
@@ -121,20 +117,6 @@ export const MAINTENANCE_DEPENDENTS = qitsOperation({
 });
 
 /**
- * One bump with the changes it sent (`getBump`, `/maintenance/api/bumps/{id}`), the bump page's one
- * read (qits-2332): no project filter, the id is the whole address. An id the service does not
- * know is a 404, which the page says as "No bump <id>." (status only: the page reads nothing of
- * the body). Only staff roles may read it; anyone else gets a 403.
- */
-export const MAINTENANCE_BUMP = qitsOperation({
-  provider: 'qits-maintenance-service',
-  operationId: 'getBump',
-  method: 'GET',
-  call: getBump,
-  consumes: BUMP,
-});
-
-/**
  * One repository of the inventory with its pins and transitives (`getRepository`,
  * `/maintenance/api/repositories/{name}`), the Depends on page's main read (qits-2334, qits-2489): keyed by
  * the repository's name (`qits-ci-service`, never the application `qits-ci`). A name the inventory
@@ -147,19 +129,6 @@ export const MAINTENANCE_REPOSITORY = qitsOperation({
   method: 'GET',
   call: getRepository,
   consumes: REPOSITORY,
-});
-
-/**
- * The newest bumps of one repository (`listBumps?repository=&limit=20`), the Depends on page's
- * recent bumps (qits-2334). An unknown repository answers an empty list. Only staff roles may read
- * it; anyone else gets a 403.
- */
-export const MAINTENANCE_REPOSITORY_BUMPS = qitsOperation({
-  provider: 'qits-maintenance-service',
-  operationId: 'listBumps',
-  method: 'GET',
-  call: listBumps,
-  consumes: REPOSITORY_BUMPS,
 });
 
 /**

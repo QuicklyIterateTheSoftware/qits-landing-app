@@ -1170,8 +1170,8 @@ export class ShellLayout {
   /**
    * The repository sidebar's entries (qits-2492): each page with its exit and its `aria-current`
    * (Overview `page` on the repository's own page only, the others by `[qitsExit]`'s path rule, so
-   * Contracts stays current on a state's page; Depends on on a bump's page, Dependents on a
-   * release's adoption page, qits-2489; Docs on the userflow traces page, which its Userflows
+   * Contracts stays current on a state's page; Dependents on a release's adoption page,
+   * qits-2489; Docs on the userflow traces page, which its Userflows
    * section links, qits-3318). Every entry shows for every repository: each page says
    * itself when the repository has nothing for it.
    */
@@ -1196,7 +1196,7 @@ export class ShellLayout {
       { label: 'UI builder', exit: pages.uiBuilder, current: undefined },
       { label: 'Release requests', exit: pages.releaseRequests, current: undefined },
       { label: 'Feature parity', exit: pages.parity, current: undefined },
-      { label: 'Depends on', exit: pages.dependsOn, current: below(BUMPS) },
+      { label: 'Depends on', exit: pages.dependsOn, current: undefined },
       { label: 'Dependents', exit: pages.dependents, current: below(ADOPTION) },
     ];
   });
@@ -1481,9 +1481,6 @@ export const WORKSPACES = 'workspaces';
  * the old `repositories` redirects).
  */
 export const REPOSITORIES = 'components';
-
-/** A repository's bumps' segment, `<repo>/bumps/<bump id>`, below Depends on (qits-2489). */
-const BUMPS = 'bumps';
 
 /** A repository's releases' adoption segment, `<repo>/adoption/<version>`, below Dependents. */
 const ADOPTION = 'adoption';

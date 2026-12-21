@@ -250,8 +250,8 @@ and drops the old project's arrivals; with no project open it reads the newest 2
 (`limit=20`). A row's second line is what tells the event apart from another of its name
 (`eventDistinction`, below), then the description, else what the event concerns
 (`eventSubjects`). The bumps menu (the
-lighthouse, `patterns/maintenance/bumps-menu/`) reads qits-maintenance's pending bumps
-(`listPendingBumps`) through its own `qitsResource` on its first opening and again after
+lighthouse, `patterns/maintenance/bumps-menu/`) reads qits-maintenance's bump standing
+(`getBumpStanding`, qits-4019) through its own `qitsResource` on its first opening and again after
 `BUMP_EVENTS` (`ReleaseRequestStateChanged` among them), at most once a second. It does not
 read the edge's upstream pools: only the edge answers `/upstream-pools`, and the page is to be
 reached without the edge (qits-3289).
@@ -1967,21 +1967,18 @@ entries, keyed by the repository's name (`qits-ci-service`, never the applicatio
 filter, every qits-maintenance read in the browser only.
 
 `components/<repo>/depends-on` (`RepositoryDependsOnPage`) is what it depends on. It reads
-`MAINTENANCE_REPOSITORY` (`getRepository`) and `MAINTENANCE_REPOSITORY_BUMPS`
-(`listBumps?repository=&limit=20`), both again after `BUMP_EVENTS` naming the repository
+`MAINTENANCE_REPOSITORY` (`getRepository`) only, again after `BUMP_EVENTS` naming the repository
 (`namesRepository`, `core/maintenance/repository-maintenance.ts`: its payload's `repository`,
 `repositoryName` or `repoName` is the name, or it names none by name), never on a timer; Refresh
-reads both. The heading is the name, the status as a chip (any word, `repositoryStatusTone`), the
+reads it. The heading is the name, the status as a chip (any word, `repositoryStatusTone`), the
 last scan and `message` as plain text; no Groups panel (every group is NONE or RETIRED since
 qits-1133). Pins: Internal and External tables (`patterns/maintenance/pin-table/`, `pinTables`),
 pending first by the service's `pending`, and REACTOR and UNRESOLVED pins in a collapsed
 `<details>` with their count; under each table only its behind transitives (by `via`), captioned
-with the total ("817 transitives, 11 behind"). Recent bumps: the status chip links the bump page
-(`open-repository-bump`), kind (`group`), trigger, started, changes count, the release request (a
-uuid links its page, `open-repository-bump-release-request`; the sentinels are words; null is
-none) and the message. A 404 on `getRepository` is "No repository <name> in the inventory." and
-nothing else; a 403 on either read a refusal. The pact (`show-repository-depends-on`) reads both
-in "a repository with pins and bumps" (`contract-javalib`), "a repository with nothing pinned"
+with the total ("817 transitives, 11 behind"). No Recent bumps panel (qits-4336): its source,
+qits-maintenance's bump table, is no longer written since bumps run as release requests. A 404 on
+`getRepository` is "No repository <name> in the inventory." and nothing else; a 403 a refusal.
+The pact (`show-repository-depends-on`) reads it in "a repository with pins and bumps" (`contract-javalib`), "a repository with nothing pinned"
 (`contract-service`) and "no such repository" (`contract-unknown-service`, `getRepository` a 404
 binding the status only).
 
@@ -2002,30 +1999,14 @@ qits-maintenance read is a refusal; Refresh reads everything again. The pact
 (`show-repository-dependents`) reads the dependents and downstream in the three repository states
 above and the journey in "a release some consumers adopted".
 
-Every repository name of a bump, an adopter or a dependent links that repository's Depends on
-through `MaintenanceRepositoryLinks` (`core/maintenance/repository-links.ts`,
-`open-repository-depends-on`); `core/maintenance/bump-model.ts` holds the bump status and
-release-request helpers both bump-showing pages share.
+Every repository name of an adopter or a dependent links that repository's Depends on through
+`MaintenanceRepositoryLinks` (`core/maintenance/repository-links.ts`,
+`open-repository-depends-on`).
 
-`components/<repo>/bumps/<bumpId>` (`RepositoryBumpPage`, qits-2332) is one bump, a detail page
-below Depends on (the sidebar keeps Depends on current; the trail names the repository's layer). It reads only `MAINTENANCE_BUMP` (`getBump`, no project filter: the id is the whole
-address), again after `BUMP_EVENTS` (`core/maintenance/bump-events.ts`, shared with the bumps
-menu) only while the bump is REQUESTED or RUNNING. A bump whose `repository` is not `<repo>` moves
-to its own repository's address in place (`follow-bump-repository`, `replaceUrl`), reading nothing
-again. It shows the group and repository (linked to its Depends on) with the status as a chip (any
-status, SUPERSEDED or unknown, as its word), the facts, the release request (a uuid links
-`projects/<slug>/releases/requests/<id>`, `open-bump-release-request`; the sentinels `converged`
-and `refused` are words with what they mean; null is none), `releaseState` and `releaseDetail`
-verbatim as of `releaseStateAt` (only REJECTED, FAILED and CONFLICTED say the release is not
-coming: every automation bump that succeeded is REQUESTED), one link per CI run (`ciRunIds`, else
-`ciRunId` split on commas) through `CiRunLinks`, the `message` as plain text (an alert only when
-FAILED; with no changes it follows "This bump sent no changes."), a failed run's `failure` (step,
-image, exit code, the excerpt in a `<pre>`) and the changes table. A 404 is "No bump <id>.", a 403
-a refusal. The bumps menu's rows link the page under the bump's repository in the open project
-(`open-menu-bump`); with no project open they are plain. The pact reads `getBump` in "pending
-bumps" (`releasedBumpId`), "a bump that changed nothing", "a failed bump" (`bumpId`) and "no such
-bump" (404, status only); a field under a recorded `null` (`failure`) is bound only where the
-recording holds it (`heldBy`).
+There is no bump page (qits-4336): `components/<repo>/bumps/<bumpId>` (`RepositoryBumpPage`,
+qits-2332) and its old address `maintenance/bumps/<bumpId>` (`BumpRedirectPage`) are gone with
+the reads behind them (`getBump`, `listBumps`), because qits-maintenance's bump table is no longer
+written; both addresses fall to the catch-all route.
 
 `components/<repo>/adoption/<version>` (`RepositoryAdoptionPage`, qits-2333, the retired
 frontend's `adoption/…`) is how far one release of the repository got downstream, a detail page
@@ -2056,9 +2037,7 @@ the query dropped (`replacedBy`: the listings they filtered are gone; the extern
 question is the Mirror package page's `PackageReleases`, the internal one the producing
 repository's Dependents); `maintenance/repositories/<name>` opens `components/<name>/depends-on`
 and `maintenance/adoption/<repository>/<version>` `components/<repository>/adoption/<version>`
-(`movedTo`); `maintenance/bumps/<bumpId>` is `BumpRedirectPage`, which reads the bump and replaces
-the address with its page under its repository (`follow-moved-bump`), or says an unknown bump has
-no page, with a link to the Components.
+(`movedTo`).
 
 ## Styling
 

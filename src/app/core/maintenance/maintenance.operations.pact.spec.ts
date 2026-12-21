@@ -16,19 +16,16 @@ import {
   isRecorded,
   maintenanceGoldenMasters as masters,
 } from '../../../testing/golden-masters';
-import { REPOSITORY_BUMPS_LIMIT } from './maintenance.consumes';
 import {
   ARTIFACT_PUBLISHERS,
   LIBRARY_ADOPTION,
   MAINTENANCE_ADOPTION,
   MAINTENANCE_ARTIFACT_VERSIONS,
   MAINTENANCE_ARTIFACTS,
-  MAINTENANCE_BUMP,
   MAINTENANCE_DEPENDENCIES,
   MAINTENANCE_DEPENDENTS,
   MAINTENANCE_INGEST_SBOM,
   MAINTENANCE_REPOSITORY,
-  MAINTENANCE_REPOSITORY_BUMPS,
   MAINTENANCE_REPOSITORY_DEPENDENTS,
   MAINTENANCE_REPOSITORY_DOWNSTREAM,
   MAINTENANCE_USERFLOW_TRACES,
@@ -49,23 +46,17 @@ import {
  * project that has released artifacts ("released artifacts, some behind") and none ("no released
  * artifacts"), each as the page's screenshots show it.
  *
- * A repository's bump page (qits-2332, under the repository since qits-2489) reads one bump by its id (`getBump`): a GROUP bump that succeeded,
- * sent one change and was RELEASED ("pending bumps", its `releasedBumpId`), an automation bump
- * that changed nothing ("a bump that changed nothing"), a FAILED automation bump with its failure
- * and two CI runs ("a failed bump"), and an id the service does not know ("no such bump", a 404
- * binding the status only: the page reads nothing of the body).
- *
  * Its Depends on and Dependents pages (qits-2489, qits-2334's repository page split in two) read
- * one repository by its name (`repoName`) four ways: Depends on the repository with its pins and
- * transitives (`getRepository`) and its newest 20 bumps (`listBumps?repository=&limit=20`, which
- * the golden master records and the interaction requires), Dependents who embeds what it
- * publishes (`listRepositoryDependents`) and its downstream closure (`getRepositoryDownstream`).
- * Each in three states: internal, external, REACTOR and UNRESOLVED
- * pins, some pending, a behind transitive, a RUNNING, a SUCCEEDED and a NOTHING_TO_DO bump, one
- * published artifact with a current and a behind dependent, a two-level downstream ("a repository
- * with pins and bumps"); an OK repository with nothing at all ("a repository with nothing
- * pinned"); and a name the inventory does not hold ("no such repository": `getRepository` a 404
- * binding the status only, the other three empty answers).
+ * one repository by its name (`repoName`) three ways: Depends on the repository with its pins and
+ * transitives (`getRepository`), Dependents who embeds what it publishes
+ * (`listRepositoryDependents`) and its downstream closure (`getRepositoryDownstream`). Each in
+ * three states: internal, external, REACTOR and UNRESOLVED pins, some pending, a behind
+ * transitive, one published artifact with a current and a behind dependent, a two-level
+ * downstream ("a repository with pins and bumps"); an OK repository with nothing at all ("a
+ * repository with nothing pinned"); and a name the inventory does not hold ("no such repository":
+ * `getRepository` a 404 binding the status only, the other two empty answers). The bump page and
+ * the Depends on page's recent bumps (`/maintenance/api/bumps`, `/bumps/{id}`) are gone
+ * (qits-4336): their source, qits-maintenance's bump table, is no longer written.
  *
  * Its adoption page (qits-2333) reads how far one release got (`getAdoptionByRelease`,
  * `?repository=&version=`, which the golden masters record and the interactions require): a
@@ -147,7 +138,7 @@ const given = (
     state,
     operationId: op.operationId,
     trigger: { kind: 'ui', app: CONSUMER, interaction },
-    // A field under a recorded `null` (a bump's `failure` but a failed one's) is bound in a state
+    // A field under a recorded `null` (a PENDING adopter's `adoptedVersion`) is bound in a state
     // that has it.
     consumes: op.consumes.length
       ? heldBy(masters, state, op.operationId, op.consumes)
@@ -178,11 +169,6 @@ const dependentsOf = (state: string) => {
   return { query: { ecosystem, name } };
 };
 
-/** The bump `state` recorded under the provider-state param `param`, as the page asks for it. */
-const bumpOf = (state: string, param: string) => ({
-  path: { id: masters.operation(state, 'getBump').params[param] },
-});
-
 const PINS_AND_BUMPS = 'a repository with pins and bumps';
 const NOTHING_PINNED = 'a repository with nothing pinned';
 const NO_SUCH_REPOSITORY = 'no such repository';
@@ -193,11 +179,6 @@ const repoOf = (state: string): string =>
 
 /** The page's path for the repository `state` recorded. */
 const named = (state: string) => ({ path: { name: repoOf(state) } });
-
-/** The page's request for the newest bumps of the repository `state` recorded. */
-const bumpsOf = (state: string) => ({
-  query: { repository: repoOf(state), limit: REPOSITORY_BUMPS_LIMIT },
-});
 
 const DOWNSTREAM = 'a repository with downstream components';
 const ADOPTED = 'a release some consumers adopted';
@@ -341,56 +322,6 @@ describe('qits-landing-app → qits-maintenance-service pact: the bumps menu’s
       },
     ));
 
-  it('show-bump: a bump that sent a change and was released', () =>
-    given(MAINTENANCE_BUMP, 'pending bumps', 'show-bump').executeTest(async (server) => {
-      const { data, error } = await at(server.url, () =>
-        MAINTENANCE_BUMP.fetch(bumpOf('pending bumps', 'releasedBumpId')),
-      );
-      expect(error).toBeUndefined();
-      expect(data?.status).toBe('SUCCEEDED');
-      expect(data?.releaseState).toBe('RELEASED');
-      expect(data?.changes?.length).toBe(1);
-      expect(data?.changes?.[0]?.name).toBeTruthy();
-    }));
-
-  it('show-bump: an automation bump that changed nothing', () =>
-    given(MAINTENANCE_BUMP, 'a bump that changed nothing', 'show-bump').executeTest(
-      async (server) => {
-        const { data, error } = await at(server.url, () =>
-          MAINTENANCE_BUMP.fetch(bumpOf('a bump that changed nothing', 'bumpId')),
-        );
-        expect(error).toBeUndefined();
-        expect(data?.status).toBe('NOTHING_TO_DO');
-        expect(data?.changes).toEqual([]);
-        expect(data?.message).toBeTruthy();
-        expect(data?.failure ?? null).toBeNull();
-      },
-    ));
-
-  it('show-bump: a failed bump, with its failure and its two runs', () =>
-    given(MAINTENANCE_BUMP, 'a failed bump', 'show-bump').executeTest(async (server) => {
-      const { data, error } = await at(server.url, () =>
-        MAINTENANCE_BUMP.fetch(bumpOf('a failed bump', 'bumpId')),
-      );
-      expect(error).toBeUndefined();
-      expect(data?.status).toBe('FAILED');
-      expect(data?.ciRunIds).toHaveLength(2);
-      expect(data?.failure?.excerpt).toBeTruthy();
-      expect(typeof data?.failure?.exitCode).toBe('number');
-    }));
-
-  it('show-bump: a bump the service does not know is a 404', () =>
-    // The page reads nothing of a 404's body: the interaction binds the status only.
-    given({ ...MAINTENANCE_BUMP, consumes: [] }, 'no such bump', 'show-bump').executeTest(
-      async (server) => {
-        const { data, response } = await at(server.url, () =>
-          MAINTENANCE_BUMP.fetch(bumpOf('no such bump', 'bumpId')),
-        );
-        expect(data).toBeUndefined();
-        expect(response?.status).toBe(404);
-      },
-    ));
-
   it('show-repository-depends-on: a repository with pins of every kind and transitives', () =>
     given(MAINTENANCE_REPOSITORY, PINS_AND_BUMPS, 'show-repository-depends-on').executeTest(
       async (server) => {
@@ -434,41 +365,6 @@ describe('qits-landing-app → qits-maintenance-service pact: the bumps menu’s
       );
       expect(data).toBeUndefined();
       expect(response?.status).toBe(404);
-    }));
-
-  it('show-repository-depends-on: a repository’s newest bumps', () =>
-    given(MAINTENANCE_REPOSITORY_BUMPS, PINS_AND_BUMPS, 'show-repository-depends-on').executeTest(
-      async (server) => {
-        const { data, error } = await at(server.url, () =>
-          MAINTENANCE_REPOSITORY_BUMPS.fetch(bumpsOf(PINS_AND_BUMPS)),
-        );
-        expect(error).toBeUndefined();
-        const bumps = data ?? [];
-        expect(bumps.length).toBeGreaterThan(0);
-        expect(bumps.every((bump) => !!bump.id && !!bump.status && !!bump.group)).toBe(true);
-      },
-    ));
-
-  it('show-repository-depends-on: no bumps of a repository with nothing pinned', () =>
-    given(MAINTENANCE_REPOSITORY_BUMPS, NOTHING_PINNED, 'show-repository-depends-on').executeTest(
-      async (server) => {
-        const { data } = await at(server.url, () =>
-          MAINTENANCE_REPOSITORY_BUMPS.fetch(bumpsOf(NOTHING_PINNED)),
-        );
-        expect(data).toEqual([]);
-      },
-    ));
-
-  it('show-repository-depends-on: no bumps of a repository the inventory does not hold', () =>
-    given(
-      MAINTENANCE_REPOSITORY_BUMPS,
-      NO_SUCH_REPOSITORY,
-      'show-repository-depends-on',
-    ).executeTest(async (server) => {
-      const { data } = await at(server.url, () =>
-        MAINTENANCE_REPOSITORY_BUMPS.fetch(bumpsOf(NO_SUCH_REPOSITORY)),
-      );
-      expect(data).toEqual([]);
     }));
 
   it('show-repository-dependents: who embeds what a repository publishes', () =>

@@ -5,8 +5,7 @@ import { SelectedProject } from '$core/projects/selected-project';
 /**
  * Every in-app link to a repository's Depends on page (qits-2334; under the repository since
  * qits-2489): `/projects/<slug>/components/<name>/depends-on` in the open project, as the exit
- * `open-repository-depends-on:repository`. The bump page's repository, the adoption page's
- * adopters (qits-2333) and the Dependents page's dependents and downstream lead there through it,
+ * `open-repository-depends-on:repository`. The adoption page's adopters (qits-2333) and the Dependents page's dependents and downstream lead there through it,
  * rendered with `QitsExit` (`[qitsExit]="repositoryLinks.opening.repository"` and
  * `[exitParams]="repositoryLinks.params(name)"`), so each link has a real `href`, a plain click
  * records the outcome and navigates through the router, and the trigger carries

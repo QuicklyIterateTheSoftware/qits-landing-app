@@ -109,16 +109,16 @@ import { projectIdToSlug } from '$core/projects/project-id-redirect';
  * (`DeploymentRequestPage`, qits-2322, one request); the sidebar keeps Requests current below both.
  *
  * A repository's maintenance is two of its pages (qits-2489, which removed the project's
- * Maintenance section): `components/<repo>/depends-on` (`RepositoryDependsOnPage`, its pins and
- * recent bumps) and `components/<repo>/dependents` (`RepositoryDependentsPage`, who embeds what it
- * publishes, what is downstream of it and its releases). One bump is at `bumps/<bumpId>`
- * (`RepositoryBumpPage`, qits-2332) and how far one release got at `adoption/<version>`
- * (`RepositoryAdoptionPage`, qits-2333), detail pages below the two. The old `maintenance/…`
- * addresses are entry points, where qits-maintenance-frontend's `DependenciesRedirect` hands off:
+ * Maintenance section): `components/<repo>/depends-on` (`RepositoryDependsOnPage`, its pins) and
+ * `components/<repo>/dependents` (`RepositoryDependentsPage`, who embeds what it publishes, what
+ * is downstream of it and its releases). How far one release got is at `adoption/<version>`
+ * (`RepositoryAdoptionPage`, qits-2333), a detail page below the two. The bump pages
+ * (`bumps/<bumpId>` and its old address `maintenance/bumps/<bumpId>`) are gone (qits-4336): their
+ * source, qits-maintenance's bump table, is no longer written. The old `maintenance/…` addresses
+ * are entry points, where qits-maintenance-frontend's `DependenciesRedirect` hands off:
  * `maintenance`, `maintenance/dependencies` and `maintenance/artifacts` open the Components (the
  * query dropped), `maintenance/repositories/<name>` the repository's Depends on and
- * `maintenance/adoption/<repository>/<version>` its adoption page (`movedTo`), and
- * `maintenance/bumps/<bumpId>` reads the bump to find its repository (`BumpRedirectPage`).
+ * `maintenance/adoption/<repository>/<version>` its adoption page (`movedTo`).
  *
  * The agents (epic qits-1681, before it epic qits-1230's workspaces): `projects/<slug>/releases/agents`
  * lists the project's ACTIVE agents and, under a Workspaces heading, its slots
@@ -620,14 +620,6 @@ export const routes: Routes = [
           ),
       },
       {
-        // One bump (qits-2332), a detail page below Depends on.
-        path: 'projects/:slug/components/:repo/bumps/:bumpId',
-        loadComponent: () =>
-          import('./routes/projects/[slug]/components/[repo]/bumps/[bumpId]/repository-bump.page').then(
-            (m) => m.RepositoryBumpPage,
-          ),
-      },
-      {
         // How far one release got (qits-2333), a detail page below Dependents.
         path: 'projects/:slug/components/:repo/adoption/:version',
         loadComponent: () =>
@@ -992,15 +984,6 @@ export const routes: Routes = [
         path: 'projects/:slug/maintenance/adoption/:repository/:version',
         data: { qitsEntry: true },
         redirectTo: movedTo('projects/:slug/components/:repository/adoption/:version'),
-      },
-      {
-        // The bump names its repository: the page reads it, then moves there.
-        path: 'projects/:slug/maintenance/bumps/:bumpId',
-        data: { qitsEntry: true },
-        loadComponent: () =>
-          import('./routes/projects/[slug]/maintenance/bumps/[bumpId]/bump-redirect.page').then(
-            (m) => m.BumpRedirectPage,
-          ),
       },
       {
         path: 'projects/:slug/setup',

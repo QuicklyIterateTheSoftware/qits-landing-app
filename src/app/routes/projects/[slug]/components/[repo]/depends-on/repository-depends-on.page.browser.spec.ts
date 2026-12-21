@@ -13,15 +13,13 @@ import { shootShellMenus } from '../../../../../../../testing/browser/shell-menu
 
 /**
  * Screenshots of a repository's Depends on page inside the shell (`openRoute`, qits-2489), at the
- * recorded project's slug (qits-projects' "a project exists"), its two reads answered from
+ * recorded project's slug (qits-projects' "a project exists"), its one read answered from
  * qits-maintenance's golden masters: "a repository with pins and bumps" (contract-javalib:
- * internal, external, REACTOR and UNRESOLVED pins, two pending, one behind transitive of two, a
- * RUNNING, a SUCCEEDED and a NOTHING_TO_DO bump), "a repository with nothing pinned"
- * (contract-service, OK and empty) and "no such repository" (contract-unknown-service:
- * `getRepository` a 404, no bumps). A refusal is a 403 with no body, as the service answers a
- * credential without a staff role. A bump opens under the repository (`open-repository-bump`), its
- * release request on its page (`open-repository-bump-release-request`); the sidebar's Dependents
- * is followed from here (`open-sidebar-repository-page`).
+ * internal, external, REACTOR and UNRESOLVED pins, two pending, one behind transitive of two), "a
+ * repository with nothing pinned" (contract-service, OK and empty) and "no such repository"
+ * (contract-unknown-service: `getRepository` a 404). A refusal is a 403 with no body, as the
+ * service answers a credential without a staff role. The sidebar's Dependents is followed from
+ * here (`open-sidebar-repository-page`).
  */
 const PINS_AND_BUMPS = 'a repository with pins and bumps';
 const NOTHING_PINNED = 'a repository with nothing pinned';
@@ -34,11 +32,8 @@ const NAMES: Readonly<Record<string, string>> = {
   [MISSING]: 'contract-unknown-service',
 };
 
-/** The two reads, by the operation each answers, as `url` names its path. */
-const READS = [
-  ['getRepository', (name: string) => `/maintenance/api/repositories/${name}`],
-  ['listBumps', () => '/maintenance/api/bumps'],
-] as const;
+/** The page's one read, `getRepository`, as `url` names its path. */
+const repositoryUrl = (name: string) => `/maintenance/api/repositories/${name}`;
 
 describe('RepositoryDependsOnPage (screenshots)', () => {
   let http: HttpTestingController;
@@ -63,22 +58,17 @@ describe('RepositoryDependsOnPage (screenshots)', () => {
     return { opened, view: page.elementLocator(opened.page) };
   }
 
-  /** The page's open read of `operationId` for `name`, taken off the controller. */
-  function readOf(operationId: (typeof READS)[number][0], name: string) {
-    const [, url] = READS.find(([id]) => id === operationId)!;
-    return http.expectOne((request) => request.url.split('?')[0] === url(name));
+  /** The page's open read for `name`, taken off the controller. */
+  function readOf(name: string) {
+    return http.expectOne((request) => request.url.split('?')[0] === repositoryUrl(name));
   }
 
-  /** Answers the two reads of `state`'s repository with its recordings (a 404 with its status). */
+  /** Answers the read of `state`'s repository with its recording (a 404 with its status). */
   async function answer(opened: OpenedRoute, state: string) {
-    const name = NAMES[state];
-    for (const [operationId] of READS) {
-      const body = await goldenMaster(state, operationId, 'qits-maintenance');
-      const read = readOf(operationId, name);
-      if (state === MISSING && operationId === 'getRepository') {
-        read.flush(body, { status: 404, statusText: 'Not Found' });
-      } else read.flush(body);
-    }
+    const body = await goldenMaster(state, 'getRepository', 'qits-maintenance');
+    const read = readOf(NAMES[state]);
+    if (state === MISSING) read.flush(body, { status: 404, statusText: 'Not Found' });
+    else read.flush(body);
     await opened.settled();
   }
 
@@ -105,7 +95,7 @@ describe('RepositoryDependsOnPage (screenshots)', () => {
   const reached = () => outcomeRecords().map((r) => `${r.interaction}:${r.outcome}`);
   const sidebar = () => page.getByRole('navigation', { name: 'qits' });
 
-  it('shows a repository’s pins and recent bumps', async () => {
+  it('shows a repository’s pins', async () => {
     const { opened, view } = await render(PINS_AND_BUMPS, 1400);
     await expect
       .element(view.getByRole('heading', { level: 2 }))
@@ -122,10 +112,7 @@ describe('RepositoryDependsOnPage (screenshots)', () => {
     // Reactor and unresolved pins stay folded away.
     await expect.element(view.getByText('Reactor and unresolved pins (2)')).toBeVisible();
     await expect.element(view.getByText('org.example:mystery')).not.toBeVisible();
-    await expect.element(view.getByRole('table', { name: 'Recent bumps' })).toBeVisible();
-    await expect
-      .element(view.getByRole('link', { name: '00000000-0000-4000-8000-000000000003' }).first())
-      .toBeVisible();
+    await expect.element(view.getByRole('table', { name: 'Recent bumps' })).not.toBeInTheDocument();
     await expect
       .element(sidebar().getByRole('link', { name: 'Depends on' }))
       .toHaveAttribute('aria-current', 'page');
@@ -144,10 +131,9 @@ describe('RepositoryDependsOnPage (screenshots)', () => {
     await opened.settled();
   });
 
-  it('says pins and bumps are empty for a repository with nothing pinned', async () => {
+  it('says pins are empty for a repository with nothing pinned', async () => {
     const { opened, view } = await render(NOTHING_PINNED);
     await expect.element(view.getByText('No pins were read for contract-service.')).toBeVisible();
-    await expect.element(view.getByText('No bumps of contract-service yet.')).toBeVisible();
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('nothing-pinned', { kind: 'NO_DATA' });
@@ -158,7 +144,6 @@ describe('RepositoryDependsOnPage (screenshots)', () => {
     await expect
       .element(view)
       .toMatchTextContent('No repository contract-unknown-service in the inventory.');
-    await expect.element(view.getByText(/No bumps/)).not.toBeInTheDocument();
     await expect.element(view.getByText(/could not be read/)).not.toBeVisible();
     await expect
       .element(page.elementLocator(opened.frame))
@@ -172,9 +157,7 @@ describe('RepositoryDependsOnPage (screenshots)', () => {
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('loading', { kind: 'PENDING' });
-    for (const [operationId] of READS) {
-      readOf(operationId, name).flush(null, { status: 403, statusText: 'Forbidden' });
-    }
+    readOf(name).flush(null, { status: 403, statusText: 'Forbidden' });
     await opened.settled();
     await expect
       .element(view.getByRole('alert').first())
@@ -183,26 +166,6 @@ describe('RepositoryDependsOnPage (screenshots)', () => {
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('refused', { kind: 'ERROR' });
-  });
-
-  it('open-repository-bump bump: a recent bump opens its page under the repository', async () => {
-    const { opened, view } = await render(PINS_AND_BUMPS, 1400);
-    await view.getByRole('link', { name: 'succeeded' }).click();
-    await leftFor(opened);
-    expect(TestBed.inject(Router).url).toBe(
-      `/projects/${opened.project.slug}/components/contract-javalib/bumps/00000000-0000-4000-8000-000000000002`,
-    );
-    expect(reached()).toEqual(['open-repository-bump:bump']);
-  });
-
-  it('open-repository-bump-release-request request: opens the request a recent bump belongs to', async () => {
-    const { opened, view } = await render(PINS_AND_BUMPS, 1400);
-    await view.getByRole('link', { name: '00000000-0000-4000-8000-000000000003' }).first().click();
-    await leftFor(opened);
-    expect(TestBed.inject(Router).url).toBe(
-      `/projects/${opened.project.slug}/releases/requests/00000000-0000-4000-8000-000000000003`,
-    );
-    expect(reached()).toEqual(['open-repository-bump-release-request:request']);
   });
 
   it('open-sidebar-repository-page dependents: the sidebar’s Dependents opens it', async () => {
