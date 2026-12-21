@@ -12655,8 +12655,14 @@
                   {
                     "createdAt": "2026-01-01T00:00:00Z",
                     "generation": 1,
-                    "id": 2,
-                    "jobs": [],
+                    "id": 3,
+                    "jobs": [
+                      {
+                        "id": 3,
+                        "name": "checkout in the preparer",
+                        "steps": []
+                      }
+                    ],
                     "sha": "0000000000000000000000000000000000000002",
                     "worktreeId": 11,
                     "worktreeKind": "FOLD",
@@ -13110,6 +13116,32 @@
                           ]
                         },
                         "$.pipelines[*].id": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.pipelines[*].jobs": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type",
+                              "max": 1,
+                              "min": 1
+                            }
+                          ]
+                        },
+                        "$.pipelines[*].jobs[*].id": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.pipelines[*].jobs[*].name": {
                           "combine": "AND",
                           "matchers": [
                             {
