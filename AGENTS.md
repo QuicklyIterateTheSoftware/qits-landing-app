@@ -991,7 +991,8 @@ table but a block above them, `app-target-preparer`, qits-4253: qits-release's
 `TargetLeaseChanged` or `ReleaseRequestStepChanged` naming it; state, memory, the steps that run or
 wait there and the last that ended, in the words of `core/release/preparers.ts`; one that holds
 memory without a step is never called idle, as an image push runs there unlisted; a 503 says so and
-leaves the leases; a preparer whose target is gone has no card and is shown nowhere); Edit (description, reservations, slots
+leaves the leases; a preparer whose target is gone has no card and is shown nowhere; on a phone
+each leases table scrolls sideways in its own box, qits-4374); Edit (description, reservations, slots
 ceiling, node memory reserve, release memory in whole MB, `{"releaseMemory": n}`, emptied, 0 or
 **Offer none** `null`, the Git mirror checkbox, `{"gitMirror": true|false}`, the Artifacts mirror checkbox,
 `{"artifactsMirror": true|false}`, and the Image mirror checkbox, `{"imageMirror": true|false}`,

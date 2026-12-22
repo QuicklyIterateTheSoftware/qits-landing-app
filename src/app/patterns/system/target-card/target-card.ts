@@ -548,123 +548,131 @@ import { Spinner } from '$ui/components/spinner/spinner';
               </p>
             } @else {
               @if (leaseRows().length > 0) {
-                <table
-                  class="w-full border-collapse text-left text-sm"
-                  [attr.aria-label]="row.name + ' leases'"
-                >
-                  <thead>
-                    <tr class="border-b border-line text-xs text-fg-muted">
-                      <th class="py-1 pr-3 font-semibold">Slot</th>
-                      <th class="py-1 pr-3 font-semibold">Owner</th>
-                      <th class="py-1 pr-3 font-semibold">Ref</th>
-                      <th class="py-1 pr-3 font-semibold">State</th>
-                      <th class="py-1 font-semibold">Detail</th>
-                    </tr>
-                  </thead>
-                  <tbody [qitsEntityList]="leases">
-                    @for (lease of leaseRows(); track lease.id) {
-                      <tr
-                        class="border-b border-line-subtle align-top"
-                        [qitsEntity]="lease"
-                        entityKey="id"
-                      >
-                        <td class="py-1 pr-3 font-mono" [fieldOf]="lease" qitsField="slotType">
-                          {{ lease.slotType }}
-                        </td>
-                        <td class="py-1 pr-3" [fieldOf]="lease" qitsField="ownerApp">
-                          {{ lease.ownerApp }}
-                        </td>
-                        <td
-                          class="py-1 pr-3 font-mono text-xs break-all"
-                          [fieldOf]="lease"
-                          qitsField="ownerRef"
-                        >
-                          {{ lease.ownerRef }}
-                        </td>
-                        <td class="py-1 pr-3" [fieldOf]="lease" qitsField="state">
-                          {{ lease.state }}
-                        </td>
-                        <td
-                          class="py-1 text-fg-soft"
-                          [fieldOf]="lease"
-                          [qitsField]="marks.leaseDetail"
-                        >
-                          {{ lease.detail || '—' }}
-                        </td>
+                <div class="overflow-x-auto">
+                  <table
+                    class="w-full border-collapse text-left text-sm"
+                    [attr.aria-label]="row.name + ' leases'"
+                  >
+                    <thead>
+                      <tr class="border-b border-line text-xs text-fg-muted">
+                        <th scope="col" class="py-1 pr-3 font-semibold">Slot</th>
+                        <th scope="col" class="py-1 pr-3 font-semibold">Owner</th>
+                        <th scope="col" class="py-1 pr-3 font-semibold">Ref</th>
+                        <th scope="col" class="py-1 pr-3 font-semibold">State</th>
+                        <th scope="col" class="py-1 font-semibold">Detail</th>
                       </tr>
-                    }
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody [qitsEntityList]="leases">
+                      @for (lease of leaseRows(); track lease.id) {
+                        <tr
+                          class="border-b border-line-subtle align-top"
+                          [qitsEntity]="lease"
+                          entityKey="id"
+                        >
+                          <td class="py-1 pr-3 font-mono" [fieldOf]="lease" qitsField="slotType">
+                            {{ lease.slotType }}
+                          </td>
+                          <td class="py-1 pr-3" [fieldOf]="lease" qitsField="ownerApp">
+                            {{ lease.ownerApp }}
+                          </td>
+                          <td
+                            class="max-md:min-w-48 py-1 pr-3 font-mono text-xs break-all"
+                            [fieldOf]="lease"
+                            qitsField="ownerRef"
+                          >
+                            {{ lease.ownerRef }}
+                          </td>
+                          <td class="py-1 pr-3" [fieldOf]="lease" qitsField="state">
+                            {{ lease.state }}
+                          </td>
+                          <td
+                            class="max-md:min-w-48 py-1 text-fg-soft"
+                            [fieldOf]="lease"
+                            [qitsField]="marks.leaseDetail"
+                          >
+                            {{ lease.detail || '—' }}
+                          </td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
               }
               @if (releaseRows().length > 0) {
-                <table
-                  class="w-full border-collapse text-left text-sm"
-                  [attr.aria-label]="row.name + ' release leases'"
-                  data-release-leases
-                >
-                  <caption class="pb-1 text-left text-xs font-semibold text-fg">
-                    Release leases
-                  </caption>
-                  <thead>
-                    <tr class="border-b border-line text-xs text-fg-muted">
-                      <th class="py-1 pr-3 font-semibold">Work key</th>
-                      <th class="py-1 pr-3 font-semibold">Step</th>
-                      <th class="py-1 pr-3 font-semibold">Memory</th>
-                      <th class="py-1 pr-3 font-semibold">State</th>
-                      <th class="py-1 font-semibold">Age</th>
-                    </tr>
-                  </thead>
-                  <tbody [qitsEntityList]="leases">
-                    @for (lease of releaseRows(); track lease.id) {
-                      <tr
-                        class="border-b border-line-subtle align-top"
-                        [qitsEntity]="lease"
-                        entityKey="id"
-                        [attr.data-state]="lease.state"
-                      >
-                        <td
-                          class="py-1 pr-3 font-mono text-xs break-all"
-                          [fieldOf]="lease"
-                          qitsField="workKey"
-                        >
-                          {{ lease.workKey || '—' }}
-                        </td>
-                        <td
-                          class="py-1 pr-3 font-mono text-xs break-all"
-                          [fieldOf]="lease"
-                          qitsField="ownerRef"
-                        >
-                          {{ lease.ownerRef }}
-                        </td>
-                        <td
-                          class="py-1 pr-3 tabular-nums"
-                          [fieldOf]="lease"
-                          [qitsField]="marks.leaseMemory"
-                        >
-                          {{ leaseMemory(lease) }}
-                        </td>
-                        <td class="py-1 pr-3" [fieldOf]="lease" [qitsField]="marks.leaseState">
-                          <ui-chip
-                            [label]="leaseState(lease.state).label"
-                            [tone]="leaseState(lease.state).tone"
-                          />
-                          @if (lease.detail) {
-                            <span class="mt-0.5 block text-xs text-fg-soft">{{
-                              lease.detail
-                            }}</span>
-                          }
-                        </td>
-                        <td
-                          class="py-1 text-fg-soft"
-                          [fieldOf]="lease"
-                          [qitsField]="marks.leaseAge"
-                        >
-                          {{ leaseAge(lease) }}
-                        </td>
+                <div class="overflow-x-auto">
+                  <table
+                    class="w-full border-collapse text-left text-sm"
+                    [attr.aria-label]="row.name + ' release leases'"
+                    data-release-leases
+                  >
+                    <caption class="pb-1 text-left text-xs font-semibold text-fg">
+                      Release leases
+                    </caption>
+                    <thead>
+                      <tr class="border-b border-line text-xs text-fg-muted">
+                        <th scope="col" class="py-1 pr-3 font-semibold">Work key</th>
+                        <th scope="col" class="py-1 pr-3 font-semibold">Step</th>
+                        <th scope="col" class="py-1 pr-3 font-semibold">Memory</th>
+                        <th scope="col" class="py-1 pr-3 font-semibold">State</th>
+                        <th scope="col" class="py-1 font-semibold">Age</th>
                       </tr>
-                    }
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody [qitsEntityList]="leases">
+                      @for (lease of releaseRows(); track lease.id) {
+                        <tr
+                          class="border-b border-line-subtle align-top"
+                          [qitsEntity]="lease"
+                          entityKey="id"
+                          [attr.data-state]="lease.state"
+                        >
+                          <td
+                            class="max-md:min-w-48 py-1 pr-3 font-mono text-xs break-all"
+                            [fieldOf]="lease"
+                            qitsField="workKey"
+                          >
+                            {{ lease.workKey || '—' }}
+                          </td>
+                          <td
+                            class="max-md:min-w-48 py-1 pr-3 font-mono text-xs break-all"
+                            [fieldOf]="lease"
+                            qitsField="ownerRef"
+                          >
+                            {{ lease.ownerRef }}
+                          </td>
+                          <td
+                            class="py-1 pr-3 tabular-nums"
+                            [fieldOf]="lease"
+                            [qitsField]="marks.leaseMemory"
+                          >
+                            {{ leaseMemory(lease) }}
+                          </td>
+                          <td
+                            class="max-md:min-w-48 py-1 pr-3"
+                            [fieldOf]="lease"
+                            [qitsField]="marks.leaseState"
+                          >
+                            <ui-chip
+                              [label]="leaseState(lease.state).label"
+                              [tone]="leaseState(lease.state).tone"
+                            />
+                            @if (lease.detail) {
+                              <span class="mt-0.5 block text-xs text-fg-soft">{{
+                                lease.detail
+                              }}</span>
+                            }
+                          </td>
+                          <td
+                            class="py-1 text-fg-soft"
+                            [fieldOf]="lease"
+                            [qitsField]="marks.leaseAge"
+                          >
+                            {{ leaseAge(lease) }}
+                          </td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
               }
             }
           </ui-spinner>

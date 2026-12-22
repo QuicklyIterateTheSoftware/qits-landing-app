@@ -196,6 +196,42 @@ describe('TargetCard: release memory (qits-3532)', () => {
     expect(rows[1][4]).toBe(rows[0][4]);
   });
 
+  it('scrolls each leases table in a box of its own, its long values kept wide on a phone (qits-4374)', async () => {
+    const { fixture, element } = render(offering(8000, 4000));
+    await press(fixture, button(element, 'Leases'));
+    const ref = '8273c743-e0bb-4d93-90d4-391aa10d9151';
+    const detail =
+      'target lab has 4000 MB of release memory free, not 6000; it waits for rr-1204-build';
+    const long = leases().map((lease) => ({ ...lease, ownerRef: ref, workKey: ref, detail }));
+    http.expectOne(LEASES).flush(long);
+    http.expectOne(PREPARERS).flush([]);
+    await ticked(fixture);
+    const tables = [...element.querySelectorAll('[data-leases] table')];
+    expect(tables.map((table) => table.getAttribute('aria-label'))).toEqual([
+      'lab leases',
+      'lab release leases',
+    ]);
+    /** The columns, by header, whose cells do not shrink below a readable width on a phone. */
+    const wide = tables.map((table) => {
+      const headers = [...table.querySelectorAll('thead th')].map((th) => text(th));
+      const cells = [...table.querySelectorAll('tbody tr:first-child td')];
+      return headers.filter((_, i) => cells[i].classList.contains('max-md:min-w-48'));
+    });
+    expect(wide).toEqual([
+      ['Ref', 'Detail'],
+      ['Work key', 'Step', 'State'],
+    ]);
+    for (const table of tables) {
+      // Each value is announced with its column.
+      for (const th of table.querySelectorAll('thead th'))
+        expect(th.getAttribute('scope')).toBe('col');
+      expect(table.parentElement!.classList).toContain('overflow-x-auto');
+      // Every value whole in its cell, none cut or left out.
+      expect(text(table.querySelector('tbody tr'))).toContain(ref);
+      expect(text(table.querySelector('tbody tr'))).toContain(detail);
+    }
+  });
+
   it('says a target holds no leases when it holds neither kind', async () => {
     const { element, fixture } = render(recorded());
     await press(fixture, button(element, 'Leases'));

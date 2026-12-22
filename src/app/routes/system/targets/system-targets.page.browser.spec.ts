@@ -111,6 +111,10 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
  * (`preparer-unavailable`, a status only). Its recorded target has `lab`'s id. No recorded lease
  * list holds the preparer's own lease, so that no table lists it is the plain spec's.
  *
+ * On a phone the leases table scrolls sideways in its card (qits-4374): `leases` shows its start,
+ * `leases-end` its end. The recorded leases hold 36 character refs and a long owner, but no detail
+ * and no RELEASE lease, so those long values are the plain spec's.
+ *
  * The shell's outcomes are shot once (`shootShellMenus`). The live stream (`EVENT_SOURCE`, the
  * transport seam) is fed a `TargetConnectionChanged` and a `TargetLeaseChanged` by hand.
  */
@@ -1350,6 +1354,36 @@ describe('SystemTargetsPage (screenshots)', () => {
     await opened.settled();
     const section = block.element();
     expect(section.scrollWidth).toBeLessThanOrEqual(section.clientWidth);
+  });
+
+  it('scrolls the leases table inside its card on a phone, each id readable (qits-4374)', async () => {
+    const { opened, card } = await leasesOpen();
+    await answerPreparers(IDLE_PREPARER);
+    await page.viewport(390, 844);
+    await opened.settled();
+    const table = card.getByRole('table', { name: 'lab leases' });
+    const box = table.element().parentElement!;
+    // The table scrolls in its own box; neither the card nor the page scrolls sideways.
+    expect(box.scrollWidth).toBeGreaterThan(box.clientWidth);
+    expect(card.element().scrollWidth).toBeLessThanOrEqual(card.element().clientWidth);
+    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(390);
+    // A recorded 36 character id takes two lines, not one for every two characters.
+    const ref = table.getByRole('cell', { name: '00000000-0000-4000-8000-000000000006' });
+    expect(ref.element().getBoundingClientRect().width).toBeGreaterThanOrEqual(192);
+    const text = document.createRange();
+    text.selectNodeContents(ref.element());
+    expect(new Set([...text.getClientRects()].map((line) => line.top)).size).toBeLessThanOrEqual(2);
+    // `leases` shows the table's start on a phone; this, its end.
+    box.scrollLeft = box.scrollWidth;
+    const detail = table.getByRole('columnheader', { name: 'Detail' }).element();
+    expect(detail.getBoundingClientRect().right).toBeLessThanOrEqual(
+      box.getBoundingClientRect().right + 1,
+    );
+    await shot(opened).toMatchScreenshot('leases-end', {
+      kind: 'DATA',
+      viewports: ['PHONE'],
+      reason: 'the table scrolls sideways on a phone only',
+    });
   });
 
   it('says when the preparer cannot be read, the leases beside it kept (qits-4253)', async () => {
