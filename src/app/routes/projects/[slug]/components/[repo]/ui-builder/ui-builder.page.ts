@@ -39,6 +39,7 @@ import { payloadField } from '$core/events/refresh-on';
 import { PROJECT_REPOSITORIES } from '$core/repositories/repository-records.operations';
 import { movesWrapper } from '$core/repositories/wrapper-commits';
 import { ContractsBundles } from '$core/contracts/contracts-bundles';
+import { cutsHighlight } from '$core/ui-builder/frame-highlight';
 import { callCardinality, joinEntities, type EntityUsage } from '$core/ui-builder/entity-map';
 import { BUILDER_MARKS } from '$core/ui-builder/builder-marks';
 import { ContractsCatalog, type ContractsSite } from '$core/ui-builder/contracts-catalog';
@@ -167,6 +168,8 @@ interface ShownValue {
   readonly text: string;
   /** False for a fallback ("not in the recorded answer", "Reading…"): drawn muted. */
   readonly found: boolean;
+  /** A long list or object (qits-4765): its size is shown, its JSON on opening. */
+  readonly long?: { readonly size: string; readonly json: string };
 }
 
 /** What "Selected data" shows of the mark picked in the frame (qits-2144). */
@@ -206,10 +209,15 @@ const HIGHLIGHT = 'data-qits-builder-highlight';
  * The frame's highlight style, injected as `<style data-qits-builder>` (qits-2006): an outline in the
  * theme's `--color-accent` (qits-2086). The freeze's own value of the token wins, so the outline
  * follows the scheme the freeze was shot in; a freeze whose CSS does not define it (one frozen
- * before the theme) falls back to `accent`, this page's value of the token read at run time.
+ * before the theme) falls back to `accent`, this page's value of the token read at run time. It lies
+ * around the element, or inside it where something would cut it (`cutsHighlight`, qits-4765).
  */
 const highlightCss = (accent: string) =>
-  `[${HIGHLIGHT}] { outline: 3px solid var(--color-accent, ${accent || 'currentColor'}) !important; outline-offset: 2px !important; }`;
+  `[${HIGHLIGHT}] { outline: 3px solid var(--color-accent, ${accent || 'currentColor'}) !important; outline-offset: 2px !important; } [${HIGHLIGHT}='inside'] { outline-offset: -3px !important; }`;
+
+/** Highlights `element`: inside its box where an outline around it would be cut. */
+const highlight = (element: Element) =>
+  element.setAttribute(HIGHLIGHT, cutsHighlight(element) ? 'inside' : '');
 
 /** The frame's tabs (qits-2158): the frozen screenshot, or an agent's pitch of it. */
 type FrameTab = 'original' | 'pitched';
@@ -2012,7 +2020,10 @@ interface EntityGroup {
                 class="value m-0 break-all"
                 [class]="field.found ? 'font-mono' : 'text-fg-soft italic'"
               >
-                {{ field.text }}
+                <ng-container
+                  [ngTemplateOutlet]="recordedValue"
+                  [ngTemplateOutletContext]="{ $implicit: field }"
+                />
               </dd>
             }
             @if (data.derived.length) {
@@ -2023,9 +2034,11 @@ interface EntityGroup {
                     <li class="derived break-all">
                       <span class="font-mono">{{ input.path }}</span
                       >:
-                      <span [class]="input.found ? 'font-mono' : 'text-fg-soft italic'">{{
-                        input.text
-                      }}</span>
+                      <span [class]="input.found ? 'font-mono' : 'text-fg-soft italic'"
+                        ><ng-container
+                          [ngTemplateOutlet]="recordedValue"
+                          [ngTemplateOutletContext]="{ $implicit: input }"
+                      /></span>
                     </li>
                   }
                 </ul>
@@ -2054,6 +2067,20 @@ interface EntityGroup {
           </div>
         }
       </section>
+    </ng-template>
+
+    <!-- A recorded value: its text, or the size of a long list or object, opening to its JSON. -->
+    <ng-template #recordedValue let-value>
+      @if (value.long; as long) {
+        <details class="recorded-json inline-block max-w-full align-top">
+          <summary class="cursor-pointer text-accent">{{ long.size }}</summary>
+          <pre
+            class="m-0 mt-1 max-h-64 overflow-auto rounded-md border border-line bg-surface-muted p-2 font-mono text-xs whitespace-pre text-fg"
+            >{{ long.json }}</pre>
+        </details>
+      } @else {
+        {{ value.text }}
+      }
     </ng-template>
 
     <!--
@@ -4030,7 +4057,7 @@ export class UiBuilderPage {
     }
     if (data) {
       const elements = this.dataElements(doc, data);
-      for (const element of elements) element.setAttribute(HIGHLIGHT, '');
+      elements.forEach(highlight);
       if (elements.length) centre(doc, elements[0]);
       this.highlightNotice.set(
         elements.length ? null : 'This screenshot has no element for the selected data.',
@@ -4040,7 +4067,7 @@ export class UiBuilderPage {
     if (!outcome) return;
     const element = doc.querySelector(`[data-qits-outcome~="${quoted(outcome.mark)}"]`);
     if (element) {
-      element.setAttribute(HIGHLIGHT, '');
+      highlight(element);
       centre(doc, element);
     }
     this.highlightNotice.set(

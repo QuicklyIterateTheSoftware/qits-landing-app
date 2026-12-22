@@ -2380,7 +2380,9 @@ A pick looks below a link stretched over the clicked place (`elementAt`, qits-47
 outside its own boxes). A read recorded in several states is pinned first by the request it answered:
 a freeze's record names its GET `paths`, and the one naming the item around the mark is it (each
 project card's own work read). Inside another read's item (`itemAround`) a path is read from the
-whole answer.
+whole answer. A long list or object shows its size and opens to its JSON (`valueAt`'s `long`,
+qits-4765). The highlight lies inside an element where a clipping ancestor would cut it
+(`cutsHighlight`).
 
 The builder's Agent action (qits-2157) opens `app-agent-dialog` (`patterns/ui-builder/agent-dialog/`),
 a native `<dialog>` for the project's `ui-builder` named agent (qits-2154): its state from
