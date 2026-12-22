@@ -191,6 +191,18 @@ describe('BuildStepPage', () => {
     expect(button(element, 'Rerun')).toBeUndefined();
   });
 
+  it('says why a step was skipped', async () => {
+    const { element, answered } = await render(322);
+    // Derived from the recording: the step skipped, as qits-release answers a kept one.
+    const detail = 'Kept: prepared at fold aaaaaaaaaaaa in job 1 of this pipeline.';
+    const step = { ...next.step, state: 'SKIPPED', queue: null, detail } as unknown as ReleaseStep;
+    read(322).flush({ step });
+    await answered();
+    expect(element.querySelector('[data-ended]')?.textContent?.trim()).toBe(detail);
+    logOf(step).flush({ ...storedLog, stepRunId: 322, text: '', next: '' });
+    await answered();
+  });
+
   it('follows a live step: asks again from the last page’s next, held by wait, and adds the lines', async () => {
     const { element, answered } = await render(322);
     read(322).flush(next);

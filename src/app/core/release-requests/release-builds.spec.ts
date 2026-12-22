@@ -1,11 +1,14 @@
 import { releaseGoldenMasters } from '../../../testing/golden-masters';
-import type { ReleaseBuilds } from './release-builds.consumes';
+import { KEPT_WHY, keptReleaseRuns, movedReleaseRuns } from '../../../testing/release-runs';
+import type { ReleaseBuilds, RunJob } from './release-builds.consumes';
 import {
   attemptsOf,
   buildStateOf,
   buildWord,
   durationOf,
+  foldFolderNote,
   foldsInOrder,
+  readJob,
   standingOf,
   worktreeLabelOf,
   worktreeRuns,
@@ -154,6 +157,129 @@ describe('release builds', () => {
         'ended',
         'ended',
       ]);
+    });
+  });
+
+  describe('jobs (qits-4253)', () => {
+    const [release, automation, fold] = keptReleaseRuns();
+    /** What the tab says of each job: its title, its chips and its skipped line. */
+    const read = (jobs: readonly RunJob[] | undefined) =>
+      (jobs ?? [])
+        .map(readJob)
+        .map((job) => [job.title, job.steps.map((step) => step.step), job.skippedLine]);
+    const job = (steps: RunJob['steps'], more: Partial<RunJob> = {}): RunJob => ({
+      id: 1,
+      name: 'checkout in the preparer',
+      place: 'PREPARER',
+      steps,
+      ...more,
+    });
+    const step = (phase: string, state: string, detail: string | null = null) => ({
+      id: 1,
+      phase,
+      step: 's',
+      state: state as 'SKIPPED',
+      detail,
+    });
+
+    it('titles a release’s jobs by the phases that ran and their place, and folds what was kept', () => {
+      expect(read(release.jobs)).toEqual([
+        [
+          'Checkout · on the node’s preparer',
+          ['move to the release commit', 'check migration versions'],
+          '3 steps kept from the fold build',
+        ],
+        // The service names this job "dependencies in the container"; only its publish step ran.
+        [
+          'Publish · in the request’s own container',
+          ['export sourcemaps'],
+          '1 step kept from the fold build',
+        ],
+        ['Publish · on the node’s preparer', ['fetch baselines'], ''],
+        ['Publish · in the request’s own container', ['stage artifacts'], ''],
+        ['Publish · on the node’s preparer', ['publish artifacts'], ''],
+      ]);
+      expect(readJob(release.jobs![0]).skipped).toEqual([
+        { why: KEPT_WHY, steps: release.jobs![0].steps!.filter((s) => s.state === 'SKIPPED') },
+      ]);
+    });
+
+    it('calls every other skip skipped, and groups the steps by the service’s sentence', () => {
+      expect(read(automation.jobs)[0]).toEqual([
+        'Checkout · on the node’s preparer',
+        ['checkout'],
+        '4 steps skipped',
+      ]);
+      expect(readJob(automation.jobs![0]).skipped.map((g) => [g.why, g.steps.length])).toEqual([
+        ['Skipped: already verified on this commit in another worktree.', 3],
+        ['Skipped: the qits CLI is already fetched on this request’s volume.', 1],
+      ]);
+      expect(read(fold.jobs)[1]).toEqual([
+        'Dependencies and build · in the request’s own container',
+        ['npm packages', 'build and test', 'submit reports'],
+        '1 step skipped',
+      ]);
+    });
+
+    it('names a job whose every step was skipped by all its phases', () => {
+      const all = job([
+        step('checkout', 'SKIPPED', KEPT_WHY),
+        step('dependencies', 'SKIPPED', KEPT_WHY),
+        step('build', 'SKIPPED', 'Skipped: nothing to do.'),
+      ]);
+      expect(read([all])).toEqual([
+        [
+          'Checkout, dependencies and build · on the node’s preparer',
+          [],
+          '2 steps kept from the fold build, 1 step skipped',
+        ],
+      ]);
+    });
+
+    it('recognises only "Kept: " as kept, and only on a skipped step', () => {
+      expect(readJob(job([step('checkout', 'SKIPPED', 'Reused: from the fold')])).skippedLine).toBe(
+        '1 step skipped',
+      );
+      expect(readJob(job([step('checkout', 'SKIPPED')])).skippedLine).toBe('1 step skipped');
+      // A replan keeps a step that succeeded before: it stays a step that ran.
+      const replanned = readJob(job([step('checkout', 'SUCCEEDED', 'Kept: it succeeded before')]));
+      expect([replanned.steps.length, replanned.skippedLine]).toEqual([1, '']);
+    });
+
+    it('names a job without steps as the service does, and leaves out a place it does not know', () => {
+      expect(readJob(job([])).title).toBe('checkout in the preparer');
+      expect(readJob(job([step('build', 'SUCCEEDED')], { place: undefined })).title).toBe('Build');
+    });
+
+    it('says a release works in the fold’s folder only where that holds', () => {
+      const works = 'Works in the fold build’s folder, so nothing is prepared twice.';
+      expect(foldFolderNote(release)).toBe(works);
+      expect(foldFolderNote(automation)).toBe('');
+      expect(foldFolderNote(fold)).toBe('');
+      // Moved to another node: the same move step, nothing kept. Its first move never ran.
+      const [second, first] = movedReleaseRuns();
+      expect(foldFolderNote(second)).toBe(
+        'Nothing was kept from the fold build, so this release prepares again.',
+      );
+      expect(foldFolderNote(first)).toBe('');
+      // One dependency step runs again beside the kept ones.
+      const [checkout, ...rest] = release.jobs!;
+      expect(
+        foldFolderNote({
+          ...release,
+          jobs: [
+            { ...checkout, steps: [...checkout.steps!, step('dependencies', 'QUEUED')] },
+            ...rest,
+          ],
+        }),
+      ).toBe('Works in the fold build’s folder and keeps a part of what was prepared there.');
+      // Nothing to prepare at all: nothing to say.
+      expect(
+        foldFolderNote({
+          ...release,
+          jobs: [{ ...checkout, steps: checkout.steps!.slice(0, 1) }],
+        }),
+      ).toBe('');
     });
   });
 });

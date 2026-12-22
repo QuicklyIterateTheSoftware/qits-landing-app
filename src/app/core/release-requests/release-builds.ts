@@ -1,4 +1,10 @@
-import type { FoldBuild, FoldPipeline, ReleaseBuilds } from './release-builds.consumes';
+import type {
+  FoldBuild,
+  FoldPipeline,
+  ReleaseBuilds,
+  RunJob,
+  RunStep,
+} from './release-builds.consumes';
 import { stepStateOf, type StepState } from './release-lifecycle';
 
 /**
@@ -180,4 +186,129 @@ export function worktreeRuns(
       ? created(b.newest) - created(a.newest)
       : created(a.newest) - created(b.newest);
   });
+}
+
+/** What a job's title calls the node's preparer: the word its tooltip explains. */
+export const PREPARER = 'preparer';
+
+/** What the preparer is, for the tooltip on the word. */
+export const PREPARER_EXPLAINED =
+  'One container per node that checks out code and runs the platform’s own steps for every request.';
+
+/** Skipped steps the service gives the same sentence for. */
+export interface SkippedSteps {
+  /** The service's own sentence, as it is; empty when it gave none. */
+  readonly why: string;
+  readonly steps: readonly RunStep[];
+}
+
+/** One job as the Builds tab reads it (qits-4253). */
+export interface JobReading {
+  readonly id: RunJob['id'];
+  /** What it does, by its phases: `Checkout`, `Dependencies and build`; its name without any. */
+  readonly work: string;
+  /** Where it runs, up to the word the tooltip explains: `on the node’s`; empty if unknown. */
+  readonly where: string;
+  /** Whether it runs in the node's preparer, so {@link where} ends in {@link PREPARER}. */
+  readonly inPreparer: boolean;
+  /** The whole title: `Checkout · on the node’s preparer`. */
+  readonly title: string;
+  /** The steps that ran, run or are to run: every step but the skipped ones, in order. */
+  readonly steps: readonly RunStep[];
+  /** The one line its skipped steps fold into: `3 steps kept from the fold build`; empty if none. */
+  readonly skippedLine: string;
+  /** The skipped steps by the service's sentence, in order. */
+  readonly skipped: readonly SkippedSteps[];
+}
+
+/** How qits-release starts the sentence of a skipped step whose result the fold build left. */
+const KEPT = 'Kept: ';
+const isSkipped = (step: RunStep) => step.state === 'SKIPPED';
+const isKept = (step: RunStep) => isSkipped(step) && !!step.detail?.startsWith(KEPT);
+
+/** `Checkout`, `Dependencies and build`, `Dependencies, build and publish`. */
+function phasesOf(steps: readonly RunStep[]): string {
+  const phases = [...new Set(steps.map((step) => step.phase ?? '').filter(Boolean))];
+  const last = phases.pop() ?? '';
+  const words = phases.length ? `${phases.join(', ')} and ${last}` : last;
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
+const counted = (count: number) => `${count} ${count === 1 ? 'step' : 'steps'}`;
+
+/** `3 steps kept from the fold build`, `4 steps skipped`, or both; empty for no step. */
+function skippedLineOf(skipped: readonly RunStep[]): string {
+  const kept = skipped.filter(isKept).length;
+  const others = skipped.length - kept;
+  return [
+    ...(kept ? [`${counted(kept)} kept from the fold build`] : []),
+    ...(others ? [`${counted(others)} skipped`] : []),
+  ].join(', ');
+}
+
+/**
+ * A job as the Builds tab reads it (qits-4253). The title names the phases of the steps that were
+ * not skipped, as the service names a job by its first phase only; a job whose every step was
+ * skipped is named by all its phases. Only {@link KEPT} says that the fold build left the result:
+ * any other sentence reads `skipped`.
+ */
+export function readJob(job: RunJob): JobReading {
+  const all = job.steps ?? [];
+  const steps = all.filter((step) => !isSkipped(step));
+  const skipped = all.filter(isSkipped);
+  const groups = new Map<string, RunStep[]>();
+  for (const step of skipped) {
+    const why = step.detail ?? '';
+    const group = groups.get(why);
+    if (group) group.push(step);
+    else groups.set(why, [step]);
+  }
+  const work = phasesOf(steps.length ? steps : all) || job.name || 'Job';
+  const inPreparer = job.place === 'PREPARER' && all.length > 0;
+  const where = inPreparer
+    ? 'on the node’s'
+    : job.place === 'CONTAINER' && all.length > 0
+      ? 'in the request’s own container'
+      : '';
+  return {
+    id: job.id,
+    work,
+    where,
+    inPreparer,
+    title: where ? `${work} · ${where}${inPreparer ? ` ${PREPARER}` : ''}` : work,
+    steps,
+    skippedLine: skippedLineOf(skipped),
+    skipped: [...groups].map(([why, steps]) => ({ why, steps })),
+  };
+}
+
+/** The step by which a release takes over the fold build's folder (qits-4251). */
+const RELEASE_MOVE = 'move to the release commit';
+
+/** The states of a step that ended without having done its work. */
+const UNDONE: ReadonlySet<string> = new Set(['FAILED', 'CANCELLED', 'SUPERSEDED', 'SKIPPED']);
+
+/**
+ * What a release's run says of the fold build's folder (qits-4253), empty for any other run. Holding
+ * the step {@link RELEASE_MOVE} is not enough: a release that moved to another node, or whose
+ * commit changes a dependency, has that step too and prepares again. So the steps kept decide:
+ *
+ * - some kept and no dependency step run again: nothing is prepared twice;
+ * - some kept, but a dependency step runs again: only a part is kept;
+ * - none kept: it prepares again.
+ *
+ * Nothing is said when the move ended without success (its run was superseded, say), as the release
+ * never worked in the folder then, nor when it has nothing to prepare.
+ */
+export function foldFolderNote(run: FoldPipeline): string {
+  const steps = (run.jobs ?? []).flatMap((job) => job.steps ?? []);
+  const move = steps.find((step) => step.step === RELEASE_MOVE);
+  if (!move || UNDONE.has(move.state ?? '')) return '';
+  const again = steps.some((step) => step.phase === 'dependencies' && !isSkipped(step));
+  if (steps.some(isKept)) {
+    return again
+      ? 'Works in the fold build’s folder and keeps a part of what was prepared there.'
+      : 'Works in the fold build’s folder, so nothing is prepared twice.';
+  }
+  return again ? 'Nothing was kept from the fold build, so this release prepares again.' : '';
 }

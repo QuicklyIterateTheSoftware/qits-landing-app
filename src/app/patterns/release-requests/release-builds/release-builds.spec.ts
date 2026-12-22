@@ -5,6 +5,7 @@ import { provideRouter } from '@angular/router';
 import { client as releaseClient } from '../../../api/release/client.gen';
 import { provideHeyApiClient } from '../../../api/release/client/client.gen';
 import { goldenMaster, releaseGoldenMasters } from '../../../../testing/golden-masters';
+import { KEPT_WHY, keptReleaseRuns, movedReleaseRuns } from '../../../../testing/release-runs';
 import type { ReleaseBuilds as BuildsAnswer } from '$core/release-requests/release-builds.consumes';
 import type { ReleaseRequest } from '$core/release-requests/release-request.consumes';
 import { ReleaseBuilds } from './release-builds';
@@ -97,7 +98,12 @@ describe('ReleaseBuilds', () => {
     // The current fold's worktrees are open; an earlier fold's are closed.
     expect(worktrees.open).toBe(true);
     expect(earlier.querySelector<HTMLDetailsElement>('[data-worktrees]')!.open).toBe(false);
-    expect(text(worktrees)).toContain('prepare');
+    // Each job by the phases of its steps and its place, not by the service's name for it.
+    const jobs = Array.from(worktrees.querySelectorAll('[data-job]'));
+    expect(jobs.map((job) => job.getAttribute('aria-label'))).toEqual([
+      'Checkout and dependencies · on the node’s preparer',
+      'Build · in the request’s own container',
+    ]);
     expect(text(worktrees)).toContain('npm test succeeded');
     // The earlier fold's own build: its one job, at its own commit, and none of the current fold's.
     const [run, ...others] = Array.from(earlier.querySelectorAll('[data-worktree-run]'));
@@ -202,6 +208,76 @@ describe('ReleaseBuilds', () => {
       steps.map((step) => `/projects/qits/releases/builds/${step.id}`),
     );
     expect(links[0].getAttribute('title')).toBe(`Step ${steps[0].id}: its terminal output`);
+  });
+
+  /** The recording's current fold with hand-made runs: no recording holds a kept step. */
+  const withRuns = (runs: ReturnType<typeof keptReleaseRuns>) => {
+    const answer = copy();
+    answer.folds![0].pipelines = [...runs];
+    return answer;
+  };
+  /** An element's text without its popovers, whose panels are always rendered. */
+  const visible = (element: Element) => {
+    const clone = element.cloneNode(true) as Element;
+    clone.querySelectorAll('[role=tooltip]').forEach((panel) => panel.remove());
+    return text(clone);
+  };
+
+  it('reads a release by job: each title, its chips, and one line for the steps it kept', async () => {
+    const element = await render(withRuns(keptReleaseRuns()));
+    const release = element.querySelector('[data-worktree-run]')!;
+    expect(text(release.querySelector('[data-worktree-label]'))).toBe('Release 2026.1');
+    expect(text(release.querySelector('[data-fold-folder]'))).toBe(
+      'Works in the fold build’s folder, so nothing is prepared twice.',
+    );
+    const jobs = Array.from(release.querySelectorAll('[data-job]'));
+    expect(jobs.map((job) => visible(job.querySelector('[data-job-title]')!))).toEqual([
+      'Checkout · on the node’s preparer',
+      'Publish · in the request’s own container',
+      'Publish · on the node’s preparer',
+      'Publish · in the request’s own container',
+      'Publish · on the node’s preparer',
+    ]);
+    expect(Array.from(jobs[0].querySelectorAll('ui-chip')).map(text)).toEqual([
+      'move to the release commit succeeded',
+      'check migration versions succeeded',
+    ]);
+    const kept = jobs[0].querySelector<HTMLDetailsElement>('[data-skipped]')!;
+    expect(kept.open).toBe(false);
+    expect(text(kept.querySelector('summary'))).toBe('3 steps kept from the fold build');
+    // Its three steps share one sentence, said once, and each opens its own page.
+    expect(Array.from(kept.querySelectorAll('[data-why]')).map(text)).toEqual([KEPT_WHY]);
+    const links = Array.from(kept.querySelectorAll('[data-step-link]'));
+    expect(links.map(text)).toEqual([
+      'check lockfile origins',
+      'check go module origins',
+      'fetch the qits CLI',
+    ]);
+    expect(links[0].getAttribute('href')).toMatch(/^\/projects\/qits\/releases\/builds\/\d+$/);
+    expect(jobs[2].querySelector('[data-skipped]')).toBeNull();
+    expect(text(element)).not.toMatch(/\blent\b/i);
+  });
+
+  it('explains the preparer to the pointer, the keyboard and a screen reader', async () => {
+    const element = await render(withRuns(keptReleaseRuns()));
+    const word = element.querySelector('[data-preparer]')!;
+    expect(text(word)).toBe('preparer');
+    expect(word.getAttribute('tabindex')).toBe('0');
+    const panel = element.querySelector(`#${word.getAttribute('aria-describedby')}`);
+    expect(text(panel)).toBe(
+      'One container per node that checks out code and runs the platform’s own steps for every request.',
+    );
+  });
+
+  it('says that a release which moved to another node prepares again', async () => {
+    const element = await render(withRuns(movedReleaseRuns()));
+    expect(Array.from(element.querySelectorAll('[data-fold-folder]')).map(text)).toEqual([
+      'Nothing was kept from the fold build, so this release prepares again.',
+    ]);
+    const earlier = element.querySelector('[data-earlier-run]')!;
+    expect(text(earlier.querySelector('[data-skipped] summary'))).toBe(
+      '2 steps kept from the fold build',
+    );
   });
 
   it('keeps each disclosure as the reader left it while the builds are read again', async () => {

@@ -12588,14 +12588,19 @@
                       {
                         "id": 1,
                         "name": "prepare",
+                        "place": "PREPARER",
                         "steps": [
                           {
+                            "detail": null,
                             "id": 102,
+                            "phase": "checkout",
                             "state": "SUCCEEDED",
                             "step": "checkout"
                           },
                           {
+                            "detail": null,
                             "id": 102,
+                            "phase": "checkout",
                             "state": "SUCCEEDED",
                             "step": "checkout"
                           }
@@ -12604,14 +12609,19 @@
                       {
                         "id": 1,
                         "name": "prepare",
+                        "place": "PREPARER",
                         "steps": [
                           {
+                            "detail": null,
                             "id": 102,
+                            "phase": "checkout",
                             "state": "SUCCEEDED",
                             "step": "checkout"
                           },
                           {
+                            "detail": null,
                             "id": 102,
+                            "phase": "checkout",
                             "state": "SUCCEEDED",
                             "step": "checkout"
                           }
@@ -12660,6 +12670,7 @@
                       {
                         "id": 3,
                         "name": "checkout in the preparer",
+                        "place": "PREPARER",
                         "steps": []
                       }
                     ],
@@ -12884,6 +12895,17 @@
                             }
                           ]
                         },
+                        "$.pipelines[*].jobs[*].place": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
                         "$.pipelines[*].jobs[*].steps": {
                           "combine": "AND",
                           "matchers": [
@@ -12900,6 +12922,23 @@
                           ]
                         },
                         "$.pipelines[*].jobs[*].steps[*].id": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.pipelines[*].jobs[*].steps[*].phase": {
                           "combine": "AND",
                           "matchers": [
                             {
@@ -13142,6 +13181,14 @@
                           ]
                         },
                         "$.pipelines[*].jobs[*].name": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.pipelines[*].jobs[*].place": {
                           "combine": "AND",
                           "matchers": [
                             {

@@ -1607,7 +1607,16 @@ step's elapsed time ticks from `startedAt` (`ticking`, `core/time/clock.ts`). On
 (`Fold build`, `Automation: <label>`, `Source <branch>`, `Release <version>`), running first, then
 waiting, then ended; "attempt k of n" only when the worktree ran again at that commit, the earlier
 attempts folded under the newest (`app-worktree-run`); each step chip opens its step page
-(`open-fold-step`). Its disclosures keep their open state across live reads (held by fold and
+(`open-fold-step`). Inside a run every job is a group (qits-4253, `readJob`): titled by the
+phases of its steps that were not skipped and its place (`Checkout · on the node’s preparer`,
+`Publish · in the request’s own container`), as qits-release names a job by its first phase only;
+"preparer" is explained in a popover. A job's skipped steps fold into one line, `3 steps kept from
+the fold build` for those whose `detail` begins with `Kept: `, else `N steps skipped`; opened, it
+links each and says the service's own sentence. A release that works in the fold build's folder
+says so (`foldFolderNote`), but the step `move to the release commit` alone does not prove it: a
+release moved to another node has that step too and prepares again, so the kept steps choose the
+wording. The worktree state `LENT` is never shown. No recording holds a kept step yet, so the specs
+use the hand-made `src/testing/release-runs.ts`. The step page shows a skipped step's detail. Its disclosures keep their open state across live reads (held by fold and
 worktree). The request lists, the lightning menu and the request page keep the
 service's order and show each request's `queue` (`queueChip`, `queueForecastAt`). The pact part is
 `release-steps.operations.pact.spec.ts`. The request list's rows and the request page also show

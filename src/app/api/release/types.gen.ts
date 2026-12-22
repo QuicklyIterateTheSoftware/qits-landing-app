@@ -75,7 +75,7 @@ export type ReleaseCheckoutDto = {
         generation: number;
         wantedSha?: string | null;
         sha?: string | null;
-        state: 'WAITING' | 'CHECKOUT' | 'DEPENDENCIES' | 'READY' | 'FAILED' | 'LEFT';
+        state: 'WAITING' | 'CHECKOUT' | 'DEPENDENCIES' | 'READY' | 'FAILED' | 'LEFT' | 'LENT';
         detail?: string | null;
         updatedAt: string;
     }>;
@@ -339,11 +339,28 @@ export type ReleaseStepRunDto = {
 };
 
 export type ReleaseCheckoutPipelinesDto = {
-    pipelines: Array<ReleaseCheckoutPipelineDto>;
+    pipelines: Array<ReleaseFoldPipelineDto>;
 };
 
 /**
- * One move of a worktree (its generation): its jobs in order.
+ * The pipeline of one fold of the request (qits-4251): every move of every worktree of that fold (the fold, its sources, its automations, its release commit and release, a replan, a volume held anew) appended its jobs to it, in order. A new fold has a pipeline of its own.
+ */
+export type ReleaseFoldPipelineDto = {
+    id: number;
+    /**
+     * The fold commit the pipeline is of.
+     */
+    foldSha: string;
+    /**
+     * The qits CLI every job of the pipeline uses, recorded with its first move that needed one; null when none was resolved.
+     */
+    cliVersion: string | null;
+    createdAt: string;
+    jobs: Array<ReleaseCheckoutJobDto>;
+};
+
+/**
+ * One build attempt: the jobs of one move of a worktree (its generation), in order, as getReleaseRequestBuilds' folds[].pipelines answers them. Its id is its first job's (qits-4251; before, a pipeline's own). A move that planned no step, as one whose plan does not compose, has no jobs and an id of its own.
  */
 export type ReleaseCheckoutPipelineDto = {
     id: number;
@@ -400,7 +417,11 @@ export type ReleaseFoldBuildDto = {
      */
     phases: Array<ReleasePhaseDto>;
     /**
-     * The fold's build attempts, newest first, as getReleaseRequestPipelines answers them: one per move of a worktree, its release's tag commit included. One at another commit (a source branch's) is the fold's that stood when it was made.
+     * The fold's one pipeline, as getReleaseRequestPipelines answers it (qits-4251); null when nothing ran for the fold.
+     */
+    pipeline: ReleaseFoldPipelineDto | null;
+    /**
+     * The fold's build attempts, newest first: the jobs of its pipeline by move of a worktree, its release's own included. A source's move belongs to the fold that stood when it was planned.
      */
     pipelines: Array<ReleaseCheckoutPipelineDto>;
 };
@@ -410,9 +431,44 @@ export type ReleaseFoldBuildDto = {
  */
 export type ReleaseCheckoutJobDto = {
     id: number;
+    /**
+     * Its place in its pipeline, from 1; a later move's jobs come after.
+     */
     position: number;
     name: string;
     place: 'PREPARER' | 'CONTAINER';
+    /**
+     * The worktree whose move the job is of (qits-4251).
+     */
+    worktreeId: number;
+    /**
+     * The worktree's kind.
+     */
+    worktreeKind: 'FOLD' | 'SOURCE' | 'AUTOMATION' | 'RELEASE' | 'RELEASE_COMMIT';
+    /**
+     * The worktree's name: the fold's branch, a source's branch, an automation's kind (cli-tapes), a release's version.
+     */
+    worktreeName: string;
+    /**
+     * What a person calls the worktree: an automation's label (CLI tapes), else its name.
+     */
+    worktreeLabel: string;
+    /**
+     * The worktree's move the job is of.
+     */
+    generation: number;
+    /**
+     * The commit the move runs at: the fold commit, a source's head, the release commit.
+     */
+    sha: string;
+    /**
+     * The worktree's kind when the move was planned.
+     */
+    kind: 'FOLD' | 'SOURCE' | 'AUTOMATION' | 'RELEASE' | 'RELEASE_COMMIT';
+    /**
+     * When the move was planned.
+     */
+    createdAt: string;
     steps: Array<ReleaseStepRunDto>;
 };
 

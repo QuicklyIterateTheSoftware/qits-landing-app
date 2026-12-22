@@ -1,6 +1,13 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { exit, outcomes, QitsEntity, QitsExit, QitsField } from '@qits/angular';
-import { buildStateOf, buildWord } from '$core/release-requests/release-builds';
+import {
+  buildStateOf,
+  buildWord,
+  foldFolderNote,
+  PREPARER,
+  PREPARER_EXPLAINED,
+  readJob,
+} from '$core/release-requests/release-builds';
 import type { FoldPipeline } from '$core/release-requests/release-builds.consumes';
 import type { StepState } from '$core/release-requests/release-lifecycle';
 import {
@@ -8,7 +15,9 @@ import {
   formatRelativeTime,
   shortShaOrNone,
 } from '$core/release-requests/release-request-model';
+import { plainText } from '$core/release/ansi';
 import { Chip, type ChipTone } from '$ui/components/chip/chip';
+import { Popover } from '$ui/components/popover/popover';
 
 /** A state's chip tone, as the lifecycle colours it. */
 const TONES: Readonly<Record<StepState, ChipTone>> = {
@@ -26,8 +35,14 @@ const TONES: Readonly<Record<StepState, ChipTone>> = {
  * One run of one of a request's worktrees at a fold, as the Builds tab lists it (qits-4009): the
  * worktree's name (`Fold build`, `Automation: CLI tapes`; its move number in the title), "attempt k
  * of n" when the worktree ran more than once at that commit, the commit and when the run was made,
- * then each job with its steps. Each step is a chip that opens the step's page with its terminal
- * output (`open-fold-step`).
+ * then its jobs (qits-4253, `readJob`), each a group of its own: its title on a line (`Checkout · on
+ * the node's preparer`, by the phases of its steps and its place; the word "preparer" is explained in
+ * a popover, on hover, focus or a tap), then its steps, wrapping below it. Each step is a chip that
+ * opens the step's page with its terminal output (`open-fold-step`).
+ *
+ * A job's skipped steps fold into one line (`3 steps kept from the fold build`, `4 steps skipped`);
+ * opened, it lists them as links with the service's own sentence. A release working in the fold
+ * build's folder says so above its jobs, or that it prepares again (`foldFolderNote`).
  *
  * Marks (qits-2141): the run is an entity by `id`; its values are marked by the fields they come
  * from.
@@ -35,7 +50,7 @@ const TONES: Readonly<Record<StepState, ChipTone>> = {
 @Component({
   selector: 'app-worktree-run',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Chip, QitsEntity, QitsExit, QitsField],
+  imports: [Chip, Popover, QitsEntity, QitsExit, QitsField],
   host: { class: 'block' },
   template: `
     <div [qitsEntity]="run()" entityKey="id" data-run>
@@ -71,26 +86,99 @@ const TONES: Readonly<Record<StepState, ChipTone>> = {
       @if (!run().jobs?.length) {
         <p class="m-0 text-xs text-fg-muted">No jobs ran.</p>
       }
-      @for (job of run().jobs ?? []; track job.id) {
-        <div class="mt-0.5 flex flex-wrap items-center gap-1 text-xs">
-          <span class="font-semibold" [fieldOf]="run()" [qitsField]="marks.jobs">{{
-            job.name
-          }}</span>
-          @for (step of job.steps ?? []; track step.id) {
-            <a
-              class="no-underline hover:underline"
-              [qitsExit]="opening.step"
-              [exitParams]="{ slug: slug(), stepRunId: '' + step.id }"
-              [title]="'Step ' + step.id + ': its terminal output'"
-              data-step-link
-            >
-              <ui-chip
-                [label]="(step.step ?? '') + ' ' + word(step.state)"
-                [tone]="tone(step.state)"
+      @if (folder(); as folder) {
+        <p
+          class="m-0 mt-0.5 text-xs text-fg-soft"
+          [fieldOf]="run()"
+          [qitsField]="marks.jobs"
+          data-fold-folder
+        >
+          {{ folder }}
+        </p>
+      }
+      @for (job of jobs(); track job.id) {
+        <div class="mt-1 text-xs" role="group" [attr.aria-label]="job.title" data-job>
+          <div class="font-semibold" [fieldOf]="run()" [qitsField]="marks.jobs" data-job-title>
+            {{ job.work }}
+            @if (job.where) {
+              <span class="font-normal text-fg-soft"
+                >· {{ job.where }}
+                @if (job.inPreparer) {
+                  <ui-popover #popover tapToOpen
+                    ><span
+                      class="cursor-help underline decoration-dotted underline-offset-2"
+                      tabindex="0"
+                      [attr.aria-describedby]="popover.panelId()"
+                      data-preparer
+                      >{{ preparer }}</span
+                    ><span popover-content class="text-xs">{{ explained }}</span></ui-popover
+                  >
+                }
+              </span>
+            }
+          </div>
+          @if (job.steps.length) {
+            <ul class="m-0 mt-0.5 flex list-none flex-wrap items-center gap-1 p-0">
+              @for (step of job.steps; track step.id) {
+                <li class="flex">
+                  <a
+                    class="no-underline hover:underline"
+                    [qitsExit]="opening.step"
+                    [exitParams]="{ slug: slug(), stepRunId: '' + step.id }"
+                    [title]="'Step ' + step.id + ': its terminal output'"
+                    data-step-link
+                  >
+                    <ui-chip
+                      [label]="(step.step ?? '') + ' ' + word(step.state)"
+                      [tone]="tone(step.state)"
+                      [fieldOf]="run()"
+                      [qitsField]="marks.jobs"
+                    />
+                  </a>
+                </li>
+              }
+            </ul>
+          }
+          @if (job.skippedLine) {
+            <details class="mt-0.5" data-skipped>
+              <summary
+                class="cursor-pointer text-fg-muted"
                 [fieldOf]="run()"
                 [qitsField]="marks.jobs"
-              />
-            </a>
+              >
+                {{ job.skippedLine }}
+              </summary>
+              @for (group of job.skipped; track group.why) {
+                <div class="mt-0.5 pl-3" data-skipped-group>
+                  <ul class="m-0 flex list-none flex-wrap gap-x-3 gap-y-0.5 p-0">
+                    @for (step of group.steps; track step.id) {
+                      <li>
+                        <a
+                          class="text-accent no-underline hover:underline"
+                          [qitsExit]="opening.step"
+                          [exitParams]="{ slug: slug(), stepRunId: '' + step.id }"
+                          [title]="'Step ' + step.id + ': why it was skipped'"
+                          [fieldOf]="run()"
+                          [qitsField]="marks.jobs"
+                          data-step-link
+                          >{{ step.step }}</a
+                        >
+                      </li>
+                    }
+                  </ul>
+                  @if (group.why) {
+                    <p
+                      class="m-0 wrap-anywhere text-fg-soft"
+                      [fieldOf]="run()"
+                      [qitsField]="marks.jobs"
+                      data-why
+                    >
+                      {{ plain(group.why) }}
+                    </p>
+                  }
+                </div>
+              }
+            </details>
           }
         </div>
       }
@@ -114,6 +202,14 @@ export class WorktreeRun {
     step: exit('projects/:slug/releases/builds/:stepRunId'),
   });
 
+  /** The run's jobs, as the tab reads them. */
+  protected readonly jobs = computed(() => (this.run().jobs ?? []).map(readJob));
+  /** What a release says of the fold build's folder. */
+  protected readonly folder = computed(() => foldFolderNote(this.run()));
+
+  protected readonly preparer = PREPARER;
+  protected readonly explained = PREPARER_EXPLAINED;
+  protected readonly plain = plainText;
   protected readonly short = shortShaOrNone;
   protected readonly instant = formatInstant;
   protected readonly ago = (iso: string | null | undefined) => formatRelativeTime(iso);

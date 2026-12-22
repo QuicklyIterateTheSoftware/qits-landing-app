@@ -65,7 +65,8 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
  * the step, its place in the queue, its facts and its log, and Cancel or Rerun.
  *
  * - Header: the state, its place (`running`, `next #2`, `waiting`), phase and step, attempt.
- * - Why it is not running (the queue's reason), or how it ended (exit code, OOM, failure, detail).
+ * - Why it is not running (the queue's reason), how it ended (exit code, OOM, failure, detail), or
+ *   why it was skipped (its detail, qits-4253).
  * - Facts: its request (the request's page, `open-build-step-request`), repository, worktree,
  *   target, memory asked for and held, queued, started, ended, how long it ran against what it
  *   usually takes, and the predicted start and finish.
@@ -197,7 +198,7 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
                   {{ reason }}
                 </p>
               }
-              @if (ended(step) || (step.state === 'FAILED' && step.detail)) {
+              @if (ended(step) || (saysWhy(step.state) && step.detail)) {
                 <div
                   class="mt-0 mb-4 rounded-md border px-3 py-2 text-sm"
                   [class]="
@@ -468,6 +469,9 @@ export class BuildStepPage {
   protected readonly ref = requestRefOf;
   protected readonly instant = formatInstant;
   protected readonly ended = endedAs;
+  /** A failed or skipped step's detail says why, also when nothing else tells how it ended. */
+  protected readonly saysWhy = (state: string | null | undefined) =>
+    state === 'FAILED' || state === 'SKIPPED';
   protected readonly plain = plainText;
 
   /** The time now; reading the clock re-draws the times once a second while the step is live. */

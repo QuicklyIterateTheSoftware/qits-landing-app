@@ -285,7 +285,7 @@ export const getReleaseRequestSubmoduleChangesRequest = <ThrowOnError extends bo
 /**
  * The request's standing checkout
  *
- * The volume qits-system holds for the request (its work key, state, and the fold commit its worktrees were last lined up with) and every worktree on it: the fold's, one per source branch and one per automation, each with the commit it is asked to be at, the commit its checkout reached, and its state (WAITING, CHECKOUT, DEPENDENCIES, READY, FAILED or LEFT). The volume is null until the request is owed one. New with qits-3376; the Java flow has no such read.
+ * The volume qits-system holds for the request (its work key, state, and the fold commit its worktrees were last lined up with) and every worktree on it: the fold's, one per source branch and one per automation, each with the commit it is asked to be at, the commit its checkout reached, and its state (WAITING, CHECKOUT, DEPENDENCIES, READY, FAILED, LEFT, or LENT: the fold's worktree while its release runs in it). The volume is null until the request is owed one. New with qits-3376; the Java flow has no such read.
  */
 export const getReleaseRequestCheckoutRequest = <ThrowOnError extends boolean = false>(options: Options<GetReleaseRequestCheckoutData, ThrowOnError>): HttpRequest<GetReleaseRequestCheckoutResponse> => (options?.client ?? client).requestOptions<GetReleaseRequestCheckoutResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -297,7 +297,7 @@ export const getReleaseRequestCheckoutRequest = <ThrowOnError extends boolean = 
 /**
  * The pipelines of the request, with their jobs and steps
  *
- * One pipeline per move of a worktree, newest first, at most 200: its jobs in order, each with its steps in order. A job is a run of consecutive steps in one place: PREPARER (the target's standing preparer) or CONTAINER (the request's own container). The steps are those of getReleaseRequestSteps, which stays as it is. New with qits-3601.
+ * One pipeline per fold, newest first, at most 200 (qits-4251; one per move of a worktree before): its jobs in order, each with its steps in order. Each move of a worktree of the fold (the fold, a source, an automation, the release commit, the release, a replan) appends its jobs, and each job names its worktree, generation and commit. A job is a run of consecutive steps of one move in one place: PREPARER (the target's standing preparer) or CONTAINER (the request's own container). The steps are those of getReleaseRequestSteps, which stays as it is. New with qits-3601.
  */
 export const getReleaseRequestPipelinesRequest = <ThrowOnError extends boolean = false>(options: Options<GetReleaseRequestPipelinesData, ThrowOnError>): HttpRequest<GetReleaseRequestPipelinesResponse> => (options?.client ?? client).requestOptions<GetReleaseRequestPipelinesResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -309,7 +309,7 @@ export const getReleaseRequestPipelinesRequest = <ThrowOnError extends boolean =
 /**
  * The request's history by fold, with each fold's release and build attempts
  *
- * Every commit the request folded onto, the current fold first and the earlier ones newest first: each with its build verdict, its release, its phases (QA, PUBLISH, DEPLOY) as they stand or ended at that fold, and its pipelines (getReleaseRequestPipelines' build attempts, at most 200 in all). The request's read shows the current fold only; this is where the earlier folds stay readable. New with qits-3929.
+ * Every commit the request folded onto, the current fold first and the earlier ones newest first: each with its build verdict, its release, its phases (QA, PUBLISH, DEPLOY) as they stand or ended at that fold, its pipeline (getReleaseRequestPipelines', at most 200 in all) and that pipeline's build attempts, one per move of a worktree. The request's read shows the current fold only; this is where the earlier folds stay readable. New with qits-3929.
  */
 export const getReleaseRequestBuildsRequest = <ThrowOnError extends boolean = false>(options: Options<GetReleaseRequestBuildsData, ThrowOnError>): HttpRequest<GetReleaseRequestBuildsResponse> => (options?.client ?? client).requestOptions<GetReleaseRequestBuildsResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -851,7 +851,7 @@ export const getReleaseRequestSubmoduleChangesResource = <ThrowOnError extends b
 /**
  * The request's standing checkout
  *
- * The volume qits-system holds for the request (its work key, state, and the fold commit its worktrees were last lined up with) and every worktree on it: the fold's, one per source branch and one per automation, each with the commit it is asked to be at, the commit its checkout reached, and its state (WAITING, CHECKOUT, DEPENDENCIES, READY, FAILED or LEFT). The volume is null until the request is owed one. New with qits-3376; the Java flow has no such read.
+ * The volume qits-system holds for the request (its work key, state, and the fold commit its worktrees were last lined up with) and every worktree on it: the fold's, one per source branch and one per automation, each with the commit it is asked to be at, the commit its checkout reached, and its state (WAITING, CHECKOUT, DEPENDENCIES, READY, FAILED, LEFT, or LENT: the fold's worktree while its release runs in it). The volume is null until the request is owed one. New with qits-3376; the Java flow has no such read.
  */
 export const getReleaseRequestCheckoutResource = <ThrowOnError extends boolean = false>(options: () => Options<GetReleaseRequestCheckoutData, ThrowOnError> | undefined) => httpResource<GetReleaseRequestCheckoutResponse>(() => {
     const opts = options ? options() : undefined;
@@ -861,7 +861,7 @@ export const getReleaseRequestCheckoutResource = <ThrowOnError extends boolean =
 /**
  * The pipelines of the request, with their jobs and steps
  *
- * One pipeline per move of a worktree, newest first, at most 200: its jobs in order, each with its steps in order. A job is a run of consecutive steps in one place: PREPARER (the target's standing preparer) or CONTAINER (the request's own container). The steps are those of getReleaseRequestSteps, which stays as it is. New with qits-3601.
+ * One pipeline per fold, newest first, at most 200 (qits-4251; one per move of a worktree before): its jobs in order, each with its steps in order. Each move of a worktree of the fold (the fold, a source, an automation, the release commit, the release, a replan) appends its jobs, and each job names its worktree, generation and commit. A job is a run of consecutive steps of one move in one place: PREPARER (the target's standing preparer) or CONTAINER (the request's own container). The steps are those of getReleaseRequestSteps, which stays as it is. New with qits-3601.
  */
 export const getReleaseRequestPipelinesResource = <ThrowOnError extends boolean = false>(options: () => Options<GetReleaseRequestPipelinesData, ThrowOnError> | undefined) => httpResource<GetReleaseRequestPipelinesResponse>(() => {
     const opts = options ? options() : undefined;
@@ -871,7 +871,7 @@ export const getReleaseRequestPipelinesResource = <ThrowOnError extends boolean 
 /**
  * The request's history by fold, with each fold's release and build attempts
  *
- * Every commit the request folded onto, the current fold first and the earlier ones newest first: each with its build verdict, its release, its phases (QA, PUBLISH, DEPLOY) as they stand or ended at that fold, and its pipelines (getReleaseRequestPipelines' build attempts, at most 200 in all). The request's read shows the current fold only; this is where the earlier folds stay readable. New with qits-3929.
+ * Every commit the request folded onto, the current fold first and the earlier ones newest first: each with its build verdict, its release, its phases (QA, PUBLISH, DEPLOY) as they stand or ended at that fold, its pipeline (getReleaseRequestPipelines', at most 200 in all) and that pipeline's build attempts, one per move of a worktree. The request's read shows the current fold only; this is where the earlier folds stay readable. New with qits-3929.
  */
 export const getReleaseRequestBuildsResource = <ThrowOnError extends boolean = false>(options: () => Options<GetReleaseRequestBuildsData, ThrowOnError> | undefined) => httpResource<GetReleaseRequestBuildsResponse>(() => {
     const opts = options ? options() : undefined;
