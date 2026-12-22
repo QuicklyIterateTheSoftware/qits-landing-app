@@ -2,7 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { QITS_DOMAIN_EVENTS } from '@qits/angular';
-import { commands, page } from 'vitest/browser';
+import { commands, page, userEvent } from 'vitest/browser';
 import { client as projectsClient } from '../../../api/projects/client.gen';
 import { provideHeyApiClient } from '../../../api/projects/client/client.gen';
 import { DomainEvents, EVENT_SOURCE } from '$core/events/domain-events';
@@ -77,9 +77,12 @@ describe('AgentDialog (screenshots)', () => {
   let sockets: FakeSocket[];
   let streams: FakeStream[];
 
-  beforeEach(() => {
+  beforeEach(async () => {
     sockets = [];
     streams = [];
+    // Chromium rings the button a dialog focuses on opening after a key, not after a click, and an
+    // earlier spec file in this page may have left either. A key press makes it the ring always.
+    await userEvent.keyboard('{Shift}');
     TestBed.configureTestingModule({
       providers: [
         provideHttpClient(),

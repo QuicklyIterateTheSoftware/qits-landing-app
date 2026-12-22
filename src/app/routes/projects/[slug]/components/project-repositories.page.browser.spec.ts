@@ -163,6 +163,9 @@ describe('ProjectRepositoriesPage (screenshots)', () => {
     // Every card: the wrapper's, one in a component and one outside the wrapper are drawn apart.
     const more = page.elementLocator(opened.page).getByRole('button', { name: 'Show more' });
     while (more.elements().length) await more.first().click();
+    // A click scrolls its button into view: back to the top, so the page's heading shows.
+    opened.page.closest('main')?.scrollTo(0, 0);
+    window.scrollTo(0, 0);
     // The pointer stays on the button after the click; its hover colour would vary the screenshot.
     await commands.parkPointer();
     await opened.settled();
