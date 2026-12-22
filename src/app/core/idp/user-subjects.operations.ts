@@ -4,7 +4,8 @@ import { IDP_REFUSAL, LIST_USER_SUBJECTS } from './user-subjects.consumes';
 
 /**
  * `USER_SUBJECTS` (qits-2725): every account's subject and username, sorted by username, for the
- * Toggles rule editor's person picker; `user-subjects.operations.pact.spec.ts` binds it. qits:admin
+ * Toggles rule editor's person picker, and the names of the people who lead ad-hoc agents
+ * (`AdhocLeaders`, qits-4758); `user-subjects.operations.pact.spec.ts` binds it. qits:admin
  * or the delivery desk; any other caller is 403, and the editor then offers typing alone.
  */
 export const USER_SUBJECTS = qitsOperation({

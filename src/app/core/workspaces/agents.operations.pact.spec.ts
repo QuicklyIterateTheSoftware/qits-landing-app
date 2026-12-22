@@ -23,6 +23,7 @@ import {
   SLOT_DETAIL,
   SLOT_START,
 } from './agents.operations';
+import { LEFT_OUT_FIELDS } from './agents.consumes';
 
 /**
  * qits-landing-app's pact with qits-workspaces-service, the part the workspace pages' reads make
@@ -63,7 +64,8 @@ import {
  * - "a work item with no workspaces" (qits-2040, `show-work-item-agent`): the improvement ticket's
  *   agents, none at all, so its old agent address leads to the item's page;
  * - "an agent with a saved prompt draft" and "no agent with that id" (`show-agent`): the agent
- *   page's agent, read by its id, and one the service does not know.
+ *   page's agent, read by its id, and one the service does not know;
+ * - "a running standing agent" (`show-agent`, qits-4758): one with no item, by its `name`.
  *
  * The slot's row id is a param (`workspaceId`, frozen to its place in the state's write order); the
  * provider names its real value, so the path and the query take it as a provider-state expression.
@@ -85,13 +87,24 @@ const STARTING = 'an agent whose workspace is starting';
 const NO_WORKSPACES = 'a work item with no workspaces';
 const AGENT = 'an agent with a saved prompt draft';
 const NO_AGENT = 'no agent with that id';
+const STANDING = 'a running standing agent';
+
+/**
+ * `paths` without the fields qits-workspaces leaves out of an answer they do not apply to
+ * (`LEFT_OUT_FIELDS`: a named agent's `name`, who leads an ad-hoc agent or workspace, qits-4758).
+ * `name` is bound in "a running standing agent". No state records an ad-hoc agent or workspace in
+ * an operation this app calls (only the CLI's own `/adhoc/agents`), so `adhoc`, `leader` and `host`
+ * are bound nowhere yet.
+ */
+const always = (paths: readonly string[]) =>
+  paths.filter((path) => !LEFT_OUT_FIELDS.has(path.slice(path.lastIndexOf('.') + 1)));
 
 /**
  * `PROJECT_AGENTS` as "a project with agents starting up" can bind it: no agent there waits on
  * anything or needs a person, so its body holds no wait's or attention's fields
  * (`NEEDING_ATTENTION` binds those).
  */
-const STARTING_UP_AGENTS = LIST_PROJECT_ACTIVE_AGENTS.consumes.filter(
+const STARTING_UP_AGENTS = always(LIST_PROJECT_ACTIVE_AGENTS.consumes).filter(
   (path) => !path.startsWith('agents[].waits[].') && !path.startsWith('agents[].attention.'),
 );
 
@@ -132,7 +145,7 @@ function at<T>(url: string, call: () => Promise<T>): Promise<T> {
 
 /**
  * The interaction for the operation `op` in `state`, triggered by `interaction`, binding
- * `op.consumes` (or `consumes`, as far as a state holds them). The provider is named as the
+ * `op.consumes` as far as every answer holds them (`always`), or `consumes`. The provider is named as the
  * literal `qits/pact-names` can check (it cannot read `op.provider`), and `op` must name the same
  * one.
  */
@@ -140,7 +153,7 @@ const given = (
   op: QitsOperationIdentity & { readonly consumes: readonly string[] },
   state: string,
   interaction: InteractionSlug,
-  consumes: readonly string[] = op.consumes,
+  consumes: readonly string[] = always(op.consumes),
 ) => {
   if (op.provider !== PROVIDER) throw new Error(`${op.operationId} is ${op.provider}'s`);
   return addGoldenInteraction(pact, masters, {
@@ -306,6 +319,17 @@ describe('qits-landing-app → qits-workspaces-service pact: the Agents page’s
       const { data } = await at(server.url, () => AGENT_DETAIL.fetch({ path: { id } }));
       expect(data?.agentId).toBeTruthy();
       expect(data?.workspaceRowId).toBeTruthy();
+    }));
+
+  it('show-agent: a standing agent, which goes by its name', () =>
+    given(AGENT_DETAIL, STANDING, 'show-agent', [
+      ...always(AGENT_DETAIL.consumes),
+      'name',
+    ]).executeTest(async (server) => {
+      const id = param(STANDING, 'getAgent', 'agentId');
+      const { data } = await at(server.url, () => AGENT_DETAIL.fetch({ path: { id } }));
+      expect(data?.name).toBeTruthy();
+      expect(data?.entityId).toBeNull();
     }));
 
   it('show-agent: an agent the service does not know', () =>

@@ -1,8 +1,10 @@
+import { adhocAgent, stopped, waiting } from '../../../testing/adhoc';
 import {
   activityLabel,
   agentName,
   agentNeedsWait,
   agentWaitLabel,
+  awaitedLabel,
   daemonState,
   itemDoneLabel,
   needsWaitLabel,
@@ -166,5 +168,27 @@ describe('agent labels', () => {
     expect(daemonState({ runtimeStatus: 'UNAVAILABLE', daemonConnectedAt: at })).toBe('connected');
     expect(daemonState({ runtimeStatus: 'UNAVAILABLE' })).toBe('not-running');
     expect(daemonState({ runtimeStatus: 'PROVISIONING' })).toBe('not-running');
+  });
+
+  it('names an agent of no item by its own name', () => {
+    expect(agentName({ entityId: null, name: 'fox', agentId: 'a-1' })).toBe('fox');
+  });
+
+  it('says how an ad-hoc agent and its workspace stand (qits-4758)', () => {
+    expect(runStateLabel(adhocAgent())).toBe('running');
+    expect(runStateLabel(adhocAgent(waiting))).toBe('waits for its terminal');
+    expect(runStateLabel(adhocAgent(stopped))).toBe(
+      'stopped — starts again with qits agents adhoc restore fox',
+    );
+    const slot = { adhoc: true, placement: 'TARGET' };
+    expect(placementNote({ ...slot, runtimeStatus: 'QUEUED' })).toBe('waits for its terminal');
+    expect(placementNote({ ...slot, runtimeStatus: 'RUNNING' })).toContain('uses no slot');
+  });
+
+  it('waits on its leader, not on you, where somebody else leads it', () => {
+    expect(awaitedLabel('waiting on you', false)).toBe('waiting on its leader');
+    expect(awaitedLabel('waiting on you', true)).toBe('waiting on you');
+    expect(awaitedLabel('busy', false)).toBe('busy');
+    expect(awaitedLabel(null, false)).toBeNull();
   });
 });

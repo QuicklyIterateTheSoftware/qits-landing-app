@@ -3875,6 +3875,189 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-agent",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "show-agent: getAgent",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a running standing agent",
+          "params": {
+            "agentId": "00000000-0000-4000-8000-0000000000a0",
+            "authorization": "Bearer contract-project-agent-token"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "path": {
+            "expression": "/workspaces/api/agents/${agentId}",
+            "type": "ProviderState"
+          }
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/workspaces/api/agents/00000000-0000-4000-8000-0000000000a0$"
+              }
+            ]
+          }
+        },
+        "method": "GET",
+        "path": "/workspaces/api/agents/00000000-0000-4000-8000-0000000000a0"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "activity": null,
+            "admin": false,
+            "agentId": "00000000-0000-4000-8000-0000000000a0",
+            "entityBlocked": null,
+            "entityId": null,
+            "entityStatus": null,
+            "entityTitle": null,
+            "harness": "CLAUDE",
+            "name": "developer",
+            "phase": "PROVISIONING",
+            "repositoryId": "00000000-0000-4000-8000-000000000013",
+            "runState": "RUNNING",
+            "state": "ACTIVE",
+            "waitingOn": null,
+            "waitingOnSince": null,
+            "workId": "",
+            "workspaceRowId": 1,
+            "wrapperBranch": ""
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.admin": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.agentId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.harness": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.name": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.phase": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.repositoryId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.runState": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.state": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.workId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.workspaceRowId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.wrapperBranch": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-workspaces-goservice",
+            "operationId": "getAgent"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-agent",
             "kind": "ui",
             "route": "projects/:slug/releases/agents/:agentId/chat, projects/:slug/releases/agents/:agentId/files, projects/:slug/releases/agents/:agentId/terminal"
           }
@@ -3924,6 +4107,7 @@
             "entityStatus": "IMPLEMENTING",
             "entityTitle": "Invoice totals are off by one cent",
             "harness": "CLAUDE",
+            "phase": "PROVISIONING",
             "repositoryId": "00000000-0000-4000-8000-000000000013",
             "runState": "RUNNING",
             "state": "ACTIVE",
@@ -3993,6 +4177,14 @@
               ]
             },
             "$.harness": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.phase": {
               "combine": "AND",
               "matchers": [
                 {
@@ -7486,6 +7678,7 @@
                 "entityStatus": "IMPLEMENTING",
                 "entityTitle": "Export invoices for the accountants",
                 "harness": "CLAUDE",
+                "phase": null,
                 "runState": "STOPPED",
                 "state": "ACTIVE",
                 "waitingOn": null,
@@ -7500,6 +7693,7 @@
                 "entityStatus": "IMPLEMENTING",
                 "entityTitle": "Invoice totals are off by one cent",
                 "harness": "CLAUDE",
+                "phase": "PROVISIONING",
                 "runState": "RUNNING",
                 "state": "ACTIVE",
                 "waitingOn": "release-request 00000000-0000-4000-8000-0000000000c1",
@@ -7647,6 +7841,14 @@
                           ]
                         },
                         "$.harness": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.phase": {
                           "combine": "AND",
                           "matchers": [
                             {

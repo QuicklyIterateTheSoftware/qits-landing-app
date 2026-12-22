@@ -14,7 +14,16 @@ import type { Consumed } from '@qits/angular';
  * qits-workspaces' answers for the workspace pages (epic qits-1230). Each operation declares its
  * list as its `consumes`, so a page cannot read any other field, and its pact spec binds the same
  * lists. To read another field, add it here.
+ *
+ * Who leads an ad-hoc agent or workspace (qits-4758: `adhoc`, `leader`, `host`) and a named agent's
+ * `name` are left out of the answer for every other one ({@link LEFT_OUT_FIELDS}).
  */
+
+/**
+ * The fields qits-workspaces leaves out where they do not apply: `name` for an agent of a work
+ * item, the others for all but ad-hoc ones. A pact binds them only in a state that records them.
+ */
+export const LEFT_OUT_FIELDS: ReadonlySet<string> = new Set(['name', 'adhoc', 'leader', 'host']);
 
 /**
  * `LIST_WRAPPER_SLOTS` (`agents.operations.ts`), the Agents page's Workspaces: the wrapper's slots
@@ -30,6 +39,9 @@ export const LIST_PROJECT_SLOTS = [
   'entries[].workspace.placement',
   'entries[].workspace.queuedAt',
   'entries[].workspace.admin',
+  'entries[].workspace.adhoc',
+  'entries[].workspace.leader',
+  'entries[].workspace.host',
 ] as const;
 
 /** One slot of the project's list, cut to what the page reads. */
@@ -85,6 +97,9 @@ export const GET_SLOT = [
   'workspace.daemonConnectedAt',
   'workspace.daemonVersion',
   'workspace.daemonOutdated',
+  'workspace.adhoc',
+  'workspace.leader',
+  'workspace.host',
 ] as const;
 
 /** One slot, cut to what the page reads. */
@@ -109,6 +124,11 @@ export const LIST_SLOT_AGENTS = [
   'agents[].waitingOn',
   'agents[].waitingOnSince',
   'agents[].wrapperBranch',
+  'agents[].phase',
+  'agents[].name',
+  'agents[].adhoc',
+  'agents[].leader',
+  'agents[].host',
 ] as const;
 
 /** The agents a slot hosts, as `SLOT_AGENTS` answers them. */
@@ -177,6 +197,11 @@ export const GET_AGENT = [
   'waitingOn',
   'waitingOnSince',
   'wrapperBranch',
+  'phase',
+  'name',
+  'adhoc',
+  'leader',
+  'host',
 ] as const;
 
 /** One agent, cut to what the page reads. */
@@ -237,6 +262,10 @@ export const PROJECT_AGENTS = [
   'agents[].phaseSince',
   'agents[].harness',
   'agents[].wrapperBranch',
+  'agents[].name',
+  'agents[].adhoc',
+  'agents[].leader',
+  'agents[].host',
 ] as const;
 
 /** One of the project's ACTIVE agents, with its waits and attention, cut to what the page reads. */

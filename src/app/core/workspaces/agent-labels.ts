@@ -6,14 +6,20 @@
  */
 
 import { unmetNeeds, type NeedView } from '$core/work/work-needs';
+import {
+  adhocStanding,
+  isAdhoc,
+  restoreCommand,
+  WAITS_FOR_TERMINAL,
+  type AdhocAgentLike,
+  type AdhocLed,
+} from './adhoc';
 
 /** What is drawn where there is nothing to draw. */
 export const NONE = '—';
 
 /** The run states and activities qits-workspaces answers, as plain strings. */
-interface RunStated {
-  readonly runState?: string | null;
-}
+type RunStated = AdhocAgentLike;
 
 interface Waiting {
   readonly waitingOn?: string | null;
@@ -34,8 +40,17 @@ export function relativeSince(iso: string, now: Date = new Date()): string {
   return `${Math.floor(seconds / 86400)}d ago`;
 }
 
-/** How an agent's run state reads: whether it runs in its slot, waits for one, or was stopped. */
+/**
+ * How an agent's run state reads: whether it runs in its slot, waits for one, or was stopped. An
+ * ad-hoc agent (qits-4758) waits for its leader's terminal instead, and only that starts it again.
+ */
 export function runStateLabel(agent: RunStated): string {
+  switch (adhocStanding(agent)) {
+    case 'waiting':
+      return WAITS_FOR_TERMINAL;
+    case 'stopped':
+      return `stopped — starts again with ${restoreCommand(agent)}`;
+  }
   switch (agent.runState) {
     case 'RUNNING':
       return 'running';
@@ -154,12 +169,24 @@ export function waitsOnYou(
   );
 }
 
-/** What an agent is called on screen: its work item's qualified id, else its id. */
+/**
+ * {@link activityLabel}'s words for the person who looks: an ad-hoc agent somebody else leads never
+ * waits on you, but on its leader (qits-4758).
+ */
+export function awaitedLabel(doing: string | null, opens: boolean): string | null {
+  return doing === 'waiting on you' && !opens ? 'waiting on its leader' : doing;
+}
+
+/**
+ * What an agent is called on screen: its work item's qualified id, else its own name (a standing or
+ * an ad-hoc agent's), else its id.
+ */
 export function agentName(agent: {
   readonly entityId?: string | null;
+  readonly name?: string | null;
   readonly agentId?: string;
 }): string {
-  return agent.entityId?.trim() || agent.agentId || '';
+  return agent.entityId?.trim() || agent.name?.trim() || agent.agentId || '';
 }
 
 /** A slot's runtime status, lower case; `runtime unknown` when none is reported. */
@@ -168,7 +195,7 @@ export function runtimeLabel(runtimeStatus: string | null | undefined): string {
 }
 
 /** What a slot's placement fields hold. */
-export interface Placed {
+export interface Placed extends AdhocLed {
   readonly placement?: string | null;
   readonly runtimeStatus?: string | null;
   readonly queuedAt?: string | null;
@@ -188,9 +215,14 @@ function isOnRunner(placement: string | null | undefined): boolean {
  * Where a slot stands and why, as one sentence: waiting for a slot, or offline; "on the platform
  * host" for a DIRECT slot. qits-1481 drops the runner's name from here — qits-workspaces-service
  * no longer sends `workspace.runner` — so this says only that a slot waits or is offline, with no
- * name; a later change says which target it is on.
+ * name; a later change says which target it is on. An ad-hoc workspace (qits-4758) runs on its
+ * leader's machine and takes no slot.
  */
 export function placementNote(slot: Placed, now?: Date): string {
+  if (isAdhoc(slot)) {
+    if (slot.runtimeStatus === 'QUEUED') return WAITS_FOR_TERMINAL;
+    return 'on its leader’s machine, uses no slot';
+  }
   if (!isOnRunner(slot.placement)) return 'on the platform host';
   switch (slot.runtimeStatus) {
     case 'QUEUED': {

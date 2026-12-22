@@ -5,6 +5,7 @@ import {
   promptAgent,
   saveAgentPromptDraft,
 } from '../../api/workspaces';
+import { REFUSAL } from './agent-actions.consumes';
 import {
   DELETE_PROMPT_DRAFT,
   GET_PROMPT_DRAFT,
@@ -53,7 +54,8 @@ export const PROMPT_DRAFT_DELETE = qitsOperation({
 
 /**
  * Send a prompt to the agent by its id (`promptAgent`, epic qits-1667; `compactFirst: false`),
- * which resumes a stopped agent to hear it: the browser never starts a harness itself.
+ * which resumes a stopped agent to hear it: the browser never starts a harness itself. A refusal is
+ * said in the service's words (an ad-hoc agent hears only its leader, 403 `ADHOC_NOT_LEADER`).
  */
 export const AGENT_PROMPT = qitsOperation({
   provider: 'qits-workspaces-goservice',
@@ -61,4 +63,5 @@ export const AGENT_PROMPT = qitsOperation({
   method: 'POST',
   call: promptAgent,
   consumes: PROMPT_AGENT,
+  errorConsumes: REFUSAL,
 });

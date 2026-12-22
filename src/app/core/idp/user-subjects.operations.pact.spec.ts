@@ -23,6 +23,9 @@ import { USER_SUBJECTS } from './user-subjects.operations';
  * - "a person without the admin role signed in to the CLI": the same read refused with 403, which
  *   the editor answers by offering typing alone.
  *
+ * The same two answers name who leads an ad-hoc agent (`show-adhoc-leader`, `AdhocLeaders`,
+ * qits-4758).
+ *
  * Both are recorded from `@qits/idp-golden-masters` 2026.1127.x on (qits-idp-service's qits-2725
  * release). On an older pin the whole spec skips itself, and no pact file is written, until
  * qits-maintenance bumps the pin. The bearer is the state's own `authorization`, sent as a
@@ -38,12 +41,25 @@ const OPERATIONS = ['listUserSubjects'];
 const ADMIN = 'an admin signed in to the CLI';
 const NOT_AN_ADMIN = 'a person without the admin role signed in to the CLI';
 
+/** Where an ad-hoc agent or workspace names its leader; no page spec can show one yet. */
+const ADHOC_ROUTES = [
+  'projects/:slug/releases/agents',
+  'projects/:slug/releases/agents/:agentId',
+  'projects/:slug/workspaces/:slotId',
+];
+
 const RECORDED =
   isRecorded(ADMIN, USER_SUBJECTS.operationId, masters) &&
   isRecorded(NOT_AN_ADMIN, USER_SUBJECTS.operationId, masters);
 
 /** The interaction `slug` in `state`, binding `consumes` of `operationId`'s recorded answer. */
-const given = (pact: PactV4, state: string, slug: InteractionSlug, consumes: readonly string[]) => {
+const given = (
+  pact: PactV4,
+  state: string,
+  slug: InteractionSlug,
+  consumes: readonly string[],
+  routes?: readonly string[],
+) => {
   signInAs(masters, state, USER_SUBJECTS.operationId);
   return addGoldenInteraction(pact, masters, {
     provider: PROVIDER,
@@ -51,6 +67,7 @@ const given = (pact: PactV4, state: string, slug: InteractionSlug, consumes: rea
     operationId: USER_SUBJECTS.operationId,
     trigger: { kind: 'ui', app: CONSUMER, interaction: slug },
     consumes,
+    ...(routes ? { routes } : {}),
   });
 };
 
@@ -98,6 +115,23 @@ describe('qits-landing-app → qits-idp-service pact: the user subjects', () => 
         expect(data?.[0]?.subject).toBeTruthy();
         expect(data?.[0]?.username).toBeTruthy();
       }));
+
+    it('show-adhoc-leader: the leader’s username, by their subject (qits-4758)', () =>
+      given(pact, ADMIN, 'show-adhoc-leader', USER_SUBJECTS.consumes, ADHOC_ROUTES).executeTest(
+        async (server) => {
+          const { data } = await at(server.url, () => USER_SUBJECTS.fetch({}));
+          expect(data?.[0]?.subject).toBeTruthy();
+          expect(data?.[0]?.username).toBeTruthy();
+        },
+      ));
+
+    it('show-adhoc-leader: a person without qits:admin is refused (403)', () =>
+      given(pact, NOT_AN_ADMIN, 'show-adhoc-leader', IDP_REFUSAL, ADHOC_ROUTES).executeTest(
+        async (server) => {
+          const { response } = await at(server.url, () => USER_SUBJECTS.fetch({}));
+          expect(response?.status).toBe(403);
+        },
+      ));
 
     it('show-toggle: a person without qits:admin is refused (403)', () =>
       given(pact, NOT_AN_ADMIN, 'show-toggle', IDP_REFUSAL).executeTest(async (server) => {

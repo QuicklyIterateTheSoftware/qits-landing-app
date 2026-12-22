@@ -1416,6 +1416,13 @@ export const INTERACTIONS = {
    */
   'show-agent': 'An agent’s page shows the agent, what it waits on and its workspace',
   /**
+   * `adhoc-lead.ts` and `agents-menu.ts` via `AdhocLeaders` (`USER_SUBJECTS`, qits-4758): an ad-hoc
+   * agent or workspace is marked with who leads it, by username. Read only while one led by
+   * somebody else shows; refused (403) for all but qits:admin, who then see "another person".
+   */
+  'show-adhoc-leader':
+    'An ad-hoc agent or workspace of somebody else names the person who leads it',
+  /**
    * `project-agents.page.ts`: a slot's row under the Agents page's Workspaces heading opens the
    * slot's page. Navigates only, and names no pact (epic qits-2000).
    */
