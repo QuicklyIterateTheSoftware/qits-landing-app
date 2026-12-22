@@ -31,7 +31,7 @@ import {
   saveDraftParams,
   type PromptDraft,
 } from '$core/workspaces/prompt-drafts';
-import { runRefusal } from '$core/workspaces/refusals';
+import { runRefusal, sentence } from '$core/workspaces/refusals';
 import {
   PickedContext,
   referenceLabel,
@@ -430,7 +430,10 @@ export class PromptComposer {
       try {
         delivery = await this.prompting.run(promptParams(this.agentId(), text));
       } catch (error) {
-        this.sendProblem.set(`The message was not sent: ${whyNot(error)}.`);
+        const refusal = runRefusal(error);
+        this.sendProblem.set(
+          sentence(`The message was not sent: ${refusal.message ?? why(refusal.status)}`),
+        );
         return;
       }
       if (!delivery) {

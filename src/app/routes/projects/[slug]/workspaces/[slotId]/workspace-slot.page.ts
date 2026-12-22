@@ -21,6 +21,8 @@ import { SelectedProject } from '$core/projects/selected-project';
 import { SelectedWork } from '$core/work/selected-work';
 import { loadState } from '$core/resources/load-state';
 import { isMissing } from '$core/resources/resource-family';
+import { isAdhoc } from '$core/workspaces/adhoc';
+import { AdhocLeaders } from '$core/workspaces/adhoc-leaders';
 import { notRemoved } from '$core/workspaces/agent-lists';
 import { SLOT_AGENTS, SLOT_DETAIL, SLOT_START } from '$core/workspaces/agents.operations';
 import { valueMarks } from '$core/marks/value-marks';
@@ -48,6 +50,10 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
  * page (`agents/<agent id>`, epic qits-1681) — and the container's harness install
  * (`app-harness-setup`: the harness sign-in and the plugins, moved here from the agent's Terminal
  * tab in epic qits-1667, since they are the container's, not one agent's).
+ *
+ * An ad-hoc workspace (qits-4758) is marked with its leader and machine. qits-workspaces refuses its
+ * container verbs, so they are not offered; the harness install (while it runs) and the
+ * start's log are its leader's alone.
  *
  * Read through the page's own `qitsResource`s (qits-2146): the slot (`SLOT_DETAIL`), the start
  * running against it (`SLOT_START`) and the agents it hosts (`SLOT_AGENTS`), again after a
@@ -98,16 +104,24 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
               [entitySource]="slotRead"
             >
               <p class="m-0 max-w-[48rem] text-sm text-fg-soft">
-                A workspace is a slot that hosts agents. It runs one working agent at a time; an
-                agent that waits for a person keeps its harness, its terminal and its slot.
+                @if (adhoc()) {
+                  A person runs this workspace on their own machine and leads its agents. Only they
+                  start, stop and remove them, with
+                  <code class="font-mono text-xs">qits agents adhoc</code>.
+                } @else {
+                  A workspace is a slot that hosts agents. It runs one working agent at a time; an
+                  agent that waits for a person keeps its harness, its terminal and its slot.
+                }
               </p>
               <app-slot-status
                 [slot]="slot"
                 [hosted]="agentsLoaded() ? agents().length : undefined"
                 [hostedMarks]="hostedMarks"
               />
-              <app-container-actions [slot]="slot" [hosted]="hosted" (changed)="reload()" />
-              @if (processId(); as processId) {
+              @if (!adhoc()) {
+                <app-container-actions [slot]="slot" [hosted]="hosted" (changed)="reload()" />
+              }
+              @if (opens() && processId(); as processId) {
                 <app-starting-log [processId]="processId" />
               }
               <section class="flex flex-col gap-3" aria-labelledby="slot-agents">
@@ -126,8 +140,16 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
                   </ul>
                 </ui-spinner>
               </section>
-              @if (slot.id; as id) {
-                <app-harness-setup [workspaceRowId]="id" [harness]="harness()" />
+              @if (!opens()) {
+                <p class="m-0 text-sm text-fg-soft" data-leader-only>
+                  Only the person who leads this workspace can open its harness sign-in and plugins.
+                </p>
+              } @else if (adhoc() && slot.runtimeStatus !== 'RUNNING') {
+                <p class="m-0 text-sm text-fg-soft">
+                  Its harness sign-in and plugins show here while it runs.
+                </p>
+              } @else if (slot.id; as id) {
+                <app-harness-setup [workspaceRowId]="id" [harness]="harness()" [adhoc]="adhoc()" />
               }
             </div>
           }
@@ -144,6 +166,8 @@ export class WorkspaceSlotPage {
   constructor() {
     inject(SelectedWork).followTransitions(inject(DestroyRef));
   }
+
+  private readonly leaders = inject(AdhocLeaders);
 
   protected readonly slug = computed(() => this.selected.slug());
 
@@ -182,6 +206,10 @@ export class WorkspaceSlotPage {
   protected readonly slot = computed(() =>
     this.slotRead.hasValue() ? this.slotRead.value()?.workspace : undefined,
   );
+  /** Whether a person runs it on their own machine (qits-4758). */
+  protected readonly adhoc = computed(() => isAdhoc(this.slot()));
+  /** Whether the signed-in person may reach its container: an ad-hoc one's leader only. */
+  protected readonly opens = computed(() => this.leaders.opens(this.slot()));
   protected readonly processId = computed(() =>
     this.start.hasValue() ? (this.start.value()?.technicalProcessId ?? null) : null,
   );

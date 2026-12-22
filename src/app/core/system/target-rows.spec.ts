@@ -550,3 +550,10 @@ describe('targetPatch: release memory (qits-3532)', () => {
     }
   });
 });
+
+describe('ad-hoc agents (qits-4758)', () => {
+  it('counts none of them in a target’s slots', () => {
+    const used = { ...LAB.used, adhoc: 3 };
+    expect(slotsInUse({ ...LAB, used } as never)).toBe(slotsInUse(LAB as never));
+  });
+});

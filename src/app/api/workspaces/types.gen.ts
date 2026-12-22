@@ -17,6 +17,10 @@ export type AgentDto = {
     agentId?: string;
     workspaceRowId?: number;
     repositoryId?: string;
+    /**
+     * The repository's name. Left out while it cannot be looked up.
+     */
+    repositoryName?: string;
     workId?: string;
     entityId?: string;
     ticketId?: string;
@@ -47,6 +51,138 @@ export type AgentDto = {
     deskAskedAt?: Instant;
     phase?: AgentPhase;
     phaseSince?: Instant;
+    phaseDetail?: string;
+    slot?: AgentSlot;
+    kind?: 'WORK' | 'STANDING' | 'ADHOC';
+    name?: string;
+    projectId?: string;
+    projectSlug?: string;
+    surface?: string;
+    /**
+     * True for an agent a person leads on their own machine. Left out otherwise.
+     */
+    adhoc?: boolean;
+    /**
+     * The leading person's qits-idp subject. Ad-hoc agents only.
+     */
+    leader?: string;
+    /**
+     * The leading person's machine, once it claimed the lease. Ad-hoc agents only.
+     */
+    host?: string;
+};
+
+/**
+ * An ad-hoc agent as its leader sees it: the agent, its workspace, and the open work items assigned to its name.
+ */
+export type AdhocAgentDto = AgentDto & {
+    /**
+     * The harness's command in the daemon, to attach to. Null while none runs.
+     */
+    commandId?: string;
+    workItems: Array<AdhocWorkItem>;
+    workspace: AdhocWorkspace;
+};
+
+export type AdhocAgentList = {
+    agents: Array<AdhocAgentDto>;
+};
+
+export type AdhocWorkItem = {
+    id: string;
+    qualifiedId: string;
+    archetype: string;
+    title: string;
+};
+
+export type AdhocWorkspace = {
+    /**
+     * The row id: the daemon's paths are /workspaces/container/<id>/.
+     */
+    id: number;
+    /**
+     * The label, such as ws-18.
+     */
+    workspaceId: string;
+    /**
+     * The lease to claim at qits-system. Null while the workspace is stopped.
+     */
+    leaseId?: string;
+    /**
+     * QUEUED: the lease waits to be claimed. PROVISIONING: claimed, its daemon is not ready. RUNNING: ready. STOPPED or FAILED: start an agent to get a new lease.
+     */
+    runtimeStatus: WorkspaceRuntimeStatus;
+    runtimeError?: string;
+    host?: string;
+    daemonConnected: boolean;
+};
+
+export type AdhocRemoval = {
+    agentId: string;
+    workspaceId: string;
+    /**
+     * True when it was the last agent there: the workspace is gone, and its container and volumes may go too.
+     */
+    workspaceRemoved: boolean;
+};
+
+export type CreateAdhocAgentRequest = {
+    /**
+     * The project, by its id or slug.
+     */
+    projectId: string;
+    /**
+     * The agent's name, unique in the project. Left out: one is made up.
+     */
+    name?: string;
+    /**
+     * Your ad-hoc workspace to put the agent in, by its id or label (ws-18). Left out: a new one.
+     */
+    workspaceId?: string;
+    /**
+     * The work item the agent starts on, by its id or qualified id. It is not assigned to the agent.
+     */
+    workId?: string;
+    harness?: AgentHarness;
+};
+
+export type AvailableHarnesses = {
+    agents: Array<'CLAUDE' | 'KIMI'>;
+    defaultAgent: 'CLAUDE' | 'KIMI';
+    imageVersion: string;
+    reportedBy: string;
+    capabilities: Array<HarnessCapabilities>;
+};
+
+export type HarnessCapabilities = {
+    harness: 'CLAUDE' | 'KIMI';
+    harnessVersion: string;
+    models: Array<string>;
+    modelsEnumerated: boolean;
+    effortSupported: boolean;
+    effortLevels: Array<string>;
+    authenticated: boolean;
+    authDetail: string;
+    probeFailed: boolean;
+    probeDetail: string;
+};
+
+export type InstalledPlugin = {
+    pluginId: string;
+    enabled: boolean;
+};
+
+export type MeDto = {
+    id?: string;
+    kind?: 'WORK' | 'STANDING';
+    project?: string;
+    projectId?: string;
+    name?: string;
+    workId?: string;
+    /**
+     * The work item's qualified id (qits-123).
+     */
+    entityId?: string;
 };
 
 export type AgentHarness = 'CLAUDE' | 'KIMI';
@@ -57,9 +193,11 @@ export type AgentPhase = 'QUEUED' | 'PROVISIONING' | 'STARTING' | 'READY';
 
 export type AgentRunState = 'QUEUED' | 'RUNNING' | 'STOPPED';
 
+export type AgentSlot = 'HELD' | 'QUEUED' | 'NONE';
+
 export type AgentState = 'ACTIVE' | 'OBSOLETE' | 'REMOVED';
 
-export type AgentWaitState = 'OPEN' | 'MATCHED' | 'TIMED_OUT' | 'CANCELLED';
+export type AgentWaitState = 'OPEN' | 'MATCHED' | 'TIMED_OUT' | 'BROKEN' | 'CANCELLED';
 
 /**
  * The error envelope: a message, plus a reason or a code on a 409.
@@ -99,7 +237,7 @@ export type ArchivedSubagentDto = {
 };
 
 export type Attention = {
-    code?: 'WAIT_SUBJECT_PASSED' | 'BLOCKED_NO_DESK' | 'IDLE_NO_WAIT' | 'WAIT_OVERDUE';
+    code?: 'WAIT_SUBJECT_PASSED' | 'BLOCKED_NO_DESK' | 'IDLE_NO_WAIT' | 'WAIT_OVERDUE' | 'TARGET_LOGIN_ABSENT';
     reason?: string;
     since?: Instant;
     waitId?: string;
@@ -107,6 +245,10 @@ export type Attention = {
 
 export type Branch = {
     repositoryId?: string;
+    /**
+     * The repository's name. Left out while it cannot be looked up.
+     */
+    repositoryName?: string;
     branch?: string;
     sha?: string;
     pushedAt?: Instant;
@@ -126,8 +268,17 @@ export type CleanupBranchRequest = {
 };
 
 export type CreateAgentRequest = {
+    /**
+     * The repository: its name.
+     */
     repositoryId: string;
+    /**
+     * The work item: its qualified id (qits-123).
+     */
     workId: string;
+    /**
+     * The item's qualified id; it may be left out. Another item's is HTTP 400.
+     */
     entityId?: string;
     kind?: string;
     wrapperBranch?: string;
@@ -136,13 +287,70 @@ export type CreateAgentRequest = {
     instruction?: string;
 };
 
-export type CreateWaitRequest = {
+export type CreateProjectAgentWaitRequest = {
+    /**
+     * What the agent calls the wait; default: the selection in one line, or `timer until <expiresAt>` for a timer
+     */
     label?: string;
-    selection: EventSelection;
+    selection?: EventSelection;
+    /**
+     * ISO-8601; none = the platform's ceiling of 8 hours; at most 24 hours (PT24H). With no selection (left out, or null) it declares a timer, which closes TIMED_OUT when the timeout passes. A timer needs a timeout.
+     */
     timeout?: string;
+    /**
+     * The work item the wait is held for, by qualified id or uuid: an EPIC or a TICKET of the caller's project. The item reads `waiting on <label>` while the wait is open. Required, but for a `branch` wait on ticket/<id> or epic/<id>, which is held for that item when it names none.
+     */
+    work?: string;
+    /**
+     * Instead of a selection (qits-3651): wait on this branch's delivery, by its whole name, as `qits wait branch` does. The service composes the BranchDeliveryChanged selection: one group per target step of `until`, and FAILED, CONFLICTED and WITHDRAWN to close it early (but for `until` failed). A preset wait never fires on an outcome that predates it (a FAILED or CONFLICTED its lookup or look-back finds), and its close names the outcome.
+     */
+    branch?: string;
+    /**
+     * With `branch`: only this repository's delivery, by name. Default: every repository that knows the branch, by their least advanced step (`everywhere`).
+     */
+    repository?: string;
+    /**
+     * With `branch`: joined, released, live (the default) or failed.
+     */
+    until?: string;
+    /**
+     * Instead of a selection (qits-3651): wait on this release request's outcome, by its id (qits-ci-service-rr-12) or its whole uuid: FINALIZED (success: after the deployment for a deployable, at the release otherwise), REJECTED, CONFLICTED or FAILED; never an intermediate state. A REJECTED, CONFLICTED or FAILED the request is already in is old news: the wait fires on the next outcome after a refold. WITHDRAWN or OBSOLETE breaks it.
+     */
+    releaseRequest?: string;
+};
+
+export type CreateWaitRequest = {
+    /**
+     * What the agent calls the wait; default: the selection in one line, or `timer until <expiresAt>` for a timer
+     */
+    label?: string;
+    selection?: EventSelection;
+    /**
+     * ISO-8601; none = the platform's ceiling of 8 hours; at most 24 hours (PT24H). With no selection (left out, or null) it declares a timer (qits-2309): it never matches an event, and closes TIMED_OUT, waking its holder, when the timeout passes. A timer needs a timeout.
+     */
+    timeout?: string;
+    /**
+     * Instead of a selection (qits-3651): wait on this branch's delivery, by its whole name, as `qits wait branch` does. The service composes the BranchDeliveryChanged selection: one group per target step of `until`, and FAILED, CONFLICTED and WITHDRAWN to close it early (but for `until` failed). A preset wait never fires on an outcome that predates it (a FAILED or CONFLICTED its lookup or look-back finds), and its close names the outcome.
+     */
+    branch?: string;
+    /**
+     * With `branch`: only this repository's delivery, by name. Default: every repository that knows the branch, by their least advanced step (`everywhere`).
+     */
+    repository?: string;
+    /**
+     * With `branch`: joined, released, live (the default) or failed.
+     */
+    until?: string;
+    /**
+     * Instead of a selection (qits-3651): wait on this release request's outcome, by its id (qits-ci-service-rr-12) or its whole uuid: FINALIZED (success: after the deployment for a deployable, at the release otherwise), REJECTED, CONFLICTED or FAILED; never an intermediate state. A REJECTED, CONFLICTED or FAILED the request is already in is old news: the wait fires on the next outcome after a refold. WITHDRAWN or OBSOLETE breaks it.
+     */
+    releaseRequest?: string;
 };
 
 export type DeliverTurnRequest = {
+    /**
+     * The work item: its qualified id (qits-123).
+     */
     workId: string;
     text: string;
     compactFirst?: boolean;
@@ -157,6 +365,9 @@ export type Delivery = {
 };
 
 export type DiscardAgentRequest = {
+    /**
+     * Remove it despite leftover work or a daemon that does not answer.
+     */
     force?: boolean;
 };
 
@@ -172,14 +383,29 @@ export type Dispatch = {
 };
 
 export type DispatchAgentRequest = {
+    /**
+     * The repository: its name.
+     */
     repositoryId: string;
     wrapperBranch: string;
+    /**
+     * The work item: its qualified id (qits-123).
+     */
     workId: string;
+    /**
+     * The item's qualified id; it may be left out. Another item's is HTTP 400.
+     */
     entityId?: string;
     entityTitle?: string;
     entityStatus?: string;
     entityBlocked?: boolean;
+    /**
+     * The ticket: its qualified id (qits-123).
+     */
     ticketId?: string;
+    /**
+     * The epic: its qualified id (qits-123).
+     */
     epicId?: string;
     admin?: boolean;
     harness?: AgentHarness;
@@ -243,6 +469,9 @@ export type LaunchPins = {
 };
 
 export type MarkBlockedRequest = {
+    /**
+     * The work item: its qualified id (qits-123).
+     */
     workId: string;
     blocked?: boolean;
     blockSource?: string;
@@ -250,6 +479,9 @@ export type MarkBlockedRequest = {
 };
 
 export type MarkEntityRequest = {
+    /**
+     * The work item: its qualified id (qits-123).
+     */
     workId: string;
     title?: string;
     status?: string;
@@ -264,14 +496,123 @@ export type MergeBranchRequest = {
     result?: string;
 };
 
+export type PluginList = {
+    installed: Array<InstalledPlugin>;
+};
+
+export type ProjectAgentWaitList = {
+    waits?: Array<ProjectAgentWaitView>;
+};
+
+export type ProjectAgentWaitView = {
+    id?: string;
+    agentId?: string;
+    label?: string;
+    selection?: EventSelection;
+    state?: AgentWaitState;
+    createdAt?: Instant;
+    /**
+     * When it times out: the timeout it asked for, else the platform's ceiling of 8 h
+     */
+    expiresAt?: Instant;
+    matchedEventId?: string;
+    closedAt?: Instant;
+    /**
+     * What the selection waits on; TIMER for a timer, whose selection is null
+     */
+    subjectKind?: 'RELEASE_REQUEST' | 'CI_RUN' | 'WORK_ITEM' | 'COMMENTS' | 'BRANCH' | 'OTHER' | 'TIMER';
+    /**
+     * The subject's id as the selection names it; null for OTHER and TIMER
+     */
+    subjectRef?: string;
+    /**
+     * The subject's uuid, once resolved
+     */
+    subjectId?: string;
+    /**
+     * The subject's qualified id, once resolved; null for a run
+     */
+    subjectQualifiedId?: string;
+    /**
+     * The states the selection waits for; empty when it names none
+     */
+    targetStates?: Array<string>;
+    /**
+     * The subject's last known state
+     */
+    subjectState?: string;
+    /**
+     * When that state was seen to begin
+     */
+    subjectStateAt?: Instant;
+    /**
+     * Runs only: when the run should have finished
+     */
+    subjectExpectedBy?: Instant;
+    /**
+     * The last failure to look the subject up
+     */
+    subjectError?: string;
+    /**
+     * Why the wait is BROKEN; null in every other state
+     */
+    brokenReason?: string;
+    /**
+     * The work item the wait is held for, by its qualified id
+     */
+    work?: string;
+    /**
+     * That work item's uuid
+     */
+    workId?: string;
+};
+
 export type PromptAgentRequest = {
+    /**
+     * The prompt.
+     */
     text: string;
+    /**
+     * Have the harness compact its context before it hears the prompt.
+     */
     compactFirst?: boolean;
 };
 
 export type PromptAttachmentSource = 'SKETCH' | 'PASTE';
 
+export type PromptRefinement = {
+    prompt: string;
+};
+
+export type PromptRefinementRequest = {
+    /**
+     * The rough notes.
+     */
+    transcript: string;
+    /**
+     * What the prompt is about, which the rewrite keeps in front.
+     */
+    preamble?: string;
+};
+
 export type Reason = 'CONFLICT' | 'MERGE_CONFLICT' | 'NOT_FAST_FORWARD' | 'ALREADY_INTEGRATED' | 'PUSH_REJECTED' | 'RELEASE_REQUIRED';
+
+export type RenewAgentTokenRequest = {
+    /**
+     * Renew even while a turn is running; the restart stops it.
+     */
+    force?: boolean;
+};
+
+/**
+ * The agent, as getAgent answers it, and whether its old token is gone at qits-idp.
+ */
+export type RenewedToken = AgentDto & {
+    /**
+     * qits-idp no longer holds the old token. Always true for a standing agent, whose token qits-idp rotates in place.
+     */
+    oldTokenDeleted: boolean;
+};
 
 export type Resolution = {
     resolved?: boolean;
@@ -375,13 +716,26 @@ export type Response9 = {
     workspace?: WorkspaceDto;
 };
 
+/**
+ * Either `text`, or `content` with its `serializedPrompt`.
+ */
 export type SavePromptDraftRequest = {
-    content: string;
+    /**
+     * The draft's text. The service makes `content` and `serializedPrompt` of it.
+     */
+    text?: string;
+    /**
+     * The prompt editor's state, a JSON document of its own.
+     */
+    content?: string;
+    /**
+     * The prompt that `content` stands for.
+     */
     serializedPrompt?: string;
 };
 
 export type SweepBranchesRequest = {
-    dryRun?: boolean;
+    dryRun: boolean;
     repositories: Array<SweepRepository>;
     keepPrefixes?: Array<string>;
 };
@@ -415,6 +769,83 @@ export type WaitList = {
     waits?: Array<WaitView>;
 };
 
+export type Detection = {
+    projects: Array<DetectionProject>;
+    frameworks: Array<FrameworkMembership>;
+    /**
+     * The source-to-test graph.
+     */
+    links: Array<FileLink>;
+    generation: TreeGeneration;
+};
+
+export type DetectionProject = {
+    /**
+     * Relative to the worktree; empty for its root itself.
+     */
+    root: string;
+    frameworkId: string;
+    label: string;
+};
+
+export type FileContent = {
+    path: string;
+    /**
+     * True for a binary file and for one larger than 2 MB.
+     */
+    binary: boolean;
+    /**
+     * Left out when `binary` is true.
+     */
+    content?: string;
+};
+
+export type FileLink = {
+    path: string;
+    tests: Array<TestLink>;
+    /**
+     * The root of the project that owns the file. Left out when none does.
+     */
+    projectRoot?: string;
+};
+
+export type FileListing = {
+    paths: Array<string>;
+    lazyDirs: Array<LazyDir>;
+    generation: TreeGeneration;
+};
+
+/**
+ * The files of one framework.
+ */
+export type FrameworkMembership = {
+    frameworkId: string;
+    root: string;
+    label: string;
+    memberPaths: Array<string>;
+};
+
+/**
+ * A directory that Git ignores. It is not walked.
+ */
+export type LazyDir = {
+    path: string;
+    /**
+     * Its immediate children.
+     */
+    childCount: number;
+};
+
+export type TestLink = {
+    path: string;
+    kinds: Array<string>;
+};
+
+/**
+ * A hash of the tree's paths. A listing and a detection with one hash are of one tree.
+ */
+export type TreeGeneration = string;
+
 export type WaitView = {
     id?: string;
     agentId?: string;
@@ -422,15 +853,18 @@ export type WaitView = {
     selection?: EventSelection;
     state?: AgentWaitState;
     createdAt?: Instant;
+    /**
+     * When it times out: the timeout it asked for, else the platform's ceiling of 8 h; never null on a wait declared since qits-1961
+     */
     expiresAt?: Instant;
     matchedEventId?: string;
     closedAt?: Instant;
     /**
-     * What the selection waits on
+     * What the selection waits on; TIMER for a timer (qits-2309), whose selection is null
      */
-    subjectKind?: 'RELEASE_REQUEST' | 'CI_RUN' | 'WORK_ITEM' | 'COMMENTS' | 'BRANCH' | 'OTHER';
+    subjectKind?: 'RELEASE_REQUEST' | 'CI_RUN' | 'WORK_ITEM' | 'COMMENTS' | 'BRANCH' | 'OTHER' | 'TIMER';
     /**
-     * The subject's id as the selection names it; null for OTHER
+     * The subject's id as the selection names it; null for OTHER and TIMER
      */
     subjectRef?: string;
     /**
@@ -461,6 +895,10 @@ export type WaitView = {
      * The last failure to look the subject up
      */
     subjectError?: string;
+    /**
+     * Why the wait is BROKEN: its subject, looked up, can no longer reach what it waits for; null in every other state
+     */
+    brokenReason?: string;
 };
 
 export type WorkItemWorkspaceDto = {
@@ -468,6 +906,10 @@ export type WorkItemWorkspaceDto = {
     workId?: string;
     qualifiedId?: string;
     repositoryId?: string;
+    /**
+     * The repository's name. Left out while it cannot be looked up.
+     */
+    repositoryName?: string;
     workspaceId?: string;
     branch?: string;
     status?: string;
@@ -512,8 +954,22 @@ export type WorkspaceDto = {
     placement?: WorkspacePlacement;
     leaseId?: Uuid;
     targetId?: Uuid;
+    oomKills?: number;
+    oomScope?: string;
     queuedAt?: Instant;
     affectedAgentIds?: Array<string>;
+    /**
+     * True for a workspace on a person's own machine. Left out otherwise.
+     */
+    adhoc?: boolean;
+    /**
+     * The leading person's qits-idp subject. Ad-hoc workspaces only.
+     */
+    leader?: string;
+    /**
+     * The leading person's machine, once it claimed the lease. Ad-hoc workspaces only.
+     */
+    host?: string;
 };
 
 export type WorkspaceEventDto = {
@@ -575,6 +1031,249 @@ export type WorkspaceRuntimeStatus = 'RUNNING' | 'STOPPED' | 'PROVISIONING' | 'F
 
 export type WorkspaceStatus = 'ACTIVE' | 'INTEGRATED' | 'ABANDONED';
 
+export type ListAdhocAgentsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/workspaces/api/adhoc/agents';
+};
+
+export type ListAdhocAgentsErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * ADHOC_PERSON_ONLY: not a person's own CLI sign-in. ADHOC_NOT_LEADER: another person leads it.
+     */
+    403: ApiError;
+};
+
+export type ListAdhocAgentsError = ListAdhocAgentsErrors[keyof ListAdhocAgentsErrors];
+
+export type ListAdhocAgentsResponses = {
+    /**
+     * The agents.
+     */
+    200: AdhocAgentList;
+};
+
+export type ListAdhocAgentsResponse = ListAdhocAgentsResponses[keyof ListAdhocAgentsResponses];
+
+export type CreateAdhocAgentData = {
+    body: CreateAdhocAgentRequest;
+    path?: never;
+    query?: never;
+    url: '/workspaces/api/adhoc/agents';
+};
+
+export type CreateAdhocAgentErrors = {
+    /**
+     * A field is missing or not valid.
+     */
+    400: ApiError;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * ADHOC_PERSON_ONLY: not a person's own CLI sign-in. ADHOC_NOT_LEADER: another person leads it.
+     */
+    403: ApiError;
+    /**
+     * No such project, work item or workspace.
+     */
+    404: ApiError;
+    /**
+     * ADHOC_NAME_TAKEN: the name is used, or too close to another agent's. ADHOC_WORKSPACE_OF_OTHER_PROJECT. ADHOC_STILL_STOPPING.
+     */
+    409: ApiError;
+    /**
+     * The lease could not be asked for, or another service did not answer; try again.
+     */
+    503: ApiError;
+};
+
+export type CreateAdhocAgentError = CreateAdhocAgentErrors[keyof CreateAdhocAgentErrors];
+
+export type CreateAdhocAgentResponses = {
+    /**
+     * The agent, and the lease to claim.
+     */
+    200: AdhocAgentDto;
+};
+
+export type CreateAdhocAgentResponse = CreateAdhocAgentResponses[keyof CreateAdhocAgentResponses];
+
+export type RemoveAdhocAgentData = {
+    body?: never;
+    path: {
+        /**
+         * The agent, by its id or its name.
+         */
+        id: string;
+    };
+    query?: {
+        /**
+         * Remove it even if work is lost.
+         */
+        force?: boolean;
+    };
+    url: '/workspaces/api/adhoc/agents/{id}';
+};
+
+export type RemoveAdhocAgentErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * ADHOC_PERSON_ONLY: not a person's own CLI sign-in. ADHOC_NOT_LEADER: another person leads it.
+     */
+    403: ApiError;
+    /**
+     * No such ad-hoc agent.
+     */
+    404: ApiError;
+    /**
+     * The worktree holds work that is not pushed, or the agent is busy, or its daemon cannot be asked. Send force=true to remove it anyway.
+     */
+    409: ApiError;
+};
+
+export type RemoveAdhocAgentError = RemoveAdhocAgentErrors[keyof RemoveAdhocAgentErrors];
+
+export type RemoveAdhocAgentResponses = {
+    /**
+     * The agent is removed.
+     */
+    200: AdhocRemoval;
+};
+
+export type RemoveAdhocAgentResponse = RemoveAdhocAgentResponses[keyof RemoveAdhocAgentResponses];
+
+export type GetAdhocAgentData = {
+    body?: never;
+    path: {
+        /**
+         * The agent, by its id or its name.
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/workspaces/api/adhoc/agents/{id}';
+};
+
+export type GetAdhocAgentErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * ADHOC_PERSON_ONLY: not a person's own CLI sign-in. ADHOC_NOT_LEADER: another person leads it.
+     */
+    403: ApiError;
+    /**
+     * No such ad-hoc agent.
+     */
+    404: ApiError;
+};
+
+export type GetAdhocAgentError = GetAdhocAgentErrors[keyof GetAdhocAgentErrors];
+
+export type GetAdhocAgentResponses = {
+    /**
+     * The agent.
+     */
+    200: AdhocAgentDto;
+};
+
+export type GetAdhocAgentResponse = GetAdhocAgentResponses[keyof GetAdhocAgentResponses];
+
+export type StartAdhocAgentData = {
+    body?: never;
+    path: {
+        /**
+         * The agent, by its id or its name.
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/workspaces/api/adhoc/agents/{id}/start';
+};
+
+export type StartAdhocAgentErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * ADHOC_PERSON_ONLY: not a person's own CLI sign-in. ADHOC_NOT_LEADER: another person leads it.
+     */
+    403: ApiError;
+    /**
+     * No such ad-hoc agent.
+     */
+    404: ApiError;
+    /**
+     * ADHOC_STILL_STOPPING: the workspace's last container is still stopping; ask again in a moment.
+     */
+    409: ApiError;
+    /**
+     * The lease could not be asked for, or another service did not answer; try again.
+     */
+    503: ApiError;
+};
+
+export type StartAdhocAgentError = StartAdhocAgentErrors[keyof StartAdhocAgentErrors];
+
+export type StartAdhocAgentResponses = {
+    /**
+     * The agent, and the lease to claim.
+     */
+    200: AdhocAgentDto;
+};
+
+export type StartAdhocAgentResponse = StartAdhocAgentResponses[keyof StartAdhocAgentResponses];
+
+export type StopAdhocAgentData = {
+    body?: never;
+    path: {
+        /**
+         * The agent, by its id or its name.
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/workspaces/api/adhoc/agents/{id}/stop';
+};
+
+export type StopAdhocAgentErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * ADHOC_PERSON_ONLY: not a person's own CLI sign-in. ADHOC_NOT_LEADER: another person leads it.
+     */
+    403: ApiError;
+    /**
+     * No such ad-hoc agent.
+     */
+    404: ApiError;
+};
+
+export type StopAdhocAgentError = StopAdhocAgentErrors[keyof StopAdhocAgentErrors];
+
+export type StopAdhocAgentResponses = {
+    /**
+     * The agent is stopped.
+     */
+    200: AdhocAgentDto;
+};
+
+export type StopAdhocAgentResponse = StopAdhocAgentResponses[keyof StopAdhocAgentResponses];
+
 export type DispatchAgentData = {
     body: DispatchAgentRequest;
     path?: never;
@@ -592,7 +1291,7 @@ export type DispatchAgentErrors = {
      */
     401: unknown;
     /**
-     * A `qits:desk` caller whose token's `project` claim is not the repository's project. Nothing was created.
+     * A `qits:desk` or `qits:desk-admin` caller whose token's `project` claim is not the repository's project. Nothing was created.
      */
     403: ApiError;
     /**
@@ -629,7 +1328,7 @@ export type MarkAgentDispatchBlockedErrors = {
      */
     401: unknown;
     /**
-     * A `qits:desk` caller whose token's `project` claim is not the item's ACTIVE agent's project. Nothing was marked.
+     * A `qits:desk` or `qits:desk-admin` caller whose token's `project` claim is not the item's ACTIVE agent's project. Nothing was marked.
      */
     403: ApiError;
 };
@@ -662,7 +1361,7 @@ export type DeliverAgentTurnErrors = {
      */
     401: unknown;
     /**
-     * A `qits:desk` caller whose token's `project` claim is not the item's ACTIVE agent's project. Nothing was said.
+     * A `qits:desk` or `qits:desk-admin` caller whose token's `project` claim is not the item's ACTIVE agent's project. Nothing was said.
      */
     403: ApiError;
 };
@@ -671,7 +1370,7 @@ export type DeliverAgentTurnError = DeliverAgentTurnErrors[keyof DeliverAgentTur
 
 export type DeliverAgentTurnResponses = {
     /**
-     * Answered. `agentId: null` means no agent works on the item: nothing was said and nothing created — a normal outcome. Otherwise one of `delivered` (queued for the running agent: said once it is not busy, or after the launch window), `launched` (its first turn once it starts, or a turn that starts its stopped workspace again).
+     * Answered. `agentId: null` means no agent works on the item: nothing was said and nothing created — a normal outcome. Otherwise one of `delivered` (queued for the running agent: said once it is not busy, or after the launch window) or `launched` (its first turn once it starts, or a turn that starts its stopped workspace again). A STOPPED agent is not started by this door (qits-1970): the turn waits on it until a person prompts or restarts it or the item is dispatched again (qits-1973), answered `delivered` and neither `launched` nor `resumed`.
      */
     200: Delivery;
 };
@@ -695,7 +1394,7 @@ export type MarkAgentDispatchEntityErrors = {
      */
     401: unknown;
     /**
-     * A `qits:desk` caller whose token's `project` claim is not the item's ACTIVE agent's project. Nothing was stored.
+     * A `qits:desk` or `qits:desk-admin` caller whose token's `project` claim is not the item's ACTIVE agent's project. Nothing was stored.
      */
     403: ApiError;
 };
@@ -715,8 +1414,17 @@ export type ListAgentDispatchReferencesData = {
     body?: never;
     path?: never;
     query?: {
+        /**
+         * Work items, each by its qualified id (qits-123).
+         */
         epicId?: Array<string>;
+        /**
+         * Work items, each by its qualified id (qits-123).
+         */
         ticketId?: Array<string>;
+        /**
+         * Work items, each by its qualified id (qits-123).
+         */
         workId?: Array<string>;
     };
     url: '/workspaces/api/agent-dispatches/references';
@@ -747,11 +1455,20 @@ export type ListAgentsData = {
     path?: never;
     query?: {
         /**
-         * A project's uuid: only the agents whose repository is that project's. A repository whose project cannot be named is in none.
+         * The project: its slug (qits) or name. Only the agents whose repository is its own; a repository whose project cannot be named is in none.
          */
         projectId?: string;
+        /**
+         * Only the agents in this state, in any case. How each runs is its runState, not a filter.
+         */
         state?: AgentState;
+        /**
+         * The work item: its qualified id (qits-123). Only its agents.
+         */
         workId?: string;
+        /**
+         * The number of a workspace slot. Only the agents it hosts.
+         */
         workspaceId?: number;
     };
     url: '/workspaces/api/agents';
@@ -794,7 +1511,7 @@ export type CreateAgentErrors = {
      */
     401: unknown;
     /**
-     * A `qits:desk` caller asking for an ADMIN agent, or whose token's `project` claim is not the repository's project. Nothing was created.
+     * A `qits:desk` or `qits:desk-admin` caller asking for an ADMIN agent, or whose token's `project` claim is not the repository's project. Nothing was created.
      */
     403: ApiError;
     /**
@@ -814,9 +1531,45 @@ export type CreateAgentResponses = {
 
 export type CreateAgentResponse = CreateAgentResponses[keyof CreateAgentResponses];
 
+export type GetMeData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/workspaces/api/agents/me';
+};
+
+export type GetMeErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * No active agent matches this credential
+     */
+    404: ApiError;
+};
+
+export type GetMeError = GetMeErrors[keyof GetMeErrors];
+
+export type GetMeResponses = {
+    /**
+     * The calling agent
+     */
+    200: MeDto;
+};
+
+export type GetMeResponse = GetMeResponses[keyof GetMeResponses];
+
 export type ListAgentWaitsData = {
     body?: never;
     path: {
+        /**
+         * The agent: the work item it works on (qits-123), or the agent's own id, as `qits agents list` shows it. A work item means its one ACTIVE agent; none is HTTP 404.
+         */
         agentId: string;
     };
     query?: {
@@ -854,6 +1607,9 @@ export type ListAgentWaitsResponse = ListAgentWaitsResponses[keyof ListAgentWait
 export type CreateAgentWaitData = {
     body: CreateWaitRequest;
     path: {
+        /**
+         * The agent: the work item it works on (qits-123), or the agent's own id, as `qits agents list` shows it. A work item means its one ACTIVE agent; none is HTTP 404.
+         */
         agentId: string;
     };
     query?: never;
@@ -862,7 +1618,7 @@ export type CreateAgentWaitData = {
 
 export type CreateAgentWaitErrors = {
     /**
-     * An invalid selection (the matcher's reason), or a bad timeout.
+     * Neither a selection nor a timeout, an invalid selection (the matcher's reason), or a bad timeout: not positive, or longer than the 24-hour cap.
      */
     400: ApiError;
     /**
@@ -870,7 +1626,7 @@ export type CreateAgentWaitErrors = {
      */
     401: unknown;
     /**
-     * An agent's credential acting on another agent's waits.
+     * An agent's credential acting on another agent's waits; or ADHOC_NOT_LEADER, for an ad-hoc agent that another person leads.
      */
     403: ApiError;
     /**
@@ -887,7 +1643,7 @@ export type CreateAgentWaitError = CreateAgentWaitErrors[keyof CreateAgentWaitEr
 
 export type CreateAgentWaitResponses = {
     /**
-     * The wait, OPEN.
+     * The wait, OPEN; a timer when the body named no selection. A wait whose subject its lookup finds already at a target answers MATCHED (a release request FINALIZED, a branch LIVE), or BROKEN when it can no longer get there. A `branch` or `releaseRequest` wait whose subject is already REJECTED, CONFLICTED or FAILED stays OPEN and says so in `subjectState`.
      */
     201: WaitView;
 };
@@ -897,6 +1653,9 @@ export type CreateAgentWaitResponse = CreateAgentWaitResponses[keyof CreateAgent
 export type CancelAgentWaitData = {
     body?: never;
     path: {
+        /**
+         * The agent: the work item it works on (qits-123), or the agent's own id, as `qits agents list` shows it. A work item means its one ACTIVE agent; none is HTTP 404.
+         */
         agentId: string;
         waitId: string;
     };
@@ -910,7 +1669,7 @@ export type CancelAgentWaitErrors = {
      */
     401: unknown;
     /**
-     * An agent's credential cancelling another agent's wait.
+     * An agent's credential cancelling another agent's wait; or ADHOC_NOT_LEADER, for an ad-hoc agent that another person leads.
      */
     403: ApiError;
     /**
@@ -933,6 +1692,9 @@ export type CancelAgentWaitResponse = CancelAgentWaitResponses[keyof CancelAgent
 export type GetAgentData = {
     body?: never;
     path: {
+        /**
+         * The agent: the work item it works on (qits-123), or the agent's own id, as `qits agents list` shows it. A work item means its one ACTIVE agent; none is HTTP 404.
+         */
         id: string;
     };
     query?: never;
@@ -968,6 +1730,9 @@ export type GetAgentResponse = GetAgentResponses[keyof GetAgentResponses];
 export type GetAgentActiveProcessData = {
     body?: never;
     path: {
+        /**
+         * The agent: the work item it works on (qits-123), or the agent's own id, as `qits agents list` shows it. A work item means its one ACTIVE agent; none is HTTP 404.
+         */
         id: string;
     };
     query?: never;
@@ -1003,6 +1768,9 @@ export type GetAgentActiveProcessResponse = GetAgentActiveProcessResponses[keyof
 export type DiscardAgentData = {
     body: DiscardAgentRequest;
     path: {
+        /**
+         * The agent: the work item it works on (qits-123), or the agent's own id, as `qits agents list` shows it. A work item means its one ACTIVE agent; none is HTTP 404.
+         */
         id: string;
     };
     query?: never;
@@ -1019,7 +1787,7 @@ export type DiscardAgentErrors = {
      */
     401: unknown;
     /**
-     * A `qits:desk` caller whose token's `project` claim is not the agent's project. Nothing was removed.
+     * A `qits:desk` or `qits:desk-admin` caller whose token's `project` claim is not the agent's project. Nothing was removed.
      */
     403: ApiError;
     /**
@@ -1042,6 +1810,9 @@ export type DiscardAgentResponse = DiscardAgentResponses[keyof DiscardAgentRespo
 export type InterruptAgentData = {
     body?: never;
     path: {
+        /**
+         * The agent: the work item it works on (qits-123), or the agent's own id, as `qits agents list` shows it. A work item means its one ACTIVE agent; none is HTTP 404.
+         */
         id: string;
     };
     query?: never;
@@ -1085,6 +1856,9 @@ export type InterruptAgentResponse = InterruptAgentResponses[keyof InterruptAgen
 export type PromptAgentData = {
     body: PromptAgentRequest;
     path: {
+        /**
+         * The agent: the work item it works on (qits-123), or the agent's own id, as `qits agents list` shows it. A work item means its one ACTIVE agent; none is HTTP 404.
+         */
         id: string;
     };
     query?: never;
@@ -1101,7 +1875,7 @@ export type PromptAgentErrors = {
      */
     401: unknown;
     /**
-     * A `qits:desk` or `qits:desk-admin` caller whose token's `project` claim is not the agent's project. Nothing was changed.
+     * A `qits:desk` or `qits:desk-admin` caller whose token's `project` claim is not the agent's project; or ADHOC_NOT_LEADER, for an ad-hoc agent that another person leads. Nothing was changed.
      */
     403: ApiError;
     /**
@@ -1125,16 +1899,19 @@ export type PromptAgentResponses = {
 
 export type PromptAgentResponse = PromptAgentResponses[keyof PromptAgentResponses];
 
-export type GetWorkspacesApiAgentsByIdPromptAttachmentsData = {
+export type ListAgentPromptAttachmentsData = {
     body?: never;
     path: {
+        /**
+         * The agent: the work item it works on (qits-123), or the agent's own id, as `qits agents list` shows it. A work item means its one ACTIVE agent; none is HTTP 404.
+         */
         id: string;
     };
     query?: never;
     url: '/workspaces/api/agents/{id}/prompt-attachments';
 };
 
-export type GetWorkspacesApiAgentsByIdPromptAttachmentsErrors = {
+export type ListAgentPromptAttachmentsErrors = {
     /**
      * Not Authorized
      */
@@ -1149,27 +1926,30 @@ export type GetWorkspacesApiAgentsByIdPromptAttachmentsErrors = {
     404: ApiError;
 };
 
-export type GetWorkspacesApiAgentsByIdPromptAttachmentsError = GetWorkspacesApiAgentsByIdPromptAttachmentsErrors[keyof GetWorkspacesApiAgentsByIdPromptAttachmentsErrors];
+export type ListAgentPromptAttachmentsError = ListAgentPromptAttachmentsErrors[keyof ListAgentPromptAttachmentsErrors];
 
-export type GetWorkspacesApiAgentsByIdPromptAttachmentsResponses = {
+export type ListAgentPromptAttachmentsResponses = {
     /**
      * The attachments, oldest first.
      */
     200: Response17;
 };
 
-export type GetWorkspacesApiAgentsByIdPromptAttachmentsResponse = GetWorkspacesApiAgentsByIdPromptAttachmentsResponses[keyof GetWorkspacesApiAgentsByIdPromptAttachmentsResponses];
+export type ListAgentPromptAttachmentsResponse = ListAgentPromptAttachmentsResponses[keyof ListAgentPromptAttachmentsResponses];
 
-export type PostWorkspacesApiAgentsByIdPromptAttachmentsData = {
+export type AddAgentPromptAttachmentData = {
     body: AddAttachmentRequest;
     path: {
+        /**
+         * The agent: the work item it works on (qits-123), or the agent's own id, as `qits agents list` shows it. A work item means its one ACTIVE agent; none is HTTP 404.
+         */
         id: string;
     };
     query?: never;
     url: '/workspaces/api/agents/{id}/prompt-attachments';
 };
 
-export type PostWorkspacesApiAgentsByIdPromptAttachmentsErrors = {
+export type AddAgentPromptAttachmentErrors = {
     /**
      * Not valid base64, not a PNG or JPEG, or an unknown source.
      */
@@ -1192,28 +1972,31 @@ export type PostWorkspacesApiAgentsByIdPromptAttachmentsErrors = {
     413: ApiError;
 };
 
-export type PostWorkspacesApiAgentsByIdPromptAttachmentsError = PostWorkspacesApiAgentsByIdPromptAttachmentsErrors[keyof PostWorkspacesApiAgentsByIdPromptAttachmentsErrors];
+export type AddAgentPromptAttachmentError = AddAgentPromptAttachmentErrors[keyof AddAgentPromptAttachmentErrors];
 
-export type PostWorkspacesApiAgentsByIdPromptAttachmentsResponses = {
+export type AddAgentPromptAttachmentResponses = {
     /**
      * Attached; the row without its bytes.
      */
     201: Response16;
 };
 
-export type PostWorkspacesApiAgentsByIdPromptAttachmentsResponse = PostWorkspacesApiAgentsByIdPromptAttachmentsResponses[keyof PostWorkspacesApiAgentsByIdPromptAttachmentsResponses];
+export type AddAgentPromptAttachmentResponse = AddAgentPromptAttachmentResponses[keyof AddAgentPromptAttachmentResponses];
 
-export type DeleteWorkspacesApiAgentsByIdPromptAttachmentsByAttachmentIdData = {
+export type DeleteAgentPromptAttachmentData = {
     body?: never;
     path: {
         attachmentId: string;
+        /**
+         * The agent: the work item it works on (qits-123), or the agent's own id, as `qits agents list` shows it. A work item means its one ACTIVE agent; none is HTTP 404.
+         */
         id: string;
     };
     query?: never;
     url: '/workspaces/api/agents/{id}/prompt-attachments/{attachmentId}';
 };
 
-export type DeleteWorkspacesApiAgentsByIdPromptAttachmentsByAttachmentIdErrors = {
+export type DeleteAgentPromptAttachmentErrors = {
     /**
      * Not Authorized
      */
@@ -1228,28 +2011,31 @@ export type DeleteWorkspacesApiAgentsByIdPromptAttachmentsByAttachmentIdErrors =
     404: ApiError;
 };
 
-export type DeleteWorkspacesApiAgentsByIdPromptAttachmentsByAttachmentIdError = DeleteWorkspacesApiAgentsByIdPromptAttachmentsByAttachmentIdErrors[keyof DeleteWorkspacesApiAgentsByIdPromptAttachmentsByAttachmentIdErrors];
+export type DeleteAgentPromptAttachmentError = DeleteAgentPromptAttachmentErrors[keyof DeleteAgentPromptAttachmentErrors];
 
-export type DeleteWorkspacesApiAgentsByIdPromptAttachmentsByAttachmentIdResponses = {
+export type DeleteAgentPromptAttachmentResponses = {
     /**
      * Removed.
      */
     204: void;
 };
 
-export type DeleteWorkspacesApiAgentsByIdPromptAttachmentsByAttachmentIdResponse = DeleteWorkspacesApiAgentsByIdPromptAttachmentsByAttachmentIdResponses[keyof DeleteWorkspacesApiAgentsByIdPromptAttachmentsByAttachmentIdResponses];
+export type DeleteAgentPromptAttachmentResponse = DeleteAgentPromptAttachmentResponses[keyof DeleteAgentPromptAttachmentResponses];
 
-export type PutWorkspacesApiAgentsByIdPromptAttachmentsByAttachmentIdData = {
+export type UpdateAgentPromptAttachmentData = {
     body: AddAttachmentRequest;
     path: {
         attachmentId: string;
+        /**
+         * The agent: the work item it works on (qits-123), or the agent's own id, as `qits agents list` shows it. A work item means its one ACTIVE agent; none is HTTP 404.
+         */
         id: string;
     };
     query?: never;
     url: '/workspaces/api/agents/{id}/prompt-attachments/{attachmentId}';
 };
 
-export type PutWorkspacesApiAgentsByIdPromptAttachmentsByAttachmentIdErrors = {
+export type UpdateAgentPromptAttachmentErrors = {
     /**
      * Not valid base64, not a PNG or JPEG, or an unknown source.
      */
@@ -1272,28 +2058,31 @@ export type PutWorkspacesApiAgentsByIdPromptAttachmentsByAttachmentIdErrors = {
     413: unknown;
 };
 
-export type PutWorkspacesApiAgentsByIdPromptAttachmentsByAttachmentIdError = PutWorkspacesApiAgentsByIdPromptAttachmentsByAttachmentIdErrors[keyof PutWorkspacesApiAgentsByIdPromptAttachmentsByAttachmentIdErrors];
+export type UpdateAgentPromptAttachmentError = UpdateAgentPromptAttachmentErrors[keyof UpdateAgentPromptAttachmentErrors];
 
-export type PutWorkspacesApiAgentsByIdPromptAttachmentsByAttachmentIdResponses = {
+export type UpdateAgentPromptAttachmentResponses = {
     /**
      * Updated; the same row id is preserved.
      */
     200: Response16;
 };
 
-export type PutWorkspacesApiAgentsByIdPromptAttachmentsByAttachmentIdResponse = PutWorkspacesApiAgentsByIdPromptAttachmentsByAttachmentIdResponses[keyof PutWorkspacesApiAgentsByIdPromptAttachmentsByAttachmentIdResponses];
+export type UpdateAgentPromptAttachmentResponse = UpdateAgentPromptAttachmentResponses[keyof UpdateAgentPromptAttachmentResponses];
 
-export type GetWorkspacesApiAgentsByIdPromptAttachmentsByAttachmentIdContentData = {
+export type GetAgentPromptAttachmentContentData = {
     body?: never;
     path: {
         attachmentId: string;
+        /**
+         * The agent: the work item it works on (qits-123), or the agent's own id, as `qits agents list` shows it. A work item means its one ACTIVE agent; none is HTTP 404.
+         */
         id: string;
     };
     query?: never;
     url: '/workspaces/api/agents/{id}/prompt-attachments/{attachmentId}/content';
 };
 
-export type GetWorkspacesApiAgentsByIdPromptAttachmentsByAttachmentIdContentErrors = {
+export type GetAgentPromptAttachmentContentErrors = {
     /**
      * Not Authorized
      */
@@ -1308,9 +2097,9 @@ export type GetWorkspacesApiAgentsByIdPromptAttachmentsByAttachmentIdContentErro
     404: ApiError;
 };
 
-export type GetWorkspacesApiAgentsByIdPromptAttachmentsByAttachmentIdContentError = GetWorkspacesApiAgentsByIdPromptAttachmentsByAttachmentIdContentErrors[keyof GetWorkspacesApiAgentsByIdPromptAttachmentsByAttachmentIdContentErrors];
+export type GetAgentPromptAttachmentContentError = GetAgentPromptAttachmentContentErrors[keyof GetAgentPromptAttachmentContentErrors];
 
-export type GetWorkspacesApiAgentsByIdPromptAttachmentsByAttachmentIdContentResponses = {
+export type GetAgentPromptAttachmentContentResponses = {
     /**
      * The stored PNG or JPEG bytes.
      */
@@ -1320,6 +2109,9 @@ export type GetWorkspacesApiAgentsByIdPromptAttachmentsByAttachmentIdContentResp
 export type DeleteAgentPromptDraftData = {
     body?: never;
     path: {
+        /**
+         * The agent: the work item it works on (qits-123), or the agent's own id, as `qits agents list` shows it. A work item means its one ACTIVE agent; none is HTTP 404.
+         */
         id: string;
     };
     query?: never;
@@ -1355,6 +2147,9 @@ export type DeleteAgentPromptDraftResponse = DeleteAgentPromptDraftResponses[key
 export type GetAgentPromptDraftData = {
     body?: never;
     path: {
+        /**
+         * The agent: the work item it works on (qits-123), or the agent's own id, as `qits agents list` shows it. A work item means its one ACTIVE agent; none is HTTP 404.
+         */
         id: string;
     };
     query?: never;
@@ -1390,6 +2185,9 @@ export type GetAgentPromptDraftResponse = GetAgentPromptDraftResponses[keyof Get
 export type SaveAgentPromptDraftData = {
     body: SavePromptDraftRequest;
     path: {
+        /**
+         * The agent: the work item it works on (qits-123), or the agent's own id, as `qits agents list` shows it. A work item means its one ACTIVE agent; none is HTTP 404.
+         */
         id: string;
     };
     query?: never;
@@ -1433,6 +2231,9 @@ export type SaveAgentPromptDraftResponse = SaveAgentPromptDraftResponses[keyof S
 export type RestartAgentData = {
     body?: never;
     path: {
+        /**
+         * The agent: the work item it works on (qits-123), or the agent's own id, as `qits agents list` shows it. A work item means its one ACTIVE agent; none is HTTP 404.
+         */
         id: string;
     };
     query?: never;
@@ -1473,9 +2274,66 @@ export type RestartAgentResponses = {
 
 export type RestartAgentResponse = RestartAgentResponses[keyof RestartAgentResponses];
 
+export type RenewAgentTokenData = {
+    body?: RenewAgentTokenRequest;
+    path: {
+        /**
+         * The agent: the work item it works on (qits-123), or the agent's own id, as `qits agents list` shows it. A work item means its one ACTIVE agent; none is HTTP 404.
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/workspaces/api/agents/{id}/renew-token';
+};
+
+export type RenewAgentTokenErrors = {
+    /**
+     * Bad Request
+     */
+    400: unknown;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * A `qits:desk` or `qits:desk-admin` caller whose token's `project` claim is not the agent's project, or a caller holding only `qits:system`. Nothing was changed.
+     */
+    403: ApiError;
+    /**
+     * No such agent.
+     */
+    404: ApiError;
+    /**
+     * AGENT_REMOVED; AGENT_NO_TOKEN (the agent holds no token, it gets one on its next start); AGENT_BUSY (a turn is running or the harness works in the background: send `force: true` to stop it); AGENT_TOKEN_CHANGED (the agent's token changed meanwhile: renew again). Nothing was changed.
+     */
+    409: ApiError;
+    /**
+     * AGENT_TOKEN_UNAVAILABLE: qits-idp did not mint the new token. Nothing was changed.
+     */
+    502: ApiError;
+    /**
+     * AGENT_DAEMON_UNREACHABLE: a RUNNING agent's workspace daemon does not answer. The new token is stored and the old one revoked; restart the agent once its daemon is connected.
+     */
+    503: ApiError;
+};
+
+export type RenewAgentTokenError = RenewAgentTokenErrors[keyof RenewAgentTokenErrors];
+
+export type RenewAgentTokenResponses = {
+    /**
+     * The new token is stored and a RUNNING agent's harness restarted on its session. `oldTokenDeleted` is false when qits-idp could not delete the old token; the commission reconcile deletes it later.
+     */
+    200: RenewedToken;
+};
+
+export type RenewAgentTokenResponse = RenewAgentTokenResponses[keyof RenewAgentTokenResponses];
+
 export type ListAgentSessionsData = {
     body?: never;
     path: {
+        /**
+         * The agent: the work item it works on (qits-123), or the agent's own id, as `qits agents list` shows it. A work item means its one ACTIVE agent; none is HTTP 404.
+         */
         id: string;
     };
     query?: never;
@@ -1501,7 +2359,7 @@ export type ListAgentSessionsError = ListAgentSessionsErrors[keyof ListAgentSess
 
 export type ListAgentSessionsResponses = {
     /**
-     * The agent's sessions, oldest first, read off the shared harness volume: they answer for a REMOVED agent too. An empty list is a valid answer.
+     * The agent's sessions, oldest first: those its workspace-daemon shipped to this service, one entry per session. They answer for a REMOVED agent too. An empty list is a valid answer.
      */
     200: Response1;
 };
@@ -1511,6 +2369,9 @@ export type ListAgentSessionsResponse = ListAgentSessionsResponses[keyof ListAge
 export type GetAgentTranscriptData = {
     body?: never;
     path: {
+        /**
+         * The agent: the work item it works on (qits-123), or the agent's own id, as `qits agents list` shows it. A work item means its one ACTIVE agent; none is HTTP 404.
+         */
         id: string;
         sessionId: string;
     };
@@ -1547,6 +2408,9 @@ export type GetAgentTranscriptResponse = GetAgentTranscriptResponses[keyof GetAg
 export type StopAgentData = {
     body?: never;
     path: {
+        /**
+         * The agent: the work item it works on (qits-123), or the agent's own id, as `qits agents list` shows it. A work item means its one ACTIVE agent; none is HTTP 404.
+         */
         id: string;
     };
     query?: never;
@@ -1583,18 +2447,25 @@ export type StopAgentResponses = {
 
 export type StopAgentResponse = StopAgentResponses[keyof StopAgentResponses];
 
-export type PostWorkspacesApiBranchesCleanupData = {
+export type CleanupBranchData = {
     body: CleanupBranchRequest;
     path?: never;
     query?: {
+        /**
+         * The project of the repository: its slug (qits) or name. Needed only when two projects have a repository of that name.
+         */
+        project?: string;
+        /**
+         * The repository: its name. Of two projects' repositories with one name, name the project too.
+         */
         repositoryId?: string;
     };
     url: '/workspaces/api/branches/cleanup';
 };
 
-export type PostWorkspacesApiBranchesCleanupErrors = {
+export type CleanupBranchErrors = {
     /**
-     * The branch is not eligible: uncommitted changes, unmerged commits, or dependents.
+     * The branch is not eligible: uncommitted changes, unmerged commits, or dependents; or it is a `rel/` release branch, which belongs to qits-release and is never deleted here (qits-4245).
      */
     400: ApiError;
     /**
@@ -1611,27 +2482,34 @@ export type PostWorkspacesApiBranchesCleanupErrors = {
     404: ApiError;
 };
 
-export type PostWorkspacesApiBranchesCleanupError = PostWorkspacesApiBranchesCleanupErrors[keyof PostWorkspacesApiBranchesCleanupErrors];
+export type CleanupBranchError = CleanupBranchErrors[keyof CleanupBranchErrors];
 
-export type PostWorkspacesApiBranchesCleanupResponses = {
+export type CleanupBranchResponses = {
     /**
      * Removed.
      */
     200: Response6;
 };
 
-export type PostWorkspacesApiBranchesCleanupResponse = PostWorkspacesApiBranchesCleanupResponses[keyof PostWorkspacesApiBranchesCleanupResponses];
+export type CleanupBranchResponse = CleanupBranchResponses[keyof CleanupBranchResponses];
 
-export type PostWorkspacesApiBranchesMergeData = {
+export type MergeBranchData = {
     body: MergeBranchRequest;
     path?: never;
     query?: {
+        /**
+         * The project of the repository: its slug (qits) or name. Needed only when two projects have a repository of that name.
+         */
+        project?: string;
+        /**
+         * The repository: its name. Of two projects' repositories with one name, name the project too.
+         */
         repositoryId?: string;
     };
     url: '/workspaces/api/branches/merge';
 };
 
-export type PostWorkspacesApiBranchesMergeErrors = {
+export type MergeBranchErrors = {
     /**
      * A blank, dash-leading or self-referential branch name.
      */
@@ -1654,21 +2532,28 @@ export type PostWorkspacesApiBranchesMergeErrors = {
     409: ApiError;
 };
 
-export type PostWorkspacesApiBranchesMergeError = PostWorkspacesApiBranchesMergeErrors[keyof PostWorkspacesApiBranchesMergeErrors];
+export type MergeBranchError = MergeBranchErrors[keyof MergeBranchErrors];
 
-export type PostWorkspacesApiBranchesMergeResponses = {
+export type MergeBranchResponses = {
     /**
      * Merged.
      */
     200: Response5;
 };
 
-export type PostWorkspacesApiBranchesMergeResponse = PostWorkspacesApiBranchesMergeResponses[keyof PostWorkspacesApiBranchesMergeResponses];
+export type MergeBranchResponse = MergeBranchResponses[keyof MergeBranchResponses];
 
 export type ResolveReleasedBranchData = {
     body: ResolveReleasedBranchRequest;
     path?: never;
     query?: {
+        /**
+         * The project of the repository: its slug (qits) or name. Needed only when two projects have a repository of that name.
+         */
+        project?: string;
+        /**
+         * The repository: its name. Of two projects' repositories with one name, name the project too.
+         */
         repositoryId?: string;
     };
     url: '/workspaces/api/branches/resolution';
@@ -1684,7 +2569,7 @@ export type ResolveReleasedBranchErrors = {
      */
     401: unknown;
     /**
-     * A `qits:desk` caller whose token's `project` claim is not the repository's project. Nothing was resolved.
+     * A `qits:desk` or `qits:desk-admin` caller whose token's `project` claim is not the repository's project. Nothing was resolved.
      */
     403: ApiError;
     /**
@@ -1704,9 +2589,63 @@ export type ResolveReleasedBranchResponses = {
 
 export type ResolveReleasedBranchResponse = ResolveReleasedBranchResponses[keyof ResolveReleasedBranchResponses];
 
+export type CaptureWorkData = {
+    /**
+     * The capture library's payload, plain or gzip. `identity` names the repository in `qits.repository.id`.
+     */
+    body: {
+        [key: string]: unknown;
+    };
+    path?: never;
+    query?: never;
+    url: '/workspaces/api/capture';
+};
+
+export type CaptureWorkErrors = {
+    /**
+     * The payload cannot be read.
+     */
+    400: ApiError;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * The delivery desk may act only within its own project.
+     */
+    403: ApiError;
+    /**
+     * The payload names no known repository.
+     */
+    404: ApiError;
+    /**
+     * The payload is too large.
+     */
+    413: ApiError;
+};
+
+export type CaptureWorkError = CaptureWorkErrors[keyof CaptureWorkErrors];
+
+export type CaptureWorkResponses = {
+    /**
+     * The ticket that was filed.
+     */
+    201: {
+        work?: {
+            id?: string;
+            qualifiedId?: string;
+        };
+    };
+};
+
+export type CaptureWorkResponse = CaptureWorkResponses[keyof CaptureWorkResponses];
+
 export type ListDeskWaitsData = {
     body?: never;
     path: {
+        /**
+         * The project: its slug (qits) or name.
+         */
         projectId: string;
     };
     query?: {
@@ -1740,6 +2679,9 @@ export type ListDeskWaitsResponse = ListDeskWaitsResponses[keyof ListDeskWaitsRe
 export type CreateDeskWaitData = {
     body: CreateWaitRequest;
     path: {
+        /**
+         * The project: its slug (qits) or name.
+         */
         projectId: string;
     };
     query?: never;
@@ -1748,7 +2690,7 @@ export type CreateDeskWaitData = {
 
 export type CreateDeskWaitErrors = {
     /**
-     * An invalid selection (the matcher's reason), a bad timeout, or a project id that is not a UUID.
+     * Neither a selection nor a timeout, an invalid selection (the matcher's reason), a bad timeout, or a project id that is not a UUID.
      */
     400: ApiError;
     /**
@@ -1769,7 +2711,7 @@ export type CreateDeskWaitError = CreateDeskWaitErrors[keyof CreateDeskWaitError
 
 export type CreateDeskWaitResponses = {
     /**
-     * The wait, OPEN.
+     * The wait, OPEN; a timer when the body named no selection. A wait whose subject its lookup finds already at a target answers MATCHED (a release request FINALIZED, a branch LIVE), or BROKEN when it can no longer get there. A `branch` or `releaseRequest` wait whose subject is already REJECTED, CONFLICTED or FAILED stays OPEN and says so in `subjectState`.
      */
     201: WaitView;
 };
@@ -1779,6 +2721,9 @@ export type CreateDeskWaitResponse = CreateDeskWaitResponses[keyof CreateDeskWai
 export type CancelDeskWaitData = {
     body?: never;
     path: {
+        /**
+         * The project: its slug (qits) or name.
+         */
         projectId: string;
         waitId: string;
     };
@@ -1812,6 +2757,39 @@ export type CancelDeskWaitResponses = {
 
 export type CancelDeskWaitResponse = CancelDeskWaitResponses[keyof CancelDeskWaitResponses];
 
+export type StreamEventsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/workspaces/api/events';
+};
+
+export type StreamEventsErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * Too many event streams are open.
+     */
+    503: ApiError;
+};
+
+export type StreamEventsError = StreamEventsErrors[keyof StreamEventsErrors];
+
+export type StreamEventsResponses = {
+    /**
+     * The stream. It stays open.
+     */
+    200: string;
+};
+
+export type StreamEventsResponse = StreamEventsResponses[keyof StreamEventsResponses];
+
 export type SweepBranchesData = {
     body: SweepBranchesRequest;
     path?: never;
@@ -1829,7 +2807,7 @@ export type SweepBranchesErrors = {
      */
     401: unknown;
     /**
-     * A `qits:desk` caller asking for a real sweep: deleting a branch is a push, and the delivery desk may only dry-run. Nothing was deleted.
+     * A `qits:desk` or `qits:desk-admin` caller asking for a real sweep: deleting a branch is a push, and the delivery desk may only dry-run. Nothing was deleted.
      */
     403: ApiError;
 };
@@ -1838,23 +2816,30 @@ export type SweepBranchesError = SweepBranchesErrors[keyof SweepBranchesErrors];
 
 export type SweepBranchesResponses = {
     /**
-     * The sweep's report; a dry run deleted nothing.
+     * The sweep's report; a dry run deleted nothing. Branches under `rel/` are never deleted, whatever keepPrefixes says: qits-release owns them and deletes them when their request ends (qits-4245).
      */
     200: BranchSweepReport;
 };
 
 export type SweepBranchesResponse = SweepBranchesResponses[keyof SweepBranchesResponses];
 
-export type GetWorkspacesApiHistoryData = {
+export type ListWorkspaceHistoryData = {
     body?: never;
     path?: never;
     query?: {
+        /**
+         * The project of the repository: its slug (qits) or name. Needed only when two projects have a repository of that name.
+         */
+        project?: string;
+        /**
+         * The repository: its name. Of two projects' repositories with one name, name the project too.
+         */
         repositoryId?: string;
     };
     url: '/workspaces/api/history';
 };
 
-export type GetWorkspacesApiHistoryErrors = {
+export type ListWorkspaceHistoryErrors = {
     /**
      * Not Authorized
      */
@@ -1865,14 +2850,14 @@ export type GetWorkspacesApiHistoryErrors = {
     403: unknown;
 };
 
-export type GetWorkspacesApiHistoryResponses = {
+export type ListWorkspaceHistoryResponses = {
     /**
      * OK
      */
     200: Response14;
 };
 
-export type GetWorkspacesApiHistoryResponse = GetWorkspacesApiHistoryResponses[keyof GetWorkspacesApiHistoryResponses];
+export type ListWorkspaceHistoryResponse = ListWorkspaceHistoryResponses[keyof ListWorkspaceHistoryResponses];
 
 export type GetWorkspaceHistoryData = {
     body?: never;
@@ -1903,7 +2888,7 @@ export type GetWorkspaceHistoryResponses = {
 
 export type GetWorkspaceHistoryResponse = GetWorkspaceHistoryResponses[keyof GetWorkspaceHistoryResponses];
 
-export type PatchWorkspacesApiHistoryByIdData = {
+export type UpdateWorkspaceHistoryData = {
     body: UpdateHistoryRequest;
     path: {
         id: number;
@@ -1912,7 +2897,7 @@ export type PatchWorkspacesApiHistoryByIdData = {
     url: '/workspaces/api/history/{id}';
 };
 
-export type PatchWorkspacesApiHistoryByIdErrors = {
+export type UpdateWorkspaceHistoryErrors = {
     /**
      * Not Authorized
      */
@@ -1923,16 +2908,16 @@ export type PatchWorkspacesApiHistoryByIdErrors = {
     403: ApiError;
 };
 
-export type PatchWorkspacesApiHistoryByIdError = PatchWorkspacesApiHistoryByIdErrors[keyof PatchWorkspacesApiHistoryByIdErrors];
+export type UpdateWorkspaceHistoryError = UpdateWorkspaceHistoryErrors[keyof UpdateWorkspaceHistoryErrors];
 
-export type PatchWorkspacesApiHistoryByIdResponses = {
+export type UpdateWorkspaceHistoryResponses = {
     /**
      * The updated record.
      */
     200: Response13;
 };
 
-export type PatchWorkspacesApiHistoryByIdResponse = PatchWorkspacesApiHistoryByIdResponses[keyof PatchWorkspacesApiHistoryByIdResponses];
+export type UpdateWorkspaceHistoryResponse = UpdateWorkspaceHistoryResponses[keyof UpdateWorkspaceHistoryResponses];
 
 export type ListWorkspaceAgentSessionsData = {
     body?: never;
@@ -2020,6 +3005,161 @@ export type ListLaunchPinsResponses = {
 
 export type ListLaunchPinsResponse = ListLaunchPinsResponses[keyof ListLaunchPinsResponses];
 
+export type ListProjectAgentWaitsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        state?: string;
+        work?: string;
+    };
+    url: '/workspaces/api/project-agent/waits';
+};
+
+export type ListProjectAgentWaitsErrors = {
+    /**
+     * A `state` that is neither open nor all.
+     */
+    400: ApiError;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not a project agent: `qits:agent` with `context_kind` project-agent and a `project` claim.
+     */
+    403: ApiError;
+    /**
+     * qits-projects knows no such work item.
+     */
+    404: ApiError;
+};
+
+export type ListProjectAgentWaitsError = ListProjectAgentWaitsErrors[keyof ListProjectAgentWaitsErrors];
+
+export type ListProjectAgentWaitsResponses = {
+    /**
+     * The caller's waits, newest first.
+     */
+    200: ProjectAgentWaitList;
+};
+
+export type ListProjectAgentWaitsResponse = ListProjectAgentWaitsResponses[keyof ListProjectAgentWaitsResponses];
+
+export type CreateProjectAgentWaitData = {
+    body: CreateProjectAgentWaitRequest;
+    path?: never;
+    query?: never;
+    url: '/workspaces/api/project-agent/waits';
+};
+
+export type CreateProjectAgentWaitErrors = {
+    /**
+     * No `work`; a work item of another project, or one that is not an EPIC or a TICKET; neither a selection nor a timeout; an invalid selection; or a bad timeout.
+     */
+    400: ApiError;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not a project agent: `qits:agent` with `context_kind` project-agent and a `project` claim.
+     */
+    403: ApiError;
+    /**
+     * qits-projects knows no such work item.
+     */
+    404: ApiError;
+    /**
+     * TOO_MANY_WAITS (8 are OPEN for this agent on this work item).
+     */
+    409: ApiError;
+};
+
+export type CreateProjectAgentWaitError = CreateProjectAgentWaitErrors[keyof CreateProjectAgentWaitErrors];
+
+export type CreateProjectAgentWaitResponses = {
+    /**
+     * The wait, OPEN (or already closed by its lookup: MATCHED, such as a branch LIVE or a release request FINALIZED, or BROKEN); a timer when the body named no selection. A `branch` or `releaseRequest` wait whose subject is already REJECTED, CONFLICTED or FAILED stays OPEN and says so in `subjectState`.
+     */
+    201: ProjectAgentWaitView;
+};
+
+export type CreateProjectAgentWaitResponse = CreateProjectAgentWaitResponses[keyof CreateProjectAgentWaitResponses];
+
+export type CancelProjectAgentWaitData = {
+    body?: never;
+    path: {
+        waitId: string;
+    };
+    query?: never;
+    url: '/workspaces/api/project-agent/waits/{waitId}';
+};
+
+export type CancelProjectAgentWaitErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not a project agent: `qits:agent` with `context_kind` project-agent and a `project` claim.
+     */
+    403: ApiError;
+    /**
+     * No such wait of this project agent.
+     */
+    404: ApiError;
+};
+
+export type CancelProjectAgentWaitError = CancelProjectAgentWaitErrors[keyof CancelProjectAgentWaitErrors];
+
+export type CancelProjectAgentWaitResponses = {
+    /**
+     * The wait is CANCELLED (or was closed already); ProjectAgentWaitClosed CANCELLED is announced.
+     */
+    204: void;
+};
+
+export type CancelProjectAgentWaitResponse = CancelProjectAgentWaitResponses[keyof CancelProjectAgentWaitResponses];
+
+export type StreamTechnicalProcessData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/workspaces/api/technical-processes/{id}/events';
+};
+
+export type StreamTechnicalProcessErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * The delivery desk may act only within its own project.
+     */
+    403: ApiError;
+    /**
+     * No such technical process.
+     */
+    404: ApiError;
+    /**
+     * Too many event streams are open.
+     */
+    503: ApiError;
+};
+
+export type StreamTechnicalProcessError = StreamTechnicalProcessErrors[keyof StreamTechnicalProcessErrors];
+
+export type StreamTechnicalProcessResponses = {
+    /**
+     * The stream. It stays open.
+     */
+    200: string;
+};
+
+export type StreamTechnicalProcessResponse = StreamTechnicalProcessResponses[keyof StreamTechnicalProcessResponses];
+
 export type ListOpenWorkspacesData = {
     body?: never;
     path?: never;
@@ -2050,6 +3190,9 @@ export type ListOpenWorkspacesResponse = ListOpenWorkspacesResponses[keyof ListO
 export type ListWorkItemWorkspacesData = {
     body?: never;
     path: {
+        /**
+         * The work item: its qualified id (qits-123) or its id. The service takes either.
+         */
         workRef: string;
     };
     query?: never;
@@ -2080,6 +3223,13 @@ export type ListWorkspacesData = {
     body?: never;
     path?: never;
     query?: {
+        /**
+         * The project of the repository: its slug (qits) or name. Needed only when two projects have a repository of that name.
+         */
+        project?: string;
+        /**
+         * The repository: its name. Of two projects' repositories with one name, name the project too.
+         */
         repositoryId?: string;
     };
     url: '/workspaces/api/workspaces';
@@ -2108,6 +3258,9 @@ export type ListWorkspacesResponse = ListWorkspacesResponses[keyof ListWorkspace
 export type GetWorkspaceData = {
     body?: never;
     path: {
+        /**
+         * The slot: its number, as `qits workspaces list` shows it.
+         */
         id: number;
     };
     query?: never;
@@ -2143,6 +3296,9 @@ export type GetWorkspaceResponse = GetWorkspaceResponses[keyof GetWorkspaceRespo
 export type GetWorkspaceActiveProcessData = {
     body?: never;
     path: {
+        /**
+         * The slot's number.
+         */
         id: number;
     };
     query?: never;
@@ -2158,7 +3314,13 @@ export type GetWorkspaceActiveProcessErrors = {
      * Not Allowed
      */
     403: unknown;
+    /**
+     * No such ACTIVE workspace.
+     */
+    404: ApiError;
 };
+
+export type GetWorkspaceActiveProcessError = GetWorkspaceActiveProcessErrors[keyof GetWorkspaceActiveProcessErrors];
 
 export type GetWorkspaceActiveProcessResponses = {
     /**
@@ -2256,7 +3418,7 @@ export type DiscardWorkspaceErrors = {
      */
     401: unknown;
     /**
-     * A `qits:desk` caller whose token's `project` claim is not the workspace's project, or a workspace that stands on a branch: discarding it deletes that branch on the git host, a push the delivery desk may not make. Nothing was changed.
+     * A `qits:desk` or `qits:desk-admin` caller whose token's `project` claim is not the workspace's project (a workspace of no resolvable project counts as another's). Nothing was changed.
      */
     403: ApiError;
 };
@@ -2275,6 +3437,9 @@ export type DiscardWorkspaceResponse = DiscardWorkspaceResponses[keyof DiscardWo
 export type EnsureWorkspaceContainerData = {
     body?: never;
     path: {
+        /**
+         * The slot's number.
+         */
         id: number;
     };
     query?: never;
@@ -2290,6 +3455,10 @@ export type EnsureWorkspaceContainerErrors = {
      * A `qits:desk` or `qits:desk-admin` caller whose token's `project` claim is not the workspace's project (a workspace of no resolvable project counts as another's). Nothing was changed.
      */
     403: ApiError;
+    /**
+     * No such ACTIVE workspace.
+     */
+    404: ApiError;
     /**
      * The workspace was stopped while it was starting and that start's process is still open. `code` is WORKSPACE_STOPPED_DURING_START and the message names the process; retry once it has ended.
      */
@@ -2307,9 +3476,51 @@ export type EnsureWorkspaceContainerResponses = {
 
 export type EnsureWorkspaceContainerResponse = EnsureWorkspaceContainerResponses[keyof EnsureWorkspaceContainerResponses];
 
+export type StreamWorkspaceEventsData = {
+    body?: never;
+    path: {
+        id: number;
+    };
+    query?: never;
+    url: '/workspaces/api/workspaces/{id}/events';
+};
+
+export type StreamWorkspaceEventsErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * The delivery desk may act only within its own project.
+     */
+    403: ApiError;
+    /**
+     * No such ACTIVE workspace.
+     */
+    404: ApiError;
+    /**
+     * Too many event streams are open.
+     */
+    503: ApiError;
+};
+
+export type StreamWorkspaceEventsError = StreamWorkspaceEventsErrors[keyof StreamWorkspaceEventsErrors];
+
+export type StreamWorkspaceEventsResponses = {
+    /**
+     * The stream. It stays open.
+     */
+    200: string;
+};
+
+export type StreamWorkspaceEventsResponse = StreamWorkspaceEventsResponses[keyof StreamWorkspaceEventsResponses];
+
 export type RecreateWorkspaceContainerData = {
     body?: never;
     path: {
+        /**
+         * The slot's number.
+         */
         id: number;
     };
     query?: never;
@@ -2318,6 +3529,10 @@ export type RecreateWorkspaceContainerData = {
 
 export type RecreateWorkspaceContainerErrors = {
     /**
+     * An agent in the workspace holds work that never reached the git host, is still busy, or cannot be checked because the daemon is not connected. `code` says which. Nothing was changed.
+     */
+    400: ApiError;
+    /**
      * Not Authorized
      */
     401: unknown;
@@ -2325,6 +3540,18 @@ export type RecreateWorkspaceContainerErrors = {
      * A `qits:desk` or `qits:desk-admin` caller whose token's `project` claim is not the workspace's project (a workspace of no resolvable project counts as another's). Nothing was changed.
      */
     403: ApiError;
+    /**
+     * No such ACTIVE workspace.
+     */
+    404: ApiError;
+    /**
+     * qits-system could not be asked to end the container's lease.
+     */
+    409: ApiError;
+    /**
+     * The old container is still ending. Try again later.
+     */
+    504: ApiError;
 };
 
 export type RecreateWorkspaceContainerError = RecreateWorkspaceContainerErrors[keyof RecreateWorkspaceContainerErrors];
@@ -2341,6 +3568,9 @@ export type RecreateWorkspaceContainerResponse = RecreateWorkspaceContainerRespo
 export type StopWorkspaceContainerData = {
     body?: never;
     path: {
+        /**
+         * The slot's number.
+         */
         id: number;
     };
     query?: never;
@@ -2356,6 +3586,14 @@ export type StopWorkspaceContainerErrors = {
      * A `qits:desk` or `qits:desk-admin` caller whose token's `project` claim is not the workspace's project (a workspace of no resolvable project counts as another's). Nothing was changed.
      */
     403: ApiError;
+    /**
+     * No such ACTIVE workspace.
+     */
+    404: ApiError;
+    /**
+     * qits-system could not be asked to end the container's lease.
+     */
+    409: ApiError;
 };
 
 export type StopWorkspaceContainerError = StopWorkspaceContainerErrors[keyof StopWorkspaceContainerErrors];
@@ -2368,3 +3606,397 @@ export type StopWorkspaceContainerResponses = {
 };
 
 export type StopWorkspaceContainerResponse = StopWorkspaceContainerResponses[keyof StopWorkspaceContainerResponses];
+
+export type DetectAgentFilesData = {
+    body?: never;
+    path: {
+        /**
+         * The agent: the work item it works on (qits-123), or the agent's own id, as `qits agents list` shows it. A work item means its one ACTIVE agent; none is HTTP 404.
+         */
+        agentId: string;
+    };
+    query?: never;
+    url: '/workspaces/agent/{agentId}/detection';
+};
+
+export type DetectAgentFilesErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * A `qits:agent` caller that is not this agent.
+     */
+    403: ApiError;
+    /**
+     * No such agent, or it has no worktree here.
+     */
+    404: ApiError;
+    /**
+     * The agent waits for a slot; it has no daemon to ask.
+     */
+    409: ApiError;
+    /**
+     * The container cannot be reached.
+     */
+    502: ApiError;
+    /**
+     * The daemon is not connected, or its coding agents are not ready yet.
+     */
+    503: ApiError;
+};
+
+export type DetectAgentFilesError = DetectAgentFilesErrors[keyof DetectAgentFilesErrors];
+
+export type DetectAgentFilesResponses = {
+    /**
+     * The frameworks and the test links.
+     */
+    200: Detection;
+};
+
+export type DetectAgentFilesResponse = DetectAgentFilesResponses[keyof DetectAgentFilesResponses];
+
+export type ListAgentFilesData = {
+    body?: never;
+    path: {
+        /**
+         * The agent: the work item it works on (qits-123), or the agent's own id, as `qits agents list` shows it. A work item means its one ACTIVE agent; none is HTTP 404.
+         */
+        agentId: string;
+    };
+    query?: {
+        /**
+         * A directory of the worktree, relative to its root, one level deep. Left out, the whole tree, each directory that Git ignores a stub with its entry count.
+         */
+        path?: string;
+    };
+    url: '/workspaces/agent/{agentId}/files';
+};
+
+export type ListAgentFilesErrors = {
+    /**
+     * The path leaves the worktree, or names `.git`.
+     */
+    400: ApiError;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * A `qits:agent` caller that is not this agent.
+     */
+    403: ApiError;
+    /**
+     * No such agent, or the path names nothing.
+     */
+    404: ApiError;
+    /**
+     * The agent waits for a slot; it has no daemon to ask.
+     */
+    409: ApiError;
+    /**
+     * The container cannot be reached.
+     */
+    502: ApiError;
+    /**
+     * The daemon is not connected, or its coding agents are not ready yet.
+     */
+    503: ApiError;
+};
+
+export type ListAgentFilesError = ListAgentFilesErrors[keyof ListAgentFilesErrors];
+
+export type ListAgentFilesResponses = {
+    /**
+     * The files, and the directories not walked.
+     */
+    200: FileListing;
+};
+
+export type ListAgentFilesResponse = ListAgentFilesResponses[keyof ListAgentFilesResponses];
+
+export type ReadAgentFileData = {
+    body?: never;
+    path: {
+        /**
+         * The agent: the work item it works on (qits-123), or the agent's own id, as `qits agents list` shows it. A work item means its one ACTIVE agent; none is HTTP 404.
+         */
+        agentId: string;
+    };
+    query: {
+        /**
+         * The file, relative to the worktree's root.
+         */
+        path: string;
+    };
+    url: '/workspaces/agent/{agentId}/files/content';
+};
+
+export type ReadAgentFileErrors = {
+    /**
+     * The path leaves the worktree, or names `.git`.
+     */
+    400: ApiError;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * A `qits:agent` caller that is not this agent.
+     */
+    403: ApiError;
+    /**
+     * No such agent, or the path names nothing.
+     */
+    404: ApiError;
+    /**
+     * The agent waits for a slot; it has no daemon to ask.
+     */
+    409: ApiError;
+    /**
+     * The container cannot be reached.
+     */
+    502: ApiError;
+    /**
+     * The daemon is not connected, or its coding agents are not ready yet.
+     */
+    503: ApiError;
+};
+
+export type ReadAgentFileError = ReadAgentFileErrors[keyof ReadAgentFileErrors];
+
+export type ReadAgentFileResponses = {
+    /**
+     * The file.
+     */
+    200: FileContent;
+};
+
+export type ReadAgentFileResponse = ReadAgentFileResponses[keyof ReadAgentFileResponses];
+
+export type ListWorkspacePluginsData = {
+    body?: never;
+    path: {
+        /**
+         * The slot: its number, as `qits workspaces list` shows it.
+         */
+        workspaceId: number;
+    };
+    query?: {
+        /**
+         * The agent whose own plugins to use. Left out, the agent home that every container of the daemon shares.
+         */
+        agentId?: string;
+    };
+    url: '/workspaces/container/{workspaceId}/agent-plugins';
+};
+
+export type ListWorkspacePluginsErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * A `qits:agent` caller that is not bound to this workspace.
+     */
+    403: ApiError;
+    /**
+     * No such ACTIVE workspace, or `agentId` has no configuration here.
+     */
+    404: ApiError;
+    /**
+     * The container cannot be reached.
+     */
+    502: ApiError;
+    /**
+     * The daemon is not connected, or its coding agents are not ready yet.
+     */
+    503: ApiError;
+};
+
+export type ListWorkspacePluginsError = ListWorkspacePluginsErrors[keyof ListWorkspacePluginsErrors];
+
+export type ListWorkspacePluginsResponses = {
+    /**
+     * The installed plugins.
+     */
+    200: PluginList;
+};
+
+export type ListWorkspacePluginsResponse = ListWorkspacePluginsResponses[keyof ListWorkspacePluginsResponses];
+
+export type InstallWorkspacePluginData = {
+    body?: never;
+    path: {
+        /**
+         * The slot: its number, as `qits workspaces list` shows it.
+         */
+        workspaceId: number;
+        /**
+         * The plugin's id, as the catalogue names it.
+         */
+        pluginId: string;
+    };
+    query?: {
+        /**
+         * The agent whose own plugins to use. Left out, the agent home that every container of the daemon shares.
+         */
+        agentId?: string;
+    };
+    url: '/workspaces/container/{workspaceId}/agent-plugins/{pluginId}/install';
+};
+
+export type InstallWorkspacePluginErrors = {
+    /**
+     * The id is not a plain plugin id, or the harness is not Claude.
+     */
+    400: ApiError;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * A `qits:agent` caller that is not bound to this workspace.
+     */
+    403: ApiError;
+    /**
+     * No such ACTIVE workspace, or `agentId` has no configuration here.
+     */
+    404: ApiError;
+    /**
+     * The container cannot be reached.
+     */
+    502: ApiError;
+    /**
+     * The daemon is not connected, or its coding agents are not ready yet.
+     */
+    503: ApiError;
+};
+
+export type InstallWorkspacePluginError = InstallWorkspacePluginErrors[keyof InstallWorkspacePluginErrors];
+
+export type InstallWorkspacePluginResponses = {
+    /**
+     * The installed plugins, with the new one.
+     */
+    200: PluginList;
+};
+
+export type InstallWorkspacePluginResponse = InstallWorkspacePluginResponses[keyof InstallWorkspacePluginResponses];
+
+export type ListWorkspaceHarnessesData = {
+    body?: never;
+    path: {
+        /**
+         * The slot: its number, as `qits workspaces list` shows it.
+         */
+        workspaceId: number;
+    };
+    query?: never;
+    url: '/workspaces/container/{workspaceId}/agents/available';
+};
+
+export type ListWorkspaceHarnessesErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * A `qits:agent` caller that is not bound to this workspace.
+     */
+    403: ApiError;
+    /**
+     * No such ACTIVE workspace.
+     */
+    404: ApiError;
+    /**
+     * The container cannot be reached.
+     */
+    502: ApiError;
+    /**
+     * The daemon is not connected, or its coding agents are not ready yet.
+     */
+    503: ApiError;
+};
+
+export type ListWorkspaceHarnessesError = ListWorkspaceHarnessesErrors[keyof ListWorkspaceHarnessesErrors];
+
+export type ListWorkspaceHarnessesResponses = {
+    /**
+     * The harnesses.
+     */
+    200: AvailableHarnesses;
+};
+
+export type ListWorkspaceHarnessesResponse = ListWorkspaceHarnessesResponses[keyof ListWorkspaceHarnessesResponses];
+
+export type RefineWorkspacePromptData = {
+    body: PromptRefinementRequest;
+    path: {
+        /**
+         * The slot: its number, as `qits workspaces list` shows it.
+         */
+        workspaceId: number;
+    };
+    query?: never;
+    url: '/workspaces/container/{workspaceId}/prompt-refinements';
+};
+
+export type RefineWorkspacePromptErrors = {
+    /**
+     * The notes are blank.
+     */
+    400: ApiError;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * A `qits:agent` caller that is not bound to this workspace.
+     */
+    403: ApiError;
+    /**
+     * No such ACTIVE workspace.
+     */
+    404: ApiError;
+    /**
+     * The container cannot be reached.
+     */
+    502: ApiError;
+    /**
+     * The daemon is not connected, or its coding agents are not ready yet.
+     */
+    503: ApiError;
+};
+
+export type RefineWorkspacePromptError = RefineWorkspacePromptErrors[keyof RefineWorkspacePromptErrors];
+
+export type RefineWorkspacePromptResponses = {
+    /**
+     * The rewritten prompt.
+     */
+    200: PromptRefinement;
+};
+
+export type RefineWorkspacePromptResponse = RefineWorkspacePromptResponses[keyof RefineWorkspacePromptResponses];
+
+export type ConnectDaemonData = {
+    body?: never;
+    path: {
+        id: number;
+    };
+    query?: never;
+    url: '/workspaces/daemon/{id}';
+};
+
+export type ConnectDaemonErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed. A `qits:agent` caller reaches only the workspace its token is bound to.
+     */
+    403: unknown;
+};

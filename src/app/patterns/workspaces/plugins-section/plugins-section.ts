@@ -93,8 +93,12 @@ const NOTHING_INSTALLED: InstalledPlugins = { installed: [] };
           }
         </ul>
         <p class="m-0 mt-1 text-xs text-fg-muted">
-          The plugin store is the shared agent home, so installing one here turns it on in every
-          workspace on this platform. There is no uninstall here.
+          @if (adhoc()) {
+            Installing one here turns it on in this workspace only. There is no uninstall here.
+          } @else {
+            The plugin store is the shared agent home, so installing one here turns it on in every
+            workspace on this platform. There is no uninstall here.
+          }
         </p>
       </ui-spinner>
       @if (problem(); as problem) {
@@ -112,6 +116,8 @@ export class PluginsSection {
 
   /** The slot whose daemon reads and writes the shared agent home. */
   readonly workspaceRowId = input.required<number>();
+  /** An ad-hoc workspace (qits-4758): it has an agent home of its own, on its leader's machine. */
+  readonly adhoc = input(false);
 
   /** The slot daemon's base, through the container proxy; none for no slot. */
   private readonly base = computed(() => {

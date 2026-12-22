@@ -4,7 +4,79 @@ import { type HttpRequest, httpResource } from '@angular/common/http';
 
 import { client } from '../client.gen';
 import type { Options } from '../sdk.gen';
-import type { CancelAgentWaitData, CancelAgentWaitResponse, CancelDeskWaitData, CancelDeskWaitResponse, CreateAgentData, CreateAgentResponse, CreateAgentWaitData, CreateAgentWaitResponse, CreateDeskWaitData, CreateDeskWaitResponse, DeleteAgentPromptDraftData, DeleteAgentPromptDraftResponse, DeleteWorkspaceContainerData, DeleteWorkspaceContainerResponse, DeleteWorkspacesApiAgentsByIdPromptAttachmentsByAttachmentIdData, DeleteWorkspacesApiAgentsByIdPromptAttachmentsByAttachmentIdResponse, DeliverAgentTurnData, DeliverAgentTurnResponse, DiscardAgentData, DiscardAgentResponse, DiscardWorkspaceData, DiscardWorkspaceResponse, DispatchAgentData, DispatchAgentResponse, EnsureWorkspaceContainerData, EnsureWorkspaceContainerResponse, GetAgentActiveProcessData, GetAgentActiveProcessResponse, GetAgentData, GetAgentPromptDraftData, GetAgentPromptDraftResponse, GetAgentResponse, GetAgentTranscriptData, GetAgentTranscriptResponse, GetWorkspaceActiveProcessData, GetWorkspaceActiveProcessResponse, GetWorkspaceAgentTranscriptData, GetWorkspaceAgentTranscriptResponse, GetWorkspaceData, GetWorkspaceHistoryData, GetWorkspaceHistoryResponse, GetWorkspaceResponse, GetWorkspacesApiAgentsByIdPromptAttachmentsByAttachmentIdContentData, GetWorkspacesApiAgentsByIdPromptAttachmentsData, GetWorkspacesApiAgentsByIdPromptAttachmentsResponse, GetWorkspacesApiHistoryData, GetWorkspacesApiHistoryResponse, InterruptAgentData, InterruptAgentResponse, ListAgentDispatchReferencesData, ListAgentDispatchReferencesResponse, ListAgentsData, ListAgentSessionsData, ListAgentSessionsResponse, ListAgentsResponse, ListAgentWaitsData, ListAgentWaitsResponse, ListDeskWaitsData, ListDeskWaitsResponse, ListLaunchPinsData, ListLaunchPinsResponse, ListOpenWorkspacesData, ListOpenWorkspacesResponse, ListWorkItemWorkspacesData, ListWorkItemWorkspacesResponse, ListWorkspaceAgentsData, ListWorkspaceAgentSessionsData, ListWorkspaceAgentSessionsResponse, ListWorkspaceAgentsResponse, ListWorkspacesData, ListWorkspacesResponse, MarkAgentDispatchBlockedData, MarkAgentDispatchBlockedResponse, MarkAgentDispatchEntityData, MarkAgentDispatchEntityResponse, PatchWorkspacesApiHistoryByIdData, PatchWorkspacesApiHistoryByIdResponse, PostWorkspacesApiAgentsByIdPromptAttachmentsData, PostWorkspacesApiAgentsByIdPromptAttachmentsResponse, PostWorkspacesApiBranchesCleanupData, PostWorkspacesApiBranchesCleanupResponse, PostWorkspacesApiBranchesMergeData, PostWorkspacesApiBranchesMergeResponse, PromptAgentData, PromptAgentResponse, PutWorkspacesApiAgentsByIdPromptAttachmentsByAttachmentIdData, PutWorkspacesApiAgentsByIdPromptAttachmentsByAttachmentIdResponse, RecreateWorkspaceContainerData, RecreateWorkspaceContainerResponse, ResolveReleasedBranchData, ResolveReleasedBranchResponse, RestartAgentData, RestartAgentResponse, SaveAgentPromptDraftData, SaveAgentPromptDraftResponse, StopAgentData, StopAgentResponse, StopWorkspaceContainerData, StopWorkspaceContainerResponse, SweepBranchesData, SweepBranchesResponse } from '../types.gen';
+import type { AddAgentPromptAttachmentData, AddAgentPromptAttachmentResponse, CancelAgentWaitData, CancelAgentWaitResponse, CancelDeskWaitData, CancelDeskWaitResponse, CancelProjectAgentWaitData, CancelProjectAgentWaitResponse, CaptureWorkData, CaptureWorkResponse, CleanupBranchData, CleanupBranchResponse, ConnectDaemonData, CreateAdhocAgentData, CreateAdhocAgentResponse, CreateAgentData, CreateAgentResponse, CreateAgentWaitData, CreateAgentWaitResponse, CreateDeskWaitData, CreateDeskWaitResponse, CreateProjectAgentWaitData, CreateProjectAgentWaitResponse, DeleteAgentPromptAttachmentData, DeleteAgentPromptAttachmentResponse, DeleteAgentPromptDraftData, DeleteAgentPromptDraftResponse, DeleteWorkspaceContainerData, DeleteWorkspaceContainerResponse, DeliverAgentTurnData, DeliverAgentTurnResponse, DetectAgentFilesData, DetectAgentFilesResponse, DiscardAgentData, DiscardAgentResponse, DiscardWorkspaceData, DiscardWorkspaceResponse, DispatchAgentData, DispatchAgentResponse, EnsureWorkspaceContainerData, EnsureWorkspaceContainerResponse, GetAdhocAgentData, GetAdhocAgentResponse, GetAgentActiveProcessData, GetAgentActiveProcessResponse, GetAgentData, GetAgentPromptAttachmentContentData, GetAgentPromptDraftData, GetAgentPromptDraftResponse, GetAgentResponse, GetAgentTranscriptData, GetAgentTranscriptResponse, GetMeData, GetMeResponse, GetWorkspaceActiveProcessData, GetWorkspaceActiveProcessResponse, GetWorkspaceAgentTranscriptData, GetWorkspaceAgentTranscriptResponse, GetWorkspaceData, GetWorkspaceHistoryData, GetWorkspaceHistoryResponse, GetWorkspaceResponse, InstallWorkspacePluginData, InstallWorkspacePluginResponse, InterruptAgentData, InterruptAgentResponse, ListAdhocAgentsData, ListAdhocAgentsResponse, ListAgentDispatchReferencesData, ListAgentDispatchReferencesResponse, ListAgentFilesData, ListAgentFilesResponse, ListAgentPromptAttachmentsData, ListAgentPromptAttachmentsResponse, ListAgentsData, ListAgentSessionsData, ListAgentSessionsResponse, ListAgentsResponse, ListAgentWaitsData, ListAgentWaitsResponse, ListDeskWaitsData, ListDeskWaitsResponse, ListLaunchPinsData, ListLaunchPinsResponse, ListOpenWorkspacesData, ListOpenWorkspacesResponse, ListProjectAgentWaitsData, ListProjectAgentWaitsResponse, ListWorkItemWorkspacesData, ListWorkItemWorkspacesResponse, ListWorkspaceAgentsData, ListWorkspaceAgentSessionsData, ListWorkspaceAgentSessionsResponse, ListWorkspaceAgentsResponse, ListWorkspaceHarnessesData, ListWorkspaceHarnessesResponse, ListWorkspaceHistoryData, ListWorkspaceHistoryResponse, ListWorkspacePluginsData, ListWorkspacePluginsResponse, ListWorkspacesData, ListWorkspacesResponse, MarkAgentDispatchBlockedData, MarkAgentDispatchBlockedResponse, MarkAgentDispatchEntityData, MarkAgentDispatchEntityResponse, MergeBranchData, MergeBranchResponse, PromptAgentData, PromptAgentResponse, ReadAgentFileData, ReadAgentFileResponse, RecreateWorkspaceContainerData, RecreateWorkspaceContainerResponse, RefineWorkspacePromptData, RefineWorkspacePromptResponse, RemoveAdhocAgentData, RemoveAdhocAgentResponse, RenewAgentTokenData, RenewAgentTokenResponse, ResolveReleasedBranchData, ResolveReleasedBranchResponse, RestartAgentData, RestartAgentResponse, SaveAgentPromptDraftData, SaveAgentPromptDraftResponse, StartAdhocAgentData, StartAdhocAgentResponse, StopAdhocAgentData, StopAdhocAgentResponse, StopAgentData, StopAgentResponse, StopWorkspaceContainerData, StopWorkspaceContainerResponse, StreamEventsData, StreamEventsResponse, StreamTechnicalProcessData, StreamTechnicalProcessResponse, StreamWorkspaceEventsData, StreamWorkspaceEventsResponse, SweepBranchesData, SweepBranchesResponse, UpdateAgentPromptAttachmentData, UpdateAgentPromptAttachmentResponse, UpdateWorkspaceHistoryData, UpdateWorkspaceHistoryResponse } from '../types.gen';
+
+/**
+ * List your ad-hoc agents
+ *
+ * The live agents the caller leads, newest first, each with its workspace, session and open work items. Only a person signed in with the qits CLI, and only for the agents they lead.
+ */
+export const listAdhocAgentsRequest = <ThrowOnError extends boolean = false>(options?: Options<ListAdhocAgentsData, ThrowOnError>): HttpRequest<ListAdhocAgentsResponse> => (options?.client ?? client).requestOptions<ListAdhocAgentsResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/workspaces/api/adhoc/agents',
+    ...options
+});
+
+/**
+ * Create an ad-hoc agent
+ *
+ * Creates an agent in a new workspace, or in one of the caller's, and makes sure the workspace has a lease. While runtimeStatus is QUEUED the caller claims leaseId at qits-system and starts the container; the agent's harness starts once the daemon is connected. Only a person signed in with the qits CLI, and only for the agents they lead.
+ */
+export const createAdhocAgentRequest = <ThrowOnError extends boolean = false>(options: Options<CreateAdhocAgentData, ThrowOnError>): HttpRequest<CreateAdhocAgentResponse> => (options?.client ?? client).requestOptions<CreateAdhocAgentResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'POST',
+    url: '/workspaces/api/adhoc/agents',
+    ...options
+});
+
+/**
+ * Remove an ad-hoc agent
+ *
+ * Removes the agent and its worktree; the workspace goes with its last agent. Without force it is refused while work would be lost, or while that cannot be checked. Only a person signed in with the qits CLI, and only for the agents they lead.
+ */
+export const removeAdhocAgentRequest = <ThrowOnError extends boolean = false>(options: Options<RemoveAdhocAgentData, ThrowOnError>): HttpRequest<RemoveAdhocAgentResponse> => (options?.client ?? client).requestOptions<RemoveAdhocAgentResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'DELETE',
+    url: '/workspaces/api/adhoc/agents/{id}',
+    ...options
+});
+
+/**
+ * Read one of your ad-hoc agents
+ *
+ * One agent the caller leads. Only a person signed in with the qits CLI, and only for the agents they lead.
+ */
+export const getAdhocAgentRequest = <ThrowOnError extends boolean = false>(options: Options<GetAdhocAgentData, ThrowOnError>): HttpRequest<GetAdhocAgentResponse> => (options?.client ?? client).requestOptions<GetAdhocAgentResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/workspaces/api/adhoc/agents/{id}',
+    ...options
+});
+
+/**
+ * Start an ad-hoc agent again
+ *
+ * Brings a stopped agent back on its session, and makes sure its workspace has a lease to claim. An agent that runs is left alone. Only a person signed in with the qits CLI, and only for the agents they lead.
+ */
+export const startAdhocAgentRequest = <ThrowOnError extends boolean = false>(options: Options<StartAdhocAgentData, ThrowOnError>): HttpRequest<StartAdhocAgentResponse> => (options?.client ?? client).requestOptions<StartAdhocAgentResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'POST',
+    url: '/workspaces/api/adhoc/agents/{id}/start',
+    ...options
+});
+
+/**
+ * Stop an ad-hoc agent
+ *
+ * Stops the agent's harness; its worktree and session stay. The workspace's lease ends with its last running agent. Only a person signed in with the qits CLI, and only for the agents they lead.
+ */
+export const stopAdhocAgentRequest = <ThrowOnError extends boolean = false>(options: Options<StopAdhocAgentData, ThrowOnError>): HttpRequest<StopAdhocAgentResponse> => (options?.client ?? client).requestOptions<StopAdhocAgentResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'POST',
+    url: '/workspaces/api/adhoc/agents/{id}/stop',
+    ...options
+});
 
 /**
  * Dispatch
@@ -79,6 +151,16 @@ export const createAgentRequest = <ThrowOnError extends boolean = false>(options
 });
 
 /**
+ * Look up the calling agent by its token subject
+ */
+export const getMeRequest = <ThrowOnError extends boolean = false>(options?: Options<GetMeData, ThrowOnError>): HttpRequest<GetMeResponse> => (options?.client ?? client).requestOptions<GetMeResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/workspaces/api/agents/me',
+    ...options
+});
+
+/**
  * The agent's waits, optionally of one state
  */
 export const listAgentWaitsRequest = <ThrowOnError extends boolean = false>(options: Options<ListAgentWaitsData, ThrowOnError>): HttpRequest<ListAgentWaitsResponse> => (options?.client ?? client).requestOptions<ListAgentWaitsResponse, ThrowOnError>({
@@ -90,6 +172,8 @@ export const listAgentWaitsRequest = <ThrowOnError extends boolean = false>(opti
 
 /**
  * Declare what the agent waits on
+ *
+ * A selection waits for an event; no selection and a timeout is a timer (qits-2309), which wakes the agent when its time passes.
  */
 export const createAgentWaitRequest = <ThrowOnError extends boolean = false>(options: Options<CreateAgentWaitData, ThrowOnError>): HttpRequest<CreateAgentWaitResponse> => (options?.client ?? client).requestOptions<CreateAgentWaitResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -165,7 +249,7 @@ export const promptAgentRequest = <ThrowOnError extends boolean = false>(options
 /**
  * List
  */
-export const getWorkspacesApiAgentsByIdPromptAttachmentsRequest = <ThrowOnError extends boolean = false>(options: Options<GetWorkspacesApiAgentsByIdPromptAttachmentsData, ThrowOnError>): HttpRequest<GetWorkspacesApiAgentsByIdPromptAttachmentsResponse> => (options?.client ?? client).requestOptions<GetWorkspacesApiAgentsByIdPromptAttachmentsResponse, ThrowOnError>({
+export const listAgentPromptAttachmentsRequest = <ThrowOnError extends boolean = false>(options: Options<ListAgentPromptAttachmentsData, ThrowOnError>): HttpRequest<ListAgentPromptAttachmentsResponse> => (options?.client ?? client).requestOptions<ListAgentPromptAttachmentsResponse, ThrowOnError>({
     responseStyle: 'data',
     method: 'GET',
     url: '/workspaces/api/agents/{id}/prompt-attachments',
@@ -175,7 +259,7 @@ export const getWorkspacesApiAgentsByIdPromptAttachmentsRequest = <ThrowOnError 
 /**
  * Add
  */
-export const postWorkspacesApiAgentsByIdPromptAttachmentsRequest = <ThrowOnError extends boolean = false>(options: Options<PostWorkspacesApiAgentsByIdPromptAttachmentsData, ThrowOnError>): HttpRequest<PostWorkspacesApiAgentsByIdPromptAttachmentsResponse> => (options?.client ?? client).requestOptions<PostWorkspacesApiAgentsByIdPromptAttachmentsResponse, ThrowOnError>({
+export const addAgentPromptAttachmentRequest = <ThrowOnError extends boolean = false>(options: Options<AddAgentPromptAttachmentData, ThrowOnError>): HttpRequest<AddAgentPromptAttachmentResponse> => (options?.client ?? client).requestOptions<AddAgentPromptAttachmentResponse, ThrowOnError>({
     responseStyle: 'data',
     method: 'POST',
     url: '/workspaces/api/agents/{id}/prompt-attachments',
@@ -185,7 +269,7 @@ export const postWorkspacesApiAgentsByIdPromptAttachmentsRequest = <ThrowOnError
 /**
  * Delete
  */
-export const deleteWorkspacesApiAgentsByIdPromptAttachmentsByAttachmentIdRequest = <ThrowOnError extends boolean = false>(options: Options<DeleteWorkspacesApiAgentsByIdPromptAttachmentsByAttachmentIdData, ThrowOnError>): HttpRequest<DeleteWorkspacesApiAgentsByIdPromptAttachmentsByAttachmentIdResponse> => (options?.client ?? client).requestOptions<DeleteWorkspacesApiAgentsByIdPromptAttachmentsByAttachmentIdResponse, ThrowOnError>({
+export const deleteAgentPromptAttachmentRequest = <ThrowOnError extends boolean = false>(options: Options<DeleteAgentPromptAttachmentData, ThrowOnError>): HttpRequest<DeleteAgentPromptAttachmentResponse> => (options?.client ?? client).requestOptions<DeleteAgentPromptAttachmentResponse, ThrowOnError>({
     responseStyle: 'data',
     method: 'DELETE',
     url: '/workspaces/api/agents/{id}/prompt-attachments/{attachmentId}',
@@ -195,7 +279,7 @@ export const deleteWorkspacesApiAgentsByIdPromptAttachmentsByAttachmentIdRequest
 /**
  * Update
  */
-export const putWorkspacesApiAgentsByIdPromptAttachmentsByAttachmentIdRequest = <ThrowOnError extends boolean = false>(options: Options<PutWorkspacesApiAgentsByIdPromptAttachmentsByAttachmentIdData, ThrowOnError>): HttpRequest<PutWorkspacesApiAgentsByIdPromptAttachmentsByAttachmentIdResponse> => (options?.client ?? client).requestOptions<PutWorkspacesApiAgentsByIdPromptAttachmentsByAttachmentIdResponse, ThrowOnError>({
+export const updateAgentPromptAttachmentRequest = <ThrowOnError extends boolean = false>(options: Options<UpdateAgentPromptAttachmentData, ThrowOnError>): HttpRequest<UpdateAgentPromptAttachmentResponse> => (options?.client ?? client).requestOptions<UpdateAgentPromptAttachmentResponse, ThrowOnError>({
     responseStyle: 'data',
     method: 'PUT',
     url: '/workspaces/api/agents/{id}/prompt-attachments/{attachmentId}',
@@ -205,7 +289,7 @@ export const putWorkspacesApiAgentsByIdPromptAttachmentsByAttachmentIdRequest = 
 /**
  * Content
  */
-export const getWorkspacesApiAgentsByIdPromptAttachmentsByAttachmentIdContentRequest = <ThrowOnError extends boolean = false>(options: Options<GetWorkspacesApiAgentsByIdPromptAttachmentsByAttachmentIdContentData, ThrowOnError>): HttpRequest<unknown> => (options?.client ?? client).requestOptions<unknown, ThrowOnError>({
+export const getAgentPromptAttachmentContentRequest = <ThrowOnError extends boolean = false>(options: Options<GetAgentPromptAttachmentContentData, ThrowOnError>): HttpRequest<unknown> => (options?.client ?? client).requestOptions<unknown, ThrowOnError>({
     responseStyle: 'data',
     method: 'GET',
     url: '/workspaces/api/agents/{id}/prompt-attachments/{attachmentId}/content',
@@ -253,6 +337,18 @@ export const restartAgentRequest = <ThrowOnError extends boolean = false>(option
 });
 
 /**
+ * Renew the agent's qits-idp token
+ *
+ * Gives a live agent a new qits-idp token without ending it (qits-4742): a token with the same claims and Git refs is minted and stored, a RUNNING agent's harness is started again on its session so it reads the new `QITS_TOKEN`, and the old token is revoked. A QUEUED or STOPPED agent is not started; its next start carries the new token. A standing agent's project-agent token is rotated in place by qits-idp: the same token id, a new value. No token value is answered. A caller holding only `qits:system` is refused (403), though the role check admits it; one holding a person's role as well is that person.
+ */
+export const renewAgentTokenRequest = <ThrowOnError extends boolean = false>(options: Options<RenewAgentTokenData, ThrowOnError>): HttpRequest<RenewAgentTokenResponse> => (options?.client ?? client).requestOptions<RenewAgentTokenResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'POST',
+    url: '/workspaces/api/agents/{id}/renew-token',
+    ...options
+});
+
+/**
  * The agent's harness sessions
  */
 export const listAgentSessionsRequest = <ThrowOnError extends boolean = false>(options: Options<ListAgentSessionsData, ThrowOnError>): HttpRequest<ListAgentSessionsResponse> => (options?.client ?? client).requestOptions<ListAgentSessionsResponse, ThrowOnError>({
@@ -287,7 +383,7 @@ export const stopAgentRequest = <ThrowOnError extends boolean = false>(options: 
 /**
  * Cleanup Branch
  */
-export const postWorkspacesApiBranchesCleanupRequest = <ThrowOnError extends boolean = false>(options: Options<PostWorkspacesApiBranchesCleanupData, ThrowOnError>): HttpRequest<PostWorkspacesApiBranchesCleanupResponse> => (options?.client ?? client).requestOptions<PostWorkspacesApiBranchesCleanupResponse, ThrowOnError>({
+export const cleanupBranchRequest = <ThrowOnError extends boolean = false>(options: Options<CleanupBranchData, ThrowOnError>): HttpRequest<CleanupBranchResponse> => (options?.client ?? client).requestOptions<CleanupBranchResponse, ThrowOnError>({
     responseStyle: 'data',
     method: 'POST',
     url: '/workspaces/api/branches/cleanup',
@@ -297,7 +393,7 @@ export const postWorkspacesApiBranchesCleanupRequest = <ThrowOnError extends boo
 /**
  * Merge Branch
  */
-export const postWorkspacesApiBranchesMergeRequest = <ThrowOnError extends boolean = false>(options: Options<PostWorkspacesApiBranchesMergeData, ThrowOnError>): HttpRequest<PostWorkspacesApiBranchesMergeResponse> => (options?.client ?? client).requestOptions<PostWorkspacesApiBranchesMergeResponse, ThrowOnError>({
+export const mergeBranchRequest = <ThrowOnError extends boolean = false>(options: Options<MergeBranchData, ThrowOnError>): HttpRequest<MergeBranchResponse> => (options?.client ?? client).requestOptions<MergeBranchResponse, ThrowOnError>({
     responseStyle: 'data',
     method: 'POST',
     url: '/workspaces/api/branches/merge',
@@ -315,6 +411,16 @@ export const resolveReleasedBranchRequest = <ThrowOnError extends boolean = fals
 });
 
 /**
+ * File a page capture as a ticket of the repository's project
+ */
+export const captureWorkRequest = <ThrowOnError extends boolean = false>(options: Options<CaptureWorkData, ThrowOnError>): HttpRequest<CaptureWorkResponse> => (options?.client ?? client).requestOptions<CaptureWorkResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'POST',
+    url: '/workspaces/api/capture',
+    ...options
+});
+
+/**
  * The project desk's waits, optionally of one state
  */
 export const listDeskWaitsRequest = <ThrowOnError extends boolean = false>(options: Options<ListDeskWaitsData, ThrowOnError>): HttpRequest<ListDeskWaitsResponse> => (options?.client ?? client).requestOptions<ListDeskWaitsResponse, ThrowOnError>({
@@ -326,6 +432,8 @@ export const listDeskWaitsRequest = <ThrowOnError extends boolean = false>(optio
 
 /**
  * Declare what the project's desk waits on
+ *
+ * A selection waits for an event; no selection and a timeout is a timer (qits-2309), announced as DeskWaitClosed TIMED_OUT when its time passes.
  */
 export const createDeskWaitRequest = <ThrowOnError extends boolean = false>(options: Options<CreateDeskWaitData, ThrowOnError>): HttpRequest<CreateDeskWaitResponse> => (options?.client ?? client).requestOptions<CreateDeskWaitResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -345,6 +453,16 @@ export const cancelDeskWaitRequest = <ThrowOnError extends boolean = false>(opti
 });
 
 /**
+ * Hints of every workspace (Server-Sent Events)
+ */
+export const streamEventsRequest = <ThrowOnError extends boolean = false>(options?: Options<StreamEventsData, ThrowOnError>): HttpRequest<StreamEventsResponse> => (options?.client ?? client).requestOptions<StreamEventsResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/workspaces/api/events',
+    ...options
+});
+
+/**
  * Sweep Branches
  */
 export const sweepBranchesRequest = <ThrowOnError extends boolean = false>(options: Options<SweepBranchesData, ThrowOnError>): HttpRequest<SweepBranchesResponse> => (options?.client ?? client).requestOptions<SweepBranchesResponse, ThrowOnError>({
@@ -357,7 +475,7 @@ export const sweepBranchesRequest = <ThrowOnError extends boolean = false>(optio
 /**
  * List
  */
-export const getWorkspacesApiHistoryRequest = <ThrowOnError extends boolean = false>(options?: Options<GetWorkspacesApiHistoryData, ThrowOnError>): HttpRequest<GetWorkspacesApiHistoryResponse> => (options?.client ?? client).requestOptions<GetWorkspacesApiHistoryResponse, ThrowOnError>({
+export const listWorkspaceHistoryRequest = <ThrowOnError extends boolean = false>(options?: Options<ListWorkspaceHistoryData, ThrowOnError>): HttpRequest<ListWorkspaceHistoryResponse> => (options?.client ?? client).requestOptions<ListWorkspaceHistoryResponse, ThrowOnError>({
     responseStyle: 'data',
     method: 'GET',
     url: '/workspaces/api/history',
@@ -377,7 +495,7 @@ export const getWorkspaceHistoryRequest = <ThrowOnError extends boolean = false>
 /**
  * Update
  */
-export const patchWorkspacesApiHistoryByIdRequest = <ThrowOnError extends boolean = false>(options: Options<PatchWorkspacesApiHistoryByIdData, ThrowOnError>): HttpRequest<PatchWorkspacesApiHistoryByIdResponse> => (options?.client ?? client).requestOptions<PatchWorkspacesApiHistoryByIdResponse, ThrowOnError>({
+export const updateWorkspaceHistoryRequest = <ThrowOnError extends boolean = false>(options: Options<UpdateWorkspaceHistoryData, ThrowOnError>): HttpRequest<UpdateWorkspaceHistoryResponse> => (options?.client ?? client).requestOptions<UpdateWorkspaceHistoryResponse, ThrowOnError>({
     responseStyle: 'data',
     method: 'PATCH',
     url: '/workspaces/api/history/{id}',
@@ -411,6 +529,48 @@ export const listLaunchPinsRequest = <ThrowOnError extends boolean = false>(opti
     responseStyle: 'data',
     method: 'GET',
     url: '/workspaces/api/pins',
+    ...options
+});
+
+/**
+ * The project agent's waits, on one work item or all, open or all
+ */
+export const listProjectAgentWaitsRequest = <ThrowOnError extends boolean = false>(options?: Options<ListProjectAgentWaitsData, ThrowOnError>): HttpRequest<ListProjectAgentWaitsResponse> => (options?.client ?? client).requestOptions<ListProjectAgentWaitsResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/workspaces/api/project-agent/waits',
+    ...options
+});
+
+/**
+ * Declare what the project agent waits on, for one work item
+ *
+ * A selection waits for an event; no selection and a timeout is a timer. The close is announced as ProjectAgentWaitClosed.
+ */
+export const createProjectAgentWaitRequest = <ThrowOnError extends boolean = false>(options: Options<CreateProjectAgentWaitData, ThrowOnError>): HttpRequest<CreateProjectAgentWaitResponse> => (options?.client ?? client).requestOptions<CreateProjectAgentWaitResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'POST',
+    url: '/workspaces/api/project-agent/waits',
+    ...options
+});
+
+/**
+ * Cancel one of the project agent's waits
+ */
+export const cancelProjectAgentWaitRequest = <ThrowOnError extends boolean = false>(options: Options<CancelProjectAgentWaitData, ThrowOnError>): HttpRequest<CancelProjectAgentWaitResponse> => (options?.client ?? client).requestOptions<CancelProjectAgentWaitResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'DELETE',
+    url: '/workspaces/api/project-agent/waits/{waitId}',
+    ...options
+});
+
+/**
+ * The log of one technical process, from its first frame until it is done (Server-Sent Events)
+ */
+export const streamTechnicalProcessRequest = <ThrowOnError extends boolean = false>(options: Options<StreamTechnicalProcessData, ThrowOnError>): HttpRequest<StreamTechnicalProcessResponse> => (options?.client ?? client).requestOptions<StreamTechnicalProcessResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/workspaces/api/technical-processes/{id}/events',
     ...options
 });
 
@@ -505,6 +665,16 @@ export const ensureWorkspaceContainerRequest = <ThrowOnError extends boolean = f
 });
 
 /**
+ * Hints of one workspace (Server-Sent Events)
+ */
+export const streamWorkspaceEventsRequest = <ThrowOnError extends boolean = false>(options: Options<StreamWorkspaceEventsData, ThrowOnError>): HttpRequest<StreamWorkspaceEventsResponse> => (options?.client ?? client).requestOptions<StreamWorkspaceEventsResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/workspaces/api/workspaces/{id}/events',
+    ...options
+});
+
+/**
  * Recreate Container
  */
 export const recreateWorkspaceContainerRequest = <ThrowOnError extends boolean = false>(options: Options<RecreateWorkspaceContainerData, ThrowOnError>): HttpRequest<RecreateWorkspaceContainerResponse> => (options?.client ?? client).requestOptions<RecreateWorkspaceContainerResponse, ThrowOnError>({
@@ -522,6 +692,160 @@ export const stopWorkspaceContainerRequest = <ThrowOnError extends boolean = fal
     method: 'POST',
     url: '/workspaces/api/workspaces/{id}/stop-container',
     ...options
+});
+
+/**
+ * The frameworks of the agent's worktree, and which tests reach each source file
+ *
+ * The daemon of the agent's slot answers. This service only checks the caller and passes the call on. The operation is copied from the spec of qits-workspace-godaemon.
+ */
+export const detectAgentFilesRequest = <ThrowOnError extends boolean = false>(options: Options<DetectAgentFilesData, ThrowOnError>): HttpRequest<DetectAgentFilesResponse> => (options?.client ?? client).requestOptions<DetectAgentFilesResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/workspaces/agent/{agentId}/detection',
+    ...options
+});
+
+/**
+ * The agent's worktree
+ *
+ * The daemon of the agent's slot answers. This service only checks the caller and passes the call on. The operation is copied from the spec of qits-workspace-godaemon.
+ */
+export const listAgentFilesRequest = <ThrowOnError extends boolean = false>(options: Options<ListAgentFilesData, ThrowOnError>): HttpRequest<ListAgentFilesResponse> => (options?.client ?? client).requestOptions<ListAgentFilesResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/workspaces/agent/{agentId}/files',
+    ...options
+});
+
+/**
+ * One file of the agent's worktree
+ *
+ * The daemon of the agent's slot answers. This service only checks the caller and passes the call on. The operation is copied from the spec of qits-workspace-godaemon.
+ */
+export const readAgentFileRequest = <ThrowOnError extends boolean = false>(options: Options<ReadAgentFileData, ThrowOnError>): HttpRequest<ReadAgentFileResponse> => (options?.client ?? client).requestOptions<ReadAgentFileResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/workspaces/agent/{agentId}/files/content',
+    ...options
+});
+
+/**
+ * The plugins installed on the slot's agent home
+ *
+ * The slot's daemon answers. This service only checks the caller and passes the call on. The operation is copied from the spec of qits-workspace-godaemon.
+ */
+export const listWorkspacePluginsRequest = <ThrowOnError extends boolean = false>(options: Options<ListWorkspacePluginsData, ThrowOnError>): HttpRequest<ListWorkspacePluginsResponse> => (options?.client ?? client).requestOptions<ListWorkspacePluginsResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/workspaces/container/{workspaceId}/agent-plugins',
+    ...options
+});
+
+/**
+ * Install a plugin from the marketplace
+ *
+ * The slot's daemon answers. This service only checks the caller and passes the call on. The operation is copied from the spec of qits-workspace-godaemon.
+ */
+export const installWorkspacePluginRequest = <ThrowOnError extends boolean = false>(options: Options<InstallWorkspacePluginData, ThrowOnError>): HttpRequest<InstallWorkspacePluginResponse> => (options?.client ?? client).requestOptions<InstallWorkspacePluginResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'POST',
+    url: '/workspaces/container/{workspaceId}/agent-plugins/{pluginId}/install',
+    ...options
+});
+
+/**
+ * The harnesses of the slot's daemon, and what each can do
+ *
+ * The slot's daemon answers. This service only checks the caller and passes the call on. The operation is copied from the spec of qits-workspace-godaemon.
+ */
+export const listWorkspaceHarnessesRequest = <ThrowOnError extends boolean = false>(options: Options<ListWorkspaceHarnessesData, ThrowOnError>): HttpRequest<ListWorkspaceHarnessesResponse> => (options?.client ?? client).requestOptions<ListWorkspaceHarnessesResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/workspaces/container/{workspaceId}/agents/available',
+    ...options
+});
+
+/**
+ * Rewrite rough notes into a prompt
+ *
+ * The slot's daemon answers. This service only checks the caller and passes the call on. The operation is copied from the spec of qits-workspace-godaemon.
+ */
+export const refineWorkspacePromptRequest = <ThrowOnError extends boolean = false>(options: Options<RefineWorkspacePromptData, ThrowOnError>): HttpRequest<RefineWorkspacePromptResponse> => (options?.client ?? client).requestOptions<RefineWorkspacePromptResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'POST',
+    url: '/workspaces/container/{workspaceId}/prompt-refinements',
+    ...options
+});
+
+/**
+ * The control socket of a workspace's daemon (WebSocket)
+ */
+export const connectDaemonRequest = <ThrowOnError extends boolean = false>(options: Options<ConnectDaemonData, ThrowOnError>): HttpRequest<unknown> => (options?.client ?? client).requestOptions<unknown, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/workspaces/daemon/{id}',
+    ...options
+});
+
+/**
+ * List your ad-hoc agents
+ *
+ * The live agents the caller leads, newest first, each with its workspace, session and open work items. Only a person signed in with the qits CLI, and only for the agents they lead.
+ */
+export const listAdhocAgentsResource = <ThrowOnError extends boolean = false>(options?: () => Options<ListAdhocAgentsData, ThrowOnError> | undefined) => httpResource<ListAdhocAgentsResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? listAdhocAgentsRequest(opts) : undefined;
+});
+
+/**
+ * Create an ad-hoc agent
+ *
+ * Creates an agent in a new workspace, or in one of the caller's, and makes sure the workspace has a lease. While runtimeStatus is QUEUED the caller claims leaseId at qits-system and starts the container; the agent's harness starts once the daemon is connected. Only a person signed in with the qits CLI, and only for the agents they lead.
+ */
+export const createAdhocAgentResource = <ThrowOnError extends boolean = false>(options: () => Options<CreateAdhocAgentData, ThrowOnError> | undefined) => httpResource<CreateAdhocAgentResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? createAdhocAgentRequest(opts) : undefined;
+});
+
+/**
+ * Remove an ad-hoc agent
+ *
+ * Removes the agent and its worktree; the workspace goes with its last agent. Without force it is refused while work would be lost, or while that cannot be checked. Only a person signed in with the qits CLI, and only for the agents they lead.
+ */
+export const removeAdhocAgentResource = <ThrowOnError extends boolean = false>(options: () => Options<RemoveAdhocAgentData, ThrowOnError> | undefined) => httpResource<RemoveAdhocAgentResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? removeAdhocAgentRequest(opts) : undefined;
+});
+
+/**
+ * Read one of your ad-hoc agents
+ *
+ * One agent the caller leads. Only a person signed in with the qits CLI, and only for the agents they lead.
+ */
+export const getAdhocAgentResource = <ThrowOnError extends boolean = false>(options: () => Options<GetAdhocAgentData, ThrowOnError> | undefined) => httpResource<GetAdhocAgentResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? getAdhocAgentRequest(opts) : undefined;
+});
+
+/**
+ * Start an ad-hoc agent again
+ *
+ * Brings a stopped agent back on its session, and makes sure its workspace has a lease to claim. An agent that runs is left alone. Only a person signed in with the qits CLI, and only for the agents they lead.
+ */
+export const startAdhocAgentResource = <ThrowOnError extends boolean = false>(options: () => Options<StartAdhocAgentData, ThrowOnError> | undefined) => httpResource<StartAdhocAgentResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? startAdhocAgentRequest(opts) : undefined;
+});
+
+/**
+ * Stop an ad-hoc agent
+ *
+ * Stops the agent's harness; its worktree and session stay. The workspace's lease ends with its last running agent. Only a person signed in with the qits CLI, and only for the agents they lead.
+ */
+export const stopAdhocAgentResource = <ThrowOnError extends boolean = false>(options: () => Options<StopAdhocAgentData, ThrowOnError> | undefined) => httpResource<StopAdhocAgentResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? stopAdhocAgentRequest(opts) : undefined;
 });
 
 /**
@@ -583,6 +907,14 @@ export const createAgentResource = <ThrowOnError extends boolean = false>(option
 });
 
 /**
+ * Look up the calling agent by its token subject
+ */
+export const getMeResource = <ThrowOnError extends boolean = false>(options?: () => Options<GetMeData, ThrowOnError> | undefined) => httpResource<GetMeResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? getMeRequest(opts) : undefined;
+});
+
+/**
  * The agent's waits, optionally of one state
  */
 export const listAgentWaitsResource = <ThrowOnError extends boolean = false>(options: () => Options<ListAgentWaitsData, ThrowOnError> | undefined) => httpResource<ListAgentWaitsResponse>(() => {
@@ -592,6 +924,8 @@ export const listAgentWaitsResource = <ThrowOnError extends boolean = false>(opt
 
 /**
  * Declare what the agent waits on
+ *
+ * A selection waits for an event; no selection and a timeout is a timer (qits-2309), which wakes the agent when its time passes.
  */
 export const createAgentWaitResource = <ThrowOnError extends boolean = false>(options: () => Options<CreateAgentWaitData, ThrowOnError> | undefined) => httpResource<CreateAgentWaitResponse>(() => {
     const opts = options ? options() : undefined;
@@ -653,41 +987,41 @@ export const promptAgentResource = <ThrowOnError extends boolean = false>(option
 /**
  * List
  */
-export const getWorkspacesApiAgentsByIdPromptAttachmentsResource = <ThrowOnError extends boolean = false>(options: () => Options<GetWorkspacesApiAgentsByIdPromptAttachmentsData, ThrowOnError> | undefined) => httpResource<GetWorkspacesApiAgentsByIdPromptAttachmentsResponse>(() => {
+export const listAgentPromptAttachmentsResource = <ThrowOnError extends boolean = false>(options: () => Options<ListAgentPromptAttachmentsData, ThrowOnError> | undefined) => httpResource<ListAgentPromptAttachmentsResponse>(() => {
     const opts = options ? options() : undefined;
-    return opts ? getWorkspacesApiAgentsByIdPromptAttachmentsRequest(opts) : undefined;
+    return opts ? listAgentPromptAttachmentsRequest(opts) : undefined;
 });
 
 /**
  * Add
  */
-export const postWorkspacesApiAgentsByIdPromptAttachmentsResource = <ThrowOnError extends boolean = false>(options: () => Options<PostWorkspacesApiAgentsByIdPromptAttachmentsData, ThrowOnError> | undefined) => httpResource<PostWorkspacesApiAgentsByIdPromptAttachmentsResponse>(() => {
+export const addAgentPromptAttachmentResource = <ThrowOnError extends boolean = false>(options: () => Options<AddAgentPromptAttachmentData, ThrowOnError> | undefined) => httpResource<AddAgentPromptAttachmentResponse>(() => {
     const opts = options ? options() : undefined;
-    return opts ? postWorkspacesApiAgentsByIdPromptAttachmentsRequest(opts) : undefined;
+    return opts ? addAgentPromptAttachmentRequest(opts) : undefined;
 });
 
 /**
  * Delete
  */
-export const deleteWorkspacesApiAgentsByIdPromptAttachmentsByAttachmentIdResource = <ThrowOnError extends boolean = false>(options: () => Options<DeleteWorkspacesApiAgentsByIdPromptAttachmentsByAttachmentIdData, ThrowOnError> | undefined) => httpResource<DeleteWorkspacesApiAgentsByIdPromptAttachmentsByAttachmentIdResponse>(() => {
+export const deleteAgentPromptAttachmentResource = <ThrowOnError extends boolean = false>(options: () => Options<DeleteAgentPromptAttachmentData, ThrowOnError> | undefined) => httpResource<DeleteAgentPromptAttachmentResponse>(() => {
     const opts = options ? options() : undefined;
-    return opts ? deleteWorkspacesApiAgentsByIdPromptAttachmentsByAttachmentIdRequest(opts) : undefined;
+    return opts ? deleteAgentPromptAttachmentRequest(opts) : undefined;
 });
 
 /**
  * Update
  */
-export const putWorkspacesApiAgentsByIdPromptAttachmentsByAttachmentIdResource = <ThrowOnError extends boolean = false>(options: () => Options<PutWorkspacesApiAgentsByIdPromptAttachmentsByAttachmentIdData, ThrowOnError> | undefined) => httpResource<PutWorkspacesApiAgentsByIdPromptAttachmentsByAttachmentIdResponse>(() => {
+export const updateAgentPromptAttachmentResource = <ThrowOnError extends boolean = false>(options: () => Options<UpdateAgentPromptAttachmentData, ThrowOnError> | undefined) => httpResource<UpdateAgentPromptAttachmentResponse>(() => {
     const opts = options ? options() : undefined;
-    return opts ? putWorkspacesApiAgentsByIdPromptAttachmentsByAttachmentIdRequest(opts) : undefined;
+    return opts ? updateAgentPromptAttachmentRequest(opts) : undefined;
 });
 
 /**
  * Content
  */
-export const getWorkspacesApiAgentsByIdPromptAttachmentsByAttachmentIdContentResource = <ThrowOnError extends boolean = false>(options: () => Options<GetWorkspacesApiAgentsByIdPromptAttachmentsByAttachmentIdContentData, ThrowOnError> | undefined) => httpResource<unknown>(() => {
+export const getAgentPromptAttachmentContentResource = <ThrowOnError extends boolean = false>(options: () => Options<GetAgentPromptAttachmentContentData, ThrowOnError> | undefined) => httpResource<unknown>(() => {
     const opts = options ? options() : undefined;
-    return opts ? getWorkspacesApiAgentsByIdPromptAttachmentsByAttachmentIdContentRequest(opts) : undefined;
+    return opts ? getAgentPromptAttachmentContentRequest(opts) : undefined;
 });
 
 /**
@@ -723,6 +1057,16 @@ export const restartAgentResource = <ThrowOnError extends boolean = false>(optio
 });
 
 /**
+ * Renew the agent's qits-idp token
+ *
+ * Gives a live agent a new qits-idp token without ending it (qits-4742): a token with the same claims and Git refs is minted and stored, a RUNNING agent's harness is started again on its session so it reads the new `QITS_TOKEN`, and the old token is revoked. A QUEUED or STOPPED agent is not started; its next start carries the new token. A standing agent's project-agent token is rotated in place by qits-idp: the same token id, a new value. No token value is answered. A caller holding only `qits:system` is refused (403), though the role check admits it; one holding a person's role as well is that person.
+ */
+export const renewAgentTokenResource = <ThrowOnError extends boolean = false>(options: () => Options<RenewAgentTokenData, ThrowOnError> | undefined) => httpResource<RenewAgentTokenResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? renewAgentTokenRequest(opts) : undefined;
+});
+
+/**
  * The agent's harness sessions
  */
 export const listAgentSessionsResource = <ThrowOnError extends boolean = false>(options: () => Options<ListAgentSessionsData, ThrowOnError> | undefined) => httpResource<ListAgentSessionsResponse>(() => {
@@ -751,17 +1095,17 @@ export const stopAgentResource = <ThrowOnError extends boolean = false>(options:
 /**
  * Cleanup Branch
  */
-export const postWorkspacesApiBranchesCleanupResource = <ThrowOnError extends boolean = false>(options: () => Options<PostWorkspacesApiBranchesCleanupData, ThrowOnError> | undefined) => httpResource<PostWorkspacesApiBranchesCleanupResponse>(() => {
+export const cleanupBranchResource = <ThrowOnError extends boolean = false>(options: () => Options<CleanupBranchData, ThrowOnError> | undefined) => httpResource<CleanupBranchResponse>(() => {
     const opts = options ? options() : undefined;
-    return opts ? postWorkspacesApiBranchesCleanupRequest(opts) : undefined;
+    return opts ? cleanupBranchRequest(opts) : undefined;
 });
 
 /**
  * Merge Branch
  */
-export const postWorkspacesApiBranchesMergeResource = <ThrowOnError extends boolean = false>(options: () => Options<PostWorkspacesApiBranchesMergeData, ThrowOnError> | undefined) => httpResource<PostWorkspacesApiBranchesMergeResponse>(() => {
+export const mergeBranchResource = <ThrowOnError extends boolean = false>(options: () => Options<MergeBranchData, ThrowOnError> | undefined) => httpResource<MergeBranchResponse>(() => {
     const opts = options ? options() : undefined;
-    return opts ? postWorkspacesApiBranchesMergeRequest(opts) : undefined;
+    return opts ? mergeBranchRequest(opts) : undefined;
 });
 
 /**
@@ -770,6 +1114,14 @@ export const postWorkspacesApiBranchesMergeResource = <ThrowOnError extends bool
 export const resolveReleasedBranchResource = <ThrowOnError extends boolean = false>(options: () => Options<ResolveReleasedBranchData, ThrowOnError> | undefined) => httpResource<ResolveReleasedBranchResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? resolveReleasedBranchRequest(opts) : undefined;
+});
+
+/**
+ * File a page capture as a ticket of the repository's project
+ */
+export const captureWorkResource = <ThrowOnError extends boolean = false>(options: () => Options<CaptureWorkData, ThrowOnError> | undefined) => httpResource<CaptureWorkResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? captureWorkRequest(opts) : undefined;
 });
 
 /**
@@ -782,6 +1134,8 @@ export const listDeskWaitsResource = <ThrowOnError extends boolean = false>(opti
 
 /**
  * Declare what the project's desk waits on
+ *
+ * A selection waits for an event; no selection and a timeout is a timer (qits-2309), announced as DeskWaitClosed TIMED_OUT when its time passes.
  */
 export const createDeskWaitResource = <ThrowOnError extends boolean = false>(options: () => Options<CreateDeskWaitData, ThrowOnError> | undefined) => httpResource<CreateDeskWaitResponse>(() => {
     const opts = options ? options() : undefined;
@@ -797,6 +1151,14 @@ export const cancelDeskWaitResource = <ThrowOnError extends boolean = false>(opt
 });
 
 /**
+ * Hints of every workspace (Server-Sent Events)
+ */
+export const streamEventsResource = <ThrowOnError extends boolean = false>(options?: () => Options<StreamEventsData, ThrowOnError> | undefined) => httpResource<StreamEventsResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? streamEventsRequest(opts) : undefined;
+});
+
+/**
  * Sweep Branches
  */
 export const sweepBranchesResource = <ThrowOnError extends boolean = false>(options: () => Options<SweepBranchesData, ThrowOnError> | undefined) => httpResource<SweepBranchesResponse>(() => {
@@ -807,9 +1169,9 @@ export const sweepBranchesResource = <ThrowOnError extends boolean = false>(opti
 /**
  * List
  */
-export const getWorkspacesApiHistoryResource = <ThrowOnError extends boolean = false>(options?: () => Options<GetWorkspacesApiHistoryData, ThrowOnError> | undefined) => httpResource<GetWorkspacesApiHistoryResponse>(() => {
+export const listWorkspaceHistoryResource = <ThrowOnError extends boolean = false>(options?: () => Options<ListWorkspaceHistoryData, ThrowOnError> | undefined) => httpResource<ListWorkspaceHistoryResponse>(() => {
     const opts = options ? options() : undefined;
-    return opts ? getWorkspacesApiHistoryRequest(opts) : undefined;
+    return opts ? listWorkspaceHistoryRequest(opts) : undefined;
 });
 
 /**
@@ -823,9 +1185,9 @@ export const getWorkspaceHistoryResource = <ThrowOnError extends boolean = false
 /**
  * Update
  */
-export const patchWorkspacesApiHistoryByIdResource = <ThrowOnError extends boolean = false>(options: () => Options<PatchWorkspacesApiHistoryByIdData, ThrowOnError> | undefined) => httpResource<PatchWorkspacesApiHistoryByIdResponse>(() => {
+export const updateWorkspaceHistoryResource = <ThrowOnError extends boolean = false>(options: () => Options<UpdateWorkspaceHistoryData, ThrowOnError> | undefined) => httpResource<UpdateWorkspaceHistoryResponse>(() => {
     const opts = options ? options() : undefined;
-    return opts ? patchWorkspacesApiHistoryByIdRequest(opts) : undefined;
+    return opts ? updateWorkspaceHistoryRequest(opts) : undefined;
 });
 
 /**
@@ -850,6 +1212,40 @@ export const getWorkspaceAgentTranscriptResource = <ThrowOnError extends boolean
 export const listLaunchPinsResource = <ThrowOnError extends boolean = false>(options?: () => Options<ListLaunchPinsData, ThrowOnError> | undefined) => httpResource<ListLaunchPinsResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? listLaunchPinsRequest(opts) : undefined;
+});
+
+/**
+ * The project agent's waits, on one work item or all, open or all
+ */
+export const listProjectAgentWaitsResource = <ThrowOnError extends boolean = false>(options?: () => Options<ListProjectAgentWaitsData, ThrowOnError> | undefined) => httpResource<ListProjectAgentWaitsResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? listProjectAgentWaitsRequest(opts) : undefined;
+});
+
+/**
+ * Declare what the project agent waits on, for one work item
+ *
+ * A selection waits for an event; no selection and a timeout is a timer. The close is announced as ProjectAgentWaitClosed.
+ */
+export const createProjectAgentWaitResource = <ThrowOnError extends boolean = false>(options: () => Options<CreateProjectAgentWaitData, ThrowOnError> | undefined) => httpResource<CreateProjectAgentWaitResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? createProjectAgentWaitRequest(opts) : undefined;
+});
+
+/**
+ * Cancel one of the project agent's waits
+ */
+export const cancelProjectAgentWaitResource = <ThrowOnError extends boolean = false>(options: () => Options<CancelProjectAgentWaitData, ThrowOnError> | undefined) => httpResource<CancelProjectAgentWaitResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? cancelProjectAgentWaitRequest(opts) : undefined;
+});
+
+/**
+ * The log of one technical process, from its first frame until it is done (Server-Sent Events)
+ */
+export const streamTechnicalProcessResource = <ThrowOnError extends boolean = false>(options: () => Options<StreamTechnicalProcessData, ThrowOnError> | undefined) => httpResource<StreamTechnicalProcessResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? streamTechnicalProcessRequest(opts) : undefined;
 });
 
 /**
@@ -925,6 +1321,14 @@ export const ensureWorkspaceContainerResource = <ThrowOnError extends boolean = 
 });
 
 /**
+ * Hints of one workspace (Server-Sent Events)
+ */
+export const streamWorkspaceEventsResource = <ThrowOnError extends boolean = false>(options: () => Options<StreamWorkspaceEventsData, ThrowOnError> | undefined) => httpResource<StreamWorkspaceEventsResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? streamWorkspaceEventsRequest(opts) : undefined;
+});
+
+/**
  * Recreate Container
  */
 export const recreateWorkspaceContainerResource = <ThrowOnError extends boolean = false>(options: () => Options<RecreateWorkspaceContainerData, ThrowOnError> | undefined) => httpResource<RecreateWorkspaceContainerResponse>(() => {
@@ -938,4 +1342,82 @@ export const recreateWorkspaceContainerResource = <ThrowOnError extends boolean 
 export const stopWorkspaceContainerResource = <ThrowOnError extends boolean = false>(options: () => Options<StopWorkspaceContainerData, ThrowOnError> | undefined) => httpResource<StopWorkspaceContainerResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? stopWorkspaceContainerRequest(opts) : undefined;
+});
+
+/**
+ * The frameworks of the agent's worktree, and which tests reach each source file
+ *
+ * The daemon of the agent's slot answers. This service only checks the caller and passes the call on. The operation is copied from the spec of qits-workspace-godaemon.
+ */
+export const detectAgentFilesResource = <ThrowOnError extends boolean = false>(options: () => Options<DetectAgentFilesData, ThrowOnError> | undefined) => httpResource<DetectAgentFilesResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? detectAgentFilesRequest(opts) : undefined;
+});
+
+/**
+ * The agent's worktree
+ *
+ * The daemon of the agent's slot answers. This service only checks the caller and passes the call on. The operation is copied from the spec of qits-workspace-godaemon.
+ */
+export const listAgentFilesResource = <ThrowOnError extends boolean = false>(options: () => Options<ListAgentFilesData, ThrowOnError> | undefined) => httpResource<ListAgentFilesResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? listAgentFilesRequest(opts) : undefined;
+});
+
+/**
+ * One file of the agent's worktree
+ *
+ * The daemon of the agent's slot answers. This service only checks the caller and passes the call on. The operation is copied from the spec of qits-workspace-godaemon.
+ */
+export const readAgentFileResource = <ThrowOnError extends boolean = false>(options: () => Options<ReadAgentFileData, ThrowOnError> | undefined) => httpResource<ReadAgentFileResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? readAgentFileRequest(opts) : undefined;
+});
+
+/**
+ * The plugins installed on the slot's agent home
+ *
+ * The slot's daemon answers. This service only checks the caller and passes the call on. The operation is copied from the spec of qits-workspace-godaemon.
+ */
+export const listWorkspacePluginsResource = <ThrowOnError extends boolean = false>(options: () => Options<ListWorkspacePluginsData, ThrowOnError> | undefined) => httpResource<ListWorkspacePluginsResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? listWorkspacePluginsRequest(opts) : undefined;
+});
+
+/**
+ * Install a plugin from the marketplace
+ *
+ * The slot's daemon answers. This service only checks the caller and passes the call on. The operation is copied from the spec of qits-workspace-godaemon.
+ */
+export const installWorkspacePluginResource = <ThrowOnError extends boolean = false>(options: () => Options<InstallWorkspacePluginData, ThrowOnError> | undefined) => httpResource<InstallWorkspacePluginResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? installWorkspacePluginRequest(opts) : undefined;
+});
+
+/**
+ * The harnesses of the slot's daemon, and what each can do
+ *
+ * The slot's daemon answers. This service only checks the caller and passes the call on. The operation is copied from the spec of qits-workspace-godaemon.
+ */
+export const listWorkspaceHarnessesResource = <ThrowOnError extends boolean = false>(options: () => Options<ListWorkspaceHarnessesData, ThrowOnError> | undefined) => httpResource<ListWorkspaceHarnessesResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? listWorkspaceHarnessesRequest(opts) : undefined;
+});
+
+/**
+ * Rewrite rough notes into a prompt
+ *
+ * The slot's daemon answers. This service only checks the caller and passes the call on. The operation is copied from the spec of qits-workspace-godaemon.
+ */
+export const refineWorkspacePromptResource = <ThrowOnError extends boolean = false>(options: () => Options<RefineWorkspacePromptData, ThrowOnError> | undefined) => httpResource<RefineWorkspacePromptResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? refineWorkspacePromptRequest(opts) : undefined;
+});
+
+/**
+ * The control socket of a workspace's daemon (WebSocket)
+ */
+export const connectDaemonResource = <ThrowOnError extends boolean = false>(options: () => Options<ConnectDaemonData, ThrowOnError> | undefined) => httpResource<unknown>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? connectDaemonRequest(opts) : undefined;
 });

@@ -281,6 +281,17 @@ the layout provides itself under it, so the agent is one request for the page an
 still where the Workspace links on cards and the item page lead, as they know no agent id) finds
 the item's ACTIVE agent (`ITEM_AGENTS`, `listAgents?workId=`) and replaces itself with its page on the same tab,
 or with the item. `workspaces/<slot id>` stays, its agents linking `agents/<agent id>`.
+An ad-hoc agent (qits-4758, epic qits-4753; `core/workspaces/adhoc.ts`) is led by a person from a
+terminal, in a workspace on their own machine. Every agent row, the agent page, the agents menu and
+the workspaces mark it with who leads it and on which machine (`patterns/workspaces/adhoc-lead/`
+over `ui/components/adhoc-mark/`): "you", the leader's username where qits-idp lists it
+(`listUserSubjects`, qits:admin only; read once, by `AdhocLeaders`), else "another person", never
+the subject. Only the `qits` CLI starts, stops or removes one, so the agent's verbs, Discard and the
+container's verbs are not offered. For anybody but the leader the tabs, Prompt agent, the start's
+log and the harness setup are not either, and a line says why. It uses no slot. An agent of no item
+goes by its `name`. qits-workspaces' golden masters hold no ad-hoc agent or workspace in the
+operations this app reads, so these pages have no screenshot of one and no pact binds `adhoc`,
+`leader` and `host` (`LEFT_OUT_FIELDS`); plain specs use `src/testing/adhoc.ts`.
 The Agents page is the pilot of reading through `qitsResource` and of the data marks (qits-2143,
 see "Reading through resources" below): it injects no store, and its staleness is its resources'
 `refreshOn` (the same events and narrowing as below; its doc comment has the mapping).

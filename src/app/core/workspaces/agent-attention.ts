@@ -10,11 +10,18 @@
 
 /** What `attention.code` can be: the one thing an ACTIVE agent needs a person for. */
 export type AttentionCode =
-  'WAIT_SUBJECT_PASSED' | 'BLOCKED_NO_DESK' | 'IDLE_NO_WAIT' | 'WAIT_OVERDUE';
+  | 'WAIT_SUBJECT_PASSED'
+  | 'BLOCKED_NO_DESK'
+  | 'IDLE_NO_WAIT'
+  | 'WAIT_OVERDUE'
+  | 'TARGET_LOGIN_ABSENT';
 
-/** What a wait waits on. A `BRANCH` wait (qits-1721) reads as its label, as `OTHER` does. */
+/**
+ * What a wait waits on. A `BRANCH` wait (qits-1721) and a `TIMER` (qits-2309) read as their label,
+ * as `OTHER` does.
+ */
 export type SubjectKind =
-  'RELEASE_REQUEST' | 'CI_RUN' | 'WORK_ITEM' | 'COMMENTS' | 'BRANCH' | 'OTHER';
+  'RELEASE_REQUEST' | 'CI_RUN' | 'WORK_ITEM' | 'COMMENTS' | 'BRANCH' | 'TIMER' | 'OTHER';
 
 /** An agent's open wait, as the listing gives it. */
 export interface WaitLike {

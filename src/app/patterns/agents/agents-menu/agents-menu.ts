@@ -4,6 +4,8 @@ import { ProjectReleaseRequests } from '$core/projects/project-release-requests'
 import { SelectedProject } from '$core/projects/selected-project';
 import { requestTone } from '$core/projects/release-requests';
 import { lifecycleSummary, type SummaryPoint } from '$core/release-requests/release-lifecycle';
+import { adhocStanding, isAdhoc } from '$core/workspaces/adhoc';
+import { AdhocLeaders } from '$core/workspaces/adhoc-leaders';
 import {
   attentionAction,
   attentionCount,
@@ -13,9 +15,10 @@ import {
   type WaitSubject,
 } from '$core/workspaces/agent-attention';
 import type { AgentWait, ProjectStatusAgent } from '$core/workspaces/agents.consumes';
-import { itemDoneLabel } from '$core/workspaces/agent-labels';
+import { agentName, itemDoneLabel } from '$core/workspaces/agent-labels';
 import { OpenProjectWaits } from '$core/workspaces/open-project-waits';
 import type { ProjectActiveAgents } from '$core/workspaces/project-active-agents';
+import { AdhocMark } from '$ui/components/adhoc-mark/adhoc-mark';
 import { chipClass, type ChipTone } from '$ui/components/chip/chip';
 import { Dropdown } from '$ui/components/dropdown/dropdown';
 import { LifecycleLine } from '$ui/components/lifecycle-line/lifecycle-line';
@@ -50,7 +53,8 @@ function elapsed(since: string | null | undefined, now: number): string {
  * still launching too). Last: idle, since when it went idle. A READY agent shows Idle only on an
  * IDLE activity (or WAITING, the harness blocked on its user, which reads as idle here as it always
  * did). An agent with no phase (stopped, its workspace stopped, an older qits-workspaces) keeps the old fallback,
- * Idle on any activity.
+ * Idle on any activity. An ad-hoc agent (qits-4758) never waits for a slot: until its leader opens it
+ * it waits for its terminal, and stopped it says so.
  */
 export function activityChip(
   agent: {
@@ -60,9 +64,16 @@ export function activityChip(
     readonly waits?: readonly unknown[] | null;
     readonly phase?: string | null;
     readonly phaseSince?: string | null;
+    readonly runState?: string | null;
+    readonly adhoc?: boolean | null;
   },
   now = Date.now(),
 ): { readonly label: string; readonly tone: ChipTone } {
+  const standing = adhocStanding(agent);
+  if (standing === 'stopped') return { label: 'Stopped', tone: 'neutral' };
+  if (standing === 'waiting') {
+    return { label: `Waits for its terminal${elapsed(agent.phaseSince, now)}`, tone: 'waiting' };
+  }
   if (agent.activity === 'ENDED') return { label: 'Ended', tone: 'neutral' };
   if (agent.activity === 'BUSY') return { label: 'Working', tone: 'ok' };
   if (agent.waits?.length) return { label: 'Waiting', tone: 'waiting' };
@@ -128,7 +139,16 @@ interface WaitLine {
  */
 const MARKS = {
   activity: {
-    derived: ['activity', 'waits', 'entityStatus', 'phase', 'phaseSince', 'waitingSince'],
+    derived: [
+      'activity',
+      'waits',
+      'entityStatus',
+      'phase',
+      'phaseSince',
+      'waitingSince',
+      'runState',
+      'adhoc',
+    ],
   },
   subject: {
     derived: ['subjectKind', 'subjectQualifiedId', 'subjectId', 'subjectRef', 'label'],
@@ -136,6 +156,8 @@ const MARKS = {
   run: { derived: ['subjectKind', 'subjectId', 'subjectRef', 'label'] },
   subjectState: { derived: ['subjectKind', 'subjectState'] },
   request: { derived: ['subjectKind', 'subjectId', 'subjectQualifiedId', 'subjectRef'] },
+  name: { derived: ['name', 'agentId'] },
+  led: { derived: ['adhoc', 'leader', 'host'] },
   prompt: { derived: ['attention.code', 'attention.waitId', 'waits'] },
   openItem: { derived: ['attention.code', 'entityId'] },
 } as const;
@@ -146,6 +168,11 @@ type ActiveAgentsAnswer = NonNullable<ReturnType<ProjectActiveAgents['resource']
 /** One agent's row. */
 interface AgentMenuRow {
   readonly agent: ProjectStatusAgent;
+  readonly name: string;
+  /** Who leads an ad-hoc agent; undefined for any other. */
+  readonly leader?: string;
+  /** Whether the signed-in person may prompt it: an ad-hoc agent hears only its leader. */
+  readonly opens: boolean;
   readonly activity: { readonly label: string; readonly tone: ChipTone };
   readonly waits: readonly WaitLine[];
   readonly blockedAt?: string;
@@ -170,6 +197,10 @@ interface AgentMenuRow {
  * with none open the dropdown is not rendered at all (ticket qits-2225), not just hidden: its
  * "All agents" link would be a trigger the page renders and no person can reach, which the
  * per-route outcome check counts against every project-less route.
+ *
+ * An ad-hoc agent (qits-4758) goes by its name, with who leads it and on which machine
+ * (`ui-adhoc-mark`, `AdhocLeaders`, whose names are asked for on an opening only); Prompt agent is
+ * offered to its leader alone.
  *
  * Rows needing a person come first, then the rest by `lastActivityAt`, newest first. The badge
  * counts the agents needing a person, in red; with none, the active agents, in amber; it is hidden
@@ -211,7 +242,16 @@ interface AgentMenuRow {
 @Component({
   selector: 'app-agents-menu',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Dropdown, LifecycleLine, QitsEntity, QitsEntityList, QitsExit, QitsField, Spinner],
+  imports: [
+    AdhocMark,
+    Dropdown,
+    LifecycleLine,
+    QitsEntity,
+    QitsEntityList,
+    QitsExit,
+    QitsField,
+    Spinner,
+  ],
   // One display class or the other: a static display class would beat `hidden`.
   host: {
     '[class]': "projectId() ? 'block' : 'hidden'",
@@ -281,18 +321,25 @@ interface AgentMenuRow {
                       [exitParams]="{ slug: slug(), agentId }"
                       (click)="choose(menu)"
                       [fieldOf]="agent"
-                      [qitsField]="{ derived: ['entityId', 'entityTitle'] }"
-                      ><span class="font-semibold" [fieldOf]="agent" qitsField="entityId">{{
-                        agent.entityId
-                      }}</span>
+                      [qitsField]="{ derived: ['entityId', 'name', 'entityTitle'] }"
+                    >
+                      @if (agent.entityId; as id) {
+                        <span class="font-semibold" [fieldOf]="agent" qitsField="entityId">{{
+                          id
+                        }}</span>
+                      } @else {
+                        <span class="font-semibold" [fieldOf]="agent" [qitsField]="marks.name">{{
+                          row.name
+                        }}</span>
+                      }
                       {{ agent.entityTitle }}</a
                     >
                   } @else {
                     <span
                       class="min-w-0 truncate text-sm text-fg"
                       [fieldOf]="agent"
-                      [qitsField]="{ derived: ['entityId', 'agentId', 'entityTitle'] }"
-                      ><span class="font-semibold">{{ agent.entityId ?? agent.agentId }}</span>
+                      [qitsField]="{ derived: ['entityId', 'name', 'agentId', 'entityTitle'] }"
+                      ><span class="font-semibold">{{ row.name }}</span>
                       {{ agent.entityTitle }}</span
                     >
                   }
@@ -305,6 +352,15 @@ interface AgentMenuRow {
                     >{{ row.activity.label }}</span
                   >
                 </div>
+                @if (row.leader; as leader) {
+                  <ui-adhoc-mark
+                    class="text-[0.8125rem]"
+                    [who]="leader"
+                    [machine]="agent.host"
+                    [fieldOf]="agent"
+                    [qitsField]="marks.led"
+                  />
+                }
                 @for (wait of row.waits; track wait.id) {
                   @let source = wait.wait;
                   <div
@@ -424,7 +480,7 @@ interface AgentMenuRow {
                     }}</span>
                     @switch (action.kind) {
                       @case ('prompt') {
-                        @if (slug() && agent.agentId; as agentId) {
+                        @if (row.opens && slug() && agent.agentId; as agentId) {
                           <a
                             class="font-semibold text-fg"
                             [qitsExit]="acting.prompt"
@@ -529,6 +585,7 @@ export class AgentsMenu {
   private readonly selected = inject(SelectedProject);
   private readonly releaseRequests = inject(ProjectReleaseRequests);
   private readonly waits = inject(OpenProjectWaits);
+  private readonly leaders = inject(AdhocLeaders);
 
   /** The open project's id, once the list holds it. */
   protected readonly projectId = computed(() => this.selected.project()?.id);
@@ -583,6 +640,9 @@ export class AgentsMenu {
     return sorted.map((agent) => {
       return {
         agent,
+        name: agentName(agent),
+        leader: isAdhoc(agent) ? this.leaders.who(agent) : undefined,
+        opens: this.leaders.opens(agent),
         activity: activityChip(agent),
         waits: (agent.waits ?? []).map((wait, index) => {
           const subject = waitSubject(wait, ctx);
@@ -635,8 +695,9 @@ export class AgentsMenu {
     this.chosen.emit();
   }
 
-  /** On each opening: the open project's agents again. */
+  /** On each opening: the open project's agents again, and who leads the ad-hoc ones. */
   protected load(): void {
+    this.leaders.want(this.listed());
     if (this.projectId() !== undefined) this.agents().reload();
   }
 }

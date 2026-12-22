@@ -210,6 +210,27 @@ describe('PromptComposer', () => {
     expect(prompt().value).toBe('');
   });
 
+  it('says why the service refused the prompt, and keeps it (qits-4758)', async () => {
+    const { fixture, element, prompt, type, button } = await render('none');
+    type(prompt(), 'Check the rounding.');
+    button('Send to the agent')!.click();
+    await settle();
+    http.expectOne(DRAFT).flush(workspacesGoldenMaster(SAVED, 'saveAgentPromptDraft'));
+    await settle();
+    http
+      .expectOne(DELIVERY)
+      .flush(
+        { message: 'Another person leads this agent.', code: 'ADHOC_NOT_LEADER' },
+        { status: 403, statusText: 'Forbidden' },
+      );
+    await settle();
+    fixture.detectChanges();
+    expect(element.querySelector('[role="alert"]')?.textContent?.trim()).toBe(
+      'The message was not sent: Another person leads this agent.',
+    );
+    expect(prompt().value).toBe('Check the rounding.');
+  });
+
   it('refines rough notes into the prompt, after what was typed', async () => {
     const { fixture, prompt, notes, type, button } = await render();
     const before = prompt().value;

@@ -19,6 +19,7 @@ import {
   goldenMaster,
   workspacesGoldenMaster,
 } from '../../../../../../testing/golden-masters';
+import { adhocAgent, provideSignedInAs, waiting } from '../../../../../../testing/adhoc';
 import { provideTestPlatformOrigins } from '../../../../../../testing/platform-origins';
 import { ProjectAgentsPage } from './project-agents.page';
 
@@ -65,6 +66,7 @@ describe('ProjectAgentsPage', () => {
           },
         },
         { provide: QITS_DOMAIN_EVENTS, useExisting: DomainEvents },
+        provideSignedInAs(),
       ],
     });
     http = TestBed.inject(HttpTestingController);
@@ -263,5 +265,41 @@ describe('ProjectAgentsPage', () => {
     // Nothing explains the other one's wait: it waits on you.
     expect(row('a-3')?.querySelector('[data-agent-needs]')).toBeNull();
     expect(row('a-3')?.textContent).toContain('waiting on you');
+  });
+
+  it('marks an ad-hoc agent and its workspace with their leader (qits-4758)', async () => {
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl(`/projects/${SLUG}/releases/agents`);
+    await settle();
+    const fox = adhocAgent(waiting);
+    http
+      .expectOne(`/workspaces/api/agents?projectId=${PROJECT_ID}&state=ACTIVE`)
+      .flush({ agents: [fox] });
+    const repositories = githostGoldenMaster(REPOSITORIES, 'listProjectRepositoryRecords');
+    http.expectOne(`/githost/api/projects/${PROJECT_ID}/repositories`).flush(repositories);
+    await answered(harness);
+    http
+      .expectOne((r) => r.url.startsWith('/workspaces/api/workspaces'))
+      .flush({
+        entries: [
+          {
+            workspace: {
+              id: 1,
+              workspaceId: 'ws-1',
+              runtimeStatus: 'QUEUED',
+              adhoc: true,
+              leader: fox.leader,
+            },
+          },
+        ],
+      });
+    http.expectOne('/workspaces/api/agents').flush({ agents: [fox] });
+    await answered(harness);
+    const text = (id: string) =>
+      (harness.routeNativeElement as HTMLElement)
+        .querySelector(`li[data-qits-item="${id}"]`)
+        ?.textContent?.replace(/\s+/g, ' ');
+    expect(text(`agentId=${fox.agentId}`)).toMatch(/fox.*waits for its terminal.*led by you/);
+    expect(text('id=1')).toMatch(/waits for its terminal.*led by you/);
   });
 });

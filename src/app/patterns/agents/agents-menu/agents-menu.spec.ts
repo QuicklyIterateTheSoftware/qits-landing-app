@@ -1,3 +1,4 @@
+import { client as idpClient } from '../../../api/idp/client.gen';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { Component, computed, inject, signal } from '@angular/core';
@@ -9,6 +10,14 @@ import { client as projectsClient } from '../../../api/projects/client.gen';
 import { provideHeyApiClient } from '../../../api/projects/client/client.gen';
 import { client as releaseClient } from '../../../api/release/client.gen';
 import { client as workspacesClient } from '../../../api/workspaces/client.gen';
+import {
+  adhocAgent,
+  provideSignedInAs,
+  SOMEBODY,
+  stopped,
+  SUBJECTS_URL,
+  waiting,
+} from '../../../../testing/adhoc';
 import { goldenMaster } from '../../../../testing/golden-masters';
 import { DomainEvents, type DomainEvent } from '$core/events/domain-events';
 import type { ReleaseRequestEntry } from '$core/projects/projects.consumes';
@@ -68,6 +77,7 @@ describe('AgentsMenu', () => {
         provideRouter([{ path: '**', children: [] }]),
         provideHttpClient(),
         provideHttpClientTesting(),
+        provideHeyApiClient(idpClient),
         provideHeyApiClient(projectsClient),
         provideHeyApiClient(releaseClient),
         provideHeyApiClient(workspacesClient),
@@ -79,6 +89,7 @@ describe('AgentsMenu', () => {
           },
         },
         { provide: QITS_DOMAIN_EVENTS, useExisting: DomainEvents },
+        provideSignedInAs(),
         { provide: SelectedProject, useValue: { project, slug: signal(slug), url: signal('') } },
       ],
     });
@@ -489,5 +500,37 @@ describe('AgentsMenu', () => {
     }
     await settle();
     http.expectOne(agentsUrl).flush({ agents: [] });
+  });
+
+  it('shows an ad-hoc agent by its name, with who leads it and where (qits-4758)', async () => {
+    const theirs = adhocAgent({
+      agentId: 'agent-2',
+      name: 'owl',
+      leader: SOMEBODY,
+      ...attention('IDLE_NO_WAIT'),
+    });
+    const { panel, open, fixture } = await render([adhocAgent(waiting), theirs]);
+    http.expectNone(SUBJECTS_URL);
+    await open();
+    http.expectOne(SUBJECTS_URL).flush([{ subject: SOMEBODY, username: 'alex' }]);
+    await settle();
+    fixture.detectChanges();
+    const rows = [...panel.querySelectorAll('li')].map((li) =>
+      li.textContent?.replace(/\s+/g, ' ').trim(),
+    );
+    expect(rows[0]).toContain('owl');
+    expect(rows[0]).toContain('led by alex on contract-laptop');
+    expect(rows[0]).not.toContain('Prompt agent');
+    expect(rows[1]).toContain('fox');
+    expect(rows[1]).toContain('Waits for its terminal');
+    expect(rows[1]).toContain('led by you');
+  });
+
+  it('chips an ad-hoc agent that does not run in plain words', () => {
+    expect(activityChip(adhocAgent(stopped)).label).toBe('Stopped');
+    expect(activityChip(adhocAgent(waiting)).label).toBe('Waits for its terminal');
+    expect(activityChip(adhocAgent({ activity: 'BUSY' })).label).toBe(
+      activityChip({ activity: 'BUSY', phase: 'READY' }).label,
+    );
   });
 });
