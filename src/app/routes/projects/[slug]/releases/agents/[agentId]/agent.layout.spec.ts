@@ -1,3 +1,4 @@
+import { client as idpClient } from '../../../../../../api/idp/client.gen';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { signal } from '@angular/core';
@@ -14,6 +15,13 @@ import {
   workspacesGoldenMaster,
   workspacesGoldenMasters,
 } from '../../../../../../../testing/golden-masters';
+import {
+  adhocAgent,
+  provideSignedInAs,
+  SOMEBODY,
+  stopped,
+  SUBJECTS_URL,
+} from '../../../../../../../testing/adhoc';
 import { provideTestPlatformOrigins } from '../../../../../../../testing/platform-origins';
 import { AgentLayout } from './agent.layout';
 
@@ -47,9 +55,11 @@ describe('AgentLayout', () => {
         ]),
         provideHttpClient(),
         provideHttpClientTesting(),
+        provideHeyApiClient(idpClient),
         provideHeyApiClient(releaseClient),
         provideHeyApiClient(workspacesClient),
         provideTestPlatformOrigins(),
+        provideSignedInAs(),
         {
           provide: SelectedProject,
           useValue: { slug: signal(SLUG), project: signal({ id: PROJECT_ID }) },
@@ -173,5 +183,47 @@ describe('AgentLayout', () => {
     );
     expect(missing?.classList.contains('hidden')).toBe(false);
     expect(element.querySelector('nav[aria-label=Agent]')).toBeNull();
+  });
+
+  /** Opens an ad-hoc agent (qits-4758), written out as `getAgent` records none. */
+  async function openAdhoc(extra: object) {
+    const agent = adhocAgent(extra);
+    const harness = await open(agent.agentId);
+    http.expectOne(`/workspaces/api/agents/${agent.agentId}`).flush(agent);
+    http
+      .expectOne(`/workspaces/api/agents?projectId=${PROJECT_ID}&state=ACTIVE`)
+      .flush({ agents: [agent] });
+    await answered(harness);
+    http
+      .expectOne(`/workspaces/api/agents/${agent.agentId}/active-process`)
+      .flush({ technicalProcessId: null });
+    await answered(harness);
+    const element = harness.routeNativeElement as HTMLElement;
+    return { harness, element, text: () => element.textContent?.replace(/\s+/g, ' ') ?? '' };
+  }
+
+  it('gives an ad-hoc agent’s leader the tabs, and the CLI in place of the verbs', async () => {
+    const { element, text } = await openAdhoc(stopped);
+    expect(element.querySelector('h1')?.textContent).toContain('Agent fox');
+    expect(text()).toContain('led by you on contract-laptop');
+    expect(text()).toContain('starts again with qits agents adhoc restore fox');
+    expect(element.querySelector('[data-adhoc-verbs]')?.textContent).toContain('qits agents adhoc');
+    expect(element.querySelector('app-agent-run-actions, app-agent-discard')).toBeNull();
+    expect(element.querySelectorAll('nav[aria-label=Agent] a')).toHaveLength(3);
+    expect(element.querySelector('[data-leader-only]')).toBeNull();
+  });
+
+  it('gives anybody else neither tabs nor verbs, and says why', async () => {
+    const { harness, element, text } = await openAdhoc({ leader: SOMEBODY });
+    http
+      .expectOne(SUBJECTS_URL)
+      .flush({ error: 'access_denied' }, { status: 403, statusText: 'Forbidden' });
+    await answered(harness);
+    expect(text()).toContain('led by another person on contract-laptop');
+    expect(text()).not.toContain(SOMEBODY);
+    expect(element.querySelector('[data-leader-only]')?.textContent).toContain('Only the person');
+    expect(element.querySelector('nav[aria-label=Agent], router-outlet')).toBeNull();
+    expect(element.querySelector('app-agent-run-actions, app-agent-discard')).toBeNull();
+    expect(element.querySelector('[data-adhoc-verbs]')).toBeNull();
   });
 });

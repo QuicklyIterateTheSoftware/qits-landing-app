@@ -15,6 +15,7 @@ import { QitsEntityList, QitsField, qitsResource, sourceMark } from '@qits/angul
 import { valueMarks } from '$core/marks/value-marks';
 import { PlatformOrigins } from '$core/platform/platform-origins';
 import { isMissing } from '$core/resources/resource-family';
+import { adhocAsleep } from '$core/workspaces/adhoc';
 import type { FileDetection, FileListing } from '$core/workspaces/agent-files.consumes';
 import {
   WORKTREE_DETECTION,
@@ -211,16 +212,22 @@ const CHIP =
                   <p class="m-0 text-fg-soft" role="status">Loading files…</p>
                 }
                 @case ('error') {
-                  <p class="m-0 flex items-center gap-3 text-danger" role="alert">
-                    Could not load the working tree.
-                    <button
-                      type="button"
-                      class="cursor-pointer border-0 bg-transparent p-0 text-sm text-accent underline"
-                      (click)="reload()"
-                    >
-                      Try again
-                    </button>
-                  </p>
+                  @if (asleep()) {
+                    <p class="m-0 text-fg-soft">
+                      Its files are on your machine and show here while its workspace runs.
+                    </p>
+                  } @else {
+                    <p class="m-0 flex items-center gap-3 text-danger" role="alert">
+                      Could not load the working tree.
+                      <button
+                        type="button"
+                        class="cursor-pointer border-0 bg-transparent p-0 text-sm text-accent underline"
+                        (click)="reload()"
+                      >
+                        Try again
+                      </button>
+                    </p>
+                  }
                 }
               }
               @if (noMatch()) {
@@ -375,6 +382,9 @@ export class AgentFilesPage {
   protected readonly agent = this.openAgent.agent;
 
   protected readonly rowId = computed(() => this.agent()?.workspaceRowId ?? 0);
+
+  /** An ad-hoc agent (qits-4758) that does not run: its files may be out of reach. */
+  protected readonly asleep = computed(() => adhocAsleep(this.agent()));
 
   /** The open file: the URL's `path`. */
   readonly selectedPath = computed(() => this.params()?.get('path') ?? null);

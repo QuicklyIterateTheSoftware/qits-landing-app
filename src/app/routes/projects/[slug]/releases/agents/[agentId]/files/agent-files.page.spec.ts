@@ -14,6 +14,7 @@ import {
   workspaceDaemonGoldenMasters,
   workspacesGoldenMaster,
 } from '../../../../../../../../testing/golden-masters';
+import { adhocAgent, stopped } from '../../../../../../../../testing/adhoc';
 import { provideTestPlatformOrigins } from '../../../../../../../../testing/platform-origins';
 import { AgentFilesPage } from './agent-files.page';
 
@@ -288,5 +289,19 @@ describe('AgentFilesPage', () => {
     await harness.navigateByUrl(`/agent/${agentId}/files?path=${encodeURIComponent(LOGIN)}`);
     await rendered();
     expect(streams).toEqual([]);
+  });
+
+  it('takes a stopped ad-hoc agent’s unreachable files as normal (qits-4758)', async () => {
+    configure();
+    agent = { ...AGENT, ...adhocAgent(stopped), agentId };
+    harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl(`/agent/${agentId}/files`);
+    await settle();
+    const refused = { status: 409, statusText: 'Conflict' };
+    http.expectOne(`${WORKTREE}/detection`).flush(null, refused);
+    http.expectOne(`${WORKTREE}/files`).flush(null, refused);
+    await rendered();
+    expect(text()).toContain('Its files are on your machine');
+    expect(element().querySelector('[role="alert"]')).toBeNull();
   });
 });

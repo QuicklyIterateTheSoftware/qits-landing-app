@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
 import { qitsMutation } from '@qits/angular';
+import { ADHOC_AGENT_REFUSED } from '$core/workspaces/adhoc';
 import { AGENT_DISCARD } from '$core/workspaces/agent-actions.operations';
 import { describeRefusal, outcomeOf, sentence, type Refusal } from '$core/workspaces/refusals';
 import type { Action } from '$ui/components/action-button/action';
@@ -13,7 +14,8 @@ export type DiscardStep = 'closed' | 'confirm' | 'force';
  * press asks "Confirm discard?"; the second sends it without force. When the service refuses (a
  * 409: work in the agent's worktrees that never reached the git host, a daemon that does not
  * answer so they cannot be checked, a harness still busy), its reason is shown and "Discard anyway"
- * sends it again with `force`, throwing that work away. Any other failure is said as it is. A
+ * sends it again with `force`, throwing that work away. Any other failure is said as it is, and so
+ * is the refusal of an ad-hoc agent (qits-4758), which force does not lift. A
  * discard that went through emits `discarded`, so the page reads the agent again. It writes
  * through `qitsMutation(AGENT_DISCARD)` (qits-2146).
  */
@@ -124,7 +126,7 @@ export class AgentDiscard {
       this.discarded.emit();
       return;
     }
-    if (!force && outcome.status === 409) {
+    if (!force && outcome.status === 409 && outcome.code !== ADHOC_AGENT_REFUSED) {
       this.refusal.set(outcome);
       this.step.set('force');
       return;

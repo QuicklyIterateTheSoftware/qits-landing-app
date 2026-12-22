@@ -40,6 +40,7 @@ import {
 } from '$core/workspaces/workspace-events';
 import { PageLayoutComponent } from '$layout/page-layout/page-layout';
 import { AgentStatus } from '$patterns/agents/agent-status/agent-status';
+import { AdhocLead } from '$patterns/workspaces/adhoc-lead/adhoc-lead';
 import { AgentRow } from '$patterns/workspaces/agent-row/agent-row';
 import { Chip } from '$ui/components/chip/chip';
 import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
@@ -58,7 +59,9 @@ function loadState(read: { status(): string; hasValue(): boolean }): LoadState {
  * and what to do (`app-agent-status`). Then, under a "Workspaces" heading, the project's wrapper's
  * slots, the workspaces agents run in — each a link to the slot's page (`workspaces/<slot id>`,
  * the declared exit `open-agents-slot` `slot`, epic qits-2000) —
- * with its container state, placement and how many agents it hosts. Beside that heading, Targets
+ * with its container state, placement and how many agents it hosts. An ad-hoc agent and its
+ * workspace (qits-4758) are marked with who leads them and on which machine (`app-adhoc-lead`).
+ * Beside that heading, Targets
  * opens the System section's Targets page (`system/targets`, the declared exit
  * `open-system-targets` `open`, qits-2351), where the execution targets slots are placed on are
  * managed (its old cross-origin link, `https://system.qits.<domain>/system/targets`, answered 404:
@@ -98,6 +101,7 @@ function loadState(read: { status(): string; hasValue(): boolean }): LoadState {
   selector: 'app-project-agents-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    AdhocLead,
     AgentRow,
     AgentStatus,
     Chip,
@@ -175,7 +179,9 @@ function loadState(read: { status(): string; hasValue(): boolean }): LoadState {
                       <span
                         class="text-fg-soft"
                         [fieldOf]="slot"
-                        [qitsField]="{ derived: ['placement', 'runtimeStatus', 'queuedAt'] }"
+                        [qitsField]="{
+                          derived: ['placement', 'runtimeStatus', 'queuedAt', 'adhoc'],
+                        }"
                         >{{ placement(slot) }}</span
                       >
                       @if (slot.admin) {
@@ -186,6 +192,11 @@ function loadState(read: { status(): string; hasValue(): boolean }): LoadState {
                           [qitsField]="{ derived: ['admin'] }"
                         />
                       }
+                      <app-adhoc-lead
+                        [led]="slot"
+                        [fieldOf]="slot"
+                        [qitsField]="{ derived: ['adhoc', 'leader', 'host'] }"
+                      />
                       <span
                         class="ml-auto text-fg-soft"
                         [fieldOf]="slot"

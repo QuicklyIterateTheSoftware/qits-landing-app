@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import type { ValueMarks } from '$ui/dom/value-marks';
 import { QitsEntity, QitsField } from '@qits/angular';
+import { isAdhoc } from '$core/workspaces/adhoc';
 import type { SlotDetail } from '$core/workspaces/agents.consumes';
 import {
   daemonState,
@@ -8,6 +9,7 @@ import {
   relativeSince,
   runtimeLabel,
 } from '$core/workspaces/agent-labels';
+import { AdhocLead } from '$patterns/workspaces/adhoc-lead/adhoc-lead';
 import { Chip, type ChipTone } from '$ui/components/chip/chip';
 
 /** A container state's chip tone. */
@@ -23,8 +25,8 @@ const RUNTIME_TONES: Readonly<Record<string, ChipTone>> = {
 /**
  * A slot's status strip (qits-workspaces-frontend's `status-strip`, read only): the container
  * (its state, where it is placed and why, and its error), the daemon (connected since when and
- * its version; or not connected; or no container to hold one), whether it is an admin slot, and
- * how many agents it hosts. The verbs (start, stop, recreate) come with the writes.
+ * its version; or not connected; or no container to hold one), whether it is an admin slot, how
+ * many agents it hosts, and who leads an ad-hoc one (qits-4758). The verbs (start, stop, recreate) come with the writes.
  *
  * No longer shows which runner a slot is placed on (epic qits-1481): qits-workspaces-service drops
  * `workspace.runner`, so `placementNote` says only that a slot waits or is offline, with no name.
@@ -37,7 +39,7 @@ const RUNTIME_TONES: Readonly<Record<string, ChipTone>> = {
 @Component({
   selector: 'app-slot-status',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Chip, QitsEntity, QitsField],
+  imports: [AdhocLead, Chip, QitsEntity, QitsField],
   host: { class: 'block' },
   template: `
     <dl
@@ -57,7 +59,7 @@ const RUNTIME_TONES: Readonly<Record<string, ChipTone>> = {
         <span
           class="text-fg-muted"
           [fieldOf]="slot()"
-          [qitsField]="{ derived: ['placement', 'runtimeStatus', 'queuedAt'] }"
+          [qitsField]="{ derived: ['placement', 'runtimeStatus', 'queuedAt', 'adhoc'] }"
           >{{ placement() }}</span
         >
         @if (slot().runtimeError; as fault) {
@@ -113,6 +115,17 @@ const RUNTIME_TONES: Readonly<Record<string, ChipTone>> = {
         </dd>
       }
 
+      @if (adhoc()) {
+        <dt class="font-semibold text-fg-soft">Leader</dt>
+        <dd class="m-0 text-fg">
+          <app-adhoc-lead
+            [led]="slot()"
+            [fieldOf]="slot()"
+            [qitsField]="{ derived: ['adhoc', 'leader', 'host'] }"
+          />
+        </dd>
+      }
+
       @if (slot().admin) {
         <dt class="font-semibold text-fg-soft">Admin</dt>
         <dd class="m-0 flex items-center gap-2 text-fg">
@@ -142,6 +155,7 @@ export class SlotStatus {
   protected readonly tone = computed(
     (): ChipTone => RUNTIME_TONES[this.slot().runtimeStatus ?? ''] ?? 'neutral',
   );
+  protected readonly adhoc = computed(() => isAdhoc(this.slot()));
   protected readonly placement = computed(() => placementNote(this.slot()));
   protected readonly daemon = computed(() => daemonState(this.slot()));
   protected readonly daemonSince = computed(() => {

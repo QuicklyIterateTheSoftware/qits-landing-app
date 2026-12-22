@@ -15,6 +15,7 @@ import { refreshOn } from '$core/events/refresh-on';
 import { PlatformOrigins } from '$core/platform/platform-origins';
 import { WEB_SOCKET } from '$core/platform/web-socket';
 import { SelectedProject } from '$core/projects/selected-project';
+import { adhocAsleep, restoreCommand } from '$core/workspaces/adhoc';
 import { OPEN_AGENT } from '$core/workspaces/open-agent';
 import { concerns, WORKSPACE_REFRESH_DEBOUNCE_MS } from '$core/workspaces/workspace-events';
 import {
@@ -94,6 +95,12 @@ const LINK_LABELS: Readonly<Record<TerminalLink, string>> = {
               (data)="socket()?.send($event)"
               (resized)="socket()?.resize($event.cols, $event.rows)"
             />
+          } @else if (asleep()) {
+            <p class="m-0 text-fg-soft">
+              The agent does not run. Open its terminal on your machine with
+              <code class="font-mono text-xs wrap-anywhere">{{ restore() }}</code
+              >; then it shows here too.
+            </p>
           } @else if (agent.runState === 'STOPPED') {
             <p class="m-0 text-fg-soft">
               The agent was stopped, so its harness is not running. Restart it, or prompt it, to
@@ -133,9 +140,13 @@ export class AgentTerminalPage {
 
   protected readonly rowId = computed(() => this.agent()?.workspaceRowId ?? 0);
 
+  /** An ad-hoc agent (qits-4758) that waits for its leader to open it, or is stopped. */
+  protected readonly asleep = computed(() => adhocAsleep(this.agent()));
+  protected readonly restore = computed(() => restoreCommand(this.agent()));
+
   /** Whether the agent's harness runs, so there is a terminal to attach to. */
   protected readonly running = computed(
-    () => !!this.rowId() && this.agent()?.runState === 'RUNNING',
+    () => !!this.rowId() && this.agent()?.runState === 'RUNNING' && !this.asleep(),
   );
 
   /** The workspace's page, where the harness install is (epic qits-2000). */

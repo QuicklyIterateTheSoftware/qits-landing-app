@@ -17,6 +17,7 @@ import {
   workspaceDaemonGoldenMaster,
   workspacesGoldenMaster,
 } from '../../../../../../../../testing/golden-masters';
+import { adhocAgent, stopped, waiting } from '../../../../../../../../testing/adhoc';
 import { provideTestPlatformOrigins } from '../../../../../../../../testing/platform-origins';
 import { AgentChatPage, TRANSCRIPT_POLL_MS } from './agent-chat.page';
 
@@ -219,4 +220,21 @@ describe('AgentChatPage', () => {
     http.expectNone(LOG);
     expect(loads).toEqual([]);
   });
+
+  it.each([
+    ['waiting', waiting, 'waits until you run qits agents adhoc restore fox'],
+    ['stopped', stopped, 'waits until you start it again with qits agents adhoc restore fox'],
+  ])(
+    'tells a %s ad-hoc agent’s leader that a message waits (qits-4758)',
+    async (_, extra, says) => {
+      agent = { ...AGENT, ...adhocAgent(extra), agentId };
+      await open();
+      http.expectOne(LOG).flush(null, { status: 409, statusText: 'Conflict' });
+      await answerDraft();
+      expect(text()).toContain(says);
+      expect(text()).toContain('Its transcript is on your machine');
+      expect(element().querySelector('[role="alert"]')).toBeNull();
+      expect(button('Refine into prompt')).toBeUndefined();
+    },
+  );
 });

@@ -15,6 +15,7 @@ import { exit, outcomes, QitsEntityList, qitsResource, sourceMark } from '@qits/
 import { PlatformOrigins } from '$core/platform/platform-origins';
 import { projectSlugOf } from '$core/projects/selected-project';
 import { loadState } from '$core/resources/load-state';
+import { adhocAsleep, adhocStanding, restoreCommand } from '$core/workspaces/adhoc';
 import { AGENT_TRANSCRIPT } from '$core/workspaces/agent-chat.operations';
 import type { AgentDelivery } from '$core/workspaces/agent-prompt.consumes';
 import { agentRoute } from '$core/workspaces/agent-proxy';
@@ -51,6 +52,10 @@ export const TRANSCRIPT_POLL_MS = 3000;
  * pick's ↗ opens it there (`files?path=…&lines=…`, the declared exit `open-picked-reference`
  * `files`, epic qits-2000).
  *
+ * An ad-hoc agent's leader (qits-4758) sees the same. While its terminal is not open nothing starts
+ * it, so the tab says that a message waits, offers no rewrite and takes an unreadable transcript as
+ * normal.
+ *
  * Staleness (qits-1270): `HARNESS_EVENTS` naming the agent (`agentId`) or its slot (`workspaceId`)
  * → the transcript once more (its resource's `refreshOn`), and the agent, whose run state starts
  * and stops the poll (the layout's `refreshOn`, `WORKSPACE_EVENTS`). Two exceptions to the
@@ -77,16 +82,22 @@ export const TRANSCRIPT_POLL_MS = 3000;
               <p class="m-0 text-fg-soft">Reading the agent’s transcript…</p>
             }
             @case ('error') {
-              <p class="m-0 flex items-center gap-3 text-danger">
-                Could not read the agent’s transcript.
-                <button
-                  type="button"
-                  class="cursor-pointer border-0 bg-transparent p-0 text-sm text-accent underline"
-                  (click)="reload()"
-                >
-                  Try again
-                </button>
-              </p>
+              @if (asleep()) {
+                <p class="m-0 text-fg-soft">
+                  Its transcript is on your machine and shows here while its workspace runs.
+                </p>
+              } @else {
+                <p class="m-0 flex items-center gap-3 text-danger">
+                  Could not read the agent’s transcript.
+                  <button
+                    type="button"
+                    class="cursor-pointer border-0 bg-transparent p-0 text-sm text-accent underline"
+                    (click)="reload()"
+                  >
+                    Try again
+                  </button>
+                </p>
+              }
             }
             @default {
               <section
@@ -109,7 +120,7 @@ export const TRANSCRIPT_POLL_MS = 3000;
         }
         <app-prompt-composer
           [agentId]="agent.agentId ?? ''"
-          [workspaceRowId]="rowId()"
+          [workspaceRowId]="asleep() ? 0 : rowId()"
           [preamble]="preamble()"
           (sent)="onSent($event)"
           [referenceOutcomes]="[opening.files]"
@@ -139,7 +150,10 @@ export class AgentChatPage {
 
   protected readonly rowId = computed(() => this.agent()?.workspaceRowId ?? 0);
 
-  private readonly running = computed(() => this.agent()?.runState === 'RUNNING');
+  /** An ad-hoc agent whose terminal is not open: nothing reaches it until its leader opens it. */
+  protected readonly asleep = computed(() => adhocAsleep(this.agent()));
+
+  private readonly running = computed(() => this.agent()?.runState === 'RUNNING' && !this.asleep());
 
   /** What the work is about, for the prompt rewrite: the item's id and title. */
   protected readonly preamble = computed(() => {
@@ -150,6 +164,13 @@ export class AgentChatPage {
   protected readonly explanation = computed(() => {
     if (!this.rowId()) {
       return 'This agent has no workspace yet. A message sent here is its first turn, once it starts.';
+    }
+    const restore = restoreCommand(this.agent());
+    switch (adhocStanding(this.agent())) {
+      case 'waiting':
+        return `This agent waits for its terminal. A message sent here waits until you run ${restore}.`;
+      case 'stopped':
+        return `This agent is stopped. A message sent here waits until you start it again with ${restore}.`;
     }
     switch (this.agent()?.runState) {
       case 'RUNNING':
@@ -245,7 +266,9 @@ export class AgentChatPage {
   }
 
   protected onSent(delivery: AgentDelivery): void {
-    this.lastSent.set(deliveryNote(delivery));
+    this.lastSent.set(
+      this.asleep() ? 'Sent. The agent hears it once you start it.' : deliveryNote(delivery),
+    );
     // The agent (its run state) and its transcript.
     this.open.reload();
     this.reload();

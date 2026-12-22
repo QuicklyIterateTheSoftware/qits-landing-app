@@ -127,4 +127,19 @@ describe('AgentDiscard', () => {
     expect(text()).toContain('The agent was not discarded — 500.');
     expect(text()).not.toContain('Discard anyway');
   });
+
+  it('says the refusal of an ad-hoc agent, and offers no force (qits-4758)', async () => {
+    const { fixture, button, text, press } = render();
+    press('Discard');
+    press('Confirm discard?');
+    await settle();
+    const message = 'A person leads this agent on their own machine.';
+    http
+      .expectOne(DISCARD)
+      .flush({ message, code: 'ADHOC_AGENT' }, { status: 409, statusText: 'Conflict' });
+    await settle();
+    fixture.detectChanges();
+    expect(text()).toContain(message);
+    expect(button('Discard anyway')).toBeUndefined();
+  });
 });

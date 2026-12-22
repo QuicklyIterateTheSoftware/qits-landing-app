@@ -27,7 +27,14 @@ import { valueMarks } from '$core/marks/value-marks';
 import { loadState } from '$core/resources/load-state';
 import { SelectedWork } from '$core/work/selected-work';
 import { unmetNeeds } from '$core/work/work-needs';
-import { activityLabel, agentWaitLabel, runStateLabel } from '$core/workspaces/agent-labels';
+import { isAdhoc } from '$core/workspaces/adhoc';
+import { AdhocLeaders } from '$core/workspaces/adhoc-leaders';
+import {
+  activityLabel,
+  agentWaitLabel,
+  awaitedLabel,
+  runStateLabel,
+} from '$core/workspaces/agent-labels';
 import { AGENT_TABS } from '$core/workspaces/agent-tabs';
 import type { AgentDetail } from '$core/workspaces/agents.consumes';
 import {
@@ -44,6 +51,7 @@ import {
 } from '$core/workspaces/workspace-events';
 import { PageLayoutComponent } from '$layout/page-layout/page-layout';
 import { AgentStatus } from '$patterns/agents/agent-status/agent-status';
+import { AdhocLead } from '$patterns/workspaces/adhoc-lead/adhoc-lead';
 import { AgentNeeds } from '$patterns/workspaces/agent-needs/agent-needs';
 import { AgentDiscard } from '$patterns/workspaces/agent-discard/agent-discard';
 import { AgentRunActions } from '$patterns/workspaces/agent-run-actions/agent-run-actions';
@@ -64,6 +72,11 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
  * page, where its container's status and verbs are (epic qits-1667: the agent page asks nothing of
  * the slot) — and the log of the start bringing the slot's container up while one runs
  * (`getAgentActiveProcess`, by the agent). After a verb or a discard the agent is read again.
+ *
+ * An ad-hoc agent (qits-4758) goes by its name and is marked with who leads it and on which machine
+ * (`app-adhoc-lead`). Only the `qits` CLI starts, stops and removes one, so its verbs and Discard
+ * are not offered; for anyone but its leader neither the tabs nor the start's log are, and a line
+ * says why (qits-workspaces refuses them).
  *
  * A layout: the agent's tabs (`AGENT_TABS`: `chat`, `files` and `terminal`) are its child routes,
  * in a row of links below the header, shown once the agent is known; the empty child shows the
@@ -97,6 +110,7 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
   selector: 'app-agent-layout',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    AdhocLead,
     AgentDiscard,
     AgentNeeds,
     AgentRunActions,
@@ -153,7 +167,7 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
                     [fieldOf]="agent"
                     [qitsField]="{ derived: ['state'] }"
                   />
-                  <span [fieldOf]="agent" [qitsField]="{ derived: ['runState'] }">{{
+                  <span [fieldOf]="agent" [qitsField]="{ derived: ['runState', 'phase'] }">{{
                     runState()
                   }}</span>
                   @if (doing(); as doing) {
@@ -194,6 +208,11 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
                       [qitsField]="{ derived: ['admin'] }"
                     />
                   }
+                  <app-adhoc-lead
+                    [led]="agent"
+                    [fieldOf]="agent"
+                    [qitsField]="{ derived: ['adhoc', 'leader', 'host'] }"
+                  />
                 </div>
                 @if (wait(); as wait) {
                   <p
@@ -217,7 +236,14 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
                     }}</code>
                   </p>
                 }
-                @if (agent.agentId && agent.state !== 'REMOVED') {
+                @if (adhoc()) {
+                  @if (opens() && agent.state !== 'REMOVED') {
+                    <p class="m-0 text-fg-soft" data-adhoc-verbs>
+                      You start, stop and remove it with
+                      <code class="font-mono text-xs">qits agents adhoc</code>.
+                    </p>
+                  }
+                } @else if (agent.agentId && agent.state !== 'REMOVED') {
                   <div class="flex flex-wrap items-start gap-2">
                     <app-agent-run-actions
                       [agentId]="agent.agentId"
@@ -252,13 +278,18 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
                 }
               </section>
 
-              @if (processId(); as processId) {
+              @if (opens() && processId(); as processId) {
                 <app-starting-log [processId]="processId" />
               }
             </div>
           }
         </ui-spinner>
-        @if (agent()) {
+        @if (agent() && !opens()) {
+          <p class="m-0 mt-8 text-sm text-fg-soft" data-leader-only>
+            Only the person who leads this agent can open its chat, files and terminal, and prompt
+            it.
+          </p>
+        } @else if (agent()) {
           <nav class="mt-8" aria-label="Agent">
             <ul class="m-0 flex list-none gap-1 overflow-x-auto border-b border-line p-0">
               @for (tab of tabs; track tab.segment) {
@@ -285,6 +316,7 @@ export class AgentLayout implements OpenAgentRead {
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
   /** The project's work: the item's needs, which the header shows as what the agent waits on. */
   private readonly work = inject(SelectedWork);
+  private readonly leaders = inject(AdhocLeaders);
 
   constructor() {
     this.work.followTransitions(inject(DestroyRef));
@@ -381,14 +413,15 @@ export class AgentLayout implements OpenAgentRead {
   );
 
   protected readonly title = computed(() => {
-    const item = this.agent()?.entityId;
-    return item ? `Agent ${item}` : 'Agent';
+    const agent = this.agent();
+    const name = agent?.entityId || agent?.name;
+    return name ? `Agent ${name}` : 'Agent';
   });
-  /** The title's data marks (qits-2146): the agent's work item, once the agent is read. */
+  /** The title's data marks (qits-2146): the agent's work item or name, once the agent is read. */
   protected readonly titleMarks = computed(() => {
     const agent = this.agent();
-    return agent?.entityId
-      ? valueMarks(AGENT_DETAIL, agent, 'agentId', { derived: ['entityId'] })
+    return agent?.entityId || agent?.name
+      ? valueMarks(AGENT_DETAIL, agent, 'agentId', { derived: ['entityId', 'name'] })
       : undefined;
   });
 
@@ -397,11 +430,19 @@ export class AgentLayout implements OpenAgentRead {
     return agent ? runStateLabel(agent) : '';
   });
 
+  protected readonly adhoc = computed(() => isAdhoc(this.agent()));
+
+  /** Whether the signed-in person may open the agent's tabs: an ad-hoc agent's leader only. */
+  protected readonly opens = computed(() => this.leaders.opens(this.agent()));
+
   protected readonly doing = computed(() => {
     const agent = this.agent();
     if (!agent) return null;
     const needs = unmetNeeds(this.work.entryOf(agent.entityId)?.needs).length;
-    return activityLabel(agent.activity, agent.waitingOn, agent.entityStatus, needs);
+    return awaitedLabel(
+      activityLabel(agent.activity, agent.waitingOn, agent.entityStatus, needs),
+      this.leaders.opens(agent),
+    );
   });
 
   protected readonly wait = computed(() => {

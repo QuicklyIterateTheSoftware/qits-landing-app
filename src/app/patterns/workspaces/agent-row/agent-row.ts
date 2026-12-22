@@ -2,13 +2,16 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 import { exit, outcomes, QitsEntity, QitsExit, QitsField } from '@qits/angular';
 import { SelectedWork } from '$core/work/selected-work';
 import { unmetNeeds } from '$core/work/work-needs';
+import { AdhocLeaders } from '$core/workspaces/adhoc-leaders';
 import {
   activityLabel,
   agentName,
   agentWaitLabel,
+  awaitedLabel,
   runStateLabel,
 } from '$core/workspaces/agent-labels';
 import type { ProjectStatusAgent, SlotAgent } from '$core/workspaces/agents.consumes';
+import { AdhocLead } from '$patterns/workspaces/adhoc-lead/adhoc-lead';
 import { AgentNeeds } from '$patterns/workspaces/agent-needs/agent-needs';
 import { Chip, type ChipTone } from '$ui/components/chip/chip';
 
@@ -30,7 +33,8 @@ const STATE_TONES: Readonly<Record<string, ChipTone>> = { ACTIVE: 'ok', OBSOLETE
  * declared no wait and its item has no need left unmet: a wait on a release request, a CI run or a
  * work item is not a person's, and an unmet need (qits-2494) shows as what it waits on instead
  * (`app-agent-needs`, from `SelectedWork`'s one read of the project's work).
- * `wrapperBranch` and `harness` show when given. Projected content (the Agents page's waits and
+ * An ad-hoc agent (qits-4758) goes by its name and is marked with who leads it and on which machine
+ * (`app-adhoc-lead`). `wrapperBranch` and `harness` show when given. Projected content (the Agents page's waits and
  * attention, `app-agent-status`) goes last.
  *
  * It marks what it shows (qits-2141): the row is the agent (`qitsEntity`, by `agentId`), its title
@@ -40,7 +44,7 @@ const STATE_TONES: Readonly<Record<string, ChipTone>> = { ACTIVE: 'ok', OBSOLETE
 @Component({
   selector: 'app-agent-row',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AgentNeeds, Chip, QitsEntity, QitsExit, QitsField],
+  imports: [AdhocLead, AgentNeeds, Chip, QitsEntity, QitsExit, QitsField],
   host: { class: 'block' },
   template: `
     <div
@@ -55,14 +59,14 @@ const STATE_TONES: Readonly<Record<string, ChipTone>> = { ACTIVE: 'ok', OBSOLETE
             [qitsExit]="opening.open"
             [exitParams]="params"
             [fieldOf]="agent()"
-            [qitsField]="{ derived: ['entityId', 'agentId'] }"
+            [qitsField]="{ derived: ['entityId', 'name', 'agentId'] }"
             >{{ name() }}</a
           >
         } @else {
           <span
             class="font-semibold text-fg"
             [fieldOf]="agent()"
-            [qitsField]="{ derived: ['entityId', 'agentId'] }"
+            [qitsField]="{ derived: ['entityId', 'name', 'agentId'] }"
             >{{ name() }}</span
           >
         }
@@ -79,7 +83,9 @@ const STATE_TONES: Readonly<Record<string, ChipTone>> = { ACTIVE: 'ok', OBSOLETE
           [fieldOf]="agent()"
           [qitsField]="{ derived: ['state'] }"
         />
-        <span [fieldOf]="agent()" [qitsField]="{ derived: ['runState'] }">{{ runState() }}</span>
+        <span [fieldOf]="agent()" [qitsField]="{ derived: ['runState', 'phase'] }">{{
+          runState()
+        }}</span>
         @if (doing(); as doing) {
           <span aria-hidden="true">·</span>
           <span
@@ -104,6 +110,11 @@ const STATE_TONES: Readonly<Record<string, ChipTone>> = { ACTIVE: 'ok', OBSOLETE
             [qitsField]="{ derived: ['admin'] }"
           />
         }
+        <app-adhoc-lead
+          [led]="agent()"
+          [fieldOf]="agent()"
+          [qitsField]="{ derived: ['adhoc', 'leader', 'host'] }"
+        />
       </div>
       @if (wait(); as wait) {
         <p
@@ -140,10 +151,14 @@ export class AgentRow {
   );
   protected readonly runState = computed(() => runStateLabel(this.agent()));
   private readonly work = inject(SelectedWork);
+  private readonly leaders = inject(AdhocLeaders);
   protected readonly doing = computed(() => {
     const agent = this.agent();
     const needs = unmetNeeds(this.work.entryOf(agent.entityId)?.needs).length;
-    return activityLabel(agent.activity, agent.waitingOn, agent.entityStatus, needs);
+    return awaitedLabel(
+      activityLabel(agent.activity, agent.waitingOn, agent.entityStatus, needs),
+      this.leaders.opens(agent),
+    );
   });
   protected readonly wait = computed(() => agentWaitLabel(this.agent()));
   protected readonly opening = outcomes('open-agent-row', {

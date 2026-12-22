@@ -29,7 +29,7 @@ type Pending = 'start' | 'stop' | 'recreate' | null;
 type Confirmed = 'stop' | 'recreate';
 
 /** An agent of the slot, as the confirm names it. */
-export type HostedAgent = Pick<SlotAgent, 'agentId' | 'entityId'>;
+export type HostedAgent = Pick<SlotAgent, 'agentId' | 'entityId' | 'name'>;
 
 /** The slot's hosted agents' read (`SLOT_AGENTS`), as the page hands it over. */
 export type HostedRead = QitsResourceRef<SlotAgents>;
@@ -37,9 +37,9 @@ export type HostedRead = QitsResourceRef<SlotAgents>;
 /** The hosted agents before they are read: none. */
 const NO_AGENTS: SlotAgents = { agents: [] };
 
-/** How an agent reads in a sentence: its work item, else its id's first block. */
+/** How an agent reads in a sentence: its work item, else its name, else its id's first block. */
 export function agentName(agent: HostedAgent | undefined, agentId: string): string {
-  return agent?.entityId || `agent ${agentId.split('-')[0]}`;
+  return agent?.entityId || agent?.name || `agent ${agentId.split('-')[0]}`;
 }
 
 /**

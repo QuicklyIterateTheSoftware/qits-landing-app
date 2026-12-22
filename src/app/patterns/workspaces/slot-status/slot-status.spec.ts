@@ -1,5 +1,8 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { ME, provideSignedInAs } from '../../../../testing/adhoc';
 import type { SlotDetail } from '$core/workspaces/agents.consumes';
 import { SlotStatus } from './slot-status';
 
@@ -13,6 +16,12 @@ class Host {
 }
 
 describe('SlotStatus', () => {
+  beforeEach(() =>
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideSignedInAs()],
+    }),
+  );
+
   function render(slot: SlotDetail, hosted?: number) {
     const fixture = TestBed.createComponent(Host);
     fixture.componentInstance.slot.set(slot);
@@ -52,5 +61,13 @@ describe('SlotStatus', () => {
     expect(text).toContain('No container running');
     expect(text).toContain('docker socket');
     expect(text).toContain('0 agents');
+  });
+
+  it('names an ad-hoc workspace’s leader and machine, and no slot (qits-4758)', () => {
+    const led = { adhoc: true, leader: ME, host: 'contract-laptop' };
+    const text = render({ runtimeStatus: 'RUNNING', placement: 'TARGET', ...led });
+    expect(text).toContain('led by you on contract-laptop');
+    expect(text).toContain('uses no slot');
+    expect(text).not.toContain('placed on a runner');
   });
 });

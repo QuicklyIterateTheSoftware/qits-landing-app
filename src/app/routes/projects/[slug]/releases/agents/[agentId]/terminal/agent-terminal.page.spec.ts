@@ -12,6 +12,7 @@ import { OPEN_AGENT, type OpenAgentRead } from '$core/workspaces/open-agent';
 import { WORKSPACE_REFRESH_DEBOUNCE_MS } from '$core/workspaces/workspace-events';
 import { TERMINAL_BACKOFF_MS } from '$core/workspaces/terminal-socket';
 import { workspacesGoldenMaster } from '../../../../../../../../testing/golden-masters';
+import { adhocAgent, stopped, waiting } from '../../../../../../../../testing/adhoc';
 import { provideTestPlatformOrigins } from '../../../../../../../../testing/platform-origins';
 import { AgentTerminalPage } from './agent-terminal.page';
 
@@ -247,4 +248,17 @@ describe('AgentTerminalPage', () => {
       expect(sockets).toHaveLength(1);
     });
   });
+
+  it.each([
+    ['waiting', waiting],
+    ['stopped', stopped],
+  ])(
+    'does not attach to a %s ad-hoc agent, and names the command (qits-4758)',
+    async (_, extra) => {
+      agent = { ...AGENT, ...adhocAgent(extra), agentId };
+      await open();
+      expect(sockets).toEqual([]);
+      expect(text()).toContain('qits agents adhoc restore fox');
+    },
+  );
 });

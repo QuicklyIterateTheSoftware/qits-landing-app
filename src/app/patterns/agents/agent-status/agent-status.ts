@@ -1,6 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { exit, outcomes, QitsEntity, QitsExit, QitsField } from '@qits/angular';
 import { SelectedProject } from '$core/projects/selected-project';
+import { adhocStanding, restoreCommand } from '$core/workspaces/adhoc';
+import { AdhocLeaders } from '$core/workspaces/adhoc-leaders';
 import { attentionAction, waitSubject, type WaitSubject } from '$core/workspaces/agent-attention';
 import type { AgentWait, ProjectStatusAgent } from '$core/workspaces/agents.consumes';
 import { OpenProjectWaits } from '$core/workspaces/open-project-waits';
@@ -13,6 +15,9 @@ import { OpenProjectWaits } from '$core/workspaces/open-project-waits';
  * item → the item, or the overdue wait's subject). A STOPPED agent (epic qits-1667) says so first:
  * a person stopped it, and nothing starts it again until somebody restarts or prompts it. Shows
  * nothing for an agent with none of these.
+ *
+ * An ad-hoc agent (qits-4758) that waits for its terminal or is stopped says so, with the command
+ * that opens it; Prompt agent is offered to its leader only, as nobody else may prompt it.
  *
  * Its links are declared exits (epic qits-2000), chosen in the template by the subject's kind: a
  * wait's subject (`open-agent-wait`: its release request, its work item, the item whose comments it
@@ -40,7 +45,24 @@ import { OpenProjectWaits } from '$core/workspaces/open-project-waits';
   host: { class: 'block' },
   template: `
     <div [qitsEntity]="agent()" entityKey="agentId">
-      @if (agent().runState === 'STOPPED') {
+      @if (standing() === 'waiting' || standing() === 'stopped') {
+        <p
+          class="m-0 text-sm text-fg-soft"
+          data-adhoc-asleep
+          [fieldOf]="agent()"
+          [qitsField]="{ derived: ['runState', 'phase', 'adhoc', 'leader', 'name'] }"
+        >
+          @if (standing() === 'waiting') {
+            <strong class="font-semibold text-fg">waits for its terminal</strong>: it starts when
+          } @else {
+            <strong class="font-semibold text-fg">stopped</strong>: it starts again, and hears its
+            prompts, when
+          }
+          {{ leads() ? 'you run' : 'its leader runs' }}
+          <code class="font-mono text-xs wrap-anywhere">{{ restore() }}</code
+          >.
+        </p>
+      } @else if (agent().runState === 'STOPPED') {
         <p
           class="m-0 text-sm text-fg-soft"
           data-stopped
@@ -151,7 +173,7 @@ import { OpenProjectWaits } from '$core/workspaces/open-project-waits';
           }}</span>
           @switch (action.kind) {
             @case ('prompt') {
-              @if (slug() && agent().agentId; as agentId) {
+              @if (opens() && slug() && agent().agentId; as agentId) {
                 <a
                   class="font-semibold text-fg"
                   [qitsExit]="acting.prompt"
@@ -213,6 +235,13 @@ export class AgentStatus {
 
   private readonly selected = inject(SelectedProject);
   private readonly waits = inject(OpenProjectWaits);
+  private readonly leaders = inject(AdhocLeaders);
+
+  /** An ad-hoc agent's standing; null for any other. */
+  protected readonly standing = computed(() => adhocStanding(this.agent()));
+  protected readonly leads = computed(() => this.leaders.leads(this.agent()));
+  protected readonly opens = computed(() => this.leaders.opens(this.agent()));
+  protected readonly restore = computed(() => restoreCommand(this.agent()));
 
   /** A wait's subject, one exit per kind that has a page here (epic qits-2000). */
   protected readonly opening = outcomes('open-agent-wait', {
