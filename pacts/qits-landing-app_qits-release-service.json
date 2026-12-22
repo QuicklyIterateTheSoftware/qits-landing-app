@@ -8996,6 +8996,173 @@
         "references": {
           "qits-call": {
             "app": "qits-release-service",
+            "operationId": "listProjectFlakyTests"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-flaky-tests",
+            "kind": "ui",
+            "route": "projects/:slug/releases/flaky-tests"
+          }
+        }
+      },
+      "description": "show-flaky-tests: listProjectFlakyTests",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a project with a flaky test",
+          "params": {
+            "projectId": "00000000-0000-4000-8000-000000000001"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "path": {
+            "expression": "/release/api/projects/${projectId}/flaky-tests",
+            "type": "ProviderState"
+          }
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/release/api/projects/00000000-0000-4000-8000-000000000001/flaky-tests$"
+              }
+            ]
+          }
+        },
+        "method": "GET",
+        "path": "/release/api/projects/00000000-0000-4000-8000-000000000001/flaky-tests"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "tests": [
+              {
+                "failures": 2,
+                "lastFailedAt": "2026-01-01T00:00:00Z",
+                "lines": [
+                  "lease_test.go:27: got RUNNING, want QUEUED"
+                ],
+                "name": "qits.wohlben.eu/contract-suite/internal/server.TestLease/a_waiting_lease_is_ended",
+                "repoName": "contract-suite-app",
+                "requestQualifiedId": "csa-rr-1",
+                "ticket": "qits-900"
+              }
+            ]
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.tests": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$.tests[*].failures": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.tests[*].lastFailedAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            },
+            "$.tests[*].lines": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$.tests[*].lines[*]": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.tests[*].name": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.tests[*].repoName": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.tests[*].requestQualifiedId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.tests[*].ticket": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-release-service",
             "operationId": "listProjectReleaseSteps"
           },
           "qits-trigger": {

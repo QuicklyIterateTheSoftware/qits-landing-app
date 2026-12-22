@@ -61,6 +61,10 @@ export type ReleaseCheckoutDto = {
         workKey: string;
         state: 'COMMISSIONING' | 'HELD' | 'RELEASING' | 'RELEASED';
         targetId?: string | null;
+        /**
+         * That node's name; null when it is not known.
+         */
+        targetName?: string | null;
         syncedSha?: string | null;
         attempts: number;
         detail?: string | null;
@@ -83,6 +87,7 @@ export type ReleaseCheckoutDto = {
 
 export type ReleaseAutomationsDto = {
     requestId: string;
+    requestQualifiedId?: string;
     foldSha: string | null;
     automations: Array<{
         kind: string;
@@ -116,7 +121,7 @@ export type ReleaseQueueDto = {
 };
 
 /**
- * Where an open release request runs and what it does there (qits-3961). Flat: every field a value or null; every field is null once the request ended. The node is the qits-system target that holds its work volume, else the one its running step or container runs on. While a step runs, wait is null and phase, step and since name it; while the request waits, wait is the kind of what it waits for and detail says it, and phase and step name the step that waits, if one does. wait: MEMORY (release memory on waitNode, or on any node when it is null), NODE (a node to hold its volume or place its container), BUILDER (an image builder), PREPARER (its node's preparer), TURN (its turn in the scheduler's queue), STEP (the step before it), REQUEST (a request it is queued behind), FOLD, SOURCES (a source conflicts or is missing), BUILD (its build has not started), GATE (a gate pending or failed), UPSTREAM (an upstream request in flight), APPROVAL (a person), RELEASE, DEPLOY, PUSH (a push or rerun after a failure), RETRY (a failed release tried again).
+ * Where an open release request runs and what it does there (qits-3961). Flat: every field a value or null; every field is null once the request ended. The node is the qits-system target that holds its work volume, else the one its running step or container runs on. While a step runs, wait is null and phase, step and since name it; while the request waits, wait is the kind of what it waits for and detail says it, and phase and step name the step that waits, if one does. wait: MEMORY (release memory on waitNode, or on any node when it is null), NODE (a node to hold its volume, place its container or start its command), BUILDER (an image builder), PREPARER (its node's preparer), TURN (its turn in the scheduler's queue), STEP (the step before it), REQUEST (a request it is queued behind), FOLD, SOURCES (a source conflicts or is missing), BUILD (its build has not started), GATE (a gate pending or failed), UPSTREAM (an upstream request in flight), APPROVAL (a person), RELEASE, DEPLOY, PUSH (a push or rerun after a failure), RETRY (a failed release tried again).
  */
 export type ReleasePlacementDto = {
     targetId: string | null;
@@ -231,6 +236,10 @@ export type ReleaseProjectStepRunDto = {
      */
     requestState: string;
     projectId: string;
+    /**
+     * That project's slug; null when it is not known.
+     */
+    projectSlug?: string | null;
     repoId: string;
     repository: string;
     worktreeId: number;
@@ -343,6 +352,10 @@ export type ReleasePreparerCommandDto = {
     stepId: number;
     requestQualifiedId: string;
     projectId: string;
+    /**
+     * That project's slug; null when it is not known.
+     */
+    projectSlug?: string | null;
     repository: string;
     phase: string;
     step: string;
@@ -417,6 +430,10 @@ export type ReleaseStepRunDto = {
     jobId?: number | null;
     memoryMb?: number | null;
     targetId?: string | null;
+    /**
+     * That node's name; null when it is not known.
+     */
+    targetName?: string | null;
     exitCode?: number | null;
     oomKilled?: boolean | null;
     detail?: string | null;
@@ -443,7 +460,7 @@ export type ReleaseFoldPipelineDto = {
      */
     foldSha: string;
     /**
-     * The qits CLI every job of the pipeline uses, recorded with its first move that needed one; null when none was resolved.
+     * The qits CLI the steps of an older pipeline used. Null on every new one: no step uses it (qits-4717).
      */
     cliVersion: string | null;
     createdAt: string;
@@ -571,7 +588,13 @@ export type ReleaseRequestCheckoutDto = ReleaseCheckoutDto & {
 };
 
 export type AddReleaseRequestSource = {
+    /**
+     * The branch to add.
+     */
     branch: string;
+    /**
+     * LOWEST, LOW, MEDIUM, HIGH, HIGHER or BLOCKING. Left out: MEDIUM for a new branch; a branch already on the request keeps its priority.
+     */
     priority?: string;
 };
 
@@ -596,7 +619,13 @@ export type ApprovalRequirementDto = {
 };
 
 export type ApproveReleaseRequest = {
+    /**
+     * The fold you judged: the request's merged sha. 409 when the request is on another fold by then. current is whatever fold it is on when the call arrives.
+     */
     mergedSha: string;
+    /**
+     * Why, in a sentence, for the record.
+     */
     note?: string;
     kind?: ApprovalKind;
 };
@@ -629,6 +658,10 @@ export type BranchDeliveries = {
  */
 export type BranchDelivery = {
     projectId?: string;
+    /**
+     * That project's slug; null when it is not known.
+     */
+    projectSlug?: string | null;
     repoId?: string;
     /**
      * The repository's name
@@ -706,12 +739,24 @@ export type ConflictedPath = {
 };
 
 export type CreateReleaseRequest = {
+    /**
+     * The branch to release.
+     */
     branch: string;
+    /**
+     * LOWEST, LOW, MEDIUM, HIGH, HIGHER or BLOCKING. Left out: MEDIUM.
+     */
     priority?: string;
 };
 
 export type DeclineReleaseRequest = {
+    /**
+     * The fold you judged: the request's merged sha. 409 when the request is on another fold by then. current is whatever fold it is on when the call arrives.
+     */
     mergedSha: string;
+    /**
+     * Why, in a sentence, for the record. It becomes the request's detail, the first thing whoever answers the decline reads.
+     */
     note?: string;
     /**
      * A decline holds for the fold it names only (qits-4032): SHA or absent; REQUEST is a 400.
@@ -748,7 +793,13 @@ export type MergeConflictDto = {
 };
 
 export type MoveReleaseRequestSource = {
+    /**
+     * The branch to move.
+     */
     branch: string;
+    /**
+     * Why it moves, in a sentence: both requests list it, and the branch's owner reads it.
+     */
     reason: string;
 };
 
@@ -758,7 +809,13 @@ export type MoveReleaseRequestSourceResponse = {
 };
 
 export type OverrideReleaseRequestUpstream = {
+    /**
+     * The upstream request the gate is waiting for: its qualified id (qits-ci-service-rr-7) in any case, or its id.
+     */
     upstreamRequestId: string;
+    /**
+     * Why, in a sentence, for the record.
+     */
     note?: string;
 };
 
@@ -890,21 +947,68 @@ export type ParityActionDto = {
 };
 
 export type ParityTicketRequest = {
+    /**
+     * The provider service of the operation, as `parity list` shows it (qits-observability-goservice).
+     */
     provider: string;
+    /**
+     * The operation's operationId, as `parity list` shows it (getMemoryReport).
+     */
     operationId: string;
+    /**
+     * The app that makes the operation, by repository name.
+     */
     madeBy: string;
+    /**
+     * add: make the operation in the app that lacks it. remove: stop making it in the app that makes it. In any case.
+     */
     kind: 'add' | 'remove';
 };
 
 export type ParityIgnoreRequest = {
+    /**
+     * The provider service of the operation, as `parity list` shows it (qits-observability-goservice).
+     */
     provider: string;
+    /**
+     * The operation's operationId, as `parity list` shows it (getMemoryReport).
+     */
     operationId: string;
+    /**
+     * The app that makes the operation, by repository name.
+     */
     madeBy: string;
+    /**
+     * Why the other app does not make the operation: written into the exclusion, at most 500 characters.
+     */
     reason: string;
+};
+
+export type ProjectFlakyTestsDto = {
+    tests?: Array<FlakyTestDto>;
+};
+
+export type FlakyTestDto = {
+    repoId?: string;
+    repoName?: string | null;
+    name?: string;
+    failures?: number;
+    firstFailedAt?: Instant;
+    lastFailedAt?: Instant;
+    sha?: string;
+    requestId?: string;
+    requestQualifiedId?: string;
+    step?: string;
+    lines?: Array<string>;
+    ticket?: string | null;
 };
 
 export type ProjectParityDto = {
     repositories?: Array<RepositoryParityDto>;
+    /**
+     * The entries of every repository above in one list.
+     */
+    entries?: Array<ParityEntryViewDto>;
 };
 
 export type ReleaseArtifactsDto = {
@@ -1071,6 +1175,10 @@ export type ReleaseRequestDto = {
      * The id of the repository's project (new; Java's DTO has none).
      */
     projectId?: string;
+    /**
+     * That project's slug; null for an old request that does not have it.
+     */
+    projectSlug?: string | null;
     repoId?: string;
     repoName?: string | null;
     backingBranch?: string;
@@ -1310,6 +1418,9 @@ export type SatisfiedBy = {
 };
 
 export type SetReleaseRequestDeployHold = {
+    /**
+     * true holds the deploy for a person's approval once the request releases; false (--off) releases the hold, and the request deploys as soon as it releases.
+     */
     hold?: boolean;
     /**
      * Why, in one line of at most 120 characters; absent or blank for none. It is stored with who switched the hold and quoted in the issue qits-deployments files for the held deploy.
@@ -1322,7 +1433,13 @@ export type SetReleaseRequestDeployHoldResponse = {
 };
 
 export type SetReleaseSourcePriority = {
+    /**
+     * A branch of the request.
+     */
     branch: string;
+    /**
+     * LOWEST, LOW, MEDIUM, HIGH, HIGHER or BLOCKING.
+     */
     priority: string;
 };
 
@@ -1403,11 +1520,20 @@ export type SubmoduleRefDto = {
 };
 
 export type WaiveReleaseRequestAutomations = {
+    /**
+     * The fold you judged: the request's merged sha.
+     */
     foldSha: string;
+    /**
+     * Why the release may go ahead without them, in a sentence.
+     */
     reason: string;
 };
 
 export type WithdrawReleaseRequest = {
+    /**
+     * Why it must not ship, in a sentence. The request shows it as its detail. Left out: the platform writes who withdrew it.
+     */
     reason?: string;
 };
 
@@ -1415,8 +1541,17 @@ export type GetBranchDeliveriesData = {
     body?: never;
     path?: never;
     query?: {
+        /**
+         * The branch.
+         */
         branch?: string;
+        /**
+         * The project: its slug, name or id.
+         */
         project?: string;
+        /**
+         * Only this repository: its name or id.
+         */
         repository?: string;
     };
     url: '/release/api/branch-deliveries';
@@ -1480,12 +1615,27 @@ export type GetReleasePreparersResponse = GetReleasePreparersResponses[keyof Get
 export type ListProjectReleaseStepsData = {
     body?: never;
     path: {
+        /**
+         * The project: its slug, name or id.
+         */
         projectId: string;
     };
     query?: {
+        /**
+         * Only these groups or step states, comma separated and in any case: RUNNING, NEXT, WAITING, STOPPED, FINISHED, LIVE, or QUEUED, LEASED, FAILED and the other step states. Left out: every live step and the newest ended ones.
+         */
         state?: string;
+        /**
+         * Only the steps of this repository: its name or id.
+         */
         repository?: string;
+        /**
+         * Only the steps of this release request: its qualified id in any case, or its id.
+         */
         request?: string;
+        /**
+         * At most this many ended steps, the newest, from 1 to 500. Live steps are always all listed. Left out: 50.
+         */
         limit?: number;
     };
     url: '/release/api/projects/{projectId}/steps';
@@ -1518,7 +1668,13 @@ export type ListProjectReleaseStepsResponse = ListProjectReleaseStepsResponses[k
 export type GetProjectReleaseStepData = {
     body?: never;
     path: {
+        /**
+         * The project: its slug, name or id.
+         */
         projectId: string;
+        /**
+         * The step: its id, as `release-request steps` shows it.
+         */
         stepRunId: number;
     };
     query?: never;
@@ -1535,7 +1691,7 @@ export type GetProjectReleaseStepErrors = {
      */
     403: unknown;
     /**
-     * No such step run in the project
+     * NO_SUCH_STEP_RUN: no such step run in the project
      */
     404: unknown;
 };
@@ -1552,9 +1708,27 @@ export type GetProjectReleaseStepResponse = GetProjectReleaseStepResponses[keyof
 export type ListProjectReleaseRequestsData = {
     body?: never;
     path: {
+        /**
+         * The project: its slug, name or id.
+         */
         projectId: string;
     };
     query?: {
+        /**
+         * Only the requests of this repository: its name or id. Unknown: 404.
+         */
+        repository?: string;
+        /**
+         * true lists each repository's last release request instead: its open one, else its newest released one. Not with state.
+         */
+        last?: boolean;
+        /**
+         * At most this many requests, the first of the list's order. Left out: all.
+         */
+        limit?: number;
+        /**
+         * Only this state (PENDING, READY, RELEASED, FINALIZED, REJECTED, FAILED, CONFLICTED, WITHDRAWN, OBSOLETE), or all for every request. Left out: the open ones, and without repository the last 10 FINALIZED too.
+         */
         state?: string;
     };
     url: '/release/api/projects/{projectId}/release-requests';
@@ -1583,6 +1757,9 @@ export type ListProjectReleaseRequestsResponse = ListProjectReleaseRequestsRespo
 export type ListProjectLastReleasesData = {
     body?: never;
     path: {
+        /**
+         * The project: its slug, name or id.
+         */
         projectId: string;
     };
     query?: never;
@@ -1609,12 +1786,56 @@ export type ListProjectLastReleasesResponses = {
 
 export type ListProjectLastReleasesResponse = ListProjectLastReleasesResponses[keyof ListProjectLastReleasesResponses];
 
-export type GetProjectParityData = {
+export type ListProjectFlakyTestsData = {
     body?: never;
     path: {
+        /**
+         * The project: its slug, name or id.
+         */
         projectId: string;
     };
     query?: never;
+    url: '/release/api/projects/{projectId}/flaky-tests';
+};
+
+export type ListProjectFlakyTestsErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+};
+
+export type ListProjectFlakyTestsResponses = {
+    /**
+     * OK
+     */
+    200: ProjectFlakyTestsDto;
+};
+
+export type ListProjectFlakyTestsResponse = ListProjectFlakyTestsResponses[keyof ListProjectFlakyTestsResponses];
+
+export type GetProjectParityData = {
+    body?: never;
+    path: {
+        /**
+         * The project: its slug, name or id.
+         */
+        projectId: string;
+    };
+    query?: {
+        /**
+         * Only this repository: its name in any case, or its id.
+         */
+        repository?: string;
+        /**
+         * true leaves the ignored entries out; the counts stay as they are.
+         */
+        unmatched?: boolean;
+    };
     url: '/release/api/projects/{projectId}/parity';
 };
 
@@ -1641,6 +1862,9 @@ export type GetProjectParityResponse = GetProjectParityResponses[keyof GetProjec
 export type FileParityTicketData = {
     body: ParityTicketRequest;
     path: {
+        /**
+         * The project: its slug, name or id.
+         */
         projectId: string;
     };
     query?: never;
@@ -1657,7 +1881,7 @@ export type FileParityTicketErrors = {
      */
     401: unknown;
     /**
-     * Not Allowed
+     * Not Allowed; also an agent or the desk outside its own project
      */
     403: unknown;
     /**
@@ -1690,6 +1914,9 @@ export type FileParityTicketResponse = FileParityTicketResponses[keyof FileParit
 export type IgnoreParityEntryData = {
     body: ParityIgnoreRequest;
     path: {
+        /**
+         * The project: its slug, name or id.
+         */
         projectId: string;
     };
     query?: never;
@@ -1743,7 +1970,13 @@ export type IgnoreParityEntryResponse = IgnoreParityEntryResponses[keyof IgnoreP
 export type GetProjectReleaseRequestData = {
     body?: never;
     path: {
+        /**
+         * The project: its slug, name or id.
+         */
         projectId: string;
+        /**
+         * The release request: its qualified id (qits-ci-service-rr-12) in any case, or its id.
+         */
         ref: string;
     };
     query?: never;
@@ -1760,7 +1993,7 @@ export type GetProjectReleaseRequestErrors = {
      */
     403: unknown;
     /**
-     * Not Found
+     * NO_SUCH_RELEASE_REQUEST: no such request in the project
      */
     404: unknown;
 };
@@ -1777,9 +2010,19 @@ export type GetProjectReleaseRequestResponse = GetProjectReleaseRequestResponses
 export type ListRepositoryReleaseRequestsData = {
     body?: never;
     path: {
+        /**
+         * The repository: its name or id.
+         */
         repoId: string;
     };
     query?: {
+        /**
+         * The project whose repositories and requests the names are of: its slug, name or id. Left out, a name of two projects is refused.
+         */
+        project?: string;
+        /**
+         * Only this state (PENDING, READY, RELEASED, FINALIZED, REJECTED, FAILED, CONFLICTED, WITHDRAWN, OBSOLETE), or all for every request. Left out: the open ones.
+         */
         state?: string;
     };
     url: '/release/api/repositories/{repoId}/release-requests';
@@ -1808,9 +2051,17 @@ export type ListRepositoryReleaseRequestsResponse = ListRepositoryReleaseRequest
 export type CreateReleaseRequestData = {
     body: CreateReleaseRequest;
     path: {
+        /**
+         * The repository: its name or id.
+         */
         repoId: string;
     };
-    query?: never;
+    query?: {
+        /**
+         * The project whose repositories and requests the names are of: its slug, name or id. Left out, a name of two projects is refused.
+         */
+        project?: string;
+    };
     url: '/release/api/repositories/{repoId}/release-requests';
 };
 
@@ -1824,7 +2075,7 @@ export type CreateReleaseRequestErrors = {
      */
     401: unknown;
     /**
-     * Not Allowed
+     * Not Allowed; also the delivery desk; an agent outside its own project, or for a branch not in its git_refs
      */
     403: unknown;
     /**
@@ -1845,10 +2096,21 @@ export type CreateReleaseRequestResponse = CreateReleaseRequestResponses[keyof C
 export type GetReleaseRequestData = {
     body?: never;
     path: {
+        /**
+         * The repository: its name or id, or - for the repository of the request.
+         */
         repoId: string;
+        /**
+         * The release request: its qualified id (qits-ci-service-rr-12) in any case, its id or the start of it, or open for the repository's only open request.
+         */
         requestId: string;
     };
-    query?: never;
+    query?: {
+        /**
+         * The project whose repositories and requests the names are of: its slug, name or id. Left out, a name of two projects is refused.
+         */
+        project?: string;
+    };
     url: '/release/api/repositories/{repoId}/release-requests/{requestId}';
 };
 
@@ -1862,7 +2124,7 @@ export type GetReleaseRequestErrors = {
      */
     403: unknown;
     /**
-     * Not Found
+     * NO_SUCH_RELEASE_REQUEST: no such request in the repository
      */
     404: unknown;
 };
@@ -1879,10 +2141,21 @@ export type GetReleaseRequestResponse = GetReleaseRequestResponses[keyof GetRele
 export type GetReleaseRequestApprovalEligibilityData = {
     body?: never;
     path: {
+        /**
+         * The repository: its name or id, or - for the repository of the request.
+         */
         repoId: string;
+        /**
+         * The release request: its qualified id (qits-ci-service-rr-12) in any case, its id or the start of it, or open for the repository's only open request.
+         */
         requestId: string;
     };
-    query?: never;
+    query?: {
+        /**
+         * The project whose repositories and requests the names are of: its slug, name or id. Left out, a name of two projects is refused.
+         */
+        project?: string;
+    };
     url: '/release/api/repositories/{repoId}/release-requests/{requestId}/approval-eligibility';
 };
 
@@ -1896,7 +2169,7 @@ export type GetReleaseRequestApprovalEligibilityErrors = {
      */
     403: unknown;
     /**
-     * Not Found
+     * NO_SUCH_RELEASE_REQUEST: no such request in the repository
      */
     404: unknown;
 };
@@ -1913,10 +2186,21 @@ export type GetReleaseRequestApprovalEligibilityResponse = GetReleaseRequestAppr
 export type ListReleaseRequestApprovalsData = {
     body?: never;
     path: {
+        /**
+         * The repository: its name or id, or - for the repository of the request.
+         */
         repoId: string;
+        /**
+         * The release request: its qualified id (qits-ci-service-rr-12) in any case, its id or the start of it, or open for the repository's only open request.
+         */
         requestId: string;
     };
-    query?: never;
+    query?: {
+        /**
+         * The project whose repositories and requests the names are of: its slug, name or id. Left out, a name of two projects is refused.
+         */
+        project?: string;
+    };
     url: '/release/api/repositories/{repoId}/release-requests/{requestId}/approvals';
 };
 
@@ -1930,7 +2214,7 @@ export type ListReleaseRequestApprovalsErrors = {
      */
     403: unknown;
     /**
-     * Not Found
+     * NO_SUCH_RELEASE_REQUEST: no such request in the repository
      */
     404: unknown;
 };
@@ -1947,10 +2231,21 @@ export type ListReleaseRequestApprovalsResponse = ListReleaseRequestApprovalsRes
 export type ApproveReleaseRequestData = {
     body: ApproveReleaseRequest;
     path: {
+        /**
+         * The repository: its name or id, or - for the repository of the request.
+         */
         repoId: string;
+        /**
+         * The release request: its qualified id (qits-ci-service-rr-12) in any case, its id or the start of it, or open for the repository's only open request.
+         */
         requestId: string;
     };
-    query?: never;
+    query?: {
+        /**
+         * The project whose repositories and requests the names are of: its slug, name or id. Left out, a name of two projects is refused.
+         */
+        project?: string;
+    };
     url: '/release/api/repositories/{repoId}/release-requests/{requestId}/approve';
 };
 
@@ -1964,7 +2259,7 @@ export type ApproveReleaseRequestErrors = {
      */
     401: unknown;
     /**
-     * Not Allowed
+     * Not Allowed; also a caller that is neither a person's own sign-in, the delivery desk nor a workspace agent; an agent or the desk outside its own project; a caller that meets none of the open requirements
      */
     403: unknown;
 };
@@ -1981,10 +2276,21 @@ export type ApproveReleaseRequestResponse = ApproveReleaseRequestResponses[keyof
 export type GetReleaseRequestArtifactsData = {
     body?: never;
     path: {
+        /**
+         * The repository: its name or id, or - for the repository of the request.
+         */
         repoId: string;
+        /**
+         * The release request: its qualified id (qits-ci-service-rr-12) in any case, its id or the start of it, or open for the repository's only open request.
+         */
         requestId: string;
     };
-    query?: never;
+    query?: {
+        /**
+         * The project whose repositories and requests the names are of: its slug, name or id. Left out, a name of two projects is refused.
+         */
+        project?: string;
+    };
     url: '/release/api/repositories/{repoId}/release-requests/{requestId}/artifacts';
 };
 
@@ -1998,7 +2304,7 @@ export type GetReleaseRequestArtifactsErrors = {
      */
     403: unknown;
     /**
-     * Not Found
+     * NO_SUCH_RELEASE_REQUEST: no such request in the repository
      */
     404: unknown;
 };
@@ -2015,10 +2321,21 @@ export type GetReleaseRequestArtifactsResponse = GetReleaseRequestArtifactsRespo
 export type GetReleaseRequestReportsData = {
     body?: never;
     path: {
+        /**
+         * The repository: its name or id, or - for the repository of the request.
+         */
         repoId: string;
+        /**
+         * The release request: its qualified id (qits-ci-service-rr-12) in any case, its id or the start of it, or open for the repository's only open request.
+         */
         requestId: string;
     };
-    query?: never;
+    query?: {
+        /**
+         * The project whose repositories and requests the names are of: its slug, name or id. Left out, a name of two projects is refused.
+         */
+        project?: string;
+    };
     url: '/release/api/repositories/{repoId}/release-requests/{requestId}/reports';
 };
 
@@ -2032,7 +2349,7 @@ export type GetReleaseRequestReportsErrors = {
      */
     403: unknown;
     /**
-     * Not Found
+     * NO_SUCH_RELEASE_REQUEST: no such request in the repository
      */
     404: unknown;
 };
@@ -2049,10 +2366,21 @@ export type GetReleaseRequestReportsResponse = GetReleaseRequestReportsResponses
 export type ListReleaseRequestAutomationsData = {
     body?: never;
     path: {
+        /**
+         * The repository: its name or id, or - for the repository of the request.
+         */
         repoId: string;
+        /**
+         * The release request: its qualified id (qits-ci-service-rr-12) in any case, its id or the start of it, or open for the repository's only open request.
+         */
         requestId: string;
     };
-    query?: never;
+    query?: {
+        /**
+         * The project whose repositories and requests the names are of: its slug, name or id. Left out, a name of two projects is refused.
+         */
+        project?: string;
+    };
     url: '/release/api/repositories/{repoId}/release-requests/{requestId}/automations';
 };
 
@@ -2066,7 +2394,7 @@ export type ListReleaseRequestAutomationsErrors = {
      */
     403: unknown;
     /**
-     * No such request
+     * NO_SUCH_RELEASE_REQUEST: no such request in the repository
      */
     404: unknown;
 };
@@ -2083,10 +2411,21 @@ export type ListReleaseRequestAutomationsResponse = ListReleaseRequestAutomation
 export type WaiveReleaseRequestAutomationsData = {
     body: WaiveReleaseRequestAutomations;
     path: {
+        /**
+         * The repository: its name or id, or - for the repository of the request.
+         */
         repoId: string;
+        /**
+         * The release request: its qualified id (qits-ci-service-rr-12) in any case, its id or the start of it, or open for the repository's only open request.
+         */
         requestId: string;
     };
-    query?: never;
+    query?: {
+        /**
+         * The project whose repositories and requests the names are of: its slug, name or id. Left out, a name of two projects is refused.
+         */
+        project?: string;
+    };
     url: '/release/api/repositories/{repoId}/release-requests/{requestId}/automations/waivers';
 };
 
@@ -2100,7 +2439,7 @@ export type WaiveReleaseRequestAutomationsErrors = {
      */
     401: unknown;
     /**
-     * Not Allowed
+     * Not Allowed; also a caller that is neither a person's own sign-in nor the delivery desk of the request's project
      */
     403: unknown;
 };
@@ -2117,11 +2456,25 @@ export type WaiveReleaseRequestAutomationsResponse = WaiveReleaseRequestAutomati
 export type RerunReleaseRequestAutomationData = {
     body?: never;
     path: {
+        /**
+         * What to generate, in any case: entity-diagram, entity-exposure, screenshot-baselines, cli-tapes, dependency-bump, estate-pins, golden-recordings-maven or golden-recordings-npm.
+         */
         kind: string;
+        /**
+         * The repository: its name or id, or - for the repository of the request.
+         */
         repoId: string;
+        /**
+         * The release request: its qualified id (qits-ci-service-rr-12) in any case, its id or the start of it, or open for the repository's only open request.
+         */
         requestId: string;
     };
-    query?: never;
+    query?: {
+        /**
+         * The project whose repositories and requests the names are of: its slug, name or id. Left out, a name of two projects is refused.
+         */
+        project?: string;
+    };
     url: '/release/api/repositories/{repoId}/release-requests/{requestId}/automations/{kind}/runs';
 };
 
@@ -2131,7 +2484,7 @@ export type RerunReleaseRequestAutomationErrors = {
      */
     401: unknown;
     /**
-     * Not Allowed
+     * Not Allowed; also an agent or the desk outside its own project
      */
     403: unknown;
 };
@@ -2150,10 +2503,21 @@ export type RerunReleaseRequestAutomationResponse = RerunReleaseRequestAutomatio
 export type ListReleaseRequestChangesData = {
     body?: never;
     path: {
+        /**
+         * The repository: its name or id, or - for the repository of the request.
+         */
         repoId: string;
+        /**
+         * The release request: its qualified id (qits-ci-service-rr-12) in any case, its id or the start of it, or open for the repository's only open request.
+         */
         requestId: string;
     };
-    query?: never;
+    query?: {
+        /**
+         * The project whose repositories and requests the names are of: its slug, name or id. Left out, a name of two projects is refused.
+         */
+        project?: string;
+    };
     url: '/release/api/repositories/{repoId}/release-requests/{requestId}/changes';
 };
 
@@ -2167,7 +2531,7 @@ export type ListReleaseRequestChangesErrors = {
      */
     403: unknown;
     /**
-     * Not Found
+     * NO_SUCH_RELEASE_REQUEST: no such request in the repository
      */
     404: unknown;
 };
@@ -2184,10 +2548,23 @@ export type ListReleaseRequestChangesResponse = ListReleaseRequestChangesRespons
 export type GetReleaseRequestChangeDiffData = {
     body?: never;
     path: {
+        /**
+         * The repository: its name or id, or - for the repository of the request.
+         */
         repoId: string;
+        /**
+         * The release request: its qualified id (qits-ci-service-rr-12) in any case, its id or the start of it, or open for the repository's only open request.
+         */
         requestId: string;
     };
     query: {
+        /**
+         * The project whose repositories and requests the names are of: its slug, name or id. Left out, a name of two projects is refused.
+         */
+        project?: string;
+        /**
+         * The changed file, as `release-request changes` shows it.
+         */
         path: string;
     };
     url: '/release/api/repositories/{repoId}/release-requests/{requestId}/changes/diff';
@@ -2216,10 +2593,23 @@ export type GetReleaseRequestChangeDiffResponse = GetReleaseRequestChangeDiffRes
 export type GetReleaseRequestSubmoduleChangesData = {
     body?: never;
     path: {
+        /**
+         * The repository: its name or id, or - for the repository of the request.
+         */
         repoId: string;
+        /**
+         * The release request: its qualified id (qits-ci-service-rr-12) in any case, its id or the start of it, or open for the repository's only open request.
+         */
         requestId: string;
     };
     query: {
+        /**
+         * The project whose repositories and requests the names are of: its slug, name or id. Left out, a name of two projects is refused.
+         */
+        project?: string;
+        /**
+         * The submodule's path in the repository.
+         */
         path: string;
     };
     url: '/release/api/repositories/{repoId}/release-requests/{requestId}/changes/submodule';
@@ -2248,10 +2638,21 @@ export type GetReleaseRequestSubmoduleChangesResponse = GetReleaseRequestSubmodu
 export type GetReleaseRequestCheckoutData = {
     body?: never;
     path: {
+        /**
+         * The repository: its name or id, or - for the repository of the request.
+         */
         repoId: string;
+        /**
+         * The release request: its qualified id (qits-ci-service-rr-12) in any case, its id or the start of it, or open for the repository's only open request.
+         */
         requestId: string;
     };
-    query?: never;
+    query?: {
+        /**
+         * The project whose repositories and requests the names are of: its slug, name or id. Left out, a name of two projects is refused.
+         */
+        project?: string;
+    };
     url: '/release/api/repositories/{repoId}/release-requests/{requestId}/checkout';
 };
 
@@ -2265,7 +2666,7 @@ export type GetReleaseRequestCheckoutErrors = {
      */
     403: unknown;
     /**
-     * No such request in the repository
+     * NO_SUCH_RELEASE_REQUEST: no such request in the repository
      */
     404: unknown;
 };
@@ -2282,10 +2683,21 @@ export type GetReleaseRequestCheckoutResponse = GetReleaseRequestCheckoutRespons
 export type GetReleaseRequestPipelinesData = {
     body?: never;
     path: {
+        /**
+         * The repository: its name or id, or - for the repository of the request.
+         */
         repoId: string;
+        /**
+         * The release request: its qualified id (qits-ci-service-rr-12) in any case, its id or the start of it, or open for the repository's only open request.
+         */
         requestId: string;
     };
-    query?: never;
+    query?: {
+        /**
+         * The project whose repositories and requests the names are of: its slug, name or id. Left out, a name of two projects is refused.
+         */
+        project?: string;
+    };
     url: '/release/api/repositories/{repoId}/release-requests/{requestId}/pipelines';
 };
 
@@ -2299,7 +2711,7 @@ export type GetReleaseRequestPipelinesErrors = {
      */
     403: unknown;
     /**
-     * No such request in the repository
+     * NO_SUCH_RELEASE_REQUEST: no such request in the repository
      */
     404: unknown;
 };
@@ -2316,10 +2728,21 @@ export type GetReleaseRequestPipelinesResponse = GetReleaseRequestPipelinesRespo
 export type GetReleaseRequestBuildsData = {
     body?: never;
     path: {
+        /**
+         * The repository: its name or id, or - for the repository of the request.
+         */
         repoId: string;
+        /**
+         * The release request: its qualified id (qits-ci-service-rr-12) in any case, its id or the start of it, or open for the repository's only open request.
+         */
         requestId: string;
     };
-    query?: never;
+    query?: {
+        /**
+         * The project whose repositories and requests the names are of: its slug, name or id. Left out, a name of two projects is refused.
+         */
+        project?: string;
+    };
     url: '/release/api/repositories/{repoId}/release-requests/{requestId}/builds';
 };
 
@@ -2333,7 +2756,7 @@ export type GetReleaseRequestBuildsErrors = {
      */
     403: unknown;
     /**
-     * No such request in the repository
+     * NO_SUCH_RELEASE_REQUEST: no such request in the repository
      */
     404: unknown;
 };
@@ -2350,10 +2773,21 @@ export type GetReleaseRequestBuildsResponse = GetReleaseRequestBuildsResponses[k
 export type GetReleaseRequestStepsData = {
     body?: never;
     path: {
+        /**
+         * The repository: its name or id, or - for the repository of the request.
+         */
         repoId: string;
+        /**
+         * The release request: its qualified id (qits-ci-service-rr-12) in any case, its id or the start of it, or open for the repository's only open request.
+         */
         requestId: string;
     };
-    query?: never;
+    query?: {
+        /**
+         * The project whose repositories and requests the names are of: its slug, name or id. Left out, a name of two projects is refused.
+         */
+        project?: string;
+    };
     url: '/release/api/repositories/{repoId}/release-requests/{requestId}/steps';
 };
 
@@ -2367,7 +2801,7 @@ export type GetReleaseRequestStepsErrors = {
      */
     403: unknown;
     /**
-     * No such request in the repository
+     * NO_SUCH_RELEASE_REQUEST: no such request in the repository
      */
     404: unknown;
 };
@@ -2384,11 +2818,25 @@ export type GetReleaseRequestStepsResponse = GetReleaseRequestStepsResponses[key
 export type CancelReleaseRequestStepData = {
     body?: CancelReleaseStep;
     path: {
+        /**
+         * The repository: its name or id, or - for the repository of the request.
+         */
         repoId: string;
+        /**
+         * The release request: its qualified id (qits-ci-service-rr-12) in any case, its id or the start of it, or open for the repository's only open request.
+         */
         requestId: string;
+        /**
+         * The step: its id, as `release-request steps` shows it.
+         */
         stepRunId: number;
     };
-    query?: never;
+    query?: {
+        /**
+         * The project whose repositories and requests the names are of: its slug, name or id. Left out, a name of two projects is refused.
+         */
+        project?: string;
+    };
     url: '/release/api/repositories/{repoId}/release-requests/{requestId}/steps/{stepRunId}/cancel';
 };
 
@@ -2398,11 +2846,11 @@ export type CancelReleaseRequestStepErrors = {
      */
     401: unknown;
     /**
-     * Not Allowed
+     * Not Allowed; also an agent or the desk outside its own project
      */
     403: unknown;
     /**
-     * No such request or step run
+     * NO_SUCH_RELEASE_REQUEST: no such request in the repository; NO_SUCH_STEP_RUN: the request has no such step run
      */
     404: unknown;
     /**
@@ -2427,11 +2875,25 @@ export type CancelReleaseRequestStepResponse = CancelReleaseRequestStepResponses
 export type RerunReleaseRequestStepData = {
     body?: never;
     path: {
+        /**
+         * The repository: its name or id, or - for the repository of the request.
+         */
         repoId: string;
+        /**
+         * The release request: its qualified id (qits-ci-service-rr-12) in any case, its id or the start of it, or open for the repository's only open request.
+         */
         requestId: string;
+        /**
+         * The step: its id, as `release-request steps` shows it.
+         */
         stepRunId: number;
     };
-    query?: never;
+    query?: {
+        /**
+         * The project whose repositories and requests the names are of: its slug, name or id. Left out, a name of two projects is refused.
+         */
+        project?: string;
+    };
     url: '/release/api/repositories/{repoId}/release-requests/{requestId}/steps/{stepRunId}/rerun';
 };
 
@@ -2441,11 +2903,11 @@ export type RerunReleaseRequestStepErrors = {
      */
     401: unknown;
     /**
-     * Not Allowed
+     * Not Allowed; also an agent or the desk outside its own project
      */
     403: unknown;
     /**
-     * No such request or step run
+     * NO_SUCH_RELEASE_REQUEST: no such request in the repository; NO_SUCH_STEP_RUN: the request has no such step run
      */
     404: unknown;
     /**
@@ -2466,10 +2928,21 @@ export type RerunReleaseRequestStepResponse = RerunReleaseRequestStepResponses[k
 export type RelocateReleaseRequestData = {
     body?: RelocateReleaseRequest;
     path: {
+        /**
+         * The repository: its name or id, or - for the repository of the request.
+         */
         repoId: string;
+        /**
+         * The release request: its qualified id (qits-ci-service-rr-12) in any case, its id or the start of it, or open for the repository's only open request.
+         */
         requestId: string;
     };
-    query?: never;
+    query?: {
+        /**
+         * The project whose repositories and requests the names are of: its slug, name or id. Left out, a name of two projects is refused.
+         */
+        project?: string;
+    };
     url: '/release/api/repositories/{repoId}/release-requests/{requestId}/relocate';
 };
 
@@ -2483,11 +2956,11 @@ export type RelocateReleaseRequestErrors = {
      */
     401: unknown;
     /**
-     * Not Allowed; force with a node named by a caller that is no person (qits-4022)
+     * Not Allowed; also an agent or the desk outside its own project, and force with a node named by a caller that is no person (qits-4022)
      */
     403: unknown;
     /**
-     * No such request
+     * NO_SUCH_RELEASE_REQUEST: no such request in the repository
      */
     404: unknown;
     /**
@@ -2508,11 +2981,24 @@ export type RelocateReleaseRequestResponse = RelocateReleaseRequestResponses[key
 export type GetReleaseRequestStepLogData = {
     body?: never;
     path: {
+        /**
+         * The repository: its name or id, or - for the repository of the request.
+         */
         repoId: string;
+        /**
+         * The release request: its qualified id (qits-ci-service-rr-12) in any case, its id or the start of it, or open for the repository's only open request.
+         */
         requestId: string;
+        /**
+         * The step: its id, as `release-request steps` shows it.
+         */
         stepRunId: number;
     };
     query?: {
+        /**
+         * The project whose repositories and requests the names are of: its slug, name or id. Left out, a name of two projects is refused.
+         */
+        project?: string;
         /**
          * The next of the page before, as it answered it; absent from the start.
          */
@@ -2539,7 +3025,7 @@ export type GetReleaseRequestStepLogErrors = {
      */
     403: unknown;
     /**
-     * No such request or step run
+     * NO_SUCH_RELEASE_REQUEST: no such request in the repository; NO_SUCH_STEP_RUN: the request has no such step run
      */
     404: unknown;
     /**
@@ -2560,11 +3046,27 @@ export type GetReleaseRequestStepLogResponse = GetReleaseRequestStepLogResponses
 export type GetReleaseRequestSubmoduleChangeDiffData = {
     body?: never;
     path: {
+        /**
+         * The repository: its name or id, or - for the repository of the request.
+         */
         repoId: string;
+        /**
+         * The release request: its qualified id (qits-ci-service-rr-12) in any case, its id or the start of it, or open for the repository's only open request.
+         */
         requestId: string;
     };
     query: {
+        /**
+         * The project whose repositories and requests the names are of: its slug, name or id. Left out, a name of two projects is refused.
+         */
+        project?: string;
+        /**
+         * The changed file in the submodule.
+         */
         file: string;
+        /**
+         * The submodule's path in the repository.
+         */
         path: string;
     };
     url: '/release/api/repositories/{repoId}/release-requests/{requestId}/changes/submodule/diff';
@@ -2593,10 +3095,21 @@ export type GetReleaseRequestSubmoduleChangeDiffResponse = GetReleaseRequestSubm
 export type ListReleaseRequestCommitsData = {
     body?: never;
     path: {
+        /**
+         * The repository: its name or id, or - for the repository of the request.
+         */
         repoId: string;
+        /**
+         * The release request: its qualified id (qits-ci-service-rr-12) in any case, its id or the start of it, or open for the repository's only open request.
+         */
         requestId: string;
     };
-    query?: never;
+    query?: {
+        /**
+         * The project whose repositories and requests the names are of: its slug, name or id. Left out, a name of two projects is refused.
+         */
+        project?: string;
+    };
     url: '/release/api/repositories/{repoId}/release-requests/{requestId}/commits';
 };
 
@@ -2610,7 +3123,7 @@ export type ListReleaseRequestCommitsErrors = {
      */
     403: unknown;
     /**
-     * Not Found
+     * NO_SUCH_RELEASE_REQUEST: no such request in the repository
      */
     404: unknown;
 };
@@ -2627,10 +3140,21 @@ export type ListReleaseRequestCommitsResponse = ListReleaseRequestCommitsRespons
 export type DeclineReleaseRequestData = {
     body: DeclineReleaseRequest;
     path: {
+        /**
+         * The repository: its name or id, or - for the repository of the request.
+         */
         repoId: string;
+        /**
+         * The release request: its qualified id (qits-ci-service-rr-12) in any case, its id or the start of it, or open for the repository's only open request.
+         */
         requestId: string;
     };
-    query?: never;
+    query?: {
+        /**
+         * The project whose repositories and requests the names are of: its slug, name or id. Left out, a name of two projects is refused.
+         */
+        project?: string;
+    };
     url: '/release/api/repositories/{repoId}/release-requests/{requestId}/decline';
 };
 
@@ -2644,7 +3168,7 @@ export type DeclineReleaseRequestErrors = {
      */
     401: unknown;
     /**
-     * Not Allowed
+     * Not Allowed; also a caller that is neither a person's own sign-in nor a workspace agent; an agent outside its own project; a caller that meets none of the requirements. The delivery desk does not decline
      */
     403: unknown;
 };
@@ -2661,10 +3185,21 @@ export type DeclineReleaseRequestResponse = DeclineReleaseRequestResponses[keyof
 export type ListReleaseRequestDependencyChangesData = {
     body?: never;
     path: {
+        /**
+         * The repository: its name or id, or - for the repository of the request.
+         */
         repoId: string;
+        /**
+         * The release request: its qualified id (qits-ci-service-rr-12) in any case, its id or the start of it, or open for the repository's only open request.
+         */
         requestId: string;
     };
-    query?: never;
+    query?: {
+        /**
+         * The project whose repositories and requests the names are of: its slug, name or id. Left out, a name of two projects is refused.
+         */
+        project?: string;
+    };
     url: '/release/api/repositories/{repoId}/release-requests/{requestId}/dependency-changes';
 };
 
@@ -2678,7 +3213,7 @@ export type ListReleaseRequestDependencyChangesErrors = {
      */
     403: unknown;
     /**
-     * Not Found
+     * NO_SUCH_RELEASE_REQUEST: no such request in the repository
      */
     404: unknown;
 };
@@ -2695,10 +3230,21 @@ export type ListReleaseRequestDependencyChangesResponse = ListReleaseRequestDepe
 export type SetReleaseRequestDeployHoldData = {
     body: SetReleaseRequestDeployHold;
     path: {
+        /**
+         * The repository: its name or id, or - for the repository of the request.
+         */
         repoId: string;
+        /**
+         * The release request: its qualified id (qits-ci-service-rr-12) in any case, its id or the start of it, or open for the repository's only open request.
+         */
         requestId: string;
     };
-    query?: never;
+    query?: {
+        /**
+         * The project whose repositories and requests the names are of: its slug, name or id. Left out, a name of two projects is refused.
+         */
+        project?: string;
+    };
     url: '/release/api/repositories/{repoId}/release-requests/{requestId}/deploy-hold';
 };
 
@@ -2712,7 +3258,7 @@ export type SetReleaseRequestDeployHoldErrors = {
      */
     401: unknown;
     /**
-     * Not Allowed
+     * Not Allowed; also an agent or the desk outside its own project
      */
     403: unknown;
     /**
@@ -2733,11 +3279,25 @@ export type SetReleaseRequestDeployHoldResponse2 = SetReleaseRequestDeployHoldRe
 export type RerunReleasePipelinePhaseData = {
     body?: never;
     path: {
+        /**
+         * The phase to run again: QA, PUBLISH or DEPLOY, in any case.
+         */
         phase: string;
+        /**
+         * The repository: its name or id, or - for the repository of the request.
+         */
         repoId: string;
+        /**
+         * The release request: its qualified id (qits-ci-service-rr-12) in any case, its id or the start of it, or open for the repository's only open request.
+         */
         requestId: string;
     };
-    query?: never;
+    query?: {
+        /**
+         * The project whose repositories and requests the names are of: its slug, name or id. Left out, a name of two projects is refused.
+         */
+        project?: string;
+    };
     url: '/release/api/repositories/{repoId}/release-requests/{requestId}/pipeline/{phase}/rerun';
 };
 
@@ -2747,7 +3307,7 @@ export type RerunReleasePipelinePhaseErrors = {
      */
     401: unknown;
     /**
-     * Not Allowed
+     * Not Allowed; also an agent or the desk outside its own project
      */
     403: unknown;
     /**
@@ -2768,10 +3328,21 @@ export type RerunReleasePipelinePhaseResponse = RerunReleasePipelinePhaseRespons
 export type AddReleaseRequestSourceData = {
     body: AddReleaseRequestSource;
     path: {
+        /**
+         * The repository: its name or id, or - for the repository of the request.
+         */
         repoId: string;
+        /**
+         * The release request: its qualified id (qits-ci-service-rr-12) in any case, its id or the start of it, or open for the repository's only open request.
+         */
         requestId: string;
     };
-    query?: never;
+    query?: {
+        /**
+         * The project whose repositories and requests the names are of: its slug, name or id. Left out, a name of two projects is refused.
+         */
+        project?: string;
+    };
     url: '/release/api/repositories/{repoId}/release-requests/{requestId}/sources';
 };
 
@@ -2785,11 +3356,11 @@ export type AddReleaseRequestSourceErrors = {
      */
     401: unknown;
     /**
-     * Not Allowed
+     * Not Allowed; also the delivery desk; an agent outside its own project, or for a branch not in its git_refs
      */
     403: unknown;
     /**
-     * Not Found
+     * NO_SUCH_RELEASE_REQUEST: no such request in the repository; or, without a code, something else the call names
      */
     404: unknown;
     /**
@@ -2810,10 +3381,21 @@ export type AddReleaseRequestSourceResponse = AddReleaseRequestSourceResponses[k
 export type MoveReleaseRequestSourceData = {
     body: MoveReleaseRequestSource;
     path: {
+        /**
+         * The repository: its name or id, or - for the repository of the request.
+         */
         repoId: string;
+        /**
+         * The release request: its qualified id (qits-ci-service-rr-12) in any case, its id or the start of it, or open for the repository's only open request.
+         */
         requestId: string;
     };
-    query?: never;
+    query?: {
+        /**
+         * The project whose repositories and requests the names are of: its slug, name or id. Left out, a name of two projects is refused.
+         */
+        project?: string;
+    };
     url: '/release/api/repositories/{repoId}/release-requests/{requestId}/sources/move';
 };
 
@@ -2827,7 +3409,7 @@ export type MoveReleaseRequestSourceErrors = {
      */
     401: unknown;
     /**
-     * Not Allowed
+     * Not Allowed; also an agent or the desk outside its own project; an agent for a branch not in its git_refs, unless it is qits:desk-admin
      */
     403: unknown;
 };
@@ -2844,10 +3426,21 @@ export type MoveReleaseRequestSourceResponse2 = MoveReleaseRequestSourceResponse
 export type SetReleaseSourcePriorityData = {
     body: SetReleaseSourcePriority;
     path: {
+        /**
+         * The repository: its name or id, or - for the repository of the request.
+         */
         repoId: string;
+        /**
+         * The release request: its qualified id (qits-ci-service-rr-12) in any case, its id or the start of it, or open for the repository's only open request.
+         */
         requestId: string;
     };
-    query?: never;
+    query?: {
+        /**
+         * The project whose repositories and requests the names are of: its slug, name or id. Left out, a name of two projects is refused.
+         */
+        project?: string;
+    };
     url: '/release/api/repositories/{repoId}/release-requests/{requestId}/sources/priority';
 };
 
@@ -2861,7 +3454,7 @@ export type SetReleaseSourcePriorityErrors = {
      */
     401: unknown;
     /**
-     * Not Allowed
+     * Not Allowed; also an agent or the desk outside its own project
      */
     403: unknown;
 };
@@ -2878,10 +3471,23 @@ export type SetReleaseSourcePriorityResponse = SetReleaseSourcePriorityResponses
 export type ListReleaseRequestThreadsData = {
     body?: never;
     path: {
+        /**
+         * The repository: its name or id, or - for the repository of the request.
+         */
         repoId: string;
+        /**
+         * The release request: its qualified id (qits-ci-service-rr-12) in any case, its id or the start of it, or open for the repository's only open request.
+         */
         requestId: string;
     };
     query?: {
+        /**
+         * The project whose repositories and requests the names are of: its slug, name or id. Left out, a name of two projects is refused.
+         */
+        project?: string;
+        /**
+         * true lists every thread with every comment. Left out: only the threads with comments you have not read, and only those comments.
+         */
         includeRead?: boolean;
     };
     url: '/release/api/repositories/{repoId}/release-requests/{requestId}/threads';
@@ -2901,7 +3507,7 @@ export type ListReleaseRequestThreadsErrors = {
      */
     403: unknown;
     /**
-     * Not Found
+     * NO_SUCH_RELEASE_REQUEST: no such request in the repository
      */
     404: unknown;
 };
@@ -2918,10 +3524,21 @@ export type ListReleaseRequestThreadsResponse = ListReleaseRequestThreadsRespons
 export type StartReleaseRequestThreadData = {
     body: StartReleaseThread;
     path: {
+        /**
+         * The repository: its name or id, or - for the repository of the request.
+         */
         repoId: string;
+        /**
+         * The release request: its qualified id (qits-ci-service-rr-12) in any case, its id or the start of it, or open for the repository's only open request.
+         */
         requestId: string;
     };
-    query?: never;
+    query?: {
+        /**
+         * The project whose repositories and requests the names are of: its slug, name or id. Left out, a name of two projects is refused.
+         */
+        project?: string;
+    };
     url: '/release/api/repositories/{repoId}/release-requests/{requestId}/threads';
 };
 
@@ -2935,11 +3552,11 @@ export type StartReleaseRequestThreadErrors = {
      */
     401: unknown;
     /**
-     * Not Allowed
+     * Not Allowed; also an agent or the desk outside its own project
      */
     403: unknown;
     /**
-     * Not Found
+     * NO_SUCH_RELEASE_REQUEST: no such request in the repository
      */
     404: unknown;
     /**
@@ -2960,11 +3577,25 @@ export type StartReleaseRequestThreadResponse = StartReleaseRequestThreadRespons
 export type AddReleaseRequestThreadCommentData = {
     body: ReleaseThreadCommentWrite;
     path: {
+        /**
+         * The repository: its name or id, or - for the repository of the request.
+         */
         repoId: string;
+        /**
+         * The release request: its qualified id (qits-ci-service-rr-12) in any case, its id or the start of it, or open for the repository's only open request.
+         */
         requestId: string;
+        /**
+         * The thread: its id, as `release-request comments` shows it.
+         */
         threadId: string;
     };
-    query?: never;
+    query?: {
+        /**
+         * The project whose repositories and requests the names are of: its slug, name or id. Left out, a name of two projects is refused.
+         */
+        project?: string;
+    };
     url: '/release/api/repositories/{repoId}/release-requests/{requestId}/threads/{threadId}/comments';
 };
 
@@ -2978,11 +3609,11 @@ export type AddReleaseRequestThreadCommentErrors = {
      */
     401: unknown;
     /**
-     * Not Allowed
+     * Not Allowed; also an agent or the desk outside its own project
      */
     403: unknown;
     /**
-     * Not Found
+     * NO_SUCH_RELEASE_REQUEST: no such request in the repository; or, without a code, something else the call names
      */
     404: unknown;
     /**
@@ -3003,12 +3634,29 @@ export type AddReleaseRequestThreadCommentResponse = AddReleaseRequestThreadComm
 export type EditReleaseRequestThreadCommentData = {
     body: ReleaseThreadCommentWrite;
     path: {
+        /**
+         * The repository: its name or id, or - for the repository of the request.
+         */
         repoId: string;
+        /**
+         * The release request: its qualified id (qits-ci-service-rr-12) in any case, its id or the start of it, or open for the repository's only open request.
+         */
         requestId: string;
+        /**
+         * The thread: its id, as `release-request comments` shows it.
+         */
         threadId: string;
+        /**
+         * The comment: its id, as `release-request comments --include-read -o json` shows it.
+         */
         commentId: string;
     };
-    query?: never;
+    query?: {
+        /**
+         * The project whose repositories and requests the names are of: its slug, name or id. Left out, a name of two projects is refused.
+         */
+        project?: string;
+    };
     url: '/release/api/repositories/{repoId}/release-requests/{requestId}/threads/{threadId}/comments/{commentId}';
 };
 
@@ -3022,11 +3670,11 @@ export type EditReleaseRequestThreadCommentErrors = {
      */
     401: unknown;
     /**
-     * Not Allowed
+     * Not Allowed; also anyone but the comment's author; an agent or the desk outside its own project
      */
     403: unknown;
     /**
-     * Not Found
+     * NO_SUCH_RELEASE_REQUEST: no such request in the repository; or, without a code, something else the call names
      */
     404: unknown;
 };
@@ -3043,11 +3691,25 @@ export type EditReleaseRequestThreadCommentResponse = EditReleaseRequestThreadCo
 export type SetReleaseRequestThreadResolvedData = {
     body: ReleaseThreadResolve;
     path: {
+        /**
+         * The repository: its name or id, or - for the repository of the request.
+         */
         repoId: string;
+        /**
+         * The release request: its qualified id (qits-ci-service-rr-12) in any case, its id or the start of it, or open for the repository's only open request.
+         */
         requestId: string;
+        /**
+         * The thread: its id, as `release-request comments` shows it.
+         */
         threadId: string;
     };
-    query?: never;
+    query?: {
+        /**
+         * The project whose repositories and requests the names are of: its slug, name or id. Left out, a name of two projects is refused.
+         */
+        project?: string;
+    };
     url: '/release/api/repositories/{repoId}/release-requests/{requestId}/threads/{threadId}/resolved';
 };
 
@@ -3061,11 +3723,11 @@ export type SetReleaseRequestThreadResolvedErrors = {
      */
     401: unknown;
     /**
-     * Not Allowed
+     * Not Allowed; also anyone but a person, the delivery desk of the request's project or the thread's starter
      */
     403: unknown;
     /**
-     * Not Found
+     * NO_SUCH_RELEASE_REQUEST: no such request in the repository; or, without a code, something else the call names
      */
     404: unknown;
 };
@@ -3082,10 +3744,21 @@ export type SetReleaseRequestThreadResolvedResponse = SetReleaseRequestThreadRes
 export type OverrideReleaseRequestUpstreamData = {
     body: OverrideReleaseRequestUpstream;
     path: {
+        /**
+         * The repository: its name or id, or - for the repository of the request.
+         */
         repoId: string;
+        /**
+         * The release request: its qualified id (qits-ci-service-rr-12) in any case, its id or the start of it, or open for the repository's only open request.
+         */
         requestId: string;
     };
-    query?: never;
+    query?: {
+        /**
+         * The project whose repositories and requests the names are of: its slug, name or id. Left out, a name of two projects is refused.
+         */
+        project?: string;
+    };
     url: '/release/api/repositories/{repoId}/release-requests/{requestId}/upstream-overrides';
 };
 
@@ -3099,7 +3772,7 @@ export type OverrideReleaseRequestUpstreamErrors = {
      */
     401: unknown;
     /**
-     * Not Allowed
+     * Not Allowed; also a caller that is neither a person's own sign-in nor the delivery desk of the request's project
      */
     403: unknown;
     /**
@@ -3120,10 +3793,21 @@ export type OverrideReleaseRequestUpstreamResponse = OverrideReleaseRequestUpstr
 export type WithdrawReleaseRequestData = {
     body: WithdrawReleaseRequest;
     path: {
+        /**
+         * The repository: its name or id, or - for the repository of the request.
+         */
         repoId: string;
+        /**
+         * The release request: its qualified id (qits-ci-service-rr-12) in any case, its id or the start of it, or open for the repository's only open request.
+         */
         requestId: string;
     };
-    query?: never;
+    query?: {
+        /**
+         * The project whose repositories and requests the names are of: its slug, name or id. Left out, a name of two projects is refused.
+         */
+        project?: string;
+    };
     url: '/release/api/repositories/{repoId}/release-requests/{requestId}/withdraw';
 };
 
@@ -3137,11 +3821,11 @@ export type WithdrawReleaseRequestErrors = {
      */
     401: unknown;
     /**
-     * Not Allowed
+     * Not Allowed; also an agent or the desk outside its own project
      */
     403: unknown;
     /**
-     * Not Found
+     * NO_SUCH_RELEASE_REQUEST: no such request in the repository
      */
     404: unknown;
 };

@@ -3619,6 +3619,44 @@
       "route": "projects/:slug/releases/builds"
     }
   ],
+  "src/app/routes/projects/[slug]/releases/flaky-tests/flaky-tests.page.browser.spec.ts": [
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project exists",
+      "operationId": "listProjects",
+      "route": "projects/:slug/releases/flaky-tests"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no release requests",
+      "operationId": "listProjectReleaseRequests",
+      "route": "projects/:slug/releases/flaky-tests"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listProjectWork",
+      "route": "projects/:slug/releases/flaky-tests"
+    },
+    {
+      "provider": "qits-release-service",
+      "state": "a project with a flaky test",
+      "operationId": "listProjectFlakyTests",
+      "route": "projects/:slug/releases/flaky-tests"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "projects/:slug/releases/flaky-tests"
+    },
+    {
+      "provider": "qits-workspaces-goservice",
+      "state": "a work item with no workspaces",
+      "operationId": "listAgents",
+      "route": "projects/:slug/releases/flaky-tests"
+    }
+  ],
   "src/app/routes/projects/[slug]/releases/requests/[requestId]/release-request.page.browser.spec.ts": [
     {
       "provider": "qits-githost-goservice",

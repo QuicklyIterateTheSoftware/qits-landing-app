@@ -1589,6 +1589,12 @@ qits-3669). Every state records the repository's pairs (`?repoId=`); the whole r
 `repoId`), which the lists and the Shadow run page read, are recorded in states of their own:
 `SHADOW_RUN_GREEN` and `SHADOW_RUN_EMPTY`.
 
+The Flaky tests page (qits-4741): `projects/<slug>/releases/flaky-tests` lists the project's flaky
+tests (`PROJECT_FLAKY_TESTS`, `listProjectFlakyTests`) in the order qits-release answers, the newest
+failure first: the repository, how often it failed, the request it failed in last, the error lines
+and the bug ticket, or that it is not filed yet. A test is flaky when it passed, failed, and passed
+again on the commit it failed at; qits-release decides that, the page only shows it.
+
 The Builds page (qits-3953, in place of the CI pages qits-3382 removed):
 `projects/<slug>/releases/builds` lists every step run of the project's release requests
 (`PROJECT_RELEASE_STEPS`, `listProjectReleaseSteps`) in the order qits-release answers: running,
