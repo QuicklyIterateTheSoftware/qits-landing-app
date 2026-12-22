@@ -2,7 +2,7 @@ import type { TestRequest } from '@angular/common/http/testing';
 import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { page } from 'vitest/browser';
+import { commands, page } from 'vitest/browser';
 import { goldenMaster } from '../../../../../../testing/browser/golden-master';
 import { openRoute, provideAppRoute } from '../../../../../../testing/browser/app-route';
 import { shootShellMenus } from '../../../../../../testing/browser/shell-menus';
@@ -57,10 +57,10 @@ describe('ObservabilityMemoryPage (screenshots)', () => {
   }
 
   /** Answers the one open report read with the recorded report; the read. */
-  async function answerReport() {
+  async function answerReport(state = MEMORY) {
     const open = reads();
     expect(open).toHaveLength(1);
-    open[0].flush(await goldenMaster(MEMORY, 'getMemoryReport', OBS));
+    open[0].flush(await goldenMaster(state, 'getMemoryReport', OBS));
     return open[0];
   }
 
@@ -116,14 +116,22 @@ describe('ObservabilityMemoryPage (screenshots)', () => {
       .toMatchScreenshot('versions', { kind: 'DATA' });
   });
 
-  it('reads another window when it is chosen, in the URL', async () => {
+  it.each([
+    ['Today', '1', 'today', `${MEMORY}, today`],
+    ['7 days', '7', 'days-7', `${MEMORY}, 7 days`],
+    ['35 days', '35', 'days-35', `${MEMORY}, 35 days`],
+  ])('reads the window %s when it is chosen, in the URL', async (label, days, name, state) => {
     const { opened, services } = await loaded();
-    await services.getByRole('button', { name: '35 days' }).click();
+    await services.getByRole('button', { name: label, exact: true }).click();
+    await commands.parkPointer();
     await opened.idle();
-    const read = await answerReport();
-    expect(param(read, 'days')).toBe('35');
+    const read = await answerReport(state);
+    expect(param(read, 'days')).toBe(days);
     await opened.settled();
-    expect(TestBed.inject(Router).url).toContain('days=35');
+    expect(TestBed.inject(Router).url).toContain(`days=${days}`);
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot(name, { kind: 'DATA' });
   });
 
   it('reads one service at ?service=, and Clear drops it', async () => {

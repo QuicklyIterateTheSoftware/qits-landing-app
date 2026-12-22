@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { outcomeRecords } from '@qits/angular/testing/browser';
 import { provideQitsMermaid } from '$ui/components/mermaid-diagram/provide-mermaid';
-import { page, userEvent } from 'vitest/browser';
+import { commands, page, userEvent } from 'vitest/browser';
 import {
   goldenMaster,
   goldenMasterText,
@@ -17,8 +17,8 @@ import {
 import { shootShellMenus } from '../../../../../../../../testing/browser/shell-menus';
 import { provideTestPlatformOrigins } from '../../../../../../../../testing/platform-origins';
 
-/** qits-docs-service's origin, for the Storybook frame's address (configuration, not data). */
-const DOCS_ORIGIN = 'https://docs.qits.example.test';
+/** qits-artifacts' origin, for the Storybook frame's address (configuration, not data). */
+const REGISTRY = 'https://registry.qits.example.test';
 /** The idp's, as `provideAppRoute()` gives it, which this spec's origins replace. */
 const IDP = 'https://idp.qits.example.test';
 
@@ -59,7 +59,7 @@ const segment = (site: string) => encodeURIComponent(site).replace(/%40/g, '@');
  *   repository" (qits-3753; the providers' ids are unrelated: the repositories are answered under
  *   the open project's id).
  * - `storybook`: "a published docs site" (`contract-docs-site`, no scope, one version holding
- *   `index.html`), its `index.html` framed from the docs store (qits-3057), in a block of its own
+ *   `index.html`), its `index.html` framed from the docs pages (qits-4628), in a block of its own
  *   that gives the store an origin. The frame gets a fixed stand-in document once its address is
  *   checked, as the IdP admin pages' do.
  * - `unknown` (the versions refused with 404), `unknown-version` (the version refused with 404),
@@ -299,6 +299,29 @@ describe('DocsReaderPage (screenshots)', () => {
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('apidocs', { kind: 'DATA' });
+
+    // An operation opened: its parameters and responses.
+    await page
+      .elementLocator(opened.page)
+      .getByRole('button', { name: /Lists the things/ })
+      .click();
+    await commands.parkPointer();
+    await vi.waitFor(() => expect(opened.page.textContent).toContain('Responses'));
+    await opened.settled();
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('apidocs-operation', { kind: 'DATA' });
+
+    // The response's schema, beside its example.
+    await page.elementLocator(opened.page).getByRole('tab', { name: 'Schema' }).first().click();
+    // Its models folded open, too.
+    const folded = () => opened.page.querySelector('.model-container [aria-expanded="false"]');
+    while (folded()) await userEvent.click(folded()!);
+    await commands.parkPointer();
+    await opened.settled();
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('apidocs-schema', { kind: 'DATA' });
   });
 
   /**
@@ -498,7 +521,7 @@ describe('DocsReaderPage, a Storybook site (screenshots)', () => {
     TestBed.configureTestingModule({
       providers: [
         provideAppRoute(),
-        provideTestPlatformOrigins({ docs: DOCS_ORIGIN }, { idp: IDP }),
+        provideTestPlatformOrigins({}, { idp: IDP, artifacts: REGISTRY }),
       ],
     });
     http = TestBed.inject(HttpTestingController);
@@ -509,7 +532,7 @@ describe('DocsReaderPage, a Storybook site (screenshots)', () => {
     await page.viewport(800, 600);
   });
 
-  it('frames a Storybook site’s index.html from the docs service, with its versions', async () => {
+  it('frames a Storybook site’s index.html from the docs pages, with its versions', async () => {
     await page.viewport(1140, 1000);
     const detail = await goldenMaster(STORYBOOK, 'getDocsVersion', 'qits-artifacts');
     const site = detail.name as string;
@@ -528,9 +551,9 @@ describe('DocsReaderPage, a Storybook site (screenshots)', () => {
     // Not userflows: no Branch select. Not a hand-off: no catalog read.
     expect(opened.page.querySelector('select[aria-label="Branch"]')).toBeNull();
     const frame = opened.page.querySelector<HTMLIFrameElement>('[data-storybook] iframe');
-    // From qits-docs-service's origin, never the registry's (qits-3057), with the site's `/` kept.
+    // From the registry's docs pages (qits-4628), with the site's `/` kept.
     expect(frame?.getAttribute('src')).toBe(
-      `${DOCS_ORIGIN}/docs/${site.split('/').map(encodeURIComponent).join('/').replace(/%40/g, '@')}/-/${encodeURIComponent(version)}/index.html`,
+      `${REGISTRY}/docs/${site.split('/').map(encodeURIComponent).join('/').replace(/%40/g, '@')}/-/${encodeURIComponent(version)}/index.html`,
     );
     expect(frame?.getAttribute('sandbox')).toBe('allow-scripts allow-same-origin');
     // The store's document is not this test's: a fixed stand-in, the same pixels on every machine.

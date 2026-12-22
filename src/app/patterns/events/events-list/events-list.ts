@@ -155,6 +155,7 @@ const NO_NAMES: EventNames = { names: [] };
                 : 'border-line bg-surface text-fg-soft'
             "
             [attr.aria-pressed]="filter().since === preset.value"
+            [attr.data-qits-state]="'events-since-' + preset.value"
             (click)="setSince(preset.value)"
           >
             {{ preset.label }}

@@ -102,6 +102,7 @@ interface ErrorsQuery {
                       : 'bg-surface-muted text-fg-soft hover:bg-surface-active'
                   "
                   [attr.aria-pressed]="state === query().state"
+                  [attr.data-qits-state]="'error-issues-' + state"
                   (click)="setQuery({ state: state === 'OPEN' ? null : state })"
                 >
                   {{ stateLabel(state) }}

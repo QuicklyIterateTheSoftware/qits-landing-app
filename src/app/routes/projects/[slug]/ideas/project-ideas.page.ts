@@ -136,6 +136,7 @@ const VIEW_CHOICES: readonly { readonly view: IdeasView; readonly label: string 
                     : 'border-line bg-surface text-fg-soft'
                 "
                 [attr.aria-pressed]="status() === option.value"
+                [attr.data-qits-state]="'ideas-' + option.label"
                 (click)="status.set(option.value)"
               >
                 {{ option.label }}

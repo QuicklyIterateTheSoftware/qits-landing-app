@@ -1,6 +1,7 @@
 import { HttpTestingController, type TestRequest } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { page } from 'vitest/browser';
+import { commands, page } from 'vitest/browser';
+import { SINCE_PRESETS } from '$core/events/project-events';
 import { goldenMaster } from '../../../testing/browser/golden-master';
 import { openRoute, provideAppRoute, type OpenedRoute } from '../../../testing/browser/app-route';
 import { shootShellMenus } from '../../../testing/browser/shell-menus';
@@ -95,6 +96,48 @@ describe('EventsPage (screenshots)', () => {
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('detail', { kind: 'DATA' });
+  });
+
+  it('offers the stored types to filter by', async () => {
+    const opened = await open(RECENT);
+    const view = page.elementLocator(opened.page);
+    await view.getByRole('button', { name: 'All types' }).click();
+    await commands.parkPointer();
+    await expect.element(view.getByRole('checkbox', { name: 'GoldenMasterAlpha' })).toBeVisible();
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('types-open', { kind: 'DATA' });
+  });
+
+  it.each(SINCE_PRESETS.filter((preset) => preset.value !== 'any'))(
+    'reads the events since $label',
+    async ({ label, value }) => {
+      const opened = await open(RECENT);
+      const view = page.elementLocator(opened.page);
+      await view.getByRole('button', { name: label, exact: true }).click();
+      await commands.parkPointer();
+      await opened.settled();
+      const read = eventsRead();
+      expect(
+        new URLSearchParams(read.request.urlWithParams.split('?')[1]).get('since'),
+      ).not.toBeNull();
+      read.flush(await goldenMaster(RECENT, 'listEvents', 'qits-events'));
+      await opened.settled();
+      await expect
+        .element(page.elementLocator(opened.frame))
+        .toMatchScreenshot(`since-${value}`, { kind: 'DATA' });
+    },
+  );
+
+  it('pauses the live updates', async () => {
+    const opened = await open(RECENT);
+    const view = page.elementLocator(opened.page);
+    await view.getByRole('button', { name: 'Pause live' }).click();
+    await commands.parkPointer();
+    await expect.element(view.getByRole('button', { name: 'Resume live' })).toBeVisible();
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('paused', { kind: 'DATA' });
   });
 
   it('says so when no event matches', async () => {

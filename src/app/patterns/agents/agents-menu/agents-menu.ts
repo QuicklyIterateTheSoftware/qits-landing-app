@@ -370,12 +370,12 @@ interface AgentMenuRow {
                     entityKey="id"
                   >
                     <div class="flex items-baseline justify-between gap-2">
-                      <span class="min-w-0 truncate">
-                        <span class="text-fg-muted">waits on </span>
+                      <span class="flex min-w-0">
+                        <span class="shrink-0 whitespace-pre text-fg-muted">waits on </span>
                         @switch (slug() && wait.subject.id ? wait.subject.kind : null) {
                           @case ('RELEASE_REQUEST') {
                             <a
-                              class="text-fg"
+                              class="min-w-0 truncate text-fg"
                               [qitsExit]="waiting.releaseRequest"
                               [exitParams]="{ slug: slug(), requestId: wait.subject.id! }"
                               (click)="choose(menu)"
@@ -386,7 +386,7 @@ interface AgentMenuRow {
                           }
                           @case ('WORK_ITEM') {
                             <a
-                              class="text-fg"
+                              class="min-w-0 truncate text-fg"
                               [qitsExit]="waiting.workItem"
                               [exitParams]="{ slug: slug(), id: wait.subject.id! }"
                               (click)="choose(menu)"
@@ -397,7 +397,7 @@ interface AgentMenuRow {
                           }
                           @case ('CI_RUN') {
                             <a
-                              class="text-fg"
+                              class="min-w-0 truncate text-fg"
                               [qitsExit]="waiting.step"
                               [exitParams]="{ slug: slug(), stepRunId: wait.subject.id! }"
                               (click)="choose(menu)"
@@ -408,7 +408,7 @@ interface AgentMenuRow {
                           }
                           @case ('COMMENTS') {
                             <a
-                              class="text-fg"
+                              class="min-w-0 truncate text-fg"
                               [qitsExit]="waiting.comments"
                               [exitParams]="{ slug: slug(), id: wait.subject.id! }"
                               (click)="choose(menu)"
@@ -418,9 +418,12 @@ interface AgentMenuRow {
                             >
                           }
                           @default {
-                            <span class="text-fg" [fieldOf]="source" [qitsField]="marks.run">{{
-                              wait.subject.text
-                            }}</span>
+                            <span
+                              class="min-w-0 truncate text-fg"
+                              [fieldOf]="source"
+                              [qitsField]="marks.run"
+                              >{{ wait.subject.text }}</span
+                            >
                           }
                         }
                       </span>

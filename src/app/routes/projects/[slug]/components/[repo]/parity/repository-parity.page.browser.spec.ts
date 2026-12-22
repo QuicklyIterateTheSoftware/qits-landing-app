@@ -9,6 +9,7 @@ import {
   provideAppRoute,
   type OpenedRoute,
 } from '../../../../../../../testing/browser/app-route';
+import { shootShellMenus } from '../../../../../../../testing/browser/shell-menus';
 
 /**
  * Screenshots of a repository's Feature parity page inside the shell (`openRoute`, qits-3721), at
@@ -75,6 +76,7 @@ describe('RepositoryParityPage (screenshots)', () => {
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('parity', { kind: 'DATA' });
+    await shootShellMenus(opened, 'parity');
   });
 
   it('says there is no report for a failed read', async () => {
@@ -97,6 +99,9 @@ describe('RepositoryParityPage (screenshots)', () => {
       });
     await opened.settled();
     await expect.element(entry('listReleaseRequestThreads').getByText('qits-901')).toBeVisible();
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('ticket-filed', { kind: 'DATA' });
     expect(reached()).toContain('file-parity-ticket:filed');
   });
 
@@ -109,6 +114,9 @@ describe('RepositoryParityPage (screenshots)', () => {
       .flush(null, { status: 403, statusText: 'Forbidden' });
     await opened.settled();
     await expect.element(view.getByRole('status')).toMatchTextContent('of this project');
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('ticket-refused', { kind: 'ERROR' });
     expect(reached()).toContain('file-parity-ticket:refused');
   });
 
@@ -120,6 +128,10 @@ describe('RepositoryParityPage (screenshots)', () => {
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('asking-ignore', { kind: 'DATA' });
     await userEvent.click(entry('getMemoryReport').getByRole('button', { name: 'Cancel' }));
+    await opened.settled();
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('ignore-cancelled', { kind: 'DATA' });
     expect(reached()).toEqual([
       'ask-ignore-parity-entry:opened',
       'ask-ignore-parity-entry:cancelled',
@@ -133,6 +145,9 @@ describe('RepositoryParityPage (screenshots)', () => {
       entry('getMemoryReport').getByRole('textbox'),
       'the qits CLI shows no memory report yet',
     );
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('ignore-reason', { kind: 'DATA' });
     await userEvent.click(entry('getMemoryReport').getByRole('button', { name: 'Ignore' }));
     await opened.idle();
     http
@@ -143,6 +158,9 @@ describe('RepositoryParityPage (screenshots)', () => {
       });
     await opened.settled();
     await expect.element(entry('getMemoryReport').getByText('csc-rr-2')).toBeVisible();
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('ignore-requested', { kind: 'DATA' });
     expect(reached()).toContain('ignore-parity-entry:requested');
     await userEvent.click(entry('getMemoryReport').getByRole('link', { name: 'csc-rr-2' }));
     await leftFor(opened);
@@ -163,6 +181,9 @@ describe('RepositoryParityPage (screenshots)', () => {
       .flush(null, { status: 403, statusText: 'Forbidden' });
     await opened.settled();
     await expect.element(view.getByRole('status')).toMatchTextContent('qits:admin');
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('ignore-refused', { kind: 'ERROR' });
     await expect.element(view.getByRole('button', { name: 'Ignore…' })).not.toBeInTheDocument();
     expect(reached()).toContain('ignore-parity-entry:refused');
   });

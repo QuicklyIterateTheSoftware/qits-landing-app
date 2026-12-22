@@ -18,6 +18,7 @@ import {
   QitsField,
   qitsMutation,
   qitsResource,
+  QitsTriggers,
   stay,
   type QitsDomainEvent,
 } from '@qits/angular';
@@ -106,6 +107,7 @@ interface Row {
     QitsEntityList,
     QitsExit,
     QitsField,
+    QitsTriggers,
     Spinner,
   ],
   host: { class: 'block' },
@@ -230,6 +232,7 @@ interface Row {
                               [title]="titleOf(entry, 'add')"
                               [disabled]="busy() === row.key"
                               (click)="file(row, 'add')"
+                              [qitsTriggers]="[filing.filed, filing.refused]"
                               data-action="add"
                             >
                               Add
@@ -253,6 +256,7 @@ interface Row {
                               [title]="titleOf(entry, 'remove')"
                               [disabled]="busy() === row.key"
                               (click)="file(row, 'remove')"
+                              [qitsTriggers]="[filing.filed, filing.refused]"
                               data-action="remove"
                             >
                               Remove
@@ -289,6 +293,7 @@ interface Row {
                                   type="submit"
                                   class="rounded border border-warning-line px-2 py-0.5 text-xs disabled:opacity-50"
                                   [disabled]="!reason().trim() || busy() === row.key"
+                                  [qitsTriggers]="[ignoring.requested, ignoring.refused]"
                                   data-action="confirm-ignore"
                                 >
                                   Ignore
@@ -297,6 +302,7 @@ interface Row {
                                   type="button"
                                   class="px-2 py-0.5 text-xs text-fg-soft"
                                   (click)="cancelIgnore()"
+                                  [qitsTriggers]="[askingIgnore.cancelled]"
                                 >
                                   Cancel
                                 </button>
@@ -307,6 +313,7 @@ interface Row {
                                 class="rounded border border-line px-2 py-0.5 text-xs hover:bg-surface-muted"
                                 [title]="titleOf(entry, 'ignore')"
                                 (click)="askIgnore(row)"
+                                [qitsTriggers]="[askingIgnore.opened]"
                                 data-action="ignore"
                               >
                                 Ignore…

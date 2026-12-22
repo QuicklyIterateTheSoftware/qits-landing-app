@@ -160,6 +160,7 @@ interface OpenLog {
                 type="button"
                 class="cursor-pointer rounded-md border border-line bg-surface px-2.5 py-1 text-sm text-fg-soft hover:bg-surface-muted aria-pressed:border-accent aria-pressed:bg-accent-soft aria-pressed:font-semibold aria-pressed:text-fg"
                 [attr.aria-pressed]="filter() === option.filter"
+                [attr.data-qits-state]="'node-containers-' + option.filter"
                 (click)="filter.set(option.filter)"
               >
                 {{ option.label }}

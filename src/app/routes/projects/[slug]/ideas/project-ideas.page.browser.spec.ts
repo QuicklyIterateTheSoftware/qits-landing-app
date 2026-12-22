@@ -2,7 +2,7 @@ import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { outcomeRecords } from '@qits/angular/testing/browser';
-import { page, userEvent } from 'vitest/browser';
+import { commands, page, userEvent } from 'vitest/browser';
 import { IDEAS_VIEW_KEY } from '$core/ideas/ideas-view';
 import { goldenMaster } from '../../../../../testing/browser/golden-master';
 import {
@@ -69,6 +69,42 @@ describe('ProjectIdeasPage (screenshots)', () => {
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('list', { kind: 'DATA' });
     await shootShellMenus(opened, 'list');
+  });
+
+  /** The page with the recorded list, narrowed to `status`. */
+  async function narrowed(status: string) {
+    const opened = await open('ideas');
+    listRead().flush(await goldenMaster(IDEAS, 'listIdeas'));
+    await opened.settled();
+    const view = page.elementLocator(opened.page);
+    await view.getByRole('button', { name: status, exact: true }).click();
+    await commands.parkPointer();
+    await opened.settled();
+    return page.elementLocator(opened.frame);
+  }
+
+  it.each(['planned', 'queued'])('narrows the list to %s ideas', async (status) => {
+    const frame = await narrowed(status);
+    await expect.element(frame).toMatchScreenshot(`status-${status}`, { kind: 'DATA' });
+  });
+
+  it('says so when no idea is done', async () => {
+    const frame = await narrowed('done');
+    await expect.element(frame).toMatchTextContent('No done ideas.');
+    await expect.element(frame).toMatchScreenshot('status-done', { kind: 'NO_DATA' });
+  });
+
+  it('opens the view settings from the gear', async () => {
+    const opened = await open('ideas');
+    listRead().flush(await goldenMaster(IDEAS, 'listIdeas'));
+    await opened.settled();
+    const view = page.elementLocator(opened.page);
+    await view.getByRole('button', { name: 'Ideas view settings' }).click();
+    await commands.parkPointer();
+    await expect.element(view.getByRole('radio', { name: 'Tree' })).toBeVisible();
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('view-settings', { kind: 'DATA' });
   });
 
   /** The page with the recorded list, switched to the tree view from its gear. */

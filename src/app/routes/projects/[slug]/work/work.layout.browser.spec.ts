@@ -2,7 +2,7 @@ import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { outcomeRecords } from '@qits/angular/testing/browser';
-import { page } from 'vitest/browser';
+import { commands, page } from 'vitest/browser';
 import { IN_PROGRESS_VIEW_KEY } from '$core/work/in-progress-view';
 import { goldenMaster } from '../../../../../testing/browser/golden-master';
 import {
@@ -192,6 +192,19 @@ describe('WorkLayout (screenshots)', () => {
       .element(locate().getByRole('button', { name: 'In Progress view settings' }))
       .toBeVisible();
     await expect.element(frame).toMatchScreenshot('phone-bar', {
+      kind: 'DATA',
+      viewports: ['PHONE'],
+      reason: 'the bar shows below md only',
+    });
+  });
+
+  it('opens the In Progress view settings on a phone', async () => {
+    const { locate, frame } = await onPhone('in-progress');
+    const gear = locate().getByRole('button', { name: 'In Progress view settings' });
+    await gear.click();
+    await commands.parkPointer();
+    await expect.element(gear).toHaveAttribute('aria-expanded', 'true');
+    await expect.element(frame).toMatchScreenshot('phone-view-settings', {
       kind: 'DATA',
       viewports: ['PHONE'],
       reason: 'the bar shows below md only',

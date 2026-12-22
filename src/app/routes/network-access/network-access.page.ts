@@ -389,6 +389,7 @@ type PrivateEdgeRead =
               type="button"
               class="cursor-pointer rounded-md border border-line-strong bg-surface px-3 py-1 text-sm text-fg-soft hover:bg-surface-muted aria-pressed:border-accent aria-pressed:bg-accent-soft aria-pressed:text-accent"
               [attr.aria-pressed]="filter() === option"
+              [attr.data-qits-state]="'peers-' + option"
               (click)="choose(option)"
             >
               {{ filterLabel(option) }}

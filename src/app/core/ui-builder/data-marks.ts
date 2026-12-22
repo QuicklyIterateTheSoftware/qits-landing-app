@@ -204,14 +204,19 @@ export function elementAt(target: Element, x: number, y: number): Element {
 
 /** What a path reads in a recorded object: its value as text, or that the answer lacks it. */
 export type PathValue =
-  | { readonly found: true; readonly text: string }
+  | {
+      readonly found: true;
+      readonly text: string;
+      /** A list or object too long to read in one line (qits-4765): its size, and its JSON indented. */
+      readonly long?: { readonly size: string; readonly json: string };
+    }
   | { readonly found: false; readonly text: 'not in the recorded answer' };
 
 const ABSENT: PathValue = { found: false, text: 'not in the recorded answer' };
 
 /**
  * The value at the dot path `path` of `object` (qits-2144): a string as it is, any other scalar as
- * `String`, an array or object as compact JSON; absent says so (a derived input the UI joins in,
+ * `String`, an array or object as compact JSON (a long one with its size, `long`); absent says so (a derived input the UI joins in,
  * such as an agent's `waits`, is not in the answer).
  */
 export function valueAt(object: unknown, path: string): PathValue {
@@ -222,7 +227,22 @@ export function valueAt(object: unknown, path: string): PathValue {
     else return ABSENT;
   }
   if (at === undefined) return ABSENT;
-  return { found: true, text: typeof at === 'string' ? at : JSON.stringify(at) };
+  if (typeof at === 'string') return { found: true, text: at };
+  const text = JSON.stringify(at);
+  return text.length > SHORT_JSON && at !== null && typeof at === 'object'
+    ? { found: true, text, long: { size: sizeOf(at), json: JSON.stringify(at, null, 2) } }
+    : { found: true, text };
+}
+
+/** The longest JSON of a list or object shown as it is. */
+const SHORT_JSON = 80;
+
+/** `2 items` of a list, `1 field` of an object. */
+function sizeOf(value: object): string {
+  const [count, noun] = Array.isArray(value)
+    ? [value.length, 'item']
+    : [Object.keys(value).length, 'field'];
+  return `${count} ${noun}${count === 1 ? '' : 's'}`;
 }
 
 /**

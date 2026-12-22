@@ -879,6 +879,7 @@ describe('SystemTargetsPage (screenshots)', () => {
     await expect
       .element(card.getByRole('button', { name: 'Reset artifacts cache…' }))
       .toBeVisible();
+    await shot(opened).toMatchScreenshot('artifacts-cache-reset', { kind: 'DATA' });
   });
 
   it('reset-target-artifacts sent: a refusal stays on the card', async () => {
@@ -979,6 +980,7 @@ describe('SystemTargetsPage (screenshots)', () => {
         'Image cache reset: the next build pulls its base images from the platform again.',
       );
     await expect.element(card.getByRole('button', { name: 'Reset image cache…' })).toBeVisible();
+    await shot(opened).toMatchScreenshot('image-cache-reset', { kind: 'DATA' });
   });
 
   it('reset-target-images sent: a refusal stays on the card', async () => {
@@ -1096,6 +1098,7 @@ describe('SystemTargetsPage (screenshots)', () => {
     expect(reached()).toEqual(['remove-target-maintenance-schedule:sent']);
     await expect.element(card.getByText('No recurring maintenance windows.')).toBeVisible();
     await expect.element(card.getByText('Schedule removed.')).toBeVisible();
+    await shot(opened).toMatchScreenshot('maintenance-schedule-removed', { kind: 'DATA' });
   });
 
   it('add-target-maintenance-schedule sent: Add schedule sends the days, times and zone, and the Schedules are read again', async () => {
@@ -1141,6 +1144,7 @@ describe('SystemTargetsPage (screenshots)', () => {
     await expect
       .element(card.getByRole('table', { name: 'lab maintenance schedules' }))
       .toMatchTextContent('nightly backups');
+    await shot(opened).toMatchScreenshot('maintenance-schedule-added', { kind: 'DATA' });
   });
 
   it('recalculate-target-slots sent: a refusal stays on the card', async () => {

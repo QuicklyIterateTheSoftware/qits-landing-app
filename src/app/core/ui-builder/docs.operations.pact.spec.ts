@@ -1430,7 +1430,7 @@ async function dataUrlFound(bundle: BundleVersion, path: string): Promise<string
    * `DocsReaderPage`): it owns `listDocsVersions`', `getDocsVersion`'s and `getDocsFile`'s
    * interactions for `show-docs-site`. The reader reads a site's versions (`DOCS_VERSIONS`), the
    * version's file list (`DOCS_VERSION`) and each file it draws (`DOCS_FILE`, as text, or an image
-   * by its address), all on the public docs store; never qits-docs-service.
+   * by its address), all on the public docs store.
    *
    * Against qits-artifacts' recordings of `a published markdown docs bundle` (`@userflows/…`, two
    * versions on `main` and another branch; the newest holds two categories, an uncategorized story,

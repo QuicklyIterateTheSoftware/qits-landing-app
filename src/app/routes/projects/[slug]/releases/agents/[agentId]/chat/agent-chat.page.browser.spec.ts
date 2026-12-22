@@ -2,7 +2,7 @@ import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { outcomeRecords } from '@qits/angular/testing/browser';
-import { page } from 'vitest/browser';
+import { commands, page, userEvent } from 'vitest/browser';
 import { WEB_SOCKET } from '$core/platform/web-socket';
 import { PickedContext } from '$core/workspaces/picked-context';
 import { provideTestPlatformOrigins } from '../../../../../../../../testing/platform-origins';
@@ -141,6 +141,19 @@ describe('AgentChatPage (screenshots)', () => {
       .flush(await goldenMaster(DRAFTED, 'getAgentPromptDraft', 'qits-workspaces'));
     await opened.settled();
   }
+
+  it('opens a tool call and its result', async () => {
+    const { opened, agentId } = await render();
+    await answerTab(opened, agentId);
+    for (const summary of opened.page.querySelectorAll('app-conversation details > summary')) {
+      await userEvent.click(summary);
+    }
+    await commands.parkPointer();
+    expect(opened.page.querySelector('app-conversation details:not([open])')).toBeNull();
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('tool-calls-open', { kind: 'DATA' });
+  });
 
   /** Picks lines 3-4 of the recorded source file, as the Files tab would; gives the pick's ↗. */
   async function pick(opened: OpenedRoute) {

@@ -2,7 +2,7 @@ import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { outcomeRecords } from '@qits/angular/testing/browser';
-import { page } from 'vitest/browser';
+import { commands, page } from 'vitest/browser';
 import { goldenMaster, type Provider } from '../../../../../../../../testing/browser/golden-master';
 import {
   openRoute,
@@ -114,6 +114,29 @@ describe('RefinementRoomPage (screenshots)', () => {
     await expect.element(frame).toMatchScreenshot(name, { kind: 'DATA' });
   });
 
+  it.each([
+    ['Red', 'Thin'],
+    ['Blue', 'Thick'],
+    ['Green', 'Medium'],
+  ])('sketches in %s, %s', async (ink, weight) => {
+    const { opened, view, frame } = await shown(ROOM, '?tab=sketch');
+    await view.getByRole('button', { name: ink, exact: true }).click();
+    await view.getByRole('button', { name: weight, exact: true }).click();
+    await commands.parkPointer();
+    await opened.settled();
+    await expect
+      .element(frame)
+      .toMatchScreenshot(`room-sketch-${ink.toLowerCase()}`, { kind: 'DATA' });
+  });
+
+  it('erases on the sketch', async () => {
+    const { opened, view, frame } = await shown(ROOM, '?tab=sketch');
+    await view.getByRole('button', { name: 'Erase' }).click();
+    await commands.parkPointer();
+    await opened.settled();
+    await expect.element(frame).toMatchScreenshot('room-sketch-erase', { kind: 'DATA' });
+  });
+
   it('opens a design in its frame', async () => {
     const { opened, view, frame } = await shown(ROOM, '?tab=designs');
     await view.getByRole('button', { name: /Export button/ }).click();
@@ -126,6 +149,13 @@ describe('RefinementRoomPage (screenshots)', () => {
     await opened.settled();
     await expect.element(view.getByTitle('Design: Export button')).toBeVisible();
     await expect.element(frame).toMatchScreenshot('room-design-opened', { kind: 'DATA' });
+  });
+
+  it('opens the form that adds a design', async () => {
+    const { view, frame } = await shown(ROOM, '?tab=designs');
+    await view.getByText('Add design', { exact: true }).first().click();
+    await commands.parkPointer();
+    await expect.element(frame).toMatchScreenshot('room-design-add', { kind: 'DATA' });
   });
 
   it('offers Start refining for an item with no room', async () => {

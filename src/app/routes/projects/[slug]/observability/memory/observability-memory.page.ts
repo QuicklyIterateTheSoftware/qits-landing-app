@@ -98,6 +98,7 @@ interface MemoryQuery {
                       : 'bg-surface-muted text-fg-soft hover:bg-surface-active'
                   "
                   [attr.aria-pressed]="days === query().days"
+                  [attr.data-qits-state]="'memory-days-' + days"
                   (click)="setQuery({ days: days === defaultDays ? null : '' + days })"
                 >
                   {{ daysLabel(days) }}
