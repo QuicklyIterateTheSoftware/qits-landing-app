@@ -363,6 +363,9 @@ export default defineConfig({
     // peaks at 4.8 GB of the slot's 6 GB; the references come out byte-identical. Each page is one
     // file at a time (`isolate: false` shares it between files), as before.
     maxWorkers: 2,
+    // Vitest gives `expect.poll` and `expect.element` one second, which a busy node exceeds now and
+    // then: one late image failed a whole release run (qits-4748). A pass takes no longer.
+    expect: { poll: { timeout: 5_000 } },
     browser: {
       commands: {
         goldenMaster,
