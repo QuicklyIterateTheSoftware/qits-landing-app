@@ -12,6 +12,7 @@ import {
   type OpenedRoute,
 } from '../../../../testing/browser/app-route';
 import { shootShellMenus } from '../../../../testing/browser/shell-menus';
+import { BUSY_PREPARER, IDLE_PREPARER } from '../../../../testing/preparer-states';
 import {
   AWAITING_CODE,
   CONNECTED,
@@ -36,6 +37,8 @@ const LIST = '/system/api/targets';
 const ID = '00000000-0000-4000-8000-000000000001';
 const TARGET = `${LIST}/${ID}`;
 const LEASES = `/system/api/leases?targetId=${ID}`;
+/** Every target's release preparer, read when a card's Leases open (qits-4253). */
+const PREPARERS = '/release/api/preparers';
 /** The RELEASE leases queued for release memory, read once for every card (qits-3532). */
 const CAPACITY = '/system/api/targets/capacity?slotType=RELEASE';
 /** The recorded claude sign-in's id ("a connected target", and the one awaiting its code). */
@@ -102,6 +105,11 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
  * (`maintenance-ended`), the Schedules and Remove "a target with a maintenance schedule"'s
  * (`maintenance-schedules`), Add schedule "a target in maintenance"'s (`add-maintenance-schedule`),
  * and a refusal a status only (`start-maintenance-refused`).
+ *
+ * The Preparer block of an open Leases (qits-4253) is qits-release's: idle (`leases`,
+ * `delete-busy`), with a step running and one waiting for memory (`preparer-busy`), and a 503
+ * (`preparer-unavailable`, a status only). Its recorded target has `lab`'s id. No recorded lease
+ * list holds the preparer's own lease, so that no table lists it is the plain spec's.
  *
  * The shell's outcomes are shot once (`shootShellMenus`). The live stream (`EVENT_SOURCE`, the
  * transport seam) is fed a `TargetConnectionChanged` and a `TargetLeaseChanged` by hand.
@@ -191,6 +199,10 @@ describe('SystemTargetsPage (screenshots)', () => {
     await opened.settled();
     return follows.length;
   }
+
+  /** Answers the open Leases' read of the preparers from `state`. */
+  const answerPreparers = async (state: string) =>
+    one('GET', PREPARERS).flush(await goldenMaster(state, 'getReleasePreparers', 'qits-release'));
 
   /**
    * Whether the pinned `@qits/system-golden-masters` records `operationId` in `state` (and the
@@ -369,6 +381,7 @@ describe('SystemTargetsPage (screenshots)', () => {
     if (await recorded(CONNECTED_WITH_LEASES, 'listLeases')) {
       one('GET', LEASES).flush(await goldenMaster(CONNECTED_WITH_LEASES, 'listLeases', SYSTEM));
     } else one('GET', LEASES).flush(null, { status: 503, statusText: 'Service Unavailable' });
+    await answerPreparers(IDLE_PREPARER);
     await opened.settled();
     expect(reached()).toEqual(['ask-delete-target:asked', 'delete-target:refused']);
     await expect
@@ -1283,7 +1296,11 @@ describe('SystemTargetsPage (screenshots)', () => {
     await card.getByRole('button', { name: 'Leases' }).click();
     await opened.idle();
     one('GET', LEASES).flush(await goldenMaster(CONNECTED_WITH_LEASES, 'listLeases', SYSTEM));
+    await answerPreparers(IDLE_PREPARER);
     await opened.settled();
+    await expect
+      .element(card.getByRole('region', { name: 'lab preparer' }))
+      .toMatchTextContent('idle, limit 128 MB');
     const rows = card.getByRole('table', { name: 'lab leases' }).getByRole('row').elements();
     expect(rows).toHaveLength(3);
     expect(rows[0].textContent).toMatch(/Slot\s*Owner\s*Ref\s*State\s*Detail/);
@@ -1307,7 +1324,50 @@ describe('SystemTargetsPage (screenshots)', () => {
     await wait(REFRESH_DEBOUNCE_MS + 100);
     await opened.idle();
     one('GET', LEASES).flush(await goldenMaster(CONNECTED_WITH_LEASES, 'listLeases', SYSTEM));
+    await answerPreparers(IDLE_PREPARER);
     await answer(opened, CONNECTED_WITH_LEASES);
+  });
+
+  /** The card with its Leases open; the preparers' read is left to the test. */
+  async function leasesOpen() {
+    const rendered = await render();
+    await rendered.card.getByRole('button', { name: 'Leases' }).click();
+    await rendered.opened.idle();
+    one('GET', LEASES).flush(await goldenMaster(CONNECTED_WITH_LEASES, 'listLeases', SYSTEM));
+    return { ...rendered, block: rendered.card.getByRole('region', { name: 'lab preparer' }) };
+  }
+
+  it('shows what the preparer runs and what waits there, on a phone too (qits-4253)', async () => {
+    const { opened, block } = await leasesOpen();
+    await answerPreparers(BUSY_PREPARER);
+    await opened.settled();
+    await expect
+      .element(block)
+      .toMatchTextContent('1000 MB held, waits for 2000 MB, limit 1000 MB');
+    expect(block.getByRole('listitem').elements()).toHaveLength(2);
+    await shot(opened).toMatchScreenshot('preparer-busy', { kind: 'DATA' });
+    await page.viewport(390, 2000);
+    await opened.settled();
+    const section = block.element();
+    expect(section.scrollWidth).toBeLessThanOrEqual(section.clientWidth);
+  });
+
+  it('says when the preparer cannot be read, the leases beside it kept (qits-4253)', async () => {
+    const { opened, card, block } = await leasesOpen();
+    one('GET', PREPARERS).flush(null, { status: 503, statusText: 'Service Unavailable' });
+    await opened.settled();
+    await expect
+      .element(block.getByRole('alert'))
+      .toMatchTextContent('This target’s preparer could not be read.');
+    await expect.element(card.getByRole('table', { name: 'lab leases' })).toBeVisible();
+    await shot(opened).toMatchScreenshot('preparer-unavailable', { kind: 'ERROR' });
+    // Retry, by keyboard.
+    (block.getByRole('button', { name: 'Retry' }).element() as HTMLElement).focus();
+    await userEvent.keyboard('{Enter}');
+    await opened.idle();
+    await answerPreparers(IDLE_PREPARER);
+    await opened.settled();
+    await expect.element(block).toMatchTextContent('idle, limit 128 MB');
   });
 
   it('reads the install script on opening, and says so when it cannot', async () => {

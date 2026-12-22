@@ -32,6 +32,7 @@ import {
   stepSections,
   stepStateLabel,
   stepTone,
+  worktreeAndPlace,
 } from '$core/release/release-steps';
 import { formatInstant, formatRelativeTime } from '$core/release-requests/release-request-model';
 import { loadState } from '$core/resources/load-state';
@@ -59,7 +60,8 @@ const NO_STEPS: ProjectReleaseSteps = {
  *
  * Each row: the step's state, its place (`#n`), phase and step (opening the step's page with its
  * log, `open-release-step`), its request's qualified id (the request's page,
- * `open-build-request`), repository and worktree; then its target, the memory it asks for and
+ * `open-build-request`), repository, and its worktree by kind with where its job runs (`release
+ * 2026.1222.2044 · on the preparer`, qits-4253; the raw name in the title); then its target, the memory it asks for and
  * holds, when it was queued, started and ended, how long it ran against what it usually takes, and
  * what the queue predicts; then why it waits, or how it ended (exit code, OOM, failure).
  *
@@ -96,7 +98,8 @@ const NO_STEPS: ProjectReleaseSteps = {
       <app-page-layout title="Builds">
         <p class="mt-0 mb-4 text-sm text-fg-soft">
           Every step of this project’s release requests, in the order they run: what runs now, what
-          runs next, what waits and why, and what finished last.
+          runs next, what waits and why, and what finished last. The preparer is one container per
+          node that checks out code and runs the platform’s own steps for every request.
         </p>
         <div class="mb-3 flex flex-wrap items-center gap-2 text-sm" role="search">
           <nav class="flex flex-wrap gap-1" aria-label="State">
@@ -225,11 +228,12 @@ const NO_STEPS: ProjectReleaseSteps = {
                             >{{ step.repository }}</span
                           >
                           <span
-                            class="font-mono text-xs wrap-anywhere text-fg-muted"
-                            [attr.title]="(step.worktreeKind ?? '').toLowerCase()"
+                            class="text-xs wrap-anywhere text-fg-muted"
+                            [attr.title]="step.worktree"
                             [fieldOf]="step"
                             [qitsField]="marks.worktree"
-                            >{{ step.worktree }}</span
+                            data-worktree
+                            >{{ worktree(step) }}</span
                           >
                         </div>
                         <div
@@ -441,6 +445,7 @@ export class ProjectBuildsPage {
   protected readonly off = 'border-line bg-surface text-fg-soft';
   protected readonly stateLabel = stepStateLabel;
   protected readonly tone = stepTone;
+  protected readonly worktree = worktreeAndPlace;
   protected readonly mb = formatMb;
   protected readonly ref = requestRefOf;
   protected readonly instant = formatInstant;
@@ -494,7 +499,7 @@ const MARKS = {
   attempt: { derived: ['attempt'] },
   request: { derived: ['requestQualifiedId', 'requestId'] },
   repository: { derived: ['repository'] },
-  worktree: { derived: ['worktree', 'worktreeKind'] },
+  worktree: { derived: ['worktree', 'worktreeKind', 'place'] },
   target: { derived: ['targetName', 'targetId'] },
   memory: { derived: ['memoryMb', 'memoryHeldMb'] },
   queuedAt: { derived: ['queuedAt'] },

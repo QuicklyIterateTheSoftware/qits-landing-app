@@ -205,6 +205,12 @@ describe('ProjectBuildsPage', () => {
       'exit 1 · the step failed',
     );
     expect(failed?.querySelector('[data-duration]')?.textContent?.trim()).toBe('1m 40s of ~5m 0s');
+    // Each names its kind of worktree and where its job runs (qits-4253).
+    const worktrees = rows(element).map((row) =>
+      row.querySelector('[data-worktree]')?.textContent?.trim(),
+    );
+    expect(worktrees[0]).toBe('fold build · in the request’s container');
+    expect(worktrees).toContain('fold build · on the preparer');
     // Each row opens its step and its request.
     const links = Array.from(next.querySelectorAll('a')).map((a) => a.getAttribute('href'));
     expect(links).toContain(`/projects/${project.slug}/releases/builds/322`);

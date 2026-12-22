@@ -119,6 +119,8 @@ describe('qits-landing-app → qits-release-service pact: the Builds pages', () 
         'MB free',
       );
       expect(data?.counts?.running).toBe(1);
+      const places = new Set((data?.steps ?? []).map((step) => step.place));
+      expect(places).toEqual(new Set(['PREPARER', 'CONTAINER']));
     }));
 
   it('show-release-step: one step, its place in the queue and its facts', () =>

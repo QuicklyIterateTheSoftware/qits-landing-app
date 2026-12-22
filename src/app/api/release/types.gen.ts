@@ -275,6 +275,97 @@ export type ReleaseProjectStepRunDto = {
      * The path of the step's log read (getReleaseRequestStepLog).
      */
     logPath: string;
+    /**
+     * The job the step belongs to (qits-4253), as getReleaseRequestBuilds' jobs[].id; null for a step planned before jobs were.
+     */
+    jobId: number | null;
+    /**
+     * Where the step's job was planned to run, as stored with it: PREPARER, the target's standing preparer, or CONTAINER, the request's own container; null for a step planned before jobs were.
+     */
+    place: 'PREPARER' | 'CONTAINER' | null;
+};
+
+export type ReleasePreparersDto = {
+    preparers: Array<ReleasePreparerDto>;
+};
+
+/**
+ * One target's standing release preparer (qits-4253): the container that checks out code and runs the platform's own steps for every request there. An idle one is RUNNING, holds 0 MB and has no commands.
+ */
+export type ReleasePreparerDto = {
+    /**
+     * The target it runs on, or is pinned to while it waits.
+     */
+    targetId: string;
+    /**
+     * The target's name as qits-system names it; null when the target is gone or not known.
+     */
+    targetName: string | null;
+    leaseId: string;
+    /**
+     * The lease's state at qits-system: QUEUED, GRANTED, RUNNING, ENDING, …
+     */
+    state: string;
+    /**
+     * Why it is in that state, as qits-system says it.
+     */
+    detail: string | null;
+    /**
+     * The release memory it holds now; 0 while idle or queued.
+     */
+    memoryHeldMb: number;
+    /**
+     * The release memory it waits for; 0 when none.
+     */
+    memoryAskedMb: number;
+    /**
+     * Its container's memory limit as last applied; null until its runner reported one.
+     */
+    memoryLimitMb: number | null;
+    startedAt: string | null;
+    /**
+     * The steps that run there, oldest start first, then those that wait for their turn or for memory there, oldest first. The push of a release image, which also runs there, is no step and is not listed.
+     */
+    commands: Array<ReleasePreparerCommandDto>;
+    /**
+     * The last step that finished there; null when none is among the platform's newest 2000 step runs.
+     */
+    lastCommand: ReleasePreparerCommandDto | null;
+};
+
+/**
+ * One step of a release request in a preparer (qits-4253). It never carries the step's environment or command line.
+ */
+export type ReleasePreparerCommandDto = {
+    /**
+     * The step run's id (getProjectReleaseStep).
+     */
+    stepId: number;
+    requestQualifiedId: string;
+    projectId: string;
+    repository: string;
+    phase: string;
+    step: string;
+    /**
+     * In commands RUNNING or WAITING; in lastCommand the state the step ended in.
+     */
+    state: 'RUNNING' | 'WAITING' | 'SUCCEEDED' | 'FAILED' | 'SKIPPED' | 'SUPERSEDED' | 'OWED';
+    /**
+     * Why it waits, or how it ended.
+     */
+    detail: string | null;
+    /**
+     * null while it waits.
+     */
+    startedAt: string | null;
+    /**
+     * null in commands.
+     */
+    finishedAt: string | null;
+    /**
+     * The release memory the step asks for; 0 when it names none and the platform's fixed limit holds.
+     */
+    memoryMb: number | null;
 };
 
 export type ReleaseStepLogPageDto = {
@@ -1354,6 +1445,37 @@ export type GetBranchDeliveriesResponses = {
 };
 
 export type GetBranchDeliveriesResponse = GetBranchDeliveriesResponses[keyof GetBranchDeliveriesResponses];
+
+export type GetReleasePreparersData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/release/api/preparers';
+};
+
+export type GetReleasePreparersErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * PREPARERS_UNAVAILABLE: qits-system could not be read
+     */
+    503: unknown;
+};
+
+export type GetReleasePreparersResponses = {
+    /**
+     * OK
+     */
+    200: ReleasePreparersDto;
+};
+
+export type GetReleasePreparersResponse = GetReleasePreparersResponses[keyof GetReleasePreparersResponses];
 
 export type ListProjectReleaseStepsData = {
     body?: never;

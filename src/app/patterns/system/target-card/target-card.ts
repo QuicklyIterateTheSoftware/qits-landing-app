@@ -24,6 +24,7 @@ import { loadState } from '$core/resources/load-state';
 import type { TargetLease } from '$core/system/leases.consumes';
 import { TARGET_LEASES } from '$core/system/leases.operations';
 import {
+  isPreparerLease,
   releaseLeaseMemory,
   releaseLeases,
   releaseLeaseSince,
@@ -82,6 +83,7 @@ import {
 } from '$core/system/targets.operations';
 import { CopyText } from '$patterns/workspaces/copy-text/copy-text';
 import { TargetMaintenance } from '$patterns/system/target-maintenance/target-maintenance';
+import { TargetPreparer } from '$patterns/system/target-preparer/target-preparer';
 import { TargetSignIn } from '$patterns/system/target-sign-in/target-sign-in';
 import type { Action } from '$ui/components/action-button/action';
 import { ActionButton } from '$ui/components/action-button/action-button';
@@ -144,7 +146,8 @@ import { Spinner } from '$ui/components/spinner/spinner';
  * - Leases: a disclosure reading this target's leases (`TARGET_LEASES`, `listLeases?targetId=`) on
  *   opening, again after a `TargetLeaseChanged` naming it. Its RELEASE leases (qits-3532) are a
  *   table of their own: work key, step (`ownerRef`), the MB each holds, state (a queued one marked
- *   as waiting for release memory) and age.
+ *   as waiting for release memory) and age. The target's release preparer is in no table: it is a
+ *   block of its own above them (`app-target-preparer`, qits-4253), which reads what it runs.
  * - **Edit** (`edit-target`): the description, reservations, slots ceiling (qits-2940, the
  *   operator's setting, 0..1024; empty, or **No ceiling**, clears it, as `qits targets update
  *   --target <t> --slots <n>|none` does), node memory reserve (qits-2939, a docker size; empty,
@@ -187,6 +190,7 @@ import { Spinner } from '$ui/components/spinner/spinner';
     QitsField,
     Spinner,
     TargetMaintenance,
+    TargetPreparer,
     TargetSignIn,
   ],
   host: { class: 'block rounded-md border border-line bg-surface px-4 py-3' },
@@ -523,13 +527,25 @@ import { Spinner } from '$ui/components/spinner/spinner';
           </button>
         </div>
         @if (leasesOpen()) {
+          <section
+            app-target-preparer
+            [targetId]="row.id ?? ''"
+            [name]="row.name ?? ''"
+            [leased]="preparerLeased()"
+          ></section>
           <ui-spinner [state]="leasesState()" class="min-h-8" data-leases>
             @if (leases.status() === 'error') {
               <p class="m-0 text-sm text-danger" role="alert">
                 This target’s leases could not be read.
               </p>
             } @else if (leaseRows().length === 0 && releaseRows().length === 0) {
-              <p class="m-0 text-sm text-fg-soft" role="status">This target holds no leases.</p>
+              <p class="m-0 text-sm text-fg-soft" role="status">
+                @if (preparerLeased()) {
+                  This target holds no other leases.
+                } @else {
+                  This target holds no leases.
+                }
+              </p>
             } @else {
               @if (leaseRows().length > 0) {
                 <table
@@ -1046,6 +1062,9 @@ export class TargetCard {
 
   /** The leases of the slot types (WORKSPACE, DESK, AGENT). */
   protected readonly leaseRows = computed(() => slotLeases(this.allLeases()));
+
+  /** The target holds its release preparer's lease (qits-4253), which no table lists. */
+  protected readonly preparerLeased = computed(() => this.allLeases().some(isPreparerLease));
 
   /** The RELEASE leases (qits-3532), in their own table. */
   protected readonly releaseRows = computed(() => releaseLeases(this.allLeases()));

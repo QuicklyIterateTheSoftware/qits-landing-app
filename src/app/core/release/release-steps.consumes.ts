@@ -55,10 +55,12 @@ const prefixed = <P extends string>(prefix: P): Prefixed<P, typeof STEP_FIELDS> 
 
 /**
  * `PROJECT_RELEASE_STEPS` (`listProjectReleaseSteps`): the project's step runs in the order the
- * platform runs them, and how many of each group the filters match.
+ * platform runs them, each with where its job runs (`place`, qits-4253: `PREPARER`, `CONTAINER`,
+ * null for a step older than jobs), and how many of each group the filters match.
  */
 export const LIST_PROJECT_RELEASE_STEPS = [
   ...prefixed('steps[].'),
+  'steps[].place',
   'counts.running',
   'counts.next',
   'counts.waiting',

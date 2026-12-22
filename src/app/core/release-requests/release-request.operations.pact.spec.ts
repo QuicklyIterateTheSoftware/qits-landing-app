@@ -11,6 +11,7 @@ import type { InteractionSlug } from '../../interactions';
 import { addGoldenInteraction, type GoldenMasters } from '@qits/angular/testing';
 import { assertPactPart, type OwnedOperation } from '../../../testing/pact-part';
 import { heldBy, releaseGoldenMasters } from '../../../testing/golden-masters';
+import { foldFolderNote } from './release-builds';
 import { UNBOUND_RELEASE_REQUEST } from './release-request.consumes';
 import {
   APPROVAL_ELIGIBILITY,
@@ -61,6 +62,7 @@ const STATES = {
   failed: 'a mirrored release request whose build failed',
   finalized: 'a project with a finalized release request',
   refolded: 'a release request folded again after its release failed',
+  kept: 'a finalized release request that kept the preparation of its fold',
   waitingForMemory: 'a mirrored release request waiting for release memory',
   buildingOnMemory: 'a mirrored release request building on release memory',
 } as const;
@@ -280,6 +282,21 @@ describe('qits-landing-app → qits-release-service pact: one release request', 
         // The earlier fold's release failed; that is its history, not the current fold's.
         expect(folds[1].current).toBe(false);
         expect(folds[1].release?.attempts).toBeGreaterThan(0);
+      },
+    ));
+
+  it('show-release-request-builds: a release that kept its fold’s preparation says so (qits-4253)', () =>
+    given('show-release-request-builds', STATES.kept, RELEASE_BUILDS).executeTest(
+      async (server) => {
+        const { repoId, requestId } = recorded(STATES.kept, 'getReleaseRequestBuilds');
+        const { data } = await atRelease(server.url, () =>
+          RELEASE_BUILDS.fetch({ path: { repoId, requestId } }),
+        );
+        const runs = data?.folds?.[0].pipelines ?? [];
+        const release = runs.find((run) => run.worktreeKind === 'RELEASE')!;
+        expect(foldFolderNote(release)).toBe(
+          'Works in the fold build’s folder, so nothing is prepared twice.',
+        );
       },
     ));
 

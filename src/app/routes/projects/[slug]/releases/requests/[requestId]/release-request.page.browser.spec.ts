@@ -78,6 +78,9 @@ const WAITING_FOR_MEMORY = 'a mirrored release request waiting for release memor
 /** qits-release's builds of a request folded twice: two folds, a worktree's steps at each. */
 const REFOLDED = 'a release request folded again after its release failed';
 
+/** qits-release's builds of a finalized request whose release kept its fold's preparation (qits-4253). */
+const KEPT = 'a finalized release request that kept the preparation of its fold';
+
 /** The page's clock: two hours after the recordings' instants, so "2 hours ago" stays put. */
 const NOW = new Date('2026-01-01T02:00:00Z');
 
@@ -352,14 +355,14 @@ describe('ReleaseRequestPage (screenshots)', () => {
       .toMatchScreenshot('placement-waiting', { kind: 'DATA' });
   });
 
-  /** The Builds tab of the request awaiting approval, its builds qits-release's refolded ones. */
-  async function buildsTab() {
+  /** The Builds tab of the request awaiting approval, its builds qits-release's in `builds`. */
+  async function buildsTab(builds = REFOLDED) {
     const recorded = await goldenMaster('a release request awaiting approval', 'getReleaseRequest');
     const { opened, view } = await shown('a release request awaiting approval', 'builds');
     const { id, repoId } = recorded.request;
     http
       .expectOne(`/release/api/repositories/${repoId}/release-requests/${id}/builds`)
-      .flush(await goldenMaster(REFOLDED, 'getReleaseRequestBuilds', 'qits-release'));
+      .flush(await goldenMaster(builds, 'getReleaseRequestBuilds', 'qits-release'));
     await opened.settled();
     return { opened, view };
   }
@@ -371,6 +374,20 @@ describe('ReleaseRequestPage (screenshots)', () => {
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('builds-worktrees', { kind: 'DATA' });
+  });
+
+  it('says a release kept its fold’s preparation, the kept step behind its line', async () => {
+    const { opened, view } = await buildsTab(KEPT);
+    await expect
+      .element(view.getByText('Works in the fold build’s folder, so nothing is prepared twice.'))
+      .toBeVisible();
+    const kept = view.getByText('1 step kept from the fold build');
+    await expect.element(kept).toBeVisible();
+    await kept.click();
+    await expect.element(view.getByText('Kept: prepared at fold')).toBeVisible();
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('builds-kept', { kind: 'DATA' });
   });
 
   it('open-fold-step step: a step chip on the Builds tab opens the step’s page', async () => {

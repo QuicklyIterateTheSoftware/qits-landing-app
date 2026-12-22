@@ -24,6 +24,7 @@ import {
   stepSections,
   stepStateLabel,
   stepTone,
+  worktreeAndPlace,
 } from './release-steps';
 
 const STEPS = 'a project with steps running, next and waiting';
@@ -270,5 +271,31 @@ describe('placementNode and placementNow (qits-3961)', () => {
   it('says nothing for an ended request or an older answer', () => {
     expect(placementNow({})).toBeNull();
     expect(placementNow(undefined)).toBeNull();
+  });
+});
+
+describe('worktreeAndPlace', () => {
+  it('names each kind of worktree and where its job runs, in words', () => {
+    const said = (worktreeKind: string, worktree: string, place: string | null) =>
+      worktreeAndPlace({ worktreeKind, worktree, place });
+    expect(said('RELEASE', '2026.1222.2044', 'PREPARER')).toBe(
+      'release 2026.1222.2044 · on the preparer',
+    );
+    expect(said('FOLD', 'rel/csa-rr-1/fold', 'CONTAINER')).toBe(
+      'fold build · in the request’s container',
+    );
+    expect(said('AUTOMATION', 'pacts-go', 'PREPARER')).toBe(
+      'automation pacts-go · on the preparer',
+    );
+    expect(said('SOURCE', 'ticket/qits-1', 'CONTAINER')).toBe(
+      'source ticket/qits-1 · in the request’s container',
+    );
+  });
+
+  it('says no place for a step older than jobs, and an unknown kind by its name', () => {
+    expect(worktreeAndPlace({ worktreeKind: 'FOLD', worktree: 'x', place: null })).toBe(
+      'fold build',
+    );
+    expect(worktreeAndPlace({ worktreeKind: 'NEW', worktree: 'x', place: 'NEW' })).toBe('x');
   });
 });

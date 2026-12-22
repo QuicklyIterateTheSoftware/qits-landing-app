@@ -3796,6 +3796,12 @@
     },
     {
       "provider": "qits-release-service",
+      "state": "a finalized release request that kept the preparation of its fold",
+      "operationId": "getReleaseRequestBuilds",
+      "route": "projects/:slug/releases/requests/:requestId"
+    },
+    {
+      "provider": "qits-release-service",
       "state": "a mirrored release request building on release memory",
       "operationId": "getProjectReleaseRequest",
       "route": "projects/:slug/releases/requests/:requestId"
@@ -5454,6 +5460,18 @@
     }
   ],
   "src/app/routes/system/targets/system-targets.page.browser.spec.ts": [
+    {
+      "provider": "qits-release-service",
+      "state": "a release preparer with a command running and one waiting",
+      "operationId": "getReleasePreparers",
+      "route": "system/targets"
+    },
+    {
+      "provider": "qits-release-service",
+      "state": "an idle release preparer and one whose target is gone",
+      "operationId": "getReleasePreparers",
+      "route": "system/targets"
+    },
     {
       "provider": "qits-system-goservice",
       "state": "a connected target",

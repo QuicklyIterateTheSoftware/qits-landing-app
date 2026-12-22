@@ -72,9 +72,13 @@ export function releaseMemoryChange(opened: string, typed: string): number | nul
 const offered = (mb: number | undefined | false): number | undefined | false =>
   mb === 0 ? undefined : mb;
 
-/** A target's RELEASE leases, in the server's order. */
+/** Whether a lease is the target's release preparer (qits-4253), which the card shows by itself. */
+export const isPreparerLease = (lease: Pick<TargetLease, 'role'>): boolean =>
+  lease.role === 'PREPARER';
+
+/** A target's RELEASE leases but its preparer's, in the server's order. */
 export const releaseLeases = (all: readonly TargetLease[]): TargetLease[] =>
-  all.filter((lease) => lease.slotType === 'RELEASE');
+  all.filter((lease) => lease.slotType === 'RELEASE' && !isPreparerLease(lease));
 
 /** A target's other leases (WORKSPACE, DESK), in the server's order. */
 export const slotLeases = (all: readonly TargetLease[]): TargetLease[] =>

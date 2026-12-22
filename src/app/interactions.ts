@@ -1153,6 +1153,13 @@ export const INTERACTIONS = {
    */
   'show-target-leases': 'A target’s leases list the leases it holds',
   /**
+   * `target-preparer.ts` via `RELEASE_PREPARERS` (qits-4253, qits-release's `getReleasePreparers`):
+   * a target's Leases show its release preparer: state, memory, the steps that run or wait there
+   * and the last that ended. Read on opening and again after a `TargetLeaseChanged` or
+   * `ReleaseRequestStepChanged` naming the target.
+   */
+  'show-target-preparer': 'A target’s leases show its release preparer and what it runs',
+  /**
    * `system-targets.page.ts` via `RELEASE_CAPACITY` (qits-3532): the Targets page counts the
    * RELEASE leases queued for release memory (`getTargetCapacity?slotType=RELEASE`), shown on every
    * card's release row; again after a `TargetLeaseChanged` of a RELEASE lease.

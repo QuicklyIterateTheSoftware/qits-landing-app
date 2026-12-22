@@ -985,7 +985,13 @@ from the platform again, then `TARGET_MIRROR_RESET` with `{"mirror":"images"}`);
 `TARGET_LEASES` (`listLeases?targetId=`, `core/system/leases.operations.ts`) on opening ("This
 target holds no leases." when none; its RELEASE leases in a table of their own, Release leases:
 work key, step `ownerRef`, the MB held, state as a chip, a QUEUED one "Queued · waits for release
-memory", and age from the grant or, queued, the request); Edit (description, reservations, slots
+memory", and age from the grant or, queued, the request; the lease with `role` `PREPARER` is in no
+table but a block above them, `app-target-preparer`, qits-4253: qits-release's
+`RELEASE_PREPARERS`, `getReleasePreparers`, cut to the target, read when Leases open and again after
+`TargetLeaseChanged` or `ReleaseRequestStepChanged` naming it; state, memory, the steps that run or
+wait there and the last that ended, in the words of `core/release/preparers.ts`; one that holds
+memory without a step is never called idle, as an image push runs there unlisted; a 503 says so and
+leaves the leases; a preparer whose target is gone has no card and is shown nowhere); Edit (description, reservations, slots
 ceiling, node memory reserve, release memory in whole MB, `{"releaseMemory": n}`, emptied, 0 or
 **Offer none** `null`, the Git mirror checkbox, `{"gitMirror": true|false}`, the Artifacts mirror checkbox,
 `{"artifactsMirror": true|false}`, and the Image mirror checkbox, `{"imageMirror": true|false}`,
@@ -1587,7 +1593,8 @@ The Builds page (qits-3953, in place of the CI pages qits-3382 removed):
 (`PROJECT_RELEASE_STEPS`, `listProjectReleaseSteps`) in the order qits-release answers: running,
 next (`#n`, the order the leases are granted), waiting (with its reason), then the newest finished.
 The page only cuts the answer into these groups (`stepSections`, `core/release/release-steps.ts`)
-and never sorts. Filters are the query (`?state=`, `?repository=`, `?request=`), sent as they are.
+and never sorts. A row names its worktree by kind and where its job runs (`release 2026.1222.2044 ·
+on the preparer`, `worktreeAndPlace`, qits-4253). Filters are the query (`?state=`, `?repository=`, `?request=`), sent as they are.
 `builds/<stepRunId>` is one step (`PROJECT_RELEASE_STEP`) with its plain terminal output
 (`app-step-log`, `RELEASE_STEP_LOG`) and Cancel or Rerun, which show the service's 409 message. The
 log (qits-4008) reads page after page (`next`) until it has the whole log as far as it exists, then,
@@ -1615,8 +1622,9 @@ the fold build` for those whose `detail` begins with `Kept: `, else `N steps ski
 links each and says the service's own sentence. A release that works in the fold build's folder
 says so (`foldFolderNote`), but the step `move to the release commit` alone does not prove it: a
 release moved to another node has that step too and prepares again, so the kept steps choose the
-wording. The worktree state `LENT` is never shown. No recording holds a kept step yet, so the specs
-use the hand-made `src/testing/release-runs.ts`. The step page shows a skipped step's detail. Its disclosures keep their open state across live reads (held by fold and
+wording. The worktree state `LENT` is never shown. The recorded kept step is "a
+finalized release request that kept the preparation of its fold" (pact and `builds-kept`
+screenshot); the plain specs' other cases use the hand-made `src/testing/release-runs.ts`. The step page shows a skipped step's detail. Its disclosures keep their open state across live reads (held by fold and
 worktree). The request lists, the lightning menu and the request page keep the
 service's order and show each request's `queue` (`queueChip`, `queueForecastAt`). The pact part is
 `release-steps.operations.pact.spec.ts`. The request list's rows and the request page also show

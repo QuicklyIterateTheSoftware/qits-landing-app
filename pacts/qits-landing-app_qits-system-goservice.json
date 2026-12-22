@@ -7855,6 +7855,7 @@
               "ownerRef": "00000000-0000-4000-8000-000000000004",
               "releaseMemory": null,
               "requestedAt": "2026-01-01T00:00:00Z",
+              "role": null,
               "slotType": "DESK",
               "state": "RUNNING",
               "workKey": null
@@ -7867,6 +7868,7 @@
               "ownerRef": "00000000-0000-4000-8000-000000000006",
               "releaseMemory": null,
               "requestedAt": "2026-01-01T00:00:00Z",
+              "role": null,
               "slotType": "WORKSPACE",
               "state": "RUNNING",
               "workKey": "ws-17"

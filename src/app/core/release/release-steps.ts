@@ -178,6 +178,37 @@ export interface PlacementFields {
   readonly detail?: string | null;
 }
 
+/** The fields {@link worktreeAndPlace} reads. */
+export interface WorktreeFields {
+  readonly worktreeKind?: string | null;
+  readonly worktree?: string | null;
+  readonly place?: string | null;
+}
+
+/**
+ * A step's worktree by its kind, and where its job runs (qits-4253): `fold build · in the request’s
+ * container`, `release 2026.1222.2044 · on the preparer`, `automation pacts-go`, `source <branch>`.
+ * Without a place for a step older than jobs; a kind this app does not know shows the name alone.
+ */
+export function worktreeAndPlace(step: WorktreeFields): string {
+  const name = step.worktree ?? '';
+  const named = (kind: string) => `${kind} ${name}`.trim();
+  const what: Readonly<Record<string, string>> = {
+    FOLD: 'fold build',
+    SOURCE: named('source'),
+    AUTOMATION: named('automation'),
+    RELEASE: named('release'),
+    RELEASE_COMMIT: named('release commit'),
+  };
+  const where: Readonly<Record<string, string>> = {
+    PREPARER: 'on the preparer',
+    CONTAINER: 'in the request’s container',
+  };
+  return [what[step.worktreeKind ?? ''] ?? name, where[step.place ?? '']]
+    .filter(Boolean)
+    .join(' · ');
+}
+
 /** How a wait's kind reads in a sentence: `memory on laptop`, `approval`. */
 const WAIT_WORDS: Readonly<Record<string, string>> = {
   MEMORY: 'memory',
