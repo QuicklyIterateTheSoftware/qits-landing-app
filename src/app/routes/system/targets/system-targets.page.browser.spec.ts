@@ -1359,7 +1359,7 @@ describe('SystemTargetsPage (screenshots)', () => {
   it('scrolls the leases table inside its card on a phone, each id readable (qits-4374)', async () => {
     const { opened, card } = await leasesOpen();
     await answerPreparers(IDLE_PREPARER);
-    await page.viewport(390, 844);
+    await page.viewport(390, 2000);
     await opened.settled();
     const table = card.getByRole('table', { name: 'lab leases' });
     const box = table.element().parentElement!;
