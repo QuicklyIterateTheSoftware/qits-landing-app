@@ -29,7 +29,7 @@ import {
  *
  * The Orchestrator section's process page (`show-orchestrator-process`) reads the process in "the
  * gc process" (now listing gc, scan and sbom-check); its runs and the newest run, without bodies (`bodies=false`), in "a
- * finished gc dry run" (one dry run, 21 steps, the sweep SKIPPED); the runs in "the gc process before
+ * finished gc dry run" (one dry run, the sweep SKIPPED); the runs in "the gc process before
  * its first run" (`[]`); and the runs and the run in "a running gc run" (one real run RUNNING, its
  * first steps SUCCEEDED, one RUNNING, the rest PENDING). A step's card (`open-orchestrator-step`)
  * reads `artifacts.plan` whole in "a finished gc dry run" (a POST with a body and a response). Dry
@@ -49,6 +49,12 @@ import {
  * The process list is open-ended (`openEndedProcessList`): it is bound as "at least one process
  * of this shape", never the recorded count, so a provider listing one more process still
  * satisfies it (the old pin to exactly one is what qits-orchestrator's KNOWN_WRONG names).
+ *
+ * A run's steps and each step's `dependsOn` are open-ended too (`openEndedRunSteps`, qits-4786):
+ * the page lays out whatever steps it is given and only renders the names a step waits on, so a
+ * provider adding a step to a process, and to the `dependsOn` of the steps that wait on it, still
+ * satisfies them. `steps` is at least one step of each recorded shape, `dependsOn` any number of
+ * strings, none included.
  *
  * qits-orchestrator records these from its release carrying qits-2359 on (the operationIds and
  * states above); on an older `@qits/orchestrator-golden-masters` pin every interaction skips itself
@@ -111,14 +117,17 @@ interface Matcher {
   readonly match: string;
   min?: number;
   max?: number;
+  /** An `arrayContains` matcher's element shapes, their rule paths relative to the element. */
+  readonly variants?: readonly { readonly index: number; readonly rules: Rules }[];
 }
+type Rules = Record<string, { combine?: string; matchers: Matcher[] }>;
 interface GeneratedPact {
   readonly interactions: readonly {
     readonly comments?: {
       readonly references?: { readonly ['qits-call']?: { readonly operationId?: string } };
     };
     readonly response: {
-      readonly matchingRules?: { readonly body?: Record<string, { matchers: Matcher[] }> };
+      readonly matchingRules?: { readonly body?: Rules };
     };
   }[];
 }
@@ -141,6 +150,38 @@ function openEndedProcessList(generated: string): void {
     }
     delete matcher.max;
     matcher.min = 1;
+  }
+  writeFileSync(generated, JSON.stringify(written, null, 2));
+}
+
+/** Binds the `dependsOn` at `path` of `rules` as any number of strings, none included. */
+function openDependsOn(rules: Rules, path: string): void {
+  rules[path] = { combine: 'AND', matchers: [{ match: 'type', min: 0 }] };
+  rules[`${path}[*]`] = { combine: 'AND', matchers: [{ match: 'type' }] };
+}
+
+/**
+ * Opens every run the written pact binds to `getProcessRun`: its `steps`, pinned to the recorded
+ * count where they all have one shape, to at least one; and every step's `dependsOn`, pinned to the
+ * recorded count, to any length. `addGoldenInteraction` binds steps of differing shapes as
+ * `arrayContains`, which already allows further steps.
+ */
+function openEndedRunSteps(generated: string): void {
+  const written = JSON.parse(readFileSync(generated, 'utf8')) as GeneratedPact;
+  for (const interaction of written.interactions) {
+    if (interaction.comments?.references?.['qits-call']?.operationId !== 'getProcessRun') continue;
+    const rules = interaction.response.matchingRules?.body;
+    const matcher = rules?.['$.steps']?.matchers[0];
+    if (!rules || !matcher) {
+      throw new Error('getProcessRun no longer binds its steps: update openEndedRunSteps');
+    }
+    if (matcher.variants) {
+      for (const variant of matcher.variants) openDependsOn(variant.rules, '$.dependsOn');
+    } else {
+      delete matcher.max;
+      matcher.min = 1;
+      openDependsOn(rules, '$.steps[*].dependsOn');
+    }
   }
   writeFileSync(generated, JSON.stringify(written, null, 2));
 }
@@ -193,6 +234,7 @@ describe('qits-landing-app → qits-orchestrator-goservice pact: the process pag
       if (RECORDED) {
         const generated = join(dir, `${CONSUMER}-${PROVIDER}.json`);
         openEndedProcessList(generated);
+        openEndedRunSteps(generated);
         assertPactPart(generated, COMMITTED, OPERATIONS, 'QITS_GOLDEN_UPDATE');
       }
     } finally {
