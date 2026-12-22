@@ -96,6 +96,14 @@ describe('ProjectPickerPage', () => {
       `/projects/${project.slug}`,
       '/projects/other',
     ]);
+    expect(
+      cards.map((card) =>
+        ['.work-link', '.components-link'].map((a) => card.querySelector(a)?.getAttribute('href')),
+      ),
+    ).toEqual([
+      [`/projects/${project.slug}/work`, `/projects/${project.slug}/components`],
+      ['/projects/other/work', '/projects/other/components'],
+    ]);
     expect(cards.map((card) => card.querySelector('card-header')?.textContent?.trim())).toEqual([
       project.name,
       'Other',

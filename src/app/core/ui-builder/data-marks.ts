@@ -33,6 +33,11 @@ export interface ElementMark extends DataMark {
    * `entitySource`); null when there is none or it is the same.
    */
   readonly joinedFrom: string | null;
+  /**
+   * Whether the item lies around the source (qits-4747): a tile inside a project's card that shows
+   * another read. The item then says whose read it is; it need not be in the answer.
+   */
+  readonly itemAround: boolean;
 }
 
 export const SOURCE_ATTRIBUTE = 'data-qits-source';
@@ -108,6 +113,7 @@ export function markOf(element: Element): ElementMark {
     derived: derivedOf(element),
     outerItem: outerItemOf(itemed),
     joinedFrom: aboveSource !== null && aboveSource !== source ? aboveSource : null,
+    itemAround: !!sourced && !!itemed && itemed !== sourced && itemed.contains(sourced),
   };
 }
 
@@ -177,6 +183,24 @@ function findIn(
 /** `value` as `String(value)` would write it, for a scalar; null for an object or an array. */
 const scalarText = (value: unknown): string | null =>
   value !== null && typeof value === 'object' ? null : String(value);
+
+/**
+ * The element a click at (`x`, `y`) means (qits-4747). A link may be stretched over a card by an
+ * absolute `::after`, which takes the clicks of all it covers. An element hit outside its own boxes
+ * is such an overlay, so the next one below counts. `target` when there is no point to ask for (a
+ * key press, a synthetic click) or nothing else is hit.
+ */
+export function elementAt(target: Element, x: number, y: number): Element {
+  const doc = target.ownerDocument;
+  if ((!x && !y) || !doc.elementsFromPoint) return target;
+  const hit = doc.elementsFromPoint(x, y).find((element) => {
+    const boxes = [...element.getClientRects()];
+    return (
+      !boxes.length || boxes.some((b) => x >= b.left && x <= b.right && y >= b.top && y <= b.bottom)
+    );
+  });
+  return hit ?? target;
+}
 
 /** What a path reads in a recorded object: its value as text, or that the answer lacks it. */
 export type PathValue =
@@ -250,7 +274,8 @@ export type MarkToRead = Pick<ElementMark, 'source' | 'item'> &
 
 /**
  * The record of `freeze` a mark reads (qits-2144). Its candidates are the records whose
- * `<provider>#<operationId>` is the mark's source: one is it; several are told apart by which
+ * `<provider>#<operationId>` is the mark's source: one is it; several are told apart by which one
+ * answered a request naming the item (`paths`, qits-4747: a project's own read), then by which
  * recorded answer holds the item (`responses`), or, for a mark without an item (qits-2220: a
  * count over a docs file read twice, its manifest and an entity map), by which answer is an object
  * holding the first segment of each of its `field` and `derived` paths as a top-level key
@@ -264,6 +289,8 @@ export function recordFor(freeze: Freeze, mark: MarkToRead, responses: Responses
     const candidates = records.filter((record) => sourceOf(record) === mark.source);
     if (candidates.length === 1) return { kind: 'marked', record: candidates[0] };
     if (!candidates.length) return { kind: 'ambiguous', records: candidates };
+    const asked = candidates.filter((record) => asksFor(record, mark.item));
+    if (asked.length === 1) return { kind: 'marked', record: asked[0] };
     const hits =
       mark.item === null
         ? keying(candidates, mark, responses)
@@ -277,6 +304,14 @@ export function recordFor(freeze: Freeze, mark: MarkToRead, responses: Responses
   const hits = holding(records, mark, responses);
   if (hits === 'loading') return { kind: 'loading' };
   return hits.length === 1 ? { kind: 'byItem', record: hits[0] } : { kind: 'none' };
+}
+
+/** Whether `record` answered a request whose path has the item's value as a segment. */
+function asksFor(record: FreezeRecord, item: string | null): boolean {
+  const value = item === null ? undefined : parseItem(item)?.value;
+  if (!value) return false;
+  const segment = encodeURIComponent(value);
+  return (record.paths ?? []).some((path) => path.split('/').includes(segment));
 }
 
 /**

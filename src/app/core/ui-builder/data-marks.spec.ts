@@ -1,4 +1,5 @@
 import {
+  elementAt,
   findItem,
   markOf,
   parseItem,
@@ -44,6 +45,7 @@ describe('markOf (qits-2144)', () => {
       derived: [],
       outerItem: null,
       joinedFrom: null,
+      itemAround: false,
     });
   });
 
@@ -63,6 +65,7 @@ describe('markOf (qits-2144)', () => {
       derived: [],
       outerItem: 'agentId=a6',
       joinedFrom: AGENTS,
+      itemAround: false,
     });
   });
 
@@ -95,12 +98,86 @@ describe('markOf (qits-2144)', () => {
       derived: [],
       outerItem: null,
       joinedFrom: null,
+      itemAround: false,
     });
     expect(markOf(d.querySelector('[data-qits-item="agentId=a9"]')!)).toMatchObject({
       source: null,
       item: 'agentId=a9',
       field: 'state',
     });
+  });
+});
+
+describe('a read inside another read’s item (qits-4747)', () => {
+  const WORK = 'qits-projects-goservice#listProjectWork';
+  const tile = () => {
+    const d = document.implementation.createHTMLDocument('freeze');
+    d.body.innerHTML = `
+      <div data-qits-item="id=p1"><div data-qits-source="${WORK}">
+        <span data-qits-derived="entities">2</span>
+      </div></div>`;
+    return markOf(d.querySelector('span')!);
+  };
+  const record = (state: string, project: string): FreezeRecord => ({
+    provider: 'qits-projects-goservice',
+    state,
+    operationId: 'listProjectWork',
+    paths: [`/projects/api/projects/${project}/work`],
+  });
+  const freezeOf = (records: FreezeRecord[]): Freeze => ({
+    file: 'c.html',
+    name: 'c',
+    route: 'projects',
+    records,
+  });
+
+  it('says the item lies around the source', () => {
+    expect(tile()).toMatchObject({ source: WORK, item: 'id=p1', itemAround: true });
+  });
+
+  it('takes the recording that answered the item’s own request, whatever the answers hold', () => {
+    const [one, two] = [record('two projects exist', 'p1'), record('a project with no work', 'p2')];
+    expect(recordFor(freezeOf([two, one]), tile(), () => ({ entities: [] }))).toEqual({
+      kind: 'marked',
+      record: one,
+    });
+  });
+
+  it('stays ambiguous when both or neither answered it', () => {
+    for (const project of ['p1', 'p10']) {
+      const records = [record('a', project), record('b', project)];
+      expect(recordFor(freezeOf(records), tile(), () => ({ entities: [] }))).toEqual({
+        kind: 'ambiguous',
+        records,
+      });
+    }
+  });
+});
+
+describe('elementAt (qits-4747)', () => {
+  /** A link stretched over a tile: its own box is the first 20 px, and it is hit everywhere. */
+  function card() {
+    const d = document.implementation.createHTMLDocument('freeze');
+    d.body.innerHTML = '<a>Name</a><b>2</b>';
+    const [link, digit] = [d.querySelector('a')!, d.querySelector('b')!];
+    const box = (top: number, bottom: number) =>
+      (() => [{ left: 0, right: 100, top, bottom }]) as unknown as () => DOMRectList;
+    link.getClientRects = box(0, 20);
+    digit.getClientRects = box(40, 60);
+    d.elementsFromPoint = (_x, y) => (y >= 40 ? [link, digit] : [link]);
+    return { link, digit };
+  }
+
+  it('looks below a link hit outside its own box', () => {
+    const { link, digit } = card();
+    expect(elementAt(link, 10, 50)).toBe(digit);
+  });
+
+  it('keeps the link hit on its own box, and with nothing below it or no point', () => {
+    const { link } = card();
+    expect(elementAt(link, 10, 10)).toBe(link);
+    expect(elementAt(link, 10, 30)).toBe(link);
+    expect(elementAt(link, 0, 0)).toBe(link);
   });
 });
 

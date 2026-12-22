@@ -3531,6 +3531,44 @@ describe('UiBuilderPage', () => {
       expect(callRow(element, 'getProject').getAttribute('aria-current')).toBe('true');
     });
 
+    it('shows a read inside another read’s item: its own answer, of the item’s request (qits-4747)', async () => {
+      const recorded = marked();
+      const read = (state: string, project: string) => ({
+        provider: PROJECTS,
+        state,
+        operationId: 'getProject',
+        paths: [`/projects/api/projects/${project}`],
+      });
+      const manifest: RoutesManifest = {
+        ...recorded,
+        freezes: recorded.freezes.map((freeze): Freeze =>
+          freeze.file === ERROR_FREEZE
+            ? {
+                ...freeze,
+                records: [
+                  ...freeze.records.filter((r) => r.operationId !== 'getProject'),
+                  read('another state', 'p2'),
+                  read(STATE, 'p1'),
+                ],
+              }
+            : freeze,
+        ),
+      };
+      const { fixture, element, click } = await renderMarked(
+        manifest,
+        recordedMap,
+        `<div data-qits-item="id=p1"><p data-qits-source="${DETAIL}">
+          <b data-qits-derived="description">1</b></p></div>`,
+      );
+      pickData(element, fixture);
+      click('b');
+      await answerGoldens(fixture, ['getProject']);
+      const section = selected(element)!;
+      expect(section.querySelector('.ambiguous')).toBeNull();
+      expect(words(section.querySelector('.read .call-trigger')!)).toContain(`“${STATE}”`);
+      expect(words(section.querySelector('li.derived')!)).toBe('description Joined');
+    });
+
     it('says a click on no marked element is design copy', async () => {
       const { fixture, element, click } = await renderMarked();
       pickData(element, fixture);

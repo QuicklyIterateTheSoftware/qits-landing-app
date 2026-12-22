@@ -104,7 +104,14 @@ interface Bar {
       panelClass="w-[26rem] rounded-xl border border-line bg-surface shadow-lg"
       (opened)="opened()"
     >
-      <span dropdown-trigger class="relative inline-flex size-9 items-center justify-center">
+      <!-- The ring is drawn from the use, so the icon carries its mark (qits-4747). -->
+      <span
+        dropdown-trigger
+        class="relative inline-flex size-9 items-center justify-center"
+        [qitsEntityList]="usage"
+        [fieldOf]="answer()"
+        [qitsField]="{ derived: ['targets'] }"
+      >
         <svg
           viewBox="0 0 24 24"
           aria-hidden="true"
@@ -365,7 +372,10 @@ export class NodesMenu {
 
   protected readonly ringLength = RING_LENGTH;
 
-  protected readonly answer = computed(() => this.usage.value() ?? {});
+  /** The use read; an empty one until it answered, and after a failure (`value()` throws then). */
+  protected readonly answer = computed(
+    () => (this.usage.hasValue() ? this.usage.value() : undefined) ?? {},
+  );
 
   /** The nodes, by name as qits-system lists them, each with its newest figures. */
   protected readonly nodes = computed((): readonly TargetUsage[] => {

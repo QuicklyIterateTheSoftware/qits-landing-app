@@ -1926,10 +1926,11 @@ export const INTERACTIONS = {
    */
   'leave-root': 'The root sends the visitor on to the project picker',
   /**
-   * `project-card.ts`: a project card's name opens the project (`project`). Navigates only, and
-   * names no pact (epic qits-2000).
+   * `project-card.ts`: a project card's name opens the project (`project`), its Work tile the
+   * project's Work page (`work`), its Components tile the Components page (`components`).
+   * Navigates only, and names no pact (epic qits-2000).
    */
-  'open-project-card': 'A project card in the picker opens its project',
+  'open-project-card': 'A project card in the picker opens its project, its work or its components',
   /**
    * `project-desk.page.ts`: a trigger line's item on the Desk page opens the release request's
    * page (`releaseRequest`) or the work item's (`workItem`), at the comment the line came from

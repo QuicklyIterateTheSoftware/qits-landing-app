@@ -74,6 +74,15 @@ describe('NodesMenu', () => {
     );
   });
 
+  it('marks the icon as drawn from the use (qits-4747)', async () => {
+    const { element } = await rendered();
+    const marked = element
+      .querySelector('[data-testid="nodes-ring"]')!
+      .closest('[data-qits-derived]');
+    expect(marked?.getAttribute('data-qits-derived')).toBe('targets');
+    expect(marked?.getAttribute('data-qits-source')).toBe('qits-system-goservice#getTargetsUsage');
+  });
+
   it('shows one row per node with its bars and leases', async () => {
     const { panel } = await rendered();
     const rows = [...panel.querySelectorAll('[data-testid="node-row"]')].map(text);

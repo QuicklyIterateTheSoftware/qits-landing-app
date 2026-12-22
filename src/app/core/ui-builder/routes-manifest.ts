@@ -43,6 +43,10 @@ export interface FreezeRecord {
   readonly provider: string;
   readonly state: string;
   readonly operationId: string;
+  /**
+   * The paths of the GET requests it answered, without query (qits-4747). Absent in an older bundle.
+   */
+  readonly paths?: readonly string[];
 }
 
 /**
@@ -279,7 +283,8 @@ const isRecord = (value: unknown): value is FreezeRecord =>
   isObject(value) &&
   isString(value['provider']) &&
   isString(value['state']) &&
-  isString(value['operationId']);
+  isString(value['operationId']) &&
+  (value['paths'] === undefined || isStrings(value['paths']));
 
 const isFreeze = (value: unknown): value is Freeze =>
   isObject(value) &&
