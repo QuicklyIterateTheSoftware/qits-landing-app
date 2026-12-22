@@ -2847,6 +2847,18 @@
       "route": "projects/:slug/observability/errors"
     },
     {
+      "provider": "qits-observability-goservice",
+      "state": "stored error issues, all of them",
+      "operationId": "listErrorIssues",
+      "route": "projects/:slug/observability/errors"
+    },
+    {
+      "provider": "qits-observability-goservice",
+      "state": "stored error issues, the dismissed ones",
+      "operationId": "listErrorIssues",
+      "route": "projects/:slug/observability/errors"
+    },
+    {
       "provider": "qits-projects-goservice",
       "state": "a project exists",
       "operationId": "listProjects",
@@ -2965,6 +2977,24 @@
       "route": "projects/:slug/observability/memory"
     },
     {
+      "provider": "qits-observability-goservice",
+      "state": "daily memory of two platform services, 35 days",
+      "operationId": "getMemoryReport",
+      "route": "projects/:slug/observability/memory"
+    },
+    {
+      "provider": "qits-observability-goservice",
+      "state": "daily memory of two platform services, 7 days",
+      "operationId": "getMemoryReport",
+      "route": "projects/:slug/observability/memory"
+    },
+    {
+      "provider": "qits-observability-goservice",
+      "state": "daily memory of two platform services, today",
+      "operationId": "getMemoryReport",
+      "route": "projects/:slug/observability/memory"
+    },
+    {
       "provider": "qits-projects-goservice",
       "state": "a project exists",
       "operationId": "listProjects",
@@ -3058,6 +3088,12 @@
     }
   ],
   "src/app/routes/projects/[slug]/observability/rules/[repositoryId]/[ruleId]/observability-rule.page.browser.spec.ts": [
+    {
+      "provider": "qits-observability-goservice",
+      "state": "a metric rule with an open issue",
+      "operationId": "getMetricRule",
+      "route": "projects/:slug/observability/rules/:repositoryId/:ruleId"
+    },
     {
       "provider": "qits-observability-goservice",
       "state": "metric rules of a deployed repository",

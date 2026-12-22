@@ -701,6 +701,7 @@ interface EntityGroup {
                                     : 'bg-surface-muted text-fg-soft hover:bg-surface-active'
                                 "
                                 [attr.aria-pressed]="choice.id === viewport()"
+                                [attr.data-qits-state]="'ui-builder-viewport-' + choice.id"
                                 (click)="pickViewport(choice.query)"
                               >
                                 {{ choice.label }}
@@ -725,6 +726,7 @@ interface EntityGroup {
                                     : 'bg-surface-muted text-fg-soft hover:bg-surface-active'
                                 "
                                 [attr.aria-pressed]="choice.id === scheme()"
+                                [attr.data-qits-state]="'ui-builder-scheme-' + choice.id"
                                 (click)="pickScheme(choice.id)"
                               >
                                 {{ choice.label }}
@@ -749,6 +751,7 @@ interface EntityGroup {
                                     : 'bg-surface-muted text-fg-soft enabled:hover:bg-surface-active'
                                 "
                                 [attr.aria-pressed]="choice.id === network()"
+                                [attr.data-qits-state]="'ui-builder-network-' + choice.id"
                                 [disabled]="!choice.available"
                                 [title]="
                                   choice.available

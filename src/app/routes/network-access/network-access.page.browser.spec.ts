@@ -2,7 +2,7 @@ import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { outcomeRecords } from '@qits/angular/testing/browser';
-import { page, userEvent } from 'vitest/browser';
+import { commands, page, userEvent } from 'vitest/browser';
 import { ANDROID_APP_FETCH } from '$core/network-access/android-app';
 import { WIREGUARD_KEYS } from '$core/network-access/wireguard-keys';
 import { goldenMaster, goldenMasterString } from '../../../testing/browser/golden-master';
@@ -116,6 +116,40 @@ describe('NetworkAccessPage (screenshots)', () => {
       'open-onboarding-from-network-access:open',
     ]);
     expect(TestBed.inject(Router).url).toBe('/onboarding');
+  });
+
+  it('lists only the visitor’s own peers when Mine is chosen', async () => {
+    const opened = await render('announced');
+    const view = page.elementLocator(opened.page);
+    await view.getByRole('button', { name: 'Mine' }).click();
+    await commands.parkPointer();
+    await opened.idle();
+    http
+      .expectOne('/network-access/api/peers?owner=me')
+      .flush(
+        await goldenMaster(
+          'a device peer behind an announced private edge',
+          'getPeers',
+          'qits-network-access',
+        ),
+      );
+    await opened.settled();
+    await expect.element(view).toMatchTextContent('laptop');
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('mine', { kind: 'DATA' });
+  });
+
+  it('lists only revoked peers when Revoked is chosen', async () => {
+    const opened = await render('announced');
+    const view = page.elementLocator(opened.page);
+    await view.getByRole('button', { name: 'Revoked' }).click();
+    await commands.parkPointer();
+    await opened.settled();
+    await expect.element(view.getByRole('cell', { name: 'laptop' })).not.toBeInTheDocument();
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('revoked', { kind: 'NO_DATA' });
   });
 
   it('says no private edge has announced itself', async () => {

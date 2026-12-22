@@ -2,7 +2,7 @@ import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { outcomeRecords } from '@qits/angular/testing/browser';
-import { page, userEvent } from 'vitest/browser';
+import { commands, page, userEvent } from 'vitest/browser';
 import { goldenMaster } from '../../../../../../testing/browser/golden-master';
 import {
   openRoute,
@@ -75,6 +75,17 @@ describe('CreateRepositoryPage (screenshots)', () => {
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('filled', { kind: 'NO_DATA' });
     await shootShellMenus(opened, 'filled');
+  });
+
+  it('attaches an existing repository', async () => {
+    const opened = await open();
+    const view = page.elementLocator(opened.page);
+    await view.getByRole('button', { name: 'Attach an existing one' }).click();
+    await commands.parkPointer();
+    await opened.settled();
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('attach', { kind: 'NO_DATA' });
   });
 
   it('create-repository created: adds the repository and opens the Components page', async () => {

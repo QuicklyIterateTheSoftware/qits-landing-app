@@ -96,6 +96,7 @@ const TWO_SERVICES = 'telemetry from two platform services';
 const STORED = 'stored error issues';
 const HISTORY = 'metric history from one platform service';
 const RULES = 'metric rules of a deployed repository';
+const OPEN_ISSUE = 'a metric rule with an open issue';
 const MEMORY = 'daily memory of two platform services';
 
 /** Whether the installed golden masters record `operationId` in the stored issues' state. */
@@ -615,4 +616,54 @@ describe('qits-landing-app → qits-observability-goservice pact: the Observabil
         expect(report.some((service) => service.limitBytes === null)).toBe(true);
       }),
   );
+
+  // The filters beside the defaults (qits-4751), each with the answer its screenshot shows.
+  for (const [filter, state] of [
+    ['the dismissed ones', 'DISMISSED'],
+    ['all of them', 'ALL'],
+  ] as const) {
+    const filtered = `${STORED}, ${filter}`;
+    it(`show-telemetry-errors: ${filter}, by state`, () =>
+      given(LIST_ERROR_ISSUES, filtered, 'show-telemetry-errors').executeTest(async (server) => {
+        const { data, error } = await at(server.url, () =>
+          LIST_ERROR_ISSUES.fetch({ query: { state } }),
+        );
+        expect(error).toBeUndefined();
+        expect(data?.issues?.length).toBeGreaterThan(0);
+        const states = masters
+          .body<ErrorIssues>(filtered, 'listErrorIssues')
+          .issues?.map((issue) => issue.state);
+        expect(new Set(states)).toEqual(
+          new Set(state === 'ALL' ? ['DISMISSED', 'OPEN'] : ['DISMISSED']),
+        );
+      }));
+  }
+
+  for (const [window, days] of [
+    ['today', 1],
+    ['7 days', 7],
+    ['35 days', 35],
+  ] as const) {
+    it(`show-memory-report: the window ${window}`, () =>
+      given(MEMORY_REPORT, `${MEMORY}, ${window}`, 'show-memory-report').executeTest(
+        async (server) => {
+          const { data, error } = await at(server.url, () =>
+            MEMORY_REPORT.fetch({ query: { days } }),
+          );
+          expect(error).toBeUndefined();
+          expect(data?.days).toBe(days);
+          expect(data?.services?.length).toBeGreaterThan(0);
+        },
+      ));
+  }
+
+  it('open-metric-rule: a rule names its open issue (qits-4748)', () =>
+    given(METRIC_RULE, OPEN_ISSUE, 'open-metric-rule').executeTest(async (server) => {
+      const { repositoryId, ruleId } = masters.operation(OPEN_ISSUE, 'getMetricRule').params;
+      const { data, error } = await at(server.url, () =>
+        METRIC_RULE.fetch({ path: { repositoryId, ruleId } }),
+      );
+      expect(error).toBeUndefined();
+      expect(data?.rule?.openIssue).toBe('contract-00000001-9');
+    }));
 });

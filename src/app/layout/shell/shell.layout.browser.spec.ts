@@ -226,6 +226,7 @@ describe('ShellLayout (screenshots)', () => {
           { path: 'projects/:slug/observability/metrics', component: TestPage },
           { path: 'projects/:slug/observability/memory', component: TestPage },
           { path: 'projects/:slug/observability/traces', component: TestPage },
+          { path: 'projects/:slug/observability/rules', component: TestPage },
           { path: 'projects/:slug/docs', component: TestPage },
           { path: 'projects/:slug/events', component: TestPage },
           { path: 'projects/:slug/setup', component: TestPage },
@@ -1094,6 +1095,18 @@ describe('ShellLayout (screenshots)', () => {
     const link = navigation.getByRole('link', { name: 'Traces', exact: true });
     expect(await follow(fixture, link)).toBe(`/projects/${project.slug}/observability/traces`);
     expect(reached()).toEqual(['open-sidebar-observability-page:traces']);
+    await expect.element(link).toHaveAttribute('aria-current', 'page');
+    await expect
+      .element(navigation.getByRole('link', { name: 'Observability', exact: true }))
+      .toHaveAttribute('aria-current', 'true');
+  });
+
+  it('open-sidebar-observability-page rules: Rules below Observability opens it', async () => {
+    const { fixture, project } = await renderProject('/observability/logs');
+    const navigation = page.getByRole('navigation', { name: 'qits' });
+    const link = navigation.getByRole('link', { name: 'Rules', exact: true });
+    expect(await follow(fixture, link)).toBe(`/projects/${project.slug}/observability/rules`);
+    expect(reached()).toEqual(['open-sidebar-observability-page:rules']);
     await expect.element(link).toHaveAttribute('aria-current', 'page');
     await expect
       .element(navigation.getByRole('link', { name: 'Observability', exact: true }))

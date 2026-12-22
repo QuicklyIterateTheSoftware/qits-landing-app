@@ -80,6 +80,8 @@ describe('RepositoryCard (screenshots)', () => {
           { path: 'projects/:slug/components/:repo/artifacts', children: [] },
           { path: 'projects/:slug/components/:repo/adoption/:version', children: [] },
           { path: 'projects/:slug/components/:repo/parity', children: [] },
+          { path: 'projects/:slug/components/:repo/release-requests', children: [] },
+          { path: 'system/swarm/services/:id', children: [] },
         ]),
       ],
     });
@@ -153,6 +155,24 @@ describe('RepositoryCard (screenshots)', () => {
       `/projects/${slug}/components/contract-ui-jslib/adoption/2026.905.1`,
     );
     expect(fired()).toEqual(['open-repository-facts:adoption']);
+  });
+
+  it('open-repository-facts releases: the newest release opens the release requests', async () => {
+    const locator = await shown();
+    await userEvent.click(locator.getByRole('link', { name: '2026.1209.104500' }));
+    await settle();
+    expect(TestBed.inject(Router).url).toBe(
+      `/projects/${slug}/components/qits-ci-service/release-requests`,
+    );
+    expect(fired()).toEqual(['open-repository-facts:releases']);
+  });
+
+  it('open-repository-facts service: the deployment opens its swarm service', async () => {
+    const locator = await shown();
+    await userEvent.click(locator.getByRole('link', { name: 'Running' }));
+    await settle();
+    expect(TestBed.inject(Router).url).toBe('/system/swarm/services/qits-contract-service');
+    expect(fired()).toEqual(['open-repository-facts:service']);
   });
 
   it('open-repository-facts parity: the unmatched badge opens the Feature parity page', async () => {

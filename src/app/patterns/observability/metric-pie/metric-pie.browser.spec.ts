@@ -1,6 +1,7 @@
 import { Component, computed, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
+import { outcomeRecords } from '@qits/angular/testing/browser';
 import { page, userEvent } from 'vitest/browser';
 import { pieView } from '$core/observability/metric-pie';
 import type { TelemetryMetricPoint } from '$core/observability/observability.consumes';
@@ -60,7 +61,11 @@ class Card {
 }
 
 describe('MetricPie (screenshots)', () => {
-  beforeEach(() => TestBed.configureTestingModule({ providers: [provideRouter([])] }));
+  beforeEach(() =>
+    TestBed.configureTestingModule({
+      providers: [provideRouter([{ path: 'projects/:slug/components/:repo', children: [] }])],
+    }),
+  );
 
   it('drills from a database down to its tables and back up', async () => {
     const fixture = TestBed.createComponent(Card);
@@ -93,6 +98,18 @@ describe('MetricPie (screenshots)', () => {
     )!;
     await userEvent.click(page.elementLocator(slice));
     expect(fixture.componentInstance.drill()).toEqual(['qits_projects']);
+  });
+
+  it('open-metric-application repository: a slice’s application opens its repository', async () => {
+    const fixture = TestBed.createComponent(Card);
+    fixture.detectChanges();
+    const view = page.elementLocator(fixture.nativeElement);
+    await userEvent.click(view.getByRole('link', { name: 'qits-ci' }));
+    await fixture.whenStable();
+    expect(TestBed.inject(Router).url).toBe('/projects/qits/components/qits-ci-service');
+    expect(outcomeRecords().map((r) => `${r.interaction}:${r.outcome}`)).toEqual([
+      'open-metric-application:repository',
+    ]);
   });
 
   it('lists the slices merged into "other" as bars', async () => {

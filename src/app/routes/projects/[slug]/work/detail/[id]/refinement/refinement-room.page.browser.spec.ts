@@ -114,6 +114,29 @@ describe('RefinementRoomPage (screenshots)', () => {
     await expect.element(frame).toMatchScreenshot(name, { kind: 'DATA' });
   });
 
+  it.each([
+    ['Red', 'Thin'],
+    ['Blue', 'Thick'],
+    ['Green', 'Medium'],
+  ])('sketches in %s, %s', async (ink, weight) => {
+    const { opened, view, frame } = await shown(ROOM, '?tab=sketch');
+    await view.getByRole('button', { name: ink, exact: true }).click();
+    await view.getByRole('button', { name: weight, exact: true }).click();
+    await commands.parkPointer();
+    await opened.settled();
+    await expect
+      .element(frame)
+      .toMatchScreenshot(`room-sketch-${ink.toLowerCase()}`, { kind: 'DATA' });
+  });
+
+  it('erases on the sketch', async () => {
+    const { opened, view, frame } = await shown(ROOM, '?tab=sketch');
+    await view.getByRole('button', { name: 'Erase' }).click();
+    await commands.parkPointer();
+    await opened.settled();
+    await expect.element(frame).toMatchScreenshot('room-sketch-erase', { kind: 'DATA' });
+  });
+
   it('opens a design in its frame', async () => {
     const { opened, view, frame } = await shown(ROOM, '?tab=designs');
     await view.getByRole('button', { name: /Export button/ }).click();

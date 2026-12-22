@@ -85,6 +85,7 @@ interface Stroke {
             [style.background-color]="ink.value"
             [attr.aria-label]="ink.name"
             [attr.aria-pressed]="!erasing() && colour() === ink.value"
+            [attr.data-qits-state]="'sketch-ink-' + ink.name"
             (click)="pickInk(ink.value)"
           ></button>
         }
@@ -93,6 +94,7 @@ interface Stroke {
             type="button"
             class="cursor-pointer rounded-md border border-line bg-surface px-2 py-1 text-xs text-fg aria-pressed:border-fg aria-pressed:font-semibold"
             [attr.aria-pressed]="width() === weight.value"
+            [attr.data-qits-state]="'sketch-width-' + weight.name"
             (click)="width.set(weight.value)"
           >
             {{ weight.name }}

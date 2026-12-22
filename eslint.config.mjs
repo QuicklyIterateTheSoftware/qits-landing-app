@@ -17,6 +17,8 @@ export default tseslint.config(
       // warning.
       'qits/navigation-through-outcomes': 'error',
       'qits/screenshot-kind': 'error',
+      // qits-4751: the screenshot check finds a toggle by its state attribute.
+      'qits/toggle-has-state': 'error',
       // qits-2086: colours come from @qits/ui-components' semantic tokens, never a palette step or a
       // literal.
       'qits/theme-colors': 'error',

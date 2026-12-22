@@ -58,6 +58,7 @@ const FIELD =
                 type="button"
                 class="cursor-pointer rounded-md border border-line-strong bg-surface px-3 py-1 text-sm text-fg-soft hover:bg-surface-muted aria-pressed:border-accent aria-pressed:bg-accent-soft aria-pressed:text-accent"
                 [attr.aria-pressed]="mode() === option.mode"
+                [attr.data-qits-state]="'create-repository-' + option.mode"
                 (click)="mode.set(option.mode)"
               >
                 {{ option.label }}

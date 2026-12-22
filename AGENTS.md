@@ -2517,8 +2517,10 @@ shell-menus.ts`) once, which shoots the page with each shell menu (the top bar's
   `aria-selected`, `aria-pressed`, `<details>`) is open or selected in one of that page's own
   screenshots; the shell's, once in the app. The check reads the frozen HTML, so nothing is
   declared. Controls at the same place in one element count as one: `data-qits-state="<name>"`
-  tells them apart, or joins tabs that come from data. CI's baselines run writes with
-  `UPDATE_SNAPSHOT=all`, which only lists gaps, so it runs `screenshots:check` after it.
+  tells them apart, or joins tabs that come from data. A row of fixed options names each one, so
+  each is chosen in a screenshot, answered by a recording of that filter (qits-4751). CI's
+  baselines run writes with `UPDATE_SNAPSHOT=all`, which only lists gaps, so it runs
+  `screenshots:check` after it.
 - **The same pixels on every machine**: the font is Inter from `src/testing/browser/fonts/`, never a
   system font; animations and transitions are off (`src/testing/browser/setup.ts`); the viewport is
   800x600 (`angular.json`, target `test-browser`).

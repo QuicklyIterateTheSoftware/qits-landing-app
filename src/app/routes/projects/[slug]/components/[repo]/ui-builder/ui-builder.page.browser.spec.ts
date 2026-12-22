@@ -302,24 +302,27 @@ describe('UiBuilderPage (screenshots)', () => {
       .toMatchScreenshot('state-error', { kind: 'ERROR' });
   });
 
-  it('draws the state at the viewport picked', async () => {
+  it.each([
+    ['Phone', 'viewport-picked'],
+    ['Tablet', 'viewport-tablet'],
+  ])('draws the state at the viewport %s', async (width, name) => {
     const { opened, sites } = await render('qits-landing-app');
     await answerBundle(opened, sites, undefined, KINDS);
     const view = page.elementLocator(opened.page);
     const viewports = view.getByRole('group', { name: 'Viewport' });
-    await viewports.getByRole('button', { name: 'Phone' }).click();
+    await viewports.getByRole('button', { name: width }).click();
     // The pointer stays on the button after the click; its hover colour would vary the screenshot.
     await commands.parkPointer();
     await opened.settled();
     await expect
-      .element(viewports.getByRole('button', { name: 'Phone' }))
+      .element(viewports.getByRole('button', { name: width }))
       .toHaveAttribute('aria-pressed', 'true');
     await expect
       .element(viewports.getByRole('button', { name: 'Desktop' }))
       .toHaveAttribute('aria-pressed', 'false');
     await expect
       .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('viewport-picked', { kind: 'DATA' });
+      .toMatchScreenshot(name, { kind: 'DATA' });
   });
 
   it('marks the entities no route shows, and lists a picked entity’s routes', async () => {

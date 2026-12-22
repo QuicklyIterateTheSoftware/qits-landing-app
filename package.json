@@ -11,7 +11,7 @@
     "generate:api": "openapi-ts",
     "serve:ssr": "node dist/qits-landing-app/server/server.mjs",
     "test:browser": "node scripts/check-renderer.mjs && node scripts/pull-baselines.mjs && ng run qits-landing-app:test-browser && qits-angular screenshots --check --enforce-outcomes --enforce-states --refs .baselines",
-    "screenshots:check": "qits-angular screenshots --check --enforce-states --refs .baselines",
+    "screenshots:check": "qits-angular screenshots --check --enforce-outcomes --enforce-states --refs .baselines",
     "screenshots:prune": "qits-angular screenshots --prune --refs .baselines",
     "baselines:pull": "qits artifacts baselines pull"
   },

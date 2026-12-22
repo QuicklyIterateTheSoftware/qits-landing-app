@@ -3,7 +3,7 @@ import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { outcomeRecords } from '@qits/angular/testing/browser';
-import { page } from 'vitest/browser';
+import { commands, page } from 'vitest/browser';
 import { goldenMaster } from '../../../../../../testing/browser/golden-master';
 import { openRoute, provideAppRoute } from '../../../../../../testing/browser/app-route';
 import { leftFor } from '../../../../../../testing/browser/contracts-bundles';
@@ -57,10 +57,10 @@ describe('ObservabilityErrorsPage (screenshots)', () => {
   }
 
   /** Answers the one open issues read with the recorded issues; the read. */
-  async function answerIssues() {
+  async function answerIssues(recorded = STORED) {
     const open = reads();
     expect(open).toHaveLength(1);
-    open[0].flush(await goldenMaster(STORED, 'listErrorIssues', OBS));
+    open[0].flush(await goldenMaster(recorded, 'listErrorIssues', OBS));
     return open[0];
   }
 
@@ -103,15 +103,25 @@ describe('ObservabilityErrorsPage (screenshots)', () => {
     await shootShellMenus(opened, 'loaded');
   });
 
-  it('reads the dismissed issues when Dismissed is chosen, in the URL', async () => {
-    const { opened, issues } = await loaded();
-    await issues.getByRole('button', { name: 'Dismissed' }).click();
-    await opened.idle();
-    const read = await answerIssues();
-    expect(param(read, 'state')).toBe('DISMISSED');
-    await opened.settled();
-    expect(TestBed.inject(Router).url).toContain('state=DISMISSED');
-  });
+  it.each([
+    ['Dismissed', 'DISMISSED', 'dismissed', `${STORED}, the dismissed ones`],
+    ['All', 'ALL', 'all', `${STORED}, all of them`],
+  ])(
+    'reads the issues again when %s is chosen, in the URL',
+    async (label, state, name, recorded) => {
+      const { opened, issues } = await loaded();
+      await issues.getByRole('button', { name: label, exact: true }).click();
+      await commands.parkPointer();
+      await opened.idle();
+      const read = await answerIssues(recorded);
+      expect(param(read, 'state')).toBe(state);
+      await opened.settled();
+      expect(TestBed.inject(Router).url).toContain(`state=${state}`);
+      await expect
+        .element(page.elementLocator(opened.frame))
+        .toMatchScreenshot(name, { kind: 'DATA' });
+    },
+  );
 
   it('reads one service’s issues at ?service=, and Clear drops it', async () => {
     const { opened } = await render('?service=qits-example');
