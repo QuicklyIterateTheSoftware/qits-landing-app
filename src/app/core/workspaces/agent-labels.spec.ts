@@ -177,12 +177,13 @@ describe('agent labels', () => {
   it('says how an ad-hoc agent and its workspace stand (qits-4758)', () => {
     expect(runStateLabel(adhocAgent())).toBe('running');
     expect(runStateLabel(adhocAgent(waiting))).toBe('waits for its terminal');
-    expect(runStateLabel(adhocAgent(stopped))).toBe(
-      'stopped — starts again with qits agents adhoc restore fox',
-    );
+    expect(runStateLabel(adhocAgent(stopped))).toBe('stopped');
     const slot = { adhoc: true, placement: 'TARGET' };
     expect(placementNote({ ...slot, runtimeStatus: 'QUEUED' })).toBe('waits for its terminal');
     expect(placementNote({ ...slot, runtimeStatus: 'RUNNING' })).toContain('uses no slot');
+    expect(placementNote({ ...slot, runtimeStatus: 'STOPPED' })).toBe(
+      'starts again with qits agents adhoc restore',
+    );
   });
 
   it('waits on its leader, not on you, where somebody else leads it', () => {

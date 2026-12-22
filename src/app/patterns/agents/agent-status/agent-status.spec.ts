@@ -74,11 +74,9 @@ describe('AgentStatus', () => {
       expect(element.querySelector('[data-stopped]')).toBeNull();
       return element.querySelector('[data-adhoc-asleep]')?.textContent?.replace(/\s+/g, ' ').trim();
     };
-    expect(line(waiting)).toBe(
-      'waits for its terminal: it starts when you run qits agents adhoc restore fox.',
-    );
+    expect(line(waiting)).toBe('It starts when you run qits agents adhoc restore fox.');
     expect(line(stopped)).toBe(
-      'stopped: it starts again, and hears its prompts, when you run qits agents adhoc restore fox.',
+      'It starts again, and hears its prompts, when you run qits agents adhoc restore fox.',
     );
     expect(line({ ...stopped, leader: SOMEBODY })).toContain('when its leader runs');
     expect(line({})).toBeUndefined();

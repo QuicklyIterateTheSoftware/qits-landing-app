@@ -52,12 +52,11 @@ import { OpenProjectWaits } from '$core/workspaces/open-project-waits';
           [fieldOf]="agent()"
           [qitsField]="{ derived: ['runState', 'phase', 'adhoc', 'leader', 'name'] }"
         >
-          @if (standing() === 'waiting') {
-            <strong class="font-semibold text-fg">waits for its terminal</strong>: it starts when
-          } @else {
-            <strong class="font-semibold text-fg">stopped</strong>: it starts again, and hears its
-            prompts, when
-          }
+          {{
+            standing() === 'waiting'
+              ? 'It starts when'
+              : 'It starts again, and hears its prompts, when'
+          }}
           {{ leads() ? 'you run' : 'its leader runs' }}
           <code class="font-mono text-xs wrap-anywhere">{{ restore() }}</code
           >.

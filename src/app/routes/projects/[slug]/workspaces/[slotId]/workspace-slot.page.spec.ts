@@ -51,13 +51,13 @@ describe('WorkspaceSlotPage (ad-hoc)', () => {
     http = TestBed.inject(HttpTestingController);
   });
 
-  async function open(leader: string) {
+  async function open(leader: string, runtimeStatus = 'RUNNING') {
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl('/projects/qits/workspaces/1');
     await settle();
     const led = { adhoc: true, leader, host: 'contract-laptop' };
     http.expectOne('/workspaces/api/workspaces/1').flush({
-      workspace: { id: 1, workspaceId: 'ws-1', runtimeStatus: 'RUNNING', ...led },
+      workspace: { id: 1, workspaceId: 'ws-1', runtimeStatus, ...led },
     });
     http.expectOne('/workspaces/api/workspaces/1/agents').flush({ agents: [adhocAgent(led)] });
     http
@@ -79,8 +79,15 @@ describe('WorkspaceSlotPage (ad-hoc)', () => {
     expect(text()).toContain('on its leader’s machine, uses no slot');
     expect(text()).toContain('qits agents adhoc');
     expect(element.querySelector('app-container-actions')).toBeNull();
-    expect(setUp(element)).not.toBeNull();
+    expect(setUp(element)?.textContent).toContain('in this workspace only');
     expect(element.querySelector('[data-leader-only]')).toBeNull();
+  });
+
+  it('offers no harness setup while it does not run (qits-4758)', async () => {
+    const { element, text } = await open(ME, 'STOPPED');
+    expect(setUp(element)).toBeNull();
+    expect(text()).toContain('starts again with qits agents adhoc restore');
+    expect(text()).toContain('Its harness sign-in and plugins show here while it runs');
   });
 
   it('offers anybody else neither, and says why', async () => {

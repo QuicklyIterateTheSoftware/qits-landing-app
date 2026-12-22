@@ -99,7 +99,7 @@ const LINK_LABELS: Readonly<Record<TerminalLink, string>> = {
           (resized)="socket()?.resize($event.cols, $event.rows)"
         />
       }
-      <app-plugins-section class="mt-2" [workspaceRowId]="workspaceRowId()" />
+      <app-plugins-section class="mt-2" [workspaceRowId]="workspaceRowId()" [adhoc]="adhoc()" />
     </section>
   `,
 })
@@ -114,6 +114,8 @@ export class HarnessSetup {
   readonly workspaceRowId = input.required<number>();
   /** The harness the slot's agents run, so the notice names the one that matters; any when unknown. */
   readonly harness = input<string | null | undefined>(null);
+  /** An ad-hoc workspace (qits-4758), whose agent home is its own. */
+  readonly adhoc = input(false);
 
   /** The slot daemon's base, through the container proxy; none for no slot. */
   private readonly base = computed(() => {

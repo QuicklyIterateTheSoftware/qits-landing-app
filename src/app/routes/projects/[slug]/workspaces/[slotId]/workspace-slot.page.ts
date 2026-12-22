@@ -52,8 +52,8 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
  * tab in epic qits-1667, since they are the container's, not one agent's).
  *
  * An ad-hoc workspace (qits-4758) is marked with its leader and machine. qits-workspaces refuses its
- * container verbs, so they are not offered; the harness install and the start's log are its
- * leader's alone.
+ * container verbs, so they are not offered; the harness install (while it runs) and the
+ * start's log are its leader's alone.
  *
  * Read through the page's own `qitsResource`s (qits-2146): the slot (`SLOT_DETAIL`), the start
  * running against it (`SLOT_START`) and the agents it hosts (`SLOT_AGENTS`), again after a
@@ -144,8 +144,12 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
                 <p class="m-0 text-sm text-fg-soft" data-leader-only>
                   Only the person who leads this workspace can open its harness sign-in and plugins.
                 </p>
+              } @else if (adhoc() && slot.runtimeStatus !== 'RUNNING') {
+                <p class="m-0 text-sm text-fg-soft">
+                  Its harness sign-in and plugins show here while it runs.
+                </p>
               } @else if (slot.id; as id) {
-                <app-harness-setup [workspaceRowId]="id" [harness]="harness()" />
+                <app-harness-setup [workspaceRowId]="id" [harness]="harness()" [adhoc]="adhoc()" />
               }
             </div>
           }

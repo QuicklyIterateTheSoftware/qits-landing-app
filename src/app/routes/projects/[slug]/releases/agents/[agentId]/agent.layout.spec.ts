@@ -206,7 +206,7 @@ describe('AgentLayout', () => {
     const { element, text } = await openAdhoc(stopped);
     expect(element.querySelector('h1')?.textContent).toContain('Agent fox');
     expect(text()).toContain('led by you on contract-laptop');
-    expect(text()).toContain('starts again with qits agents adhoc restore fox');
+    expect(text()).toContain('when you run qits agents adhoc restore fox');
     expect(element.querySelector('[data-adhoc-verbs]')?.textContent).toContain('qits agents adhoc');
     expect(element.querySelector('app-agent-run-actions, app-agent-discard')).toBeNull();
     expect(element.querySelectorAll('nav[aria-label=Agent] a')).toHaveLength(3);

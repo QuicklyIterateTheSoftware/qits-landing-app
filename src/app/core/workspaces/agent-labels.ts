@@ -42,14 +42,15 @@ export function relativeSince(iso: string, now: Date = new Date()): string {
 
 /**
  * How an agent's run state reads: whether it runs in its slot, waits for one, or was stopped. An
- * ad-hoc agent (qits-4758) waits for its leader's terminal instead, and only that starts it again.
+ * ad-hoc agent (qits-4758) waits for its leader's terminal instead, and only that starts it again
+ * (`app-agent-status` names the command).
  */
 export function runStateLabel(agent: RunStated): string {
   switch (adhocStanding(agent)) {
     case 'waiting':
       return WAITS_FOR_TERMINAL;
     case 'stopped':
-      return `stopped — starts again with ${restoreCommand(agent)}`;
+      return 'stopped';
   }
   switch (agent.runState) {
     case 'RUNNING':
@@ -221,6 +222,7 @@ function isOnRunner(placement: string | null | undefined): boolean {
 export function placementNote(slot: Placed, now?: Date): string {
   if (isAdhoc(slot)) {
     if (slot.runtimeStatus === 'QUEUED') return WAITS_FOR_TERMINAL;
+    if (slot.runtimeStatus === 'STOPPED') return `starts again with ${restoreCommand(null)}`;
     return 'on its leader’s machine, uses no slot';
   }
   if (!isOnRunner(slot.placement)) return 'on the platform host';
