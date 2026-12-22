@@ -487,6 +487,13 @@ export const routes: Routes = [
               ),
           },
           {
+            path: 'flaky-tests',
+            loadComponent: () =>
+              import('./routes/projects/[slug]/releases/flaky-tests/flaky-tests.page').then(
+                (m) => m.FlakyTestsPage,
+              ),
+          },
+          {
             path: 'agents',
             loadComponent: () =>
               import('./routes/projects/[slug]/releases/agents/project-agents.page').then(

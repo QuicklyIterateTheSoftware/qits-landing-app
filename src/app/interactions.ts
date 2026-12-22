@@ -2021,7 +2021,7 @@ export const INTERACTIONS = {
     'An Observability page below Observability in the sidebar opens that page',
   /**
    * `shell.layout.ts`: a Releases page listed below Releases in the sidebar opens it, one exit per
-   * page (qits-2482: Requests, Agents, CI). Navigates only, and names no pact.
+   * page (qits-2482: Requests, Builds, Flaky tests, Agents). Navigates only, and names no pact.
    */
   'open-sidebar-releases-page': 'A Releases page below Releases in the sidebar opens that page',
   /**
@@ -2419,6 +2419,16 @@ export const INTERACTIONS = {
    * only, and names no pact.
    */
   'open-build-request': 'A step’s request id on the Builds page opens the request',
+  /**
+   * `flaky-tests.page.ts` via `PROJECT_FLAKY_TESTS` (qits-4741, `listProjectFlakyTests`): the
+   * project's flaky tests, with how often each failed, its newest failure and its ticket.
+   */
+  'show-flaky-tests': 'The Flaky tests page lists the project’s flaky tests with their tickets',
+  /**
+   * `flaky-tests.page.ts`: a flaky test's ticket opens its work item, the request it failed in opens
+   * that request (qits-4741). Navigates only, and names no pact.
+   */
+  'open-flaky-test-work': 'A flaky test’s ticket or request opens it',
   /**
    * `build-step.page.ts` via `PROJECT_RELEASE_STEP` (qits-3953, `getProjectReleaseStep`): one step
    * run with its request, target, memory, times and place in the queue.
