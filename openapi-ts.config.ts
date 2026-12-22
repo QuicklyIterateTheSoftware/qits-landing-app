@@ -31,7 +31,7 @@ const services = [
   'qits-artifacts/qits-artifacts-goservice',
   // The Network access page (qits-3060, back from qits-network-access' own frontend): peers, nodes
   // and the private edge.
-  'qits-network-access/qits-network-access-service',
+  'qits-network-access/qits-network-access-goservice',
   // The Observability section (qits-2313): the telemetry buffer's sources and logs.
   'qits-observability/qits-observability-goservice',
   // The Deployments section (qits-2315): a project's deployment requests.
@@ -39,7 +39,7 @@ const services = [
   // The Artifacts section's cleanup page (qits-2329): one repository's gc plan and its sweep.
   'qits-orchestrator/qits-orchestrator-goservice',
   // The Toggles section (qits-2704): the declared toggles and their ordered rules.
-  'qits-toggles/qits-toggles-service',
+  'qits-toggles/qits-toggles-goservice',
   // The Toggles rule editor's person picker (qits-2725): the idp's user subjects.
   'qits-idp/qits-idp-goservice',
   // The Go release service (epic qits-3367): every release request read and change, and a

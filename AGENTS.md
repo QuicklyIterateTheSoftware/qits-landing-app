@@ -481,7 +481,7 @@ theirs. The door and the idp are the same site, so the frame opens signed in. Wi
 (the server render) there is no frame. Toggles (`open-sidebar-toggles`, `exit('toggles')`, qits-2704) comes
 last, after IdP admin: qits-toggles' declared feature toggles (`routes/toggles/`), the list at
 `/toggles` and each toggle's ordered rule editor at `/toggles/:slug`; it has no pages below it and
-no create control, since a toggle exists only by its declaration in qits-toggles-service's code. A USER
+no create control, since a toggle exists only by its declaration in qits-toggles-goservice's code. A USER
 rule picks people by username (qits-2725): the editor reads qits-idp's `listUserSubjects`
 (`core/idp/user-subjects.operations.ts`, `USER_SUBJECTS`, qits:admin or the delivery desk) beside
 the toggle, and "Add a person" appends that person's subject. Each subject that is an account is

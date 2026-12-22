@@ -4,7 +4,7 @@ import { type HttpRequest, httpResource } from '@angular/common/http';
 
 import { client } from '../client.gen';
 import type { Options } from '../sdk.gen';
-import type { ClaimPeerData, ClaimPeerResponse, CreatePeerData, DeletePrivateEdgeData, DeletePrivateEdgeResponse, GetCompanionData, GetCompanionResponse, GetEdgePeersData, GetEdgePeersResponse, GetNodeData, GetNodeResponse, GetNodesData, GetNodesResponse, GetNodeTunnelAnswerData, GetNodeTunnelAnswerResponse, GetNodeTunnelData, GetNodeTunnelResponse, GetPeerAppConfigData, GetPeerAppConfigResponse, GetPeerConfigData, GetPeerConfigResponse, GetPeerData, GetPeerResponse, GetPeersData, GetPeersResponse, GetPeerTunnelData, GetPeerTunnelResponse, GetPrivateEdgeData, GetPrivateEdgeResponse, JoinNodeData, JoinNodeResponse, ReportPrivateEdgeData, ReportPrivateEdgeResponse, RevokePeerData, RevokePeerResponse } from '../types.gen';
+import type { ClaimPeerData, ClaimPeerResponse, CreatePeerData, CreatePeerResponse, DeletePrivateEdgeData, DeletePrivateEdgeResponse, EnrollPeerData, EnrollPeerResponse, GetCompanionData, GetCompanionResponse, GetEdgePeersData, GetEdgePeersResponse, GetNodeData, GetNodeResponse, GetNodesData, GetNodesResponse, GetNodeTunnelAnswerData, GetNodeTunnelAnswerResponse, GetNodeTunnelData, GetNodeTunnelResponse, GetPeerAppConfigData, GetPeerAppConfigResponse, GetPeerConfigData, GetPeerConfigResponse, GetPeerData, GetPeerListsData, GetPeerListsResponse, GetPeerResponse, GetPeersData, GetPeersResponse, GetPeerTunnelData, GetPeerTunnelResponse, GetPrivateEdgeData, GetPrivateEdgeResponse, HandOverPeerData, HandOverPeerResponse, JoinNodeData, JoinNodeResponse, ReportPrivateEdgeData, ReportPrivateEdgeResponse, RevokePeerData, RevokePeerResponse } from '../types.gen';
 
 /**
  * How to run the companion: image, version, entrypoint, user
@@ -13,6 +13,26 @@ export const getCompanionRequest = <ThrowOnError extends boolean = false>(option
     responseStyle: 'data',
     method: 'GET',
     url: '/network-access/api/companion',
+    ...options
+});
+
+/**
+ * qits-onboarding registers an ACTIVE device for an owner and gets its tunnel parameters
+ */
+export const enrollPeerRequest = <ThrowOnError extends boolean = false>(options: Options<EnrollPeerData, ThrowOnError>): HttpRequest<EnrollPeerResponse> => (options?.client ?? client).requestOptions<EnrollPeerResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'POST',
+    url: '/network-access/api/enrollments',
+    ...options
+});
+
+/**
+ * qits-onboarding hands an enrolled device to its new owner
+ */
+export const handOverPeerRequest = <ThrowOnError extends boolean = false>(options: Options<HandOverPeerData, ThrowOnError>): HttpRequest<HandOverPeerResponse> => (options?.client ?? client).requestOptions<HandOverPeerResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'POST',
+    url: '/network-access/api/enrollments/{peerId}/owner',
     ...options
 });
 
@@ -67,6 +87,16 @@ export const getNodeTunnelAnswerRequest = <ThrowOnError extends boolean = false>
 });
 
 /**
+ * Every peer, by who keeps its config current
+ */
+export const getPeerListsRequest = <ThrowOnError extends boolean = false>(options?: Options<GetPeerListsData, ThrowOnError>): HttpRequest<GetPeerListsResponse> => (options?.client ?? client).requestOptions<GetPeerListsResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/network-access/api/peer-lists',
+    ...options
+});
+
+/**
  * The peers, newest first
  */
 export const getPeersRequest = <ThrowOnError extends boolean = false>(options?: Options<GetPeersData, ThrowOnError>): HttpRequest<GetPeersResponse> => (options?.client ?? client).requestOptions<GetPeersResponse, ThrowOnError>({
@@ -79,7 +109,7 @@ export const getPeersRequest = <ThrowOnError extends boolean = false>(options?: 
 /**
  * Add a device peer owned by the caller, at the lowest free tunnel address
  */
-export const createPeerRequest = <ThrowOnError extends boolean = false>(options: Options<CreatePeerData, ThrowOnError>): HttpRequest<unknown> => (options?.client ?? client).requestOptions<unknown, ThrowOnError>({
+export const createPeerRequest = <ThrowOnError extends boolean = false>(options: Options<CreatePeerData, ThrowOnError>): HttpRequest<CreatePeerResponse> => (options?.client ?? client).requestOptions<CreatePeerResponse, ThrowOnError>({
     responseStyle: 'data',
     method: 'POST',
     url: '/network-access/api/peers',
@@ -107,7 +137,7 @@ export const getPeerAppConfigRequest = <ThrowOnError extends boolean = false>(op
 });
 
 /**
- * Mark the caller's device as a CLI connection; idempotent on one
+ * Mark the caller's device as a CLIENT (qits client) connection; idempotent on one
  */
 export const claimPeerRequest = <ThrowOnError extends boolean = false>(options: Options<ClaimPeerData, ThrowOnError>): HttpRequest<ClaimPeerResponse> => (options?.client ?? client).requestOptions<ClaimPeerResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -117,7 +147,7 @@ export const claimPeerRequest = <ThrowOnError extends boolean = false>(options: 
 });
 
 /**
- * The peer's wg-quick config, with a literal <PRIVATE_KEY> placeholder
+ * The peer's WireGuard config, with a literal <PRIVATE_KEY> placeholder
  */
 export const getPeerConfigRequest = <ThrowOnError extends boolean = false>(options: Options<GetPeerConfigData, ThrowOnError>): HttpRequest<GetPeerConfigResponse> => (options?.client ?? client).requestOptions<GetPeerConfigResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -147,7 +177,7 @@ export const getPeerTunnelRequest = <ThrowOnError extends boolean = false>(optio
 });
 
 /**
- * The announced private edge
+ * The edge configs are rendered against
  */
 export const getPrivateEdgeRequest = <ThrowOnError extends boolean = false>(options?: Options<GetPrivateEdgeData, ThrowOnError>): HttpRequest<GetPrivateEdgeResponse> => (options?.client ?? client).requestOptions<GetPrivateEdgeResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -195,6 +225,22 @@ export const getCompanionResource = <ThrowOnError extends boolean = false>(optio
 });
 
 /**
+ * qits-onboarding registers an ACTIVE device for an owner and gets its tunnel parameters
+ */
+export const enrollPeerResource = <ThrowOnError extends boolean = false>(options: () => Options<EnrollPeerData, ThrowOnError> | undefined) => httpResource<EnrollPeerResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? enrollPeerRequest(opts) : undefined;
+});
+
+/**
+ * qits-onboarding hands an enrolled device to its new owner
+ */
+export const handOverPeerResource = <ThrowOnError extends boolean = false>(options: () => Options<HandOverPeerData, ThrowOnError> | undefined) => httpResource<HandOverPeerResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? handOverPeerRequest(opts) : undefined;
+});
+
+/**
  * The joined nodes, with their active peers
  */
 export const getNodesResource = <ThrowOnError extends boolean = false>(options?: () => Options<GetNodesData, ThrowOnError> | undefined) => httpResource<GetNodesResponse>(() => {
@@ -235,6 +281,14 @@ export const getNodeTunnelAnswerResource = <ThrowOnError extends boolean = false
 });
 
 /**
+ * Every peer, by who keeps its config current
+ */
+export const getPeerListsResource = <ThrowOnError extends boolean = false>(options?: () => Options<GetPeerListsData, ThrowOnError> | undefined) => httpResource<GetPeerListsResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? getPeerListsRequest(opts) : undefined;
+});
+
+/**
  * The peers, newest first
  */
 export const getPeersResource = <ThrowOnError extends boolean = false>(options?: () => Options<GetPeersData, ThrowOnError> | undefined) => httpResource<GetPeersResponse>(() => {
@@ -245,7 +299,7 @@ export const getPeersResource = <ThrowOnError extends boolean = false>(options?:
 /**
  * Add a device peer owned by the caller, at the lowest free tunnel address
  */
-export const createPeerResource = <ThrowOnError extends boolean = false>(options: () => Options<CreatePeerData, ThrowOnError> | undefined) => httpResource<unknown>(() => {
+export const createPeerResource = <ThrowOnError extends boolean = false>(options: () => Options<CreatePeerData, ThrowOnError> | undefined) => httpResource<CreatePeerResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? createPeerRequest(opts) : undefined;
 });
@@ -267,7 +321,7 @@ export const getPeerAppConfigResource = <ThrowOnError extends boolean = false>(o
 });
 
 /**
- * Mark the caller's device as a CLI connection; idempotent on one
+ * Mark the caller's device as a CLIENT (qits client) connection; idempotent on one
  */
 export const claimPeerResource = <ThrowOnError extends boolean = false>(options: () => Options<ClaimPeerData, ThrowOnError> | undefined) => httpResource<ClaimPeerResponse>(() => {
     const opts = options ? options() : undefined;
@@ -275,7 +329,7 @@ export const claimPeerResource = <ThrowOnError extends boolean = false>(options:
 });
 
 /**
- * The peer's wg-quick config, with a literal <PRIVATE_KEY> placeholder
+ * The peer's WireGuard config, with a literal <PRIVATE_KEY> placeholder
  */
 export const getPeerConfigResource = <ThrowOnError extends boolean = false>(options: () => Options<GetPeerConfigData, ThrowOnError> | undefined) => httpResource<GetPeerConfigResponse>(() => {
     const opts = options ? options() : undefined;
@@ -299,7 +353,7 @@ export const getPeerTunnelResource = <ThrowOnError extends boolean = false>(opti
 });
 
 /**
- * The announced private edge
+ * The edge configs are rendered against
  */
 export const getPrivateEdgeResource = <ThrowOnError extends boolean = false>(options?: () => Options<GetPrivateEdgeData, ThrowOnError> | undefined) => httpResource<GetPrivateEdgeResponse>(() => {
     const opts = options ? options() : undefined;

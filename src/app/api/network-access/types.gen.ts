@@ -41,6 +41,22 @@ export type EdgePeersDto = {
     peers?: Array<EdgePeerDto>;
 };
 
+export type EnrollRequest = {
+    ownerUserId?: string;
+    name?: string;
+    publicKey?: string;
+    management?: string;
+};
+
+export type ErrorBody = {
+    message?: string;
+    error?: string;
+};
+
+export type HandOverRequest = {
+    ownerUserId?: string;
+};
+
 export type Instant = string;
 
 export type JoinNodeRequest = {
@@ -73,6 +89,47 @@ export type PeerDto = {
     revokedBy?: string;
     revokeReason?: string;
     configCurrent?: boolean;
+};
+
+export type PeerListsDto = {
+    /**
+     * The peers whose config the platform keeps current: joined nodes
+     */
+    platform: Array<PeerDto>;
+    /**
+     * The peers whose config a qits client keeps current: the CLI or the app on that machine
+     */
+    cli: Array<PeerDto>;
+    /**
+     * The peers whose config a person downloaded
+     */
+    manual: Array<PeerDto>;
+    /**
+     * The peers of the three lists in one, in that order
+     */
+    peers: Array<PeerRowDto>;
+};
+
+export type PeerRowDto = {
+    id?: Uuid;
+    kind?: string;
+    management?: string;
+    name?: string;
+    publicKey?: string;
+    tunnelIp?: string;
+    ownerUserId?: string;
+    targetId?: Uuid;
+    status?: string;
+    createdAt?: Instant;
+    createdBy?: string;
+    revokedAt?: Instant;
+    revokedBy?: string;
+    revokeReason?: string;
+    configCurrent?: boolean;
+    /**
+     * Whether the config is current, and who acts when it is not; null for a peer that is not active
+     */
+    config?: string | null;
 };
 
 export type PrivateEdgeDto = {
@@ -136,6 +193,86 @@ export type GetCompanionResponses = {
 };
 
 export type GetCompanionResponse = GetCompanionResponses[keyof GetCompanionResponses];
+
+export type EnrollPeerData = {
+    body: EnrollRequest;
+    path?: never;
+    query?: never;
+    url: '/network-access/api/enrollments';
+};
+
+export type EnrollPeerErrors = {
+    /**
+     * A bad owner, name, public key or management
+     */
+    400: unknown;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * The caller is not qits-onboarding's own client
+     */
+    403: unknown;
+    /**
+     * error taken: a duplicate public key, a duplicate name, or a full address pool
+     */
+    409: ErrorBody;
+    /**
+     * error no-edge: no edge has reported itself
+     */
+    503: ErrorBody;
+};
+
+export type EnrollPeerError = EnrollPeerErrors[keyof EnrollPeerErrors];
+
+export type EnrollPeerResponses = {
+    /**
+     * The new enrolled DEVICE's tunnel parameters, as GET /peers/{id}/tunnel
+     */
+    201: TunnelDto;
+};
+
+export type EnrollPeerResponse = EnrollPeerResponses[keyof EnrollPeerResponses];
+
+export type HandOverPeerData = {
+    body: HandOverRequest;
+    path: {
+        peerId: Uuid;
+    };
+    query?: never;
+    url: '/network-access/api/enrollments/{peerId}/owner';
+};
+
+export type HandOverPeerErrors = {
+    /**
+     * A bad owner
+     */
+    400: unknown;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * The caller is not qits-onboarding's own client
+     */
+    403: unknown;
+    /**
+     * error not-enrolled: no ACTIVE device qits-onboarding enrolled; error taken: the new owner already has an active peer of this name
+     */
+    409: ErrorBody;
+};
+
+export type HandOverPeerError = HandOverPeerErrors[keyof HandOverPeerErrors];
+
+export type HandOverPeerResponses = {
+    /**
+     * The peer, owned by ownerUserId
+     */
+    200: PeerDto;
+};
+
+export type HandOverPeerResponse = HandOverPeerResponses[keyof HandOverPeerResponses];
 
 export type GetNodesData = {
     body?: never;
@@ -251,7 +388,7 @@ export type JoinNodeErrors = {
      */
     403: unknown;
     /**
-     * No private edge has announced itself, a key another active peer holds, or a full pool
+     * No edge has reported itself, a key another active peer holds, or a full pool
      */
     409: unknown;
     /**
@@ -292,7 +429,7 @@ export type GetNodeTunnelAnswerErrors = {
      */
     404: unknown;
     /**
-     * No private edge has announced itself
+     * No edge has reported itself
      */
     409: unknown;
     /**
@@ -309,6 +446,33 @@ export type GetNodeTunnelAnswerResponses = {
 };
 
 export type GetNodeTunnelAnswerResponse = GetNodeTunnelAnswerResponses[keyof GetNodeTunnelAnswerResponses];
+
+export type GetPeerListsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/network-access/api/peer-lists';
+};
+
+export type GetPeerListsErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+};
+
+export type GetPeerListsResponses = {
+    /**
+     * The three lists, each newest first, and all of them in one
+     */
+    200: PeerListsDto;
+};
+
+export type GetPeerListsResponse = GetPeerListsResponses[keyof GetPeerListsResponses];
 
 export type GetPeersData = {
     body?: never;
@@ -376,8 +540,10 @@ export type CreatePeerResponses = {
     /**
      * The new DEVICE peer
      */
-    201: unknown;
+    201: PeerDto;
 };
+
+export type CreatePeerResponse = CreatePeerResponses[keyof CreatePeerResponses];
 
 export type GetPeerData = {
     body?: never;
@@ -435,7 +601,7 @@ export type GetPeerAppConfigErrors = {
      */
     404: unknown;
     /**
-     * No private edge has announced itself
+     * No edge has reported itself
      */
     409: unknown;
 };
@@ -479,7 +645,7 @@ export type ClaimPeerErrors = {
 
 export type ClaimPeerResponses = {
     /**
-     * The peer, managed by CLI
+     * The peer, managed by CLIENT
      */
     200: PeerDto;
 };
@@ -489,13 +655,25 @@ export type ClaimPeerResponse = ClaimPeerResponses[keyof ClaimPeerResponses];
 export type GetPeerConfigData = {
     body?: never;
     path: {
+        /**
+         * The device peer: its id.
+         */
         peerId: Uuid;
     };
-    query?: never;
+    query?: {
+        /**
+         * The form for the WireGuard apps: plain DNS, no wg-quick hooks.
+         */
+        app?: boolean;
+    };
     url: '/network-access/api/peers/{peerId}/config';
 };
 
 export type GetPeerConfigErrors = {
+    /**
+     * app is neither true nor false
+     */
+    400: unknown;
     /**
      * Not Authorized
      */
@@ -509,7 +687,7 @@ export type GetPeerConfigErrors = {
      */
     404: unknown;
     /**
-     * No private edge has announced itself
+     * No edge has reported itself
      */
     409: unknown;
 };
@@ -579,7 +757,7 @@ export type GetPeerTunnelErrors = {
      */
     404: unknown;
     /**
-     * No private edge has announced itself
+     * No edge has reported itself
      */
     409: unknown;
 };
@@ -610,7 +788,7 @@ export type GetPrivateEdgeErrors = {
      */
     403: unknown;
     /**
-     * No private edge has announced itself
+     * No edge has reported itself
      */
     404: unknown;
 };
@@ -627,6 +805,9 @@ export type GetPrivateEdgeResponse = GetPrivateEdgeResponses[keyof GetPrivateEdg
 export type DeletePrivateEdgeData = {
     body?: never;
     path: {
+        /**
+         * The row's application, as `edge` names it.
+         */
         application: string;
     };
     query?: never;

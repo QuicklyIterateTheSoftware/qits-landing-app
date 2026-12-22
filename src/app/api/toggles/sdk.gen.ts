@@ -19,7 +19,7 @@ export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends 
 };
 
 /**
- * File a removal ticket for every toggle no deployed consumer's pact has used for qits.toggles.retire-after (qits:system)
+ * File a removal ticket for every toggle no deployed consumer's pact has used for three days (qits:system)
  */
 export const runToggleRetirement = <ThrowOnError extends boolean = false>(options?: Options<RunToggleRetirementData, ThrowOnError>): RequestResult<RunToggleRetirementResponses, RunToggleRetirementErrors, ThrowOnError> => (options?.client ?? client).post<RunToggleRetirementResponses, RunToggleRetirementErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -30,29 +30,17 @@ export const runToggleRetirement = <ThrowOnError extends boolean = false>(option
 /**
  * A declared toggle's answer, frozen for the call chain's origin trace
  */
-export const getToggleBoolean = <ThrowOnError extends boolean = false>(options: Options<GetToggleBooleanData, ThrowOnError>): RequestResult<GetToggleBooleanResponses, GetToggleBooleanErrors, ThrowOnError> => (options.client ?? client).get<GetToggleBooleanResponses, GetToggleBooleanErrors, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/toggles/api/toggle/{slug}/boolean',
-    ...options
-});
+export const getToggleBoolean = <ThrowOnError extends boolean = false>(options: Options<GetToggleBooleanData, ThrowOnError>): RequestResult<GetToggleBooleanResponses, GetToggleBooleanErrors, ThrowOnError> => (options.client ?? client).get<GetToggleBooleanResponses, GetToggleBooleanErrors, ThrowOnError>({ url: '/toggles/api/toggle/{slug}/boolean', ...options });
 
 /**
  * Every declared toggle with its rules
  */
-export const getToggles = <ThrowOnError extends boolean = false>(options?: Options<GetTogglesData, ThrowOnError>): RequestResult<GetTogglesResponses, GetTogglesErrors, ThrowOnError> => (options?.client ?? client).get<GetTogglesResponses, GetTogglesErrors, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/toggles/api/toggles',
-    ...options
-});
+export const getToggles = <ThrowOnError extends boolean = false>(options?: Options<GetTogglesData, ThrowOnError>): RequestResult<GetTogglesResponses, GetTogglesErrors, ThrowOnError> => (options?.client ?? client).get<GetTogglesResponses, GetTogglesErrors, ThrowOnError>({ url: '/toggles/api/toggles', ...options });
 
 /**
  * One declared toggle with its rules
  */
-export const getToggle = <ThrowOnError extends boolean = false>(options: Options<GetToggleData, ThrowOnError>): RequestResult<GetToggleResponses, GetToggleErrors, ThrowOnError> => (options.client ?? client).get<GetToggleResponses, GetToggleErrors, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/toggles/api/toggles/{slug}',
-    ...options
-});
+export const getToggle = <ThrowOnError extends boolean = false>(options: Options<GetToggleData, ThrowOnError>): RequestResult<GetToggleResponses, GetToggleErrors, ThrowOnError> => (options.client ?? client).get<GetToggleResponses, GetToggleErrors, ThrowOnError>({ url: '/toggles/api/toggles/{slug}', ...options });
 
 /**
  * Replace a toggle's ordered rules (qits:admin or the delivery desk)
