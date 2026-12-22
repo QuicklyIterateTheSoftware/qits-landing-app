@@ -709,6 +709,23 @@
                               "match": "type"
                             }
                           ]
+                        },
+                        "$.dependsOn": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type",
+                              "min": 0
+                            }
+                          ]
+                        },
+                        "$.dependsOn[*]": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
                         }
                       }
                     },
@@ -720,23 +737,13 @@
                           "matchers": [
                             {
                               "match": "type",
-                              "max": 4,
-                              "min": 4
+                              "min": 0
                             }
                           ]
                         },
                         "$.dependsOn[*]": {
                           "combine": "AND",
                           "matchers": [
-                            {
-                              "match": "type"
-                            },
-                            {
-                              "match": "type"
-                            },
-                            {
-                              "match": "type"
-                            },
                             {
                               "match": "type"
                             }
@@ -842,26 +849,13 @@
                           "matchers": [
                             {
                               "match": "type",
-                              "max": 5,
-                              "min": 5
+                              "min": 0
                             }
                           ]
                         },
                         "$.dependsOn[*]": {
                           "combine": "AND",
                           "matchers": [
-                            {
-                              "match": "type"
-                            },
-                            {
-                              "match": "type"
-                            },
-                            {
-                              "match": "type"
-                            },
-                            {
-                              "match": "type"
-                            },
                             {
                               "match": "type"
                             }
@@ -935,26 +929,13 @@
                           "matchers": [
                             {
                               "match": "type",
-                              "max": 5,
-                              "min": 5
+                              "min": 0
                             }
                           ]
                         },
                         "$.dependsOn[*]": {
                           "combine": "AND",
                           "matchers": [
-                            {
-                              "match": "type"
-                            },
-                            {
-                              "match": "type"
-                            },
-                            {
-                              "match": "type"
-                            },
-                            {
-                              "match": "type"
-                            },
                             {
                               "match": "type"
                             }
@@ -1060,8 +1041,7 @@
                           "matchers": [
                             {
                               "match": "type",
-                              "max": 1,
-                              "min": 1
+                              "min": 0
                             }
                           ]
                         },
@@ -1334,7 +1314,6 @@
               "matchers": [
                 {
                   "match": "type",
-                  "max": 1,
                   "min": 1
                 }
               ]
@@ -1430,6 +1409,23 @@
               ]
             },
             "$.trigger": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.steps[*].dependsOn": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "min": 0
+                }
+              ]
+            },
+            "$.steps[*].dependsOn[*]": {
               "combine": "AND",
               "matchers": [
                 {
@@ -1706,6 +1702,23 @@
                               "match": "type"
                             }
                           ]
+                        },
+                        "$.dependsOn": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type",
+                              "min": 0
+                            }
+                          ]
+                        },
+                        "$.dependsOn[*]": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
                         }
                       }
                     },
@@ -1717,8 +1730,7 @@
                           "matchers": [
                             {
                               "match": "type",
-                              "max": 1,
-                              "min": 1
+                              "min": 0
                             }
                           ]
                         },
@@ -2157,6 +2169,23 @@
                               "match": "type"
                             }
                           ]
+                        },
+                        "$.dependsOn": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type",
+                              "min": 0
+                            }
+                          ]
+                        },
+                        "$.dependsOn[*]": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
                         }
                       }
                     },
@@ -2203,6 +2232,23 @@
                               "match": "type"
                             }
                           ]
+                        },
+                        "$.dependsOn": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type",
+                              "min": 0
+                            }
+                          ]
+                        },
+                        "$.dependsOn[*]": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
                         }
                       }
                     },
@@ -2240,6 +2286,23 @@
                               "match": "type"
                             }
                           ]
+                        },
+                        "$.dependsOn": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type",
+                              "min": 0
+                            }
+                          ]
+                        },
+                        "$.dependsOn[*]": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
                         }
                       }
                     },
@@ -2251,23 +2314,13 @@
                           "matchers": [
                             {
                               "match": "type",
-                              "max": 4,
-                              "min": 4
+                              "min": 0
                             }
                           ]
                         },
                         "$.dependsOn[*]": {
                           "combine": "AND",
                           "matchers": [
-                            {
-                              "match": "type"
-                            },
-                            {
-                              "match": "type"
-                            },
-                            {
-                              "match": "type"
-                            },
                             {
                               "match": "type"
                             }
@@ -2315,26 +2368,13 @@
                           "matchers": [
                             {
                               "match": "type",
-                              "max": 5,
-                              "min": 5
+                              "min": 0
                             }
                           ]
                         },
                         "$.dependsOn[*]": {
                           "combine": "AND",
                           "matchers": [
-                            {
-                              "match": "type"
-                            },
-                            {
-                              "match": "type"
-                            },
-                            {
-                              "match": "type"
-                            },
-                            {
-                              "match": "type"
-                            },
                             {
                               "match": "type"
                             }
@@ -2382,8 +2422,7 @@
                           "matchers": [
                             {
                               "match": "type",
-                              "max": 1,
-                              "min": 1
+                              "min": 0
                             }
                           ]
                         },
