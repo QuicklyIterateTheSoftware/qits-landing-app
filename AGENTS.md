@@ -1542,8 +1542,8 @@ list of that recording.
 
 The docs reader (qits-2337, `projects/<slug>/repositories/<repo>/docs/<site>[/-/<version>]` since
 qits-2486, `DocsReaderPage` in `routes/projects/[slug]/repositories/[repo]/docs/[site]/`; `<repo>` is
-the address's, its back link's target) reads one site of qits-artifacts' public docs store,
-never qits-docs-service. The site spans segments: this app's links name it as one segment (`:site`,
+the address's, its back link's target) reads one site of qits-artifacts' public docs store.
+The site spans segments: this app's links name it as one segment (`:site`,
 its `/` escaped, an exit's param) and `docs/**` takes the split form; the page parses either off
 the URL (`parseReadPath`, `core/docs/doc-url.ts`), so all three routes load the one page, and
 `docs/:site/-/:version` carries an `eslint-disable` of `qits/route-matches-directory`. Its outcomes
@@ -1561,11 +1561,11 @@ routes sites read the catalog only (`DOCS_CATALOG`) and hand off (`open-docs-han
 publisher's Contracts page or UI builder when it is the project's (the githost's
 `PROJECT_REPOSITORY_NAMES`, qits-3753).
 Storybook sites (any site no scoped section claims) read the versions and the version's file list
-and frame its `index.html` from qits-docs-service (`PlatformOrigins.api('docs')` +
+and frame its `index.html` from qits-artifacts' docs pages (`PlatformOrigins.page('artifacts')` +
 `/docs/<site>/-/<version>/index.html`, the site's `/` kept, so relative assets resolve beside it;
-qits-3057), with `sandbox="allow-scripts allow-same-origin"` only. Never from the registry's origin:
-a bundle is code any repository's CI can publish, and there its scripts would run with the viewer's
-session on every package API. Under `ng serve` it does not open. Nothing in this app links qits-docs-frontend
+qits-4628), with `sandbox="allow-scripts allow-same-origin"` only. Its scripts run on the registry's
+origin with the viewer's session. That is accepted: only the platform's own pipelines publish
+bundles. Under `ng serve` it does not open. Nothing in this app links qits-docs-frontend
 any more. The release page's docs and userflows artifacts link it at the released version
 (a plain in-app `href`, `readerPath`: no recording holds a docs artifact, so an exit could not be
 followed by a spec); the UI builder's call popover and outbox link the provider's Contracts page
