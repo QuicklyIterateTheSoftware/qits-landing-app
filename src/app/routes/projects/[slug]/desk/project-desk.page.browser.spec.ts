@@ -2,7 +2,7 @@ import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { outcomeRecords } from '@qits/angular/testing/browser';
-import { page } from 'vitest/browser';
+import { commands, page } from 'vitest/browser';
 import { goldenMaster } from '../../../../../testing/browser/golden-master';
 import {
   openRoute,
@@ -95,6 +95,16 @@ describe('ProjectDeskPage (screenshots)', () => {
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('loaded', { kind: 'DATA' });
     await shootShellMenus(opened, 'loaded');
+  });
+
+  it('opens a message to its text', async () => {
+    const { opened, view } = await loaded(RECEIVED);
+    await view.getByText('Message', { exact: true }).click();
+    await commands.parkPointer();
+    expect(opened.page.querySelector('li details')?.hasAttribute('open')).toBe(true);
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('message-open', { kind: 'DATA' });
   });
 
   it.each([

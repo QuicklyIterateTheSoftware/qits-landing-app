@@ -1,6 +1,6 @@
 import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { page } from 'vitest/browser';
+import { commands, page } from 'vitest/browser';
 import { goldenMaster } from '../../../testing/browser/golden-master';
 import { openRoute, provideAppRoute } from '../../../testing/browser/app-route';
 
@@ -40,7 +40,8 @@ describe('ProjectPickerPage (screenshots)', () => {
     await opened.settled();
   });
 
-  it('shows one card per project', async () => {
+  /** The page with two projects, their repositories and work answered; no lines are requested. */
+  async function twoProjects() {
     const { opened, list } = await render();
     const recorded = await goldenMaster('two projects exist', 'listProjects');
     list.flush(recorded);
@@ -74,10 +75,14 @@ describe('ProjectPickerPage (screenshots)', () => {
     http
       .expectOne(`/projects/api/projects/${second}/work`)
       .flush(await goldenMaster('a project with no work', 'listProjectWork'));
-    // The cards stay collapsed, so no lines are requested.
+    // The cards start collapsed, so no lines are requested.
     http.expectNone('/githost/api/loc');
     await opened.settled();
-    const cards = page.elementLocator(opened.page).getByRole('listitem');
+    return { opened, cards: page.elementLocator(opened.page).getByRole('listitem') };
+  }
+
+  it('shows one card per project', async () => {
+    const { opened, cards } = await twoProjects();
     await expect.element(cards.nth(0)).toMatchTextContent('qits');
     await expect.element(cards.nth(0)).toMatchTextContent('Work 2');
     await expect.element(cards.nth(0)).toMatchTextContent('Components 3');
@@ -87,6 +92,22 @@ describe('ProjectPickerPage (screenshots)', () => {
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('loaded', { kind: 'DATA' });
+  });
+
+  it('opens a card to its lines of code', async () => {
+    const { opened, cards } = await twoProjects();
+    await cards.nth(1).getByRole('button', { name: 'Show more' }).click();
+    // The pointer would leave the card's hover ring in the screenshot.
+    await commands.parkPointer();
+    await opened.idle();
+    http
+      .expectOne('/githost/api/loc')
+      .flush(await goldenMaster('a repository with counted lines', 'listLoc', 'qits-githost'));
+    await opened.settled();
+    await expect.element(cards.nth(1)).toMatchTextContent('Java');
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('expanded', { kind: 'DATA' });
   });
 
   it('says so when there are no projects', async () => {

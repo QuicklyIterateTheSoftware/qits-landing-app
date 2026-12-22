@@ -157,14 +157,12 @@ describe('ProjectRepositoriesPage (screenshots)', () => {
       .toMatchScreenshot('rows', { kind: 'DATA' });
   });
 
-  it('shows a card’s clone URL, backup URL and main branch when opened', async () => {
+  it('shows the cards’ clone URLs, backup URLs and main branches when opened', async () => {
     const { opened, request } = await render();
     await answerRepositories(opened, request, WRAPPER);
-    await page
-      .elementLocator(opened.page)
-      .getByRole('button', { name: 'Show more' })
-      .first()
-      .click();
+    // Every card: the wrapper's, one in a component and one outside the wrapper are drawn apart.
+    const more = page.elementLocator(opened.page).getByRole('button', { name: 'Show more' });
+    while (more.elements().length) await more.first().click();
     // The pointer stays on the button after the click; its hover colour would vary the screenshot.
     await commands.parkPointer();
     await opened.settled();

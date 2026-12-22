@@ -666,6 +666,7 @@ interface EntityGroup {
                                 ? 'bg-surface-inverse text-fg-on-inverse'
                                 : 'bg-surface-muted text-fg-soft hover:bg-surface-active'
                             "
+                            data-qits-state="ui-builder-state"
                             [attr.aria-selected]="i === stateIndex()"
                             [attr.data-qits-item]="marks.freeze(tabFreeze(item))"
                             data-qits-field="name"

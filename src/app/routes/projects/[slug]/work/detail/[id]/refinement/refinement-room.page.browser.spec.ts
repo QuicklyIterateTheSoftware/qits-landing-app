@@ -2,7 +2,7 @@ import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { outcomeRecords } from '@qits/angular/testing/browser';
-import { page } from 'vitest/browser';
+import { commands, page } from 'vitest/browser';
 import { goldenMaster, type Provider } from '../../../../../../../../testing/browser/golden-master';
 import {
   openRoute,
@@ -126,6 +126,13 @@ describe('RefinementRoomPage (screenshots)', () => {
     await opened.settled();
     await expect.element(view.getByTitle('Design: Export button')).toBeVisible();
     await expect.element(frame).toMatchScreenshot('room-design-opened', { kind: 'DATA' });
+  });
+
+  it('opens the form that adds a design', async () => {
+    const { view, frame } = await shown(ROOM, '?tab=designs');
+    await view.getByText('Add design', { exact: true }).first().click();
+    await commands.parkPointer();
+    await expect.element(frame).toMatchScreenshot('room-design-add', { kind: 'DATA' });
   });
 
   it('offers Start refining for an item with no room', async () => {

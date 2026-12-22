@@ -2,7 +2,7 @@ import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { outcomeRecords } from '@qits/angular/testing/browser';
-import { page, userEvent } from 'vitest/browser';
+import { commands, page, userEvent } from 'vitest/browser';
 import { goldenMaster } from '../../../../../../../testing/browser/golden-master';
 import {
   openRoute,
@@ -129,6 +129,10 @@ describe('RepositoryDependsOnPage (screenshots)', () => {
       .element(view.getByRole('table', { name: 'Reactor and unresolved pins' }))
       .toMatchTextContent(/contract-api.*mystery/);
     await opened.settled();
+    await commands.parkPointer();
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('other-pins-open', { kind: 'DATA' });
   });
 
   it('says pins are empty for a repository with nothing pinned', async () => {

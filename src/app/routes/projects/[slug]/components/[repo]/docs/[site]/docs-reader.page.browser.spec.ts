@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { outcomeRecords } from '@qits/angular/testing/browser';
 import { provideQitsMermaid } from '$ui/components/mermaid-diagram/provide-mermaid';
-import { page, userEvent } from 'vitest/browser';
+import { commands, page, userEvent } from 'vitest/browser';
 import {
   goldenMaster,
   goldenMasterText,
@@ -299,6 +299,29 @@ describe('DocsReaderPage (screenshots)', () => {
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('apidocs', { kind: 'DATA' });
+
+    // An operation opened: its parameters and responses.
+    await page
+      .elementLocator(opened.page)
+      .getByRole('button', { name: /Lists the things/ })
+      .click();
+    await commands.parkPointer();
+    await vi.waitFor(() => expect(opened.page.textContent).toContain('Responses'));
+    await opened.settled();
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('apidocs-operation', { kind: 'DATA' });
+
+    // The response's schema, beside its example.
+    await page.elementLocator(opened.page).getByRole('tab', { name: 'Schema' }).first().click();
+    // Its models folded open, too.
+    const folded = () => opened.page.querySelector('.model-container [aria-expanded="false"]');
+    while (folded()) await userEvent.click(folded()!);
+    await commands.parkPointer();
+    await opened.settled();
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('apidocs-schema', { kind: 'DATA' });
   });
 
   /**

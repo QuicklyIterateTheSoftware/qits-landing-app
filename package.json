@@ -10,7 +10,8 @@
     "lint": "prettier --check . && eslint .",
     "generate:api": "openapi-ts",
     "serve:ssr": "node dist/qits-landing-app/server/server.mjs",
-    "test:browser": "node scripts/check-renderer.mjs && node scripts/pull-baselines.mjs && ng run qits-landing-app:test-browser && qits-angular screenshots --check --enforce-outcomes --refs .baselines",
+    "test:browser": "node scripts/check-renderer.mjs && node scripts/pull-baselines.mjs && ng run qits-landing-app:test-browser && qits-angular screenshots --check --enforce-outcomes --enforce-states --refs .baselines",
+    "screenshots:check": "qits-angular screenshots --check --enforce-states --refs .baselines",
     "screenshots:prune": "qits-angular screenshots --prune --refs .baselines",
     "baselines:pull": "qits artifacts baselines pull"
   },
@@ -39,7 +40,7 @@
     "@opentelemetry/sdk-metrics": "^2.11.0",
     "@opentelemetry/sdk-trace-node": "^2.11.0",
     "@opentelemetry/semantic-conventions": "^1.43.0",
-    "@qits/angular": "2026.1207.182220",
+    "@qits/angular": "2026.1222.181718",
     "@xterm/addon-fit": "0.11.0",
     "@xterm/xterm": "6.0.0",
     "express": "^5.1.0",

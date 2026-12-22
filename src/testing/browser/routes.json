@@ -3627,6 +3627,18 @@
       "route": "projects/:slug/releases/requests/:requestId"
     },
     {
+      "provider": "qits-githost-goservice",
+      "state": "a repository with a branch off main",
+      "operationId": "getCommitFileDiff",
+      "route": "projects/:slug/releases/requests/:requestId"
+    },
+    {
+      "provider": "qits-githost-goservice",
+      "state": "a repository with a branch off main",
+      "operationId": "listCommitChanges",
+      "route": "projects/:slug/releases/requests/:requestId"
+    },
+    {
       "provider": "qits-projects-goservice",
       "state": "a conflicted release request",
       "operationId": "getReleaseRequest",
@@ -5056,6 +5068,12 @@
       "provider": "qits-githost-goservice",
       "state": "a project with repository rows",
       "operationId": "listProjectRepositoryRecords",
+      "route": "projects"
+    },
+    {
+      "provider": "qits-githost-goservice",
+      "state": "a repository with counted lines",
+      "operationId": "listLoc",
       "route": "projects"
     },
     {

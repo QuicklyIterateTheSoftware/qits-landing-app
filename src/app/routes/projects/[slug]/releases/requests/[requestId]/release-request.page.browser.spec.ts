@@ -2,7 +2,7 @@ import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { outcomeRecords } from '@qits/angular/testing/browser';
-import { page } from 'vitest/browser';
+import { commands, page } from 'vitest/browser';
 import { provideTestPlatformOrigins } from '../../../../../../../testing/platform-origins';
 import { goldenMaster } from '../../../../../../../testing/browser/golden-master';
 import {
@@ -80,6 +80,9 @@ const REFOLDED = 'a release request folded again after its release failed';
 
 /** qits-release's builds of a finalized request whose release kept its fold's preparation (qits-4253). */
 const KEPT = 'a finalized release request that kept the preparation of its fold';
+
+/** qits-githost's commits, whose first one's changed files answer an opened commit. */
+const COMMITS = 'a repository with a branch off main';
 
 /** The page's clock: two hours after the recordings' instants, so "2 hours ago" stays put. */
 const NOW = new Date('2026-01-01T02:00:00Z');
@@ -614,6 +617,26 @@ describe('ReleaseRequestPage (screenshots)', () => {
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('refolded-graph', { kind: 'DATA' });
+  });
+
+  it('opens a commit of the fold to the files it changed', async () => {
+    const { opened, view } = await shown('a refolded release request', 'commits');
+    const commit = view.getByRole('button', { name: /Describe the export in the README/ });
+    await commit.click();
+    await commands.parkPointer();
+    await opened.idle();
+    http
+      .expectOne((r) => /\/commits\/[0-9a-f]+\/changes/.test(r.url))
+      .flush(await goldenMaster(COMMITS, 'listCommitChanges', 'qits-githost'));
+    await opened.idle();
+    http
+      .expectOne((r) => /\/commits\/[0-9a-f]+\/diff/.test(r.url))
+      .flush(await goldenMaster(COMMITS, 'getCommitFileDiff', 'qits-githost'));
+    await opened.settled();
+    await expect.element(commit).toHaveAttribute('aria-expanded', 'true');
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('commit-open', { kind: 'DATA' });
   });
 
   it('shows a pending request: head, facts and its lifecycle', async () => {

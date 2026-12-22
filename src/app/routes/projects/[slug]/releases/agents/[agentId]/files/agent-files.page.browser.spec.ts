@@ -1,6 +1,6 @@
 import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { page } from 'vitest/browser';
+import { commands, page, userEvent } from 'vitest/browser';
 import { provideTestPlatformOrigins } from '../../../../../../../../testing/platform-origins';
 import { goldenMaster } from '../../../../../../../../testing/browser/golden-master';
 import { openRoute, provideAppRoute } from '../../../../../../../../testing/browser/app-route';
@@ -112,6 +112,32 @@ describe('AgentFilesPage (screenshots)', () => {
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('tree-and-file', { kind: 'DATA' });
     await shootShellMenus(opened, 'tree-and-file');
+  });
+
+  it('opens the filters', async () => {
+    const { opened, view } = await render();
+    await view.getByRole('button', { name: 'Filters' }).click();
+    await opened.settled();
+    for (const summary of opened.page.querySelectorAll('app-file-filter-dialog summary')) {
+      await userEvent.click(summary);
+    }
+    await commands.parkPointer();
+    await opened.settled();
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('filters-open', { kind: 'DATA' });
+  });
+
+  it('narrows the tree to a detected framework', async () => {
+    const { opened, view } = await render();
+    const framework = view.getByRole('button', { name: 'Java / Quarkus' });
+    await framework.click();
+    await commands.parkPointer();
+    await opened.settled();
+    await expect.element(framework).toHaveAttribute('aria-pressed', 'true');
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('framework-chosen', { kind: 'DATA' });
   });
 
   it('shows a gitignored directory opened, dimmed, with a name search on', async () => {
