@@ -16,7 +16,10 @@ export type Failed = {
 
 export type Filed = {
     slug?: string;
-    ticket?: string;
+    /**
+     * Null on a dry run.
+     */
+    ticket?: string | null;
     unusedSince?: Instant;
 };
 
@@ -24,13 +27,19 @@ export type Instant = string;
 
 export type Kept = {
     slug?: string;
+    /**
+     * USED: a deployed pact reads it. RECENT: not unused for long enough. TICKET_OPEN: its removal ticket is still open. TICKET_CLOSED: somebody closed its removal ticket; none is filed again.
+     */
     reason?: string;
-    ticket?: string;
+    ticket?: string | null;
 };
 
 export type Problem = {
     error?: string;
-    position?: number;
+    /**
+     * The rule it names, from 0; null when it names none.
+     */
+    position?: number | null;
 };
 
 export type RetirementReport = {
@@ -44,14 +53,32 @@ export type RetirementReport = {
 };
 
 export type RuleView = {
+    /**
+     * USER, TIME or STATIC.
+     */
     kind?: string;
+    /**
+     * What the rule answers when it matches.
+     */
     value?: boolean;
-    userSubjects?: Array<string>;
-    afterInstant?: Instant;
+    /**
+     * The bearer subjects a USER rule matches; null for the other kinds.
+     */
+    userSubjects?: Array<string> | null;
+    /**
+     * The instant from which a TIME rule matches; null for the other kinds.
+     */
+    afterInstant?: string | null;
 };
 
 export type RulesReplace = {
+    /**
+     * The toggle's version as it was read.
+     */
     version?: number;
+    /**
+     * The whole ordered list, with exactly one STATIC rule, last.
+     */
     rules?: Array<RuleView>;
 };
 
@@ -63,14 +90,23 @@ export type ToggleView = {
     firstDeclaredAt?: Instant;
     version?: number;
     rules?: Array<RuleView>;
-    lastUsedAt?: Instant;
-    removalTicket?: string;
+    /**
+     * When a retirement run last saw a deployed pact read it; null while none has.
+     */
+    lastUsedAt?: string | null;
+    /**
+     * Its "remove toggle" ticket; null while it has none.
+     */
+    removalTicket?: string | null;
 };
 
 export type RunToggleRetirementData = {
     body?: never;
     path?: never;
     query?: {
+        /**
+         * Report what the run would do, and write nothing.
+         */
         dryRun?: boolean;
     };
     url: '/toggles/api/retirement/runs';
@@ -78,7 +114,11 @@ export type RunToggleRetirementData = {
 
 export type RunToggleRetirementErrors = {
     /**
-     * Not Authorized
+     * dryRun is neither true nor false
+     */
+    400: Problem;
+    /**
+     * Not signed in
      */
     401: unknown;
     /**
@@ -105,6 +145,9 @@ export type RunToggleRetirementResponse = RunToggleRetirementResponses[keyof Run
 export type GetToggleBooleanData = {
     body?: never;
     path: {
+        /**
+         * The toggle's slug.
+         */
         slug: string;
     };
     query?: never;
@@ -117,13 +160,9 @@ export type GetToggleBooleanErrors = {
      */
     400: Problem;
     /**
-     * Not Authorized
+     * Not signed in
      */
     401: unknown;
-    /**
-     * Not Allowed
-     */
-    403: unknown;
 };
 
 export type GetToggleBooleanError = GetToggleBooleanErrors[keyof GetToggleBooleanErrors];
@@ -146,13 +185,9 @@ export type GetTogglesData = {
 
 export type GetTogglesErrors = {
     /**
-     * Not Authorized
+     * Not signed in
      */
     401: unknown;
-    /**
-     * Not Allowed
-     */
-    403: unknown;
 };
 
 export type GetTogglesResponses = {
@@ -167,6 +202,9 @@ export type GetTogglesResponse = GetTogglesResponses[keyof GetTogglesResponses];
 export type GetToggleData = {
     body?: never;
     path: {
+        /**
+         * The toggle's slug, as the list names it.
+         */
         slug: string;
     };
     query?: never;
@@ -175,13 +213,9 @@ export type GetToggleData = {
 
 export type GetToggleErrors = {
     /**
-     * Not Authorized
+     * Not signed in
      */
     401: unknown;
-    /**
-     * Not Allowed
-     */
-    403: unknown;
     /**
      * No toggle is declared with that slug
      */
@@ -202,6 +236,9 @@ export type GetToggleResponse = GetToggleResponses[keyof GetToggleResponses];
 export type PutToggleRulesData = {
     body: RulesReplace;
     path: {
+        /**
+         * The toggle's slug, as the list names it.
+         */
         slug: string;
     };
     query?: never;
@@ -210,11 +247,11 @@ export type PutToggleRulesData = {
 
 export type PutToggleRulesErrors = {
     /**
-     * The list is malformed (not exactly one STATIC rule, last; a USER rule without subjects; a TIME rule without its instant), the version is missing, or no toggle is declared with that slug
+     * The list is malformed (it names the rule), the version is missing, or no toggle is declared with that slug
      */
     400: Problem;
     /**
-     * Not Authorized
+     * Not signed in
      */
     401: unknown;
     /**
@@ -225,13 +262,21 @@ export type PutToggleRulesErrors = {
      * The version is not the one held: someone else changed the rules first
      */
     409: Problem;
+    /**
+     * The body is too large
+     */
+    413: unknown;
+    /**
+     * The body is not application/json
+     */
+    415: unknown;
 };
 
 export type PutToggleRulesError = PutToggleRulesErrors[keyof PutToggleRulesErrors];
 
 export type PutToggleRulesResponses = {
     /**
-     * Replaced; the toggle as it is now, its version moved by one
+     * The toggle as it is now, its version moved by one
      */
     200: ToggleView;
 };

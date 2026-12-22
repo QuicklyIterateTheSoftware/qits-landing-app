@@ -7,7 +7,7 @@ import type { Options } from '../sdk.gen';
 import type { GetToggleBooleanData, GetToggleBooleanResponse, GetToggleData, GetToggleResponse, GetTogglesData, GetTogglesResponse, PutToggleRulesData, PutToggleRulesResponse, RunToggleRetirementData, RunToggleRetirementResponse } from '../types.gen';
 
 /**
- * File a removal ticket for every toggle no deployed consumer's pact has used for qits.toggles.retire-after (qits:system)
+ * File a removal ticket for every toggle no deployed consumer's pact has used for three days (qits:system)
  */
 export const runToggleRetirementRequest = <ThrowOnError extends boolean = false>(options?: Options<RunToggleRetirementData, ThrowOnError>): HttpRequest<RunToggleRetirementResponse> => (options?.client ?? client).requestOptions<RunToggleRetirementResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -57,7 +57,7 @@ export const putToggleRulesRequest = <ThrowOnError extends boolean = false>(opti
 });
 
 /**
- * File a removal ticket for every toggle no deployed consumer's pact has used for qits.toggles.retire-after (qits:system)
+ * File a removal ticket for every toggle no deployed consumer's pact has used for three days (qits:system)
  */
 export const runToggleRetirementResource = <ThrowOnError extends boolean = false>(options?: () => Options<RunToggleRetirementData, ThrowOnError> | undefined) => httpResource<RunToggleRetirementResponse>(() => {
     const opts = options ? options() : undefined;
