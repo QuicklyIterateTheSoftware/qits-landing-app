@@ -1589,6 +1589,12 @@ qits-3669). Every state records the repository's pairs (`?repoId=`); the whole r
 `repoId`), which the lists and the Shadow run page read, are recorded in states of their own:
 `SHADOW_RUN_GREEN` and `SHADOW_RUN_EMPTY`.
 
+The Flaky tests page (qits-4741): `projects/<slug>/releases/flaky-tests` lists the project's flaky
+tests (`PROJECT_FLAKY_TESTS`, `listProjectFlakyTests`) in the order qits-release answers, the newest
+failure first: the repository, how often it failed, the request it failed in last, the error lines
+and the bug ticket, or that it is not filed yet. A test is flaky when it passed, failed, and passed
+again on the commit it failed at; qits-release decides that, the page only shows it.
+
 The Builds page (qits-3953, in place of the CI pages qits-3382 removed):
 `projects/<slug>/releases/builds` lists every step run of the project's release requests
 (`PROJECT_RELEASE_STEPS`, `listProjectReleaseSteps`) in the order qits-release answers: running,
@@ -2369,6 +2375,12 @@ rows and the chrome of call and Sync rows render marks or recorded answers and c
 freezes therefore read `getDocsFile` in several states: `recordFor` pins an itemless mark to the
 one answer holding the top-level key of each of its paths, and each call row lists (and its ◎
 outlines) only the marks pinned to its record, plus those pinned to none.
+
+A pick looks below a link stretched over the clicked place (`elementAt`, qits-4747: an element hit
+outside its own boxes). A read recorded in several states is pinned first by the request it answered:
+a freeze's record names its GET `paths`, and the one naming the item around the mark is it (each
+project card's own work read). Inside another read's item (`itemAround`) a path is read from the
+whole answer.
 
 The builder's Agent action (qits-2157) opens `app-agent-dialog` (`patterns/ui-builder/agent-dialog/`),
 a native `<dialog>` for the project's `ui-builder` named agent (qits-2154): its state from

@@ -18,6 +18,7 @@ import { AgentLayout } from './routes/projects/[slug]/releases/agents/[agentId]/
 import { AgentTerminalPage } from './routes/projects/[slug]/releases/agents/[agentId]/terminal/agent-terminal.page';
 import { ProjectAgentsPage } from './routes/projects/[slug]/releases/agents/project-agents.page';
 import { ProjectBuildsPage } from './routes/projects/[slug]/releases/builds/project-builds.page';
+import { FlakyTestsPage } from './routes/projects/[slug]/releases/flaky-tests/flaky-tests.page';
 import { BuildStepPage } from './routes/projects/[slug]/releases/builds/[stepRunId]/build-step.page';
 import { WorkAgentLayout } from './routes/projects/[slug]/work/detail/[id]/agent/work-agent.layout';
 import { WorkspaceSlotPage } from './routes/projects/[slug]/workspaces/[slotId]/workspace-slot.page';
@@ -250,6 +251,10 @@ describe('agents and workspaces routes', () => {
 
   it('opens the project’s builds (qits-3953)', async () => {
     expect(await opened('/projects/x/releases/builds?state=NEXT')).toEqual([ProjectBuildsPage]);
+  });
+
+  it('opens the project’s flaky tests (qits-4741)', async () => {
+    expect(await opened('/projects/x/releases/flaky-tests')).toEqual([FlakyTestsPage]);
   });
 
   it('opens one build step (qits-3953)', async () => {

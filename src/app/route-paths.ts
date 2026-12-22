@@ -85,6 +85,7 @@ export type RoutePath =
   | 'projects/:slug/releases/agents/:agentId/terminal'
   | 'projects/:slug/releases/builds'
   | 'projects/:slug/releases/builds/:stepRunId'
+  | 'projects/:slug/releases/flaky-tests'
   | 'projects/:slug/releases/requests'
   | 'projects/:slug/releases/requests/:requestId'
   | 'projects/:slug/setup'

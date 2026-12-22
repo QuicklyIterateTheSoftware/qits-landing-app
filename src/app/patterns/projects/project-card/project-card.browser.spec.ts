@@ -22,8 +22,8 @@ import { goldenMaster } from '../../../../testing/browser/golden-master';
  * the ids of qits-projects' "a project with 3 repositories", so the card matches the ones the two
  * rows share (`…0002`, `…0003`) as it matches the live answers.
  *
- * The card's name is a declared exit (`open-project-card` `project`, epic qits-2000), shown by
- * `collapsed` and followed once, to a stub of the project's page.
+ * The card's name and its two tiles are the declared exits of `open-project-card` (epic qits-2000,
+ * qits-4747), shown by `collapsed` and each followed once, to a stub of its page.
  */
 
 /** The generated client builds its request after a few awaits; let them run. */
@@ -36,7 +36,11 @@ describe('ProjectCard (screenshots)', () => {
   beforeEach(async () => {
     TestBed.configureTestingModule({
       providers: [
-        provideRouter([{ path: 'projects/:slug', children: [] }]),
+        provideRouter([
+          { path: 'projects/:slug', children: [] },
+          { path: 'projects/:slug/work', children: [] },
+          { path: 'projects/:slug/components', children: [] },
+        ]),
         provideHttpClient(),
         provideHttpClientTesting(),
         provideHeyApiClient(projectsClient),
@@ -162,6 +166,26 @@ describe('ProjectCard (screenshots)', () => {
     expect(TestBed.inject(Router).url).toBe(`/projects/${project.slug}`);
     expect(outcomeRecords().map((r) => `${r.interaction}:${r.outcome}`)).toEqual([
       'open-project-card:project',
+    ]);
+  });
+
+  it('open-project-card work: the Work tile opens the project’s work', async () => {
+    const card = await shown('a repository with counted lines', undefined, false);
+    await userEvent.click(card.getByRole('link', { name: /^Work/ }).getByText('3'));
+    await settle();
+    expect(TestBed.inject(Router).url).toBe(`/projects/${project.slug}/work`);
+    expect(outcomeRecords().map((r) => `${r.interaction}:${r.outcome}`)).toEqual([
+      'open-project-card:work',
+    ]);
+  });
+
+  it('open-project-card components: the Components tile opens the project’s components', async () => {
+    const card = await shown('a repository with counted lines', undefined, false);
+    await userEvent.click(card.getByRole('link', { name: /^Components/ }).getByText('2'));
+    await settle();
+    expect(TestBed.inject(Router).url).toBe(`/projects/${project.slug}/components`);
+    expect(outcomeRecords().map((r) => `${r.interaction}:${r.outcome}`)).toEqual([
+      'open-project-card:components',
     ]);
   });
 

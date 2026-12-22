@@ -212,6 +212,7 @@ describe('ShellLayout (screenshots)', () => {
           { path: 'projects/:slug/releases/requests/:requestId', component: TestPage },
           { path: 'projects/:slug/releases/builds', component: TestPage },
           { path: 'projects/:slug/releases/builds/:stepRunId', component: TestPage },
+          { path: 'projects/:slug/releases/flaky-tests', component: TestPage },
           { path: 'projects/:slug/desk', component: TestPage },
           { path: 'projects/:slug/components', component: TestPage },
           { path: 'projects/:slug/components/:repo', component: TestPage },
@@ -505,6 +506,7 @@ describe('ShellLayout (screenshots)', () => {
       // Its pages, while it is open (qits-2482).
       'Requests',
       'Builds',
+      'Flaky tests',
       'Agents',
       'Components',
       'Deployments',
@@ -818,6 +820,7 @@ describe('ShellLayout (screenshots)', () => {
   const RELEASES_PAGES = [
     { label: 'Requests', segment: 'requests', from: '/releases/agents' },
     { label: 'Builds', segment: 'builds', from: '/releases/requests' },
+    { label: 'Flaky tests', segment: 'flaky-tests', from: '/releases/requests' },
     { label: 'Agents', segment: 'agents', from: '/releases/requests' },
   ] as const;
 
@@ -1985,6 +1988,7 @@ describe('ShellLayout (screenshots)', () => {
     { path: '/releases/requests/contract-frontend-rr-1', marked: 'Requests', current: 'location' },
     { path: '/releases/builds', marked: 'Builds', current: 'location' },
     { path: '/releases/builds/322', marked: 'Builds', current: 'location' },
+    { path: '/releases/flaky-tests', marked: 'Flaky tests', current: 'location' },
     { path: '/releases/agents', marked: 'Agents', current: 'location' },
     { path: '/workspaces/3', marked: 'Agents', current: 'location' },
     { path: '/components', marked: 'Components', current: 'location' },

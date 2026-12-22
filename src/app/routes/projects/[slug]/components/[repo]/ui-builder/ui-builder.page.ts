@@ -44,6 +44,7 @@ import { BUILDER_MARKS } from '$core/ui-builder/builder-marks';
 import { ContractsCatalog, type ContractsSite } from '$core/ui-builder/contracts-catalog';
 import type { GoldenIndex, GoldenOperation } from '$core/ui-builder/golden-masters';
 import {
+  elementAt,
   itemIn,
   markOf,
   MARKED,
@@ -3454,6 +3455,9 @@ export class UiBuilderPage {
       }
       if (body === undefined) return { path, text: 'Reading…', found: false };
       if (body === null) return { path, text: 'no recorded answer', found: false };
+      // The item around another read (qits-4747): the path is the answer's own before the item's.
+      const own = mark.itemAround ? valueAt(body, path) : null;
+      if (own?.found) return { path, ...own };
       if (object === undefined) return { path, text: 'not in the recorded answer', found: false };
       return { path, ...valueAt(object, path) };
     };
@@ -4061,14 +4065,16 @@ export class UiBuilderPage {
    *
    * While Pick data is on (qits-2144), a click selects data instead: it is cancelled, follows no
    * link, and picks the nearest element carrying a mark of its own (`MARKED`, the element itself
-   * first); a click on no marked element says so above the frame.
+   * first), below a link stretched over it (`elementAt`, qits-4747); a click on no marked element
+   * says so above the frame.
    */
   protected holdLinks(event: Event): void {
     const frame = event.target as HTMLIFrameElement;
     frame.contentDocument?.addEventListener('click', (click) => {
       if (this.pickActive()) {
         click.preventDefault();
-        const marked = (click.target as Element | null)?.closest?.(MARKED);
+        const target = click.target as Element | null;
+        const marked = target && elementAt(target, click.clientX, click.clientY).closest?.(MARKED);
         if (marked) this.pickElement(marked);
         else this.linkNotice.set('No data marked here: design copy, as far as the builder knows.');
         return;

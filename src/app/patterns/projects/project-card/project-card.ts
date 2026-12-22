@@ -32,8 +32,9 @@ import { Stat } from '$ui/components/stat/stat';
 import { rereadAfterFollowLag } from '$core/events/reread-after-follow-lag';
 
 /**
- * One project in the picker: its name, and facts about it read from its repositories. The name
- * opens the project, through the declared exit `open-project-card:project`.
+ * One project in the picker: its name, and facts about it read from its repositories. It holds three
+ * links (qits-4747), the declared exits of `open-project-card`: the header opens the project, the
+ * Work tile its Work page and the Components tile its Components page.
  *
  * - Two `ui-stat` tiles side by side: "Work", the project's work entities that count as work
  *   (`countsAsWork` in `core/work/work.consumes.ts`, REFINED for now), and "Components".
@@ -76,20 +77,13 @@ import { rereadAfterFollowLag } from '$core/events/reread-after-follow-lag';
   ],
   host: { class: 'block' },
   template: `
-    <!--
-      The whole card opens the project: the title's link stretches over the card (after:inset-0,
-      above the positioned tiles and table with after:z-[1]), and the expand button sits above it
-      (z-10), so no button is nested in a link. The hover ring is on the card itself.
-    -->
-    <div
-      class="relative rounded-xl has-[a.card-link:focus-visible]:ring-1 has-[a.card-link:focus-visible]:ring-line-strong hover:ring-1 hover:ring-line-strong"
-      [qitsEntity]="project()"
-      entityKey="id"
-    >
+    <!-- Each link fills its own part of the card, so none lies over another's. -->
+    <div [qitsEntity]="project()" entityKey="id">
       <ui-card-silent>
         <card-header class="bg-surface-muted text-center text-[1.35rem] text-fg">
+          <!-- The negative margin and the padding fill the header's own padding. -->
           <a
-            class="card-link text-inherit no-underline outline-none after:absolute after:inset-0 after:z-[1] after:rounded-xl"
+            class="card-link -mx-6 -my-3 block rounded-t-xl px-6 py-3 text-inherit no-underline -outline-offset-1 outline-line-strong hover:outline-1 focus-visible:outline-2"
             [qitsExit]="opening.project"
             [exitParams]="{ slug: project().slug ?? '' }"
             [fieldOf]="project()"
@@ -100,27 +94,39 @@ import { rereadAfterFollowLag } from '$core/events/reread-after-follow-lag';
         <card-body flush>
           <div class="w-full">
             <div class="grid grid-cols-2">
-              <ui-spinner [state]="workState()" [qitsEntityList]="work">
-                <ui-stat
-                  class="work w-full"
-                  label="Work"
-                  mirrored
-                  [fieldOf]="workShown()"
-                  [qitsField]="{ derived: ['entities'] }"
-                >
-                  {{ workCount() ?? '–' }}
-                </ui-stat>
-              </ui-spinner>
-              <ui-spinner [state]="componentsState()" [qitsEntityList]="repositories">
-                <ui-stat
-                  class="components w-full [&_dt]:border-l-[0.5px] [&_dt]:border-line-strong"
-                  label="Components"
-                  [fieldOf]="repositoriesShown()"
-                  [qitsField]="{ derived: ['entries'] }"
-                >
-                  {{ componentCount() ?? '–' }}
-                </ui-stat>
-              </ui-spinner>
+              <a
+                class="work-link block text-inherit no-underline -outline-offset-1 outline-line-strong hover:outline-1 focus-visible:outline-2"
+                [qitsExit]="opening.work"
+                [exitParams]="{ slug: project().slug ?? '' }"
+              >
+                <ui-spinner [state]="workState()" [qitsEntityList]="work">
+                  <ui-stat
+                    class="work w-full"
+                    label="Work"
+                    mirrored
+                    [fieldOf]="workShown()"
+                    [qitsField]="{ derived: ['entities'] }"
+                  >
+                    {{ workCount() ?? '–' }}
+                  </ui-stat>
+                </ui-spinner>
+              </a>
+              <a
+                class="components-link block text-inherit no-underline -outline-offset-1 outline-line-strong hover:outline-1 focus-visible:outline-2"
+                [qitsExit]="opening.components"
+                [exitParams]="{ slug: project().slug ?? '' }"
+              >
+                <ui-spinner [state]="componentsState()" [qitsEntityList]="repositories">
+                  <ui-stat
+                    class="components w-full [&_dt]:border-l-[0.5px] [&_dt]:border-line-strong"
+                    label="Components"
+                    [fieldOf]="repositoriesShown()"
+                    [qitsField]="{ derived: ['entries'] }"
+                  >
+                    {{ componentCount() ?? '–' }}
+                  </ui-stat>
+                </ui-spinner>
+              </a>
             </div>
           </div>
         </card-body>
@@ -141,8 +147,12 @@ import { rereadAfterFollowLag } from '$core/events/reread-after-follow-lag';
 export class ProjectCard {
   readonly project = input.required<Project>();
 
-  /** The card's title opens the project (`open-project-card`, epic qits-2000). */
-  protected readonly opening = outcomes('open-project-card', { project: exit('projects/:slug') });
+  /** What the card opens (`open-project-card`, epic qits-2000): the project, its Work, its Components. */
+  protected readonly opening = outcomes('open-project-card', {
+    project: exit('projects/:slug'),
+    work: exit('projects/:slug/work'),
+    components: exit('projects/:slug/components'),
+  });
 
   private readonly loc = inject(LinesOfCode);
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
