@@ -2011,7 +2011,7 @@ interface EntityGroup {
           <p class="cache-label m-0 text-fg-soft">{{ cache }}</p>
         }
         @if (data.item || data.field || data.derived.length) {
-          <dl class="values m-0 grid grid-cols-[auto_1fr] gap-x-2 gap-y-0.5">
+          <dl class="values m-0 grid grid-cols-[auto_minmax(0,1fr)] gap-x-2 gap-y-0.5">
             @if (data.item; as item) {
               <dt class="text-fg-muted">Item</dt>
               <dd class="item m-0 font-mono break-all">{{ item.key }} = {{ item.value }}</dd>
