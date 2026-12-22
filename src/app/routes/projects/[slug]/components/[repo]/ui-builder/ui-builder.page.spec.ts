@@ -3569,6 +3569,27 @@ describe('UiBuilderPage', () => {
       expect(words(section.querySelector('li.derived')!)).toBe('description Joined');
     });
 
+    it('sums up a long list, its JSON on opening (qits-4765)', async () => {
+      const { fixture, element, click } = await renderMarked(
+        marked(),
+        recordedMap,
+        `<p data-qits-source="${DETAIL}" data-qits-derived="entries">30</p>`,
+      );
+      pickData(element, fixture);
+      click('p');
+      await answerGoldens(fixture, []);
+      const entries = Array.from({ length: 30 }, (_, i) => ({ id: i }));
+      http.expectOne(golden('a-project-exists/getProject.json')).flush({ entries });
+      for (let i = 0; i < 3; i++) await settle();
+      await stable();
+      fixture.detectChanges();
+      const derived = selected(element)!.querySelector('li.derived')!;
+      const details = derived.querySelector('details')!;
+      expect(details.open).toBe(false);
+      expect(details.querySelector('summary')?.textContent).toBe('30 items');
+      expect(JSON.parse(details.querySelector('pre')!.textContent!)).toEqual(entries);
+    });
+
     it('says a click on no marked element is design copy', async () => {
       const { fixture, element, click } = await renderMarked();
       pickData(element, fixture);

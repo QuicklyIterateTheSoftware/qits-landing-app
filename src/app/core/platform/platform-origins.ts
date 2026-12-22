@@ -11,7 +11,6 @@ export type PlatformApp =
   | 'idp'
   | 'workspaces'
   | 'deployments'
-  | 'docs'
   | 'artifacts'
   | 'system'
   | 'network-access'
@@ -34,7 +33,6 @@ export const HOST_LABELS: Readonly<Record<PlatformApp, string>> = {
   idp: 'idp',
   workspaces: 'workspaces',
   deployments: 'deployments',
-  docs: 'docs',
   artifacts: 'registry',
   system: 'system',
   'network-access': 'network-access',

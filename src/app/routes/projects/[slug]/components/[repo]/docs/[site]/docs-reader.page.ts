@@ -96,7 +96,8 @@ const NO_SITE: DocsCatalogSite = {
 const STORYBOOK_ENTRY = 'index.html';
 
 /**
- * `file` of `site` at `version` on qits-docs-service: `<origin>/docs/<site>/-/<version>/<file>`.
+ * `file` of `site` at `version` as a web page of qits-artifacts:
+ * `<origin>/docs/<site>/-/<version>/<file>`.
  * The site keeps its `/` (the service's grammar has a site span segments) and each segment is
  * encoded, `@` literal.
  */
@@ -126,8 +127,8 @@ interface ShownStory {
  * (under the publishing repository since qits-2486; the old `docs/read/…` addresses redirect here,
  * `DocsReadRedirectPage`): one docs site
  * of qits-artifacts' docs store, read in this app instead of qits-docs-frontend's `Reader`. Every
- * read is qits-artifacts' docs store, through the generated client; there is no qits-docs-service
- * call, and no link to the docs app (qits-3057).
+ * read is qits-artifacts' docs store, through the generated client; there is no link to a docs app
+ * (qits-3057).
  *
  * The site spans segments, so it is read off the URL (`parseReadPath`, `core/docs/doc-url.ts`):
  * the segments after `docs`, split on `/-/` into the site and an optional version. Three routes
@@ -159,14 +160,13 @@ interface ShownStory {
  *   and calls nothing; that address, which needs the bearer to open, is hidden. Its box stays light in
  *   both schemes: swagger-ui paints for itself and has no dark theme.
  * - storybook (and any site no scoped section claims): the version's `index.html` in a frame,
- *   from qits-docs-service (`PlatformOrigins.api('docs')` + `/docs/<site>/-/<version>/index.html`,
- *   the site's `/` kept, each segment encoded), which serves the store's bytes on its own origin, so
- *   the bundle's relative assets resolve beside it (qits-3057). Never from the registry's origin: a
- *   bundle is code any repository's CI can publish, and there its scripts would run with the
- *   viewer's session on every package API. The sandbox allows only scripts and the frame's own
- *   origin, which Storybook needs to render and navigate. Under `ng serve` (bearer only) it does
- *   not open. A version without `index.html` says so. No frame while the docs origin is not known
- *   (the server render).
+ *   from the docs pages of qits-artifacts (`PlatformOrigins.page('artifacts')` +
+ *   `/docs/<site>/-/<version>/index.html`, the site's `/` kept, each segment encoded), so the
+ *   bundle's relative assets resolve beside it. Its scripts run on the registry's origin with the
+ *   viewer's session. That is accepted: only the platform's own pipelines publish bundles
+ *   (qits-4628). The sandbox allows only scripts and the frame's own origin, which Storybook needs
+ *   to render and navigate. Under `ng serve` (bearer only) it does not open. A version without
+ *   `index.html` says so. No frame while the origin is not known (the server render).
  * - contracts and routes: no renderer, a hand-off (`open-docs-handoff`) to the repository the
  *   site's newest version names (the catalog's `latestRepository`, `DOCS_CATALOG`), its Contracts
  *   page or its UI builder, when it is one of the project's (the githost's
@@ -768,17 +768,17 @@ export class DocsReaderPage {
   );
 
   /**
-   * A Storybook version's `index.html` on qits-docs-service, for the frame; `null` until the
-   * version's files name it, and while the docs origin is not known (the server render).
+   * A Storybook version's `index.html` on qits-artifacts' docs pages, for the frame; `null` until
+   * the version's files name it, and while the origin is not known (the server render).
    */
   protected readonly storybookSrc = computed((): SafeResourceUrl | null => {
-    const origin = this.origins.api('docs');
+    const origin = this.origins.page('artifacts');
     const site = this.site();
     const version = this.version();
     if (this.body() !== 'storybook' || !origin || !site || !version || !this.hasEntry()) {
       return null;
     }
-    // The docs service's address of a published file, never input a person typed.
+    // The docs pages' address of a published file, never input a person typed.
     return this.sanitizer.bypassSecurityTrustResourceUrl(
       storybookHref(origin, site, version, STORYBOOK_ENTRY),
     );

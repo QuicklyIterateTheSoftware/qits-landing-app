@@ -49,7 +49,7 @@ const NO_SITES: DocsCatalog = { sites: [] };
  * (`repositoryNamed`), and qits-artifacts' docs catalog (`DOCS_CATALOG`, `listDocsSites` of the
  * `docs` repository), whose sites are kept by the repository their newest version names
  * (`latestRepository`, `publishedBy`): never by the site's name (`@contracts/qits-ci` is
- * `qits-ci-service`'s), never one read per site, never qits-docs-service.
+ * `qits-ci-service`'s), never one read per site.
  *
  * `?section=<route segment>` keeps that section's block alone (a value naming no section is
  * ignored): the docs app's old `/<slug>/<group>/<repository>/<section>` addresses land here so.

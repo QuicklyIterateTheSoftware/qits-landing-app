@@ -247,6 +247,19 @@ describe('valueAt (qits-2144)', () => {
     });
   });
 
+  it('gives a long list or object its size and indented JSON (qits-4765)', () => {
+    const list = Array.from({ length: 30 }, (_, i) => ({ id: i }));
+    const fields = { a: 'x'.repeat(100) };
+    const text = 'y'.repeat(200);
+    expect(valueAt({ list }, 'list')).toEqual({
+      found: true,
+      text: JSON.stringify(list),
+      long: { size: '30 items', json: JSON.stringify(list, null, 2) },
+    });
+    expect(valueAt({ fields }, 'fields')).toMatchObject({ long: { size: '1 field' } });
+    expect(valueAt({ text }, 'text')).toEqual({ found: true, text });
+  });
+
   it('says a path the answer lacks is not in it', () => {
     expect(valueAt(ITEM, 'waits')).toEqual({ found: false, text: 'not in the recorded answer' });
     expect(valueAt(ITEM, 'title.length')).toEqual({
