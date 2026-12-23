@@ -1,6 +1,7 @@
 // @ts-check
 import tseslint from 'typescript-eslint';
 import qits from '@qits/angular/eslint';
+import emptyTextWaits from './scripts/eslint/empty-text-waits.mjs';
 
 export default tseslint.config(
   { ignores: ['dist/', '.angular/', 'src/app/api/', '.baselines/'] },
@@ -44,6 +45,13 @@ export default tseslint.config(
   ...climbBans(),
   ...stalenessBans(),
   ...dataMarks(),
+  {
+    // qits-5076: a list's empty text never shows while it is loading or after a failed load.
+    files: ['src/app/**/*.ts'],
+    ignores: ['**/*.spec.ts'],
+    plugins: { app: { rules: { 'empty-text-waits': emptyTextWaits } } },
+    rules: { 'app/empty-text-waits': 'error' },
+  },
 );
 
 /**

@@ -2169,6 +2169,18 @@ always System. Code that paints for itself (the xterm terminal, mermaid) follows
 changes. Every screenshot is taken, and frozen, in both schemes (`colorSchemes` in
 `src/testing/browser/setup.ts`).
 
+## Empty texts wait for the answer (qits-5076)
+
+A list has no entries while it loads and after a failed load too, so its empty text ("No targets
+are declared yet.") may only show once the read is `loaded`. Put `uiEmptyText`
+(`ui/components/spinner/empty-text.ts`) on the text's element inside the list's `ui-spinner`: it is
+invisible until then and keeps its place, so nothing moves. A list without a spinner of its own
+gives its state, `[uiEmptyText]="state()"`. The lint rule `app/empty-text-waits`
+(`scripts/eslint/empty-text-waits.mjs`, specs in `src/testing/empty-text-waits.spec.ts`) reports one
+that does not wait; its comment says what it reads as an empty text and what it leaves alone. It
+reads one component at a time: a list handed to a component that makes no read and has no spinner is
+not checked there.
+
 ## Pact contracts (epics qits-546, qits-112)
 
 This app is a consumer of several providers. What it relies on from each is written down as a Pact V4
