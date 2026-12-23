@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
-import { QitsEntity, QitsField, qitsMutation } from '@qits/angular';
+import { outcomes, QitsEntity, QitsField, qitsMutation, QitsTriggers, stay } from '@qits/angular';
 import type { BranchLane } from '$core/release-requests/branch-graph';
 import { OPEN_RELEASE_REQUEST } from '$core/release-requests/open-release-request';
 import type { ReleaseRequest } from '$core/release-requests/release-request.consumes';
@@ -58,7 +58,7 @@ const KIND_NOTES: Readonly<Record<BranchLane['kind'], string>> = {
 @Component({
   selector: 'app-release-lane-header',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Chip, QitsEntity, QitsField],
+  imports: [Chip, QitsEntity, QitsField, QitsTriggers],
   host: { class: 'block min-w-0' },
   template: `
     <p class="m-0 truncate font-mono text-xs font-semibold" [title]="title()">
@@ -149,6 +149,7 @@ const KIND_NOTES: Readonly<Record<BranchLane['kind'], string>> = {
               class="mt-0.5 cursor-pointer border-0 bg-transparent p-0 text-left text-xs text-accent hover:underline"
               title="Take this branch out of this request into the one queued after it, so the others release without it"
               (click)="openMove()"
+              [qitsTriggers]="[askingMove.asked]"
             >
               Move to next request
             </button>
@@ -225,10 +226,14 @@ export class ReleaseLaneHeader {
   protected readonly reason = signal('');
   protected readonly moveFailure = signal<string | null>(null);
 
+  /** "Move to next request": the reason field opened in place of the button. */
+  protected readonly askingMove = outcomes('ask-move-release-source', { asked: stay() });
+
   protected openMove(): void {
     this.reason.set('');
     this.moveFailure.set(null);
     this.moving.set('asking');
+    this.askingMove.asked.reach();
   }
 
   protected cancelMove(): void {

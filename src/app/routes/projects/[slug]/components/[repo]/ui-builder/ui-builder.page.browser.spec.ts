@@ -344,6 +344,19 @@ describe('UiBuilderPage (screenshots)', () => {
       .toMatchScreenshot('entity-view', { kind: 'DATA' });
   });
 
+  it('says in the sidebar that the bundle records no outcomes', async () => {
+    const { opened, sites } = await render('qits-landing-app');
+    await answerBundle(opened, sites, () => answerEntityMap(opened));
+    const entry = sidebar().getByRole('button', { name: 'Outcomes', exact: true });
+    await entry.click();
+    await commands.parkPointer();
+    await opened.settled();
+    await expect.element(entry).toHaveAttribute('aria-expanded', 'true');
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('outcomes-view', { kind: 'DATA' });
+  });
+
   /** The outcomes recorded so far, as `interaction:outcome`. */
   const fired = () => outcomeRecords().map((r) => `${r.interaction}:${r.outcome}`);
 

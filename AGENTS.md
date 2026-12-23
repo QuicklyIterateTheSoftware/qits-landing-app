@@ -2166,7 +2166,8 @@ the tickets its changelog names, each with its title. The request and each ticke
 exits into the project qits-projects names for them (`open-dependency-release-request`,
 `open-dependency-ticket`), plain text where that project is null; a release whose tickets could not
 be read says so, and an external dependency (no upstream repository) shows only its two versions.
-"Show the text diff" and "Show the dependency changes" switch between that view and the diff. A
+"Show the text diff" and "Show the dependency changes" switch between that view and the diff
+(the first is the outcome `show-dependency-text-diff`). A
 `pom.xml` or `package.json` waits for the read before its diff is asked for; an empty answer's
 `detail` (no bump, qits-maintenance not answering) shows above the diff, and a failed read leaves
 the diff as it was. The pact binds state `a release request whose fold carries a dependency bump`

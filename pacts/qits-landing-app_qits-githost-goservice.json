@@ -1144,7 +1144,7 @@
             "app": "qits-landing-app",
             "interaction": "show-commit-changes",
             "kind": "ui",
-            "route": "projects/:slug/components/:repo/commits/:sha, projects/:slug/releases/requests/:requestId"
+            "route": "projects/:slug/components/:repo/commits/:sha, projects/:slug/components/:repo/release-requests/:requestId, projects/:slug/releases/requests/:requestId"
           }
         }
       },
@@ -1284,7 +1284,7 @@
             "app": "qits-landing-app",
             "interaction": "show-commit-changes",
             "kind": "ui",
-            "route": "projects/:slug/components/:repo/commits/:sha, projects/:slug/releases/requests/:requestId"
+            "route": "projects/:slug/components/:repo/commits/:sha, projects/:slug/components/:repo/release-requests/:requestId, projects/:slug/releases/requests/:requestId"
           }
         }
       },

@@ -137,6 +137,19 @@ describe('RefinementRoomPage (screenshots)', () => {
     await expect.element(frame).toMatchScreenshot('room-sketch-erase', { kind: 'DATA' });
   });
 
+  it('opens a saved sketch to draw on', async () => {
+    const { opened, view, frame } = await shown(ROOM, '?tab=sketch');
+    const open = view.getByRole('button', { name: 'Open', exact: true }).first();
+    await open.click();
+    await commands.parkPointer();
+    // Back to the top: the click scrolled the page to the button.
+    opened.page.closest('main')?.scrollTo(0, 0);
+    window.scrollTo(0, 0);
+    await opened.settled();
+    await expect.element(open).toHaveAttribute('aria-pressed', 'true');
+    await expect.element(frame).toMatchScreenshot('room-sketch-opened', { kind: 'DATA' });
+  });
+
   it('opens a design in its frame', async () => {
     const { opened, view, frame } = await shown(ROOM, '?tab=designs');
     await view.getByRole('button', { name: /Export button/ }).click();

@@ -1370,6 +1370,8 @@ interface EntityGroup {
               type="button"
               class="panel-entry block w-full cursor-pointer rounded-md border-0 bg-transparent px-3 py-[0.4rem] text-left text-fg-soft hover:bg-surface-muted aria-[current=page]:bg-surface-active aria-[current=page]:font-semibold aria-[current=page]:text-fg"
               [attr.aria-current]="tab.id === leftTab() ? 'page' : null"
+              [attr.aria-expanded]="tab.id === leftTab()"
+              [attr.data-qits-state]="'builder-' + tab.id"
               (click)="leftTab.set(tab.id)"
             >
               {{ tab.label }}
@@ -1532,9 +1534,7 @@ interface EntityGroup {
                                         ? 'bg-surface-inverse text-fg-on-inverse'
                                         : 'hover:bg-surface-subtle'
                                     "
-                                    [attr.aria-current]="
-                                      entity.key === selectedEntity()?.key ? 'true' : null
-                                    "
+                                    [attr.aria-pressed]="entity.key === selectedEntity()?.key"
                                     (click)="pickedEntity.set(entity.key); closeSidebar()"
                                   >
                                     <span

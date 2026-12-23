@@ -136,6 +136,35 @@ describe('qits-landing-app → qits-release-service pact: changes', () => {
       },
     ));
 
+  it('show-release-request-changes: the files of a dependency bump', () =>
+    given('show-release-request-changes', STATES.bump, RELEASE_CHANGES).executeTest(
+      async (server) => {
+        const { params } = masters.operation(STATES.bump, 'listReleaseRequestChanges');
+        const { error, data } = await at(server.url, () =>
+          RELEASE_CHANGES.fetch({
+            path: { repoId: params['repoId'], requestId: params['requestId'] },
+          }),
+        );
+        expect(error).toBeUndefined();
+        expect((data?.files ?? []).length).toBeGreaterThan(0);
+      },
+    ));
+
+  it('show-release-request-changes: the patch of a bumped manifest', () =>
+    given('show-release-request-changes', STATES.bump, RELEASE_FILE_DIFF).executeTest(
+      async (server) => {
+        const { params, query } = masters.operation(STATES.bump, 'getReleaseRequestChangeDiff');
+        const { error, data } = await at(server.url, () =>
+          RELEASE_FILE_DIFF.fetch({
+            path: { repoId: params['repoId'], requestId: params['requestId'] },
+            query: { path: query['path'] },
+          }),
+        );
+        expect(error).toBeUndefined();
+        expect(data).toBeTruthy();
+      },
+    ));
+
   it('show-release-request-changes: a submodule pin, expanded', () =>
     given('show-release-request-changes', STATES.wrapper, SUBMODULE_CHANGES).executeTest(
       async (server) => {

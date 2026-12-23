@@ -2,7 +2,7 @@ import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { outcomeRecords } from '@qits/angular/testing/browser';
-import { page } from 'vitest/browser';
+import { commands, page } from 'vitest/browser';
 import { provideTestPlatformOrigins } from '../../../../../../../../testing/platform-origins';
 import { goldenMaster } from '../../../../../../../../testing/browser/golden-master';
 import {
@@ -28,7 +28,7 @@ const NOW = new Date('2026-01-01T02:00:00Z');
  * contract-service (the repository's layer, qits-2570), and its links stay under the repository: “← Release requests” (`leave-repository-release-request`)
  * and the other requests it names (`open-related-repository-release-request`), each followed once,
  * on the states the project route's spec follows them on. The fold's reads, which those states do
- * not record, answer with an error.
+ * not record, answer with an error; the Commits tab is shown on a state that records them.
  */
 describe('RepositoryReleaseRequestPage (screenshots)', () => {
   let http: HttpTestingController;
@@ -46,8 +46,17 @@ describe('RepositoryReleaseRequestPage (screenshots)', () => {
     await page.viewport(800, 600);
   });
 
-  /** The request `ref` under contract-service, read with `state`'s `operationId` recording. */
-  async function shown(state: string, operationId: string, ref: string, tab?: string) {
+  /**
+   * The request `ref` under contract-service, read with `state`'s `operationId` recording; `fold`
+   * answers the reads of its fold that `state` records.
+   */
+  async function shown(
+    state: string,
+    operationId: string,
+    ref: string,
+    tab?: string,
+    fold?: (base: string) => Promise<void>,
+  ) {
     vi.useFakeTimers({ toFake: ['Date'], now: NOW });
     await page.viewport(1140, 700);
     const opened = await openRoute(
@@ -69,6 +78,11 @@ describe('RepositoryReleaseRequestPage (screenshots)', () => {
     http
       .expectOne(`/release/api/projects/${opened.project.id}/release-requests/${ref}`)
       .flush(await goldenMaster(state, operationId));
+    if (fold) {
+      const { request } = await goldenMaster(state, operationId);
+      await opened.settled();
+      await fold(`/release/api/repositories/${request.repoId}/release-requests/${request.id}`);
+    }
     for (let round = 0; round < 3; round++) {
       await opened.settled();
       for (const call of http.match(
@@ -193,6 +207,65 @@ describe('RepositoryReleaseRequestPage (screenshots)', () => {
     expect(url()).toBe(under(opened, '/contract-service-rr-1'));
   });
 
+  /** A refolded request on its Commits tab, its fold's commits answered. */
+  async function refolded() {
+    const REFOLDED = 'a refolded release request';
+    const recorded = await goldenMaster(REFOLDED, 'getReleaseRequest');
+    return shown(REFOLDED, 'getReleaseRequest', recorded.request.id, 'commits', async (base) =>
+      http
+        .expectOne(`${base}/commits`)
+        .flush(await goldenMaster(REFOLDED, 'listReleaseRequestCommits')),
+    );
+  }
+
+  it('opens a commit of the fold to the files it changed', async () => {
+    const { opened, view } = await refolded();
+    await view
+      .getByRole('button', { name: /Add the CSV export/ })
+      .first()
+      .click();
+    await commands.parkPointer();
+    await opened.settled();
+    http
+      .expectOne((r) => /\/commits\/[0-9a-f]+\/changes/.test(r.url))
+      .flush(
+        await goldenMaster(
+          'a repository with a branch off main',
+          'listCommitChanges',
+          'qits-githost',
+        ),
+      );
+    await opened.settled();
+    http
+      .expectOne((r) => /\/commits\/[0-9a-f]+\/diff/.test(r.url))
+      .flush(
+        await goldenMaster(
+          'a repository with a branch off main',
+          'getCommitFileDiff',
+          'qits-githost',
+        ),
+      );
+    await opened.settled();
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('commit-open', { kind: 'DATA' });
+  });
+
+  it('ask-move-release-source asked: Move to next request asks for the reason', async () => {
+    const { opened, view } = await refolded();
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('commits', { kind: 'DATA' });
+    const move = view.getByRole('button', { name: 'Move to next request', exact: true }).first();
+    (move.element() as HTMLElement).click();
+    await commands.parkPointer();
+    await opened.settled();
+    expect(fired()).toEqual(['ask-move-release-source:asked']);
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('move-asked', { kind: 'DATA' });
+  });
+
   /** rr-1 with `ticket/contract-11` moved to the next request, on its Overview (as the project's spec). */
   async function moved() {
     const { opened, view } = await frozen('commits');
@@ -248,7 +321,10 @@ describe('RepositoryReleaseRequestPage (screenshots)', () => {
       .toMatchScreenshot('moved', { kind: 'DATA' });
     await moves.getByRole('link', { name: 'contract-service-rr-1', exact: true }).click();
     await leftFor(opened);
-    expect(fired()).toEqual(['open-related-repository-release-request:movedFrom']);
+    expect(fired()).toEqual([
+      'ask-move-release-source:asked',
+      'open-related-repository-release-request:movedFrom',
+    ]);
     expect(url()).toBe(under(opened, '/contract-service-rr-1'));
   });
 
@@ -256,7 +332,10 @@ describe('RepositoryReleaseRequestPage (screenshots)', () => {
     const { opened, moves } = await moved();
     await moves.getByRole('link', { name: 'contract-service-rr-2', exact: true }).click();
     await leftFor(opened);
-    expect(fired()).toEqual(['open-related-repository-release-request:movedTo']);
+    expect(fired()).toEqual([
+      'ask-move-release-source:asked',
+      'open-related-repository-release-request:movedTo',
+    ]);
     expect(url()).toBe(under(opened, '/contract-service-rr-2'));
   });
 });

@@ -170,6 +170,7 @@ interface Stroke {
                 <button
                   type="button"
                   class="open-sketch cursor-pointer border-0 bg-transparent p-0 text-xs text-accent underline"
+                  [attr.aria-pressed]="sketch.id === openedId()"
                   (click)="openSketch(sketch)"
                 >
                   Open

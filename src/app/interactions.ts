@@ -553,6 +553,16 @@ export const INTERACTIONS = {
    */
   'open-dependency-ticket': 'A ticket an upstream release names on the Changes tab opens its page',
   /**
+   * `release-dependency-changes.ts`: Show the text diff shows a manifest's diff in place of its
+   * dependency changes. The diff is read by the tab, and it names no pact (qits-4848).
+   */
+  'show-dependency-text-diff': 'Showing a manifest’s text diff instead of its dependency changes',
+  /**
+   * `release-lane-header.ts`: Move to next request asks for the reason first. No request, and names
+   * no pact (qits-4848).
+   */
+  'ask-move-release-source': 'Move to next request asks why before it moves the branch',
+  /**
    * `release-request-row.ts`: a row of the Release Requests page opens the request (its name, an
    * item's text), the request it is queued behind, the check that needs a person (the request's
    * page at that check's anchor), or the work item an item names. Navigates only, and names no

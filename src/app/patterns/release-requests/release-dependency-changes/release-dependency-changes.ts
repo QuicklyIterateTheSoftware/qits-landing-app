@@ -6,6 +6,8 @@ import {
   QitsEntityList,
   QitsExit,
   QitsField,
+  QitsTriggers,
+  stay,
   type QitsResourceRef,
 } from '@qits/angular';
 import type { ReleaseDependencyChanges } from '$core/release-requests/changes.consumes';
@@ -38,7 +40,7 @@ export type ReleaseDependencyChangesRead = QitsResourceRef<ReleaseDependencyChan
 @Component({
   selector: 'app-release-dependency-changes',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [QitsEntity, QitsEntityList, QitsExit, QitsField],
+  imports: [QitsEntity, QitsEntityList, QitsExit, QitsField, QitsTriggers],
   host: { class: 'block' },
   template: `
     @let set = answer();
@@ -53,7 +55,8 @@ export type ReleaseDependencyChangesRead = QitsResourceRef<ReleaseDependencyChan
         <button
           type="button"
           class="cursor-pointer border-0 bg-transparent p-0 text-sm text-accent hover:underline"
-          (click)="showDiff.emit()"
+          (click)="askDiff()"
+          [qitsTriggers]="[showing.shown]"
         >
           Show the text diff
         </button>
@@ -190,6 +193,9 @@ export class ReleaseDependencyChangesView {
   /** "Show the text diff": the tab shows the manifest's ordinary diff instead. */
   readonly showDiff = output<void>();
 
+  /** "Show the text diff" leaves this view, so its open state is an outcome. */
+  protected readonly showing = outcomes('show-dependency-text-diff', { shown: stay() });
+
   protected readonly openRequest = outcomes('open-dependency-release-request', {
     request: exit('projects/:slug/releases/requests/:requestId'),
   });
@@ -208,4 +214,9 @@ export class ReleaseDependencyChangesView {
   protected readonly dependencies = computed<readonly DependencyChange[]>(() =>
     manifestDependencies(this.answer(), this.path()),
   );
+
+  protected askDiff(): void {
+    this.showDiff.emit();
+    this.showing.shown.reach();
+  }
 }

@@ -66,6 +66,9 @@ const FROZEN = 'a frozen release request with a queued next request';
  */
 const BUMP = 'a release request whose fold carries a dependency bump';
 
+/** qits-release's request whose fold changes `package.json`, a dependency bump (qits-4848). */
+const BUMPED_MANIFEST = 'a release request carrying a dependency bump';
+
 /** qits-release's request whose build went red at step 104, with that step's stored log. */
 const FAILED_BUILD = 'a mirrored release request whose build failed';
 
@@ -468,6 +471,18 @@ describe('ReleaseRequestPage (screenshots)', () => {
     expect(url()).toBe(`/projects/${opened.project.slug}/releases/requests/contract-service-rr-1`);
   });
 
+  it('ask-move-release-source asked: Move to next request asks for the reason', async () => {
+    const { opened, view } = await shown('a refolded release request', 'commits');
+    const move = view.getByRole('button', { name: 'Move to next request', exact: true }).first();
+    (move.element() as HTMLElement).click();
+    await commands.parkPointer();
+    await opened.settled();
+    expect(fired()).toEqual(['ask-move-release-source:asked']);
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('move-asked', { kind: 'DATA' });
+  });
+
   /**
    * rr-1 on its Commits tab, `ticket/contract-11` moved to the next request with its recorded
    * answer (`moveReleaseRequestSource`, which names the move rr-1 → rr-2), then its Overview, where
@@ -540,7 +555,10 @@ describe('ReleaseRequestPage (screenshots)', () => {
     const { opened, moves } = await moved();
     await moves.getByRole('link', { name: 'contract-service-rr-1', exact: true }).click();
     await leftFor(opened);
-    expect(fired()).toEqual(['open-related-release-request:movedFrom']);
+    expect(fired()).toEqual([
+      'ask-move-release-source:asked',
+      'open-related-release-request:movedFrom',
+    ]);
     expect(url()).toBe(`/projects/${opened.project.slug}/releases/requests/contract-service-rr-1`);
   });
 
@@ -548,7 +566,10 @@ describe('ReleaseRequestPage (screenshots)', () => {
     const { opened, moves } = await moved();
     await moves.getByRole('link', { name: 'contract-service-rr-2', exact: true }).click();
     await leftFor(opened);
-    expect(fired()).toEqual(['open-related-release-request:movedTo']);
+    expect(fired()).toEqual([
+      'ask-move-release-source:asked',
+      'open-related-release-request:movedTo',
+    ]);
     expect(url()).toBe(`/projects/${opened.project.slug}/releases/requests/contract-service-rr-2`);
   });
 
@@ -870,6 +891,37 @@ describe('ReleaseRequestPage (screenshots)', () => {
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('dependency-changes-external', { kind: 'DATA' });
+  });
+
+  it('show-dependency-text-diff shown: a manifest’s diff in place of its dependency changes', async () => {
+    const PENDING = 'a release request awaiting approval';
+    const { request } = await goldenMaster(PENDING, 'getReleaseRequest');
+    const { opened, view } = await shown(PENDING, 'changes&path=package.json');
+    const base = `/release/api/repositories/${request.repoId}/release-requests/${request.id}`;
+    http
+      .expectOne(`${base}/changes`)
+      .flush(await goldenMaster(BUMPED_MANIFEST, 'listReleaseRequestChanges', 'qits-release'));
+    http
+      .expectOne(`${base}/dependency-changes`)
+      .flush(
+        await goldenMaster(BUMPED_MANIFEST, 'listReleaseRequestDependencyChanges', 'qits-release'),
+      );
+    await opened.settled();
+    await page.viewport(1140, 1600);
+    await view.getByRole('button', { name: 'Show the text diff' }).click();
+    await commands.parkPointer();
+    await opened.settled();
+    http
+      .expectOne(`${base}/changes/diff?path=package.json`)
+      .flush(await goldenMaster(BUMPED_MANIFEST, 'getReleaseRequestChangeDiff', 'qits-release'));
+    await opened.settled();
+    expect(fired()).toEqual(['show-dependency-text-diff:shown']);
+    await expect
+      .element(view.getByRole('button', { name: 'Show the dependency changes' }))
+      .toBeVisible();
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('dependency-text-diff', { kind: 'DATA' });
   });
 
   it('open-dependency-release-request request: an upstream release opens its request', async () => {

@@ -1779,6 +1779,18 @@
       "route": "projects/:slug/components/:repo/release-requests/:requestId"
     },
     {
+      "provider": "qits-githost-goservice",
+      "state": "a repository with a branch off main",
+      "operationId": "getCommitFileDiff",
+      "route": "projects/:slug/components/:repo/release-requests/:requestId"
+    },
+    {
+      "provider": "qits-githost-goservice",
+      "state": "a repository with a branch off main",
+      "operationId": "listCommitChanges",
+      "route": "projects/:slug/components/:repo/release-requests/:requestId"
+    },
+    {
       "provider": "qits-projects-goservice",
       "state": "a frozen release request with a queued next request",
       "operationId": "getProjectReleaseRequest",
@@ -1812,6 +1824,18 @@
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listProjectWork",
+      "route": "projects/:slug/components/:repo/release-requests/:requestId"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a refolded release request",
+      "operationId": "getReleaseRequest",
+      "route": "projects/:slug/components/:repo/release-requests/:requestId"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a refolded release request",
+      "operationId": "listReleaseRequestCommits",
       "route": "projects/:slug/components/:repo/release-requests/:requestId"
     },
     {
@@ -3908,6 +3932,24 @@
       "provider": "qits-release-service",
       "state": "a mirrored release request whose build failed",
       "operationId": "rerunReleasePipelinePhase",
+      "route": "projects/:slug/releases/requests/:requestId"
+    },
+    {
+      "provider": "qits-release-service",
+      "state": "a release request carrying a dependency bump",
+      "operationId": "getReleaseRequestChangeDiff",
+      "route": "projects/:slug/releases/requests/:requestId"
+    },
+    {
+      "provider": "qits-release-service",
+      "state": "a release request carrying a dependency bump",
+      "operationId": "listReleaseRequestChanges",
+      "route": "projects/:slug/releases/requests/:requestId"
+    },
+    {
+      "provider": "qits-release-service",
+      "state": "a release request carrying a dependency bump",
+      "operationId": "listReleaseRequestDependencyChanges",
       "route": "projects/:slug/releases/requests/:requestId"
     },
     {
