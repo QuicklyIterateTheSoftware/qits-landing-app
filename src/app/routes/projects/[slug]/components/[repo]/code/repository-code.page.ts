@@ -56,6 +56,7 @@ import type { Action } from '$ui/components/action-button/action';
 import { FileTree } from '$ui/components/file-tree/file-tree';
 import { FileView } from '$ui/components/file-view/file-view';
 import { LoadFailure } from '$ui/components/load-failure/load-failure';
+import { EmptyText } from '$ui/components/spinner/empty-text';
 import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
 import { rereadAfterFollowLag } from '$core/events/reread-after-follow-lag';
 
@@ -85,6 +86,7 @@ import { rereadAfterFollowLag } from '$core/events/reread-after-follow-lag';
   selector: 'app-repository-code-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    EmptyText,
     FileTree,
     FileView,
     LoadFailure,
@@ -264,6 +266,7 @@ import { rereadAfterFollowLag } from '$core/events/reread-after-follow-lag';
                           </p>
                         } @else if (lines().length === 0) {
                           <p
+                            uiEmptyText
                             class="m-0 text-sm text-fg-muted"
                             role="status"
                             [fieldOf]="shownFile"

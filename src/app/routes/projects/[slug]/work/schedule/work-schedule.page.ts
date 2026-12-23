@@ -18,6 +18,7 @@ import { WORK_MARKS } from '$core/work/work-marks';
 import { WorkMoves } from '$core/work/work-moves';
 import { WORK_CRITERIA } from '$core/work/work-detail.operations';
 import { Markdown } from '$ui/components/markdown/markdown';
+import { EmptyText } from '$ui/components/spinner/empty-text';
 import { Spinner } from '$ui/components/spinner/spinner';
 import { PageLayoutComponent } from '$layout/page-layout/page-layout';
 import { WorkRef } from '$patterns/work/work-ref/work-ref';
@@ -62,7 +63,7 @@ const REFINED = 'REFINED';
 @Component({
   selector: 'app-work-schedule-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Markdown, NgTemplateOutlet, PageLayoutComponent, QitsExit, Spinner, WorkRef],
+  imports: [EmptyText, Markdown, NgTemplateOutlet, PageLayoutComponent, QitsExit, Spinner, WorkRef],
   host: { class: 'block' },
   template: `
     <div class="mx-auto max-w-[72rem] px-6 pt-6 pb-12">
@@ -112,7 +113,7 @@ const REFINED = 'REFINED';
                   </li>
                 }
               </ul>
-              <p class="m-0 text-sm text-fg-muted" [class.hidden]="toSchedule().length">
+              <p uiEmptyText class="m-0 text-sm text-fg-muted" [class.hidden]="toSchedule().length">
                 Nothing to schedule.
               </p>
             </section>
@@ -150,7 +151,7 @@ const REFINED = 'REFINED';
                   </li>
                 }
               </ul>
-              <p class="m-0 text-sm text-fg-muted" [class.hidden]="scheduled().length">
+              <p uiEmptyText class="m-0 text-sm text-fg-muted" [class.hidden]="scheduled().length">
                 Nothing scheduled.
               </p>
             </section>

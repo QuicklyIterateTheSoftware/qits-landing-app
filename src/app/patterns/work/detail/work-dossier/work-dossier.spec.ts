@@ -56,6 +56,21 @@ describe('WorkDossier', () => {
     return { fixture, element, pages, buttons, press, type };
   }
 
+  it('says there are no pages only once they are read (qits-5076)', () => {
+    const shown = (pages: DossierPages | Error | undefined) => {
+      const fixture = TestBed.createComponent(WorkDossier);
+      fixture.componentRef.setInput('pages', resourceStub<DossierPages>(pages));
+      fixture.detectChanges();
+      const text = (fixture.nativeElement as HTMLElement).querySelector('p.text-fg-muted');
+      expect(text?.textContent?.trim()).toBe('No pages yet');
+      return !text?.matches('.invisible, .hidden');
+    };
+    expect(shown(undefined)).toBe(false);
+    expect(shown(new Error('refused'))).toBe(false);
+    expect(shown({ pages: [] })).toBe(true);
+    expect(shown(recorded())).toBe(false);
+  });
+
   it('offers no editing for a read-only dossier', () => {
     const { buttons, element } = render(null);
     expect(buttons('Edit')).toHaveLength(0);

@@ -19,6 +19,7 @@ import { lastUsedText, REMOVAL_TICKET_PROJECT, removalTicketId } from '$core/tog
 import { PageLayoutComponent } from '$layout/page-layout/page-layout';
 import type { Action } from '$ui/components/action-button/action';
 import { LoadFailure } from '$ui/components/load-failure/load-failure';
+import { EmptyText } from '$ui/components/spinner/empty-text';
 import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
 
 /** The answer while the read has none. */
@@ -49,6 +50,7 @@ const NO_TOGGLES: ToggleRows = [];
   selector: 'app-toggles-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    EmptyText,
     LoadFailure,
     PageLayoutComponent,
     QitsEntity,
@@ -79,6 +81,7 @@ const NO_TOGGLES: ToggleRows = [];
         <ui-spinner [state]="state()" class="min-h-32" [class.hidden]="state() === 'error'">
           @if (rows().length === 0) {
             <p
+              uiEmptyText
               role="status"
               class="m-0 rounded-md border border-line bg-surface-muted px-3 py-2 text-sm text-fg"
             >

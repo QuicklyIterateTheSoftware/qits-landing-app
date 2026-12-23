@@ -45,6 +45,7 @@ import { relativeSince } from '$core/workspaces/agent-labels';
 import { Dropdown } from '$ui/components/dropdown/dropdown';
 import { JsonBlock } from '$ui/components/json-block/json-block';
 import { LoadFailure } from '$ui/components/load-failure/load-failure';
+import { EmptyText } from '$ui/components/spinner/empty-text';
 import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
 
 /** No stored names yet. */
@@ -101,6 +102,7 @@ const NO_NAMES: EventNames = { names: [] };
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     Dropdown,
+    EmptyText,
     JsonBlock,
     LoadFailure,
     QitsEntity,
@@ -140,7 +142,7 @@ const NO_NAMES: EventNames = { names: [] };
               {{ name }}
             </label>
           } @empty {
-            <p class="m-0 text-sm text-fg-muted">No event types yet</p>
+            <p [uiEmptyText]="namesState()" class="m-0 text-sm text-fg-muted">No event types yet</p>
           }
         </fieldset>
       </ui-dropdown>
@@ -407,6 +409,8 @@ export class EventsList {
 
   /** Every stored event name, for the type filter. */
   protected readonly names = qitsResource(EVENT_NAMES, () => (this.browser ? {} : undefined));
+
+  protected readonly namesState = computed(() => loadState(this.names));
 
   /** The stored names' answer, for the type filter's marks; no names until it answered. */
   protected readonly namesAnswer = computed(

@@ -54,6 +54,7 @@ import type { Action } from '$ui/components/action-button/action';
 import { Chip } from '$ui/components/chip/chip';
 import { JsonBlock } from '$ui/components/json-block/json-block';
 import { LoadFailure } from '$ui/components/load-failure/load-failure';
+import { EmptyText } from '$ui/components/spinner/empty-text';
 import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
 
 /** A process run as the page last read it: the run it is of, and its answer. */
@@ -131,6 +132,7 @@ interface ShownRunSource {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     Chip,
+    EmptyText,
     JsonBlock,
     LoadFailure,
     PageLayoutComponent,
@@ -233,6 +235,7 @@ interface ShownRunSource {
             >
               @if (listed().length === 0) {
                 <p
+                  uiEmptyText
                   role="status"
                   class="m-0 rounded-md border border-line bg-surface-muted px-3 py-2 text-sm text-fg"
                 >

@@ -50,6 +50,7 @@ import {
 } from '$core/system/terminals.operations';
 import { Chip, type ChipTone } from '$ui/components/chip/chip';
 import { LoadFailure } from '$ui/components/load-failure/load-failure';
+import { EmptyText } from '$ui/components/spinner/empty-text';
 import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
 
 /** What the tab draws for a value a container does not have. */
@@ -106,7 +107,16 @@ interface OpenLog {
 @Component({
   selector: 'app-swarm-node-containers-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Chip, LoadFailure, QitsEntity, QitsEntityList, QitsField, QitsTriggers, Spinner],
+  imports: [
+    Chip,
+    EmptyText,
+    LoadFailure,
+    QitsEntity,
+    QitsEntityList,
+    QitsField,
+    QitsTriggers,
+    Spinner,
+  ],
   host: { class: 'block' },
   template: `
     <section aria-labelledby="node-containers" data-containers>
@@ -308,6 +318,7 @@ interface OpenLog {
             </div>
           } @else {
             <p
+              uiEmptyText
               role="status"
               class="m-0 rounded-md border border-line bg-surface-muted px-3 py-2 text-sm text-fg"
               [qitsEntityList]="containers"

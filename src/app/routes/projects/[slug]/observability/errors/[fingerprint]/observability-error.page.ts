@@ -46,6 +46,7 @@ import { ActionButton } from '$ui/components/action-button/action-button';
 import type { Action } from '$ui/components/action-button/action';
 import { Chip } from '$ui/components/chip/chip';
 import { LoadFailure } from '$ui/components/load-failure/load-failure';
+import { EmptyText } from '$ui/components/spinner/empty-text';
 import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
 
 /**
@@ -93,6 +94,7 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
   imports: [
     ActionButton,
     Chip,
+    EmptyText,
     LoadFailure,
     PageLayoutComponent,
     QitsEntity,
@@ -335,6 +337,7 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
                 [class.hidden]="ticketsState() === 'error'"
               >
                 <p
+                  uiEmptyText
                   class="m-0 text-sm text-fg-muted"
                   [class.hidden]="ticketRows().length > 0"
                   [qitsEntityList]="tickets"

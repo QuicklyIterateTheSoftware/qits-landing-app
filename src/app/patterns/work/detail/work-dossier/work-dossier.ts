@@ -6,6 +6,7 @@ import {
   qitsMutation,
   type QitsResourceRef,
 } from '@qits/angular';
+import { loadState } from '$core/resources/load-state';
 import type { DossierPage, DossierPages } from '$core/work/work-detail.consumes';
 import {
   addPageParams,
@@ -24,6 +25,7 @@ import { workWriteRunRefusal } from '$core/work/work-writes';
 import type { Action } from '$ui/components/action-button/action';
 import { ActionButton } from '$ui/components/action-button/action-button';
 import { Markdown } from '$ui/components/markdown/markdown';
+import { EmptyText } from '$ui/components/spinner/empty-text';
 
 /** Which dossier write is in flight. */
 type PageWrite = 'add' | 'save' | 'move' | 'delete';
@@ -45,7 +47,7 @@ type PageWrite = 'add' | 'save' | 'move' | 'delete';
 @Component({
   selector: 'app-work-dossier',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ActionButton, Markdown, QitsEntity, QitsEntityList, QitsField],
+  imports: [ActionButton, EmptyText, Markdown, QitsEntity, QitsEntityList, QitsField],
   host: { class: 'block' },
   template: `
     <section class="flex flex-col gap-3" aria-label="Dossier" [qitsEntityList]="pages()">
@@ -108,7 +110,9 @@ type PageWrite = 'add' | 'save' | 'move' | 'delete';
           </div>
         </details>
       }
-      <p class="m-0 text-sm text-fg-muted" [class.hidden]="count()">No pages yet</p>
+      <p [uiEmptyText]="state()" class="m-0 text-sm text-fg-muted" [class.hidden]="count()">
+        No pages yet
+      </p>
       @if (editFor()) {
         <div class="flex flex-col gap-2 rounded-md border border-dashed border-line p-3">
           <input
@@ -148,6 +152,15 @@ export class WorkDossier {
   });
 
   protected readonly count = computed(() => this.answer()?.pages?.length ?? 0);
+
+  /**
+   * How the pages' read stands, for the empty text. An item without a dossier (an issue) never
+   * makes the read: then the state is the spinner's around the item.
+   */
+  protected readonly state = computed(() =>
+    this.pages().status() === 'idle' ? '' : loadState(this.pages()),
+  );
+
   /** Where each figure loads from, by the address the pages name it with. */
   readonly figures = input<Readonly<Record<string, string>>>({});
 

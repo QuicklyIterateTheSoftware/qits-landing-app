@@ -42,6 +42,7 @@ import { SbomCell } from '$patterns/artifacts/sbom-cell/sbom-cell';
 import { SbomStatus } from '$patterns/artifacts/sbom-status/sbom-status';
 import type { Action } from '$ui/components/action-button/action';
 import { LoadFailure } from '$ui/components/load-failure/load-failure';
+import { EmptyText } from '$ui/components/spinner/empty-text';
 import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
 
 /** A read's failure status (404, 400, …); undefined while it has not failed. */
@@ -105,6 +106,7 @@ const NOT_RECORDED = 'not recorded';
   selector: 'app-artifacts-npm-package-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    EmptyText,
     LoadFailure,
     PageLayoutComponent,
     QitsEntity,
@@ -185,6 +187,7 @@ const NOT_RECORDED = 'not recorded';
           <ui-spinner [state]="state()" class="mt-3 min-h-32" [class.hidden]="state() === 'error'">
             @if (versionList().length === 0) {
               <p
+                uiEmptyText
                 role="alert"
                 class="m-0 rounded-md border border-line bg-surface-muted px-3 py-2 text-sm text-fg"
               >

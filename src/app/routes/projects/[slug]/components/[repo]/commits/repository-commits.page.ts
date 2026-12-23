@@ -27,6 +27,7 @@ import { loadState } from '$core/resources/load-state';
 import { PageLayoutComponent } from '$layout/page-layout/page-layout';
 import type { Action } from '$ui/components/action-button/action';
 import { LoadFailure } from '$ui/components/load-failure/load-failure';
+import { EmptyText } from '$ui/components/spinner/empty-text';
 import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
 import { rereadAfterFollowLag } from '$core/events/reread-after-follow-lag';
 import { githostRefusal } from '$core/githost/githost-refusal';
@@ -52,6 +53,7 @@ import { githostRefusal } from '$core/githost/githost-refusal';
   selector: 'app-repository-commits-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    EmptyText,
     LoadFailure,
     PageLayoutComponent,
     QitsEntity,
@@ -199,7 +201,11 @@ import { githostRefusal } from '$core/githost/githost-refusal';
                     </a>
                   </li>
                 } @empty {
-                  <li class="px-3 py-8 text-center text-sm text-fg-muted" data-no-commits>
+                  <li
+                    uiEmptyText
+                    class="px-3 py-8 text-center text-sm text-fg-muted"
+                    data-no-commits
+                  >
                     No commits here: everything on this branch is already on its parent.
                   </li>
                 }

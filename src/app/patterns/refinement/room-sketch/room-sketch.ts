@@ -25,9 +25,11 @@ import {
   REPLACE_REFINEMENT_ATTACHMENT,
 } from '$core/refinement/refinement.operations';
 import { attachmentSrc, base64Of } from '$core/refinement/refinement-room';
+import { loadState } from '$core/resources/load-state';
 import { workWriteRunRefusal } from '$core/work/work-writes';
 import type { Action } from '$ui/components/action-button/action';
 import { ActionButton } from '$ui/components/action-button/action-button';
+import { EmptyText } from '$ui/components/spinner/empty-text';
 
 /** The paper: a sketch is drawn and saved on white, so it reads the same in either scheme. */
 const PAPER = '#ffffff';
@@ -73,7 +75,7 @@ interface Stroke {
 @Component({
   selector: 'app-room-sketch',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ActionButton, QitsEntity, QitsEntityList, QitsField],
+  imports: [ActionButton, EmptyText, QitsEntity, QitsEntityList, QitsField],
   host: { class: 'block' },
   template: `
     <section class="flex flex-col gap-4" aria-label="Sketch">
@@ -146,7 +148,7 @@ interface Stroke {
       <div class="flex flex-col gap-2" [qitsEntityList]="images()">
         <h3 class="m-0 text-sm font-semibold text-fg">Sketches</h3>
         @if (sketches().length === 0) {
-          <p class="m-0 text-sm text-fg-soft">No sketches yet.</p>
+          <p [uiEmptyText]="imagesState()" class="m-0 text-sm text-fg-soft">No sketches yet.</p>
         }
         <ul class="m-0 flex list-none flex-wrap gap-3 p-0">
           @for (sketch of sketches(); track sketch.id) {
@@ -219,6 +221,8 @@ export class RoomSketch {
   private drawing: Stroke | null = null;
   /** The opened sketch, drawn under the strokes. */
   private base: HTMLImageElement | null = null;
+
+  protected readonly imagesState = computed(() => loadState(this.images()));
 
   protected readonly sketches = computed(() => {
     const images = this.images();

@@ -93,7 +93,7 @@ describe('FlakyTestsPage', () => {
 
   it('says when there is none', async () => {
     const element = await open({ tests: [] });
-    expect(element.querySelector('[data-no-flaky-tests]')?.textContent).toBe(
+    expect(element.querySelector('[data-no-flaky-tests]')?.textContent.trim()).toBe(
       'No flaky tests found.',
     );
   });

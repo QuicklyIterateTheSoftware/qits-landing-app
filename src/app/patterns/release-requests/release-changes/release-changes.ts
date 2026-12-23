@@ -182,7 +182,9 @@ const NO_THREADS: FileThreads = { inline: new Map(), listed: [] };
           </p>
           <p
             class="m-0 text-sm text-fg-muted"
-            [class]="read() && !set.files?.length && !set.detail ? 'block' : 'hidden'"
+            [class]="
+              changesState() === 'loaded' && !set.files?.length && !set.detail ? 'block' : 'hidden'
+            "
           >
             This fold changes no files.
           </p>

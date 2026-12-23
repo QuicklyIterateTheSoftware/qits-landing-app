@@ -22,6 +22,7 @@ import { loadState } from '$core/resources/load-state';
 import { PageLayoutComponent } from '$layout/page-layout/page-layout';
 import type { Action } from '$ui/components/action-button/action';
 import { LoadFailure } from '$ui/components/load-failure/load-failure';
+import { EmptyText } from '$ui/components/spinner/empty-text';
 import { Spinner } from '$ui/components/spinner/spinner';
 
 /**
@@ -37,6 +38,7 @@ import { Spinner } from '$ui/components/spinner/spinner';
   selector: 'app-flaky-tests-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    EmptyText,
     LoadFailure,
     PageLayoutComponent,
     QitsEntity,
@@ -127,7 +129,9 @@ import { Spinner } from '$ui/components/spinner/spinner';
                 }
               </ul>
             } @else {
-              <p class="m-0 text-sm text-fg-muted" data-no-flaky-tests>No flaky tests found.</p>
+              <p uiEmptyText class="m-0 text-sm text-fg-muted" data-no-flaky-tests>
+                No flaky tests found.
+              </p>
             }
           </section>
         </ui-spinner>

@@ -24,6 +24,7 @@ import {
   type SessionRow,
 } from '$core/refinement/session-tree';
 import { loadState } from '$core/resources/load-state';
+import { EmptyText } from '$ui/components/spinner/empty-text';
 import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
 
 /**
@@ -68,7 +69,7 @@ const marks = {
 @Component({
   selector: 'app-room-session-tree',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [QitsEntity, QitsEntityList, QitsField, Spinner],
+  imports: [EmptyText, QitsEntity, QitsEntityList, QitsField, Spinner],
   host: { class: 'block' },
   template: `
     <section class="flex flex-col gap-2" aria-label="Sessions">
@@ -133,7 +134,9 @@ const marks = {
                 }}</span>
               </li>
             } @empty {
-              <li class="text-sm text-fg-soft">The desk has recorded no session for this room.</li>
+              <li uiEmptyText class="text-sm text-fg-soft">
+                The desk has recorded no session for this room.
+              </li>
             }
           </ul>
         </ui-spinner>

@@ -36,6 +36,7 @@ import {
 import { loadState } from '$core/resources/load-state';
 import { Chip } from '$ui/components/chip/chip';
 import { LoadFailure } from '$ui/components/load-failure/load-failure';
+import { EmptyText } from '$ui/components/spinner/empty-text';
 import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
 
 /** One pin of the package by a repository of ours, keyed by where it is, with its newest version. */
@@ -73,7 +74,7 @@ type PinRow = NonNullable<DependencyEntry['pins']>[number] & {
 @Component({
   selector: 'app-package-releases',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Chip, LoadFailure, QitsEntity, QitsEntityList, QitsExit, QitsField, Spinner],
+  imports: [Chip, EmptyText, LoadFailure, QitsEntity, QitsEntityList, QitsExit, QitsField, Spinner],
   template: `
     <section class="mt-8" aria-labelledby="mirror-package-releases">
       <h2 id="mirror-package-releases" class="mt-0 mb-2 text-base font-semibold">
@@ -100,7 +101,7 @@ type PinRow = NonNullable<DependencyEntry['pins']>[number] & {
           [class.hidden]="dependentsState() === 'error'"
         >
           @if (groups().length === 0) {
-            <p role="status" class="m-0 text-sm text-fg-soft" data-no-dependents>
+            <p uiEmptyText role="status" class="m-0 text-sm text-fg-soft" data-no-dependents>
               No release of ours embeds {{ name() }}.
             </p>
           } @else {
@@ -219,7 +220,7 @@ type PinRow = NonNullable<DependencyEntry['pins']>[number] & {
         <h3 class="mt-6 mb-2 text-sm font-semibold">Pinned by</h3>
         <ui-spinner [state]="pinsState()" class="min-h-16" [class.hidden]="pinsState() === 'error'">
           @if (pinRows().length === 0) {
-            <p role="status" class="m-0 text-sm text-fg-soft" data-no-pins>
+            <p uiEmptyText role="status" class="m-0 text-sm text-fg-soft" data-no-pins>
               No repository of ours pins {{ name() }}.
             </p>
           } @else {

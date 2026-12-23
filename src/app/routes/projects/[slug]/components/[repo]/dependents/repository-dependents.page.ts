@@ -41,6 +41,7 @@ import { PageLayoutComponent } from '$layout/page-layout/page-layout';
 import type { Action } from '$ui/components/action-button/action';
 import { Chip, type ChipTone } from '$ui/components/chip/chip';
 import { LoadFailure } from '$ui/components/load-failure/load-failure';
+import { EmptyText } from '$ui/components/spinner/empty-text';
 import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
 
 /** A currency's chip tone. */
@@ -96,6 +97,7 @@ function refused(read: { status(): string; error(): unknown }): boolean {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     Chip,
+    EmptyText,
     LoadFailure,
     PageLayoutComponent,
     QitsEntity,
@@ -221,7 +223,7 @@ function refused(read: { status(): string; error(): unknown }): boolean {
                 }
               </div>
             } @empty {
-              <p class="m-0 text-sm text-fg-muted" data-no-dependents>
+              <p uiEmptyText class="m-0 text-sm text-fg-muted" data-no-dependents>
                 Nothing of ours embeds what {{ name() }} publishes.
               </p>
             }
@@ -297,7 +299,7 @@ function refused(read: { status(): string; error(): unknown }): boolean {
                 </table>
               </div>
             } @else {
-              <p class="m-0 text-sm text-fg-muted" data-no-downstream>
+              <p uiEmptyText class="m-0 text-sm text-fg-muted" data-no-downstream>
                 Nothing is downstream of {{ name() }}.
               </p>
             }
@@ -368,7 +370,7 @@ function refused(read: { status(): string; error(): unknown }): boolean {
                 }
               </ul>
             } @else {
-              <p class="m-0 text-sm text-fg-muted" data-no-releases>
+              <p uiEmptyText class="m-0 text-sm text-fg-muted" data-no-releases>
                 {{ name() }} has no release yet.
               </p>
             }

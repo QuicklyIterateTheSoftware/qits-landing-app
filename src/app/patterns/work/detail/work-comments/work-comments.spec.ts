@@ -81,6 +81,21 @@ describe('WorkComments', () => {
     return { fixture, element, box, button, type };
   }
 
+  it('says there are no comments only once the thread is read (qits-5076)', () => {
+    const shown = (comments: WorkThread | Error | undefined) => {
+      const { fixture, element } = render();
+      fixture.componentRef.setInput('comments', resourceStub<WorkThread>(comments));
+      fixture.detectChanges();
+      const text = [...element.querySelectorAll('p')].find(
+        (p) => p.textContent.trim() === 'No comments yet',
+      );
+      return !text?.matches('.invisible, .hidden');
+    };
+    expect(shown(undefined)).toBe(false);
+    expect(shown(new Error('refused'))).toBe(false);
+    expect(shown({ entries: [] })).toBe(true);
+  });
+
   it('draws the thread, and a box that names the archetype', () => {
     const { element, box } = render();
     expect(element.querySelectorAll('li').length).toBe(thread().length);

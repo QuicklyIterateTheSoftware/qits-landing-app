@@ -49,6 +49,7 @@ import { PageLayoutComponent } from '$layout/page-layout/page-layout';
 import type { Action } from '$ui/components/action-button/action';
 import { Chip } from '$ui/components/chip/chip';
 import { LoadFailure } from '$ui/components/load-failure/load-failure';
+import { EmptyText } from '$ui/components/spinner/empty-text';
 import { Spinner } from '$ui/components/spinner/spinner';
 
 /** What this page's own actions answered for one entry, until the read shows it. */
@@ -101,6 +102,7 @@ interface Row {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     Chip,
+    EmptyText,
     LoadFailure,
     PageLayoutComponent,
     QitsEntity,
@@ -331,7 +333,7 @@ interface Row {
                 </p>
               }
             } @else {
-              <p class="m-0 text-sm text-fg-muted" data-no-parity>
+              <p uiEmptyText class="m-0 text-sm text-fg-muted" data-no-parity>
                 There is no parity report for {{ name() }}: it is not one of the mirrored apps, or
                 has not released with a report yet.
               </p>

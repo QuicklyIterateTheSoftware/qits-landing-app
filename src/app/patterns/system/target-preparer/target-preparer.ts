@@ -25,6 +25,7 @@ import { loadState } from '$core/resources/load-state';
 import { ticking } from '$core/time/clock';
 import { Chip } from '$ui/components/chip/chip';
 import { LoadFailure } from '$ui/components/load-failure/load-failure';
+import { EmptyText } from '$ui/components/spinner/empty-text';
 import { Spinner } from '$ui/components/spinner/spinner';
 
 /**
@@ -51,7 +52,7 @@ import { Spinner } from '$ui/components/spinner/spinner';
 @Component({
   selector: 'section[app-target-preparer]',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Chip, LoadFailure, QitsEntity, QitsEntityList, QitsField, Spinner],
+  imports: [Chip, EmptyText, LoadFailure, QitsEntity, QitsEntityList, QitsField, Spinner],
   host: {
     class: 'flex flex-col gap-1 text-sm',
     '[attr.aria-label]': "name() + ' preparer'",
@@ -135,7 +136,7 @@ import { Spinner } from '$ui/components/spinner/spinner';
               </dl>
             </div>
           } @empty {
-            <div>
+            <div uiEmptyText>
               <h3 class="m-0 text-sm font-semibold text-fg">Preparer</h3>
               <p class="m-0 text-fg-soft" data-none>
                 {{

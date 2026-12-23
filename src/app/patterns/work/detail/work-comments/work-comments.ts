@@ -15,6 +15,7 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { of } from 'rxjs';
+import { loadState } from '$core/resources/load-state';
 import { commentAnchor, commentOfAnchor } from '$core/work/comment-anchor';
 import {
   QitsEntity,
@@ -39,6 +40,7 @@ import { ADD_WORK_COMMENT } from '$core/work/work.operations';
 import type { Action } from '$ui/components/action-button/action';
 import { ActionButton } from '$ui/components/action-button/action-button';
 import { Markdown } from '$ui/components/markdown/markdown';
+import { EmptyText } from '$ui/components/spinner/empty-text';
 
 /** Which comment write is in flight: `add`, `save` of an edit, or `delete`. */
 type CommentWrite = 'add' | 'save' | 'delete';
@@ -76,7 +78,7 @@ type CommentWrite = 'add' | 'save' | 'delete';
 @Component({
   selector: 'app-work-comments',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ActionButton, DatePipe, Markdown, QitsEntity, QitsEntityList, QitsField],
+  imports: [ActionButton, DatePipe, EmptyText, Markdown, QitsEntity, QitsEntityList, QitsField],
   host: { class: 'block' },
   template: `
     <section class="flex flex-col gap-3" aria-label="Comments">
@@ -147,7 +149,9 @@ type CommentWrite = 'add' | 'save' | 'delete';
           }
         }
       </ol>
-      <p class="m-0 text-sm text-fg-muted" [class.hidden]="count()">No comments yet</p>
+      <p [uiEmptyText]="state()" class="m-0 text-sm text-fg-muted" [class.hidden]="count()">
+        No comments yet
+      </p>
       <div class="flex flex-col gap-2">
         <textarea
           class="block min-h-20 w-full rounded-md border border-line-strong px-2 py-1.5 text-sm"
@@ -201,6 +205,8 @@ export class WorkComments {
   );
 
   protected readonly count = computed(() => this.thread().length);
+
+  protected readonly state = computed(() => loadState(this.comments()));
 
   /** The comment the URL's fragment names (`#comment-<id>`); undefined when it names none. */
   protected readonly targeted = computed(() => commentOfAnchor(this.fragment()));

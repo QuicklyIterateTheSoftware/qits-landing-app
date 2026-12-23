@@ -15,6 +15,7 @@ import type { ReleaseRequest } from '$core/release-requests/release-request.cons
 import { loadState } from '$core/resources/load-state';
 import { Chip } from '$ui/components/chip/chip';
 import { LoadFailure } from '$ui/components/load-failure/load-failure';
+import { EmptyText } from '$ui/components/spinner/empty-text';
 import { Spinner } from '$ui/components/spinner/spinner';
 
 /** A part of the report the tab lists: the delta's two halves, then every entry. */
@@ -46,7 +47,7 @@ interface Section {
 @Component({
   selector: 'app-release-parity',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Chip, LoadFailure, QitsEntity, QitsEntityList, QitsExit, QitsField, Spinner],
+  imports: [Chip, EmptyText, LoadFailure, QitsEntity, QitsEntityList, QitsExit, QitsField, Spinner],
   host: { class: 'block' },
   template: `
     <section
@@ -159,7 +160,7 @@ interface Section {
             }
           }
         } @else {
-          <p class="m-0 py-2 text-sm text-fg-muted" data-no-parity-report>
+          <p uiEmptyText class="m-0 py-2 text-sm text-fg-muted" data-no-parity-report>
             This fold has no parity report yet: its parity step has not run, or ran before reports
             were kept.
           </p>

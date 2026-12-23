@@ -22,6 +22,7 @@ import { ActionButton } from '$ui/components/action-button/action-button';
 import type { Action } from '$ui/components/action-button/action';
 import { Chip } from '$ui/components/chip/chip';
 import { LoadFailure } from '$ui/components/load-failure/load-failure';
+import { EmptyText } from '$ui/components/spinner/empty-text';
 import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
 
 /** What the tab says about a node qits-system cannot read: any node but the one it runs on. */
@@ -85,6 +86,7 @@ function remoteRefusal(read: { status(): string; error(): unknown }): string | u
   imports: [
     ActionButton,
     Chip,
+    EmptyText,
     LoadFailure,
     QitsEntity,
     QitsEntityList,
@@ -127,6 +129,7 @@ function remoteRefusal(read: { status(): string; error(): unknown }): string | u
         <ui-spinner [state]="state()" class="min-h-24" [class.hidden]="state() === 'error'">
           @if (answer().length === 0) {
             <p
+              uiEmptyText
               role="status"
               class="m-0 rounded-md border border-line bg-surface-muted px-3 py-2 text-sm text-fg"
               [qitsEntityList]="volumes"

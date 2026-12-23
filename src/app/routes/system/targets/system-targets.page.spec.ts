@@ -165,3 +165,60 @@ describe('SystemTargetsPage: capability tags (qits-4171)', () => {
     expect(card('ws-proof')?.querySelector('[data-capabilities]')).toBeNull();
   });
 });
+
+/**
+ * The page's empty text waits for the answer (qits-5076): invisible while the targets load, gone
+ * with the list when they could not be read, shown for a platform without a target.
+ */
+describe('SystemTargetsPage: no targets (qits-5076)', () => {
+  let http: HttpTestingController;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: PLATFORM_ID, useValue: 'browser' },
+        provideRouter([]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideHeyApiClient(systemClient),
+        { provide: QITS_DOMAIN_EVENTS, useValue: { on: () => NEVER } },
+      ],
+    });
+    http = TestBed.inject(HttpTestingController);
+  });
+
+  async function open() {
+    const fixture = TestBed.createComponent(SystemTargetsPage);
+    const ticked = async () => {
+      for (let i = 0; i < 3; i++) {
+        TestBed.tick();
+        await settle();
+      }
+      fixture.detectChanges();
+    };
+    fixture.detectChanges();
+    await ticked();
+    const shown = () => {
+      const text = [...(fixture.nativeElement as HTMLElement).querySelectorAll('p')].find(
+        (p) => p.textContent.trim() === 'No targets are declared yet.',
+      );
+      return !!text && !text.closest('.invisible, .hidden');
+    };
+    return { shown, ticked };
+  }
+
+  it('says so once the answer is that there are none, not before', async () => {
+    const { shown, ticked } = await open();
+    expect(shown()).toBe(false);
+    http.expectOne(LIST).flush([]);
+    await ticked();
+    expect(shown()).toBe(true);
+  });
+
+  it('does not say so when the targets could not be read', async () => {
+    const { shown, ticked } = await open();
+    http.expectOne(LIST).flush(null, { status: 500, statusText: 'Server Error' });
+    await ticked();
+    expect(shown()).toBe(false);
+  });
+});

@@ -67,6 +67,7 @@ import { PageLayoutComponent } from '$layout/page-layout/page-layout';
 import type { Action } from '$ui/components/action-button/action';
 import { LoadFailure } from '$ui/components/load-failure/load-failure';
 import { Markdown } from '$ui/components/markdown/markdown';
+import { EmptyText } from '$ui/components/spinner/empty-text';
 import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
 
 /**
@@ -190,6 +191,7 @@ interface ShownStory {
   selector: 'app-docs-reader-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    EmptyText,
     LoadFailure,
     Markdown,
     PageLayoutComponent,
@@ -374,7 +376,11 @@ interface ShownStory {
                       }
                     </article>
                   } @empty {
-                    <p class="m-0 px-3 py-8 text-center text-sm text-fg-muted" data-no-pages>
+                    <p
+                      uiEmptyText
+                      class="m-0 px-3 py-8 text-center text-sm text-fg-muted"
+                      data-no-pages
+                    >
                       This version holds no Markdown page.
                     </p>
                   }

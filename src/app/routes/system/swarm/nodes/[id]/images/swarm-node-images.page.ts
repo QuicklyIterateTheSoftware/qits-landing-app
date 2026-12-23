@@ -14,6 +14,7 @@ import type { Action } from '$ui/components/action-button/action';
 import { ActionButton } from '$ui/components/action-button/action-button';
 import { Chip } from '$ui/components/chip/chip';
 import { LoadFailure } from '$ui/components/load-failure/load-failure';
+import { EmptyText } from '$ui/components/spinner/empty-text';
 import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
 
 /** What the tab draws for a value an image does not have. */
@@ -56,7 +57,16 @@ const DANGLING = '<none>';
 @Component({
   selector: 'app-swarm-node-images-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ActionButton, Chip, LoadFailure, QitsEntity, QitsEntityList, QitsField, Spinner],
+  imports: [
+    ActionButton,
+    Chip,
+    EmptyText,
+    LoadFailure,
+    QitsEntity,
+    QitsEntityList,
+    QitsField,
+    Spinner,
+  ],
   host: { class: 'block' },
   template: `
     @if (remote()) {
@@ -93,6 +103,7 @@ const DANGLING = '<none>';
         </div>
         @if (rows().length === 0) {
           <p
+            uiEmptyText
             role="status"
             class="m-0 rounded-md border border-line bg-surface-muted px-3 py-2 text-sm text-fg"
             [qitsEntityList]="images"

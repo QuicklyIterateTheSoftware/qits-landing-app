@@ -86,7 +86,7 @@ const TONES: Readonly<Record<StepState, ChipTone>> = {
         <p
           class="m-0 py-2 text-sm text-fg-muted"
           data-no-builds
-          [class]="answered() && !folds().length ? 'block' : 'hidden'"
+          [class]="state() === 'loaded' && !folds().length ? 'block' : 'hidden'"
         >
           Nothing has been folded yet, so nothing has been built.
         </p>
@@ -360,8 +360,6 @@ export class ReleaseBuilds {
     computation: (next, previous) =>
       next.value ?? (previous && previous.source.id === next.id ? previous.value : undefined),
   });
-
-  protected readonly answered = computed(() => this.answer() !== undefined);
 
   protected readonly folds = computed(() => foldsInOrder(this.answer()));
 

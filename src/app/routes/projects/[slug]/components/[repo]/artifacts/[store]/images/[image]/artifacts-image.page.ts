@@ -43,6 +43,7 @@ import { loadState } from '$core/resources/load-state';
 import { PageLayoutComponent } from '$layout/page-layout/page-layout';
 import type { Action } from '$ui/components/action-button/action';
 import { LoadFailure } from '$ui/components/load-failure/load-failure';
+import { EmptyText } from '$ui/components/spinner/empty-text';
 import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
 
 /** A read's failure status (404, 400, …); undefined while it has not failed. */
@@ -90,6 +91,7 @@ function failureStatus(read: { status(): string; error(): unknown }): number | u
   selector: 'app-artifacts-image-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    EmptyText,
     LoadFailure,
     PageLayoutComponent,
     QitsEntity,
@@ -247,6 +249,7 @@ function failureStatus(read: { status(): string; error(): unknown }): number | u
                   </table>
                 </div>
                 <p
+                  uiEmptyText
                   class="m-0 px-3 py-6 text-center text-sm text-fg-muted"
                   [class]="tagList().length === 0 ? 'block' : 'hidden'"
                 >
@@ -330,6 +333,7 @@ function failureStatus(read: { status(): string; error(): unknown }): number | u
                   </table>
                 </div>
                 <p
+                  uiEmptyText
                   class="m-0 px-3 py-6 text-center text-sm text-fg-muted"
                   [class]="manifestList().length === 0 ? 'block' : 'hidden'"
                 >

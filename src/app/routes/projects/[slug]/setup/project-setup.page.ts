@@ -26,6 +26,7 @@ import { loadState } from '$core/resources/load-state';
 import { ThemeChoices } from '$patterns/appearance/theme-choices/theme-choices';
 import type { Action } from '$ui/components/action-button/action';
 import { ActionButton } from '$ui/components/action-button/action-button';
+import { EmptyText } from '$ui/components/spinner/empty-text';
 import { Spinner } from '$ui/components/spinner/spinner';
 
 /**
@@ -55,7 +56,16 @@ import { Spinner } from '$ui/components/spinner/spinner';
 @Component({
   selector: 'app-project-setup-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ActionButton, QitsEntity, QitsEntityList, QitsExit, QitsField, Spinner, ThemeChoices],
+  imports: [
+    ActionButton,
+    EmptyText,
+    QitsEntity,
+    QitsEntityList,
+    QitsExit,
+    QitsField,
+    Spinner,
+    ThemeChoices,
+  ],
   template: `
     <div class="mx-auto max-w-[60rem] px-6 pt-16 pb-12">
       <ui-spinner [state]="state()" class="min-h-12">
@@ -186,6 +196,7 @@ import { Spinner } from '$ui/components/spinner/spinner';
               }
             </ul>
             <p
+              uiEmptyText
               class="m-0 text-sm text-fg-muted"
               [class.hidden]="undeclared().length > 0"
               data-all-declared

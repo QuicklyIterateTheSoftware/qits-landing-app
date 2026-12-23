@@ -47,6 +47,7 @@ import { ActionButton } from '$ui/components/action-button/action-button';
 import { Chip, type ChipTone } from '$ui/components/chip/chip';
 import { LoadFailure } from '$ui/components/load-failure/load-failure';
 import { QrCode } from '$ui/components/qr-code/qr-code';
+import { EmptyText } from '$ui/components/spinner/empty-text';
 import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
 
 /** A token's state, as a chip's tone. */
@@ -156,6 +157,7 @@ function forbidden(read: { status(): string; error(): unknown }): boolean {
     ActionButton,
     Chip,
     CopyText,
+    EmptyText,
     LoadFailure,
     PageLayoutComponent,
     QitsEntity,
@@ -562,7 +564,7 @@ function forbidden(read: { status(): string; error(): unknown }): boolean {
                   </table>
                 </div>
               } @else {
-                <p class="m-0 px-3 py-4 text-sm text-fg-muted" data-no-tokens>
+                <p uiEmptyText class="m-0 px-3 py-4 text-sm text-fg-muted" data-no-tokens>
                   {{ filtered() ? 'No token matches these filters.' : 'No token minted yet.' }}
                 </p>
               }
@@ -689,7 +691,7 @@ function forbidden(read: { status(): string; error(): unknown }): boolean {
                   </table>
                 </div>
               } @else {
-                <p class="m-0 px-3 py-4 text-sm text-fg-muted" data-no-audit>
+                <p uiEmptyText class="m-0 px-3 py-4 text-sm text-fg-muted" data-no-audit>
                   Nothing audited yet.
                 </p>
               }

@@ -10,6 +10,7 @@ import {
 } from '@qits/angular';
 import { SelectedProject } from '$core/projects/selected-project';
 import { PROJECT_REPOSITORY_NAMES } from '$core/repositories/repository-records.operations';
+import { loadState } from '$core/resources/load-state';
 
 /** At most this many matches show below the field. */
 export const SEARCH_MATCHES = 10;
@@ -98,7 +99,17 @@ export function matchRepositories(
         </li>
       } @empty {
         <li class="px-2 py-1 text-xs text-fg-muted" data-no-match>
-          {{ loading() ? 'Reading the components…' : 'No component matches.' }}
+          @switch (state()) {
+            @case ('loading') {
+              Reading the components…
+            }
+            @case ('error') {
+              The components could not be read.
+            }
+            @default {
+              No component matches.
+            }
+          }
         </li>
       }
     </ul>
@@ -145,8 +156,8 @@ export class ComponentSearch {
     ),
   );
 
-  /** Whether the read has not answered yet. */
-  protected readonly loading = computed(() => this.repositories.isLoading());
+  /** How the read stands: an empty list is an answer only once it is `loaded`. */
+  protected readonly state = computed(() => loadState(this.repositories));
 
   protected readonly open = computed(() => this.shown() && this.text().trim() !== '');
 

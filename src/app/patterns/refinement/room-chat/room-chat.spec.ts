@@ -217,6 +217,17 @@ describe('RoomChat', () => {
     expect(box().value).toBe('');
   });
 
+  it('says the session has said nothing only once the socket is attached (qits-5076)', () => {
+    const said = () =>
+      [...element().querySelectorAll('p')].find((p) => p.textContent.includes('has said nothing'));
+    fixture.componentInstance.room.set(running());
+    fixture.detectChanges();
+    expect(said()?.classList).toContain('invisible');
+    sockets[0].open();
+    fixture.detectChanges();
+    expect(said()?.classList).not.toContain('invisible');
+  });
+
   it('sends the prompt to a running session over its chat socket, then deletes the draft', async () => {
     fixture.componentInstance.room.set(running());
     fixture.detectChanges();

@@ -18,6 +18,7 @@ import { EpicListItem } from '$patterns/work/epic-list-item/epic-list-item';
 import { TicketListItem } from '$patterns/work/ticket-list-item/ticket-list-item';
 import type { WorkListView } from './work-list-view';
 import { WORK_MARKS } from '$core/work/work-marks';
+import { EmptyText } from '$ui/components/spinner/empty-text';
 
 /**
  * A list of work, drawn like the board: the Backlog (`WorkGraph.tree('backlog')`), the Acceptance
@@ -44,7 +45,7 @@ import { WORK_MARKS } from '$core/work/work-marks';
 @Component({
   selector: 'app-work-list',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [EpicBoard, EpicListItem, ReorderList, TicketListItem],
+  imports: [EmptyText, EpicBoard, EpicListItem, ReorderList, TicketListItem],
   hostDirectives: [SelectionHighlight],
   host: { class: 'block' },
   template: `
@@ -88,7 +89,7 @@ import { WORK_MARKS } from '$core/work/work-marks';
         }
       }
     </div>
-    <p class="m-0 text-sm text-fg-muted" [class.hidden]="rows().length">Nothing here</p>
+    <p uiEmptyText class="m-0 text-sm text-fg-muted" [class.hidden]="rows().length">Nothing here</p>
   `,
 })
 export class WorkList {

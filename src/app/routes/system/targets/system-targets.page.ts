@@ -23,6 +23,7 @@ import { DeclareTarget } from '$patterns/system/declare-target/declare-target';
 import { TargetCard } from '$patterns/system/target-card/target-card';
 import type { Action } from '$ui/components/action-button/action';
 import { LoadFailure } from '$ui/components/load-failure/load-failure';
+import { EmptyText } from '$ui/components/spinner/empty-text';
 import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
 
 /** The roles qits-system's target reads admit. */
@@ -87,6 +88,7 @@ const TARGET_PAGE_EVENTS = [
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     DeclareTarget,
+    EmptyText,
     LoadFailure,
     PageLayoutComponent,
     QitsEntityList,
@@ -121,6 +123,7 @@ const TARGET_PAGE_EVENTS = [
             <div class="flex flex-col gap-8">
               @if (rows().length === 0) {
                 <p
+                  uiEmptyText
                   role="status"
                   class="m-0 rounded-md border border-line bg-surface-muted px-3 py-2 text-sm text-fg"
                 >

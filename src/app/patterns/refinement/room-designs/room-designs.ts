@@ -23,6 +23,7 @@ import { roomRefresh } from '$core/refinement/room-events';
 import { workWriteRunRefusal } from '$core/work/work-writes';
 import type { Action } from '$ui/components/action-button/action';
 import { ActionButton } from '$ui/components/action-button/action-button';
+import { EmptyText } from '$ui/components/spinner/empty-text';
 import { Spinner } from '$ui/components/spinner/spinner';
 import { loadState } from '$core/resources/load-state';
 
@@ -51,7 +52,7 @@ type DesignWrite = 'add' | 'rename' | 'delete';
 @Component({
   selector: 'app-room-designs',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ActionButton, QitsEntity, QitsEntityList, QitsField, Spinner],
+  imports: [ActionButton, EmptyText, QitsEntity, QitsEntityList, QitsField, Spinner],
   host: { class: 'block' },
   template: `
     <section class="flex flex-col gap-4" aria-label="Designs">
@@ -89,7 +90,7 @@ type DesignWrite = 'add' | 'rename' | 'delete';
               </button>
             </li>
           } @empty {
-            <li class="text-sm text-fg-soft">No designs yet.</li>
+            <li uiEmptyText class="text-sm text-fg-soft">No designs yet.</li>
           }
         </ul>
       </ui-spinner>

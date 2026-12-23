@@ -62,6 +62,7 @@ import { workWriteRunRefusal } from '$core/work/work-writes';
 import type { Action, ActionGroup } from '$ui/components/action-button/action';
 import { ActionButton } from '$ui/components/action-button/action-button';
 import { Markdown } from '$ui/components/markdown/markdown';
+import { EmptyText } from '$ui/components/spinner/empty-text';
 import { Spinner } from '$ui/components/spinner/spinner';
 import { PageLayoutComponent } from '$layout/page-layout/page-layout';
 import { RoomChat } from '$patterns/refinement/room-chat/room-chat';
@@ -121,6 +122,7 @@ import { WorkDrop } from '$patterns/work/detail/work-drop/work-drop';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ActionButton,
+    EmptyText,
     Markdown,
     PageLayoutComponent,
     QitsEntity,
@@ -273,7 +275,11 @@ import { WorkDrop } from '$patterns/work/detail/work-drop/work-drop';
               }
             </div>
           } @else {
-            <section class="flex flex-col items-start gap-3" aria-label="Start refining">
+            <section
+              uiEmptyText
+              class="flex flex-col items-start gap-3"
+              aria-label="Start refining"
+            >
               <h2 class="m-0 text-base font-semibold text-fg">No refinement room is open</h2>
               <p class="m-0 max-w-[48rem] text-sm text-fg-soft">
                 Refining happens in a room, a session of the project’s front desk. There is none

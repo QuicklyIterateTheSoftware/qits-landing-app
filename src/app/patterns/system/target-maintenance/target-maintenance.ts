@@ -52,6 +52,7 @@ import { explainTargetRefusal, targetRefusalOf } from '$core/system/target-refus
 import type { TargetRow } from '$core/system/targets.consumes';
 import type { Action } from '$ui/components/action-button/action';
 import { ActionButton } from '$ui/components/action-button/action-button';
+import { EmptyText } from '$ui/components/spinner/empty-text';
 import { Spinner } from '$ui/components/spinner/spinner';
 
 /**
@@ -85,7 +86,7 @@ import { Spinner } from '$ui/components/spinner/spinner';
 @Component({
   selector: 'section[app-target-maintenance]',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ActionButton, QitsEntity, QitsEntityList, QitsField, Spinner],
+  imports: [ActionButton, EmptyText, QitsEntity, QitsEntityList, QitsField, Spinner],
   host: { class: 'block', 'data-maintenance': '' },
   template: `
     @let row = target();
@@ -203,7 +204,9 @@ import { Spinner } from '$ui/components/spinner/spinner';
               This target’s maintenance schedules could not be read.
             </p>
           } @else if (scheduleRows().length === 0) {
-            <p class="m-0 text-sm text-fg-soft" role="status">No recurring maintenance windows.</p>
+            <p uiEmptyText class="m-0 text-sm text-fg-soft" role="status">
+              No recurring maintenance windows.
+            </p>
           } @else {
             <table
               class="w-full border-collapse text-left text-sm"

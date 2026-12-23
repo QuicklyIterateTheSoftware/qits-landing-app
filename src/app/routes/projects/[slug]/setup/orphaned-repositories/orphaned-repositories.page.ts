@@ -8,6 +8,7 @@ import { PageLayoutComponent } from '$layout/page-layout/page-layout';
 import type { Action } from '$ui/components/action-button/action';
 import { Chip } from '$ui/components/chip/chip';
 import { LoadFailure } from '$ui/components/load-failure/load-failure';
+import { EmptyText } from '$ui/components/spinner/empty-text';
 import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
 
 /**
@@ -33,7 +34,16 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
 @Component({
   selector: 'app-orphaned-repositories-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Chip, LoadFailure, PageLayoutComponent, QitsEntity, QitsEntityList, QitsField, Spinner],
+  imports: [
+    Chip,
+    EmptyText,
+    LoadFailure,
+    PageLayoutComponent,
+    QitsEntity,
+    QitsEntityList,
+    QitsField,
+    Spinner,
+  ],
   host: { class: 'block' },
   template: `
     <div class="mx-auto max-w-[60rem] px-6 pt-8 pb-12">
@@ -107,7 +117,12 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
                   </tr>
                 } @empty {
                   <tr>
-                    <td colspan="2" class="px-3 py-8 text-center text-fg-muted" data-none>
+                    <td
+                      uiEmptyText
+                      colspan="2"
+                      class="px-3 py-8 text-center text-fg-muted"
+                      data-none
+                    >
                       No orphaned repositories: the platform names everything the git host stores.
                     </td>
                   </tr>

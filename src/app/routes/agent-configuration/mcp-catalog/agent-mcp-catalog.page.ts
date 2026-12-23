@@ -34,6 +34,7 @@ import { PageLayoutComponent } from '$layout/page-layout/page-layout';
 import type { Action } from '$ui/components/action-button/action';
 import { ActionButton } from '$ui/components/action-button/action-button';
 import { LoadFailure } from '$ui/components/load-failure/load-failure';
+import { EmptyText } from '$ui/components/spinner/empty-text';
 import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
 
 /** The form's fields: one entry, written whole. */
@@ -83,6 +84,7 @@ const FIELD =
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ActionButton,
+    EmptyText,
     LoadFailure,
     PageLayoutComponent,
     QitsEntity,
@@ -185,7 +187,9 @@ const FIELD =
                   </p>
                 </li>
               } @empty {
-                <li class="py-3 text-sm text-fg-muted" data-none>No external servers yet.</li>
+                <li uiEmptyText class="py-3 text-sm text-fg-muted" data-none>
+                  No external servers yet.
+                </li>
               }
             </ul>
 

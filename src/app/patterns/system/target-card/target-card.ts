@@ -88,6 +88,7 @@ import { TargetSignIn } from '$patterns/system/target-sign-in/target-sign-in';
 import type { Action } from '$ui/components/action-button/action';
 import { ActionButton } from '$ui/components/action-button/action-button';
 import { Chip } from '$ui/components/chip/chip';
+import { EmptyText } from '$ui/components/spinner/empty-text';
 import { Spinner } from '$ui/components/spinner/spinner';
 
 /**
@@ -185,6 +186,7 @@ import { Spinner } from '$ui/components/spinner/spinner';
     ActionButton,
     Chip,
     CopyText,
+    EmptyText,
     QitsEntity,
     QitsEntityList,
     QitsField,
@@ -415,7 +417,9 @@ import { Spinner } from '$ui/components/spinner/spinner';
                 }
               </ul>
             } @else {
-              <p class="m-0 text-sm text-fg-soft" role="status">No health check has settled yet.</p>
+              <p uiEmptyText class="m-0 text-sm text-fg-soft" role="status">
+                No health check has settled yet.
+              </p>
             }
           </ui-spinner>
         }
@@ -539,7 +543,7 @@ import { Spinner } from '$ui/components/spinner/spinner';
                 This target’s leases could not be read.
               </p>
             } @else if (leaseRows().length === 0 && releaseRows().length === 0) {
-              <p class="m-0 text-sm text-fg-soft" role="status">
+              <p uiEmptyText class="m-0 text-sm text-fg-soft" role="status">
                 @if (preparerLeased()) {
                   This target holds no other leases.
                 } @else {

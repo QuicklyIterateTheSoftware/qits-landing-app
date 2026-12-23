@@ -44,12 +44,15 @@ import {
   type RoomSocket,
 } from '$core/refinement/refinement-room';
 import { roomRefresh } from '$core/refinement/room-events';
+import { loadState } from '$core/resources/load-state';
 import { workWriteRunRefusal } from '$core/work/work-writes';
 import { buildConversation } from '$core/workspaces/chat-model';
 import { ChatSocket, type ChatLink } from '$core/workspaces/chat-socket';
 import type { Action } from '$ui/components/action-button/action';
 import { ActionButton } from '$ui/components/action-button/action-button';
 import { Conversation } from '$patterns/workspaces/conversation/conversation';
+import { EmptyText } from '$ui/components/spinner/empty-text';
+import type { LoadState } from '$ui/components/spinner/spinner';
 
 /** How long typing must pause before the draft is saved. */
 export const ROOM_DRAFT_DEBOUNCE_MS = 750;
@@ -92,7 +95,7 @@ const LINK_LABELS: Readonly<Record<ChatLink, string>> = {
 @Component({
   selector: 'app-room-chat',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ActionButton, Conversation, QitsEntity, QitsEntityList, QitsField],
+  imports: [ActionButton, Conversation, EmptyText, QitsEntity, QitsEntityList, QitsField],
   host: { class: 'block' },
   template: `
     <section class="flex flex-col gap-4" aria-label="Chat">
@@ -112,7 +115,9 @@ const LINK_LABELS: Readonly<Record<ChatLink, string>> = {
               The session is not running. Start it on the Session tab to talk to its agent.
             </p>
           } @else if (items().length === 0) {
-            <p class="m-0 text-sm text-fg-soft">The session has said nothing yet.</p>
+            <p [uiEmptyText]="saidState()" class="m-0 text-sm text-fg-soft">
+              The session has said nothing yet.
+            </p>
           } @else {
             <app-conversation [items]="items()" />
           }
@@ -159,7 +164,7 @@ const LINK_LABELS: Readonly<Record<ChatLink, string>> = {
       <div class="flex flex-col gap-2" [qitsEntityList]="images()">
         <h3 class="m-0 text-sm font-semibold text-fg">Images</h3>
         @if (attachments().length === 0) {
-          <p class="m-0 text-sm text-fg-soft">No images yet.</p>
+          <p [uiEmptyText]="imagesState()" class="m-0 text-sm text-fg-soft">No images yet.</p>
         }
         <ul class="m-0 flex list-none flex-wrap gap-3 p-0">
           @for (image of attachments(); track image.id) {
@@ -235,6 +240,8 @@ export class RoomChat {
   protected readonly busy = signal(false);
   private readonly sending = signal(false);
 
+  protected readonly imagesState = computed(() => loadState(this.images()));
+
   protected readonly attachments = computed(() => {
     const images = this.images();
     return (images.hasValue() ? images.value()?.attachments : undefined) ?? [];
@@ -255,6 +262,12 @@ export class RoomChat {
 
   protected readonly socket = signal<ChatSocket | null>(null);
   protected readonly items = computed(() => buildConversation(this.socket()?.lines() ?? []).items);
+  /** Whether what was said is there: the socket replays it once it is attached. */
+  protected readonly saidState = computed((): LoadState => {
+    const link = this.socket()?.status();
+    if (link === 'lost') return 'error';
+    return link === 'open' || link === 'disconnected' ? 'loaded' : 'loading';
+  });
   protected readonly linkLabel = computed(
     () => LINK_LABELS[this.socket()?.status() ?? 'connecting'],
   );

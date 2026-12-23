@@ -12,6 +12,7 @@ import { PageLayoutComponent } from '$layout/page-layout/page-layout';
 import { UserflowCall } from '$patterns/maintenance/userflow-call/userflow-call';
 import type { Action } from '$ui/components/action-button/action';
 import { LoadFailure } from '$ui/components/load-failure/load-failure';
+import { EmptyText } from '$ui/components/spinner/empty-text';
 import { Spinner } from '$ui/components/spinner/spinner';
 
 /** No traces yet. */
@@ -45,6 +46,7 @@ const NO_TRACES: UserflowTraces = { traces: [], unresolved: [] };
   selector: 'app-userflow-traces-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    EmptyText,
     LoadFailure,
     PageLayoutComponent,
     QitsEntity,
@@ -148,7 +150,7 @@ const NO_TRACES: UserflowTraces = { traces: [], unresolved: [] };
               }
             </ul>
           } @else {
-            <p class="m-0 px-3 py-8 text-center text-sm text-fg-muted" data-empty>
+            <p uiEmptyText class="m-0 px-3 py-8 text-center text-sm text-fg-muted" data-empty>
               {{ repo() }} has no UI interaction in a deployed pact, so there is nothing to trace.
             </p>
           }
