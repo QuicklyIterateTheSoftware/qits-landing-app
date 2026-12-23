@@ -1553,7 +1553,7 @@
                 }
               ],
               "queue": {
-                "group": "WAITING",
+                "group": "STOPPED",
                 "position": null,
                 "predictedFinishAt": null,
                 "predictedStartAt": null,
@@ -6107,7 +6107,7 @@
                 }
               ],
               "queue": {
-                "group": "WAITING",
+                "group": "STOPPED",
                 "position": null,
                 "predictedFinishAt": null,
                 "predictedStartAt": null,
