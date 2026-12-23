@@ -24,6 +24,12 @@ import {
   qitsResource,
 } from '@qits/angular';
 import { map } from 'rxjs';
+import {
+  threadOfAnchor,
+  threadsParams,
+  unresolvedThreads,
+} from '$core/release-requests/release-threads';
+import { RELEASE_THREADS } from '$core/release-requests/release-threads.operations';
 import type { EligibilityRead } from '$core/release-requests/approval-requirements';
 import {
   OPEN_RELEASE_REQUEST,
@@ -40,6 +46,7 @@ import { isMissing } from '$core/resources/resource-family';
 import {
   affectsReleaseRequest,
   RELEASE_REQUEST_EVENTS,
+  RELEASE_THREAD_EVENTS,
 } from '$core/projects/release-request-events';
 import {
   FROZEN_TITLE,
@@ -81,6 +88,7 @@ import { CommitChangesView } from '$patterns/release-requests/commit-changes/com
 import { ReleaseChangesView } from '$patterns/release-requests/release-changes/release-changes';
 import { ReleaseBuilds } from '$patterns/release-requests/release-builds/release-builds';
 import { ReleaseParity } from '$patterns/release-requests/release-parity/release-parity';
+import { ReleaseThreadsView } from '$patterns/release-requests/release-threads/release-threads';
 import { ReleaseLifecycle } from '$patterns/release-requests/release-lifecycle/release-lifecycle';
 import { releaseTabOf, releaseTabs, type ReleaseTab } from '$core/release-requests/release-tabs';
 import { ReleaseLaneHeader } from '$patterns/release-requests/release-lane-header/release-lane-header';
@@ -135,12 +143,14 @@ const UNATTENDED_TITLE =
  * its participants, comma-joined. A request the project does not have (404) is "not found" here; a
  * read that fails otherwise says so, with Retry.
  *
- * Five tabs, in `?tab=`. The overview: the head, the facts, the release's whole lifecycle, the
+ * Six tabs, in `?tab=`. The overview: the head, the facts, the release's whole lifecycle, the
  * release and what it published. Builds (qits-3929, `app-release-builds`): every fold the request
  * landed on, the current one first and the earlier ones newest first, each with its build verdict,
  * its release and attempts, its phases and its pipelines, read only while the tab is open.
  * Commits: the commits the fold brought in, as a graph under its sources (each opens its
- * changeset). Changes: what the fold changes, file by file (`?path=`). Reports (qits-3721,
+ * changeset). Changes: what the fold changes, file by file (`?path=`).
+ * Comments (qits-3668, `app-release-threads`): its review threads, the label counting the unresolved
+ * ones from the request's own `threads-resolved` requirement. Reports (qits-3721,
  * `app-release-parity`): the fold's feature parity report, read only while the tab is open. The lifecycle is on the
  * overview only; the head (title, chips, tabs) is on every tab.
  *
@@ -156,6 +166,9 @@ const UNATTENDED_TITLE =
  * qits-3380): what qits-release-service does for it in shadow, read by the panel itself.
  * Above the lifecycle, the deploy hold (`app-release-deploy-hold`, qits-3087): whether the release's
  * deploy waits for a person, switched before the request releases, with who switched it and why.
+ * The page holds the ONE read of the review threads (`RELEASE_THREADS`), made only while Comments or
+ * Changes is open, because the service marks what it answers as read; both tabs take it as an input
+ * and put a write's answer into it.
  * Withdraw sits in the page's actions while the request can be called off, and Move beside it
  * (`app-release-relocate`, qits-3964) sends the request to a node with room. Each source's header
  * offers "Move to next request" where the branch may move (qits-1665, `ReleaseLaneHeader`), and
@@ -181,17 +194,28 @@ const UNATTENDED_TITLE =
  * `SCMRelease`), a `SoftwareRelease` of its repository and version, and while it is RELEASED a
  * deployment of its version
  * (`affectsReleaseRequest`), and its steps' changes (`RELEASE_STEP_EVENTS` naming it, qits-3961:
- * where it runs and what it does there) → this request, at most once a second; its commits and verdicts are
+ * where it runs and what it does there), and a comment on or a resolve of one of its review threads
+ * (`RELEASE_THREAD_EVENTS`, by `requestId`, qits-3668) → this request, at most once a second; its commits and verdicts are
  * read again only for a new fold (their params), its artifacts once. An event about another
- * request of the project reads nothing. The project's repositories follow a `SCMPublishCommit` to
+ * request of the project reads nothing. The threads'
+ * events, and a state move or change of the request (a new fold moves the anchors) → its threads,
+ * while Comments or Changes is open. The project's repositories follow a `SCMPublishCommit` to
  * the wrapper's main branch (`movesWrapper`).
  */
 /**
  * What the request itself is read again after: its own events, and its steps' (qits-3961: a step
- * that starts, waits or ends moves where the request runs and what it does there).
+ * that starts, waits or ends moves where the request runs and what it does there), and its review
+ * threads' (qits-3668: they move its gates and requirements).
  */
 const REQUEST_PAGE_EVENTS: readonly string[] = [
-  ...new Set<string>([...RELEASE_REQUEST_EVENTS, ...RELEASE_STEP_EVENTS]),
+  ...new Set<string>([...RELEASE_REQUEST_EVENTS, ...RELEASE_STEP_EVENTS, ...RELEASE_THREAD_EVENTS]),
+];
+
+/** What the open threads are read again after: their own events, and a new fold, which moves them. */
+const THREADS_EVENTS: readonly string[] = [
+  ...RELEASE_THREAD_EVENTS,
+  'ReleaseRequestStateChanged',
+  'ReleaseRequestChanged',
 ];
 
 @Component({
@@ -214,6 +238,7 @@ const REQUEST_PAGE_EVENTS: readonly string[] = [
     ReleaseDeployHold,
     ReleaseRelocate,
     ReleaseLifecycle,
+    ReleaseThreadsView,
     ReleaseLaneHeader,
     ReleaseWithdraw,
     RouterLink,
@@ -549,7 +574,20 @@ const REQUEST_PAGE_EVENTS: readonly string[] = [
                   </ui-spinner>
                 </section>
               } @else if (tab() === 'changes') {
-                <app-release-changes class="mt-4" [request]="request" [slug]="slug()" />
+                <app-release-changes
+                  class="mt-4"
+                  [request]="request"
+                  [slug]="slug()"
+                  [threads]="threads"
+                />
+              } @else if (tab() === 'comments') {
+                <app-release-threads
+                  class="mt-4"
+                  [request]="request"
+                  [threads]="threads"
+                  [state]="threadsState()"
+                  [slug]="slug()"
+                />
               } @else if (tab() === 'builds') {
                 <app-release-builds class="mt-4" [request]="request" [slug]="slug()" />
               } @else if (tab() === 'reports') {
@@ -1110,7 +1148,7 @@ export class ReleaseRequestView implements OpenReleaseRequest {
   protected readonly itemsOf = requestItems;
   protected readonly marks = MARKS;
 
-  /** The open tab, from `?tab=`: `builds`, `commits`, `changes`, or the overview. */
+  /** The open tab, from `?tab=`: `builds`, `commits`, `changes`, `comments`, `reports`, or the overview. */
   protected readonly tab = toSignal(
     inject(ActivatedRoute).queryParamMap.pipe(map((params) => releaseTabOf(params.get('tab')))),
     { initialValue: 'overview' as ReleaseTab },
@@ -1119,7 +1157,10 @@ export class ReleaseRequestView implements OpenReleaseRequest {
   /** The tabs, each with a count where it is known. */
   protected readonly tabs = computed(() => {
     const commits = this.commitsAnswer()?.commits;
-    return releaseTabs({ commits: commits?.length });
+    return releaseTabs({
+      commits: commits?.length,
+      unresolvedThreads: unresolvedThreads(this.row()),
+    });
   });
 
   /** The request id in the URL: its uuid or its logical id (`<repository>-rr-<n>`). */
@@ -1198,6 +1239,35 @@ export class ReleaseRequestView implements OpenReleaseRequest {
 
   protected readonly commitsAnswer = computed(() =>
     this.commits.hasValue() ? this.commits.value() : undefined,
+  );
+
+  /** A tab that shows the review threads is open. */
+  private readonly threadsShown = computed(
+    () => this.tab() === 'comments' || this.tab() === 'changes',
+  );
+
+  /**
+   * The request's review threads (qits-3668), the page's one read of them. It marks every comment it
+   * returns as read, so it runs only while a tab showing them is open.
+   */
+  protected readonly threads = qitsResource(
+    RELEASE_THREADS,
+    () => {
+      const repoId = this.address.repoId();
+      const requestId = this.address.requestId();
+      return this.threadsShown() && repoId && requestId
+        ? threadsParams({ repoId, requestId })
+        : undefined;
+    },
+    {
+      refreshOn: {
+        names: THREADS_EVENTS,
+        when: (event): boolean => {
+          const request = this.shownRequest();
+          return this.threadsShown() && !!request && affectsReleaseRequest(event, request);
+        },
+      },
+    },
   );
 
   /** The request was released: a tag is cut, so what it published is read, once. */
@@ -1400,6 +1470,8 @@ export class ReleaseRequestView implements OpenReleaseRequest {
 
   protected readonly commitsState = computed((): LoadState => loadState(this.commits));
 
+  protected readonly threadsState = computed((): LoadState => loadState(this.threads));
+
   protected readonly artifactsState = computed((): LoadState => loadState(this.artifacts));
 
   private readonly origins = inject(PlatformOrigins);
@@ -1570,6 +1642,8 @@ export class ReleaseRequestView implements OpenReleaseRequest {
     let scrolled: string | null = null;
     effect(() => {
       const target = fragment();
+      // A review thread is scrolled to by the Comments tab, once it is drawn.
+      if (threadOfAnchor(target)) return;
       if (!browser || !target || !this.row() || scrolled === target) return;
       scrolled = target;
       // The check may be drawn later than the request (the test reports load on their own): look
@@ -1606,7 +1680,7 @@ const MARKS = {
   builds: { derived: ['qualifiedId', 'id'] },
   items: { derived: ['items', 'sources'] },
   badge: { derived: ['state', 'approvalRequired', 'approvalState'] },
-  tabs: { derived: ['pipeline', 'automations', 'id'] },
+  tabs: { derived: ['pipeline', 'automations', 'approvalRequirements', 'id'] },
   graph: { derived: ['mergedSha', 'backingBranch', 'sources'] },
   releaseLinks: { derived: ['repoId', 'repoName', 'version', 'releasedSha'] },
   /** An artifact's links (`artifactLinks`): its name and version, addressed by its type. */

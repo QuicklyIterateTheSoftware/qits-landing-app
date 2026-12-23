@@ -193,10 +193,10 @@ the state that records one ("a ticket that needs another", from `@qits/projects-
 2026.1106.140436 on; its interactions skip themselves on an older pin) and matches it at any length.
 
 Work references in work text (qits-1898), with the same briefs and popover: `ui-markdown` takes the
-project's slug as `workProject` and puts `@qits/ui-components`' `[qitsWorkRefs]` on its rendered
-HTML, so every `<slug>-<n>` in the text (a code span's too, not a link's) becomes a reference after
-the render; without `workProject` the HTML is exactly as rendered (dossier pages, ideas). The
-detail bodies (`app-{epic,feature,task,ticket}-detail`, `SelectedProject.slug()`) pass it to the
+project's slug as `workProject` and puts `[qitsWorkRefs]` (`ui/components/work-refs/`) on its
+rendered HTML, so every `<slug>-<n>` in the text (a code span's too, not a link's) becomes a
+reference after the render, and so do the other references (below), but never in code; without
+`workProject` the HTML is exactly as rendered (dossier pages, ideas). The detail bodies (`app-{epic,feature,task,ticket}-detail`, `SelectedProject.slug()`) pass it to the
 description and to `app-work-comments` (`project`), and the Schedule tab to each acceptance
 criterion. Plain-text work text renders through `<qits-commit-message>`: a ticket's impetus (a
 `WorkField` with `workProject`; a field without one, an id or a name, stays text) and an open
@@ -205,9 +205,9 @@ read, qits-2146).
 
 Work references in commit subjects (qits-1897): a release request's Commits tab (`ui-commit-graph`,
 given the project's `slug` as `project`) and a pin's commits on the Changes tab
-(`app-release-changes`, `slug`) draw each subject with `@qits/ui-components`' `<qits-commit-message>`,
-so every `<slug>-<n>` in it is a work reference with the item's brief in a popover (hover or focus;
-on a finger or a pen a tap, which neither presses the row nor follows a link around it). The briefs
+(`app-release-changes`, `slug`) draw each subject with `<qits-commit-message>`
+(`ui/components/work-refs/`), so every `<slug>-<n>` in it is a work reference with the item's brief
+in a popover (hover or focus; on a finger or a pen a tap, which neither presses the row nor follows a link around it). The briefs
 come through this app's own projects client, not the library's default read:
 `workBriefSource` (`core/work/work-briefs.ts`, `listProjectWorkBriefs`,
 the ids comma-separated in one `id`, `LIST_PROJECT_WORK_BRIEFS`), provided with `QITS_WORK_LINK` (`workLink`:
@@ -217,6 +217,17 @@ so the link has a real `href`, records the outcome and carries `data-qits-outcom
 stays in the DOM for `aria-describedby`, so a row's `textContent` holds its text: read the message
 element. `app-work-ref` behaves the same on a finger (`ui-popover`'s `tapToOpen`: the tap opens the
 preview instead of following the tag, the id in the preview is the link).
+
+Both find references with one scanner, `scanRefs` (`core/refs/scan-refs.ts`, qits-3668, qits-4982): the port of
+the Go parser `refs/refs.go` in qits-integrations-golib. The grammar is changed there first; its
+cases are copied byte for byte to `src/testing/refs-scan.json`, which the spec runs. Work ids of the
+text's own project become `<qits-work-ref>`; another slug's stay text (`UTF-8` fits the grammar).
+The rest are `<qits-text-ref>`: a release request (`qits-ci-service-rr-12`), an idea (`qits-i-12`,
+of the text's own project only, as for work ids, or `idea:<uuid>`) and `@desk` are links into the text's project, the exits of `open-text-ref`
+(`core/refs/text-ref-links.ts`, `QITS_TEXT_REF_LINK`, also provided by `provideWorkReferences()`);
+any other mention is only emphasised. Following such a link does not press the row around it. Do
+not put `<qits-commit-message>` inside a link: it draws links. Code in a plain message (backticks,
+fences) is skipped whole, work ids too.
 
 Prioritising work (qits-753): the trees order siblings by `priority` (highest first, unranked
 after every ranked one, then by number: `byPriority` in `core/work/work-tree.ts`). In the Backlog
@@ -1512,6 +1523,27 @@ and the requests it names stay under the repository (`leave-repository-release-r
 `open-related-repository-release-request`); the tabs only change `?tab=`. Its pact interactions
 (`show-repository-release-requests`) read "a repository with a release not merged to main"
 (`state=all`) and "a frozen release request with a queued next request" (open).
+
+The request page's tabs (`?tab=`, `core/release-requests/release-tabs.ts`) are Overview, Builds,
+Commits, Changes, Comments and Reports. Comments (`app-release-threads`, qits-3668) shows the
+request's review threads: unresolved first, then resolved, oldest first in each, and a box that
+starts one about the whole request. `core/release-requests/release-threads.ts` holds their rules,
+`patterns/release-requests/release-thread/` draws one thread (`app-release-thread`) and starts one
+(`app-release-thread-start`). `listReleaseRequestThreads` marks every comment it returns as read, so
+the page makes that read only while Comments or Changes is open, and once for both (`threads` in
+`app-release-request-view`). The tab's count comes from the request instead: the `detail` of its open
+`threads-resolved` requirement. A write answers the thread or the comment; the answer goes into the
+read, and the request is read again. `ReleaseRequestThreadCommented` and
+`ReleaseRequestThreadResolved` name the request in `requestId`, not `releaseRequestId`; only the page
+follows them (`RELEASE_THREAD_EVENTS`), no list does. An anchor's lines belong to its own `sha`:
+never place a thread by them on another fold (`threadsOnFile`).
+
+`threads-resolved` is no approval (qits-3668): it never counts towards Approve or Decline, and while
+it is open Approve is not offered (`approvalOffer`), because the service answers 409. No recorded
+request carries it and no recorded thread is outdated, so plain specs show both. The browser specs
+sign the comment's author in with `signedInAs` (`src/testing/browser/signed-in-as.ts`), since Edit
+shows on one's own comments only. The pact asks for the empty list as this app does, by the
+repository's id and `includeRead`; the recording itself was made by the CLI, without either.
 
 A repository's Docs page (qits-2336, `projects/<slug>/repositories/<repo>/docs` since qits-2486,
 `RepositoryDocsPage`) lists the catalog's sites whose newest version the repository published: the catalog's

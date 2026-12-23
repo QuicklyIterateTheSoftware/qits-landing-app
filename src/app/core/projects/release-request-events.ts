@@ -22,6 +22,18 @@ export const RELEASE_REQUEST_EVENTS = [
   'DeploymentFailed',
 ] as const;
 
+/**
+ * A comment written on, or a resolve of, one of a request's review threads (qits-3668). They name
+ * the request in `requestId`, not `releaseRequestId`. Only the request's page follows them: no list
+ * shows threads, so they are not in {@link RELEASE_REQUEST_EVENTS}.
+ */
+export const RELEASE_THREAD_EVENTS = [
+  'ReleaseRequestThreadCommented',
+  'ReleaseRequestThreadResolved',
+] as const;
+
+const THREAD_EVENTS: ReadonlySet<string> = new Set(RELEASE_THREAD_EVENTS);
+
 /** Deployment events name an application, not a project, so they cannot be filtered by project. */
 const DEPLOYMENT_EVENTS = new Set(['DeploymentActive', 'DeploymentFailed']);
 
@@ -94,16 +106,19 @@ export interface ShownReleaseRequest {
 /**
  * Whether `event` may have changed the one release request `request` (a request's page). An event
  * that names a request (`releaseRequestId`: every state move and field change, `SCMRelease`, a
- * step of the request) counts when it names this one. Of those that name none:
+ * step of the request) counts when it names this one, and so does a review thread's event, which
+ * names it in `requestId` ({@link RELEASE_THREAD_EVENTS}). Of those that name none:
  * - `SoftwareRelease` (an artifact published) counts when it is of the request's repository and,
  *   once the request has a version, of that version;
  * - a deployment names an application and a version, not a project or a repository: it counts
  *   while the request is RELEASED and, once the request has a version, only for that version.
  */
 export function affectsReleaseRequest(event: WithPayload, request: ShownReleaseRequest): boolean {
-  const named = releaseRequestIdOf(event);
-  if (named !== undefined) return !!request.id && named === request.id;
   const name = event.name ?? '';
+  const named = THREAD_EVENTS.has(name)
+    ? (payloadField(event, 'requestId') ?? '')
+    : releaseRequestIdOf(event);
+  if (named !== undefined) return !!request.id && named === request.id;
   const version = payloadField(event, 'version');
   const ofVersion = !request.version || version === request.version;
   if (DEPLOYMENT_EVENTS.has(name)) return request.state === 'RELEASED' && ofVersion;

@@ -1,5 +1,10 @@
-import type { ApprovalEligibility, ReleaseRequest } from './release-request.consumes';
+import type {
+  ApprovalEligibility,
+  ApprovalRequirement,
+  ReleaseRequest,
+} from './release-request.consumes';
 import { formatInstant, formatRelativeTime, shortShaOrNone } from './release-request-model';
+import { THREADS_RESOLVED } from './release-threads';
 
 /**
  * Pure rules about a request's approval requirements (epic qits-1038): one line per requirement,
@@ -8,6 +13,10 @@ import { formatInstant, formatRelativeTime, shortShaOrNone } from './release-req
  * A request answered by an older qits-projects carries no `approvalRequirements`, and an older
  * qits-projects has no eligibility door: either way the page draws the approval as it did before
  * (both buttons while a person must answer), and the provider's 403 is the truth.
+ *
+ * One requirement is no approval (qits-3668): `threads-resolved`, which the service adds while the
+ * request has review threads. It is met by resolving them, so it never counts towards Approve or
+ * Decline, and while it is open an approval answers 409, so none is offered.
  */
 
 /** Who satisfied a requirement: the approver, the roles they held, and when. */
@@ -59,12 +68,14 @@ export interface ApprovalLine {
   readonly satisfiedBy: SatisfiedBy | null;
 }
 
-/** One approval role (`person`, `agent`, `agent@<slug>`) as a person reads it. */
+/** One approval role (`person`, `agent`, `desk`, `agent@<slug>`, `desk@<slug>`) as a person reads it. */
 export function roleName(role: string): string {
   if (role === 'person') return 'a person';
   if (role === 'agent') return 'an agent of this project';
-  const scoped = /^agent@(.+)$/.exec(role);
-  return scoped ? `an agent of ${scoped[1]}` : role;
+  if (role === 'desk') return 'the delivery desk';
+  const scoped = /^(agent|desk)@(.+)$/.exec(role);
+  if (!scoped) return role;
+  return scoped[1] === 'desk' ? `the delivery desk of ${scoped[2]}` : `an agent of ${scoped[2]}`;
 }
 
 /** Roles as a short list, `person, agent@qits`, for "satisfied by … (roles)". */
@@ -140,19 +151,26 @@ export interface ApprovalOffer {
   readonly approve: boolean;
   readonly decline: boolean;
   /**
-   * Why neither is offered, for the viewer to read; null when one is, or when the page draws the
-   * approval as before.
+   * Why Approve, or neither, is not offered, for the viewer to read; null when nothing holds it
+   * back, or when the page draws the approval as before.
    */
   readonly note: string | null;
 }
 
 const AS_BEFORE: ApprovalOffer = { approve: true, decline: true, note: null };
 
+/** Why Approve is held back while a review thread is unresolved (the service's 409). */
+const THREADS_NOTE = 'Resolve the review threads first: nobody can approve while one is open.';
+
 /**
  * Approve only when the eligibility read names an open (unsatisfied) requirement; Decline only
  * when it names any requirement. Without requirements on the request, or without an eligibility
  * answer (the read failed, as on an older qits-projects), both are offered as before. While the
  * read is on its way, neither is.
+ *
+ * `threads-resolved` counts towards neither, whatever the read says of it. While it is open,
+ * Approve is not offered and the note says so; Decline follows the other requirements. When it is
+ * the only requirement, neither is offered.
  */
 export function approvalOffer(
   request: ReleaseRequest,
@@ -160,6 +178,26 @@ export function approvalOffer(
 ): ApprovalOffer {
   const requirements = request.approvalRequirements;
   if (!Array.isArray(requirements) || requirements.length === 0) return AS_BEFORE;
+  const approvals = requirements.filter((requirement) => requirement.id !== THREADS_RESOLVED);
+  const threadsOpen = requirements.some(
+    (requirement) => requirement.id === THREADS_RESOLVED && requirement.satisfied !== true,
+  );
+  const offer = approvals.length
+    ? offerOf(approvals, eligibility)
+    : { approve: false, decline: false, note: null };
+  if (!threadsOpen) return offer;
+  return {
+    ...offer,
+    approve: false,
+    note: offer.note ? `${THREADS_NOTE} ${offer.note}` : THREADS_NOTE,
+  };
+}
+
+/** The offer by the requirements an approval satisfies (one at least). */
+function offerOf(
+  requirements: readonly ApprovalRequirement[],
+  eligibility: EligibilityRead,
+): ApprovalOffer {
   if (!eligibility || eligibility.status === 'error') return AS_BEFORE;
   if (eligibility.status === 'loading' || !eligibility.value) {
     return { approve: false, decline: false, note: null };

@@ -36,6 +36,7 @@ import {
   SUBMODULE_FILE_DIFF,
 } from '$core/release-requests/changes.operations';
 import type { ReleaseRequest } from '$core/release-requests/release-request.consumes';
+import type { ReviewThreads } from '$core/release-requests/release-threads.consumes';
 import {
   formatInstant,
   formatRelativeTime,
@@ -323,6 +324,9 @@ export class ReleaseChangesView {
 
   /** The project's slug: the work ids the pin's commit messages name are its (qits-1897). */
   readonly slug = input<string>('');
+
+  /** The page's read of the request's review threads (qits-3668). */
+  readonly threads = input<QitsResourceRef<ReviewThreads> | undefined>(undefined);
 
   protected readonly short = shortShaOrNone;
   protected readonly instant = formatInstant;

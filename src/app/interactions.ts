@@ -503,6 +503,31 @@ export const INTERACTIONS = {
   'show-release-request-parity':
     'The Reports tab of a release request shows its feature parity report and delta',
   /**
+   * `release-request-view.ts` via `RELEASE_THREADS` (qits-3668): the Comments and Changes tabs of a
+   * release request read its review threads, which marks their comments read. The page reads them
+   * while one of the two is open, and at no other time.
+   */
+  'show-release-request-threads': 'The Comments tab of a release request shows its review threads',
+  /**
+   * `release-thread-start.ts` via `START_RELEASE_THREAD` (qits-3668): Comment starts a review
+   * thread, about the whole request or about lines of its fold.
+   */
+  'start-release-thread': 'Comment on a release request starts a review thread',
+  /** `release-thread.ts` via `REPLY_RELEASE_THREAD` (qits-3668): Reply adds a comment to a thread. */
+  'reply-release-thread': 'Reply in a release request’s review thread adds a comment',
+  /**
+   * `release-thread.ts`: Edit on one's own comment opens its text in a box. No request, and names no
+   * pact (qits-3668).
+   */
+  'ask-edit-release-thread-comment': 'Edit on one’s own review comment opens it in a box',
+  /** `release-thread.ts` via `EDIT_RELEASE_THREAD_COMMENT` (qits-3668): Save on an edited comment. */
+  'edit-release-thread-comment': 'Save on an edited review comment stores its new text',
+  /**
+   * `release-thread.ts` via `RESOLVE_RELEASE_THREAD` (qits-3668): Resolve on a review thread, or
+   * Reopen on a resolved one. An unresolved thread holds the request's approval back.
+   */
+  'resolve-release-thread': 'Resolve or Reopen on a release request’s review thread',
+  /**
    * `repository-parity.page.ts` via `PROJECT_PARITY` (qits-3721): a repository's Feature parity
    * page lists every operation it makes that the other app does not, with status and actions.
    */
@@ -604,6 +629,13 @@ export const INTERACTIONS = {
    */
   'open-work-ref':
     'A work reference in a description, comment or commit subject opens the item’s page',
+  /**
+   * `core/refs/text-ref-links.ts` (`QITS_TEXT_REF_LINK`, for `<qits-commit-message>` and the
+   * `[qitsWorkRefs]` markdown): a release request (`releaseRequest`), an idea (`idea`) or `@desk`
+   * (`desk`) named in a text opens its page. Navigates only, and names no pact (qits-3668).
+   */
+  'open-text-ref':
+    'A release request, an idea or @desk named in a text or commit subject opens its page',
   /**
    * `ticket-card.ts`: a ticket's card on the board opens the ticket's page. Navigates only, and
    * names no pact (epic qits-2000).

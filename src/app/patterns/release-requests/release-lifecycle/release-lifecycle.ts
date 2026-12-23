@@ -76,7 +76,7 @@ const RAIL: Readonly<Record<StepState, string>> = {
  * can run again, Approve or Decline on the approval while a person must answer, and Override on
  * each upstream request still holding the upstream-in-flight gate (epic qits-897). The approval
  * lists its requirements, one line each, and offers only the decisions the viewer may make
- * (`approvalOffer`, epic qits-1038). A check that
+ * (`approvalOffer`, epic qits-1038); while a review thread is unresolved, not Approve (qits-3668). A check that
  * needs a person is marked and ringed; each row has an id (`stepAnchor`), so a link can open the
  * page at it. P1's header carries the automations' cog, P3's and P6's their gates' shield.
  *

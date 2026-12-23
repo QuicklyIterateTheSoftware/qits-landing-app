@@ -3,6 +3,7 @@ import {
   affectsReleaseRequests,
   changesReleaseRequestList,
   RELEASE_REQUEST_EVENTS,
+  RELEASE_THREAD_EVENTS,
   releaseRequestIdOf,
   releaseRequestRefresh,
 } from './release-request-events';
@@ -163,5 +164,28 @@ describe('affectsReleaseRequest', () => {
     expect(
       affectsReleaseRequest(event('ReleaseRequestChanged', { releaseRequestId: 'rr1' }), {}),
     ).toBe(false);
+  });
+});
+
+describe('review thread events (qits-3668)', () => {
+  const request = { id: 'r1', repoId: 'repo', state: 'RELEASED' };
+
+  it('affect the request their requestId names, and no other', () => {
+    for (const name of RELEASE_THREAD_EVENTS) {
+      const event = (payload: object) => ({ name, payload: JSON.stringify(payload) });
+      expect(affectsReleaseRequest(event({ requestId: 'r1' }), request)).toBe(true);
+      expect(affectsReleaseRequest(event({ requestId: 'r2', repoId: 'repo' }), request)).toBe(
+        false,
+      );
+      expect(affectsReleaseRequest(event({ repoId: 'repo' }), request)).toBe(false);
+      expect(affectsReleaseRequest(event({ requestId: 'r1' }), {})).toBe(false);
+    }
+  });
+
+  it('leave the lists alone, and requestId means nothing on another event', () => {
+    const names: readonly string[] = RELEASE_REQUEST_EVENTS;
+    expect(RELEASE_THREAD_EVENTS.some((name) => names.includes(name))).toBe(false);
+    const other = { name: 'ReleaseRequestChanged', payload: '{"requestId":"r1"}' };
+    expect(affectsReleaseRequest(other, request)).toBe(false);
   });
 });

@@ -1840,8 +1840,44 @@
     },
     {
       "provider": "qits-projects-goservice",
+      "state": "a release request awaiting approval",
+      "operationId": "getReleaseRequest",
+      "route": "projects/:slug/components/:repo/release-requests/:requestId"
+    },
+    {
+      "provider": "qits-projects-goservice",
       "state": "a repository with a tagged release whose request went obsolete mid-publish",
       "operationId": "getProjectReleaseRequest",
+      "route": "projects/:slug/components/:repo/release-requests/:requestId"
+    },
+    {
+      "provider": "qits-release-service",
+      "state": "a folded release request with two branches",
+      "operationId": "startReleaseRequestThread",
+      "route": "projects/:slug/components/:repo/release-requests/:requestId"
+    },
+    {
+      "provider": "qits-release-service",
+      "state": "a release request named by its readable ids",
+      "operationId": "listReleaseRequestThreads",
+      "route": "projects/:slug/components/:repo/release-requests/:requestId"
+    },
+    {
+      "provider": "qits-release-service",
+      "state": "a release request with a review thread",
+      "operationId": "editReleaseRequestThreadComment",
+      "route": "projects/:slug/components/:repo/release-requests/:requestId"
+    },
+    {
+      "provider": "qits-release-service",
+      "state": "a release request with a review thread",
+      "operationId": "listReleaseRequestThreads",
+      "route": "projects/:slug/components/:repo/release-requests/:requestId"
+    },
+    {
+      "provider": "qits-release-service",
+      "state": "a release request with a review thread",
+      "operationId": "setReleaseRequestThreadResolved",
       "route": "projects/:slug/components/:repo/release-requests/:requestId"
     },
     {
@@ -3912,6 +3948,12 @@
     },
     {
       "provider": "qits-release-service",
+      "state": "a folded release request with two branches",
+      "operationId": "startReleaseRequestThread",
+      "route": "projects/:slug/releases/requests/:requestId"
+    },
+    {
+      "provider": "qits-release-service",
       "state": "a mirrored release request building on release memory",
       "operationId": "getProjectReleaseRequest",
       "route": "projects/:slug/releases/requests/:requestId"
@@ -3956,6 +3998,30 @@
       "provider": "qits-release-service",
       "state": "a release request folded again after its release failed",
       "operationId": "getReleaseRequestBuilds",
+      "route": "projects/:slug/releases/requests/:requestId"
+    },
+    {
+      "provider": "qits-release-service",
+      "state": "a release request named by its readable ids",
+      "operationId": "listReleaseRequestThreads",
+      "route": "projects/:slug/releases/requests/:requestId"
+    },
+    {
+      "provider": "qits-release-service",
+      "state": "a release request with a review thread",
+      "operationId": "editReleaseRequestThreadComment",
+      "route": "projects/:slug/releases/requests/:requestId"
+    },
+    {
+      "provider": "qits-release-service",
+      "state": "a release request with a review thread",
+      "operationId": "listReleaseRequestThreads",
+      "route": "projects/:slug/releases/requests/:requestId"
+    },
+    {
+      "provider": "qits-release-service",
+      "state": "a release request with a review thread",
+      "operationId": "setReleaseRequestThreadResolved",
       "route": "projects/:slug/releases/requests/:requestId"
     },
     {

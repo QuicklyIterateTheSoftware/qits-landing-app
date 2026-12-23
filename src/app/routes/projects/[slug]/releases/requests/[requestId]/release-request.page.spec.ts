@@ -994,5 +994,146 @@ describe('ReleaseRequestPage', () => {
         http.match(`/release/api/projects/${project.id}/release-requests/${request.qualifiedId}`),
       ).toHaveLength(0);
     });
+
+    it('reads the request again after an event about one of its threads, and no other’s (qits-3668)', async () => {
+      const { source, answered } = await shown();
+      await after(() =>
+        source.push('ReleaseRequestThreadCommented', {
+          projectId: project.id,
+          requestId: 'another-request',
+        }),
+      );
+      expect(
+        http.match(`/release/api/projects/${project.id}/release-requests/${request.qualifiedId}`),
+      ).toHaveLength(0);
+      await after(() =>
+        source.push('ReleaseRequestThreadCommented', {
+          projectId: project.id,
+          requestId: request.id,
+        }),
+      );
+      read(request.qualifiedId).flush(recorded);
+      await answered();
+      // On the overview the threads are not read, before or after the event.
+      expect(http.match((r) => r.url.endsWith('/threads'))).toHaveLength(0);
+    });
+  });
+
+  describe('review threads (qits-3668)', () => {
+    const THREADED = 'a release request with a review thread';
+    /** The recorded request, open, with one thread unresolved and nothing else to approve. */
+    const open = (detail: readonly string[]) => ({
+      request: {
+        ...request,
+        state: 'PENDING',
+        version: null,
+        approvalRequired: true,
+        approvalState: 'WAITING',
+        approvalRequirements: [
+          {
+            id: 'threads-resolved',
+            reason: 'unresolved review threads',
+            admits: ['person', 'desk'],
+            excludesAuthors: false,
+            detail,
+            satisfied: detail.length === 0,
+            satisfiedBy: null,
+          },
+        ],
+      },
+    });
+    const ONE = open(['thread 00000000-0000-4000-8000-000000000031 at src/app.go:3-4: Why?']);
+    const base = `/release/api/repositories/${request.repoId}/release-requests/${request.id}`;
+    const threadsRead = () => http.match((r) => r.urlWithParams.startsWith(`${base}/threads`));
+    const tabOf = (element: HTMLElement) =>
+      [...element.querySelectorAll('nav[aria-label="Release request views"] a')]
+        .find((a) => a.textContent?.includes('Comments'))
+        ?.textContent?.trim();
+
+    it.each([[undefined], ['builds'], ['commits'], ['reports']])(
+      'are not read on the tab %s, where the count comes from the request',
+      async (tab) => {
+        const { element, answered } = await render(request.qualifiedId, tab);
+        read(request.qualifiedId).flush(ONE);
+        await answered();
+        expect(threadsRead()).toHaveLength(0);
+        expect(tabOf(element)).toBe('Comments1');
+      },
+    );
+
+    it.each([['comments'], ['changes']])('are read once, whole, on the tab %s', async (tab) => {
+      const { answered } = await render(request.qualifiedId, tab);
+      read(request.qualifiedId).flush(ONE);
+      await answered();
+      const reads = threadsRead();
+      expect(reads.map((r) => r.request.urlWithParams)).toEqual([
+        `${base}/threads?includeRead=true`,
+      ]);
+      reads[0].flush(releaseGoldenMasters.body(THREADED, 'listReleaseRequestThreads'));
+      await answered();
+      expect(threadsRead()).toHaveLength(0);
+    });
+
+    it('show on the Comments tab, and a resolve reads the request again', async () => {
+      const { element, answered } = await render(request.qualifiedId, 'comments');
+      read(request.qualifiedId).flush(ONE);
+      await answered();
+      threadsRead()[0].flush(releaseGoldenMasters.body(THREADED, 'listReleaseRequestThreads'));
+      await answered();
+      const thread = element.querySelector('app-release-thread')!;
+      expect(thread.textContent).toContain('src/app.go:3-4');
+      [...thread.querySelectorAll('button')]
+        .find((b) => b.textContent?.trim() === 'Resolve')!
+        .click();
+      await answered();
+      http
+        .expectOne((r) => r.method === 'PUT' && r.url.endsWith('/resolved'))
+        .flush(releaseGoldenMasters.body(THREADED, 'setReleaseRequestThreadResolved'));
+      await answered();
+      expect(thread.querySelector('[data-resolution]')).not.toBeNull();
+      read(request.qualifiedId).flush(open([]));
+      await answered();
+      expect(tabOf(element)).toBe('Comments');
+      expect(threadsRead()).toHaveLength(0);
+    });
+
+    it('are read again after an event about them while their tab is open', async () => {
+      const { answered } = await render(request.qualifiedId, 'comments');
+      read(request.qualifiedId).flush(ONE);
+      await answered();
+      const threads = releaseGoldenMasters.body(THREADED, 'listReleaseRequestThreads') as object;
+      threadsRead()[0].flush(threads);
+      await answered();
+      await new Promise((resolve) => setTimeout(resolve, REOPEN_DEBOUNCE_MS + 50));
+      const source = sources.filter((s) => s.readyState !== 2).at(-1)!;
+      expect(decodeURIComponent(source.url)).toContain('ReleaseRequestThreadResolved');
+      vi.useFakeTimers();
+      source.push('ReleaseRequestThreadResolved', { requestId: request.id, resolved: true });
+      vi.advanceTimersByTime(REFRESH_DEBOUNCE_MS);
+      vi.useRealTimers();
+      await settle();
+      const again = threadsRead();
+      expect(again).toHaveLength(1);
+      again[0].flush(threads);
+      read(request.qualifiedId).flush(ONE);
+      await answered();
+    });
+
+    it('hold the approval back: neither button, and a link to the Comments tab', async () => {
+      const { element, answered } = await render(request.qualifiedId);
+      read(request.qualifiedId).flush(ONE);
+      await answered();
+      http
+        .expectOne(`${base}/approval-eligibility`)
+        .flush({ eligibility: { eligibleRequirementIds: ['threads-resolved'] } });
+      await answered();
+      const approval = element.querySelector('app-release-approval')!;
+      expect(approval.querySelectorAll('button')).toHaveLength(0);
+      expect(approval.textContent).toContain('Resolve the review threads first');
+      const panel = element.querySelector('[data-requirement="threads-resolved"]')!;
+      expect(panel.querySelector('a')?.getAttribute('href')).toContain(
+        '?tab=comments#thread-00000000-0000-4000-8000-000000000031',
+      );
+    });
   });
 });

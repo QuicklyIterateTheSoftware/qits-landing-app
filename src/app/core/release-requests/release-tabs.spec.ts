@@ -2,13 +2,9 @@ import { releaseTabOf, releaseTabs } from './release-tabs';
 
 describe('release request tabs', () => {
   it('reads the tab from ?tab=, and anything else as the overview', () => {
-    expect(['builds', 'commits', 'changes', 'reports', 'overview'].map(releaseTabOf)).toEqual([
-      'builds',
-      'commits',
-      'changes',
-      'reports',
-      'overview',
-    ]);
+    expect(
+      ['builds', 'commits', 'changes', 'comments', 'reports', 'overview'].map(releaseTabOf),
+    ).toEqual(['builds', 'commits', 'changes', 'comments', 'reports', 'overview']);
     expect([null, undefined, '', 'gates', 'runs'].map(releaseTabOf)).toEqual([
       'overview',
       'overview',
@@ -24,8 +20,17 @@ describe('release request tabs', () => {
       ['Builds', undefined],
       ['Commits', 51],
       ['Changes', undefined],
+      ['Comments', undefined],
       ['Reports', undefined],
     ]);
     expect(releaseTabs({}).every((tab) => tab.count === undefined)).toBe(true);
+  });
+
+  it('counts the unresolved threads on Comments, and none shows no count (qits-3668)', () => {
+    const comments = (unresolvedThreads?: number) =>
+      releaseTabs({ unresolvedThreads }).find((tab) => tab.key === 'comments')!.count;
+    expect(comments(2)).toBe(2);
+    expect(comments(0)).toBeUndefined();
+    expect(comments()).toBeUndefined();
   });
 });

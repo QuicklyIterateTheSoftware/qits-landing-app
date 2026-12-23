@@ -1,0 +1,286 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { QITS_SIGN_IN, QitsTokens } from '@qits/angular';
+import { client as releaseClient } from '../../../api/release/client.gen';
+import { provideHeyApiClient } from '../../../api/release/client/client.gen';
+import { OPEN_RELEASE_REQUEST } from '$core/release-requests/open-release-request';
+import type { ReleaseRequest } from '$core/release-requests/release-request.consumes';
+import type { ReviewThread, ReviewThreads } from '$core/release-requests/release-threads.consumes';
+import { provideQitsWorkBriefs } from '$core/work/work-briefs';
+import { releaseGoldenMasters } from '../../../../testing/golden-masters';
+import { provideTestPlatformOrigins } from '../../../../testing/platform-origins';
+import { resourceStub } from '../../../../testing/resource-stub';
+import { testWorkLink } from '../../../../testing/work-link';
+import { ReleaseThreadView } from './release-thread';
+
+const settle = () => new Promise((resolve) => setTimeout(resolve));
+
+const OPEN = 'a release request with a review thread';
+const RESOLVED = 'a release request with a resolved review thread';
+const { params } = releaseGoldenMasters.operation(OPEN, 'listReleaseRequestThreads');
+const REQUEST: ReleaseRequest = {
+  id: params['requestId'],
+  repoId: params['repoId'],
+  state: 'PENDING',
+};
+const recorded = () =>
+  releaseGoldenMasters.body<{ threads: ReviewThread[] }>(OPEN, 'listReleaseRequestThreads')
+    .threads[0];
+const URL = `/release/api/repositories/${params['repoId']}/release-requests/${params['requestId']}/threads/${params['threadId']}`;
+
+describe('ReleaseThreadView', () => {
+  let http: HttpTestingController;
+  let page: { put: ReturnType<typeof vi.fn>; reload: ReturnType<typeof vi.fn> };
+
+  function render(
+    options: {
+      thread?: ReviewThread;
+      request?: ReleaseRequest;
+      subject?: string | null;
+      linked?: boolean;
+    } = {},
+  ) {
+    page = { put: vi.fn(), reload: vi.fn() };
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideHeyApiClient(releaseClient),
+        provideTestPlatformOrigins(),
+        testWorkLink,
+        provideQitsWorkBriefs(async () => []),
+        { provide: OPEN_RELEASE_REQUEST, useValue: page },
+        { provide: QITS_SIGN_IN, useValue: {} },
+        {
+          provide: QitsTokens,
+          useValue: {
+            subject: () => (options.subject === undefined ? 'a-person' : options.subject),
+          },
+        },
+      ],
+    });
+    http = TestBed.inject(HttpTestingController);
+    const thread = options.thread ?? recorded();
+    const threads = resourceStub<ReviewThreads>({ threads: [thread] });
+    const fixture = TestBed.createComponent(ReleaseThreadView);
+    fixture.componentRef.setInput('thread', thread);
+    fixture.componentRef.setInput('threads', threads);
+    fixture.componentRef.setInput('request', options.request ?? REQUEST);
+    fixture.componentRef.setInput('project', 'qits');
+    fixture.componentRef.setInput('linked', options.linked ?? false);
+    fixture.detectChanges();
+    const element = fixture.nativeElement as HTMLElement;
+    const button = (name: string) =>
+      [...element.querySelectorAll('button')].find((b) => b.textContent?.trim() === name);
+    const type = (box: HTMLTextAreaElement, text: string) => {
+      box.value = text;
+      box.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+    };
+    /** Lets a write go out or its answer land; the thread on show follows the read, as in the tab. */
+    const drawn = async () => {
+      await settle();
+      await settle();
+      fixture.componentRef.setInput('thread', threads.value()!.threads![0]);
+      fixture.detectChanges();
+    };
+    const replyBox = () =>
+      element.querySelector<HTMLTextAreaElement>('textarea[aria-label^="Reply in thread"]');
+    const editBox = () =>
+      element.querySelector<HTMLTextAreaElement>('textarea[aria-label="Edit the comment"]');
+    const chips = () =>
+      [...element.querySelectorAll('ui-chip')].map((chip) => chip.textContent?.trim());
+    const alert = () => element.querySelector('[role="alert"]')?.textContent?.trim();
+    return { fixture, element, threads, button, type, drawn, replyBox, editBox, chips, alert };
+  }
+
+  afterEach(() => http.verify());
+
+  it('shows its lines, its comment with author and UTC time, and its place on the page', () => {
+    const { element, chips } = render();
+    expect(element.id).toBe(`thread-${params['threadId']}`);
+    const anchor = element.querySelector('[data-anchor]')!;
+    expect(anchor.tagName).toBe('SPAN');
+    expect(anchor.textContent?.trim()).toBe('src/app.go:3-4');
+    const comment = element.querySelector('[data-comment]')!;
+    expect(comment.textContent).toContain('a-person');
+    expect(comment.textContent).toContain('1 Jan 2026, 00:00');
+    expect(comment.textContent).not.toContain('edited');
+    expect(chips()).toEqual([]);
+  });
+
+  it('links its lines to the file on the Changes tab when asked to', () => {
+    const { element } = render({ linked: true });
+    const link = element.querySelector('a[data-anchor]')!;
+    expect(link.getAttribute('href')).toBe('/?tab=changes&path=src%2Fapp.go');
+  });
+
+  it('marks an outdated thread, a resolved one with who and when, and an edited comment', () => {
+    const thread = recorded();
+    const { element, chips, button } = render({
+      thread: {
+        ...thread,
+        anchor: { ...thread.anchor, outdated: true },
+        resolved: true,
+        resolvedBy: 'dana',
+        resolvedAt: '2026-01-02T03:04:00Z',
+        comments: [{ ...thread.comments![0], editedAt: '2026-01-01T01:00:00Z' }],
+      },
+    });
+    expect(chips()).toEqual(['outdated', 'resolved']);
+    const resolution = element.querySelector('[data-resolution]')?.textContent;
+    expect(resolution?.replace(/\s+/g, ' ').trim()).toBe('Resolved by dana · 2 Jan 2026, 03:04');
+    expect(element.querySelector('[data-comment]')?.textContent).toContain('edited');
+    expect(button('Reopen')).toBeDefined();
+    expect(button('Resolve')).toBeUndefined();
+  });
+
+  it('says a thread without an anchor is about the whole request', () => {
+    const { element } = render({ thread: { ...recorded(), anchor: null }, linked: true });
+    expect(element.querySelector('[data-anchor]')).toBeNull();
+    expect(element.textContent).toContain('On the whole request');
+  });
+
+  it('adds a reply to the read and reads the request again', async () => {
+    const { button, type, drawn, replyBox, threads, element } = render();
+    expect(button('Reply')!.disabled).toBe(true);
+    type(replyBox()!, '   ');
+    expect(button('Reply')!.disabled).toBe(true);
+    type(replyBox()!, ' The router checks it before the handler runs. ');
+    button('Reply')!.click();
+    await drawn();
+    expect(button('Replying…')!.disabled).toBe(true);
+    expect(button('Resolve')!.disabled).toBe(true);
+    const call = http.expectOne(`${URL}/comments`);
+    expect(call.request.method).toBe('POST');
+    expect(call.request.body).toEqual({ body: 'The router checks it before the handler runs.' });
+    call.flush(releaseGoldenMasters.body(OPEN, 'addReleaseRequestThreadComment'), {
+      status: 201,
+      statusText: 'Created',
+    });
+    await drawn();
+    expect(threads.value()?.threads?.[0].comments).toHaveLength(2);
+    expect(element.querySelectorAll('[data-comment]')).toHaveLength(2);
+    expect(replyBox()!.value).toBe('');
+    expect(page.reload).toHaveBeenCalledOnce();
+  });
+
+  it('says a refused reply in the service’s words and keeps the text', async () => {
+    const { button, type, drawn, replyBox, alert } = render();
+    type(replyBox()!, 'Too late');
+    button('Reply')!.click();
+    await drawn();
+    http
+      .expectOne(`${URL}/comments`)
+      .flush(
+        { message: 'only an open request takes a reply on a review thread' },
+        { status: 409, statusText: 'Conflict' },
+      );
+    await drawn();
+    expect(alert()).toBe(
+      'The reply was not added. only an open request takes a reply on a review thread',
+    );
+    expect(replyBox()!.value).toBe('Too late');
+    expect(button('Reply')!.disabled).toBe(false);
+    expect(page.reload).not.toHaveBeenCalled();
+  });
+
+  it('has no reply box on a request that takes no new comments, but Edit and Resolve', () => {
+    const { replyBox, button } = render({ request: { ...REQUEST, state: 'WITHDRAWN' } });
+    expect(replyBox()).toBeNull();
+    expect(button('Reply')).toBeUndefined();
+    expect(button('Edit')).toBeDefined();
+    expect(button('Resolve')).toBeDefined();
+  });
+
+  it.each([['somebody-else'], [null]])('offers no Edit to %s', (subject) => {
+    expect(render({ subject }).button('Edit')).toBeUndefined();
+  });
+
+  it('edits one’s own comment in place', async () => {
+    const { button, type, drawn, editBox, fixture, threads, element } = render();
+    button('Edit')!.click();
+    fixture.detectChanges();
+    expect(editBox()!.value).toBe('Why does the handler not check the caller?');
+    expect(button('Edit')).toBeUndefined();
+    type(editBox()!, '');
+    expect(button('Save')!.disabled).toBe(true);
+    type(editBox()!, 'Why does the handler not check the caller itself?');
+    button('Save')!.click();
+    await drawn();
+    const call = http.expectOne(`${URL}/comments/${params['commentId']}`);
+    expect(call.request.method).toBe('PATCH');
+    expect(call.request.body).toEqual({
+      body: 'Why does the handler not check the caller itself?',
+    });
+    call.flush(releaseGoldenMasters.body(OPEN, 'editReleaseRequestThreadComment'));
+    await drawn();
+    expect(editBox()).toBeNull();
+    expect(threads.value()?.threads?.[0].comments?.[0].editedAt).toBeTruthy();
+    expect(element.querySelector('[data-comment]')?.textContent).toContain('edited');
+  });
+
+  it('keeps the edit open when it is refused, and Cancel closes it', async () => {
+    const { button, type, drawn, editBox, alert, fixture } = render();
+    button('Edit')!.click();
+    fixture.detectChanges();
+    type(editBox()!, 'Mine now');
+    button('Save')!.click();
+    await drawn();
+    http
+      .expectOne(`${URL}/comments/${params['commentId']}`)
+      .flush(
+        { message: 'Only a-person edits this comment.' },
+        { status: 403, statusText: 'Forbidden' },
+      );
+    await drawn();
+    expect(alert()).toBe('The comment was not saved. Only a-person edits this comment.');
+    expect(editBox()!.value).toBe('Mine now');
+    button('Cancel')!.click();
+    fixture.detectChanges();
+    expect(editBox()).toBeNull();
+    expect(alert()).toBeUndefined();
+  });
+
+  it('resolves the thread, and opens a resolved one again', async () => {
+    const { button, drawn, chips } = render();
+    button('Resolve')!.click();
+    await drawn();
+    const resolve = http.expectOne(`${URL}/resolved`);
+    expect(resolve.request.method).toBe('PUT');
+    expect(resolve.request.body).toEqual({ resolved: true });
+    resolve.flush(releaseGoldenMasters.body(OPEN, 'setReleaseRequestThreadResolved'));
+    await drawn();
+    expect(chips()).toEqual(['resolved']);
+    expect(page.reload).toHaveBeenCalledOnce();
+    button('Reopen')!.click();
+    await drawn();
+    const reopen = http.expectOne(`${URL}/resolved`);
+    expect(reopen.request.body).toEqual({ resolved: false });
+    reopen.flush(releaseGoldenMasters.body(RESOLVED, 'setReleaseRequestThreadResolved'));
+    await drawn();
+    expect(chips()).toEqual([]);
+    expect(page.reload).toHaveBeenCalledTimes(2);
+  });
+
+  it('says who may resolve when the service refuses it', async () => {
+    const { button, drawn, alert, chips } = render({ subject: 'somebody-else' });
+    button('Resolve')!.click();
+    await drawn();
+    http
+      .expectOne(`${URL}/resolved`)
+      .flush(
+        { message: 'Only a person, the delivery desk or a-person resolves this thread.' },
+        { status: 403, statusText: 'Forbidden' },
+      );
+    await drawn();
+    expect(alert()).toBe(
+      'The thread was not resolved. Only a person, the delivery desk or a-person resolves this thread.',
+    );
+    expect(chips()).toEqual([]);
+    expect(button('Resolve')!.disabled).toBe(false);
+  });
+});

@@ -41,10 +41,12 @@ const loaded = (eligibleRequirementIds?: string[]) =>
 
 describe('approval requirements', () => {
   describe('roleName', () => {
-    it('reads the three role forms', () => {
+    it('reads the role forms', () => {
       expect(roleName('person')).toBe('a person');
       expect(roleName('agent')).toBe('an agent of this project');
       expect(roleName('agent@shop')).toBe('an agent of shop');
+      expect(roleName('desk')).toBe('the delivery desk');
+      expect(roleName('desk@shop')).toBe('the delivery desk of shop');
       expect(roleName('auditor')).toBe('auditor');
     });
   });
@@ -195,6 +197,63 @@ describe('approval requirements', () => {
       expect(approvalOffer(request([OPEN]), loaded(['another-fold-requirement'])).decline).toBe(
         false,
       );
+    });
+
+    describe('with review threads (qits-3668)', () => {
+      const THREADS: ApprovalRequirement = {
+        id: 'threads-resolved',
+        reason: '1 unresolved review thread',
+        admits: ['person', 'desk'],
+        detail: ['thread 1: Why?'],
+        satisfied: false,
+      };
+      const RESOLVED = { ...THREADS, detail: [], satisfied: true };
+      const ALL = loaded(['manual-review', 'threads-resolved']);
+      const RESOLVE = expect.stringContaining('Resolve the review threads first');
+
+      it('never offers Approve while one is unresolved; Decline follows the others', () => {
+        expect(approvalOffer(request([OPEN, THREADS]), ALL)).toEqual({
+          approve: false,
+          decline: true,
+          note: RESOLVE,
+        });
+        const none = approvalOffer(request([OPEN, THREADS]), loaded(['threads-resolved']));
+        expect(none).toEqual({ approve: false, decline: false, note: RESOLVE });
+        expect(none.note).toContain('none of the roles');
+      });
+
+      it('offers neither when the threads are the only requirement', () => {
+        for (const read of [ALL, undefined, { status: 'error' }, { status: 'loading' }] as const) {
+          expect(approvalOffer(request([THREADS]), read)).toEqual({
+            approve: false,
+            decline: false,
+            note: RESOLVE,
+          });
+        }
+        expect(approvalOffer(request([RESOLVED]), ALL)).toEqual({
+          approve: false,
+          decline: false,
+          note: null,
+        });
+      });
+
+      it('holds while the eligibility read is on its way, and when it failed', () => {
+        expect(approvalOffer(request([OPEN, THREADS]), { status: 'error' })).toEqual({
+          approve: false,
+          decline: true,
+          note: RESOLVE,
+        });
+        expect(approvalOffer(request([OPEN, THREADS]), { status: 'loading' })).toEqual({
+          approve: false,
+          decline: false,
+          note: RESOLVE,
+        });
+      });
+
+      it('counts for nothing once every thread is resolved', () => {
+        expect(approvalOffer(request([OPEN, RESOLVED]), ALL)).toEqual(BOTH);
+        expect(approvalOffer(request([SATISFIED, RESOLVED]), ALL).decline).toBe(false);
+      });
     });
   });
 });

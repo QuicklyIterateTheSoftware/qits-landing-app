@@ -11,6 +11,7 @@ import {
   type OpenedRoute,
 } from '../../../../../../../testing/browser/app-route';
 import { shootShellMenus } from '../../../../../../../testing/browser/shell-menus';
+import { signedInAs, signOut } from '../../../../../../../testing/browser/signed-in-as';
 
 /**
  * Screenshots of one release request's page inside the shell (`openRoute`). The open project is the
@@ -87,6 +88,15 @@ const KEPT = 'a finalized release request that kept the preparation of its fold'
 /** qits-githost's commits, whose first one's changed files answer an opened commit. */
 const COMMITS = 'a repository with a branch off main';
 
+/** qits-release's review threads of a request: one open, on lines of `src/app.go` (qits-3668). */
+const THREADED = 'a release request with a review thread';
+
+/** qits-release's empty list of review threads. */
+const NO_THREADS = 'a release request named by its readable ids';
+
+/** qits-release's thread started on a folded request. */
+const STARTED = 'a folded release request with two branches';
+
 /** The page's clock: two hours after the recordings' instants, so "2 hours ago" stays put. */
 const NOW = new Date('2026-01-01T02:00:00Z');
 
@@ -95,22 +105,25 @@ describe('ReleaseRequestPage (screenshots)', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [provideAppRoute(), provideTestPlatformOrigins()],
+      // The author of the recorded review comment, who may edit it.
+      providers: [signedInAs('a-person'), provideAppRoute(), provideTestPlatformOrigins()],
     });
     http = TestBed.inject(HttpTestingController);
   });
 
   afterEach(async () => {
     vi.useRealTimers();
+    signOut();
     http.verify();
     await page.viewport(800, 600);
   });
 
   /**
    * The page of `state`'s recorded request on `tab`, with every read answered as `state` records
-   * it: the request, its fold's commits and, once released, what it published.
+   * it: the request, its fold's commits and, once released, what it published. Comments and Changes
+   * also read the review threads (qits-3668), answered as `threads` records them: none, unless named.
    */
-  async function shown(state: string, tab?: string, width = 1140) {
+  async function shown(state: string, tab?: string, width = 1140, threads = NO_THREADS) {
     vi.useFakeTimers({ toFake: ['Date'], now: NOW });
     // The project's answer, from the state's own recording of the request (see above).
     const recorded = await goldenMaster(state, 'getReleaseRequest');
@@ -127,6 +140,11 @@ describe('ReleaseRequestPage (screenshots)', () => {
         .flush(await goldenMaster(state, 'getReleaseRequestApprovalEligibility'));
     }
     http.expectOne(`${base}/commits`).flush(await goldenMaster(state, 'listReleaseRequestCommits'));
+    if (tab === 'comments' || tab?.startsWith('changes')) {
+      http
+        .expectOne(`${base}/threads?includeRead=true`)
+        .flush(await goldenMaster(threads, 'listReleaseRequestThreads', 'qits-release'));
+    }
     if (recorded.request.version) {
       http
         .expectOne(`${base}/artifacts`)
@@ -938,5 +956,85 @@ describe('ReleaseRequestPage (screenshots)', () => {
     await leftFor(opened);
     expect(fired()).toEqual(['open-dependency-ticket:ticket']);
     expect(url()).toBe('/projects/contract-00000001/work/detail/contract-00000001-1');
+  });
+
+  /**
+   * The Comments tab (qits-3668) of the request awaiting approval, its review threads answered with
+   * qits-release's recording in `threads`: no recorded request holds threads itself.
+   */
+  async function comments(threads: string) {
+    const PENDING = 'a release request awaiting approval';
+    const recorded = await goldenMaster(PENDING, 'getReleaseRequest');
+    const { id, repoId } = recorded.request;
+    const base = `/release/api/repositories/${repoId}/release-requests/${id}`;
+    const { opened, view } = await shown(PENDING, 'comments', 1140, threads);
+    await page.viewport(1140, 1200);
+    const write = async (name: string, method: string, state: string, operationId: string) => {
+      await view.getByRole('button', { name, exact: true }).first().click();
+      await commands.parkPointer();
+      await opened.settled();
+      http
+        .expectOne((r) => r.method === method && r.url.startsWith(`${base}/threads`))
+        .flush(await goldenMaster(state, operationId, 'qits-release'));
+      await opened.settled();
+      // Every write has the page read the request again.
+      http
+        .match((r) => r.method === 'GET' && r.url.includes('/release-requests/'))
+        .forEach((call) => call.flush(recorded));
+      await opened.settled();
+    };
+    return { opened, view, write };
+  }
+
+  it('shows a request’s open thread on the Comments tab, and a box for a new one', async () => {
+    const { opened, view } = await comments(THREADED);
+    await expect.element(view.getByRole('link', { name: 'src/app.go:3-4' })).toBeVisible();
+    await expect.element(view.getByRole('button', { name: 'Resolve' })).toBeVisible();
+    await expect
+      .element(view.getByRole('textbox', { name: 'Comment on the request' }))
+      .toBeVisible();
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('comments', { kind: 'DATA' });
+  });
+
+  it('says a request has no comments yet', async () => {
+    const { opened, view } = await comments(NO_THREADS);
+    await expect.element(view.getByText('No comments yet')).toBeVisible();
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('comments-none', { kind: 'DATA' });
+  });
+
+  it('lists a newly started thread above the one that was resolved', async () => {
+    const { opened, view, write } = await comments(THREADED);
+    await write('Resolve', 'PUT', THREADED, 'setReleaseRequestThreadResolved');
+    await expect.element(view.getByRole('button', { name: 'Reopen' })).toBeVisible();
+    await view.getByRole('textbox', { name: 'Comment on the request' }).fill('One more thing.');
+    await write('Comment', 'POST', STARTED, 'startReleaseRequestThread');
+    const threads = view.element().querySelectorAll('app-release-thread');
+    expect([...threads].map((t) => t.querySelector('[data-resolution]') !== null)).toEqual([
+      false,
+      true,
+    ]);
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('comments-resolved', { kind: 'DATA' });
+  });
+
+  it('ask-edit-release-thread-comment asked: Edit on one’s own comment opens it in a box', async () => {
+    const { opened, view, write } = await comments(THREADED);
+    await view.getByRole('button', { name: 'Edit', exact: true }).click();
+    await commands.parkPointer();
+    await opened.settled();
+    expect(fired()).toEqual(['ask-edit-release-thread-comment:asked']);
+    await expect
+      .element(view.getByRole('textbox', { name: 'Edit the comment' }))
+      .toHaveValue('Why does the handler not check the caller?');
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('comment-edit', { kind: 'DATA' });
+    await write('Save', 'PATCH', THREADED, 'editReleaseRequestThreadComment');
+    await expect.element(view.getByText('edited', { exact: true })).toBeVisible();
   });
 });

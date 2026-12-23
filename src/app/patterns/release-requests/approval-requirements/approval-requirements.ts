@@ -1,5 +1,11 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import type { ApprovalLine } from '$core/release-requests/approval-requirements';
+import {
+  threadAnchor,
+  THREADS_RESOLVED,
+  unresolvedThread,
+} from '$core/release-requests/release-threads';
 import { Chip } from '$ui/components/chip/chip';
 
 /**
@@ -8,11 +14,15 @@ import { Chip } from '$ui/components/chip/chip';
  * detail (one line per path it names), and who satisfied it, with the roles they held and when, or that it is still open.
  * qits-4032: what that approval holds for (`for this fold` or `for the whole request`), and, for a
  * whole-request approval given at an earlier fold, that it was carried from that fold.
+ *
+ * `threads-resolved` (qits-3668) is met by resolving the request's review threads, not by an
+ * approval, so it has words of its own: who may resolve them, each unresolved thread as a link to it
+ * on the Comments tab, and "Open: resolve these threads." with a link to the tab.
  */
 @Component({
   selector: 'app-approval-requirements',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Chip],
+  imports: [Chip, RouterLink],
   host: { class: 'block' },
   template: `
     <ul class="m-0 flex list-none flex-col gap-1 p-0" aria-label="Approval requirements">
@@ -25,43 +35,77 @@ import { Chip } from '$ui/components/chip/chip';
               [tone]="line.satisfied ? 'ok' : 'waiting'"
             />
           </div>
-          @if (line.admits || line.excludesAuthors) {
-            <p class="m-0 mt-0.5 text-xs text-fg-soft">
-              @if (line.admits) {
-                May be approved by {{ line.admits }}
-              }
-              @if (line.excludesAuthors) {
-                <span>{{ line.admits ? ', ' : '' }}not the request’s authors</span>
-              }
-            </p>
-          }
-          @if (line.detail.length) {
-            <ul class="m-0 mt-0.5 list-none p-0 text-xs text-fg-soft" aria-label="Detail">
-              @for (entry of line.detail; track $index) {
-                <li class="break-words">{{ entry }}</li>
-              }
-            </ul>
-          }
-          @if (line.satisfiedBy; as by) {
-            <p class="m-0 mt-0.5 text-xs text-success">
-              Satisfied by {{ by.approver }}
-              @if (by.roles) {
-                <span>({{ by.roles }})</span>
-              }
-              @if (by.when) {
-                <span [title]="by.at">, {{ by.when }}</span>
-              }
-              @if (by.kind) {
-                <span data-approval-kind>, for {{ by.kind }}</span>
-              }
-              @if (by.carriedFrom) {
-                <span class="text-fg-soft" data-approval-carried
-                  >, carried from fold <span class="font-mono">{{ by.carriedFrom }}</span></span
+          @if (line.id === threadsResolved) {
+            @if (!line.satisfied) {
+              <p class="m-0 mt-0.5 text-xs text-fg-soft">
+                May be resolved by {{ line.admits ? line.admits + ', or by' : '' }} whoever started
+                the thread
+              </p>
+              <ul class="m-0 mt-0.5 list-none p-0 text-xs" aria-label="Unresolved threads">
+                @for (entry of line.detail; track $index) {
+                  @let open = thread(entry);
+                  <li class="break-words">
+                    <a
+                      class="text-accent no-underline hover:underline"
+                      [routerLink]="[]"
+                      [queryParams]="{ tab: 'comments' }"
+                      queryParamsHandling="merge"
+                      [fragment]="open.id ? anchor(open.id) : undefined"
+                      >{{ open.text }}</a
+                    >
+                  </li>
+                }
+              </ul>
+              <p class="m-0 mt-0.5 text-xs text-fg-muted">
+                Open: resolve these threads.
+                <a
+                  class="text-accent no-underline hover:underline"
+                  [routerLink]="[]"
+                  [queryParams]="{ tab: 'comments' }"
+                  queryParamsHandling="merge"
+                  >Comments</a
                 >
-              }
-            </p>
-          } @else if (!line.satisfied) {
-            <p class="m-0 mt-0.5 text-xs text-fg-muted">Open: nobody has approved it yet.</p>
+              </p>
+            }
+          } @else {
+            @if (line.admits || line.excludesAuthors) {
+              <p class="m-0 mt-0.5 text-xs text-fg-soft">
+                @if (line.admits) {
+                  May be approved by {{ line.admits }}
+                }
+                @if (line.excludesAuthors) {
+                  <span>{{ line.admits ? ', ' : '' }}not the request’s authors</span>
+                }
+              </p>
+            }
+            @if (line.detail.length) {
+              <ul class="m-0 mt-0.5 list-none p-0 text-xs text-fg-soft" aria-label="Detail">
+                @for (entry of line.detail; track $index) {
+                  <li class="break-words">{{ entry }}</li>
+                }
+              </ul>
+            }
+            @if (line.satisfiedBy; as by) {
+              <p class="m-0 mt-0.5 text-xs text-success">
+                Satisfied by {{ by.approver }}
+                @if (by.roles) {
+                  <span>({{ by.roles }})</span>
+                }
+                @if (by.when) {
+                  <span [title]="by.at">, {{ by.when }}</span>
+                }
+                @if (by.kind) {
+                  <span data-approval-kind>, for {{ by.kind }}</span>
+                }
+                @if (by.carriedFrom) {
+                  <span class="text-fg-soft" data-approval-carried
+                    >, carried from fold <span class="font-mono">{{ by.carriedFrom }}</span></span
+                  >
+                }
+              </p>
+            } @else if (!line.satisfied) {
+              <p class="m-0 mt-0.5 text-xs text-fg-muted">Open: nobody has approved it yet.</p>
+            }
           }
         </li>
       }
@@ -70,4 +114,8 @@ import { Chip } from '$ui/components/chip/chip';
 })
 export class ApprovalRequirements {
   readonly lines = input.required<readonly ApprovalLine[]>();
+
+  protected readonly threadsResolved = THREADS_RESOLVED;
+  protected readonly thread = unresolvedThread;
+  protected readonly anchor = threadAnchor;
 }

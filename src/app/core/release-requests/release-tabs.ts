@@ -1,5 +1,12 @@
 /** A release request page's tabs, in `?tab=`, in order. */
-export const RELEASE_TABS = ['overview', 'builds', 'commits', 'changes', 'reports'] as const;
+export const RELEASE_TABS = [
+  'overview',
+  'builds',
+  'commits',
+  'changes',
+  'comments',
+  'reports',
+] as const;
 
 /** One of the page's tabs. */
 export type ReleaseTab = (typeof RELEASE_TABS)[number];
@@ -16,13 +23,18 @@ export function releaseTabOf(value: string | null | undefined): ReleaseTab {
   return RELEASE_TABS.includes(value as ReleaseTab) ? (value as ReleaseTab) : 'overview';
 }
 
-/** The tab strip: commits counted when known. */
-export function releaseTabs(counts: { readonly commits?: number }): readonly ReleaseTabEntry[] {
+/** The tab strip: the commits counted when known, the comments by their unresolved threads. */
+export function releaseTabs(counts: {
+  readonly commits?: number;
+  readonly unresolvedThreads?: number;
+}): readonly ReleaseTabEntry[] {
   return [
     { key: 'overview', label: 'Overview' },
     { key: 'builds', label: 'Builds' },
     { key: 'commits', label: 'Commits', count: counts.commits },
     { key: 'changes', label: 'Changes' },
+    // Its review threads (qits-3668); only the unresolved ones are counted, none shows no count.
+    { key: 'comments', label: 'Comments', count: counts.unresolvedThreads || undefined },
     // The fold's reports (qits-3721: feature parity), read only while the tab is open.
     { key: 'reports', label: 'Reports' },
   ];
