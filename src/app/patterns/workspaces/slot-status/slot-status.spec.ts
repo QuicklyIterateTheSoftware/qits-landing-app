@@ -56,11 +56,17 @@ describe('SlotStatus', () => {
     expect(text).not.toContain('Agents');
   });
 
-  it('has no daemon to reach while no container runs, and names an admin slot', () => {
-    const text = render({ runtimeStatus: 'PROVISIONING', placement: 'TARGET', admin: true }, 0);
+  it('has no daemon to reach while no container runs', () => {
+    const text = render({ runtimeStatus: 'PROVISIONING', placement: 'TARGET' }, 0);
     expect(text).toContain('No container running');
-    expect(text).toContain('docker socket');
     expect(text).toContain('0 agents');
+  });
+
+  it('marks a workspace made for admin agents, and no other (qits-5065)', () => {
+    const text = render({ runtimeStatus: 'RUNNING', admin: true });
+    expect(text).toContain('admin agent');
+    expect(text).toContain('may do admin work, such as creating a project');
+    expect(render({ runtimeStatus: 'RUNNING', admin: false })).not.toContain('admin');
   });
 
   it('names an ad-hoc workspace’s leader and machine, and no slot (qits-4758)', () => {

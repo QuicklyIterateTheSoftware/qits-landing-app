@@ -78,7 +78,7 @@ type PinRow = NonNullable<DependencyEntry['pins']>[number] & {
     <section class="mt-8" aria-labelledby="mirror-package-releases">
       <h2 id="mirror-package-releases" class="mt-0 mb-2 text-base font-semibold">
         Our releases that embed
-        <span class="font-mono break-all">{{ name() }}</span>
+        <span class="font-mono wrap-anywhere">{{ name() }}</span>
       </h2>
       @if (refused()) {
         <p

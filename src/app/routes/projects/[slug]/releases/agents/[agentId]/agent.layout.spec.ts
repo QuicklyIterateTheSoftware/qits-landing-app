@@ -226,4 +226,14 @@ describe('AgentLayout', () => {
     expect(element.querySelector('app-agent-run-actions, app-agent-discard')).toBeNull();
     expect(element.querySelector('[data-adhoc-verbs]')).toBeNull();
   });
+
+  it('marks an admin agent (qits-5065)', async () => {
+    const { text } = await openAdhoc({ admin: true });
+    expect(text()).toContain('admin agent');
+  });
+
+  it('gives any other agent no admin mark', async () => {
+    const { text } = await openAdhoc({ admin: false });
+    expect(text()).not.toContain('admin');
+  });
 });

@@ -42,6 +42,7 @@ import { PageLayoutComponent } from '$layout/page-layout/page-layout';
 import { AgentStatus } from '$patterns/agents/agent-status/agent-status';
 import { AdhocLead } from '$patterns/workspaces/adhoc-lead/adhoc-lead';
 import { AgentRow } from '$patterns/workspaces/agent-row/agent-row';
+import { AdminMark } from '$ui/components/admin-mark/admin-mark';
 import { Chip } from '$ui/components/chip/chip';
 import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
 import { rereadAfterFollowLag } from '$core/events/reread-after-follow-lag';
@@ -102,6 +103,7 @@ function loadState(read: { status(): string; hasValue(): boolean }): LoadState {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     AdhocLead,
+    AdminMark,
     AgentRow,
     AgentStatus,
     Chip,
@@ -185,12 +187,7 @@ function loadState(read: { status(): string; hasValue(): boolean }): LoadState {
                         >{{ placement(slot) }}</span
                       >
                       @if (slot.admin) {
-                        <ui-chip
-                          label="docker socket"
-                          tone="waiting"
-                          [fieldOf]="slot"
-                          [qitsField]="{ derived: ['admin'] }"
-                        />
+                        <ui-admin-mark [fieldOf]="slot" [qitsField]="{ derived: ['admin'] }" />
                       }
                       <app-adhoc-lead
                         [led]="slot"

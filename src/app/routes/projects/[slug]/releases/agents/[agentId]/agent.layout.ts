@@ -56,6 +56,7 @@ import { AgentNeeds } from '$patterns/workspaces/agent-needs/agent-needs';
 import { AgentDiscard } from '$patterns/workspaces/agent-discard/agent-discard';
 import { AgentRunActions } from '$patterns/workspaces/agent-run-actions/agent-run-actions';
 import { StartingLog } from '$patterns/workspaces/starting-log/starting-log';
+import { AdminMark } from '$ui/components/admin-mark/admin-mark';
 import { Chip, type ChipTone } from '$ui/components/chip/chip';
 import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
 
@@ -111,6 +112,7 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     AdhocLead,
+    AdminMark,
     AgentDiscard,
     AgentNeeds,
     AgentRunActions,
@@ -201,12 +203,7 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
                     }}</span>
                   }
                   @if (agent.admin) {
-                    <ui-chip
-                      label="docker socket"
-                      tone="waiting"
-                      [fieldOf]="agent"
-                      [qitsField]="{ derived: ['admin'] }"
-                    />
+                    <ui-admin-mark [fieldOf]="agent" [qitsField]="{ derived: ['admin'] }" />
                   }
                   <app-adhoc-lead
                     [led]="agent"
