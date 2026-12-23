@@ -1474,7 +1474,9 @@
             "login": {
               "checkedAt": "2026-01-01T00:00:00Z",
               "claude": "PRESENT",
-              "kimi": "ABSENT"
+              "kimi": "ABSENT",
+              "readAt": null,
+              "unansweredSince": null
             },
             "loginCommand": null,
             "maintenance": {
@@ -8359,7 +8361,9 @@
               "login": {
                 "checkedAt": "2026-01-01T00:00:00Z",
                 "claude": "PRESENT",
-                "kimi": "ABSENT"
+                "kimi": "ABSENT",
+                "readAt": null,
+                "unansweredSince": null
               },
               "loginCommand": null,
               "maintenance": {
@@ -8817,7 +8821,9 @@
               "login": {
                 "checkedAt": "2026-01-01T00:00:00Z",
                 "claude": "PRESENT",
-                "kimi": "ABSENT"
+                "kimi": "ABSENT",
+                "readAt": null,
+                "unansweredSince": null
               },
               "loginCommand": null,
               "maintenance": {
@@ -9274,7 +9280,9 @@
               "login": {
                 "checkedAt": "2026-01-01T00:00:00Z",
                 "claude": "PRESENT",
-                "kimi": "ABSENT"
+                "kimi": "ABSENT",
+                "readAt": null,
+                "unansweredSince": null
               },
               "loginCommand": null,
               "maintenance": {
@@ -9748,7 +9756,9 @@
               "login": {
                 "checkedAt": null,
                 "claude": "UNKNOWN",
-                "kimi": "UNKNOWN"
+                "kimi": "UNKNOWN",
+                "readAt": null,
+                "unansweredSince": null
               },
               "loginCommand": null,
               "maintenance": {
@@ -10271,7 +10281,9 @@
               "login": {
                 "checkedAt": "2026-01-01T00:00:00Z",
                 "claude": "PRESENT",
-                "kimi": "ABSENT"
+                "kimi": "ABSENT",
+                "readAt": null,
+                "unansweredSince": null
               },
               "loginCommand": null,
               "maintenance": {
