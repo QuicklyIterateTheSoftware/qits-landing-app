@@ -344,6 +344,17 @@ describe('attention', () => {
     expect(gates.title).toContain('Approval: waiting — Waiting for a person to approve');
   });
 
+  it('asks to resolve, not to approve, while a review thread is open (qits-3668)', () => {
+    const threads = (satisfied: boolean) => ({
+      ...waiting,
+      approvalRequirements: [
+        { id: 'threads-resolved', satisfied, detail: satisfied ? [] : ['thread a: Why?'] },
+      ],
+    });
+    expect(attentionOf(threads(false)).map((point) => point.action)).toEqual(['Resolve']);
+    expect(attentionOf(threads(true)).map((point) => point.action)).toEqual(['Approve']);
+  });
+
   it('asks for a person on a failed gate, a failed automation and a conflict', () => {
     const failed = attentionOf({
       ...waiting,

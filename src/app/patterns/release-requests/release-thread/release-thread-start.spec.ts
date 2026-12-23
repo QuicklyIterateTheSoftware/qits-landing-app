@@ -9,7 +9,7 @@ import type { AskedAnchor, StartedThread } from '$core/release-requests/release-
 import type { ReviewThread, ReviewThreads } from '$core/release-requests/release-threads.consumes';
 import { releaseGoldenMasters } from '../../../../testing/golden-masters';
 import { resourceStub } from '../../../../testing/resource-stub';
-import { ReleaseThreadStart } from './release-thread-start';
+import { ReleaseThreadStart, threadDraft } from './release-thread-start';
 
 const settle = () => new Promise((resolve) => setTimeout(resolve));
 
@@ -70,7 +70,7 @@ describe('ReleaseThreadStart', () => {
       await settle();
       fixture.detectChanges();
     };
-    return { threads, answered, cancelled, element, box, button, type, drawn };
+    return { fixture, threads, answered, cancelled, element, box, button, type, drawn };
   }
 
   it('starts a thread about the whole request, sending no anchor', async () => {
@@ -139,6 +139,30 @@ describe('ReleaseThreadStart', () => {
     expect(box.value).toBe('Why?');
     expect(answered).toEqual([]);
     expect(reload).not.toHaveBeenCalled();
+  });
+
+  it('keeps the text in the parent’s draft, and settles it after the box is gone', async () => {
+    const draft = threadDraft();
+    draft.body.set('Half a thought');
+    const { fixture, box, button, type, drawn, answered, threads } = render(ANCHOR, {
+      ...REQUEST,
+      mergedSha: 'f01d000000000000000000000000000000000009',
+    });
+    fixture.componentRef.setInput('draft', draft);
+    fixture.detectChanges();
+    expect(box.value).toBe('Half a thought');
+    type('A whole one');
+    expect(draft.body()).toBe('A whole one');
+    button('Comment')!.click();
+    await settle();
+    expect(draft.writing()).toBe(true);
+    fixture.destroy();
+    http.expectOne(URL).flush(started(), { status: 201, statusText: 'Created' });
+    await drawn();
+    expect([draft.body(), draft.writing(), draft.refolded()]).toEqual(['', false, true]);
+    expect(threads.value()?.threads).toHaveLength(1);
+    expect(reload).toHaveBeenCalledOnce();
+    expect(answered).toEqual([]);
   });
 
   it('is called off with Cancel when it is anchored', () => {

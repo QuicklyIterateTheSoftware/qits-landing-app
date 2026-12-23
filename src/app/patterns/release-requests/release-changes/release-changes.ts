@@ -1,11 +1,14 @@
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
   effect,
+  ElementRef,
   inject,
   Injector,
   input,
+  linkedSignal,
   signal,
   untracked,
 } from '@angular/core';
@@ -36,7 +39,13 @@ import {
   SUBMODULE_FILE_DIFF,
 } from '$core/release-requests/changes.operations';
 import type { ReleaseRequest } from '$core/release-requests/release-request.consumes';
-import type { ReviewThreads } from '$core/release-requests/release-threads.consumes';
+import {
+  type AskedAnchor,
+  type FileThreads,
+  takesComments,
+  threadsOnFile,
+} from '$core/release-requests/release-threads';
+import type { ReviewThread, ReviewThreads } from '$core/release-requests/release-threads.consumes';
 import {
   formatInstant,
   formatRelativeTime,
@@ -61,10 +70,18 @@ import { RawImages } from '$core/githost/raw-images';
 import { loadState } from '$core/resources/load-state';
 import { ResourceFamily } from '$core/resources/resource-family';
 import { ReleaseDependencyChangesView } from '$patterns/release-requests/release-dependency-changes/release-dependency-changes';
+import { ReleaseThreadView } from '$patterns/release-requests/release-thread/release-thread';
+import {
+  ReleaseThreadStart,
+  threadDraft,
+} from '$patterns/release-requests/release-thread/release-thread-start';
 import { ChangeList, type ChangeEntry } from '$ui/components/change-list/change-list';
-import { DiffViewer } from '$ui/components/diff-viewer/diff-viewer';
+import { type DiffRange, DiffViewer, shownNewLines } from '$ui/components/diff-viewer/diff-viewer';
 import { ImageDiff } from '$ui/components/image-diff/image-diff';
 import { Spinner } from '$ui/components/spinner/spinner';
+
+/** A file without threads. */
+const NO_THREADS: FileThreads = { inline: new Map(), listed: [] };
 
 /**
  * The Changes tab of a release request (ported from qits-projects-frontend's
@@ -102,9 +119,27 @@ import { Spinner } from '$ui/components/spinner/spinner';
  * A pin's commit messages name work items (`feat(qits-1897): …`): each id of the project `slug`
  * names is a work reference with the item's brief (`<qits-commit-message>`, qits-1897).
  *
+ * Review threads (qits-3668): `threads`, the page's read of them, shows on the fold's own files, never
+ * on a pin or inside one. A thread is drawn under its last line in the diff when it is anchored on
+ * the fold the patch is of and the diff has that line (`threadsOnFile`). Every other one (outdated,
+ * on another fold, on a line the diff leaves out) is listed above, and so are all threads of a file
+ * without a text diff: a manifest's dependency changes, an image, a file the fold no longer changes.
+ * They wait for the patch, so none is listed first and moved into the diff after.
+ *
+ * Staleness: a patch does not name its fold, so it counts as one of the files' answer
+ * (`mergedSha`), read just before it, never of `request.mergedSha`, which can be newer or older.
+ * Lines can be chosen (`selectable`) only while the two agree, the request takes comments and the
+ * threads are read. The chosen range opens `app-release-thread-start` under its last line; it goes
+ * with Cancel, a started thread, another file or another fold. What is typed lives in `draft`, one
+ * per file, so it survives a longer range (which draws the box anew under another line), a quiet
+ * read again and a new fold. While a comment is being sent the range stays as it was sent. The box
+ * takes the focus when it opens, and gives it back to its line's button when it closes. A thread
+ * the service anchored on another fold says so until another range or file is chosen.
+ *
  * Marks (qits-2141): the tab is the fold's changes (`qitsEntityList`), the list and the lede
  * derived from its files; a pin's commits name their read (`data-qits-source`, a read kept by
- * key); the patch is the chosen file (`qitsEntity` by `path`) of its own read.
+ * key); the patch is the chosen file (`qitsEntity` by `path`) of its own read; each review thread is
+ * an entity of the page's threads read (`qitsEntityList`), in the diff and above it.
  */
 @Component({
   selector: 'app-release-changes',
@@ -113,6 +148,8 @@ import { Spinner } from '$ui/components/spinner/spinner';
     ChangeList,
     DiffViewer,
     ReleaseDependencyChangesView,
+    ReleaseThreadStart,
+    ReleaseThreadView,
     ImageDiff,
     QitsCommitMessage,
     QitsEntity,
@@ -182,6 +219,38 @@ import { Spinner } from '$ui/components/spinner/spinner';
             >
               {{ moved.detail }}
             </p>
+          }
+          <p
+            class="m-0 text-sm text-fg-soft"
+            [class.mb-2]="draft().refolded()"
+            role="status"
+            data-refolded
+          >
+            {{ draft().refolded() ? 'The request folded again; the lines may have moved.' : '' }}
+          </p>
+          @if (threads(); as read) {
+            @if (fileThreads().listed; as listed) {
+              @if (listed.length) {
+                <section
+                  class="mb-3 flex flex-col gap-2"
+                  aria-labelledby="listed-threads"
+                  [qitsEntityList]="read"
+                  data-listed-threads
+                >
+                  <h3 id="listed-threads" class="m-0 text-sm font-semibold">
+                    Comments on this file outside the diff
+                  </h3>
+                  @for (thread of listed; track thread.id) {
+                    <app-release-thread
+                      [thread]="thread"
+                      [threads]="read"
+                      [request]="request()"
+                      [project]="slug()"
+                    />
+                  }
+                </section>
+              }
+            }
           }
           @if (path() && pin(); as ref) {
             <h3 class="m-0 mb-1 font-mono text-sm font-semibold break-all">{{ path() }}</h3>
@@ -301,12 +370,44 @@ import { Spinner } from '$ui/components/spinner/spinner';
               <ui-diff-viewer
                 [patch]="patch.diff ?? ''"
                 [path]="diffRead() ? path() : ''"
+                [selectable]="selectable()"
+                [selection]="range()"
+                (selectionChange)="choose($event)"
+                [below]="below"
+                [belowLines]="belowLines()"
                 [qitsEntity]="patch"
                 entityKey="path"
                 [entitySource]="diffRead()"
                 [fieldOf]="patch"
                 [qitsField]="{ derived: ['diff', 'path'] }"
               />
+              <ng-template #below let-line>
+                @if (threads(); as read) {
+                  <div
+                    class="flex flex-col gap-2 border-y border-line bg-surface-muted p-2"
+                    [qitsEntityList]="read"
+                  >
+                    @for (thread of threadsUnder(line); track thread.id) {
+                      <app-release-thread
+                        [thread]="thread"
+                        [threads]="read"
+                        [request]="request()"
+                        [project]="slug()"
+                      />
+                    }
+                    @if (range()?.end === line) {
+                      <app-release-thread-start
+                        [request]="request()"
+                        [threads]="read"
+                        [anchor]="anchor()"
+                        [draft]="draft()"
+                        (started)="close()"
+                        (cancelled)="cancel()"
+                      />
+                    }
+                  </div>
+                }
+              </ng-template>
             </ui-spinner>
           }
         </section>
@@ -319,6 +420,7 @@ export class ReleaseChangesView {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly injector = inject(Injector);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   readonly request = input.required<ReleaseRequest>();
 
@@ -558,6 +660,82 @@ export class ReleaseChangesView {
     return this.dependenciesKnown() ? 'loaded' : 'loading';
   });
 
+  /** The fold the files, and so the patch, are of; `''` until they are read. */
+  private readonly shownFold = computed(() => this.answer().mergedSha ?? '');
+
+  /** The chosen path when threads can be on it: the fold's own file, no pin and not inside one. */
+  private readonly ownPath = computed(() =>
+    this.read() && !this.pin() && !this.wantedPin() ? this.path() : '',
+  );
+
+  /** The chosen file's threads, once its patch is read or known not to be drawn. */
+  protected readonly fileThreads = computed((): FileThreads => {
+    const threads = this.threads();
+    const path = this.ownPath();
+    if (!path || !threads?.hasValue() || this.diffState() === 'loading') return NO_THREADS;
+    const patch = this.diffAnswer().diff ?? '';
+    return threadsOnFile(
+      threads.value()?.threads ?? [],
+      path,
+      this.shownFold(),
+      shownNewLines(patch),
+    );
+  });
+
+  protected threadsUnder(line: number): readonly ReviewThread[] {
+    return this.fileThreads().inline.get(line) ?? [];
+  }
+
+  /**
+   * Lines can be chosen: a comment on them would be taken, on the fold the patch is of. This,
+   * `range` and `belowLines` are state of the viewer, no value of the patch it shows, so they are
+   * methods, which `qits/data-through-fields` reads as such.
+   */
+  protected selectable(): boolean {
+    return (
+      !!this.ownPath() &&
+      takesComments(this.request()) &&
+      !!this.threads()?.hasValue() &&
+      !!this.shownFold() &&
+      this.shownFold() === this.fold()
+    );
+  }
+
+  /** The file on show, as what is written about it is kept by. */
+  private readonly fileKey = computed(() => `${this.requestId()}#${this.path()}`);
+
+  /** What is typed about the file: a new one for another file. */
+  protected readonly draft = linkedSignal({
+    source: this.fileKey,
+    computation: () => threadDraft(),
+  }).asReadonly();
+
+  /** The range as chosen on this file and fold. */
+  private readonly chosen = linkedSignal<string, DiffRange | null>({
+    source: () => `${this.fileKey()}#${this.fold()}#${this.shownFold()}`,
+    computation: () => null,
+  });
+
+  /** The chosen range, while lines can be chosen. */
+  protected range(): DiffRange | null {
+    return this.selectable() ? this.chosen() : null;
+  }
+
+  protected readonly anchor = computed((): AskedAnchor | undefined => {
+    const range = this.range();
+    return range ? { path: this.path(), lineStart: range.start, lineEnd: range.end } : undefined;
+  });
+
+  /** The lines something is drawn under: threads, and the box that starts one. */
+  protected belowLines(): ReadonlySet<number> {
+    return this.drawnUnder();
+  }
+
+  private readonly drawnUnder = computed((): ReadonlySet<number> => {
+    const range = this.range();
+    return new Set([...this.fileThreads().inline.keys(), ...(range ? [range.end] : [])]);
+  });
+
   /**
    * The chosen image and where each side is read: the fold's file in the request's repository at
    * `base` and `mergedSha`, a file inside a pin in the sibling at the two pins. Null for anything
@@ -629,6 +807,40 @@ export class ReleaseChangesView {
     after: string | null | undefined,
   ) {
     return { changeType: file.changeType, reads: imageReads(file, repoId, before, after) };
+  }
+
+  /** Takes the next range, unless a comment on the present one is being sent. */
+  protected choose(range: DiffRange): void {
+    const draft = this.draft();
+    if (draft.writing()) return;
+    const opens = !this.range();
+    draft.refolded.set(false);
+    this.chosen.set(range);
+    // A longer range leaves the focus on the pressed line, from where it can grow on.
+    if (opens) this.focusNext('app-release-thread-start textarea');
+  }
+
+  /** Closes the box: its thread was started. */
+  protected close(): void {
+    const end = this.range()?.end;
+    this.chosen.set(null);
+    if (end) this.focusNext(`[data-new-line][aria-label="Comment on line ${end}"]`);
+  }
+
+  /** Closes the box and drops what was typed. */
+  protected cancel(): void {
+    const draft = this.draft();
+    draft.body.set('');
+    draft.failure.set(null);
+    this.close();
+  }
+
+  /** Focuses what `selector` finds once the change under way is drawn. */
+  private focusNext(selector: string): void {
+    afterNextRender(
+      { read: () => this.host.nativeElement.querySelector<HTMLElement>(selector)?.focus() },
+      { injector: this.injector },
+    );
   }
 
   protected open(path: string): void {

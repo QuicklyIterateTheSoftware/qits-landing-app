@@ -7,6 +7,7 @@ import {
   gateToneOf,
 } from './release-pipeline';
 import { hasReleased, releaseConflict, shortShaOrNone } from './release-request-model';
+import { unresolvedThreads } from './release-threads';
 import { headline, stepFailures, type StepFailure } from '$core/release/step-failures';
 
 /**
@@ -605,6 +606,8 @@ export function stepAnchor(key: string): string {
  * resolve, a failed gate or automation to rerun or waive. Empty: nothing waits on anybody.
  */
 export function attentionOf(request: ReleaseRequest): readonly AttentionPoint[] {
+  // An open review thread holds every approval back (qits-3668): it is resolved first.
+  const approval = unresolvedThreads(request) ? 'Resolve' : 'Approve';
   return releaseLifecycle(request).flatMap((stage) =>
     stage.steps.flatMap((step) => {
       if (!step.attention) return [];
@@ -612,7 +615,7 @@ export function attentionOf(request: ReleaseRequest): readonly AttentionPoint[] 
         {
           key: step.key,
           label: step.label,
-          action: step.kind === 'approval' ? 'Approve' : step.kind === 'fold' ? 'Resolve' : 'Look',
+          action: step.kind === 'approval' ? approval : step.kind === 'fold' ? 'Resolve' : 'Look',
           // A red test run is looked at in its failing tests.
           anchor: step.key.endsWith(':CI') ? FAILED_TESTS : stepAnchor(step.key),
         },

@@ -1037,4 +1037,81 @@ describe('ReleaseRequestPage (screenshots)', () => {
     await write('Save', 'PATCH', THREADED, 'editReleaseRequestThreadComment');
     await expect.element(view.getByText('edited', { exact: true })).toBeVisible();
   });
+
+  /**
+   * The Changes tab of the request awaiting approval on `path`, as its state records its files, with
+   * qits-release's recorded thread (qits-3668), which is on `src/app.go` at another fold. No
+   * recorded diff holds a recorded thread's lines, so a thread inside a diff is shown by
+   * `release-changes.browser.spec.ts`.
+   */
+  async function changes(path: string) {
+    const PENDING = 'a release request awaiting approval';
+    const recorded = await goldenMaster(PENDING, 'getReleaseRequest');
+    const { id, repoId } = recorded.request;
+    const base = `/release/api/repositories/${repoId}/release-requests/${id}`;
+    const { opened, view } = await shown(PENDING, `changes&path=${path}`, 1140, THREADED);
+    http
+      .expectOne(`${base}/changes`)
+      .flush(await goldenMaster(PENDING, 'listReleaseRequestChanges'));
+    http
+      .expectOne(`${base}/dependency-changes`)
+      .flush(null, { status: 404, statusText: 'Not Found' });
+    await opened.settled();
+    await page.viewport(1140, 1200);
+    return { opened, view, base, PENDING };
+  }
+
+  it('opens a box for a comment on the chosen lines of a file’s diff', async () => {
+    const { opened, view, base, PENDING } = await changes('README.md');
+    http
+      .expectOne(`${base}/changes/diff?path=README.md`)
+      .flush(await goldenMaster(PENDING, 'getReleaseRequestChangeDiff'));
+    await opened.settled();
+    await view.getByRole('button', { name: 'Comment on line 4' }).click();
+    const box = view.getByRole('textbox', { name: 'Comment on README.md:4' });
+    await expect.element(box).toHaveFocus();
+    await box.fill('Who approves it?');
+    await view.getByRole('button', { name: 'Comment on line 5' }).click();
+    await commands.parkPointer();
+    await opened.settled();
+    await expect
+      .element(view.getByRole('textbox', { name: 'Comment on README.md:4-5' }))
+      .toHaveValue('Who approves it?');
+    await expect
+      .element(view.getByRole('button', { name: 'Comment on line 4' }))
+      .toHaveAttribute('aria-pressed', 'true');
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('changes-comment', { kind: 'DATA' });
+
+    // The recorded answer is anchored on another fold than the request's.
+    await view.getByRole('button', { name: 'Comment', exact: true }).click();
+    await opened.settled();
+    const call = http.expectOne((r) => r.method === 'POST' && r.url === `${base}/threads`);
+    expect(call.request.body).toEqual({
+      body: 'Who approves it?',
+      anchor: { path: 'README.md', lineStart: 4, lineEnd: 5 },
+    });
+    call.flush(await goldenMaster(STARTED, 'startReleaseRequestThread', 'qits-release'));
+    await opened.settled();
+    // The page reads the request again.
+    const again = await goldenMaster('a release request awaiting approval', 'getReleaseRequest');
+    http
+      .match((r) => r.method === 'GET' && r.url.includes('/release-requests/'))
+      .forEach((read) => read.flush(again));
+    await opened.settled();
+    await expect
+      .element(view.getByText('The request folded again; the lines may have moved.'))
+      .toBeVisible();
+    expect(view.getByRole('textbox').elements()).toHaveLength(0);
+  });
+
+  it('lists the comments on a file the fold no longer changes', async () => {
+    const { opened, view } = await changes('src/app.go');
+    await expect.element(view.getByText('src/app.go is not changed by this fold.')).toBeVisible();
+    await expect.element(view.getByText('src/app.go:3-4')).toBeVisible();
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('changes-listed-comment', { kind: 'DATA' });
+  });
 });

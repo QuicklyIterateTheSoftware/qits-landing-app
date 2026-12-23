@@ -2,14 +2,16 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
-import { of } from 'rxjs';
+import { BehaviorSubject } from 'rxjs';
 import { client as artifactsClient } from '../../../api/artifacts/client.gen';
 import { client as githostClient } from '../../../api/githost/client.gen';
 import { provideHeyApiClient } from '../../../api/projects/client/client.gen';
 import { client as projectsClient } from '../../../api/projects/client.gen';
 import { client as releaseClient } from '../../../api/release/client.gen';
-import { goldenMaster } from '../../../../testing/golden-masters';
+import { goldenMaster, releaseGoldenMasters } from '../../../../testing/golden-masters';
+import { resourceStub } from '../../../../testing/resource-stub';
 import type { ReleaseRequest } from '$core/release-requests/release-request.consumes';
+import type { ReviewThread, ReviewThreads } from '$core/release-requests/release-threads.consumes';
 import { provideWorkReferences } from '$core/work/work-briefs';
 import { ReleaseChangesView } from './release-changes';
 
@@ -100,11 +102,17 @@ describe('ReleaseChangesView', () => {
     URL.revokeObjectURL = original.revoke;
   });
 
-  async function render(path: string, slug = '') {
+  async function render(
+    path: string,
+    slug = '',
+    { asked = request, threads }: { asked?: ReleaseRequest; threads?: ReviewThread[] } = {},
+  ) {
+    const query = new BehaviorSubject(convertToParamMap({ path }));
+    const read = threads && resourceStub<ReviewThreads>({ threads });
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
-        { provide: ActivatedRoute, useValue: { queryParamMap: of(convertToParamMap({ path })) } },
+        { provide: ActivatedRoute, useValue: { queryParamMap: query } },
         provideHttpClient(),
         provideHttpClientTesting(),
         provideHeyApiClient(projectsClient),
@@ -116,7 +124,8 @@ describe('ReleaseChangesView', () => {
     });
     http = TestBed.inject(HttpTestingController);
     const fixture = TestBed.createComponent(ReleaseChangesView);
-    fixture.componentRef.setInput('request', request);
+    fixture.componentRef.setInput('request', asked);
+    fixture.componentRef.setInput('threads', read);
     fixture.componentRef.setInput('slug', slug);
     fixture.detectChanges();
     await settle();
@@ -128,7 +137,9 @@ describe('ReleaseChangesView', () => {
     const steps = async (n: number) => {
       for (let i = 0; i < n; i++) await step();
     };
-    return { fixture, element: fixture.nativeElement as HTMLElement, step, steps };
+    const choosePath = (next: string) => query.next(convertToParamMap({ path: next }));
+    const element = fixture.nativeElement as HTMLElement;
+    return { fixture, element, step, steps, read, choosePath };
   }
 
   /** The raw reads in flight, as `repoId@rev#path`. */
@@ -483,5 +494,302 @@ describe('ReleaseChangesView', () => {
     expect(element.querySelector('app-release-dependency-changes')).toBeNull();
     expect(element.textContent).toContain('qits-maintenance did not answer: connection refused');
     expect(element.querySelector('ui-diff-viewer li')).not.toBeNull();
+  });
+
+  describe('review threads (qits-3668)', () => {
+    const FOLD = request.mergedSha!;
+    const OTHER_FOLD = 'f01d000000000000000000000000000000000009';
+    const THREADS = `/release/api/repositories/${request.repoId}/release-requests/${request.id}/threads`;
+    const REFOLDED = 'The request folded again; the lines may have moved.';
+
+    /** The recorded thread, anchored in the recorded README's patch, whose new lines are 1 to 5. */
+    function thread(id: string, anchor: Partial<NonNullable<ReviewThread['anchor']>> = {}) {
+      const recorded = releaseGoldenMasters.body<ReviewThread>(
+        'a folded release request with two branches',
+        'startReleaseRequestThread',
+      );
+      const at = { path: 'README.md', lineStart: 3, lineEnd: 4, sha: FOLD, outdated: false };
+      return { ...recorded, id, anchor: { ...at, ...anchor } } as ReviewThread;
+    }
+
+    async function readme(threads: ReviewThread[], asked = request) {
+      const shown = await render('README.md', '', { threads, asked });
+      http.expectOne(CHANGES).flush(goldenMaster(STATE, 'listReleaseRequestChanges'));
+      await shown.steps(2);
+      http
+        .expectOne(`${CHANGES}/diff?path=README.md`)
+        .flush(goldenMaster(STATE, 'getReleaseRequestChangeDiff'));
+      await shown.step();
+      // Focus works in the document only.
+      document.body.append(shown.element);
+      const { element, step } = shown;
+      const line = (n: number) =>
+        element.querySelector<HTMLButtonElement>(`[aria-label="Comment on line ${n}"]`)!;
+      const press = async (n: number) => {
+        line(n).click();
+        await step();
+      };
+      const box = () =>
+        element.querySelector<HTMLTextAreaElement>('app-release-thread-start textarea');
+      const type = async (text: string) => {
+        box()!.value = text;
+        box()!.dispatchEvent(new Event('input'));
+        await step();
+      };
+      const button = (name: string) =>
+        [...element.querySelectorAll<HTMLButtonElement>('app-release-thread-start button')].find(
+          (b) => b.textContent?.trim() === name,
+        )!;
+      const chosen = () =>
+        [...element.querySelectorAll('[data-new-line][aria-pressed="true"]')].map((b) =>
+          b.textContent?.trim(),
+        );
+      return { ...shown, line, press, box, type, button, chosen };
+    }
+
+    const ids = (root: Element | null | undefined) =>
+      [...(root?.querySelectorAll('app-release-thread') ?? [])].map((t) => t.id);
+    const listed = (element: Element) => ids(element.querySelector('[data-listed-threads]'));
+    /** What is drawn under the new line `n`. */
+    const under = (element: Element, n: number) =>
+      [...element.querySelectorAll('ui-diff-viewer li')]
+        .find((li) => li.querySelector('[data-new-line]')?.textContent?.trim() === `${n}`)
+        ?.querySelector('[data-below]');
+    const note = (element: Element) =>
+      element.querySelector('[data-refolded]')?.textContent?.trim();
+
+    it('draws a thread under its last line and lists the ones it cannot place', async () => {
+      const { element } = await readme([
+        thread('here'),
+        thread('outdated', { outdated: true }),
+        thread('other-fold', { sha: OTHER_FOLD }),
+        thread('not-shown', { lineStart: 40, lineEnd: 41 }),
+        thread('other-file', { path: 'src/app.go' }),
+      ]);
+      expect(ids(under(element, 4))).toEqual(['thread-here']);
+      expect(listed(element)).toEqual(['thread-outdated', 'thread-other-fold', 'thread-not-shown']);
+      expect(ids(element)).toHaveLength(4);
+      const list = element.querySelector('[data-listed-threads]')!;
+      expect(list.querySelector('h3')?.textContent?.trim()).toBe(
+        'Comments on this file outside the diff',
+      );
+      expect(list.querySelector('ui-chip')?.textContent?.trim()).toBe('outdated');
+      expect(list.textContent).toContain('README.md:40-41');
+      expect(element.querySelector('[data-anchor]')?.tagName).toBe('SPAN');
+    });
+
+    it('places no thread, and offers no line, by a request newer than the patch', async () => {
+      const { element, line } = await readme(
+        [thread('older'), thread('newer', { sha: OTHER_FOLD })],
+        { ...request, mergedSha: OTHER_FOLD },
+      );
+      // The files' answer, and so the patch, is of FOLD.
+      expect(ids(under(element, 4))).toEqual(['thread-older']);
+      expect(listed(element)).toEqual(['thread-newer']);
+      expect(line(3)).toBeNull();
+    });
+
+    it('lists the threads of a file the fold no longer changes, and of an image', async () => {
+      const { element, step, choosePath } = await render('gone.md', '', {
+        threads: [thread('gone', { path: 'gone.md' }), thread('shot', { path: 'docs/shot.png' })],
+      });
+      expect(ids(element)).toEqual([]);
+      http.expectOne(CHANGES).flush(foldWithImage());
+      await step();
+      expect(element.textContent).toContain('gone.md is not changed by this fold.');
+      expect(listed(element)).toEqual(['thread-gone']);
+      choosePath('docs/shot.png');
+      await step();
+      rawReads();
+      expect(listed(element)).toEqual(['thread-shot']);
+    });
+
+    it('lists a manifest’s threads beside its dependency changes, and draws them in its diff', async () => {
+      const { element, step } = await render('pom.xml', '', {
+        threads: [thread('pom', { path: 'pom.xml' })],
+      });
+      http.expectOne(CHANGES).flush(foldWithPom());
+      http.expectOne(DEPENDENCIES).flush(goldenMaster(BUMP, 'listReleaseRequestDependencyChanges'));
+      await step();
+      await step();
+      expect(element.querySelector('app-release-dependency-changes')).not.toBeNull();
+      expect(listed(element)).toEqual(['thread-pom']);
+      [...element.querySelectorAll('button')]
+        .find((b) => b.textContent?.trim() === 'Show the text diff')!
+        .click();
+      await step();
+      // Nothing is listed while the patch is read.
+      expect(ids(element)).toEqual([]);
+      http
+        .expectOne(`${CHANGES}/diff?path=pom.xml`)
+        .flush(goldenMaster(STATE, 'getReleaseRequestChangeDiff'));
+      await step();
+      expect(listed(element)).toEqual([]);
+      expect(ids(under(element, 4))).toEqual(['thread-pom']);
+    });
+
+    it('shows no threads and no buttons on a pin or inside one', async () => {
+      const gitlink = 'components/contract/contract-service';
+      const path = `${gitlink}/src/export.txt`;
+      const { element, step, choosePath } = await render(path, '', {
+        threads: [
+          thread('inside', { path, lineStart: 1, lineEnd: 1 }),
+          thread('pin', { path: gitlink }),
+        ],
+      });
+      http.expectOne(CHANGES).flush(goldenMaster(STATE, 'listReleaseRequestChanges'));
+      await step();
+      await step();
+      http
+        .expectOne(`${CHANGES}/submodule?path=${encodeURIComponent(gitlink)}`)
+        .flush(goldenMaster(STATE, 'getReleaseRequestSubmoduleChanges'));
+      await step();
+      await step();
+      http
+        .expectOne((req) => req.url.includes('/changes/submodule/diff'))
+        .flush(goldenMaster(STATE, 'getReleaseRequestSubmoduleChangeDiff'));
+      await step();
+      expect(element.querySelector('ui-diff-viewer li')).not.toBeNull();
+      expect(element.querySelector('button[data-new-line]')).toBeNull();
+      expect(ids(element)).toEqual([]);
+      choosePath(gitlink);
+      await step();
+      expect(ids(element)).toEqual([]);
+    });
+
+    it('shows a closed request’s threads without offering lines', async () => {
+      const { element } = await readme([thread('here')], { ...request, state: 'WITHDRAWN' });
+      expect(ids(under(element, 4))).toEqual(['thread-here']);
+      expect(element.querySelector('button[data-new-line]')).toBeNull();
+    });
+
+    it('starts a thread on the chosen lines, then closes the box', async () => {
+      const { element, press, box, type, button, step, steps, chosen, line } = await readme([
+        thread('here'),
+      ]);
+      await press(3);
+      expect(document.activeElement).toBe(box());
+      await press(4);
+      expect(chosen()).toEqual(['3', '4']);
+      // The box comes after the line's own threads.
+      expect([...under(element, 4)!.firstElementChild!.children].map((c) => c.localName)).toEqual([
+        'app-release-thread',
+        'app-release-thread-start',
+      ]);
+      await type('Why?');
+      button('Comment').click();
+      await steps(2);
+      // The lines stay as they were sent.
+      await press(5);
+      expect(chosen()).toEqual(['3', '4']);
+      const call = http.expectOne(THREADS);
+      expect(call.request.body).toEqual({
+        body: 'Why?',
+        anchor: { path: 'README.md', lineStart: 3, lineEnd: 4 },
+      });
+      call.flush(thread('new'), { status: 201, statusText: 'Created' });
+      await step();
+      await step();
+      expect(box()).toBeNull();
+      expect(chosen()).toEqual([]);
+      expect(ids(under(element, 4))).toEqual(['thread-here', 'thread-new']);
+      expect(note(element)).toBe('');
+      expect(document.activeElement).toBe(line(4));
+    });
+
+    it('closes the box and drops the text on Cancel', async () => {
+      const { press, box, type, button, step, chosen, line } = await readme([]);
+      await press(3);
+      await type('Never mind');
+      button('Cancel').click();
+      await step();
+      expect(box()).toBeNull();
+      expect(chosen()).toEqual([]);
+      expect(document.activeElement).toBe(line(3));
+      await press(4);
+      expect(box()!.value).toBe('');
+    });
+
+    it('keeps the typed text when the range grows', async () => {
+      const { element, press, box, type } = await readme([]);
+      await press(2);
+      await type('Half a thought');
+      await press(5);
+      expect(under(element, 2)).toBeNull();
+      expect(under(element, 5)?.textContent).toContain('README.md:2-5');
+      expect(box()!.value).toBe('Half a thought');
+    });
+
+    it('keeps the box and its text when the threads and the request are read again', async () => {
+      const { fixture, element, press, box, type, step, read } = await readme([]);
+      await press(3);
+      await type('Half a thought');
+      const before = box();
+      read!.set({ threads: [thread('here', { lineStart: 3, lineEnd: 3 })] });
+      fixture.componentRef.setInput('request', { ...request });
+      await step();
+      expect(ids(under(element, 3))).toEqual(['thread-here']);
+      expect(box()).toBe(before);
+      expect(box()!.value).toBe('Half a thought');
+      expect(document.activeElement).toBe(before);
+    });
+
+    it('drops the range for a new fold, and has the text again on the next lines', async () => {
+      const { fixture, press, box, type, step, steps, chosen } = await readme([]);
+      await press(3);
+      await type('Half a thought');
+      fixture.componentRef.setInput('request', { ...request, mergedSha: OTHER_FOLD });
+      await step();
+      expect(box()).toBeNull();
+      const changes = goldenMaster(STATE, 'listReleaseRequestChanges');
+      http.expectOne(CHANGES).flush({ ...changes, mergedSha: OTHER_FOLD });
+      await steps(2);
+      http
+        .expectOne(`${CHANGES}/diff?path=README.md`)
+        .flush(goldenMaster(STATE, 'getReleaseRequestChangeDiff'));
+      await step();
+      expect(chosen()).toEqual([]);
+      await press(4);
+      expect(box()!.value).toBe('Half a thought');
+    });
+
+    it('says the request folded again until other lines are chosen', async () => {
+      const { element, press, type, button, step, steps } = await readme([]);
+      await press(3);
+      await type('Why?');
+      button('Comment').click();
+      await steps(2);
+      http
+        .expectOne(THREADS)
+        .flush(thread('moved', { sha: OTHER_FOLD }), { status: 201, statusText: 'Created' });
+      await steps(2);
+      expect(note(element)).toBe(REFOLDED);
+      expect(listed(element)).toEqual(['thread-moved']);
+      await press(4);
+      expect(note(element)).toBe('');
+    });
+
+    it('says so too when the new fold closes the box before the answer comes', async () => {
+      const { fixture, element, press, box, type, button, steps, choosePath, step } = await readme(
+        [],
+      );
+      await press(3);
+      await type('Why?');
+      button('Comment').click();
+      await steps(2);
+      fixture.componentRef.setInput('request', { ...request, mergedSha: OTHER_FOLD });
+      await step();
+      expect(box()).toBeNull();
+      const changes = http.expectOne(CHANGES);
+      http
+        .expectOne(THREADS)
+        .flush(thread('moved', { sha: OTHER_FOLD }), { status: 201, statusText: 'Created' });
+      await steps(2);
+      expect(note(element)).toBe(REFOLDED);
+      choosePath('gone.md');
+      changes.flush(goldenMaster(STATE, 'listReleaseRequestChanges'));
+      await steps(2);
+      expect(note(element)).toBe('');
+    });
   });
 });

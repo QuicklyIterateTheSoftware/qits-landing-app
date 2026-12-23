@@ -1846,6 +1846,18 @@
     },
     {
       "provider": "qits-projects-goservice",
+      "state": "a release request awaiting approval",
+      "operationId": "getReleaseRequestChangeDiff",
+      "route": "projects/:slug/components/:repo/release-requests/:requestId"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a release request awaiting approval",
+      "operationId": "listReleaseRequestChanges",
+      "route": "projects/:slug/components/:repo/release-requests/:requestId"
+    },
+    {
+      "provider": "qits-projects-goservice",
       "state": "a repository with a tagged release whose request went obsolete mid-publish",
       "operationId": "getProjectReleaseRequest",
       "route": "projects/:slug/components/:repo/release-requests/:requestId"
@@ -3848,6 +3860,12 @@
       "provider": "qits-projects-goservice",
       "state": "a release request awaiting approval",
       "operationId": "getReleaseRequestApprovalEligibility",
+      "route": "projects/:slug/releases/requests/:requestId"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a release request awaiting approval",
+      "operationId": "getReleaseRequestChangeDiff",
       "route": "projects/:slug/releases/requests/:requestId"
     },
     {

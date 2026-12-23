@@ -1538,6 +1538,13 @@ read, and the request is read again. `ReleaseRequestThreadCommented` and
 follows them (`RELEASE_THREAD_EVENTS`), no list does. An anchor's lines belong to its own `sha`:
 never place a thread by them on another fold (`threadsOnFile`).
 
+On the Changes tab (qits-3668) a thread is drawn under its last line in the diff, else listed above
+it; pins and the files inside them have none. A patch does not name its fold: it is one of the
+files' answer (`mergedSha`), and lines can be chosen only while that is the request's `mergedSha`.
+The tab keeps what is typed (`ThreadDraft`, one per file), because the box is drawn anew when the
+range ends on another line. No recorded thread is on a recorded diff, so only
+`release-changes.browser.spec.ts` shows one there, handed in as an input.
+
 `threads-resolved` is no approval (qits-3668): it never counts towards Approve or Decline, and while
 it is open Approve is not offered (`approvalOffer`), because the service answers 409. No recorded
 request carries it and no recorded thread is outdated, so plain specs show both. The browser specs
