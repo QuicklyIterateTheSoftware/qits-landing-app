@@ -4187,6 +4187,12 @@
       "route": "projects/:slug/setup/orphaned-repositories"
     },
     {
+      "provider": "qits-githost-goservice",
+      "state": "two repositories, one unreadable",
+      "operationId": "listRepositories",
+      "route": "projects/:slug/setup/orphaned-repositories"
+    },
+    {
       "provider": "qits-projects-goservice",
       "state": "a project exists",
       "operationId": "listProjects",
