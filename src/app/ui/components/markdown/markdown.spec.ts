@@ -116,6 +116,35 @@ describe('Markdown', () => {
       const element = await rendered(TEXT, 'billing');
       expect(element.querySelector('qits-work-ref')).toBeNull();
     });
+
+    it('links the other references outside code, and restores the text without a project', async () => {
+      const text =
+        'Ask @desk about a-rr-1 and qits-i-12, not @ops.\n\n`@desk a-rr-2 qits-i-13`\n\n```\n@desk a-rr-3\n```\n\n[a-rr-4](https://example.test/x)';
+      const fixture = await renderedFixture(text, 'qits');
+      const element = fixture.nativeElement as HTMLElement;
+      const refs = [...element.querySelectorAll('qits-text-ref')];
+      expect(refs.map((ref) => ref.textContent?.trim())).toEqual([
+        '@desk',
+        'a-rr-1',
+        'qits-i-12',
+        '@ops',
+      ]);
+      expect(refs.map((ref) => ref.querySelector('a')?.getAttribute('href'))).toEqual([
+        '/projects/qits/desk',
+        '/projects/qits/releases/requests/a-rr-1',
+        '/projects/qits/ideas/detail/qits-i-12',
+        undefined,
+      ]);
+      expect(source).not.toHaveBeenCalled();
+
+      fixture.componentInstance.project.set(undefined);
+      fixture.detectChanges();
+      await fixture.whenStable();
+      expect(element.querySelector('qits-text-ref')).toBeNull();
+      expect(container(element).querySelector('p')?.innerHTML).toBe(
+        'Ask @desk about a-rr-1 and qits-i-12, not @ops.',
+      );
+    });
   });
 
   describe('with the bearer sign-in', () => {

@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
+import { textRefLink } from '$core/refs/text-ref-links';
 import { provideQitsWorkBriefs, type QitsWorkBrief } from '$core/work/work-briefs';
 import { commands, page, userEvent } from 'vitest/browser';
 import { goldenMaster } from '../../../../testing/browser/golden-master';
@@ -340,4 +341,45 @@ describe('CommitGraphView with work references (browser)', () => {
     await expect.element(panel).not.toBeVisible();
     expect(location.hash).toBe('');
   });
+});
+
+/** A row whose subject names a release request, whose link sits in the row's button. */
+@Component({
+  imports: [CommitGraphView],
+  host: { class: 'block w-[40rem] p-4' },
+  template: `<ui-commit-graph
+    [graph]="graph"
+    [entries]="entries"
+    project="qits"
+    (toggle)="toggled.push($event)"
+  />`,
+})
+class Linked {
+  readonly graph = layoutGraph([{ hash: 'a', parents: [] }]);
+  readonly entries = [entry('a', 'release: qits-ci-service-rr-12')];
+  readonly toggled: string[] = [];
+}
+
+describe('CommitGraphView with a link in a subject (browser)', () => {
+  for (const how of ['click', 'Enter'] as const) {
+    it(`follows the link on ${how} without pressing the row`, async () => {
+      TestBed.configureTestingModule({
+        providers: [provideRouter([{ path: '**', children: [] }]), textRefLink],
+      });
+      const fixture = TestBed.createComponent(Linked);
+      fixture.detectChanges();
+      const link = page
+        .elementLocator(fixture.nativeElement)
+        .getByRole('link', { name: 'qits-ci-service-rr-12' });
+      if (how === 'click') await userEvent.click(link);
+      else {
+        (link.element() as HTMLElement).focus();
+        await userEvent.keyboard('{Enter}');
+      }
+      await expect
+        .poll(() => TestBed.inject(Router).url)
+        .toBe('/projects/qits/releases/requests/qits-ci-service-rr-12');
+      expect(fixture.componentInstance.toggled).toEqual([]);
+    });
+  }
 });

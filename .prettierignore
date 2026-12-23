@@ -39,3 +39,7 @@ src/testing/browser/freezes
 # The retired Java qits-projects-service's recordings of the operations qits-projects-goservice does
 # not serve (qits-3398), copied byte for byte from its last golden masters.
 src/testing/retired-projects-recordings
+
+# A byte-for-byte copy of qits-integrations-golib's `refs/testdata/scan.json` (qits-3668), so a diff
+# against the original stays empty.
+src/testing/refs-scan.json

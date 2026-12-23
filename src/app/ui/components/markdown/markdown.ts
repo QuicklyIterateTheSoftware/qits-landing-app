@@ -58,10 +58,11 @@ const loaded = signal<Render | undefined>(undefined);
  *   is revoked when the component goes. Without the bearer sign-in, and on the server, an image
  *   keeps its address.
  *
- * - `workProject` (a project's slug) draws every work id of that project in the rendered text as a
- *   work reference with its brief (`QitsWorkRefs`, `@qits/ui-components`, qits-1898), an id in a
- *   code span included, a link's text not. Unset, the HTML is left exactly as rendered. The raw
- *   text shown before the parser is in stays plain.
+ * - `workProject` (a project's slug) draws the references in the rendered text (`QitsWorkRefs`):
+ *   every work id of that project as a work reference with its brief (qits-1898), an id in code
+ *   included; and, outside code, a release request, an idea and `@desk` as links and any other
+ *   mention emphasised (qits-3668). A link's text stays as it is. Unset, the HTML is left exactly as
+ *   rendered. The raw text shown before the parser is in stays plain.
  *
  * Styling is Tailwind on the container (`[&_h2]:…`); the parts follow the app's text sizes.
  */
@@ -91,7 +92,7 @@ export class Markdown {
   readonly text = input('');
   /** Rewrites an image's address (default: as written). */
   readonly resolveUrl = input<(url: string) => string>((url) => url);
-  /** The slug of the project whose work ids the text names, drawn as references; none leaves them text. */
+  /** The slug of the project whose text this is, to draw its references; none leaves them text. */
   readonly workProject = input<string | undefined>(undefined);
 
   private readonly bearer = inject(QitsBearerFetch, { optional: true });

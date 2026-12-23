@@ -14,18 +14,27 @@ import {
   type ComponentRef,
 } from '@angular/core';
 import { QitsWorkBriefs } from '$core/work/work-briefs';
-import { qitsCommitMessageRuns } from './commit-message';
+import { qitsCommitMessageRuns, type QitsCommitMessageRun } from './commit-message';
+import { QitsTextRef } from './text-ref';
 import { QitsWorkRef } from './work-ref';
 
 /** Undoes one `qitsLinkWorkIds`; calling it again does nothing. */
 export type QitsWorkIdsDisposer = () => void;
 
-const HOST_TAG = 'qits-work-ref';
-const NOT_LINKED = new Set(['A', 'QITS-WORK-REF', 'SCRIPT', 'STYLE', 'TEXTAREA']);
+const NOT_LINKED = new Set(['A', 'QITS-WORK-REF', 'QITS-TEXT-REF', 'SCRIPT', 'STYLE', 'TEXTAREA']);
 const NOTHING_TO_UNDO: QitsWorkIdsDisposer = () => undefined;
 
+/** A reference's place in the text: its element, and the text it stands for. */
+interface Placed {
+  readonly host: HTMLElement;
+  readonly text: string;
+  readonly run: Exclude<QitsCommitMessageRun, { kind: 'text' }>;
+}
+
 /**
- * Draws every work id of `project` in the text under `root` as a `<qits-work-ref>`.
+ * Draws the references in the text under `root`: every work id of `project` as a `<qits-work-ref>`,
+ * in code too (qits-1898), and every release request, idea and mention outside code as a
+ * `<qits-text-ref>`. The text of a link stays as it is.
  */
 export function qitsLinkWorkIds(
   root: HTMLElement,
@@ -47,20 +56,22 @@ export function qitsLinkWorkIds(
   });
   for (let node = walker.nextNode(); node; node = walker.nextNode()) texts.push(node as Text);
 
-  const placed: { host: HTMLElement; qualifiedId: string }[] = [];
+  const placed: Placed[] = [];
   for (const text of texts) {
-    const runs = qitsCommitMessageRuns(text.data, project);
-    if (!runs.some((run) => run.kind === 'ref')) continue;
+    const where = text.parentElement?.closest('code, pre') ? 'code' : 'prose';
+    const runs = qitsCommitMessageRuns(text.data, project, where);
+    if (runs.every((run) => run.kind === 'text')) continue;
     const pieces = doc.createDocumentFragment();
     for (const run of runs) {
       if (run.kind === 'text') {
         pieces.append(doc.createTextNode(run.text));
         continue;
       }
-      briefs.request(project, run.qualifiedId);
-      const host = doc.createElement(HOST_TAG);
+      const isWorkItem = run.kind === 'ref';
+      if (isWorkItem) briefs.request(project, run.qualifiedId);
+      const host = doc.createElement(isWorkItem ? 'qits-work-ref' : 'qits-text-ref');
       pieces.append(host);
-      placed.push({ host, qualifiedId: run.qualifiedId });
+      placed.push({ host, text: isWorkItem ? run.qualifiedId : run.ref.text, run });
     }
     text.replaceWith(pieces);
   }
@@ -68,33 +79,36 @@ export function qitsLinkWorkIds(
 
   const appRef = injector.get(ApplicationRef);
   const environmentInjector = injector.get(EnvironmentInjector);
-  const refs: { ref: ComponentRef<QitsWorkRef>; host: HTMLElement; qualifiedId: string }[] = [];
-  for (const { host, qualifiedId } of placed) {
-    const ref = createComponent(QitsWorkRef, {
-      hostElement: host,
-      environmentInjector,
-      elementInjector: injector,
-    });
+  const refs: { ref: ComponentRef<unknown>; host: HTMLElement; text: string }[] = [];
+  for (const { host, text, run } of placed) {
+    const options = { hostElement: host, environmentInjector, elementInjector: injector };
+    let ref: ComponentRef<unknown>;
+    if (run.kind === 'ref') {
+      ref = createComponent(QitsWorkRef, options);
+      ref.setInput('qualifiedId', run.qualifiedId);
+    } else {
+      ref = createComponent(QitsTextRef, options);
+      ref.setInput('ref', run.ref);
+    }
     ref.setInput('project', project);
-    ref.setInput('qualifiedId', qualifiedId);
     appRef.attachView(ref.hostView);
     ref.changeDetectorRef.detectChanges();
-    refs.push({ ref, host, qualifiedId });
+    refs.push({ ref, host, text });
   }
 
   let undone = false;
   return () => {
     if (undone) return;
     undone = true;
-    for (const { ref, host, qualifiedId } of refs) {
-      if (host.parentNode) restore(host, qualifiedId);
+    for (const { ref, host, text } of refs) {
+      if (host.parentNode) restore(host, text);
       ref.destroy();
     }
   };
 }
 
-function restore(host: HTMLElement, qualifiedId: string): void {
-  let text = host.ownerDocument.createTextNode(qualifiedId);
+function restore(host: HTMLElement, original: string): void {
+  let text = host.ownerDocument.createTextNode(original);
   host.replaceWith(text);
   const before = text.previousSibling;
   if (before?.nodeType === Node.TEXT_NODE) {
@@ -110,11 +124,11 @@ function restore(host: HTMLElement, qualifiedId: string): void {
 }
 
 /**
- * Draws the work ids of a project in the HTML rendered into its element as `<qits-work-ref>`s.
+ * Draws the references in the HTML rendered into its element (`qitsLinkWorkIds`).
  */
 @Directive({ selector: '[qitsWorkRefs]' })
 export class QitsWorkRefs {
-  /** The slug of the project whose work ids the HTML spells; none means it is left alone. */
+  /** The slug of the project whose text the HTML is; none means it is left alone. */
   readonly qitsWorkRefs = input<string | undefined>(undefined);
   /** What was bound to `[innerHTML]`: any change re-links the new subtree. */
   readonly qitsWorkRefsHtml = input<unknown>(undefined);

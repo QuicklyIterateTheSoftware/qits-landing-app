@@ -5,6 +5,7 @@ import { outcomeRecords } from '@qits/angular/testing/browser';
 import { provideQitsWorkBriefs, type QitsWorkBrief } from '$core/work/work-briefs';
 import { commands, page, userEvent } from 'vitest/browser';
 import { workLink } from '$core/work/work-briefs';
+import { textRefLink } from '$core/refs/text-ref-links';
 import { goldenMaster } from '../../../../testing/browser/golden-master';
 import { Markdown } from './markdown';
 
@@ -124,9 +125,17 @@ class WorkText {
   text = '';
 }
 
-/** Where a reference's link leads: a work item's page, as a stub. */
+/** Where a reference's link leads: a work item's page, or another reference's, as a stub. */
 @Component({ template: '' })
-class WorkItemStub {}
+class PageStub {}
+
+const IDEA_ID = '0192f3a4-1b2c-7d3e-8f40-5a6b7c8d9e0f';
+/** The references that are no work item, each with the outcome and the page it leads to. */
+const TEXT_REFS = [
+  { text: 'qits-ci-service-rr-12', outcome: 'releaseRequest', page: 'releases/requests/' },
+  { text: `idea:${IDEA_ID}`, outcome: 'idea', page: 'ideas/detail/' },
+  { text: '@desk', outcome: 'desk', page: 'desk' },
+] as const;
 
 describe('Markdown with work references (browser)', () => {
   let ticket: QitsWorkBrief;
@@ -139,9 +148,16 @@ describe('Markdown with work references (browser)', () => {
     [ticket, epic] = briefs;
     TestBed.configureTestingModule({
       providers: [
-        provideRouter([{ path: 'projects/:slug/work/detail/:id', component: WorkItemStub }]),
+        provideRouter([
+          { path: 'projects/:slug/work/detail/:id', component: PageStub },
+          { path: 'projects/:slug/releases/requests/:requestId', component: PageStub },
+          { path: 'projects/:slug/ideas/detail/:ideaId', component: PageStub },
+          { path: 'projects/:slug/desk', component: PageStub },
+        ]),
         // The app's own link (`open-work-ref:opened`, qits-2042), so the panel's link is its exit.
         workLink,
+        // The same for the other references (`open-text-ref`, qits-3668).
+        textRefLink,
         // The briefs as qits-projects recorded them, without the HTTP read `workBriefSource` makes.
         provideQitsWorkBriefs(async (_project, ids) =>
           briefs.filter((brief) => ids.includes(brief.qualifiedId)),
@@ -249,4 +265,48 @@ describe('Markdown with work references (browser)', () => {
       `/projects/${project}/work/detail/${ticket.qualifiedId}`,
     );
   });
+
+  /**
+   * A comment with every kind of reference, and two again in code, where they stay text. The idea is
+   * on a line of its own: a link that wraps does not count as shown to the outcome check.
+   */
+  const everyKind = () =>
+    `${ticket.qualifiedId} is held by qits-ci-service-rr-12, from ` +
+    `${ticket.qualifiedId.replace(/-\d+$/, '')}-i-12, not qits-i-12.\n\nidea:${IDEA_ID}\n\n` +
+    `@desk decides, @first.last knows why. In code: \`qits-ci-service-rr-12 @desk\`.`;
+
+  it('draws every kind of reference: links, and a mention emphasised', async () => {
+    const { view, refOf } = await render(everyKind());
+    await expect.element(refOf(ticket.qualifiedId)).toHaveClass('qits-work-ref');
+    for (const { text } of TEXT_REFS) {
+      await expect.element(view.getByRole('link', { name: text, exact: true })).toBeVisible();
+    }
+    const ideaId = `${ticket.qualifiedId.replace(/-\d+$/, '')}-i-12`;
+    const idea = view.getByRole('link', { name: ideaId, exact: true });
+    await expect.element(idea).toHaveAttribute('data-qits-outcome', 'open-text-ref:idea');
+    await expect
+      .element(idea)
+      .toHaveAttribute('href', expect.stringMatching(`/ideas/detail/${ideaId}$`));
+    // Another project's idea stays text.
+    expect(view.getByRole('link', { name: 'qits-i-12', exact: true }).elements()).toEqual([]);
+    await expect
+      .element(view.getByText('@first.last', { exact: true }))
+      .toHaveClass('font-semibold');
+    await expect.element(view).toMatchScreenshot('text-refs', { kind: 'DATA' });
+  });
+
+  for (const { text, outcome, page: path } of TEXT_REFS) {
+    it(`opens the page of ${text} (open-text-ref:${outcome})`, async () => {
+      const { view } = await render(everyKind());
+      const project = ticket.qualifiedId.replace(/-\d+$/, '');
+      const id = { releaseRequest: text, idea: IDEA_ID, desk: '' }[outcome];
+      const url = `/projects/${project}/${path}${id}`;
+      const link = view.getByRole('link', { name: text, exact: true });
+      await expect.element(link).toHaveAttribute('href', url);
+      await expect.element(link).toHaveAttribute('data-qits-outcome', `open-text-ref:${outcome}`);
+      await userEvent.click(link);
+      await expect.poll(() => outcomeRecords().map((r) => r.outcome)).toEqual([outcome]);
+      expect(TestBed.inject(Router).url).toBe(url);
+    });
+  }
 });
