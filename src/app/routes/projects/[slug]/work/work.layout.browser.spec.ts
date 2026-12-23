@@ -91,6 +91,7 @@ describe('WorkLayout (screenshots)', () => {
       'In Progress 9',
       'Acceptance 2',
       'Archive 4',
+      'Orphaned',
     ]);
     expect(tabs.elements().map((a) => a.getAttribute('href'))).toEqual([
       `/projects/${project.slug}/work/refinement`,
@@ -98,6 +99,7 @@ describe('WorkLayout (screenshots)', () => {
       `/projects/${project.slug}/work/in-progress`,
       `/projects/${project.slug}/work/acceptance`,
       `/projects/${project.slug}/work/archive`,
+      `/projects/${project.slug}/work/orphaned`,
     ]);
     await expect.element(tabs.nth(2)).toHaveAttribute('aria-current', 'page');
     await expect.element(tabs.nth(0)).not.toHaveAttribute('aria-current');
@@ -224,11 +226,13 @@ describe('WorkLayout (screenshots)', () => {
       'In Progress 9',
       'Acceptance 2',
       'Archive 4',
+      'Orphaned',
     ]);
     expect(links.elements().map((a) => a.getAttribute('aria-current'))).toEqual([
       null,
       null,
       'page',
+      null,
       null,
       null,
     ]);
@@ -266,6 +270,7 @@ describe('WorkLayout (screenshots)', () => {
     ['inProgress', 'In Progress', 'in-progress'],
     ['acceptance', 'Acceptance', 'acceptance'],
     ['archive', 'Archive', 'archive'],
+    ['orphaned', 'Orphaned', 'orphaned'],
   ])('switch-work-tab %s: the %s tab opens its page', async (outcome, label, segment) => {
     const { opened, locate, work, project } = await shown(
       segment === 'archive' ? 'refinement' : 'archive',

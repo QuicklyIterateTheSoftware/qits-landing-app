@@ -203,6 +203,7 @@ describe('ShellLayout (screenshots)', () => {
           { path: 'projects/:slug/work/in-progress', component: TallPage },
           { path: 'projects/:slug/work/acceptance', component: TestPage },
           { path: 'projects/:slug/work/archive', component: TestPage },
+          { path: 'projects/:slug/work/orphaned', component: TestPage },
           { path: 'projects/:slug/work/detail/:item', component: TestPage },
           { path: 'projects/:slug/ideas', component: TestPage },
           { path: 'projects/:slug/releases', component: TestPage },
@@ -798,6 +799,7 @@ describe('ShellLayout (screenshots)', () => {
     { label: 'In Progress', segment: 'in-progress', outcome: 'inProgress' },
     { label: 'Acceptance', segment: 'acceptance', outcome: 'acceptance' },
     { label: 'Archive', segment: 'archive', outcome: 'archive' },
+    { label: 'Orphaned', segment: 'orphaned', outcome: 'orphaned' },
   ] as const;
 
   for (const work of WORK_PAGES) {

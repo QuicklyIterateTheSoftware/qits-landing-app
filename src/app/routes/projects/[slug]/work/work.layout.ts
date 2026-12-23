@@ -37,8 +37,8 @@ const VIEW_CHOICES: readonly { readonly view: InProgressView; readonly label: st
 /**
  * A project's work section, at `/projects/<slug>/work/…`: its pages (Refinement, Schedule,
  * In Progress, Acceptance, Archive, in the order work moves through them), each with its count once
- * the work is loaded (epics and tickets; on Schedule both its lists, REFINED and READY_FOR_DEV), and
- * the page below. `/work` opens In Progress. Each page's link is a declared exit (`switch-work-tab`,
+ * the work is loaded (epics and tickets; on Schedule both its lists, REFINED and READY_FOR_DEV), then
+ * Orphaned (qits-5036, no count: only its page reads it), and the page below. `/work` opens In Progress. Each page's link is a declared exit (`switch-work-tab`,
  * one per tab, epic qits-2000), marked current while its page is open (`[qitsExit]` sets
  * `aria-current`).
  *
@@ -226,6 +226,7 @@ export class WorkLayout {
     inProgress: exit('projects/:slug/work/in-progress'),
     acceptance: exit('projects/:slug/work/acceptance'),
     archive: exit('projects/:slug/work/archive'),
+    orphaned: exit('projects/:slug/work/orphaned'),
   });
 
   /** Each tab's exit, by its segment (`WORK_TABS`). */
@@ -235,6 +236,7 @@ export class WorkLayout {
     'in-progress': this.switching.inProgress,
     acceptance: this.switching.acceptance,
     archive: this.switching.archive,
+    orphaned: this.switching.orphaned,
   };
 
   /** The open project's slug, the tabs' exits' param. */

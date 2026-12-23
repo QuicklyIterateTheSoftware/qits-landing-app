@@ -70,6 +70,7 @@ type ProjectPageExit = ExitOutcome<`projects/:slug/${
   | 'work/in-progress'
   | 'work/acceptance'
   | 'work/archive'
+  | 'work/orphaned'
   | 'ideas'
   | 'releases'
   | 'releases/requests'
@@ -662,6 +663,7 @@ export class ShellLayout {
     inProgress: exit('projects/:slug/work/in-progress'),
     acceptance: exit('projects/:slug/work/acceptance'),
     archive: exit('projects/:slug/work/archive'),
+    orphaned: exit('projects/:slug/work/orphaned'),
   });
 
   /**
@@ -742,6 +744,7 @@ export class ShellLayout {
     'in-progress': this.workPages.inProgress,
     acceptance: this.workPages.acceptance,
     archive: this.workPages.archive,
+    orphaned: this.workPages.orphaned,
   };
 
   /**

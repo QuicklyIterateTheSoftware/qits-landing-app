@@ -5113,6 +5113,50 @@
       "route": "projects/:slug/work/in-progress"
     }
   ],
+  "src/app/routes/projects/[slug]/work/orphaned/work-orphaned.page.browser.spec.ts": [
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project exists",
+      "operationId": "listProjects",
+      "route": "projects/:slug/work/orphaned"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no release requests",
+      "operationId": "listProjectReleaseRequests",
+      "route": "projects/:slug/work/orphaned"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listProjectWork",
+      "route": "projects/:slug/work/orphaned"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project with orphaned work",
+      "operationId": "listOrphanedWork",
+      "route": "projects/:slug/work/orphaned"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "projects/:slug/work/orphaned"
+    },
+    {
+      "provider": "qits-workspaces-goservice",
+      "state": "a project with workspaces bound to work items",
+      "operationId": "listOpenWorkspaces",
+      "route": "projects/:slug/work/orphaned"
+    },
+    {
+      "provider": "qits-workspaces-goservice",
+      "state": "a work item with no workspaces",
+      "operationId": "listAgents",
+      "route": "projects/:slug/work/orphaned"
+    }
+  ],
   "src/app/routes/projects/[slug]/work/refinement/work-refinement.page.browser.spec.ts": [
     {
       "provider": "qits-projects-goservice",

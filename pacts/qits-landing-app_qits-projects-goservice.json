@@ -3426,7 +3426,7 @@
             "app": "qits-landing-app",
             "interaction": "list-projects",
             "kind": "ui",
-            "route": "projects/:slug, projects/:slug/components, projects/:slug/components/:repo, projects/:slug/components/:repo/adoption/:version, projects/:slug/components/:repo/artifacts, projects/:slug/components/:repo/artifacts/:store/daemons/:daemon, projects/:slug/components/:repo/artifacts/:store/docs/:site, projects/:slug/components/:repo/artifacts/:store/images/:image, projects/:slug/components/:repo/artifacts/:store/maven-packages/:coordinate, projects/:slug/components/:repo/artifacts/:store/packages/:package, projects/:slug/components/:repo/code, projects/:slug/components/:repo/commits, projects/:slug/components/:repo/commits/:sha, projects/:slug/components/:repo/contracts, projects/:slug/components/:repo/contracts/:state, projects/:slug/components/:repo/contracts/excluded, projects/:slug/components/:repo/dependents, projects/:slug/components/:repo/depends-on, projects/:slug/components/:repo/docs, projects/:slug/components/:repo/docs/:site, projects/:slug/components/:repo/docs/:site/-/:version, projects/:slug/components/:repo/entities, projects/:slug/components/:repo/entities/:entity, projects/:slug/components/:repo/parity, projects/:slug/components/:repo/release-requests, projects/:slug/components/:repo/release-requests/:requestId, projects/:slug/components/:repo/ui-builder, projects/:slug/components/:repo/userflows/traces, projects/:slug/deployments/requests, projects/:slug/deployments/requests/:requestId, projects/:slug/deployments/requests/by-release/:repoId/:version, projects/:slug/desk, projects/:slug/docs/read/**, projects/:slug/docs/read/:site, projects/:slug/events, projects/:slug/events/:id, projects/:slug/ideas, projects/:slug/ideas/create, projects/:slug/ideas/detail/:ideaId, projects/:slug/ideas/detail/:ideaId/edit, projects/:slug/observability/errors, projects/:slug/observability/errors/:fingerprint, projects/:slug/observability/logs, projects/:slug/observability/memory, projects/:slug/observability/metrics, projects/:slug/observability/rules, projects/:slug/observability/rules/:repositoryId/:ruleId, projects/:slug/observability/traces, projects/:slug/observability/traces/:traceId, projects/:slug/releases/agents, projects/:slug/releases/agents/:agentId/chat, projects/:slug/releases/agents/:agentId/files, projects/:slug/releases/agents/:agentId/terminal, projects/:slug/releases/builds, projects/:slug/releases/builds/:stepRunId, projects/:slug/releases/flaky-tests, projects/:slug/releases/requests, projects/:slug/releases/requests/:requestId, projects/:slug/setup, projects/:slug/setup/create-repository, projects/:slug/setup/orphaned-repositories, projects/:slug/work/acceptance, projects/:slug/work/archive, projects/:slug/work/create, projects/:slug/work/detail/:id, projects/:slug/work/detail/:id/refinement, projects/:slug/work/in-progress, projects/:slug/work/refinement, projects/:slug/work/schedule, projects/:slug/workspaces/:slotId"
+            "route": "projects/:slug, projects/:slug/components, projects/:slug/components/:repo, projects/:slug/components/:repo/adoption/:version, projects/:slug/components/:repo/artifacts, projects/:slug/components/:repo/artifacts/:store/daemons/:daemon, projects/:slug/components/:repo/artifacts/:store/docs/:site, projects/:slug/components/:repo/artifacts/:store/images/:image, projects/:slug/components/:repo/artifacts/:store/maven-packages/:coordinate, projects/:slug/components/:repo/artifacts/:store/packages/:package, projects/:slug/components/:repo/code, projects/:slug/components/:repo/commits, projects/:slug/components/:repo/commits/:sha, projects/:slug/components/:repo/contracts, projects/:slug/components/:repo/contracts/:state, projects/:slug/components/:repo/contracts/excluded, projects/:slug/components/:repo/dependents, projects/:slug/components/:repo/depends-on, projects/:slug/components/:repo/docs, projects/:slug/components/:repo/docs/:site, projects/:slug/components/:repo/docs/:site/-/:version, projects/:slug/components/:repo/entities, projects/:slug/components/:repo/entities/:entity, projects/:slug/components/:repo/parity, projects/:slug/components/:repo/release-requests, projects/:slug/components/:repo/release-requests/:requestId, projects/:slug/components/:repo/ui-builder, projects/:slug/components/:repo/userflows/traces, projects/:slug/deployments/requests, projects/:slug/deployments/requests/:requestId, projects/:slug/deployments/requests/by-release/:repoId/:version, projects/:slug/desk, projects/:slug/docs/read/**, projects/:slug/docs/read/:site, projects/:slug/events, projects/:slug/events/:id, projects/:slug/ideas, projects/:slug/ideas/create, projects/:slug/ideas/detail/:ideaId, projects/:slug/ideas/detail/:ideaId/edit, projects/:slug/observability/errors, projects/:slug/observability/errors/:fingerprint, projects/:slug/observability/logs, projects/:slug/observability/memory, projects/:slug/observability/metrics, projects/:slug/observability/rules, projects/:slug/observability/rules/:repositoryId/:ruleId, projects/:slug/observability/traces, projects/:slug/observability/traces/:traceId, projects/:slug/releases/agents, projects/:slug/releases/agents/:agentId/chat, projects/:slug/releases/agents/:agentId/files, projects/:slug/releases/agents/:agentId/terminal, projects/:slug/releases/builds, projects/:slug/releases/builds/:stepRunId, projects/:slug/releases/flaky-tests, projects/:slug/releases/requests, projects/:slug/releases/requests/:requestId, projects/:slug/setup, projects/:slug/setup/create-repository, projects/:slug/setup/orphaned-repositories, projects/:slug/work/acceptance, projects/:slug/work/archive, projects/:slug/work/create, projects/:slug/work/detail/:id, projects/:slug/work/detail/:id/refinement, projects/:slug/work/in-progress, projects/:slug/work/orphaned, projects/:slug/work/refinement, projects/:slug/work/schedule, projects/:slug/workspaces/:slotId"
           }
         }
       },
@@ -9008,6 +9008,232 @@
               "matchers": [
                 {
                   "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-projects-goservice",
+            "operationId": "listOrphanedWork"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-orphaned-work",
+            "kind": "ui",
+            "route": "projects/:slug/work/orphaned"
+          }
+        }
+      },
+      "description": "show-orphaned-work: listOrphanedWork",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a project with orphaned work",
+          "params": {
+            "projectId": "00000000-0000-4000-8000-000000000001"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "path": {
+            "expression": "/projects/api/projects/${projectId}/work/orphaned",
+            "type": "ProviderState"
+          }
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/projects/api/projects/00000000-0000-4000-8000-000000000001/work/orphaned$"
+              }
+            ]
+          }
+        },
+        "method": "GET",
+        "path": "/projects/api/projects/00000000-0000-4000-8000-000000000001/work/orphaned"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "entities": [
+              {
+                "assignee": "red-fox",
+                "holderGoneSince": "2026-01-01T00:00:00Z",
+                "id": "00000000-0000-4000-8000-000000000002",
+                "qualifiedId": "contract-00000001-2",
+                "status": "REPORTED",
+                "title": "Sort the invoices",
+                "updatedAt": "2026-01-01T00:00:00Z"
+              },
+              {
+                "assignee": "old-helper",
+                "holderGoneSince": null,
+                "id": "00000000-0000-4000-8000-000000000004",
+                "qualifiedId": "contract-00000001-1",
+                "status": "REPORTED",
+                "title": "Export the invoices as CSV",
+                "updatedAt": "2026-01-01T00:00:00Z"
+              }
+            ]
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.entities": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "arrayContains",
+                  "variants": [
+                    {
+                      "index": 0,
+                      "rules": {
+                        "$.assignee": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.holderGoneSince": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "regex",
+                              "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                            }
+                          ]
+                        },
+                        "$.id": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "regex",
+                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                            }
+                          ]
+                        },
+                        "$.qualifiedId": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.status": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.title": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.updatedAt": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "regex",
+                              "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "index": 1,
+                      "rules": {
+                        "$.assignee": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.id": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "regex",
+                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                            }
+                          ]
+                        },
+                        "$.qualifiedId": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.status": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.title": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.updatedAt": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "regex",
+                              "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
                 }
               ]
             }
@@ -16236,7 +16462,7 @@
             "app": "qits-landing-app",
             "interaction": "show-project-work",
             "kind": "ui",
-            "route": "projects, projects/:slug, projects/:slug/components, projects/:slug/components/:repo, projects/:slug/components/:repo/adoption/:version, projects/:slug/components/:repo/artifacts, projects/:slug/components/:repo/artifacts/:store/daemons/:daemon, projects/:slug/components/:repo/artifacts/:store/docs/:site, projects/:slug/components/:repo/artifacts/:store/images/:image, projects/:slug/components/:repo/artifacts/:store/maven-packages/:coordinate, projects/:slug/components/:repo/artifacts/:store/packages/:package, projects/:slug/components/:repo/code, projects/:slug/components/:repo/commits, projects/:slug/components/:repo/commits/:sha, projects/:slug/components/:repo/contracts, projects/:slug/components/:repo/contracts/:state, projects/:slug/components/:repo/contracts/excluded, projects/:slug/components/:repo/dependents, projects/:slug/components/:repo/depends-on, projects/:slug/components/:repo/docs, projects/:slug/components/:repo/docs/:site, projects/:slug/components/:repo/docs/:site/-/:version, projects/:slug/components/:repo/entities, projects/:slug/components/:repo/entities/:entity, projects/:slug/components/:repo/parity, projects/:slug/components/:repo/release-requests, projects/:slug/components/:repo/release-requests/:requestId, projects/:slug/components/:repo/ui-builder, projects/:slug/components/:repo/userflows/traces, projects/:slug/deployments/requests, projects/:slug/deployments/requests/:requestId, projects/:slug/deployments/requests/by-release/:repoId/:version, projects/:slug/desk, projects/:slug/docs/read/**, projects/:slug/docs/read/:site, projects/:slug/events, projects/:slug/events/:id, projects/:slug/ideas, projects/:slug/ideas/create, projects/:slug/ideas/detail/:ideaId, projects/:slug/ideas/detail/:ideaId/edit, projects/:slug/observability/errors, projects/:slug/observability/errors/:fingerprint, projects/:slug/observability/logs, projects/:slug/observability/memory, projects/:slug/observability/metrics, projects/:slug/observability/rules, projects/:slug/observability/rules/:repositoryId/:ruleId, projects/:slug/observability/traces, projects/:slug/observability/traces/:traceId, projects/:slug/releases/builds, projects/:slug/releases/builds/:stepRunId, projects/:slug/releases/flaky-tests, projects/:slug/releases/requests, projects/:slug/releases/requests/:requestId, projects/:slug/setup, projects/:slug/setup/create-repository, projects/:slug/setup/orphaned-repositories, projects/:slug/work/acceptance, projects/:slug/work/archive, projects/:slug/work/create, projects/:slug/work/in-progress, projects/:slug/work/refinement, projects/:slug/work/schedule"
+            "route": "projects, projects/:slug, projects/:slug/components, projects/:slug/components/:repo, projects/:slug/components/:repo/adoption/:version, projects/:slug/components/:repo/artifacts, projects/:slug/components/:repo/artifacts/:store/daemons/:daemon, projects/:slug/components/:repo/artifacts/:store/docs/:site, projects/:slug/components/:repo/artifacts/:store/images/:image, projects/:slug/components/:repo/artifacts/:store/maven-packages/:coordinate, projects/:slug/components/:repo/artifacts/:store/packages/:package, projects/:slug/components/:repo/code, projects/:slug/components/:repo/commits, projects/:slug/components/:repo/commits/:sha, projects/:slug/components/:repo/contracts, projects/:slug/components/:repo/contracts/:state, projects/:slug/components/:repo/contracts/excluded, projects/:slug/components/:repo/dependents, projects/:slug/components/:repo/depends-on, projects/:slug/components/:repo/docs, projects/:slug/components/:repo/docs/:site, projects/:slug/components/:repo/docs/:site/-/:version, projects/:slug/components/:repo/entities, projects/:slug/components/:repo/entities/:entity, projects/:slug/components/:repo/parity, projects/:slug/components/:repo/release-requests, projects/:slug/components/:repo/release-requests/:requestId, projects/:slug/components/:repo/ui-builder, projects/:slug/components/:repo/userflows/traces, projects/:slug/deployments/requests, projects/:slug/deployments/requests/:requestId, projects/:slug/deployments/requests/by-release/:repoId/:version, projects/:slug/desk, projects/:slug/docs/read/**, projects/:slug/docs/read/:site, projects/:slug/events, projects/:slug/events/:id, projects/:slug/ideas, projects/:slug/ideas/create, projects/:slug/ideas/detail/:ideaId, projects/:slug/ideas/detail/:ideaId/edit, projects/:slug/observability/errors, projects/:slug/observability/errors/:fingerprint, projects/:slug/observability/logs, projects/:slug/observability/memory, projects/:slug/observability/metrics, projects/:slug/observability/rules, projects/:slug/observability/rules/:repositoryId/:ruleId, projects/:slug/observability/traces, projects/:slug/observability/traces/:traceId, projects/:slug/releases/builds, projects/:slug/releases/builds/:stepRunId, projects/:slug/releases/flaky-tests, projects/:slug/releases/requests, projects/:slug/releases/requests/:requestId, projects/:slug/setup, projects/:slug/setup/create-repository, projects/:slug/setup/orphaned-repositories, projects/:slug/work/acceptance, projects/:slug/work/archive, projects/:slug/work/create, projects/:slug/work/in-progress, projects/:slug/work/orphaned, projects/:slug/work/refinement, projects/:slug/work/schedule"
           }
         }
       },

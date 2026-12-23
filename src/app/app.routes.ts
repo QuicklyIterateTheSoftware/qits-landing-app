@@ -38,7 +38,7 @@ import { projectIdToSlug } from '$core/projects/project-id-redirect';
  * bearer sign-in, `app.config.ts`), back to the page they asked for.
  *
  * The work section: `projects/<slug>/work` is `WorkLayout`, a row of tabs over its pages
- * (`refinement`, `schedule`, `in-progress`, `acceptance`, `archive`). An item's page is at
+ * (`refinement`, `schedule`, `in-progress`, `acceptance`, `archive`, `orphaned`). An item's page is at
  * `work/detail/<qualified id>`, so an id can never be taken for a tab; it sits outside the layout,
  * with no tabs, and its refinement room at `work/detail/<qualified id>/refinement`
  * (`RefinementRoomPage`, qits-3086), its view in `?tab=`. `/work` opens `in-progress` by a `redirectTo`, not a page as at the root: the
@@ -448,6 +448,14 @@ export const routes: Routes = [
             loadComponent: () =>
               import('./routes/projects/[slug]/work/archive/work-archive.page').then(
                 (m) => m.WorkArchivePage,
+              ),
+          },
+          {
+            // qits-projects' issue about orphaned work links to this address (qits-5036).
+            path: 'orphaned',
+            loadComponent: () =>
+              import('./routes/projects/[slug]/work/orphaned/work-orphaned.page').then(
+                (m) => m.WorkOrphanedPage,
               ),
           },
         ],

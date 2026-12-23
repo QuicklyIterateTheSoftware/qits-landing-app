@@ -607,6 +607,23 @@ export type EntitySummary = {
     unmetNeeds?: number;
 };
 
+/**
+ * A work item whose holder is gone, as the work list shows it.
+ */
+export type OrphanedWork = EntitySummary & {
+    /**
+     * When the platform first saw that the holder is gone; null when it has not seen it yet.
+     */
+    holderGoneSince: string | null;
+};
+
+/**
+ * A project's orphaned work, the newest change first.
+ */
+export type OrphanedWorkList = {
+    entities: Array<OrphanedWork>;
+};
+
 export type EntityTransition = {
     archetype?: Archetype;
     membership?: Membership;
@@ -624,6 +641,14 @@ export type EntityTransition = {
      * The holder by id instead of by name; goes with assigneeType.
      */
     assigneeId?: string;
+    /**
+     * Who holds the item now, by name, as you know it; user:<name> and agent:<name> say which of the two. For a holder without an id; else state expectedAssigneeId. Null is nobody. Ignored when the write does not change the assignee. When both are stated, both must fit.
+     */
+    expectedAssignee?: string | null;
+    /**
+     * Who holds the item now, by id, as you know it; null is nobody. A write that changes the assignee is a 409 when somebody else holds the item. A project agent that states nothing expects nobody, unless it holds the item itself.
+     */
+    expectedAssigneeId?: string | null;
     supersededBy?: string;
     repositoryId?: string;
     implementedAt?: Instant;
@@ -2016,6 +2041,14 @@ export type WorkPatch = {
      * The holder by id instead of by name; goes with assigneeType.
      */
     assigneeId?: string | null;
+    /**
+     * Who holds the item now, by name, as you know it; user:<name> and agent:<name> say which of the two. For a holder without an id; else state expectedAssigneeId. Null is nobody. Ignored when the write does not change the assignee. When both are stated, both must fit.
+     */
+    expectedAssignee?: string | null;
+    /**
+     * Who holds the item now, by id, as you know it; null is nobody. A write that changes the assignee is a 409 when somebody else holds the item. A project agent that states nothing expects nobody, unless it holds the item itself.
+     */
+    expectedAssigneeId?: string | null;
     /**
      * A task's repository, by name or id, in the task's project. Cannot be cleared.
      */
@@ -4181,6 +4214,46 @@ export type ListProjectWorkBriefsResponses = {
 
 export type ListProjectWorkBriefsResponse = ListProjectWorkBriefsResponses[keyof ListProjectWorkBriefsResponses];
 
+export type ListOrphanedWorkData = {
+    body?: never;
+    path: {
+        /**
+         * The project: its slug, its name or its id.
+         */
+        project: string;
+    };
+    query?: never;
+    url: '/projects/api/projects/{project}/work/orphaned';
+};
+
+export type ListOrphanedWorkErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * No such project
+     */
+    404: unknown;
+    /**
+     * qits-idp or qits-workspaces does not answer, so it is not known which work is orphaned
+     */
+    503: unknown;
+};
+
+export type ListOrphanedWorkResponses = {
+    /**
+     * The orphaned items, the newest change first; empty when there are none
+     */
+    200: OrphanedWorkList;
+};
+
+export type ListOrphanedWorkResponse = ListOrphanedWorkResponses[keyof ListOrphanedWorkResponses];
+
 export type ListProjectWorkWorkspacesData = {
     body?: never;
     path: {
@@ -5064,7 +5137,7 @@ export type TransitionWorkErrors = {
      */
     403: unknown;
     /**
-     * A status this door may not state — a ticket's DONE among them, which the platform sets when the wrapper release request carrying its branch is finalized, or about 15 minutes after VERIFIED when no wrapper branch or request exists — or a changed acceptance-criteria list from READY_FOR_DEV on
+     * A status this door may not state — a ticket's DONE among them, which the platform sets when the wrapper release request carrying its branch is finalized, or about 15 minutes after VERIFIED when no wrapper branch or request exists — or a changed acceptance-criteria list from READY_FOR_DEV on; or ASSIGNEE_CHANGED in error: the write changes the assignee, and somebody else than the stated holder has the item (the message says who), or a project agent changes it without stating the holder
      */
     409: unknown;
     /**
@@ -5190,7 +5263,7 @@ export type PatchWorkErrors = {
      */
     404: unknown;
     /**
-     * The owning epic's status freezes what the patch touches, the acceptance criteria are changed from READY_FOR_DEV on, or a priority is written on a DONE or DROPPED entity
+     * The owning epic's status freezes what the patch touches, the acceptance criteria are changed from READY_FOR_DEV on, or a priority is written on a DONE or DROPPED entity; or ASSIGNEE_CHANGED in error: the write changes the assignee, and somebody else than the stated holder has the item (the message says who), or a project agent changes it without stating the holder
      */
     409: unknown;
     /**
@@ -5238,7 +5311,7 @@ export type PutWorkErrors = {
      */
     404: unknown;
     /**
-     * A status this door may not state (a change to or from READY_FOR_DEV, a jump into started work, a gated move — those go through POST /work/{qualifiedId}/status), or a changed acceptance-criteria list from READY_FOR_DEV on
+     * A status this door may not state (a change to or from READY_FOR_DEV, a jump into started work, a gated move — those go through POST /work/{qualifiedId}/status), or a changed acceptance-criteria list from READY_FOR_DEV on; or ASSIGNEE_CHANGED in error: the write changes the assignee, and somebody else than the stated holder has the item (the message says who), or a project agent changes it without stating the holder
      */
     409: unknown;
     /**

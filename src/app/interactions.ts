@@ -163,6 +163,11 @@ export const INTERACTIONS = {
   /** `work-schedule.page.ts`: "Unschedule" moves a READY_FOR_DEV epic or ticket back to REFINED. */
   'unschedule-work': 'Unschedule on the Schedule tab takes scheduled work back to refined',
   /**
+   * `work-orphaned.page.ts` via `ORPHANED_WORK` (qits-5036): the Orphaned tab lists the open
+   * project's work whose holder is gone.
+   */
+  'show-orphaned-work': 'The Orphaned tab lists the work whose holder is gone',
+  /**
    * `work-item.page.ts` via `WorkMoves` (`DISPATCH_WORK`): Dispatch (the whole flow) or the next
    * phase's button.
    */
@@ -695,12 +700,14 @@ export const INTERACTIONS = {
    * `work.layout.ts`: the work section's tabs, one exit each. Navigates only (epic qits-2000).
    */
   'switch-work-tab':
-    'The work section’s tabs open Refinement, Schedule, In Progress, Acceptance or Archive',
+    'The work section’s tabs open Refinement, Schedule, In Progress, Acceptance, Archive or Orphaned',
   /**
    * `work-schedule.page.ts`: an item's title on the Schedule tab opens its page. Navigates only
    * (epic qits-2000).
    */
   'open-scheduled-item': 'An item’s title on the Schedule tab opens the item’s page',
+  /** `work-orphaned.page.ts`: an item on the Orphaned tab opens its page. Navigates only. */
+  'open-orphaned-item': 'An item on the Orphaned tab opens the item’s page',
   /**
    * `work-agent.layout.ts`: the item's old agent address leaves, with no trigger, for its ACTIVE
    * agent's page on the same tab, or for the item's page when it has none. Navigates only (epic

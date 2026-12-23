@@ -100,6 +100,7 @@ export type RoutePath =
   | 'projects/:slug/work/detail/:id/agent/:tab'
   | 'projects/:slug/work/detail/:id/refinement'
   | 'projects/:slug/work/in-progress'
+  | 'projects/:slug/work/orphaned'
   | 'projects/:slug/work/refinement'
   | 'projects/:slug/work/schedule'
   | 'projects/:slug/workspaces/:slotId'

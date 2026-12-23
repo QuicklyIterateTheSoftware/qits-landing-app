@@ -7,6 +7,7 @@ import { QITS_DOMAIN_EVENTS, qitsAuthCallbackRoute } from '@qits/angular';
 import { routes } from './app.routes';
 import { DomainEvents, EVENT_SOURCE } from '$core/events/domain-events';
 import { WorkAcceptancePage } from './routes/projects/[slug]/work/acceptance/work-acceptance.page';
+import { WorkOrphanedPage } from './routes/projects/[slug]/work/orphaned/work-orphaned.page';
 import { WorkArchivePage } from './routes/projects/[slug]/work/archive/work-archive.page';
 import { WorkItemPage } from './routes/projects/[slug]/work/detail/[id]/work-item.page';
 import { WorkInProgressPage } from './routes/projects/[slug]/work/in-progress/work-in-progress.page';
@@ -107,6 +108,7 @@ describe('work routes', () => {
     ['in-progress', WorkInProgressPage],
     ['acceptance', WorkAcceptancePage],
     ['archive', WorkArchivePage],
+    ['orphaned', WorkOrphanedPage],
   ])('opens work/%s in the work layout', async (tab, page) => {
     expect(await opened(`/projects/qits/work/${tab}`)).toEqual([WorkLayout, page]);
   });

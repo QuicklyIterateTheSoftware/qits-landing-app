@@ -142,6 +142,11 @@ ids. A 400 or 503 about the assignee (`assigneeRefusal`) shows next to the field
 an assignee write, so the pact binds none; the ids read are bound once a recording has them
 (`heldBy`). An id is never shown.
 
+Work whose holder is gone (qits-5036): the Orphaned tab (`work/orphaned`, `WorkOrphanedPage`), the
+address qits-projects' issue about it links to, lists `ORPHANED_WORK` (`listOrphanedWork`). Only that
+page reads it, so its tab has no count. A 503 means "not known now" and shows the service's message,
+never an empty list. It reads again after `ORPHANED_WORK_EVENTS` (`core/work/orphaned-work.ts`).
+
 The refinement room (qits-3086, ported from qits-projects-frontend's room at
 `:project/work/:number/refinement`): `projects/<slug>/work/detail/<qualified id>/refinement`
 (`RefinementRoomPage`), opened by the work item page's Refinement room action

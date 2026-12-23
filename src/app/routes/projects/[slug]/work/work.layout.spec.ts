@@ -50,12 +50,17 @@ describe('WorkLayout', () => {
           {
             path: 'projects/:slug/work',
             component: WorkLayout,
-            children: ['refinement', 'schedule', 'in-progress', 'acceptance', 'archive'].map(
-              (path) => ({
-                path,
-                component: TestPage,
-              }),
-            ),
+            children: [
+              'refinement',
+              'schedule',
+              'in-progress',
+              'acceptance',
+              'archive',
+              'orphaned',
+            ].map((path) => ({
+              path,
+              component: TestPage,
+            })),
           },
         ]),
         provideHttpClient(),
@@ -110,7 +115,7 @@ describe('WorkLayout', () => {
     return { harness, links, counts, answered };
   }
 
-  it('links the five phases in workflow order, no Campaigns or Milestones, and marks the current one', async () => {
+  it('links the five phases in workflow order, then Orphaned, no Campaigns or Milestones, and marks the current one', async () => {
     const { links, answered } = await shown('acceptance');
     await answered('a project with no work');
     expect(links().map((a) => [a.firstChild?.textContent?.trim(), a.getAttribute('href')])).toEqual(
@@ -120,6 +125,7 @@ describe('WorkLayout', () => {
         ['In Progress', `/projects/${project.slug}/work/in-progress`],
         ['Acceptance', `/projects/${project.slug}/work/acceptance`],
         ['Archive', `/projects/${project.slug}/work/archive`],
+        ['Orphaned', `/projects/${project.slug}/work/orphaned`],
       ],
     );
     expect(links().map((a) => a.getAttribute('aria-current'))).toEqual([
@@ -128,16 +134,17 @@ describe('WorkLayout', () => {
       null,
       'page',
       null,
+      null,
     ]);
   });
 
   it('counts the epics and tickets on each page once the work is loaded', async () => {
     const { counts, answered } = await shown('in-progress');
-    expect(counts()).toEqual([undefined, undefined, undefined, undefined, undefined]);
+    expect(counts()).toEqual(Array(6).fill(undefined));
     await answered('a project with work in every status');
     // Schedule: the REFINED and the READY_FOR_DEV epic and ticket. In Progress: an epic and a
     // ticket per board status (READY_FOR_DEV first), and the started epic; not its feature.
-    expect(counts()).toEqual([2, 4, 9, 2, 4]);
+    expect(counts()).toEqual([2, 4, 9, 2, 4, undefined]);
   });
 
   // qits-2051: the In Progress page's view setting, beside (not inside) its tab's link.
@@ -212,7 +219,7 @@ describe('WorkLayout', () => {
   }
 
   // qits-2077: below md the tabs are a burger's list and the open page's name.
-  it('lists the five phases in the phone bar’s menu, each with its count, and marks the current one', async () => {
+  it('lists the same pages in the phone bar’s menu, each with its count, and marks the current one', async () => {
     const { harness, answered } = await shown('schedule');
     const { burger, links, name } = phoneBar(harness.routeNativeElement as HTMLElement);
     expect(burger.closest('nav')).toBeNull();
@@ -232,6 +239,7 @@ describe('WorkLayout', () => {
       ['In Progress', `/projects/${project.slug}/work/in-progress`, '9', null],
       ['Acceptance', `/projects/${project.slug}/work/acceptance`, '2', null],
       ['Archive', `/projects/${project.slug}/work/archive`, '4', null],
+      ['Orphaned', `/projects/${project.slug}/work/orphaned`, '', null],
     ]);
     expect(links().every((a) => a.hasAttribute('data-qits-outcome'))).toBe(true);
     expect(name().textContent?.replace(/\s+/g, ' ').trim()).toBe('Schedule 4');
@@ -282,7 +290,7 @@ describe('WorkLayout', () => {
     vi.useRealTimers();
     await settle();
     http.expectNone(entities);
-    expect(counts()).toEqual([2, 4, 9, 2, 4]);
+    expect(counts()).toEqual([2, 4, 9, 2, 4, undefined]);
     // The open workspaces are `WorkspacesStore.follow`'s, narrowed (or not) on their own.
     for (const read of http.match(OPEN_WORKSPACES)) {
       read.flush(workspacesGoldenMaster(BOUND, 'listOpenWorkspaces'));
@@ -298,7 +306,7 @@ describe('WorkLayout', () => {
     vi.useRealTimers();
     await settle();
     await answered('a project with no work');
-    expect(counts()).toEqual([0, 0, 0, 0, 0]);
+    expect(counts()).toEqual([0, 0, 0, 0, 0, undefined]);
     // The open workspaces follow qits-workspaces' agent events, not a work item's move (qits-1270).
     http.expectNone(OPEN_WORKSPACES);
   });
