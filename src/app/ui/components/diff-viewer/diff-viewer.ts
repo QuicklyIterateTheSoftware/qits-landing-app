@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  input,
+  output,
+  type TemplateRef,
+} from '@angular/core';
 
 /** What a line of a unified diff is. */
 export type DiffLineKind = 'add' | 'del' | 'hunk' | 'meta' | 'context';
@@ -7,6 +15,18 @@ export type DiffLineKind = 'add' | 'del' | 'hunk' | 'meta' | 'context';
 export interface DiffLine {
   readonly kind: DiffLineKind;
   readonly text: string;
+  /** Its number in the old file; none on added, hunk and meta lines. */
+  readonly oldLine?: number;
+  /** Its number in the new file; none on removed, hunk and meta lines. */
+  readonly newLine?: number;
+  /** The index of its hunk, from 0; none on lines outside every hunk. */
+  readonly hunk?: number;
+}
+
+/** A range of new-side lines, both ends included. */
+export interface DiffRange {
+  readonly start: number;
+  readonly end: number;
 }
 
 const META_PREFIXES = [
@@ -22,8 +42,10 @@ const META_PREFIXES = [
   '\\ ',
 ];
 
-/** What a line of a unified diff is, by its first characters. */
-export function diffLineKind(text: string): DiffLineKind {
+const HUNK_HEADER = /^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@/;
+
+/** What a line outside every hunk is, by its first characters. */
+function kindOutsideHunk(text: string): DiffLineKind {
   if (text.startsWith('@@')) return 'hunk';
   if (text.startsWith('+++') || text.startsWith('---')) return 'meta';
   if (text.startsWith('+')) return 'add';
@@ -32,12 +54,73 @@ export function diffLineKind(text: string): DiffLineKind {
   return 'context';
 }
 
-/** A unified diff as lines; a trailing newline adds no empty line. */
+/** What a line inside a hunk is, by its first character; undefined when no hunk holds such a line. */
+function kindInHunk(text: string): DiffLineKind | undefined {
+  switch (text.charAt(0)) {
+    case '+':
+      return 'add';
+    case '-':
+      return 'del';
+    case '\\':
+      return 'meta';
+    // A tool that strips trailing spaces leaves an empty context line entirely empty.
+    case ' ':
+    case '':
+      return 'context';
+    default:
+      return undefined;
+  }
+}
+
+/**
+ * A unified diff as numbered lines; a trailing newline adds no empty line. Each hunk header says
+ * how many lines its hunk has, and only inside those does the first character alone decide: there
+ * `--- drop the index` is a removed SQL comment, outside it is a file header. A line no hunk can
+ * hold ends the hunk early. Without a hunk header no line has a number.
+ */
 export function diffLines(patch: string): readonly DiffLine[] {
   if (!patch) return [];
   const pieces = patch.split('\n');
   if (pieces.length > 1 && pieces[pieces.length - 1] === '') pieces.pop();
-  return pieces.map((text) => ({ kind: diffLineKind(text), text }));
+
+  let hunk = -1;
+  let oldLine = 0;
+  let newLine = 0;
+  let oldLeft = 0;
+  let newLeft = 0;
+  return pieces.map((text): DiffLine => {
+    const kind = oldLeft > 0 || newLeft > 0 ? kindInHunk(text) : undefined;
+    switch (kind) {
+      case 'add':
+        newLeft--;
+        return { kind, text, newLine: newLine++, hunk };
+      case 'del':
+        oldLeft--;
+        return { kind, text, oldLine: oldLine++, hunk };
+      case 'context':
+        oldLeft--;
+        newLeft--;
+        return { kind, text, oldLine: oldLine++, newLine: newLine++, hunk };
+      case 'meta':
+        return { kind, text, hunk };
+    }
+    oldLeft = newLeft = 0;
+    const header = HUNK_HEADER.exec(text);
+    if (!header) return { kind: kindOutsideHunk(text), text };
+    oldLine = Number(header[1]);
+    oldLeft = Number(header[2] ?? 1);
+    newLine = Number(header[3]);
+    newLeft = Number(header[4] ?? 1);
+    hunk++;
+    return { kind: 'hunk', text, hunk };
+  });
+}
+
+/** The new-side line numbers a unified diff contains: those of its added and context lines. */
+export function shownNewLines(patch: string): ReadonlySet<number> {
+  return new Set(
+    diffLines(patch).flatMap(({ newLine }) => (newLine === undefined ? [] : [newLine])),
+  );
 }
 
 const LINE_CLASSES: Readonly<Record<DiffLineKind, string>> = {
@@ -48,15 +131,37 @@ const LINE_CLASSES: Readonly<Record<DiffLineKind, string>> = {
   context: 'text-fg',
 };
 
+/** A chosen line keeps its text colour, on the background `ui-file-view` marks lines with. */
+const CHOSEN_CLASSES: Readonly<Record<DiffLineKind, string>> = {
+  ...LINE_CLASSES,
+  add: 'bg-warning-soft text-success-strong',
+  context: 'bg-warning-soft text-fg',
+};
+
 /**
  * One file's unified diff, line by line, added lines green, removed red, hunk headers blue (ported
  * from `@qits/ui-components`' `qits-diff-viewer`). Without a `path` it asks for a file to be
  * chosen; an empty patch is an answer (a binary file, a pure rename, or a patch too large to send)
  * and says so.
+ *
+ * Each line has its old and new number in a gutter that stays put while the code scrolls sideways
+ * and is not part of copied text. A patch without hunk headers has no numbers, so no gutter.
+ *
+ * With `selectable`, the new number of each added and context line is a button that chooses a range
+ * of new-side lines. The caller owns the range (`selection`); a press only emits the next one
+ * (`selectionChange`):
+ * - with none chosen, or one that starts in another hunk (or outside this diff): the pressed line
+ *   alone;
+ * - a line of the same hunk before the range: the range starts there instead;
+ * - a line after the range, or inside it: the range ends there instead (it grows or shrinks).
+ *
+ * Under each line whose new number is in `belowLines`, the `below` template is drawn with that
+ * number, as wide as the visible part of the diff; it does not scroll sideways with the code.
  */
 @Component({
   selector: 'ui-diff-viewer',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [NgTemplateOutlet],
   host: { class: 'block min-w-0' },
   template: `
     @if (!path()) {
@@ -68,13 +173,69 @@ const LINE_CLASSES: Readonly<Record<DiffLineKind, string>> = {
         No textual change to show — a binary file, a pure rename, or a patch too large to send.
       </p>
     } @else {
-      <ol
-        class="m-0 list-none overflow-x-auto rounded border border-line p-0 font-mono text-xs leading-5"
-      >
-        @for (line of lines(); track $index) {
-          <li class="px-2 whitespace-pre" [class]="lineClass(line.kind)">{{ line.text }}</li>
-        }
-      </ol>
+      <!-- The size container: 100cqw below is its visible width, however far the code scrolls. -->
+      <div class="@container overflow-x-auto rounded border border-line">
+        <ol class="m-0 w-max min-w-full list-none p-0">
+          @for (line of lines(); track $index) {
+            @let chosen = isChosen(line);
+            <li>
+              <div class="flex font-mono text-xs" [class]="lineClass(line.kind, chosen)">
+                @if (digits(); as digits) {
+                  <span
+                    class="sticky left-0 z-1 flex shrink-0 border-r border-line bg-surface text-right text-fg-muted select-none"
+                  >
+                    <span
+                      class="box-content px-1"
+                      [style.width.ch]="digits"
+                      aria-hidden="true"
+                      data-old-line
+                      >{{ line.oldLine }}</span
+                    >
+                    @if (selectable() && line.newLine !== undefined) {
+                      <button
+                        type="button"
+                        class="m-0 box-content cursor-pointer border-0 px-1 py-0 text-right font-[inherit] leading-[inherit] select-none focus-visible:outline-2 focus-visible:-outline-offset-2 pointer-coarse:px-2"
+                        [class]="
+                          chosen
+                            ? 'bg-accent text-fg-on-accent focus-visible:outline-fg-on-accent'
+                            : 'bg-transparent text-accent hover:bg-accent-soft focus-visible:outline-focus-ring'
+                        "
+                        [style.width.ch]="digits"
+                        [attr.aria-label]="'Comment on line ' + line.newLine"
+                        [attr.aria-pressed]="chosen"
+                        data-new-line
+                        (click)="choose(line.newLine, line.hunk)"
+                      >
+                        {{ line.newLine }}
+                      </button>
+                    } @else {
+                      <span
+                        class="box-content"
+                        [class]="selectable() ? 'px-1 pointer-coarse:px-2' : 'px-1'"
+                        [style.width.ch]="digits"
+                        aria-hidden="true"
+                        data-new-line
+                        >{{ line.newLine }}</span
+                      >
+                    }
+                  </span>
+                }
+                <span class="px-2 whitespace-pre" data-code>{{ line.text }}</span>
+              </div>
+              @if (below(); as template) {
+                @if (line.newLine !== undefined && belowLines().has(line.newLine)) {
+                  <div class="sticky left-0 w-[100cqw]" data-below>
+                    <ng-container
+                      [ngTemplateOutlet]="template"
+                      [ngTemplateOutletContext]="{ $implicit: line.newLine }"
+                    />
+                  </div>
+                }
+              }
+            </li>
+          }
+        </ol>
+      </div>
     }
   `,
 })
@@ -83,10 +244,45 @@ export class DiffViewer {
   readonly patch = input('');
   /** The file it is of; empty while none is chosen. */
   readonly path = input('');
+  /** Whether the reader can choose a range of new-side lines. */
+  readonly selectable = input(false);
+  /** The chosen range, marked in the diff; the caller sets it from `selectionChange`. */
+  readonly selection = input<DiffRange | null>(null);
+  /** Drawn under each line of `belowLines`, with its new line number. */
+  readonly below = input<TemplateRef<unknown>>();
+  /** The new line numbers `below` is drawn under. */
+  readonly belowLines = input<ReadonlySet<number>>(new Set());
+  /** The range a press on a line's number asks for. */
+  readonly selectionChange = output<DiffRange>();
 
   protected readonly lines = computed(() => diffLines(this.patch()));
 
-  protected lineClass(kind: DiffLineKind): string {
-    return LINE_CLASSES[kind];
+  /** How many digits the largest line number has; 0 when no line has one. */
+  protected readonly digits = computed(() => {
+    const largest = this.lines().reduce(
+      (most, line) => Math.max(most, line.oldLine ?? 0, line.newLine ?? 0),
+      0,
+    );
+    return largest ? String(largest).length : 0;
+  });
+
+  protected isChosen({ newLine }: DiffLine): boolean {
+    const range = this.selection();
+    return !!range && newLine !== undefined && newLine >= range.start && newLine <= range.end;
+  }
+
+  protected lineClass(kind: DiffLineKind, chosen: boolean): string {
+    // Taller rows make the number buttons easier to hit with a finger.
+    const height = this.selectable() ? 'leading-5 pointer-coarse:leading-7' : 'leading-5';
+    return `${height} ${(chosen ? CHOSEN_CLASSES : LINE_CLASSES)[kind]}`;
+  }
+
+  protected choose(line: number, hunk: number | undefined): void {
+    const range = this.selection();
+    const sameHunk =
+      !!range && this.lines().some((l) => l.newLine === range.start && l.hunk === hunk);
+    if (!sameHunk) this.selectionChange.emit({ start: line, end: line });
+    else if (line < range.start) this.selectionChange.emit({ start: line, end: range.end });
+    else this.selectionChange.emit({ start: range.start, end: line });
   }
 }
