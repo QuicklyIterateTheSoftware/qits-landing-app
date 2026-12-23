@@ -24,8 +24,8 @@ import { cookieValue, SESSION_COOKIE, Sessions } from './sessions';
  *
  * Without either, a browser navigation goes to idp's login page (302) and anything else gets 401.
  * idp out of reach is 503 for a credential, never 401. A path with a dot segment or an escaped
- * slash is 400. Every passing request loses its `X-Qits-*` headers unless the caller presented a
- * `qits:system` JWT itself.
+ * backslash is 400, and so is one with an escaped slash outside the page prefixes. Every passing
+ * request loses its `X-Qits-*` headers unless the caller presented a `qits:system` JWT itself.
  */
 
 export interface GateOptions {
@@ -36,6 +36,8 @@ export interface GateOptions {
   readonly anonymousPaths: readonly string[];
   /** Paths a live session cookie opens. */
   readonly sessionPaths: readonly string[];
+  /** Page path prefixes below which an escaped slash is allowed. */
+  readonly pagePrefixes: readonly string[];
   readonly fetchFn?: typeof fetch;
   readonly timings?: IdpTimings;
   readonly now?: () => number;
@@ -174,7 +176,7 @@ export function ingressGate(options: GateOptions): RequestHandler {
 
   return (req, res, next) => {
     const path = rawPath(req.originalUrl);
-    if (ambiguous(path)) {
+    if (ambiguous(path, options.pagePrefixes)) {
       plain(res, 400, 'The path holds a dot segment or an escaped slash.\n');
       return;
     }
@@ -222,7 +224,7 @@ export function ingressGate(options: GateOptions): RequestHandler {
       next();
       return;
     }
-    const cookie = matches(path, options.sessionPaths)
+    const cookie = matches(path, options.sessionPaths, options.pagePrefixes)
       ? cookieValue(header(req.headers, 'cookie'), SESSION_COOKIE)
       : null;
     if (cookie === null) {

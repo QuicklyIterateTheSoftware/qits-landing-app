@@ -1,3 +1,4 @@
+import { PAGE_PREFIXES } from './config';
 import { ambiguous, canonical, matches } from './paths';
 
 describe('paths', () => {
@@ -16,12 +17,46 @@ describe('paths', () => {
     expect(matches('/apix', ['/api/*'])).toBe(false);
   });
 
-  it('calls dot segments and escaped slashes ambiguous, but not an npm scoped name', () => {
+  it('calls dot segments, backslashes and escaped slashes ambiguous', () => {
     expect(ambiguous('/a/./b')).toBe(true);
     expect(ambiguous('/a/%2E%2e/b')).toBe(true);
     expect(ambiguous('/a%2fb')).toBe(true);
     expect(ambiguous('/a\\b')).toBe(true);
-    expect(ambiguous('/@qits%2fangular')).toBe(false);
     expect(ambiguous('/projects/qits')).toBe(false);
+  });
+
+  it('allows an escaped slash below a page prefix only', () => {
+    expect(ambiguous('/projects/p/docs/read/@changelog%2Fr', PAGE_PREFIXES)).toBe(false);
+    expect(ambiguous('/artifacts/repositories/npm/packages/@qits%2fangular', PAGE_PREFIXES)).toBe(
+      false,
+    );
+    for (const path of [
+      '/@qits%2fangular',
+      '/projects%2Fx',
+      '/landing%2Fhealth',
+      '/api%2Fotel%2Fv1%2Ftraces',
+    ]) {
+      expect(ambiguous(path, PAGE_PREFIXES)).toBe(true);
+    }
+  });
+
+  it('refuses dot segments and backslashes below a page prefix too', () => {
+    for (const path of [
+      '/projects/..%2Flanding/health',
+      '/projects/a%2F%2e%2e%2Fb',
+      '/projects/a%5cb',
+      '/projects/a\\b',
+    ]) {
+      expect(ambiguous(path, PAGE_PREFIXES)).toBe(true);
+    }
+  });
+
+  it('matches an escaped slash as a slash below a page prefix only', () => {
+    const path = '/projects/p/docs/read/@changelog%2Fr';
+    expect(matches(path, ['/*'], PAGE_PREFIXES)).toBe(true);
+    expect(matches(path, ['/*'])).toBe(false);
+    expect(matches('/projects/%2Fx', ['/*'], PAGE_PREFIXES)).toBe(false);
+    expect(matches('/landing%2Fhealth', ['/*'], PAGE_PREFIXES)).toBe(false);
+    expect(canonical(path)).toBe(false);
   });
 });

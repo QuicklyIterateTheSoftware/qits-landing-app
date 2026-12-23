@@ -4,10 +4,9 @@
  * An open path (health, the session paths) matches only a canonical spelling, so a spelling that a
  * normaliser could rewrite (`//x`, `/%6Canding/health`, `/a/../b`) is never open: it meets the
  * credential check.
+ *
+ * An escaped slash (`%2F`) is allowed only below a page prefix, where a name may hold one.
  */
-
-/** One npm scoped name as one segment, `@scope%2fname`: the one escaped slash that is not ambiguous. */
-const NPM_SCOPED = /^@[A-Za-z0-9][A-Za-z0-9._~-]*%2[Ff][A-Za-z0-9][A-Za-z0-9._~-]*$/;
 
 /** RFC 3986's unreserved set: what a normaliser may decode in place. */
 function unreserved(c: string): boolean {
@@ -33,24 +32,37 @@ export function canonical(raw: string): boolean {
   return !raw.split('/').some(dotSegment);
 }
 
-/** Whether a raw path holds a dot segment or an escaped slash or backslash: answered 400. */
-export function ambiguous(raw: string): boolean {
-  if (raw.toLowerCase().includes('%5c') || raw.includes('\\')) return true;
-  for (const segment of raw.split('/')) {
-    if (segment.toLowerCase().includes('%2f') && !NPM_SCOPED.test(segment)) return true;
-  }
-  return raw.split('/').some(dotSegment);
+function underPagePrefix(path: string, pagePrefixes: readonly string[]): boolean {
+  return pagePrefixes.some((prefix) => path.startsWith(prefix));
 }
 
-/** Whether a canonical `path` matches an entry: an exact path, or `/prefix/*` for it and below. */
-export function matches(path: string, entries: readonly string[]): boolean {
-  if (!canonical(path)) return false;
+/**
+ * Whether a raw path is answered 400: it holds a backslash (escaped or not), a dot segment (an
+ * escaped slash separates segments here), or an escaped slash outside the page prefixes.
+ */
+export function ambiguous(raw: string, pagePrefixes: readonly string[] = []): boolean {
+  if (raw.toLowerCase().includes('%5c') || raw.includes('\\')) return true;
+  if (raw.split(/\/|%2f/i).some(dotSegment)) return true;
+  return /%2f/i.test(raw) && !underPagePrefix(raw, pagePrefixes);
+}
+
+/**
+ * Whether a canonical `path` matches an entry: an exact path, or `/prefix/*` for it and below.
+ * Below a page prefix an escaped slash counts as a slash.
+ */
+export function matches(
+  path: string,
+  entries: readonly string[],
+  pagePrefixes: readonly string[] = [],
+): boolean {
+  const read = underPagePrefix(path, pagePrefixes) ? path.replace(/%2f/gi, '/') : path;
+  if (!canonical(read)) return false;
   return entries.some((entry) => {
     if (entry.endsWith('/*')) {
       const base = entry.slice(0, -2);
-      return path === base || path.startsWith(`${base}/`);
+      return read === base || read.startsWith(`${base}/`);
     }
-    return path === entry;
+    return read === entry;
   });
 }
 

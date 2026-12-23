@@ -1,4 +1,4 @@
-import { HEALTH_PATH, IngressConfigError, ingressSetup, type Env } from './config';
+import { HEALTH_PATH, IngressConfigError, ingressSetup, PAGE_PREFIXES, type Env } from './config';
 
 const FILES: Record<string, Buffer> = {
   '/run/secrets/qits-tls.crt': Buffer.from('chain'),
@@ -37,6 +37,7 @@ describe('ingressSetup', () => {
       },
       anonymousPaths: [HEALTH_PATH],
       sessionPaths: ['/*'],
+      pagePrefixes: PAGE_PREFIXES,
     });
   });
 

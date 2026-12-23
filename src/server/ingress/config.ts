@@ -23,6 +23,9 @@ export type Env = Readonly<Record<string, string | undefined>>;
 /** The health path: open without a credential, which the deployer's probe on 8080 needs. */
 export const HEALTH_PATH = '/landing/health';
 
+/** The app's pages whose names may hold an escaped slash. No open path is below them. */
+export const PAGE_PREFIXES = ['/projects/', '/artifacts/repositories/'];
+
 export interface TlsFiles {
   readonly certFile: string;
   readonly keyFile: string;
@@ -111,6 +114,7 @@ function gateOptions(env: Env): GateOptions | null {
     anonymousPaths: [HEALTH_PATH],
     // Every path serves the app's pages, its files or its telemetry relay.
     sessionPaths: ['/*'],
+    pagePrefixes: PAGE_PREFIXES,
   };
 }
 

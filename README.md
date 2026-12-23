@@ -120,6 +120,8 @@ of `qits-ingress-core` and `qits-integrations-golib`'s `auth` (`src/server/ingre
   `qits_tok_` token (introspected at idp) or a Basic client id and secret (spent at idp). Without
   one, a browser navigation goes to idp's login page and anything else gets 401. A write on the
   cookie alone needs a page under the domain (403). idp out of reach is 503 for a credential.
+  A path with a dot segment or a backslash is 400. So is an escaped slash (`%2F`), except below
+  `/projects/` and `/artifacts/repositories/`, where a page's name may hold one.
 - **No open mode.** Only `QITS_INGRESS_AUTH_ENABLED=false` turns the gate off. Half a certificate
   pair, a file that cannot be read, or a gate without `QITS_DOMAIN` and
   `QITS_RESOURCE_IDP_CLIENT_ID` / `_SECRET` stops the server before it listens.

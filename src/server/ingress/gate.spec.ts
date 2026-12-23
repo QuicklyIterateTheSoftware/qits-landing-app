@@ -18,7 +18,7 @@ import {
 } from '../../testing/mock-idp';
 import { telemetryTarget } from '../otel-config';
 import { otelRoutes } from '../otel-routes';
-import { HEALTH_PATH } from './config';
+import { HEALTH_PATH, PAGE_PREFIXES } from './config';
 import { ingressGate, type GateOptions } from './gate';
 
 const basic = (pair: string) => `Basic ${Buffer.from(pair).toString('base64')}`;
@@ -55,6 +55,7 @@ function options(idpUrl: string, retryWindowMs = 45_000): GateOptions {
     idp: { dialBase: idpUrl, issuer: ISSUER, clientId: CLIENT_ID, clientSecret: CLIENT_SECRET },
     anonymousPaths: [HEALTH_PATH],
     sessionPaths: ['/*'],
+    pagePrefixes: PAGE_PREFIXES,
     timings: { callTimeoutMs: 2_000, retryWindowMs, jwksCooldownMs: 5_000 },
   };
 }
@@ -288,9 +289,49 @@ describe('ingressGate', () => {
     });
   });
 
+  it.each([
+    '/projects/p/components/r/artifacts/qits/images/build-images%2Fci-base',
+    '/projects/p/components/r/artifacts/npm/packages/@qits%2Fangular',
+    '/projects/p/components/r/artifacts/npm/packages/%40qits%2Fangular',
+    '/projects/p/components/r/artifacts/docs/docs/@changelog%2Fr',
+    '/projects/p/components/r/docs/@changelog%2Fr',
+    '/projects/p/components/r/docs/@changelog%2Fr/-/1',
+    '/projects/p/docs/read/@changelog%2Fr',
+    '/projects/p/docs/read/@changelog%2Fr/-/1',
+    '/projects/p/repositories/r/docs/@changelog%2Fr',
+    '/projects/p/repositories/r/docs/@changelog%2Fr/-/1',
+    '/artifacts/repositories/qits/images/build-images%2fci-base',
+    '/artifacts/repositories/npm/packages/@qits%2Fangular',
+    '/artifacts/repositories/docs/docs/@changelog%2Fr',
+  ])('serves the page %s to a session or a bearer, else asks to log in', async (path) => {
+    const session = await call(app.url, path, {
+      headers: { ...NAVIGATE, Cookie: `qits-session=${LIVE_SESSION}` },
+    });
+    expect(session.status).toBe(200);
+    const bearer = await call(app.url, path, {
+      headers: { Host: HOST, Authorization: `Bearer ${jwt(claims())}` },
+    });
+    expect(bearer.status).toBe(200);
+    const anonymous = await call(app.url, path, { headers: NAVIGATE });
+    expect(anonymous.status).toBe(302);
+    expect(anonymous.headers.location).toContain(`https://idp.qits.${DOMAIN}/idp/login?`);
+  });
+
   it('answers 400 for a path two parsers could read differently', async () => {
-    for (const path of ['/a/../landing/health', '/a/%2e%2e/b', '/a%2Fb', '/a%5cb']) {
+    for (const path of [
+      '/a/../landing/health',
+      '/a/%2e%2e/b',
+      '/a%2Fb',
+      '/a%5cb',
+      '/landing%2Fhealth',
+      '/api%2Fotel%2Fv1%2Ftraces',
+      '/projects/..%2Flanding/health',
+      '/projects/a%5cb',
+      '/projects%2Fx',
+    ]) {
       expect((await call(app.url, path, { headers: { Host: HOST } })).status).toBe(400);
+      const session = { ...NAVIGATE, Cookie: `qits-session=${LIVE_SESSION}` };
+      expect((await call(app.url, path, { headers: session })).status).toBe(400);
     }
   });
 
