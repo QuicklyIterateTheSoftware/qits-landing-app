@@ -9,6 +9,8 @@ import {
   LinesOfCode,
   projectLineRows,
   techStack,
+  unreadableRepositories,
+  unreadableRepository,
   type LineTotals,
 } from './lines-of-code';
 
@@ -74,6 +76,7 @@ describe('LinesOfCode', () => {
       main: 7,
       test: 3,
       uncounted: false,
+      unreadable: 0,
       languages: COUNTED_LANGUAGES,
     });
   });
@@ -90,6 +93,7 @@ describe('LinesOfCode', () => {
       main: 0,
       test: 0,
       uncounted: true,
+      unreadable: 0,
       languages: [],
     });
     await vi.advanceTimersByTimeAsync(60_000);
@@ -102,6 +106,7 @@ describe('LinesOfCode', () => {
       main: 7,
       test: 3,
       uncounted: false,
+      unreadable: 0,
       languages: COUNTED_LANGUAGES,
     });
   });
@@ -112,6 +117,7 @@ describe('LinesOfCode', () => {
       main: 0,
       test: 0,
       uncounted: false,
+      unreadable: 0,
       languages: [],
     });
   });
@@ -124,12 +130,14 @@ describe('LinesOfCode', () => {
       main: 7,
       test: 3,
       uncounted: true,
+      unreadable: 0,
       languages: COUNTED_LANGUAGES,
     });
     expect(store.totals([counted])).toEqual({
       main: 7,
       test: 3,
       uncounted: false,
+      unreadable: 0,
       languages: COUNTED_LANGUAGES,
     });
   });
@@ -140,7 +148,61 @@ describe('LinesOfCode', () => {
       main: 0,
       test: 0,
       uncounted: false,
+      unreadable: 0,
       languages: [],
+    });
+  });
+
+  // The next two are derived from recordings: qits-githost records no repository it cannot read.
+  it('counts an unreadable repository that was never counted', async () => {
+    const store = TestBed.inject(LinesOfCode);
+    store.load();
+    TestBed.tick();
+    await settle();
+    const body = githostGoldenMaster(MIXED, 'listLoc');
+    const pending = param(MIXED, 'pendingRepositoryId');
+    http.expectOne('/githost/api/loc').flush({
+      ...body,
+      entries: body.entries.map((entry: { repositoryId: string }) =>
+        entry.repositoryId === pending
+          ? { ...entry, commitSha: null, status: 'UNREADABLE', languages: [] }
+          : entry,
+      ),
+    });
+    await settle();
+    expect(store.totals([param(MIXED, 'countedRepositoryId'), pending])).toEqual({
+      main: 7,
+      test: 3,
+      uncounted: false,
+      unreadable: 1,
+      languages: COUNTED_LANGUAGES,
+    });
+    expect(store.totals([pending])).toEqual({
+      main: 0,
+      test: 0,
+      uncounted: false,
+      unreadable: 1,
+      languages: [],
+    });
+  });
+
+  it('keeps the last count of an unreadable repository, and counts it as unreadable', async () => {
+    const store = TestBed.inject(LinesOfCode);
+    store.load();
+    TestBed.tick();
+    await settle();
+    const body = githostGoldenMaster(COUNTED, 'listLoc');
+    http.expectOne('/githost/api/loc').flush({
+      ...body,
+      entries: body.entries.map((entry: object) => ({ ...entry, status: 'UNREADABLE' })),
+    });
+    await settle();
+    expect(store.totals([param(COUNTED)])).toEqual({
+      main: 7,
+      test: 3,
+      uncounted: false,
+      unreadable: 1,
+      languages: COUNTED_LANGUAGES,
     });
   });
 
@@ -159,6 +221,7 @@ describe('LinesOfCode', () => {
       main: 14,
       test: 6,
       uncounted: false,
+      unreadable: 0,
       languages: COUNTED_LANGUAGES.map((l) => ({ ...l, main: l.main * 2, test: l.test * 2 })),
     });
   });
@@ -189,9 +252,37 @@ function totals(...languages: [string, number, number][]): LineTotals {
     main: rows.reduce((sum, row) => sum + row.main, 0),
     test: rows.reduce((sum, row) => sum + row.test, 0),
     uncounted: false,
+    unreadable: 0,
     languages: rows,
   };
 }
+
+describe('what the lines say of an unreadable repository', () => {
+  const never = { ...totals(), unreadable: 1 };
+  const old = { ...totals(['Go', 9, 4]), unreadable: 1 };
+
+  it('says nothing of readable ones', () => {
+    expect(unreadableRepository(totals())).toBeUndefined();
+    expect(unreadableRepositories(totals(['Go', 1, 0]), totals())).toBeUndefined();
+  });
+
+  it('says of one repository whether its lines are an old count', () => {
+    expect(unreadableRepository(never)).toBe('The git host cannot read this repository.');
+    expect(unreadableRepository(old)).toBe(
+      'The git host cannot read this repository: these are its lines as last counted.',
+    );
+  });
+
+  it('says that a sum with an unreadable repository is not complete', () => {
+    expect(unreadableRepositories(totals(['Go', 9, 4]), never)).toBe(
+      'Not complete: the git host cannot read 1 repository, so its lines are old or missing.',
+    );
+    expect(unreadableRepositories(old, never)).toBe(
+      'Not complete: the git host cannot read 2 repositories, so their lines are old or missing.',
+    );
+    expect(unreadableRepositories(never, totals())).toBe('The git host cannot read 1 repository.');
+  });
+});
 
 describe('techStack', () => {
   it('names the largest languages, at most three', () => {

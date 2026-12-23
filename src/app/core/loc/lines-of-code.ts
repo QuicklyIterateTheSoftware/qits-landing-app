@@ -17,6 +17,11 @@ export interface LineTotals {
   readonly test: number;
   /** Some of the repositories were never counted (`PENDING`): they are left out of the sums. */
   readonly uncounted: boolean;
+  /**
+   * How many of the repositories the git host cannot read (`UNREADABLE`, qits-4766): the sums hold
+   * their last count, or nothing when they were never counted, so they are not complete.
+   */
+  readonly unreadable: number;
   /** The same sums per language, largest (main + test) first, then by name. */
   readonly languages: readonly LanguageLines[];
 }
@@ -26,7 +31,8 @@ export interface LineTotals {
  * language. Only CODE languages count: data (JSON, YAML, XML, …) and docs (Markdown) are left out,
  * so the numbers are lines people wrote as code. A repository qits-githost does not hold, or holds
  * without a commit (`EMPTY`), adds nothing; one counted at an older commit (`STALE`) adds that
- * count; one never counted (`PENDING`) adds nothing and makes the totals `uncounted`.
+ * count; one never counted (`PENDING`) adds nothing and makes the totals `uncounted`; one the git
+ * host cannot read (`UNREADABLE`) adds its last count, if any, and is counted in `unreadable`.
  */
 export function lineTotals(
   byRepository: ReadonlyMap<string, LocEntry>,
@@ -35,10 +41,12 @@ export function lineTotals(
   let main = 0;
   let test = 0;
   let uncounted = false;
+  let unreadable = 0;
   const perLanguage = new Map<string, { main: number; test: number }>();
   for (const id of repositoryIds) {
     const entry = byRepository.get(id);
     if (entry?.status === 'PENDING') uncounted = true;
+    if (entry?.status === 'UNREADABLE') unreadable++;
     for (const lines of entry?.languages ?? []) {
       if (lines.category !== 'CODE') continue;
       const name = lines.language ?? 'Unknown';
@@ -53,7 +61,29 @@ export function lineTotals(
   const languages = [...perLanguage]
     .map(([language, sum]) => ({ language, ...sum }))
     .sort((a, b) => b.main + b.test - (a.main + a.test) || a.language.localeCompare(b.language));
-  return { main, test, uncounted, languages };
+  return { main, test, uncounted, unreadable, languages };
+}
+
+/** What one repository's lines say when the git host cannot read it; undefined when it can. */
+export function unreadableRepository(lines: LineTotals): string | undefined {
+  if (!lines.unreadable) return undefined;
+  return lines.languages.length
+    ? 'The git host cannot read this repository: these are its lines as last counted.'
+    : 'The git host cannot read this repository.';
+}
+
+/**
+ * What a project's lines say when the git host cannot read some of its repositories; undefined when
+ * it can read all. `totals` are the parts of the project's sum.
+ */
+export function unreadableRepositories(...totals: readonly LineTotals[]): string | undefined {
+  const count = totals.reduce((sum, part) => sum + part.unreadable, 0);
+  if (!count) return undefined;
+  const which = count === 1 ? '1 repository' : `${count} repositories`;
+  const lines = count === 1 ? 'its lines are' : 'their lines are';
+  return totals.some((part) => part.languages.length)
+    ? `Not complete: the git host cannot read ${which}, so ${lines} old or missing.`
+    : `The git host cannot read ${which}.`;
 }
 
 /** How many languages a lines table names before it sums the rest as "Other". */
@@ -131,7 +161,8 @@ export function techStack(lines: LineTotals): readonly string[] {
  *   as their tiles show each repository's tech stack (qits-3653).
  * - A repository whose tip qits-githost has not counted yet comes back `STALE`, with the count of
  *   an older commit: it counts like `COUNTED`. Rough and slightly outdated beats nothing. A
- *   repository never counted at all (`PENDING`) adds nothing; nothing asks again.
+ *   repository never counted at all (`PENDING`) adds nothing; nothing asks again. One the git host
+ *   cannot read (`UNREADABLE`) adds its last count, and every view of the lines says so.
  * - `totals(repositoryIds)` sums the lines of those repositories ({@link lineTotals}), once the read
  *   answered.
  *

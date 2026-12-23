@@ -112,3 +112,65 @@ describe('RepositoryCard release timing (qits-4160)', () => {
     expect(el.querySelector('.release-p95')?.textContent?.trim()).toBe('p95 30m 0s');
   });
 });
+
+describe('RepositoryCard lines of code (qits-4766)', () => {
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [{ provide: PLATFORM_ID, useValue: 'browser' }, provideRouter([])],
+    });
+  });
+
+  function render(lines: RepositoryFacts['lines']) {
+    const fixture = TestBed.createComponent(RepositoryCard);
+    fixture.componentRef.setInput('entry', ENTRY);
+    fixture.componentRef.setInput('slug', 'qits');
+    fixture.componentRef.setInput('facts', { ...factsWith('none'), lines });
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    return {
+      badge: el.querySelector('.loc')!,
+      table: el.querySelector('app-language-lines')!.textContent!,
+    };
+  }
+
+  const GO = [{ language: 'Go', main: 9_000, test: 4_000 }];
+
+  it('says that an unreadable repository cannot be read, not 0k or no lines', () => {
+    const { badge, table } = render({
+      main: 0,
+      test: 0,
+      uncounted: false,
+      unreadable: 1,
+      languages: [],
+    });
+    expect(badge.textContent?.trim()).toBe('loc: unreadable');
+    expect(badge.getAttribute('title')).toBe('The git host cannot read this repository.');
+    expect(table).toContain('The git host cannot read this repository.');
+    expect(table).not.toContain('No lines yet');
+  });
+
+  it('shows the last count of an unreadable repository as an old one', () => {
+    const { badge, table } = render({
+      main: 9_000,
+      test: 4_000,
+      uncounted: false,
+      unreadable: 1,
+      languages: GO,
+    });
+    expect(badge.textContent?.trim()).toBe('loc: unreadable');
+    expect(table).toContain('9,000');
+    expect(table).toContain('these are its lines as last counted');
+  });
+
+  it('shows the lines of a readable repository', () => {
+    const { badge, table } = render({
+      main: 9_000,
+      test: 4_000,
+      uncounted: false,
+      unreadable: 0,
+      languages: GO,
+    });
+    expect(badge.textContent?.trim()).toBe('loc: 9k, test: 4k');
+    expect(table).not.toContain('cannot read');
+  });
+});

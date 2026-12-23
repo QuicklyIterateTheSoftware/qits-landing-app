@@ -1,7 +1,12 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { exit, outcomes, QitsEntity, QitsExit, QitsField, sourceMark } from '@qits/angular';
 import { APPLICATION_CONTAINERS } from '$core/deployments/deployments.operations';
-import { languageRows, type LanguageLines, type LineTotals } from '$core/loc/lines-of-code';
+import {
+  languageRows,
+  unreadableRepository,
+  type LanguageLines,
+  type LineTotals,
+} from '$core/loc/lines-of-code';
 import { LOC_LIST } from '$core/loc/loc.operations';
 import { ARTIFACT_PUBLISHERS, LIBRARY_ADOPTION } from '$core/maintenance/maintenance.operations';
 import { formatInstant, formatRelativeTime } from '$core/release-requests/release-request-model';
@@ -67,7 +72,9 @@ interface Backup {
  * - Bottom left: `<n> unmatched`, its unmatched CLI/landing feature parity entries (qits-3721,
  *   only when n > 0; ignored entries do not count), opening its Feature parity page (`parity`).
  *   Bottom right: `loc: <n>k, test: <n>k`, its main and test lines of code in one badge. Always in
- *   thousands, rounded (`thousands`), so 400 lines read `0k` and 1.2 million `1200k`. They
+ *   thousands, rounded (`thousands`), so 400 lines read `0k` and 1.2 million `1200k`. When the git
+ *   host cannot read the repository it is `loc: unreadable` instead (qits-4766), and the table in the
+ *   expandable section says so too, with the last count if there is one. The corner badges
  *   sit in the card's footer, below the expandable section, so they stay at the tile's bottom edge
  *   when it opens.
  *
@@ -298,7 +305,11 @@ interface Backup {
           </p>
         }
         <ui-spinner class="mt-2" [state]="linesState()">
-          <app-language-lines [rows]="languageRows()" [loaded]="linesState() === 'loaded'" />
+          <app-language-lines
+            [rows]="languageRows()"
+            [loaded]="linesState() === 'loaded'"
+            [unreadable]="unreadable()"
+          />
         </ui-spinner>
       </card-expandable>
       <card-footer
@@ -317,7 +328,14 @@ interface Backup {
             >{{ count }} unmatched</a
           >
         }
-        @if (lines) {
+        @if (unreadable(); as message) {
+          <span
+            class="loc corner absolute right-0 bottom-0 rounded-tl-lg text-danger"
+            [title]="message"
+            data-qits-derived="entries.status"
+            >loc: unreadable</span
+          >
+        } @else if (lines) {
           <span class="loc corner absolute right-0 bottom-0 rounded-tl-lg text-fg"
             >loc: {{ thousands(lines.main) }}, test: {{ thousands(lines.test) }}</span
           >
@@ -376,6 +394,12 @@ export class RepositoryCard {
   protected readonly totals = computed((): LineTotals | undefined => {
     const lines = this.facts()?.lines;
     return lines && lines !== 'error' ? lines : undefined;
+  });
+
+  /** What the lines say when the git host cannot read the repository. */
+  protected readonly unreadable = computed((): string | undefined => {
+    const lines = this.totals();
+    return lines && unreadableRepository(lines);
   });
 
   /** Lines as whole thousands: `150k`, also below a thousand (`0k`) and above a million. */

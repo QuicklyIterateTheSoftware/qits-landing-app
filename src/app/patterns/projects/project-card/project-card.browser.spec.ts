@@ -146,6 +146,20 @@ describe('ProjectCard (screenshots)', () => {
     await expect.element(card).toMatchScreenshot('lines-stale', { kind: 'DATA' });
   });
 
+  it('says that the sums miss a repository the git host cannot read', async (context) => {
+    // qits-githost records the state from a later release than the pinned one: until the pin
+    // reaches it (and the pact holds it), the reader refuses it and the test skips itself.
+    const state = 'two repositories, one counted and one unreadable';
+    const recorded = await goldenMaster(state, 'listLoc', 'qits-githost').catch(() => undefined);
+    if (!recorded) context.skip();
+    const card = await shown(state);
+    await expect.element(card).toMatchTextContent('Java');
+    await expect
+      .element(card)
+      .toMatchTextContent('Not complete: the git host cannot read 1 repository');
+    await expect.element(card).toMatchScreenshot('lines-unreadable', { kind: 'DATA' });
+  });
+
   it('shows that lines are being counted when none is counted yet', async () => {
     const card = await shown('a repository not counted yet');
     await expect.element(card.getByRole('img', { name: 'Loading' })).toBeVisible();
