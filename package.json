@@ -67,7 +67,7 @@
     "@qits/observability-golden-masters": "2026.1223.104112",
     "@qits/onboarding-golden-masters": "2026.1220.202033",
     "@qits/orchestrator-golden-masters": "2026.1222.125704",
-    "@qits/projects-goservice-golden-masters": "2026.1223.190253",
+    "@qits/projects-goservice-golden-masters": "2026.1223.193328",
     "@qits/release-golden-masters": "2026.1223.112808",
     "@qits/system-golden-masters": "2026.1223.171604",
     "@qits/toggles-golden-masters": "2026.1222.194610",
