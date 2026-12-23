@@ -1,6 +1,6 @@
 {
   "name": "qits-landing-app",
-  "version": "2026.1223.212250",
+  "version": "2026.1223.221902",
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
@@ -58,9 +58,9 @@
     "@hey-api/openapi-ts": "0.99.0",
     "@pact-foundation/pact": "17.1.4",
     "@qits/artifacts-goservice-golden-masters": "2026.1223.160504",
-    "@qits/deployments-goservice-golden-masters": "2026.1223.205101",
+    "@qits/deployments-goservice-golden-masters": "2026.1223.212454",
     "@qits/events-golden-masters": "2026.1210.191756",
-    "@qits/githost-golden-masters": "2026.1223.132537",
+    "@qits/githost-golden-masters": "2026.1223.213953",
     "@qits/idp-golden-masters": "2026.1219.212634",
     "@qits/maintenance-golden-masters": "2026.1223.105009",
     "@qits/network-access-golden-masters": "2026.1222.185546",
@@ -69,7 +69,7 @@
     "@qits/orchestrator-golden-masters": "2026.1223.204949",
     "@qits/projects-goservice-golden-masters": "2026.1223.193328",
     "@qits/release-golden-masters": "2026.1223.112808",
-    "@qits/system-golden-masters": "2026.1223.171604",
+    "@qits/system-golden-masters": "2026.1223.213716",
     "@qits/toggles-golden-masters": "2026.1222.194610",
     "@qits/workspace-daemon-golden-masters": "^2026.1223.205348",
     "@qits/workspaces-golden-masters": "2026.1223.173958",

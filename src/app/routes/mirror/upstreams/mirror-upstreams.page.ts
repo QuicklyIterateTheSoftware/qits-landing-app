@@ -27,9 +27,10 @@ const NO_UPSTREAMS: Upstreams = { upstreams: [] };
  * - Header: "OCI upstreams", Refresh, a lede, and "N mirrored registries".
  * - Rows: host (the name a docker client uses, the row's identity), namespace (the local segment:
  *   `mirror.<domain>/<namespace>/<image>`), cached images (distinct image names, 0 is normal) and
- *   when it was registered (UTC).
- * - Below the table: npm and maven have one upstream each, a deployment setting, so only image
- *   registries are a list.
+ *   when it was registered (UTC). On a phone the table scrolls sideways in its own box, each host
+ *   on one line (qits-5061).
+ * - Below the table: only image registries are listed here, and the Caches page shows the upstream
+ *   of every cache (`listUpstreams` answers no other kind; theirs are settings of the service).
  *
  * States: loading; a mirror fronting no registry (`upstreams: []`, an operator deleted them) is one
  * sentence; any failure (a 5xx when the database cannot be read: qits-mirror never answers that as
@@ -92,10 +93,10 @@ const NO_UPSTREAMS: Upstreams = { upstreams: [] };
               <table class="w-full border-collapse text-left text-sm" aria-label="OCI upstreams">
                 <thead>
                   <tr class="border-b border-line text-xs text-fg-muted">
-                    <th class="py-1.5 pr-3 font-semibold">Host</th>
-                    <th class="py-1.5 pr-3 font-semibold">Namespace</th>
-                    <th class="py-1.5 pr-3 text-right font-semibold">Cached images</th>
-                    <th class="py-1.5 font-semibold">Registered</th>
+                    <th scope="col" class="py-1.5 pr-3 font-semibold">Host</th>
+                    <th scope="col" class="py-1.5 pr-3 font-semibold">Namespace</th>
+                    <th scope="col" class="py-1.5 pr-3 text-right font-semibold">Cached images</th>
+                    <th scope="col" class="py-1.5 font-semibold">Registered</th>
                   </tr>
                 </thead>
                 <tbody [qitsEntityList]="upstreams">
@@ -106,7 +107,7 @@ const NO_UPSTREAMS: Upstreams = { upstreams: [] };
                       entityKey="host"
                     >
                       <td
-                        class="py-1.5 pr-3 font-mono font-medium break-all"
+                        class="py-1.5 pr-3 font-mono font-medium break-all max-md:whitespace-nowrap"
                         [fieldOf]="row"
                         qitsField="host"
                       >
@@ -140,8 +141,8 @@ const NO_UPSTREAMS: Upstreams = { upstreams: [] };
             </div>
           }
           <p class="mt-3 mb-0 text-sm text-fg-soft">
-            npm and maven have one upstream each, a deployment setting of the mirror, so only the
-            image registries are a list.
+            Only image registries are listed here. The Caches page shows the upstream of every
+            cache.
           </p>
         </ui-spinner>
       </app-page-layout>

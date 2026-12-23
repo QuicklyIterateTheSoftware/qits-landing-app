@@ -267,14 +267,15 @@ describe('ProjectAgentsPage', () => {
     expect(row('a-3')?.textContent).toContain('waiting on you');
   });
 
-  it('marks an ad-hoc agent and its workspace with their leader (qits-4758)', async () => {
+  it('marks an ad-hoc agent and its workspace with their leader (qits-4758), and as admin (qits-5065)', async () => {
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl(`/projects/${SLUG}/releases/agents`);
     await settle();
-    const fox = adhocAgent(waiting);
+    const fox = adhocAgent({ ...waiting, admin: true });
+    const owl = adhocAgent({ agentId: 'agent-2', name: 'owl', admin: false });
     http
       .expectOne(`/workspaces/api/agents?projectId=${PROJECT_ID}&state=ACTIVE`)
-      .flush({ agents: [fox] });
+      .flush({ agents: [fox, owl] });
     const repositories = githostGoldenMaster(REPOSITORIES, 'listProjectRepositoryRecords');
     http.expectOne(`/githost/api/projects/${PROJECT_ID}/repositories`).flush(repositories);
     await answered(harness);
@@ -287,19 +288,25 @@ describe('ProjectAgentsPage', () => {
               id: 1,
               workspaceId: 'ws-1',
               runtimeStatus: 'QUEUED',
+              admin: true,
               adhoc: true,
               leader: fox.leader,
             },
           },
+          { workspace: { id: 2, workspaceId: 'ws-2', runtimeStatus: 'RUNNING', admin: false } },
         ],
       });
-    http.expectOne('/workspaces/api/agents').flush({ agents: [fox] });
+    http.expectOne('/workspaces/api/agents').flush({ agents: [fox, owl] });
     await answered(harness);
     const text = (id: string) =>
       (harness.routeNativeElement as HTMLElement)
         .querySelector(`li[data-qits-item="${id}"]`)
         ?.textContent?.replace(/\s+/g, ' ');
-    expect(text(`agentId=${fox.agentId}`)).toMatch(/fox.*waits for its terminal.*led by you/);
-    expect(text('id=1')).toMatch(/waits for its terminal.*led by you/);
+    expect(text(`agentId=${fox.agentId}`)).toMatch(
+      /fox.*waits for its terminal.*admin agent.*led by you/,
+    );
+    expect(text('id=1')).toMatch(/waits for its terminal.*admin agent.*led by you/);
+    expect(text(`agentId=${owl.agentId}`)).not.toContain('admin');
+    expect(text('id=2')).not.toContain('admin');
   });
 });

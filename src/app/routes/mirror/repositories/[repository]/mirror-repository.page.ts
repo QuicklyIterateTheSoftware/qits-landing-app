@@ -75,7 +75,8 @@ const SHORT_DIGEST = 12;
  * - The packages table (name, versions, size, last used) and, below it, the selected package's
  *   versions (version or shortened digest, tags as chips, files for maven only, size, cached, last
  *   used). The first package shown is selected until another is pressed
- *   (`select-mirror-package`).
+ *   (`select-mirror-package`). On a phone each table scrolls sideways in its own box, each name and
+ *   version on one line (qits-5061).
  * - Below them, which of our releases embed the selected package and which repositories pin it
  *   (`PackageReleases`, qits-2488: two qits-maintenance reads per package shown).
  *
@@ -193,10 +194,10 @@ const SHORT_DIGEST = 12;
                   <table class="w-full border-collapse text-left text-sm" aria-label="Packages">
                     <thead>
                       <tr class="border-b border-line text-xs text-fg-muted">
-                        <th class="py-1.5 pr-3 font-semibold">Name</th>
-                        <th class="py-1.5 pr-3 text-right font-semibold">Versions</th>
-                        <th class="py-1.5 pr-3 text-right font-semibold">Size</th>
-                        <th class="py-1.5 font-semibold">Last used</th>
+                        <th scope="col" class="py-1.5 pr-3 font-semibold">Name</th>
+                        <th scope="col" class="py-1.5 pr-3 text-right font-semibold">Versions</th>
+                        <th scope="col" class="py-1.5 pr-3 text-right font-semibold">Size</th>
+                        <th scope="col" class="py-1.5 font-semibold">Last used</th>
                       </tr>
                     </thead>
                     <tbody [qitsEntityList]="packages">
@@ -209,7 +210,7 @@ const SHORT_DIGEST = 12;
                           <td class="py-1 pr-3">
                             <button
                               type="button"
-                              class="-mx-1 rounded px-1 py-0.5 text-left font-mono font-medium break-all text-accent hover:underline aria-pressed:bg-accent-soft aria-pressed:no-underline"
+                              class="-mx-1 rounded px-1 py-0.5 text-left font-mono font-medium break-all text-accent max-md:whitespace-nowrap hover:underline aria-pressed:bg-accent-soft aria-pressed:no-underline"
                               [attr.aria-pressed]="pkg.name === selected()?.name"
                               [qitsTriggers]="[selecting.selected]"
                               (click)="select(pkg.name)"
@@ -256,7 +257,7 @@ const SHORT_DIGEST = 12;
                   >
                     <h2 id="mirror-package-versions" class="mt-0 mb-2 text-base font-semibold">
                       Versions of
-                      <span class="font-mono break-all" [fieldOf]="pkg" qitsField="name">{{
+                      <span class="font-mono wrap-anywhere" [fieldOf]="pkg" qitsField="name">{{
                         pkg.name
                       }}</span>
                     </h2>
@@ -264,14 +265,16 @@ const SHORT_DIGEST = 12;
                       <table class="w-full border-collapse text-left text-sm" aria-label="Versions">
                         <thead>
                           <tr class="border-b border-line text-xs text-fg-muted">
-                            <th class="py-1.5 pr-3 font-semibold">Version</th>
-                            <th class="py-1.5 pr-3 font-semibold">Tags</th>
+                            <th scope="col" class="py-1.5 pr-3 font-semibold">Version</th>
+                            <th scope="col" class="py-1.5 pr-3 font-semibold">Tags</th>
                             @if (withFiles()) {
-                              <th class="py-1.5 pr-3 text-right font-semibold">Files</th>
+                              <th scope="col" class="py-1.5 pr-3 text-right font-semibold">
+                                Files
+                              </th>
                             }
-                            <th class="py-1.5 pr-3 text-right font-semibold">Size</th>
-                            <th class="py-1.5 pr-3 font-semibold">Cached</th>
-                            <th class="py-1.5 font-semibold">Last used</th>
+                            <th scope="col" class="py-1.5 pr-3 text-right font-semibold">Size</th>
+                            <th scope="col" class="py-1.5 pr-3 font-semibold">Cached</th>
+                            <th scope="col" class="py-1.5 font-semibold">Last used</th>
                           </tr>
                         </thead>
                         <tbody [qitsEntityList]="packages">
@@ -282,7 +285,7 @@ const SHORT_DIGEST = 12;
                               entityKey="version"
                             >
                               <td
-                                class="py-1.5 pr-3 font-mono break-all"
+                                class="py-1.5 pr-3 font-mono break-all max-md:whitespace-nowrap"
                                 [attr.title]="version.version"
                                 [fieldOf]="version"
                                 [qitsField]="marks.version"

@@ -13,6 +13,7 @@ import {
 import type { ProjectStatusAgent, SlotAgent } from '$core/workspaces/agents.consumes';
 import { AdhocLead } from '$patterns/workspaces/adhoc-lead/adhoc-lead';
 import { AgentNeeds } from '$patterns/workspaces/agent-needs/agent-needs';
+import { AdminMark } from '$ui/components/admin-mark/admin-mark';
 import { Chip, type ChipTone } from '$ui/components/chip/chip';
 
 /**
@@ -39,12 +40,12 @@ const STATE_TONES: Readonly<Record<string, ChipTone>> = { ACTIVE: 'ok', OBSOLETE
  *
  * It marks what it shows (qits-2141): the row is the agent (`qitsEntity`, by `agentId`), its title
  * and branch are fields, and every label computed from fields (the name, the state, the run state,
- * the activity, the wait, the harness, the docker socket chip) is marked derived from those fields.
+ * the activity, the wait, the harness, the admin mark) is marked derived from those fields.
  */
 @Component({
   selector: 'app-agent-row',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AdhocLead, AgentNeeds, Chip, QitsEntity, QitsExit, QitsField],
+  imports: [AdhocLead, AdminMark, AgentNeeds, Chip, QitsEntity, QitsExit, QitsField],
   host: { class: 'block' },
   template: `
     <div
@@ -103,12 +104,7 @@ const STATE_TONES: Readonly<Record<string, ChipTone>> = { ACTIVE: 'ok', OBSOLETE
           }}</span>
         }
         @if (agent().admin) {
-          <ui-chip
-            label="docker socket"
-            tone="waiting"
-            [fieldOf]="agent()"
-            [qitsField]="{ derived: ['admin'] }"
-          />
+          <ui-admin-mark [fieldOf]="agent()" [qitsField]="{ derived: ['admin'] }" />
         }
         <app-adhoc-lead
           [led]="agent()"

@@ -321,6 +321,10 @@ log and the harness setup are not either, and a line says why. It uses no slot. 
 goes by its `name`. qits-workspaces' golden masters hold no ad-hoc agent or workspace in the
 operations this app reads, so these pages have no screenshot of one and no pact binds `adhoc`,
 `leader` and `host` (`LEFT_OUT_FIELDS`); plain specs use `src/testing/adhoc.ts`.
+An admin agent (`admin`, qits-5065) holds the role `qits:admin-agent`, which gives admin work and no
+Docker access; only the `qits` CLI starts one. Every agent row, the agent page, the agents menu and
+the workspaces made for admin agents show `ui/components/admin-mark/`. No golden master holds one, so
+no page has a screenshot of it.
 The Agents page is the pilot of reading through `qitsResource` and of the data marks (qits-2143,
 see "Reading through resources" below): it injects no store, and its staleness is its resources'
 `refreshOn` (the same events and narrowing as below; its doc comment has the mapping).
@@ -1144,8 +1148,9 @@ through `qitsResource` over `core/mirror/upstreams.operations.ts`: `UPSTREAM_LIS
 browser only, one table in the server's order: host (mono, the name a docker client uses, the row's
 identity), namespace (mono, the local segment of `mirror.<domain>/<namespace>/<image>`), cached
 images (distinct image names, 0 is normal) and registered (`createdAt`, `formatInstant`, marked
-derived), with "N mirrored registries" above it and a note below that npm and maven have one
-upstream each (a deployment setting), so only image registries are a list. `upstreams: []` (an
+derived), with "N mirrored registries" above it and a note below that only image registries are
+listed here and the Caches page shows the upstream of every cache. On a phone the table scrolls
+sideways in its own box, each host on one line (qits-5061). `upstreams: []` (an
 operator deleted them) is one sentence; any failure (a 5xx when the database cannot be read: never
 an empty fallback) says the upstreams cannot be read right now, with Retry. Staleness: no
 `refreshOn`. qits-mirror sends no event when an upstream is registered or deleted or an image is
@@ -1177,7 +1182,8 @@ size, last used, `never` when null); a package's name is a button (`aria-pressed
 `select-mirror-package`, reads nothing) that shows its versions below (version, or for OCI the
 digest shortened to `sha256:` + 12 hex with the whole in `title`; tags as chips, `—` when none;
 files for `maven-proxy` only, the count with the names in `title`; size; cached; last used), the
-first shown package selected until another is pressed. `packages: []` (nobody pulled through yet,
+first shown package selected until another is pressed; on a phone both tables scroll sideways in
+their own boxes, each name and version on one line (qits-5061). `packages: []` (nobody pulled through yet,
 every root on a fresh deployment) is "Nothing is cached in <name> yet."; a 404 (an unknown name) is
 "The mirror has no cache root called <name>." with no Retry; any other failure is a load failure
 with Retry. Staleness: no `refreshOn`; qits-mirror sends no event when a client pulls through, an

@@ -10,6 +10,7 @@ import {
   runtimeLabel,
 } from '$core/workspaces/agent-labels';
 import { AdhocLead } from '$patterns/workspaces/adhoc-lead/adhoc-lead';
+import { AdminMark, ADMIN_AGENT_HINT } from '$ui/components/admin-mark/admin-mark';
 import { Chip, type ChipTone } from '$ui/components/chip/chip';
 
 /** A container state's chip tone. */
@@ -25,8 +26,9 @@ const RUNTIME_TONES: Readonly<Record<string, ChipTone>> = {
 /**
  * A slot's status strip (qits-workspaces-frontend's `status-strip`, read only): the container
  * (its state, where it is placed and why, and its error), the daemon (connected since when and
- * its version; or not connected; or no container to hold one), whether it is an admin slot, how
- * many agents it hosts, and who leads an ad-hoc one (qits-4758). The verbs (start, stop, recreate) come with the writes.
+ * its version; or not connected; or no container to hold one), whether it is made for admin agents
+ * (qits-5065), how many agents it hosts, and who leads an ad-hoc one (qits-4758). The verbs (start,
+ * stop, recreate) come with the writes.
  *
  * No longer shows which runner a slot is placed on (epic qits-1481): qits-workspaces-service drops
  * `workspace.runner`, so `placementNote` says only that a slot waits or is offline, with no name.
@@ -39,7 +41,7 @@ const RUNTIME_TONES: Readonly<Record<string, ChipTone>> = {
 @Component({
   selector: 'app-slot-status',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AdhocLead, Chip, QitsEntity, QitsField],
+  imports: [AdhocLead, AdminMark, Chip, QitsEntity, QitsField],
   host: { class: 'block' },
   template: `
     <dl
@@ -128,14 +130,9 @@ const RUNTIME_TONES: Readonly<Record<string, ChipTone>> = {
 
       @if (slot().admin) {
         <dt class="font-semibold text-fg-soft">Admin</dt>
-        <dd class="m-0 flex items-center gap-2 text-fg">
-          <ui-chip
-            label="docker socket"
-            tone="waiting"
-            [fieldOf]="slot()"
-            [qitsField]="{ derived: ['admin'] }"
-          />
-          <span class="text-fg-muted">its container holds the host's docker socket</span>
+        <dd class="m-0 flex flex-wrap items-center gap-2 text-fg">
+          <ui-admin-mark [fieldOf]="slot()" [qitsField]="{ derived: ['admin'] }" />
+          <span class="text-fg-muted">{{ adminHint }}</span>
         </dd>
       }
     </dl>
@@ -151,6 +148,7 @@ export class SlotStatus {
    */
   readonly hostedMarks = input<ValueMarks | undefined>(undefined);
 
+  protected readonly adminHint = ADMIN_AGENT_HINT;
   protected readonly runtime = computed(() => runtimeLabel(this.slot().runtimeStatus));
   protected readonly tone = computed(
     (): ChipTone => RUNTIME_TONES[this.slot().runtimeStatus ?? ''] ?? 'neutral',

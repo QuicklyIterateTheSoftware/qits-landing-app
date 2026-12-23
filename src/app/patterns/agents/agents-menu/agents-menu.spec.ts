@@ -526,6 +526,17 @@ describe('AgentsMenu', () => {
     expect(rows[1]).toContain('led by you');
   });
 
+  it('marks an admin agent, and no other (qits-5065)', async () => {
+    const { panel } = await render([
+      adhocAgent({ admin: true }),
+      adhocAgent({ agentId: 'agent-2', name: 'owl', admin: false }),
+    ]);
+    const row = (name: string) =>
+      [...panel.querySelectorAll('li')].find((li) => li.textContent?.includes(name));
+    expect(row('fox')?.textContent).toContain('admin agent');
+    expect(row('owl')?.textContent).not.toContain('admin');
+  });
+
   it('chips an ad-hoc agent that does not run in plain words', () => {
     expect(activityChip(adhocAgent(stopped)).label).toBe('Stopped');
     expect(activityChip(adhocAgent(waiting)).label).toBe('Waits for its terminal');
