@@ -193,8 +193,6 @@ export class AgentChatPage {
       if (!this.browser || !agentId || !this.rowId()) return undefined;
       return {
         ...agentRoute(this.origins.api('workspaces'), agentId, 'log'),
-        // The proxy picks the agent's command; the route names none.
-        path: { commandId: '' },
         query: { channel: 'TRANSCRIPT' as const },
       };
     },

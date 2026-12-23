@@ -158,9 +158,9 @@ room's Chat, by the item's qualified id or else its entity id), Session (`app-ro
 desk line, Start, Stop, Discard asking twice, and the session's terminal on the desk's container
 proxy under the room's `deskBase`, `roomSocketUrl`, `TerminalSocket`; then `app-room-session-tree`,
 qits-3089: the room's sessions from the desk's daemon, `ROOM_SESSION_TREE`, qits-workspace-daemon's
-`listAgentSessions` at the project of the room's `deskBase` on qits-projects' origin, cut to the
-lineages the desk keyed with the room's entity id, newest first, forks and sub-agents nested, the
-one whose newest command is the running room's marked live; the body is untyped in the daemon's
+`listAgentSessions` at the project of the room's `deskBase`, the call naming qits-projects' origin
+as its `baseUrl`, cut to the lineages the desk keyed with the room's entity id, newest first, forks
+and sub-agents nested, the one whose newest command is the running room's marked live; the body is untyped in the daemon's
 document, so `asSessionTree` reads it and the rows carry plain data marks), Chat (`app-room-chat`: the
 conversation over `ChatSocket` on the same proxy; the room's prompt draft, `{"text": …}`, saved 750
 ms after typing, sent over the socket, then deleted; images pasted or chosen, `source: PASTE`),
@@ -342,14 +342,15 @@ agent proxy, `/workspaces/agent/<agent id>/…` (`core/workspaces/agent-proxy.ts
 daemon of whichever slot the agent is placed in now: `terminal` and `chat` (WebSockets the service
 joins to the agent's running harness command), `log` (its command's log), `files[/…]` and
 `detection` (the daemon's `agent-worktrees/<agent id>/…`), and `prompt-refinements`; `agentRoute`
-gives the daemon's generated call that address. How the agent runs is its own `getAgent`
+gives the daemon's generated call that address (its `path` is only what the daemon's types ask for;
+none of it is sent). How the agent runs is its own `getAgent`
 (`runState`, `harness`, `activity`); nothing looks the harness command up. The slot's status
 strip, its container verbs and its harness install (sign-in, plugins) are the workspace page's.
 The slot's hint channel (`WorkspaceHints`, `/workspaces/api/workspaces/{id}/events`) stays: it is a
 REST door of qits-workspaces, not the container proxy. `agent-doors.spec.ts` beside the layout
 holds it: it walks the imports of every source under `routes/projects/[slug]/releases/agents/[agentId]/`
 (the app's own, not `api/`) and fails on `workspaces/container`, `WorkspaceContainer`,
-`container-proxy` or `containerBase` in any of them, and it runs every operation the page calls,
+`container-proxy` or `containerRoute` in any of them, and it runs every operation the page calls,
 addressed as the page addresses it, and fails on any request not to the agent's doors. The container proxy's addresses live in
 `core/workspaces/container-proxy.ts`, which only the workspace page's code imports.
 
@@ -1724,7 +1725,11 @@ server both are `''`, and the server calls nothing. Under `ng serve` (`environme
 `platformDomain`) both are `https://<label>.<platformDomain>`: there is no dev proxy. The labels
 are `HOST_LABELS`, the one place a hostname is composed; a new application gets an entry there
 (and in `CLIENTS` when it has a generated client). Specs provide `provideTestPlatformOrigins`
-(`src/testing/`); pact specs keep setting each client's `baseUrl` to their mock server.
+(`src/testing/`); the agent daemon's client (`src/app/api/workspace-daemon`, generated from
+qits-workspace-godaemon's document, both path families) is not in `CLIENTS`: qits-workspaces proxies
+`/workspaces/container/{workspaceId}/…` and qits-projects `/projects/container/{projectId}/…`, so
+each call names its origin as `baseUrl` (`containerRoute`, `agentRoute`, `RoomSessionTree`). Pact
+specs keep setting each client's `baseUrl` to their mock server.
 
 ### The door is private, and the service worker leaves cross-origin requests alone
 

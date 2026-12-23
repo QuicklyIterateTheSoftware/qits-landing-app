@@ -25,7 +25,6 @@ import { client as observabilityClient } from './api/observability/client.gen';
 import { client as onboardingClient } from './api/onboarding/client.gen';
 import { client as orchestratorClient } from './api/orchestrator/client.gen';
 import { client as projectsClient } from './api/projects/client.gen';
-import { client as projectsDaemonClient } from './api/projects-daemon/client.gen';
 import { client as releaseClient } from './api/release/client.gen';
 import { client as systemClient } from './api/system/client.gen';
 import { client as togglesClient } from './api/toggles/client.gen';
@@ -42,12 +41,10 @@ import { provideWorkReferences } from '$core/work/work-briefs';
 import { environment } from '../environments/environment';
 
 /**
- * Each generated client and the backend it calls. The workspace daemon is reached through
- * qits-workspaces' container proxy, so it calls qits-workspaces' origin; its store gives each call
- * the container's base (`/workspaces/container/<slot row id>`). The project desk's daemon is
- * reached through qits-projects' container proxy, whose paths its document spells in full
- * (`/projects/container/{projectId}/…`), so it calls qits-projects' origin. qits-artifacts answers on the
- * `registry` host (`HOST_LABELS`).
+ * Each generated client and the backend it calls. The agent daemon's client is not here: it is
+ * reached through qits-workspaces' proxies and through qits-projects', so each of its calls names
+ * its origin (`containerRoute`, `agentRoute`, the refinement room's session tree). qits-artifacts
+ * answers on the `registry` host (`HOST_LABELS`).
  */
 const CLIENTS = [
   [projectsClient, 'projects'],
@@ -55,8 +52,6 @@ const CLIENTS = [
   [eventsClient, 'events'],
   [maintenanceClient, 'maintenance'],
   [workspacesClient, 'workspaces'],
-  [workspaceDaemonClient, 'workspaces'],
-  [projectsDaemonClient, 'projects'],
   [systemClient, 'system'],
   [artifactsClient, 'artifacts'],
   [networkAccessClient, 'network-access'],
@@ -114,7 +109,6 @@ export const appConfig: ApplicationConfig = {
     provideHeyApiClient(maintenanceClient),
     provideHeyApiClient(workspacesClient),
     provideHeyApiClient(workspaceDaemonClient),
-    provideHeyApiClient(projectsDaemonClient),
     provideHeyApiClient(systemClient),
     provideHeyApiClient(artifactsClient),
     provideHeyApiClient(networkAccessClient),

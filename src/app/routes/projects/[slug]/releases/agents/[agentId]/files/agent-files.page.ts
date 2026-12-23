@@ -398,7 +398,7 @@ export class AgentFilesPage {
   private at(route: AgentRoute) {
     const agentId = this.agentId();
     if (!this.browser || !agentId || !this.rowId()) return undefined;
-    return { ...agentRoute(this.origins.api('workspaces'), agentId, route), path: { agentId } };
+    return agentRoute(this.origins.api('workspaces'), agentId, route);
   }
 
   /** The whole eager tree (no `path`: a blank one would read as a directory called nothing). */

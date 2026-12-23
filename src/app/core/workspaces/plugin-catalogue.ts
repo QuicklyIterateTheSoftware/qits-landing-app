@@ -1,4 +1,5 @@
 import type { InstalledPlugin } from './agent-plugins.consumes';
+import type { containerRoute } from './container-proxy';
 
 /** One plugin the plugins section offers by name. */
 export interface PluginOffer {
@@ -73,15 +74,15 @@ export function pluginRows(installed: readonly InstalledPlugin[]): readonly Plug
 }
 
 /**
- * `PLUGIN_INSTALL`'s params at the slot daemon's base (`containerBase`): the plugin by its bare id,
+ * `PLUGIN_INSTALL`'s params at the slot's daemon (`containerRoute`): the plugin by its bare id,
  * and an empty JSON object as the body, as qits-workspace-daemon's recording sends (and its
  * microfrontend did); its OpenAPI document declares no body for the install. Built here for the
  * plugins section and the pact spec alike.
  */
-export function installPluginParams(baseUrl: string, pluginId: string) {
+export function installPluginParams(slot: ReturnType<typeof containerRoute>, pluginId: string) {
   return {
-    baseUrl,
-    path: { pluginId },
+    baseUrl: slot.baseUrl,
+    path: { ...slot.path, pluginId },
     body: {} as never,
     headers: { 'Content-Type': 'application/json' },
   };

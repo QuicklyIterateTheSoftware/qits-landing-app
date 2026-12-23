@@ -19,12 +19,9 @@ const services = [
   'qits-events/qits-events-goservice',
   'qits-maintenance/qits-maintenance-goservice',
   'qits-workspaces/qits-workspaces-goservice',
-  // The workspace daemon (epic qits-1230): its paths are its own (`/commands`), reached through
-  // qits-workspaces' container proxy, so a call sets its `baseUrl` to the container's prefix.
-  'qits-workspaces/qits-workspace-daemon',
-  // The project desk's daemon (epic qits-770, qits-3089, unified into qits-workspace-godaemon in
-  // qits-4214): its paths are the full container-proxy paths
-  // (`/projects/container/{projectId}/agent-sessions`), reached on qits-projects' origin.
+  // The agent daemon (qits-4214, qits-4783): its paths are the full container-proxy paths. A call to
+  // `/workspaces/container/{workspaceId}/…` names qits-workspaces' origin as its `baseUrl`, one to
+  // `/projects/container/{projectId}/…` qits-projects'.
   'qits-workspaces/qits-workspace-godaemon',
   'qits-system/qits-system-goservice',
   // The docs store (qits-1951): the UI builder reads a frontend's frozen routes, `@routes/<app>`.
@@ -53,13 +50,11 @@ const services = [
 /** The service's document. */
 const document = (_service: string) => 'docs/openapi.yml';
 
-/** `src/app/api/<component without qits->`, or `<x>-daemon` for a daemon. */
+/** `src/app/api/<component without qits->`, or `workspace-daemon` for the agent daemon. */
 const output = (service: string) =>
-  service.endsWith('/qits-workspace-daemon')
+  service.endsWith('/qits-workspace-godaemon')
     ? 'workspace-daemon'
-    : service.endsWith('/qits-workspace-godaemon')
-      ? 'projects-daemon'
-      : service.split('/')[0].replace(/^qits-/, '');
+    : service.split('/')[0].replace(/^qits-/, '');
 
 export default defineConfig(
   services.map((service) => ({

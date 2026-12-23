@@ -15,7 +15,7 @@ import { qitsMutation, qitsResource } from '@qits/angular';
 import { PlatformOrigins } from '$core/platform/platform-origins';
 import { WEB_SOCKET } from '$core/platform/web-socket';
 import { HARNESS_REPORT, SIGN_IN_TERMINAL } from '$core/workspaces/agent-sign-in.operations';
-import { containerBase, containerTerminalSocketUrl } from '$core/workspaces/container-proxy';
+import { containerRoute, containerTerminalSocketUrl } from '$core/workspaces/container-proxy';
 import type { SignedOut } from '$core/workspaces/harness-sign-in';
 import { describeRefusal, runRefusal, sentence } from '$core/workspaces/refusals';
 import {
@@ -117,11 +117,11 @@ export class HarnessSetup {
   /** An ad-hoc workspace (qits-4758), whose agent home is its own. */
   readonly adhoc = input(false);
 
-  /** The slot daemon's base, through the container proxy; none for no slot. */
-  private readonly base = computed(() => {
+  /** The slot's daemon, through the container proxy; none for no slot. */
+  private readonly slot = computed(() => {
     const rowId = this.workspaceRowId();
     return Number.isInteger(rowId) && rowId > 0
-      ? containerBase(this.origins.api('workspaces'), rowId)
+      ? containerRoute(this.origins.api('workspaces'), rowId)
       : undefined;
   });
 
@@ -131,10 +131,7 @@ export class HarnessSetup {
    */
   protected readonly report = qitsResource(
     HARNESS_REPORT,
-    () => {
-      const baseUrl = this.base();
-      return this.browser && baseUrl ? { baseUrl } : undefined;
-    },
+    () => (this.browser ? this.slot() : undefined),
     {
       refreshOn: {
         names: ['WorkspaceStarted', 'AgentStartRefused'],
@@ -190,13 +187,13 @@ export class HarnessSetup {
 
   /** Start the sign-in terminal, once: a second press keeps the one that is open. */
   protected async open(harness: SignedOut['harness'] | undefined): Promise<void> {
-    const baseUrl = this.base();
-    if (!baseUrl || this.opening() || this.signInCommand()) return;
+    const slot = this.slot();
+    if (!slot || this.opening() || this.signInCommand()) return;
     this.opening.set(true);
     this.problem.set(null);
     try {
       const answer = await this.signingIn.run({
-        baseUrl,
+        ...slot,
         body: harness ? { agentType: harness } : {},
       });
       const commandId = answer?.command?.id;
@@ -214,7 +211,7 @@ export class HarnessSetup {
   /** The terminal ended: let go of it, and read the report again. */
   private finished(): void {
     this.signInCommand.set(null);
-    if (this.base()) this.report.reload();
+    if (this.slot()) this.report.reload();
   }
 
   protected rearm(): void {

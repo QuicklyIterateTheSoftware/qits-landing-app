@@ -5,7 +5,7 @@ import { AVAILABLE_AGENTS, DAEMON_REFUSAL, OPEN_SIGN_IN } from './agent-sign-in.
 /**
  * "Nobody is signed in", and the door out of it (epic qits-1230): one sign-in serves the whole
  * shared credential volume, so it is a fact about the slot's container, read from the slot's daemon
- * through qits-workspaces' container proxy (`containerBase`, in the params). Declared as operations
+ * through qits-workspaces' container proxy (`containerRoute`, in the params). Declared as operations
  * (qits-2145) the workspace page's harness setup reads through `qitsResource` and writes through
  * `qitsMutation`, in place of the former `AgentSignInStore` (qits-2146).
  * `agent-sign-in.operations.pact.spec.ts` binds each.

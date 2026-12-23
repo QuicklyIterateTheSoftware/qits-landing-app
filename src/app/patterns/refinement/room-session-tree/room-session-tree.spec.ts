@@ -2,8 +2,8 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { PLATFORM_ID } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
-import { client as projectsDaemonClient } from '../../../api/projects-daemon/client.gen';
-import { provideHeyApiClient } from '../../../api/projects-daemon/client/client.gen';
+import { client as workspaceDaemonClient } from '../../../api/workspace-daemon/client.gen';
+import { provideHeyApiClient } from '../../../api/workspace-daemon/client/client.gen';
 import type { RefinementRoom } from '$core/refinement/refinement.consumes';
 import { client as workspacesClient } from '../../../api/workspaces/client.gen';
 import {
@@ -11,6 +11,7 @@ import {
   workspaceDaemonGoldenMaster,
   workspacesGoldenMaster,
 } from '../../../../testing/golden-masters';
+import { provideTestPlatformOrigins } from '../../../../testing/platform-origins';
 import { fakeRoomEvents, pastDebounce } from '../../../../testing/room-events';
 import { RoomSessionTree } from './room-session-tree';
 
@@ -24,7 +25,8 @@ import { RoomSessionTree } from './room-session-tree';
  */
 const ROOM_STATE = 'a ticket with a design';
 const DROVE = 'a daemon that drove one agent session';
-const SESSIONS = '/projects/container/00000000-0000-4000-8000-000000000002/agent-sessions';
+const SESSIONS =
+  'https://projects.qits.example/projects/container/00000000-0000-4000-8000-000000000002/agent-sessions';
 
 const settle = () => new Promise((resolve) => setTimeout(resolve));
 
@@ -60,8 +62,9 @@ describe('RoomSessionTree', () => {
         { provide: PLATFORM_ID, useValue: 'browser' },
         provideHttpClient(),
         provideHttpClientTesting(),
-        provideHeyApiClient(projectsDaemonClient),
+        provideHeyApiClient(workspaceDaemonClient),
         provideHeyApiClient(workspacesClient),
+        provideTestPlatformOrigins({ projects: 'https://projects.qits.example' }),
         events.provider,
       ],
     });
@@ -155,8 +158,9 @@ describe('RoomSessionTree', () => {
         { provide: PLATFORM_ID, useValue: 'browser' },
         provideHttpClient(),
         provideHttpClientTesting(),
-        provideHeyApiClient(projectsDaemonClient),
+        provideHeyApiClient(workspaceDaemonClient),
         provideHeyApiClient(workspacesClient),
+        provideTestPlatformOrigins({ projects: 'https://projects.qits.example' }),
         events.provider,
       ],
     });

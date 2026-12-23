@@ -5,7 +5,7 @@ import { DAEMON_REFUSAL } from './agent-sign-in.consumes';
 
 /**
  * The plugins on the shared agent home (epic qits-1230), read from a slot's daemon through
- * qits-workspaces' container proxy (`containerBase`, in the params), declared as operations
+ * qits-workspaces' container proxy (`containerRoute`, in the params), declared as operations
  * (qits-2145) the workspace page's plugins section reads through `qitsResource` and writes through
  * `qitsMutation`, in place of the former `AgentPluginsStore` (qits-2146). The store is the shared
  * credential volume's, so an install in one slot installs it in every one.

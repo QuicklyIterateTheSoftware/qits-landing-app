@@ -13,7 +13,7 @@ import { workspaceDaemonGoldenMasters as masters } from '../../../testing/golden
 import { assertPactPart } from '../../../testing/pact-part';
 import { INSTALL_PLUGIN, LIST_PLUGINS } from './agent-plugins.consumes';
 import { HOME_PLUGINS, PLUGIN_INSTALL } from './agent-plugins.operations';
-import { containerBase } from './container-proxy';
+import { containerRoute } from './container-proxy';
 import { installPluginParams } from './plugin-catalogue';
 
 /**
@@ -81,9 +81,7 @@ describe('qits-landing-app → qits-workspace-daemon pact: the agent’s plugins
   it('show-agent-plugins: the plugins on the shared agent home', () =>
     given('listPlugins', 'show-agent-plugins', LIST_PLUGINS).executeTest(async (server) => {
       const row = Number(params('listPlugins')['workspaceRowId']);
-      const { data } = await at(() =>
-        HOME_PLUGINS.fetch({ baseUrl: containerBase(server.url, row) }),
-      );
+      const { data } = await at(() => HOME_PLUGINS.fetch(containerRoute(server.url, row)));
       // The mock server answers each element with the first one's shape, so only the count is the
       // recording's.
       expect(data?.installed.length).toBe(2);
@@ -94,7 +92,7 @@ describe('qits-landing-app → qits-workspace-daemon pact: the agent’s plugins
       const row = Number(params('installPlugin')['workspaceRowId']);
       // The recording's path names the plugin itself (`…/agent-plugins/pyright-lsp/install`).
       const { data, error } = await at(() =>
-        PLUGIN_INSTALL.fetch(installPluginParams(containerBase(server.url, row), 'pyright-lsp')),
+        PLUGIN_INSTALL.fetch(installPluginParams(containerRoute(server.url, row), 'pyright-lsp')),
       );
       expect(error).toBeUndefined();
       expect(data?.installed.length).toBe(3);

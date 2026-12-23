@@ -35,15 +35,17 @@ export type AgentRoute =
 
 /**
  * Where a daemon operation is reached through the agent proxy, as the generated call's `baseUrl`
- * and `url`: `listFiles({ ...agentRoute(origin, agentId, 'files'), path: { agentId } })` goes to
+ * and `url`: `listFiles(agentRoute(origin, agentId, 'files'))` goes to
  * `<origin>/workspaces/agent/<agent id>/files`, which the service forwards to the daemon's
- * `/agent-worktrees/<agent id>/files`. The generated function spreads its options after its own
- * `url`, so this `url` is the one sent; the answer is the daemon's, typed by its client.
+ * `…/agent-worktrees/<agent id>/files`. The generated function spreads its options after its own
+ * `url`, so this `url` is the one sent; the answer is the daemon's, typed by its client. The `path`
+ * is only what the daemon's types ask for: no part of it is sent, and the proxy finds the agent's
+ * slot and command.
  */
-export function agentRoute(
-  origin: string,
-  agentId: string,
-  route: AgentRoute,
-): { readonly baseUrl: string; readonly url: string } {
-  return { baseUrl: agentBase(origin, agentId), url: `/${route}` };
+export function agentRoute(origin: string, agentId: string, route: AgentRoute) {
+  return {
+    baseUrl: agentBase(origin, agentId),
+    url: `/${route}`,
+    path: { workspaceId: '', agentId, commandId: '' },
+  };
 }

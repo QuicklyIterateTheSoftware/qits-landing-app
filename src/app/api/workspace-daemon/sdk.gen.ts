@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AgentCleanupCheckData, AgentCleanupCheckErrors, AgentCleanupCheckResponses, AgentSessionsData, AgentSessionsErrors, AgentSessionsResponses, AvailableAgentsData, AvailableAgentsErrors, AvailableAgentsResponses, ComponentMapData, ComponentMapErrors, ComponentMapResponses, DeliverAgentTurnData, DeliverAgentTurnErrors, DeliverAgentTurnResponses, DetectData, DetectErrors, DetectResponses, GetAgentWorktreeData, GetAgentWorktreeErrors, GetAgentWorktreeResponses, GetCommandData, GetCommandErrors, GetCommandLogData, GetCommandLogErrors, GetCommandLogResponses, GetCommandResponses, InstallPluginData, InstallPluginErrors, InstallPluginResponses, ListAgentWorktreesData, ListAgentWorktreesErrors, ListAgentWorktreesResponses, ListCommandsData, ListCommandsErrors, ListCommandsResponses, ListFilesData, ListFilesErrors, ListFilesResponses, ListPluginsData, ListPluginsErrors, ListPluginsResponses, OpenSignInTerminalData, OpenSignInTerminalErrors, OpenSignInTerminalResponses, ReadFileData, ReadFileErrors, ReadFileResponses, RefinePromptData, RefinePromptErrors, RefinePromptResponses, RemoveAgentWorktreeData, RemoveAgentWorktreeErrors, RemoveAgentWorktreeResponses, SetAgentBlockedData, SetAgentBlockedErrors, SetAgentBlockedResponses, SetAgentEntityData, SetAgentEntityErrors, SetAgentEntityResponses, StartAgentWorktreeData, StartAgentWorktreeErrors, StartAgentWorktreeResponses, TerminateCommandData, TerminateCommandErrors, TerminateCommandResponses, YieldAgentData, YieldAgentErrors, YieldAgentResponses } from './types.gen';
+import type { AgentCleanupCheckData, AgentCleanupCheckErrors, AgentCleanupCheckResponses, AgentSessionsData, AgentSessionsErrors, AgentSessionsResponses, AvailableAgentsData, AvailableAgentsErrors, AvailableAgentsResponses, ComponentMapData, ComponentMapErrors, ComponentMapResponses, DeliverAgentTurnData, DeliverAgentTurnErrors, DeliverAgentTurnResponses, DetectData, DetectErrors, DetectResponses, GetAgentWorktreeData, GetAgentWorktreeErrors, GetAgentWorktreeResponses, GetCommandData, GetCommandErrors, GetCommandLogData, GetCommandLogErrors, GetCommandLogResponses, GetCommandResponses, GetFrontDeskLastAnswerData, GetFrontDeskLastAnswerErrors, GetFrontDeskLastAnswerResponses, GetFrontDeskTurnData, GetFrontDeskTurnErrors, GetFrontDeskTurnResponses, GetNamedAgentLastAnswerData, GetNamedAgentLastAnswerErrors, GetNamedAgentLastAnswerResponses, InstallPluginData, InstallPluginErrors, InstallPluginResponses, InterruptAgentData, InterruptAgentErrors, InterruptAgentResponses, LaunchAgentData, LaunchAgentErrors, LaunchAgentResponses, LaunchCommandData, LaunchCommandErrors, LaunchCommandResponses, ListAgentSessionsData, ListAgentSessionsErrors, ListAgentSessionsResponses, ListAgentWorktreesData, ListAgentWorktreesErrors, ListAgentWorktreesResponses, ListAvailableAgentsData, ListAvailableAgentsErrors, ListAvailableAgentsResponses, ListCommandActionsData, ListCommandActionsErrors, ListCommandActionsResponses, ListCommandsData, ListCommandsErrors, ListCommandsResponses, ListFilesData, ListFilesErrors, ListFilesResponses, ListNamedAgentsData, ListNamedAgentsErrors, ListNamedAgentsResponses, ListPluginsData, ListPluginsErrors, ListPluginsResponses, OpenAgentSignInData, OpenAgentSignInErrors, OpenAgentSignInResponses, OpenSignInTerminalData, OpenSignInTerminalErrors, OpenSignInTerminalResponses, ProjectGetCommandData, ProjectGetCommandErrors, ProjectGetCommandLogData, ProjectGetCommandLogErrors, ProjectGetCommandLogResponses, ProjectGetCommandResponses, ProjectListCommandsData, ProjectListCommandsErrors, ProjectListCommandsResponses, ProjectTerminateCommandData, ProjectTerminateCommandErrors, ProjectTerminateCommandResponses, PromptFrontDeskData, PromptFrontDeskErrors, PromptFrontDeskResponses, PromptNamedAgentData, PromptNamedAgentErrors, PromptNamedAgentResponses, ReadFileData, ReadFileErrors, ReadFileResponses, RefinePromptData, RefinePromptErrors, RefinePromptResponses, RemoveAgentWorktreeData, RemoveAgentWorktreeErrors, RemoveAgentWorktreeResponses, RestoreAgentSessionFileData, RestoreAgentSessionFileErrors, RestoreAgentSessionFileResponses, SetAgentBlockedData, SetAgentBlockedErrors, SetAgentBlockedResponses, SetAgentEntityData, SetAgentEntityErrors, SetAgentEntityResponses, StartAgentWorktreeData, StartAgentWorktreeErrors, StartAgentWorktreeResponses, SubmitFrontDeskData, SubmitFrontDeskErrors, SubmitFrontDeskResponses, TerminateCommandData, TerminateCommandErrors, TerminateCommandResponses, UploadAgentImageData, UploadAgentImageErrors, UploadAgentImageResponses, YieldAgentData, YieldAgentErrors, YieldAgentResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -33,9 +33,9 @@ export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends 
  * (`POST /commands`, `GET /commands/actions`) went with the Actions tab (qits-1152).
  *
  */
-export const listCommands = <ThrowOnError extends boolean = false>(options?: Options<ListCommandsData, ThrowOnError>): RequestResult<ListCommandsResponses, ListCommandsErrors, ThrowOnError> => (options?.client ?? client).get<ListCommandsResponses, ListCommandsErrors, ThrowOnError>({
+export const listCommands = <ThrowOnError extends boolean = false>(options: Options<ListCommandsData, ThrowOnError>): RequestResult<ListCommandsResponses, ListCommandsErrors, ThrowOnError> => (options.client ?? client).get<ListCommandsResponses, ListCommandsErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/commands',
+    url: '/workspaces/container/{workspaceId}/commands',
     ...options
 });
 
@@ -44,7 +44,7 @@ export const listCommands = <ThrowOnError extends boolean = false>(options?: Opt
  */
 export const getCommand = <ThrowOnError extends boolean = false>(options: Options<GetCommandData, ThrowOnError>): RequestResult<GetCommandResponses, GetCommandErrors, ThrowOnError> => (options.client ?? client).get<GetCommandResponses, GetCommandErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/commands/{commandId}',
+    url: '/workspaces/container/{workspaceId}/commands/{commandId}',
     ...options
 });
 
@@ -62,7 +62,7 @@ export const getCommand = <ThrowOnError extends boolean = false>(options: Option
  */
 export const getCommandLog = <ThrowOnError extends boolean = false>(options: Options<GetCommandLogData, ThrowOnError>): RequestResult<GetCommandLogResponses, GetCommandLogErrors, ThrowOnError> => (options.client ?? client).get<GetCommandLogResponses, GetCommandLogErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/commands/{commandId}/log',
+    url: '/workspaces/container/{workspaceId}/commands/{commandId}/log',
     ...options
 });
 
@@ -77,7 +77,7 @@ export const getCommandLog = <ThrowOnError extends boolean = false>(options: Opt
  */
 export const terminateCommand = <ThrowOnError extends boolean = false>(options: Options<TerminateCommandData, ThrowOnError>): RequestResult<TerminateCommandResponses, TerminateCommandErrors, ThrowOnError> => (options.client ?? client).post<TerminateCommandResponses, TerminateCommandErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/commands/{commandId}/terminate',
+    url: '/workspaces/container/{workspaceId}/commands/{commandId}/terminate',
     ...options
 });
 
@@ -97,13 +97,13 @@ export const terminateCommand = <ThrowOnError extends boolean = false>(options: 
  * this container like any other: attach to `WS /terminal/commands/{id}` and drive it.
  *
  */
-export const openSignInTerminal = <ThrowOnError extends boolean = false>(options?: Options<OpenSignInTerminalData, ThrowOnError>): RequestResult<OpenSignInTerminalResponses, OpenSignInTerminalErrors, ThrowOnError> => (options?.client ?? client).post<OpenSignInTerminalResponses, OpenSignInTerminalErrors, ThrowOnError>({
+export const openSignInTerminal = <ThrowOnError extends boolean = false>(options: Options<OpenSignInTerminalData, ThrowOnError>): RequestResult<OpenSignInTerminalResponses, OpenSignInTerminalErrors, ThrowOnError> => (options.client ?? client).post<OpenSignInTerminalResponses, OpenSignInTerminalErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/agents/sign-in',
+    url: '/workspaces/container/{workspaceId}/agents/sign-in',
     ...options,
     headers: {
         'Content-Type': 'application/json',
-        ...options?.headers
+        ...options.headers
     }
 });
 
@@ -120,12 +120,14 @@ export const openSignInTerminal = <ThrowOnError extends boolean = false>(options
  * and whether anybody is signed in on the shared credential volume. It is produced by running
  * the binaries **once at container start**, never on this request path: the binaries live in
  * the image and the editor that needs them is a platform-wide route with no container in
- * front of it. qits-projects caches this keyed by harness and `imageVersion`.
+ * front of it. qits-projects caches this keyed by harness and `imageVersion`. The one
+ * exception is `authenticated`/`authDetail`, re-read from the credential volume at most every
+ * ten seconds and after any command exits, so a sign-in shows without a container restart.
  *
  */
-export const availableAgents = <ThrowOnError extends boolean = false>(options?: Options<AvailableAgentsData, ThrowOnError>): RequestResult<AvailableAgentsResponses, AvailableAgentsErrors, ThrowOnError> => (options?.client ?? client).get<AvailableAgentsResponses, AvailableAgentsErrors, ThrowOnError>({
+export const availableAgents = <ThrowOnError extends boolean = false>(options: Options<AvailableAgentsData, ThrowOnError>): RequestResult<AvailableAgentsResponses, AvailableAgentsErrors, ThrowOnError> => (options.client ?? client).get<AvailableAgentsResponses, AvailableAgentsErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/agents/available',
+    url: '/workspaces/container/{workspaceId}/agents/available',
     ...options
 });
 
@@ -141,9 +143,9 @@ export const availableAgents = <ThrowOnError extends boolean = false>(options?: 
  * the *index* of them, which is exactly why resume is refused across containers.
  *
  */
-export const agentSessions = <ThrowOnError extends boolean = false>(options?: Options<AgentSessionsData, ThrowOnError>): RequestResult<AgentSessionsResponses, AgentSessionsErrors, ThrowOnError> => (options?.client ?? client).get<AgentSessionsResponses, AgentSessionsErrors, ThrowOnError>({
+export const agentSessions = <ThrowOnError extends boolean = false>(options: Options<AgentSessionsData, ThrowOnError>): RequestResult<AgentSessionsResponses, AgentSessionsErrors, ThrowOnError> => (options.client ?? client).get<AgentSessionsResponses, AgentSessionsErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/agent-sessions',
+    url: '/workspaces/container/{workspaceId}/agent-sessions',
     ...options
 });
 
@@ -153,10 +155,12 @@ export const agentSessions = <ThrowOnError extends boolean = false>(options?: Op
  * Read from the volume's `settings.json` rather than by shelling the CLI. A volume with
  * nothing ever installed answers `installed: []`, not an error.
  *
+ * With `agentId`, read from that agent's `qits-agent-config` checkout instead (qits-1382).
+ *
  */
-export const listPlugins = <ThrowOnError extends boolean = false>(options?: Options<ListPluginsData, ThrowOnError>): RequestResult<ListPluginsResponses, ListPluginsErrors, ThrowOnError> => (options?.client ?? client).get<ListPluginsResponses, ListPluginsErrors, ThrowOnError>({
+export const listPlugins = <ThrowOnError extends boolean = false>(options: Options<ListPluginsData, ThrowOnError>): RequestResult<ListPluginsResponses, ListPluginsErrors, ThrowOnError> => (options.client ?? client).get<ListPluginsResponses, ListPluginsErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/agent-plugins',
+    url: '/workspaces/container/{workspaceId}/agent-plugins',
     ...options
 });
 
@@ -171,10 +175,13 @@ export const listPlugins = <ThrowOnError extends boolean = false>(options?: Opti
  *
  * Claude Code only; asking for one under another harness is a `400`.
  *
+ * With `agentId`, the plugin is installed into the shared cache and enabled in that agent's
+ * `qits-agent-config` checkout only, which is then committed and pushed (qits-1382).
+ *
  */
 export const installPlugin = <ThrowOnError extends boolean = false>(options: Options<InstallPluginData, ThrowOnError>): RequestResult<InstallPluginResponses, InstallPluginErrors, ThrowOnError> => (options.client ?? client).post<InstallPluginResponses, InstallPluginErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/agent-plugins/{pluginId}/install',
+    url: '/workspaces/container/{workspaceId}/agent-plugins/{pluginId}/install',
     ...options
 });
 
@@ -188,7 +195,7 @@ export const installPlugin = <ThrowOnError extends boolean = false>(options: Opt
  */
 export const refinePrompt = <ThrowOnError extends boolean = false>(options: Options<RefinePromptData, ThrowOnError>): RequestResult<RefinePromptResponses, RefinePromptErrors, ThrowOnError> => (options.client ?? client).post<RefinePromptResponses, RefinePromptErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/prompt-refinements',
+    url: '/workspaces/container/{workspaceId}/prompt-refinements',
     ...options,
     headers: {
         'Content-Type': 'application/json',
@@ -208,9 +215,9 @@ export const refinePrompt = <ThrowOnError extends boolean = false>(options: Opti
  * Each repository's state is read from git on every call, so this is not a cheap poll.
  *
  */
-export const listAgentWorktrees = <ThrowOnError extends boolean = false>(options?: Options<ListAgentWorktreesData, ThrowOnError>): RequestResult<ListAgentWorktreesResponses, ListAgentWorktreesErrors, ThrowOnError> => (options?.client ?? client).get<ListAgentWorktreesResponses, ListAgentWorktreesErrors, ThrowOnError>({
+export const listAgentWorktrees = <ThrowOnError extends boolean = false>(options: Options<ListAgentWorktreesData, ThrowOnError>): RequestResult<ListAgentWorktreesResponses, ListAgentWorktreesErrors, ThrowOnError> => (options.client ?? client).get<ListAgentWorktreesResponses, ListAgentWorktreesErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/agent-worktrees',
+    url: '/workspaces/container/{workspaceId}/agent-worktrees',
     ...options
 });
 
@@ -232,17 +239,26 @@ export const listAgentWorktrees = <ThrowOnError extends boolean = false>(options
  * harness resumes that session (`resumed: true`). Without them it starts a new one; the
  * answer's `sessionId` is then the new id.
  *
+ * **Restore** (qits-2088). With `restorable: true` — the host holds a copy of that session —
+ * a Claude session whose files are missing is not started fresh: the start answers `409`
+ * `SessionMissing` and launches nothing. The host puts the files back with `POST
+ * …/session-files` and starts again, without `restorable`, which resumes the session if the
+ * restore completed and starts a new one if it did not. A Kimi session is never refused: its
+ * files are not restored.
+ *
  * **The credential.** `env` is laid over the harness process's environment and reaches
  * nothing else: never a file, never git config. The daemon keeps it in memory to push the
  * agent's branches as the agent. After a restart it is not known until this is called again,
  * and until then the agent's branches wait rather than being pushed as the workspace.
  *
- * `instruction` is the opening turn, on a fresh or a resumed session alike.
+ * `instruction` is the opening turn, on a fresh or a resumed session alike. With an
+ * `instructionId` the answer tells its `instructionState`; `503` when the agent is being
+ * started with it at this moment.
  *
  */
 export const startAgentWorktree = <ThrowOnError extends boolean = false>(options: Options<StartAgentWorktreeData, ThrowOnError>): RequestResult<StartAgentWorktreeResponses, StartAgentWorktreeErrors, ThrowOnError> => (options.client ?? client).post<StartAgentWorktreeResponses, StartAgentWorktreeErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/agent-worktrees',
+    url: '/workspaces/container/{workspaceId}/agent-worktrees',
     ...options,
     headers: {
         'Content-Type': 'application/json',
@@ -264,7 +280,7 @@ export const startAgentWorktree = <ThrowOnError extends boolean = false>(options
  */
 export const removeAgentWorktree = <ThrowOnError extends boolean = false>(options: Options<RemoveAgentWorktreeData, ThrowOnError>): RequestResult<RemoveAgentWorktreeResponses, RemoveAgentWorktreeErrors, ThrowOnError> => (options.client ?? client).delete<RemoveAgentWorktreeResponses, RemoveAgentWorktreeErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/agent-worktrees/{agentId}',
+    url: '/workspaces/container/{workspaceId}/agent-worktrees/{agentId}',
     ...options
 });
 
@@ -273,7 +289,7 @@ export const removeAgentWorktree = <ThrowOnError extends boolean = false>(option
  */
 export const getAgentWorktree = <ThrowOnError extends boolean = false>(options: Options<GetAgentWorktreeData, ThrowOnError>): RequestResult<GetAgentWorktreeResponses, GetAgentWorktreeErrors, ThrowOnError> => (options.client ?? client).get<GetAgentWorktreeResponses, GetAgentWorktreeErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/agent-worktrees/{agentId}',
+    url: '/workspaces/container/{workspaceId}/agent-worktrees/{agentId}',
     ...options
 });
 
@@ -286,7 +302,30 @@ export const getAgentWorktree = <ThrowOnError extends boolean = false>(options: 
  */
 export const yieldAgent = <ThrowOnError extends boolean = false>(options: Options<YieldAgentData, ThrowOnError>): RequestResult<YieldAgentResponses, YieldAgentErrors, ThrowOnError> => (options.client ?? client).post<YieldAgentResponses, YieldAgentErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/agent-worktrees/{agentId}/yield',
+    url: '/workspaces/container/{workspaceId}/agent-worktrees/{agentId}/yield',
+    ...options
+});
+
+/**
+ * Send ESC into the agent's running TERMINAL harness.
+ *
+ * A bare ESC, written straight into the harness's PTY — the keystroke a person at the
+ * terminal would send to break out of whatever the TUI is doing. No trailing Enter: that
+ * would submit whatever already sits in the TUI's input line rather than merely interrupting
+ * it.
+ *
+ * Refused with `409` rather than attempted for every shape this cannot reach:
+ *
+ * | reason | `error` |
+ * |---|---|
+ * | no running harness | `The agent has no running harness.` |
+ * | the harness is `CHAT`, which has no PTY | `This harness cannot be interrupted.` |
+ * | the harness has not sent its `SessionStart` yet | `The harness has not started yet.` |
+ *
+ */
+export const interruptAgent = <ThrowOnError extends boolean = false>(options: Options<InterruptAgentData, ThrowOnError>): RequestResult<InterruptAgentResponses, InterruptAgentErrors, ThrowOnError> => (options.client ?? client).post<InterruptAgentResponses, InterruptAgentErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/workspaces/container/{workspaceId}/agent-worktrees/{agentId}/interrupt',
     ...options
 });
 
@@ -304,9 +343,34 @@ export const yieldAgent = <ThrowOnError extends boolean = false>(options: Option
  * files are there, with the text as its opening turn (`restarted: true`). So `delivered` is
  * true whenever the agent is known here.
  *
- * **The keystroke caveat is kept.** A TUI that is still starting has no prompt to type into
- * yet, and this route does not buffer for it. `delivered` means the bytes were accepted for a
- * live session, never that a prompt consumed them.
+ * **A terminal gets one text at a time.** The text waits while another one, such as a rename,
+ * has the input line. After 20 s nothing is typed and the answer is a `503`; send it again.
+ * While the harness is still starting, the text is held in memory until its `SessionStart`.
+ * Without a `messageId`, `delivered` means that the text was accepted for a live session,
+ * never that a prompt consumed it.
+ *
+ * **With a `messageId` the call can be repeated** (qits-4749): the same id never types again
+ * a message that the session took, it answers what became of it. Repeat the call until `state`
+ * is `TAKEN`; that also survives the loss of an answer. The daemon keeps one such message per
+ * agent, and a work agent's moves only when it is asked for:
+ *
+ * | `state` | meaning |
+ * |---|---|
+ * | `HELD` | not typed yet, see `reason`; the next call tries again. A busy harness does not hold it. |
+ * | `TYPED` | given to the harness, as keystrokes or as its opening turn; nothing shows yet that the session took it |
+ * | `TAKEN` | a `UserPromptSubmit` hook or the session file has the whole text; a text that arrived cut does not count |
+ *
+ * A message that an idle session leaves alone for 30 s gets one lone Enter, and 30 s later it
+ * is typed again, at most 3 times by one harness. When the harness ends first, the next call
+ * starts it again with the message. The last taken id is kept on disk. Text for a `CHAT`, and
+ * for a harness that reports nothing, is `TAKEN` at once. The input line is waited for only 3 s:
+ * `HELD` with `LINE_BUSY`, not a `503`.
+ *
+ * **An ad-hoc agent's terminal has a person at it.** The text waits (`held: true`) until the
+ * hooks say that the harness is idle at its prompt, and the person has pressed no key since
+ * and has no unsent text. Waiting turns are then typed without another call: the oldest one
+ * each time the harness is idle. Without a hook they wait on. A stopped harness's waiting
+ * turns go to the agent's next session; they are kept in memory only.
  *
  * An agent this process has not started since it came up is a `404`: after a restart the
  * credential is not known, so the host starts the agent again with `POST /agent-worktrees`.
@@ -314,7 +378,7 @@ export const yieldAgent = <ThrowOnError extends boolean = false>(options: Option
  */
 export const deliverAgentTurn = <ThrowOnError extends boolean = false>(options: Options<DeliverAgentTurnData, ThrowOnError>): RequestResult<DeliverAgentTurnResponses, DeliverAgentTurnErrors, ThrowOnError> => (options.client ?? client).post<DeliverAgentTurnResponses, DeliverAgentTurnErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/agent-worktrees/{agentId}/turn',
+    url: '/workspaces/container/{workspaceId}/agent-worktrees/{agentId}/turn',
     ...options,
     headers: {
         'Content-Type': 'application/json',
@@ -335,7 +399,7 @@ export const deliverAgentTurn = <ThrowOnError extends boolean = false>(options: 
  */
 export const setAgentEntity = <ThrowOnError extends boolean = false>(options: Options<SetAgentEntityData, ThrowOnError>): RequestResult<SetAgentEntityResponses, SetAgentEntityErrors, ThrowOnError> => (options.client ?? client).post<SetAgentEntityResponses, SetAgentEntityErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/agent-worktrees/{agentId}/entity',
+    url: '/workspaces/container/{workspaceId}/agent-worktrees/{agentId}/entity',
     ...options,
     headers: {
         'Content-Type': 'application/json',
@@ -352,7 +416,7 @@ export const setAgentEntity = <ThrowOnError extends boolean = false>(options: Op
  */
 export const setAgentBlocked = <ThrowOnError extends boolean = false>(options: Options<SetAgentBlockedData, ThrowOnError>): RequestResult<SetAgentBlockedResponses, SetAgentBlockedErrors, ThrowOnError> => (options.client ?? client).post<SetAgentBlockedResponses, SetAgentBlockedErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/agent-worktrees/{agentId}/blocked',
+    url: '/workspaces/container/{workspaceId}/agent-worktrees/{agentId}/blocked',
     ...options,
     headers: {
         'Content-Type': 'application/json',
@@ -363,21 +427,77 @@ export const setAgentBlocked = <ThrowOnError extends boolean = false>(options: O
 /**
  * What removing the agent would lose.
  *
- * Uncommitted changes and commits no remote branch has, per repository. A commit on a
+ * Uncommitted changes and commits the git host does not hold, per repository. A commit on a
  * detached HEAD is unpushed work too, reported with no `branch`. In the wrapper a moved
  * gitlink does not count: it is the trace of submodule work, and each submodule is checked on
  * its own. `clean` is true when both lists are empty.
  *
+ * Each commit has one of three outcomes (qits-1688). On the default branch: delivered. On
+ * another branch or in a tag of the git host, but not on the default branch: `inRelease`.
+ * Nothing is lost and nothing is asked of the agent, but `delivered` stays false until the
+ * release reaches the default branch. Anything else: `unpushed`. Before it counts, the check
+ * fetches the default branch, the tags and the agent's branch, best effort.
+ *
  * `busy` is the harness, not git: its hooks say a turn is running, or that its last `Stop`
- * left a background task going (a subagent, a monitor, a session cron, or a background shell
- * within its grace). It does not change `clean`, but a `DELETE` without `force` is refused
- * while it is true.
+ * left a background task going: a subagent, a monitor or a session cron until a later hook
+ * says otherwise, or background shells alone until their grace expires. It does not change
+ * `clean`, but a `DELETE` without `force` is refused while it is true.
  *
  */
 export const agentCleanupCheck = <ThrowOnError extends boolean = false>(options: Options<AgentCleanupCheckData, ThrowOnError>): RequestResult<AgentCleanupCheckResponses, AgentCleanupCheckErrors, ThrowOnError> => (options.client ?? client).get<AgentCleanupCheckResponses, AgentCleanupCheckErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/agent-worktrees/{agentId}/cleanup-check',
+    url: '/workspaces/container/{workspaceId}/agent-worktrees/{agentId}/cleanup-check',
     ...options
+});
+
+/**
+ * Put back one chunk of a session file the host holds (qits-2088).
+ *
+ * Sent after a `restorable` start answered `409` `SessionMissing`, for the session that start
+ * named, while no harness runs. Each file is written where a resume looks for it — `main` at
+ * `<credential volume>/.claude/projects/<escaped worktree path>/<sessionId>.jsonl`, a
+ * sidechain at `<sessionId>/subagents/agent-<id>.jsonl` beside it — owned by the harness's
+ * own user, as the daemon runs as that user.
+ *
+ * A file's chunks are staged beside it and moved into place by its `last` chunk, so a file
+ * appears whole or not at all. `offset` 0 starts a file over; any other must equal the
+ * bytes staged so far (UTF-8 bytes of `data`), else `409` `offset-mismatch` with the `size`
+ * to send from. A file already in place is the harness's and is never overwritten: the
+ * answer is its size with `restored: false`.
+ *
+ */
+export const restoreAgentSessionFile = <ThrowOnError extends boolean = false>(options: Options<RestoreAgentSessionFileData, ThrowOnError>): RequestResult<RestoreAgentSessionFileResponses, RestoreAgentSessionFileErrors, ThrowOnError> => (options.client ?? client).post<RestoreAgentSessionFileResponses, RestoreAgentSessionFileErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/workspaces/container/{workspaceId}/agent-worktrees/{agentId}/session-files',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Store an image that a person pastes into the agent's terminal (qits-5041).
+ *
+ * The body is the image itself, at most 20 MB (20971520 bytes). Its first bytes say whether it
+ * is a PNG or a JPEG; the `Content-Type` header is not read. The answer is the path to paste
+ * into the prompt.
+ *
+ * The image is on the container's own disk, outside every checkout and outside the shared
+ * credential mount. An agent keeps its 50 newest images. Removing the agent removes them all.
+ *
+ * A daemon from before this operation answers `404` with the message `No such endpoint` and no
+ * `code`. An agent it does not know has a `code`.
+ *
+ */
+export const uploadAgentImage = <ThrowOnError extends boolean = false>(options: Options<UploadAgentImageData, ThrowOnError>): RequestResult<UploadAgentImageResponses, UploadAgentImageErrors, ThrowOnError> => (options.client ?? client).post<UploadAgentImageResponses, UploadAgentImageErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/workspaces/container/{workspaceId}/agent-worktrees/{agentId}/images',
+    ...options,
+    headers: {
+        'Content-Type': 'image/png',
+        ...options.headers
+    }
 });
 
 /**
@@ -403,7 +523,7 @@ export const agentCleanupCheck = <ThrowOnError extends boolean = false>(options:
  */
 export const listFiles = <ThrowOnError extends boolean = false>(options: Options<ListFilesData, ThrowOnError>): RequestResult<ListFilesResponses, ListFilesErrors, ThrowOnError> => (options.client ?? client).get<ListFilesResponses, ListFilesErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/agent-worktrees/{agentId}/files',
+    url: '/workspaces/container/{workspaceId}/agent-worktrees/{agentId}/files',
     ...options
 });
 
@@ -420,7 +540,7 @@ export const listFiles = <ThrowOnError extends boolean = false>(options: Options
  */
 export const readFile = <ThrowOnError extends boolean = false>(options: Options<ReadFileData, ThrowOnError>): RequestResult<ReadFileResponses, ReadFileErrors, ThrowOnError> => (options.client ?? client).get<ReadFileResponses, ReadFileErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/agent-worktrees/{agentId}/files/content',
+    url: '/workspaces/container/{workspaceId}/agent-worktrees/{agentId}/files/content',
     ...options
 });
 
@@ -441,7 +561,7 @@ export const readFile = <ThrowOnError extends boolean = false>(options: Options<
  */
 export const detect = <ThrowOnError extends boolean = false>(options: Options<DetectData, ThrowOnError>): RequestResult<DetectResponses, DetectErrors, ThrowOnError> => (options.client ?? client).get<DetectResponses, DetectErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/agent-worktrees/{agentId}/detection',
+    url: '/workspaces/container/{workspaceId}/agent-worktrees/{agentId}/detection',
     ...options
 });
 
@@ -457,6 +577,191 @@ export const detect = <ThrowOnError extends boolean = false>(options: Options<De
  */
 export const componentMap = <ThrowOnError extends boolean = false>(options: Options<ComponentMapData, ThrowOnError>): RequestResult<ComponentMapResponses, ComponentMapErrors, ThrowOnError> => (options.client ?? client).get<ComponentMapResponses, ComponentMapErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/agent-worktrees/{agentId}/component-map',
+    url: '/workspaces/container/{workspaceId}/agent-worktrees/{agentId}/component-map',
+    ...options
+});
+
+/**
+ * The command list
+ */
+export const projectListCommands = <ThrowOnError extends boolean = false>(options: Options<ProjectListCommandsData, ThrowOnError>): RequestResult<ProjectListCommandsResponses, ProjectListCommandsErrors, ThrowOnError> => (options.client ?? client).get<ProjectListCommandsResponses, ProjectListCommandsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/projects/container/{projectId}/commands',
+    ...options
+});
+
+/**
+ * Launch a declared action by id
+ */
+export const launchCommand = <ThrowOnError extends boolean = false>(options: Options<LaunchCommandData, ThrowOnError>): RequestResult<LaunchCommandResponses, LaunchCommandErrors, ThrowOnError> => (options.client ?? client).post<LaunchCommandResponses, LaunchCommandErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/projects/container/{projectId}/commands',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * What this container declares
+ */
+export const listCommandActions = <ThrowOnError extends boolean = false>(options: Options<ListCommandActionsData, ThrowOnError>): RequestResult<ListCommandActionsResponses, ListCommandActionsErrors, ThrowOnError> => (options.client ?? client).get<ListCommandActionsResponses, ListCommandActionsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/projects/container/{projectId}/commands/actions',
+    ...options
+});
+
+/**
+ * One command
+ */
+export const projectGetCommand = <ThrowOnError extends boolean = false>(options: Options<ProjectGetCommandData, ThrowOnError>): RequestResult<ProjectGetCommandResponses, ProjectGetCommandErrors, ThrowOnError> => (options.client ?? client).get<ProjectGetCommandResponses, ProjectGetCommandErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/projects/container/{projectId}/commands/{commandId}',
+    ...options
+});
+
+/**
+ * Its captured output
+ */
+export const projectGetCommandLog = <ThrowOnError extends boolean = false>(options: Options<ProjectGetCommandLogData, ThrowOnError>): RequestResult<ProjectGetCommandLogResponses, ProjectGetCommandLogErrors, ThrowOnError> => (options.client ?? client).get<ProjectGetCommandLogResponses, ProjectGetCommandLogErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/projects/container/{projectId}/commands/{commandId}/log',
+    ...options
+});
+
+/**
+ * End it
+ */
+export const projectTerminateCommand = <ThrowOnError extends boolean = false>(options: Options<ProjectTerminateCommandData, ThrowOnError>): RequestResult<ProjectTerminateCommandResponses, ProjectTerminateCommandErrors, ThrowOnError> => (options.client ?? client).post<ProjectTerminateCommandResponses, ProjectTerminateCommandErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/projects/container/{projectId}/commands/{commandId}/terminate',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * The harnesses, and the default
+ */
+export const listAvailableAgents = <ThrowOnError extends boolean = false>(options: Options<ListAvailableAgentsData, ThrowOnError>): RequestResult<ListAvailableAgentsResponses, ListAvailableAgentsErrors, ThrowOnError> => (options.client ?? client).get<ListAvailableAgentsResponses, ListAvailableAgentsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/projects/container/{projectId}/agents/available',
+    ...options
+});
+
+/**
+ * Launch a coding agent
+ */
+export const launchAgent = <ThrowOnError extends boolean = false>(options: Options<LaunchAgentData, ThrowOnError>): RequestResult<LaunchAgentResponses, LaunchAgentErrors, ThrowOnError> => (options.client ?? client).post<LaunchAgentResponses, LaunchAgentErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/projects/container/{projectId}/agents',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Open a harness's sign-in terminal
+ */
+export const openAgentSignIn = <ThrowOnError extends boolean = false>(options: Options<OpenAgentSignInData, ThrowOnError>): RequestResult<OpenAgentSignInResponses, OpenAgentSignInErrors, ThrowOnError> => (options.client ?? client).post<OpenAgentSignInResponses, OpenAgentSignInErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/projects/container/{projectId}/agents/sign-in',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * The session lineage tree
+ */
+export const listAgentSessions = <ThrowOnError extends boolean = false>(options: Options<ListAgentSessionsData, ThrowOnError>): RequestResult<ListAgentSessionsResponses, ListAgentSessionsErrors, ThrowOnError> => (options.client ?? client).get<ListAgentSessionsResponses, ListAgentSessionsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/projects/container/{projectId}/agent-sessions',
+    ...options
+});
+
+/**
+ * Type a turn into the kept front desk, or queue it
+ */
+export const promptFrontDesk = <ThrowOnError extends boolean = false>(options: Options<PromptFrontDeskData, ThrowOnError>): RequestResult<PromptFrontDeskResponses, PromptFrontDeskErrors, ThrowOnError> => (options.client ?? client).post<PromptFrontDeskResponses, PromptFrontDeskErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/projects/container/{projectId}/front-desk/prompt',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * What the kept front desk answered last
+ */
+export const getFrontDeskLastAnswer = <ThrowOnError extends boolean = false>(options: Options<GetFrontDeskLastAnswerData, ThrowOnError>): RequestResult<GetFrontDeskLastAnswerResponses, GetFrontDeskLastAnswerErrors, ThrowOnError> => (options.client ?? client).get<GetFrontDeskLastAnswerResponses, GetFrontDeskLastAnswerErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/projects/container/{projectId}/front-desk/last-answer',
+    ...options
+});
+
+/**
+ * Whether a turn carrying a marker reached the desk's transcript
+ */
+export const getFrontDeskTurn = <ThrowOnError extends boolean = false>(options: Options<GetFrontDeskTurnData, ThrowOnError>): RequestResult<GetFrontDeskTurnResponses, GetFrontDeskTurnErrors, ThrowOnError> => (options.client ?? client).post<GetFrontDeskTurnResponses, GetFrontDeskTurnErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/projects/container/{projectId}/front-desk/turn',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Write one lone Enter into the kept front desk
+ */
+export const submitFrontDesk = <ThrowOnError extends boolean = false>(options: Options<SubmitFrontDeskData, ThrowOnError>): RequestResult<SubmitFrontDeskResponses, SubmitFrontDeskErrors, ThrowOnError> => (options.client ?? client).post<SubmitFrontDeskResponses, SubmitFrontDeskErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/projects/container/{projectId}/front-desk/submit',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * The named agents the sessions frame names, with their reported state
+ */
+export const listNamedAgents = <ThrowOnError extends boolean = false>(options: Options<ListNamedAgentsData, ThrowOnError>): RequestResult<ListNamedAgentsResponses, ListNamedAgentsErrors, ThrowOnError> => (options.client ?? client).get<ListNamedAgentsResponses, ListNamedAgentsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/projects/container/{projectId}/named-agents',
+    ...options
+});
+
+/**
+ * Type a turn into a named agent, or queue it
+ */
+export const promptNamedAgent = <ThrowOnError extends boolean = false>(options: Options<PromptNamedAgentData, ThrowOnError>): RequestResult<PromptNamedAgentResponses, PromptNamedAgentErrors, ThrowOnError> => (options.client ?? client).post<PromptNamedAgentResponses, PromptNamedAgentErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/projects/container/{projectId}/named-agents/{name}/prompt',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * What a named agent answered last
+ */
+export const getNamedAgentLastAnswer = <ThrowOnError extends boolean = false>(options: Options<GetNamedAgentLastAnswerData, ThrowOnError>): RequestResult<GetNamedAgentLastAnswerResponses, GetNamedAgentLastAnswerErrors, ThrowOnError> => (options.client ?? client).get<GetNamedAgentLastAnswerResponses, GetNamedAgentLastAnswerErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/projects/container/{projectId}/named-agents/{name}/last-answer',
     ...options
 });

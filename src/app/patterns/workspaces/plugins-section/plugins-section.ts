@@ -13,7 +13,7 @@ import { PlatformOrigins } from '$core/platform/platform-origins';
 import { loadState } from '$core/resources/load-state';
 import type { InstalledPlugins } from '$core/workspaces/agent-plugins.consumes';
 import { HOME_PLUGINS, PLUGIN_INSTALL } from '$core/workspaces/agent-plugins.operations';
-import { containerBase } from '$core/workspaces/container-proxy';
+import { containerRoute } from '$core/workspaces/container-proxy';
 import { installPluginParams, pluginRows, type PluginRow } from '$core/workspaces/plugin-catalogue';
 import { describeRefusal, runRefusal, sentence } from '$core/workspaces/refusals';
 import { concerns, WORKSPACE_REFRESH_DEBOUNCE_MS } from '$core/workspaces/workspace-events';
@@ -119,21 +119,18 @@ export class PluginsSection {
   /** An ad-hoc workspace (qits-4758): it has an agent home of its own, on its leader's machine. */
   readonly adhoc = input(false);
 
-  /** The slot daemon's base, through the container proxy; none for no slot. */
-  private readonly base = computed(() => {
+  /** The slot's daemon, through the container proxy; none for no slot. */
+  private readonly slot = computed(() => {
     const rowId = this.workspaceRowId();
     return Number.isInteger(rowId) && rowId > 0
-      ? containerBase(this.origins.api('workspaces'), rowId)
+      ? containerRoute(this.origins.api('workspaces'), rowId)
       : undefined;
   });
 
   /** The installed set, in the browser only; again once the slot's container started anew. */
   protected readonly plugins = qitsResource(
     HOME_PLUGINS,
-    () => {
-      const baseUrl = this.base();
-      return this.browser && baseUrl ? { baseUrl } : undefined;
-    },
+    () => (this.browser ? this.slot() : undefined),
     {
       refreshOn: {
         names: ['WorkspaceStarted'],
@@ -168,12 +165,12 @@ export class PluginsSection {
   }
 
   private async installOne(pluginId: string): Promise<void> {
-    const baseUrl = this.base();
-    if (!baseUrl || this.pending()) return;
+    const slot = this.slot();
+    if (!slot || this.pending()) return;
     this.pending.set(pluginId);
     this.problem.set(null);
     try {
-      const refreshed = await this.installing.run(installPluginParams(baseUrl, pluginId));
+      const refreshed = await this.installing.run(installPluginParams(slot, pluginId));
       if (!refreshed) throw new Error('no answer');
       this.plugins.set(refreshed);
     } catch (error) {

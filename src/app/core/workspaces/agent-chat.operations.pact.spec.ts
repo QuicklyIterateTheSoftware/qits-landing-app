@@ -14,7 +14,7 @@ import { assertPactPart } from '../../../testing/pact-part';
 import { provideTestPlatformOrigins } from '../../../testing/platform-origins';
 import { GET_TRANSCRIPT, REFINE_PROMPT } from './agent-chat.consumes';
 import { AGENT_TRANSCRIPT, PROMPT_REFINEMENT } from './agent-chat.operations';
-import { containerBase } from './container-proxy';
+import { containerRoute } from './container-proxy';
 
 /**
  * qits-landing-app's pact with qits-workspace-daemon (epic qits-1230), the part the Chat tab reads
@@ -94,10 +94,11 @@ describe('qits-landing-app → qits-workspace-daemon pact: the agent’s chat', 
   it('show-agent-chat: the harness’s transcript, in order', () =>
     given(TURNS, 'getCommandLog', 'show-agent-chat', GET_TRANSCRIPT).executeTest(async (server) => {
       const { workspaceRowId, commandId } = masters.operation(TURNS, 'getCommandLog').params;
+      const slot = containerRoute(server.url, Number(workspaceRowId));
       const { data } = await at(server.url, () =>
         AGENT_TRANSCRIPT.fetch({
-          baseUrl: containerBase(server.url, Number(workspaceRowId)),
-          path: { commandId },
+          ...slot,
+          path: { ...slot.path, commandId },
           query: { channel: 'TRANSCRIPT' },
         }),
       );
@@ -112,7 +113,7 @@ describe('qits-landing-app → qits-workspace-daemon pact: the agent’s chat', 
         const sent = op.body as { transcript: string; preamble: string };
         const { data } = await at(server.url, () =>
           PROMPT_REFINEMENT.fetch({
-            baseUrl: containerBase(server.url, Number(op.params['workspaceRowId'])),
+            ...containerRoute(server.url, Number(op.params['workspaceRowId'])),
             body: { transcript: sent.transcript, preamble: sent.preamble },
           }),
         );

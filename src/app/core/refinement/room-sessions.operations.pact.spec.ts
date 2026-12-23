@@ -6,8 +6,8 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { addGoldenInteraction } from '@qits/angular/testing';
-import { client as projectsDaemonClient } from '../../api/projects-daemon/client.gen';
-import { provideHeyApiClient } from '../../api/projects-daemon/client/client.gen';
+import { client as workspaceDaemonClient } from '../../api/workspace-daemon/client.gen';
+import { provideHeyApiClient } from '../../api/workspace-daemon/client/client.gen';
 import { heldBy, workspaceDaemonGoldenMasters as masters } from '../../../testing/golden-masters';
 import { assertPactPart } from '../../../testing/pact-part';
 import { LIST_AGENT_SESSIONS } from './room-sessions.consumes';
@@ -40,7 +40,7 @@ function at<T>(call: () => Promise<T>): Promise<T> {
     providers: [
       { provide: PLATFORM_ID, useValue: 'server' },
       provideHttpClient(withFetch()),
-      provideHeyApiClient(projectsDaemonClient),
+      provideHeyApiClient(workspaceDaemonClient),
     ],
   });
   return TestBed.runInInjectionContext(call);

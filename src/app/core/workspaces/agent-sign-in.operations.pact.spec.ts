@@ -13,7 +13,7 @@ import { workspaceDaemonGoldenMasters as masters } from '../../../testing/golden
 import { assertPactPart } from '../../../testing/pact-part';
 import { AVAILABLE_AGENTS, OPEN_SIGN_IN } from './agent-sign-in.consumes';
 import { HARNESS_REPORT, SIGN_IN_TERMINAL } from './agent-sign-in.operations';
-import { containerBase } from './container-proxy';
+import { containerRoute } from './container-proxy';
 import { signedOutHarness } from './harness-sign-in';
 
 /**
@@ -90,8 +90,8 @@ describe('qits-landing-app → qits-workspace-daemon pact: the harness sign-in',
   it('show-agent-sign-in: a signed-in harness needs no notice', () =>
     given(SIGNED_IN, 'availableAgents', 'show-agent-sign-in', AVAILABLE_AGENTS).executeTest(
       async (server) => {
-        const baseUrl = containerBase(server.url, rowOf(SIGNED_IN, 'availableAgents'));
-        const { data } = await at(() => HARNESS_REPORT.fetch({ baseUrl }));
+        const slot = containerRoute(server.url, rowOf(SIGNED_IN, 'availableAgents'));
+        const { data } = await at(() => HARNESS_REPORT.fetch(slot));
         expect(data?.capabilities).toBeTruthy();
         expect(signedOutHarness(data?.capabilities ?? [], 'CLAUDE')).toBeNull();
       },
@@ -100,8 +100,8 @@ describe('qits-landing-app → qits-workspace-daemon pact: the harness sign-in',
   it('show-agent-sign-in: a harness nobody signed in gets the notice', () =>
     given(SIGNED_OUT, 'availableAgents', 'show-agent-sign-in', AVAILABLE_AGENTS).executeTest(
       async (server) => {
-        const baseUrl = containerBase(server.url, rowOf(SIGNED_OUT, 'availableAgents'));
-        const { data } = await at(() => HARNESS_REPORT.fetch({ baseUrl }));
+        const slot = containerRoute(server.url, rowOf(SIGNED_OUT, 'availableAgents'));
+        const { data } = await at(() => HARNESS_REPORT.fetch(slot));
         const out = signedOutHarness(data?.capabilities ?? [], 'CLAUDE');
         expect(out?.harness).toBe('CLAUDE');
         expect(out?.message).toContain('Nobody has signed Claude Code in');
@@ -111,9 +111,9 @@ describe('qits-landing-app → qits-workspace-daemon pact: the harness sign-in',
   it('open-sign-in-terminal: the sign-in terminal opens as a command', () =>
     given(SIGNED_OUT, 'openSignInTerminal', 'open-sign-in-terminal', OPEN_SIGN_IN).executeTest(
       async (server) => {
-        const baseUrl = containerBase(server.url, rowOf(SIGNED_OUT, 'openSignInTerminal'));
+        const slot = containerRoute(server.url, rowOf(SIGNED_OUT, 'openSignInTerminal'));
         const { data, error } = await at(() =>
-          SIGN_IN_TERMINAL.fetch({ baseUrl, body: { agentType: 'CLAUDE' } }),
+          SIGN_IN_TERMINAL.fetch({ ...slot, body: { agentType: 'CLAUDE' } }),
         );
         expect(error).toBeUndefined();
         expect(data?.command?.id).toBeTruthy();

@@ -1,10 +1,11 @@
-import { containerBase, containerTerminalSocketUrl } from './container-proxy';
+import { containerRoute, containerTerminalSocketUrl } from './container-proxy';
 
 describe('container proxy addresses', () => {
-  it('is the slot daemon’s base behind qits-workspaces’ container proxy', () => {
-    expect(containerBase('https://workspaces.qits.example', 7)).toBe(
-      'https://workspaces.qits.example/workspaces/container/7',
-    );
+  it('is the slot on qits-workspaces’ origin', () => {
+    expect(containerRoute('https://workspaces.qits.example', 7)).toEqual({
+      baseUrl: 'https://workspaces.qits.example',
+      path: { workspaceId: '7' },
+    });
   });
 
   it('is a slot command’s terminal socket, as ws(s)', () => {

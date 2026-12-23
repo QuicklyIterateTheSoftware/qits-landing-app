@@ -14,7 +14,7 @@ import { assertPactPart } from '../../../testing/pact-part';
 import { provideTestPlatformOrigins } from '../../../testing/platform-origins';
 import { DETECT, LIST_FILES, READ_FILE } from './agent-files.consumes';
 import { WORKTREE_DETECTION, WORKTREE_FILE, WORKTREE_FILES } from './agent-files.operations';
-import { containerBase } from './container-proxy';
+import { containerRoute } from './container-proxy';
 
 /**
  * qits-landing-app's pact with qits-workspace-daemon (epic qits-1230), the part the Files tab reads
@@ -74,9 +74,11 @@ function clientAt(url: string) {
   });
 }
 
-/** Where the agent proxy forwards a worktree read: the daemon's own base for the slot. */
-const daemonAt = (url: string, workspaceRowId: string) =>
-  containerBase(url, Number(workspaceRowId));
+/** Where the agent proxy forwards a worktree read: the agent's worktree on the slot's daemon. */
+const worktreeAt = (url: string, workspaceRowId: string, agentId: string) => {
+  const slot = containerRoute(url, Number(workspaceRowId));
+  return { ...slot, path: { ...slot.path, agentId } };
+};
 
 const call = <T>(read: () => Promise<T>): Promise<T> => TestBed.runInInjectionContext(read);
 
@@ -102,7 +104,7 @@ describe('qits-landing-app → qits-workspace-daemon pact: the agent’s files',
       const { workspaceRowId, agentId } = masters.operation(FILES, 'listFiles').params;
       clientAt(server.url);
       const { data } = await call(() =>
-        WORKTREE_FILES.fetch({ baseUrl: daemonAt(server.url, workspaceRowId), path: { agentId } }),
+        WORKTREE_FILES.fetch(worktreeAt(server.url, workspaceRowId, agentId)),
       );
       // The mock server answers each list with its first recorded element, as many times.
       expect(data?.paths.length).toBe(7);
@@ -114,10 +116,7 @@ describe('qits-landing-app → qits-workspace-daemon pact: the agent’s files',
       const { workspaceRowId, agentId } = masters.operation(FILES, 'detect').params;
       clientAt(server.url);
       const { data } = await call(() =>
-        WORKTREE_DETECTION.fetch({
-          baseUrl: daemonAt(server.url, workspaceRowId),
-          path: { agentId },
-        }),
+        WORKTREE_DETECTION.fetch(worktreeAt(server.url, workspaceRowId, agentId)),
       );
       const tree = masters.body<{ generation: string }>(FILES, 'listFiles');
       expect(data?.generation).toBe(tree.generation);
@@ -133,8 +132,7 @@ describe('qits-landing-app → qits-workspace-daemon pact: the agent’s files',
       clientAt(server.url);
       const { data } = await call(() =>
         WORKTREE_FILE.fetch({
-          baseUrl: daemonAt(server.url, op.params['workspaceRowId']),
-          path: { agentId: op.params['agentId'] },
+          ...worktreeAt(server.url, op.params['workspaceRowId'], op.params['agentId']),
           query: { path: String(op.query?.['path']) },
         }),
       );
@@ -148,8 +146,7 @@ describe('qits-landing-app → qits-workspace-daemon pact: the agent’s files',
       clientAt(server.url);
       const { data } = await call(() =>
         WORKTREE_FILES.fetch({
-          baseUrl: daemonAt(server.url, op.params['workspaceRowId']),
-          path: { agentId: op.params['agentId'] },
+          ...worktreeAt(server.url, op.params['workspaceRowId'], op.params['agentId']),
           query: { path: String(op.query?.['path']) },
         }),
       );
@@ -163,8 +160,7 @@ describe('qits-landing-app → qits-workspace-daemon pact: the agent’s files',
       clientAt(server.url);
       const { response } = await call(() =>
         WORKTREE_FILE.fetch({
-          baseUrl: daemonAt(server.url, op.params['workspaceRowId']),
-          path: { agentId: op.params['agentId'] },
+          ...worktreeAt(server.url, op.params['workspaceRowId'], op.params['agentId']),
           query: { path: String(op.query?.['path']) },
         }),
       );

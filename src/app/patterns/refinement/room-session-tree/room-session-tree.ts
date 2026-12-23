@@ -10,6 +10,7 @@ import {
 import { QitsEntity, QitsEntityList, QitsField, qitsResource } from '@qits/angular';
 import type { RefinementRoom } from '$core/refinement/refinement.consumes';
 import { liveCommand } from '$core/refinement/refinement-room';
+import { PlatformOrigins } from '$core/platform/platform-origins';
 import { roomRefresh } from '$core/refinement/room-events';
 import { ROOM_AGENT_SESSIONS, ROOM_SESSION_TREE } from '$core/refinement/room-sessions.operations';
 import {
@@ -147,6 +148,7 @@ const marks = {
   `,
 })
 export class RoomSessionTree {
+  private readonly origins = inject(PlatformOrigins);
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
   protected readonly marks = marks;
 
@@ -174,7 +176,9 @@ export class RoomSessionTree {
     ROOM_SESSION_TREE,
     () => {
       const projectId = this.projectId();
-      return this.browser && projectId && !this.agentId() ? { path: { projectId } } : undefined;
+      return this.browser && projectId && !this.agentId()
+        ? { baseUrl: this.origins.api('projects'), path: { projectId } }
+        : undefined;
     },
     { refreshOn: roomRefresh(['SESSION'], () => this.room().id) },
   );
