@@ -6,6 +6,7 @@ import { PLATFORM_REPOSITORIES } from '$core/code/history.operations';
 import { loadState } from '$core/resources/load-state';
 import { PageLayoutComponent } from '$layout/page-layout/page-layout';
 import type { Action } from '$ui/components/action-button/action';
+import { Chip } from '$ui/components/chip/chip';
 import { LoadFailure } from '$ui/components/load-failure/load-failure';
 import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
 
@@ -16,6 +17,9 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
  * open project: the page is under Setup because that is where a project's repository admin lives.
  * A row shows the storage id, which is no address and cannot be cloned, and whether its default
  * branch is protected. Cleaning one up is qits-projects' work; this page only shows them.
+ *
+ * One the git host cannot read (`unreadable`, qits-4766) is marked "Damaged", with a warning that it
+ * is no leftover to delete: its files may still hold work.
  *
  * Reads, in the browser only: every stored repository (qits-githost's `STORED_REPOSITORIES`) and
  * every repository the platform names (`PLATFORM_REPOSITORIES`, the githost's copy of qits-projects'
@@ -29,7 +33,7 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
 @Component({
   selector: 'app-orphaned-repositories-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [LoadFailure, PageLayoutComponent, QitsEntity, QitsEntityList, QitsField, Spinner],
+  imports: [Chip, LoadFailure, PageLayoutComponent, QitsEntity, QitsEntityList, QitsField, Spinner],
   host: { class: 'block' },
   template: `
     <div class="mx-auto max-w-[60rem] px-6 pt-8 pb-12">
@@ -78,6 +82,20 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
                       qitsField="id"
                     >
                       {{ repository.id }}
+                      @if (repository.unreadable) {
+                        <div
+                          class="mt-1 font-sans break-normal"
+                          [fieldOf]="repository"
+                          [qitsField]="marks.unreadable"
+                          data-damaged
+                        >
+                          <ui-chip label="Damaged" tone="failed" />
+                          <span class="ml-1 text-danger">
+                            The git host cannot read this repository. Do not delete it as a
+                            leftover: it may still hold work.
+                          </span>
+                        </div>
+                      }
                     </td>
                     <td
                       class="px-3 py-1.5 text-fg-soft"
@@ -109,6 +127,7 @@ export class OrphanedRepositoriesPage {
   protected readonly marks = {
     count: { derived: ['repositories'] },
     protect: { derived: ['protectDefaultBranch'] },
+    unreadable: { derived: ['unreadable'] },
   } as const;
 
   /** Every repository the git host stores. */
@@ -140,9 +159,13 @@ export class OrphanedRepositoriesPage {
   protected readonly lede = computed(() => {
     const stored = this.storedAnswer().repositories?.length ?? 0;
     const orphaned = this.orphans().length;
-    return `${stored} ${stored === 1 ? 'repository' : 'repositories'} stored, ${
+    const damaged = this.orphans().filter((repository) => repository.unreadable).length;
+    const lede = `${stored} ${stored === 1 ? 'repository' : 'repositories'} stored, ${
       orphaned === 0 ? 'none' : orphaned
     } of them orphaned.`;
+    return damaged
+      ? `${lede} ${damaged} of the orphaned ${damaged === 1 ? 'is' : 'are'} damaged.`
+      : lede;
   });
 
   /** Both reads: an error in either, else loading until both are read. */

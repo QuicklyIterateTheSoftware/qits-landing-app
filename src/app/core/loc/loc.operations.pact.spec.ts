@@ -9,7 +9,7 @@ import { client as githostClient } from '../../api/githost/client.gen';
 import { provideHeyApiClient } from '../../api/githost/client/client.gen';
 import { addGoldenInteraction } from '@qits/angular/testing';
 import { assertPactPart } from '../../../testing/pact-part';
-import { githostGoldenMasters as masters } from '../../../testing/golden-masters';
+import { githostGoldenMasters as masters, isRecorded } from '../../../testing/golden-masters';
 import { lineTotals, techStack } from './lines-of-code';
 import { LOC_LIST } from './loc.operations';
 
@@ -37,6 +37,9 @@ const COMMITTED = resolve(process.cwd(), `pacts/${CONSUMER}_${PROVIDER}.json`);
 
 const dir = mkdtempSync(join(tmpdir(), 'qits-landing-pact-'));
 const pact = new PactV4({ consumer: CONSUMER, provider: PROVIDER, dir, logLevel: 'warn' });
+
+/** Its unreadable repository was never counted; recorded from a later qits-githost release on (qits-4766). */
+const UNREADABLE = 'two repositories, one counted and one unreadable';
 
 const given = (
   state: string,
@@ -115,14 +118,26 @@ describe('qits-landing-app → qits-githost-service pact', () => {
     given('a repository not counted yet').executeTest(async (server) => {
       const store = await readAt(server.url);
       const id = param('a repository not counted yet', 'repositoryId');
-      expect(store.totals([id])).toEqual({ main: 0, test: 0, uncounted: true, languages: [] });
+      expect(store.totals([id])).toEqual({
+        main: 0,
+        test: 0,
+        uncounted: true,
+        unreadable: 0,
+        languages: [],
+      });
     }));
 
   it('show-project-loc: a repository without a commit adds nothing', () =>
     given('a repository with no commit').executeTest(async (server) => {
       const store = await readAt(server.url);
       const id = param('a repository with no commit', 'repositoryId');
-      expect(store.totals([id])).toEqual({ main: 0, test: 0, uncounted: false, languages: [] });
+      expect(store.totals([id])).toEqual({
+        main: 0,
+        test: 0,
+        uncounted: false,
+        unreadable: 0,
+        languages: [],
+      });
     }));
 
   it('show-project-loc: a list mixing counted and never counted sums the counted one', () =>
@@ -135,6 +150,19 @@ describe('qits-landing-app → qits-githost-service pact', () => {
       expect(both?.main).toBeGreaterThan(0);
       expect(store.totals([counted])).toEqual({ ...both, uncounted: false });
     }));
+
+  it.skipIf(!isRecorded(UNREADABLE, 'listLoc', masters))(
+    'show-project-loc: an unreadable repository adds nothing and is counted as unreadable',
+    () =>
+      given(UNREADABLE).executeTest(async (server) => {
+        const store = await readAt(server.url);
+        const counted = param(UNREADABLE, 'countedRepositoryId');
+        const both = store.totals([counted, param(UNREADABLE, 'unreadableRepositoryId')]);
+        expect(both.unreadable).toBe(1);
+        expect(both.main).toBeGreaterThan(0);
+        expect(store.totals([counted])).toEqual({ ...both, unreadable: 0 });
+      }),
+  );
 
   it('show-component-facts: a counted repository has a tech stack', () =>
     given('a repository with counted lines', 'show-component-facts').executeTest(async (server) => {

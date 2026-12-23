@@ -6,7 +6,8 @@ import type { LanguageLines } from '$core/loc/lines-of-code';
  * A lines-of-code table (qits-3653, taken out of the project card): one row per language, its main
  * and test lines apart, thousands separated with commas. The rows come cut already
  * (`languageRows`); with none, one cell four rows tall says "No lines yet" once `loaded`, and
- * nothing before.
+ * nothing before. When the git host cannot read a repository the lines are of (qits-4766),
+ * `unreadable` says so: below the rows, or in place of "No lines yet".
  *
  * The project card shows a project's lines, a repository tile one repository's. The rows are sums
  * `lineTotals` makes of `LinesOfCode`'s read, a root service's value the data-marks rule cannot
@@ -43,7 +44,15 @@ import type { LanguageLines } from '$core/loc/lines-of-code';
               colspan="3"
               class="lines h-[calc(4*(1.21875rem+2px))] text-center align-middle text-fg-muted"
             >
-              {{ loaded() ? 'No lines yet' : '' }}
+              @if (unreadable(); as message) {
+                <span
+                  class="unreadable block px-2 text-danger"
+                  data-qits-derived="entries.status"
+                  >{{ message }}</span
+                >
+              } @else {
+                {{ loaded() ? 'No lines yet' : '' }}
+              }
             </td>
           </tr>
         } @else {
@@ -69,6 +78,19 @@ import type { LanguageLines } from '$core/loc/lines-of-code';
           }
         }
       </tbody>
+      @if (rows().length && unreadable(); as message) {
+        <tfoot>
+          <tr>
+            <td
+              colspan="3"
+              class="unreadable px-2 py-1 text-left text-danger"
+              data-qits-derived="entries.status"
+            >
+              {{ message }}
+            </td>
+          </tr>
+        </tfoot>
+      }
     </table>
   `,
 })
@@ -77,6 +99,8 @@ export class LanguageLinesTable {
   readonly rows = input.required<readonly LanguageLines[]>();
   /** Whether the lines are read: only then does an empty table say "No lines yet". */
   readonly loaded = input(false);
+  /** What to say when the git host cannot read a repository the lines are of. */
+  readonly unreadable = input<string>();
 
   /** A row's `data-qits-item`: its language. */
   protected item(row: LanguageLines): string | null {

@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { outcomeRecords } from '@qits/angular/testing/browser';
 import { commands, page, userEvent } from 'vitest/browser';
+import type { LineTotals } from '$core/loc/lines-of-code';
 import type { RepositoryFacts } from '$core/repositories/component-facts';
 import type { RepositoryEntry } from '$core/repositories/repository-records.consumes';
 import { goldenMaster } from '../../../../testing/browser/golden-master';
@@ -19,6 +20,7 @@ const FACTS: RepositoryFacts = {
     main: 152_400,
     test: 160_300,
     uncounted: false,
+    unreadable: 0,
     languages: [
       { language: 'Java', main: 140_000, test: 155_000 },
       { language: 'TypeScript', main: 12_400, test: 5_300 },
@@ -33,11 +35,23 @@ const FACTS: RepositoryFacts = {
 
 /** A library's facts: its pipeline, an open request by its id, and its newest release's adoption. */
 const LIBRARY_FACTS: RepositoryFacts = {
-  lines: { main: 800, test: 1_400, uncounted: false, languages: [] },
+  lines: { main: 800, test: 1_400, uncounted: false, unreadable: 0, languages: [] },
   artifacts: 1,
   services: [],
   release: { label: 'rr-4', tone: 'waiting', seconds: undefined },
   adoption: { version: '2026.905.1', adopted: 1, adopters: 2 },
+};
+
+/** A service the git host cannot read, with the lines it last counted (qits-4766). */
+const UNREADABLE_FACTS: RepositoryFacts = {
+  ...FACTS,
+  lines: { ...(FACTS.lines as LineTotals), unreadable: 1 },
+};
+
+/** One the git host cannot read and never counted. */
+const NEVER_COUNTED_FACTS: RepositoryFacts = {
+  ...FACTS,
+  lines: { main: 0, test: 0, uncounted: false, unreadable: 1, languages: [] },
 };
 
 /**
@@ -47,7 +61,8 @@ const LIBRARY_FACTS: RepositoryFacts = {
  * deployment in the row, its unmatched parity count and its lines of code in the bottom corners); `qits-release-service`, whose
  * last backup failed 3 commits behind, with no facts known; and `contract-ui-jslib`, a library
  * derived from that row (its id, name and archetype changed), counting its adoption where a
- * service shows its deployment (`LIBRARY_FACTS`). The cards and facts are inputs, not answers, so
+ * service shows its deployment (`LIBRARY_FACTS`). `unreadable` shows the first two opened, as the git
+ * host cannot read them: one with its last count, one never counted (qits-4766). The cards and facts are inputs, not answers, so
  * the golden-master guard does not see them. The slug is the recorded project's ("a project
  * exists").
  *
@@ -59,14 +74,18 @@ const LIBRARY_FACTS: RepositoryFacts = {
   host: { class: 'grid w-[40rem] grid-cols-2 gap-4 p-4' },
   template: `
     @for (entry of entries(); track entry.repository?.id; let index = $index) {
-      <app-repository-card [entry]="entry" [slug]="slug()" [facts]="facts[index]" />
+      <app-repository-card [entry]="entry" [slug]="slug()" [facts]="facts()[index]" />
     }
   `,
 })
 class Cards {
   readonly entries = input.required<readonly RepositoryEntry[]>();
   readonly slug = input.required<string>();
-  protected readonly facts = [FACTS, undefined, LIBRARY_FACTS];
+  readonly facts = input<readonly (RepositoryFacts | undefined)[]>([
+    FACTS,
+    undefined,
+    LIBRARY_FACTS,
+  ]);
 }
 
 describe('RepositoryCard (screenshots)', () => {
@@ -88,7 +107,7 @@ describe('RepositoryCard (screenshots)', () => {
   });
 
   /** The recorded components' cards, and a library derived from the one behind. */
-  async function shown() {
+  async function shown(facts?: readonly RepositoryFacts[]) {
     const listed = await goldenMaster(REPOSITORIES, 'listProjectRepositoryRecords', 'qits-githost');
     const named = (name: string) =>
       listed.entries.find((e: RepositoryEntry) => e.repository?.name === name) as RepositoryEntry;
@@ -103,7 +122,9 @@ describe('RepositoryCard (screenshots)', () => {
       },
     };
     const fixture = TestBed.createComponent(Cards);
-    fixture.componentRef.setInput('entries', [named('qits-ci-service'), behind, library]);
+    const entries = [named('qits-ci-service'), behind, library];
+    fixture.componentRef.setInput('entries', facts ? entries.slice(0, facts.length) : entries);
+    if (facts) fixture.componentRef.setInput('facts', facts);
     fixture.componentRef.setInput('slug', slug);
     fixture.detectChanges();
     await fixture.whenStable();
@@ -134,6 +155,20 @@ describe('RepositoryCard (screenshots)', () => {
     await expect.element(locator.getByText('loc: 152k, test: 160k', { exact: true })).toBeVisible();
     await commands.parkPointer();
     await expect.element(locator).toMatchScreenshot('opened', { kind: 'DATA' });
+  });
+
+  it('unreadable: the lines say that the git host cannot read the repository', async () => {
+    const locator = await shown([UNREADABLE_FACTS, NEVER_COUNTED_FACTS]);
+    expect(locator.getByText('loc: unreadable', { exact: true }).elements()).toHaveLength(2);
+    for (const button of locator.getByRole('button', { name: 'Show more' }).all()) {
+      await userEvent.click(button);
+    }
+    await expect.element(locator).toMatchTextContent('these are its lines as last counted');
+    await expect
+      .element(locator.getByText('The git host cannot read this repository.', { exact: true }))
+      .toBeVisible();
+    await commands.parkPointer();
+    await expect.element(locator).toMatchScreenshot('unreadable', { kind: 'DATA' });
   });
 
   it('open-repository-facts artifacts: the opened section’s link opens the Artifacts page', async () => {

@@ -17,7 +17,12 @@ import {
   qitsResource,
   type QitsDomainEvent,
 } from '@qits/angular';
-import { LinesOfCode, projectLineRows, type LanguageLines } from '$core/loc/lines-of-code';
+import {
+  LinesOfCode,
+  projectLineRows,
+  unreadableRepositories,
+  type LanguageLines,
+} from '$core/loc/lines-of-code';
 import type { Project } from '$core/projects/selected-project';
 import { PROJECT_CARD_REPOSITORIES } from '$core/repositories/repository-records.operations';
 import { movesWrapper } from '$core/repositories/wrapper-commits';
@@ -46,6 +51,8 @@ import { rereadAfterFollowLag } from '$core/events/reread-after-follow-lag';
  *   request for all cards), drawn by `app-language-lines`. No grand total: the rows say it.
  * - A repository qits-githost counts only at an older commit (`STALE`) shows that count; one never
  *   counted is left out. The table shows its loading spinner only while nothing at all is counted.
+ * - When the git host cannot read some of the repositories (`UNREADABLE`, qits-4766), the table says
+ *   how many, and that the sums are not complete (`unreadableRepositories`).
  *
  * It reads through `qitsResource` (qits-2146): the project's repositories (`PROJECT_CARD_REPOSITORIES`)
  * and its planning tree (`PROJECT_CARD_WORK`), in the browser only (the server render has no
@@ -137,7 +144,11 @@ import { rereadAfterFollowLag } from '$core/events/reread-after-follow-lag';
             [fieldOf]="repositoriesShown()"
             [qitsField]="{ derived: ['entries'] }"
           >
-            <app-language-lines [rows]="languageRows()" [loaded]="linesState() === 'loaded'" />
+            <app-language-lines
+              [rows]="languageRows()"
+              [loaded]="linesState() === 'loaded'"
+              [unreadable]="unreadable()"
+            />
           </ui-spinner>
         </card-expandable>
       </ui-card-silent>
@@ -232,11 +243,20 @@ export class ProjectCard {
     return live && archived ? { live, archived } : undefined;
   });
 
-  /** Loading until something is counted; an error when qits-githost failed. */
+  /** What the lines say when the git host cannot read some of the repositories. */
+  protected readonly unreadable = computed((): string | undefined => {
+    const lines = this.lines();
+    return lines && lines !== 'error'
+      ? unreadableRepositories(lines.live, lines.archived)
+      : undefined;
+  });
+
+  /** Loading until something is counted or unreadable; an error when qits-githost failed. */
   protected readonly linesState = computed((): LoadState => {
     const lines = this.lines();
     if (lines === 'error') return 'error';
     if (!lines) return 'loading';
+    if (this.unreadable()) return 'loaded';
     const { live, archived } = lines;
     const uncounted = live.uncounted || archived.uncounted;
     if (uncounted && !live.languages.length && !archived.languages.length) return 'loading';

@@ -1469,7 +1469,9 @@ qits-githost-frontend any more. `projects/<slug>/setup/orphaned-repositories`
 (`OrphanedRepositoriesPage`, from Setup's Git host section, `open-orphaned-repositories`) lists the
 repositories qits-githost stores (`STORED_REPOSITORIES`, `listRepositories`) that no repository row
 names (`PLATFORM_REPOSITORIES`, qits-githost's `listRepositoryRecords`); orphans are a fact of the
-whole git host, not of the project.
+whole git host, not of the project. One the git host cannot read (`unreadable`, qits-4766) is marked
+"Damaged", with a warning not to delete it as a leftover; its pact interaction and screenshot skip
+themselves until the pin records "two repositories, one unreadable".
 
 The reads of a project's repositories and of commits are qits-githost's since qits-3387
 (`core/repositories/repository-records.operations.ts`, `core/code/history.operations.ts`; the docs
@@ -2170,7 +2172,11 @@ file in a folder of that provider's, and published as a jar the provider verifie
 The githost pact has one interaction per kind of list a card meets, each from its own provider
 state: a repository counted (the card's language table), one counted at an older commit (`STALE`,
 shown like a counted one), one never counted (`PENDING`, left out; "Counting lines…" when nothing
-is counted), one without a commit ("No lines yet"), and a mix of counted and never counted. The
+is counted), one without a commit ("No lines yet"), and a mix of counted and never counted. One the
+git host cannot read (`UNREADABLE`, qits-4766) adds its last count, if any, and every view says so:
+the tile `loc: unreadable`, the language table a line below its rows. No recording holds one yet, so
+its pact interaction and the project card's screenshot skip themselves until the pin records "two
+repositories, one counted and one unreadable". The
 card shows CODE languages only; data (JSON, YAML, …) and docs (Markdown) are left out. The plain and
 screenshot specs cover the same cases from the same golden masters.
 

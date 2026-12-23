@@ -11,6 +11,11 @@ import { shootShellMenus } from '../../../../../../testing/browser/shell-menus';
 
 /** qits-githost's recording of what it stores: two repositories, ids …01 and …02. */
 const STORED = 'two repositories';
+/**
+ * Its recording of the same two, `…01` unreadable (qits-4766), from a later release than the pinned
+ * one: the test skips itself until the pin records it and the pact holds it.
+ */
+const UNREADABLE = 'two repositories, one unreadable';
 /** qits-githost's recording of every repository row: ids …02 and …03, so …01 is orphaned. */
 const CATALOGUE = 'a project with repository rows';
 
@@ -18,7 +23,7 @@ const CATALOGUE = 'a project with repository rows';
  * Screenshots of the orphaned repositories page (qits-3051) inside the shell (`openRoute`): what
  * qits-githost stores ("two repositories") against every repository row it holds ("a project with
  * repository rows", qits-3387). The two recordings share the id `…02` only, so `…01` is the one
- * orphan. Cases: the list (`orphans`), the reads open (`loading`) and a failed read (`error`).
+ * orphan. Cases: the list (`orphans`), the orphan marked as damaged (`damaged`), the reads open (`loading`) and a failed read (`error`).
  */
 describe('OrphanedRepositoriesPage (screenshots)', () => {
   let http: HttpTestingController;
@@ -56,6 +61,27 @@ describe('OrphanedRepositoriesPage (screenshots)', () => {
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('orphans', { kind: 'DATA' });
     await shootShellMenus(opened, 'orphans');
+  });
+
+  it('marks an orphan the git host cannot read as damaged', async (context) => {
+    const recorded = await goldenMaster(UNREADABLE, 'listRepositories', 'qits-githost').catch(
+      () => undefined,
+    );
+    if (!recorded) context.skip();
+    const opened = await open();
+    http
+      .expectOne('/githost/api/repositories')
+      .flush(await goldenMaster(UNREADABLE, 'listRepositories', 'qits-githost'));
+    http
+      .expectOne('/githost/api/repository-records')
+      .flush(await goldenMaster(CATALOGUE, 'listRepositoryRecords', 'qits-githost'));
+    await opened.settled();
+    const view = page.elementLocator(opened.page);
+    await expect.element(view.getByText('Damaged', { exact: true })).toBeVisible();
+    await expect.element(view).toMatchTextContent('Do not delete it as a leftover');
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('damaged', { kind: 'DATA' });
   });
 
   it('marks the page as loading', async () => {

@@ -124,7 +124,7 @@ export type LocResponse = {
     languages?: Array<LanguageLoc>;
 };
 
-export type LocStatus = 'COUNTED' | 'STALE' | 'PENDING' | 'EMPTY';
+export type LocStatus = 'COUNTED' | 'STALE' | 'PENDING' | 'EMPTY' | 'UNREADABLE';
 
 export type MergeRequest = {
     target: string;
@@ -669,6 +669,10 @@ export type RepositoriesResponse = {
 export type RepositoryRecord = {
     id?: string;
     protectDefaultBranch?: boolean;
+    /**
+     * true: the repository is there and its directory cannot be read now; left out otherwise
+     */
+    unreadable?: boolean;
 };
 
 export type Resolution = {
