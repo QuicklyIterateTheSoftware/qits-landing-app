@@ -13,10 +13,24 @@ export type AgentCapabilityImageVersionDto = {
     reportedAt?: string;
 };
 
+export type AgentConfigurationDocumentDto = {
+    version?: number;
+    generatedAt?: string;
+    surfaces?: Array<AgentSurfaceDocumentDto>;
+};
+
 export type AgentConfigurationReadoutDto = {
     version?: number;
     generatedAt?: string;
     surfaces?: Array<AgentSurfaceReadoutDto>;
+};
+
+export type AgentResolvedMcpServerDto = {
+    key?: string;
+    url?: string;
+    headerName?: string;
+    headerValue?: string;
+    allowedTools?: Array<string>;
 };
 
 export type AgentContainerResponse = {
@@ -95,7 +109,13 @@ export type AgentSurfaceConfigurationDto = {
     initialPrompt?: string;
     mcpServers?: Array<AgentMcpAttachmentDto>;
     externalMcpServers?: Array<AgentMcpCatalogEntryDto>;
+    disabledPlugins?: Array<string>;
     shipped?: boolean;
+};
+
+export type AgentSurfaceDocumentDto = {
+    configuration?: AgentSurfaceConfigurationDto;
+    externalMcpServers?: Array<AgentResolvedMcpServerDto>;
 };
 
 export type AgentSurfaceReadoutDto = {
@@ -225,7 +245,7 @@ export type CredentialListResponse = {
 
 export type CredentialRequest = {
     /**
-     * The header value, verbatim. Write-only: no door answers it back.
+     * The header value, verbatim. Write-only: no API answers it back.
      */
     value?: string;
 };
@@ -529,6 +549,10 @@ export type EntitySummary = {
     id?: string;
     archetype?: Archetype;
     projectId?: string;
+    /**
+     * The project's slug.
+     */
+    projectSlug?: string;
     number?: number;
     qualifiedId?: string;
     title?: string;
@@ -542,6 +566,14 @@ export type EntitySummary = {
     assignee?: string;
     createdBy?: string;
     supersededBy?: string;
+    /**
+     * The qualified id of the item supersededBy names.
+     */
+    supersededByQualifiedId?: string;
+    /**
+     * The qualified id of the parent.
+     */
+    parentQualifiedId?: string;
     outcome?: WorkOutcome;
     repositoryId?: string;
     implementedAt?: Instant;
@@ -609,7 +641,7 @@ export type FrontDeskLifecycle = 'ALWAYS_ON' | 'ON_DEMAND';
 
 export type FrontDeskPromptRequest = {
     /**
-     * The prompt; must not be blank
+     * The turn's text. It must not be blank.
      */
     text: string;
 };
@@ -643,7 +675,7 @@ export type FrontDeskRefusal = {
 
 export type GuideResponse = {
     /**
-     * workstation, agent, desk, refinement or project-agent
+     * workstation, agent, desk, refinement, project-agent or adhoc
      */
     variant?: string;
     /**
@@ -723,6 +755,10 @@ export type Idea = {
     qualifiedId?: string | null;
     projectId?: string;
     /**
+     * The project's slug.
+     */
+    projectSlug?: string | null;
+    /**
      * One line: no line break, at most one '.', fewer than 20 whitespace characters.
      */
     title?: string;
@@ -757,6 +793,9 @@ export type Idea = {
  * Why the idea is archived.
  */
 export type IdeaArchive = {
+    /**
+     * Why the idea is archived.
+     */
     reason: string;
 };
 
@@ -765,7 +804,7 @@ export type IdeaArchive = {
  */
 export type IdeaCreate = {
     /**
-     * The project: its id or its slug. Or name it as projectId.
+     * The project: its slug, its name or its id. Or name it as projectId.
      */
     project?: string;
     /**
@@ -796,6 +835,10 @@ export type IdeaDetail = {
      */
     qualifiedId?: string | null;
     projectId?: string;
+    /**
+     * The project's slug.
+     */
+    projectSlug?: string | null;
     title?: string;
     description?: string | null;
     enabledBy?: string | null;
@@ -902,11 +945,11 @@ export type IdeaRef = {
  */
 export type IdeaReprioritize = {
     /**
-     * The idea this one now sits directly above, by its id or its logical id.
+     * The idea this one then sits directly above: its logical id or its UUID.
      */
     above?: string;
     /**
-     * The idea this one now sits directly below, by its id or its logical id.
+     * The idea this one then sits directly below: its logical id or its UUID.
      */
     below?: string;
 };
@@ -934,7 +977,7 @@ export type LegalMove = {
     to?: string;
     kind?: TransitionKind;
     /**
-     * The quality gates the move has to pass, by name (ACCEPTANCE_CRITERIA: the entity carries acceptance criteria; PERSON_APPROVAL: a person makes the move — a browser session or a person's qits CLI, never an agent, a service client or asserted headers; CHILDREN_CLOSED: every child is DONE or DROPPED and a person or the delivery desk makes the move; CHILDREN_VERIFIED: every feature and task under it is VERIFIED, DONE or DROPPED; CONDITION_MET: a ticket closing straight to DONE is tagged CONDITION and a person or the delivery desk makes the move). Only a FORWARD, SKIP or CLOSE move has any, and the key is absent when there are none. A move that fails one is a 409 naming every failing gate.
+     * The quality gates the move has to pass, by name (ACCEPTANCE_CRITERIA: the entity carries acceptance criteria; PERSON_APPROVAL: a person makes the move — a browser session or a person's qits CLI, never a service client or asserted headers — or, while the project sets front_desk.delivery.start_refined, its delivery desk, or its project agent on an item assigned to it — or an ad-hoc agent, which a person leads, on an item of its project assigned to its name; CHILDREN_CLOSED: every child is DONE or DROPPED and a person or the delivery desk makes the move; CHILDREN_VERIFIED: every feature and task under it is VERIFIED, DONE or DROPPED; CONDITION_MET: a ticket closing straight to DONE is tagged CONDITION and a person or the delivery desk makes the move). Only a FORWARD, SKIP or CLOSE move has any, and the key is absent when there are none. A move that fails one is a 409 naming every failing gate.
      */
     gates?: Array<string>;
 };
@@ -991,6 +1034,10 @@ export type NamedAgent = {
      * The daemon's command running it now — the terminal is /projects/container/{projectId}/terminal/commands/{commandId}; null while none runs
      */
     commandId?: string | null;
+    /**
+     * Its agent at qits-workspaces while that service runs it, else absent: its terminal is /workspaces/agent/{agentId}/terminal then, not the one of commandId
+     */
+    agentId?: string;
 };
 
 export type NamedAgentLastAnswer = {
@@ -1018,7 +1065,7 @@ export type NamedAgentLastAnswer = {
 
 export type NamedAgentPromptRequest = {
     /**
-     * The prompt; must not be blank
+     * The turn's text. It must not be blank.
      */
     text: string;
 };
@@ -1086,7 +1133,7 @@ export type NewDesign = {
  */
 export type NewPitch = {
     /**
-     * The project's id or slug
+     * The project's slug, name or id
      */
     project: string;
     /**
@@ -1264,6 +1311,13 @@ export type ProjectDto = {
     dns?: ProjectDnsRecordDto;
     frontDeskLifecycle?: FrontDeskLifecycle;
     delivery?: ProjectDeliveryDto;
+    standingAgents?: Array<StandingAgentDto>;
+};
+
+export type StandingAgentDto = {
+    name?: string;
+    description?: string;
+    surface?: string;
 };
 
 /**
@@ -1276,9 +1330,21 @@ export type ProjectWorkWorkspaces = {
 export type RefinementDto = {
     id?: number;
     entityId?: string;
+    /**
+     * The qualified id of the room's work item (qits-100).
+     */
+    qualifiedId?: string;
     epicId?: string;
     projectId?: string;
+    /**
+     * The project's slug.
+     */
+    projectSlug?: string;
     repositoryId?: string;
+    /**
+     * The name of the project's wrapper repository.
+     */
+    repositoryName?: string;
     label?: string;
     runtimeStatus?: string;
     runtimeError?: string;
@@ -1289,6 +1355,10 @@ export type RefinementDto = {
     deskStatus?: string;
     deskDetail?: string;
     deskBase?: string;
+    /**
+     * The session's agent at qits-workspaces while that service runs it, else absent: its terminal and chat are under /workspaces/agent/{agentId}/ then, not under deskBase
+     */
+    agentId?: string;
 };
 
 export type RefinementResponse = {
@@ -1388,10 +1458,11 @@ export type SurfaceUpdateRequest = {
      */
     initialPrompt?: string;
     mcpServers?: Array<McpAttachmentRequest>;
+    externalMcpServers?: Array<string>;
     /**
      * Catalog keys of the external MCP servers this surface attaches. Keys only — everything about a server (url, header, pre-approved tools) belongs to the catalog entry, which is defined once at /agent-mcp-catalog and attached here many times.
      */
-    externalMcpServers?: Array<string>;
+    disabledPlugins?: Array<string>;
 };
 
 export type TicketType = 'BUG' | 'IMPROVEMENT' | 'MAINTENANCE';
@@ -1402,6 +1473,10 @@ export type TransitionedEntity = {
     id?: string;
     archetype?: Archetype;
     projectId?: string;
+    /**
+     * The project's slug.
+     */
+    projectSlug?: string;
     number?: number;
     qualifiedId?: string;
     title?: string;
@@ -1415,6 +1490,14 @@ export type TransitionedEntity = {
     assignee?: string;
     createdBy?: string;
     supersededBy?: string;
+    /**
+     * The qualified id of the item supersededBy names.
+     */
+    supersededByQualifiedId?: string;
+    /**
+     * The qualified id of the parent.
+     */
+    parentQualifiedId?: string;
     outcome?: WorkOutcome;
     repositoryId?: string;
     implementedAt?: Instant;
@@ -1506,7 +1589,7 @@ export type WorkBlockRequest = {
      */
     blocked: boolean;
     /**
-     * what is in the way — required when blocking; lands on the entity's thread
+     * What is in the way, required to block; or why it can go on again, optional. It lands on the item's thread.
      */
     reason?: string;
 };
@@ -1561,7 +1644,7 @@ export type WorkChildCreate = {
      */
     description?: string;
     /**
-     * A task's repository, in the parent's project. Required for a task.
+     * A task's repository, by name or id, in the parent's project. Required for a task.
      */
     repositoryId?: string;
     /**
@@ -1631,7 +1714,7 @@ export type WorkCreate = {
      */
     archetype: Archetype;
     /**
-     * A root's project: its id or its slug.
+     * A root's project: its slug, its name or its id.
      */
     project?: string;
     /**
@@ -1659,7 +1742,7 @@ export type WorkCreate = {
      */
     assignee?: string;
     /**
-     * A task's repository, in the task's project.
+     * A task's repository, by name or id, in the task's project.
      */
     repositoryId?: string;
     /**
@@ -1707,11 +1790,11 @@ export type WorkDispatchAnswer = {
  */
 export type WorkDispatchRequest = {
     /**
-     * FLOW (Dispatch: run the whole flow) or PHASE (Run the next phase: one, then stop)
+     * FLOW (every phase from here on) or PHASE (the next one only), in any case.
      */
-    mode: string;
+    mode: 'FLOW' | 'PHASE';
     /**
-     * The delivery desk's rule id this press is made under (backlog-order, start-refined, resume-orphaned; the older backlog-newest-first is still accepted). Required for a qits:desk caller, ignored for anyone else.
+     * The delivery desk's rule the press is made under (backlog-order, start-refined, resume-orphaned; the older backlog-newest-first is still accepted). Required for the desk; the service ignores it for anyone else.
      */
     rule?: string;
 };
@@ -1753,9 +1836,9 @@ export type WorkDossierAssetInline = {
      */
     sourceId: string;
     /**
-     * IMAGE (a sketch) or DESIGN
+     * IMAGE for a sketch, DESIGN for a design, in any case.
      */
-    kind: string;
+    kind: 'IMAGE' | 'DESIGN';
 };
 
 /**
@@ -1803,7 +1886,7 @@ export type WorkDossierPageDeleted = {
  */
 export type WorkDossierPageMove = {
     /**
-     * The new position, 0-based.
+     * Where it goes, counted from 0.
      */
     position: number;
 };
@@ -1892,7 +1975,7 @@ export type WorkPatch = {
      */
     assignee?: string | null;
     /**
-     * A task's repository, in the task's project. Cannot be cleared.
+     * A task's repository, by name or id, in the task's project. Cannot be cleared.
      */
     repositoryId?: string;
     /**
@@ -1949,6 +2032,10 @@ export type WorkPriority = {
  */
 export type WorkRefinementAnswer = {
     refinement?: RefinementDto;
+    /**
+     * Only when an open asked for the session too: a process that is already settled.
+     */
+    technicalProcessId?: string;
 };
 
 /**
@@ -1956,11 +2043,11 @@ export type WorkRefinementAnswer = {
  */
 export type WorkReprioritize = {
     /**
-     * The sibling the item now sits directly above, by qualified id or UUID.
+     * The sibling this item then sits directly above: its qualified id or its id.
      */
     above?: string;
     /**
-     * The sibling the item now sits directly below, by qualified id or UUID.
+     * The sibling this item then sits directly below: its qualified id or its id.
      */
     below?: string;
 };
@@ -2142,6 +2229,37 @@ export type GetAgentConfigurationResponses = {
 
 export type GetAgentConfigurationResponse = GetAgentConfigurationResponses[keyof GetAgentConfigurationResponses];
 
+export type GetAgentConfigurationDocumentData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/projects/api/agent-configuration/document';
+};
+
+export type GetAgentConfigurationDocumentErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * Credential Not Set
+     */
+    500: unknown;
+};
+
+export type GetAgentConfigurationDocumentResponses = {
+    /**
+     * OK
+     */
+    200: AgentConfigurationDocumentDto;
+};
+
+export type GetAgentConfigurationDocumentResponse = GetAgentConfigurationDocumentResponses[keyof GetAgentConfigurationDocumentResponses];
+
 export type ListAgentMcpCatalogData = {
     body?: never;
     path?: never;
@@ -2199,6 +2317,9 @@ export type ListAgentMcpCredentialsResponse = ListAgentMcpCredentialsResponses[k
 export type DeleteAgentMcpCredentialData = {
     body?: never;
     path: {
+        /**
+         * The credential's key, such as env.GITHUB_TOKEN.
+         */
         key: string;
     };
     query?: never;
@@ -2207,6 +2328,10 @@ export type DeleteAgentMcpCredentialData = {
 
 export type DeleteAgentMcpCredentialErrors = {
     /**
+     * The key is not env.<VAR>, or a catalog entry still names it
+     */
+    400: unknown;
+    /**
      * Not Authorized
      */
     401: unknown;
@@ -2214,18 +2339,27 @@ export type DeleteAgentMcpCredentialErrors = {
      * Not Allowed
      */
     403: unknown;
+    /**
+     * No credential is stored under the key
+     */
+    404: unknown;
 };
 
 export type DeleteAgentMcpCredentialResponses = {
     /**
-     * OK
+     * The credential is gone
      */
-    200: unknown;
+    204: void;
 };
+
+export type DeleteAgentMcpCredentialResponse = DeleteAgentMcpCredentialResponses[keyof DeleteAgentMcpCredentialResponses];
 
 export type SetAgentMcpCredentialData = {
     body: CredentialRequest;
     path: {
+        /**
+         * The credential's key, as catalog entries name it: env.<VAR>, such as env.GITHUB_TOKEN.
+         */
         key: string;
     };
     query?: never;
@@ -2234,7 +2368,7 @@ export type SetAgentMcpCredentialData = {
 
 export type SetAgentMcpCredentialErrors = {
     /**
-     * Bad Request
+     * The key is not env.<VAR>, or the value is blank or larger than 16 KiB
      */
     400: unknown;
     /**
@@ -2278,10 +2412,12 @@ export type DeleteAgentMcpCatalogEntryErrors = {
 
 export type DeleteAgentMcpCatalogEntryResponses = {
     /**
-     * OK
+     * The entry is gone
      */
-    200: unknown;
+    204: void;
 };
+
+export type DeleteAgentMcpCatalogEntryResponse = DeleteAgentMcpCatalogEntryResponses[keyof DeleteAgentMcpCatalogEntryResponses];
 
 export type GetAgentMcpCatalogEntryData = {
     body?: never;
@@ -2420,7 +2556,7 @@ export type UpdateAgentSurfaceErrors = {
      */
     401: unknown;
     /**
-     * Not Allowed
+     * The delivery desk editing its own brief, project.delivery, or the development guide
      */
     403: unknown;
 };
@@ -2524,15 +2660,15 @@ export type ListIdeasData = {
     path?: never;
     query: {
         /**
-         * true includes the archived ideas beside the others.
+         * Show the archived ideas too, beside the others.
          */
         archived?: boolean;
         /**
-         * The project: its id or its slug.
+         * The project: its slug, its name or its id.
          */
         project: string;
         /**
-         * Only the ideas at this status.
+         * Only ideas at this status: PLANNED, QUEUED or DONE, in any case.
          */
         status?: 'PLANNED' | 'QUEUED' | 'DONE';
     };
@@ -2606,7 +2742,7 @@ export type GetIdeaData = {
     body?: never;
     path: {
         /**
-         * The idea: its id or its logical id (<project slug>-i-<n>).
+         * The idea: its logical id (such as qits-i-12) or its UUID, passed to the service as it is.
          */
         id: string;
     };
@@ -2642,7 +2778,7 @@ export type PatchIdeaData = {
     body: IdeaPatch;
     path: {
         /**
-         * The idea: its id or its logical id (<project slug>-i-<n>).
+         * The idea: its logical id (such as qits-i-12) or its UUID, passed to the service as it is.
          */
         id: string;
     };
@@ -2686,7 +2822,7 @@ export type ArchiveIdeaData = {
     body: IdeaArchive;
     path: {
         /**
-         * The idea: its id or its logical id (<project slug>-i-<n>).
+         * The idea: its logical id (such as qits-i-12) or its UUID, passed to the service as it is.
          */
         id: string;
     };
@@ -2726,7 +2862,7 @@ export type ReprioritizeIdeaData = {
     body: IdeaReprioritize;
     path: {
         /**
-         * The idea: its id or its logical id (<project slug>-i-<n>).
+         * The idea: its logical id (such as qits-i-12) or its UUID, passed to the service as it is.
          */
         id: string;
     };
@@ -2770,7 +2906,7 @@ export type UnarchiveIdeaData = {
     body?: never;
     path: {
         /**
-         * The idea: its id or its logical id (<project slug>-i-<n>).
+         * The idea: its logical id (such as qits-i-12) or its UUID, passed to the service as it is.
          */
         id: string;
     };
@@ -2832,12 +2968,30 @@ export type ListLaunchPinsResponse = ListLaunchPinsResponses[keyof ListLaunchPin
 export type ListPitchesData = {
     body?: never;
     path?: never;
-    query?: {
+    query: {
+        /**
+         * Only this named agent's pitches, such as ui-builder.
+         */
         agent?: string;
+        /**
+         * Show the archived pitches too, beside the others.
+         */
         archived?: boolean;
-        project?: string;
+        /**
+         * The project: its slug, its name or its id.
+         */
+        project: string;
+        /**
+         * Only the pitches over this repository's screenshots: its id or its name.
+         */
         repository?: string;
+        /**
+         * Only the pitches over this route, as the freeze names it (for example /work).
+         */
         route?: string;
+        /**
+         * Only the pitches over this screenshot: its file in the freeze's manifest.
+         */
         screenshot?: string;
     };
     url: '/projects/api/pitches';
@@ -2845,13 +2999,21 @@ export type ListPitchesData = {
 
 export type ListPitchesErrors = {
     /**
+     * No project named
+     */
+    400: unknown;
+    /**
      * Not Authorized
      */
     401: unknown;
     /**
-     * Not Allowed
+     * An agent or the delivery desk outside its own project
      */
     403: unknown;
+    /**
+     * No such project, or no such repository in it
+     */
+    404: unknown;
 };
 
 export type ListPitchesResponses = {
@@ -2872,7 +3034,7 @@ export type CreatePitchData = {
 
 export type CreatePitchErrors = {
     /**
-     * Bad Request
+     * A field that is missing or not one of its values, or an empty html
      */
     400: unknown;
     /**
@@ -2880,17 +3042,27 @@ export type CreatePitchErrors = {
      */
     401: unknown;
     /**
-     * Not Allowed
+     * A caller that is not a named agent of the project, whatever its roles
      */
     403: unknown;
+    /**
+     * No such project, or no such repository in it
+     */
+    404: unknown;
+    /**
+     * The html is too large
+     */
+    413: unknown;
 };
 
 export type CreatePitchResponses = {
     /**
-     * OK
+     * The pitch with its version 1
      */
-    200: unknown;
+    201: PitchDetail;
 };
+
+export type CreatePitchResponse = CreatePitchResponses[keyof CreatePitchResponses];
 
 export type GetPitchData = {
     body?: never;
@@ -2907,7 +3079,7 @@ export type GetPitchErrors = {
      */
     401: unknown;
     /**
-     * Not Allowed
+     * An agent or the delivery desk outside its own project
      */
     403: unknown;
 };
@@ -2924,6 +3096,9 @@ export type GetPitchResponse = GetPitchResponses[keyof GetPitchResponses];
 export type ArchivePitchData = {
     body?: never;
     path: {
+        /**
+         * The pitch: its id, passed to the service as it is.
+         */
         id: string;
     };
     query?: never;
@@ -2936,9 +3111,13 @@ export type ArchivePitchErrors = {
      */
     401: unknown;
     /**
-     * Not Allowed
+     * A caller that is neither the pitch's agent nor holds qits:admin, qits:admin-agent or qits:desk-admin; or an agent or the delivery desk outside its own project
      */
     403: unknown;
+    /**
+     * No such pitch
+     */
+    404: unknown;
 };
 
 export type ArchivePitchResponses = {
@@ -2953,6 +3132,9 @@ export type ArchivePitchResponse = ArchivePitchResponses[keyof ArchivePitchRespo
 export type AddPitchVersionData = {
     body: NewPitchVersion;
     path: {
+        /**
+         * The pitch: its id, passed to the service as it is.
+         */
         id: string;
     };
     query?: never;
@@ -2961,7 +3143,7 @@ export type AddPitchVersionData = {
 
 export type AddPitchVersionErrors = {
     /**
-     * Bad Request
+     * An empty html
      */
     400: unknown;
     /**
@@ -2969,17 +3151,31 @@ export type AddPitchVersionErrors = {
      */
     401: unknown;
     /**
-     * Not Allowed
+     * A caller that is not the pitch's agent, whatever its roles
      */
     403: unknown;
+    /**
+     * No such pitch
+     */
+    404: unknown;
+    /**
+     * The pitch is archived
+     */
+    409: unknown;
+    /**
+     * The html is too large
+     */
+    413: unknown;
 };
 
 export type AddPitchVersionResponses = {
     /**
-     * OK
+     * The new version, without its HTML
      */
-    200: unknown;
+    201: PitchVersionSummary;
 };
+
+export type AddPitchVersionResponse = AddPitchVersionResponses[keyof AddPitchVersionResponses];
 
 export type GetPitchVersionData = {
     body?: never;
@@ -2997,7 +3193,7 @@ export type GetPitchVersionErrors = {
      */
     401: unknown;
     /**
-     * Not Allowed
+     * An agent or the delivery desk outside its own project
      */
     403: unknown;
 };
@@ -3076,6 +3272,9 @@ export type CreateProjectResponse = CreateProjectResponses[keyof CreateProjectRe
 export type DeleteProjectData = {
     body?: never;
     path: {
+        /**
+         * The project: its slug, its name or its id.
+         */
         id: string;
     };
     query?: never;
@@ -3105,6 +3304,9 @@ export type DeleteProjectResponse = DeleteProjectResponses[keyof DeleteProjectRe
 export type GetProjectData = {
     body?: never;
     path: {
+        /**
+         * The project: its slug, its name or its id.
+         */
         id: string;
     };
     query?: never;
@@ -3120,6 +3322,10 @@ export type GetProjectErrors = {
      * Not Allowed
      */
     403: unknown;
+    /**
+     * No such project
+     */
+    404: unknown;
 };
 
 export type GetProjectResponses = {
@@ -3134,6 +3340,9 @@ export type GetProjectResponse = GetProjectResponses[keyof GetProjectResponses];
 export type UpdateProjectData = {
     body: UpdateProjectRequest;
     path: {
+        /**
+         * The project: its slug, its name or its id.
+         */
         id: string;
     };
     query?: never;
@@ -3150,7 +3359,7 @@ export type UpdateProjectErrors = {
      */
     401: unknown;
     /**
-     * Not Allowed
+     * The delivery desk naming another project
      */
     403: unknown;
 };
@@ -3167,6 +3376,9 @@ export type UpdateProjectResponse = UpdateProjectResponses[keyof UpdateProjectRe
 export type EnsureAgentConfigRepositoryData = {
     body?: never;
     path: {
+        /**
+         * The project: its slug, its name or its id.
+         */
         projectId: string;
     };
     query?: never;
@@ -3179,7 +3391,7 @@ export type EnsureAgentConfigRepositoryErrors = {
      */
     401: unknown;
     /**
-     * Not Allowed
+     * A token without qits:admin, qits:admin-agent or qits:system, outside its own project
      */
     403: unknown;
     /**
@@ -3204,6 +3416,9 @@ export type EnsureAgentConfigRepositoryResponse = EnsureAgentConfigRepositoryRes
 export type DeleteFrontDeskData = {
     body?: never;
     path: {
+        /**
+         * The project: its slug, its name or its id.
+         */
         projectId: string;
     };
     query?: never;
@@ -3216,7 +3431,7 @@ export type DeleteFrontDeskErrors = {
      */
     401: unknown;
     /**
-     * Not Allowed
+     * A token without qits:admin, qits:admin-agent or qits:system, outside its own project
      */
     403: unknown;
 };
@@ -3233,6 +3448,9 @@ export type DeleteFrontDeskResponse = DeleteFrontDeskResponses[keyof DeleteFront
 export type GetFrontDeskData = {
     body?: never;
     path: {
+        /**
+         * The project: its slug, its name or its id.
+         */
         projectId: string;
     };
     query?: never;
@@ -3245,7 +3463,7 @@ export type GetFrontDeskErrors = {
      */
     401: unknown;
     /**
-     * Not Allowed
+     * A token without qits:admin, qits:admin-agent or qits:system, outside its own project
      */
     403: unknown;
 };
@@ -3262,6 +3480,9 @@ export type GetFrontDeskResponse = GetFrontDeskResponses[keyof GetFrontDeskRespo
 export type EnsureFrontDeskData = {
     body?: never;
     path: {
+        /**
+         * The project: its slug, its name or its id.
+         */
         projectId: string;
     };
     query?: never;
@@ -3274,7 +3495,7 @@ export type EnsureFrontDeskErrors = {
      */
     401: unknown;
     /**
-     * Not Allowed
+     * A token without qits:admin, qits:admin-agent or qits:system, outside its own project
      */
     403: unknown;
 };
@@ -3291,6 +3512,9 @@ export type EnsureFrontDeskResponse = EnsureFrontDeskResponses[keyof EnsureFront
 export type StopFrontDeskData = {
     body?: never;
     path: {
+        /**
+         * The project: its slug, its name or its id.
+         */
         projectId: string;
     };
     query?: never;
@@ -3303,7 +3527,7 @@ export type StopFrontDeskErrors = {
      */
     401: unknown;
     /**
-     * Not Allowed
+     * A token without qits:admin, qits:admin-agent or qits:system, outside its own project
      */
     403: unknown;
 };
@@ -3320,6 +3544,9 @@ export type StopFrontDeskResponse = StopFrontDeskResponses[keyof StopFrontDeskRe
 export type ListAgentsData = {
     body?: never;
     path: {
+        /**
+         * The project: its slug, its name or its id.
+         */
         projectId: string;
     };
     query?: never;
@@ -3332,7 +3559,7 @@ export type ListAgentsErrors = {
      */
     401: unknown;
     /**
-     * Not Allowed
+     * A token without qits:admin, qits:admin-agent or qits:system, outside its own project
      */
     403: unknown;
     /**
@@ -3355,7 +3582,13 @@ export type ListAgentsResponse = ListAgentsResponses[keyof ListAgentsResponses];
 export type GetAgentLastAnswerData = {
     body?: never;
     path: {
+        /**
+         * The named agent: desk, ui-builder, or another the project declares.
+         */
         name: string;
+        /**
+         * The project: its slug, its name or its id.
+         */
         projectId: string;
     };
     query?: never;
@@ -3368,7 +3601,7 @@ export type GetAgentLastAnswerErrors = {
      */
     401: unknown;
     /**
-     * Not Allowed
+     * A token without qits:admin, qits:admin-agent or qits:system, outside its own project
      */
     403: unknown;
     /**
@@ -3399,7 +3632,13 @@ export type GetAgentLastAnswerResponse = GetAgentLastAnswerResponses[keyof GetAg
 export type PromptAgentData = {
     body: NamedAgentPromptRequest;
     path: {
+        /**
+         * The named agent: desk, ui-builder, or another the project declares.
+         */
         name: string;
+        /**
+         * The project: its slug, its name or its id.
+         */
         projectId: string;
     };
     query?: never;
@@ -3416,7 +3655,7 @@ export type PromptAgentErrors = {
      */
     401: unknown;
     /**
-     * Not Allowed
+     * A token without qits:admin, qits:admin-agent or qits:system, outside its own project
      */
     403: unknown;
     /**
@@ -3455,7 +3694,13 @@ export type PromptAgentResponse = PromptAgentResponses[keyof PromptAgentResponse
 export type StartAgentData = {
     body?: never;
     path: {
+        /**
+         * The named agent: desk, ui-builder, or another the project declares.
+         */
         name: string;
+        /**
+         * The project: its slug, its name or its id.
+         */
         projectId: string;
     };
     query?: never;
@@ -3468,7 +3713,7 @@ export type StartAgentErrors = {
      */
     401: unknown;
     /**
-     * Not Allowed
+     * A token without qits:admin, qits:admin-agent or qits:system, outside its own project
      */
     403: unknown;
     /**
@@ -3488,12 +3733,54 @@ export type StartAgentResponses = {
 
 export type StartAgentResponse = StartAgentResponses[keyof StartAgentResponses];
 
+export type GetProjectDeliveryData = {
+    body?: never;
+    path: {
+        /**
+         * The project: its slug, its name or its id.
+         */
+        projectId: string;
+    };
+    query?: never;
+    url: '/projects/api/projects/{projectId}/delivery';
+};
+
+export type GetProjectDeliveryErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * No such project
+     */
+    404: unknown;
+};
+
+export type GetProjectDeliveryResponses = {
+    /**
+     * OK
+     */
+    200: ProjectDeliveryDto;
+};
+
+export type GetProjectDeliveryResponse = GetProjectDeliveryResponses[keyof GetProjectDeliveryResponses];
+
 export type ListDeskTriggerMessagesData = {
     body?: never;
     path: {
+        /**
+         * The project: its slug, its name or its id.
+         */
         projectId: string;
     };
     query?: {
+        /**
+         * At most this many messages, the newest. 1 to 100. Default: 20.
+         */
         limit?: number;
     };
     url: '/projects/api/projects/{projectId}/desk-triggers';
@@ -3505,7 +3792,7 @@ export type ListDeskTriggerMessagesErrors = {
      */
     401: unknown;
     /**
-     * Not Allowed
+     * A token without qits:admin, qits:admin-agent or qits:system, outside its own project
      */
     403: unknown;
 };
@@ -3522,6 +3809,9 @@ export type ListDeskTriggerMessagesResponse = ListDeskTriggerMessagesResponses[k
 export type StreamProjectEventsData = {
     body?: never;
     path: {
+        /**
+         * The project: its slug, its name or its id.
+         */
         projectId: string;
     };
     query?: never;
@@ -3537,6 +3827,10 @@ export type StreamProjectEventsErrors = {
      * Not Allowed
      */
     403: unknown;
+    /**
+     * No such project
+     */
+    404: unknown;
 };
 
 export type StreamProjectEventsResponses = {
@@ -3551,6 +3845,9 @@ export type StreamProjectEventsResponse = StreamProjectEventsResponses[keyof Str
 export type GetFrontDeskLastAnswerData = {
     body?: never;
     path: {
+        /**
+         * The project: its slug, its name or its id.
+         */
         projectId: string;
     };
     query?: never;
@@ -3563,7 +3860,7 @@ export type GetFrontDeskLastAnswerErrors = {
      */
     401: unknown;
     /**
-     * Not Allowed
+     * A token without qits:admin, qits:admin-agent or qits:system, outside its own project
      */
     403: unknown;
     /**
@@ -3594,6 +3891,9 @@ export type GetFrontDeskLastAnswerResponse = GetFrontDeskLastAnswerResponses[key
 export type PromptFrontDeskData = {
     body: FrontDeskPromptRequest;
     path: {
+        /**
+         * The project: its slug, its name or its id.
+         */
         projectId: string;
     };
     query?: never;
@@ -3610,7 +3910,7 @@ export type PromptFrontDeskErrors = {
      */
     401: unknown;
     /**
-     * Not Allowed
+     * A token without qits:admin, qits:admin-agent or qits:system, outside its own project
      */
     403: unknown;
     /**
@@ -3645,6 +3945,9 @@ export type PromptFrontDeskResponse = PromptFrontDeskResponses[keyof PromptFront
 export type ReconcileProjectData = {
     body?: never;
     path: {
+        /**
+         * The project: its slug, its name or its id.
+         */
         projectId: string;
     };
     query?: never;
@@ -3678,6 +3981,9 @@ export type ReconcileProjectResponse = ReconcileProjectResponses[keyof Reconcile
 export type ListProjectRefinementsData = {
     body?: never;
     path: {
+        /**
+         * The project: its slug, its name or its id.
+         */
         projectId: string;
     };
     query?: never;
@@ -3707,6 +4013,9 @@ export type ListProjectRefinementsResponse = ListProjectRefinementsResponses[key
 export type ListProjectWorkData = {
     body?: never;
     path: {
+        /**
+         * The project: its slug, its name or its id.
+         */
         project: string;
     };
     query?: {
@@ -3784,6 +4093,9 @@ export type ListProjectWorkResponse = ListProjectWorkResponses[keyof ListProject
 export type ListProjectWorkBriefsData = {
     body?: never;
     path: {
+        /**
+         * The project: its slug, its name or its id.
+         */
         project: string;
     };
     query?: {
@@ -3826,6 +4138,9 @@ export type ListProjectWorkBriefsResponse = ListProjectWorkBriefsResponses[keyof
 export type ListProjectWorkWorkspacesData = {
     body?: never;
     path: {
+        /**
+         * The project: its slug, its name or its id.
+         */
         project: string;
     };
     query?: never;
@@ -3859,6 +4174,9 @@ export type ListProjectWorkWorkspacesResponse = ListProjectWorkWorkspacesRespons
 export type ListWrapperClosingsData = {
     body?: never;
     path: {
+        /**
+         * The project: its slug, its name or its id.
+         */
         project: string;
     };
     query?: never;
@@ -3896,7 +4214,10 @@ export type ListWrapperClosingsResponse = ListWrapperClosingsResponses[keyof Lis
 export type GetRefinementData = {
     body?: never;
     path: {
-        id: number;
+        /**
+         * The refinement room: its work item's qualified id (qits-100), or the room's or the item's own id.
+         */
+        id: string | number;
     };
     query?: never;
     url: '/projects/api/refinements/{id}';
@@ -3908,7 +4229,7 @@ export type GetRefinementErrors = {
      */
     401: unknown;
     /**
-     * Not Allowed
+     * The credential is bound to another entity
      */
     403: unknown;
 };
@@ -3925,7 +4246,10 @@ export type GetRefinementResponse = GetRefinementResponses[keyof GetRefinementRe
 export type ListRefinementDesignsData = {
     body?: never;
     path: {
-        id: number;
+        /**
+         * The refinement room: its work item's qualified id (qits-100), or the room's or the item's own id.
+         */
+        id: string | number;
     };
     query?: never;
     url: '/projects/api/refinements/{id}/designs';
@@ -3937,7 +4261,7 @@ export type ListRefinementDesignsErrors = {
      */
     401: unknown;
     /**
-     * Not Allowed
+     * The credential is bound to another entity
      */
     403: unknown;
 };
@@ -3954,7 +4278,10 @@ export type ListRefinementDesignsResponse = ListRefinementDesignsResponses[keyof
 export type AddRefinementDesignData = {
     body: NewDesign;
     path: {
-        id: number;
+        /**
+         * The refinement room: its work item's qualified id (qits-100), or the room's or the item's own id.
+         */
+        id: string | number;
     };
     query?: never;
     url: '/projects/api/refinements/{id}/designs';
@@ -3970,23 +4297,31 @@ export type AddRefinementDesignErrors = {
      */
     401: unknown;
     /**
-     * Not Allowed
+     * The credential is bound to another entity, or an agent reaches another project's room
      */
     403: unknown;
 };
 
 export type AddRefinementDesignResponses = {
     /**
-     * OK
+     * The design as written
      */
-    200: unknown;
+    201: DesignDto;
 };
+
+export type AddRefinementDesignResponse = AddRefinementDesignResponses[keyof AddRefinementDesignResponses];
 
 export type DeleteRefinementDesignData = {
     body?: never;
     path: {
+        /**
+         * The design: its id.
+         */
         designId: string;
-        id: number;
+        /**
+         * The refinement room: its work item's qualified id (qits-100), or the room's or the item's own id.
+         */
+        id: string | number;
     };
     query?: never;
     url: '/projects/api/refinements/{id}/designs/{designId}';
@@ -3998,7 +4333,7 @@ export type DeleteRefinementDesignErrors = {
      */
     401: unknown;
     /**
-     * Not Allowed
+     * The credential is bound to another entity, or the delivery desk reaches another project's room
      */
     403: unknown;
 };
@@ -4015,8 +4350,14 @@ export type DeleteRefinementDesignResponse = DeleteRefinementDesignResponses[key
 export type GetRefinementDesignData = {
     body?: never;
     path: {
+        /**
+         * The design: its id.
+         */
         designId: string;
-        id: number;
+        /**
+         * The refinement room: its work item's qualified id (qits-100), or the room's or the item's own id.
+         */
+        id: string | number;
     };
     query?: never;
     url: '/projects/api/refinements/{id}/designs/{designId}';
@@ -4028,7 +4369,7 @@ export type GetRefinementDesignErrors = {
      */
     401: unknown;
     /**
-     * Not Allowed
+     * The credential is bound to another entity
      */
     403: unknown;
 };
@@ -4045,8 +4386,14 @@ export type GetRefinementDesignResponse = GetRefinementDesignResponses[keyof Get
 export type UpdateRefinementDesignData = {
     body: UpdateDesign;
     path: {
+        /**
+         * The design: its id.
+         */
         designId: string;
-        id: number;
+        /**
+         * The refinement room: its work item's qualified id (qits-100), or the room's or the item's own id.
+         */
+        id: string | number;
     };
     query?: never;
     url: '/projects/api/refinements/{id}/designs/{designId}';
@@ -4062,7 +4409,7 @@ export type UpdateRefinementDesignErrors = {
      */
     401: unknown;
     /**
-     * Not Allowed
+     * The credential is bound to another entity, or an agent reaches another project's room
      */
     403: unknown;
 };
@@ -4079,7 +4426,10 @@ export type UpdateRefinementDesignResponse = UpdateRefinementDesignResponses[key
 export type DiscardRefinementData = {
     body?: never;
     path: {
-        id: number;
+        /**
+         * The refinement room: its work item's qualified id (qits-100), or the room's or the item's own id.
+         */
+        id: string | number;
     };
     query?: never;
     url: '/projects/api/refinements/{id}/discard';
@@ -4112,7 +4462,10 @@ export type DiscardRefinementResponse = DiscardRefinementResponses[keyof Discard
 export type EnsureRefinementSessionData = {
     body?: never;
     path: {
-        id: number;
+        /**
+         * The refinement room: its work item's qualified id (qits-100), or the room's or the item's own id.
+         */
+        id: string | number;
     };
     query?: never;
     url: '/projects/api/refinements/{id}/ensure';
@@ -4149,7 +4502,10 @@ export type EnsureRefinementSessionResponse = EnsureRefinementSessionResponses[k
 export type EnsureRefinementContainerData = {
     body?: never;
     path: {
-        id: number;
+        /**
+         * The refinement room: its work item's qualified id (qits-100), or the room's or the item's own id.
+         */
+        id: string | number;
     };
     query?: never;
     url: '/projects/api/refinements/{id}/ensure-container';
@@ -4186,7 +4542,10 @@ export type EnsureRefinementContainerResponse = EnsureRefinementContainerRespons
 export type StreamRefinementEventsData = {
     body?: never;
     path: {
-        id: number;
+        /**
+         * The refinement room: its work item's qualified id (qits-100), or the room's or the item's own id.
+         */
+        id: string | number;
     };
     query?: never;
     url: '/projects/api/refinements/{id}/events';
@@ -4198,9 +4557,13 @@ export type StreamRefinementEventsErrors = {
      */
     401: unknown;
     /**
-     * Not Allowed
+     * The credential is bound to another entity
      */
     403: unknown;
+    /**
+     * No such refinement room
+     */
+    404: unknown;
 };
 
 export type StreamRefinementEventsResponses = {
@@ -4215,7 +4578,10 @@ export type StreamRefinementEventsResponse = StreamRefinementEventsResponses[key
 export type ListRefinementPromptAttachmentsData = {
     body?: never;
     path: {
-        id: number;
+        /**
+         * The refinement room: its work item's qualified id (qits-100), or the room's or the item's own id.
+         */
+        id: string | number;
     };
     query?: never;
     url: '/projects/api/refinements/{id}/prompt-attachments';
@@ -4227,7 +4593,7 @@ export type ListRefinementPromptAttachmentsErrors = {
      */
     401: unknown;
     /**
-     * Not Allowed
+     * The credential is bound to another entity
      */
     403: unknown;
 };
@@ -4244,7 +4610,10 @@ export type ListRefinementPromptAttachmentsResponse = ListRefinementPromptAttach
 export type AddRefinementPromptAttachmentData = {
     body: NewAttachment;
     path: {
-        id: number;
+        /**
+         * The refinement room: its work item's qualified id (qits-100), or the room's or the item's own id.
+         */
+        id: string | number;
     };
     query?: never;
     url: '/projects/api/refinements/{id}/prompt-attachments';
@@ -4260,23 +4629,31 @@ export type AddRefinementPromptAttachmentErrors = {
      */
     401: unknown;
     /**
-     * Not Allowed
+     * The credential is bound to another entity, or the delivery desk reaches another project's room
      */
     403: unknown;
 };
 
 export type AddRefinementPromptAttachmentResponses = {
     /**
-     * OK
+     * The image as stored
      */
-    200: unknown;
+    201: AttachmentDto;
 };
+
+export type AddRefinementPromptAttachmentResponse = AddRefinementPromptAttachmentResponses[keyof AddRefinementPromptAttachmentResponses];
 
 export type DeleteRefinementPromptAttachmentData = {
     body?: never;
     path: {
+        /**
+         * The image: its id.
+         */
         attachmentId: string;
-        id: number;
+        /**
+         * The refinement room: its work item's qualified id (qits-100), or the room's or the item's own id.
+         */
+        id: string | number;
     };
     query?: never;
     url: '/projects/api/refinements/{id}/prompt-attachments/{attachmentId}';
@@ -4288,7 +4665,7 @@ export type DeleteRefinementPromptAttachmentErrors = {
      */
     401: unknown;
     /**
-     * Not Allowed
+     * The credential is bound to another entity, or the delivery desk reaches another project's room
      */
     403: unknown;
 };
@@ -4305,8 +4682,14 @@ export type DeleteRefinementPromptAttachmentResponse = DeleteRefinementPromptAtt
 export type ReplaceRefinementPromptAttachmentData = {
     body: NewAttachment;
     path: {
+        /**
+         * The image: its id.
+         */
         attachmentId: string;
-        id: number;
+        /**
+         * The refinement room: its work item's qualified id (qits-100), or the room's or the item's own id.
+         */
+        id: string | number;
     };
     query?: never;
     url: '/projects/api/refinements/{id}/prompt-attachments/{attachmentId}';
@@ -4322,7 +4705,7 @@ export type ReplaceRefinementPromptAttachmentErrors = {
      */
     401: unknown;
     /**
-     * Not Allowed
+     * The credential is bound to another entity, or the delivery desk reaches another project's room
      */
     403: unknown;
 };
@@ -4339,8 +4722,14 @@ export type ReplaceRefinementPromptAttachmentResponse = ReplaceRefinementPromptA
 export type GetRefinementPromptAttachmentContentData = {
     body?: never;
     path: {
+        /**
+         * The image: its id.
+         */
         attachmentId: string;
-        id: number;
+        /**
+         * The refinement room: its work item's qualified id (qits-100), or the room's or the item's own id.
+         */
+        id: string | number;
     };
     query?: never;
     url: '/projects/api/refinements/{id}/prompt-attachments/{attachmentId}/content';
@@ -4352,7 +4741,7 @@ export type GetRefinementPromptAttachmentContentErrors = {
      */
     401: unknown;
     /**
-     * Not Allowed
+     * The credential is bound to another entity
      */
     403: unknown;
 };
@@ -4367,7 +4756,10 @@ export type GetRefinementPromptAttachmentContentResponses = {
 export type DeleteRefinementPromptDraftData = {
     body?: never;
     path: {
-        id: number;
+        /**
+         * The refinement room: its work item's qualified id (qits-100), or the room's or the item's own id.
+         */
+        id: string | number;
     };
     query?: never;
     url: '/projects/api/refinements/{id}/prompt-draft';
@@ -4379,7 +4771,7 @@ export type DeleteRefinementPromptDraftErrors = {
      */
     401: unknown;
     /**
-     * Not Allowed
+     * The credential is bound to another entity, or the delivery desk reaches another project's room
      */
     403: unknown;
 };
@@ -4396,7 +4788,10 @@ export type DeleteRefinementPromptDraftResponse = DeleteRefinementPromptDraftRes
 export type GetRefinementPromptDraftData = {
     body?: never;
     path: {
-        id: number;
+        /**
+         * The refinement room: its work item's qualified id (qits-100), or the room's or the item's own id.
+         */
+        id: string | number;
     };
     query?: never;
     url: '/projects/api/refinements/{id}/prompt-draft';
@@ -4408,7 +4803,7 @@ export type GetRefinementPromptDraftErrors = {
      */
     401: unknown;
     /**
-     * Not Allowed
+     * The credential is bound to another entity
      */
     403: unknown;
 };
@@ -4425,7 +4820,10 @@ export type GetRefinementPromptDraftResponse = GetRefinementPromptDraftResponses
 export type SaveRefinementPromptDraftData = {
     body: SaveRequest;
     path: {
-        id: number;
+        /**
+         * The refinement room: its work item's qualified id (qits-100), or the room's or the item's own id.
+         */
+        id: string | number;
     };
     query?: never;
     url: '/projects/api/refinements/{id}/prompt-draft';
@@ -4441,7 +4839,7 @@ export type SaveRefinementPromptDraftErrors = {
      */
     401: unknown;
     /**
-     * Not Allowed
+     * The credential is bound to another entity, or the delivery desk reaches another project's room
      */
     403: unknown;
 };
@@ -4458,7 +4856,10 @@ export type SaveRefinementPromptDraftResponse = SaveRefinementPromptDraftRespons
 export type StopRefinementSessionData = {
     body?: never;
     path: {
-        id: number;
+        /**
+         * The refinement room: its work item's qualified id (qits-100), or the room's or the item's own id.
+         */
+        id: string | number;
     };
     query?: never;
     url: '/projects/api/refinements/{id}/stop';
@@ -4632,6 +5033,9 @@ export type TransitionWorkResponse = TransitionWorkResponses[keyof TransitionWor
 export type DeleteWorkData = {
     body?: never;
     path: {
+        /**
+         * The work item: its qualified id (qits-100) or its id.
+         */
         qualifiedId: string;
     };
     query?: never;
@@ -4648,7 +5052,7 @@ export type DeleteWorkErrors = {
      */
     403: unknown;
     /**
-     * No entity with this id
+     * NO_SUCH_ENTITY: no entity with this id
      */
     404: unknown;
     /**
@@ -4669,6 +5073,9 @@ export type DeleteWorkResponse = DeleteWorkResponses[keyof DeleteWorkResponses];
 export type GetWorkData = {
     body?: never;
     path: {
+        /**
+         * The work item: its qualified id (qits-100) or its id.
+         */
         qualifiedId: string;
     };
     query?: never;
@@ -4685,7 +5092,7 @@ export type GetWorkErrors = {
      */
     403: unknown;
     /**
-     * No entity with this id
+     * NO_SUCH_ENTITY: no entity with this id
      */
     404: unknown;
 };
@@ -4702,6 +5109,9 @@ export type GetWorkResponse = GetWorkResponses[keyof GetWorkResponses];
 export type PatchWorkData = {
     body: WorkPatch;
     path: {
+        /**
+         * The work item: its qualified id (qits-100) or its id.
+         */
         qualifiedId: string;
     };
     query?: never;
@@ -4722,7 +5132,7 @@ export type PatchWorkErrors = {
      */
     403: unknown;
     /**
-     * No entity with this id
+     * NO_SUCH_ENTITY: no entity with this id
      */
     404: unknown;
     /**
@@ -4743,6 +5153,9 @@ export type PatchWorkResponse = PatchWorkResponses[keyof PatchWorkResponses];
 export type PutWorkData = {
     body: EntityTransition;
     path: {
+        /**
+         * The work item: its qualified id (qits-100) or its id.
+         */
         qualifiedId: string;
     };
     query?: never;
@@ -4763,7 +5176,7 @@ export type PutWorkErrors = {
      */
     403: unknown;
     /**
-     * No entity with this id
+     * NO_SUCH_ENTITY: no entity with this id
      */
     404: unknown;
     /**
@@ -4784,6 +5197,9 @@ export type PutWorkResponse = PutWorkResponses[keyof PutWorkResponses];
 export type ReportWorkAgentWaitingData = {
     body: WorkAgentWaitingReport;
     path: {
+        /**
+         * The work item: its qualified id (qits-100) or its id.
+         */
         qualifiedId: string;
     };
     query?: never;
@@ -4804,7 +5220,7 @@ export type ReportWorkAgentWaitingErrors = {
      */
     403: unknown;
     /**
-     * No entity with this id
+     * NO_SUCH_ENTITY: no entity with this id
      */
     404: unknown;
 };
@@ -4821,6 +5237,9 @@ export type ReportWorkAgentWaitingResponse = ReportWorkAgentWaitingResponses[key
 export type GetWorkAuditData = {
     body?: never;
     path: {
+        /**
+         * The work item: its qualified id (qits-100) or its id.
+         */
         qualifiedId: string;
     };
     query?: never;
@@ -4854,6 +5273,9 @@ export type GetWorkAuditResponse = GetWorkAuditResponses[keyof GetWorkAuditRespo
 export type SetWorkBlockedData = {
     body: WorkBlockRequest;
     path: {
+        /**
+         * The work item: its qualified id (qits-100) or its id.
+         */
         qualifiedId: string;
     };
     query?: never;
@@ -4874,7 +5296,7 @@ export type SetWorkBlockedErrors = {
      */
     403: unknown;
     /**
-     * No entity with this id
+     * NO_SUCH_ENTITY: no entity with this id
      */
     404: unknown;
     /**
@@ -4895,6 +5317,9 @@ export type SetWorkBlockedResponse = SetWorkBlockedResponses[keyof SetWorkBlocke
 export type ListWorkChildrenData = {
     body?: never;
     path: {
+        /**
+         * The work item: its qualified id (qits-100) or its id.
+         */
         qualifiedId: string;
     };
     query?: never;
@@ -4911,7 +5336,7 @@ export type ListWorkChildrenErrors = {
      */
     403: unknown;
     /**
-     * No entity with this id
+     * NO_SUCH_ENTITY: no entity with this id
      */
     404: unknown;
 };
@@ -4928,6 +5353,9 @@ export type ListWorkChildrenResponse = ListWorkChildrenResponses[keyof ListWorkC
 export type CreateWorkChildData = {
     body: WorkChildCreate;
     path: {
+        /**
+         * The work item: its qualified id (qits-100) or its id.
+         */
         qualifiedId: string;
     };
     query?: never;
@@ -4969,6 +5397,9 @@ export type CreateWorkChildResponse = CreateWorkChildResponses[keyof CreateWorkC
 export type ListWorkCommentsData = {
     body?: never;
     path: {
+        /**
+         * The work item: its qualified id (qits-100) or its id.
+         */
         qualifiedId: string;
     };
     query?: never;
@@ -4985,7 +5416,7 @@ export type ListWorkCommentsErrors = {
      */
     403: unknown;
     /**
-     * No entity with this id
+     * NO_SUCH_ENTITY: no entity with this id
      */
     404: unknown;
 };
@@ -5002,6 +5433,9 @@ export type ListWorkCommentsResponse = ListWorkCommentsResponses[keyof ListWorkC
 export type AddWorkCommentData = {
     body: WorkCommentCreate;
     path: {
+        /**
+         * The work item: its qualified id (qits-100) or its id.
+         */
         qualifiedId: string;
     };
     query?: never;
@@ -5022,7 +5456,7 @@ export type AddWorkCommentErrors = {
      */
     403: unknown;
     /**
-     * No entity with this id
+     * NO_SUCH_ENTITY: no entity with this id
      */
     404: unknown;
 };
@@ -5039,7 +5473,13 @@ export type AddWorkCommentResponse = AddWorkCommentResponses[keyof AddWorkCommen
 export type DeleteWorkCommentData = {
     body?: never;
     path: {
+        /**
+         * The comment to delete: its id.
+         */
         commentId: string;
+        /**
+         * The work item: its qualified id (qits-100) or its id.
+         */
         qualifiedId: string;
     };
     query?: never;
@@ -5056,7 +5496,7 @@ export type DeleteWorkCommentErrors = {
      */
     403: unknown;
     /**
-     * No entity with this id, or no comment with this id on its thread
+     * NO_SUCH_ENTITY: no entity with this id; or, without the code, no comment with this id on its thread
      */
     404: unknown;
 };
@@ -5073,7 +5513,13 @@ export type DeleteWorkCommentResponse = DeleteWorkCommentResponses[keyof DeleteW
 export type EditWorkCommentData = {
     body: WorkCommentPatch;
     path: {
+        /**
+         * The comment to edit: its id.
+         */
         commentId: string;
+        /**
+         * The work item: its qualified id (qits-100) or its id.
+         */
         qualifiedId: string;
     };
     query?: never;
@@ -5094,7 +5540,7 @@ export type EditWorkCommentErrors = {
      */
     403: unknown;
     /**
-     * No entity with this id, or no comment with this id on its thread
+     * NO_SUCH_ENTITY: no entity with this id; or, without the code, no comment with this id on its thread
      */
     404: unknown;
 };
@@ -5111,6 +5557,9 @@ export type EditWorkCommentResponse = EditWorkCommentResponses[keyof EditWorkCom
 export type GetWorkDispatchData = {
     body?: never;
     path: {
+        /**
+         * The work item: its qualified id (qits-100) or its id.
+         */
         qualifiedId: string;
     };
     query?: never;
@@ -5127,7 +5576,7 @@ export type GetWorkDispatchErrors = {
      */
     403: unknown;
     /**
-     * No entity with this id
+     * NO_SUCH_ENTITY: no entity with this id
      */
     404: unknown;
 };
@@ -5144,6 +5593,9 @@ export type GetWorkDispatchResponse = GetWorkDispatchResponses[keyof GetWorkDisp
 export type DispatchWorkData = {
     body: WorkDispatchRequest;
     path: {
+        /**
+         * The work item: its qualified id (qits-100) or its id.
+         */
         qualifiedId: string;
     };
     query?: never;
@@ -5164,7 +5616,7 @@ export type DispatchWorkErrors = {
      */
     403: unknown;
     /**
-     * No entity with this id
+     * NO_SUCH_ENTITY: no entity with this id
      */
     404: unknown;
     /**
@@ -5185,6 +5637,9 @@ export type DispatchWorkResponse = DispatchWorkResponses[keyof DispatchWorkRespo
 export type ListWorkDossierData = {
     body?: never;
     path: {
+        /**
+         * The work item: its qualified id (qits-100) or its id.
+         */
         qualifiedId: string;
     };
     query?: never;
@@ -5201,7 +5656,7 @@ export type ListWorkDossierErrors = {
      */
     403: unknown;
     /**
-     * No entity with this id, or one with no dossier
+     * NO_SUCH_ENTITY: no entity with this id; or, without the code, one with no dossier
      */
     404: unknown;
 };
@@ -5218,6 +5673,9 @@ export type ListWorkDossierResponse = ListWorkDossierResponses[keyof ListWorkDos
 export type CreateWorkDossierPageData = {
     body: WorkDossierPageCreate;
     path: {
+        /**
+         * The work item: its qualified id (qits-100) or its id.
+         */
         qualifiedId: string;
     };
     query?: never;
@@ -5238,7 +5696,7 @@ export type CreateWorkDossierPageErrors = {
      */
     403: unknown;
     /**
-     * No entity with this id, or one with no dossier
+     * NO_SUCH_ENTITY: no entity with this id; or, without the code, one with no dossier
      */
     404: unknown;
     /**
@@ -5259,6 +5717,9 @@ export type CreateWorkDossierPageResponse = CreateWorkDossierPageResponses[keyof
 export type ListWorkDossierAssetsData = {
     body?: never;
     path: {
+        /**
+         * The work item: its qualified id (qits-100) or its id.
+         */
         qualifiedId: string;
     };
     query?: never;
@@ -5275,7 +5736,7 @@ export type ListWorkDossierAssetsErrors = {
      */
     403: unknown;
     /**
-     * No entity with this id, or one whose dossier inlines nothing
+     * NO_SUCH_ENTITY: no entity with this id; or, without the code, one whose dossier inlines nothing
      */
     404: unknown;
 };
@@ -5292,6 +5753,9 @@ export type ListWorkDossierAssetsResponse = ListWorkDossierAssetsResponses[keyof
 export type InlineWorkDossierAssetData = {
     body: WorkDossierAssetInline;
     path: {
+        /**
+         * The work item: its qualified id (qits-100) or its id.
+         */
         qualifiedId: string;
     };
     query?: never;
@@ -5312,7 +5776,7 @@ export type InlineWorkDossierAssetErrors = {
      */
     403: unknown;
     /**
-     * No entity with this id, one whose dossier inlines nothing, or no such figure in its refinement
+     * NO_SUCH_ENTITY: no entity with this id; or, without the code, one whose dossier inlines nothing, or no such figure in its refinement
      */
     404: unknown;
 };
@@ -5330,6 +5794,9 @@ export type GetWorkDossierAssetContentData = {
     body?: never;
     path: {
         assetId: string;
+        /**
+         * The work item: its qualified id (qits-100) or its id.
+         */
         qualifiedId: string;
     };
     query?: never;
@@ -5346,7 +5813,7 @@ export type GetWorkDossierAssetContentErrors = {
      */
     403: unknown;
     /**
-     * No such entity, or no such figure in its dossier
+     * NO_SUCH_ENTITY: no such entity; or, without the code, no such figure in its dossier
      */
     404: unknown;
 };
@@ -5361,7 +5828,13 @@ export type GetWorkDossierAssetContentResponses = {
 export type DeleteWorkDossierPageData = {
     body?: never;
     path: {
+        /**
+         * The page to delete: its slug or its id.
+         */
         page: string;
+        /**
+         * The work item: its qualified id (qits-100) or its id.
+         */
         qualifiedId: string;
     };
     query?: never;
@@ -5378,7 +5851,7 @@ export type DeleteWorkDossierPageErrors = {
      */
     403: unknown;
     /**
-     * No such entity, or no such page in its dossier
+     * NO_SUCH_ENTITY: no such entity; or, without the code, no such page in its dossier
      */
     404: unknown;
     /**
@@ -5399,7 +5872,13 @@ export type DeleteWorkDossierPageResponse = DeleteWorkDossierPageResponses[keyof
 export type GetWorkDossierPageData = {
     body?: never;
     path: {
+        /**
+         * The page: its slug or its id.
+         */
         page: string;
+        /**
+         * The work item: its qualified id (qits-100) or its id.
+         */
         qualifiedId: string;
     };
     query?: never;
@@ -5416,7 +5895,7 @@ export type GetWorkDossierPageErrors = {
      */
     403: unknown;
     /**
-     * No such entity, or no such page in its dossier
+     * NO_SUCH_ENTITY: no such entity; or, without the code, no such page in its dossier
      */
     404: unknown;
 };
@@ -5434,6 +5913,9 @@ export type PutWorkDossierPageData = {
     body: WorkDossierPageWrite;
     path: {
         page: string;
+        /**
+         * The work item: its qualified id (qits-100) or its id.
+         */
         qualifiedId: string;
     };
     query?: never;
@@ -5454,7 +5936,7 @@ export type PutWorkDossierPageErrors = {
      */
     403: unknown;
     /**
-     * No such entity, or no such page in its dossier
+     * NO_SUCH_ENTITY: no such entity; or, without the code, no such page in its dossier
      */
     404: unknown;
     /**
@@ -5475,7 +5957,13 @@ export type PutWorkDossierPageResponse = PutWorkDossierPageResponses[keyof PutWo
 export type MoveWorkDossierPageData = {
     body: WorkDossierPageMove;
     path: {
+        /**
+         * The page to move: its slug or its id.
+         */
         page: string;
+        /**
+         * The work item: its qualified id (qits-100) or its id.
+         */
         qualifiedId: string;
     };
     query?: never;
@@ -5496,7 +5984,7 @@ export type MoveWorkDossierPageErrors = {
      */
     403: unknown;
     /**
-     * No such entity, or no such page in its dossier
+     * NO_SUCH_ENTITY: no such entity; or, without the code, no such page in its dossier
      */
     404: unknown;
     /**
@@ -5517,6 +6005,9 @@ export type MoveWorkDossierPageResponse = MoveWorkDossierPageResponses[keyof Mov
 export type ReprioritizeWorkData = {
     body: WorkReprioritize;
     path: {
+        /**
+         * The work item: its qualified id (qits-100) or its id.
+         */
         qualifiedId: string;
     };
     query?: never;
@@ -5537,7 +6028,7 @@ export type ReprioritizeWorkErrors = {
      */
     403: unknown;
     /**
-     * No entity with this id
+     * NO_SUCH_ENTITY: no entity with this id
      */
     404: unknown;
     /**
@@ -5558,6 +6049,9 @@ export type ReprioritizeWorkResponse = ReprioritizeWorkResponses[keyof Repriorit
 export type GetWorkRefinementData = {
     body?: never;
     path: {
+        /**
+         * The work item: its qualified id (qits-100) or its id.
+         */
         qualifiedId: string;
     };
     query?: never;
@@ -5570,11 +6064,11 @@ export type GetWorkRefinementErrors = {
      */
     401: unknown;
     /**
-     * Not Allowed, or the credential is bound to another entity
+     * The credential is bound to another entity, or an agent reaches another project's entity
      */
     403: unknown;
     /**
-     * No entity with this id
+     * NO_SUCH_ENTITY: no entity with this id
      */
     404: unknown;
 };
@@ -5591,9 +6085,17 @@ export type GetWorkRefinementResponse = GetWorkRefinementResponses[keyof GetWork
 export type StartWorkRefinementData = {
     body?: never;
     path: {
+        /**
+         * The work item: its qualified id (qits-100) or its id.
+         */
         qualifiedId: string;
     };
-    query?: never;
+    query?: {
+        /**
+         * Also ask for the room's session, as its ensure does, and answer the settled technical process beside the room.
+         */
+        ensureSession?: boolean;
+    };
     url: '/projects/api/work/{qualifiedId}/refinement';
 };
 
@@ -5603,11 +6105,11 @@ export type StartWorkRefinementErrors = {
      */
     401: unknown;
     /**
-     * Not Allowed, the credential is bound to another entity, or the delivery desk reaches another project's entity
+     * The credential is bound to another entity, or the delivery desk reaches another project's entity
      */
     403: unknown;
     /**
-     * No entity with this id
+     * NO_SUCH_ENTITY: no entity with this id
      */
     404: unknown;
     /**
@@ -5628,6 +6130,9 @@ export type StartWorkRefinementResponse = StartWorkRefinementResponses[keyof Sta
 export type SetWorkStatusData = {
     body: WorkStatusMove;
     path: {
+        /**
+         * The work item: its qualified id (qits-100) or its id.
+         */
         qualifiedId: string;
     };
     query?: never;
@@ -5648,11 +6153,11 @@ export type SetWorkStatusErrors = {
      */
     403: unknown;
     /**
-     * No entity with this id
+     * NO_SUCH_ENTITY: no entity with this id
      */
     404: unknown;
     /**
-     * A move the lifecycle does not allow, a target naming no status, an agent superseding an epic, a feature or a task whose epic is still REPORTED, or a quality gate refusing a forward move — ACCEPTANCE_CRITERIA, PERSON_APPROVAL for REFINED to READY_FOR_DEV by a caller this service did not verify as a person, or QUALITY_CHECKS for a ticket leaving IMPLEMENTED, or CHILDREN_VERIFIED for an epic or a feature entering VERIFIED while a feature or task under it is open — or a ticket's DONE, which no caller of any role may ask for: the platform sets it when the wrapper release request carrying the ticket's branch is finalized, or about 15 minutes after VERIFIED when no wrapper branch or request exists
+     * A move the lifecycle does not allow, a target naming no status, an agent superseding an epic, a feature or a task whose epic is still REPORTED, or a quality gate refusing a forward move — ACCEPTANCE_CRITERIA, PERSON_APPROVAL for REFINED to READY_FOR_DEV by a caller that is neither a person nor one the gate admits (LegalMove.gates), or QUALITY_CHECKS for a ticket leaving IMPLEMENTED, or CHILDREN_VERIFIED for an epic or a feature entering VERIFIED while a feature or task under it is open — or a ticket's DONE, which no caller of any role may ask for: the platform sets it when the wrapper release request carrying the ticket's branch is finalized, or about 15 minutes after VERIFIED when no wrapper branch or request exists
      */
     409: unknown;
 };
@@ -5669,6 +6174,9 @@ export type SetWorkStatusResponse = SetWorkStatusResponses[keyof SetWorkStatusRe
 export type ListWorkWorkspacesData = {
     body?: never;
     path: {
+        /**
+         * The work item: its qualified id (qits-100) or its id.
+         */
         qualifiedId: string;
     };
     query?: never;
@@ -5685,7 +6193,7 @@ export type ListWorkWorkspacesErrors = {
      */
     403: unknown;
     /**
-     * No entity with this id
+     * NO_SUCH_ENTITY: no entity with this id
      */
     404: unknown;
 };

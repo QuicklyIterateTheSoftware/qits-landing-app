@@ -9,7 +9,7 @@ import { addGoldenInteraction } from '@qits/angular/testing';
 import { client as projectsClient } from '../../api/projects/client.gen';
 import { provideHeyApiClient } from '../../api/projects/client/client.gen';
 import type { InteractionSlug } from '../../interactions';
-import { projectsGoldenMasters as masters } from '../../../testing/golden-masters';
+import { heldBy, projectsGoldenMasters as masters } from '../../../testing/golden-masters';
 import { assertPactPart, type OwnedOperation } from '../../../testing/pact-part';
 import {
   ADD_REFINEMENT_ATTACHMENT,
@@ -77,6 +77,8 @@ const OPERATIONS: readonly OwnedOperation[] = [
 ];
 
 const ROOM = 'a ticket with a design';
+/** A room whose session qits-workspaces runs (qits-4855). */
+const ELSEWHERE = 'a project whose agents qits-workspaces runs';
 const NO_ROOM = 'a reported ticket';
 const REFINED = 'a refined ticket';
 const DRAFT = 'a refinement room with a prompt draft';
@@ -97,7 +99,8 @@ const given = (
   op: Bound,
   state: string,
   slug: InteractionSlug,
-  consumes: readonly string[] = op.consumes,
+  // A field the state does not record (`agentId` of a room on the desk's container) is read, not bound.
+  consumes: readonly string[] = heldBy(masters, state, op.operationId, op.consumes),
 ) => {
   if (op.provider !== PROVIDER) throw new Error(`${op.operationId} is not ${PROVIDER}'s`);
   return addGoldenInteraction(pact, masters, {
@@ -182,6 +185,24 @@ describe('qits-landing-app → qits-projects-goservice pact: the refinement room
       expect(data?.refinement?.entityId).toBe(params['ticketId']);
       expect(data?.refinement?.runtimeStatus).toBe('STARTING');
       expect(data?.refinement?.deskBase).toMatch(/^\/projects\/container\/[^/]+\/$/);
+    }));
+
+  it('show-refinement-room: a session qits-workspaces runs names its agent there', () =>
+    given(
+      WORK_REFINEMENT,
+      ELSEWHERE,
+      'show-refinement-room',
+      WORK_REFINEMENT.consumes.filter(
+        // The two the recording holds as null.
+        (path) => path !== 'refinement.runtimeError' && path !== 'refinement.agentActivity',
+      ),
+    ).executeTest(async (server) => {
+      const { params } = sent(ELSEWHERE, 'getWorkRefinement');
+      const { data } = await at(server.url, () =>
+        WORK_REFINEMENT.fetch({ path: { qualifiedId: params['qualifiedId'] } }),
+      );
+      expect(typeof data?.refinement?.agentId).toBe('string');
+      expect(data?.refinement?.runtimeStatus).toBe('RUNNING');
     }));
 
   it('show-refinement-room: an item with no room answers null', () =>

@@ -11,8 +11,9 @@ import { QitsEntity, QitsEntityList, QitsField, qitsResource } from '@qits/angul
 import type { RefinementRoom } from '$core/refinement/refinement.consumes';
 import { liveCommand } from '$core/refinement/refinement-room';
 import { roomRefresh } from '$core/refinement/room-events';
-import { ROOM_SESSION_TREE } from '$core/refinement/room-sessions.operations';
+import { ROOM_AGENT_SESSIONS, ROOM_SESSION_TREE } from '$core/refinement/room-sessions.operations';
 import {
+  asSessionNodes,
   asSessionTree,
   deskProjectId,
   messagesLabel,
@@ -22,7 +23,7 @@ import {
   type SessionRow,
 } from '$core/refinement/session-tree';
 import { loadState } from '$core/resources/load-state';
-import { Spinner } from '$ui/components/spinner/spinner';
+import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
 
 /**
  * The data marks of the tree's rows (`qitsField`s). Each row is a `SessionRow` that `sessionRows`
@@ -49,6 +50,9 @@ const marks = {
  * the live session (the one whose newest command is the room's running `commandId`) marked. A count not taken yet says so: the
  * daemon counts a session's messages when its run ends.
  *
+ * A room whose agent qits-workspaces runs (its `agentId`, qits-4855) reads that agent's sessions
+ * there instead (`ROOM_AGENT_SESSIONS`): all are the room's own, and none is a fork.
+ *
  * No Resume or Fork: a room's session is the desk's to launch, and the desk resumes the room's last
  * session itself. The old room drew the two buttons for a session room only to answer that the desk
  * starts it, and neither qits-projects nor the desk has a door that resumes or forks a chosen
@@ -68,14 +72,14 @@ const marks = {
   template: `
     <section class="flex flex-col gap-2" aria-label="Sessions">
       <h3 class="m-0 text-sm font-semibold text-fg">Sessions</h3>
-      @if (projectId()) {
+      @if (agentId() || projectId()) {
         <ui-spinner
           [state]="state()"
           label="Reading the room’s sessions"
           errorLabel="Could not read the desk’s sessions"
           class="min-h-12"
         >
-          <ul class="m-0 flex list-none flex-col p-0" [qitsEntityList]="sessions">
+          <ul class="m-0 flex list-none flex-col p-0" [qitsEntityList]="source()">
             @for (row of rows(); track row.kind + row.id) {
               <li
                 class="session-row flex flex-wrap items-center gap-x-3 gap-y-1 border-l-4 px-3 py-1.5 text-sm"
@@ -152,19 +156,42 @@ export class RoomSessionTree {
   /** The desk's project, from the room's `deskBase`; null for a room that names no desk. */
   protected readonly projectId = computed(() => deskProjectId(this.room().deskBase));
 
-  /** The desk's lineage of every session, in the browser only. */
+  /** The room's agent at qits-workspaces while that service runs it. */
+  protected readonly agentId = computed(() => this.room().agentId ?? null);
+
+  /** That agent's sessions, in the browser only. */
+  protected readonly agentSessions = qitsResource(
+    ROOM_AGENT_SESSIONS,
+    () => {
+      const id = this.agentId();
+      return this.browser && id ? { path: { id } } : undefined;
+    },
+    { refreshOn: roomRefresh(['SESSION'], () => this.room().id) },
+  );
+
+  /** The desk's lineage of every session, in the browser only; not read for a room run elsewhere. */
   protected readonly sessions = qitsResource(
     ROOM_SESSION_TREE,
     () => {
       const projectId = this.projectId();
-      return this.browser && projectId ? { path: { projectId } } : undefined;
+      return this.browser && projectId && !this.agentId() ? { path: { projectId } } : undefined;
     },
     { refreshOn: roomRefresh(['SESSION'], () => this.room().id) },
   );
-  protected readonly state = computed(() => loadState(this.sessions));
+  /** The read the rows come from. */
+  protected readonly source = computed(() => (this.agentId() ? this.agentSessions : this.sessions));
+  protected readonly state = computed((): LoadState => {
+    // Idle: not asked for, since the room names no agent.
+    if (this.agentSessions.status() === 'idle') return loadState(this.sessions);
+    return loadState(this.agentSessions);
+  });
 
   /** The room's own sessions, flattened. */
   protected readonly rows = computed(() => {
+    if (this.agentId()) {
+      const answer = this.agentSessions.hasValue() ? this.agentSessions.value() : undefined;
+      return sessionRows(asSessionNodes(answer, this.live()));
+    }
     const body = this.sessions.hasValue() ? this.sessions.value() : undefined;
     const key = this.room().entityId;
     return key ? sessionRows(sessionsOfKey(asSessionTree(body), key)) : [];

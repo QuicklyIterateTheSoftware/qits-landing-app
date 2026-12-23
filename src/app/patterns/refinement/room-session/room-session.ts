@@ -25,7 +25,8 @@ import {
   activityLabel,
   deskLine,
   liveCommand,
-  roomSocketUrl,
+  roomSocket,
+  type RoomSocket,
   sessionChip,
   wantsSession,
 } from '$core/refinement/refinement-room';
@@ -64,7 +65,7 @@ type SessionWrite = 'start' | 'stop' | 'discard';
  * - **Discard** (`DISCARD_ROOM`) asks twice, then tears the room down: session, draft, images and
  *   designs. The item stays where it is, and the page offers to open a fresh room (`discarded`).
  * - While the session runs on a command, its terminal attaches to it on the desk's container proxy
- *   (`roomSocketUrl(…, 'terminal', …)` under the room's `deskBase`, through `WEB_SOCKET`;
+ *   (`roomSocket(…, 'terminal')`, at qits-workspaces or under the room's `deskBase`, through `WEB_SOCKET`;
  *   `TerminalSocket`, typed into directly). Leaving only detaches: the session keeps running.
  * - The page follows the session live (`RefinementRoomChanged` `SESSION`, `CHAT`, qits-3088), so
  *   the strip and the terminal follow it without a press.
@@ -259,16 +260,18 @@ export class RoomSession {
   protected readonly link = computed<TerminalLink>(() => this.socket()?.status() ?? 'connecting');
   protected readonly linkLabel = computed(() => LINK_LABELS[this.link()]);
 
-  /** `<deskBase>/<command>` of the socket on hand. */
+  /** The key of the socket on hand (`roomSocket`). */
   private socketFor: string | null = null;
 
   constructor() {
     if (!this.browser) return;
     effect(() => {
-      const room = this.room();
-      const command = liveCommand(room);
-      const base = room.deskBase ?? null;
-      untracked(() => this.attach(base, command));
+      const origins = {
+        projects: this.origins.api('projects'),
+        workspaces: this.origins.api('workspaces'),
+      };
+      const at = roomSocket(origins, this.room(), 'terminal');
+      untracked(() => this.attach(at));
     });
     inject(DestroyRef).onDestroy(() => this.detach());
   }
@@ -305,17 +308,12 @@ export class RoomSession {
     }
   }
 
-  private attach(deskBase: string | null, commandId: string | null): void {
-    const key = deskBase && commandId ? `${deskBase}/${commandId}` : null;
-    if (key === this.socketFor) return;
+  private attach(at: RoomSocket | null): void {
+    if ((at?.key ?? null) === this.socketFor) return;
     this.detach();
-    if (!key || !deskBase || !commandId) return;
-    const socket = new TerminalSocket(
-      roomSocketUrl(this.origins.api('projects'), deskBase, 'terminal', commandId),
-      this.openSocket,
-      this.document,
-    );
-    this.socketFor = key;
+    if (!at) return;
+    const socket = new TerminalSocket(at.url, this.openSocket, this.document);
+    this.socketFor = at.key;
     this.socket.set(socket);
     socket.connect();
   }

@@ -20,7 +20,7 @@ import type {
 /** Nothing: the status only (a 201 or 204, and every refusal). */
 export const NOTHING = [] as const;
 
-/** The room fields the page shows and acts on: the session's state and where its desk answers. */
+/** The room fields the page shows and acts on: the session's state and where it answers. */
 const ROOM = [
   'refinement.id',
   'refinement.entityId',
@@ -31,6 +31,7 @@ const ROOM = [
   'refinement.deskStatus',
   'refinement.deskDetail',
   'refinement.deskBase',
+  'refinement.agentId',
 ] as const;
 
 /** `WORK_REFINEMENT`: the item's room, or `refinement: null` when it has none. */

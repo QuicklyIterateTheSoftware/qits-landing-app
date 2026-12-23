@@ -40,7 +40,8 @@ import {
   draftBody,
   draftText,
   liveCommand,
-  roomSocketUrl,
+  roomSocket,
+  type RoomSocket,
 } from '$core/refinement/refinement-room';
 import { roomRefresh } from '$core/refinement/room-events';
 import { workWriteRunRefusal } from '$core/work/work-writes';
@@ -70,7 +71,7 @@ const LINK_LABELS: Readonly<Record<ChatLink, string>> = {
  * panel): the session's conversation and the room's prompt.
  *
  * - **The conversation**: while the session runs on a command, its chat socket on the desk's
- *   container proxy (`roomSocketUrl(…, 'chat', …)` under the room's `deskBase`, `ChatSocket`: it
+ *   container proxy (`roomSocket(…, 'chat')`, at qits-workspaces or under the room's `deskBase`, `ChatSocket`: it
  *   replays the whole conversation on open), drawn by `app-conversation` (`buildConversation`).
  *   Leaving only detaches. While the session does not run, the tab says so.
  * - **The prompt** is the room's draft on qits-projects (`REFINEMENT_PROMPT_DRAFT`, restored on
@@ -275,7 +276,7 @@ export class RoomChat {
   private timer: ReturnType<typeof setTimeout> | null = null;
   /** The room whose draft was restored. */
   private restoredFor: number | null = null;
-  /** `<deskBase>/<command>` of the socket on hand. */
+  /** The key of the socket on hand (`roomSocket`). */
   private socketFor: string | null = null;
 
   constructor() {
@@ -286,10 +287,12 @@ export class RoomChat {
       untracked(() => this.restore());
     });
     effect(() => {
-      const room = this.room();
-      const command = liveCommand(room);
-      const base = room.deskBase ?? null;
-      untracked(() => this.attach(base, command));
+      const origins = {
+        projects: this.origins.api('projects'),
+        workspaces: this.origins.api('workspaces'),
+      };
+      const at = roomSocket(origins, this.room(), 'chat');
+      untracked(() => this.attach(at));
     });
     inject(DestroyRef).onDestroy(() => {
       this.clearTimer();
@@ -425,17 +428,12 @@ export class RoomChat {
     }
   }
 
-  private attach(deskBase: string | null, commandId: string | null): void {
-    const key = deskBase && commandId ? `${deskBase}/${commandId}` : null;
-    if (key === this.socketFor) return;
+  private attach(at: RoomSocket | null): void {
+    if ((at?.key ?? null) === this.socketFor) return;
     this.detach();
-    if (!key || !deskBase || !commandId) return;
-    const socket = new ChatSocket(
-      roomSocketUrl(this.origins.api('projects'), deskBase, 'chat', commandId),
-      this.openSocket,
-      this.document,
-    );
-    this.socketFor = key;
+    if (!at) return;
+    const socket = new ChatSocket(at.url, this.openSocket, this.document);
+    this.socketFor = at.key;
     this.socket.set(socket);
     socket.connect();
   }

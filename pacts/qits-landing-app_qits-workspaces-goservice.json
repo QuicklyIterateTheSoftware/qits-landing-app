@@ -6662,6 +6662,128 @@
         "references": {
           "qits-call": {
             "app": "qits-workspaces-goservice",
+            "operationId": "listAgentSessions"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-refinement-sessions",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "show-refinement-sessions: listAgentSessions",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a resolved workspace slot with an archived agent session",
+          "params": {
+            "agentId": "00000000-0000-4000-8000-0000000000a1",
+            "sessionId": "00000000-0000-4000-8000-0000000000d1",
+            "workspaceId": "1"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "path": {
+            "expression": "/workspaces/api/agents/${agentId}/sessions",
+            "type": "ProviderState"
+          }
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/workspaces/api/agents/00000000-0000-4000-8000-0000000000a1/sessions$"
+              }
+            ]
+          }
+        },
+        "method": "GET",
+        "path": "/workspaces/api/agents/00000000-0000-4000-8000-0000000000a1/sessions"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "sessions": [
+              {
+                "messageCount": 2,
+                "sessionId": "00000000-0000-4000-8000-0000000000d1",
+                "startedAt": "2026-01-01T00:00:00Z",
+                "subagents": []
+              }
+            ]
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.sessions": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$.sessions[*].messageCount": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.sessions[*].sessionId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              ]
+            },
+            "$.sessions[*].startedAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-workspaces-goservice",
             "operationId": "listAgents"
           },
           "qits-trigger": {

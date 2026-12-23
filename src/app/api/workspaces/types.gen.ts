@@ -39,6 +39,10 @@ export type AgentDto = {
     waitingSince?: Instant;
     waitingOn?: string;
     waitingOnSince?: Instant;
+    /**
+     * True while a message for the agent was not heard yet, also while it works or is stopped; `waitingOn` names the message only once the agent waits. Left out otherwise.
+     */
+    messageUnheard?: boolean;
     lastActivityAt?: Instant;
     createdAt?: Instant;
     obsoleteAt?: Instant;
@@ -53,7 +57,7 @@ export type AgentDto = {
     phaseSince?: Instant;
     phaseDetail?: string;
     slot?: AgentSlot;
-    kind?: 'WORK' | 'STANDING' | 'ADHOC';
+    kind?: 'WORK' | 'STANDING' | 'ADHOC' | 'PROJECT';
     name?: string;
     projectId?: string;
     projectSlug?: string;
@@ -154,6 +158,67 @@ export type AvailableHarnesses = {
     capabilities: Array<HarnessCapabilities>;
 };
 
+export type DeclareWaitRequest = {
+    /**
+     * What the holder waits on, in a few words: the platform shows it as `waiting on <label>`. Default: a text made from what the wait is on.
+     */
+    label?: string;
+    selection?: EventSelection;
+    /**
+     * Close the wait and wake the holder after this long, if nothing fitted: 30m, 2h, 1h30m, 1d or ISO-8601 (PT2H). Default: 8h; at most 24h. A timer needs one.
+     */
+    timeout?: string;
+    /**
+     * Wait on this branch's delivery, by its whole name: ticket/qits-123.
+     */
+    branch?: string;
+    /**
+     * With `branch`: only this repository's delivery, by name. Default: every repository that knows the branch, by their least advanced step (`everywhere`).
+     */
+    repository?: string;
+    /**
+     * With `branch`, what to wait for: joined (in a release request), released (tagged), live (deployed, or released for a library; the default) or failed (a red fold or a conflict).
+     */
+    until?: 'joined' | 'released' | 'live' | 'failed';
+    /**
+     * Wait on this release request's outcome, by its whole id (qits-ci-service-rr-12) or its whole uuid.
+     */
+    releaseRequest?: string;
+    /**
+     * Wait on this work item to reach one of `statuses`: its id (qits-123).
+     */
+    workItem?: string;
+    /**
+     * With `workItem`, a status to wait for: a word of the item's lifecycle, such as VERIFIED, DONE or DROPPED for a ticket, RESOLVED or OBSOLETE for an issue. The wait fires on whichever is reached first.
+     */
+    statuses?: Array<string>;
+    /**
+     * The agent whose waits these are: the work item it works on (qits-123), or its own id. Not with `desk`. Default: the holder the caller's token belongs to.
+     */
+    agent?: string;
+    /**
+     * The project whose desk's waits these are: its slug, name or id. Not with `agent`. Default: the holder the caller's token belongs to.
+     */
+    desk?: string;
+    /**
+     * The work item the wait is held for (qits-123, or its id): an EPIC or a TICKET. Only a project's long-running agent holds a wait for an item, and always for one. Default: `workItem`, or the <id> of a `branch` ticket/<id> or epic/<id>.
+     */
+    work?: string;
+    /**
+     * Ignored: a branch wait is not scoped by project. Narrow it with `repository`.
+     *
+     * @deprecated
+     */
+    project?: string;
+};
+
+export type DeclaredWait = ProjectAgentWaitView & {
+    /**
+     * What the holder does now, and where the wait's subject stands
+     */
+    note?: string;
+};
+
 export type HarnessCapabilities = {
     harness: 'CLAUDE' | 'KIMI';
     harnessVersion: string;
@@ -174,7 +239,7 @@ export type InstalledPlugin = {
 
 export type MeDto = {
     id?: string;
-    kind?: 'WORK' | 'STANDING';
+    kind?: 'WORK' | 'STANDING' | 'ADHOC' | 'PROJECT';
     project?: string;
     projectId?: string;
     name?: string;
@@ -183,6 +248,85 @@ export type MeDto = {
      * The work item's qualified id (qits-123).
      */
     entityId?: string;
+};
+
+/**
+ * What the agent's token is minted with at qits-idp; never a token
+ */
+export type ProjectAgentToken = {
+    kind: 'desk-delivery' | 'desk-session' | 'named-agent' | 'refinement';
+    /**
+     * The context id at qits-idp
+     */
+    context: string;
+    /**
+     * The work item of a refinement session, which must name one; no other agent may
+     */
+    entity?: string;
+};
+
+export type ProjectAgent = {
+    name: string;
+    /**
+     * The agent surface whose configuration it runs with
+     */
+    surface: string;
+    description?: string;
+    state: 'RUNNING' | 'STOPPED';
+    token: ProjectAgentToken;
+    /**
+     * The session a new agent resumes. A known agent keeps its own
+     */
+    sessionId?: string;
+};
+
+export type ProjectAgents = {
+    projectSlug: string;
+    /**
+     * The project's wrapper, whose checkout they read
+     */
+    repositoryId: string;
+    /**
+     * Every project agent the project wants; one left out is removed
+     */
+    agents: Array<ProjectAgent>;
+};
+
+export type ProjectAgentView = {
+    agentId?: string;
+    name?: string;
+    surface?: string;
+    runState?: string;
+    sessionId?: string;
+    commandId?: string;
+    /**
+     * Who it is at qits-idp; the token itself is never answered
+     */
+    tokenSubject?: string;
+    workspaceRowId?: number;
+    /**
+     * What its harness does, as its daemon reports it
+     */
+    activity?: 'IDLE' | 'BUSY' | 'WAITING' | 'ENDED';
+    waitingSince?: Instant;
+    /**
+     * Its session has not taken everything it was told yet
+     */
+    messageUnheard?: boolean;
+    startRefusal?: string;
+};
+
+export type ProjectAgentAnswer = {
+    agentId?: string;
+    sessionId?: string;
+    /**
+     * What it said since its last prompt; null while there is nothing
+     */
+    text?: string;
+    /**
+     * When the last of it came
+     */
+    at?: string;
 };
 
 export type AgentHarness = 'CLAUDE' | 'KIMI';
@@ -237,7 +381,7 @@ export type ArchivedSubagentDto = {
 };
 
 export type Attention = {
-    code?: 'WAIT_SUBJECT_PASSED' | 'BLOCKED_NO_DESK' | 'IDLE_NO_WAIT' | 'WAIT_OVERDUE' | 'TARGET_LOGIN_ABSENT';
+    code?: 'WAIT_SUBJECT_PASSED' | 'BLOCKED_NO_DESK' | 'IDLE_NO_WAIT' | 'WAIT_OVERDUE' | 'TARGET_LOGIN_ABSENT' | 'MESSAGE_UNHEARD';
     reason?: string;
     since?: Instant;
     waitId?: string;
@@ -558,7 +702,7 @@ export type ProjectAgentWaitView = {
      */
     brokenReason?: string;
     /**
-     * The work item the wait is held for, by its qualified id
+     * The work item the wait is held for, by its qualified id; only of a project's agent
      */
     work?: string;
     /**
@@ -2582,7 +2726,7 @@ export type ResolveReleasedBranchError = ResolveReleasedBranchErrors[keyof Resol
 
 export type ResolveReleasedBranchResponses = {
     /**
-     * Resolved, or `resolved:false` when nothing owned the branch — the ordinary case, and what a repeated call answers. `resolved` is true whenever an ACTIVE agent owned the branch; `agentIds` are the agents marked OBSOLETE by this call, the ones whose item is already closed. An open item's agent stays ACTIVE until the item closes.
+     * Resolved, or `resolved:false` when nothing owned the branch — the ordinary case, and what a repeated call answers. `resolved` is true whenever an ACTIVE agent owned the branch; `agentIds` are the agents marked OBSOLETE by this call, the ones whose item is already closed. An open item's agent stays ACTIVE until the item closes, and one that is in a turn or has a message to hear until that is over, unless its item is DROPPED.
      */
     200: Resolution;
 };
@@ -3005,6 +3149,110 @@ export type ListLaunchPinsResponses = {
 
 export type ListLaunchPinsResponse = ListLaunchPinsResponses[keyof ListLaunchPinsResponses];
 
+export type ListProjectAgentsData = {
+    body?: never;
+    path: {
+        projectId: string;
+    };
+    query?: never;
+    url: '/workspaces/api/projects/{projectId}/agents';
+};
+
+export type ListProjectAgentsErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+};
+
+export type ListProjectAgentsResponses = {
+    /**
+     * The project's agents, oldest first
+     */
+    200: Array<ProjectAgentView>;
+};
+
+export type ListProjectAgentsResponse = ListProjectAgentsResponses[keyof ListProjectAgentsResponses];
+
+export type PutProjectAgentsData = {
+    body: ProjectAgents;
+    path: {
+        projectId: string;
+    };
+    query?: never;
+    url: '/workspaces/api/projects/{projectId}/agents';
+};
+
+export type PutProjectAgentsErrors = {
+    /**
+     * A statement that cannot be right, or a repository that is not the project's; nothing changed
+     */
+    400: ApiError;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * AGENT_NAME_TAKEN: another agent of the project has the name
+     */
+    409: ApiError;
+};
+
+export type PutProjectAgentsError = PutProjectAgentsErrors[keyof PutProjectAgentsErrors];
+
+export type PutProjectAgentsResponses = {
+    /**
+     * The project's agents, oldest first
+     */
+    200: Array<ProjectAgentView>;
+};
+
+export type PutProjectAgentsResponse = PutProjectAgentsResponses[keyof PutProjectAgentsResponses];
+
+export type GetProjectAgentLastAnswerData = {
+    body?: never;
+    path: {
+        projectId: string;
+        name: string;
+    };
+    query?: never;
+    url: '/workspaces/api/projects/{projectId}/agents/{name}/last-answer';
+};
+
+export type GetProjectAgentLastAnswerErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * The project has no such agent
+     */
+    404: ApiError;
+};
+
+export type GetProjectAgentLastAnswerError = GetProjectAgentLastAnswerErrors[keyof GetProjectAgentLastAnswerErrors];
+
+export type GetProjectAgentLastAnswerResponses = {
+    /**
+     * The answer
+     */
+    200: ProjectAgentAnswer;
+};
+
+export type GetProjectAgentLastAnswerResponse = GetProjectAgentLastAnswerResponses[keyof GetProjectAgentLastAnswerResponses];
+
 export type ListProjectAgentWaitsData = {
     body?: never;
     path?: never;
@@ -3159,6 +3407,156 @@ export type StreamTechnicalProcessResponses = {
 };
 
 export type StreamTechnicalProcessResponse = StreamTechnicalProcessResponses[keyof StreamTechnicalProcessResponses];
+
+export type ListWaitsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * The agent whose waits these are: the work item it works on (qits-123), or its own id. Not with `desk`. Default: the holder the caller's token belongs to.
+         */
+        agent?: string;
+        /**
+         * The project whose desk's waits these are: its slug, name or id. Not with `agent`. Default: the holder the caller's token belongs to.
+         */
+        desk?: string;
+        /**
+         * Only the waits held for this work item (qits-123, or its id). Only a project's long-running agent holds waits for an item; any other holder's list is not narrowed.
+         */
+        work?: string;
+        /**
+         * Only the waits in this state. Default: all.
+         */
+        state?: 'OPEN' | 'MATCHED' | 'TIMED_OUT' | 'BROKEN' | 'CANCELLED';
+    };
+    url: '/workspaces/api/waits';
+};
+
+export type ListWaitsErrors = {
+    /**
+     * No holder: neither `agent` nor `desk`, and the token is not that of an agent, a desk or a project's long-running agent; or both named; or no such state.
+     */
+    400: ApiError;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * The caller may not act for that holder; ADHOC_NOT_LEADER for an ad-hoc agent that another person leads.
+     */
+    403: ApiError;
+    /**
+     * No such agent, or no such work item.
+     */
+    404: ApiError;
+};
+
+export type ListWaitsError = ListWaitsErrors[keyof ListWaitsErrors];
+
+export type ListWaitsResponses = {
+    /**
+     * The holder's waits, newest first.
+     */
+    200: ProjectAgentWaitList;
+};
+
+export type ListWaitsResponse = ListWaitsResponses[keyof ListWaitsResponses];
+
+export type CreateWaitData = {
+    body: DeclareWaitRequest;
+    path?: never;
+    query?: never;
+    url: '/workspaces/api/waits';
+};
+
+export type CreateWaitErrors = {
+    /**
+     * No holder: neither `agent` nor `desk`, and the token is not that of an agent, a desk or a project's long-running agent; or both named; nothing to wait on, or two things; an invalid selection; a status the item's archetype does not have; or a bad timeout.
+     */
+    400: ApiError;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * The caller may not act for that holder; ADHOC_NOT_LEADER for an ad-hoc agent that another person leads.
+     */
+    403: ApiError;
+    /**
+     * No such agent, or no such work item.
+     */
+    404: ApiError;
+    /**
+     * WAIT_BROKEN (declared, but it can never fire; it is kept as BROKEN), AGENT_NOT_ACTIVE (the agent is OBSOLETE or REMOVED) or TOO_MANY_WAITS (8 are OPEN).
+     */
+    409: ApiError;
+};
+
+export type CreateWaitError = CreateWaitErrors[keyof CreateWaitErrors];
+
+export type CreateWaitResponses = {
+    /**
+     * The wait, OPEN; or MATCHED, when its subject is already where the wait wants it (a release request FINALIZED, a branch LIVE). `note` says so.
+     */
+    201: DeclaredWait;
+};
+
+export type CreateWaitResponse = CreateWaitResponses[keyof CreateWaitResponses];
+
+export type CancelWaitData = {
+    body?: never;
+    path: {
+        /**
+         * The wait's id, as `qits wait list` shows it.
+         */
+        waitId: string;
+    };
+    query?: {
+        /**
+         * The agent whose waits these are: the work item it works on (qits-123), or its own id. Not with `desk`. Default: the holder the caller's token belongs to.
+         */
+        agent?: string;
+        /**
+         * The project whose desk's waits these are: its slug, name or id. Not with `agent`. Default: the holder the caller's token belongs to.
+         */
+        desk?: string;
+        /**
+         * Ignored: the wait's id is enough.
+         */
+        work?: string;
+    };
+    url: '/workspaces/api/waits/{waitId}';
+};
+
+export type CancelWaitErrors = {
+    /**
+     * No holder: neither `agent` nor `desk`, and the token is not that of an agent, a desk or a project's long-running agent; or both named.
+     */
+    400: ApiError;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * The caller may not act for that holder; ADHOC_NOT_LEADER for an ad-hoc agent that another person leads.
+     */
+    403: ApiError;
+    /**
+     * No such agent, or no such wait of the holder.
+     */
+    404: ApiError;
+};
+
+export type CancelWaitError = CancelWaitErrors[keyof CancelWaitErrors];
+
+export type CancelWaitResponses = {
+    /**
+     * The wait: CANCELLED, or as it was when already closed. No turn is given.
+     */
+    200: ProjectAgentWaitView;
+};
+
+export type CancelWaitResponse = CancelWaitResponses[keyof CancelWaitResponses];
 
 export type ListOpenWorkspacesData = {
     body?: never;

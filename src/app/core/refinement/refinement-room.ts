@@ -3,6 +3,8 @@
  * sockets of the session on the desk's container proxy, and the prompt draft's content.
  */
 
+import { agentSocketUrl } from '$core/workspaces/agent-proxy';
+
 /** One tab of the room, carried in `?tab=`. */
 export interface RoomTab {
   readonly slug: RoomTabSlug;
@@ -112,6 +114,42 @@ export function roomSocketUrl(
   const base = origin.replace(/\/+$/, '').replace(/^http(s?):/, 'ws$1:');
   const path = `/${deskBase.replace(/^\/+/, '').replace(/\/+$/, '')}`;
   return `${base}${path}/${kind}/commands/${encodeURIComponent(commandId)}`;
+}
+
+/** Where a room's running session answers: its socket's address, and what tells two apart. */
+export interface RoomSocket {
+  readonly url: string;
+  readonly key: string;
+}
+
+/**
+ * The socket of the room's running session, wherever it runs: at qits-workspaces as any agent's
+ * (`agentSocketUrl`) when the room names its agent there (qits-4855), else on the desk's container
+ * proxy (`roomSocketUrl`). Null while no session runs, or when the room says nowhere.
+ */
+export function roomSocket(
+  origins: { readonly projects: string; readonly workspaces: string },
+  room: {
+    readonly runtimeStatus?: string | null;
+    readonly commandId?: string | null;
+    readonly deskBase?: string | null;
+    readonly agentId?: string | null;
+  },
+  kind: 'chat' | 'terminal',
+): RoomSocket | null {
+  const command = liveCommand(room);
+  if (!command) return null;
+  if (room.agentId) {
+    return {
+      url: agentSocketUrl(origins.workspaces, room.agentId, kind),
+      key: `${room.agentId}/${command}`,
+    };
+  }
+  if (!room.deskBase) return null;
+  return {
+    url: roomSocketUrl(origins.projects, room.deskBase, kind, command),
+    key: `${room.deskBase}/${command}`,
+  };
 }
 
 /**

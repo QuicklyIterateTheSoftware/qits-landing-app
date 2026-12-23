@@ -8,7 +8,7 @@ import { join, resolve } from 'node:path';
 import { client as projectsClient } from '../../api/projects/client.gen';
 import { provideHeyApiClient } from '../../api/projects/client/client.gen';
 import { addGoldenInteraction, assertPactPart } from '@qits/angular/testing';
-import { projectsGoldenMasters as masters } from '../../../testing/golden-masters';
+import { heldBy, projectsGoldenMasters as masters } from '../../../testing/golden-masters';
 import { NAMED_AGENTS, START_NAMED_AGENT } from './named-agents.operations';
 
 /**
@@ -32,6 +32,8 @@ const COMMITTED = resolve(process.cwd(), `pacts/${CONSUMER}_${PROVIDER}.json`);
 const OPERATIONS = ['listAgents', 'startAgent'];
 
 const STATE = 'a project whose named agent is running';
+/** Its agents run at qits-workspaces, and each names its agent there (qits-4855). */
+const ELSEWHERE = 'a project whose agents qits-workspaces runs';
 
 const dir = mkdtempSync(join(tmpdir(), 'qits-landing-named-agents-pact-'));
 const pact = new PactV4({ consumer: CONSUMER, provider: PROVIDER, dir, logLevel: 'warn' });
@@ -76,7 +78,7 @@ describe('qits-landing-app → qits-projects-goservice pact: the named agents', 
         state: STATE,
         operationId: START_NAMED_AGENT.operationId,
         trigger: { kind: 'ui', app: CONSUMER, interaction },
-        consumes: START_NAMED_AGENT.consumes,
+        consumes: heldBy(masters, STATE, 'startAgent', START_NAMED_AGENT.consumes),
       }).executeTest(async (server) => {
         const { projectId, name } = masters.operation(STATE, 'startAgent').params;
         const { data, error } = await at(server.url, () =>
@@ -94,7 +96,7 @@ describe('qits-landing-app → qits-projects-goservice pact: the named agents', 
         state: STATE,
         operationId: NAMED_AGENTS.operationId,
         trigger: { kind: 'ui', app: CONSUMER, interaction },
-        consumes: NAMED_AGENTS.consumes,
+        consumes: heldBy(masters, STATE, 'listAgents', NAMED_AGENTS.consumes),
       }).executeTest(async (server) => {
         const projectId = masters.operation(STATE, 'listAgents').params['projectId'];
         const { data, error } = await at(server.url, () =>
@@ -109,6 +111,19 @@ describe('qits-landing-app → qits-projects-goservice pact: the named agents', 
           expect(typeof agent.state).toBe('string');
           expect(typeof agent.commandId).toBe('string');
         }
+      }));
+
+    it(`${interaction}: an agent qits-workspaces runs names its agent there`, () =>
+      addGoldenInteraction(pact, masters, {
+        provider: PROVIDER,
+        state: ELSEWHERE,
+        operationId: NAMED_AGENTS.operationId,
+        trigger: { kind: 'ui', app: CONSUMER, interaction },
+        consumes: NAMED_AGENTS.consumes,
+      }).executeTest(async (server) => {
+        const projectId = masters.operation(ELSEWHERE, 'listAgents').params['projectId'];
+        const { data } = await at(server.url, () => NAMED_AGENTS.fetch({ path: { projectId } }));
+        for (const agent of data?.agents ?? []) expect(typeof agent.agentId).toBe('string');
       }));
   }
 });

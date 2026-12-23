@@ -4,7 +4,7 @@ import { type HttpRequest, httpResource } from '@angular/common/http';
 
 import { client } from '../client.gen';
 import type { Options } from '../sdk.gen';
-import type { AddPitchVersionData, AddRefinementDesignData, AddRefinementPromptAttachmentData, AddWorkCommentData, AddWorkCommentResponse, ArchiveIdeaData, ArchiveIdeaResponse, ArchivePitchData, ArchivePitchResponse, CreateIdeaData, CreateIdeaResponse, CreatePitchData, CreateProjectData, CreateProjectResponse, CreateWorkChildData, CreateWorkChildResponse, CreateWorkData, CreateWorkDossierPageData, CreateWorkDossierPageResponse, CreateWorkResponse, DeleteAgentMcpCatalogEntryData, DeleteAgentMcpCredentialData, DeleteFrontDeskData, DeleteFrontDeskResponse, DeleteProjectData, DeleteProjectResponse, DeleteRefinementDesignData, DeleteRefinementDesignResponse, DeleteRefinementPromptAttachmentData, DeleteRefinementPromptAttachmentResponse, DeleteRefinementPromptDraftData, DeleteRefinementPromptDraftResponse, DeleteWorkCommentData, DeleteWorkCommentResponse, DeleteWorkData, DeleteWorkDossierPageData, DeleteWorkDossierPageResponse, DeleteWorkResponse, DiscardRefinementData, DiscardRefinementResponse, DispatchWorkData, DispatchWorkResponse, EditWorkCommentData, EditWorkCommentResponse, EnsureAgentConfigRepositoryData, EnsureAgentConfigRepositoryResponse, EnsureFrontDeskData, EnsureFrontDeskResponse, EnsureRefinementContainerData, EnsureRefinementContainerResponse, EnsureRefinementSessionData, EnsureRefinementSessionResponse, GetAgentCapabilitiesData, GetAgentCapabilitiesResponse, GetAgentConfigurationData, GetAgentConfigurationResponse, GetAgentLastAnswerData, GetAgentLastAnswerResponse, GetAgentMcpCatalogEntryData, GetAgentMcpCatalogEntryResponse, GetAgentSurfaceData, GetAgentSurfaceResponse, GetDevelopmentGuideData, GetDevelopmentGuideResponse, GetFrontDeskData, GetFrontDeskLastAnswerData, GetFrontDeskLastAnswerResponse, GetFrontDeskResponse, GetIdeaData, GetIdeaResponse, GetPitchData, GetPitchResponse, GetPitchVersionData, GetPitchVersionResponse, GetProjectData, GetProjectResponse, GetRefinementData, GetRefinementDesignData, GetRefinementDesignResponse, GetRefinementPromptAttachmentContentData, GetRefinementPromptDraftData, GetRefinementPromptDraftResponse, GetRefinementResponse, GetWorkArchetypeSchemaData, GetWorkArchetypeSchemaResponse, GetWorkAuditData, GetWorkAuditResponse, GetWorkData, GetWorkDispatchData, GetWorkDispatchResponse, GetWorkDossierAssetContentData, GetWorkDossierPageData, GetWorkDossierPageResponse, GetWorkRefinementData, GetWorkRefinementResponse, GetWorkResponse, InlineWorkDossierAssetData, InlineWorkDossierAssetResponse, ListAgentMcpCatalogData, ListAgentMcpCatalogResponse, ListAgentMcpCredentialsData, ListAgentMcpCredentialsResponse, ListAgentsData, ListAgentsResponse, ListAgentSurfaceRevisionsData, ListAgentSurfaceRevisionsResponse, ListAgentSurfacesData, ListAgentSurfacesResponse, ListDeskTriggerMessagesData, ListDeskTriggerMessagesResponse, ListDevelopmentGuideVariantsData, ListDevelopmentGuideVariantsResponse, ListIdeasData, ListIdeasResponse, ListLaunchPinsData, ListLaunchPinsResponse, ListPitchesData, ListPitchesResponse, ListProjectRefinementsData, ListProjectRefinementsResponse, ListProjectsData, ListProjectsResponse, ListProjectWorkBriefsData, ListProjectWorkBriefsResponse, ListProjectWorkData, ListProjectWorkResponse, ListProjectWorkWorkspacesData, ListProjectWorkWorkspacesResponse, ListRefinementDesignsData, ListRefinementDesignsResponse, ListRefinementPromptAttachmentsData, ListRefinementPromptAttachmentsResponse, ListWorkArchetypesData, ListWorkArchetypesResponse, ListWorkChildrenData, ListWorkChildrenResponse, ListWorkCommentsData, ListWorkCommentsResponse, ListWorkDossierAssetsData, ListWorkDossierAssetsResponse, ListWorkDossierData, ListWorkDossierResponse, ListWorkWorkspacesData, ListWorkWorkspacesResponse, ListWrapperClosingsData, ListWrapperClosingsResponse, MoveWorkDossierPageData, MoveWorkDossierPageResponse, PatchIdeaData, PatchIdeaResponse, PatchWorkData, PatchWorkResponse, PromptAgentData, PromptAgentResponse, PromptFrontDeskData, PromptFrontDeskResponse, PutWorkData, PutWorkDossierPageData, PutWorkDossierPageResponse, PutWorkResponse, ReconcileProjectData, ReconcileProjectResponse, ReplaceRefinementPromptAttachmentData, ReplaceRefinementPromptAttachmentResponse, ReportAgentCapabilitiesData, ReportAgentCapabilitiesResponse, ReportWorkAgentWaitingData, ReportWorkAgentWaitingResponse, ReprioritizeIdeaData, ReprioritizeIdeaResponse, ReprioritizeWorkData, ReprioritizeWorkResponse, SaveAgentMcpCatalogEntryData, SaveAgentMcpCatalogEntryResponse, SaveRefinementPromptDraftData, SaveRefinementPromptDraftResponse, SetAgentMcpCredentialData, SetAgentMcpCredentialResponse, SetWorkBlockedData, SetWorkBlockedResponse, SetWorkStatusData, SetWorkStatusResponse, StartAgentData, StartAgentResponse, StartWorkRefinementData, StartWorkRefinementResponse, StopFrontDeskData, StopFrontDeskResponse, StopRefinementSessionData, StopRefinementSessionResponse, StreamProjectEventsData, StreamProjectEventsResponse, StreamRefinementEventsData, StreamRefinementEventsResponse, TransitionWorkData, TransitionWorkResponse, UnarchiveIdeaData, UnarchiveIdeaResponse, UpdateAgentSurfaceData, UpdateAgentSurfaceResponse, UpdateProjectData, UpdateProjectResponse, UpdateRefinementDesignData, UpdateRefinementDesignResponse } from '../types.gen';
+import type { AddPitchVersionData, AddPitchVersionResponse, AddRefinementDesignData, AddRefinementDesignResponse, AddRefinementPromptAttachmentData, AddRefinementPromptAttachmentResponse, AddWorkCommentData, AddWorkCommentResponse, ArchiveIdeaData, ArchiveIdeaResponse, ArchivePitchData, ArchivePitchResponse, CreateIdeaData, CreateIdeaResponse, CreatePitchData, CreatePitchResponse, CreateProjectData, CreateProjectResponse, CreateWorkChildData, CreateWorkChildResponse, CreateWorkData, CreateWorkDossierPageData, CreateWorkDossierPageResponse, CreateWorkResponse, DeleteAgentMcpCatalogEntryData, DeleteAgentMcpCatalogEntryResponse, DeleteAgentMcpCredentialData, DeleteAgentMcpCredentialResponse, DeleteFrontDeskData, DeleteFrontDeskResponse, DeleteProjectData, DeleteProjectResponse, DeleteRefinementDesignData, DeleteRefinementDesignResponse, DeleteRefinementPromptAttachmentData, DeleteRefinementPromptAttachmentResponse, DeleteRefinementPromptDraftData, DeleteRefinementPromptDraftResponse, DeleteWorkCommentData, DeleteWorkCommentResponse, DeleteWorkData, DeleteWorkDossierPageData, DeleteWorkDossierPageResponse, DeleteWorkResponse, DiscardRefinementData, DiscardRefinementResponse, DispatchWorkData, DispatchWorkResponse, EditWorkCommentData, EditWorkCommentResponse, EnsureAgentConfigRepositoryData, EnsureAgentConfigRepositoryResponse, EnsureFrontDeskData, EnsureFrontDeskResponse, EnsureRefinementContainerData, EnsureRefinementContainerResponse, EnsureRefinementSessionData, EnsureRefinementSessionResponse, GetAgentCapabilitiesData, GetAgentCapabilitiesResponse, GetAgentConfigurationData, GetAgentConfigurationDocumentData, GetAgentConfigurationDocumentResponse, GetAgentConfigurationResponse, GetAgentLastAnswerData, GetAgentLastAnswerResponse, GetAgentMcpCatalogEntryData, GetAgentMcpCatalogEntryResponse, GetAgentSurfaceData, GetAgentSurfaceResponse, GetDevelopmentGuideData, GetDevelopmentGuideResponse, GetFrontDeskData, GetFrontDeskLastAnswerData, GetFrontDeskLastAnswerResponse, GetFrontDeskResponse, GetIdeaData, GetIdeaResponse, GetPitchData, GetPitchResponse, GetPitchVersionData, GetPitchVersionResponse, GetProjectData, GetProjectDeliveryData, GetProjectDeliveryResponse, GetProjectResponse, GetRefinementData, GetRefinementDesignData, GetRefinementDesignResponse, GetRefinementPromptAttachmentContentData, GetRefinementPromptDraftData, GetRefinementPromptDraftResponse, GetRefinementResponse, GetWorkArchetypeSchemaData, GetWorkArchetypeSchemaResponse, GetWorkAuditData, GetWorkAuditResponse, GetWorkData, GetWorkDispatchData, GetWorkDispatchResponse, GetWorkDossierAssetContentData, GetWorkDossierPageData, GetWorkDossierPageResponse, GetWorkRefinementData, GetWorkRefinementResponse, GetWorkResponse, InlineWorkDossierAssetData, InlineWorkDossierAssetResponse, ListAgentMcpCatalogData, ListAgentMcpCatalogResponse, ListAgentMcpCredentialsData, ListAgentMcpCredentialsResponse, ListAgentsData, ListAgentsResponse, ListAgentSurfaceRevisionsData, ListAgentSurfaceRevisionsResponse, ListAgentSurfacesData, ListAgentSurfacesResponse, ListDeskTriggerMessagesData, ListDeskTriggerMessagesResponse, ListDevelopmentGuideVariantsData, ListDevelopmentGuideVariantsResponse, ListIdeasData, ListIdeasResponse, ListLaunchPinsData, ListLaunchPinsResponse, ListPitchesData, ListPitchesResponse, ListProjectRefinementsData, ListProjectRefinementsResponse, ListProjectsData, ListProjectsResponse, ListProjectWorkBriefsData, ListProjectWorkBriefsResponse, ListProjectWorkData, ListProjectWorkResponse, ListProjectWorkWorkspacesData, ListProjectWorkWorkspacesResponse, ListRefinementDesignsData, ListRefinementDesignsResponse, ListRefinementPromptAttachmentsData, ListRefinementPromptAttachmentsResponse, ListWorkArchetypesData, ListWorkArchetypesResponse, ListWorkChildrenData, ListWorkChildrenResponse, ListWorkCommentsData, ListWorkCommentsResponse, ListWorkDossierAssetsData, ListWorkDossierAssetsResponse, ListWorkDossierData, ListWorkDossierResponse, ListWorkWorkspacesData, ListWorkWorkspacesResponse, ListWrapperClosingsData, ListWrapperClosingsResponse, MoveWorkDossierPageData, MoveWorkDossierPageResponse, PatchIdeaData, PatchIdeaResponse, PatchWorkData, PatchWorkResponse, PromptAgentData, PromptAgentResponse, PromptFrontDeskData, PromptFrontDeskResponse, PutWorkData, PutWorkDossierPageData, PutWorkDossierPageResponse, PutWorkResponse, ReconcileProjectData, ReconcileProjectResponse, ReplaceRefinementPromptAttachmentData, ReplaceRefinementPromptAttachmentResponse, ReportAgentCapabilitiesData, ReportAgentCapabilitiesResponse, ReportWorkAgentWaitingData, ReportWorkAgentWaitingResponse, ReprioritizeIdeaData, ReprioritizeIdeaResponse, ReprioritizeWorkData, ReprioritizeWorkResponse, SaveAgentMcpCatalogEntryData, SaveAgentMcpCatalogEntryResponse, SaveRefinementPromptDraftData, SaveRefinementPromptDraftResponse, SetAgentMcpCredentialData, SetAgentMcpCredentialResponse, SetWorkBlockedData, SetWorkBlockedResponse, SetWorkStatusData, SetWorkStatusResponse, StartAgentData, StartAgentResponse, StartWorkRefinementData, StartWorkRefinementResponse, StopFrontDeskData, StopFrontDeskResponse, StopRefinementSessionData, StopRefinementSessionResponse, StreamProjectEventsData, StreamProjectEventsResponse, StreamRefinementEventsData, StreamRefinementEventsResponse, TransitionWorkData, TransitionWorkResponse, UnarchiveIdeaData, UnarchiveIdeaResponse, UpdateAgentSurfaceData, UpdateAgentSurfaceResponse, UpdateProjectData, UpdateProjectResponse, UpdateRefinementDesignData, UpdateRefinementDesignResponse } from '../types.gen';
 
 /**
  * Catalogue
@@ -37,6 +37,16 @@ export const getAgentConfigurationRequest = <ThrowOnError extends boolean = fals
 });
 
 /**
+ * Resolved document
+ */
+export const getAgentConfigurationDocumentRequest = <ThrowOnError extends boolean = false>(options?: Options<GetAgentConfigurationDocumentData, ThrowOnError>): HttpRequest<GetAgentConfigurationDocumentResponse> => (options?.client ?? client).requestOptions<GetAgentConfigurationDocumentResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/projects/api/agent-configuration/document',
+    ...options
+});
+
+/**
  * List
  */
 export const listAgentMcpCatalogRequest = <ThrowOnError extends boolean = false>(options?: Options<ListAgentMcpCatalogData, ThrowOnError>): HttpRequest<ListAgentMcpCatalogResponse> => (options?.client ?? client).requestOptions<ListAgentMcpCatalogResponse, ThrowOnError>({
@@ -59,7 +69,7 @@ export const listAgentMcpCredentialsRequest = <ThrowOnError extends boolean = fa
 /**
  * Delete Credential
  */
-export const deleteAgentMcpCredentialRequest = <ThrowOnError extends boolean = false>(options: Options<DeleteAgentMcpCredentialData, ThrowOnError>): HttpRequest<unknown> => (options?.client ?? client).requestOptions<unknown, ThrowOnError>({
+export const deleteAgentMcpCredentialRequest = <ThrowOnError extends boolean = false>(options: Options<DeleteAgentMcpCredentialData, ThrowOnError>): HttpRequest<DeleteAgentMcpCredentialResponse> => (options?.client ?? client).requestOptions<DeleteAgentMcpCredentialResponse, ThrowOnError>({
     responseStyle: 'data',
     method: 'DELETE',
     url: '/projects/api/agent-mcp-catalog/credentials/{key}',
@@ -79,7 +89,7 @@ export const setAgentMcpCredentialRequest = <ThrowOnError extends boolean = fals
 /**
  * Delete
  */
-export const deleteAgentMcpCatalogEntryRequest = <ThrowOnError extends boolean = false>(options: Options<DeleteAgentMcpCatalogEntryData, ThrowOnError>): HttpRequest<unknown> => (options?.client ?? client).requestOptions<unknown, ThrowOnError>({
+export const deleteAgentMcpCatalogEntryRequest = <ThrowOnError extends boolean = false>(options: Options<DeleteAgentMcpCatalogEntryData, ThrowOnError>): HttpRequest<DeleteAgentMcpCatalogEntryResponse> => (options?.client ?? client).requestOptions<DeleteAgentMcpCatalogEntryResponse, ThrowOnError>({
     responseStyle: 'data',
     method: 'DELETE',
     url: '/projects/api/agent-mcp-catalog/{key}',
@@ -169,7 +179,7 @@ export const listDevelopmentGuideVariantsRequest = <ThrowOnError extends boolean
 /**
  * List a project's ideas
  *
- * The project's ideas in rank order: priority descending, null after every number, then oldest first. The archived ones are left out unless archived=true, which INCLUDES them beside the rest (it does not narrow to them); status narrows to one derived status. The project is its id or its slug.
+ * The project's ideas in rank order: priority descending, null after every number, then oldest first. The archived ones are left out unless archived=true, which INCLUDES them beside the rest (it does not narrow to them); status narrows to one derived status. The project is its slug, its name or its id.
  */
 export const listIdeasRequest = <ThrowOnError extends boolean = false>(options: Options<ListIdeasData, ThrowOnError>): HttpRequest<ListIdeasResponse> => (options?.client ?? client).requestOptions<ListIdeasResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -181,7 +191,7 @@ export const listIdeasRequest = <ThrowOnError extends boolean = false>(options: 
 /**
  * Create an idea
  *
- * A new idea of the project (id or slug, as project or projectId), PLANNED. The title is one line (no line break, at most one '.', fewer than 20 whitespace characters); the description at most 3 paragraphs and 600 characters; enabledBy one idea of the same project that is not itself enabled by another.
+ * A new idea of the project (slug, name or id, as project or projectId), PLANNED. The title is one line (no line break, at most one '.', fewer than 20 whitespace characters); the description at most 3 paragraphs and 600 characters; enabledBy one idea of the same project that is not itself enabled by another.
  */
 export const createIdeaRequest = <ThrowOnError extends boolean = false>(options: Options<CreateIdeaData, ThrowOnError>): HttpRequest<CreateIdeaResponse> => (options?.client ?? client).requestOptions<CreateIdeaResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -265,7 +275,7 @@ export const listLaunchPinsRequest = <ThrowOnError extends boolean = false>(opti
  *
  * Narrowed by agent, repository (id or name), route and screenshot; archived pitches only with archived=true.
  */
-export const listPitchesRequest = <ThrowOnError extends boolean = false>(options?: Options<ListPitchesData, ThrowOnError>): HttpRequest<ListPitchesResponse> => (options?.client ?? client).requestOptions<ListPitchesResponse, ThrowOnError>({
+export const listPitchesRequest = <ThrowOnError extends boolean = false>(options: Options<ListPitchesData, ThrowOnError>): HttpRequest<ListPitchesResponse> => (options?.client ?? client).requestOptions<ListPitchesResponse, ThrowOnError>({
     responseStyle: 'data',
     method: 'GET',
     url: '/projects/api/pitches',
@@ -277,7 +287,7 @@ export const listPitchesRequest = <ThrowOnError extends boolean = false>(options
  *
  * Only a named agent of the project pitches, and the pitch is that agent's; anyone else is a 403. The HTML is at most qits.projects.pitch-max-bytes (413), and not empty (400).
  */
-export const createPitchRequest = <ThrowOnError extends boolean = false>(options: Options<CreatePitchData, ThrowOnError>): HttpRequest<unknown> => (options?.client ?? client).requestOptions<unknown, ThrowOnError>({
+export const createPitchRequest = <ThrowOnError extends boolean = false>(options: Options<CreatePitchData, ThrowOnError>): HttpRequest<CreatePitchResponse> => (options?.client ?? client).requestOptions<CreatePitchResponse, ThrowOnError>({
     responseStyle: 'data',
     method: 'POST',
     url: '/projects/api/pitches',
@@ -311,7 +321,7 @@ export const archivePitchRequest = <ThrowOnError extends boolean = false>(option
  *
  * Only the pitch's agent; an archived pitch is a 409. Answers the new version without its HTML.
  */
-export const addPitchVersionRequest = <ThrowOnError extends boolean = false>(options: Options<AddPitchVersionData, ThrowOnError>): HttpRequest<unknown> => (options?.client ?? client).requestOptions<unknown, ThrowOnError>({
+export const addPitchVersionRequest = <ThrowOnError extends boolean = false>(options: Options<AddPitchVersionData, ThrowOnError>): HttpRequest<AddPitchVersionResponse> => (options?.client ?? client).requestOptions<AddPitchVersionResponse, ThrowOnError>({
     responseStyle: 'data',
     method: 'POST',
     url: '/projects/api/pitches/{id}/versions',
@@ -477,6 +487,18 @@ export const startAgentRequest = <ThrowOnError extends boolean = false>(options:
 });
 
 /**
+ * What a project's delivery desk may do
+ *
+ * The settings of front_desk.delivery in the wrapper's project.yml, each with its default when the wrapper declares none.
+ */
+export const getProjectDeliveryRequest = <ThrowOnError extends boolean = false>(options: Options<GetProjectDeliveryData, ThrowOnError>): HttpRequest<GetProjectDeliveryResponse> => (options?.client ?? client).requestOptions<GetProjectDeliveryResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/projects/api/projects/{projectId}/delivery',
+    ...options
+});
+
+/**
  * The messages the project's delivery desk was sent by its desk triggers
  *
  * Newest first by openedAt, every state: OPEN (collecting), OWED (closed, not yet taken — attempts, lastStatus and lastDetail say why), SENT or QUEUED (typed or queued, with acceptedAt and commandId), DELIVERED (the desk's transcript shows its turn, at confirmedAt), UNDELIVERED (never taken, with the issue filed for it), FAILED (never to be delivered) and REDUNDANT (closed without a prompt: no line still held). Each carries the lines it collected, by admittedAt then itemRef, the dropped ones included with droppedAt and droppedReason. limit defaults to 20 and may be 1 to 100. An unknown project is a 404.
@@ -545,7 +567,7 @@ export const listProjectRefinementsRequest = <ThrowOnError extends boolean = fal
 /**
  * List a project's work of every archetype
  *
- * The project's whole planning tree, flat: each root oldest first, its descendants depth-first in position order. Optionally narrowed to one archetype, one status, the direct children of one parent (qualified id or UUID), one drop outcome, and the items naming one entity (qualified id or UUID) as their supersededBy — what that entity closed as a duplicate, resolved elsewhere or superseded, and the items carrying one tag; and, for a long-running agent, the items assigned to one name, the work it may take (unassigned=true) or the unfinished ones (active=true), and the tickets made from one error issue (errorIssue). order=priority answers in the backlog order instead, and limit keeps the first rows. The project is its id or its slug. No entry carries its description: a ticket or an epic answers an excerpt instead, a short plain-text lead of it, and every other archetype answers null.
+ * The project's whole planning tree, flat: each root oldest first, its descendants depth-first in position order. Optionally narrowed to one archetype, one status, the direct children of one parent (qualified id or UUID), one drop outcome, and the items naming one entity (qualified id or UUID) as their supersededBy — what that entity closed as a duplicate, resolved elsewhere or superseded, and the items carrying one tag; and, for a long-running agent, the items assigned to one name, the work it may take (unassigned=true) or the unfinished ones (active=true), and the tickets made from one error issue (errorIssue). order=priority answers in the backlog order instead, and limit keeps the first rows. The project is its slug, its name or its id. No entry carries its description: a ticket or an epic answers an excerpt instead, a short plain-text lead of it, and every other archetype answers null.
  */
 export const listProjectWorkRequest = <ThrowOnError extends boolean = false>(options: Options<ListProjectWorkData, ThrowOnError>): HttpRequest<ListProjectWorkResponse> => (options?.client ?? client).requestOptions<ListProjectWorkResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -557,7 +579,7 @@ export const listProjectWorkRequest = <ThrowOnError extends boolean = false>(opt
 /**
  * Read a project's work items in brief, by qualified id
  *
- * The named work items of the project, of any archetype, each as its id, qualified id, archetype, status, title and updatedAt — no description, impetus or excerpt. Name each item with a repeated id parameter (id=qits-12&id=qits-14), or several comma-separated in one. An id that names nothing in the project — unknown, another project's, or malformed — is left out rather than refused; duplicates collapse, and the answer keeps the order the ids were first named. No ids answers an empty list. The project is its id or its slug.
+ * The named work items of the project, of any archetype, each as its id, qualified id, archetype, status, title and updatedAt — no description, impetus or excerpt. Name each item with a repeated id parameter (id=qits-12&id=qits-14), or several comma-separated in one. An id that names nothing in the project — unknown, another project's, or malformed — is left out rather than refused; duplicates collapse, and the answer keeps the order the ids were first named. No ids answers an empty list. The project is its slug, its name or its id.
  */
 export const listProjectWorkBriefsRequest = <ThrowOnError extends boolean = false>(options: Options<ListProjectWorkBriefsData, ThrowOnError>): HttpRequest<ListProjectWorkBriefsResponse> => (options?.client ?? client).requestOptions<ListProjectWorkBriefsResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -569,7 +591,7 @@ export const listProjectWorkBriefsRequest = <ThrowOnError extends boolean = fals
 /**
  * The workspaces naming every ticket and epic of a project
  *
- * For each of the project's tickets and epics, in every status, every workspace a dispatch stood on its branch, live and resolved alike, each with its status: one entry per entity that has any, naming it by id and qualified id, in the project listing's tree order. An entity with no workspaces has no entry; the list is empty when qits-workspaces cannot be asked. The project is its id or its slug.
+ * For each of the project's tickets and epics, in every status, every workspace a dispatch stood on its branch, live and resolved alike, each with its status: one entry per entity that has any, naming it by id and qualified id, in the project listing's tree order. An entity with no workspaces has no entry; the list is empty when qits-workspaces cannot be asked. The project is its slug, its name or its id.
  */
 export const listProjectWorkWorkspacesRequest = <ThrowOnError extends boolean = false>(options: Options<ListProjectWorkWorkspacesData, ThrowOnError>): HttpRequest<ListProjectWorkWorkspacesResponse> => (options?.client ?? client).requestOptions<ListProjectWorkWorkspacesResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -613,7 +635,7 @@ export const listRefinementDesignsRequest = <ThrowOnError extends boolean = fals
 /**
  * Add a design to a refinement
  */
-export const addRefinementDesignRequest = <ThrowOnError extends boolean = false>(options: Options<AddRefinementDesignData, ThrowOnError>): HttpRequest<unknown> => (options?.client ?? client).requestOptions<unknown, ThrowOnError>({
+export const addRefinementDesignRequest = <ThrowOnError extends boolean = false>(options: Options<AddRefinementDesignData, ThrowOnError>): HttpRequest<AddRefinementDesignResponse> => (options?.client ?? client).requestOptions<AddRefinementDesignResponse, ThrowOnError>({
     responseStyle: 'data',
     method: 'POST',
     url: '/projects/api/refinements/{id}/designs',
@@ -653,7 +675,7 @@ export const updateRefinementDesignRequest = <ThrowOnError extends boolean = fal
 /**
  * Discard a refinement room
  *
- * Tears the room down: its session is stopped, its row (draft, sketches and designs with it) deleted and its token revoked. The work entity stays where it is, and a later open starts a fresh room. The path names the room by its row id.
+ * Tears the room down: its session is stopped, its row (draft, sketches and designs with it) deleted and its token revoked. The work entity stays where it is, and a later open starts a fresh room.
  */
 export const discardRefinementRequest = <ThrowOnError extends boolean = false>(options: Options<DiscardRefinementData, ThrowOnError>): HttpRequest<DiscardRefinementResponse> => (options?.client ?? client).requestOptions<DiscardRefinementResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -665,7 +687,7 @@ export const discardRefinementRequest = <ThrowOnError extends boolean = false>(o
 /**
  * Ask for a refinement room's session
  *
- * Stamps the room's demand, so its session is wanted for the idle window, tells the project's front desk (an ON_DEMAND desk is started for it) and sends the desk's daemon its sessions list; answers the room. The path names the room by its row id.
+ * Stamps the room's demand, so its session is wanted for the idle window, tells the project's front desk (an ON_DEMAND desk is started for it) and sends the desk's daemon its sessions list; answers the room.
  */
 export const ensureRefinementSessionRequest = <ThrowOnError extends boolean = false>(options: Options<EnsureRefinementSessionData, ThrowOnError>): HttpRequest<EnsureRefinementSessionResponse> => (options?.client ?? client).requestOptions<EnsureRefinementSessionResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -677,7 +699,7 @@ export const ensureRefinementSessionRequest = <ThrowOnError extends boolean = fa
 /**
  * Ask for a refinement room's session, under the door's old name
  *
- * The alias of ensure, kept while a consumer still calls it: the session is asked for and the technical process answered is already settled. The path names the room by its row id.
+ * The alias of ensure, kept while a consumer still calls it: the session is asked for and the technical process answered is already settled.
  */
 export const ensureRefinementContainerRequest = <ThrowOnError extends boolean = false>(options: Options<EnsureRefinementContainerData, ThrowOnError>): HttpRequest<EnsureRefinementContainerResponse> => (options?.client ?? client).requestOptions<EnsureRefinementContainerResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -709,7 +731,7 @@ export const listRefinementPromptAttachmentsRequest = <ThrowOnError extends bool
 /**
  * Add
  */
-export const addRefinementPromptAttachmentRequest = <ThrowOnError extends boolean = false>(options: Options<AddRefinementPromptAttachmentData, ThrowOnError>): HttpRequest<unknown> => (options?.client ?? client).requestOptions<unknown, ThrowOnError>({
+export const addRefinementPromptAttachmentRequest = <ThrowOnError extends boolean = false>(options: Options<AddRefinementPromptAttachmentData, ThrowOnError>): HttpRequest<AddRefinementPromptAttachmentResponse> => (options?.client ?? client).requestOptions<AddRefinementPromptAttachmentResponse, ThrowOnError>({
     responseStyle: 'data',
     method: 'POST',
     url: '/projects/api/refinements/{id}/prompt-attachments',
@@ -779,7 +801,7 @@ export const saveRefinementPromptDraftRequest = <ThrowOnError extends boolean = 
 /**
  * Stop a refinement room's session
  *
- * Clears the room's demand, so its session is no longer wanted, and sends the project's desk daemon its sessions list, which stops it; idempotent. The room, its draft and its designs stay. The path names the room by its row id.
+ * Clears the room's demand, so its session is no longer wanted, and sends the project's desk daemon its sessions list, which stops it; idempotent. The room, its draft and its designs stay.
  */
 export const stopRefinementSessionRequest = <ThrowOnError extends boolean = false>(options: Options<StopRefinementSessionData, ThrowOnError>): HttpRequest<StopRefinementSessionResponse> => (options?.client ?? client).requestOptions<StopRefinementSessionResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -791,7 +813,7 @@ export const stopRefinementSessionRequest = <ThrowOnError extends boolean = fals
 /**
  * Create a work entity of any archetype
  *
- * Files a new epic, ticket, issue, feature or task from one body shape: the archetype plus the archetype's create schema (GET /projects/api/work/archetypes/{archetype}/schemas/create). A root names its project (id or slug), a node its parent (qualified id or UUID): a feature's parent is an EPIC, a task's a FEATURE. A need's item is a qualified id or a UUID. The status starts REPORTED. Answers the entity in the merged shape, with its qualified id.
+ * Files a new epic, ticket, issue, feature or task from one body shape: the archetype plus the archetype's create schema (GET /projects/api/work/archetypes/{archetype}/schemas/create). A root names its project (slug, name or id), a node its parent (qualified id or UUID): a feature's parent is an EPIC, a task's a FEATURE. A need's item is a qualified id or a UUID. The status starts REPORTED. Answers the entity in the merged shape, with its qualified id.
  */
 export const createWorkRequest = <ThrowOnError extends boolean = false>(options: Options<CreateWorkData, ThrowOnError>): HttpRequest<CreateWorkResponse> => (options?.client ?? client).requestOptions<CreateWorkResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -863,7 +885,7 @@ export const getWorkRequest = <ThrowOnError extends boolean = false>(options: Op
 /**
  * Edit a work entity's fields (JSON merge patch)
  *
- * Partial update of one entity of any archetype. An absent property is left unchanged and an explicit null clears it. The status is never written here — a lifecycle move goes through POST /projects/api/work/{qualifiedId}/status, and a reshape, reparent or supersede through PUT /projects/api/work/{qualifiedId} or POST /projects/api/work/transition. A need's item is a qualified id or a UUID. An epic's, feature's or task's scope follows the epic's freeze: scope edits need the epic REPORTED, the markers need it READY_FOR_DEV or IMPLEMENTING, and a marker moves the item's status with it. An epic's or a ticket's acceptance criteria are frozen from READY_FOR_DEV on, where a changed list is refused and the same list restated passes. The tags are editable at every status, outside every freeze. Answers the entity in the merged shape.
+ * Partial update of one entity of any archetype. An absent property is left unchanged and an explicit null clears it. The status is never written here — a lifecycle move goes through POST /projects/api/work/{qualifiedId}/status, and a reshape, reparent or supersede through PUT /projects/api/work/{qualifiedId} or POST /projects/api/work/transition. A need's item is a qualified id or a UUID. An epic's, feature's or task's scope follows the epic's freeze: scope edits need the epic REPORTED, the markers need it READY_FOR_DEV or IMPLEMENTING, and a marker moves the item's status with it. An epic's or a ticket's acceptance criteria are frozen from READY_FOR_DEV on, where a changed list is refused and the same list restated passes. The tags and the assignee are editable at every status, outside every freeze. Answers the entity in the merged shape.
  */
 export const patchWorkRequest = <ThrowOnError extends boolean = false>(options: Options<PatchWorkData, ThrowOnError>): HttpRequest<PatchWorkResponse> => (options?.client ?? client).requestOptions<PatchWorkResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -1163,7 +1185,7 @@ export const startWorkRefinementRequest = <ThrowOnError extends boolean = false>
 /**
  * Move a work entity through its lifecycle
  *
- * Moves an epic, ticket, issue, feature or task to the target status, by the same path as the archetype's own transition and under its roles: an agent may move a ticket, an issue, a feature or a task of its own project, a platform service (qits:system) one of any project, and an epic is qits:admin's, or an agent's of its own project, which may not supersede it. The project's delivery desk (qits:desk) moves what qits:admin-agent moves, superseding included, in its own project only; its scheduling (REFINED to READY_FOR_DEV) is a person's, or the dispatch press's under start_refined. A feature or a task moves only once its epic is past REPORTED, and its scheduling (to READY_FOR_DEV, or back) is the epic's. Nobody moves a ticket to DONE: the platform does, once the wrapper release request carrying its branch is finalized, or about 15 minutes after VERIFIED when no wrapper branch or request exists. Answers the entity in the merged shape, with statusBefore.
+ * Moves an epic, ticket, issue, feature or task to the target status, by the same path as the archetype's own transition and under its roles: an agent may move a ticket, an issue, a feature or a task of its own project, a platform service (qits:system) one of any project, and an epic is qits:admin's, or an agent's of its own project, which may not supersede it. The project's delivery desk (qits:desk) moves what qits:admin-agent moves, superseding included, in its own project only; its scheduling (REFINED to READY_FOR_DEV) needs the project's front_desk.delivery.start_refined, and starts no agent. A feature or a task moves only once its epic is past REPORTED, and its scheduling (to READY_FOR_DEV, or back) is the epic's. Nobody moves a ticket to DONE: the platform does, once the wrapper release request carrying its branch is finalized, or about 15 minutes after VERIFIED when no wrapper branch or request exists. Answers the entity in the merged shape, with statusBefore.
  */
 export const setWorkStatusRequest = <ThrowOnError extends boolean = false>(options: Options<SetWorkStatusData, ThrowOnError>): HttpRequest<SetWorkStatusResponse> => (options?.client ?? client).requestOptions<SetWorkStatusResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -1209,6 +1231,14 @@ export const getAgentConfigurationResource = <ThrowOnError extends boolean = fal
 });
 
 /**
+ * Resolved document
+ */
+export const getAgentConfigurationDocumentResource = <ThrowOnError extends boolean = false>(options?: () => Options<GetAgentConfigurationDocumentData, ThrowOnError> | undefined) => httpResource<GetAgentConfigurationDocumentResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? getAgentConfigurationDocumentRequest(opts) : undefined;
+});
+
+/**
  * List
  */
 export const listAgentMcpCatalogResource = <ThrowOnError extends boolean = false>(options?: () => Options<ListAgentMcpCatalogData, ThrowOnError> | undefined) => httpResource<ListAgentMcpCatalogResponse>(() => {
@@ -1227,7 +1257,7 @@ export const listAgentMcpCredentialsResource = <ThrowOnError extends boolean = f
 /**
  * Delete Credential
  */
-export const deleteAgentMcpCredentialResource = <ThrowOnError extends boolean = false>(options: () => Options<DeleteAgentMcpCredentialData, ThrowOnError> | undefined) => httpResource<unknown>(() => {
+export const deleteAgentMcpCredentialResource = <ThrowOnError extends boolean = false>(options: () => Options<DeleteAgentMcpCredentialData, ThrowOnError> | undefined) => httpResource<DeleteAgentMcpCredentialResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? deleteAgentMcpCredentialRequest(opts) : undefined;
 });
@@ -1243,7 +1273,7 @@ export const setAgentMcpCredentialResource = <ThrowOnError extends boolean = fal
 /**
  * Delete
  */
-export const deleteAgentMcpCatalogEntryResource = <ThrowOnError extends boolean = false>(options: () => Options<DeleteAgentMcpCatalogEntryData, ThrowOnError> | undefined) => httpResource<unknown>(() => {
+export const deleteAgentMcpCatalogEntryResource = <ThrowOnError extends boolean = false>(options: () => Options<DeleteAgentMcpCatalogEntryData, ThrowOnError> | undefined) => httpResource<DeleteAgentMcpCatalogEntryResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? deleteAgentMcpCatalogEntryRequest(opts) : undefined;
 });
@@ -1315,7 +1345,7 @@ export const listDevelopmentGuideVariantsResource = <ThrowOnError extends boolea
 /**
  * List a project's ideas
  *
- * The project's ideas in rank order: priority descending, null after every number, then oldest first. The archived ones are left out unless archived=true, which INCLUDES them beside the rest (it does not narrow to them); status narrows to one derived status. The project is its id or its slug.
+ * The project's ideas in rank order: priority descending, null after every number, then oldest first. The archived ones are left out unless archived=true, which INCLUDES them beside the rest (it does not narrow to them); status narrows to one derived status. The project is its slug, its name or its id.
  */
 export const listIdeasResource = <ThrowOnError extends boolean = false>(options: () => Options<ListIdeasData, ThrowOnError> | undefined) => httpResource<ListIdeasResponse>(() => {
     const opts = options ? options() : undefined;
@@ -1325,7 +1355,7 @@ export const listIdeasResource = <ThrowOnError extends boolean = false>(options:
 /**
  * Create an idea
  *
- * A new idea of the project (id or slug, as project or projectId), PLANNED. The title is one line (no line break, at most one '.', fewer than 20 whitespace characters); the description at most 3 paragraphs and 600 characters; enabledBy one idea of the same project that is not itself enabled by another.
+ * A new idea of the project (slug, name or id, as project or projectId), PLANNED. The title is one line (no line break, at most one '.', fewer than 20 whitespace characters); the description at most 3 paragraphs and 600 characters; enabledBy one idea of the same project that is not itself enabled by another.
  */
 export const createIdeaResource = <ThrowOnError extends boolean = false>(options: () => Options<CreateIdeaData, ThrowOnError> | undefined) => httpResource<CreateIdeaResponse>(() => {
     const opts = options ? options() : undefined;
@@ -1395,7 +1425,7 @@ export const listLaunchPinsResource = <ThrowOnError extends boolean = false>(opt
  *
  * Narrowed by agent, repository (id or name), route and screenshot; archived pitches only with archived=true.
  */
-export const listPitchesResource = <ThrowOnError extends boolean = false>(options?: () => Options<ListPitchesData, ThrowOnError> | undefined) => httpResource<ListPitchesResponse>(() => {
+export const listPitchesResource = <ThrowOnError extends boolean = false>(options: () => Options<ListPitchesData, ThrowOnError> | undefined) => httpResource<ListPitchesResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? listPitchesRequest(opts) : undefined;
 });
@@ -1405,7 +1435,7 @@ export const listPitchesResource = <ThrowOnError extends boolean = false>(option
  *
  * Only a named agent of the project pitches, and the pitch is that agent's; anyone else is a 403. The HTML is at most qits.projects.pitch-max-bytes (413), and not empty (400).
  */
-export const createPitchResource = <ThrowOnError extends boolean = false>(options: () => Options<CreatePitchData, ThrowOnError> | undefined) => httpResource<unknown>(() => {
+export const createPitchResource = <ThrowOnError extends boolean = false>(options: () => Options<CreatePitchData, ThrowOnError> | undefined) => httpResource<CreatePitchResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? createPitchRequest(opts) : undefined;
 });
@@ -1433,7 +1463,7 @@ export const archivePitchResource = <ThrowOnError extends boolean = false>(optio
  *
  * Only the pitch's agent; an archived pitch is a 409. Answers the new version without its HTML.
  */
-export const addPitchVersionResource = <ThrowOnError extends boolean = false>(options: () => Options<AddPitchVersionData, ThrowOnError> | undefined) => httpResource<unknown>(() => {
+export const addPitchVersionResource = <ThrowOnError extends boolean = false>(options: () => Options<AddPitchVersionData, ThrowOnError> | undefined) => httpResource<AddPitchVersionResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? addPitchVersionRequest(opts) : undefined;
 });
@@ -1567,6 +1597,16 @@ export const startAgentResource = <ThrowOnError extends boolean = false>(options
 });
 
 /**
+ * What a project's delivery desk may do
+ *
+ * The settings of front_desk.delivery in the wrapper's project.yml, each with its default when the wrapper declares none.
+ */
+export const getProjectDeliveryResource = <ThrowOnError extends boolean = false>(options: () => Options<GetProjectDeliveryData, ThrowOnError> | undefined) => httpResource<GetProjectDeliveryResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? getProjectDeliveryRequest(opts) : undefined;
+});
+
+/**
  * The messages the project's delivery desk was sent by its desk triggers
  *
  * Newest first by openedAt, every state: OPEN (collecting), OWED (closed, not yet taken — attempts, lastStatus and lastDetail say why), SENT or QUEUED (typed or queued, with acceptedAt and commandId), DELIVERED (the desk's transcript shows its turn, at confirmedAt), UNDELIVERED (never taken, with the issue filed for it), FAILED (never to be delivered) and REDUNDANT (closed without a prompt: no line still held). Each carries the lines it collected, by admittedAt then itemRef, the dropped ones included with droppedAt and droppedReason. limit defaults to 20 and may be 1 to 100. An unknown project is a 404.
@@ -1623,7 +1663,7 @@ export const listProjectRefinementsResource = <ThrowOnError extends boolean = fa
 /**
  * List a project's work of every archetype
  *
- * The project's whole planning tree, flat: each root oldest first, its descendants depth-first in position order. Optionally narrowed to one archetype, one status, the direct children of one parent (qualified id or UUID), one drop outcome, and the items naming one entity (qualified id or UUID) as their supersededBy — what that entity closed as a duplicate, resolved elsewhere or superseded, and the items carrying one tag; and, for a long-running agent, the items assigned to one name, the work it may take (unassigned=true) or the unfinished ones (active=true), and the tickets made from one error issue (errorIssue). order=priority answers in the backlog order instead, and limit keeps the first rows. The project is its id or its slug. No entry carries its description: a ticket or an epic answers an excerpt instead, a short plain-text lead of it, and every other archetype answers null.
+ * The project's whole planning tree, flat: each root oldest first, its descendants depth-first in position order. Optionally narrowed to one archetype, one status, the direct children of one parent (qualified id or UUID), one drop outcome, and the items naming one entity (qualified id or UUID) as their supersededBy — what that entity closed as a duplicate, resolved elsewhere or superseded, and the items carrying one tag; and, for a long-running agent, the items assigned to one name, the work it may take (unassigned=true) or the unfinished ones (active=true), and the tickets made from one error issue (errorIssue). order=priority answers in the backlog order instead, and limit keeps the first rows. The project is its slug, its name or its id. No entry carries its description: a ticket or an epic answers an excerpt instead, a short plain-text lead of it, and every other archetype answers null.
  */
 export const listProjectWorkResource = <ThrowOnError extends boolean = false>(options: () => Options<ListProjectWorkData, ThrowOnError> | undefined) => httpResource<ListProjectWorkResponse>(() => {
     const opts = options ? options() : undefined;
@@ -1633,7 +1673,7 @@ export const listProjectWorkResource = <ThrowOnError extends boolean = false>(op
 /**
  * Read a project's work items in brief, by qualified id
  *
- * The named work items of the project, of any archetype, each as its id, qualified id, archetype, status, title and updatedAt — no description, impetus or excerpt. Name each item with a repeated id parameter (id=qits-12&id=qits-14), or several comma-separated in one. An id that names nothing in the project — unknown, another project's, or malformed — is left out rather than refused; duplicates collapse, and the answer keeps the order the ids were first named. No ids answers an empty list. The project is its id or its slug.
+ * The named work items of the project, of any archetype, each as its id, qualified id, archetype, status, title and updatedAt — no description, impetus or excerpt. Name each item with a repeated id parameter (id=qits-12&id=qits-14), or several comma-separated in one. An id that names nothing in the project — unknown, another project's, or malformed — is left out rather than refused; duplicates collapse, and the answer keeps the order the ids were first named. No ids answers an empty list. The project is its slug, its name or its id.
  */
 export const listProjectWorkBriefsResource = <ThrowOnError extends boolean = false>(options: () => Options<ListProjectWorkBriefsData, ThrowOnError> | undefined) => httpResource<ListProjectWorkBriefsResponse>(() => {
     const opts = options ? options() : undefined;
@@ -1643,7 +1683,7 @@ export const listProjectWorkBriefsResource = <ThrowOnError extends boolean = fal
 /**
  * The workspaces naming every ticket and epic of a project
  *
- * For each of the project's tickets and epics, in every status, every workspace a dispatch stood on its branch, live and resolved alike, each with its status: one entry per entity that has any, naming it by id and qualified id, in the project listing's tree order. An entity with no workspaces has no entry; the list is empty when qits-workspaces cannot be asked. The project is its id or its slug.
+ * For each of the project's tickets and epics, in every status, every workspace a dispatch stood on its branch, live and resolved alike, each with its status: one entry per entity that has any, naming it by id and qualified id, in the project listing's tree order. An entity with no workspaces has no entry; the list is empty when qits-workspaces cannot be asked. The project is its slug, its name or its id.
  */
 export const listProjectWorkWorkspacesResource = <ThrowOnError extends boolean = false>(options: () => Options<ListProjectWorkWorkspacesData, ThrowOnError> | undefined) => httpResource<ListProjectWorkWorkspacesResponse>(() => {
     const opts = options ? options() : undefined;
@@ -1679,7 +1719,7 @@ export const listRefinementDesignsResource = <ThrowOnError extends boolean = fal
 /**
  * Add a design to a refinement
  */
-export const addRefinementDesignResource = <ThrowOnError extends boolean = false>(options: () => Options<AddRefinementDesignData, ThrowOnError> | undefined) => httpResource<unknown>(() => {
+export const addRefinementDesignResource = <ThrowOnError extends boolean = false>(options: () => Options<AddRefinementDesignData, ThrowOnError> | undefined) => httpResource<AddRefinementDesignResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? addRefinementDesignRequest(opts) : undefined;
 });
@@ -1711,7 +1751,7 @@ export const updateRefinementDesignResource = <ThrowOnError extends boolean = fa
 /**
  * Discard a refinement room
  *
- * Tears the room down: its session is stopped, its row (draft, sketches and designs with it) deleted and its token revoked. The work entity stays where it is, and a later open starts a fresh room. The path names the room by its row id.
+ * Tears the room down: its session is stopped, its row (draft, sketches and designs with it) deleted and its token revoked. The work entity stays where it is, and a later open starts a fresh room.
  */
 export const discardRefinementResource = <ThrowOnError extends boolean = false>(options: () => Options<DiscardRefinementData, ThrowOnError> | undefined) => httpResource<DiscardRefinementResponse>(() => {
     const opts = options ? options() : undefined;
@@ -1721,7 +1761,7 @@ export const discardRefinementResource = <ThrowOnError extends boolean = false>(
 /**
  * Ask for a refinement room's session
  *
- * Stamps the room's demand, so its session is wanted for the idle window, tells the project's front desk (an ON_DEMAND desk is started for it) and sends the desk's daemon its sessions list; answers the room. The path names the room by its row id.
+ * Stamps the room's demand, so its session is wanted for the idle window, tells the project's front desk (an ON_DEMAND desk is started for it) and sends the desk's daemon its sessions list; answers the room.
  */
 export const ensureRefinementSessionResource = <ThrowOnError extends boolean = false>(options: () => Options<EnsureRefinementSessionData, ThrowOnError> | undefined) => httpResource<EnsureRefinementSessionResponse>(() => {
     const opts = options ? options() : undefined;
@@ -1731,7 +1771,7 @@ export const ensureRefinementSessionResource = <ThrowOnError extends boolean = f
 /**
  * Ask for a refinement room's session, under the door's old name
  *
- * The alias of ensure, kept while a consumer still calls it: the session is asked for and the technical process answered is already settled. The path names the room by its row id.
+ * The alias of ensure, kept while a consumer still calls it: the session is asked for and the technical process answered is already settled.
  */
 export const ensureRefinementContainerResource = <ThrowOnError extends boolean = false>(options: () => Options<EnsureRefinementContainerData, ThrowOnError> | undefined) => httpResource<EnsureRefinementContainerResponse>(() => {
     const opts = options ? options() : undefined;
@@ -1757,7 +1797,7 @@ export const listRefinementPromptAttachmentsResource = <ThrowOnError extends boo
 /**
  * Add
  */
-export const addRefinementPromptAttachmentResource = <ThrowOnError extends boolean = false>(options: () => Options<AddRefinementPromptAttachmentData, ThrowOnError> | undefined) => httpResource<unknown>(() => {
+export const addRefinementPromptAttachmentResource = <ThrowOnError extends boolean = false>(options: () => Options<AddRefinementPromptAttachmentData, ThrowOnError> | undefined) => httpResource<AddRefinementPromptAttachmentResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? addRefinementPromptAttachmentRequest(opts) : undefined;
 });
@@ -1813,7 +1853,7 @@ export const saveRefinementPromptDraftResource = <ThrowOnError extends boolean =
 /**
  * Stop a refinement room's session
  *
- * Clears the room's demand, so its session is no longer wanted, and sends the project's desk daemon its sessions list, which stops it; idempotent. The room, its draft and its designs stay. The path names the room by its row id.
+ * Clears the room's demand, so its session is no longer wanted, and sends the project's desk daemon its sessions list, which stops it; idempotent. The room, its draft and its designs stay.
  */
 export const stopRefinementSessionResource = <ThrowOnError extends boolean = false>(options: () => Options<StopRefinementSessionData, ThrowOnError> | undefined) => httpResource<StopRefinementSessionResponse>(() => {
     const opts = options ? options() : undefined;
@@ -1823,7 +1863,7 @@ export const stopRefinementSessionResource = <ThrowOnError extends boolean = fal
 /**
  * Create a work entity of any archetype
  *
- * Files a new epic, ticket, issue, feature or task from one body shape: the archetype plus the archetype's create schema (GET /projects/api/work/archetypes/{archetype}/schemas/create). A root names its project (id or slug), a node its parent (qualified id or UUID): a feature's parent is an EPIC, a task's a FEATURE. A need's item is a qualified id or a UUID. The status starts REPORTED. Answers the entity in the merged shape, with its qualified id.
+ * Files a new epic, ticket, issue, feature or task from one body shape: the archetype plus the archetype's create schema (GET /projects/api/work/archetypes/{archetype}/schemas/create). A root names its project (slug, name or id), a node its parent (qualified id or UUID): a feature's parent is an EPIC, a task's a FEATURE. A need's item is a qualified id or a UUID. The status starts REPORTED. Answers the entity in the merged shape, with its qualified id.
  */
 export const createWorkResource = <ThrowOnError extends boolean = false>(options: () => Options<CreateWorkData, ThrowOnError> | undefined) => httpResource<CreateWorkResponse>(() => {
     const opts = options ? options() : undefined;
@@ -1883,7 +1923,7 @@ export const getWorkResource = <ThrowOnError extends boolean = false>(options: (
 /**
  * Edit a work entity's fields (JSON merge patch)
  *
- * Partial update of one entity of any archetype. An absent property is left unchanged and an explicit null clears it. The status is never written here — a lifecycle move goes through POST /projects/api/work/{qualifiedId}/status, and a reshape, reparent or supersede through PUT /projects/api/work/{qualifiedId} or POST /projects/api/work/transition. A need's item is a qualified id or a UUID. An epic's, feature's or task's scope follows the epic's freeze: scope edits need the epic REPORTED, the markers need it READY_FOR_DEV or IMPLEMENTING, and a marker moves the item's status with it. An epic's or a ticket's acceptance criteria are frozen from READY_FOR_DEV on, where a changed list is refused and the same list restated passes. The tags are editable at every status, outside every freeze. Answers the entity in the merged shape.
+ * Partial update of one entity of any archetype. An absent property is left unchanged and an explicit null clears it. The status is never written here — a lifecycle move goes through POST /projects/api/work/{qualifiedId}/status, and a reshape, reparent or supersede through PUT /projects/api/work/{qualifiedId} or POST /projects/api/work/transition. A need's item is a qualified id or a UUID. An epic's, feature's or task's scope follows the epic's freeze: scope edits need the epic REPORTED, the markers need it READY_FOR_DEV or IMPLEMENTING, and a marker moves the item's status with it. An epic's or a ticket's acceptance criteria are frozen from READY_FOR_DEV on, where a changed list is refused and the same list restated passes. The tags and the assignee are editable at every status, outside every freeze. Answers the entity in the merged shape.
  */
 export const patchWorkResource = <ThrowOnError extends boolean = false>(options: () => Options<PatchWorkData, ThrowOnError> | undefined) => httpResource<PatchWorkResponse>(() => {
     const opts = options ? options() : undefined;
@@ -2133,7 +2173,7 @@ export const startWorkRefinementResource = <ThrowOnError extends boolean = false
 /**
  * Move a work entity through its lifecycle
  *
- * Moves an epic, ticket, issue, feature or task to the target status, by the same path as the archetype's own transition and under its roles: an agent may move a ticket, an issue, a feature or a task of its own project, a platform service (qits:system) one of any project, and an epic is qits:admin's, or an agent's of its own project, which may not supersede it. The project's delivery desk (qits:desk) moves what qits:admin-agent moves, superseding included, in its own project only; its scheduling (REFINED to READY_FOR_DEV) is a person's, or the dispatch press's under start_refined. A feature or a task moves only once its epic is past REPORTED, and its scheduling (to READY_FOR_DEV, or back) is the epic's. Nobody moves a ticket to DONE: the platform does, once the wrapper release request carrying its branch is finalized, or about 15 minutes after VERIFIED when no wrapper branch or request exists. Answers the entity in the merged shape, with statusBefore.
+ * Moves an epic, ticket, issue, feature or task to the target status, by the same path as the archetype's own transition and under its roles: an agent may move a ticket, an issue, a feature or a task of its own project, a platform service (qits:system) one of any project, and an epic is qits:admin's, or an agent's of its own project, which may not supersede it. The project's delivery desk (qits:desk) moves what qits:admin-agent moves, superseding included, in its own project only; its scheduling (REFINED to READY_FOR_DEV) needs the project's front_desk.delivery.start_refined, and starts no agent. A feature or a task moves only once its epic is past REPORTED, and its scheduling (to READY_FOR_DEV, or back) is the epic's. Nobody moves a ticket to DONE: the platform does, once the wrapper release request carrying its branch is finalized, or about 15 minutes after VERIFIED when no wrapper branch or request exists. Answers the entity in the merged shape, with statusBefore.
  */
 export const setWorkStatusResource = <ThrowOnError extends boolean = false>(options: () => Options<SetWorkStatusData, ThrowOnError> | undefined) => httpResource<SetWorkStatusResponse>(() => {
     const opts = options ? options() : undefined;

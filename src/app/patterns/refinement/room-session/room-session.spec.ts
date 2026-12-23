@@ -69,7 +69,10 @@ describe('RoomSession', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         provideHeyApiClient(projectsClient),
-        provideTestPlatformOrigins({ projects: 'https://projects.qits.example' }),
+        provideTestPlatformOrigins({
+          projects: 'https://projects.qits.example',
+          workspaces: 'https://workspaces.qits.example',
+        }),
         {
           provide: WEB_SOCKET,
           useValue: (url: string) => {
@@ -168,5 +171,17 @@ describe('RoomSession', () => {
     fixture.componentInstance.room.set(recorded('stopRefinementSession'));
     fixture.detectChanges();
     expect(sockets[0].closed).toBe(true);
+  });
+
+  it('attaches at qits-workspaces while that service runs the session', () => {
+    const { refinement } = goldenMaster(
+      'a project whose agents qits-workspaces runs',
+      'getRefinement',
+    );
+    fixture.componentInstance.room.set(refinement);
+    fixture.detectChanges();
+    expect(sockets.map((s) => s.url)).toEqual([
+      `wss://workspaces.qits.example/workspaces/agent/${refinement.agentId}/terminal`,
+    ]);
   });
 });

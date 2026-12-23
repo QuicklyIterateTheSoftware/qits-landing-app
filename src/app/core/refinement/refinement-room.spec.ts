@@ -7,6 +7,7 @@ import {
   draftBody,
   draftText,
   liveCommand,
+  roomSocket,
   roomSocketUrl,
   roomTab,
   sessionChip,
@@ -56,6 +57,26 @@ describe('refinement room helpers', () => {
     expect(roomSocketUrl('http://localhost:8080/', 'projects/container/p1', 'terminal', 'c1')).toBe(
       'ws://localhost:8080/projects/container/p1/terminal/commands/c1',
     );
+  });
+
+  it('reaches a running session wherever it runs', () => {
+    const origins = {
+      projects: 'https://projects.qits.example',
+      workspaces: 'https://workspaces.qits.example',
+    };
+    const room = { runtimeStatus: 'RUNNING', commandId: 'c1', deskBase: '/projects/container/p1/' };
+    expect(roomSocket(origins, room, 'chat')).toEqual({
+      url: 'wss://projects.qits.example/projects/container/p1/chat/commands/c1',
+      key: '/projects/container/p1//c1',
+    });
+    expect(roomSocket(origins, { ...room, agentId: 'a1' }, 'terminal')).toEqual({
+      url: 'wss://workspaces.qits.example/workspaces/agent/a1/terminal',
+      key: 'a1/c1',
+    });
+    expect(
+      roomSocket(origins, { ...room, runtimeStatus: 'STOPPED', agentId: 'a1' }, 'chat'),
+    ).toBeNull();
+    expect(roomSocket(origins, { ...room, deskBase: null }, 'chat')).toBeNull();
   });
 
   it('reads and writes the prompt draft', () => {

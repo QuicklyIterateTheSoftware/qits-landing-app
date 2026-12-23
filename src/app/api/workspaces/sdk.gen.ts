@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, ServerSentEventsResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AddAgentPromptAttachmentData, AddAgentPromptAttachmentErrors, AddAgentPromptAttachmentResponses, CancelAgentWaitData, CancelAgentWaitErrors, CancelAgentWaitResponses, CancelDeskWaitData, CancelDeskWaitErrors, CancelDeskWaitResponses, CancelProjectAgentWaitData, CancelProjectAgentWaitErrors, CancelProjectAgentWaitResponses, CaptureWorkData, CaptureWorkErrors, CaptureWorkResponses, CleanupBranchData, CleanupBranchErrors, CleanupBranchResponses, ConnectDaemonData, ConnectDaemonErrors, CreateAdhocAgentData, CreateAdhocAgentErrors, CreateAdhocAgentResponses, CreateAgentData, CreateAgentErrors, CreateAgentResponses, CreateAgentWaitData, CreateAgentWaitErrors, CreateAgentWaitResponses, CreateDeskWaitData, CreateDeskWaitErrors, CreateDeskWaitResponses, CreateProjectAgentWaitData, CreateProjectAgentWaitErrors, CreateProjectAgentWaitResponses, DeleteAgentPromptAttachmentData, DeleteAgentPromptAttachmentErrors, DeleteAgentPromptAttachmentResponses, DeleteAgentPromptDraftData, DeleteAgentPromptDraftErrors, DeleteAgentPromptDraftResponses, DeleteWorkspaceContainerData, DeleteWorkspaceContainerErrors, DeleteWorkspaceContainerResponses, DeliverAgentTurnData, DeliverAgentTurnErrors, DeliverAgentTurnResponses, DetectAgentFilesData, DetectAgentFilesErrors, DetectAgentFilesResponses, DiscardAgentData, DiscardAgentErrors, DiscardAgentResponses, DiscardWorkspaceData, DiscardWorkspaceErrors, DiscardWorkspaceResponses, DispatchAgentData, DispatchAgentErrors, DispatchAgentResponses, EnsureWorkspaceContainerData, EnsureWorkspaceContainerErrors, EnsureWorkspaceContainerResponses, GetAdhocAgentData, GetAdhocAgentErrors, GetAdhocAgentResponses, GetAgentActiveProcessData, GetAgentActiveProcessErrors, GetAgentActiveProcessResponses, GetAgentData, GetAgentErrors, GetAgentPromptAttachmentContentData, GetAgentPromptAttachmentContentErrors, GetAgentPromptAttachmentContentResponses, GetAgentPromptDraftData, GetAgentPromptDraftErrors, GetAgentPromptDraftResponses, GetAgentResponses, GetAgentTranscriptData, GetAgentTranscriptErrors, GetAgentTranscriptResponses, GetMeData, GetMeErrors, GetMeResponses, GetWorkspaceActiveProcessData, GetWorkspaceActiveProcessErrors, GetWorkspaceActiveProcessResponses, GetWorkspaceAgentTranscriptData, GetWorkspaceAgentTranscriptErrors, GetWorkspaceAgentTranscriptResponses, GetWorkspaceData, GetWorkspaceErrors, GetWorkspaceHistoryData, GetWorkspaceHistoryErrors, GetWorkspaceHistoryResponses, GetWorkspaceResponses, InstallWorkspacePluginData, InstallWorkspacePluginErrors, InstallWorkspacePluginResponses, InterruptAgentData, InterruptAgentErrors, InterruptAgentResponses, ListAdhocAgentsData, ListAdhocAgentsErrors, ListAdhocAgentsResponses, ListAgentDispatchReferencesData, ListAgentDispatchReferencesErrors, ListAgentDispatchReferencesResponses, ListAgentFilesData, ListAgentFilesErrors, ListAgentFilesResponses, ListAgentPromptAttachmentsData, ListAgentPromptAttachmentsErrors, ListAgentPromptAttachmentsResponses, ListAgentsData, ListAgentsErrors, ListAgentSessionsData, ListAgentSessionsErrors, ListAgentSessionsResponses, ListAgentsResponses, ListAgentWaitsData, ListAgentWaitsErrors, ListAgentWaitsResponses, ListDeskWaitsData, ListDeskWaitsErrors, ListDeskWaitsResponses, ListLaunchPinsData, ListLaunchPinsErrors, ListLaunchPinsResponses, ListOpenWorkspacesData, ListOpenWorkspacesErrors, ListOpenWorkspacesResponses, ListProjectAgentWaitsData, ListProjectAgentWaitsErrors, ListProjectAgentWaitsResponses, ListWorkItemWorkspacesData, ListWorkItemWorkspacesErrors, ListWorkItemWorkspacesResponses, ListWorkspaceAgentsData, ListWorkspaceAgentsErrors, ListWorkspaceAgentSessionsData, ListWorkspaceAgentSessionsErrors, ListWorkspaceAgentSessionsResponses, ListWorkspaceAgentsResponses, ListWorkspaceHarnessesData, ListWorkspaceHarnessesErrors, ListWorkspaceHarnessesResponses, ListWorkspaceHistoryData, ListWorkspaceHistoryErrors, ListWorkspaceHistoryResponses, ListWorkspacePluginsData, ListWorkspacePluginsErrors, ListWorkspacePluginsResponses, ListWorkspacesData, ListWorkspacesErrors, ListWorkspacesResponses, MarkAgentDispatchBlockedData, MarkAgentDispatchBlockedErrors, MarkAgentDispatchBlockedResponses, MarkAgentDispatchEntityData, MarkAgentDispatchEntityErrors, MarkAgentDispatchEntityResponses, MergeBranchData, MergeBranchErrors, MergeBranchResponses, PromptAgentData, PromptAgentErrors, PromptAgentResponses, ReadAgentFileData, ReadAgentFileErrors, ReadAgentFileResponses, RecreateWorkspaceContainerData, RecreateWorkspaceContainerErrors, RecreateWorkspaceContainerResponses, RefineWorkspacePromptData, RefineWorkspacePromptErrors, RefineWorkspacePromptResponses, RemoveAdhocAgentData, RemoveAdhocAgentErrors, RemoveAdhocAgentResponses, RenewAgentTokenData, RenewAgentTokenErrors, RenewAgentTokenResponses, ResolveReleasedBranchData, ResolveReleasedBranchErrors, ResolveReleasedBranchResponses, RestartAgentData, RestartAgentErrors, RestartAgentResponses, SaveAgentPromptDraftData, SaveAgentPromptDraftErrors, SaveAgentPromptDraftResponses, StartAdhocAgentData, StartAdhocAgentErrors, StartAdhocAgentResponses, StopAdhocAgentData, StopAdhocAgentErrors, StopAdhocAgentResponses, StopAgentData, StopAgentErrors, StopAgentResponses, StopWorkspaceContainerData, StopWorkspaceContainerErrors, StopWorkspaceContainerResponses, StreamEventsData, StreamEventsErrors, StreamEventsResponse, StreamEventsResponses, StreamTechnicalProcessData, StreamTechnicalProcessErrors, StreamTechnicalProcessResponse, StreamTechnicalProcessResponses, StreamWorkspaceEventsData, StreamWorkspaceEventsErrors, StreamWorkspaceEventsResponse, StreamWorkspaceEventsResponses, SweepBranchesData, SweepBranchesErrors, SweepBranchesResponses, UpdateAgentPromptAttachmentData, UpdateAgentPromptAttachmentErrors, UpdateAgentPromptAttachmentResponses, UpdateWorkspaceHistoryData, UpdateWorkspaceHistoryErrors, UpdateWorkspaceHistoryResponses } from './types.gen';
+import type { AddAgentPromptAttachmentData, AddAgentPromptAttachmentErrors, AddAgentPromptAttachmentResponses, CancelAgentWaitData, CancelAgentWaitErrors, CancelAgentWaitResponses, CancelDeskWaitData, CancelDeskWaitErrors, CancelDeskWaitResponses, CancelProjectAgentWaitData, CancelProjectAgentWaitErrors, CancelProjectAgentWaitResponses, CancelWaitData, CancelWaitErrors, CancelWaitResponses, CaptureWorkData, CaptureWorkErrors, CaptureWorkResponses, CleanupBranchData, CleanupBranchErrors, CleanupBranchResponses, ConnectDaemonData, ConnectDaemonErrors, CreateAdhocAgentData, CreateAdhocAgentErrors, CreateAdhocAgentResponses, CreateAgentData, CreateAgentErrors, CreateAgentResponses, CreateAgentWaitData, CreateAgentWaitErrors, CreateAgentWaitResponses, CreateDeskWaitData, CreateDeskWaitErrors, CreateDeskWaitResponses, CreateProjectAgentWaitData, CreateProjectAgentWaitErrors, CreateProjectAgentWaitResponses, CreateWaitData, CreateWaitErrors, CreateWaitResponses, DeleteAgentPromptAttachmentData, DeleteAgentPromptAttachmentErrors, DeleteAgentPromptAttachmentResponses, DeleteAgentPromptDraftData, DeleteAgentPromptDraftErrors, DeleteAgentPromptDraftResponses, DeleteWorkspaceContainerData, DeleteWorkspaceContainerErrors, DeleteWorkspaceContainerResponses, DeliverAgentTurnData, DeliverAgentTurnErrors, DeliverAgentTurnResponses, DetectAgentFilesData, DetectAgentFilesErrors, DetectAgentFilesResponses, DiscardAgentData, DiscardAgentErrors, DiscardAgentResponses, DiscardWorkspaceData, DiscardWorkspaceErrors, DiscardWorkspaceResponses, DispatchAgentData, DispatchAgentErrors, DispatchAgentResponses, EnsureWorkspaceContainerData, EnsureWorkspaceContainerErrors, EnsureWorkspaceContainerResponses, GetAdhocAgentData, GetAdhocAgentErrors, GetAdhocAgentResponses, GetAgentActiveProcessData, GetAgentActiveProcessErrors, GetAgentActiveProcessResponses, GetAgentData, GetAgentErrors, GetAgentPromptAttachmentContentData, GetAgentPromptAttachmentContentErrors, GetAgentPromptAttachmentContentResponses, GetAgentPromptDraftData, GetAgentPromptDraftErrors, GetAgentPromptDraftResponses, GetAgentResponses, GetAgentTranscriptData, GetAgentTranscriptErrors, GetAgentTranscriptResponses, GetMeData, GetMeErrors, GetMeResponses, GetProjectAgentLastAnswerData, GetProjectAgentLastAnswerErrors, GetProjectAgentLastAnswerResponses, GetWorkspaceActiveProcessData, GetWorkspaceActiveProcessErrors, GetWorkspaceActiveProcessResponses, GetWorkspaceAgentTranscriptData, GetWorkspaceAgentTranscriptErrors, GetWorkspaceAgentTranscriptResponses, GetWorkspaceData, GetWorkspaceErrors, GetWorkspaceHistoryData, GetWorkspaceHistoryErrors, GetWorkspaceHistoryResponses, GetWorkspaceResponses, InstallWorkspacePluginData, InstallWorkspacePluginErrors, InstallWorkspacePluginResponses, InterruptAgentData, InterruptAgentErrors, InterruptAgentResponses, ListAdhocAgentsData, ListAdhocAgentsErrors, ListAdhocAgentsResponses, ListAgentDispatchReferencesData, ListAgentDispatchReferencesErrors, ListAgentDispatchReferencesResponses, ListAgentFilesData, ListAgentFilesErrors, ListAgentFilesResponses, ListAgentPromptAttachmentsData, ListAgentPromptAttachmentsErrors, ListAgentPromptAttachmentsResponses, ListAgentsData, ListAgentsErrors, ListAgentSessionsData, ListAgentSessionsErrors, ListAgentSessionsResponses, ListAgentsResponses, ListAgentWaitsData, ListAgentWaitsErrors, ListAgentWaitsResponses, ListDeskWaitsData, ListDeskWaitsErrors, ListDeskWaitsResponses, ListLaunchPinsData, ListLaunchPinsErrors, ListLaunchPinsResponses, ListOpenWorkspacesData, ListOpenWorkspacesErrors, ListOpenWorkspacesResponses, ListProjectAgentsData, ListProjectAgentsErrors, ListProjectAgentsResponses, ListProjectAgentWaitsData, ListProjectAgentWaitsErrors, ListProjectAgentWaitsResponses, ListWaitsData, ListWaitsErrors, ListWaitsResponses, ListWorkItemWorkspacesData, ListWorkItemWorkspacesErrors, ListWorkItemWorkspacesResponses, ListWorkspaceAgentsData, ListWorkspaceAgentsErrors, ListWorkspaceAgentSessionsData, ListWorkspaceAgentSessionsErrors, ListWorkspaceAgentSessionsResponses, ListWorkspaceAgentsResponses, ListWorkspaceHarnessesData, ListWorkspaceHarnessesErrors, ListWorkspaceHarnessesResponses, ListWorkspaceHistoryData, ListWorkspaceHistoryErrors, ListWorkspaceHistoryResponses, ListWorkspacePluginsData, ListWorkspacePluginsErrors, ListWorkspacePluginsResponses, ListWorkspacesData, ListWorkspacesErrors, ListWorkspacesResponses, MarkAgentDispatchBlockedData, MarkAgentDispatchBlockedErrors, MarkAgentDispatchBlockedResponses, MarkAgentDispatchEntityData, MarkAgentDispatchEntityErrors, MarkAgentDispatchEntityResponses, MergeBranchData, MergeBranchErrors, MergeBranchResponses, PromptAgentData, PromptAgentErrors, PromptAgentResponses, PutProjectAgentsData, PutProjectAgentsErrors, PutProjectAgentsResponses, ReadAgentFileData, ReadAgentFileErrors, ReadAgentFileResponses, RecreateWorkspaceContainerData, RecreateWorkspaceContainerErrors, RecreateWorkspaceContainerResponses, RefineWorkspacePromptData, RefineWorkspacePromptErrors, RefineWorkspacePromptResponses, RemoveAdhocAgentData, RemoveAdhocAgentErrors, RemoveAdhocAgentResponses, RenewAgentTokenData, RenewAgentTokenErrors, RenewAgentTokenResponses, ResolveReleasedBranchData, ResolveReleasedBranchErrors, ResolveReleasedBranchResponses, RestartAgentData, RestartAgentErrors, RestartAgentResponses, SaveAgentPromptDraftData, SaveAgentPromptDraftErrors, SaveAgentPromptDraftResponses, StartAdhocAgentData, StartAdhocAgentErrors, StartAdhocAgentResponses, StopAdhocAgentData, StopAdhocAgentErrors, StopAdhocAgentResponses, StopAgentData, StopAgentErrors, StopAgentResponses, StopWorkspaceContainerData, StopWorkspaceContainerErrors, StopWorkspaceContainerResponses, StreamEventsData, StreamEventsErrors, StreamEventsResponse, StreamEventsResponses, StreamTechnicalProcessData, StreamTechnicalProcessErrors, StreamTechnicalProcessResponse, StreamTechnicalProcessResponses, StreamWorkspaceEventsData, StreamWorkspaceEventsErrors, StreamWorkspaceEventsResponse, StreamWorkspaceEventsResponses, SweepBranchesData, SweepBranchesErrors, SweepBranchesResponses, UpdateAgentPromptAttachmentData, UpdateAgentPromptAttachmentErrors, UpdateAgentPromptAttachmentResponses, UpdateWorkspaceHistoryData, UpdateWorkspaceHistoryErrors, UpdateWorkspaceHistoryResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -575,6 +575,43 @@ export const listLaunchPins = <ThrowOnError extends boolean = false>(options?: O
 });
 
 /**
+ * A project's own agents
+ *
+ * Its desk, its named agents and its refinement sessions (qits-4851), without the removed ones.
+ */
+export const listProjectAgents = <ThrowOnError extends boolean = false>(options: Options<ListProjectAgentsData, ThrowOnError>): RequestResult<ListProjectAgentsResponses, ListProjectAgentsErrors, ThrowOnError> => (options.client ?? client).get<ListProjectAgentsResponses, ListProjectAgentsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/workspaces/api/projects/{projectId}/agents',
+    ...options
+});
+
+/**
+ * State every project agent a project wants
+ *
+ * Makes the project's agents the ones of the body (qits-4851): new ones are queued for the workspace they share, one left out is removed and its token deleted, and one whose token kind, context or work item changed starts again on a new token. An empty list stops the workspace.
+ */
+export const putProjectAgents = <ThrowOnError extends boolean = false>(options: Options<PutProjectAgentsData, ThrowOnError>): RequestResult<PutProjectAgentsResponses, PutProjectAgentsErrors, ThrowOnError> => (options.client ?? client).put<PutProjectAgentsResponses, PutProjectAgentsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/workspaces/api/projects/{projectId}/agents',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * What a project agent said since its last prompt
+ *
+ * Read from the transcript its daemon shipped here (qits-4851), so a stopped agent answers too.
+ */
+export const getProjectAgentLastAnswer = <ThrowOnError extends boolean = false>(options: Options<GetProjectAgentLastAnswerData, ThrowOnError>): RequestResult<GetProjectAgentLastAnswerResponses, GetProjectAgentLastAnswerErrors, ThrowOnError> => (options.client ?? client).get<GetProjectAgentLastAnswerResponses, GetProjectAgentLastAnswerErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/workspaces/api/projects/{projectId}/agents/{name}/last-answer',
+    ...options
+});
+
+/**
  * The project agent's waits, on one work item or all, open or all
  */
 export const listProjectAgentWaits = <ThrowOnError extends boolean = false>(options?: Options<ListProjectAgentWaitsData, ThrowOnError>): RequestResult<ListProjectAgentWaitsResponses, ListProjectAgentWaitsErrors, ThrowOnError> => (options?.client ?? client).get<ListProjectAgentWaitsResponses, ListProjectAgentWaitsErrors, ThrowOnError>({
@@ -613,6 +650,43 @@ export const cancelProjectAgentWait = <ThrowOnError extends boolean = false>(opt
 export const streamTechnicalProcess = <ThrowOnError extends boolean = false>(options: Options<StreamTechnicalProcessData, ThrowOnError, StreamTechnicalProcessResponse>): Promise<ServerSentEventsResult<StreamTechnicalProcessResponses>> => (options.client ?? client).sse.get<StreamTechnicalProcessResponses, StreamTechnicalProcessErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/workspaces/api/technical-processes/{id}/events',
+    ...options
+});
+
+/**
+ * The holder's waits, newest first, optionally of one state
+ *
+ * The holder is the named agent or project's desk, else the one the caller's token belongs to. The caller needs the rights that the holder's own API asks for.
+ */
+export const listWaits = <ThrowOnError extends boolean = false>(options?: Options<ListWaitsData, ThrowOnError>): RequestResult<ListWaitsResponses, ListWaitsErrors, ThrowOnError> => (options?.client ?? client).get<ListWaitsResponses, ListWaitsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/workspaces/api/waits',
+    ...options
+});
+
+/**
+ * Declare what a holder waits on
+ *
+ * The holder is the named agent or project's desk, else the one the caller's token belongs to. The caller needs the rights that the holder's own API asks for. The wait is on one thing: `workItem`, `branch`, `releaseRequest` or `selection`. With none and a `timeout` it is a timer.
+ */
+export const createWait = <ThrowOnError extends boolean = false>(options: Options<CreateWaitData, ThrowOnError>): RequestResult<CreateWaitResponses, CreateWaitErrors, ThrowOnError> => (options.client ?? client).post<CreateWaitResponses, CreateWaitErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/workspaces/api/waits',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Cancel one of the holder's waits
+ *
+ * The holder is the named agent or project's desk, else the one the caller's token belongs to. Another holder's wait is HTTP 404.
+ */
+export const cancelWait = <ThrowOnError extends boolean = false>(options: Options<CancelWaitData, ThrowOnError>): RequestResult<CancelWaitResponses, CancelWaitErrors, ThrowOnError> => (options.client ?? client).delete<CancelWaitResponses, CancelWaitErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/workspaces/api/waits/{waitId}',
     ...options
 });
 

@@ -1,5 +1,6 @@
 import { isProject, type ProjectRef } from '$core/events/project-ref';
 import { payloadField, payloadOf, type WithPayload } from '$core/events/refresh-on';
+import { agentTerminalSocketUrl } from '$core/workspaces/terminal-socket';
 import type { NamedAgentEntry } from './named-agents.consumes';
 
 /** The UI builder's named agent (qits-2154): one per project, on surface `project.ui-builder`. */
@@ -45,6 +46,21 @@ export function namedAgentTerminalSocketUrl(
 ): string {
   const base = origin.replace(/\/+$/, '').replace(/^http(s?):/, 'ws$1:');
   return `${base}/projects/container/${encodeURIComponent(projectId)}/terminal/commands/${encodeURIComponent(commandId)}`;
+}
+
+/**
+ * The terminal of a named agent wherever it runs: at qits-workspaces as any agent's
+ * (`agentTerminalSocketUrl`) when it names its agent there (qits-4855), else on the project's desk
+ * (`namedAgentTerminalSocketUrl`).
+ */
+export function namedAgentSocketUrl(
+  origins: { readonly projects: string; readonly workspaces: string },
+  projectId: string,
+  agent: { readonly commandId: string; readonly agentId: string | null },
+): string {
+  return agent.agentId
+    ? agentTerminalSocketUrl(origins.workspaces, agent.agentId)
+    : namedAgentTerminalSocketUrl(origins.projects, projectId, agent.commandId);
 }
 
 /**

@@ -121,7 +121,10 @@ describe('AgentDialog', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         provideHeyApiClient(projectsClient),
-        provideTestPlatformOrigins({ projects: 'https://projects.qits.example' }),
+        provideTestPlatformOrigins({
+          projects: 'https://projects.qits.example',
+          workspaces: 'https://workspaces.qits.example',
+        }),
         {
           provide: EVENT_SOURCE,
           useValue: () => {
@@ -215,6 +218,18 @@ describe('AgentDialog', () => {
     sockets[0].open();
     TestBed.tick();
     expect(text('.link')).toBe('Attached');
+  });
+
+  it('attaches at qits-workspaces while that service runs the agent', async () => {
+    const elsewhere = goldenMaster('a project whose agents qits-workspaces runs', 'listAgents');
+    const agent = elsewhere.agents.find((entry: { name: string }) => entry.name === 'ui-builder');
+    await render(elsewhere, undefined, agent);
+    const terminal = `wss://workspaces.qits.example/workspaces/agent/${agent.agentId}/terminal`;
+    expect(sockets.map((socket) => socket.url)).toEqual([terminal]);
+    // A state event names no agent: the terminal stays, and a new command opens it again.
+    await announce({ state: 'BUSY', commandId: agent.commandId });
+    TestBed.tick();
+    expect(sockets).toHaveLength(1);
   });
 
   it('closes by its button, detaching only: no further request is made', async () => {

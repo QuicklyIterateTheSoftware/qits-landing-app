@@ -5,7 +5,12 @@ import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { client as projectsDaemonClient } from '../../../api/projects-daemon/client.gen';
 import { provideHeyApiClient } from '../../../api/projects-daemon/client/client.gen';
 import type { RefinementRoom } from '$core/refinement/refinement.consumes';
-import { goldenMaster, workspaceDaemonGoldenMaster } from '../../../../testing/golden-masters';
+import { client as workspacesClient } from '../../../api/workspaces/client.gen';
+import {
+  goldenMaster,
+  workspaceDaemonGoldenMaster,
+  workspacesGoldenMaster,
+} from '../../../../testing/golden-masters';
 import { fakeRoomEvents, pastDebounce } from '../../../../testing/room-events';
 import { RoomSessionTree } from './room-session-tree';
 
@@ -49,13 +54,14 @@ describe('RoomSessionTree', () => {
 
   beforeEach(() => (events = fakeRoomEvents()));
 
-  async function shown(theRoom: RefinementRoom, body: object) {
+  async function shown(theRoom: RefinementRoom, body: object, from = SESSIONS) {
     TestBed.configureTestingModule({
       providers: [
         { provide: PLATFORM_ID, useValue: 'browser' },
         provideHttpClient(),
         provideHttpClientTesting(),
         provideHeyApiClient(projectsDaemonClient),
+        provideHeyApiClient(workspacesClient),
         events.provider,
       ],
     });
@@ -64,7 +70,7 @@ describe('RoomSessionTree', () => {
     fixture.componentRef.setInput('room', theRoom);
     fixture.detectChanges();
     await settle();
-    http.expectOne(SESSIONS).flush(body);
+    http.expectOne(from).flush(body);
     await settle();
     fixture.detectChanges();
   }
@@ -103,6 +109,32 @@ describe('RoomSessionTree', () => {
     expect(rows()[1].textContent).not.toContain('live');
   });
 
+  it('reads the agent’s sessions at qits-workspaces while that service runs the room', async () => {
+    const { refinement } = goldenMaster(
+      'a project whose agents qits-workspaces runs',
+      'getWorkRefinement',
+    );
+    const body = workspacesGoldenMaster(
+      'a resolved workspace slot with an archived agent session',
+      'listAgentSessions',
+    );
+    // The recording's one session, a later one, and a sub-agent of it, which no recording holds.
+    const [first] = body.sessions;
+    const later = { ...first, sessionId: 'later-session', startedAt: '2026-01-02T00:00:00Z' };
+    later.subagents = [{ agentId: 'sub-1', description: 'Read the code', messageCount: 1 }];
+    await shown(
+      refinement,
+      { sessions: [first, later] },
+      `/workspaces/api/agents/${refinement.agentId}/sessions`,
+    );
+    const [newest, sub, oldest] = rows();
+    expect(rows().length).toBe(3);
+    expect(newest.textContent).toContain('live');
+    expect(sub.textContent).toContain('Read the code');
+    expect(oldest.textContent).toContain('2 messages');
+    expect(oldest.textContent).not.toContain('live');
+  });
+
   it('reads the sessions again when the room’s session changes (SESSION), and only then', async () => {
     await shown(room(), keyed());
     events.emit('SESSION', room().id! + 1);
@@ -124,6 +156,7 @@ describe('RoomSessionTree', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         provideHeyApiClient(projectsDaemonClient),
+        provideHeyApiClient(workspacesClient),
         events.provider,
       ],
     });

@@ -4,7 +4,7 @@ import { type HttpRequest, httpResource } from '@angular/common/http';
 
 import { client } from '../client.gen';
 import type { Options } from '../sdk.gen';
-import type { AddAgentPromptAttachmentData, AddAgentPromptAttachmentResponse, CancelAgentWaitData, CancelAgentWaitResponse, CancelDeskWaitData, CancelDeskWaitResponse, CancelProjectAgentWaitData, CancelProjectAgentWaitResponse, CaptureWorkData, CaptureWorkResponse, CleanupBranchData, CleanupBranchResponse, ConnectDaemonData, CreateAdhocAgentData, CreateAdhocAgentResponse, CreateAgentData, CreateAgentResponse, CreateAgentWaitData, CreateAgentWaitResponse, CreateDeskWaitData, CreateDeskWaitResponse, CreateProjectAgentWaitData, CreateProjectAgentWaitResponse, DeleteAgentPromptAttachmentData, DeleteAgentPromptAttachmentResponse, DeleteAgentPromptDraftData, DeleteAgentPromptDraftResponse, DeleteWorkspaceContainerData, DeleteWorkspaceContainerResponse, DeliverAgentTurnData, DeliverAgentTurnResponse, DetectAgentFilesData, DetectAgentFilesResponse, DiscardAgentData, DiscardAgentResponse, DiscardWorkspaceData, DiscardWorkspaceResponse, DispatchAgentData, DispatchAgentResponse, EnsureWorkspaceContainerData, EnsureWorkspaceContainerResponse, GetAdhocAgentData, GetAdhocAgentResponse, GetAgentActiveProcessData, GetAgentActiveProcessResponse, GetAgentData, GetAgentPromptAttachmentContentData, GetAgentPromptDraftData, GetAgentPromptDraftResponse, GetAgentResponse, GetAgentTranscriptData, GetAgentTranscriptResponse, GetMeData, GetMeResponse, GetWorkspaceActiveProcessData, GetWorkspaceActiveProcessResponse, GetWorkspaceAgentTranscriptData, GetWorkspaceAgentTranscriptResponse, GetWorkspaceData, GetWorkspaceHistoryData, GetWorkspaceHistoryResponse, GetWorkspaceResponse, InstallWorkspacePluginData, InstallWorkspacePluginResponse, InterruptAgentData, InterruptAgentResponse, ListAdhocAgentsData, ListAdhocAgentsResponse, ListAgentDispatchReferencesData, ListAgentDispatchReferencesResponse, ListAgentFilesData, ListAgentFilesResponse, ListAgentPromptAttachmentsData, ListAgentPromptAttachmentsResponse, ListAgentsData, ListAgentSessionsData, ListAgentSessionsResponse, ListAgentsResponse, ListAgentWaitsData, ListAgentWaitsResponse, ListDeskWaitsData, ListDeskWaitsResponse, ListLaunchPinsData, ListLaunchPinsResponse, ListOpenWorkspacesData, ListOpenWorkspacesResponse, ListProjectAgentWaitsData, ListProjectAgentWaitsResponse, ListWorkItemWorkspacesData, ListWorkItemWorkspacesResponse, ListWorkspaceAgentsData, ListWorkspaceAgentSessionsData, ListWorkspaceAgentSessionsResponse, ListWorkspaceAgentsResponse, ListWorkspaceHarnessesData, ListWorkspaceHarnessesResponse, ListWorkspaceHistoryData, ListWorkspaceHistoryResponse, ListWorkspacePluginsData, ListWorkspacePluginsResponse, ListWorkspacesData, ListWorkspacesResponse, MarkAgentDispatchBlockedData, MarkAgentDispatchBlockedResponse, MarkAgentDispatchEntityData, MarkAgentDispatchEntityResponse, MergeBranchData, MergeBranchResponse, PromptAgentData, PromptAgentResponse, ReadAgentFileData, ReadAgentFileResponse, RecreateWorkspaceContainerData, RecreateWorkspaceContainerResponse, RefineWorkspacePromptData, RefineWorkspacePromptResponse, RemoveAdhocAgentData, RemoveAdhocAgentResponse, RenewAgentTokenData, RenewAgentTokenResponse, ResolveReleasedBranchData, ResolveReleasedBranchResponse, RestartAgentData, RestartAgentResponse, SaveAgentPromptDraftData, SaveAgentPromptDraftResponse, StartAdhocAgentData, StartAdhocAgentResponse, StopAdhocAgentData, StopAdhocAgentResponse, StopAgentData, StopAgentResponse, StopWorkspaceContainerData, StopWorkspaceContainerResponse, StreamEventsData, StreamEventsResponse, StreamTechnicalProcessData, StreamTechnicalProcessResponse, StreamWorkspaceEventsData, StreamWorkspaceEventsResponse, SweepBranchesData, SweepBranchesResponse, UpdateAgentPromptAttachmentData, UpdateAgentPromptAttachmentResponse, UpdateWorkspaceHistoryData, UpdateWorkspaceHistoryResponse } from '../types.gen';
+import type { AddAgentPromptAttachmentData, AddAgentPromptAttachmentResponse, CancelAgentWaitData, CancelAgentWaitResponse, CancelDeskWaitData, CancelDeskWaitResponse, CancelProjectAgentWaitData, CancelProjectAgentWaitResponse, CancelWaitData, CancelWaitResponse, CaptureWorkData, CaptureWorkResponse, CleanupBranchData, CleanupBranchResponse, ConnectDaemonData, CreateAdhocAgentData, CreateAdhocAgentResponse, CreateAgentData, CreateAgentResponse, CreateAgentWaitData, CreateAgentWaitResponse, CreateDeskWaitData, CreateDeskWaitResponse, CreateProjectAgentWaitData, CreateProjectAgentWaitResponse, CreateWaitData, CreateWaitResponse, DeleteAgentPromptAttachmentData, DeleteAgentPromptAttachmentResponse, DeleteAgentPromptDraftData, DeleteAgentPromptDraftResponse, DeleteWorkspaceContainerData, DeleteWorkspaceContainerResponse, DeliverAgentTurnData, DeliverAgentTurnResponse, DetectAgentFilesData, DetectAgentFilesResponse, DiscardAgentData, DiscardAgentResponse, DiscardWorkspaceData, DiscardWorkspaceResponse, DispatchAgentData, DispatchAgentResponse, EnsureWorkspaceContainerData, EnsureWorkspaceContainerResponse, GetAdhocAgentData, GetAdhocAgentResponse, GetAgentActiveProcessData, GetAgentActiveProcessResponse, GetAgentData, GetAgentPromptAttachmentContentData, GetAgentPromptDraftData, GetAgentPromptDraftResponse, GetAgentResponse, GetAgentTranscriptData, GetAgentTranscriptResponse, GetMeData, GetMeResponse, GetProjectAgentLastAnswerData, GetProjectAgentLastAnswerResponse, GetWorkspaceActiveProcessData, GetWorkspaceActiveProcessResponse, GetWorkspaceAgentTranscriptData, GetWorkspaceAgentTranscriptResponse, GetWorkspaceData, GetWorkspaceHistoryData, GetWorkspaceHistoryResponse, GetWorkspaceResponse, InstallWorkspacePluginData, InstallWorkspacePluginResponse, InterruptAgentData, InterruptAgentResponse, ListAdhocAgentsData, ListAdhocAgentsResponse, ListAgentDispatchReferencesData, ListAgentDispatchReferencesResponse, ListAgentFilesData, ListAgentFilesResponse, ListAgentPromptAttachmentsData, ListAgentPromptAttachmentsResponse, ListAgentsData, ListAgentSessionsData, ListAgentSessionsResponse, ListAgentsResponse, ListAgentWaitsData, ListAgentWaitsResponse, ListDeskWaitsData, ListDeskWaitsResponse, ListLaunchPinsData, ListLaunchPinsResponse, ListOpenWorkspacesData, ListOpenWorkspacesResponse, ListProjectAgentsData, ListProjectAgentsResponse, ListProjectAgentWaitsData, ListProjectAgentWaitsResponse, ListWaitsData, ListWaitsResponse, ListWorkItemWorkspacesData, ListWorkItemWorkspacesResponse, ListWorkspaceAgentsData, ListWorkspaceAgentSessionsData, ListWorkspaceAgentSessionsResponse, ListWorkspaceAgentsResponse, ListWorkspaceHarnessesData, ListWorkspaceHarnessesResponse, ListWorkspaceHistoryData, ListWorkspaceHistoryResponse, ListWorkspacePluginsData, ListWorkspacePluginsResponse, ListWorkspacesData, ListWorkspacesResponse, MarkAgentDispatchBlockedData, MarkAgentDispatchBlockedResponse, MarkAgentDispatchEntityData, MarkAgentDispatchEntityResponse, MergeBranchData, MergeBranchResponse, PromptAgentData, PromptAgentResponse, PutProjectAgentsData, PutProjectAgentsResponse, ReadAgentFileData, ReadAgentFileResponse, RecreateWorkspaceContainerData, RecreateWorkspaceContainerResponse, RefineWorkspacePromptData, RefineWorkspacePromptResponse, RemoveAdhocAgentData, RemoveAdhocAgentResponse, RenewAgentTokenData, RenewAgentTokenResponse, ResolveReleasedBranchData, ResolveReleasedBranchResponse, RestartAgentData, RestartAgentResponse, SaveAgentPromptDraftData, SaveAgentPromptDraftResponse, StartAdhocAgentData, StartAdhocAgentResponse, StopAdhocAgentData, StopAdhocAgentResponse, StopAgentData, StopAgentResponse, StopWorkspaceContainerData, StopWorkspaceContainerResponse, StreamEventsData, StreamEventsResponse, StreamTechnicalProcessData, StreamTechnicalProcessResponse, StreamWorkspaceEventsData, StreamWorkspaceEventsResponse, SweepBranchesData, SweepBranchesResponse, UpdateAgentPromptAttachmentData, UpdateAgentPromptAttachmentResponse, UpdateWorkspaceHistoryData, UpdateWorkspaceHistoryResponse } from '../types.gen';
 
 /**
  * List your ad-hoc agents
@@ -533,6 +533,42 @@ export const listLaunchPinsRequest = <ThrowOnError extends boolean = false>(opti
 });
 
 /**
+ * A project's own agents
+ *
+ * Its desk, its named agents and its refinement sessions (qits-4851), without the removed ones.
+ */
+export const listProjectAgentsRequest = <ThrowOnError extends boolean = false>(options: Options<ListProjectAgentsData, ThrowOnError>): HttpRequest<ListProjectAgentsResponse> => (options?.client ?? client).requestOptions<ListProjectAgentsResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/workspaces/api/projects/{projectId}/agents',
+    ...options
+});
+
+/**
+ * State every project agent a project wants
+ *
+ * Makes the project's agents the ones of the body (qits-4851): new ones are queued for the workspace they share, one left out is removed and its token deleted, and one whose token kind, context or work item changed starts again on a new token. An empty list stops the workspace.
+ */
+export const putProjectAgentsRequest = <ThrowOnError extends boolean = false>(options: Options<PutProjectAgentsData, ThrowOnError>): HttpRequest<PutProjectAgentsResponse> => (options?.client ?? client).requestOptions<PutProjectAgentsResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'PUT',
+    url: '/workspaces/api/projects/{projectId}/agents',
+    ...options
+});
+
+/**
+ * What a project agent said since its last prompt
+ *
+ * Read from the transcript its daemon shipped here (qits-4851), so a stopped agent answers too.
+ */
+export const getProjectAgentLastAnswerRequest = <ThrowOnError extends boolean = false>(options: Options<GetProjectAgentLastAnswerData, ThrowOnError>): HttpRequest<GetProjectAgentLastAnswerResponse> => (options?.client ?? client).requestOptions<GetProjectAgentLastAnswerResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/workspaces/api/projects/{projectId}/agents/{name}/last-answer',
+    ...options
+});
+
+/**
  * The project agent's waits, on one work item or all, open or all
  */
 export const listProjectAgentWaitsRequest = <ThrowOnError extends boolean = false>(options?: Options<ListProjectAgentWaitsData, ThrowOnError>): HttpRequest<ListProjectAgentWaitsResponse> => (options?.client ?? client).requestOptions<ListProjectAgentWaitsResponse, ThrowOnError>({
@@ -571,6 +607,42 @@ export const streamTechnicalProcessRequest = <ThrowOnError extends boolean = fal
     responseStyle: 'data',
     method: 'GET',
     url: '/workspaces/api/technical-processes/{id}/events',
+    ...options
+});
+
+/**
+ * The holder's waits, newest first, optionally of one state
+ *
+ * The holder is the named agent or project's desk, else the one the caller's token belongs to. The caller needs the rights that the holder's own API asks for.
+ */
+export const listWaitsRequest = <ThrowOnError extends boolean = false>(options?: Options<ListWaitsData, ThrowOnError>): HttpRequest<ListWaitsResponse> => (options?.client ?? client).requestOptions<ListWaitsResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/workspaces/api/waits',
+    ...options
+});
+
+/**
+ * Declare what a holder waits on
+ *
+ * The holder is the named agent or project's desk, else the one the caller's token belongs to. The caller needs the rights that the holder's own API asks for. The wait is on one thing: `workItem`, `branch`, `releaseRequest` or `selection`. With none and a `timeout` it is a timer.
+ */
+export const createWaitRequest = <ThrowOnError extends boolean = false>(options: Options<CreateWaitData, ThrowOnError>): HttpRequest<CreateWaitResponse> => (options?.client ?? client).requestOptions<CreateWaitResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'POST',
+    url: '/workspaces/api/waits',
+    ...options
+});
+
+/**
+ * Cancel one of the holder's waits
+ *
+ * The holder is the named agent or project's desk, else the one the caller's token belongs to. Another holder's wait is HTTP 404.
+ */
+export const cancelWaitRequest = <ThrowOnError extends boolean = false>(options: Options<CancelWaitData, ThrowOnError>): HttpRequest<CancelWaitResponse> => (options?.client ?? client).requestOptions<CancelWaitResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'DELETE',
+    url: '/workspaces/api/waits/{waitId}',
     ...options
 });
 
@@ -1215,6 +1287,36 @@ export const listLaunchPinsResource = <ThrowOnError extends boolean = false>(opt
 });
 
 /**
+ * A project's own agents
+ *
+ * Its desk, its named agents and its refinement sessions (qits-4851), without the removed ones.
+ */
+export const listProjectAgentsResource = <ThrowOnError extends boolean = false>(options: () => Options<ListProjectAgentsData, ThrowOnError> | undefined) => httpResource<ListProjectAgentsResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? listProjectAgentsRequest(opts) : undefined;
+});
+
+/**
+ * State every project agent a project wants
+ *
+ * Makes the project's agents the ones of the body (qits-4851): new ones are queued for the workspace they share, one left out is removed and its token deleted, and one whose token kind, context or work item changed starts again on a new token. An empty list stops the workspace.
+ */
+export const putProjectAgentsResource = <ThrowOnError extends boolean = false>(options: () => Options<PutProjectAgentsData, ThrowOnError> | undefined) => httpResource<PutProjectAgentsResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? putProjectAgentsRequest(opts) : undefined;
+});
+
+/**
+ * What a project agent said since its last prompt
+ *
+ * Read from the transcript its daemon shipped here (qits-4851), so a stopped agent answers too.
+ */
+export const getProjectAgentLastAnswerResource = <ThrowOnError extends boolean = false>(options: () => Options<GetProjectAgentLastAnswerData, ThrowOnError> | undefined) => httpResource<GetProjectAgentLastAnswerResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? getProjectAgentLastAnswerRequest(opts) : undefined;
+});
+
+/**
  * The project agent's waits, on one work item or all, open or all
  */
 export const listProjectAgentWaitsResource = <ThrowOnError extends boolean = false>(options?: () => Options<ListProjectAgentWaitsData, ThrowOnError> | undefined) => httpResource<ListProjectAgentWaitsResponse>(() => {
@@ -1246,6 +1348,36 @@ export const cancelProjectAgentWaitResource = <ThrowOnError extends boolean = fa
 export const streamTechnicalProcessResource = <ThrowOnError extends boolean = false>(options: () => Options<StreamTechnicalProcessData, ThrowOnError> | undefined) => httpResource<StreamTechnicalProcessResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? streamTechnicalProcessRequest(opts) : undefined;
+});
+
+/**
+ * The holder's waits, newest first, optionally of one state
+ *
+ * The holder is the named agent or project's desk, else the one the caller's token belongs to. The caller needs the rights that the holder's own API asks for.
+ */
+export const listWaitsResource = <ThrowOnError extends boolean = false>(options?: () => Options<ListWaitsData, ThrowOnError> | undefined) => httpResource<ListWaitsResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? listWaitsRequest(opts) : undefined;
+});
+
+/**
+ * Declare what a holder waits on
+ *
+ * The holder is the named agent or project's desk, else the one the caller's token belongs to. The caller needs the rights that the holder's own API asks for. The wait is on one thing: `workItem`, `branch`, `releaseRequest` or `selection`. With none and a `timeout` it is a timer.
+ */
+export const createWaitResource = <ThrowOnError extends boolean = false>(options: () => Options<CreateWaitData, ThrowOnError> | undefined) => httpResource<CreateWaitResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? createWaitRequest(opts) : undefined;
+});
+
+/**
+ * Cancel one of the holder's waits
+ *
+ * The holder is the named agent or project's desk, else the one the caller's token belongs to. Another holder's wait is HTTP 404.
+ */
+export const cancelWaitResource = <ThrowOnError extends boolean = false>(options: () => Options<CancelWaitData, ThrowOnError> | undefined) => httpResource<CancelWaitResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? cancelWaitRequest(opts) : undefined;
 });
 
 /**

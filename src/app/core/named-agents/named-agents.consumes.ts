@@ -11,8 +11,16 @@ import type { Consumed } from '@qits/angular';
  * and its pact spec passes the same list as `consumes`. To read another field, add it here.
  */
 
-/** `NAMED_AGENTS`: each named agent's name, its state, and the command running it now. */
-export const LIST_AGENTS = ['agents[].name', 'agents[].state', 'agents[].commandId'] as const;
+/**
+ * `NAMED_AGENTS`: each named agent's name, its state, the command running it now, and its agent at
+ * qits-workspaces while that service runs it (qits-4855; absent else).
+ */
+export const LIST_AGENTS = [
+  'agents[].name',
+  'agents[].state',
+  'agents[].commandId',
+  'agents[].agentId',
+] as const;
 
 /** One named agent, cut to what the dialog reads. */
 export type NamedAgentEntry = Consumed<
@@ -21,9 +29,9 @@ export type NamedAgentEntry = Consumed<
 >['agents'][number];
 
 /** `START_NAMED_AGENT`: the started agent as the listing answers it, cut the same way. */
-export const START_AGENT = ['name', 'state', 'commandId'] as const;
+export const START_AGENT = ['name', 'state', 'commandId', 'agentId'] as const;
 
-/** A start's answer: the agent's name, state and command. */
+/** A start's answer: the agent's name, state, command and agent. */
 export type NamedAgentStarted = Consumed<StartAgentResponses[200], typeof START_AGENT>;
 
 /** A refused start (404): the service's `reason`. */

@@ -4,6 +4,8 @@
  * sessions and flattened into rows a template draws without recursing.
  */
 
+import type { RoomAgentSessions } from './room-sessions.consumes';
+
 /** One side-chain a session's sub-agent calls spawned, as the daemon reports it. */
 export interface SessionSubagent {
   readonly agentId: string;
@@ -56,6 +58,27 @@ const record = (value: unknown): Record<string, unknown> | null =>
  */
 export function asSessionTree(body: unknown): readonly SessionNode[] {
   return list(record(body)?.['sessions']).flatMap((node) => asNode(node));
+}
+
+/**
+ * The sessions of a room's agent at qits-workspaces, oldest first there, as the same nodes. That
+ * service names no command: `command`, the one the room runs now, is its newest session's.
+ */
+export function asSessionNodes(
+  body: RoomAgentSessions | undefined,
+  command: string | null,
+): readonly SessionNode[] {
+  const sessions = (body?.sessions ?? []).filter((session) => !!session.sessionId);
+  return sessions.map((session, index) => ({
+    sessionId: session.sessionId!,
+    firstRecordedAt: session.startedAt,
+    messageCount: session.messageCount,
+    newestCommandId: command && index === sessions.length - 1 ? command : undefined,
+    subagents: (session.subagents ?? []).flatMap((sub) =>
+      sub.agentId ? [{ ...sub, agentId: sub.agentId }] : [],
+    ),
+    children: [],
+  }));
 }
 
 function asNode(value: unknown): SessionNode[] {

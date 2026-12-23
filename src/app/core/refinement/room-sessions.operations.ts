@@ -1,6 +1,7 @@
 import { qitsOperation } from '@qits/angular';
 import { listAgentSessions } from '../../api/projects-daemon';
-import { LIST_AGENT_SESSIONS } from './room-sessions.consumes';
+import { listAgentSessions as listRoomAgentSessions } from '../../api/workspaces';
+import { LIST_AGENT_SESSIONS, LIST_ROOM_AGENT_SESSIONS } from './room-sessions.consumes';
 
 /**
  * The project desk's daemon (qits-workspace-daemon, epic qits-770; unified in qits-4214) as the
@@ -18,4 +19,16 @@ export const ROOM_SESSION_TREE = qitsOperation({
   method: 'GET',
   call: listAgentSessions,
   consumes: LIST_AGENT_SESSIONS,
+});
+
+/**
+ * The sessions of the room's agent while qits-workspaces runs it (qits-4855, the room's `agentId`).
+ * They are the room's own already.
+ */
+export const ROOM_AGENT_SESSIONS = qitsOperation({
+  provider: 'qits-workspaces-goservice',
+  operationId: 'listAgentSessions',
+  method: 'GET',
+  call: listRoomAgentSessions,
+  consumes: LIST_ROOM_AGENT_SESSIONS,
 });
