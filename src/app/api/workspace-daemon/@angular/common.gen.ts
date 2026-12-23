@@ -4,7 +4,7 @@ import { type HttpRequest, httpResource } from '@angular/common/http';
 
 import { client } from '../client.gen';
 import type { Options } from '../sdk.gen';
-import type { AgentCleanupCheckData, AgentCleanupCheckResponse, AgentSessionsData, AgentSessionsResponse, AvailableAgentsData, AvailableAgentsResponse, ComponentMapData, ComponentMapResponse, DeliverAgentTurnData, DeliverAgentTurnResponse, DetectData, DetectResponse, GetAgentWorktreeData, GetAgentWorktreeResponse, GetCommandData, GetCommandLogData, GetCommandLogResponse, GetCommandResponse, InstallPluginData, InstallPluginResponse, ListAgentWorktreesData, ListAgentWorktreesResponse, ListCommandsData, ListCommandsResponse, ListFilesData, ListFilesResponse, ListPluginsData, ListPluginsResponse, OpenSignInTerminalData, OpenSignInTerminalResponse, ReadFileData, ReadFileResponse, RefinePromptData, RefinePromptResponse, RemoveAgentWorktreeData, RemoveAgentWorktreeResponse, SetAgentBlockedData, SetAgentBlockedResponse, SetAgentEntityData, SetAgentEntityResponse, StartAgentWorktreeData, StartAgentWorktreeResponse, TerminateCommandData, TerminateCommandResponse, YieldAgentData, YieldAgentResponse } from '../types.gen';
+import type { AgentCleanupCheckData, AgentCleanupCheckResponse, AgentSessionsData, AgentSessionsResponse, AvailableAgentsData, AvailableAgentsResponse, ComponentMapData, ComponentMapResponse, DeliverAgentTurnData, DeliverAgentTurnResponse, DetectData, DetectResponse, GetAgentWorktreeData, GetAgentWorktreeResponse, GetCommandData, GetCommandLogData, GetCommandLogResponse, GetCommandResponse, GetFrontDeskLastAnswerData, GetFrontDeskLastAnswerResponse, GetFrontDeskTurnData, GetFrontDeskTurnResponse, GetNamedAgentLastAnswerData, GetNamedAgentLastAnswerResponse, InstallPluginData, InstallPluginResponse, InterruptAgentData, InterruptAgentResponse, LaunchAgentData, LaunchAgentResponse, LaunchCommandData, LaunchCommandResponse, ListAgentSessionsData, ListAgentSessionsResponse, ListAgentWorktreesData, ListAgentWorktreesResponse, ListAvailableAgentsData, ListAvailableAgentsResponse, ListCommandActionsData, ListCommandActionsResponse, ListCommandsData, ListCommandsResponse, ListFilesData, ListFilesResponse, ListNamedAgentsData, ListNamedAgentsResponse, ListPluginsData, ListPluginsResponse, OpenAgentSignInData, OpenAgentSignInResponse, OpenSignInTerminalData, OpenSignInTerminalResponse, ProjectGetCommandData, ProjectGetCommandLogData, ProjectGetCommandLogResponse, ProjectGetCommandResponse, ProjectListCommandsData, ProjectListCommandsResponse, ProjectTerminateCommandData, ProjectTerminateCommandResponse, PromptFrontDeskData, PromptFrontDeskResponse, PromptNamedAgentData, PromptNamedAgentResponse, ReadFileData, ReadFileResponse, RefinePromptData, RefinePromptResponse, RemoveAgentWorktreeData, RemoveAgentWorktreeResponse, RestoreAgentSessionFileData, RestoreAgentSessionFileResponse, SetAgentBlockedData, SetAgentBlockedResponse, SetAgentEntityData, SetAgentEntityResponse, StartAgentWorktreeData, StartAgentWorktreeResponse, SubmitFrontDeskData, SubmitFrontDeskResponse, TerminateCommandData, TerminateCommandResponse, UploadAgentImageData, UploadAgentImageResponse, YieldAgentData, YieldAgentResponse } from '../types.gen';
 
 /**
  * The commands this container has run, newest first.
@@ -21,10 +21,10 @@ import type { AgentCleanupCheckData, AgentCleanupCheckResponse, AgentSessionsDat
  * (`POST /commands`, `GET /commands/actions`) went with the Actions tab (qits-1152).
  *
  */
-export const listCommandsRequest = <ThrowOnError extends boolean = false>(options?: Options<ListCommandsData, ThrowOnError>): HttpRequest<ListCommandsResponse> => (options?.client ?? client).requestOptions<ListCommandsResponse, ThrowOnError>({
+export const listCommandsRequest = <ThrowOnError extends boolean = false>(options: Options<ListCommandsData, ThrowOnError>): HttpRequest<ListCommandsResponse> => (options?.client ?? client).requestOptions<ListCommandsResponse, ThrowOnError>({
     responseStyle: 'data',
     method: 'GET',
-    url: '/commands',
+    url: '/workspaces/container/{workspaceId}/commands',
     ...options
 });
 
@@ -34,7 +34,7 @@ export const listCommandsRequest = <ThrowOnError extends boolean = false>(option
 export const getCommandRequest = <ThrowOnError extends boolean = false>(options: Options<GetCommandData, ThrowOnError>): HttpRequest<GetCommandResponse> => (options?.client ?? client).requestOptions<GetCommandResponse, ThrowOnError>({
     responseStyle: 'data',
     method: 'GET',
-    url: '/commands/{commandId}',
+    url: '/workspaces/container/{workspaceId}/commands/{commandId}',
     ...options
 });
 
@@ -53,7 +53,7 @@ export const getCommandRequest = <ThrowOnError extends boolean = false>(options:
 export const getCommandLogRequest = <ThrowOnError extends boolean = false>(options: Options<GetCommandLogData, ThrowOnError>): HttpRequest<GetCommandLogResponse> => (options?.client ?? client).requestOptions<GetCommandLogResponse, ThrowOnError>({
     responseStyle: 'data',
     method: 'GET',
-    url: '/commands/{commandId}/log',
+    url: '/workspaces/container/{workspaceId}/commands/{commandId}/log',
     ...options
 });
 
@@ -69,7 +69,7 @@ export const getCommandLogRequest = <ThrowOnError extends boolean = false>(optio
 export const terminateCommandRequest = <ThrowOnError extends boolean = false>(options: Options<TerminateCommandData, ThrowOnError>): HttpRequest<TerminateCommandResponse> => (options?.client ?? client).requestOptions<TerminateCommandResponse, ThrowOnError>({
     responseStyle: 'data',
     method: 'POST',
-    url: '/commands/{commandId}/terminate',
+    url: '/workspaces/container/{workspaceId}/commands/{commandId}/terminate',
     ...options
 });
 
@@ -89,10 +89,10 @@ export const terminateCommandRequest = <ThrowOnError extends boolean = false>(op
  * this container like any other: attach to `WS /terminal/commands/{id}` and drive it.
  *
  */
-export const openSignInTerminalRequest = <ThrowOnError extends boolean = false>(options?: Options<OpenSignInTerminalData, ThrowOnError>): HttpRequest<OpenSignInTerminalResponse> => (options?.client ?? client).requestOptions<OpenSignInTerminalResponse, ThrowOnError>({
+export const openSignInTerminalRequest = <ThrowOnError extends boolean = false>(options: Options<OpenSignInTerminalData, ThrowOnError>): HttpRequest<OpenSignInTerminalResponse> => (options?.client ?? client).requestOptions<OpenSignInTerminalResponse, ThrowOnError>({
     responseStyle: 'data',
     method: 'POST',
-    url: '/agents/sign-in',
+    url: '/workspaces/container/{workspaceId}/agents/sign-in',
     ...options
 });
 
@@ -109,13 +109,15 @@ export const openSignInTerminalRequest = <ThrowOnError extends boolean = false>(
  * and whether anybody is signed in on the shared credential volume. It is produced by running
  * the binaries **once at container start**, never on this request path: the binaries live in
  * the image and the editor that needs them is a platform-wide route with no container in
- * front of it. qits-projects caches this keyed by harness and `imageVersion`.
+ * front of it. qits-projects caches this keyed by harness and `imageVersion`. The one
+ * exception is `authenticated`/`authDetail`, re-read from the credential volume at most every
+ * ten seconds and after any command exits, so a sign-in shows without a container restart.
  *
  */
-export const availableAgentsRequest = <ThrowOnError extends boolean = false>(options?: Options<AvailableAgentsData, ThrowOnError>): HttpRequest<AvailableAgentsResponse> => (options?.client ?? client).requestOptions<AvailableAgentsResponse, ThrowOnError>({
+export const availableAgentsRequest = <ThrowOnError extends boolean = false>(options: Options<AvailableAgentsData, ThrowOnError>): HttpRequest<AvailableAgentsResponse> => (options?.client ?? client).requestOptions<AvailableAgentsResponse, ThrowOnError>({
     responseStyle: 'data',
     method: 'GET',
-    url: '/agents/available',
+    url: '/workspaces/container/{workspaceId}/agents/available',
     ...options
 });
 
@@ -131,10 +133,10 @@ export const availableAgentsRequest = <ThrowOnError extends boolean = false>(opt
  * the *index* of them, which is exactly why resume is refused across containers.
  *
  */
-export const agentSessionsRequest = <ThrowOnError extends boolean = false>(options?: Options<AgentSessionsData, ThrowOnError>): HttpRequest<AgentSessionsResponse> => (options?.client ?? client).requestOptions<AgentSessionsResponse, ThrowOnError>({
+export const agentSessionsRequest = <ThrowOnError extends boolean = false>(options: Options<AgentSessionsData, ThrowOnError>): HttpRequest<AgentSessionsResponse> => (options?.client ?? client).requestOptions<AgentSessionsResponse, ThrowOnError>({
     responseStyle: 'data',
     method: 'GET',
-    url: '/agent-sessions',
+    url: '/workspaces/container/{workspaceId}/agent-sessions',
     ...options
 });
 
@@ -144,11 +146,13 @@ export const agentSessionsRequest = <ThrowOnError extends boolean = false>(optio
  * Read from the volume's `settings.json` rather than by shelling the CLI. A volume with
  * nothing ever installed answers `installed: []`, not an error.
  *
+ * With `agentId`, read from that agent's `qits-agent-config` checkout instead (qits-1382).
+ *
  */
-export const listPluginsRequest = <ThrowOnError extends boolean = false>(options?: Options<ListPluginsData, ThrowOnError>): HttpRequest<ListPluginsResponse> => (options?.client ?? client).requestOptions<ListPluginsResponse, ThrowOnError>({
+export const listPluginsRequest = <ThrowOnError extends boolean = false>(options: Options<ListPluginsData, ThrowOnError>): HttpRequest<ListPluginsResponse> => (options?.client ?? client).requestOptions<ListPluginsResponse, ThrowOnError>({
     responseStyle: 'data',
     method: 'GET',
-    url: '/agent-plugins',
+    url: '/workspaces/container/{workspaceId}/agent-plugins',
     ...options
 });
 
@@ -163,11 +167,14 @@ export const listPluginsRequest = <ThrowOnError extends boolean = false>(options
  *
  * Claude Code only; asking for one under another harness is a `400`.
  *
+ * With `agentId`, the plugin is installed into the shared cache and enabled in that agent's
+ * `qits-agent-config` checkout only, which is then committed and pushed (qits-1382).
+ *
  */
 export const installPluginRequest = <ThrowOnError extends boolean = false>(options: Options<InstallPluginData, ThrowOnError>): HttpRequest<InstallPluginResponse> => (options?.client ?? client).requestOptions<InstallPluginResponse, ThrowOnError>({
     responseStyle: 'data',
     method: 'POST',
-    url: '/agent-plugins/{pluginId}/install',
+    url: '/workspaces/container/{workspaceId}/agent-plugins/{pluginId}/install',
     ...options
 });
 
@@ -182,7 +189,7 @@ export const installPluginRequest = <ThrowOnError extends boolean = false>(optio
 export const refinePromptRequest = <ThrowOnError extends boolean = false>(options: Options<RefinePromptData, ThrowOnError>): HttpRequest<RefinePromptResponse> => (options?.client ?? client).requestOptions<RefinePromptResponse, ThrowOnError>({
     responseStyle: 'data',
     method: 'POST',
-    url: '/prompt-refinements',
+    url: '/workspaces/container/{workspaceId}/prompt-refinements',
     ...options
 });
 
@@ -198,10 +205,10 @@ export const refinePromptRequest = <ThrowOnError extends boolean = false>(option
  * Each repository's state is read from git on every call, so this is not a cheap poll.
  *
  */
-export const listAgentWorktreesRequest = <ThrowOnError extends boolean = false>(options?: Options<ListAgentWorktreesData, ThrowOnError>): HttpRequest<ListAgentWorktreesResponse> => (options?.client ?? client).requestOptions<ListAgentWorktreesResponse, ThrowOnError>({
+export const listAgentWorktreesRequest = <ThrowOnError extends boolean = false>(options: Options<ListAgentWorktreesData, ThrowOnError>): HttpRequest<ListAgentWorktreesResponse> => (options?.client ?? client).requestOptions<ListAgentWorktreesResponse, ThrowOnError>({
     responseStyle: 'data',
     method: 'GET',
-    url: '/agent-worktrees',
+    url: '/workspaces/container/{workspaceId}/agent-worktrees',
     ...options
 });
 
@@ -223,18 +230,27 @@ export const listAgentWorktreesRequest = <ThrowOnError extends boolean = false>(
  * harness resumes that session (`resumed: true`). Without them it starts a new one; the
  * answer's `sessionId` is then the new id.
  *
+ * **Restore** (qits-2088). With `restorable: true` — the host holds a copy of that session —
+ * a Claude session whose files are missing is not started fresh: the start answers `409`
+ * `SessionMissing` and launches nothing. The host puts the files back with `POST
+ * …/session-files` and starts again, without `restorable`, which resumes the session if the
+ * restore completed and starts a new one if it did not. A Kimi session is never refused: its
+ * files are not restored.
+ *
  * **The credential.** `env` is laid over the harness process's environment and reaches
  * nothing else: never a file, never git config. The daemon keeps it in memory to push the
  * agent's branches as the agent. After a restart it is not known until this is called again,
  * and until then the agent's branches wait rather than being pushed as the workspace.
  *
- * `instruction` is the opening turn, on a fresh or a resumed session alike.
+ * `instruction` is the opening turn, on a fresh or a resumed session alike. With an
+ * `instructionId` the answer tells its `instructionState`; `503` when the agent is being
+ * started with it at this moment.
  *
  */
 export const startAgentWorktreeRequest = <ThrowOnError extends boolean = false>(options: Options<StartAgentWorktreeData, ThrowOnError>): HttpRequest<StartAgentWorktreeResponse> => (options?.client ?? client).requestOptions<StartAgentWorktreeResponse, ThrowOnError>({
     responseStyle: 'data',
     method: 'POST',
-    url: '/agent-worktrees',
+    url: '/workspaces/container/{workspaceId}/agent-worktrees',
     ...options
 });
 
@@ -253,7 +269,7 @@ export const startAgentWorktreeRequest = <ThrowOnError extends boolean = false>(
 export const removeAgentWorktreeRequest = <ThrowOnError extends boolean = false>(options: Options<RemoveAgentWorktreeData, ThrowOnError>): HttpRequest<RemoveAgentWorktreeResponse> => (options?.client ?? client).requestOptions<RemoveAgentWorktreeResponse, ThrowOnError>({
     responseStyle: 'data',
     method: 'DELETE',
-    url: '/agent-worktrees/{agentId}',
+    url: '/workspaces/container/{workspaceId}/agent-worktrees/{agentId}',
     ...options
 });
 
@@ -263,7 +279,7 @@ export const removeAgentWorktreeRequest = <ThrowOnError extends boolean = false>
 export const getAgentWorktreeRequest = <ThrowOnError extends boolean = false>(options: Options<GetAgentWorktreeData, ThrowOnError>): HttpRequest<GetAgentWorktreeResponse> => (options?.client ?? client).requestOptions<GetAgentWorktreeResponse, ThrowOnError>({
     responseStyle: 'data',
     method: 'GET',
-    url: '/agent-worktrees/{agentId}',
+    url: '/workspaces/container/{workspaceId}/agent-worktrees/{agentId}',
     ...options
 });
 
@@ -277,7 +293,31 @@ export const getAgentWorktreeRequest = <ThrowOnError extends boolean = false>(op
 export const yieldAgentRequest = <ThrowOnError extends boolean = false>(options: Options<YieldAgentData, ThrowOnError>): HttpRequest<YieldAgentResponse> => (options?.client ?? client).requestOptions<YieldAgentResponse, ThrowOnError>({
     responseStyle: 'data',
     method: 'POST',
-    url: '/agent-worktrees/{agentId}/yield',
+    url: '/workspaces/container/{workspaceId}/agent-worktrees/{agentId}/yield',
+    ...options
+});
+
+/**
+ * Send ESC into the agent's running TERMINAL harness.
+ *
+ * A bare ESC, written straight into the harness's PTY — the keystroke a person at the
+ * terminal would send to break out of whatever the TUI is doing. No trailing Enter: that
+ * would submit whatever already sits in the TUI's input line rather than merely interrupting
+ * it.
+ *
+ * Refused with `409` rather than attempted for every shape this cannot reach:
+ *
+ * | reason | `error` |
+ * |---|---|
+ * | no running harness | `The agent has no running harness.` |
+ * | the harness is `CHAT`, which has no PTY | `This harness cannot be interrupted.` |
+ * | the harness has not sent its `SessionStart` yet | `The harness has not started yet.` |
+ *
+ */
+export const interruptAgentRequest = <ThrowOnError extends boolean = false>(options: Options<InterruptAgentData, ThrowOnError>): HttpRequest<InterruptAgentResponse> => (options?.client ?? client).requestOptions<InterruptAgentResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'POST',
+    url: '/workspaces/container/{workspaceId}/agent-worktrees/{agentId}/interrupt',
     ...options
 });
 
@@ -295,9 +335,34 @@ export const yieldAgentRequest = <ThrowOnError extends boolean = false>(options:
  * files are there, with the text as its opening turn (`restarted: true`). So `delivered` is
  * true whenever the agent is known here.
  *
- * **The keystroke caveat is kept.** A TUI that is still starting has no prompt to type into
- * yet, and this route does not buffer for it. `delivered` means the bytes were accepted for a
- * live session, never that a prompt consumed them.
+ * **A terminal gets one text at a time.** The text waits while another one, such as a rename,
+ * has the input line. After 20 s nothing is typed and the answer is a `503`; send it again.
+ * While the harness is still starting, the text is held in memory until its `SessionStart`.
+ * Without a `messageId`, `delivered` means that the text was accepted for a live session,
+ * never that a prompt consumed it.
+ *
+ * **With a `messageId` the call can be repeated** (qits-4749): the same id never types again
+ * a message that the session took, it answers what became of it. Repeat the call until `state`
+ * is `TAKEN`; that also survives the loss of an answer. The daemon keeps one such message per
+ * agent, and a work agent's moves only when it is asked for:
+ *
+ * | `state` | meaning |
+ * |---|---|
+ * | `HELD` | not typed yet, see `reason`; the next call tries again. A busy harness does not hold it. |
+ * | `TYPED` | given to the harness, as keystrokes or as its opening turn; nothing shows yet that the session took it |
+ * | `TAKEN` | a `UserPromptSubmit` hook or the session file has the whole text; a text that arrived cut does not count |
+ *
+ * A message that an idle session leaves alone for 30 s gets one lone Enter, and 30 s later it
+ * is typed again, at most 3 times by one harness. When the harness ends first, the next call
+ * starts it again with the message. The last taken id is kept on disk. Text for a `CHAT`, and
+ * for a harness that reports nothing, is `TAKEN` at once. The input line is waited for only 3 s:
+ * `HELD` with `LINE_BUSY`, not a `503`.
+ *
+ * **An ad-hoc agent's terminal has a person at it.** The text waits (`held: true`) until the
+ * hooks say that the harness is idle at its prompt, and the person has pressed no key since
+ * and has no unsent text. Waiting turns are then typed without another call: the oldest one
+ * each time the harness is idle. Without a hook they wait on. A stopped harness's waiting
+ * turns go to the agent's next session; they are kept in memory only.
  *
  * An agent this process has not started since it came up is a `404`: after a restart the
  * credential is not known, so the host starts the agent again with `POST /agent-worktrees`.
@@ -306,7 +371,7 @@ export const yieldAgentRequest = <ThrowOnError extends boolean = false>(options:
 export const deliverAgentTurnRequest = <ThrowOnError extends boolean = false>(options: Options<DeliverAgentTurnData, ThrowOnError>): HttpRequest<DeliverAgentTurnResponse> => (options?.client ?? client).requestOptions<DeliverAgentTurnResponse, ThrowOnError>({
     responseStyle: 'data',
     method: 'POST',
-    url: '/agent-worktrees/{agentId}/turn',
+    url: '/workspaces/container/{workspaceId}/agent-worktrees/{agentId}/turn',
     ...options
 });
 
@@ -324,7 +389,7 @@ export const deliverAgentTurnRequest = <ThrowOnError extends boolean = false>(op
 export const setAgentEntityRequest = <ThrowOnError extends boolean = false>(options: Options<SetAgentEntityData, ThrowOnError>): HttpRequest<SetAgentEntityResponse> => (options?.client ?? client).requestOptions<SetAgentEntityResponse, ThrowOnError>({
     responseStyle: 'data',
     method: 'POST',
-    url: '/agent-worktrees/{agentId}/entity',
+    url: '/workspaces/container/{workspaceId}/agent-worktrees/{agentId}/entity',
     ...options
 });
 
@@ -338,28 +403,78 @@ export const setAgentEntityRequest = <ThrowOnError extends boolean = false>(opti
 export const setAgentBlockedRequest = <ThrowOnError extends boolean = false>(options: Options<SetAgentBlockedData, ThrowOnError>): HttpRequest<SetAgentBlockedResponse> => (options?.client ?? client).requestOptions<SetAgentBlockedResponse, ThrowOnError>({
     responseStyle: 'data',
     method: 'POST',
-    url: '/agent-worktrees/{agentId}/blocked',
+    url: '/workspaces/container/{workspaceId}/agent-worktrees/{agentId}/blocked',
     ...options
 });
 
 /**
  * What removing the agent would lose.
  *
- * Uncommitted changes and commits no remote branch has, per repository. A commit on a
+ * Uncommitted changes and commits the git host does not hold, per repository. A commit on a
  * detached HEAD is unpushed work too, reported with no `branch`. In the wrapper a moved
  * gitlink does not count: it is the trace of submodule work, and each submodule is checked on
  * its own. `clean` is true when both lists are empty.
  *
+ * Each commit has one of three outcomes (qits-1688). On the default branch: delivered. On
+ * another branch or in a tag of the git host, but not on the default branch: `inRelease`.
+ * Nothing is lost and nothing is asked of the agent, but `delivered` stays false until the
+ * release reaches the default branch. Anything else: `unpushed`. Before it counts, the check
+ * fetches the default branch, the tags and the agent's branch, best effort.
+ *
  * `busy` is the harness, not git: its hooks say a turn is running, or that its last `Stop`
- * left a background task going (a subagent, a monitor, a session cron, or a background shell
- * within its grace). It does not change `clean`, but a `DELETE` without `force` is refused
- * while it is true.
+ * left a background task going: a subagent, a monitor or a session cron until a later hook
+ * says otherwise, or background shells alone until their grace expires. It does not change
+ * `clean`, but a `DELETE` without `force` is refused while it is true.
  *
  */
 export const agentCleanupCheckRequest = <ThrowOnError extends boolean = false>(options: Options<AgentCleanupCheckData, ThrowOnError>): HttpRequest<AgentCleanupCheckResponse> => (options?.client ?? client).requestOptions<AgentCleanupCheckResponse, ThrowOnError>({
     responseStyle: 'data',
     method: 'GET',
-    url: '/agent-worktrees/{agentId}/cleanup-check',
+    url: '/workspaces/container/{workspaceId}/agent-worktrees/{agentId}/cleanup-check',
+    ...options
+});
+
+/**
+ * Put back one chunk of a session file the host holds (qits-2088).
+ *
+ * Sent after a `restorable` start answered `409` `SessionMissing`, for the session that start
+ * named, while no harness runs. Each file is written where a resume looks for it — `main` at
+ * `<credential volume>/.claude/projects/<escaped worktree path>/<sessionId>.jsonl`, a
+ * sidechain at `<sessionId>/subagents/agent-<id>.jsonl` beside it — owned by the harness's
+ * own user, as the daemon runs as that user.
+ *
+ * A file's chunks are staged beside it and moved into place by its `last` chunk, so a file
+ * appears whole or not at all. `offset` 0 starts a file over; any other must equal the
+ * bytes staged so far (UTF-8 bytes of `data`), else `409` `offset-mismatch` with the `size`
+ * to send from. A file already in place is the harness's and is never overwritten: the
+ * answer is its size with `restored: false`.
+ *
+ */
+export const restoreAgentSessionFileRequest = <ThrowOnError extends boolean = false>(options: Options<RestoreAgentSessionFileData, ThrowOnError>): HttpRequest<RestoreAgentSessionFileResponse> => (options?.client ?? client).requestOptions<RestoreAgentSessionFileResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'POST',
+    url: '/workspaces/container/{workspaceId}/agent-worktrees/{agentId}/session-files',
+    ...options
+});
+
+/**
+ * Store an image that a person pastes into the agent's terminal (qits-5041).
+ *
+ * The body is the image itself, at most 20 MB (20971520 bytes). Its first bytes say whether it
+ * is a PNG or a JPEG; the `Content-Type` header is not read. The answer is the path to paste
+ * into the prompt.
+ *
+ * The image is on the container's own disk, outside every checkout and outside the shared
+ * credential mount. An agent keeps its 50 newest images. Removing the agent removes them all.
+ *
+ * A daemon from before this operation answers `404` with the message `No such endpoint` and no
+ * `code`. An agent it does not know has a `code`.
+ *
+ */
+export const uploadAgentImageRequest = <ThrowOnError extends boolean = false>(options: Options<UploadAgentImageData, ThrowOnError>): HttpRequest<UploadAgentImageResponse> => (options?.client ?? client).requestOptions<UploadAgentImageResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'POST',
+    url: '/workspaces/container/{workspaceId}/agent-worktrees/{agentId}/images',
     ...options
 });
 
@@ -387,7 +502,7 @@ export const agentCleanupCheckRequest = <ThrowOnError extends boolean = false>(o
 export const listFilesRequest = <ThrowOnError extends boolean = false>(options: Options<ListFilesData, ThrowOnError>): HttpRequest<ListFilesResponse> => (options?.client ?? client).requestOptions<ListFilesResponse, ThrowOnError>({
     responseStyle: 'data',
     method: 'GET',
-    url: '/agent-worktrees/{agentId}/files',
+    url: '/workspaces/container/{workspaceId}/agent-worktrees/{agentId}/files',
     ...options
 });
 
@@ -405,7 +520,7 @@ export const listFilesRequest = <ThrowOnError extends boolean = false>(options: 
 export const readFileRequest = <ThrowOnError extends boolean = false>(options: Options<ReadFileData, ThrowOnError>): HttpRequest<ReadFileResponse> => (options?.client ?? client).requestOptions<ReadFileResponse, ThrowOnError>({
     responseStyle: 'data',
     method: 'GET',
-    url: '/agent-worktrees/{agentId}/files/content',
+    url: '/workspaces/container/{workspaceId}/agent-worktrees/{agentId}/files/content',
     ...options
 });
 
@@ -427,7 +542,7 @@ export const readFileRequest = <ThrowOnError extends boolean = false>(options: O
 export const detectRequest = <ThrowOnError extends boolean = false>(options: Options<DetectData, ThrowOnError>): HttpRequest<DetectResponse> => (options?.client ?? client).requestOptions<DetectResponse, ThrowOnError>({
     responseStyle: 'data',
     method: 'GET',
-    url: '/agent-worktrees/{agentId}/detection',
+    url: '/workspaces/container/{workspaceId}/agent-worktrees/{agentId}/detection',
     ...options
 });
 
@@ -444,7 +559,177 @@ export const detectRequest = <ThrowOnError extends boolean = false>(options: Opt
 export const componentMapRequest = <ThrowOnError extends boolean = false>(options: Options<ComponentMapData, ThrowOnError>): HttpRequest<ComponentMapResponse> => (options?.client ?? client).requestOptions<ComponentMapResponse, ThrowOnError>({
     responseStyle: 'data',
     method: 'GET',
-    url: '/agent-worktrees/{agentId}/component-map',
+    url: '/workspaces/container/{workspaceId}/agent-worktrees/{agentId}/component-map',
+    ...options
+});
+
+/**
+ * The command list
+ */
+export const projectListCommandsRequest = <ThrowOnError extends boolean = false>(options: Options<ProjectListCommandsData, ThrowOnError>): HttpRequest<ProjectListCommandsResponse> => (options?.client ?? client).requestOptions<ProjectListCommandsResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/projects/container/{projectId}/commands',
+    ...options
+});
+
+/**
+ * Launch a declared action by id
+ */
+export const launchCommandRequest = <ThrowOnError extends boolean = false>(options: Options<LaunchCommandData, ThrowOnError>): HttpRequest<LaunchCommandResponse> => (options?.client ?? client).requestOptions<LaunchCommandResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'POST',
+    url: '/projects/container/{projectId}/commands',
+    ...options
+});
+
+/**
+ * What this container declares
+ */
+export const listCommandActionsRequest = <ThrowOnError extends boolean = false>(options: Options<ListCommandActionsData, ThrowOnError>): HttpRequest<ListCommandActionsResponse> => (options?.client ?? client).requestOptions<ListCommandActionsResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/projects/container/{projectId}/commands/actions',
+    ...options
+});
+
+/**
+ * One command
+ */
+export const projectGetCommandRequest = <ThrowOnError extends boolean = false>(options: Options<ProjectGetCommandData, ThrowOnError>): HttpRequest<ProjectGetCommandResponse> => (options?.client ?? client).requestOptions<ProjectGetCommandResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/projects/container/{projectId}/commands/{commandId}',
+    ...options
+});
+
+/**
+ * Its captured output
+ */
+export const projectGetCommandLogRequest = <ThrowOnError extends boolean = false>(options: Options<ProjectGetCommandLogData, ThrowOnError>): HttpRequest<ProjectGetCommandLogResponse> => (options?.client ?? client).requestOptions<ProjectGetCommandLogResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/projects/container/{projectId}/commands/{commandId}/log',
+    ...options
+});
+
+/**
+ * End it
+ */
+export const projectTerminateCommandRequest = <ThrowOnError extends boolean = false>(options: Options<ProjectTerminateCommandData, ThrowOnError>): HttpRequest<ProjectTerminateCommandResponse> => (options?.client ?? client).requestOptions<ProjectTerminateCommandResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'POST',
+    url: '/projects/container/{projectId}/commands/{commandId}/terminate',
+    ...options
+});
+
+/**
+ * The harnesses, and the default
+ */
+export const listAvailableAgentsRequest = <ThrowOnError extends boolean = false>(options: Options<ListAvailableAgentsData, ThrowOnError>): HttpRequest<ListAvailableAgentsResponse> => (options?.client ?? client).requestOptions<ListAvailableAgentsResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/projects/container/{projectId}/agents/available',
+    ...options
+});
+
+/**
+ * Launch a coding agent
+ */
+export const launchAgentRequest = <ThrowOnError extends boolean = false>(options: Options<LaunchAgentData, ThrowOnError>): HttpRequest<LaunchAgentResponse> => (options?.client ?? client).requestOptions<LaunchAgentResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'POST',
+    url: '/projects/container/{projectId}/agents',
+    ...options
+});
+
+/**
+ * Open a harness's sign-in terminal
+ */
+export const openAgentSignInRequest = <ThrowOnError extends boolean = false>(options: Options<OpenAgentSignInData, ThrowOnError>): HttpRequest<OpenAgentSignInResponse> => (options?.client ?? client).requestOptions<OpenAgentSignInResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'POST',
+    url: '/projects/container/{projectId}/agents/sign-in',
+    ...options
+});
+
+/**
+ * The session lineage tree
+ */
+export const listAgentSessionsRequest = <ThrowOnError extends boolean = false>(options: Options<ListAgentSessionsData, ThrowOnError>): HttpRequest<ListAgentSessionsResponse> => (options?.client ?? client).requestOptions<ListAgentSessionsResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/projects/container/{projectId}/agent-sessions',
+    ...options
+});
+
+/**
+ * Type a turn into the kept front desk, or queue it
+ */
+export const promptFrontDeskRequest = <ThrowOnError extends boolean = false>(options: Options<PromptFrontDeskData, ThrowOnError>): HttpRequest<PromptFrontDeskResponse> => (options?.client ?? client).requestOptions<PromptFrontDeskResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'POST',
+    url: '/projects/container/{projectId}/front-desk/prompt',
+    ...options
+});
+
+/**
+ * What the kept front desk answered last
+ */
+export const getFrontDeskLastAnswerRequest = <ThrowOnError extends boolean = false>(options: Options<GetFrontDeskLastAnswerData, ThrowOnError>): HttpRequest<GetFrontDeskLastAnswerResponse> => (options?.client ?? client).requestOptions<GetFrontDeskLastAnswerResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/projects/container/{projectId}/front-desk/last-answer',
+    ...options
+});
+
+/**
+ * Whether a turn carrying a marker reached the desk's transcript
+ */
+export const getFrontDeskTurnRequest = <ThrowOnError extends boolean = false>(options: Options<GetFrontDeskTurnData, ThrowOnError>): HttpRequest<GetFrontDeskTurnResponse> => (options?.client ?? client).requestOptions<GetFrontDeskTurnResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'POST',
+    url: '/projects/container/{projectId}/front-desk/turn',
+    ...options
+});
+
+/**
+ * Write one lone Enter into the kept front desk
+ */
+export const submitFrontDeskRequest = <ThrowOnError extends boolean = false>(options: Options<SubmitFrontDeskData, ThrowOnError>): HttpRequest<SubmitFrontDeskResponse> => (options?.client ?? client).requestOptions<SubmitFrontDeskResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'POST',
+    url: '/projects/container/{projectId}/front-desk/submit',
+    ...options
+});
+
+/**
+ * The named agents the sessions frame names, with their reported state
+ */
+export const listNamedAgentsRequest = <ThrowOnError extends boolean = false>(options: Options<ListNamedAgentsData, ThrowOnError>): HttpRequest<ListNamedAgentsResponse> => (options?.client ?? client).requestOptions<ListNamedAgentsResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/projects/container/{projectId}/named-agents',
+    ...options
+});
+
+/**
+ * Type a turn into a named agent, or queue it
+ */
+export const promptNamedAgentRequest = <ThrowOnError extends boolean = false>(options: Options<PromptNamedAgentData, ThrowOnError>): HttpRequest<PromptNamedAgentResponse> => (options?.client ?? client).requestOptions<PromptNamedAgentResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'POST',
+    url: '/projects/container/{projectId}/named-agents/{name}/prompt',
+    ...options
+});
+
+/**
+ * What a named agent answered last
+ */
+export const getNamedAgentLastAnswerRequest = <ThrowOnError extends boolean = false>(options: Options<GetNamedAgentLastAnswerData, ThrowOnError>): HttpRequest<GetNamedAgentLastAnswerResponse> => (options?.client ?? client).requestOptions<GetNamedAgentLastAnswerResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/projects/container/{projectId}/named-agents/{name}/last-answer',
     ...options
 });
 
@@ -463,7 +748,7 @@ export const componentMapRequest = <ThrowOnError extends boolean = false>(option
  * (`POST /commands`, `GET /commands/actions`) went with the Actions tab (qits-1152).
  *
  */
-export const listCommandsResource = <ThrowOnError extends boolean = false>(options?: () => Options<ListCommandsData, ThrowOnError> | undefined) => httpResource<ListCommandsResponse>(() => {
+export const listCommandsResource = <ThrowOnError extends boolean = false>(options: () => Options<ListCommandsData, ThrowOnError> | undefined) => httpResource<ListCommandsResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? listCommandsRequest(opts) : undefined;
 });
@@ -523,7 +808,7 @@ export const terminateCommandResource = <ThrowOnError extends boolean = false>(o
  * this container like any other: attach to `WS /terminal/commands/{id}` and drive it.
  *
  */
-export const openSignInTerminalResource = <ThrowOnError extends boolean = false>(options?: () => Options<OpenSignInTerminalData, ThrowOnError> | undefined) => httpResource<OpenSignInTerminalResponse>(() => {
+export const openSignInTerminalResource = <ThrowOnError extends boolean = false>(options: () => Options<OpenSignInTerminalData, ThrowOnError> | undefined) => httpResource<OpenSignInTerminalResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? openSignInTerminalRequest(opts) : undefined;
 });
@@ -541,10 +826,12 @@ export const openSignInTerminalResource = <ThrowOnError extends boolean = false>
  * and whether anybody is signed in on the shared credential volume. It is produced by running
  * the binaries **once at container start**, never on this request path: the binaries live in
  * the image and the editor that needs them is a platform-wide route with no container in
- * front of it. qits-projects caches this keyed by harness and `imageVersion`.
+ * front of it. qits-projects caches this keyed by harness and `imageVersion`. The one
+ * exception is `authenticated`/`authDetail`, re-read from the credential volume at most every
+ * ten seconds and after any command exits, so a sign-in shows without a container restart.
  *
  */
-export const availableAgentsResource = <ThrowOnError extends boolean = false>(options?: () => Options<AvailableAgentsData, ThrowOnError> | undefined) => httpResource<AvailableAgentsResponse>(() => {
+export const availableAgentsResource = <ThrowOnError extends boolean = false>(options: () => Options<AvailableAgentsData, ThrowOnError> | undefined) => httpResource<AvailableAgentsResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? availableAgentsRequest(opts) : undefined;
 });
@@ -561,7 +848,7 @@ export const availableAgentsResource = <ThrowOnError extends boolean = false>(op
  * the *index* of them, which is exactly why resume is refused across containers.
  *
  */
-export const agentSessionsResource = <ThrowOnError extends boolean = false>(options?: () => Options<AgentSessionsData, ThrowOnError> | undefined) => httpResource<AgentSessionsResponse>(() => {
+export const agentSessionsResource = <ThrowOnError extends boolean = false>(options: () => Options<AgentSessionsData, ThrowOnError> | undefined) => httpResource<AgentSessionsResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? agentSessionsRequest(opts) : undefined;
 });
@@ -572,8 +859,10 @@ export const agentSessionsResource = <ThrowOnError extends boolean = false>(opti
  * Read from the volume's `settings.json` rather than by shelling the CLI. A volume with
  * nothing ever installed answers `installed: []`, not an error.
  *
+ * With `agentId`, read from that agent's `qits-agent-config` checkout instead (qits-1382).
+ *
  */
-export const listPluginsResource = <ThrowOnError extends boolean = false>(options?: () => Options<ListPluginsData, ThrowOnError> | undefined) => httpResource<ListPluginsResponse>(() => {
+export const listPluginsResource = <ThrowOnError extends boolean = false>(options: () => Options<ListPluginsData, ThrowOnError> | undefined) => httpResource<ListPluginsResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? listPluginsRequest(opts) : undefined;
 });
@@ -588,6 +877,9 @@ export const listPluginsResource = <ThrowOnError extends boolean = false>(option
  * needs no follow-up read to see the result of what it just did.
  *
  * Claude Code only; asking for one under another harness is a `400`.
+ *
+ * With `agentId`, the plugin is installed into the shared cache and enabled in that agent's
+ * `qits-agent-config` checkout only, which is then committed and pushed (qits-1382).
  *
  */
 export const installPluginResource = <ThrowOnError extends boolean = false>(options: () => Options<InstallPluginData, ThrowOnError> | undefined) => httpResource<InstallPluginResponse>(() => {
@@ -620,7 +912,7 @@ export const refinePromptResource = <ThrowOnError extends boolean = false>(optio
  * Each repository's state is read from git on every call, so this is not a cheap poll.
  *
  */
-export const listAgentWorktreesResource = <ThrowOnError extends boolean = false>(options?: () => Options<ListAgentWorktreesData, ThrowOnError> | undefined) => httpResource<ListAgentWorktreesResponse>(() => {
+export const listAgentWorktreesResource = <ThrowOnError extends boolean = false>(options: () => Options<ListAgentWorktreesData, ThrowOnError> | undefined) => httpResource<ListAgentWorktreesResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? listAgentWorktreesRequest(opts) : undefined;
 });
@@ -643,12 +935,21 @@ export const listAgentWorktreesResource = <ThrowOnError extends boolean = false>
  * harness resumes that session (`resumed: true`). Without them it starts a new one; the
  * answer's `sessionId` is then the new id.
  *
+ * **Restore** (qits-2088). With `restorable: true` — the host holds a copy of that session —
+ * a Claude session whose files are missing is not started fresh: the start answers `409`
+ * `SessionMissing` and launches nothing. The host puts the files back with `POST
+ * …/session-files` and starts again, without `restorable`, which resumes the session if the
+ * restore completed and starts a new one if it did not. A Kimi session is never refused: its
+ * files are not restored.
+ *
  * **The credential.** `env` is laid over the harness process's environment and reaches
  * nothing else: never a file, never git config. The daemon keeps it in memory to push the
  * agent's branches as the agent. After a restart it is not known until this is called again,
  * and until then the agent's branches wait rather than being pushed as the workspace.
  *
- * `instruction` is the opening turn, on a fresh or a resumed session alike.
+ * `instruction` is the opening turn, on a fresh or a resumed session alike. With an
+ * `instructionId` the answer tells its `instructionState`; `503` when the agent is being
+ * started with it at this moment.
  *
  */
 export const startAgentWorktreeResource = <ThrowOnError extends boolean = false>(options: () => Options<StartAgentWorktreeData, ThrowOnError> | undefined) => httpResource<StartAgentWorktreeResponse>(() => {
@@ -694,6 +995,28 @@ export const yieldAgentResource = <ThrowOnError extends boolean = false>(options
 });
 
 /**
+ * Send ESC into the agent's running TERMINAL harness.
+ *
+ * A bare ESC, written straight into the harness's PTY — the keystroke a person at the
+ * terminal would send to break out of whatever the TUI is doing. No trailing Enter: that
+ * would submit whatever already sits in the TUI's input line rather than merely interrupting
+ * it.
+ *
+ * Refused with `409` rather than attempted for every shape this cannot reach:
+ *
+ * | reason | `error` |
+ * |---|---|
+ * | no running harness | `The agent has no running harness.` |
+ * | the harness is `CHAT`, which has no PTY | `This harness cannot be interrupted.` |
+ * | the harness has not sent its `SessionStart` yet | `The harness has not started yet.` |
+ *
+ */
+export const interruptAgentResource = <ThrowOnError extends boolean = false>(options: () => Options<InterruptAgentData, ThrowOnError> | undefined) => httpResource<InterruptAgentResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? interruptAgentRequest(opts) : undefined;
+});
+
+/**
  * Say something to the agent, starting its harness again if it stopped.
  *
  * The host-side twin of typing into the command websocket, for one agent. Delivered verbatim:
@@ -707,9 +1030,34 @@ export const yieldAgentResource = <ThrowOnError extends boolean = false>(options
  * files are there, with the text as its opening turn (`restarted: true`). So `delivered` is
  * true whenever the agent is known here.
  *
- * **The keystroke caveat is kept.** A TUI that is still starting has no prompt to type into
- * yet, and this route does not buffer for it. `delivered` means the bytes were accepted for a
- * live session, never that a prompt consumed them.
+ * **A terminal gets one text at a time.** The text waits while another one, such as a rename,
+ * has the input line. After 20 s nothing is typed and the answer is a `503`; send it again.
+ * While the harness is still starting, the text is held in memory until its `SessionStart`.
+ * Without a `messageId`, `delivered` means that the text was accepted for a live session,
+ * never that a prompt consumed it.
+ *
+ * **With a `messageId` the call can be repeated** (qits-4749): the same id never types again
+ * a message that the session took, it answers what became of it. Repeat the call until `state`
+ * is `TAKEN`; that also survives the loss of an answer. The daemon keeps one such message per
+ * agent, and a work agent's moves only when it is asked for:
+ *
+ * | `state` | meaning |
+ * |---|---|
+ * | `HELD` | not typed yet, see `reason`; the next call tries again. A busy harness does not hold it. |
+ * | `TYPED` | given to the harness, as keystrokes or as its opening turn; nothing shows yet that the session took it |
+ * | `TAKEN` | a `UserPromptSubmit` hook or the session file has the whole text; a text that arrived cut does not count |
+ *
+ * A message that an idle session leaves alone for 30 s gets one lone Enter, and 30 s later it
+ * is typed again, at most 3 times by one harness. When the harness ends first, the next call
+ * starts it again with the message. The last taken id is kept on disk. Text for a `CHAT`, and
+ * for a harness that reports nothing, is `TAKEN` at once. The input line is waited for only 3 s:
+ * `HELD` with `LINE_BUSY`, not a `503`.
+ *
+ * **An ad-hoc agent's terminal has a person at it.** The text waits (`held: true`) until the
+ * hooks say that the harness is idle at its prompt, and the person has pressed no key since
+ * and has no unsent text. Waiting turns are then typed without another call: the oldest one
+ * each time the harness is idle. Without a hook they wait on. A stopped harness's waiting
+ * turns go to the agent's next session; they are kept in memory only.
  *
  * An agent this process has not started since it came up is a `404`: after a restart the
  * credential is not known, so the host starts the agent again with `POST /agent-worktrees`.
@@ -751,20 +1099,66 @@ export const setAgentBlockedResource = <ThrowOnError extends boolean = false>(op
 /**
  * What removing the agent would lose.
  *
- * Uncommitted changes and commits no remote branch has, per repository. A commit on a
+ * Uncommitted changes and commits the git host does not hold, per repository. A commit on a
  * detached HEAD is unpushed work too, reported with no `branch`. In the wrapper a moved
  * gitlink does not count: it is the trace of submodule work, and each submodule is checked on
  * its own. `clean` is true when both lists are empty.
  *
+ * Each commit has one of three outcomes (qits-1688). On the default branch: delivered. On
+ * another branch or in a tag of the git host, but not on the default branch: `inRelease`.
+ * Nothing is lost and nothing is asked of the agent, but `delivered` stays false until the
+ * release reaches the default branch. Anything else: `unpushed`. Before it counts, the check
+ * fetches the default branch, the tags and the agent's branch, best effort.
+ *
  * `busy` is the harness, not git: its hooks say a turn is running, or that its last `Stop`
- * left a background task going (a subagent, a monitor, a session cron, or a background shell
- * within its grace). It does not change `clean`, but a `DELETE` without `force` is refused
- * while it is true.
+ * left a background task going: a subagent, a monitor or a session cron until a later hook
+ * says otherwise, or background shells alone until their grace expires. It does not change
+ * `clean`, but a `DELETE` without `force` is refused while it is true.
  *
  */
 export const agentCleanupCheckResource = <ThrowOnError extends boolean = false>(options: () => Options<AgentCleanupCheckData, ThrowOnError> | undefined) => httpResource<AgentCleanupCheckResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? agentCleanupCheckRequest(opts) : undefined;
+});
+
+/**
+ * Put back one chunk of a session file the host holds (qits-2088).
+ *
+ * Sent after a `restorable` start answered `409` `SessionMissing`, for the session that start
+ * named, while no harness runs. Each file is written where a resume looks for it — `main` at
+ * `<credential volume>/.claude/projects/<escaped worktree path>/<sessionId>.jsonl`, a
+ * sidechain at `<sessionId>/subagents/agent-<id>.jsonl` beside it — owned by the harness's
+ * own user, as the daemon runs as that user.
+ *
+ * A file's chunks are staged beside it and moved into place by its `last` chunk, so a file
+ * appears whole or not at all. `offset` 0 starts a file over; any other must equal the
+ * bytes staged so far (UTF-8 bytes of `data`), else `409` `offset-mismatch` with the `size`
+ * to send from. A file already in place is the harness's and is never overwritten: the
+ * answer is its size with `restored: false`.
+ *
+ */
+export const restoreAgentSessionFileResource = <ThrowOnError extends boolean = false>(options: () => Options<RestoreAgentSessionFileData, ThrowOnError> | undefined) => httpResource<RestoreAgentSessionFileResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? restoreAgentSessionFileRequest(opts) : undefined;
+});
+
+/**
+ * Store an image that a person pastes into the agent's terminal (qits-5041).
+ *
+ * The body is the image itself, at most 20 MB (20971520 bytes). Its first bytes say whether it
+ * is a PNG or a JPEG; the `Content-Type` header is not read. The answer is the path to paste
+ * into the prompt.
+ *
+ * The image is on the container's own disk, outside every checkout and outside the shared
+ * credential mount. An agent keeps its 50 newest images. Removing the agent removes them all.
+ *
+ * A daemon from before this operation answers `404` with the message `No such endpoint` and no
+ * `code`. An agent it does not know has a `code`.
+ *
+ */
+export const uploadAgentImageResource = <ThrowOnError extends boolean = false>(options: () => Options<UploadAgentImageData, ThrowOnError> | undefined) => httpResource<UploadAgentImageResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? uploadAgentImageRequest(opts) : undefined;
 });
 
 /**
@@ -842,4 +1236,140 @@ export const detectResource = <ThrowOnError extends boolean = false>(options: ()
 export const componentMapResource = <ThrowOnError extends boolean = false>(options: () => Options<ComponentMapData, ThrowOnError> | undefined) => httpResource<ComponentMapResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? componentMapRequest(opts) : undefined;
+});
+
+/**
+ * The command list
+ */
+export const projectListCommandsResource = <ThrowOnError extends boolean = false>(options: () => Options<ProjectListCommandsData, ThrowOnError> | undefined) => httpResource<ProjectListCommandsResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? projectListCommandsRequest(opts) : undefined;
+});
+
+/**
+ * Launch a declared action by id
+ */
+export const launchCommandResource = <ThrowOnError extends boolean = false>(options: () => Options<LaunchCommandData, ThrowOnError> | undefined) => httpResource<LaunchCommandResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? launchCommandRequest(opts) : undefined;
+});
+
+/**
+ * What this container declares
+ */
+export const listCommandActionsResource = <ThrowOnError extends boolean = false>(options: () => Options<ListCommandActionsData, ThrowOnError> | undefined) => httpResource<ListCommandActionsResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? listCommandActionsRequest(opts) : undefined;
+});
+
+/**
+ * One command
+ */
+export const projectGetCommandResource = <ThrowOnError extends boolean = false>(options: () => Options<ProjectGetCommandData, ThrowOnError> | undefined) => httpResource<ProjectGetCommandResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? projectGetCommandRequest(opts) : undefined;
+});
+
+/**
+ * Its captured output
+ */
+export const projectGetCommandLogResource = <ThrowOnError extends boolean = false>(options: () => Options<ProjectGetCommandLogData, ThrowOnError> | undefined) => httpResource<ProjectGetCommandLogResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? projectGetCommandLogRequest(opts) : undefined;
+});
+
+/**
+ * End it
+ */
+export const projectTerminateCommandResource = <ThrowOnError extends boolean = false>(options: () => Options<ProjectTerminateCommandData, ThrowOnError> | undefined) => httpResource<ProjectTerminateCommandResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? projectTerminateCommandRequest(opts) : undefined;
+});
+
+/**
+ * The harnesses, and the default
+ */
+export const listAvailableAgentsResource = <ThrowOnError extends boolean = false>(options: () => Options<ListAvailableAgentsData, ThrowOnError> | undefined) => httpResource<ListAvailableAgentsResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? listAvailableAgentsRequest(opts) : undefined;
+});
+
+/**
+ * Launch a coding agent
+ */
+export const launchAgentResource = <ThrowOnError extends boolean = false>(options: () => Options<LaunchAgentData, ThrowOnError> | undefined) => httpResource<LaunchAgentResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? launchAgentRequest(opts) : undefined;
+});
+
+/**
+ * Open a harness's sign-in terminal
+ */
+export const openAgentSignInResource = <ThrowOnError extends boolean = false>(options: () => Options<OpenAgentSignInData, ThrowOnError> | undefined) => httpResource<OpenAgentSignInResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? openAgentSignInRequest(opts) : undefined;
+});
+
+/**
+ * The session lineage tree
+ */
+export const listAgentSessionsResource = <ThrowOnError extends boolean = false>(options: () => Options<ListAgentSessionsData, ThrowOnError> | undefined) => httpResource<ListAgentSessionsResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? listAgentSessionsRequest(opts) : undefined;
+});
+
+/**
+ * Type a turn into the kept front desk, or queue it
+ */
+export const promptFrontDeskResource = <ThrowOnError extends boolean = false>(options: () => Options<PromptFrontDeskData, ThrowOnError> | undefined) => httpResource<PromptFrontDeskResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? promptFrontDeskRequest(opts) : undefined;
+});
+
+/**
+ * What the kept front desk answered last
+ */
+export const getFrontDeskLastAnswerResource = <ThrowOnError extends boolean = false>(options: () => Options<GetFrontDeskLastAnswerData, ThrowOnError> | undefined) => httpResource<GetFrontDeskLastAnswerResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? getFrontDeskLastAnswerRequest(opts) : undefined;
+});
+
+/**
+ * Whether a turn carrying a marker reached the desk's transcript
+ */
+export const getFrontDeskTurnResource = <ThrowOnError extends boolean = false>(options: () => Options<GetFrontDeskTurnData, ThrowOnError> | undefined) => httpResource<GetFrontDeskTurnResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? getFrontDeskTurnRequest(opts) : undefined;
+});
+
+/**
+ * Write one lone Enter into the kept front desk
+ */
+export const submitFrontDeskResource = <ThrowOnError extends boolean = false>(options: () => Options<SubmitFrontDeskData, ThrowOnError> | undefined) => httpResource<SubmitFrontDeskResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? submitFrontDeskRequest(opts) : undefined;
+});
+
+/**
+ * The named agents the sessions frame names, with their reported state
+ */
+export const listNamedAgentsResource = <ThrowOnError extends boolean = false>(options: () => Options<ListNamedAgentsData, ThrowOnError> | undefined) => httpResource<ListNamedAgentsResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? listNamedAgentsRequest(opts) : undefined;
+});
+
+/**
+ * Type a turn into a named agent, or queue it
+ */
+export const promptNamedAgentResource = <ThrowOnError extends boolean = false>(options: () => Options<PromptNamedAgentData, ThrowOnError> | undefined) => httpResource<PromptNamedAgentResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? promptNamedAgentRequest(opts) : undefined;
+});
+
+/**
+ * What a named agent answered last
+ */
+export const getNamedAgentLastAnswerResource = <ThrowOnError extends boolean = false>(options: () => Options<GetNamedAgentLastAnswerData, ThrowOnError> | undefined) => httpResource<GetNamedAgentLastAnswerResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? getNamedAgentLastAnswerRequest(opts) : undefined;
 });

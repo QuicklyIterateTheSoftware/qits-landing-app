@@ -47,7 +47,6 @@ import { client as observabilityClient } from '../../app/api/observability/clien
 import { client as onboardingClient } from '../../app/api/onboarding/client.gen';
 import { client as orchestratorClient } from '../../app/api/orchestrator/client.gen';
 import { client as projectsClient } from '../../app/api/projects/client.gen';
-import { client as projectsDaemonClient } from '../../app/api/projects-daemon/client.gen';
 import { client as releaseClient } from '../../app/api/release/client.gen';
 import { client as togglesClient } from '../../app/api/toggles/client.gen';
 import { provideHeyApiClient } from '../../app/api/projects/client/client.gen';
@@ -93,7 +92,6 @@ export function provideAppRoute(): (Provider | EnvironmentProviders)[] {
     provideHeyApiClient(maintenanceClient),
     provideHeyApiClient(workspacesClient),
     provideHeyApiClient(workspaceDaemonClient),
-    provideHeyApiClient(projectsDaemonClient),
     provideHeyApiClient(systemClient),
     provideHeyApiClient(artifactsClient),
     provideHeyApiClient(networkAccessClient),

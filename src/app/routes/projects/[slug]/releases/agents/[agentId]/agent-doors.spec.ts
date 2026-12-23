@@ -49,7 +49,7 @@ const FORBIDDEN = [
   'workspaces/container',
   'WorkspaceContainer',
   'container-proxy',
-  'containerBase',
+  'containerRoute',
 ];
 
 /** The `tsconfig.json` path aliases. */
@@ -174,22 +174,19 @@ describe('the agent page’s doors', () => {
         AGENT_START.fetch(agent),
         AGENT_TRANSCRIPT.fetch({
           ...at('log'),
-          path: { commandId: '' },
           query: { channel: 'TRANSCRIPT' },
         }),
         PROMPT_REFINEMENT.fetch({ ...at('prompt-refinements'), body: { transcript: 'notes' } }),
-        WORKTREE_FILES.fetch({ ...at('files'), path: { agentId } }),
+        WORKTREE_FILES.fetch(at('files')),
         WORKTREE_FILES.fetch({
           ...at('files'),
-          path: { agentId },
           query: { path: 'node_modules' },
         }),
         WORKTREE_FILE.fetch({
           ...at('files/content'),
-          path: { agentId },
           query: { path: 'README.md' },
         }),
-        WORKTREE_DETECTION.fetch({ ...at('detection'), path: { agentId } }),
+        WORKTREE_DETECTION.fetch(at('detection')),
         PROMPT_DRAFT.fetch(agent),
         PROMPT_DRAFT_SAVE.fetch(saveDraftParams(agentId, 'text')),
         PROMPT_DRAFT_DELETE.fetch(agent),
