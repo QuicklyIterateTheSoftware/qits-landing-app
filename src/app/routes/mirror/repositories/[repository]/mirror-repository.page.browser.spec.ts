@@ -55,6 +55,9 @@ const packagesOf = (name: string) => `/artifacts/api/mirror/repositories/${name}
  * shot, and an embedding artifact's name (`open-mirror-package-release`). No recording holds two packages in one root, so the swap of the versions table between
  * packages is the plain spec's. Nothing announces a change to a cache, so Refresh is the only read
  * after the first.
+ *
+ * On a phone each table scrolls sideways in its own box (qits-5061): `maven` shows their start,
+ * `maven-end` the end of both.
  */
 describe('MirrorRepositoryPage (screenshots)', () => {
   let http: HttpTestingController;
@@ -177,6 +180,32 @@ describe('MirrorRepositoryPage (screenshots)', () => {
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('maven', { kind: 'DATA' });
+  });
+
+  it('scrolls each table in its own box on a phone, each value on one line (qits-5061)', async (context) => {
+    await recordedOrSkip(MAVEN, context);
+    const { opened, view } = await render('central', MAVEN);
+    await page.viewport(390, 900);
+    await opened.settled();
+    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(390);
+    for (const name of ['Packages', 'Versions']) {
+      const table = view.getByRole('table', { name });
+      const box = table.element().parentElement!;
+      expect(box.scrollWidth, name).toBeGreaterThan(box.clientWidth);
+      for (const cell of table.getByRole('cell').elements()) {
+        const text = document.createRange();
+        // A package's name is a button, whose own box would count as another line.
+        text.selectNodeContents(cell.querySelector('button') ?? cell);
+        const lines = new Set([...text.getClientRects()].map((line) => line.bottom));
+        expect(lines.size, cell.textContent!).toBe(1);
+      }
+      box.scrollLeft = box.scrollWidth;
+    }
+    await expect.element(page.elementLocator(opened.frame)).toMatchScreenshot('maven-end', {
+      kind: 'DATA',
+      viewports: ['PHONE'],
+      reason: 'the tables scroll sideways on a phone only',
+    });
   });
 
   it('shows an npm root’s packages with their dist-tags', async () => {

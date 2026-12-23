@@ -76,6 +76,22 @@ describe('MirrorUpstreamsPage', () => {
     expect(text(element.querySelector('[data-lede]'))).toBe('3 mirrored registries');
   });
 
+  it('scrolls the table in a box of its own, each host on one line on a phone (qits-5061)', async () => {
+    const element = await shown((request) => request.flush(recorded()));
+    const table = element.querySelector('table')!;
+    expect(table.parentElement!.classList).toContain('overflow-x-auto');
+    for (const th of table.querySelectorAll('th')) expect(th.getAttribute('scope')).toBe('col');
+    for (const host of table.querySelectorAll('td:first-child'))
+      expect(host.classList).toContain('max-md:whitespace-nowrap');
+  });
+
+  it('names no other kind of cache in the note, so a new kind does not make it wrong (qits-5061)', async () => {
+    const element = await shown((request) => request.flush(recorded()));
+    expect(text(element.querySelector('ui-spinner p'))).toBe(
+      'Only image registries are listed here. The Caches page shows the upstream of every cache.',
+    );
+  });
+
   it('keeps the server’s order rather than sorting', async () => {
     const answer = recorded();
     const reversed = { upstreams: [...(answer.upstreams ?? [])].reverse() };

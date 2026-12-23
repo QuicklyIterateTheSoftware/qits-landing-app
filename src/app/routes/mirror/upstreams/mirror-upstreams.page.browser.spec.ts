@@ -24,6 +24,9 @@ const UPSTREAMS = '/artifacts/api/mirror/upstreams';
  *
  * The page declares no outcome of its own: the shell's are shot once (`shootShellMenus`). Nothing
  * announces a change to the upstreams, so Refresh is the only read after the first.
+ *
+ * On a phone the table scrolls sideways in its own box (qits-5061): `upstreams` shows its start,
+ * `upstreams-end` its end.
  */
 describe('MirrorUpstreamsPage (screenshots)', () => {
   let http: HttpTestingController;
@@ -84,6 +87,28 @@ describe('MirrorUpstreamsPage (screenshots)', () => {
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('upstreams', { kind: 'DATA' });
     await shootShellMenus(opened, 'upstreams');
+  });
+
+  it('scrolls the table in its own box on a phone, each value on one line (qits-5061)', async () => {
+    const { opened, view } = await render(DEFAULT_CACHES);
+    await page.viewport(390, 900);
+    await opened.settled();
+    const table = view.getByRole('table', { name: 'OCI upstreams' });
+    const box = table.element().parentElement!;
+    expect(box.scrollWidth).toBeGreaterThan(box.clientWidth);
+    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(390);
+    for (const cell of table.getByRole('cell').elements()) {
+      const text = document.createRange();
+      text.selectNodeContents(cell);
+      const lines = new Set([...text.getClientRects()].map((line) => line.bottom));
+      expect(lines.size, cell.textContent!).toBe(1);
+    }
+    box.scrollLeft = box.scrollWidth;
+    await expect.element(page.elementLocator(opened.frame)).toMatchScreenshot('upstreams-end', {
+      kind: 'DATA',
+      viewports: ['PHONE'],
+      reason: 'the table scrolls sideways on a phone only',
+    });
   });
 
   it('says a mirror fronting no registry fronts none', async (context) => {

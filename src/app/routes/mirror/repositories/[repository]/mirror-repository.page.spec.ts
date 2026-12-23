@@ -171,6 +171,22 @@ describe('MirrorRepositoryPage', () => {
     expect(cells(element, 'Versions')[0].slice(0, 2)).toEqual(['1.3.0', 'latest']);
   });
 
+  it('scrolls each table in a box of its own, each name and version on one line on a phone (qits-5061)', async () => {
+    const element = (await shown('npmjs', (request) => request.flush(recorded(NPM))))
+      .nativeElement as HTMLElement;
+    for (const label of ['Packages', 'Versions']) {
+      const shownTable = table(element, label)!;
+      expect(shownTable.parentElement!.classList).toContain('overflow-x-auto');
+      for (const th of shownTable.querySelectorAll('th'))
+        expect(th.getAttribute('scope')).toBe('col');
+    }
+    for (const oneLine of [
+      table(element, 'Packages')!.querySelector('tbody button')!,
+      table(element, 'Versions')!.querySelector('tbody td')!,
+    ])
+      expect(oneLine.classList).toContain('max-md:whitespace-nowrap');
+  });
+
   it('says a root without an eviction window is not swept, and one without an upstream lost it', async () => {
     // The npm recording with eviction off and its upstream deleted, which no recording holds.
     const answer = recorded(NPM);
