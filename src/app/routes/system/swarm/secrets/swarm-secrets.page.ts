@@ -66,8 +66,13 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
         <p class="mt-0 mb-2 text-sm text-fg-soft">
           Secret values are never shown: the swarm returns them to no one.
         </p>
-        @if (state() === 'loaded') {
-          <p class="mt-0 mb-4 text-sm text-fg-soft" [qitsEntityList]="secrets" data-lede>
+        @if (state() !== 'error') {
+          <p
+            class="mt-0 mb-4 text-sm text-fg-soft"
+            [class.invisible]="state() !== 'loaded'"
+            [qitsEntityList]="secrets"
+            data-lede
+          >
             <span [fieldOf]="answer()" [qitsField]="marks.count">{{ caption() }}</span>
           </p>
         }

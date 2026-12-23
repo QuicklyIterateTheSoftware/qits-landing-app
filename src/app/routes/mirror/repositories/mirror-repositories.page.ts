@@ -74,8 +74,13 @@ const NO_ROOTS: CacheRoots = { repositories: [] };
           Every cache this mirror holds, each filled from one upstream. What a client asks for comes
           from the cache when it is there, and from the upstream otherwise.
         </p>
-        @if (state() === 'loaded') {
-          <p class="mt-0 mb-4 text-sm text-fg-soft" [qitsEntityList]="roots" data-lede>
+        @if (state() !== 'error') {
+          <p
+            class="mt-0 mb-4 text-sm text-fg-soft"
+            [class.invisible]="state() !== 'loaded'"
+            [qitsEntityList]="roots"
+            data-lede
+          >
             <span [fieldOf]="answer()" [qitsField]="marks.count">{{ caption() }}</span>
           </p>
         }

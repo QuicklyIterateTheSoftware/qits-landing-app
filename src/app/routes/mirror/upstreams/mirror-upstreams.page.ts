@@ -62,8 +62,13 @@ const NO_UPSTREAMS: Upstreams = { upstreams: [] };
           The image registries this mirror fronts. A docker client naming one is answered from the
           cache when the bytes are here, and from the registry otherwise.
         </p>
-        @if (state() === 'loaded') {
-          <p class="mt-0 mb-4 text-sm text-fg-soft" [qitsEntityList]="upstreams" data-lede>
+        @if (state() !== 'error') {
+          <p
+            class="mt-0 mb-4 text-sm text-fg-soft"
+            [class.invisible]="state() !== 'loaded'"
+            [qitsEntityList]="upstreams"
+            data-lede
+          >
             <span [fieldOf]="answer()" [qitsField]="marks.count">{{ caption() }}</span>
           </p>
         }

@@ -67,8 +67,13 @@ const NO_TOGGLES: ToggleRows = [];
           Feature toggles, each evaluated once per call chain. A toggle is declared in
           qits-toggles-service’s code and ships with its release; here you configure its rules.
         </p>
-        @if (state() === 'loaded') {
-          <p class="mt-0 mb-4 text-sm text-fg-soft" [qitsEntityList]="toggles" data-lede>
+        @if (state() !== 'error') {
+          <p
+            class="mt-0 mb-4 text-sm text-fg-soft"
+            [class.invisible]="state() !== 'loaded'"
+            [qitsEntityList]="toggles"
+            data-lede
+          >
             <span [fieldOf]="answer()" [qitsField]="marks.count">{{ caption() }}</span>
           </p>
         }

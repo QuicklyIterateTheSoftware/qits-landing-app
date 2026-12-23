@@ -71,8 +71,13 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
   template: `
     <div class="mx-auto max-w-[72rem] px-6 pt-8 pb-12">
       <app-page-layout title="Swarm configs" [actions]="actions">
-        @if (state() === 'loaded') {
-          <p class="mt-0 mb-4 text-sm text-fg-soft" [qitsEntityList]="configs" data-lede>
+        @if (state() !== 'error') {
+          <p
+            class="mt-0 mb-4 text-sm text-fg-soft"
+            [class.invisible]="state() !== 'loaded'"
+            [qitsEntityList]="configs"
+            data-lede
+          >
             <span [fieldOf]="answer()" [qitsField]="marks.count">{{ caption() }}</span>
           </p>
         }

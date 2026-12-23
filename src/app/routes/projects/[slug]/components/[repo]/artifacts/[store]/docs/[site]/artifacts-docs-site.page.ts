@@ -91,8 +91,13 @@ const NO_VERSIONS: ArtifactDocsVersions = { versions: [] };
             >← Artifacts</a
           >
         </p>
-        @if (state() === 'loaded') {
-          <p class="mt-0 mb-4 text-sm text-fg-soft" [qitsEntityList]="versions" data-lede>
+        @if (state() !== 'error') {
+          <p
+            class="mt-0 mb-4 text-sm text-fg-soft"
+            [class.invisible]="state() !== 'loaded'"
+            [qitsEntityList]="versions"
+            data-lede
+          >
             <span [fieldOf]="answer()" [qitsField]="marks.lede">{{ lede() }}</span>
           </p>
         }
