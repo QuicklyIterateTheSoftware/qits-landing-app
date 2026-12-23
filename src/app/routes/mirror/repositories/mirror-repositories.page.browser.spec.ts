@@ -27,6 +27,9 @@ const ROOTS = '/artifacts/api/mirror/repositories';
  * default caches"' `listRepositoryPackages` (`hub`, nothing cached). The shell's outcomes are shot
  * once (`shootShellMenus`). Nothing announces a change to the roots, so Refresh is the only read
  * after the first.
+ *
+ * On a phone the table scrolls sideways in its own box (qits-5039): `repositories` shows its start,
+ * `repositories-end` its end.
  */
 describe('MirrorRepositoriesPage (screenshots)', () => {
   let http: HttpTestingController;
@@ -99,6 +102,28 @@ describe('MirrorRepositoriesPage (screenshots)', () => {
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('repositories', { kind: 'DATA' });
     await shootShellMenus(opened, 'repositories');
+  });
+
+  it('scrolls the table in its own box on a phone, each value on one line (qits-5039)', async () => {
+    const { opened, view } = await render(DEFAULT_CACHES);
+    await page.viewport(390, 900);
+    await opened.settled();
+    const table = view.getByRole('table', { name: 'Cache roots' });
+    const box = table.element().parentElement!;
+    expect(box.scrollWidth).toBeGreaterThan(box.clientWidth);
+    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(390);
+    for (const cell of table.getByRole('cell').elements()) {
+      const text = document.createRange();
+      text.selectNodeContents(cell);
+      const lines = new Set([...text.getClientRects()].map((line) => line.bottom));
+      expect(lines.size, cell.textContent!).toBe(1);
+    }
+    box.scrollLeft = box.scrollWidth;
+    await expect.element(page.elementLocator(opened.frame)).toMatchScreenshot('repositories-end', {
+      kind: 'DATA',
+      viewports: ['PHONE'],
+      reason: 'the table scrolls sideways on a phone only',
+    });
   });
 
   it('open-mirror-repository repository: a root’s name opens its page', async () => {

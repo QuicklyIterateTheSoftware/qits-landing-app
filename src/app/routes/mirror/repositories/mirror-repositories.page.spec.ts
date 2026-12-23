@@ -107,6 +107,23 @@ describe('MirrorRepositoriesPage', () => {
     expect(links[0]).toBe(`/mirror/repositories/${names[0]}`);
   });
 
+  it('scrolls the table in a box of its own, each upstream on one line on a phone (qits-5039)', async () => {
+    const element = await shown((request) => request.flush(recorded()));
+    const table = element.querySelector('table')!;
+    expect(table.parentElement!.classList).toContain('overflow-x-auto');
+    for (const th of table.querySelectorAll('th')) expect(th.getAttribute('scope')).toBe('col');
+    for (const upstream of table.querySelectorAll('td:nth-child(3)'))
+      expect(upstream.classList).toContain('max-md:whitespace-nowrap');
+  });
+
+  it('names no kind of cache in the intro, so a new kind does not make it wrong (qits-5039)', async () => {
+    const element = await shown((request) => request.flush(recorded()));
+    expect(text(element.querySelector('p'))).toBe(
+      'Every cache this mirror holds, each filled from one upstream. What a client asks for comes ' +
+        'from the cache when it is there, and from the upstream otherwise.',
+    );
+  });
+
   it('keeps the server’s order rather than sorting', async () => {
     const answer = recorded();
     const reversed = { repositories: [...(answer.repositories ?? [])].reverse() };

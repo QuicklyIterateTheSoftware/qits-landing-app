@@ -26,8 +26,8 @@ const NO_ROOTS: CacheRoots = { repositories: [] };
 
 /**
  * The Mirror section's Caches page (qits-2471), at `/mirror/repositories`: every cache root
- * qits-mirror holds, the npm and maven caches and one namespace per OCI upstream. It replaces
- * qits-mirror-frontend's root route (`''`, "Cached repositories").
+ * qits-mirror holds, one per upstream whatever its kind. It replaces qits-mirror-frontend's root
+ * route (`''`, "Cached repositories").
  *
  * **Load budget: 1, nothing per row.** `REPOSITORY_LIST` (`listRepositories`) is the table, in the
  * server's order (by name). The read is made in the browser only (the server render has no
@@ -36,7 +36,8 @@ const NO_ROOTS: CacheRoots = { repositories: [] };
  * - Header: "Cached repositories", Refresh, a lede, and "N cache roots".
  * - Rows: name (linking the root's page, `open-mirror-repository`, qits-2358), type (a chip),
  *   upstream (mono; an OCI namespace whose upstream was deleted says so), the eviction window in
- *   words ("not swept" when eviction is off) and when it was registered (UTC).
+ *   words ("not swept" when eviction is off) and when it was registered (UTC). On a phone the
+ *   table scrolls sideways in its own box, each upstream on one line (qits-5039).
  *
  * States: loading; a mirror holding no cache root (`repositories: []`, only while a mirror is
  * reset: a running one re-seeds its package caches at boot) is one sentence; any failure (a 5xx:
@@ -68,9 +69,8 @@ const NO_ROOTS: CacheRoots = { repositories: [] };
     <div class="mx-auto max-w-[72rem] px-6 pt-8 pb-12">
       <app-page-layout title="Cached repositories" [actions]="actions">
         <p class="mt-0 mb-2 text-sm text-fg-soft">
-          Every cache root this mirror holds: the npm and maven caches, and one namespace per image
-          registry it fronts. A client asking for something is answered from the cache when the
-          bytes are here, and from the upstream otherwise.
+          Every cache this mirror holds, each filled from one upstream. What a client asks for comes
+          from the cache when it is there, and from the upstream otherwise.
         </p>
         @if (state() === 'loaded') {
           <p class="mt-0 mb-4 text-sm text-fg-soft" [qitsEntityList]="roots" data-lede>
@@ -96,11 +96,11 @@ const NO_ROOTS: CacheRoots = { repositories: [] };
               <table class="w-full border-collapse text-left text-sm" aria-label="Cache roots">
                 <thead>
                   <tr class="border-b border-line text-xs text-fg-muted">
-                    <th class="py-1.5 pr-3 font-semibold">Name</th>
-                    <th class="py-1.5 pr-3 font-semibold">Type</th>
-                    <th class="py-1.5 pr-3 font-semibold">Upstream</th>
-                    <th class="py-1.5 pr-3 font-semibold">Evicts unused after</th>
-                    <th class="py-1.5 font-semibold">Registered</th>
+                    <th scope="col" class="py-1.5 pr-3 font-semibold">Name</th>
+                    <th scope="col" class="py-1.5 pr-3 font-semibold">Type</th>
+                    <th scope="col" class="py-1.5 pr-3 font-semibold">Upstream</th>
+                    <th scope="col" class="py-1.5 pr-3 font-semibold">Evicts unused after</th>
+                    <th scope="col" class="py-1.5 font-semibold">Registered</th>
                   </tr>
                 </thead>
                 <tbody [qitsEntityList]="roots">
@@ -125,7 +125,7 @@ const NO_ROOTS: CacheRoots = { repositories: [] };
                       </td>
                       @if (row.upstream) {
                         <td
-                          class="py-1.5 pr-3 font-mono break-all text-fg-soft"
+                          class="py-1.5 pr-3 font-mono break-all text-fg-soft max-md:whitespace-nowrap"
                           [fieldOf]="row"
                           qitsField="upstream"
                         >
