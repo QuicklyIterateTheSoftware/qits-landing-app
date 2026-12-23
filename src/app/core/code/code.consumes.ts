@@ -25,11 +25,23 @@ export const GET_REPOSITORY_TREE = ['rev', 'commitSha', 'paths'] as const;
 /** `REPOSITORY_FILE`: one file's text, or `binary` with its size. */
 export const GET_REPOSITORY_FILE = ['path', 'binary', 'size', 'content'] as const;
 
-/** `STORED_REPOSITORIES`: every repository the git host stores, by its storage id. */
+/**
+ * `STORED_REPOSITORIES`: every repository the git host stores, by its storage id. `unreadable` marks
+ * one whose files it cannot read (qits-4766).
+ */
 export const LIST_STORED_REPOSITORIES = [
   'repositories[].id',
   'repositories[].protectDefaultBranch',
+  'repositories[].unreadable',
 ] as const;
+
+/**
+ * What a pact binds of `LIST_STORED_REPOSITORIES` where every repository is readable: qits-githost
+ * leaves the mark out of the answer for those.
+ */
+export const LIST_READABLE_REPOSITORIES = LIST_STORED_REPOSITORIES.filter(
+  (path) => path !== 'repositories[].unreadable',
+);
 
 /** A repository's branches (`getRepository`). */
 export interface RepositoryBranches {

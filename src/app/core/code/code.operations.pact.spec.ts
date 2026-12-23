@@ -10,8 +10,9 @@ import { provideHeyApiClient } from '../../api/githost/client/client.gen';
 import type { InteractionSlug } from '../../interactions';
 import { addGoldenInteraction, exampleQuery } from '@qits/angular/testing';
 import { assertPactPart } from '../../../testing/pact-part';
-import { githostGoldenMasters as masters } from '../../../testing/golden-masters';
+import { githostGoldenMasters as masters, isRecorded } from '../../../testing/golden-masters';
 import { asBranches, asFile, asTags, asTree } from './code';
+import { LIST_READABLE_REPOSITORIES } from './code.consumes';
 import {
   REPOSITORY_BRANCHES,
   REPOSITORY_FILE,
@@ -27,7 +28,7 @@ import {
  * mock server answering with qits-githost's golden master, from the provider state that records
  * it: a repository's branches (`a repository with a side branch`), its tags (`a repository with
  * the release tag`), its tree and one file at `main` (`a repository with files on main`), and
- * every stored repository (`two repositories`).
+ * every stored repository (`two repositories`; one of them unreadable, once the pin records it).
  */
 const CONSUMER = 'qits-landing-app';
 const PROVIDER = 'qits-githost-goservice';
@@ -38,6 +39,8 @@ const STATES = {
   tags: 'a repository with the release tag',
   files: 'a repository with files on main',
   stored: 'two repositories',
+  /** Recorded from a later qits-githost release on (qits-4766). */
+  unreadable: 'two repositories, one unreadable',
 } as const;
 
 const OPERATIONS = [
@@ -154,11 +157,24 @@ describe('qits-landing-app → qits-githost-service pact: code', () => {
     }));
 
   it('show-stored-repositories: the orphaned repositories page lists what the host stores', () =>
-    given('show-stored-repositories', STATES.stored, STORED_REPOSITORIES).executeTest(
-      async (server) => {
-        const { error, data } = await at(server.url, () => STORED_REPOSITORIES.fetch({}));
-        expect(error).toBeUndefined();
-        expect(data?.repositories?.length).toBeGreaterThan(0);
-      },
-    ));
+    given('show-stored-repositories', STATES.stored, {
+      ...STORED_REPOSITORIES,
+      consumes: LIST_READABLE_REPOSITORIES,
+    }).executeTest(async (server) => {
+      const { error, data } = await at(server.url, () => STORED_REPOSITORIES.fetch({}));
+      expect(error).toBeUndefined();
+      expect(data?.repositories?.length).toBeGreaterThan(0);
+    }));
+
+  it.skipIf(!isRecorded(STATES.unreadable, 'listRepositories', masters))(
+    'show-stored-repositories: the orphaned repositories page marks an unreadable one',
+    () =>
+      given('show-stored-repositories', STATES.unreadable, STORED_REPOSITORIES).executeTest(
+        async (server) => {
+          const { error, data } = await at(server.url, () => STORED_REPOSITORIES.fetch({}));
+          expect(error).toBeUndefined();
+          expect(data?.repositories?.some((repository) => repository.unreadable)).toBe(true);
+        },
+      ),
+  );
 });
