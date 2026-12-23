@@ -10,9 +10,11 @@ import { goldenMaster } from '../../../testing/golden-masters';
 import { DomainEvents } from '$core/events/domain-events';
 import { SelectedProject } from '$core/projects/selected-project';
 import { SelectedWork } from './selected-work';
+import { CREATE_WORK } from './work-writes.operations';
 import type { WorkNode } from './work-tree';
 import { WorkReorders } from './work-reorder';
 import {
+  assigneeRefusal,
   createWorkParams,
   inspirable,
   isRoot,
@@ -129,13 +131,33 @@ describe('work writes', () => {
     ).toEqual({ archetype: 'EPIC', project: 'p1', title: 'E' });
   });
 
-  it('sends the assignee of an epic or a ticket, and leaves it out when blank (qits-3087)', () => {
+  it('sends the assignee of an epic or a ticket, and leaves it out for nobody (qits-3087)', () => {
     const epic = { archetype: 'EPIC', project: 'p1', title: 'E' } as const;
-    expect(createWorkParams({ ...epic, assignee: ' dana.weber ' }).body).toEqual({
+    const assignee = { type: 'USER', id: 'u-1', name: 'dana.weber' } as const;
+    expect(createWorkParams({ ...epic, assignee }).body).toEqual({
       ...epic,
       assignee: 'dana.weber',
     });
-    expect(createWorkParams({ ...epic, assignee: ' ' }).body).toEqual(epic);
+    // By type and id where the service takes them (qits-5034).
+    expect(createWorkParams({ ...epic, assignee, assigneeById: true }).body).toEqual({
+      ...epic,
+      assigneeType: 'USER',
+      assigneeId: 'u-1',
+    });
+    expect(createWorkParams({ ...epic, assignee: null }).body).toEqual(epic);
+  });
+
+  it('tells a refusal of the assignee from any other (qits-5034)', () => {
+    const refused = (status: number, message: string) =>
+      assigneeRefusal(new QitsApiError(status, { message }, CREATE_WORK));
+    expect(refused(400, 'assignee nora is neither a user nor a live agent of qits.')).toBe(
+      'assignee nora is neither a user nor a live agent of qits.',
+    );
+    const down = 'qits-idp does not answer, so the assignee could not be checked. try again.';
+    expect(refused(503, down)).toBe(down);
+    expect(refused(400, 'impetus is required')).toBeNull();
+    expect(refused(409, 'the item is assigned to nora')).toBeNull();
+    expect(assigneeRefusal(new Error('offline'))).toBeNull();
   });
 
   it('writes the needs whole, as a merge patch of needs alone sent as plain JSON', () => {

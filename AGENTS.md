@@ -129,6 +129,19 @@ and sets an item's inspiration (`patterns/ideas/work-inspiration/`, `SET_WORK_IN
 `core/work/work.operations.ts`, a `patchWork` of `inspiredBy` alone, which no recording holds yet,
 so it has no pact interaction).
 
+Who holds an epic or a ticket (qits-5034) is picked, never typed: `app-assignee-picker`
+(`patterns/work/assignee-picker/`, on the work form and in `app-work-edit`), an ARIA combobox of
+nobody, qits-idp's users (`USER_SUBJECTS`, read once the field is used, `list-assignable-users`) and
+the open project's live agents (`ProjectActiveAgents`), an agent called by its name, else its item's
+qualified id. A list that cannot be read (403 for all but qits:admin) says so in its group. The
+present holder stays in the list when no group has it: a name from before the ids, a gone agent.
+`core/work/assignees.ts` builds what is sent: `assigneeType` with `assigneeId`, or the name to a
+qits-projects whose answer has no `assigneeType` member (`takesAssigneeId`: the item's own read, on
+the work form any item of the project's work); that fallback goes once every qits-projects has the
+ids. A 400 or 503 about the assignee (`assigneeRefusal`) shows next to the field. No recording holds
+an assignee write, so the pact binds none; the ids read are bound once a recording has them
+(`heldBy`). An id is never shown.
+
 The refinement room (qits-3086, ported from qits-projects-frontend's room at
 `:project/work/:number/refinement`): `projects/<slug>/work/detail/<qualified id>/refinement`
 (`RefinementRoomPage`), opened by the work item page's Refinement room action

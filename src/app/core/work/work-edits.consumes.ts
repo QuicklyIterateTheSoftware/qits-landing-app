@@ -39,6 +39,8 @@ export const RESHAPE_SOURCE = [
   'ticketType',
   'impetus',
   'assignee',
+  'assigneeType',
+  'assigneeId',
   'supersededBy',
   'outcome',
   'repositoryId',

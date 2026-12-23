@@ -19,7 +19,8 @@ import type { Consumed } from '@qits/angular';
  * nested under its `parent` and ranked among its siblings by its `priority` (qits-753; 0 when
  * nobody ranked it, qits-2496). Each card says how many of the items the entity needs are not at their
  * status yet (`app-work-needs`, epic qits-1899): `unmetNeeds`, and each need's item (`qualifiedId`),
- * the status it needs and whether it is `met`, for the badge's tooltip.
+ * the status it needs and whether it is `met`, for the badge's tooltip. `assigneeType` tells the
+ * create form whether the service takes a holder by id (`takesAssigneeId`, qits-5034).
  */
 export const LIST_PROJECT_WORK = [
   'entities[].id',
@@ -29,6 +30,7 @@ export const LIST_PROJECT_WORK = [
   'entities[].status',
   'entities[].parent',
   'entities[].priority',
+  'entities[].assigneeType',
   'entities[].needs[].qualifiedId',
   'entities[].needs[].status',
   'entities[].needs[].currentStatus',

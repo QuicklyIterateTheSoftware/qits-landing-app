@@ -1,11 +1,23 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { client as idpClient } from '../../../../../api/idp/client.gen';
+import { client as workspacesClient } from '../../../../../api/workspaces/client.gen';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { client as projectsClient } from '../../../../../api/projects/client.gen';
 import { provideHeyApiClient } from '../../../../../api/projects/client/client.gen';
 import { goldenMaster, projectsGoldenMasters } from '../../../../../../testing/golden-masters';
+import {
+  answerAgents,
+  assigneeField,
+  chooseAssignee,
+  openAssignees,
+  SILENT_EVENTS,
+  USERS,
+  USERS_URL,
+} from '../../../../../../testing/assignee-picker';
+import { SelectedWork } from '$core/work/selected-work';
 import { WorkCreatePage } from './work-create.page';
 
 /** The generated client builds its request after a few awaits; let them run. */
@@ -33,6 +45,9 @@ describe('WorkCreatePage', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         provideHeyApiClient(projectsClient),
+        provideHeyApiClient(idpClient),
+        provideHeyApiClient(workspacesClient),
+        SILENT_EVENTS,
       ],
     });
     http = TestBed.inject(HttpTestingController);
@@ -56,6 +71,9 @@ describe('WorkCreatePage', () => {
     http.expectOne('/projects/api/projects').flush(list);
     await navigated;
     await ticked();
+    // The Assignee field's agents: the shell's read in the app.
+    answerAgents(http);
+    await ticked();
     harness.fixture.detectChanges();
     const element = harness.routeNativeElement as HTMLElement;
     const field = <T extends HTMLElement>(label: string) =>
@@ -70,6 +88,49 @@ describe('WorkCreatePage', () => {
       [...element.querySelectorAll('button')].find((b) => b.textContent?.trim() === label)!;
     return { harness, project, element, field, type, button };
   }
+
+  /** Chooses `name` in the Assignee field. */
+  async function assigned(harness: RouterTestingHarness, element: HTMLElement, name: string) {
+    openAssignees(element);
+    await ticked();
+    http.expectOne(USERS_URL).flush(USERS);
+    answerAgents(http);
+    await ticked();
+    harness.fixture.detectChanges();
+    chooseAssignee(element, name);
+    harness.fixture.detectChanges();
+  }
+
+  it('sends the assignee by id once the project’s work has ids, and shows its refusal there', async () => {
+    const { element, type, button, harness, project } = await shown('?archetype=EPIC');
+    TestBed.inject(SelectedWork).want();
+    await ticked();
+    // One item of the project, as a qits-projects with the ids lists it (qits-5034).
+    http
+      .expectOne(`/projects/api/projects/${project.id}/work`)
+      .flush({ entities: [{ id: 'w1', archetype: 'EPIC', assigneeType: null }] });
+    await ticked();
+    type('Title', 'Faster builds');
+    await assigned(harness, element, 'qits-12');
+    button('Create').click();
+    await settle();
+    const create = http.expectOne('/projects/api/work');
+    expect(create.request.body).toEqual({
+      archetype: 'EPIC',
+      project: project.id,
+      title: 'Faster builds',
+      assigneeType: 'AGENT',
+      assigneeId: 'a-1',
+    });
+    const message = 'assigneeId names no agent of qits that still exists.';
+    create.flush({ message }, { status: 400, statusText: 'Bad Request' });
+    await ticked();
+    harness.fixture.detectChanges();
+    const alerts = [...element.querySelectorAll('[role=alert]')];
+    expect(alerts.map((a) => a.textContent?.trim())).toEqual([message]);
+    expect(alerts[0].closest('app-assignee-picker')).not.toBeNull();
+    expect(assigneeField(element).value).toBe('qits-12');
+  });
 
   it('is filled from an idea, names it, and sends it as the inspiration', async () => {
     const query = new URLSearchParams({
@@ -118,7 +179,7 @@ describe('WorkCreatePage', () => {
     expect(field<HTMLSelectElement>('Kind').value).toBe('IMPROVEMENT');
     type('Title', 'Export fails for an empty quarter');
     type('Impetus', 'The CSV export answers 500.');
-    type('Assignee', ' dana.weber ');
+    await assigned(harness, element, 'dana.weber');
     button('Create').click();
     await settle();
     const create = http.expectOne('/projects/api/work');

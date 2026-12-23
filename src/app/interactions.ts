@@ -1696,6 +1696,12 @@ export const INTERACTIONS = {
    */
   'create-work-item': 'Create on the work form files an epic or a ticket',
   /**
+   * `assignee-picker.ts` via `USER_SUBJECTS` (qits-5034): the Assignee field of the work form and of
+   * a work item's Edit lists the users once it is used. Refused (403) for all but qits:admin: the
+   * picker says so and still offers the project's live agents (`show-project-agents`).
+   */
+  'list-assignable-users': 'The Assignee field lists the users an item can be given to',
+  /**
    * `work-create.page.ts`: Cancel on the work create form goes back to the idea it was opened from,
    * or to the project's work. Navigates only, and names no pact (epic qits-2000).
    */

@@ -1,5 +1,6 @@
 import { QitsApiError } from '@qits/angular';
 import type { ReorderAnchor } from '$core/reorder/reorder-anchor';
+import { statedAssignee, type Assignee } from './assignees';
 
 /**
  * The requests of qits-projects' work writes outside a move (epic qits-888; `work-writes.operations.ts`,
@@ -48,7 +49,9 @@ export interface WorkDraft {
   readonly ticketType?: string;
   readonly impetus?: string;
   /** Who is on it (an epic's or a ticket's, qits-3087). */
-  readonly assignee?: string;
+  readonly assignee?: Assignee | null;
+  /** Whether the service takes a holder by type and id (`takesAssigneeId`, qits-5034). */
+  readonly assigneeById?: boolean;
   /** The idea inspiring it. */
   readonly inspiredBy?: string;
   /**
@@ -95,6 +98,19 @@ export function workWriteRunRefusal(error: unknown): string {
 }
 
 /**
+ * Why a write was refused for its assignee, in the service's words, to show next to that field
+ * (qits-5034): a 400 that names nobody, a 503 when the names could not be checked. Null for any
+ * other failure. The service's text says "assignee" in each.
+ */
+export function assigneeRefusal(error: unknown): string | null {
+  if (!(error instanceof QitsApiError) || (error.status !== 400 && error.status !== 503)) {
+    return null;
+  }
+  const refusal = workWriteRunRefusal(error);
+  return /\bassignee/i.test(refusal) ? refusal : null;
+}
+
+/**
  * `CREATE_WORK`'s params: a root epic or ticket of a project, with the idea inspiring it when the
  * form was opened from an idea. Blank optional fields are not sent; a ticket's type, impetus and
  * error issue (qits-2538) only for a ticket. The assignee (qits-3087) goes with either.
@@ -105,7 +121,7 @@ export function createWorkParams(draft: WorkDraft) {
     description: optional(draft.description),
     ticketType: draft.archetype === 'TICKET' ? optional(draft.ticketType) : undefined,
     impetus: draft.archetype === 'TICKET' ? optional(draft.impetus) : undefined,
-    assignee: optional(draft.assignee),
+    ...(draft.assignee ? statedAssignee(draft.assignee, draft.assigneeById ?? false) : {}),
     inspiredBy: optional(draft.inspiredBy),
     errorIssue: draft.archetype === 'TICKET' ? optional(draft.errorIssue) : undefined,
   };

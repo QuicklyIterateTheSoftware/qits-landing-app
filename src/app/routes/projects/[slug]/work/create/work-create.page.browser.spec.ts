@@ -2,7 +2,7 @@ import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { outcomeRecords } from '@qits/angular/testing/browser';
-import { page } from 'vitest/browser';
+import { commands, page } from 'vitest/browser';
 import { goldenMaster } from '../../../../../../testing/browser/golden-master';
 import {
   openRoute,
@@ -16,6 +16,9 @@ const IDEAS = 'a project with ideas';
 const NO_WORK = 'a project with no work';
 /** A ticket made from the error issue `0123456789abcdef0123456789abcdef` (qits-2538). */
 const FROM_ISSUE = 'a ticket made from an error issue';
+/** qits-idp's list of users, as an admin reads it; the project's live agents (qits-5034). */
+const ADMIN = 'an admin signed in to the CLI';
+const AGENTS = 'a project with agents needing attention';
 
 /**
  * Screenshots of the work create form (epic qits-888) inside the shell (`openRoute`; the form sits
@@ -31,6 +34,9 @@ const FROM_ISSUE = 'a ticket made from an error issue';
  * screenshot of its own: the `from-idea-*` ones show the idea link, Create and Cancel (`toIdea`),
  * and `refused` shows Create and Cancel (`toWork`). The page an exit leaves for is not this spec's:
  * its reads are answered with an error (`leftFor`), which may carry anything.
+ *
+ * The Assignee field (qits-5034) is shot open, with its users refused, and with the service's
+ * refusal of the chosen agent next to it.
  */
 describe('WorkCreatePage (screenshots)', () => {
   let http: HttpTestingController;
@@ -50,10 +56,13 @@ describe('WorkCreatePage (screenshots)', () => {
    * (`SelectedWork`, which the shell reads for the desk icon's open issues, qits-2976) is answered
    * from `work` by the frame, every time: on opening and when a create reads it again.
    */
-  async function open(path: string, work = NO_WORK) {
-    // As wide as the form was, plus the sidebar.
-    await page.viewport(1140, 900);
-    return openRoute((project) => `/projects/${project.slug}/${path}`, { work });
+  async function open(path: string, work = NO_WORK, agents?: string) {
+    // As wide as the form was, plus the sidebar; with agents, tall enough for all of their menu.
+    await page.viewport(1140, agents ? 1200 : 900);
+    return openRoute((project) => `/projects/${project.slug}/${path}`, {
+      work,
+      ...(agents ? { agents } : {}),
+    });
   }
 
   /** The form opened from the recorded idea as a new `archetype`, its `getIdea` answered. */
@@ -173,6 +182,73 @@ describe('WorkCreatePage (screenshots)', () => {
     expect(outcomeRecords()[0].url).toBe(`/projects/${opened.project.slug}/work`);
     // `/work` opens its In Progress tab (`redirectTo` in `app.routes.ts`).
     expect(url()).toBe(`/projects/${opened.project.slug}/work/in-progress`);
+  });
+
+  // qits-5034: the assignee is chosen from qits-idp's users and the project's live agents.
+  describe('the Assignee field', () => {
+    const USERS = '/idp/api/user-subjects';
+
+    /** The form with the Assignee list open, its users not answered yet. */
+    async function picking() {
+      const opened = await open('work/create?archetype=EPIC', NO_WORK, AGENTS);
+      const view = page.elementLocator(opened.page);
+      await view.getByRole('combobox', { name: 'Assignee' }).click();
+      await opened.settled();
+      return { opened, view };
+    }
+
+    it('offers nobody, the users and the live agents, and shows the chosen name', async () => {
+      const { opened, view } = await picking();
+      const users = await goldenMaster(ADMIN, 'listUserSubjects', 'qits-idp');
+      const { agents } = await goldenMaster(AGENTS, 'listAgents', 'qits-workspaces');
+      http.expectOne(USERS).flush(users);
+      await opened.settled();
+      await expect
+        .element(view.getByRole('group', { name: 'Users' }).getByRole('option'))
+        .toHaveTextContent(users[0].username);
+      expect(
+        view.getByRole('group', { name: 'Agents' }).getByRole('option').elements(),
+      ).toHaveLength(agents.length);
+      await commands.parkPointer();
+      await expect
+        .element(page.elementLocator(opened.frame))
+        .toMatchScreenshot('assignee-open', { kind: 'DATA' });
+      await view.getByRole('option', { name: agents[0].entityId, exact: true }).click();
+      await expect
+        .element(view.getByRole('combobox', { name: 'Assignee' }))
+        .toHaveValue(agents[0].entityId);
+
+      // The frame now lists agents: its menu's exits must be on a shot of this page (qits-2225).
+      await shootShellMenus(opened, 'assignee');
+
+      // The service's refusal of a holder, in its words (qits-projects records none yet).
+      await view.getByRole('textbox', { name: 'Title' }).fill('Faster builds');
+      await view.getByRole('button', { name: 'Create' }).click();
+      await opened.settled();
+      const message = `assigneeId names no agent of ${opened.project.slug} that still exists.`;
+      http
+        .expectOne('/projects/api/work')
+        .flush({ message }, { status: 400, statusText: 'Bad Request' });
+      await opened.settled();
+      await expect.element(view.getByRole('alert')).toMatchTextContent(message);
+      await expect
+        .element(page.elementLocator(opened.frame))
+        .toMatchScreenshot('assignee-refused', { kind: 'ERROR' });
+      expect(reached()).toEqual(['create-work-item:refused']);
+    });
+
+    it('says that the users may not be listed (403), and still offers the agents', async () => {
+      const { opened, view } = await picking();
+      http.expectOne(USERS).flush(null, { status: 403, statusText: 'Forbidden' });
+      await opened.settled();
+      await expect
+        .element(view.getByRole('group', { name: 'Users' }))
+        .toMatchTextContent('Your sign-in may not list the users.');
+      await commands.parkPointer();
+      await expect
+        .element(page.elementLocator(opened.frame))
+        .toMatchScreenshot('assignee-users-refused', { kind: 'ERROR' });
+    });
   });
 
   it('open-inspiring-idea open: the “Inspired by” link opens the idea', async () => {

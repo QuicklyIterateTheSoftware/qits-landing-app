@@ -4387,6 +4387,12 @@
   ],
   "src/app/routes/projects/[slug]/work/create/work-create.page.browser.spec.ts": [
     {
+      "provider": "qits-idp-service",
+      "state": "an admin signed in to the CLI",
+      "operationId": "listUserSubjects",
+      "route": "projects/:slug/work/create"
+    },
+    {
       "provider": "qits-projects-goservice",
       "state": "a project exists",
       "operationId": "listProjects",
@@ -4432,6 +4438,12 @@
       "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
+      "route": "projects/:slug/work/create"
+    },
+    {
+      "provider": "qits-workspaces-goservice",
+      "state": "a project with agents needing attention",
+      "operationId": "listAgents",
       "route": "projects/:slug/work/create"
     },
     {
@@ -4540,6 +4552,12 @@
     }
   ],
   "src/app/routes/projects/[slug]/work/detail/[id]/work-item.page.browser.spec.ts": [
+    {
+      "provider": "qits-idp-service",
+      "state": "an admin signed in to the CLI",
+      "operationId": "listUserSubjects",
+      "route": "projects/:slug/work/detail/:id"
+    },
     {
       "provider": "qits-projects-goservice",
       "state": "a bug ticket in detail",

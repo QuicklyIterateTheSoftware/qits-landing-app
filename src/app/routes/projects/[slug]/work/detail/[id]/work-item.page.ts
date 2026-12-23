@@ -24,6 +24,7 @@ import { payloadField, payloadIds } from '$core/events/refresh-on';
 import { PlatformOrigins } from '$core/platform/platform-origins';
 import { loadState } from '$core/resources/load-state';
 import { Archetypes } from '$core/work/archetypes';
+import { assigneeOf, takesAssigneeId } from '$core/work/assignees';
 import type { WorkStatus } from '$core/work/moves';
 import { COMMENT_EVENTS, SelectedWork, WORK_EVENTS } from '$core/work/selected-work';
 import {
@@ -48,7 +49,7 @@ import {
   RESERVE_TITLE,
   reserveParams,
   supersedeParams,
-  type EditFields,
+  type EditBefore,
 } from '$core/work/work-edits';
 import { DELETE_WORK, RESERVE_WORK, SUPERSEDE_WORK } from '$core/work/work-edits.operations';
 import { workWriteRunRefusal } from '$core/work/work-writes';
@@ -568,7 +569,7 @@ export class WorkItemPage {
   protected readonly registry = this.archetypes.all;
 
   /** The fields Edit starts from: the title from the project's work, the rest from its own read. */
-  protected readonly editBefore = computed((): EditFields | undefined => {
+  protected readonly editBefore = computed((): EditBefore | undefined => {
     const entry = this.entry();
     const entity = this.entity();
     if (!entry || !entity) return undefined;
@@ -577,7 +578,8 @@ export class WorkItemPage {
       description: entity.description ?? '',
       impetus: entity.impetus ?? '',
       ticketType: entity.ticketType ?? '',
-      assignee: entity.assignee ?? '',
+      assignee: assigneeOf(entity),
+      assigneeById: takesAssigneeId(entity),
     };
   });
 
