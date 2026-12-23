@@ -20,8 +20,10 @@ import {
 } from '@qits/angular';
 import { IDEA } from '$core/ideas/ideas.operations';
 import { SelectedProject } from '$core/projects/selected-project';
+import { takesAssigneeId, type Assignee } from '$core/work/assignees';
 import { SelectedWork } from '$core/work/selected-work';
 import {
+  assigneeRefusal,
   createWorkParams,
   isRoot,
   ROOT,
@@ -33,6 +35,7 @@ import {
 } from '$core/work/work-writes';
 import { CREATE_WORK } from '$core/work/work-writes.operations';
 import { PageLayoutComponent } from '$layout/page-layout/page-layout';
+import { AssigneePicker } from '$patterns/work/assignee-picker/assignee-picker';
 import type { Action } from '$ui/components/action-button/action';
 import { ActionButton } from '$ui/components/action-button/action-button';
 
@@ -40,7 +43,7 @@ import { ActionButton } from '$ui/components/action-button/action-button';
  * A new epic or ticket of the open project (epic qits-888), at
  * `/projects/<slug>/work/create`: its archetype, title and description, and for a ticket its kind
  * (bug or improvement) and impetus (why it came about, which the service requires of a ticket),
- * and who is on it (Assignee, optional, qits-3087).
+ * and who is on it (Assignee, optional, qits-3087; picked with `app-assignee-picker`, qits-5034).
  *
  * The query fills it: `archetype`, `title`, `description`, `ticketType` (BUG or IMPROVEMENT),
  * `inspiredBy`, an idea's logical id (qits-3611; or its id, which the service takes too), and `errorIssue`, an error issue's fingerprint. An idea's page opens
@@ -68,7 +71,7 @@ import { ActionButton } from '$ui/components/action-button/action-button';
 @Component({
   selector: 'app-work-create-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ActionButton, PageLayoutComponent, QitsEntity, QitsExit, QitsField],
+  imports: [ActionButton, AssigneePicker, PageLayoutComponent, QitsEntity, QitsExit, QitsField],
   host: { class: 'block' },
   template: `
     <div class="mx-auto max-w-[72rem] px-6 pt-8 pb-12">
@@ -176,18 +179,12 @@ import { ActionButton } from '$ui/components/action-button/action-button';
               ></textarea>
             </label>
           }
-          <label class="flex flex-col gap-1">
-            Assignee
-            <input
-              class="h-8 w-full max-w-xs rounded-md border border-line-strong px-2 text-sm"
-              type="text"
-              aria-label="Assignee"
-              autocomplete="off"
-              placeholder="Nobody yet"
-              [value]="assignee()"
-              (input)="assignee.set(value($event))"
-            />
-          </label>
+          <app-assignee-picker
+            [(value)]="assignee"
+            [byId]="assigneeById()"
+            [refusal]="assigneeRefusal()"
+            (valueChange)="assigneeRefusal.set(null)"
+          />
           <div class="flex justify-end gap-2">
             <ui-action-button [action]="cancelAction()" />
             <ui-action-button [action]="createAction()" />
@@ -245,13 +242,20 @@ export class WorkCreatePage {
       (this.errorIssue() ? TICKET_TYPES[0] : TICKET_TYPES[1]),
   );
   protected readonly impetus = signal('');
-  /** Who is on it; blank for nobody (qits-3087). */
-  protected readonly assignee = signal('');
+  /** Who is on it; null for nobody (qits-3087). */
+  protected readonly assignee = signal<Assignee | null>(null);
+  /**
+   * Whether the service takes a holder by id: any item of the project's work says so (qits-5034). A
+   * project with no work sends the name, which every qits-projects takes.
+   */
+  protected readonly assigneeById = computed(() => this.work.loaded().some(takesAssigneeId));
   /** The idea inspiring the item, from the query. */
   protected readonly inspiredBy = signal(this.query.get('inspiredBy') ?? '');
 
   protected readonly busy = signal(false);
   protected readonly refusal = signal<string | null>(null);
+  /** Why the service refused the assignee: shown next to that field. */
+  protected readonly assigneeRefusal = signal<string | null>(null);
 
   protected readonly slug = computed(() => this.selected.slug() ?? '');
 
@@ -300,6 +304,7 @@ export class WorkCreatePage {
     if (!project || this.busy() || !this.title().trim()) return;
     this.busy.set(true);
     this.refusal.set(null);
+    this.assigneeRefusal.set(null);
     const params = createWorkParams({
       archetype: this.archetype(),
       project,
@@ -308,6 +313,7 @@ export class WorkCreatePage {
       ticketType: this.ticketType(),
       impetus: this.impetus(),
       assignee: this.assignee(),
+      assigneeById: this.assigneeById(),
       inspiredBy: this.inspiredBy(),
       errorIssue: this.errorIssue(),
     });
@@ -316,12 +322,16 @@ export class WorkCreatePage {
         created?.qualifiedId
           ? { qualifiedId: created.qualifiedId }
           : { refusal: workWriteRefusal(undefined, 201) },
-      (error: unknown) => ({ refusal: workWriteRunRefusal(error) }),
+      (error: unknown) => ({
+        refusal: workWriteRunRefusal(error),
+        ofAssignee: assigneeRefusal(error) !== null,
+      }),
     );
     if (outcome.refusal !== undefined) {
       this.busy.set(false);
       this.creation.refused.reach();
-      this.refusal.set(outcome.refusal);
+      const ofAssignee = 'ofAssignee' in outcome && outcome.ofAssignee;
+      (ofAssignee ? this.assigneeRefusal : this.refusal).set(outcome.refusal);
       return;
     }
     await this.work.refreshed();

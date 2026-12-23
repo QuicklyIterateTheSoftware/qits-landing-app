@@ -50,9 +50,9 @@ import {
  * error issue it was made from (`errorIssue`, its fingerprint), as the form opened by an issue's
  * Make ticket sends it.
  *
- * Not bound yet: a create naming an idea (`inspiredBy`) and `patchWork` setting or clearing it.
- * qits-projects records neither, so the work item page's inspiration and the form's `inspiredBy`
- * are covered by the plain specs only; an interaction follows the recording.
+ * Not bound yet: a create naming an assignee (qits-5034) or an idea (`inspiredBy`) and `patchWork` setting or clearing it.
+ * qits-projects records none of them, so the work item page's inspiration and the form's `inspiredBy`
+ * and assignee are covered by the plain specs only; an interaction follows the recording.
  */
 const CONSUMER = 'qits-landing-app';
 const PROVIDER = 'qits-projects-goservice';

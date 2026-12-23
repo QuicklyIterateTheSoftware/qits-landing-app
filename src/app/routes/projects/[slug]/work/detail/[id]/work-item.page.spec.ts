@@ -1,6 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { client as idpClient } from '../../../../../../api/idp/client.gen';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { QITS_DOMAIN_EVENTS } from '@qits/angular';
@@ -22,6 +23,14 @@ import {
   workspacesGoldenMaster,
   workspacesGoldenMasters,
 } from '../../../../../../../testing/golden-masters';
+import {
+  answerAgents,
+  chooseAssignee,
+  openAssignees,
+  USERS,
+  USERS_URL,
+} from '../../../../../../../testing/assignee-picker';
+import { takesAssigneeId } from '$core/work/assignees';
 import { WorkItemPage } from './work-item.page';
 
 /** The generated client builds its request after a few awaits; let them run. */
@@ -80,6 +89,7 @@ describe('WorkItemPage', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         provideHeyApiClient(projectsClient),
+        provideHeyApiClient(idpClient),
         provideHeyApiClient(workspacesClient),
         {
           provide: EVENT_SOURCE,
@@ -508,6 +518,8 @@ describe('WorkItemPage', () => {
       press(label);
     }
     await settle();
+    // Edit's Assignee field wants the project's live agents, which the shell reads in the app.
+    answerAgents(http);
     http.expectNone(() => true);
   });
 
@@ -616,7 +628,13 @@ describe('WorkItemPage', () => {
         entity.title,
       );
       type(element, 'Title', 'Database refuses connections during deploys');
-      type(element, 'Assignee', ' dana.weber ');
+      answerAgents(http);
+      openAssignees(element);
+      await rendered(harness);
+      http.expectOne(USERS_URL).flush(USERS);
+      answerAgents(http);
+      await rendered(harness);
+      chooseAssignee(element, 'dana.weber');
       await rendered(harness);
       press('Save');
       await settle();
@@ -624,7 +642,9 @@ describe('WorkItemPage', () => {
       expect(call.request.method).toBe('PATCH');
       expect(call.request.body).toEqual({
         title: 'Database refuses connections during deploys',
-        assignee: 'dana.weber',
+        ...(takesAssigneeId(goldenMaster(state, 'getWork'))
+          ? { assigneeType: 'USER', assigneeId: 'u-1' }
+          : { assignee: 'dana.weber' }),
       });
       call.flush(goldenMaster(state, 'patchWork'));
       await reread(state, entity.qualifiedId);

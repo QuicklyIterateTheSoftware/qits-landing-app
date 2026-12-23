@@ -13,10 +13,12 @@ import {
   editParams,
   editPatch,
   editProblem,
+  type EditBefore,
   type EditFields,
 } from '$core/work/work-edits';
 import { EDIT_WORK } from '$core/work/work-edits.operations';
-import { TICKET_TYPES, workWriteRunRefusal } from '$core/work/work-writes';
+import { assigneeRefusal, TICKET_TYPES, workWriteRunRefusal } from '$core/work/work-writes';
+import { AssigneePicker } from '$patterns/work/assignee-picker/assignee-picker';
 import type { Action } from '$ui/components/action-button/action';
 import { ActionButton } from '$ui/components/action-button/action-button';
 
@@ -24,14 +26,15 @@ import { ActionButton } from '$ui/components/action-button/action-button';
  * Edit's own form (qits-3087, ported from qits-projects-frontend's entity page): the item's title
  * and description; a ticket's impetus and type; an epic's or a ticket's assignee. Save sends only
  * what changed, as a merge patch (`qitsMutation(EDIT_WORK)`, `patchWork`): a blank description,
- * impetus or assignee clears it. A title, and a ticket's impetus, are required. A refusal shows
- * below the buttons and the typed form stays. `saved` fires once it went through (the page then
+ * impetus or assignee clears it. A title, and a ticket's impetus, are required. The assignee is
+ * picked (`app-assignee-picker`, qits-5034). A refusal shows below the buttons, one of the assignee
+ * next to that field, and the typed form stays. `saved` fires once it went through (the page then
  * reads the item and the project's work again), `cancelled` on Cancel.
  */
 @Component({
   selector: 'app-work-edit',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ActionButton],
+  imports: [ActionButton, AssigneePicker],
   host: { class: 'block' },
   template: `
     <form
@@ -85,18 +88,13 @@ import { ActionButton } from '$ui/components/action-button/action-button';
         </label>
       }
       @if (shown().assignee) {
-        <label class="flex flex-col gap-1 text-fg">
-          Assignee
-          <input
-            class="h-8 w-full max-w-xs rounded-md border border-line-strong px-2 text-sm"
-            type="text"
-            aria-label="Assignee"
-            autocomplete="off"
-            placeholder="Nobody"
-            [value]="assignee()"
-            (input)="assignee.set(valueOf($event))"
-          />
-        </label>
+        <app-assignee-picker
+          [(value)]="assignee"
+          [present]="before().assignee"
+          [byId]="before().assigneeById"
+          [refusal]="assigneeFailure()"
+          (valueChange)="settled()"
+        />
       }
       <div class="flex justify-end gap-2">
         <ui-action-button [action]="cancelAction()" />
@@ -114,7 +112,7 @@ export class WorkEdit {
   readonly qualifiedId = input.required<string>();
   readonly archetype = input.required<string | undefined>();
   /** The fields as the page read them: the form starts from them, and Save sends what differs. */
-  readonly before = input.required<EditFields>();
+  readonly before = input.required<EditBefore>();
   readonly saved = output<void>();
   readonly cancelled = output<void>();
 
@@ -125,6 +123,8 @@ export class WorkEdit {
   protected readonly assignee = linkedSignal(() => this.before().assignee);
   protected readonly writing = signal(false);
   protected readonly failure = signal<string | null>(null);
+  /** Why the service refused the assignee: shown next to that field. */
+  protected readonly assigneeFailure = signal<string | null>(null);
 
   protected readonly shown = computed(() => editableFields(this.archetype()));
 
@@ -164,8 +164,14 @@ export class WorkEdit {
     callback: () => this.cancelled.emit(),
   }));
 
-  protected valueOf(event: Event): string {
+  /** A field changed: what the last Save was refused for is gone. */
+  protected settled(): void {
     this.failure.set(null);
+    this.assigneeFailure.set(null);
+  }
+
+  protected valueOf(event: Event): string {
+    this.settled();
     return (event.target as HTMLInputElement).value;
   }
 
@@ -178,12 +184,14 @@ export class WorkEdit {
       return;
     }
     this.writing.set(true);
-    this.failure.set(null);
+    this.settled();
     try {
       await this.editing.run(editParams(this.qualifiedId(), patch));
       this.saved.emit();
     } catch (error) {
-      this.failure.set(`Could not save it — ${workWriteRunRefusal(error)}`);
+      const ofAssignee = assigneeRefusal(error);
+      if (ofAssignee) this.assigneeFailure.set(ofAssignee);
+      else this.failure.set(`Could not save it — ${workWriteRunRefusal(error)}`);
     } finally {
       this.writing.set(false);
     }

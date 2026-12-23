@@ -9,7 +9,7 @@ import { addGoldenInteraction } from '@qits/angular/testing';
 import { client as projectsClient } from '../../api/projects/client.gen';
 import { provideHeyApiClient } from '../../api/projects/client/client.gen';
 import type { InteractionSlug } from '../../interactions';
-import { projectsGoldenMasters as masters } from '../../../testing/golden-masters';
+import { heldBy, projectsGoldenMasters as masters } from '../../../testing/golden-masters';
 import { assertPactPart, type OwnedOperation } from '../../../testing/pact-part';
 import type { ArchetypeEntry } from './archetypes.consumes';
 import {
@@ -60,6 +60,9 @@ import {
  * - the dossier's writes (`ADD_DOSSIER_PAGE`, `EDIT_DOSSIER_PAGE`, `MOVE_DOSSIER_PAGE`,
  *   `DELETE_DOSSIER_PAGE`), in "a bug ticket in detail".
  *
+ * Not bound yet: Edit's assignee by type and id (qits-5034), which qits-projects records in no
+ * state; the plain specs cover it, and an interaction follows the recording.
+ *
  * Not bound: `SUPERSEDE_WORK` (an epic's `SUPERSEDED` move). qits-projects records no supersede,
  * so the page's plain spec covers it; an interaction follows the recording.
  */
@@ -102,7 +105,8 @@ const given = (op: Bound, state: string, slug: InteractionSlug) => {
     state,
     operationId: op.operationId,
     trigger: { kind: 'ui', app: CONSUMER, interaction: slug },
-    consumes: op.consumes,
+    // What a recording from before the holder's id lacks is left unbound (qits-5034).
+    consumes: heldBy(masters, state, op.operationId, op.consumes),
   });
 };
 
@@ -188,7 +192,8 @@ describe('qits-landing-app â†’ qits-projects-goservice pact: the work item pageâ
         description: 'Raise the limit.',
         impetus: 'It fails.',
         ticketType: 'BUG',
-        assignee: '',
+        assignee: null,
+        assigneeById: true,
       };
       const patch = editPatch('TICKET', before, { ...before, title: body.title });
       expect(patch).toEqual({ title: body.title });

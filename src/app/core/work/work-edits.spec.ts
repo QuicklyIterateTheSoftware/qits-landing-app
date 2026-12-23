@@ -24,7 +24,8 @@ const before = {
   description: 'It answers 500.',
   impetus: 'A customer said so.',
   ticketType: 'BUG',
-  assignee: 'dana.weber',
+  assignee: { name: 'dana.weber' },
+  assigneeById: false,
 };
 
 describe('work edits (qits-3087)', () => {
@@ -50,7 +51,7 @@ describe('work edits (qits-3087)', () => {
   it('patches only what changed, clearing a blank field with null', () => {
     expect(editPatch('TICKET', before, before)).toEqual({});
     expect(
-      editPatch('TICKET', before, { ...before, title: ' Export breaks ', assignee: ' ' }),
+      editPatch('TICKET', before, { ...before, title: ' Export breaks ', assignee: null }),
     ).toEqual({ title: 'Export breaks', assignee: null });
     expect(
       editPatch('TICKET', before, { ...before, description: '', ticketType: 'IMPROVEMENT' }),
@@ -58,9 +59,32 @@ describe('work edits (qits-3087)', () => {
   });
 
   it('never patches a ticket’s fields on a feature, nor an assignee on a task', () => {
-    expect(editPatch('FEATURE', before, { ...before, impetus: 'Other.', assignee: '' })).toEqual(
+    expect(editPatch('FEATURE', before, { ...before, impetus: 'Other.', assignee: null })).toEqual(
       {},
     );
+  });
+
+  it('sends a holder by type and id, or by name to a service from before the ids (qits-5034)', () => {
+    const dana = { type: 'USER', id: 'u-1', name: 'dana.weber' } as const;
+    const agent = { type: 'AGENT', id: 'a-1', name: 'qits-12' } as const;
+    const now = { ...before, assignee: dana, assigneeById: true };
+    expect(editPatch('TICKET', now, { ...now, assignee: agent })).toEqual({
+      assigneeType: 'AGENT',
+      assigneeId: 'a-1',
+    });
+    expect(editPatch('EPIC', now, { ...now, assignee: null })).toEqual({ assignee: null });
+    // The same user under a new name is no change.
+    expect(editPatch('TICKET', now, { ...now, assignee: { ...dana, name: 'dana.w' } })).toEqual({});
+    // A name from before the ids, given its account.
+    const named = { ...now, assignee: { name: 'dana.weber' } };
+    expect(editPatch('TICKET', named, { ...named, assignee: dana })).toEqual({
+      assigneeType: 'USER',
+      assigneeId: 'u-1',
+    });
+    expect(editPatch('TICKET', before, { ...before, assignee: agent })).toEqual({
+      assignee: 'qits-12',
+    });
+    expect(editPatch('TICKET', before, { ...before, assignee: dana })).toEqual({});
   });
 
   it('requires a title, and a ticket’s impetus', () => {
@@ -81,6 +105,21 @@ describe('work edits (qits-3087)', () => {
     // A task needs its repository, which a ticket does not hold.
     expect(asTask.missing).toEqual(['repository']);
     expect(asTask.body).not.toHaveProperty('ticketType');
+  });
+
+  it('restates the holder by its id too (qits-5034)', () => {
+    const ticket = goldenMaster('a reported ticket', 'getWork');
+    const held = { ...ticket, assignee: 'qits-12', assigneeType: 'AGENT', assigneeId: 'a-1' };
+    expect(reshapeBody(held, entry('TICKET'), null).body).toMatchObject({
+      assignee: 'qits-12',
+      assigneeType: 'AGENT',
+      assigneeId: 'a-1',
+    });
+    const named = { ...held, assigneeType: null, assigneeId: null };
+    const body = reshapeBody(named, entry('TICKET'), null).body;
+    expect(body['assignee']).toBe('qits-12');
+    expect(body).not.toHaveProperty('assigneeType');
+    expect(reshapeBody(held, entry('TASK'), 'epic-1').body).not.toHaveProperty('assigneeId');
   });
 
   it('gives a ticket a type when the item has none', () => {

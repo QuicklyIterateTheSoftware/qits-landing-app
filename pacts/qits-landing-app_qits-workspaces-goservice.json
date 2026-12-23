@@ -14,7 +14,7 @@
             "app": "qits-landing-app",
             "interaction": "agents-menu",
             "kind": "ui",
-            "route": "projects/:slug/releases/agents"
+            "route": "projects/:slug/releases/agents, projects/:slug/work/create"
           }
         }
       },
@@ -4573,7 +4573,7 @@
             "app": "qits-landing-app",
             "interaction": "show-project-agents",
             "kind": "ui",
-            "route": "projects/:slug/releases/agents"
+            "route": "projects/:slug/releases/agents, projects/:slug/work/create"
           }
         }
       },

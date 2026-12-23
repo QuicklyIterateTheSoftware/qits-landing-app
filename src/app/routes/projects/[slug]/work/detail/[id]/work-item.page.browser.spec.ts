@@ -781,6 +781,30 @@ describe('WorkItemPage (screenshots)', () => {
       expect(element.element().querySelector('app-work-edit')).toBeNull();
     });
 
+    // qits-5034: who holds the ticket is chosen, not typed.
+    it('list-assignable-users: Edit’s Assignee field lists the users and the live agents', async () => {
+      const { element, frame, opened } = await render(REPORTED, TICKET, true);
+      await userEvent.click(element.getByRole('button', { name: 'Edit', exact: true }));
+      await userEvent.click(element.getByRole('combobox', { name: 'Assignee' }));
+      await answered();
+      const users = await goldenMaster(
+        'an admin signed in to the CLI',
+        'listUserSubjects',
+        'qits-idp',
+      );
+      http.expectOne('/idp/api/user-subjects').flush(users);
+      await answered();
+      const { username } = users[0];
+      await expect.element(element.getByRole('option', { name: username })).toBeVisible();
+      await commands.parkPointer();
+      await fitWholePage(opened);
+      await expect.element(frame).toMatchScreenshot('edit-assignee', { kind: 'DATA' });
+      await userEvent.click(element.getByRole('option', { name: username }));
+      await expect
+        .element(element.getByRole('combobox', { name: 'Assignee' }))
+        .toHaveValue(username);
+    });
+
     it('reshape-work-item: Check says what the reshape loses', async () => {
       const { element, frame, opened } = await render(REPORTED, TICKET, true);
       const ref = (await goldenMaster(REPORTED, 'getWork')).qualifiedId;

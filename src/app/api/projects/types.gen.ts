@@ -545,6 +545,11 @@ export type EntityDispatchStateDto = {
 
 export type EntityProperty = 'TITLE' | 'SLUG' | 'DESCRIPTION' | 'STATUS' | 'TICKET_TYPE' | 'IMPETUS' | 'ASSIGNEE' | 'CREATED_BY' | 'SUPERSEDED_BY' | 'REPOSITORY_ID' | 'IMPLEMENTED_AT' | 'IMPLEMENTING_AT' | 'ACCEPTANCE_CRITERIA' | 'RELATED_TO';
 
+/**
+ * What holds a work item: a user or an agent.
+ */
+export type AssigneeType = 'USER' | 'AGENT';
+
 export type EntitySummary = {
     id?: string;
     archetype?: Archetype;
@@ -563,7 +568,15 @@ export type EntitySummary = {
     statusBefore?: string;
     ticketType?: TicketType;
     impetus?: string;
+    /**
+     * The holder's name. A name from before the ids has no assigneeType and no assigneeId.
+     */
     assignee?: string;
+    assigneeType?: AssigneeType;
+    /**
+     * The holder's id: a user's subject at qits-idp, or an agent's id at qits-workspaces.
+     */
+    assigneeId?: string;
     createdBy?: string;
     supersededBy?: string;
     /**
@@ -602,7 +615,15 @@ export type EntityTransition = {
     status?: string;
     ticketType?: TicketType;
     impetus?: string;
+    /**
+     * Who holds an epic or a ticket: the name of a user or of a live agent of the project; user:<name> or agent:<name> where both have the name. The present holder restated is never refused.
+     */
     assignee?: string;
+    assigneeType?: AssigneeType;
+    /**
+     * The holder by id instead of by name; goes with assigneeType.
+     */
+    assigneeId?: string;
     supersededBy?: string;
     repositoryId?: string;
     implementedAt?: Instant;
@@ -1487,7 +1508,15 @@ export type TransitionedEntity = {
     statusBefore?: string;
     ticketType?: TicketType;
     impetus?: string;
+    /**
+     * The holder's name. A name from before the ids has no assigneeType and no assigneeId.
+     */
     assignee?: string;
+    assigneeType?: AssigneeType;
+    /**
+     * The holder's id: a user's subject at qits-idp, or an agent's id at qits-workspaces.
+     */
+    assigneeId?: string;
     createdBy?: string;
     supersededBy?: string;
     /**
@@ -1738,9 +1767,14 @@ export type WorkCreate = {
      */
     impetus?: string;
     /**
-     * An epic's or a ticket's assignee.
+     * Who holds an epic or a ticket: the name of a user or of a live agent of the project; user:<name> or agent:<name> where both have the name. The present holder restated is never refused.
      */
     assignee?: string;
+    assigneeType?: AssigneeType;
+    /**
+     * The holder by id instead of by name; goes with assigneeType.
+     */
+    assigneeId?: string;
     /**
      * A task's repository, by name or id, in the task's project.
      */
@@ -1971,9 +2005,17 @@ export type WorkPatch = {
      */
     ticketType?: string;
     /**
-     * An epic's or a ticket's assignee; null clears it.
+     * Who holds an epic or a ticket: the name of a user or of a live agent of the project; user:<name> or agent:<name> where both have the name. Null or blank clears the assignee. The present holder restated is never refused.
      */
     assignee?: string | null;
+    /**
+     * What assigneeId is the id of; goes with assigneeId.
+     */
+    assigneeType?: 'USER' | 'AGENT' | null;
+    /**
+     * The holder by id instead of by name; goes with assigneeType.
+     */
+    assigneeId?: string | null;
     /**
      * A task's repository, by name or id, in the task's project. Cannot be cleared.
      */
@@ -4029,6 +4071,10 @@ export type ListProjectWorkData = {
          */
         assignee?: string;
         /**
+         * Only the items this user or agent holds: the user's subject at qits-idp, or the agent's id at qits-workspaces. Excludes unassigned=true.
+         */
+        assigneeId?: string;
+        /**
          * Only the tickets made from this qits-observability error issue: its fingerprint, 32 lower-case hex digits, matched exactly.
          */
         errorIssue?: string;
@@ -4055,7 +4101,7 @@ export type ListProjectWorkData = {
          */
         tag?: string;
         /**
-         * true: only the work an agent may take — an epic or a ticket with no assignee, in REPORTED, READY_FOR_DEV, IMPLEMENTING, IMPLEMENTED or VERIFYING, not blocked, tagged neither RESERVED_FOR_HUMAN nor CONDITION, with no unmet need. Excludes assignee.
+         * true: only the work an agent may take — an epic or a ticket with no assignee, in REPORTED, READY_FOR_DEV, IMPLEMENTING, IMPLEMENTED or VERIFYING, not blocked, tagged neither RESERVED_FOR_HUMAN nor CONDITION, with no unmet need. Excludes assignee and assigneeId.
          */
         unassigned?: boolean;
     };
@@ -4064,7 +4110,7 @@ export type ListProjectWorkData = {
 
 export type ListProjectWorkErrors = {
     /**
-     * An archetype, a status, an outcome or a tag naming none; a blank assignee; assignee together with unassigned; unassigned or active other than true; an order other than priority; a limit outside 1 to 200; an errorIssue that is no fingerprint
+     * An archetype, a status, an outcome or a tag naming none; a blank assignee; an assigneeId that is no UUID; assignee or assigneeId together with unassigned; unassigned or active other than true; an order other than priority; a limit outside 1 to 200; an errorIssue that is no fingerprint
      */
     400: unknown;
     /**
@@ -4898,7 +4944,7 @@ export type CreateWorkData = {
 
 export type CreateWorkErrors = {
     /**
-     * Every complaint about the body in one message: not an object, no or an unknown archetype, a property the create schema does not list, a missing required one, a value of the wrong shape, a parent of the wrong kind, or a repository outside the project
+     * Every complaint about the body in one message: not an object, no or an unknown archetype, a property the create schema does not list, a missing required one, a value of the wrong shape, a parent of the wrong kind, a repository outside the project; or an assignee that names no user and no live agent of the project (the message lists the names), or one of each
      */
     400: unknown;
     /**
@@ -4917,6 +4963,10 @@ export type CreateWorkErrors = {
      * The owning epic's status freezes its scope: a node needs the epic REPORTED
      */
     409: unknown;
+    /**
+     * qits-idp or qits-workspaces does not answer, so the assignee could not be checked; nothing is written, try again
+     */
+    503: unknown;
 };
 
 export type CreateWorkResponses = {
@@ -5002,7 +5052,7 @@ export type TransitionWorkData = {
 
 export type TransitionWorkErrors = {
     /**
-     * Every violation of the stated post-state, in one message
+     * Every violation of the stated post-state, in one message; or an assignee that names no user and no live agent of the project (the message lists the names), or one of each
      */
     400: unknown;
     /**
@@ -5017,6 +5067,10 @@ export type TransitionWorkErrors = {
      * A status this door may not state — a ticket's DONE among them, which the platform sets when the wrapper release request carrying its branch is finalized, or about 15 minutes after VERIFIED when no wrapper branch or request exists — or a changed acceptance-criteria list from READY_FOR_DEV on
      */
     409: unknown;
+    /**
+     * qits-idp or qits-workspaces does not answer, so the assignee could not be checked; nothing is written, try again
+     */
+    503: unknown;
 };
 
 export type TransitionWorkResponses = {
@@ -5120,7 +5174,7 @@ export type PatchWorkData = {
 
 export type PatchWorkErrors = {
     /**
-     * Every complaint about the body in one message: not an object, empty, a property that is a move or server-owned or unknown, one the archetype has no slot for, a null where the property cannot be cleared, or a value of the wrong shape
+     * Every complaint about the body in one message: not an object, empty, a property that is a move or server-owned or unknown, one the archetype has no slot for, a null where the property cannot be cleared, a value of the wrong shape; or an assignee that names no user and no live agent of the project (the message lists the names), or one of each
      */
     400: unknown;
     /**
@@ -5139,6 +5193,10 @@ export type PatchWorkErrors = {
      * The owning epic's status freezes what the patch touches, the acceptance criteria are changed from READY_FOR_DEV on, or a priority is written on a DONE or DROPPED entity
      */
     409: unknown;
+    /**
+     * qits-idp or qits-workspaces does not answer, so the assignee could not be checked; nothing is written, try again
+     */
+    503: unknown;
 };
 
 export type PatchWorkResponses = {
@@ -5164,7 +5222,7 @@ export type PutWorkData = {
 
 export type PutWorkErrors = {
     /**
-     * Every violation of the stated state, in one message
+     * Every violation of the stated state, in one message; or an assignee that names no user and no live agent of the project (the message lists the names), or one of each
      */
     400: unknown;
     /**
@@ -5183,6 +5241,10 @@ export type PutWorkErrors = {
      * A status this door may not state (a change to or from READY_FOR_DEV, a jump into started work, a gated move — those go through POST /work/{qualifiedId}/status), or a changed acceptance-criteria list from READY_FOR_DEV on
      */
     409: unknown;
+    /**
+     * qits-idp or qits-workspaces does not answer, so the assignee could not be checked; nothing is written, try again
+     */
+    503: unknown;
 };
 
 export type PutWorkResponses = {

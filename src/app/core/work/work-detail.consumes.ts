@@ -19,6 +19,8 @@ import type { Consumed } from '@qits/angular';
  * (`inspiredBy`, epic qits-888, and its logical id `inspiredByQualifiedId`, qits-3611, which the
  * link names; the answer omits both when no idea inspires it, so they bind only in "a project with
  * ideas", whose recorded item names one).
+ * An epic or a ticket: who holds it, by type and id (qits-5034); a qits-projects from before the
+ * ids answers neither member, and the recordings of it bind neither (`heldBy`).
  * A ticket: the error issue it was made from (`errorIssue`, qits-2538: a qits-observability
  * fingerprint; bound in "a ticket made from an error issue" only, the one recording holding it).
  * Every archetype but an issue: what it needs (epic qits-1899), each need's item (its id, qualified
@@ -33,6 +35,8 @@ export const GET_WORK = [
   'ticketType',
   'impetus',
   'assignee',
+  'assigneeType',
+  'assigneeId',
   'blocked',
   'repositoryId',
   'implementingAt',

@@ -1,5 +1,6 @@
 import type { EntityTransition, WorkPatch, WorkTag } from '../../api/projects';
 import type { ArchetypeEntry } from './archetypes.consumes';
+import { assigneeOf, sameAssignee, statedAssignee, type Assignee } from './assignees';
 import type { ReshapeSource } from './work-edits.consumes';
 
 /**
@@ -55,7 +56,14 @@ export interface EditFields {
   readonly description: string;
   readonly impetus: string;
   readonly ticketType: string;
-  readonly assignee: string;
+  /** Who holds it; null for nobody. */
+  readonly assignee: Assignee | null;
+}
+
+/** The fields as the page read them. */
+export interface EditBefore extends EditFields {
+  /** Whether the service takes a holder by type and id (`takesAssigneeId`). */
+  readonly assigneeById: boolean;
 }
 
 /** Which fields Edit shows for `archetype`. */
@@ -73,17 +81,19 @@ export type WorkFieldsPatch = {
   impetus?: string | null;
   ticketType?: string;
   assignee?: string | null;
+  assigneeType?: string;
+  assigneeId?: string;
 };
 
 /**
  * The merge patch of `draft` against `before`, for `archetype`: only what changed travels, so an
- * edit never rewrites a field somebody else changed meanwhile. A blank description, impetus or
- * assignee clears it (`null`); the title and a ticket's type cannot be cleared. Empty when nothing
- * changed.
+ * edit never rewrites a field somebody else changed meanwhile. A blank description or impetus, and
+ * nobody as the assignee, clears it (`null`); the title and a ticket's type cannot be cleared. A
+ * holder goes out as its type and id (qits-5034). Empty when nothing changed.
  */
 export function editPatch(
   archetype: string | undefined,
-  before: EditFields,
+  before: EditBefore,
   draft: EditFields,
 ): WorkFieldsPatch {
   const shown = editableFields(archetype);
@@ -100,8 +110,12 @@ export function editPatch(
       patch.ticketType = draft.ticketType;
     }
   }
-  if (shown.assignee && cleared(draft.assignee) !== cleared(before.assignee)) {
-    patch.assignee = cleared(draft.assignee);
+  const byId = before.assigneeById;
+  if (shown.assignee && !sameAssignee(draft.assignee, before.assignee, byId)) {
+    Object.assign(
+      patch,
+      draft.assignee ? statedAssignee(draft.assignee, byId) : { assignee: null },
+    );
   }
   return patch;
 }
@@ -182,6 +196,9 @@ export function reshapeBody(
     if (permitted.has(property as never)) body[field] = value;
     else lost.push(label);
   }
+  // The holder by id too: its name alone may be another agent's by now (qits-5034).
+  const holder = assigneeOf(source);
+  if (held(body['assignee']) && holder) Object.assign(body, statedAssignee(holder, true));
   if (permitted.has('TICKET_TYPE') && !held(body['ticketType'])) body['ticketType'] = ticketType;
   if (held(source.outcome)) body['outcome'] = source.outcome;
   const missing = (target.requiredOnTransition ?? []).flatMap((property) => {

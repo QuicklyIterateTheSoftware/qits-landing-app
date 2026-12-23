@@ -133,6 +133,23 @@ describe('qits-landing-app → qits-idp-service pact: the user subjects', () => 
         },
       ));
 
+    it('list-assignable-users: each user’s subject and username (qits-5034)', () =>
+      given(pact, ADMIN, 'list-assignable-users', USER_SUBJECTS.consumes).executeTest(
+        async (server) => {
+          const { data } = await at(server.url, () => USER_SUBJECTS.fetch({}));
+          expect(data?.[0]?.subject).toBeTruthy();
+          expect(data?.[0]?.username).toBeTruthy();
+        },
+      ));
+
+    it('list-assignable-users: a person without qits:admin is refused (403)', () =>
+      given(pact, NOT_AN_ADMIN, 'list-assignable-users', IDP_REFUSAL).executeTest(
+        async (server) => {
+          const { response } = await at(server.url, () => USER_SUBJECTS.fetch({}));
+          expect(response?.status).toBe(403);
+        },
+      ));
+
     it('show-toggle: a person without qits:admin is refused (403)', () =>
       given(pact, NOT_AN_ADMIN, 'show-toggle', IDP_REFUSAL).executeTest(async (server) => {
         const { response } = await at(server.url, () => USER_SUBJECTS.fetch({}));
