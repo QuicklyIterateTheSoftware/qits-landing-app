@@ -1214,7 +1214,8 @@ root the mirror holds, at `https://qits.<domain>/mirror/repositories`. It reads 
 (mono, a link to the root's page, `open-mirror-repository`), type (a chip), upstream (mono;
 `deleted` when an OCI namespace lost its upstream), "Evicts unused after" (`evictionWindowWords`;
 `not swept` when the window is null) and registered (`createdAt`, `formatInstant`), with
-"N cache roots" above it. `repositories: []` (only a mirror being reset: a running one re-seeds its
+"N cache roots" above it; on a phone the table scrolls sideways in its own box, each upstream on one
+line (qits-5039). `repositories: []` (only a mirror being reset: a running one re-seeds its
 npm and maven caches at boot) is one sentence; any failure is a load failure with Retry.
 Staleness: no `refreshOn`; qits-mirror sends no event when a root or an upstream is registered or
 deleted, so Refresh reads again (a known gap). Its pact (`repositories.operations.pact.spec.ts`,
