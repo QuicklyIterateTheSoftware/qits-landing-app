@@ -18,6 +18,7 @@ import type { AgentWait, ProjectStatusAgent } from '$core/workspaces/agents.cons
 import { agentName, itemDoneLabel } from '$core/workspaces/agent-labels';
 import { OpenProjectWaits } from '$core/workspaces/open-project-waits';
 import type { ProjectActiveAgents } from '$core/workspaces/project-active-agents';
+import { AdminMark } from '$ui/components/admin-mark/admin-mark';
 import { AdhocMark } from '$ui/components/adhoc-mark/adhoc-mark';
 import { chipClass, type ChipTone } from '$ui/components/chip/chip';
 import { Dropdown } from '$ui/components/dropdown/dropdown';
@@ -200,7 +201,7 @@ interface AgentMenuRow {
  *
  * An ad-hoc agent (qits-4758) goes by its name, with who leads it and on which machine
  * (`ui-adhoc-mark`, `AdhocLeaders`, whose names are asked for on an opening only); Prompt agent is
- * offered to its leader alone.
+ * offered to its leader alone. An admin agent (qits-5065) has its mark (`ui-admin-mark`).
  *
  * Rows needing a person come first, then the rest by `lastActivityAt`, newest first. The badge
  * counts the agents needing a person, in red; with none, the active agents, in amber; it is hidden
@@ -244,6 +245,7 @@ interface AgentMenuRow {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     AdhocMark,
+    AdminMark,
     Dropdown,
     LifecycleLine,
     QitsEntity,
@@ -352,6 +354,13 @@ interface AgentMenuRow {
                     >{{ row.activity.label }}</span
                   >
                 </div>
+                @if (agent.admin) {
+                  <ui-admin-mark
+                    class="self-start"
+                    [fieldOf]="agent"
+                    [qitsField]="{ derived: ['admin'] }"
+                  />
+                }
                 @if (row.leader; as leader) {
                   <ui-adhoc-mark
                     class="text-[0.8125rem]"

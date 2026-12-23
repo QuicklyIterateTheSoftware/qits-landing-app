@@ -78,6 +78,14 @@ describe('AgentRow', () => {
     expect(element.textContent).not.toContain('done');
   });
 
+  it('marks an admin agent (qits-5065)', () => {
+    expect(render({ agentId: 'a1', admin: true }).textContent).toContain('admin agent');
+  });
+
+  it('gives any other agent no admin mark', () => {
+    expect(render({ agentId: 'a1', admin: false }).textContent).not.toContain('admin');
+  });
+
   it('has no link without a project', () => {
     expect(render({ agentId: 'a-617', entityId: 'qits-617' }, '').querySelector('a')).toBeNull();
   });

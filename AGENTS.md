@@ -316,6 +316,10 @@ log and the harness setup are not either, and a line says why. It uses no slot. 
 goes by its `name`. qits-workspaces' golden masters hold no ad-hoc agent or workspace in the
 operations this app reads, so these pages have no screenshot of one and no pact binds `adhoc`,
 `leader` and `host` (`LEFT_OUT_FIELDS`); plain specs use `src/testing/adhoc.ts`.
+An admin agent (`admin`, qits-5065) holds the role `qits:admin-agent`, which gives admin work and no
+Docker access; only the `qits` CLI starts one. Every agent row, the agent page, the agents menu and
+the workspaces made for admin agents show `ui/components/admin-mark/`. No golden master holds one, so
+no page has a screenshot of it.
 The Agents page is the pilot of reading through `qitsResource` and of the data marks (qits-2143,
 see "Reading through resources" below): it injects no store, and its staleness is its resources'
 `refreshOn` (the same events and narrowing as below; its doc comment has the mapping).
