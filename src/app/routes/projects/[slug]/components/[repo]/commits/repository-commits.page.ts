@@ -139,11 +139,13 @@ import { githostRefusal } from '$core/githost/githost-refusal';
               [state]="commitsState()"
               class="min-h-32"
               [class.hidden]="commitsState() === 'error'"
+              [class.invisible]="pageState() !== 'loaded'"
               [qitsEntityList]="commits"
             >
               @let commitLog = log();
               <p
                 class="mt-0 mb-3 text-sm text-fg-soft"
+                [class.invisible]="commitsState() !== 'loaded'"
                 [fieldOf]="commitLog"
                 [qitsField]="marks.lede"
                 data-lede
