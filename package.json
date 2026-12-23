@@ -60,7 +60,7 @@
     "@qits/artifacts-goservice-golden-masters": "2026.1222.231753",
     "@qits/deployments-goservice-golden-masters": "2026.1223.104141",
     "@qits/events-golden-masters": "2026.1210.191756",
-    "@qits/githost-golden-masters": "2026.1222.193635",
+    "@qits/githost-golden-masters": "2026.1223.132537",
     "@qits/idp-golden-masters": "2026.1219.212634",
     "@qits/maintenance-golden-masters": "2026.1223.105009",
     "@qits/network-access-golden-masters": "2026.1222.185546",
