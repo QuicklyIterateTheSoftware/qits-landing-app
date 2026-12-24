@@ -144,9 +144,10 @@ const CASES: Case[] = [
     async show(http) {
       await page.viewport(1140, 2400);
       const recorded = await releaseRequestAnswer('awaitingApproval');
-      const { id } = recorded.request;
+      const { qualifiedId } = recorded.request;
       const opened = await openRoute(
-        (project) => `/projects/${project.slug}/releases/requests/${encodeURIComponent(id)}`,
+        (project) =>
+          `/projects/${project.slug}/releases/requests/${encodeURIComponent(qualifiedId)}`,
         // The sidebar's Releases note (qits-2086): a request, so the note under the
         // current section renders and its contrast is checked, not left empty by the frame's
         // default (none).
@@ -163,7 +164,7 @@ const CASES: Case[] = [
         );
       await opened.settled();
       http
-        .expectOne(`/release/api/projects/${opened.project.slug}/release-requests/${id}`)
+        .expectOne(`/release/api/projects/${opened.project.slug}/release-requests/${qualifiedId}`)
         .flush(recorded);
       await opened.settled();
       const at = (tail: string, query?: Record<string, string>) =>
@@ -208,10 +209,10 @@ const CASES: Case[] = [
     async show(http) {
       await page.viewport(1140, 2400);
       const recorded = await releaseRequestAnswer('folded');
-      const { id } = recorded.request;
+      const { qualifiedId } = recorded.request;
       const opened = await openRoute(
         (project) =>
-          `/projects/${project.slug}/releases/requests/${encodeURIComponent(id)}?tab=commits`,
+          `/projects/${project.slug}/releases/requests/${encodeURIComponent(qualifiedId)}?tab=commits`,
       );
       http
         .expectOne(`/githost/api/projects/${opened.project.slug}/repositories`)
@@ -224,7 +225,7 @@ const CASES: Case[] = [
         );
       await opened.settled();
       http
-        .expectOne(`/release/api/projects/${opened.project.slug}/release-requests/${id}`)
+        .expectOne(`/release/api/projects/${opened.project.slug}/release-requests/${qualifiedId}`)
         .flush(recorded);
       await opened.settled();
       const at = (tail: string, query?: Record<string, string>) =>
