@@ -66,8 +66,8 @@ function when(instant: string | null | undefined): string {
  * (`app.routes.ts` has both routes), through the declared exits of `open-desk-line` — its label and its cause. A line that names a comment (a
  * `desk-mentioned` one carries `commentId`, qits-1660) links to that comment on the work item page
  * (`#comment-<commentId>`), so a person can read exactly what the desk was told about. The exact text sent to the desk is
- * in a collapsible `<details>`, hidden while the window is still OPEN (`message` is null until it
- * closes).
+ * in a collapsible `<details>`, hidden while the window is still OPEN: it collects while the desk
+ * works, and `message` is null until it is sent.
  *
  * The messages come from the page's own `qitsResource` over `DESK_TRIGGER_MESSAGES` (qits-2146),
  * read in the browser only, once per visit. A read that fails says so, with Retry. Marks
