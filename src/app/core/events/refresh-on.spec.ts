@@ -267,7 +267,6 @@ describe('payloadIds', () => {
       payload: JSON.stringify({
         projectId: 'p1',
         projectSlug: 'contract',
-        repoId: 'r1',
         releaseRequestId: 'rr1',
         runId: 'run1',
         agentId: 'a1',
@@ -281,7 +280,6 @@ describe('payloadIds', () => {
     });
     expect(ids).toEqual({
       project: 'contract',
-      repositoryId: 'r1',
       releaseRequestId: 'rr1',
       runId: 'run1',
       agentId: 'a1',
@@ -298,11 +296,6 @@ describe('payloadIds', () => {
     expect(payloadIds({ payload: '{"projectId":"qits"}' }).project).toBe('qits');
     expect(payloadIds({ payload: '{"projectId":"u","projectSlug":"qits"}' }).project).toBe('qits');
     expect(payloadIds({ payload: '{"projectId":"u","projectSlug":""}' }).project).toBe('u');
-  });
-
-  it("reads a repository by each of the payloads' spellings", () => {
-    expect(payloadIds({ payload: '{"repositoryId":"r2"}' }).repositoryId).toBe('r2');
-    expect(payloadIds({ payload: '{"repository":"r3"}' }).repositoryId).toBe('r3');
   });
 
   it('reads the work items and projects an EntityTransitioned names in its entities', () => {

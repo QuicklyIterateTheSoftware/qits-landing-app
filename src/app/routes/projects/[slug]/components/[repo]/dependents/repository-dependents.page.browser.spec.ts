@@ -60,15 +60,12 @@ describe('RepositoryDependentsPage (screenshots)', () => {
     );
     http.expectOne(`/githost/api/projects/${opened.project.slug}/repositories`).flush(repositories);
     await opened.settled();
-    const repoId = repositories.entries.find(
-      (entry: { repository?: { name?: string } }) => entry.repository?.name === REPO,
-    ).repository.id;
     const reads = {
       dependents: () => http.expectOne(`/maintenance/api/repositories/${REPO}/dependents`),
       downstream: () => http.expectOne(`/maintenance/api/repositories/${REPO}/downstream`),
       requests: () =>
         http.expectOne(
-          (r) => r.url.split('?')[0] === `/release/api/repositories/${repoId}/release-requests`,
+          (r) => r.url.split('?')[0] === `/release/api/repositories/${REPO}/release-requests`,
         ),
       adoption: () =>
         http.expectOne((r) => r.url.split('?')[0] === '/maintenance/api/adoption/by-release'),

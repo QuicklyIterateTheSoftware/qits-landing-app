@@ -57,14 +57,12 @@ describe('RepositoryReleaseRequestsPage (screenshots)', () => {
     );
     http.expectOne(`/githost/api/projects/${opened.project.slug}/repositories`).flush(repositories);
     await opened.settled();
-    const repoId = repositories.entries.find(
-      (entry: { repository?: { name?: string } }) => entry.repository?.name === 'contract-service',
-    ).repository.id;
     return {
       opened,
       requests: (): TestRequest =>
         http.expectOne(
-          (r) => r.url.split('?')[0] === `/release/api/repositories/${repoId}/release-requests`,
+          (r) =>
+            r.url.split('?')[0] === `/release/api/repositories/contract-service/release-requests`,
         ),
     };
   }
@@ -95,7 +93,9 @@ describe('RepositoryReleaseRequestsPage (screenshots)', () => {
   it('lists every request by default, newest first, past released ones included', async () => {
     const reads = await open();
     const request = reads.requests();
-    expect(request.request.urlWithParams).toContain('state=all');
+    expect(request.request.urlWithParams).toContain(
+      `?project=${reads.opened.project.slug}&state=all`,
+    );
     request.flush(await goldenMaster(ALL, 'listRepositoryReleaseRequests'));
     await reads.opened.settled();
     expect(rows(reads.opened)).toEqual([

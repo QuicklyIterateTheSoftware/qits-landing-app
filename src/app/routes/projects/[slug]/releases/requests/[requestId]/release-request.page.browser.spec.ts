@@ -127,8 +127,8 @@ describe('ReleaseRequestPage (screenshots)', () => {
     vi.useFakeTimers({ toFake: ['Date'], now: NOW });
     // The project's answer, from the state's own recording of the request (see above).
     const recorded = await goldenMaster(state, 'getReleaseRequest');
-    const { id } = recorded.request;
-    const { opened, read } = await render(id, width, tab);
+    const { qualifiedId } = recorded.request;
+    const { opened, read } = await render(qualifiedId, width, tab);
     read.flush(recorded);
     await opened.settled();
     const at = (tail: string, query?: Record<string, string>) =>
@@ -158,9 +158,10 @@ describe('ReleaseRequestPage (screenshots)', () => {
   }
 
   /**
-   * The page for `ref` (a uuid or a logical id) inside the shell, `width` wide (the page's 900px
-   * plus the sidebar), with the project's repositories answered; `read` is its read of the
-   * request, still open.
+   * The page for `ref` (a logical id: an old link's uuid is replaced before the page opens,
+   * `releaseRequestIdToQualifiedId`) inside the shell, `width` wide (the page's 900px plus the
+   * sidebar), with the project's repositories answered; `read` is its read of the request, still
+   * open.
    */
   async function render(ref: string, width = 1140, tab?: string) {
     await page.viewport(width, 700);
@@ -298,8 +299,8 @@ describe('ReleaseRequestPage (screenshots)', () => {
   async function failedBuild() {
     vi.useFakeTimers({ toFake: ['Date'], now: NOW });
     const recorded = await goldenMaster(FAILED_BUILD, 'rerunReleasePipelinePhase', 'qits-release');
-    const { id } = recorded.request;
-    const { opened, read } = await render(id);
+    const { qualifiedId } = recorded.request;
+    const { opened, read } = await render(qualifiedId);
     read.flush(recorded);
     const log = releaseUrl(recorded.request, '/steps/104/log');
     for (let round = 0; round < 3; round++) {
@@ -431,10 +432,10 @@ describe('ReleaseRequestPage (screenshots)', () => {
       .toMatchScreenshot('rejected', { kind: 'DATA' });
   });
 
-  /** rr-1, frozen with rr-2 queued behind it, by its uuid. */
+  /** rr-1, frozen with rr-2 queued behind it. */
   async function frozen(tab?: string) {
     const recorded = await goldenMaster(FROZEN, 'getReleaseRequest');
-    return shownBare(FROZEN, 'getReleaseRequest', recorded.request.id, tab);
+    return shownBare(FROZEN, 'getReleaseRequest', recorded.request.qualifiedId, tab);
   }
 
   /** rr-2, queued behind rr-1, by its logical id. */
@@ -715,7 +716,7 @@ describe('ReleaseRequestPage (screenshots)', () => {
   it('set-release-deploy-hold: shows who held a deploy and why, and lets it go', async () => {
     const HELD = 'a release request whose deploy is held';
     const { request } = await goldenMaster(HELD, 'getReleaseRequest');
-    const { opened, view } = await shownBare(HELD, 'getReleaseRequest', request.id);
+    const { opened, view } = await shownBare(HELD, 'getReleaseRequest', request.qualifiedId);
     const hold = view.getByRole('region', { name: 'Deploy hold' });
     await expect.element(hold).toMatchTextContent(/switched on by dana\.weber/);
     await expect.element(hold).toMatchTextContent(request.deployHoldReason);

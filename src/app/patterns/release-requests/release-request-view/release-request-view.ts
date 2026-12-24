@@ -131,7 +131,8 @@ const UNATTENDED_TITLE =
  * another request stay under the route that mounted it (`leavingRepository`,
  * `relatedInRepository` when `repo` is set); the tabs only change `?tab=`.
  *
- * The URL names only the request, by its uuid or its logical id (`qualifiedId`,
+ * The URL names only the request, by its logical id (an old link's uuid is replaced first,
+ * `releaseRequestIdToQualifiedId`; `qualifiedId`,
  * `<repository>-rr-<n>`), so the page reads that one request through its project, through its own
  * `qitsResource` over `RELEASE_REQUEST` (`getProjectReleaseRequest`, qits-2146), whatever its state
  * or age, in the browser only. Every later read and change is addressed by the answer's logical

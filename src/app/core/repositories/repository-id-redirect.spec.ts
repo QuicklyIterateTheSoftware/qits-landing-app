@@ -9,7 +9,7 @@ import { client as projectsClient } from '../../api/projects/client.gen';
 import { provideHeyApiClient as provideProjectsClient } from '../../api/projects/client/client.gen';
 import { goldenMaster } from '../../../testing/golden-masters';
 import { projectIdToSlug } from '$core/projects/project-id-redirect';
-import { repositoryIdToName, withRepositoryName } from './repository-id-redirect';
+import { repositoryIdToName, withSegment } from './repository-id-redirect';
 
 @Component({ template: '' })
 class Shown {}
@@ -32,13 +32,13 @@ const repositories = (...entries: { id: string; name: string }[]) => ({
 });
 const HELD = repositories({ id: REPOSITORY, name: NAME });
 
-describe('withRepositoryName', () => {
+describe('withSegment', () => {
   it('replaces the id’s segment, keeping the rest, the query and the fragment', () => {
     const url = `/projects/p/observability/rules/${REPOSITORY}/x?of=${REPOSITORY}#z`;
-    expect(withRepositoryName(url, REPOSITORY, 'a b')).toBe(
+    expect(withSegment(url, REPOSITORY, 'a b')).toBe(
       `/projects/p/observability/rules/a%20b/x?of=${REPOSITORY}#z`,
     );
-    expect(withRepositoryName('/projects/p/observability', REPOSITORY, 'x')).toBe(
+    expect(withSegment('/projects/p/observability', REPOSITORY, 'x')).toBe(
       '/projects/p/observability',
     );
   });

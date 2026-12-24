@@ -48,7 +48,7 @@ chain of awaited reads that qits-release holds until the step writes lines (`wai
 again every 2 s while its card is on the Targets page and the page visible (`app-target-sign-in`,
 `SIGN_IN_POLL_MS`, qits-2351): qits-system publishes no sign-in event, and the flow lasts seconds
 to minutes. A subscriber narrows by
-event name and by the ids the payload names (`payloadIds`: project, repository, request, run, work
+event name and by the ids the payload names (`payloadIds`: project, request, run, work
 item, agent, slot; an agent's work item by its qualified id, `workQualifiedId`; `payload` is a JSON string; a project
 only by its slug, through `core/events/project-ref.ts`, qits-4958: `projectSlug`, else a `projectId`
 that is the slug. An event that names its project by a UUID alone does not say whose it is:
@@ -1554,15 +1554,17 @@ Docs page renders its `@apidocs/<app>` site with swagger-ui.
 A repository's Release requests (qits-2506, `repositories/<repo>/release-requests`,
 `RepositoryReleaseRequestsPage`) lists only its requests, newest
 first: `REPOSITORY_RELEASE_REQUESTS` (`listRepositoryReleaseRequests`,
-`core/release-requests/repository-release-requests.*`) by the repository's id (found by name in
-`PROJECT_REPOSITORY_PAGE`). The state filter is `?state=` (`requestFilterOf`): all (the default,
+`core/release-requests/repository-release-requests.*`) by the repository's name with
+`?project=<slug>`, once `PROJECT_REPOSITORY_PAGE` holds it (an unknown name says so). The state filter is `?state=` (`requestFilterOf`): all (the default,
 `state=all`, so past released requests show), open (the door's default), released (RELEASED,
 FINALIZED) and rejected or withdrawn, the last two narrowed in the page; rows show in chunks of
-`REQUESTS_CHUNK` with "Show more". It follows `RELEASE_REQUEST_EVENTS` naming the repository. A row
+`REQUESTS_CHUNK` with "Show more". It follows `RELEASE_REQUEST_EVENTS` naming the repository by its name and project, or by a UUID alone
+(`mayNameRepository`, `core/projects/release-request-events.ts`, qits-4866). A row
 opens the request under the repository (`open-repository-release-request`,
 `repositories/<repo>/release-requests/<requestId>`, `RepositoryReleaseRequestPage`), so the
-repository's sidebar and trail stay. Both request routes take the request's logical id or, from an
-older link, its uuid; every read and write after it is addressed by the logical id and
+repository's sidebar and trail stay. Both request routes take the request's logical id; an older
+link's uuid is replaced by it (`releaseRequestIdToQualifiedId`,
+`core/release-requests/release-request-id-redirect.ts`, qits-4866); every read and write after it is addressed by the logical id and
 `?project=<slug>` with `-` for the repository (`addressOf`, `release-request-writes.ts`), as a
 request's `repoName` is the one it was opened with. Both request routes mount one body, `app-release-request-view`
 (`patterns/release-requests/release-request-view/`, the former page): set `repo`, and its back link

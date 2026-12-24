@@ -5,7 +5,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { QITS_DOMAIN_EVENTS } from '@qits/angular';
-import { NEVER } from 'rxjs';
+import { filter, Subject } from 'rxjs';
 import { client as maintenanceClient } from '../../../../../../api/maintenance/client.gen';
 import { client as projectsClient } from '../../../../../../api/projects/client.gen';
 import { client as releaseClient } from '../../../../../../api/release/client.gen';
@@ -16,7 +16,8 @@ import {
   goldenMaster,
   maintenanceGoldenMaster,
 } from '../../../../../../../testing/golden-masters';
-import { DomainEvents } from '$core/events/domain-events';
+import { DomainEvents, type DomainEvent } from '$core/events/domain-events';
+import { REFRESH_DEBOUNCE_MS } from '$core/events/refresh-on';
 import { RepositoryDependentsPage } from './repository-dependents.page';
 
 /**
@@ -43,15 +44,13 @@ class Stub {}
 
 describe('RepositoryDependentsPage', () => {
   let http: HttpTestingController;
+  let events: Subject<DomainEvent>;
   const list = goldenMaster('a project exists', 'listProjects');
   const project = list.entries[0].project;
   const repositories = githostGoldenMaster(REPOSITORIES, 'listProjectRepositoryRecords');
-  const repoId = (name: string) =>
-    repositories.entries.find(
-      (entry: { repository?: { name?: string } }) => entry.repository?.name === name,
-    )?.repository.id as string | undefined;
 
   beforeEach(() => {
+    events = new Subject<DomainEvent>();
     TestBed.configureTestingModule({
       providers: [
         provideRouter([
@@ -69,8 +68,13 @@ describe('RepositoryDependentsPage', () => {
         provideHeyApiClient(githostClient),
         provideHeyApiClient(maintenanceClient),
         { provide: QITS_DOMAIN_EVENTS, useExisting: DomainEvents },
-        // No event moves what these tests show.
-        { provide: DomainEvents, useValue: { on: () => NEVER } },
+        {
+          provide: DomainEvents,
+          useValue: {
+            on: (names: readonly string[]) =>
+              events.pipe(filter((event) => names.includes(event.name ?? ''))),
+          },
+        },
       ],
     });
     http = TestBed.inject(HttpTestingController);
@@ -124,7 +128,9 @@ describe('RepositoryDependentsPage', () => {
     const opened = await open(REPO, state);
     const requests = goldenMaster(RELEASES, 'listRepositoryReleaseRequests');
     http
-      .expectOne(`/release/api/repositories/${repoId(REPO)}/release-requests?state=all`)
+      .expectOne(
+        `/release/api/repositories/${REPO}/release-requests?project=${project.slug}&state=all`,
+      )
       .flush(requests);
     await answered(opened.harness);
     http
@@ -198,7 +204,9 @@ describe('RepositoryDependentsPage', () => {
   it('says each section is empty for a repository nothing embeds and with no release', async () => {
     const opened = await open(REPO, NOTHING_PINNED);
     http
-      .expectOne(`/release/api/repositories/${repoId(REPO)}/release-requests?state=all`)
+      .expectOne(
+        `/release/api/repositories/${REPO}/release-requests?project=${project.slug}&state=all`,
+      )
       .flush({ requests: [] });
     await answered(opened.harness);
     const { element } = opened;
@@ -218,10 +226,37 @@ describe('RepositoryDependentsPage', () => {
     http.expectNone((request) => request.url.includes('/release-requests'));
   });
 
+  it('reads its requests again after an event naming it by name, never another’s (qits-4866)', async () => {
+    const { harness } = await render();
+    const url = `/release/api/repositories/${REPO}/release-requests?project=${project.slug}&state=all`;
+    const after = async (payload: object) => {
+      vi.useFakeTimers();
+      try {
+        events.next({ name: 'ReleaseRequestStateChanged', payload: JSON.stringify(payload) });
+        vi.advanceTimersByTime(REFRESH_DEBOUNCE_MS);
+      } finally {
+        vi.useRealTimers();
+      }
+      await answered(harness);
+      return http.match(url);
+    };
+    const ids = {
+      projectId: '00000000-0000-4000-8000-0000000000f1',
+      repoId: '00000000-0000-4000-8000-0000000000f2',
+    };
+    expect(await after({ ...ids, projectSlug: project.slug, repoName: 'other' })).toHaveLength(0);
+    expect(await after({ ...ids, projectSlug: 'other', repoName: REPO })).toHaveLength(0);
+    const [read] = await after({ ...ids, projectSlug: project.slug, repoName: REPO });
+    read.flush(goldenMaster(RELEASES, 'listRepositoryReleaseRequests'));
+    await answered(harness);
+  });
+
   it('says a refusal needs a staff role on a 403', async () => {
     const opened = await open(REPO, PINS_AND_BUMPS, 403);
     http
-      .expectOne(`/release/api/repositories/${repoId(REPO)}/release-requests?state=all`)
+      .expectOne(
+        `/release/api/repositories/${REPO}/release-requests?project=${project.slug}&state=all`,
+      )
       .flush({ requests: [] });
     await answered(opened.harness);
     const [alert] = alerts(opened.element);

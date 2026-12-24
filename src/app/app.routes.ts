@@ -2,6 +2,7 @@ import { inject } from '@angular/core';
 import { RedirectFunction, Router, Routes } from '@angular/router';
 import { qitsAuthCallbackRoute, qitsSignedInGuard } from '@qits/angular';
 import { projectIdToSlug } from '$core/projects/project-id-redirect';
+import { releaseRequestIdToQualifiedId } from '$core/release-requests/release-request-id-redirect';
 import { repositoryIdToName } from '$core/repositories/repository-id-redirect';
 
 /**
@@ -478,6 +479,8 @@ export const routes: Routes = [
           },
           {
             path: 'requests/:requestId',
+            // A request's UUID in place of its qualified id (older links) is replaced.
+            canActivate: [releaseRequestIdToQualifiedId],
             loadComponent: () =>
               import('./routes/projects/[slug]/releases/requests/[requestId]/release-request.page').then(
                 (m) => m.ReleaseRequestPage,
@@ -608,6 +611,8 @@ export const routes: Routes = [
       },
       {
         path: 'projects/:slug/components/:repo/release-requests/:requestId',
+        // A request's UUID in place of its qualified id (older links) is replaced.
+        canActivate: [releaseRequestIdToQualifiedId],
         loadComponent: () =>
           import('./routes/projects/[slug]/components/[repo]/release-requests/[requestId]/repository-release-request.page').then(
             (m) => m.RepositoryReleaseRequestPage,

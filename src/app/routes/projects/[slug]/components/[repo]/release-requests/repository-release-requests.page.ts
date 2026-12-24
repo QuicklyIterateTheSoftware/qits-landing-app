@@ -17,11 +17,9 @@ import {
   QitsExit,
   QitsField,
   qitsResource,
-  type QitsDomainEvent,
 } from '@qits/angular';
 import { repositoryNamed } from '$core/repositories/repository-named';
-import { payloadIds } from '$core/events/refresh-on';
-import { RELEASE_REQUEST_EVENTS } from '$core/projects/release-request-events';
+import { mayNameRepository, RELEASE_REQUEST_EVENTS } from '$core/projects/release-request-events';
 import { RELEASE_STEP_EVENTS } from '$core/release/release-step-events';
 import { queueChip, queueForecastAt } from '$core/release/release-steps';
 import { requestTone } from '$core/projects/release-requests';
@@ -59,9 +57,10 @@ const NO_REQUESTS: RepositoryReleaseRequests = { requests: [] };
  * place in the queue (`running`, `next #2`, `waiting` with its reason, the predicted start and
  * finish), version, approval (who, when), the branches it carries and when it last changed.
  *
- * Reads, in the browser only: the project's repositories (`PROJECT_REPOSITORY_PAGE`), for the
- * address's repository's id (an unknown name says so), then its requests
- * (`REPOSITORY_RELEASE_REQUESTS`, `listRepositoryReleaseRequests`). The state filter is `?state=`
+ * Reads, in the browser only: the project's repositories (`PROJECT_REPOSITORY_PAGE`), which
+ * say whether they hold the address's repository (an unknown name says so), then its requests by the
+ * project's slug and the repository's name (`REPOSITORY_RELEASE_REQUESTS`,
+ * `listRepositoryReleaseRequests?project=`). The state filter is `?state=`
  * (`requestFilterOf`): all (the default, `state=all`, so past released requests show without a
  * click), open (the door's default), released (RELEASED, FINALIZED) or rejected and withdrawn,
  * the last two narrowed from `state=all` in the page. A long history shows in chunks of
@@ -72,7 +71,7 @@ const NO_REQUESTS: RepositoryReleaseRequests = { requests: [] };
  * are read again.
  *
  * Staleness (qits-1270): `RELEASE_REQUEST_EVENTS` and the step events (`RELEASE_STEP_EVENTS`,
- * qits-3953) naming the repository (`payloadIds`' `repositoryId`) → its requests, debounced;
+ * qits-3953) naming the repository (`mayNameRepository`) → its requests, debounced;
  * Refresh reads both again.
  */
 @Component({
@@ -271,7 +270,7 @@ export class RepositoryReleaseRequestsPage {
     this.browser ? this.selected.project()?.slug : undefined,
   );
 
-  /** The project's repositories, for the address's repository's id. */
+  /** The project's repositories, whose names the address's repository is one of. */
   protected readonly repositories = qitsResource(PROJECT_REPOSITORY_PAGE, () => {
     const project = this.projectSlug();
     return project ? { path: { project } } : undefined;
@@ -284,9 +283,6 @@ export class RepositoryReleaseRequestsPage {
     ),
   );
 
-  /** The repository's id, once found. */
-  private readonly repoId = computed(() => this.found()?.id);
-
   /** Whether the project's repositories are read and none has the address's name. */
   protected readonly unknown = computed(() => this.repositories.hasValue() && !this.found());
 
@@ -294,15 +290,16 @@ export class RepositoryReleaseRequestsPage {
   protected readonly requests = qitsResource(
     REPOSITORY_RELEASE_REQUESTS,
     () => {
-      const repoId = this.repoId();
-      if (!repoId) return undefined;
+      const project = this.projectSlug();
+      const repository = this.found()?.name;
+      if (!project || !repository) return undefined;
       const state = stateQueryOf(this.filter());
-      return state ? { path: { repoId }, query: { state } } : { path: { repoId } };
+      return { path: { repoId: repository }, query: state ? { project, state } : { project } };
     },
     {
       refreshOn: {
         names: [...new Set([...RELEASE_REQUEST_EVENTS, ...RELEASE_STEP_EVENTS])],
-        when: (event) => this.namesRepository(event),
+        when: (event) => mayNameRepository(event, this.projectSlug(), this.found()?.name),
       },
     },
   );
@@ -346,11 +343,6 @@ export class RepositoryReleaseRequestsPage {
   protected retry(): void {
     if (this.repositories.status() === 'error') this.repositories.reload();
     if (this.requests.status() === 'error') this.requests.reload();
-  }
-
-  private namesRepository(event: QitsDomainEvent): boolean {
-    const repoId = this.repoId();
-    return !!repoId && payloadIds(event).repositoryId === repoId;
   }
 
   protected readonly place = queueChip;

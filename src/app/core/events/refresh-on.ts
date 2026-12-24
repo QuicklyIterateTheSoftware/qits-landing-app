@@ -19,8 +19,6 @@ export interface PayloadIds {
    * slug), or its UUID where the event names nothing else (`project-ref.ts` compares it).
    */
   readonly project?: string;
-  /** `repoId`, else `repositoryId` (qits-workspaces), else `repository` (`SCMRelease`, `SoftwareRelease`). */
-  readonly repositoryId?: string;
   /** `releaseRequestId`. */
   readonly releaseRequestId?: string;
   /** `runId`: a CI run. */
@@ -93,8 +91,6 @@ function idsOf(payload: Readonly<Record<string, unknown>>): PayloadIds {
   ];
   return {
     project: projectOf(payload),
-    repositoryId:
-      idOf(payload['repoId']) ?? idOf(payload['repositoryId']) ?? idOf(payload['repository']),
     releaseRequestId: idOf(payload['releaseRequestId']),
     runId: idOf(payload['runId']),
     workQualifiedId: idOf(payload['workQualifiedId']),

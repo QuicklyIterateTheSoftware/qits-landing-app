@@ -4,6 +4,7 @@ import {
   changesReleaseRequestList,
   RELEASE_REQUEST_EVENTS,
   RELEASE_THREAD_EVENTS,
+  mayNameRepository,
   mayNameRequest,
   releaseRequestOf,
   releaseRequestRefresh,
@@ -72,6 +73,38 @@ describe('affectsReleaseRequests', () => {
       'DeploymentFailed',
       'DeploymentSkipped',
     ]);
+  });
+});
+
+describe('mayNameRepository', () => {
+  const untold = '00000000-0000-4000-8000-0000000000a1';
+  const may = (payload: object) =>
+    mayNameRepository({ name: 'X', payload: JSON.stringify(payload) }, 'one', 'service');
+
+  it('takes a repository by its name and its project, as each event spells them', () => {
+    const uuids = { projectId: untold, repoId: untold };
+    expect(may({ ...uuids, projectSlug: 'one', repoName: 'service' })).toBe(true);
+    expect(may({ projectId: 'one', repository: untold, repositoryName: 'service' })).toBe(true);
+    expect(may({ ...uuids, projectSlug: 'one', repoName: 'other' })).toBe(false);
+    // Another project's repository of the same name.
+    expect(may({ ...uuids, projectSlug: 'two', repoName: 'service' })).toBe(false);
+  });
+
+  it('takes one that does not say its project, or names its repository by a uuid alone', () => {
+    expect(may({ repoName: 'service' })).toBe(true);
+    expect(may({ projectId: untold, repoName: 'service' })).toBe(true);
+    expect(may({ projectId: untold, repoName: 'other' })).toBe(false);
+    expect(may({ projectId: 'one', repoId: untold })).toBe(true);
+    expect(may({ projectId: 'one', repository: untold })).toBe(true);
+    expect(may({ projectId: 'two', repoId: untold })).toBe(false);
+  });
+
+  it('takes none that names no repository, and none before the page knows its own', () => {
+    expect(may({ applicationName: 'service' })).toBe(false);
+    expect(may({ projectId: 'one' })).toBe(false);
+    const named = { name: 'X', payload: '{"repoName":"service"}' };
+    expect(mayNameRepository(named, undefined, 'service')).toBe(false);
+    expect(mayNameRepository(named, 'one', undefined)).toBe(false);
   });
 });
 

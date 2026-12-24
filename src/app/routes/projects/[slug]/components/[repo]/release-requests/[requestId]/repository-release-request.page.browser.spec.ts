@@ -132,7 +132,7 @@ describe('RepositoryReleaseRequestPage (screenshots)', () => {
 
   async function frozen(tab?: string) {
     const recorded = await goldenMaster(FROZEN, 'getReleaseRequest');
-    return shown(FROZEN, 'getReleaseRequest', recorded.request.id, tab);
+    return shown(FROZEN, 'getReleaseRequest', recorded.request.qualifiedId, tab);
   }
 
   async function queued() {
@@ -224,10 +224,15 @@ describe('RepositoryReleaseRequestPage (screenshots)', () => {
   async function refolded() {
     const REFOLDED = 'a refolded release request';
     const recorded = await goldenMaster(REFOLDED, 'getReleaseRequest');
-    return shown(REFOLDED, 'getReleaseRequest', recorded.request.id, 'commits', async (at) =>
-      http
-        .expectOne(at('/commits'))
-        .flush(await goldenMaster(REFOLDED, 'listReleaseRequestCommits')),
+    return shown(
+      REFOLDED,
+      'getReleaseRequest',
+      recorded.request.qualifiedId,
+      'commits',
+      async (at) =>
+        http
+          .expectOne(at('/commits'))
+          .flush(await goldenMaster(REFOLDED, 'listReleaseRequestCommits')),
     );
   }
 
@@ -357,14 +362,20 @@ describe('RepositoryReleaseRequestPage (screenshots)', () => {
   async function comments(threads: string) {
     const PENDING = 'a release request awaiting approval';
     const recorded = await goldenMaster(PENDING, 'getReleaseRequest');
-    const { id } = recorded.request;
+    const { qualifiedId } = recorded.request;
     const at = (tail: string, query?: Record<string, string>) =>
       releaseUrl(recorded.request, tail, query);
-    const { opened, view } = await shown(PENDING, 'getReleaseRequest', id, 'comments', async () => {
-      http
-        .expectOne(at('/threads', { includeRead: 'true' }))
-        .flush(await goldenMaster(threads, 'listReleaseRequestThreads', 'qits-release'));
-    });
+    const { opened, view } = await shown(
+      PENDING,
+      'getReleaseRequest',
+      qualifiedId,
+      'comments',
+      async () => {
+        http
+          .expectOne(at('/threads', { includeRead: 'true' }))
+          .flush(await goldenMaster(threads, 'listReleaseRequestThreads', 'qits-release'));
+      },
+    );
     await page.viewport(1140, 1200);
     const write = async (name: string, method: string, state: string, operationId: string) => {
       await view.getByRole('button', { name, exact: true }).first().click();
@@ -444,14 +455,14 @@ describe('RepositoryReleaseRequestPage (screenshots)', () => {
   async function changes(path: string) {
     const PENDING = 'a release request awaiting approval';
     const recorded = await goldenMaster(PENDING, 'getReleaseRequest');
-    const { id } = recorded.request;
+    const { qualifiedId } = recorded.request;
     const at = (tail: string, query?: Record<string, string>) =>
       releaseUrl(recorded.request, tail, query);
     const diff = await goldenMaster(PENDING, 'getReleaseRequestChangeDiff');
     const { opened, view } = await shown(
       PENDING,
       'getReleaseRequest',
-      id,
+      qualifiedId,
       `changes&path=${path}`,
       async () => {
         http
