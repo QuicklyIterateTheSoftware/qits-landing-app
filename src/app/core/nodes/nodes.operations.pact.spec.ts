@@ -51,6 +51,8 @@ const COMMITTED = resolve(process.cwd(), `pacts/${CONSUMER}_${PROVIDER}.json`);
 const NODES = 'nodes, asked by an admin';
 const NONE = 'no nodes, asked by an admin';
 const NOT_JOINED = 'a target that has not joined, asked by an admin';
+const OUTSIDE = 'a target that has not joined, asked by an admin for a machine outside';
+const NO_OUTSIDE = 'a service without a public address, asked by an admin for a machine outside';
 const UNKNOWN = 'no such target, asked by an admin';
 const WRONG = 'nodes, asked by an admin with wrong values';
 const GATEWAYS = 'as many gateways as there can be, asked by an admin';
@@ -296,6 +298,21 @@ const CASES: readonly Case[] = [
       expect(made.line).not.toBe('');
       expect(made.node.target).toBe('spare');
     },
+  },
+  {
+    op: JOIN_TOKEN_CREATE,
+    state: OUTSIDE,
+    interaction: 'invite-node',
+    answers: (made: { line: string; node: { target: string } }) => {
+      expect(made.line).not.toBe('');
+      expect(made.node.target).toBe('spare');
+    },
+  },
+  {
+    op: JOIN_TOKEN_CREATE,
+    state: NO_OUTSIDE,
+    interaction: 'invite-node',
+    refused: [409, 'outside-unavailable'],
   },
   {
     op: JOIN_TOKEN_CREATE,
