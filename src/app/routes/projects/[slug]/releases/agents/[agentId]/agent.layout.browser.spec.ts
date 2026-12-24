@@ -233,7 +233,7 @@ describe('AgentLayout (screenshots)', () => {
       .expectOne(`/workspaces/api/agents/${agent.agentId}`)
       .flush(null, { status: 500, statusText: 'Server Error' });
     // The layout's read of the project's agents and the shell's agents menu's: both fail.
-    const active = `/workspaces/api/agents?projectId=${opened.project.id}&state=ACTIVE`;
+    const active = `/workspaces/api/agents?projectId=${opened.project.slug}&state=ACTIVE`;
     for (const read of http.match(active)) {
       read.flush(null, { status: 500, statusText: 'Server Error' });
     }

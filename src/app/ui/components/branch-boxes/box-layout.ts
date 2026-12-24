@@ -1,10 +1,13 @@
-import { rounded, type Point } from '$ui/components/commit-graph/card-layout';
-
 /**
  * Where `ui-branch-boxes` puts its boxes and lines, in the canvas's own px: the first box on top,
  * the others below it in as many columns as the width takes, each in the column that is shortest
  * so far, with the boxes that hang under it. Boxes share a width; their heights are what they measure.
  */
+
+export interface Point {
+  readonly x: number;
+  readonly y: number;
+}
 
 export const BOX_WIDTH = 304;
 export const BOX_GAP = { x: 40, y: 48 } as const;
@@ -75,4 +78,30 @@ function lineTo(at: Point, parent: Point & { readonly height: number }): string 
           { x: side, y: turn },
         ];
   return rounded([...corners, { x: end.x, y: turn }, end]);
+}
+
+/** A path through `points`, straight between them, each corner rounded off. */
+export function rounded(points: readonly Point[], radius = 10): string {
+  const [first, ...rest] = points;
+  let path = `M${first.x} ${first.y}`;
+  rest.forEach((point, index) => {
+    const before = points[index];
+    const after = rest[index + 1];
+    if (!after) {
+      path += `L${point.x} ${point.y}`;
+      return;
+    }
+    const into = Math.hypot(point.x - before.x, point.y - before.y);
+    const out = Math.hypot(after.x - point.x, after.y - point.y);
+    const r = Math.min(radius, into / 2, out / 2);
+    if (r === 0) return;
+    const enter = towards(point, before, r / into);
+    const leave = towards(point, after, r / out);
+    path += `L${enter.x} ${enter.y}Q${point.x} ${point.y} ${leave.x} ${leave.y}`;
+  });
+  return path;
+}
+
+function towards(from: Point, to: Point, share: number): Point {
+  return { x: from.x + (to.x - from.x) * share, y: from.y + (to.y - from.y) * share };
 }

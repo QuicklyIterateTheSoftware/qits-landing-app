@@ -15,7 +15,6 @@ import {
   APPLICATION_CONTAINERS,
   DEPLOYED_APPLICATIONS,
 } from '$core/deployments/deployments.operations';
-import { projectRef } from '$core/events/project-ref';
 import { LinesOfCode, type LineTotals } from '$core/loc/lines-of-code';
 import { ADOPTION_EVENTS } from '$core/maintenance/adoption-events';
 import { ARTIFACT_PUBLISHERS, LIBRARY_ADOPTION } from '$core/maintenance/maintenance.operations';
@@ -126,9 +125,9 @@ export class ComponentFacts {
   /** The page's repositories' names, which the release events are narrowed to. */
   private repositoryNames: Signal<ReadonlySet<string>> = computed(() => new Set<string>());
 
-  /** The open project's id, in the browser only: the releases' and the adoption's reads wait for it. */
+  /** The open project's slug, in the browser only: the releases' and the adoption's reads wait for it. */
   private readonly projectId = computed(() =>
-    this.browser ? this.selected.project()?.id : undefined,
+    this.browser ? this.selected.project()?.slug : undefined,
   );
 
   /** Every released artifact's repository. */
@@ -218,8 +217,7 @@ export class ComponentFacts {
 
   /** Whether a release event is about one of the page's repositories, or may be. */
   private movesRelease(event: QitsDomainEvent): boolean {
-    const project = projectRef(this.projectId(), this.selected.slug());
-    return movesLastRelease(event, this.repositoryNames(), project);
+    return movesLastRelease(event, this.repositoryNames(), this.projectId());
   }
 
   /** The tiers the applications run in, by name. */

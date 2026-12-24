@@ -37,7 +37,7 @@ describe('TicketListItem', () => {
         { provide: WorkMoves, useValue: { finishing: signal({}) } },
         {
           provide: SelectedProject,
-          useValue: { project: signal({ id: 'p-1' }), slug: signal('qits') },
+          useValue: { project: signal({ slug: 'qits' }), slug: signal('qits') },
         },
       ],
     });

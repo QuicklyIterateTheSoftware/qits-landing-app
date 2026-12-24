@@ -1,52 +1,53 @@
+import { isUuid } from './event-ids';
 import { payloadIds, type WithPayload } from './refresh-on';
 
 /**
- * A project as an event may name it (qits-3083): its id (UUID), which older events and publishers
- * not moved yet carry, and its slug (`qits`), which epic qits-2909 moves every publisher's
- * `projectId` to. Old events keep the id for good, so both name the project. `SelectedProject`'s
- * `project()` and `EventsProject` are both of this shape.
+ * How an event is matched with a project, which the app knows by its slug alone (qits-4958): a slug
+ * never changes. An event names its project by `projectSlug`, else by a `projectId` that is itself
+ * the slug (epic qits-2909; `PayloadIds.project` reads the two in that order). Its publisher sends
+ * the UUID alone when it could not read the slug, and an event stored before the slugs has nothing
+ * else: whose such an event is cannot be told from it.
  */
-export interface ProjectRef {
-  readonly id: string;
-  readonly slug?: string;
-}
 
-/**
- * Whether `named` (an event's `projectId`) is `project`: its id or its slug. The one place an
- * event's project is compared; nothing, or no project, is never a match.
- */
+/** Whether `named` (`PayloadIds.project`) is the project `slug`, for certain. */
 export function isProject(
   named: string | undefined | null,
-  project: ProjectRef | undefined | null,
-): boolean {
-  if (!named || !project) return false;
-  return (!!project.id && named === project.id) || (!!project.slug && named === project.slug);
-}
-
-/** Whether one of `named` (an event's `PayloadIds.projectIds`) is `project` ({@link isProject}). */
-export function someIsProject(
-  named: readonly string[],
-  project: ProjectRef | undefined | null,
-): boolean {
-  return !!project && named.some((one) => isProject(one, project));
-}
-
-/**
- * The open project as a {@link ProjectRef}, from the id a reader waits for (undefined on the server,
- * or before the project list has it) and the URL's slug: undefined without an id, so a matcher given
- * it matches nothing until the project is known, as it did on the id alone.
- */
-export function projectRef(
-  id: string | undefined | null,
   slug: string | undefined | null,
-): ProjectRef | undefined {
-  return id ? (slug ? { id, slug } : { id }) : undefined;
+): boolean {
+  return !!slug && named === slug;
+}
+
+/** Whether `named` is a UUID: a project the event names without saying which slug that is. */
+export function isUntoldProject(named: string | undefined | null): boolean {
+  return isUuid(named);
 }
 
 /**
- * Whether `event` names `project` anywhere: its payload's `projectId` or one of its
- * `entities[].projectId` (`PayloadIds.projectIds`), by id or by slug ({@link isProject}).
+ * Whether `named` is the project `slug` or, being a UUID, may be ({@link isUntoldProject}): what a
+ * read narrows its events by, one read too many rather than a change missed. Nothing named, or no
+ * project open, is never a match.
  */
-export function namesProject(event: WithPayload, project: ProjectRef | undefined | null): boolean {
-  return someIsProject(payloadIds(event).projectIds, project);
+export function mayBeProject(
+  named: string | undefined | null,
+  slug: string | undefined | null,
+): boolean {
+  return !!slug && (isProject(named, slug) || isUntoldProject(named));
+}
+
+/** Whether one of `named` (`PayloadIds.projects`) is or may be the project `slug`. */
+export function someMayBeProject(
+  named: readonly string[],
+  slug: string | undefined | null,
+): boolean {
+  return named.some((one) => mayBeProject(one, slug));
+}
+
+/** Whether `event` names the project `slug` for certain: itself, or in one of its `entities[]`. */
+export function namesProject(event: WithPayload, slug: string | undefined | null): boolean {
+  return payloadIds(event).projects.some((one) => isProject(one, slug));
+}
+
+/** Whether `event` names the project `slug`, or may ({@link mayBeProject}), anywhere. */
+export function mayNameProject(event: WithPayload, slug: string | undefined | null): boolean {
+  return someMayBeProject(payloadIds(event).projects, slug);
 }

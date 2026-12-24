@@ -56,7 +56,7 @@ describe.skipIf(!isRecorded(RULES_STATE, 'getMetricRule', observabilityGoldenMas
           provideHeyApiClient(observabilityClient),
           {
             provide: SelectedProject,
-            useValue: { slug: signal('p'), project: signal({ id: 'p-1' }) },
+            useValue: { slug: signal('p'), project: signal({ slug: 'p' }) },
           },
           { provide: QITS_DOMAIN_EVENTS, useValue: { on: () => events } },
         ],
@@ -136,10 +136,13 @@ describe.skipIf(!isRecorded(RULES_STATE, 'getMetricRule', observabilityGoldenMas
         return http.match((request) => request.url.split('?')[0] === RULE);
       };
       expect(await changed('p-2')).toHaveLength(0);
-      const [again, ...rest] = await changed('p-1');
-      expect(rest).toHaveLength(0);
-      again.flush(recorded());
-      await ticked();
+      // By its slug, and by a UUID: it may be this project.
+      for (const named of ['p', '00000000-0000-4000-8000-000000000001']) {
+        const [again, ...rest] = await changed(named);
+        expect(rest).toHaveLength(0);
+        again.flush(recorded());
+        await ticked();
+      }
     });
 
     it('links its open issue to the work item’s page', async () => {

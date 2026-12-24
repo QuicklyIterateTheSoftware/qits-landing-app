@@ -597,8 +597,8 @@ export class AgentsMenu {
   private readonly waits = inject(OpenProjectWaits);
   private readonly leaders = inject(AdhocLeaders);
 
-  /** The open project's id, once the list holds it. */
-  protected readonly projectId = computed(() => this.selected.project()?.id);
+  /** The open project's slug, once the list holds it. */
+  protected readonly projectId = computed(() => this.selected.project()?.slug);
 
   /** The open project's slug, the exits' param. */
   protected readonly slug = computed(() => this.selected.slug() ?? '');

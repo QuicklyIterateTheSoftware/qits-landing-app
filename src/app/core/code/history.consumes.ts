@@ -16,7 +16,7 @@ import type { Consumed } from '@qits/angular';
 
 /**
  * A branch's commits: the whole history on the default branch (`parent` null), else only what its
- * parent does not hold yet. Per commit its sha, author, date, message and touched files.
+ * parent does not hold yet. Per commit its sha, author, date, message, touched files and parents.
  * `truncated`: the githost gives at most 1000, and says when more were there.
  */
 export const LIST_BRANCH_COMMITS = [
@@ -28,6 +28,7 @@ export const LIST_BRANCH_COMMITS = [
   'commits[].date',
   'commits[].message',
   'commits[].files',
+  'commits[].parents',
   'truncated',
 ] as const;
 

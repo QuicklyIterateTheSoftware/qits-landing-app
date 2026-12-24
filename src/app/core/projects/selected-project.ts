@@ -16,12 +16,14 @@ export function projectSlugOf(url: string): string | undefined {
 }
 
 /**
- * A project as the app keeps it: only the fields it reads (`projects.consumes.ts`), and an `id`,
- * which the spec leaves optional.
+ * A project as the app keeps it: only the fields it reads (`projects.consumes.ts`), its slug among
+ * them. The slug is the project's one name in the app (qits-4958): in the address, in every call,
+ * and what events are compared with. It never changes, a rename moves only `name`.
  */
-export type Project = ListedProject & { readonly id: string };
+export type Project = ListedProject & { readonly slug: string };
 
-const withId = (project: ListedProject | undefined): project is Project => !!project?.id;
+/** Whether `project` is there with its slug. */
+export const hasSlug = (project: ListedProject | undefined): project is Project => !!project?.slug;
 
 /**
  * The project the URL names (`/projects/<slug>`), looked up in qits-projects' list. The URL is the
@@ -64,10 +66,10 @@ export class SelectedProject {
     this.browser && this.wanted() ? {} : undefined,
   );
 
-  /** The projects the list holds, each with an id. */
+  /** The projects the list holds, each with a slug. */
   private readonly listed = computed((): readonly Project[] =>
     this.projects.hasValue()
-      ? (this.projects.value()?.entries ?? []).map((entry) => entry.project).filter(withId)
+      ? (this.projects.value()?.entries ?? []).map((entry) => entry.project).filter(hasSlug)
       : [],
   );
 

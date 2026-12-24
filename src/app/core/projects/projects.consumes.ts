@@ -9,14 +9,10 @@ import type { Consumed } from '@qits/angular';
  */
 
 /** `load()` / `refresh()`: the picker's cards show each project's name and link to its slug. */
-export const LIST_PROJECTS = [
-  'entries[].project.id',
-  'entries[].project.name',
-  'entries[].project.slug',
-] as const;
+export const LIST_PROJECTS = ['entries[].project.name', 'entries[].project.slug'] as const;
 
 /** `refresh(id)`: the fetched project joins the list, so it needs the same fields. */
-export const GET_PROJECT = ['project.id', 'project.name', 'project.slug'] as const;
+export const GET_PROJECT = ['project.name', 'project.slug'] as const;
 
 /**
  * `loadReleaseRequests(projectId)`: one answer serves three readers. The top bar's release menu

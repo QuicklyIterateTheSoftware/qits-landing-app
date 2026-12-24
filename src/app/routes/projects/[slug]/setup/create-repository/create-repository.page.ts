@@ -41,7 +41,7 @@ const FIELD =
  * says so and cannot be sent (`ATTACH_UNOFFERED`). Cancel goes back to Setup
  * (`cancel-repository-create`).
  *
- * Reads nothing of its own; the project's id comes from `SelectedProject`.
+ * Reads nothing of its own; the project's slug comes from `SelectedProject`.
  */
 @Component({
   selector: 'app-create-repository-page',

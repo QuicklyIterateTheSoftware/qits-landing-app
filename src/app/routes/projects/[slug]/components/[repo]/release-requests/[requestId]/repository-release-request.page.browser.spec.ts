@@ -90,7 +90,7 @@ describe('RepositoryReleaseRequestPage (screenshots)', () => {
       );
     await opened.settled();
     http
-      .expectOne(`/release/api/projects/${opened.project.id}/release-requests/${ref}`)
+      .expectOne(`/release/api/projects/${opened.project.slug}/release-requests/${ref}`)
       .flush(answer);
     if (fold) {
       await opened.settled();

@@ -121,7 +121,9 @@ describe('ReleaseRequestView', () => {
     };
     await answered();
     const read = () =>
-      http.expectOne(`/release/api/projects/${project.id}/release-requests/${request.qualifiedId}`);
+      http.expectOne(
+        `/release/api/projects/${project.slug}/release-requests/${request.qualifiedId}`,
+      );
     read().flush({ request });
     await answered();
     const element = harness.routeNativeElement as HTMLElement;

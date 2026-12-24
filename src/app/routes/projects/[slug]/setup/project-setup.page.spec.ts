@@ -71,7 +71,7 @@ describe('ProjectSetupPage', () => {
     };
     await refresh();
     http
-      .expectOne(`/projects/api/projects/${project.id}`)
+      .expectOne(`/projects/api/projects/${project.slug}`)
       .flush(goldenMaster('a project exists', 'getProject'));
     await refresh();
     const element = harness.routeNativeElement as HTMLElement;

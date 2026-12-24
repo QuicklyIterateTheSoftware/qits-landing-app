@@ -11,9 +11,10 @@
  *   (qits-2360), sits on qits-private only and resolves through the private edge, where the
  *   qits-net alias `<environment>-qits-observability` does not resolve. The edge refuses an
  *   anonymous POST there, so the exports carry the bearer of this app's idp client
- *   (`idp-token.ts`).
- * - Without a domain either (a workstation run of the built server), the address is the qits-net
- *   alias `http://<environment>-qits-observability:8080`, as it was; the fallback environment is
+ *   (`idp-token.ts`). A server without that client sends no telemetry at all
+ *   (`serverTelemetryTarget`).
+ * - With a client but without a domain (a server started by hand, its gate off), the address is the
+ *   qits-net alias `http://<environment>-qits-observability:8080`; the fallback environment is
  *   `dev`, as in the services.
  * - The ingest path is qits-observability's own: `/observability/api/otel`. The exporters append
  *   `/v1/<signal>`, and the protocol is http/protobuf.
@@ -21,6 +22,8 @@
  *   The deployer writes the rest of the identity (`service.version`, `deployment.environment.name`,
  *   `service.instance.id`) into `OTEL_RESOURCE_ATTRIBUTES`; this reads it from there.
  */
+
+import { idpClient } from './idp-token';
 
 /** The application this repository deploys as (`.config/qits/deployments.yml`). */
 export const DEFAULT_SERVICE_NAME = 'qits-landing';
@@ -72,9 +75,9 @@ export function parseResourceAttributes(value: string | undefined): Record<strin
 }
 
 /**
- * The target, or `null` when telemetry is off. `OTEL_SDK_DISABLED=true` turns it off, the
- * standard OpenTelemetry switch. The other "off" is the caller's: the server starts telemetry
- * only when it runs as the main module, never under `ng serve`, the build or the unit tests.
+ * The target, or `null` when `OTEL_SDK_DISABLED=true`, the standard OpenTelemetry switch. The
+ * server asks through `serverTelemetryTarget`, and only when it runs as the main module, never
+ * under `ng serve`, the build or the unit tests.
  */
 export function telemetryTarget(env: Env): TelemetryTarget | null {
   if (env['OTEL_SDK_DISABLED']?.trim().toLowerCase() === 'true') return null;
@@ -87,6 +90,14 @@ export function telemetryTarget(env: Env): TelemetryTarget | null {
       'service.name': serviceName,
     },
   };
+}
+
+/**
+ * The target the server starts with: `null` also without an idp client (a server started by hand),
+ * which could only export unsigned.
+ */
+export function serverTelemetryTarget(env: Env): TelemetryTarget | null {
+  return idpClient(env) ? telemetryTarget(env) : null;
 }
 
 /** qits-workspaces-goservice's capture ingest, `POST /workspaces/api/capture`. */

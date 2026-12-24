@@ -102,8 +102,8 @@ function when(instant: string | null | undefined): string {
   template: `
     <div class="mx-auto max-w-[72rem] px-6 pt-8 pb-12">
       <app-page-layout title="Desk" [actions]="headerActions()">
-        @if (selected.project()?.id; as projectId) {
-          <app-open-issues [projectId]="projectId" [slug]="selected.slug() ?? ''" />
+        @if (selected.project()?.slug; as slug) {
+          <app-open-issues [slug]="slug" />
         }
         <p class="mt-0 mb-4 text-sm text-fg-soft">
           The messages this project’s delivery desk was sent by its desk triggers, newest first.
@@ -232,7 +232,6 @@ function when(instant: string | null | undefined): string {
       @if (agentOpen()) {
         <app-agent-dialog
           [projectId]="projectId()"
-          [slug]="selected.slug() ?? ''"
           agent="desk"
           title="Front desk agent"
           (closed)="agentOpen.set(false)"
@@ -260,8 +259,8 @@ export class ProjectDeskPage {
   /** Whether the desk agent's dialog is open (qits-2495). */
   protected readonly agentOpen = signal(false);
 
-  /** The open project's id, for the agent dialog; empty until known. */
-  protected readonly projectId = computed(() => this.selected.project()?.id ?? '');
+  /** The open project's slug, for the agent dialog; empty until known. */
+  protected readonly projectId = computed(() => this.selected.project()?.slug ?? '');
 
   /**
    * The header's one action (qits-2495): Agent opens the front desk's dialog
@@ -286,7 +285,7 @@ export class ProjectDeskPage {
 
   /** The open project's desk trigger messages, in the browser only (the server has no session). */
   protected readonly read = qitsResource(DESK_TRIGGER_MESSAGES, () => {
-    const projectId = this.selected.project()?.id;
+    const projectId = this.selected.project()?.slug;
     return this.browser && projectId ? { path: { projectId } } : undefined;
   });
 

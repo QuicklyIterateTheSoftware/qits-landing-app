@@ -57,11 +57,10 @@ describe('OpenIssues', () => {
     });
     const http = TestBed.inject(HttpTestingController);
     const fixture = TestBed.createComponent(OpenIssues);
-    fixture.componentRef.setInput('projectId', 'p-1');
     fixture.componentRef.setInput('slug', 'qits');
     fixture.detectChanges();
     await settle();
-    flushProjectWork(http, 'p-1', { entities: [issue] });
+    flushProjectWork(http, 'qits', { entities: [issue] });
     await settle();
     fixture.detectChanges();
     await settle();
@@ -121,7 +120,7 @@ describe('OpenIssues', () => {
     TestBed.tick();
     await settle();
     // The move went through: the project's work is read again, and the issue leaves the list.
-    flushProjectWork(http, 'p-1', { entities: [] });
+    flushProjectWork(http, 'qits', { entities: [] });
     await settle();
     fixture.detectChanges();
     expect(element.querySelectorAll('li')).toHaveLength(0);

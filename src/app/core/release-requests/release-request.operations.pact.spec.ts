@@ -56,6 +56,7 @@ const RELEASE_COMMITTED = resolve(process.cwd(), `pacts/${CONSUMER}_${RELEASE_PR
 
 const STATES = {
   folded: 'a folded release request with two branches',
+  nested: 'a folded release request with a branch merged into another',
   approval: 'a release request waiting for approval by a person',
   bump: 'a release request carrying a dependency bump',
   upstreamHeld: 'a release request held by an upstream request',
@@ -230,6 +231,19 @@ describe('qits-landing-app → qits-release-service pact: one release request', 
       expect(data?.request?.qualifiedId).toBe(ref);
     }));
 
+  it('show-release-request: a branch merged into another keeps its own head (qits-5178)', () =>
+    given('show-release-request', STATES.nested, RELEASE_REQUEST).executeTest(async (server) => {
+      const { params } = masters.operation(STATES.nested, 'getProjectReleaseRequest');
+      const { data } = await atRelease(server.url, () =>
+        RELEASE_REQUEST.fetch({
+          path: { projectId: params['projectId'], ref: params['qualifiedId'] },
+        }),
+      );
+      const sources = data?.request?.sources ?? [];
+      expect(sources.length).toBeGreaterThan(0);
+      expect(sources.every(({ headSha }) => !!headSha)).toBe(true);
+    }));
+
   // Where the request runs and what it does there (qits-3961): its placement while a step runs, and
   // while it waits for release memory. The page's screenshots show both.
   for (const state of [STATES.buildingOnMemory, STATES.waitingForMemory]) {
@@ -256,6 +270,22 @@ describe('qits-landing-app → qits-release-service pact: one release request', 
       const { data } = await atRelease(server.url, () => RELEASE_COMMITS.fetch(address));
       expect(Array.isArray(data?.commits)).toBe(true);
     }));
+
+  it('show-release-request: the commits of a branch merged into another (qits-5178)', () =>
+    given('show-release-request', STATES.nested, RELEASE_COMMITS).executeTest(async (server) => {
+      const { address } = recorded(STATES.nested, 'listReleaseRequestCommits');
+      const { data } = await atRelease(server.url, () => RELEASE_COMMITS.fetch(address));
+      expect(data?.commits?.length).toBeGreaterThan(0);
+    }));
+
+  it('show-release-request: the automations of a fold a dependency bump stands on (qits-5178)', () =>
+    given('show-release-request', STATES.nested, RELEASE_AUTOMATIONS).executeTest(
+      async (server) => {
+        const { address } = recorded(STATES.nested, 'listReleaseRequestAutomations');
+        const { data } = await atRelease(server.url, () => RELEASE_AUTOMATIONS.fetch(address));
+        expect(data?.foldSha).toBeTruthy();
+      },
+    ));
 
   it('show-release-request: the automations of its fold (qits-5158)', () =>
     given('show-release-request', STATES.bump, RELEASE_AUTOMATIONS).executeTest(async (server) => {

@@ -42,7 +42,7 @@ describe('RepositoryParityPage (screenshots)', () => {
     const opened = await openRoute(
       (project) => `/projects/${project.slug}/components/${REPO}/parity`,
     );
-    const read = http.expectOne(`/release/api/projects/${opened.project.id}/parity`);
+    const read = http.expectOne(`/release/api/projects/${opened.project.slug}/parity`);
     if (status === 200) read.flush(await goldenMaster(REPORTS, 'getProjectParity', 'qits-release'));
     else read.flush(null, { status, statusText: 'Error' });
     await opened.settled();
@@ -92,7 +92,7 @@ describe('RepositoryParityPage (screenshots)', () => {
     await userEvent.click(entry('listReleaseRequestThreads').getByRole('button', { name: 'Add' }));
     await opened.idle();
     http
-      .expectOne(`/release/api/projects/${opened.project.id}/parity/tickets`)
+      .expectOne(`/release/api/projects/${opened.project.slug}/parity/tickets`)
       .flush(await goldenMaster(REPORTS, 'fileParityTicket', 'qits-release'), {
         status: 201,
         statusText: 'Created',
@@ -110,7 +110,7 @@ describe('RepositoryParityPage (screenshots)', () => {
     await userEvent.click(entry('getMemoryReport').getByRole('button', { name: 'Remove' }));
     await opened.idle();
     http
-      .expectOne(`/release/api/projects/${opened.project.id}/parity/tickets`)
+      .expectOne(`/release/api/projects/${opened.project.slug}/parity/tickets`)
       .flush(null, { status: 403, statusText: 'Forbidden' });
     await opened.settled();
     await expect.element(view.getByRole('status')).toMatchTextContent('of this project');
@@ -151,7 +151,7 @@ describe('RepositoryParityPage (screenshots)', () => {
     await userEvent.click(entry('getMemoryReport').getByRole('button', { name: 'Ignore' }));
     await opened.idle();
     http
-      .expectOne(`/release/api/projects/${opened.project.id}/parity/ignores`)
+      .expectOne(`/release/api/projects/${opened.project.slug}/parity/ignores`)
       .flush(await goldenMaster(REPORTS, 'ignoreParityEntry', 'qits-release'), {
         status: 201,
         statusText: 'Created',
@@ -177,7 +177,7 @@ describe('RepositoryParityPage (screenshots)', () => {
     await userEvent.click(entry('getMemoryReport').getByRole('button', { name: 'Ignore' }));
     await opened.idle();
     http
-      .expectOne(`/release/api/projects/${opened.project.id}/parity/ignores`)
+      .expectOne(`/release/api/projects/${opened.project.slug}/parity/ignores`)
       .flush(null, { status: 403, statusText: 'Forbidden' });
     await opened.settled();
     await expect.element(view.getByRole('status')).toMatchTextContent('qits:admin');

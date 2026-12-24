@@ -87,7 +87,7 @@ import { refOf } from '$core/repositories/repository-ref';
   host: { class: 'block' },
   template: `
     <!-- Each link fills its own part of the card, so none lies over another's. -->
-    <div [qitsEntity]="project()" entityKey="id">
+    <div [qitsEntity]="project()" entityKey="slug">
       <ui-card-silent>
         <card-header class="bg-surface-muted text-center text-[1.35rem] text-fg">
           <!-- The negative margin and the padding fill the header's own padding. -->
@@ -170,10 +170,7 @@ export class ProjectCard {
   private readonly loc = inject(LinesOfCode);
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
 
-  /** The project's id, in the browser only: the work's read waits for it. */
-  private readonly projectId = computed(() => (this.browser ? this.project().id : undefined));
-
-  /** The project's slug, in the browser only: the repositories' read asks by it (qits-4946). */
+  /** The project's slug, in the browser only: the reads wait for it. */
   private readonly projectSlug = computed(() => (this.browser ? this.project().slug : undefined));
 
   /** The project's repositories, read again after a commit to its wrapper's main branch. */
@@ -197,7 +194,7 @@ export class ProjectCard {
    * other (`REFINED_WORK`, qits-5108; the whole planning tree before, once per card).
    */
   protected readonly work = qitsResource(PROJECT_CARD_WORK, () => {
-    const project = this.projectId();
+    const project = this.projectSlug();
     return project ? { path: { project }, query: REFINED_WORK } : undefined;
   });
 

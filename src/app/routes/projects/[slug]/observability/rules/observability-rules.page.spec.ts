@@ -52,7 +52,7 @@ describe.skipIf(!isRecorded(RULES_STATE, 'listMetricRules', observabilityGoldenM
             provide: SelectedProject,
             useValue: {
               slug: signal('p'),
-              project: signal({ id: PROJECT_ID }),
+              project: signal({ slug: PROJECT_ID }),
               listState: signal('loaded'),
             },
           },

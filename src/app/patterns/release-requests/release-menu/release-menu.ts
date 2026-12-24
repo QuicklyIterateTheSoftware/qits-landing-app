@@ -186,8 +186,8 @@ export class ReleaseMenu {
   protected readonly title = requestTitle;
   protected readonly marks = MARKS;
 
-  /** The open project's id, once the list holds it. */
-  protected readonly projectId = computed(() => this.selected.project()?.id);
+  /** The open project's slug, once the list holds it. */
+  protected readonly projectId = computed(() => this.selected.project()?.slug);
 
   /** The open project's slug, the request links' param. */
   protected readonly slug = computed(() => this.selected.slug() ?? '');

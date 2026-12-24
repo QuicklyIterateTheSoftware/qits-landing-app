@@ -1,5 +1,5 @@
-import { isProject, type ProjectRef } from '$core/events/project-ref';
-import { payloadField, type WithPayload } from '$core/events/refresh-on';
+import { mayBeProject } from '$core/events/project-ref';
+import { payloadField, payloadIds, type WithPayload } from '$core/events/refresh-on';
 import { requestTone, type ReleaseTone } from '$core/projects/release-requests';
 import { releaseEventName } from './release-step-events';
 import type { ProjectRelease } from './project-releases.consumes';
@@ -196,11 +196,11 @@ const LAST_RELEASE_EVENT_SET: ReadonlySet<string> = new Set(RELEASE_STATE_EVENTS
 export function movesLastRelease(
   event: WithPayload,
   names: ReadonlySet<string>,
-  project: ProjectRef | undefined,
+  project: string | undefined,
 ): boolean {
   if (!LAST_RELEASE_EVENT_SET.has(releaseEventName(event))) return false;
-  const named = payloadField(event, 'projectSlug') ?? payloadField(event, 'projectId');
-  if (named !== undefined && !isProject(named, project)) return false;
+  const named = payloadIds(event).project;
+  if (named !== undefined && !mayBeProject(named, project)) return false;
   const repoName = payloadField(event, 'repoName');
   return repoName === undefined || names.has(repoName);
 }

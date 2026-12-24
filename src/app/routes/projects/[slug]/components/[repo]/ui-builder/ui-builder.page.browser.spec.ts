@@ -522,12 +522,12 @@ describe('UiBuilderPage (screenshots)', () => {
     await opened.settled();
     // Opened, the dialog starts the agent (qits-2499), which the recording leaves running...
     http
-      .expectOne(`/projects/api/projects/${opened.project.id}/agents/ui-builder/start`)
+      .expectOne(`/projects/api/projects/${opened.project.slug}/agents/ui-builder/start`)
       .flush(await goldenMaster('a project whose named agent is running', 'startAgent'));
     await opened.settled();
     // ...then reads the project's named agents, as recorded: ui-builder IDLE on its command.
     http
-      .expectOne(`/projects/api/projects/${opened.project.id}/agents`)
+      .expectOne(`/projects/api/projects/${opened.project.slug}/agents`)
       .flush(await goldenMaster('a project whose agents qits-workspaces runs', 'listAgents'));
     await opened.settled();
     await commands.parkPointer();
@@ -563,7 +563,7 @@ describe('UiBuilderPage (screenshots)', () => {
     // screenshot of `@routes/qits-landing`, so a drawn pitch (and its diff) is the plain spec's.
     http
       .expectOne((req) =>
-        req.urlWithParams.endsWith(`/projects/api/pitches?project=${opened.project.id}`),
+        req.urlWithParams.endsWith(`/projects/api/pitches?project=${opened.project.slug}`),
       )
       .flush(await goldenMaster('a project with a pitch', 'listPitches'));
     await opened.settled();

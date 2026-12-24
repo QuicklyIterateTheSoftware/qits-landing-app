@@ -2,9 +2,9 @@ import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { provideQitsWorkBriefs, type QitsWorkBrief } from '$core/work/work-briefs';
-import { layoutGraph } from '$core/release-requests/commit-graph';
+import type { BranchBox } from '$core/release-requests/branch-boxes';
 import { goldenMaster } from '../../../../testing/golden-masters';
-import { CommitGraphView, type GraphEntry } from './commit-graph';
+import { BranchBoxesView, type CommitEntry } from './branch-boxes';
 import { testWorkLink } from '../../../../testing/work-link';
 
 /** The briefs qits-projects recorded: a ticket and an epic of the project `contract-00000001`. */
@@ -16,7 +16,7 @@ const [TICKET] = BRIEFS;
 const SLUG = TICKET.qualifiedId.replace(/-\d+$/, '');
 const SUBJECT = `feat(${TICKET.qualifiedId}): show the status beside the link`;
 
-const entry = (hash: string, subject: string): GraphEntry => ({
+const entry = (hash: string, subject: string): CommitEntry => ({
   hash,
   shortHash: hash.padEnd(7, '0'),
   subject,
@@ -26,25 +26,22 @@ const entry = (hash: string, subject: string): GraphEntry => ({
 });
 
 @Component({
-  imports: [CommitGraphView],
-  template: `<ui-commit-graph
-    [graph]="graph"
+  imports: [BranchBoxesView],
+  template: `<ui-branch-boxes
+    [boxes]="boxes"
     [entries]="entries"
     [project]="project()"
     (toggle)="toggled.push($event)"
   />`,
 })
 class Host {
-  readonly graph = layoutGraph([
-    { hash: 'b', parents: ['a'] },
-    { hash: 'a', parents: [] },
-  ]);
+  readonly boxes: readonly BranchBox[] = [{ label: 'rel/r1', kind: 'backing', hashes: ['b', 'a'] }];
   readonly entries = [entry('b', SUBJECT), entry('a', 'chore: start')];
   readonly project = signal<string | undefined>(SLUG);
   readonly toggled: string[] = [];
 }
 
-describe('CommitGraphView', () => {
+describe('BranchBoxesView', () => {
   let asked: (readonly string[])[];
 
   beforeEach(() => {

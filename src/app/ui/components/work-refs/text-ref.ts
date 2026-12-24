@@ -7,7 +7,7 @@ import { QITS_TEXT_REF_LINK } from '$core/refs/text-ref-links';
  * A reference in a text that is not a work item (that is `<qits-work-ref>`): a release request, an
  * idea or `@desk` as a link to its page (`QITS_TEXT_REF_LINK`), any other mention emphasised.
  *
- * The text may sit in a row that is a button (`ui-commit-graph`): following the link never presses
+ * The text may sit in a row that is a button (`ui-branch-boxes`): following the link never presses
  * the row, by click or by Enter. Never draw one inside another link.
  */
 @Component({

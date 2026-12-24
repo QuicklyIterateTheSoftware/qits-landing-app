@@ -11,7 +11,7 @@ const REPOSITORY_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]
 export const isRepositoryId = (text: string): boolean => REPOSITORY_ID.test(text);
 
 /** `url` with the path segment `id` rewritten to `name`; the query and the fragment stay. */
-export function withRepositoryName(url: string, id: string, name: string): string {
+export function withSegment(url: string, id: string, name: string): string {
   const end = url.search(/[?#]/);
   const path = end < 0 ? url : url.slice(0, end);
   const segments = path.split('/');
@@ -47,7 +47,7 @@ export function repositoryIdToName(param: string): CanActivateFn {
     if (repositories.some((repository) => repository?.name === id)) return true;
     const name = repositories.find((repository) => repository?.id === id.toLowerCase())?.name;
     if (!name) return true;
-    return new RedirectCommand(router.parseUrl(withRepositoryName(state.url, id, name)), {
+    return new RedirectCommand(router.parseUrl(withSegment(state.url, id, name)), {
       replaceUrl: true,
     });
   };

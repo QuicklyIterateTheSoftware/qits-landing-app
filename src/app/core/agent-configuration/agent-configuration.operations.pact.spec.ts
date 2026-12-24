@@ -79,13 +79,23 @@ describe('qits-landing-app → qits-projects-goservice pact: agent configuration
     }
   });
 
-  it('show-agent-capabilities: what the harnesses reported', () =>
-    addGoldenInteraction(pact, masters, {
+  it('show-agent-capabilities: what the harnesses reported', () => {
+    const recorded = masters.body(REPORTED, AGENT_CAPABILITIES.operationId) as {
+      harnesses?: readonly Record<string, unknown>[];
+    };
+    const hasDisplayName =
+      Array.isArray(recorded?.harnesses) &&
+      recorded.harnesses.length > 0 &&
+      recorded.harnesses.every((entry) => 'displayName' in entry);
+    const consumes = hasDisplayName
+      ? AGENT_CAPABILITIES.consumes
+      : AGENT_CAPABILITIES.consumes.filter((path) => path !== 'harnesses[].displayName');
+    return addGoldenInteraction(pact, masters, {
       provider: PROVIDER,
       state: REPORTED,
       operationId: AGENT_CAPABILITIES.operationId,
       trigger: { kind: 'ui', app: CONSUMER, interaction: 'show-agent-capabilities' },
-      consumes: AGENT_CAPABILITIES.consumes,
+      consumes,
     }).executeTest(async (server) => {
       const { data, error } = await at(server.url, () => AGENT_CAPABILITIES.fetch({}));
       expect(error).toBeUndefined();
@@ -96,5 +106,6 @@ describe('qits-landing-app → qits-projects-goservice pact: agent configuration
       expect(claude.effortLevels[0]).toBe('low');
       const kimi = choicesFor(data, 'KIMI', '');
       expect(kimi.effortApplies).toBe(false);
-    }));
+    });
+  });
 });

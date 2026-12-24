@@ -35,8 +35,7 @@ an `EventSource` on qits-events' origin, `/events/api/stream?names=…` (`*` is 
 subscribers want, reopens the stream when that changes (debounced), reopens a stream the browser
 gave up on with a doubling wait (1–30 s), closes it when nobody listens, and never connects on the
 server. The stream is live only: no replay. An event is the same envelope as the list's entries, so
-its shape is bound by the list's pact (`LIST_EVENTS`, which reads `payload` for that reason;
-`payloadProjectId` reads the `projectId` most project-scoped events carry).
+its shape is bound by the list's pact (`LIST_EVENTS`, which reads `payload` for that reason).
 
 It is also the app's one basis for staleness (qits-1270). The rule: one stream. Every store, menu
 or page holding platform state reads it again after the domain events that can change it, through
@@ -49,9 +48,12 @@ chain of awaited reads that qits-release holds until the step writes lines (`wai
 again every 2 s while its card is on the Targets page and the page visible (`app-target-sign-in`,
 `SIGN_IN_POLL_MS`, qits-2351): qits-system publishes no sign-in event, and the flow lasts seconds
 to minutes. A subscriber narrows by
-event name and by the ids the payload names (`payloadIds`: project, repository, request, run, work
-item, agent, slot; an agent's work item by its qualified id, `workQualifiedId`; `payload` is a JSON string; a project only through `core/events/project-ref.ts`,
-`isProject`/`namesProject`, which take its id or its slug, epic qits-2909, qits-3083), and reads again only what the event can change:
+event name and by the ids the payload names (`payloadIds`: project, request, run, work
+item, agent, slot; an agent's work item by its qualified id, `workQualifiedId`; `payload` is a JSON string; a project
+only by its slug, through `core/events/project-ref.ts`, qits-4958: `projectSlug`, else a `projectId`
+that is the slug. An event that names its project by a UUID alone does not say whose it is:
+`mayBeProject`/`mayNameProject` count it, one read too many rather than a change missed, while
+`isProject`/`namesProject` ask for certainty), and reads again only what the event can change:
 the one row it names, or the whole list when it can move the list (`changesReleaseRequestList`,
 `releaseRequestRefresh` in `core/projects/release-request-events.ts`). It subscribes with
 `refreshOn({ names, when?, debounceMs?, refresh })` (`core/events/refresh-on.ts`) from a
@@ -282,8 +284,9 @@ page reads it too, so the request is made once. The notifications menu reads the
 opening and puts every new event at the top of its list once it is loaded. It is scoped like the
 page it sits over (qits-2906, the owner's ruling: what sits under a project is that project's):
 while a project is open it reads the project's Events page's first page (`eventsQuery`, i.e.
-`projectEventsQuery`: `attr=projectid=<id>&order=desc&limit=50`, the newest 20 shown) and keeps
-only live frames `matchesProjectEvents` lets through (the project's id or slug, epic qits-2909);
+`projectEventsQuery`: `attr=projectid=<slug>&order=desc&limit=50`, the newest 20 shown) and keeps
+only live frames `matchesProjectEvents` lets through (they name the project's slug; for one that names
+a UUID alone, `mayMatchProjectEvents`, the list is read again, qits-4958);
 while the URL names a project not yet loaded it reads nothing; a change of project reads it again
 and drops the old project's arrivals; with no project open it reads the newest 20 across projects
 (`limit=20`). A row's second line is what tells the event apart from another of its name
@@ -1415,13 +1418,13 @@ qits-events writes by hand.
 
 A project's Events page (qits-2312, `projects/<slug>/events`, `ProjectEventsPage`) reads the
 project's events through its own `qitsResource` over `PROJECT_EVENTS_LIST` (`listEvents` with
-`attr=projectid=<id>&order=desc&limit=50`, plus `name`, `since`, `q`, further `attr`s and `cursor`
+`attr=projectid=<slug>&order=desc&limit=50`, plus `name`, `since`, `q`, further `attr`s and `cursor`
 only when a filter sets them; built by `projectEventsQuery` in `core/events/project-events.ts`),
 "Load older" through its `fetch` by `nextCursor`, and the type filter's names through `EVENT_NAMES`
 (`listEventNames`). Live frames come through `DomainEvents` and are put at the top when
-`matchesProjectEvents` lets them through (the project by `payloadIds().projectIds`, which reads
-`entities[].projectId` too; its id or its slug, which epic qits-2909 moves events to, qits-2907
-first); none while "until" is set, held while paused. A row names what the
+`matchesProjectEvents` lets them through (the project by its slug in `payloadIds().projects`, which reads
+`entities[].projectId` too; for one that names its project by a UUID alone the first page is read
+again and holds it if it is this project's, qits-4958); none while "until" is set, held while paused. A row names what the
 payload concerns (`eventSubjects`) and links a release request and a work item
 (`open-project-event-subject`); an agent is named, not linked, as no recording names one. A row's
 Open link leads to the event's own page (`open-project-event`); the inline JSON stays.
@@ -1429,7 +1432,8 @@ Open link leads to the event's own page (`open-project-event`); the inline JSON 
 One event (qits-2338, `projects/<slug>/events/<id>`, `ProjectEventPage`, ported from
 qits-events-frontend's event page) reads the event through its own `qitsResource` over
 `PROJECT_EVENT` (`getEvent`) and shows it only when its payload names the project
-(`belongsToProject`, `payloadIds().projectIds`); a 404 or another project's event is "No such
+(`belongsToProject`, `payloadIds().projects`; one that names it by a UUID alone, as events stored
+before the slugs do, is shown); a 404 or another project's event is "No such
 event in this project.". It shows the header (name, badge, `eventGist`'s repository · gist, the
 `eventSubjects` with a release request linked), the facts (cause linked,
 `open-related-project-event` `cause`), the payload (`renderPayload`: sorted keys, raw when not
@@ -1584,18 +1588,20 @@ Docs page renders its `@apidocs/<app>` site with swagger-ui.
 A repository's Release requests (qits-2506, `repositories/<repo>/release-requests`,
 `RepositoryReleaseRequestsPage`) lists only its requests, newest
 first: `REPOSITORY_RELEASE_REQUESTS` (`listRepositoryReleaseRequests`,
-`core/release-requests/repository-release-requests.*`) by the repository's id (found by name in
-`PROJECT_REPOSITORY_PAGE`). The state filter is `?state=` (`requestFilterOf`): all (the default,
+`core/release-requests/repository-release-requests.*`) by the repository's name with
+`?project=<slug>`, once `PROJECT_REPOSITORY_PAGE` holds it (an unknown name says so). The state filter is `?state=` (`requestFilterOf`): all (the default,
 `state=all`, so past released requests show), open (the door's default), released (RELEASED,
 FINALIZED) and rejected or withdrawn, the last two narrowed in the page; rows show in chunks of
-`REQUESTS_CHUNK` with "Show more". It follows `RELEASE_REQUEST_EVENTS` naming the repository. A row
+`REQUESTS_CHUNK` with "Show more". It follows `RELEASE_REQUEST_EVENTS` naming the repository by its name and project, or by a UUID alone
+(`mayNameRepository`, `core/projects/release-request-events.ts`, qits-4866). A row
 names what the request carries (`requestItems`: its `sources[].name`, `main` left out unless it is
 the only one; a `ticket/<id>` or `epic/<id>` branch, a second one such as `ticket/<id>-extra` too,
 links to its work item, `workItem`), and
 opens the request under the repository (`open-repository-release-request`,
 `repositories/<repo>/release-requests/<requestId>`, `RepositoryReleaseRequestPage`), so the
-repository's sidebar and trail stay. Both request routes take the request's logical id or, from an
-older link, its uuid; every read and write after it is addressed by the logical id and
+repository's sidebar and trail stay. Both request routes take the request's logical id; an older
+link's uuid is replaced by it (`releaseRequestIdToQualifiedId`,
+`core/release-requests/release-request-id-redirect.ts`, qits-4866); every read and write after it is addressed by the logical id and
 `?project=<slug>` with `-` for the repository (`addressOf`, `release-request-writes.ts`), as a
 request's `repoName` is the one it was opened with. Both request routes mount one body, `app-release-request-view`
 (`patterns/release-requests/release-request-view/`, the former page): set `repo`, and its back link
@@ -1870,19 +1876,20 @@ from anywhere else. `npm run build` then `grep -r qits-landing-dev dist/qits-lan
 ## Telemetry
 
 The SSR server exports traces, logs and metrics (OTLP http/protobuf) to qits-observability:
-`$QITS_OBSERVABILITY_URL`, else its edge host `https://observability.qits.$QITS_DOMAIN`, else (no
-domain: a workstation run) `http://${QITS_ENVIRONMENT:-dev}-qits-observability:8080`, plus
-`/observability/api/otel/v1/<signal>`. The app is private (qits-2360), so the qits-net alias does not
-resolve from its container, and the edge refuses an anonymous POST to the receiver: every export,
-the browser's relayed ones included, carries a `client_credentials` bearer of the app's own idp
-client (`resources: idp:client`; `src/server/idp-token.ts` reads `QITS_RESOURCE_IDP_URL`,
-`_CLIENT_ID` and `_CLIENT_SECRET`, caches the token, takes another 30 s before it expires, and on
-failure logs once per change and exports without one). `service.name` is `qits-landing`; the rest of the resource
-comes from `OTEL_RESOURCE_ATTRIBUTES`, which the deployer sets. The code is in `src/server/`. It
-starts only when `server.mjs` runs as the server, never under `ng serve`, the build or the tests;
-`OTEL_SDK_DISABLED=true` turns it off. Nothing patches modules (the bundle holds express): server
-spans come from a middleware, fetch spans from the undici diagnostics channels, and every
-`console` call is also a log record.
+`$QITS_OBSERVABILITY_URL`, else its edge host `https://observability.qits.$QITS_DOMAIN`, else (no domain: a
+server started by hand) `http://${QITS_ENVIRONMENT:-dev}-qits-observability:8080`, plus
+`/observability/api/otel/v1/<signal>`. The app is private (qits-2360), so the qits-net alias does not resolve
+from its container, and the edge refuses an anonymous POST to the receiver: every export, the browser's
+relayed ones included, carries a `client_credentials` bearer of the app's own idp client (`resources:
+idp:client`; `src/server/idp-token.ts` reads `QITS_RESOURCE_IDP_URL`, `_CLIENT_ID` and `_CLIENT_SECRET`,
+caches the token, takes another 30 s before it expires, and on failure logs once per change and exports
+without one). Without that client (a server started by hand) the server sends no telemetry at all
+(`serverTelemetryTarget`): no SDK, `telemetry: null`, the relay 404, one `console.warn` at the start; capture
+does not depend on it. `service.name` is `qits-landing`; the rest of the resource comes from
+`OTEL_RESOURCE_ATTRIBUTES`, which the deployer sets. The code is in `src/server/`. It starts only when
+`server.mjs` runs as the server, never under `ng serve`, the build or the tests; `OTEL_SDK_DISABLED=true`
+turns it off. Nothing patches modules (the bundle holds express): server spans come from a middleware, fetch
+spans from the undici diagnostics channels, and every `console` call is also a log record.
 
 The browser half is `@qits/angular` (`initQitsIntegration()` in `main.ts`). The server serves its
 contract: `GET /api/config.json` (the relay, `telemetry: null` when the server's telemetry is off; it
@@ -1891,7 +1898,9 @@ also carries `capture`: ingest URL `$QITS_CAPTURE_URL`, else
 `qits.repository.id` in `OTEL_RESOURCE_ATTRIBUTES`, `null` otherwise or without a domain, independent of
 `OTEL_SDK_DISABLED`; `app.config.ts` provides `withFeatureCapture()`, qits-5088)
 and `POST /api/otel/v1/{traces,logs}` (the body forwarded unchanged to the receiver, signed with
-the server's bearer). Each rendered page
+the server's bearer, and always with `X-Qits-Telemetry-Source: browser`, never the browser's own
+value, so qits-observability can limit the relay to the name `qits-landing-browser`; the server's own
+exports do not carry it). Each rendered page
 carries `<meta name="traceparent">`, so the browser's page load joins the render's trace.
 
 The Observability section (qits-2313): `projects/<slug>/observability` is a parent route with no
@@ -1899,9 +1908,9 @@ component whose pages are its children, one route per view (rules and one rule, 
 one trace; the old `slow-spans` redirects to traces, qits-2536); its own address opens `rules` (qits-3215), or `logs`
 when its query narrows the logs (an old `?source=` link), the query kept (`observabilityLanding`). The
 section answers a project's id in place of its slug (`projectIdToSlug`, `core/projects/project-id-redirect.ts`,
-a `canActivate` on the parent): qits-observability links its ISSUEs to `/projects/<projectId>/observability/rules/…`
-because it cannot read the slug; for a `:slug` that is a uuid the guard reads the project list once and
-replaces a project's id with its slug (`replaceUrl`), and leaves anything else alone. A rule's page
+a `canActivate` on the parent): qits-observability's older ISSUEs link to `/projects/<projectId>/observability/rules/…`;
+for a `:slug` that is a uuid the guard asks `getProject` for it once and
+replaces it with the slug that answers (`replaceUrl`), and leaves anything else alone. A rule's page
 (and a release's deployment requests) names its repository by name; `repositoryIdToName`
 (`core/repositories/repository-id-redirect.ts`, qits-4893) replaces a repository's id there, as older
 links have it, the same way, from the project's repositories. The sidebar's

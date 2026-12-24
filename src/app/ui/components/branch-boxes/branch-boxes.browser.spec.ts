@@ -2,10 +2,9 @@ import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { branchBoxes, type BranchCommit } from '$core/release-requests/branch-boxes';
 import { provideQitsWorkBriefs } from '$core/work/work-briefs';
-import type { GraphEntry } from '$ui/components/commit-graph/commit-graph';
 import { page, userEvent } from 'vitest/browser';
 import { testWorkLink } from '../../../../testing/work-link';
-import { BranchBoxesView } from './branch-boxes';
+import { BranchBoxesView, type CommitEntry } from './branch-boxes';
 
 /**
  * The branches of a release request, on synthetic commits: 23 chained fold merges, 25 bumps on
@@ -87,7 +86,7 @@ class Host {
       { name: 'ticket/d', tipSha: 'd1' },
     ],
   });
-  readonly entries = commits().map(({ hash }): GraphEntry => ({
+  readonly entries = commits().map(({ hash }): CommitEntry => ({
     hash,
     shortHash: hash.padEnd(7, '0'),
     subject: subjectOf(hash),

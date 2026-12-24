@@ -6,7 +6,6 @@ import {
   exit,
   outcomes,
   QitsApiError,
-  QitsEntity,
   QitsEntityList,
   QitsExit,
   QitsField,
@@ -17,13 +16,16 @@ import {
 import { repositoryNamed } from '$core/repositories/repository-named';
 import { asBranches } from '$core/code/code';
 import { REPOSITORY_BRANCHES } from '$core/code/code.operations';
-import type { BranchCommit, BranchCommits } from '$core/code/history.consumes';
+import type { BranchCommits } from '$core/code/history.consumes';
 import { BRANCH_COMMITS } from '$core/code/history.operations';
 import { SelectedProject } from '$core/projects/selected-project';
 import { PROJECT_REPOSITORY_PAGE } from '$core/repositories/repository-records.operations';
+import { RELEASE_REQUEST_EVENTS } from '$core/projects/release-request-events';
+import { REPOSITORY_RELEASE_REQUESTS } from '$core/release-requests/repository-release-requests.operations';
 import { movesWrapper } from '$core/repositories/wrapper-commits';
 import { loadState } from '$core/resources/load-state';
 import { PageLayoutComponent } from '$layout/page-layout/page-layout';
+import { ReleaseHistory } from '$patterns/repositories/release-history/release-history';
 import type { Action } from '$ui/components/action-button/action';
 import { LoadFailure } from '$ui/components/load-failure/load-failure';
 import { EmptyText } from '$ui/components/spinner/empty-text';
@@ -40,15 +42,17 @@ import {
 /**
  * A branch's commits, at `/projects/<slug>/components/<repo>/commits?branch=<name>` (qits-3051, the
  * Commits page of qits-githost-frontend): on the default branch the whole history, on any other
- * only the commits its parent does not hold yet. No `?branch=` is the default branch. Each commit
- * shows its short sha, message, author, date and how many files it touches, and opens its own page
- * (`open-repository-commit`); Files opens the Code page at the branch (`open-repository-code`), and
+ * only the commits its parent does not hold yet. No `?branch=` is the default branch. The commits are
+ * cards (`app-release-history`): the default branch's by the release that brought them, each release's
+ * branches to its right, any other branch's in one stack. A card opens its commit's page
+ * (`open-repository-commit`), a release its request (`open-history-release`); Files opens the Code page at the branch (`open-repository-code`), and
  * the Branch select another branch's commits (`pick-commits-branch`).
  *
  * Reads, in the browser only, each through its own `qitsResource`: the project's repositories
  * (`PROJECT_REPOSITORY_PAGE`, for the repository's id), its branches from qits-githost
  * (`REPOSITORY_BRANCHES`) and the branch's commits, also from qits-githost (`BRANCH_COMMITS`; from
- * qits-projects' mirror before qits-3387). A cut list (`truncated`) says so under the lede; a
+ * qits-projects' mirror before qits-3387), and for the default branch its merged release requests
+ * (`REPOSITORY_RELEASE_REQUESTS`). A cut list (`truncated`) says so under the lede; a
  * refused read says the githost's reason (`githostRefusal`).
  *
  * Staleness (qits-1270): `SCMPublishCommit` naming the repository → its branches and the commits;
@@ -61,11 +65,11 @@ import {
     EmptyText,
     LoadFailure,
     PageLayoutComponent,
-    QitsEntity,
     QitsEntityList,
     QitsExit,
     QitsField,
     QitsTriggers,
+    ReleaseHistory,
     Spinner,
   ],
   host: { class: 'block' },
@@ -166,57 +170,36 @@ import {
               >
                 The list was cut: the git host gives at most 1000 commits.
               </p>
-              <ol class="m-0 flex list-none flex-col p-0" aria-label="Commits">
-                @for (commit of commitLog.commits ?? []; track commit.hash) {
-                  <li class="border-b border-line-subtle" [qitsEntity]="commit" entityKey="hash">
-                    <a
-                      class="grid grid-cols-[6rem_minmax(0,1fr)] gap-x-3 gap-y-0.5 px-2 py-2 text-sm text-fg no-underline hover:bg-surface-muted md:grid-cols-[6rem_minmax(0,1fr)_10rem_9rem_5rem]"
-                      [qitsExit]="opening.commit"
-                      [exitParams]="{ slug: slug(), repo: repo(), sha: commit.hash ?? '' }"
-                      [exitQueryParams]="{ branch: branch() || null }"
-                    >
-                      <code
-                        class="font-mono text-xs text-accent"
-                        [fieldOf]="commit"
-                        qitsField="shortHash"
-                        >{{ commit.shortHash }}</code
-                      >
-                      <span
-                        class="min-w-0 truncate"
-                        [fieldOf]="commit"
-                        [qitsField]="marks.subject"
-                        >{{ subject(commit) }}</span
-                      >
-                      <span
-                        class="truncate text-xs text-fg-soft"
-                        [fieldOf]="commit"
-                        qitsField="author"
-                        >{{ commit.author }}</span
-                      >
-                      <span
-                        class="text-xs text-fg-soft tabular-nums"
-                        [fieldOf]="commit"
-                        [qitsField]="marks.date"
-                        >{{ dateOf(commit) }}</span
-                      >
-                      <span
-                        class="text-xs text-fg-muted tabular-nums"
-                        [fieldOf]="commit"
-                        [qitsField]="marks.files"
-                        >{{ filesOf(commit) }}</span
-                      >
-                    </a>
-                  </li>
-                } @empty {
-                  <li
-                    uiEmptyText
-                    class="px-3 py-8 text-center text-sm text-fg-muted"
-                    data-no-commits
-                  >
-                    No commits here: everything on this branch is already on its parent.
-                  </li>
-                }
-              </ol>
+              <!-- Drawn once the releases are settled too, so no commit moves after that. -->
+              @if (releasesState() === 'loading') {
+                <ui-spinner state="loading" class="min-h-32" />
+              } @else {
+                <app-release-history
+                  [commits]="commitLog.commits ?? []"
+                  [releases]="releases()"
+                  [slug]="slug()"
+                  [repo]="repo()"
+                  [branch]="branch()"
+                  [fieldOf]="commitLog"
+                  [qitsField]="marks.history"
+                />
+              }
+              <p
+                class="mt-3 mb-0 text-xs text-fg-muted"
+                [class.hidden]="releasesState() !== 'error'"
+                data-releases-unread
+              >
+                The releases could not be read, so the commits are not sorted into them.
+              </p>
+              @if (!commitLog.commits?.length) {
+                <p
+                  uiEmptyText
+                  class="m-0 px-3 py-8 text-center text-sm text-fg-muted"
+                  data-no-commits
+                >
+                  No commits here: everything on this branch is already on its parent.
+                </p>
+              }
             </ui-spinner>
           }
         </ui-spinner>
@@ -248,9 +231,7 @@ export class RepositoryCommitsPage {
   protected readonly marks = {
     branches: { derived: ['branches', 'defaultBranch'] },
     lede: { derived: ['branch', 'parent', 'commits'] },
-    subject: { derived: ['message'] },
-    date: { derived: ['date'] },
-    files: { derived: ['files'] },
+    history: { derived: ['commits'] },
   } as const;
 
   /** The Branch select: another branch's commits. */
@@ -261,11 +242,6 @@ export class RepositoryCommitsPage {
   /** Files: the Code page at the branch. */
   protected readonly toCode = outcomes('open-repository-code', {
     files: exit('projects/:slug/components/:repo/code'),
-  });
-
-  /** A commit: its own page. */
-  protected readonly opening = outcomes('open-repository-commit', {
-    commit: exit('projects/:slug/components/:repo/commits/:sha'),
   });
 
   private readonly projectSlug = computed(() =>
@@ -347,6 +323,38 @@ export class RepositoryCommitsPage {
     { refreshOn: { names: ['SCMPublishCommit'], when: (event) => this.names(event) } },
   );
 
+  /** The default branch is where releases go: its commits are drawn by release. */
+  private readonly releasing = computed(
+    () => !!this.branch() && this.branch() === this.described().defaultBranch,
+  );
+
+  /** The repository's merged release requests, read again when one moves on. */
+  protected readonly requests = qitsResource(
+    REPOSITORY_RELEASE_REQUESTS,
+    () => {
+      const repoId = this.found()?.id;
+      return repoId && this.releasing() && !this.empty()
+        ? { path: { repoId }, query: { state: 'FINALIZED' } }
+        : undefined;
+    },
+    {
+      refreshOn: {
+        names: [...RELEASE_REQUEST_EVENTS],
+        when: (event) => this.names(event),
+      },
+    },
+  );
+  protected readonly releasesState = computed((): LoadState =>
+    this.releasing() ? loadState(this.requests) : 'loaded',
+  );
+
+  /** The releases to draw by; none for another branch, or when they could not be read. */
+  protected readonly releases = computed(() =>
+    this.releasing() && this.requests.hasValue()
+      ? (this.requests.value()?.requests ?? [])
+      : undefined,
+  );
+
   protected readonly log = computed(
     (): Partial<BranchCommits> =>
       (this.commits.hasValue() ? this.commits.value() : undefined) ?? {},
@@ -396,6 +404,7 @@ export class RepositoryCommitsPage {
         this.repositories.reload();
         this.branches.reload();
         this.commits.reload();
+        if (this.releasing()) this.requests.reload();
       },
     },
   ];
@@ -410,22 +419,6 @@ export class RepositoryCommitsPage {
 
   protected selectValue(event: Event): string {
     return (event.target as HTMLSelectElement).value;
-  }
-
-  /** A commit message's first line. */
-  protected subject(commit: BranchCommit): string {
-    return (commit.message ?? '').split('\n')[0];
-  }
-
-  /** `2026-08-25 14:12` out of git's ISO date: enough to place a commit. */
-  protected dateOf(commit: BranchCommit): string {
-    const date = commit.date ?? '';
-    return date.length >= 16 ? date.slice(0, 16).replace('T', ' ') : date;
-  }
-
-  protected filesOf(commit: BranchCommit): string {
-    const count = commit.files?.length ?? 0;
-    return `${count} ${count === 1 ? 'file' : 'files'}`;
   }
 
   private names(event: QitsDomainEvent): boolean {

@@ -26,9 +26,22 @@ import {
   withAccessibility,
 } from 'ngx-vflow';
 import type { BranchBox } from '$core/release-requests/branch-boxes';
-import type { GraphEntry } from '$ui/components/commit-graph/commit-graph';
 import { QitsCommitMessage } from '$ui/components/work-refs/commit-message';
 import { BOX_WIDTH, placeBoxes } from './box-layout';
+
+/** What a commit's card says. */
+export interface CommitEntry {
+  readonly hash: string;
+  readonly shortHash: string;
+  readonly subject: string;
+  readonly author: string;
+  /** When, for reading ("3h ago"). */
+  readonly when: string;
+  /** When, exactly, for the tooltip. */
+  readonly title: string;
+  /** A mark on the card (a branch name, "not yet folded"), if it has one. */
+  readonly label?: string;
+}
 
 /** The boxes' colours, in turn. */
 const COLOURS = [
@@ -265,7 +278,7 @@ export class BranchBoxesView {
   /** The branches; the others are folded into the first. */
   readonly boxes = input.required<readonly BranchBox[]>();
   /** What each commit's card says. */
-  readonly entries = input.required<readonly GraphEntry[]>();
+  readonly entries = input.required<readonly CommitEntry[]>();
   /** Drawn at the top of each box, with the box. */
   readonly header = input<TemplateRef<unknown>>();
   /** The hashes of the opened commits. */

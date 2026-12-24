@@ -50,7 +50,7 @@ describe('WorkAgentLayout (screenshots)', () => {
       (project) => `/projects/${project.slug}/work/detail/${qualifiedId}/agent${tab}`,
       { work: 'unanswered' },
     );
-    workListReads(http, opened.project.id).flush(await goldenMaster(WORK, 'listProjectWork'));
+    workListReads(http, opened.project.slug).flush(await goldenMaster(WORK, 'listProjectWork'));
     await opened.settled();
     return opened;
   }

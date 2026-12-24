@@ -1318,7 +1318,7 @@ export class ShellLayout {
       exit: this.trail.project,
       params,
       marks: project
-        ? { source: sourceMark(PROJECT_LIST), item: itemMark('id', project.id), field: 'name' }
+        ? { source: sourceMark(PROJECT_LIST), item: itemMark('slug', project.slug), field: 'name' }
         : undefined,
     };
     const base = `/projects/${slug}`;

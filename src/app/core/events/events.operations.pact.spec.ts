@@ -34,13 +34,13 @@ import { eventsQuery, NO_FILTER, projectEventsQuery } from './project-events';
  * recorded body, and every body a screenshot shows is one the provider verifies.
  *
  * A project's Events page (qits-2312) reads its events (`PROJECT_EVENTS_LIST`, the query
- * `projectEventsQuery` builds: `attr=projectid=<id>&order=desc&limit=50`, plus `name` once types
+ * `projectEventsQuery` builds: `attr=projectid=<project>&order=desc&limit=50`, plus `name` once types
  * are chosen) in the states "a project with recent events", "â€¦, filtered by name" and "a project
  * with no events", and the type filter's choices (`EVENT_NAMES`) in "events of two names". The
  * project id in the query is the state's `projectId`, a provider-state expression. The pages ask by
  * the project's slug (qits-2948): that read is bound in "a project with recent events, read by its
- * slug", whose query carries the state's `projectSlug`; the id read stays bound, since a project
- * with no slug is still asked for by its id.
+ * slug", whose query carries the state's `projectSlug`; the read by the UUID the older states
+ * record stays bound with them.
  *
  * An event's page (qits-2338) reads the event by its id (`PROJECT_EVENT`, `getEvent`): an event
  * of the project with a cause and two effects ("an event of a project with a cause and effects",
@@ -164,7 +164,7 @@ describe('qits-landing-app â†’ qits-events-service pact: the notifications menuâ
   it('open-notifications: inside a project, its newest events only (qits-2906)', () =>
     given(RECENT_EVENTS_LIST, 'a project with recent events', 'open-notifications').executeTest(
       async (server) => {
-        const query = eventsQuery({ id: PROJECT_ID }, NO_FILTER, Date.now());
+        const query = eventsQuery(PROJECT_ID, NO_FILTER, Date.now());
         const { data } = await at(server.url, () => RECENT_EVENTS_LIST.fetch({ query }));
         const events = data?.events ?? [];
         expect(events.length).toBeGreaterThan(0);
@@ -175,7 +175,7 @@ describe('qits-landing-app â†’ qits-events-service pact: the notifications menuâ
   it('open-notifications: inside a project with no events, an empty list', () =>
     given(RECENT_EVENTS_LIST, 'a project with no events', 'open-notifications').executeTest(
       async (server) => {
-        const query = eventsQuery({ id: EMPTY_PROJECT_ID }, NO_FILTER, Date.now());
+        const query = eventsQuery(EMPTY_PROJECT_ID, NO_FILTER, Date.now());
         const { data } = await at(server.url, () => RECENT_EVENTS_LIST.fetch({ query }));
         expect(data?.events).toEqual([]);
       },
@@ -213,7 +213,7 @@ describe('qits-landing-app â†’ qits-events-service pact: the notifications menuâ
       given(PROJECT_EVENTS_LIST, BY_SLUG, 'show-project-events').executeTest(async (server) => {
         const slug = param(BY_SLUG, 'listEvents', 'projectSlug');
         const id = param(BY_SLUG, 'listEvents', 'projectId');
-        const query = eventsQuery({ id, slug }, NO_FILTER, Date.now());
+        const query = eventsQuery(slug, NO_FILTER, Date.now());
         expect(query.attr).toEqual([`projectid=${slug}`]);
         const { data } = await at(server.url, () => PROJECT_EVENTS_LIST.fetch({ query }));
         const payloads = (data?.events ?? []).map((event) => event.payload ?? '');
@@ -229,8 +229,7 @@ describe('qits-landing-app â†’ qits-events-service pact: the notifications menuâ
     () =>
       given(RECENT_EVENTS_LIST, BY_SLUG, 'open-notifications').executeTest(async (server) => {
         const slug = param(BY_SLUG, 'listEvents', 'projectSlug');
-        const id = param(BY_SLUG, 'listEvents', 'projectId');
-        const query = eventsQuery({ id, slug }, NO_FILTER, Date.now());
+        const query = eventsQuery(slug, NO_FILTER, Date.now());
         const { data } = await at(server.url, () => RECENT_EVENTS_LIST.fetch({ query }));
         expect(data?.events?.length).toBeGreaterThan(0);
       }),

@@ -2382,7 +2382,12 @@ export const INTERACTIONS = {
    */
   'open-repository-commits': 'The Code and commit pages open the branch’s commits',
   /**
-   * `repository-commits.page.ts`: a commit in the list opens its page (qits-3051). Navigates
+   * `release-history.ts` on the Commits page: a release opens its release request (qits-5175).
+   * Navigates only, and names no pact.
+   */
+  'open-history-release': 'A release in the Commits page opens its release request',
+  /**
+   * `commit-cards.ts` on the Commits page: a commit opens its page (qits-3051). Navigates
    * only, and names no pact.
    */
   'open-repository-commit': 'A commit in the Commits page opens its page',

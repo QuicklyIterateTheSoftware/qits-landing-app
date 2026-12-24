@@ -16446,6 +16446,596 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-release-request",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "show-release-request: getProjectReleaseRequest",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a folded release request with a branch merged into another",
+          "params": {
+            "mergedSha": "0000000000000000000000000000000000000001",
+            "projectId": "00000000-0000-4000-8000-000000000001",
+            "qualifiedId": "csa-rr-1",
+            "repoId": "00000000-0000-4000-8000-000000000002",
+            "requestId": "00000000-0000-4000-8000-000000000011",
+            "sourceShaMain": "0000000000000000000000000000000000000002",
+            "sourceShaQits12": "0000000000000000000000000000000000000003",
+            "sourceShaQits13": "0000000000000000000000000000000000000004",
+            "sourceShaQits14": "0000000000000000000000000000000000000005"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "path": {
+            "expression": "/release/api/projects/${projectId}/release-requests/${qualifiedId}",
+            "type": "ProviderState"
+          }
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/release/api/projects/00000000-0000-4000-8000-000000000001/release-requests/csa-rr-1$"
+              }
+            ]
+          }
+        },
+        "method": "GET",
+        "path": "/release/api/projects/00000000-0000-4000-8000-000000000001/release-requests/csa-rr-1"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "request": {
+              "approvalNote": null,
+              "approvalRequired": false,
+              "approvalRequirements": [],
+              "approvalState": null,
+              "approvedAt": null,
+              "approvedBy": null,
+              "automatic": false,
+              "backingBranch": "rel/csa-rr-1/fold",
+              "createdAt": "2026-01-01T00:00:00Z",
+              "deployHold": false,
+              "deployHoldAt": null,
+              "deployHoldBy": null,
+              "deployHoldReason": null,
+              "detail": null,
+              "featureFreeze": {
+                "features": 3,
+                "frozen": true,
+                "source": "PLATFORM",
+                "threshold": 3
+              },
+              "mergedSha": "0000000000000000000000000000000000000001",
+              "mergedToMainAt": null,
+              "p95ReleaseSeconds": null,
+              "participants": [
+                "a-person"
+              ],
+              "pipeline": {
+                "gates": [],
+                "phases": [
+                  {
+                    "detail": null,
+                    "finishedAt": null,
+                    "phase": "QA",
+                    "runId": null,
+                    "startedAt": null,
+                    "state": "PENDING"
+                  },
+                  {
+                    "detail": null,
+                    "finishedAt": null,
+                    "phase": "QA",
+                    "runId": null,
+                    "startedAt": null,
+                    "state": "PENDING"
+                  }
+                ]
+              },
+              "placement": {
+                "detail": "Waits for its next step.",
+                "memoryMb": null,
+                "node": null,
+                "phase": null,
+                "requestedMb": null,
+                "since": null,
+                "step": null,
+                "stepRunId": null,
+                "wait": "TURN",
+                "waitNode": null
+              },
+              "priority": "MEDIUM",
+              "projectSlug": "contract",
+              "qualifiedId": "csa-rr-1",
+              "qualityGates": [],
+              "queue": {
+                "group": "WAITING",
+                "position": null,
+                "predictedFinishAt": null,
+                "predictedStartAt": null,
+                "reason": "Waits for its next step."
+              },
+              "queuedBehindQualifiedId": null,
+              "queuedNextQualifiedId": null,
+              "releaseSeconds": null,
+              "releasedSha": null,
+              "repoName": "contract-suite-app",
+              "retryable": false,
+              "sourceMoves": [],
+              "sources": [
+                {
+                  "explicitJoin": false,
+                  "feature": false,
+                  "headSha": "0000000000000000000000000000000000000002",
+                  "implicit": false,
+                  "kind": "BRANCH",
+                  "name": "main",
+                  "priority": "MEDIUM",
+                  "ref": "refs/heads/main"
+                },
+                {
+                  "explicitJoin": false,
+                  "feature": false,
+                  "headSha": "0000000000000000000000000000000000000002",
+                  "implicit": false,
+                  "kind": "BRANCH",
+                  "name": "main",
+                  "priority": "MEDIUM",
+                  "ref": "refs/heads/main"
+                },
+                {
+                  "explicitJoin": false,
+                  "feature": false,
+                  "headSha": "0000000000000000000000000000000000000002",
+                  "implicit": false,
+                  "kind": "BRANCH",
+                  "name": "main",
+                  "priority": "MEDIUM",
+                  "ref": "refs/heads/main"
+                },
+                {
+                  "explicitJoin": false,
+                  "feature": false,
+                  "headSha": "0000000000000000000000000000000000000002",
+                  "implicit": false,
+                  "kind": "BRANCH",
+                  "name": "main",
+                  "priority": "MEDIUM",
+                  "ref": "refs/heads/main"
+                }
+              ],
+              "state": "FOLDED",
+              "timing": {
+                "activeStartedAt": "2026-01-01T00:00:00Z",
+                "elapsedSeconds": 0
+              },
+              "updatedAt": "2026-01-01T00:00:00Z",
+              "version": null
+            }
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.request.approvalRequired": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.automatic": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.backingBranch": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.createdAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            },
+            "$.request.deployHold": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.featureFreeze.features": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.featureFreeze.frozen": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.featureFreeze.source": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.featureFreeze.threshold": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.mergedSha": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.participants": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.participants[*]": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.pipeline.phases": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 2,
+                  "min": 2
+                }
+              ]
+            },
+            "$.request.pipeline.phases[*].phase": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.pipeline.phases[*].state": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.placement.detail": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.placement.wait": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.priority": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.projectSlug": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.qualifiedId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.queue.group": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.queue.reason": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.repoName": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.retryable": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.sources": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.sources[*].explicitJoin": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.sources[*].feature": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.sources[*].headSha": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.sources[*].implicit": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.sources[*].kind": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.sources[*].name": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.sources[*].priority": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.sources[*].ref": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.state": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.timing.activeStartedAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.timing.elapsedSeconds": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.updatedAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-release-service",
+            "operationId": "getProjectReleaseRequest"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-release-request",
             "kind": "ui",
             "route": "projects/:slug/components/:repo/release-requests/:requestId, projects/:slug/releases/requests/:requestId"
           }
@@ -18839,6 +19429,100 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-release-request",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "show-release-request: listReleaseRequestAutomations",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a folded release request with a branch merged into another",
+          "params": {
+            "mergedSha": "0000000000000000000000000000000000000001",
+            "projectId": "00000000-0000-4000-8000-000000000001",
+            "qualifiedId": "csa-rr-1",
+            "repoId": "00000000-0000-4000-8000-000000000002",
+            "requestId": "00000000-0000-4000-8000-000000000011",
+            "sourceShaMain": "0000000000000000000000000000000000000002",
+            "sourceShaQits12": "0000000000000000000000000000000000000003",
+            "sourceShaQits13": "0000000000000000000000000000000000000004",
+            "sourceShaQits14": "0000000000000000000000000000000000000005"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "path": {
+            "expression": "/release/api/repositories/${repoId}/release-requests/${requestId}/automations",
+            "type": "ProviderState"
+          }
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/release/api/repositories/00000000-0000-4000-8000-000000000002/release-requests/00000000-0000-4000-8000-000000000011/automations$"
+              }
+            ]
+          }
+        },
+        "method": "GET",
+        "path": "/release/api/repositories/00000000-0000-4000-8000-000000000002/release-requests/00000000-0000-4000-8000-000000000011/automations"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "automations": [],
+            "foldSha": "0000000000000000000000000000000000000001"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.foldSha": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-release-service",
+            "operationId": "listReleaseRequestAutomations"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-release-request",
             "kind": "ui",
             "route": "projects/:slug/releases/requests/:requestId"
           }
@@ -18947,6 +19631,327 @@
               "matchers": [
                 {
                   "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-release-service",
+            "operationId": "listReleaseRequestCommits"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-release-request",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "show-release-request: listReleaseRequestCommits",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a folded release request with a branch merged into another",
+          "params": {
+            "mergedSha": "0000000000000000000000000000000000000001",
+            "projectId": "00000000-0000-4000-8000-000000000001",
+            "qualifiedId": "csa-rr-1",
+            "repoId": "00000000-0000-4000-8000-000000000002",
+            "requestId": "00000000-0000-4000-8000-000000000011",
+            "sourceShaMain": "0000000000000000000000000000000000000002",
+            "sourceShaQits12": "0000000000000000000000000000000000000003",
+            "sourceShaQits13": "0000000000000000000000000000000000000004",
+            "sourceShaQits14": "0000000000000000000000000000000000000005"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "path": {
+            "expression": "/release/api/repositories/${repoId}/release-requests/${requestId}/commits",
+            "type": "ProviderState"
+          }
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/release/api/repositories/00000000-0000-4000-8000-000000000002/release-requests/00000000-0000-4000-8000-000000000011/commits$"
+              }
+            ]
+          }
+        },
+        "method": "GET",
+        "path": "/release/api/repositories/00000000-0000-4000-8000-000000000002/release-requests/00000000-0000-4000-8000-000000000011/commits"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "commits": [
+              {
+                "author": "qits test",
+                "date": "2026-01-01T00:00:00Z",
+                "fold": false,
+                "hash": "0000000000000000000000000000000000000001",
+                "message": "bump(qits-12, qits-13, qits-14): 1 dependencies",
+                "parents": [
+                  "0000000000000000000000000000000000000006"
+                ],
+                "shortHash": "33f0317"
+              },
+              {
+                "author": "qits test",
+                "date": "2026-01-01T00:00:00Z",
+                "fold": false,
+                "hash": "0000000000000000000000000000000000000006",
+                "message": "Release request csa-rr-1: ticket/qits-12, ticket/qits-13, ticket/qits-14",
+                "parents": [
+                  "0000000000000000000000000000000000000003",
+                  "0000000000000000000000000000000000000003"
+                ],
+                "shortHash": "74ac0ff"
+              }
+            ],
+            "detail": null,
+            "sources": [
+              {
+                "name": "main",
+                "tipSha": null
+              },
+              {
+                "name": "rel/csa-rr-1/auto/dependency-bump",
+                "tipSha": "0000000000000000000000000000000000000001"
+              }
+            ]
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.commits": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "arrayContains",
+                  "variants": [
+                    {
+                      "index": 0,
+                      "rules": {
+                        "$.author": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.date": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "regex",
+                              "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                            }
+                          ]
+                        },
+                        "$.fold": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.hash": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.message": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.parents": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type",
+                              "max": 1,
+                              "min": 1
+                            }
+                          ]
+                        },
+                        "$.parents[*]": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.shortHash": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "index": 1,
+                      "rules": {
+                        "$.author": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.date": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "regex",
+                              "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                            }
+                          ]
+                        },
+                        "$.fold": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.hash": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.message": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.parents": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type",
+                              "max": 2,
+                              "min": 2
+                            }
+                          ]
+                        },
+                        "$.parents[*]": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.shortHash": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            "$.sources": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "arrayContains",
+                  "variants": [
+                    {
+                      "index": 0,
+                      "rules": {
+                        "$.name": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "index": 1,
+                      "rules": {
+                        "$.name": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.tipSha": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
                 }
               ]
             }
@@ -20435,6 +21440,7 @@
                 "approvalState": null,
                 "approvedAt": null,
                 "approvedBy": null,
+                "mergedSha": "0000000000000000000000000000000000000001",
                 "projectSlug": "contract",
                 "qualifiedId": "csa-rr-1",
                 "queue": {
@@ -20444,14 +21450,18 @@
                   "predictedStartAt": null,
                   "reason": "Waits for its next step."
                 },
+                "releasedSha": null,
                 "sources": [
                   {
+                    "headSha": "0000000000000000000000000000000000000002",
                     "name": "main"
                   },
                   {
+                    "headSha": "0000000000000000000000000000000000000002",
                     "name": "main"
                   },
                   {
+                    "headSha": "0000000000000000000000000000000000000002",
                     "name": "main"
                   }
                 ],
@@ -20478,6 +21488,14 @@
                   "match": "type",
                   "max": 1,
                   "min": 1
+                }
+              ]
+            },
+            "$.requests[*].mergedSha": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
                 }
               ]
             },
@@ -20520,6 +21538,20 @@
                   "match": "type",
                   "max": 3,
                   "min": 3
+                }
+              ]
+            },
+            "$.requests[*].sources[*].headSha": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
                 }
               ]
             },
@@ -20629,6 +21661,7 @@
                 "approvalState": null,
                 "approvedAt": null,
                 "approvedBy": null,
+                "mergedSha": "0000000000000000000000000000000000000003",
                 "projectSlug": "contract",
                 "qualifiedId": "csa-rr-2",
                 "queue": {
@@ -20638,11 +21671,14 @@
                   "predictedStartAt": null,
                   "reason": null
                 },
+                "releasedSha": null,
                 "sources": [
                   {
+                    "headSha": "0000000000000000000000000000000000000001",
                     "name": "main"
                   },
                   {
+                    "headSha": "0000000000000000000000000000000000000001",
                     "name": "main"
                   }
                 ],
@@ -20654,6 +21690,7 @@
                 "approvalState": null,
                 "approvedAt": null,
                 "approvedBy": null,
+                "mergedSha": "0000000000000000000000000000000000000003",
                 "projectSlug": "contract",
                 "qualifiedId": "csa-rr-3",
                 "queue": {
@@ -20663,11 +21700,14 @@
                   "predictedStartAt": "2026-01-01T00:00:00Z",
                   "reason": "build/npm test: Waiting: target lab has 4000 of 10000 MB free"
                 },
+                "releasedSha": null,
                 "sources": [
                   {
+                    "headSha": "0000000000000000000000000000000000000001",
                     "name": "main"
                   },
                   {
+                    "headSha": "0000000000000000000000000000000000000001",
                     "name": "main"
                   }
                 ],
@@ -20679,6 +21719,7 @@
                 "approvalState": null,
                 "approvedAt": null,
                 "approvedBy": null,
+                "mergedSha": null,
                 "projectSlug": "contract",
                 "qualifiedId": "csa-rr-4",
                 "queue": {
@@ -20688,11 +21729,14 @@
                   "predictedStartAt": null,
                   "reason": "Queued behind csa-rr-3: it folds when that request ends or takes no more branches."
                 },
+                "releasedSha": null,
                 "sources": [
                   {
+                    "headSha": null,
                     "name": "main"
                   },
                   {
+                    "headSha": null,
                     "name": "main"
                   }
                 ],
@@ -20721,6 +21765,14 @@
                     {
                       "index": 0,
                       "rules": {
+                        "$.mergedSha": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
                         "$.projectSlug": {
                           "combine": "AND",
                           "matchers": [
@@ -20752,6 +21804,17 @@
                               "match": "type",
                               "max": 2,
                               "min": 2
+                            }
+                          ]
+                        },
+                        "$.sources[*].headSha": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
                             }
                           ]
                         },
@@ -20788,6 +21851,14 @@
                     {
                       "index": 1,
                       "rules": {
+                        "$.mergedSha": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
                         "$.projectSlug": {
                           "combine": "AND",
                           "matchers": [
@@ -20853,6 +21924,17 @@
                               "match": "type",
                               "max": 2,
                               "min": 2
+                            }
+                          ]
+                        },
+                        "$.sources[*].headSha": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
                             }
                           ]
                         },

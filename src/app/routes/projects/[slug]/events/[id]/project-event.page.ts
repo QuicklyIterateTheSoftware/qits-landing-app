@@ -1,4 +1,3 @@
-import { projectRef } from '$core/events/project-ref';
 import { isPlatformBrowser } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -77,7 +76,7 @@ const MARKS = {
  * (`repoName`, `releaseRequestQualifiedId`, `workQualifiedId`, …) naming the thing instead.
  *
  * States: loading; a failed read with Retry; a 404, or an event whose payload names another
- * project (`belongsToProject`: `payloadIds().projectIds`), is "No such event in this project." with
+ * project (`belongsToProject`: `payloadIds().projects`), is "No such event in this project." with
  * a link back to the list.
  *
  * Reads, in the browser only (the server render has no session): the event through its own
@@ -292,7 +291,6 @@ const MARKS = {
                     <app-event-chain
                       [chain]="walked"
                       [rows]="walked.rows"
-                      [projectId]="projectId()"
                       [slug]="slug()"
                       [exit]="related.chain"
                     />
@@ -333,9 +331,9 @@ export class ProjectEventPage {
   protected readonly eventId = computed(() => this.params().get('id') ?? '');
   protected readonly slug = computed(() => this.selected.slug() ?? '');
 
-  /** The open project's id, in the browser only: whether the event is the project's waits for it. */
+  /** The open project's slug, in the browser only: whether the event is the project's waits for it. */
   protected readonly projectId = computed(() =>
-    this.browser ? this.selected.project()?.id : undefined,
+    this.browser ? this.selected.project()?.slug : undefined,
   );
 
   /** The event. */
@@ -353,7 +351,7 @@ export class ProjectEventPage {
   /** Whether the event is the project's: its payload names the project. */
   private readonly belongs = computed(() => {
     const event = this.answer();
-    return !!event && belongsToProject(event, projectRef(this.projectId(), this.slug()));
+    return !!event && belongsToProject(event, this.projectId());
   });
 
   /** The event as the page shows it: read, and the project's. */

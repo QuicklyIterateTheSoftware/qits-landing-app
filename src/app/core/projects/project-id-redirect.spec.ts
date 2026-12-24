@@ -14,9 +14,9 @@ class Shown {}
 /** The client builds its request after a few awaits; let them run. */
 const settle = () => new Promise((resolve) => setTimeout(resolve));
 
-/** qits-projects' recorded project ("a project exists"): its id and slug. */
+/** qits-projects' recorded project ("a project exists"), read by its UUID: that UUID and the slug. */
 const recorded = (): { id: string; slug: string } =>
-  goldenMaster('a project exists', 'listProjects').entries[0].project;
+  goldenMaster('a project exists', 'getProject').project;
 
 describe('withSlug', () => {
   it('replaces the id after /projects/ with the slug, keeping the rest', () => {
@@ -29,8 +29,8 @@ describe('withSlug', () => {
 });
 
 /**
- * The guard on the Observability section (qits-3215), on qits-projects' recorded project list
- * ("a project exists"): qits-observability's ISSUE links name the project by its id.
+ * The guard on the Observability section (qits-3215), on qits-projects' recorded project
+ * ("a project exists"): qits-observability's older ISSUE links name the project by its UUID.
  */
 describe('projectIdToSlug', () => {
   let http: HttpTestingController;
@@ -56,12 +56,15 @@ describe('projectIdToSlug', () => {
 
   afterEach(() => http.verify());
 
-  /** Navigates to `url`, answering the project list with `answer` when the guard asks. */
-  async function open(url: string, answer?: unknown) {
+  /** Navigates to `url`, answering the read of the project it names with `answer`, if any. */
+  async function open(url: string, answer?: unknown, status = 200) {
     const router = TestBed.inject(Router);
     const navigation = router.navigateByUrl(url);
     await settle();
-    if (answer !== undefined) http.expectOne('/projects/api/projects').flush(answer);
+    if (answer !== undefined) {
+      const asked = `/projects/api/projects/${url.split('/')[2]}`;
+      http.expectOne(asked).flush(answer, { status, statusText: String(status) });
+    }
     await navigation;
     await settle();
     return router.url;
@@ -72,7 +75,7 @@ describe('projectIdToSlug', () => {
     const { id, slug } = recorded();
     const url = await open(
       `/projects/${id}/observability/rules/r-1/latency-p95?y=1`,
-      goldenMaster('a project exists', 'listProjects'),
+      goldenMaster('a project exists', 'getProject'),
     );
     expect(url).toBe(`/projects/${slug}/observability/rules/r-1/latency-p95?y=1`);
   });
@@ -88,18 +91,21 @@ describe('projectIdToSlug', () => {
     configure('browser');
     const url = await open(
       '/projects/00000000-0000-4000-8000-0000000000ff/observability/rules',
-      goldenMaster('a project exists', 'listProjects'),
+      goldenMaster('no project with the given id', 'getProject'),
+      404,
     );
     expect(url).toBe('/projects/00000000-0000-4000-8000-0000000000ff/observability/rules');
   });
 
-  it('leaves the address alone when the list cannot be read', async () => {
+  it('leaves the address alone when the project cannot be read', async () => {
     configure('browser');
     const { id } = recorded();
     const router = TestBed.inject(Router);
     const navigation = router.navigateByUrl(`/projects/${id}/observability/rules`);
     await settle();
-    http.expectOne('/projects/api/projects').flush(null, { status: 500, statusText: 'Error' });
+    http
+      .expectOne(`/projects/api/projects/${id}`)
+      .flush(null, { status: 500, statusText: 'Error' });
     await navigation;
     expect(router.url).toBe(`/projects/${id}/observability/rules`);
   });

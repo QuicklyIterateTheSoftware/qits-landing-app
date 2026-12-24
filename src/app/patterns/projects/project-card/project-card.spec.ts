@@ -55,7 +55,7 @@ describe('ProjectCard lines of code', () => {
     await answered();
     flushProjectWork(
       http,
-      project.id,
+      project.slug,
       goldenMaster('a project with refined work', 'listProjectWork'),
     );
     http

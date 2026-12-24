@@ -8,7 +8,7 @@ import { client as projectsClient } from '../../../api/projects/client.gen';
 import { provideHeyApiClient } from '../../../api/projects/client/client.gen';
 import { DomainEvents, type DomainEvent } from '$core/events/domain-events';
 import { REFRESH_DEBOUNCE_MS } from '$core/events/refresh-on';
-import { goldenMaster, projectsGoldenMasters } from '../../../../testing/golden-masters';
+import { goldenMaster } from '../../../../testing/golden-masters';
 import { WorkInspiration } from './work-inspiration';
 
 /** The generated client builds its request after a few awaits; let them run. */
@@ -16,7 +16,6 @@ const settle = () => new Promise((resolve) => setTimeout(resolve));
 
 const IDEAS = 'a project with ideas';
 const NO_WORK = 'a project with no work';
-const params = projectsGoldenMasters.operation(IDEAS, 'getIdea').params;
 
 /**
  * A work item's inspiration (epic qits-888), on "a project with ideas"' recordings: the idea read is
@@ -54,7 +53,6 @@ describe('WorkInspiration', () => {
   async function render(archetype: string, inspiredByQualifiedId?: string) {
     const fixture = TestBed.createComponent(WorkInspiration);
     fixture.componentRef.setInput('slug', 'contract');
-    fixture.componentRef.setInput('projectId', params['projectId']);
     fixture.componentRef.setInput('qualifiedId', 'contract-00000001-1');
     fixture.componentRef.setInput('archetype', archetype);
     fixture.componentRef.setInput('inspiredByQualifiedId', inspiredByQualifiedId);
@@ -176,7 +174,7 @@ describe('WorkInspiration', () => {
     http.expectNone(`/projects/api/ideas/${id}`);
     vi.useFakeTimers();
     try {
-      events.next(event(params['projectId']));
+      events.next(event('contract'));
       vi.advanceTimersByTime(REFRESH_DEBOUNCE_MS);
     } finally {
       vi.useRealTimers();

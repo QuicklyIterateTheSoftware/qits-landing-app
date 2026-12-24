@@ -1,4 +1,4 @@
-import { projectRef, someIsProject } from '$core/events/project-ref';
+import { someMayBeProject } from '$core/events/project-ref';
 import { isPlatformBrowser } from '@angular/common';
 import { computed, type DestroyRef, inject, Injectable, PLATFORM_ID, signal } from '@angular/core';
 import { qitsResource } from '@qits/angular';
@@ -44,9 +44,9 @@ export class WrapperClosings {
   private readonly refreshOn = injectRefreshOn();
   private readonly wanted = signal(false);
 
-  /** The open project's id, once a line wants the closings, in the browser only. */
+  /** The open project's slug, once a line wants the closings, in the browser only. */
   private readonly projectId = computed(() =>
-    this.browser && this.wanted() ? this.selected.project()?.id : undefined,
+    this.browser && this.wanted() ? this.selected.project()?.slug : undefined,
   );
 
   /** The open project's wrapper closings. */
@@ -83,8 +83,7 @@ export class WrapperClosings {
       {
         names: WRAPPER_CLOSING_EVENTS,
         when: (_, ids) => {
-          const project = projectRef(this.projectId(), this.selected.slug());
-          return this.resource.hasValue() && someIsProject(ids.projectIds, project);
+          return this.resource.hasValue() && someMayBeProject(ids.projects, this.projectId());
         },
         refresh: () => this.reload(),
       },

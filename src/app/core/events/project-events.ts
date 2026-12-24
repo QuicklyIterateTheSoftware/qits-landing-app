@@ -2,7 +2,7 @@ import type { ListEventsData } from '../../api/events';
 import { PROJECT_EVENTS_PAGE, RECENT_EVENTS } from './events.consumes';
 import { isUuid, withoutIds } from './event-ids';
 import { repositoryEntry } from './project-event';
-import { namesProject } from './project-ref';
+import { mayNameProject, namesProject } from './project-ref';
 import { payloadOf, type WithPayload } from './refresh-on';
 
 /**
@@ -14,19 +14,11 @@ import { payloadOf, type WithPayload } from './refresh-on';
  */
 
 /**
- * The project a list of events is scoped to: its slug, which the list asks qits-events for
- * (`attr=projectid=<slug>`; qits-events answers every event naming the project by its slug or by
- * its id, qits-2947), and its id, the name older events and publishers not moved yet carry (epic
- * qits-2909). A live frame naming either is the project's. Without a slug the list asks by the id,
- * which qits-events answers the same.
+ * Whose events a list shows: one project's, by its slug (`attr=projectid=<slug>`; qits-events
+ * answers every event naming the project by its slug or by its id, qits-2947), or (`null`) every
+ * project's, the root's.
  */
-export interface EventsProject {
-  readonly id: string;
-  readonly slug?: string;
-}
-
-/** Whose events a list shows: one project's, or (`null`) every project's, the root's. */
-export type EventsScope = EventsProject | null;
+export type EventsScope = string | null;
 
 /** The cursor id after every real one: `<until>,` this lists the events at or before `until`. */
 export const UNTIL_CURSOR_ID = 'ffffffff-ffff-ffff-ffff-ffffffffffff';
@@ -106,8 +98,7 @@ export const NO_FILTER: ProjectEventsFilter = { names: [], since: 'any', text: '
 export type ProjectEventsQuery = NonNullable<ListEventsData['query']>;
 
 /**
- * The query for one page of `project`'s events under `filter` (`project` is its slug, or its id,
- * which qits-events answers the same, qits-2947): `attr=projectid=<project>` and each
+ * The query for one page of `project`'s events under `filter` (`project` is its slug): `attr=projectid=<project>` and each
  * attribute of the filter box, `order=desc`, `limit=50`, and `name` (comma-separated), `since`
  * (now less the preset), `q` and `cursor` only when set. `cursor` is the next page's, else
  * `<until>,ffffffff-…` while "until" is set. `now` is the clock, so a spec pins it.
@@ -139,7 +130,7 @@ export function eventsQuery(
   cursor?: string,
 ): ProjectEventsQuery {
   return scope
-    ? projectEventsQuery(scope.slug ?? scope.id, filter, now, cursor)
+    ? projectEventsQuery(scope, filter, now, cursor)
     : filteredQuery({ limit: String(RECENT_EVENTS) }, filter, now, cursor);
 }
 
@@ -192,9 +183,7 @@ function hasAttr(holder: Readonly<Record<string, unknown>>, attr: EventAttr): bo
 
 /**
  * Whether a live frame belongs at the top of `scope`'s list under `filter`: it names the project
- * (its payload's `projectId`, or one of its `entities[].projectId`, being the project's id or its
- * slug: epic qits-2909 moves events to the slug, so both count while it does; any project's for
- * `null`), it is of a shown name, its payload holds the free text (either case), and it carries
+ * (`namesProject`, by its slug; any project's for `null`), it is of a shown name, its payload holds the free text (either case), and it carries
  * every attribute of the filter box (on the payload or one of its entities, key and value either
  * case).
  */
@@ -211,6 +200,15 @@ export function matchesProjectEvents(
   if (!text.attrs.length) return true;
   const holders = attrHolders(payloadOf(event) ?? {});
   return text.attrs.every((attr) => holders.some((holder) => hasAttr(holder, attr)));
+}
+
+/**
+ * Whether a live frame may belong to `scope`'s list although {@link matchesProjectEvents} cannot
+ * tell: it names its project by a UUID alone. The list is then read again, as qits-events knows a
+ * project by both names.
+ */
+export function mayMatchProjectEvents(event: WithPayload, scope: EventsScope): boolean {
+  return !!scope && !namesProject(event, scope) && mayNameProject(event, scope);
 }
 
 /**

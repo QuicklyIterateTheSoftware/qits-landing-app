@@ -1,4 +1,4 @@
-import { namesProject, projectRef } from '$core/events/project-ref';
+import { mayNameProject } from '$core/events/project-ref';
 import { isPlatformBrowser } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -52,8 +52,8 @@ type IssueEntry = Pick<WorkEntry, 'qualifiedId' | 'title' | 'archetype' | 'statu
  * `qitsMutation`s (`ADD_WORK_COMMENT`, `MOVE_WORK`; qits-2146), in the browser only. Marks
  * (qits-2141): the list is that read, each row an issue by its qualified id, that id and its title.
  *
- * Staleness (qits-1270): `EntityTransitioned` naming the project among its `entities[].projectId`,
- * or `EntityCreated` naming it as its `projectId` (a new issue, qits-2976) → the project's work
+ * Staleness (qits-1270): `EntityTransitioned` naming the project among its `entities[]`,
+ * or `EntityCreated` naming it (a new issue, qits-2976) → the project's work
  * (the resource's `refreshOn`, at most once a second, as `SelectedWork.followTransitions`; in a
  * hidden tab once it is shown again, `VisibleDomainEvents`, qits-5108); a Resolve that went through
  * reads it again at once. The banner's desk icon counts the same issues (`openIssues`, over
@@ -140,8 +140,7 @@ type IssueEntry = Pick<WorkEntry, 'qualifiedId' | 'title' | 'archetype' | 'statu
 export class OpenIssues {
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
 
-  /** The project's id and slug. */
-  readonly projectId = input.required<string>();
+  /** The project's slug. */
   readonly slug = input.required<string>();
 
   /** An issue's id opens its page (`open-open-issue`, epic qits-2000). */
@@ -153,15 +152,14 @@ export class OpenIssues {
   protected readonly work = qitsResource(
     OPEN_ISSUES,
     () => {
-      const project = this.projectId();
+      const project = this.slug();
       return this.browser && project ? { path: { project }, query: OPEN_ISSUES_ONLY } : undefined;
     },
     {
       refreshOn: {
         names: [...WORK_EVENTS, ...WORK_CREATED_EVENTS],
         debounceMs: WORK_REFRESH_DEBOUNCE_MS,
-        // `projectIds` holds `entities[].projectId`.
-        when: (event) => namesProject(event, projectRef(this.projectId(), this.slug())),
+        when: (event) => mayNameProject(event, this.slug()),
       },
     },
   );

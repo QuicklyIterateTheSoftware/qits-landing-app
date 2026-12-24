@@ -61,13 +61,12 @@ describe('OpenIssues (screenshots)', () => {
     const work = await goldenMaster(OPEN_ISSUE, 'listProjectWork');
     const issue = await goldenMaster(OPEN_ISSUE, 'getWork');
     const fixture = TestBed.createComponent(OpenIssues);
-    fixture.componentRef.setInput('projectId', issue.projectId);
     fixture.componentRef.setInput('slug', 'contract-00000001');
     (fixture.nativeElement as HTMLElement).style.width = '40rem';
     fixture.detectChanges();
     await settle();
     http
-      .expectOne(`/projects/api/projects/${issue.projectId}/work?archetype=ISSUE&status=OPEN`)
+      .expectOne(`/projects/api/projects/contract-00000001/work?archetype=ISSUE&status=OPEN`)
       .flush(work);
     // Not `whenStable()`: the issue's own read, which drawing the row starts, is a pending task
     // until it is answered (qits-2146). Draw the row, and run the effect that starts that read.
@@ -102,7 +101,7 @@ describe('OpenIssues (screenshots)', () => {
     await userEvent.click(locator.getByRole('link', { name: issue.qualifiedId, exact: true }));
     await settle();
     // Nothing here reads the open project (`SelectedProject`): the open issues read the work by the
-    // project id they are given (qits-2146), and the stub page reads nothing.
+    // project's slug they are given (qits-2146), and the stub page reads nothing.
     http.expectNone('/projects/api/projects');
     expect(TestBed.inject(Router).url).toBe(
       `/projects/contract-00000001/work/detail/${issue.qualifiedId}`,
