@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
   ElementRef,
   inject,
   input,
@@ -15,6 +16,7 @@ import {
   createNode,
   type Edge,
   type Node,
+  type ViewportState,
   provideVflow,
   Vflow,
   VflowComponent,
@@ -337,7 +339,30 @@ export class AdoptionGraph {
     const width = this.canvas()?.nativeElement.clientWidth ?? 0;
     if (!width) return;
     const zoom = Math.min(1, Math.max(0.6, (width - 2 * MARGIN) / this.chart().width));
-    void this.flow()?.setViewport({ x: MARGIN, y: MARGIN, zoom });
+    this.start = { x: MARGIN, y: MARGIN, zoom };
+    void this.flow()?.setViewport(this.start);
+  }
+
+  /** The first view, while the reader has not moved it. */
+  private start?: ViewportState;
+
+  constructor() {
+    // A canvas that changes width is framed again, unless the reader has moved the view.
+    effect((onCleanup) => {
+      const canvas = this.canvas()?.nativeElement;
+      if (!canvas || typeof ResizeObserver === 'undefined') return;
+      let width = canvas.clientWidth;
+      const observer = new ResizeObserver(() => {
+        if (canvas.clientWidth === width) return;
+        width = canvas.clientWidth;
+        const now = untracked(() => this.flow()?.viewport());
+        const { start } = this;
+        if (!start || now?.x !== start.x || now.y !== start.y || now.zoom !== start.zoom) return;
+        this.frame();
+      });
+      observer.observe(canvas);
+      onCleanup(() => observer.disconnect());
+    });
   }
 
   /** Brings a card whose link took the focus outside the view into its middle. */
