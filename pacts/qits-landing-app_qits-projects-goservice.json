@@ -9308,7 +9308,6 @@
                 "acceptedAt": "2026-01-01T00:00:00Z",
                 "attempts": 1,
                 "closedAt": "2026-01-01T00:00:00Z",
-                "closesAt": "2026-01-01T00:00:00Z",
                 "commandId": "desk-command-1",
                 "events": [
                   {
@@ -9380,15 +9379,6 @@
               ]
             },
             "$.messages[*].closedAt": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "regex",
-                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
-                }
-              ]
-            },
-            "$.messages[*].closesAt": {
               "combine": "AND",
               "matchers": [
                 {
@@ -9611,7 +9601,6 @@
                 "acceptedAt": "2026-01-01T00:00:00Z",
                 "attempts": 1,
                 "closedAt": "2026-01-01T00:00:00Z",
-                "closesAt": "2026-01-01T00:00:00Z",
                 "commandId": "desk-command-1",
                 "events": [
                   {
@@ -9673,15 +9662,6 @@
               ]
             },
             "$.messages[*].closedAt": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "regex",
-                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
-                }
-              ]
-            },
-            "$.messages[*].closesAt": {
               "combine": "AND",
               "matchers": [
                 {

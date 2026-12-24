@@ -10,7 +10,6 @@ export const LIST_DESK_TRIGGER_MESSAGES = [
   'messages[].id',
   'messages[].state',
   'messages[].openedAt',
-  'messages[].closesAt',
   'messages[].closedAt',
   'messages[].acceptedAt',
   'messages[].attempts',
