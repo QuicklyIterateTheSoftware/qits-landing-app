@@ -140,10 +140,23 @@ export function editProblem(archetype: string | undefined, draft: EditFields): s
   return null;
 }
 
-/** Edit's params: the item and the patch, sent as plain JSON (the door reads it the same). */
+/**
+ * What says that a person means to take the item from its holder (qits-5133): `body` states who
+ * holds it now, and does not keep that holder. Nothing for an item nobody holds.
+ */
+const overwriting = (body: Partial<Record<string, unknown>>) =>
+  body['expectedAssignee'] || body['expectedAssigneeId']
+    ? { query: { overwriteAssignee: true } }
+    : {};
+
+/**
+ * Edit's params: the item and the patch, sent as plain JSON (the API reads it the same). A patch
+ * states the present holder only when it changes the assignee.
+ */
 export function editParams(qualifiedId: string, patch: WorkFieldsPatch) {
   return {
     path: { qualifiedId },
+    ...overwriting(patch),
     body: patch as WorkPatch,
     headers: { 'Content-Type': 'application/json' },
   };
@@ -224,9 +237,14 @@ export function reshapeBody(
   return { body, lost, missing };
 }
 
-/** Reshape's params: the item and its restatement. */
+/** Reshape's params: the item and its restatement, which keeps the holder or clears it. */
 export function reshapeParams(qualifiedId: string, body: Record<string, unknown>) {
-  return { path: { qualifiedId }, body: body as EntityTransition };
+  const clears = !held(body['assignee']);
+  return {
+    path: { qualifiedId },
+    ...(clears ? overwriting(body) : {}),
+    body: body as EntityTransition,
+  };
 }
 
 /** The archetypes an item can be reshaped into: every one with a lifecycle of work (not ISSUE). */

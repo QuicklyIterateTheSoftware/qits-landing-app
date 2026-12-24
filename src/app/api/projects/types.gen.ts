@@ -678,7 +678,7 @@ export type EntityTransition = {
      */
     expectedAssignee?: string | null;
     /**
-     * Who holds the item now, by id, as you know it; null is nobody. A write that changes the assignee is a 409 when somebody else holds the item. A project agent that states nothing expects nobody, unless it holds the item itself.
+     * Who holds the item now, by id, as you know it; null is nobody. A write that changes the assignee is a 409 when somebody else holds the item. A project agent that states nothing expects nobody, unless it holds the item itself or sends overwriteAssignee.
      */
     expectedAssigneeId?: string | null;
     /**
@@ -2098,7 +2098,7 @@ export type WorkNeedWrite = {
 export type WorkOutcome = 'DUPLICATE' | 'RESOLVED_ELSEWHERE' | 'SUPERSEDED' | 'OBSOLETE' | 'INVALID' | 'WONT_DO';
 
 /**
- * A JSON merge patch (RFC 7396) of one work entity. An absent property is left as it is; an explicit null clears it. At least one property must be named. status, archetype, membership, supersededBy and blocked are refused with the door that moves them; slug and createdBy are server-owned; any other property is refused as unknown. A property the entity's archetype has no slot for is refused (impetus on an epic).
+ * A JSON merge patch (RFC 7396) of one work item. The fields differ for each type: `qits work details --entity <id>` shows the item's type, and `qits work schema --archetype <type> --for update` its fields. An absent property is left as it is; an explicit null clears it. At least one property must be named. status, archetype, membership, supersededBy and blocked are refused with the API that moves them; slug and createdBy are server-owned; any other property is refused as unknown. A property the entity's archetype has no slot for is refused (impetus on an epic).
  */
 export type WorkPatch = {
     /**
@@ -2134,7 +2134,7 @@ export type WorkPatch = {
      */
     expectedAssignee?: string | null;
     /**
-     * Who holds the item now, by id, as you know it; null is nobody. A write that changes the assignee is a 409 when somebody else holds the item. A project agent that states nothing expects nobody, unless it holds the item itself.
+     * Who holds the item now, by id, as you know it; null is nobody. A write that changes the assignee is a 409 when somebody else holds the item. A project agent that states nothing expects nobody, unless it holds the item itself or sends overwriteAssignee.
      */
     expectedAssigneeId?: string | null;
     /**
@@ -5701,8 +5701,14 @@ export type ListWorkArchetypesResponse = ListWorkArchetypesResponses[keyof ListW
 export type GetWorkArchetypeSchemaData = {
     body?: never;
     path: {
-        archetype: string;
-        door: string;
+        /**
+         * The type of the item, in any case.
+         */
+        archetype: Archetype;
+        /**
+         * The write: create a new item, update some fields, or transition, which states the whole item (`qits work transition` and `qits work replace`).
+         */
+        door: 'create' | 'update' | 'transition';
     };
     query?: never;
     url: '/projects/api/work/archetypes/{archetype}/schemas/{door}';
@@ -5741,7 +5747,12 @@ export type TransitionWorkData = {
         [key: string]: EntityTransition;
     };
     path?: never;
-    query?: never;
+    query?: {
+        /**
+         * Give items that somebody holds to somebody else, or to nobody, on purpose. Ask the holder first.
+         */
+        overwriteAssignee?: boolean;
+    };
     url: '/projects/api/work/transition';
 };
 
@@ -5763,7 +5774,7 @@ export type TransitionWorkErrors = {
      */
     404: Refusal;
     /**
-     * A status this door may not state — a ticket's DONE among them, which the platform sets when the wrapper release request carrying its branch is finalized, or about 15 minutes after VERIFIED when no wrapper branch or request exists — or a changed acceptance-criteria list from READY_FOR_DEV on; or ASSIGNEE_CHANGED in error: the write changes the assignee, and somebody else than the stated holder has the item (the message says who), or a project agent changes it without stating the holder
+     * A status this door may not state — a ticket's DONE among them, which the platform sets when the wrapper release request carrying its branch is finalized, or about 15 minutes after VERIFIED when no wrapper branch or request exists — or a changed acceptance-criteria list from READY_FOR_DEV on; or ASSIGNEE_CHANGED in error: the write changes the assignee, and somebody else than the stated holder has the item (the message says who), or a project agent changes it without stating the holder or overwriteAssignee
      */
     409: Refusal;
     /**
@@ -5889,7 +5900,12 @@ export type PatchWorkData = {
          */
         qualifiedId: string;
     };
-    query?: never;
+    query?: {
+        /**
+         * Give an item that somebody holds to somebody else, or to nobody, on purpose. Ask the holder first.
+         */
+        overwriteAssignee?: boolean;
+    };
     url: '/projects/api/work/{qualifiedId}';
 };
 
@@ -5911,7 +5927,7 @@ export type PatchWorkErrors = {
      */
     404: Refusal;
     /**
-     * The owning epic's status freezes what the patch touches, the acceptance criteria are changed from READY_FOR_DEV on, or a priority is written on a DONE or DROPPED entity; or ASSIGNEE_CHANGED in error: the write changes the assignee, and somebody else than the stated holder has the item (the message says who), or a project agent changes it without stating the holder
+     * The owning epic's status freezes what the patch touches, the acceptance criteria are changed from READY_FOR_DEV on, or a priority is written on a DONE or DROPPED entity; or ASSIGNEE_CHANGED in error: the write changes the assignee, and somebody else than the stated holder has the item (the message says who), or a project agent changes it without stating the holder or overwriteAssignee
      */
     409: Refusal;
     /**
@@ -5943,7 +5959,12 @@ export type PutWorkData = {
          */
         qualifiedId: string;
     };
-    query?: never;
+    query?: {
+        /**
+         * Give an item that somebody holds to somebody else, or to nobody, on purpose. Ask the holder first.
+         */
+        overwriteAssignee?: boolean;
+    };
     url: '/projects/api/work/{qualifiedId}';
 };
 
@@ -5965,7 +5986,7 @@ export type PutWorkErrors = {
      */
     404: Refusal;
     /**
-     * A status this door may not state (a change to or from READY_FOR_DEV, a jump into started work, a gated move — those go through POST /work/{qualifiedId}/status), or a changed acceptance-criteria list from READY_FOR_DEV on; or ASSIGNEE_CHANGED in error: the write changes the assignee, and somebody else than the stated holder has the item (the message says who), or a project agent changes it without stating the holder
+     * A status this door may not state (a change to or from READY_FOR_DEV, a jump into started work, a gated move — those go through POST /work/{qualifiedId}/status), or a changed acceptance-criteria list from READY_FOR_DEV on; or ASSIGNEE_CHANGED in error: the write changes the assignee, and somebody else than the stated holder has the item (the message says who), or a project agent changes it without stating the holder or overwriteAssignee
      */
     409: Refusal;
     /**

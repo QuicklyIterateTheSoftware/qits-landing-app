@@ -3,12 +3,14 @@ import type { ArchetypeEntry } from './archetypes.consumes';
 import {
   blockParams,
   editPageParams,
+  editParams,
   editPatch,
   editProblem,
   isReserved,
   legalParents,
   reserveParams,
   reshapeBody,
+  reshapeParams,
   reshapeTargets,
 } from './work-edits';
 import type { ReshapeSource } from './work-edits.consumes';
@@ -136,6 +138,27 @@ describe('work edits (qits-3087)', () => {
       null,
     ).body;
     expect(body['supersededBy']).toBe('qits-12');
+  });
+
+  it('says that it overwrites only when a holder loses the item (qits-5133)', () => {
+    const overwrites = { query: { overwriteAssignee: true } };
+    const taken = editParams('qits-1', { assignee: null, expectedAssigneeId: 'u-1' });
+    expect(taken).toMatchObject(overwrites);
+    expect(editParams('qits-1', { assignee: null, expectedAssignee: 'dana' })).toMatchObject(
+      overwrites,
+    );
+    const unheld = { assigneeType: 'USER', assigneeId: 'u-1', expectedAssigneeId: null };
+    expect(editParams('qits-1', unheld)).not.toHaveProperty('query');
+    expect(editParams('qits-1', { title: 'Other' })).not.toHaveProperty('query');
+
+    const ticket = goldenMaster('a reported ticket', 'getWork');
+    const held = { ...ticket, assignee: 'qits-12', assigneeType: 'AGENT', assigneeId: 'a-1' };
+    const kept = reshapeBody(held, entry('TICKET'), null).body;
+    expect(reshapeParams('qits-1', kept)).not.toHaveProperty('query');
+    const cleared = reshapeBody(held, entry('TASK'), 'epic-1').body;
+    expect(reshapeParams('qits-1', cleared)).toMatchObject(overwrites);
+    const nobody = reshapeBody(ticket, entry('TASK'), 'epic-1').body;
+    expect(reshapeParams('qits-1', nobody)).not.toHaveProperty('query');
   });
 
   it('restates the holder by its id too (qits-5034)', () => {

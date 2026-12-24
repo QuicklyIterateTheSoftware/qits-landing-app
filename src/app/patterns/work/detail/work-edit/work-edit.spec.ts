@@ -83,7 +83,7 @@ describe('WorkEdit', () => {
     await ticked();
     button().click();
     await settle();
-    const call = http.expectOne('/projects/api/work/qits-1');
+    const call = http.expectOne(({ url }) => url.startsWith('/projects/api/work/qits-1'));
     return { element, fixture, call, ticked, button };
   }
 
@@ -114,7 +114,7 @@ describe('WorkEdit', () => {
     expect(assigneeField(element).value).toBe('dana.weber');
     button().click();
     await settle();
-    const again = http.expectOne('/projects/api/work/qits-1');
+    const again = http.expectOne('/projects/api/work/qits-1?overwriteAssignee=true');
     expect(again.request.body).toMatchObject({ expectedAssigneeId: 'a-9' });
     again.flush(changed, { status: 409, statusText: 'Conflict' });
   });
@@ -122,6 +122,7 @@ describe('WorkEdit', () => {
   it('sends null for nobody', async () => {
     const { call } = await saved(BEFORE, 'Nobody');
     expect(call.request.body).toEqual({ assignee: null, expectedAssigneeId: 'a-9' });
+    expect(call.request.url).toBe('/projects/api/work/qits-1?overwriteAssignee=true');
     call.flush({ qualifiedId: 'qits-1' });
   });
 
