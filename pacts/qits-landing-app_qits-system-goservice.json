@@ -1446,6 +1446,7 @@
       "response": {
         "body": {
           "content": {
+            "agyLoginCommand": null,
             "artifactsMirror": false,
             "capabilities": {
               "arch": "amd64",
@@ -1472,6 +1473,7 @@
             "lastHealthCheckOk": true,
             "lastSeenAt": "2026-01-01T00:00:00Z",
             "login": {
+              "agy": "UNKNOWN",
               "checkedAt": "2026-01-01T00:00:00Z",
               "claude": "PRESENT",
               "kimi": "ABSENT",
@@ -1712,6 +1714,14 @@
                 {
                   "match": "regex",
                   "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            },
+            "$.login.agy": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
                 }
               ]
             },
@@ -8323,6 +8333,7 @@
         "body": {
           "content": [
             {
+              "agyLoginCommand": null,
               "artifactsMirror": false,
               "capabilities": {
                 "arch": "amd64",
@@ -8348,6 +8359,7 @@
               "lastHealthCheckOk": true,
               "lastSeenAt": "2026-01-01T00:00:00Z",
               "login": {
+                "agy": "UNKNOWN",
                 "checkedAt": "2026-01-01T00:00:00Z",
                 "claude": "PRESENT",
                 "kimi": "ABSENT",
@@ -8603,6 +8615,14 @@
                 }
               ]
             },
+            "$[*].login.agy": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
             "$[*].login.checkedAt": {
               "combine": "AND",
               "matchers": [
@@ -8782,6 +8802,7 @@
         "body": {
           "content": [
             {
+              "agyLoginCommand": null,
               "artifactsMirror": false,
               "capabilities": {
                 "arch": "amd64",
@@ -8808,6 +8829,7 @@
               "lastHealthCheckOk": true,
               "lastSeenAt": "2026-01-01T00:00:00Z",
               "login": {
+                "agy": "UNKNOWN",
                 "checkedAt": "2026-01-01T00:00:00Z",
                 "claude": "PRESENT",
                 "kimi": "ABSENT",
@@ -9062,6 +9084,14 @@
                 }
               ]
             },
+            "$[*].login.agy": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
             "$[*].login.checkedAt": {
               "combine": "AND",
               "matchers": [
@@ -9241,6 +9271,7 @@
         "body": {
           "content": [
             {
+              "agyLoginCommand": null,
               "artifactsMirror": false,
               "capabilities": {
                 "arch": "amd64",
@@ -9267,6 +9298,7 @@
               "lastHealthCheckOk": true,
               "lastSeenAt": "2026-01-01T00:00:00Z",
               "login": {
+                "agy": "UNKNOWN",
                 "checkedAt": "2026-01-01T00:00:00Z",
                 "claude": "PRESENT",
                 "kimi": "ABSENT",
@@ -9521,6 +9553,14 @@
                 }
               ]
             },
+            "$[*].login.agy": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
             "$[*].login.checkedAt": {
               "combine": "AND",
               "matchers": [
@@ -9718,6 +9758,7 @@
         "body": {
           "content": [
             {
+              "agyLoginCommand": null,
               "artifactsMirror": false,
               "capabilities": {
                 "arch": "amd64",
@@ -9743,6 +9784,7 @@
               "lastHealthCheckOk": null,
               "lastSeenAt": "2026-01-01T00:00:00Z",
               "login": {
+                "agy": "UNKNOWN",
                 "checkedAt": null,
                 "claude": "UNKNOWN",
                 "kimi": "UNKNOWN",
@@ -9978,6 +10020,14 @@
                 {
                   "match": "regex",
                   "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            },
+            "$[*].login.agy": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
                 }
               ]
             },
@@ -10242,6 +10292,7 @@
         "body": {
           "content": [
             {
+              "agyLoginCommand": null,
               "artifactsMirror": false,
               "capabilities": {
                 "arch": "amd64",
@@ -10268,6 +10319,7 @@
               "lastHealthCheckOk": true,
               "lastSeenAt": "2026-01-01T00:00:00Z",
               "login": {
+                "agy": "UNKNOWN",
                 "checkedAt": "2026-01-01T00:00:00Z",
                 "claude": "PRESENT",
                 "kimi": "ABSENT",
@@ -10519,6 +10571,14 @@
                 {
                   "match": "regex",
                   "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            },
+            "$[*].login.agy": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
                 }
               ]
             },

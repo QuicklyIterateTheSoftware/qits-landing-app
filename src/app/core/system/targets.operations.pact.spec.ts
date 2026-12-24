@@ -178,6 +178,8 @@ const LATE_FIELDS = [
   'upgradingSince',
   // qits-4171: what the runner's hello reported; binds once a pinned recording holds it.
   'capabilities',
+  // qits-5160: manual agy sign-in command; binds once a pinned recording holds it.
+  'agyLoginCommand',
 ] as const;
 
 /** Whether `target`, one recorded target, holds `field`. */

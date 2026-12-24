@@ -70,6 +70,16 @@ describe('AgentSurfacePage', () => {
     await render();
     expect(element().querySelector('h1')?.textContent).toContain('Front desk agent');
     expect(field<HTMLSelectElement>('harness')?.value).toBe('CLAUDE');
+    expect(
+      Array.from(field<HTMLSelectElement>('harness')?.options ?? []).map((o) => [
+        o.value,
+        o.textContent?.trim(),
+      ]),
+    ).toEqual([
+      ['CLAUDE', 'Claude Code'],
+      ['KIMI', 'Kimi Code'],
+      ['AGY', 'Antigravity'],
+    ]);
     expect(field<HTMLInputElement>('model')?.value).toBe('opus');
     expect(field<HTMLSelectElement>('effort')?.value).toBe('high');
     expect(field<HTMLTextAreaElement>('systemPrompt')?.value).toBe('You are the front desk.');

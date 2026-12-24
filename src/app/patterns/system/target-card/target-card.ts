@@ -116,7 +116,7 @@ import { Spinner } from '$ui/components/spinner/spinner';
  * - Sign-in: each harness's PRESENT / ABSENT / UNKNOWN, when it was checked, **Check sign-in**
  *   (`request-target-login-check`; its answer arrives as `TargetLoginChanged`), each harness's
  *   sign-in flow (`app-target-sign-in`) and its manual command (`loginCommand`,
- *   `kimiLoginCommand`) behind a disclosure, with Copy.
+ *   `kimiLoginCommand`, `agyLoginCommand`) behind a disclosure, with Copy.
  * - Health: the last check passed or failed and when, **Run health check**
  *   (`request-target-health-check`), and Details, which read `TARGET_HEALTH` on opening: each check,
  *   or "No health check has settled yet." on a 204.
@@ -1653,7 +1653,7 @@ const MARKS = {
   slots: { derived: ['used', 'reservations', 'maximums'] },
   checked: { derived: ['login.checkedAt'] },
   login: { derived: ['login'] },
-  command: { derived: ['loginCommand', 'kimiLoginCommand'] },
+  command: { derived: ['loginCommand', 'kimiLoginCommand', 'agyLoginCommand'] },
   health: { derived: ['lastHealthCheckOk'] },
   healthAt: { derived: ['lastHealthCheckAt'] },
   memory: { derived: ['memory'] },

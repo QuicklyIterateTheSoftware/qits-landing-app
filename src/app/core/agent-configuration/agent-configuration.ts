@@ -1,5 +1,6 @@
 import { QitsApiError } from '@qits/angular';
 import type { SurfaceEntry } from './agent-configuration.consumes';
+import { harnessName } from './harness-names';
 
 /**
  * The placeholder names an initial prompt may use (`AgentPromptTemplate.NAMES` in
@@ -29,7 +30,7 @@ export function isForbidden(error: unknown): boolean {
 export function surfaceSummary(surface: SurfaceEntry): string {
   const servers = (surface.mcpServers?.length ?? 0) + (surface.externalMcpServers?.length ?? 0);
   return [
-    surface.harness === 'KIMI' ? 'Kimi Code' : 'Claude Code',
+    harnessName(surface.harness),
     surface.model?.trim() || 'the harness’s default model',
     surface.permissionMode === 'PROMPT' ? 'asks before acting' : 'skips permissions',
     servers === 1 ? '1 MCP server' : `${servers} MCP servers`,
