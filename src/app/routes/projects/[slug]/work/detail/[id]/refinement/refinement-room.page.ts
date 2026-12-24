@@ -341,8 +341,7 @@ export class RefinementRoomPage {
    * item it is.
    */
   protected readonly entry = computed(
-    (): WorkEntry | undefined =>
-      this.work.entryOf(this.id()) ?? this.work.entryOf(this.detail()?.qualifiedId),
+    () => this.work.entryOf(this.id()) ?? this.work.entryOf(this.readId()),
   );
   private readonly entryRef = computed(() => this.entry()?.qualifiedId);
 
@@ -476,6 +475,11 @@ export class RefinementRoomPage {
 
   /** The item the Drop form is open for. */
   protected readonly dropping = signal<WorkEntry | null>(null);
+
+  /** The item's qualified id, as its own read says it. */
+  private readId(): string | null | undefined {
+    return this.detail()?.qualifiedId;
+  }
 
   /** Why the last Status move failed. */
   protected readonly moveRefusal = computed(() => {
