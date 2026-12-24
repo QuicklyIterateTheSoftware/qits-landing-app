@@ -170,7 +170,7 @@ describe('ReleaseRequestsPage (screenshots)', () => {
 
   // Where an open request runs and what it does there (qits-3961, the service's `placement`):
   // qits-release's own recording of the project's requests, the first running build/npm test on
-  // `workstation`, the second waiting for release memory there. The frame's read is qits-projects'
+  // a node, the second waiting for release memory there. The frame's read is qits-projects'
   // by default, so it is left to the spec and answered with qits-release's answer, as it is.
   it('shows where an open request runs and what it does there', async () => {
     await page.viewport(1140, 1000);
@@ -193,19 +193,21 @@ describe('ReleaseRequestsPage (screenshots)', () => {
     expect(rows).toHaveLength(requests.length);
     requests.forEach((request, i) => expect(rows[i].textContent).toContain(request.qualifiedId));
     const [running, waiting] = rows;
-    expect(running.querySelector('[data-node]')?.textContent?.trim()).toBe('workstation · 6000 MB');
+    const node = requests[0].placement?.node;
+    expect(node).toBeTruthy();
+    expect(running.querySelector('[data-node]')?.textContent?.trim()).toBe(`${node} · 6000 MB`);
     expect(running.querySelector('[data-now]')?.textContent?.trim()).toMatch(
       /^runs build\/npm test/,
     );
     expect(waiting.querySelector('[data-node]')?.textContent?.trim()).toBe(
-      'workstation · 1000 → 6000 MB',
+      `${node} · 1000 → 6000 MB`,
     );
     expect(waiting.querySelector('[data-now]')?.textContent?.trim()).toBe(
-      'waits for memory on workstation',
+      `waits for memory on ${node}`,
     );
     // The ended request is not placed anywhere.
     expect(rows.at(-1)!.querySelector('[data-placement]')).toBeNull();
-    await expect.element(view.getByText('waits for memory on workstation')).toBeVisible();
+    await expect.element(view.getByText(`waits for memory on ${node}`)).toBeVisible();
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('placement', { kind: 'DATA' });

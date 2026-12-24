@@ -178,7 +178,7 @@ describe('BuildStepPage', () => {
     expect(element.querySelector('h2')?.textContent?.trim()).toBe('build · npm test');
     expect(element.querySelector('[data-place]')?.textContent?.trim()).toBe('next #1');
     expect(element.querySelector('[data-reason]')?.textContent?.trim()).toBe(
-      'Waiting: target workstation has 4000 of 10000 MB free',
+      `Waiting: target ${next.step.targetName} has 4000 of 10000 MB free`,
     );
     expect(element.querySelector('[data-memory]')?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
       'asks 6000 MB · holds 0 MB',

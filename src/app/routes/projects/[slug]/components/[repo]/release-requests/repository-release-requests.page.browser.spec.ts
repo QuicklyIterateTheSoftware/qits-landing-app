@@ -138,16 +138,17 @@ describe('RepositoryReleaseRequestsPage (screenshots)', () => {
   // next #1 (waiting until its target has memory free) and waiting (queued behind it).
   it('keeps the order work runs in, and shows each request’s place in the queue', async () => {
     const reads = await open('?state=open');
-    reads
-      .requests()
-      .flush(await goldenMaster(STEPS, 'listRepositoryReleaseRequests', 'qits-release'));
+    const answer = await goldenMaster(STEPS, 'listRepositoryReleaseRequests', 'qits-release');
+    reads.requests().flush(answer);
     await reads.opened.settled();
     // The open ones only: the finalized csa-rr-1 is left out.
     expect(rows(reads.opened)).toEqual(['csa-rr-2', 'csa-rr-3', 'csa-rr-4']);
     const view = page.elementLocator(reads.opened.page);
     await expect
       .element(view)
-      .toMatchTextContent('build/npm test: Waiting: target workstation has 4000 of 10000 MB free');
+      .toMatchTextContent(
+        `build/npm test: Waiting: target ${answer.requests[1].placement.waitNode} has 4000 of 10000 MB free`,
+      );
     await expect.element(view.getByText('next #1')).toBeVisible();
     await expect
       .element(page.elementLocator(reads.opened.frame))

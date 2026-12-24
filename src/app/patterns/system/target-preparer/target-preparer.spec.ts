@@ -101,7 +101,7 @@ describe('TargetPreparer (qits-4253)', () => {
     const { element } = await shown(recorded(BUSY_PREPARER));
     expect(line(element, 'memory')).toBe('1000 MB held, waits for 2000 MB, limit 1000 MB');
     expect(line(element, 'detail')).toBe(
-      'waits for 2000 MB: target workstation has 500 of 10000 MB free',
+      `waits for 2000 MB: target ${NAME} has 500 of 10000 MB free`,
     );
     expect([...element.querySelectorAll('[data-now] li')].map(text)).toEqual([
       'checkout · csa-rr-2 · running since 1 Jan 2026 00:00:00Z',
@@ -167,7 +167,7 @@ describe('TargetPreparer (qits-4253)', () => {
       const push = (targetName: string) =>
         events.next({ name, payload: JSON.stringify({ targetName }) } as QitsDomainEvent);
       vi.useFakeTimers();
-      push('lab');
+      push(`not-${NAME}`);
       vi.advanceTimersByTime(5_000);
       http.expectNone(PREPARERS);
       push(NAME);

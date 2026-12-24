@@ -102,11 +102,11 @@ describe('BuildStepPage (screenshots)', () => {
   }
 
   it('shows a step next to run, why it waits, and Cancel', async () => {
-    const { opened } = await next();
+    const { opened, step } = await next();
     const view = page.elementLocator(opened.page);
     await expect
       .element(view.getByRole('status'))
-      .toMatchTextContent('Waiting: target workstation has 4000 of 10000 MB free');
+      .toMatchTextContent(`Waiting: target ${step.targetName} has 4000 of 10000 MB free`);
     await expect.element(view.getByRole('button', { name: 'Cancel' })).toBeVisible();
     // The log's first read waits for its answer: the page says so.
     await expect.element(view).toMatchTextContent('Reading the log…');

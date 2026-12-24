@@ -73,10 +73,10 @@ const BUMPED_MANIFEST = 'a release request carrying a dependency bump';
 /** qits-release's request whose build went red at step 104, with that step's stored log. */
 const FAILED_BUILD = 'a mirrored release request whose build failed';
 
-/** qits-release's request running step 104 (build/npm test) on `workstation` (qits-3961). */
+/** qits-release's request running step 104 (build/npm test) on a node (qits-3961). */
 const BUILDING = 'a mirrored release request building on release memory';
 
-/** qits-release's request whose step 104 waits for release memory on `workstation` (qits-3961). */
+/** qits-release's request whose step 104 waits for release memory on its node (qits-3961). */
 const WAITING_FOR_MEMORY = 'a mirrored release request waiting for release memory';
 
 /** qits-release's builds of a request folded twice: two folds, a worktree's steps at each. */
@@ -351,12 +351,14 @@ describe('ReleaseRequestPage (screenshots)', () => {
     }
     await opened.settled();
     await page.viewport(1140, 1600);
-    return { opened, view: page.elementLocator(opened.page), element: opened.page };
+    const { node } = recorded.request.placement;
+    expect(node).toBeTruthy();
+    return { opened, node, view: page.elementLocator(opened.page), element: opened.page };
   }
 
   it('shows the node a request runs on and the step it runs, a link to that step', async () => {
-    const { opened, view, element } = await placed(BUILDING);
-    expect(element.querySelector('[data-node]')?.textContent?.trim()).toBe('workstation');
+    const { opened, node, view, element } = await placed(BUILDING);
+    expect(element.querySelector('[data-node]')?.textContent?.trim()).toBe(node);
     const now = element.querySelector<HTMLAnchorElement>('a[data-now]');
     expect(now?.textContent?.trim()).toMatch(/^runs build\/npm test/);
     expect(now?.getAttribute('href')).toBe(`/projects/${opened.project.slug}/releases/builds/104`);
@@ -367,14 +369,14 @@ describe('ReleaseRequestPage (screenshots)', () => {
   });
 
   it('shows the node a request waits on and what it waits for', async () => {
-    const { opened, view, element } = await placed(WAITING_FOR_MEMORY);
-    expect(element.querySelector('[data-node]')?.textContent?.trim()).toBe('workstation');
+    const { opened, node, view, element } = await placed(WAITING_FOR_MEMORY);
+    expect(element.querySelector('[data-node]')?.textContent?.trim()).toBe(node);
     // Waiting, it is no link: no step runs.
     expect(element.querySelector('a[data-now]')).toBeNull();
     expect(element.querySelector('[data-now]')?.textContent?.trim()).toBe(
-      'waits for memory on workstation',
+      `waits for memory on ${node}`,
     );
-    await expect.element(view.getByText('waits for memory on workstation')).toBeVisible();
+    await expect.element(view.getByText(`waits for memory on ${node}`)).toBeVisible();
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('placement-waiting', { kind: 'DATA' });

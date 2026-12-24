@@ -58,14 +58,15 @@ describe('ReleaseRelocate', () => {
     await press();
     const call = http.expectOne(RELOCATE);
     expect(call.request.body).toEqual({ target: 'laptop', force: true });
-    call.flush(releaseGoldenMasters.body(WAITING, 'relocateReleaseRequest'), {
+    const moved = releaseGoldenMasters.body<{ from: string }>(WAITING, 'relocateReleaseRequest');
+    call.flush(moved, {
       status: 202,
       statusText: 'Accepted',
     });
     await settle();
     fixture.detectChanges();
     expect(element.querySelector('[data-relocation]')?.textContent).toContain(
-      'Moves from workstation to laptop now.',
+      `Moves from ${moved.from} to laptop now.`,
     );
     expect(element.querySelector('[role="alert"]')).toBeNull();
   });

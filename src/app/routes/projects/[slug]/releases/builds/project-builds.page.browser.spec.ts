@@ -64,9 +64,10 @@ describe('ProjectBuildsPage (screenshots)', () => {
   it('shows what runs, what runs next and why, what waits, and what finished', async () => {
     const opened = await shown();
     const view = page.elementLocator(opened.page);
+    const { steps } = await goldenMaster(STEPS, 'listProjectReleaseSteps', 'qits-release');
     await expect
       .element(view)
-      .toMatchTextContent('Waiting: target workstation has 4000 of 10000 MB free');
+      .toMatchTextContent(`Waiting: target ${steps[1].targetName} has 4000 of 10000 MB free`);
     await expect.element(view).toMatchTextContent('exit 1 · the step failed');
     await expect.element(view).toMatchTextContent('1 running · 1 next · 1 waiting · 5 finished');
     await expect

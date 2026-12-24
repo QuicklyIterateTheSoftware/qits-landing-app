@@ -186,11 +186,13 @@ describe('ProjectBuildsPage', () => {
     read().flush(recorded);
     await answered();
     const [running, next, waiting] = rows(element);
+    const target = recorded.steps?.[1].targetName;
+    expect(target).toBeTruthy();
     expect(next.querySelector('[data-position]')?.textContent?.trim()).toBe('#1');
     expect(next.querySelector('[data-reason]')?.textContent?.trim()).toBe(
-      'Waiting: target workstation has 4000 of 10000 MB free',
+      `Waiting: target ${target} has 4000 of 10000 MB free`,
     );
-    expect(next.querySelector('[data-target]')?.textContent?.trim()).toBe('on workstation');
+    expect(next.querySelector('[data-target]')?.textContent?.trim()).toBe(`on ${target}`);
     expect(next.querySelector('[data-memory]')?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
       'asks 6000 MB',
     );

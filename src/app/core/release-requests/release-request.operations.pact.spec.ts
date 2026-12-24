@@ -244,7 +244,12 @@ describe('qits-landing-app → qits-release-service pact: one release request', 
           RELEASE_REQUEST.fetch({ path: { projectId: params['projectId'], ref } }),
         );
         expect(data?.request?.qualifiedId).toBe(ref);
-        expect(data?.request?.placement?.node).toBe('workstation');
+        const { request } = masters.body<{ request: { placement: { node: string } } }>(
+          state,
+          'getProjectReleaseRequest',
+        );
+        expect(request.placement.node).toBeTruthy();
+        expect(data?.request?.placement?.node).toBe(request.placement.node);
       }));
   }
 
