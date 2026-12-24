@@ -471,16 +471,13 @@ describe('qits-landing-app → qits-projects-goservice pact: the project work op
       }),
   );
 
-  // Needs that are no work items (qits-5194): skipped until the pin reaches the recording.
-  it.skipIf(!isRecorded(RELEASE_NEEDS_STATE, 'listProjectWork'))(
-    'show-project-work-board: the needs of a ticket that waits for a release',
-    () =>
-      given('show-project-work-board', RELEASE_NEEDS_STATE).executeTest(async (server) => {
-        const entries = await workOf(server.url, RELEASE_NEEDS_STATE);
-        const waiting = entries.find((e) => (e.unmetNeeds ?? 0) > 0);
-        expect(waiting?.needs?.some((need) => need.kind === 'BRANCH')).toBe(true);
-      }),
-  );
+  // Needs that are no work items (qits-5194).
+  it('show-project-work-board: the needs of a ticket that waits for a release', () =>
+    given('show-project-work-board', RELEASE_NEEDS_STATE).executeTest(async (server) => {
+      const entries = await workOf(server.url, RELEASE_NEEDS_STATE);
+      const waiting = entries.find((e) => (e.unmetNeeds ?? 0) > 0);
+      expect(waiting?.needs?.some((need) => need.kind === 'BRANCH')).toBe(true);
+    }));
 
   // A ticket has no finish button: qits-projects-service refuses any caller's move of a TICKET to
   // DONE (qits-150), and the platform sets it itself once the workspace's wrapper release request

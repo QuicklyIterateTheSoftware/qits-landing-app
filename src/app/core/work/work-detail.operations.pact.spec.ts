@@ -288,21 +288,18 @@ describe('qits-landing-app → qits-projects-goservice pact: the work detail ope
       ),
   );
 
-  // Needs that are no work items (qits-5194): skipped until the pin reaches the recording.
-  it.skipIf(!isRecorded(RELEASE_NEEDS_STATE, 'getWork'))(
-    'show-work-item: the needs of a ticket that waits for a release',
-    () =>
-      given(RELEASE_NEEDS_STATE, WORK_DETAIL.operationId, WORK_DETAIL.consumes).executeTest(
-        async (server) => {
-          const qualifiedId = refOf(RELEASE_NEEDS_STATE, 'getWork');
-          const { data } = await at(server.url, () => WORK_DETAIL.fetch({ path: { qualifiedId } }));
-          const kinds = new Set(data?.needs?.map((need) => need.kind));
-          expect(kinds).toEqual(new Set(['BRANCH', 'DATE', 'RELEASE_REQUEST']));
-          const lost = data?.needs?.find((need) => need.state === 'IMPOSSIBLE');
-          expect(lost?.reason).toBeTruthy();
-        },
-      ),
-  );
+  // Needs that are no work items (qits-5194).
+  it('show-work-item: the needs of a ticket that waits for a release', () =>
+    given(RELEASE_NEEDS_STATE, WORK_DETAIL.operationId, WORK_DETAIL.consumes).executeTest(
+      async (server) => {
+        const qualifiedId = refOf(RELEASE_NEEDS_STATE, 'getWork');
+        const { data } = await at(server.url, () => WORK_DETAIL.fetch({ path: { qualifiedId } }));
+        const kinds = new Set(data?.needs?.map((need) => need.kind));
+        expect(kinds).toEqual(new Set(['BRANCH', 'DATE', 'RELEASE_REQUEST']));
+        const lost = data?.needs?.find((need) => need.state === 'IMPOSSIBLE');
+        expect(lost?.reason).toBeTruthy();
+      },
+    ));
 
   it.each([EPIC, 'an improvement ticket in detail'])(
     'show-schedule-criteria: the acceptance criteria of %s',

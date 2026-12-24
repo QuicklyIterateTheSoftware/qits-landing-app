@@ -8,7 +8,6 @@ import { client as projectsClient } from '../../../api/projects/client.gen';
 import { provideHeyApiClient } from '../../../api/projects/client/client.gen';
 import { SelectedWork } from '$core/work/selected-work';
 import { openRecordedWork, routedQualifiedId } from '../../../../testing/browser/recorded-work';
-import { goldenMaster } from '../../../../testing/browser/golden-master';
 import { WorkNeedsPanel } from './work-needs-panel';
 
 /**
@@ -17,7 +16,7 @@ import { WorkNeedsPanel } from './work-needs-panel';
  * names in the project's work (`recorded-work.ts`), its needs as the work list carries them. Its
  * READY_FOR_DEV ticket needs another ticket at VERIFIED, now REFINED, not met; the ticket it needs
  * needs nothing. The needs that are no work items are of "a ticket that waits for a release"
- * (qits-5194), skipped until the committed pact has it.
+ * (qits-5194).
  */
 @Component({
   imports: [WorkNeedsPanel],
@@ -75,14 +74,7 @@ describe('WorkNeedsPanel (screenshots)', () => {
     await expect.element(locator).toMatchScreenshot('panel', { kind: 'DATA' });
   });
 
-  it('needs that are no work items: a branch, a date, a request, a withdrawn one', async ({
-    skip,
-  }) => {
-    const recorded = await goldenMaster(RELEASE_NEEDS, 'listProjectWork').then(
-      () => true,
-      () => false,
-    );
-    skip(!recorded, 'the committed pact does not have the state yet');
+  it('needs that are no work items: a branch, a date, a request, a withdrawn one', async () => {
     const { locator } = await shown('contract-00000001-1', RELEASE_NEEDS);
     await expect
       .element(locator)
