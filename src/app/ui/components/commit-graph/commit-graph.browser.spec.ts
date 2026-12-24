@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
@@ -7,7 +8,7 @@ import { commands, page, userEvent } from 'vitest/browser';
 import { goldenMaster } from '../../../../testing/browser/golden-master';
 import { branchGraph, type BranchCommit } from '$core/release-requests/branch-graph';
 import { layoutGraph } from '$core/release-requests/commit-graph';
-import { CommitGraphView, type GraphEntry } from './commit-graph';
+import { COMMIT_CARD, CommitGraphView, type GraphEntry } from './commit-graph';
 import { testWorkLink } from '../../../../testing/work-link';
 
 /**
@@ -172,6 +173,63 @@ describe('CommitGraphView (screenshots)', () => {
     await expect.element(view).toMatchScreenshot('opened', { kind: 'DATA' });
     await view.getByRole('button', { name: /the rounding/ }).click();
     expect(fixture.componentInstance.toggled).toBe('fix1');
+  });
+});
+
+/** A long history in a box that scrolls, each card a link, as a repository's Commits page draws it. */
+@Component({
+  imports: [CommitGraphView, NgTemplateOutlet],
+  host: { class: 'block w-[40rem] p-4' },
+  template: `
+    <ui-commit-graph [graph]="graph" [entries]="entries" [scrolled]="true" [cardFrame]="link" />
+    <ng-template #link let-entry let-body="body" let-colour="colour">
+      <a
+        class="border-line text-fg no-underline"
+        [class]="look"
+        [style.border-left-color]="colour"
+        [href]="'#' + entry.hash"
+        ><ng-container [ngTemplateOutlet]="body"
+      /></a>
+    </ng-template>
+  `,
+})
+class Scrolled {
+  readonly look = COMMIT_CARD;
+  readonly graph = layoutGraph(
+    Array.from({ length: 100 }, (_, index) => ({
+      hash: `c${index}`,
+      parents: index === 2 ? ['c3', 'c5'] : index === 4 ? ['c6'] : [`c${index + 1}`],
+    })),
+  );
+  readonly entries = this.graph.rows.map(({ hash }) => entry(hash, `commit ${hash}`));
+}
+
+describe('CommitGraphView in a box that scrolls', () => {
+  it('leaves wheel and finger to the box, and brings a focused card into view', async () => {
+    const fixture = TestBed.createComponent(Scrolled);
+    fixture.detectChanges();
+    const host: HTMLElement = fixture.nativeElement;
+    const view = page.elementLocator(host);
+    await expect.element(view.getByRole('link', { name: /commit c0 / })).toBeVisible();
+    await expect.element(view).toMatchScreenshot('scrolled', { kind: 'DATA' });
+
+    const box = host.querySelector<HTMLElement>('.overflow-auto')!;
+    expect(box.scrollHeight).toBeGreaterThan(5 * box.clientHeight);
+    const pane = host.querySelector<HTMLElement>('.v-pane')!;
+    for (let at: HTMLElement | null = pane; at && at !== box; at = at.parentElement) {
+      expect(getComputedStyle(at).touchAction).not.toBe('none');
+    }
+    const wheel = new WheelEvent('wheel', { deltaY: 100, bubbles: true, cancelable: true });
+    pane.dispatchEvent(wheel);
+    expect(wheel.defaultPrevented).toBe(false);
+
+    const last = host.querySelector<HTMLElement>('a[href="#c99"]')!;
+    last.focus();
+    await expect.poll(() => box.scrollTop).toBeGreaterThan(box.clientHeight);
+    const card = last.getBoundingClientRect();
+    const frame = box.getBoundingClientRect();
+    expect(card.bottom).toBeLessThanOrEqual(frame.bottom + 1);
+    expect(card.top).toBeGreaterThanOrEqual(frame.top);
   });
 });
 

@@ -52,10 +52,22 @@ export interface GraphEntry {
   readonly more?: string;
 }
 
+/** What a card's outer element is drawn from (`cardFrame`). */
+export interface CardFrame {
+  readonly $implicit: GraphEntry;
+  /** What the card says. */
+  readonly body: TemplateRef<unknown>;
+  readonly colour: string;
+}
+
 /** A lane of the graph. */
 export interface GraphLane {
   readonly label: string;
 }
+
+/** The look of a card's outer element; its left border takes the lane's colour. */
+export const COMMIT_CARD =
+  'flex size-full cursor-pointer flex-col justify-between rounded-md border border-l-4 bg-surface px-2.5 py-2 text-left text-sm shadow-sm hover:bg-surface-muted';
 
 /** Lane colours, in turn. */
 const COLOURS = [
@@ -103,6 +115,13 @@ const HEADER_SLACK = 48;
  * wider than the page starts zoomed out to fit, as far as it stays readable. A card that takes the
  * keyboard's focus outside the view is brought into it.
  *
+ * With `scrolled` the graph is drawn whole in a box that scrolls as any other does, by wheel, finger
+ * or keyboard, for a long history: the canvas then takes no gesture and has no zoom buttons.
+ *
+ * Given `cardFrame`, that template draws each card's outer element instead of the button (a link to
+ * the commit's page). Its context is the entry, `body` (what the card says, to be drawn inside) and
+ * `colour` (the lane's); it takes its look from `COMMIT_CARD`.
+ *
  * Given `project` (a slug), each subject's work ids of that project (`qits-1897`) are work
  * references (`<qits-commit-message>`): a brief of the item in a popover on hover, or on a tap,
  * which then does not press the card. Without one, the subject is plain text.
@@ -145,17 +164,23 @@ const HEADER_SLACK = 48;
     @if (graph().rows.length) {
       <div
         #canvas
-        class="relative overflow-hidden rounded-md border border-line-subtle"
-        [style.height.px]="height()"
+        class="relative rounded-md border border-line-subtle"
+        [class]="scrolled() ? 'max-h-[80dvh] overflow-auto' : 'overflow-hidden'"
+        [style.height.px]="scrolled() ? null : height()"
       >
         <vflow
-          class="block size-full [--v-background-pattern:var(--color-line)] [--v-background:var(--color-surface)]"
+          [style.width.px]="scrolled() ? drawing().width : null"
+          [style.height.px]="scrolled() ? drawing().height : null"
+          class="block size-full min-w-full [--v-background-pattern:var(--color-line)] [--v-background:var(--color-surface)]"
           [nodes]="nodes()"
           [edges]="edges()"
           [background]="background"
           [minZoom]="0.2"
           [maxZoom]="1.5"
           [zoomOnScroll]="false"
+          [zoomOnPinch]="!scrolled()"
+          [zoomOnDoubleClick]="!scrolled()"
+          [panOnDrag]="!scrolled()"
           [nodesDraggable]="false"
           [nodesSelectable]="false"
           [nodesFocusable]="false"
@@ -207,16 +232,7 @@ const HEADER_SLACK = 48;
                   [canStart]="false"
                   [canAccept]="false"
                 ></span>
-                <button
-                  type="button"
-                  class="flex size-full cursor-pointer flex-col justify-between rounded-md border border-l-4 bg-surface px-2.5 py-2 text-left text-sm shadow-sm hover:bg-surface-muted"
-                  [class]="open ? 'border-accent' : 'border-line'"
-                  [style.border-left-color]="colour"
-                  [attr.aria-expanded]="open"
-                  [attr.data-commit]="hash"
-                  (click)="toggle.emit(hash)"
-                  (focus)="reveal(hash)"
-                >
+                <ng-template #body>
                   <span class="block w-full truncate text-fg" [title]="entry.subject"
                     ><qits-commit-message [message]="entry.subject" [project]="project()"
                   /></span>
@@ -240,7 +256,25 @@ const HEADER_SLACK = 48;
                       entry.when
                     }}</span>
                   </span>
-                </button>
+                </ng-template>
+                @if (cardFrame(); as frame) {
+                  <ng-container
+                    [ngTemplateOutlet]="frame"
+                    [ngTemplateOutletContext]="{ $implicit: entry, body, colour }"
+                  />
+                } @else {
+                  <button
+                    type="button"
+                    [class]="[look, open ? 'border-accent' : 'border-line']"
+                    [style.border-left-color]="colour"
+                    [attr.aria-expanded]="open"
+                    [attr.data-commit]="hash"
+                    (click)="toggle.emit(hash)"
+                    (focus)="reveal(hash)"
+                  >
+                    <ng-container [ngTemplateOutlet]="body" />
+                  </button>
+                }
                 @if (entry.more) {
                   <button
                     type="button"
@@ -264,6 +298,7 @@ const HEADER_SLACK = 48;
 
           <div
             vPanel="bottom-right"
+            [class.hidden]="scrolled()"
             class="flex overflow-hidden rounded border border-line bg-surface text-xs text-fg-soft"
             role="group"
             aria-label="Zoom"
@@ -326,6 +361,10 @@ export class CommitGraphView {
   readonly lanes = input<readonly GraphLane[]>([]);
   /** Drawn at the top of each lane, with the lane and its index. */
   readonly header = input<TemplateRef<unknown>>();
+  /** Draws the whole graph in a box that scrolls, instead of a canvas to pan and zoom. */
+  readonly scrolled = input(false);
+  /** Draws a card's outer element, with a `CardFrame` as its context; none draws a button. */
+  readonly cardFrame = input<TemplateRef<CardFrame>>();
   /** A card's `more` button was pressed. */
   readonly more = output<string>();
   /** The slug of the project whose work ids the subjects name; none draws them as plain text. */
@@ -334,6 +373,7 @@ export class CommitGraphView {
   private readonly flow = viewChild(VflowComponent);
   private readonly canvas = viewChild<ElementRef<HTMLElement>>('canvas');
 
+  protected readonly look = COMMIT_CARD;
   protected readonly card = CARD;
   protected readonly headerHeight = HEADER_HEIGHT;
   protected readonly background = { type: 'dots' } as const;
@@ -371,6 +411,15 @@ export class CommitGraphView {
     const { zoom, header } = this.framed();
     const unused = this.headed() ? HEADER_HEIGHT - header : 0;
     return Math.min((this.size().height - unused) * zoom + 2 * MARGIN, TALLEST);
+  });
+
+  /** The size of the whole drawing on the screen, its margins included. */
+  protected readonly drawing = computed(() => {
+    const { zoom } = this.framed();
+    return {
+      width: this.size().width * zoom + 2 * MARGIN,
+      height: this.size().height * zoom + 2 * MARGIN,
+    };
   });
 
   /** The headers and the cards. A node that stays where it was is kept, so its element is too. */
@@ -433,7 +482,11 @@ export class CommitGraphView {
         (header) => header.offsetHeight,
       ),
     );
-    const header = this.headed() ? Math.min(HEADER_HEIGHT, tallest + HEADER_SLACK) : 0;
+    const header = !this.headed()
+      ? 0
+      : this.scrolled()
+        ? HEADER_HEIGHT
+        : Math.min(HEADER_HEIGHT, tallest + HEADER_SLACK);
     this.framed.set({ zoom, header });
     this.start = {
       x: Math.max(MARGIN, (width - size.width * zoom) / 2),
@@ -474,7 +527,7 @@ export class CommitGraphView {
     const canvas = this.canvas()?.nativeElement;
     const flow = this.flow();
     const row = this.graph().rows.find((candidate) => candidate.hash === hash);
-    if (!canvas || !flow || !row) return;
+    if (!canvas || !flow || !row || this.scrolled()) return;
     const { x, y, zoom } = flow.viewport();
     const at = cardAt(row);
     const left = at.x * zoom + x;

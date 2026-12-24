@@ -1,5 +1,12 @@
-import { isPlatformBrowser } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser, NgTemplateOutlet } from '@angular/common';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  linkedSignal,
+  PLATFORM_ID,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import {
@@ -21,10 +28,16 @@ import type { BranchCommit, BranchCommits } from '$core/code/history.consumes';
 import { BRANCH_COMMITS } from '$core/code/history.operations';
 import { SelectedProject } from '$core/projects/selected-project';
 import { PROJECT_REPOSITORY_PAGE } from '$core/repositories/repository-records.operations';
+import { layoutGraph } from '$core/release-requests/commit-graph';
 import { movesWrapper } from '$core/repositories/wrapper-commits';
 import { loadState } from '$core/resources/load-state';
 import { PageLayoutComponent } from '$layout/page-layout/page-layout';
 import type { Action } from '$ui/components/action-button/action';
+import {
+  COMMIT_CARD,
+  CommitGraphView,
+  type GraphEntry,
+} from '$ui/components/commit-graph/commit-graph';
 import { LoadFailure } from '$ui/components/load-failure/load-failure';
 import { EmptyText } from '$ui/components/spinner/empty-text';
 import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
@@ -37,12 +50,16 @@ import {
   sameRepository,
 } from '$core/repositories/repository-ref';
 
+/** How many commits are drawn at first, and how many more each time. */
+const STEP = 100;
+
 /**
  * A branch's commits, at `/projects/<slug>/components/<repo>/commits?branch=<name>` (qits-3051, the
  * Commits page of qits-githost-frontend): on the default branch the whole history, on any other
- * only the commits its parent does not hold yet. No `?branch=` is the default branch. Each commit
- * shows its short sha, message, author, date and how many files it touches, and opens its own page
- * (`open-repository-commit`); Files opens the Code page at the branch (`open-repository-code`), and
+ * only the commits its parent does not hold yet. No `?branch=` is the default branch. The commits
+ * are a graph of cards (`ui-commit-graph`), the newest `STEP` first and older ones on request. A card
+ * shows the commit's short sha, message, author and date (the time and how many files it touches in
+ * its tooltip), and opens its own page (`open-repository-commit`); Files opens the Code page at the branch (`open-repository-code`), and
  * the Branch select another branch's commits (`pick-commits-branch`).
  *
  * Reads, in the browser only, each through its own `qitsResource`: the project's repositories
@@ -58,8 +75,10 @@ import {
   selector: 'app-repository-commits-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    CommitGraphView,
     EmptyText,
     LoadFailure,
+    NgTemplateOutlet,
     PageLayoutComponent,
     QitsEntity,
     QitsEntityList,
@@ -166,57 +185,52 @@ import {
               >
                 The list was cut: the git host gives at most 1000 commits.
               </p>
-              <ol class="m-0 flex list-none flex-col p-0" aria-label="Commits">
-                @for (commit of commitLog.commits ?? []; track commit.hash) {
-                  <li class="border-b border-line-subtle" [qitsEntity]="commit" entityKey="hash">
+              @for (shownBranch of [branch()]; track shownBranch) {
+                <ui-commit-graph
+                  [graph]="graph()"
+                  [entries]="entries()"
+                  [scrolled]="true"
+                  [cardFrame]="commitLink"
+                  [project]="slug()"
+                />
+              }
+              <ng-template #commitLink let-entry let-body="body" let-colour="colour">
+                @if (commitOf().get(entry.hash); as commit) {
+                  <div class="size-full" [qitsEntity]="commit" entityKey="hash">
                     <a
-                      class="grid grid-cols-[6rem_minmax(0,1fr)] gap-x-3 gap-y-0.5 px-2 py-2 text-sm text-fg no-underline hover:bg-surface-muted md:grid-cols-[6rem_minmax(0,1fr)_10rem_9rem_5rem]"
+                      class="border-line text-fg no-underline"
+                      [class]="look"
+                      [style.border-left-color]="colour"
+                      draggable="false"
                       [qitsExit]="opening.commit"
-                      [exitParams]="{ slug: slug(), repo: repo(), sha: commit.hash ?? '' }"
+                      [exitParams]="{ slug: slug(), repo: repo(), sha: entry.hash }"
                       [exitQueryParams]="{ branch: branch() || null }"
+                      [fieldOf]="commit"
+                      [qitsField]="marks.card"
                     >
-                      <code
-                        class="font-mono text-xs text-accent"
-                        [fieldOf]="commit"
-                        qitsField="shortHash"
-                        >{{ commit.shortHash }}</code
-                      >
-                      <span
-                        class="min-w-0 truncate"
-                        [fieldOf]="commit"
-                        [qitsField]="marks.subject"
-                        >{{ subject(commit) }}</span
-                      >
-                      <span
-                        class="truncate text-xs text-fg-soft"
-                        [fieldOf]="commit"
-                        qitsField="author"
-                        >{{ commit.author }}</span
-                      >
-                      <span
-                        class="text-xs text-fg-soft tabular-nums"
-                        [fieldOf]="commit"
-                        [qitsField]="marks.date"
-                        >{{ dateOf(commit) }}</span
-                      >
-                      <span
-                        class="text-xs text-fg-muted tabular-nums"
-                        [fieldOf]="commit"
-                        [qitsField]="marks.files"
-                        >{{ filesOf(commit) }}</span
-                      >
+                      <ng-container [ngTemplateOutlet]="body" />
                     </a>
-                  </li>
-                } @empty {
-                  <li
-                    uiEmptyText
-                    class="px-3 py-8 text-center text-sm text-fg-muted"
-                    data-no-commits
-                  >
-                    No commits here: everything on this branch is already on its parent.
-                  </li>
+                  </div>
                 }
-              </ol>
+              </ng-template>
+              @if (older(); as count) {
+                <button
+                  type="button"
+                  class="mt-3 cursor-pointer rounded-md border border-line bg-surface px-3 py-1 text-sm font-semibold text-fg hover:bg-surface-muted"
+                  (click)="shown.set(shown() + step)"
+                >
+                  Show {{ count < step ? count : step }} older of {{ count }}
+                </button>
+              }
+              @if (!entries().length) {
+                <p
+                  uiEmptyText
+                  class="m-0 px-3 py-8 text-center text-sm text-fg-muted"
+                  data-no-commits
+                >
+                  No commits here: everything on this branch is already on its parent.
+                </p>
+              }
             </ui-spinner>
           }
         </ui-spinner>
@@ -248,9 +262,7 @@ export class RepositoryCommitsPage {
   protected readonly marks = {
     branches: { derived: ['branches', 'defaultBranch'] },
     lede: { derived: ['branch', 'parent', 'commits'] },
-    subject: { derived: ['message'] },
-    date: { derived: ['date'] },
-    files: { derived: ['files'] },
+    card: { derived: ['shortHash', 'message', 'author', 'date', 'files', 'parents'] },
   } as const;
 
   /** The Branch select: another branch's commits. */
@@ -352,6 +364,38 @@ export class RepositoryCommitsPage {
       (this.commits.hasValue() ? this.commits.value() : undefined) ?? {},
   );
 
+  /** How many commits are drawn: the newest `STEP`, more on request, from the start per branch. */
+  protected readonly step = STEP;
+  protected readonly shown = linkedSignal<string, number>({
+    source: this.branch,
+    computation: () => STEP,
+  });
+  private readonly drawn = computed(() =>
+    (this.log().commits ?? []).filter((commit) => !!commit.hash).slice(0, this.shown()),
+  );
+  protected readonly older = computed(() =>
+    Math.max(0, (this.log().commits?.length ?? 0) - this.shown()),
+  );
+  protected readonly look = COMMIT_CARD;
+  protected readonly commitOf = computed(
+    () => new Map(this.drawn().map((commit) => [commit.hash ?? '', commit])),
+  );
+  protected readonly graph = computed(() =>
+    layoutGraph(
+      this.drawn().map(({ hash, parents }) => ({ hash: hash ?? '', parents: parents ?? [] })),
+    ),
+  );
+  protected readonly entries = computed(() =>
+    this.drawn().map((commit): GraphEntry => ({
+      hash: commit.hash ?? '',
+      shortHash: commit.shortHash ?? '',
+      subject: this.subject(commit),
+      author: commit.author ?? '',
+      when: (commit.date ?? '').slice(0, 10),
+      title: `${this.dateOf(commit)}, ${this.filesOf(commit)}`,
+    })),
+  );
+
   /** What the list is, said from the answer's own `parent`. */
   protected readonly lede = computed(() => {
     const log = this.log();
@@ -413,17 +457,17 @@ export class RepositoryCommitsPage {
   }
 
   /** A commit message's first line. */
-  protected subject(commit: BranchCommit): string {
+  private subject(commit: BranchCommit): string {
     return (commit.message ?? '').split('\n')[0];
   }
 
   /** `2026-08-25 14:12` out of git's ISO date: enough to place a commit. */
-  protected dateOf(commit: BranchCommit): string {
+  private dateOf(commit: BranchCommit): string {
     const date = commit.date ?? '';
     return date.length >= 16 ? date.slice(0, 16).replace('T', ' ') : date;
   }
 
-  protected filesOf(commit: BranchCommit): string {
+  private filesOf(commit: BranchCommit): string {
     const count = commit.files?.length ?? 0;
     return `${count} ${count === 1 ? 'file' : 'files'}`;
   }
