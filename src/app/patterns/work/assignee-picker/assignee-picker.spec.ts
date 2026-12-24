@@ -25,17 +25,11 @@ const settle = () => new Promise((resolve) => setTimeout(resolve));
 @Component({
   imports: [AssigneePicker],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<app-assignee-picker
-    [(value)]="value"
-    [present]="present()"
-    [byId]="byId()"
-    [refusal]="refusal()"
-  />`,
+  template: `<app-assignee-picker [(value)]="value" [present]="present()" [refusal]="refusal()" />`,
 })
 class Host {
   readonly value = signal<Assignee | null>(null);
   readonly present = signal<Assignee | null>(null);
-  readonly byId = signal(true);
   readonly refusal = signal<string | null>(null);
 }
 
@@ -61,12 +55,11 @@ describe('AssigneePicker (qits-5034)', () => {
 
   afterEach(() => http.verify());
 
-  async function shown(present: Assignee | null = null, byId = true) {
+  async function shown(present: Assignee | null = null) {
     const fixture = TestBed.createComponent(Host);
     const host = fixture.componentInstance;
     host.value.set(present);
     host.present.set(present);
-    host.byId.set(byId);
     const element = fixture.nativeElement as HTMLElement;
     const ticked = async () => {
       fixture.detectChanges();
@@ -224,12 +217,6 @@ describe('AssigneePicker (qits-5034)', () => {
     gone.host.present.set({ type: 'AGENT', id: 'a-1', name: 'qits-12' });
     await gone.ticked();
     expect(gone.texts()).toEqual(['Nobody', 'dana.weber', 'nora.lind', 'qits-12', 'scout']);
-  });
-
-  it('matches the present holder by name before the ids', async () => {
-    const { texts, open } = await shown({ name: 'dana.weber' }, false);
-    await open();
-    expect(texts()).toEqual(['Nobody', 'dana.weber', 'nora.lind', 'qits-12', 'scout']);
   });
 
   it('says that the users may not be listed, and still offers the agents', async () => {

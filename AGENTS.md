@@ -146,10 +146,7 @@ nobody, qits-idp's users (`USER_SUBJECTS`, read once the field is used, `list-as
 the open project's live agents (`ProjectActiveAgents`), an agent called by its name, else its item's
 qualified id. A list that cannot be read (403 for all but qits:admin) says so in its group. The
 present holder stays in the list when no group has it: a name from before the ids, a gone agent.
-`core/work/assignees.ts` builds what is sent: `assigneeType` with `assigneeId`, or the name to a
-qits-projects whose answer has no `assigneeType` member (`takesAssigneeId`: the item's own read, on
-the work form any item of the project's work); that fallback goes once every qits-projects has the
-ids. A write that can change a holder also says who held the item when the form was opened
+`core/work/assignees.ts` builds what is sent: `assigneeType` with `assigneeId`. A write that can change a holder also says who held the item when the form was opened
 (`expectedAssignee`, qits-5133), so a change made meanwhile is a 409, shown next to the field. Only
 a write that takes the item from a holder sends `overwriteAssignee=true` (`editParams`,
 `reshapeParams`); an edit of other fields sends no assignee. A 400 or 503 about the assignee

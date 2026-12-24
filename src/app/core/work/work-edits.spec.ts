@@ -28,7 +28,6 @@ const before = {
   impetus: 'A customer said so.',
   ticketType: 'BUG',
   assignee: { name: 'dana.weber' },
-  assigneeById: false,
 };
 
 describe('work edits (qits-3087)', () => {
@@ -55,7 +54,7 @@ describe('work edits (qits-3087)', () => {
     expect(editPatch('TICKET', before, before)).toEqual({});
     expect(
       editPatch('TICKET', before, { ...before, title: ' Export breaks ', assignee: null }),
-    ).toEqual({ title: 'Export breaks', assignee: null });
+    ).toEqual({ title: 'Export breaks', assignee: null, expectedAssignee: 'dana.weber' });
     expect(
       editPatch('TICKET', before, { ...before, description: '', ticketType: 'IMPROVEMENT' }),
     ).toEqual({ description: null, ticketType: 'IMPROVEMENT' });
@@ -67,10 +66,10 @@ describe('work edits (qits-3087)', () => {
     );
   });
 
-  it('sends a holder by type and id, or by name to a service from before the ids (qits-5034)', () => {
+  it('sends a holder by type and id (qits-5034)', () => {
     const dana = { type: 'USER', id: 'u-1', name: 'dana.weber' } as const;
     const agent = { type: 'AGENT', id: 'a-1', name: 'qits-12' } as const;
-    const now = { ...before, assignee: dana, assigneeById: true };
+    const now = { ...before, assignee: dana };
     expect(editPatch('TICKET', now, { ...now, assignee: agent })).toEqual({
       assigneeType: 'AGENT',
       assigneeId: 'a-1',
@@ -97,10 +96,6 @@ describe('work edits (qits-3087)', () => {
     });
     // Other fields alone say nothing about the holder (qits-5133).
     expect(editPatch('TICKET', now, { ...now, title: 'Other' })).toEqual({ title: 'Other' });
-    expect(editPatch('TICKET', before, { ...before, assignee: agent })).toEqual({
-      assignee: 'qits-12',
-    });
-    expect(editPatch('TICKET', before, { ...before, assignee: dana })).toEqual({});
   });
 
   it('requires a title, and a ticket’s impetus', () => {

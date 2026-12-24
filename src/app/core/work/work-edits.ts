@@ -66,12 +66,6 @@ export interface EditFields {
   readonly assignee: Assignee | null;
 }
 
-/** The fields as the page read them. */
-export interface EditBefore extends EditFields {
-  /** Whether the service takes a holder by type and id (`takesAssigneeId`). */
-  readonly assigneeById: boolean;
-}
-
 /** Which fields Edit shows for `archetype`. */
 export function editableFields(archetype: string | undefined) {
   return {
@@ -102,7 +96,7 @@ export type WorkFieldsPatch = {
  */
 export function editPatch(
   archetype: string | undefined,
-  before: EditBefore,
+  before: EditFields,
   draft: EditFields,
 ): WorkFieldsPatch {
   const shown = editableFields(archetype);
@@ -119,13 +113,11 @@ export function editPatch(
       patch.ticketType = draft.ticketType;
     }
   }
-  const byId = before.assigneeById;
-  if (shown.assignee && !sameAssignee(draft.assignee, before.assignee, byId)) {
+  if (shown.assignee && !sameAssignee(draft.assignee, before.assignee)) {
     Object.assign(
       patch,
-      draft.assignee ? statedAssignee(draft.assignee, byId) : { assignee: null },
-      // A service from before the ids does not know the member.
-      byId ? expectedAssignee(before.assignee) : {},
+      draft.assignee ? statedAssignee(draft.assignee) : { assignee: null },
+      expectedAssignee(before.assignee),
     );
   }
   return patch;
@@ -226,7 +218,7 @@ export function reshapeBody(
   }
   // The holder by id too: its name alone may be another agent's by now (qits-5034).
   const holder = assigneeOf(source);
-  if (held(body['assignee']) && holder) Object.assign(body, statedAssignee(holder, true));
+  if (held(body['assignee']) && holder) Object.assign(body, statedAssignee(holder));
   if (holder) Object.assign(body, expectedAssignee(holder));
   if (permitted.has('TICKET_TYPE') && !held(body['ticketType'])) body['ticketType'] = ticketType;
   if (held(source.outcome)) body['outcome'] = source.outcome;
