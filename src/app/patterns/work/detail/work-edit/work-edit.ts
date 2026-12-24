@@ -6,6 +6,7 @@ import {
   linkedSignal,
   output,
   signal,
+  untracked,
 } from '@angular/core';
 import { qitsMutation } from '@qits/angular';
 import {
@@ -17,7 +18,12 @@ import {
   type EditFields,
 } from '$core/work/work-edits';
 import { EDIT_WORK } from '$core/work/work-edits.operations';
-import { assigneeRefusal, TICKET_TYPES, workWriteRunRefusal } from '$core/work/work-writes';
+import {
+  assigneeMoved,
+  assigneeRefusal,
+  TICKET_TYPES,
+  workWriteRunRefusal,
+} from '$core/work/work-writes';
 import { AssigneePicker } from '$patterns/work/assignee-picker/assignee-picker';
 import type { Action } from '$ui/components/action-button/action';
 import { ActionButton } from '$ui/components/action-button/action-button';
@@ -27,8 +33,9 @@ import { ActionButton } from '$ui/components/action-button/action-button';
  * and description; a ticket's impetus and type; an epic's or a ticket's assignee. Save sends only
  * what changed, as a merge patch (`qitsMutation(EDIT_WORK)`, `patchWork`): a blank description,
  * impetus or assignee clears it. A title, and a ticket's impetus, are required. The assignee is
- * picked (`app-assignee-picker`, qits-5034). A refusal shows below the buttons, one of the assignee
- * next to that field, and the typed form stays. `saved` fires once it went through (the page then
+ * picked (`app-assignee-picker`, qits-5034), and Save says who held the item when the form was
+ * opened, so it never takes it from somebody the person did not see (qits-5133). A refusal shows
+ * below the buttons, one of the assignee next to that field, and the typed form stays. `saved` fires once it went through (the page then
  * reads the item and the project's work again), `cancelled` on Cancel.
  */
 @Component({
@@ -90,8 +97,8 @@ import { ActionButton } from '$ui/components/action-button/action-button';
       @if (shown().assignee) {
         <app-assignee-picker
           [(value)]="assignee"
-          [present]="before().assignee"
-          [byId]="before().assigneeById"
+          [present]="opened().assignee"
+          [byId]="opened().assigneeById"
           [refusal]="assigneeFailure()"
           (valueChange)="settled()"
         />
@@ -111,16 +118,28 @@ export class WorkEdit {
 
   readonly qualifiedId = input.required<string>();
   readonly archetype = input.required<string | undefined>();
-  /** The fields as the page read them: the form starts from them, and Save sends what differs. */
+  /** The fields as the page read them. */
   readonly before = input.required<EditBefore>();
   readonly saved = output<void>();
+  /** Another holder than the form shows has the item: the page reads it again. */
+  readonly outdated = output<void>();
   readonly cancelled = output<void>();
 
-  protected readonly title = linkedSignal(() => this.before().title);
-  protected readonly description = linkedSignal(() => this.before().description);
-  protected readonly impetus = linkedSignal(() => this.before().impetus);
-  protected readonly ticketType = linkedSignal(() => this.before().ticketType || 'BUG');
-  protected readonly assignee = linkedSignal(() => this.before().assignee);
+  /**
+   * The fields as they were when the form was opened: the form starts from them, and Save sends what
+   * differs. A read while it is open changes nothing here, so what the person typed stays, and an
+   * assignee changed meanwhile is refused (qits-5133).
+   */
+  protected readonly opened = linkedSignal({
+    source: this.qualifiedId,
+    computation: () => untracked(this.before),
+  });
+
+  protected readonly title = linkedSignal(() => this.opened().title);
+  protected readonly description = linkedSignal(() => this.opened().description);
+  protected readonly impetus = linkedSignal(() => this.opened().impetus);
+  protected readonly ticketType = linkedSignal(() => this.opened().ticketType || 'BUG');
+  protected readonly assignee = linkedSignal(() => this.opened().assignee);
   protected readonly writing = signal(false);
   protected readonly failure = signal<string | null>(null);
   /** Why the service refused the assignee: shown next to that field. */
@@ -130,7 +149,7 @@ export class WorkEdit {
 
   /** A person's kinds, and the item's own when it is another (MAINTENANCE), so it stays shown. */
   protected readonly ticketTypes = computed((): readonly string[] => {
-    const own = this.before().ticketType;
+    const own = this.opened().ticketType;
     return own && !(TICKET_TYPES as readonly string[]).includes(own)
       ? [...TICKET_TYPES, own]
       : TICKET_TYPES;
@@ -145,7 +164,7 @@ export class WorkEdit {
   }));
 
   /** The merge patch Save sends; empty when nothing changed. */
-  private readonly patch = computed(() => editPatch(this.archetype(), this.before(), this.draft()));
+  private readonly patch = computed(() => editPatch(this.archetype(), this.opened(), this.draft()));
 
   protected readonly saveAction = computed((): Action => ({
     label: this.writing() ? 'Saving…' : 'Save',
@@ -190,6 +209,7 @@ export class WorkEdit {
       this.saved.emit();
     } catch (error) {
       const ofAssignee = assigneeRefusal(error);
+      if (assigneeMoved(error)) this.outdated.emit();
       if (ofAssignee) this.assigneeFailure.set(ofAssignee);
       else this.failure.set(`Could not save it — ${workWriteRunRefusal(error)}`);
     } finally {

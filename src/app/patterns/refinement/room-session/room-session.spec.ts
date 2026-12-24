@@ -163,7 +163,7 @@ describe('RoomSession', () => {
     });
     fixture.detectChanges();
     expect(sockets.map((s) => s.url)).toEqual([
-      'wss://projects.qits.example/projects/container/00000000-0000-4000-8000-000000000002/terminal/commands/desk-command-1',
+      `wss://projects.qits.example${recorded('getRefinement').deskBase}terminal/commands/desk-command-1`,
     ]);
     sockets[0].open();
     fixture.detectChanges();

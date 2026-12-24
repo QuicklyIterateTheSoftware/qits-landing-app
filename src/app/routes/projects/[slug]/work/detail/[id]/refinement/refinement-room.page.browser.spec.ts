@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { outcomeRecords } from '@qits/angular/testing/browser';
 import { commands, page } from 'vitest/browser';
+import type { RefinementRoom } from '$core/refinement/refinement.consumes';
 import { goldenMaster, type Provider } from '../../../../../../../../testing/browser/golden-master';
 import {
   openRoute,
@@ -39,9 +40,8 @@ const IMAGES = 'an epic with a sketch to inline';
 const ID = 'contract-00000001-1';
 const ITEM = `/projects/api/work/${ID}`;
 const REFINEMENT = '/projects/api/refinements/1';
-/** The room's desk (its `deskBase`) and its sessions, from qits-workspace-daemon (qits-3089). */
+/** The sessions of the room's desk, from qits-workspace-daemon (qits-3089). */
 const DESK = 'a daemon that drove one agent session';
-const DESK_SESSIONS = '/projects/container/00000000-0000-4000-8000-000000000002/agent-sessions';
 
 describe('RefinementRoomPage (screenshots)', () => {
   let http: HttpTestingController;
@@ -85,7 +85,12 @@ describe('RefinementRoomPage (screenshots)', () => {
     await opened.settled();
     await answer(`${REFINEMENT}/prompt-draft`, DRAFT, 'getRefinementPromptDraft');
     await answer(`${REFINEMENT}/designs`, ROOM, 'listRefinementDesigns');
-    await answer(DESK_SESSIONS, DESK, 'listAgentSessions', 'qits-workspace-daemon');
+    const { refinement } = await goldenMaster<{ refinement: RefinementRoom | null }>(
+      room,
+      'getWorkRefinement',
+    );
+    const sessions = `${refinement?.deskBase}agent-sessions`;
+    await answer(sessions, DESK, 'listAgentSessions', 'qits-workspace-daemon');
     await opened.settled();
     const view = page.elementLocator(opened.page);
     const frame = page.elementLocator(opened.frame);

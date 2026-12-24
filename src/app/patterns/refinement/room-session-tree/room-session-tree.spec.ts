@@ -16,8 +16,8 @@ import { fakeRoomEvents, pastDebounce } from '../../../../testing/room-events';
 import { RoomSessionTree } from './room-session-tree';
 
 /**
- * The room's session history. The room is qits-projects' "a ticket with a design" (STARTING, its
- * desk at project …0002); the lineage is qits-workspace-daemon's "a daemon that drove one agent
+ * The room's session history. The room is qits-projects' "a ticket with a design" (STARTING, with
+ * a desk); the lineage is qits-workspace-daemon's "a daemon that drove one agent
  * session" (one root session, counted, never keyed). No recording keys a session to a room, forks
  * one or runs it, so the keyed cases derive their answer from that recording: its session stamped
  * with the room's entity id, a fork of it beneath (not counted yet), and the room RUNNING on the
@@ -25,8 +25,8 @@ import { RoomSessionTree } from './room-session-tree';
  */
 const ROOM_STATE = 'a ticket with a design';
 const DROVE = 'a daemon that drove one agent session';
-const SESSIONS =
-  'https://projects.qits.example/projects/container/00000000-0000-4000-8000-000000000002/agent-sessions';
+const recordedRoom = (): RefinementRoom => goldenMaster(ROOM_STATE, 'getWorkRefinement').refinement;
+const SESSIONS = `https://projects.qits.example${recordedRoom().deskBase}agent-sessions`;
 
 const settle = () => new Promise((resolve) => setTimeout(resolve));
 
@@ -34,7 +34,7 @@ describe('RoomSessionTree', () => {
   let http: HttpTestingController;
   let fixture: ComponentFixture<RoomSessionTree>;
   let events: ReturnType<typeof fakeRoomEvents>;
-  const room = (): RefinementRoom => goldenMaster(ROOM_STATE, 'getWorkRefinement').refinement;
+  const room = recordedRoom;
   const recorded = () => workspaceDaemonGoldenMaster(DROVE, 'listAgentSessions');
 
   /** The recording with its one session keyed to the room, and a fork of it beneath. */

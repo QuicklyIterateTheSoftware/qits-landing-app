@@ -232,7 +232,7 @@ describe('RoomChat', () => {
     fixture.componentInstance.room.set(running());
     fixture.detectChanges();
     expect(sockets.map((s) => s.url)).toEqual([
-      'wss://projects.qits.example/projects/container/00000000-0000-4000-8000-000000000002/chat/commands/desk-command-1',
+      `wss://projects.qits.example${room().deskBase}chat/commands/desk-command-1`,
     ]);
     sockets[0].open();
     sockets[0].onmessage?.(
