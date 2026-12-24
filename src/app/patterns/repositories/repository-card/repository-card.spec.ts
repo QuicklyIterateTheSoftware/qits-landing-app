@@ -6,13 +6,13 @@ import type { RepositoryFacts } from '$core/repositories/component-facts';
 import type { RepositoryEntry } from '$core/repositories/repository-records.consumes';
 import { RepositoryCard } from './repository-card';
 
-const ENTRY: RepositoryEntry = {
+const ENTRY = {
   repository: {
     id: 'repo-1',
     name: 'qits-projects-goservice',
     archetype: 'SERVICE',
   },
-};
+} as RepositoryEntry;
 
 function factsWith(release: RepositoryFacts['release']): RepositoryFacts {
   return {

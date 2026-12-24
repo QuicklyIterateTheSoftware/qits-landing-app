@@ -15,6 +15,7 @@ import {
 import { PlatformOrigins } from '$core/platform/platform-origins';
 import { WEB_SOCKET } from '$core/platform/web-socket';
 import { remoteLoginSocketUrl } from '$core/repositories/remote-login';
+import type { RepositoryRef } from '$core/repositories/repository-ref';
 import {
   EMPTY_TERMINAL_FRAMES,
   TerminalSocket,
@@ -36,7 +37,7 @@ const LINK_LABELS: Readonly<Record<TerminalLink, string>> = {
 /**
  * The backup remote's sign-in terminal (qits-1268), ported from qits-projects-frontend's
  * `RemoteLoginTerminal`: the interactive `git push` that fills the platform's shared credential
- * store, attached to the githost's `remote-login` socket for `repositoryId`
+ * store, attached to the githost's `remote-login` socket for `repository`
  * (`remoteLoginSocketUrl`, through `WEB_SOCKET`). The socket and the screen are the agent Terminal
  * tab's: `TerminalSocket` (a clean server close is final, any other re-attaches, and the server
  * replays the scrollback) and `ui-terminal-screen`.
@@ -96,7 +97,7 @@ export class RemoteLoginPanel {
   private readonly document = inject(DOCUMENT);
 
   /** The repository whose backup remote the push goes to. */
-  readonly repositoryId = input.required<string>();
+  readonly repository = input.required<RepositoryRef>();
   /** The session ended (once): read the backups again, as a close is not a success. */
   readonly ended = output<void>();
   /** Close was pressed: the page removes the panel. */
@@ -125,8 +126,8 @@ export class RemoteLoginPanel {
   constructor() {
     if (!isPlatformBrowser(inject(PLATFORM_ID))) return;
     effect(() => {
-      const id = this.repositoryId();
-      untracked(() => this.attach(id));
+      const repository = this.repository();
+      untracked(() => this.attach(repository));
     });
     effect(() => {
       if (this.socket() && this.link() === 'disconnected') untracked(() => this.report());
@@ -140,13 +141,12 @@ export class RemoteLoginPanel {
     this.ended.emit();
   }
 
-  private attach(repositoryId: string): void {
+  private attach(repository: RepositoryRef): void {
     this.socket()?.close();
     this.socket.set(null);
     this.reported = false;
-    if (!repositoryId) return;
     const socket = new TerminalSocket(
-      remoteLoginSocketUrl(this.origins.api('githost'), repositoryId),
+      remoteLoginSocketUrl(this.origins.api('githost'), repository),
       this.openSocket,
       this.document,
     );

@@ -18,7 +18,7 @@ import {
  * `consumes`. They were qits-projects' until the githost became the writer of repositories
  * (qits-3388), and qits-projects no longer serves them (qits-3841); every read of a project's
  * repositories is the githost's too (`repository-records.operations.ts`; qits-3387, qits-3753).
- * Each takes the project's id or slug as `project`.
+ * Each takes the project's slug as `project`, and a repository's name beside it (qits-4946).
  */
 
 /**

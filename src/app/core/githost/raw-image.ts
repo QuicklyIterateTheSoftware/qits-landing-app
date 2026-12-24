@@ -1,3 +1,5 @@
+import type { AskedRepository } from '$core/repositories/repository-ref';
+
 /**
  * Pure rules for showing a changed image (qits-734): which paths are images, which sides of a
  * change there are, where each side is read from, and what a failed read says.
@@ -74,7 +76,7 @@ export interface ImageChange {
 
 /** Where one side is read from: the repository, a full commit sha, and the path at that commit. */
 export interface ImageRead {
-  readonly repoId: string;
+  readonly repository: AskedRepository;
   readonly rev: string;
   readonly path: string;
 }
@@ -87,12 +89,12 @@ export interface ImageRead {
  */
 export function imageReads(
   file: ImageChange,
-  repoId: string | null | undefined,
+  repository: AskedRepository | null | undefined,
   before: string | null | undefined,
   after: string | null | undefined,
 ): { readonly before: ImageRead | null; readonly after: ImageRead | null } {
   const at = (rev: string | null | undefined, path: string | undefined): ImageRead | null =>
-    repoId && rev && path ? { repoId, rev, path } : null;
+    repository && rev && path ? { repository, rev, path } : null;
   return {
     before: hasBefore(file) ? at(before, file.oldPath ?? file.path) : null,
     after: hasAfter(file) ? at(after, file.path) : null,

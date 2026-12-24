@@ -12,7 +12,7 @@ import { RepositoryCard } from './repository-card';
 /** The generated client builds its request after a few awaits; let them run. */
 const settle = () => new Promise((resolve) => setTimeout(resolve));
 
-const REPOSITORIES = 'a project whose components back up to twins';
+const REPOSITORIES = 'a project whose components back up to twins, asked for by its slug';
 
 /** What the Components page knows of `contract-service` beside its row (qits-3653). */
 const FACTS: RepositoryFacts = {

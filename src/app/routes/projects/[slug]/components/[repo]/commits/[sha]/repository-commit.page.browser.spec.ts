@@ -12,9 +12,9 @@ import {
 } from '../../../../../../../../testing/browser/app-route';
 import { shootShellMenus } from '../../../../../../../../testing/browser/shell-menus';
 
-const REPOSITORIES = 'a project with repository rows';
+const REPOSITORIES = 'a project with repository rows, asked for by its slug';
 /** qits-githost's recording of one commit's files and patch. */
-const COMMIT = 'a repository with a branch off main';
+const COMMIT = 'a repository with a branch off main, asked for by its name';
 const SHA = '0000000000000000000000000000000000000001';
 const REPO = 'contract-service';
 
@@ -55,7 +55,7 @@ describe('RepositoryCommitPage (screenshots)', () => {
     const opened = await openRoute(
       (project) => `/projects/${project.slug}/components/${REPO}/commits/${SHA}${query}`,
     );
-    http.expectOne(`/githost/api/projects/${opened.project.id}/repositories`).flush(repositories);
+    http.expectOne(`/githost/api/projects/${opened.project.slug}/repositories`).flush(repositories);
     await opened.settled();
     const commit = `/githost/api/repositories/${id}/commits/${SHA}`;
     http

@@ -13,7 +13,7 @@ import { ProjectCard } from './project-card';
 /** The generated client builds its request after a few awaits; let them run. */
 const settle = () => new Promise((resolve) => setTimeout(resolve));
 
-const MIXED = 'two repositories, one counted';
+const MIXED = 'two named repositories, one counted';
 
 /**
  * The lines of a project with a repository the git host cannot read (qits-4766). No recording holds
@@ -56,8 +56,13 @@ describe('ProjectCard lines of code', () => {
       .expectOne(`/projects/api/projects/${project.id}/work`)
       .flush(goldenMaster('a project with refined work', 'listProjectWork'));
     http
-      .expectOne(`/githost/api/projects/${project.id}/repositories`)
-      .flush(githostGoldenMaster('a project with repository rows', 'listProjectRepositoryRecords'));
+      .expectOne(`/githost/api/projects/${project.slug}/repositories`)
+      .flush(
+        githostGoldenMaster(
+          'a project with a wrapper repository, asked for by its slug',
+          'listProjectRepositoryRecords',
+        ),
+      );
     await answered();
     const element = fixture.nativeElement as HTMLElement;
     element.querySelector<HTMLButtonElement>('button[aria-expanded]')!.click();

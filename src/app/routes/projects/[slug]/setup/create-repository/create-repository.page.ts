@@ -228,11 +228,11 @@ export class CreateRepositoryPage {
   }
 
   protected async create(): Promise<void> {
-    const projectId = this.selected.project()?.id;
-    if (!this.browser || !projectId || this.busy() || this.problem() !== null) return;
+    const project = this.selected.project()?.slug;
+    if (!this.browser || !project || this.busy() || this.problem() !== null) return;
     this.busy.set(true);
     this.refusal.set(null);
-    const refusal = await this.creating.run(createRepositoryParams(projectId, this.form())).then(
+    const refusal = await this.creating.run(createRepositoryParams(project, this.form())).then(
       () => null,
       (error: unknown) => createRefusal(error),
     );

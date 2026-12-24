@@ -28,6 +28,7 @@ import type { Action } from '$ui/components/action-button/action';
 import { ActionButton } from '$ui/components/action-button/action-button';
 import { EmptyText } from '$ui/components/spinner/empty-text';
 import { Spinner } from '$ui/components/spinner/spinner';
+import { githostAddress, repositoryRef } from '$core/repositories/repository-ref';
 
 /**
  * A project's settings, at `/projects/<slug>/setup`, reached by Settings at the sidebar's foot. It
@@ -266,17 +267,18 @@ export class ProjectSetupPage {
     outcomes: [this.reconciling.reported, this.reconciling.refused],
   }));
 
-  private readonly projectId = computed(() => this.shown().id);
+  /** The project's slug, once the project is read: what the githost is asked by (qits-4946). */
+  private readonly projectSlug = computed(() => this.shown().slug);
 
   /** The project's repositories, for the ones the wrapper does not name (qits-3087). */
   protected readonly repositories = qitsResource(SETUP_REPOSITORIES, () => {
-    const projectId = this.projectId();
-    return projectId ? { path: { project: projectId } } : undefined;
+    const project = this.projectSlug();
+    return project ? { path: { project } } : undefined;
   });
 
   protected readonly repositoriesState = computed(() => loadState(this.repositories));
   /** Whether the repositories are asked for: once the project is read. */
-  protected readonly repositoriesAsked = computed(() => !!this.projectId());
+  protected readonly repositoriesAsked = computed(() => !!this.projectSlug());
 
   /** The repositories the wrapper does not name, as qits-projects says (`declared` false). */
   private readonly declaredAnswer = computed(() =>
@@ -294,7 +296,7 @@ export class ProjectSetupPage {
   /** The last delete that failed, on the row it is about. */
   protected readonly deleteFailure = signal<{ id: string; message: string } | null>(null);
 
-  protected deleteAction(repository: { readonly id?: string }): Action {
+  protected deleteAction(repository: UndeclaredRepository): Action {
     const id = repository.id ?? '';
     return {
       label:
@@ -305,12 +307,13 @@ export class ProjectSetupPage {
             : 'Delete',
       variant: 'danger',
       disabled: this.inFlight() !== null,
-      callback: () => void this.remove(id),
+      callback: () => void this.remove(repository),
     };
   }
 
   /** The first press asks again; the second deletes, then reads the repositories again. */
-  protected async remove(repoId: string): Promise<void> {
+  protected async remove(repository: UndeclaredRepository): Promise<void> {
+    const repoId = repository.id;
     if (!repoId || this.inFlight()) return;
     this.deleteFailure.set(null);
     if (this.confirming() !== repoId) {
@@ -320,13 +323,22 @@ export class ProjectSetupPage {
     this.confirming.set(null);
     this.inFlight.set(repoId);
     try {
-      await this.deleting.run({ path: { repoId } });
+      await this.deleting.run(this.addressOf(repository));
       this.repositories.reload();
     } catch (error) {
       this.deleteFailure.set({ id: repoId, message: refusalOf('delete this repository', error) });
     } finally {
       this.inFlight.set(null);
     }
+  }
+
+  /**
+   * What the githost is asked to delete: the repository by its name and the project's slug
+   * (qits-4946). One without a name has only its id.
+   */
+  private addressOf(repository: UndeclaredRepository) {
+    const ref = repositoryRef(this.projectSlug(), repository.name);
+    return ref ? githostAddress(ref) : { path: { repoId: repository.id } };
   }
 
   private readonly syncing = qitsMutation(BACKUP_SYNC);
@@ -344,13 +356,13 @@ export class ProjectSetupPage {
 
   /** Schedules every repository's backup, then says how many. */
   protected async runSync(): Promise<void> {
-    const projectId = this.projectId();
-    if (!projectId || this.syncBusy()) return;
+    const project = this.projectSlug();
+    if (!project || this.syncBusy()) return;
     this.syncBusy.set(true);
     this.synced.set(null);
     this.syncFailure.set(null);
     try {
-      this.synced.set(scheduledSentence(await this.syncing.run({ path: { project: projectId } })));
+      this.synced.set(scheduledSentence(await this.syncing.run({ path: { project } })));
     } catch (error) {
       this.syncFailure.set(refusalOf('schedule the backups', error));
     } finally {
@@ -360,13 +372,13 @@ export class ProjectSetupPage {
 
   /** Reconciles, then shows the report or why it failed. */
   protected async runReconcile(): Promise<void> {
-    const projectId = this.projectId();
-    if (!projectId || this.reconcileBusy()) return;
+    const project = this.projectSlug();
+    if (!project || this.reconcileBusy()) return;
     this.reconcileBusy.set(true);
     this.reconcileFailure.set(null);
     this.report.set(null);
     try {
-      this.report.set(reportLines(await this.reconcile.run({ path: { project: projectId } })));
+      this.report.set(reportLines(await this.reconcile.run({ path: { project } })));
       this.reconciling.reported.reach();
     } catch {
       this.reconcileFailure.set('The reconcile failed. Nothing was changed by this page.');
@@ -381,6 +393,9 @@ export class ProjectSetupPage {
     orphans: exit('projects/:slug/setup/orphaned-repositories'),
   });
 }
+
+/** A repository the wrapper does not name. */
+type UndeclaredRepository = NonNullable<DeclaredEntry['repository']>;
 
 /** One line of a reconcile's report, as Setup shows it until the next reconcile. */
 export interface ReportLine {
@@ -425,4 +440,4 @@ export function refusalOf(doing: string, error: unknown): string {
 }
 
 /** What the page shows before the project is read: nothing. */
-const NO_PROJECT: { readonly id?: string; readonly name?: string } = {};
+const NO_PROJECT: { readonly id?: string; readonly name?: string; readonly slug?: string } = {};

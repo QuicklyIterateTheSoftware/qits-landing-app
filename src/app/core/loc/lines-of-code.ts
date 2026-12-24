@@ -1,6 +1,11 @@
 import { isPlatformBrowser } from '@angular/common';
 import { computed, inject, Injectable, PLATFORM_ID, signal } from '@angular/core';
 import { qitsResource } from '@qits/angular';
+import {
+  repositoryKey,
+  repositoryRef,
+  type RepositoryRef,
+} from '$core/repositories/repository-ref';
 import type { LocEntry } from './loc.consumes';
 import { LOC_LIST } from './loc.operations';
 
@@ -26,9 +31,19 @@ export interface LineTotals {
   readonly languages: readonly LanguageLines[];
 }
 
+/** Each of `entries` that names its repository and its project, by the two (`repositoryKey`). */
+export function linesByRepository(entries: readonly LocEntry[]): ReadonlyMap<string, LocEntry> {
+  return new Map(
+    entries.flatMap((entry) => {
+      const ref = repositoryRef(entry.projectSlug, entry.repository);
+      return ref ? [[repositoryKey(ref), entry] as const] : [];
+    }),
+  );
+}
+
 /**
- * The lines of `repositoryIds`, from each repository's row (`byRepository`), in all and per
- * language. Only CODE languages count: data (JSON, YAML, XML, …) and docs (Markdown) are left out,
+ * The lines of `repositories`, from each repository's row (`byRepository`, by `repositoryKey`), in
+ * all and per language. Only CODE languages count: data (JSON, YAML, XML, …) and docs (Markdown) are left out,
  * so the numbers are lines people wrote as code. A repository qits-githost does not hold, or holds
  * without a commit (`EMPTY`), adds nothing; one counted at an older commit (`STALE`) adds that
  * count; one never counted (`PENDING`) adds nothing and makes the totals `uncounted`; one the git
@@ -36,15 +51,15 @@ export interface LineTotals {
  */
 export function lineTotals(
   byRepository: ReadonlyMap<string, LocEntry>,
-  repositoryIds: readonly string[],
+  repositories: readonly RepositoryRef[],
 ): LineTotals {
   let main = 0;
   let test = 0;
   let uncounted = false;
   let unreadable = 0;
   const perLanguage = new Map<string, { main: number; test: number }>();
-  for (const id of repositoryIds) {
-    const entry = byRepository.get(id);
+  for (const repository of repositories) {
+    const entry = byRepository.get(repositoryKey(repository));
     if (entry?.status === 'PENDING') uncounted = true;
     if (entry?.status === 'UNREADABLE') unreadable++;
     for (const lines of entry?.languages ?? []) {
@@ -152,8 +167,11 @@ export function techStack(lines: LineTotals): readonly string[] {
 /**
  * The lines of code of every repository, from qits-githost, in ONE read for the whole app: a
  * `qitsResource` over `LOC_LIST` (qits-2146; it was `LocStore`'s), `listLoc` without a filter,
- * which answers every repository qits-githost holds. Filtering by the ids the cards know would mean
- * waiting for every project's repositories first, and 52 ids in a URL.
+ * which answers every repository qits-githost holds. Filtering by the repositories the cards know
+ * would mean waiting for every project's repositories first, and 52 names in a URL.
+ *
+ * A row is found by its project's slug and its repository's name together (qits-4946): two projects
+ * may each have a repository of one name. A row that names no repository or no project is nobody's.
  *
  * - `load()` starts the read, in the browser only (the server render has no session to send), and
  *   reads again after a failure. Nothing calls it on its own: a project card does, the first time
@@ -163,7 +181,7 @@ export function techStack(lines: LineTotals): readonly string[] {
  *   an older commit: it counts like `COUNTED`. Rough and slightly outdated beats nothing. A
  *   repository never counted at all (`PENDING`) adds nothing; nothing asks again. One the git host
  *   cannot read (`UNREADABLE`) adds its last count, and every view of the lines says so.
- * - `totals(repositoryIds)` sums the lines of those repositories ({@link lineTotals}), once the read
+ * - `totals(repositories)` sums the lines of those repositories ({@link lineTotals}), once the read
  *   answered.
  *
  * Staleness (qits-1270): no event → read once. qits-githost emits no event when it has counted a
@@ -187,12 +205,9 @@ export class LinesOfCode {
     return this.wanted() ? 'loading' : 'idle';
   });
 
-  /** Each repository's row, by repository id. */
+  /** Each repository's row, by its project and name (`repositoryKey`). */
   private readonly byRepository = computed((): ReadonlyMap<string, LocEntry> => {
-    const entries = this.lines.hasValue() ? (this.lines.value()?.entries ?? []) : [];
-    return new Map(
-      entries.flatMap((entry) => (entry.repositoryId ? [[entry.repositoryId, entry]] : [])),
-    );
+    return linesByRepository(this.lines.hasValue() ? (this.lines.value()?.entries ?? []) : []);
   });
 
   /** Starts the read once, and again after a failure. */
@@ -201,8 +216,8 @@ export class LinesOfCode {
     else if (this.lines.status() === 'error') this.lines.reload();
   }
 
-  /** The lines of `repositoryIds`, or undefined until the read answered. */
-  totals(repositoryIds: readonly string[]): LineTotals | undefined {
-    return this.status() === 'loaded' ? lineTotals(this.byRepository(), repositoryIds) : undefined;
+  /** The lines of `repositories`, or undefined until the read answered. */
+  totals(repositories: readonly RepositoryRef[]): LineTotals | undefined {
+    return this.status() === 'loaded' ? lineTotals(this.byRepository(), repositories) : undefined;
   }
 }

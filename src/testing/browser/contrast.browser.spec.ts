@@ -151,10 +151,10 @@ const CASES: Case[] = [
         { releaseRequests: 'a project with pending release requests' },
       );
       http
-        .expectOne(`/githost/api/projects/${opened.project.id}/repositories`)
+        .expectOne(`/githost/api/projects/${opened.project.slug}/repositories`)
         .flush(
           await goldenMaster(
-            'a project with repository rows',
+            'a project with repository rows, asked for by its slug',
             'listProjectRepositoryRecords',
             'qits-githost',
           ),
@@ -200,10 +200,10 @@ const CASES: Case[] = [
           `/projects/${project.slug}/releases/requests/${encodeURIComponent(id)}?tab=commits`,
       );
       http
-        .expectOne(`/githost/api/projects/${opened.project.id}/repositories`)
+        .expectOne(`/githost/api/projects/${opened.project.slug}/repositories`)
         .flush(
           await goldenMaster(
-            'a project with repository rows',
+            'a project with repository rows, asked for by its slug',
             'listProjectRepositoryRecords',
             'qits-githost',
           ),
@@ -231,10 +231,10 @@ const CASES: Case[] = [
         (project) => `/projects/${project.slug}/components/qits-landing-app/ui-builder`,
       );
       http
-        .expectOne(`/githost/api/projects/${opened.project.id}/repositories`)
+        .expectOne(`/githost/api/projects/${opened.project.slug}/repositories`)
         .flush(
           await goldenMaster(
-            'a project with a wrapper repository',
+            'a project with a wrapper repository, asked for by its slug',
             'listProjectRepositoryRecords',
             'qits-githost',
           ),

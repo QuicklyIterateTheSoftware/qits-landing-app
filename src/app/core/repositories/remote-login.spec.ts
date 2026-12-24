@@ -1,5 +1,5 @@
 import { githostGoldenMaster } from '../../../testing/golden-masters';
-import { needsBackupSignIn, remoteLoginSocketUrl, signInRepositoryId } from './remote-login';
+import { needsBackupSignIn, remoteLoginSocketUrl, signInRepository } from './remote-login';
 import type { RepositoryEntry, WrapperView } from './repository-records.consumes';
 
 /**
@@ -8,19 +8,25 @@ import type { RepositoryEntry, WrapperView } from './repository-records.consumes
  * a backup remote and a last backup `AUTH_REQUIRED` (the outcome qits-projects records).
  */
 const RECORDED = githostGoldenMaster<{ entries: RepositoryEntry[]; wrapper: WrapperView }>(
-  'a project with a wrapper repository',
+  'a project with a wrapper repository, asked for by its slug',
   'listProjectRepositoryRecords',
 );
 const ANSWER = {
   ...RECORDED,
-  entries: RECORDED.entries.map((entry) =>
+  entries: RECORDED.entries.map((entry): RepositoryEntry =>
     entry.repository?.name === 'contract-old-service'
       ? {
           ...entry,
           repository: {
             ...entry.repository,
             backupUrl: 'https://forge.example.test/contract/contract-old-service.git',
-            lastBackup: { outcome: 'AUTH_REQUIRED' as const },
+            lastBackup: {
+              at: '2026-01-01T00:00:00Z',
+              outcome: 'AUTH_REQUIRED',
+              detail: null,
+              succeededAt: null,
+              unsyncedCommits: null,
+            },
           },
         }
       : entry,
@@ -32,11 +38,11 @@ const AUTH_REQUIRED = ANSWER.entries.find(
 
 describe('remoteLoginSocketUrl', () => {
   it('is the repository’s remote-login socket on the githost’s origin', () => {
-    expect(remoteLoginSocketUrl('https://githost.qits.example', 'r 1')).toBe(
-      'wss://githost.qits.example/githost/api/repositories/r%201/remote-login',
-    );
-    expect(remoteLoginSocketUrl('http://localhost:8080/', 'r1')).toBe(
-      'ws://localhost:8080/githost/api/repositories/r1/remote-login',
+    expect(
+      remoteLoginSocketUrl('https://githost.qits.example', { project: 'p', name: 'r 1' }),
+    ).toBe('wss://githost.qits.example/githost/api/repositories/r%201/remote-login?project=p');
+    expect(remoteLoginSocketUrl('http://localhost:8080/', { project: 'p', name: 'r1' })).toBe(
+      'ws://localhost:8080/githost/api/repositories/r1/remote-login?project=p',
     );
   });
 });
@@ -50,26 +56,29 @@ describe('needsBackupSignIn', () => {
   });
 });
 
-describe('signInRepositoryId', () => {
+describe('signInRepository', () => {
   it('signs in through the wrapper when it has a backup remote', () => {
     // The recording's wrapper has no backup remote; this one is given one.
-    const wrapperId = ANSWER.wrapper.repositoryId;
     const entries = ANSWER.entries.map((entry) =>
-      entry.repository?.id === wrapperId
+      entry.repository.name === ANSWER.wrapper.repositoryName
         ? { ...entry, repository: { ...entry.repository, backupUrl: 'https://forge/w.git' } }
         : entry,
     );
-    expect(signInRepositoryId(entries, wrapperId)).toBe(wrapperId);
+    expect(signInRepository(entries, ANSWER.wrapper)).toEqual({
+      project: 'contract',
+      name: 'contract-qits',
+    });
   });
 
   it('falls back to a repository whose backup asked for a sign-in', () => {
-    expect(signInRepositoryId(ANSWER.entries, ANSWER.wrapper.repositoryId)).toBe(
-      AUTH_REQUIRED.repository?.id,
-    );
+    expect(signInRepository(ANSWER.entries, ANSWER.wrapper)).toEqual({
+      project: 'contract',
+      name: AUTH_REQUIRED.repository.name,
+    });
   });
 
   it('is null when no repository has a backup remote', () => {
     const bare = ANSWER.entries.filter((entry) => !entry.repository?.backupUrl);
-    expect(signInRepositoryId(bare, ANSWER.wrapper.repositoryId)).toBeNull();
+    expect(signInRepository(bare, ANSWER.wrapper)).toBeNull();
   });
 });

@@ -12,10 +12,10 @@ import {
 } from '../../../../../../../testing/browser/app-route';
 import { shootShellMenus } from '../../../../../../../testing/browser/shell-menus';
 
-const REPOSITORIES = 'a project with repository rows';
-const BRANCHES = 'a repository with a side branch';
-const TAGS = 'a repository with the release tag';
-const FILES = 'a repository with files on main';
+const REPOSITORIES = 'a project with repository rows, asked for by its slug';
+const BRANCHES = 'a repository with a side branch, asked for by its name';
+const TAGS = 'a repository with the release tag, asked for by its name';
+const FILES = 'a repository with files on main, asked for by its name';
 const REPO = 'contract-service';
 /** The recorded file (`getRepositoryFile` in "a repository with files on main"). */
 const FILE = '.config/qits/release.yml';
@@ -67,7 +67,7 @@ describe('RepositoryCodePage (screenshots)', () => {
     const opened = await openRoute(
       (project) => `/projects/${project.slug}/components/${repo}/code${query}`,
     );
-    http.expectOne(`/githost/api/projects/${opened.project.id}/repositories`).flush(repositories);
+    http.expectOne(`/githost/api/projects/${opened.project.slug}/repositories`).flush(repositories);
     await opened.settled();
     return { opened, base };
   }
@@ -171,7 +171,7 @@ describe('RepositoryCodePage (screenshots)', () => {
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('loading', { kind: 'PENDING' });
     http
-      .expectOne(`/githost/api/projects/${opened.project.id}/repositories`)
+      .expectOne(`/githost/api/projects/${opened.project.slug}/repositories`)
       .flush(null, { status: 404, statusText: 'Not Found' });
     await leftFor(opened);
   });

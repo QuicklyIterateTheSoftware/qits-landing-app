@@ -10,7 +10,9 @@ import { provideHeyApiClient } from '../../api/githost/client/client.gen';
 import { addGoldenInteraction } from '@qits/angular/testing';
 import { assertPactPart } from '../../../testing/pact-part';
 import { githostGoldenMasters as masters, isRecorded } from '../../../testing/golden-masters';
-import { lineTotals, techStack } from './lines-of-code';
+import { repositoryRef, type RepositoryRef } from '$core/repositories/repository-ref';
+import { linesByRepository, lineTotals, techStack } from './lines-of-code';
+import type { LocEntry } from './loc.consumes';
 import { LOC_LIST } from './loc.operations';
 
 /**
@@ -21,7 +23,8 @@ import { LOC_LIST } from './loc.operations';
  * This spec owns the file's `listLoc` interactions; `raw-images.operations.pact.spec.ts` owns the raw
  * read's (qits-734). It has one interaction per kind of list the cards meet, each from its own provider state: a repository
  * counted, one counted at an older commit (STALE), one never counted, one without a commit, and a
- * list mixing counted and never counted. The Components page and a repository's page read the same
+ * list mixing counted and never counted. A row is found by its project's slug and its name, so the
+ * named states answer (qits-4946), and one more in which two projects have a repository of one name. The Components page and a repository's page read the same
  * list for each repository's tech stack (`show-component-facts`, qits-3653), from the counted one.
  * Each binds only `LOC_LIST.consumes`, the list the read narrows its answer to. See
  * `src/testing/pact-part.ts` for how the file is written and compared.
@@ -39,7 +42,10 @@ const dir = mkdtempSync(join(tmpdir(), 'qits-landing-pact-'));
 const pact = new PactV4({ consumer: CONSUMER, provider: PROVIDER, dir, logLevel: 'warn' });
 
 /** Its unreadable repository was never counted; recorded from a later qits-githost release on (qits-4766). */
-const UNREADABLE = 'two repositories, one counted and one unreadable';
+const UNREADABLE = 'two named repositories, one counted and one unreadable';
+
+/** `contract` and `contract-other` each have a `contract-service`. */
+const TWINS = 'two projects with a repository of the same name';
 
 const given = (
   state: string,
@@ -55,8 +61,11 @@ const given = (
   });
 };
 
-/** The state's frozen repository id(s), by param name. */
-const param = (state: string, name: string) => masters.operation(state, 'listLoc').params[name];
+/** The state's rows as repositories, in the recorded order. */
+const refs = (state: string): readonly RepositoryRef[] =>
+  (masters.body(state, 'listLoc') as { entries: LocEntry[] }).entries.map((entry) =>
+    repositoryRef(entry.projectSlug, entry.repository)!,
+  );
 
 /** The lines read against the mock server at `url`, as `lineTotals` sums them. */
 async function readAt(url: string) {
@@ -69,12 +78,10 @@ async function readAt(url: string) {
   });
   githostClient.setConfig({ baseUrl: url });
   const { data } = await TestBed.runInInjectionContext(() => LOC_LIST.fetch({}));
-  const byRepository = new Map(
-    (data?.entries ?? []).flatMap((entry) =>
-      entry.repositoryId ? [[entry.repositoryId, entry] as const] : [],
-    ),
-  );
-  return { totals: (ids: readonly string[]) => lineTotals(byRepository, ids) };
+  const byRepository = linesByRepository(data?.entries ?? []);
+  return {
+    totals: (repositories: readonly RepositoryRef[]) => lineTotals(byRepository, repositories),
+  };
 }
 
 describe('qits-landing-app → qits-githost-service pact', () => {
@@ -95,7 +102,7 @@ describe('qits-landing-app → qits-githost-service pact', () => {
   it('show-project-loc: a counted repository adds its lines', () =>
     given('a repository with counted lines').executeTest(async (server) => {
       const store = await readAt(server.url);
-      const totals = store.totals([param('a repository with counted lines', 'repositoryId')]);
+      const totals = store.totals(refs('a repository with counted lines'));
       expect(totals?.uncounted).toBe(false);
       expect(totals?.main).toBeGreaterThan(0);
       expect(totals?.test).toBeGreaterThan(0);
@@ -104,21 +111,18 @@ describe('qits-landing-app → qits-githost-service pact', () => {
     }));
 
   it('show-project-loc: a repository counted at an older commit adds that count', () =>
-    given('a repository counted at an older commit').executeTest(async (server) => {
+    given('a named repository counted at an older commit').executeTest(async (server) => {
       const store = await readAt(server.url);
-      const totals = store.totals([
-        param('a repository counted at an older commit', 'repositoryId'),
-      ]);
+      const totals = store.totals(refs('a named repository counted at an older commit'));
       expect(totals?.uncounted).toBe(false);
       expect(totals?.main).toBeGreaterThan(0);
       expect(totals?.languages.length).toBeGreaterThan(0);
     }));
 
   it('show-project-loc: a repository never counted adds nothing', () =>
-    given('a repository not counted yet').executeTest(async (server) => {
+    given('a named repository not counted yet').executeTest(async (server) => {
       const store = await readAt(server.url);
-      const id = param('a repository not counted yet', 'repositoryId');
-      expect(store.totals([id])).toEqual({
+      expect(store.totals(refs('a named repository not counted yet'))).toEqual({
         main: 0,
         test: 0,
         uncounted: true,
@@ -128,10 +132,9 @@ describe('qits-landing-app → qits-githost-service pact', () => {
     }));
 
   it('show-project-loc: a repository without a commit adds nothing', () =>
-    given('a repository with no commit').executeTest(async (server) => {
+    given('a named repository with no commit').executeTest(async (server) => {
       const store = await readAt(server.url);
-      const id = param('a repository with no commit', 'repositoryId');
-      expect(store.totals([id])).toEqual({
+      expect(store.totals(refs('a named repository with no commit'))).toEqual({
         main: 0,
         test: 0,
         uncounted: false,
@@ -141,10 +144,9 @@ describe('qits-landing-app → qits-githost-service pact', () => {
     }));
 
   it('show-project-loc: a list mixing counted and never counted sums the counted one', () =>
-    given('two repositories, one counted').executeTest(async (server) => {
+    given('two named repositories, one counted').executeTest(async (server) => {
       const store = await readAt(server.url);
-      const counted = param('two repositories, one counted', 'countedRepositoryId');
-      const pending = param('two repositories, one counted', 'pendingRepositoryId');
+      const [counted, pending] = refs('two named repositories, one counted');
       const both = store.totals([counted, pending]);
       expect(both?.uncounted).toBe(true);
       expect(both?.main).toBeGreaterThan(0);
@@ -156,18 +158,26 @@ describe('qits-landing-app → qits-githost-service pact', () => {
     () =>
       given(UNREADABLE).executeTest(async (server) => {
         const store = await readAt(server.url);
-        const counted = param(UNREADABLE, 'countedRepositoryId');
-        const both = store.totals([counted, param(UNREADABLE, 'unreadableRepositoryId')]);
+        const [counted, unreadable] = refs(UNREADABLE);
+        const both = store.totals([counted, unreadable]);
         expect(both.unreadable).toBe(1);
         expect(both.main).toBeGreaterThan(0);
         expect(store.totals([counted])).toEqual({ ...both, unreadable: 0 });
       }),
   );
 
+  it('show-project-loc: two projects each have a repository of one name', () =>
+    given(TWINS).executeTest(async (server) => {
+      const { totals } = await readAt(server.url);
+      const [one, other] = refs(TWINS);
+      expect([one.name, one.project === other.project]).toEqual([other.name, false]);
+      expect(totals([one])).toMatchObject({ main: 0, uncounted: false, unreadable: 0 });
+    }));
+
   it('show-component-facts: a counted repository has a tech stack', () =>
     given('a repository with counted lines', 'show-component-facts').executeTest(async (server) => {
       const store = await readAt(server.url);
-      const totals = store.totals([param('a repository with counted lines', 'repositoryId')]);
+      const totals = store.totals(refs('a repository with counted lines'));
       expect(techStack(totals).length).toBeGreaterThan(0);
     }));
 });

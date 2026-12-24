@@ -78,10 +78,10 @@ describe('RepositoryReleaseRequestPage (screenshots)', () => {
         (tab ? `?tab=${tab}` : ''),
     );
     http
-      .expectOne(`/githost/api/projects/${opened.project.id}/repositories`)
+      .expectOne(`/githost/api/projects/${opened.project.slug}/repositories`)
       .flush(
         await goldenMaster(
-          'a project with repository rows',
+          'a project with repository rows, asked for by its slug',
           'listProjectRepositoryRecords',
           'qits-githost',
         ),
@@ -242,7 +242,7 @@ describe('RepositoryReleaseRequestPage (screenshots)', () => {
       .expectOne((r) => /\/commits\/[0-9a-f]+\/changes/.test(r.url))
       .flush(
         await goldenMaster(
-          'a repository with a branch off main',
+          'a repository with a branch off main, asked for by its name',
           'listCommitChanges',
           'qits-githost',
         ),
@@ -252,7 +252,7 @@ describe('RepositoryReleaseRequestPage (screenshots)', () => {
       .expectOne((r) => /\/commits\/[0-9a-f]+\/diff/.test(r.url))
       .flush(
         await goldenMaster(
-          'a repository with a branch off main',
+          'a repository with a branch off main, asked for by its name',
           'getCommitFileDiff',
           'qits-githost',
         ),

@@ -90,18 +90,14 @@ describe('repositoryIdToName', () => {
       .expectOne('/projects/api/projects')
       .flush(goldenMaster('a project exists', 'listProjects'));
   const repositoriesRead = () =>
-    http.expectOne(`/githost/api/projects/${project().id}/repositories`);
+    http.expectOne(`/githost/api/projects/${project().slug}/repositories`);
 
-  /** Navigates to `url`; the guard's two reads answered, the second with `answer`. */
+  /** Navigates to `url`; the guard's read answered with `answer`. */
   async function open(url: string, answer?: object) {
     const router = TestBed.inject(Router);
     const navigation = router.navigateByUrl(url);
     await settle();
-    if (answer) {
-      answerProjects();
-      await settle();
-      repositoriesRead().flush(answer);
-    }
+    if (answer) repositoriesRead().flush(answer);
     await navigation;
     await settle();
     return router.url;
@@ -123,8 +119,6 @@ describe('repositoryIdToName', () => {
       `/projects/${id}/observability/rules/${REPOSITORY}/latency-p95`,
     );
     // The project's id first (`projectIdToSlug`), then the repository's, in the project by slug.
-    await settle();
-    answerProjects();
     await settle();
     answerProjects();
     await settle();
@@ -158,8 +152,6 @@ describe('repositoryIdToName', () => {
     const url = `/projects/${project().slug}/observability/rules/${REPOSITORY}/latency-p95`;
     const router = TestBed.inject(Router);
     const navigation = router.navigateByUrl(url);
-    await settle();
-    answerProjects();
     await settle();
     repositoriesRead().flush(null, { status: 500, statusText: 'Error' });
     await navigation;

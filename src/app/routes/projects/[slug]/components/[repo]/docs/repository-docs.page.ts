@@ -288,9 +288,9 @@ export class RepositoryDocsPage {
   /** The open project's slug, for the links back to its Docs page and to the readers. */
   protected readonly slug = computed(() => this.selected.slug() ?? this.params().get('slug') ?? '');
 
-  /** The open project's id, in the browser only: the repositories' read waits for it. */
-  private readonly projectId = computed(() =>
-    this.browser ? this.selected.project()?.id : undefined,
+  /** The open project's slug once it is known, in the browser only: the read waits for it. */
+  private readonly projectSlug = computed(() =>
+    this.browser ? this.selected.project()?.slug : undefined,
   );
 
   /** A row: the site's reader under the repository, at its newest version (qits-2337, qits-2486). */
@@ -333,8 +333,8 @@ export class RepositoryDocsPage {
   protected readonly repositories = qitsResource(
     PROJECT_REPOSITORY_NAMES,
     () => {
-      const projectId = this.projectId();
-      return projectId ? { path: { project: projectId } } : undefined;
+      const project = this.projectSlug();
+      return project ? { path: { project } } : undefined;
     },
     {
       refreshOn: {

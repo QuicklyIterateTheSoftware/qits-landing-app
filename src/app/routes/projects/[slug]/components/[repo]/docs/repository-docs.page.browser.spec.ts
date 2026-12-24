@@ -11,7 +11,7 @@ import {
 } from '../../../../../../../testing/browser/app-route';
 import { shootShellMenus } from '../../../../../../../testing/browser/shell-menus';
 
-const REPOSITORIES = 'a project with a wrapper repository';
+const REPOSITORIES = 'a project with a wrapper repository, asked for by its slug';
 const EVERY_KIND = 'a docs catalog of every kind';
 /** A few days after the recorded catalog's newest publication, so "how long ago" is stable. */
 const NOW = new Date('2026-01-20T00:00:00Z');
@@ -59,7 +59,7 @@ describe('RepositoryDocsPage (screenshots)', () => {
     return {
       opened,
       repositories: (): TestRequest =>
-        http.expectOne(`/githost/api/projects/${opened.project.id}/repositories`),
+        http.expectOne(`/githost/api/projects/${opened.project.slug}/repositories`),
       catalog: (): TestRequest => http.expectOne('/artifacts/docs/docs'),
     };
   }

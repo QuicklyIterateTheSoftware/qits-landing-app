@@ -22,6 +22,7 @@ import type { Consumed } from '@qits/angular';
 export const LIST_PROJECT_REPOSITORIES = [
   'entries[].repository.id',
   'entries[].repository.name',
+  'entries[].repository.projectSlug',
   'entries[].repository.archetype',
   'entries[].repository.component',
   'entries[].repository.mainBranch',
@@ -32,23 +33,25 @@ export const LIST_PROJECT_REPOSITORIES = [
   'entries[].repository.lastBackup.detail',
   'entries[].repository.lastBackup.succeededAt',
   'entries[].repository.lastBackup.unsyncedCommits',
-  'wrapper.repositoryId',
+  'wrapper.repositoryName',
   'wrapper.entries[].path',
-  'wrapper.entries[].repositoryId',
+  'wrapper.entries[].repositoryName',
 ] as const;
 
 /**
  * `LIST_PROJECT_WRAPPER` (`repository-records.operations.ts`, qits-2143), the Agents page's own
- * read of the project's repositories: which repository is the wrapper (`wrapper.repositoryId`),
- * whose slots and agents the page then reads, and that repository's main branch
- * (`entries[].repository.id`, `mainBranch`), the branch a commit to which reads the list again
- * (`SCMPublishCommit`, `movesWrapper`). A part of `LIST_PROJECT_REPOSITORIES`, so its pact
+ * read of the project's repositories: which repository is the wrapper (`wrapper.repositoryName`),
+ * whose slots and agents the page then reads, and that repository's row (`entries[].repository`: its
+ * `name`, its `projectSlug`, its `id` for a push that names no name) with its main branch, the branch
+ * a commit to which reads the list again (`SCMPublishCommit`, `movesWrapper`). A part of `LIST_PROJECT_REPOSITORIES`, so its pact
  * interaction binds only these.
  */
 export const PROJECT_WRAPPER = [
   'entries[].repository.id',
+  'entries[].repository.name',
+  'entries[].repository.projectSlug',
   'entries[].repository.mainBranch',
-  'wrapper.repositoryId',
+  'wrapper.repositoryName',
 ] as const satisfies readonly (typeof LIST_PROJECT_REPOSITORIES)[number][];
 
 /**
@@ -67,10 +70,7 @@ export const PROJECT_CARD = [...PROJECT_WRAPPER, 'entries[].repository.archived'
  * and what `movesWrapper` reads to follow a commit to the wrapper's main branch. A part of
  * `LIST_PROJECT_REPOSITORIES`, so its pact interactions bind only these.
  */
-export const REPOSITORY_NAMES = [
-  ...PROJECT_WRAPPER,
-  'entries[].repository.name',
-] as const satisfies readonly (typeof LIST_PROJECT_REPOSITORIES)[number][];
+export const REPOSITORY_NAMES = PROJECT_WRAPPER;
 
 /**
  * `PROJECT_REPOSITORY_PAGE` (`repository-records.operations.ts`, qits-2478), a repository page's
@@ -101,7 +101,7 @@ type Answer = Consumed<
 /** One repository entry, cut to what the store reads. */
 export type RepositoryEntry = NonNullable<Answer['entries']>[number];
 
-/** The wrapper's view, cut to what the store reads: its id and its entries' paths. */
+/** The wrapper's view, cut to what the store reads: its name, and its entries' paths and names. */
 export type WrapperView = NonNullable<Answer['wrapper']>;
 
 export type DeclaredEntries = Consumed<

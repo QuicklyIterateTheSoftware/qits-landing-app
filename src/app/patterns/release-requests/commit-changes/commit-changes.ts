@@ -19,6 +19,7 @@ import {
 } from '$core/githost/baseline-ref';
 import { imageReads } from '$core/githost/raw-image';
 import { RawImages } from '$core/githost/raw-images';
+import { githostAddress, type AskedRepository } from '$core/repositories/repository-ref';
 import { githostRefusal } from '$core/githost/githost-refusal';
 import { loadState } from '$core/resources/load-state';
 import { ChangeList } from '$ui/components/change-list/change-list';
@@ -160,7 +161,7 @@ const suffix = (reason: string | undefined): string => (reason ? ` ${reason}` : 
 export class CommitChangesView {
   private readonly images = inject(RawImages);
 
-  readonly repoId = input.required<string>();
+  readonly repository = input.required<AskedRepository>();
   readonly sha = input.required<string>();
   /** The commit's first parent, as the fold's commit list names it; none for a root commit. */
   readonly parent = input<string | null | undefined>(undefined);
@@ -170,14 +171,17 @@ export class CommitChangesView {
 
   /** The files the commit changes against its first parent. */
   protected readonly changes = qitsResource(COMMIT_CHANGES, () => {
-    const repoId = this.repoId();
+    const repository = this.repository();
     const commitHash = this.sha();
-    return repoId && commitHash ? { path: { repoId, commitHash } } : undefined;
+    if (!repository || !commitHash) return undefined;
+    const { path, query } = githostAddress(repository);
+    return { path: { ...path, commitHash }, query };
   });
 
   /** The commit's files, once read; none before. */
   protected readonly answer = computed(
-    (): CommitChanges => (this.changes.hasValue() ? this.changes.value() : undefined) ?? {},
+    (): Partial<CommitChanges> =>
+      (this.changes.hasValue() ? this.changes.value() : undefined) ?? {},
   );
 
   protected readonly changesState = computed(() => loadState(this.changes));
@@ -203,17 +207,17 @@ export class CommitChangesView {
 
   /** The chosen file's patch, unless it is an image or a reference to one (read as bytes instead). */
   protected readonly diff = qitsResource(COMMIT_FILE_DIFF, () => {
-    const repoId = this.repoId();
+    const repository = this.repository();
     const commitHash = this.sha();
     const path = this.selected();
-    return repoId && commitHash && path && !isShownAsImage(path)
-      ? { path: { repoId, commitHash }, query: { path } }
-      : undefined;
+    if (!repository || !commitHash || !path || isShownAsImage(path)) return undefined;
+    const address = githostAddress(repository);
+    return { path: { ...address.path, commitHash }, query: { ...address.query, path } };
   });
 
   /** The chosen file's patch, once read; none before (and none drawn while none is chosen). */
   protected readonly diffAnswer = computed(
-    (): CommitFileDiff => (this.diff.hasValue() ? this.diff.value() : undefined) ?? {},
+    (): Partial<CommitFileDiff> => (this.diff.hasValue() ? this.diff.value() : undefined) ?? {},
   );
 
   /** The patch's spinner: nothing to wait for while no patch is asked for. */
@@ -237,7 +241,7 @@ export class CommitChangesView {
     if (!file) return null;
     const reads = imageReads(
       file,
-      this.repoId(),
+      this.repository(),
       changes.parent ?? this.parent(),
       changes.commit ?? this.sha(),
     );
@@ -261,7 +265,7 @@ export class CommitChangesView {
       const image = this.imageChange();
       untracked(() => {
         for (const read of [image?.reads.before, image?.reads.after]) {
-          if (read) this.images.image(read.repoId, read.rev, read.path);
+          if (read) this.images.image(read.repository, read.rev, read.path);
         }
       });
     });

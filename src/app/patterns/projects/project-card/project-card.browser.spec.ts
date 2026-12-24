@@ -67,7 +67,7 @@ describe('ProjectCard (screenshots)', () => {
     await settle();
     TestBed.tick();
     const work = http.expectOne(`/projects/api/projects/${project.id}/work`);
-    const repositories = http.expectOne(`/githost/api/projects/${project.id}/repositories`);
+    const repositories = http.expectOne(`/githost/api/projects/${project.slug}/repositories`);
     // The lines are not requested until the languages section opens.
     http.expectNone('/githost/api/loc');
     return { fixture, work, repositories };
@@ -103,7 +103,7 @@ describe('ProjectCard (screenshots)', () => {
     work.flush(await goldenMaster(workState, 'listProjectWork'));
     repositories.flush(
       await goldenMaster(
-        'a project with repository rows',
+        'a project with repository rows, asked for by its slug',
         'listProjectRepositoryRecords',
         'qits-githost',
       ),
@@ -134,14 +134,14 @@ describe('ProjectCard (screenshots)', () => {
   });
 
   it('shows the counted repositories of a list where some were never counted', async () => {
-    const card = await shown('two repositories, one counted');
+    const card = await shown('two named repositories, one counted');
     await expect.element(card).toMatchTextContent('Java');
     await expect.element(card).not.toMatchTextContent('Counting lines');
     await expect.element(card).toMatchScreenshot('lines-partial', { kind: 'DATA' });
   });
 
   it('shows the older count of a repository whose tip is not counted yet', async () => {
-    const card = await shown('a repository counted at an older commit');
+    const card = await shown('a named repository counted at an older commit');
     await expect.element(card).toMatchTextContent('Java');
     await expect.element(card).toMatchScreenshot('lines-stale', { kind: 'DATA' });
   });
@@ -149,7 +149,7 @@ describe('ProjectCard (screenshots)', () => {
   it('says that the sums miss a repository the git host cannot read', async (context) => {
     // qits-githost records the state from a later release than the pinned one: until the pin
     // reaches it (and the pact holds it), the reader refuses it and the test skips itself.
-    const state = 'two repositories, one counted and one unreadable';
+    const state = 'two named repositories, one counted and one unreadable';
     const recorded = await goldenMaster(state, 'listLoc', 'qits-githost').catch(() => undefined);
     if (!recorded) context.skip();
     const card = await shown(state);
@@ -161,13 +161,13 @@ describe('ProjectCard (screenshots)', () => {
   });
 
   it('shows that lines are being counted when none is counted yet', async () => {
-    const card = await shown('a repository not counted yet');
+    const card = await shown('a named repository not counted yet');
     await expect.element(card.getByRole('img', { name: 'Loading' })).toBeVisible();
     await expect.element(card).toMatchScreenshot('lines-counting', { kind: 'DATA' });
   });
 
   it('shows no lines for repositories without a commit, and no work', async () => {
-    const card = await shown('a repository with no commit', 'a project with no work');
+    const card = await shown('a named repository with no commit', 'a project with no work');
     await expect.element(card).toMatchTextContent('Work 0');
     await expect.element(card).toMatchTextContent('No lines yet');
     await expect.element(card).toMatchScreenshot('lines-empty', { kind: 'NO_DATA' });

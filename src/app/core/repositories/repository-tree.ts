@@ -1,4 +1,5 @@
 import type { RepositoryEntry, WrapperView } from './repository-records.consumes';
+import { wrapperEntry } from './wrapper-commits';
 
 /** A repository at its place in the tree. */
 export interface RepositoryNode {
@@ -57,23 +58,25 @@ function freeze(folder: MutableFolder): TreeNode[] {
  * wrapper's checkout. Directories come first, then repositories, each sorted by name.
  *
  * The wrapper repository itself goes on top; a repository the wrapper does not mount goes into
- * `other`. Entries are matched to wrapper entries by repository id.
+ * `other`. Both lists are one project's, so an entry is matched to a wrapper entry by its
+ * repository's name (`repositoryName`, never the `name` `.gitmodules` gives the entry; qits-4946). A
+ * repository without a name is in `other`.
  */
 export function repositoryTree(
   entries: readonly RepositoryEntry[],
   wrapper: WrapperView | undefined,
 ): RepositoryTree {
-  const byId = new Map<string, RepositoryEntry>();
+  const byRepositoryName = new Map<string, RepositoryEntry>();
   for (const entry of entries) {
-    const id = entry.repository?.id;
-    if (id) byId.set(id, entry);
+    const name = entry.repository?.name;
+    if (name) byRepositoryName.set(name, entry);
   }
   const root: MutableFolder = { name: '', path: '', folders: new Map(), repositories: [] };
-  const placed = new Set<string>();
+  const placed = new Set<RepositoryEntry>();
   for (const mount of wrapper?.entries ?? []) {
-    const id = mount.repositoryId;
-    const entry = id ? byId.get(id) : undefined;
-    if (!id || !entry || !mount.path) continue;
+    const name = mount.repositoryName;
+    const entry = name ? byRepositoryName.get(name) : undefined;
+    if (!entry || !mount.path) continue;
     const segments = mount.path.split('/').filter((segment) => segment.length > 0);
     let folder = root;
     for (const segment of segments.slice(0, -1)) {
@@ -86,17 +89,14 @@ export function repositoryTree(
       folder = next;
     }
     folder.repositories.push(entry);
-    placed.add(id);
+    placed.add(entry);
   }
-  const wrapperId = wrapper?.repositoryId;
+  const top = wrapperEntry(entries, wrapper);
   const other = entries
-    .filter((entry) => {
-      const id = entry.repository?.id;
-      return !id || (id !== wrapperId && !placed.has(id));
-    })
+    .filter((entry) => entry !== top && !placed.has(entry))
     .sort((a, b) => repositoryName(a).localeCompare(repositoryName(b)));
   return {
-    wrapper: wrapperId ? byId.get(wrapperId) : undefined,
+    wrapper: top,
     nodes: freeze(root),
     other,
   };

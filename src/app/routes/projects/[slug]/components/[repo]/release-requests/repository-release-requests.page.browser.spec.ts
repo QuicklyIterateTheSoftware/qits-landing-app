@@ -11,7 +11,7 @@ import {
 } from '../../../../../../../testing/browser/app-route';
 import { shootShellMenus } from '../../../../../../../testing/browser/shell-menus';
 
-const REPOSITORIES = 'a project with repository rows';
+const REPOSITORIES = 'a project with repository rows, asked for by its slug';
 /** contract-service's whole history: rr-3 withdrawn, rr-2 released, rr-1 finalized. */
 const ALL = 'a repository with a release not merged to main';
 /** contract-service's open requests: rr-2 and rr-1, both pending. */
@@ -55,7 +55,7 @@ describe('RepositoryReleaseRequestsPage (screenshots)', () => {
       'listProjectRepositoryRecords',
       'qits-githost',
     );
-    http.expectOne(`/githost/api/projects/${opened.project.id}/repositories`).flush(repositories);
+    http.expectOne(`/githost/api/projects/${opened.project.slug}/repositories`).flush(repositories);
     await opened.settled();
     const repoId = repositories.entries.find(
       (entry: { repository?: { name?: string } }) => entry.repository?.name === 'contract-service',

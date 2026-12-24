@@ -47,24 +47,24 @@ describe('ProjectPickerPage (screenshots)', () => {
     list.flush(recorded);
     await opened.settled();
     const [first, second] = recorded.entries.map(
-      (entry: { project: { id: string } }) => entry.project.id,
+      (entry: { project: { slug: string } }) => entry.project,
     );
     // "two projects exist" records the first project's work, "a project with no work" the
     // second's; the githost's recordings of a project's repositories give their rows (qits-3387).
     http
-      .expectOne(`/githost/api/projects/${first}/repositories`)
+      .expectOne(`/githost/api/projects/${first.slug}/repositories`)
       .flush(
         await goldenMaster(
-          'a project with a wrapper repository',
+          'a project with a wrapper repository, asked for by its slug',
           'listProjectRepositoryRecords',
           'qits-githost',
         ),
       );
     http
-      .expectOne(`/githost/api/projects/${second}/repositories`)
+      .expectOne(`/githost/api/projects/${second.slug}/repositories`)
       .flush(
         await goldenMaster(
-          'a project with repository rows',
+          'a project with repository rows, asked for by its slug',
           'listProjectRepositoryRecords',
           'qits-githost',
         ),

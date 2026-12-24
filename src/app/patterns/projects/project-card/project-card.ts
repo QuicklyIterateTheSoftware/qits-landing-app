@@ -35,6 +35,7 @@ import { CardSilent } from '$ui/components/card/card-silent';
 import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
 import { Stat } from '$ui/components/stat/stat';
 import { rereadAfterFollowLag } from '$core/events/reread-after-follow-lag';
+import { refOf } from '$core/repositories/repository-ref';
 
 /**
  * One project in the picker: its name, and facts about it read from its repositories. It holds three
@@ -168,15 +169,18 @@ export class ProjectCard {
   private readonly loc = inject(LinesOfCode);
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
 
-  /** The project's id, in the browser only: the reads wait for it. */
+  /** The project's id, in the browser only: the work's read waits for it. */
   private readonly projectId = computed(() => (this.browser ? this.project().id : undefined));
+
+  /** The project's slug, in the browser only: the repositories' read asks by it (qits-4946). */
+  private readonly projectSlug = computed(() => (this.browser ? this.project().slug : undefined));
 
   /** The project's repositories, read again after a commit to its wrapper's main branch. */
   protected readonly repositories = qitsResource(
     PROJECT_CARD_REPOSITORIES,
     () => {
-      const projectId = this.projectId();
-      return projectId ? { path: { project: projectId } } : undefined;
+      const project = this.projectSlug();
+      return project ? { path: { project } } : undefined;
     },
     { refreshOn: { names: ['SCMPublishCommit'], when: (event) => this.commitsToWrapper(event) } },
   );
@@ -215,20 +219,20 @@ export class ProjectCard {
   /** Loading until the repositories answer (or fail). */
   protected readonly componentsState = computed((): LoadState => loadState(this.repositories));
 
-  /** The ids of the project's repositories, live and archived apart; undefined until read. */
-  private readonly repositoryIds = computed(() => {
+  /** The project's repositories, live and archived apart; undefined until read. */
+  private readonly repositoriesByKind = computed(() => {
     if (!this.repositories.hasValue()) return undefined;
-    const live: string[] = [];
-    const archived: string[] = [];
-    for (const entry of this.repositories.value()?.entries ?? []) {
-      const id = entry.repository?.id;
-      if (id) (entry.repository?.archived ? archived : live).push(id);
-    }
-    return { live, archived };
+    const rows = (this.repositories.value()?.entries ?? []).flatMap(
+      (entry) => entry.repository ?? [],
+    );
+    return {
+      live: rows.filter((row) => !row.archived),
+      archived: rows.filter((row) => row.archived),
+    };
   });
 
   /** How many live repositories the project has. */
-  protected readonly componentCount = computed(() => this.repositoryIds()?.live.length);
+  protected readonly componentCount = computed(() => this.repositoriesByKind()?.live.length);
 
   /**
    * The project's lines of code, its live and its archived repositories apart; 'error' when
@@ -236,10 +240,10 @@ export class ProjectCard {
    */
   protected readonly lines = computed(() => {
     if (this.loc.status() === 'error') return 'error' as const;
-    const ids = this.repositoryIds();
-    if (!ids) return undefined;
-    const live = this.loc.totals(ids.live);
-    const archived = this.loc.totals(ids.archived);
+    const rows = this.repositoriesByKind();
+    if (!rows) return undefined;
+    const live = this.loc.totals(rows.live.flatMap((row) => refOf(row) ?? []));
+    const archived = this.loc.totals(rows.archived.flatMap((row) => refOf(row) ?? []));
     return live && archived ? { live, archived } : undefined;
   });
 

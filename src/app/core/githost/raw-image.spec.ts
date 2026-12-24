@@ -66,8 +66,8 @@ describe('imageReads', () => {
 
   it('reads a modified image at both commits', () => {
     expect(imageReads(file({}), REPO, BASE, FOLD)).toEqual({
-      before: { repoId: REPO, rev: BASE, path: 'docs/shot.png' },
-      after: { repoId: REPO, rev: FOLD, path: 'docs/shot.png' },
+      before: { repository: REPO, rev: BASE, path: 'docs/shot.png' },
+      after: { repository: REPO, rev: FOLD, path: 'docs/shot.png' },
     });
   });
 

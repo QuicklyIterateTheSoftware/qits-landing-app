@@ -1,7 +1,6 @@
 import { isPlatformBrowser } from '@angular/common';
 import { EnvironmentInjector, inject, PLATFORM_ID, runInInjectionContext } from '@angular/core';
 import { RedirectCommand, Router, type CanActivateFn } from '@angular/router';
-import { PROJECT_LIST } from '$core/projects/projects.operations';
 import { projectSlugOf } from '$core/projects/selected-project';
 import { PROJECT_REPOSITORY_NAMES } from './repository-records.operations';
 
@@ -27,9 +26,8 @@ export function withRepositoryName(url: string, id: string, name: string): strin
  * qits-4898): a repository's id there, as older links have it (qits-observability's ISSUEs, a
  * release request's "The deployment of this release"), is replaced by the repository's name.
  *
- * Only a value that looks like an id (a uuid) asks anything: then the open project's id (from
- * `PROJECT_LIST`, by the slug in the address) and its repositories (`PROJECT_REPOSITORY_NAMES`) are
- * read once. The repository with that id in that project replaces the address with its name
+ * Only a value that looks like an id (a uuid) asks anything: then the repositories of the project the address
+ * names by its slug (`PROJECT_REPOSITORY_NAMES`, which takes the slug) are read once. The repository with that id in that project replaces the address with its name
  * (`replaceUrl`, so Back does not return to the id). An id the project does not hold, a repository
  * named like that, a failed read and the server render (no session) leave the address alone, and the
  * page asks for what it names.
@@ -40,9 +38,7 @@ export function repositoryIdToName(param: string): CanActivateFn {
     if (!isRepositoryId(id) || !isPlatformBrowser(inject(PLATFORM_ID))) return true;
     const router = inject(Router);
     const injector = inject(EnvironmentInjector);
-    const slug = projectSlugOf(state.url);
-    const { data: projects } = await PROJECT_LIST.fetch({});
-    const project = projects?.entries?.find((entry) => entry.project?.slug === slug)?.project?.id;
+    const project = projectSlugOf(state.url);
     if (!project) return true;
     const { data } = await runInInjectionContext(injector, () =>
       PROJECT_REPOSITORY_NAMES.fetch({ path: { project } }),

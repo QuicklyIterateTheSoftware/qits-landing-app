@@ -1,6 +1,7 @@
 import { inject, Injectable, Injector, signal, untracked } from '@angular/core';
 import { QitsApiError } from '@qits/angular';
 import { BASELINE_BLOB, baselineBlobParams } from '$core/artifacts/baseline-blobs.operations';
+import { askedKey, type AskedRepository } from '$core/repositories/repository-ref';
 import { ResourceFamily } from '$core/resources/resource-family';
 import {
   BASELINE_MESSAGES,
@@ -19,8 +20,8 @@ import {
 import { RAW_FILE, rawImageParams } from './raw-images.operations';
 
 /** The key a raw read is held under: the repository, the commit and the path at it. */
-export const rawImageKey = (repoId: string, sha: string, path: string) =>
-  `${repoId}@${sha}#${path}`;
+export const rawImageKey = (repository: AskedRepository, sha: string, path: string) =>
+  `${askedKey(repository)}@${sha}#${path}`;
 
 /**
  * Images at a revision, from qits-githost's raw read (`RAW_FILE`, qits-734): the Changes tab and a
@@ -62,12 +63,12 @@ export class RawImages {
   private readonly parsing = new Set<string>();
 
   /**
-   * Starts reading `path` at commit `sha` of `repoId`, unless held; answers the read's key. For a
+   * Starts reading `path` at commit `sha` of `repository`, unless held; answers the read's key. For a
    * baseline reference this reads the reference, and again the image it names when that failed.
    */
-  image(repoId: string, sha: string, path: string): string {
-    const key = rawImageKey(repoId, sha, path);
-    this.reads.read(key, rawImageParams(repoId, sha, path), true);
+  image(repository: AskedRepository, sha: string, path: string): string {
+    const key = rawImageKey(repository, sha, path);
+    this.reads.read(key, rawImageParams(repository, sha, path), true);
     const ref = untracked(() => this.refs().get(key));
     if (ref) this.blobs.read(ref.sha256, baselineBlobParams(ref.sha256));
     return key;
@@ -85,7 +86,7 @@ export class RawImages {
   /** What is held for `read`, as the side it draws; a side with nothing to read says so. */
   side(read: ImageRead | null): ImageSide {
     if (!read) return NO_IMAGE;
-    const key = rawImageKey(read.repoId, read.rev, read.path);
+    const key = rawImageKey(read.repository, read.rev, read.path);
     return baselineImagePath(read.path) ? this.baselineSide(key) : imageSideOf(this.read(key));
   }
 

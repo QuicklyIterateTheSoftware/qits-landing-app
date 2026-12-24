@@ -1,5 +1,6 @@
 import { qitsOperation } from '@qits/angular';
 import { getRaw } from '../../api/githost';
+import { githostAddress, type AskedRepository } from '$core/repositories/repository-ref';
 import { GET_RAW } from './raw-images.consumes';
 
 /**
@@ -23,9 +24,8 @@ export const RAW_FILE = qitsOperation({
  */
 const AS_BLOB = { responseType: 'blob' } as const;
 
-/** The params of a read of `path` at commit `rev` of `repoId`, its body a Blob. */
-export const rawImageParams = (repoId: string, rev: string, path: string) => ({
-  path: { repoId },
-  query: { rev, path },
-  ...AS_BLOB,
-});
+/** The params of a read of `path` at commit `rev` of `repository`, its body a Blob. */
+export const rawImageParams = (repository: AskedRepository, rev: string, path: string) => {
+  const address = githostAddress(repository);
+  return { path: address.path, query: { ...address.query, rev, path }, ...AS_BLOB };
+};

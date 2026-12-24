@@ -35,7 +35,7 @@ class FakeSocket implements WebSocketLike {
   imports: [RemoteLoginPanel],
   template: `@if (shown()) {
     <app-remote-login-panel
-      [repositoryId]="repositoryId()"
+      [repository]="repository()"
       (ended)="ended = ended + 1"
       (closed)="closed = closed + 1; shown.set(false)"
     />
@@ -43,7 +43,7 @@ class FakeSocket implements WebSocketLike {
 })
 class Host {
   readonly shown = signal(true);
-  readonly repositoryId = signal('r1');
+  readonly repository = signal({ project: 'contract', name: 'r1' });
   ended = 0;
   closed = 0;
 }
@@ -83,7 +83,7 @@ describe('RemoteLoginPanel', () => {
   it('attaches to the repository’s remote-login socket on the githost’s origin', () => {
     render();
     expect(sockets.map((s) => s.url)).toEqual([
-      'wss://githost.qits.example/githost/api/repositories/r1/remote-login',
+      'wss://githost.qits.example/githost/api/repositories/r1/remote-login?project=contract',
     ]);
   });
 

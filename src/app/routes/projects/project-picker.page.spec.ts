@@ -56,7 +56,7 @@ describe('ProjectPickerPage', () => {
       slug: 'other',
     };
     const repositories = githostGoldenMaster(
-      'a project with repository rows',
+      'a project with repository rows, asked for by its slug',
       'listProjectRepositoryRecords',
     );
     http.expectOne('/projects/api/projects').flush({ entries: [{ project }, { project: other }] });
@@ -65,9 +65,9 @@ describe('ProjectPickerPage', () => {
     await new Promise((resolve) => setTimeout(resolve));
     TestBed.tick();
     await new Promise((resolve) => setTimeout(resolve));
-    http.expectOne(`/githost/api/projects/${project.id}/repositories`).flush(repositories);
+    http.expectOne(`/githost/api/projects/${project.slug}/repositories`).flush(repositories);
     http
-      .expectOne(`/githost/api/projects/${other.id}/repositories`)
+      .expectOne(`/githost/api/projects/${other.slug}/repositories`)
       .flush({ ...repositories, entries: repositories.entries.slice(0, 1) });
     // Work: the first project's tree has three REFINED entities, the other has none.
     http
@@ -76,10 +76,9 @@ describe('ProjectPickerPage', () => {
     http
       .expectOne(`/projects/api/projects/${other.id}/work`)
       .flush(goldenMaster('a project with no work', 'listProjectWork'));
-    // qits-githost's recording for a counted repository, under the id of the project's first
-    // repository (the two providers' frozen ids are unrelated), so both cards sum its lines.
+    // qits-githost's recording for a counted repository, of the project and name of the project's
+    // first repository (qits-4946), so both cards sum its lines.
     const loc = githostGoldenMaster('a repository with counted lines', 'listLoc');
-    loc.entries[0].repositoryId = repositories.entries[0].repository.id;
     // The lines are loaded when a card's languages section first opens.
     (fixture.nativeElement as HTMLElement)
       .querySelectorAll<HTMLButtonElement>('card-expandable button')
@@ -139,16 +138,16 @@ describe('ProjectPickerPage', () => {
     const http = TestBed.inject(HttpTestingController);
     await new Promise((resolve) => setTimeout(resolve));
     const project = goldenMaster('a project exists', 'listProjects').entries[0].project;
-    // qits-githost's rows of a project with three: the copies below go under their ids.
+    // qits-githost's rows of a project with three: the copies below go under their names.
     const repositories = githostGoldenMaster(
-      'a project with a wrapper repository',
+      'a project with a wrapper repository, asked for by its slug',
       'listProjectRepositoryRecords',
     );
     http.expectOne('/projects/api/projects').flush({ entries: [{ project }] });
     await new Promise((resolve) => setTimeout(resolve));
     TestBed.tick();
     await new Promise((resolve) => setTimeout(resolve));
-    http.expectOne(`/githost/api/projects/${project.id}/repositories`).flush(repositories);
+    http.expectOne(`/githost/api/projects/${project.slug}/repositories`).flush(repositories);
     http
       .expectOne(`/projects/api/projects/${project.id}/work`)
       .flush(goldenMaster('a project with refined work', 'listProjectWork'));
@@ -157,9 +156,13 @@ describe('ProjectPickerPage', () => {
     // second and third copies' languages renamed with a " 2" / " 3" suffix and their lines doubled /
     // tripled, so the card has six code languages to fold. No recording holds that many.
     const recorded = githostGoldenMaster('a repository with counted lines', 'listLoc').entries[0];
+    const named = (index: number) => {
+      const { name, projectSlug } = repositories.entries[index].repository;
+      return { repository: name, projectSlug };
+    };
     const copy = (index: number, times: number) => ({
       ...recorded,
-      repositoryId: repositories.entries[index].repository.id,
+      ...named(index),
       languages: recorded.languages.map(
         (l: { language: string; mainLines: number; testLines: number }) => ({
           ...l,
@@ -169,7 +172,7 @@ describe('ProjectPickerPage', () => {
         }),
       ),
     });
-    const first = { ...recorded, repositoryId: repositories.entries[0].repository.id };
+    const first = { ...recorded, ...named(0) };
     const second = copy(1, 2);
     const third = copy(2, 3);
     // The lines are loaded when a card's languages section first opens.

@@ -350,7 +350,10 @@ describe('ObservabilityMetricsPage', () => {
     }>('an application running in an environment', 'listApplications');
     const recordedRepositories = githostGoldenMasters.body<{
       entries: { repository: { id: string; name: string } }[];
-    }>('a project with a wrapper repository', 'listProjectRepositoryRecords');
+    }>(
+      'a project with a wrapper repository, asked for by its slug',
+      'listProjectRepositoryRecords',
+    );
     const [repository] = recordedRepositories.entries.map((entry) => entry.repository);
     const [application] = applications.applications;
 
@@ -377,7 +380,7 @@ describe('ObservabilityMetricsPage', () => {
         ],
       });
     http
-      .expectOne((request) => request.url.endsWith(`/projects/${PROJECT.id}/repositories`))
+      .expectOne((request) => request.url.endsWith(`/projects/${PROJECT.slug}/repositories`))
       .flush(recordedRepositories);
     await ticked();
     fixture.detectChanges();
@@ -396,7 +399,7 @@ describe('ObservabilityMetricsPage', () => {
     await ticked();
     expect(http.match((request) => request.url.endsWith('/applications'))).toHaveLength(1);
     expect(
-      http.match((request) => request.url.endsWith(`/projects/${PROJECT.id}/repositories`)),
+      http.match((request) => request.url.endsWith(`/projects/${PROJECT.slug}/repositories`)),
     ).toHaveLength(1);
     http
       .match(() => true)

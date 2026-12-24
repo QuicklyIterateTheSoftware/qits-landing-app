@@ -30,7 +30,7 @@ import { RepositoryDependentsPage } from './repository-dependents.page';
  */
 const PINS_AND_BUMPS = 'a repository with pins and bumps';
 const NOTHING_PINNED = 'a repository with nothing pinned';
-const REPOSITORIES = 'a project with repository rows';
+const REPOSITORIES = 'a project with repository rows, asked for by its slug';
 const RELEASES = 'a repository with a release not merged to main';
 const ADOPTED = 'a release some consumers adopted';
 const REPO = 'contract-service';
@@ -113,7 +113,7 @@ describe('RepositoryDependentsPage', () => {
       if (status === 200) read.flush(maintenanceGoldenMaster(state, operationId));
       else read.flush(null, { status, statusText: 'Error' });
     }
-    http.expectOne(`/githost/api/projects/${project.id}/repositories`).flush(repositories);
+    http.expectOne(`/githost/api/projects/${project.slug}/repositories`).flush(repositories);
     await answered(harness);
     const element = harness.routeNativeElement as HTMLElement;
     return { harness, element };

@@ -11,7 +11,7 @@ import {
 } from '../../../../../../testing/browser/app-route';
 import { shootShellMenus } from '../../../../../../testing/browser/shell-menus';
 
-const COMPONENTS = 'a project with a wrapper repository';
+const COMPONENTS = 'a project with a wrapper repository, asked for by its slug';
 
 /**
  * Screenshots of the new repository form (qits-3054) inside the shell, for the recorded project
@@ -98,7 +98,8 @@ describe('CreateRepositoryPage (screenshots)', () => {
     await opened.idle();
     const post = http.expectOne(
       (r) =>
-        r.method === 'POST' && r.url === `/githost/api/projects/${opened.project.id}/repositories`,
+        r.method === 'POST' &&
+        r.url === `/githost/api/projects/${opened.project.slug}/repositories`,
     );
     expect(post.request.body).toEqual({
       archetype: 'SERVICE',
@@ -108,7 +109,7 @@ describe('CreateRepositoryPage (screenshots)', () => {
     post.flush(await goldenMaster(COMPONENTS, 'createProjectRepository', 'qits-githost'));
     await opened.idle();
     http
-      .expectOne(`/githost/api/projects/${opened.project.id}/repositories`)
+      .expectOne(`/githost/api/projects/${opened.project.slug}/repositories`)
       .flush(await goldenMaster(COMPONENTS, 'listProjectRepositoryRecords', 'qits-githost'));
     await opened.settled();
     await withoutFacts(opened);
@@ -158,7 +159,7 @@ describe('CreateRepositoryPage (screenshots)', () => {
     await opened.settled();
     // Setup then reads the project's repositories, for the ones its wrapper does not name.
     http
-      .expectOne(`/githost/api/projects/${opened.project.id}/repositories`)
+      .expectOne(`/githost/api/projects/${opened.project.slug}/repositories`)
       .flush(await goldenMaster(COMPONENTS, 'listProjectRepositoryRecords', 'qits-githost'));
     await opened.settled();
     expect(TestBed.inject(Router).url).toBe(`/projects/${opened.project.slug}/setup`);

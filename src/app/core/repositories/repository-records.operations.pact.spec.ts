@@ -73,12 +73,12 @@ const COMMITTED = resolve(process.cwd(), `pacts/${CONSUMER}_${PROVIDER}.json`);
 const OPERATIONS = ['listProjectRepositoryRecords'];
 const OPERATION = 'listProjectRepositoryRecords';
 
-const WRAPPER = 'a project with a wrapper repository';
-const ROWS = 'a project with repository rows';
+const WRAPPER = 'a project with a wrapper repository, asked for by its slug';
+const ROWS = 'a project with repository rows, asked for by its slug';
 /** Two components with backup twins: one backed up, one 3 commits behind (qits-3653). */
-const TWINS = 'a project whose components back up to twins';
+const TWINS = 'a project whose components back up to twins, asked for by its slug';
 /** A frontend, `contract-frontend`, and the wrapper that declares it (qits-3753). */
-const FRONTEND = 'a project with a frontend repository';
+const FRONTEND = 'a project with a frontend repository, asked for by its slug';
 
 const dir = mkdtempSync(join(tmpdir(), 'qits-landing-repository-records-pact-'));
 const pact = new PactV4({ consumer: CONSUMER, provider: PROVIDER, dir, logLevel: 'warn' });
@@ -112,7 +112,7 @@ const given = (
   });
 };
 
-const projectOf = (state: string) => masters.operation(state, OPERATION).params['projectId'];
+const projectOf = (state: string) => masters.operation(state, OPERATION).params['projectSlug'];
 
 /** The number of rows `state` records. */
 const recordedRows = (state: string) =>
@@ -152,7 +152,7 @@ describe('qits-landing-app → qits-githost-goservice pact: the repository rows'
       const { data } = await at(server.url, () =>
         LIST_PROJECT_WRAPPER.fetch({ path: { project: projectOf(WRAPPER) } }),
       );
-      expect(data?.wrapper?.repositoryId).toBeTruthy();
+      expect(data?.wrapper?.repositoryName).toBeTruthy();
       const entries = data?.entries ?? [];
       expect(entries.length).toBeGreaterThan(0);
       expect(

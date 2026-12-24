@@ -33,7 +33,7 @@ const settle = async () => {
 };
 
 const WITH_VARIANT = 'a release with a variant asked for by its repository name';
-const REPOSITORIES = 'a project with repository rows';
+const REPOSITORIES = 'a project with repository rows, asked for by its slug';
 const REQUESTS = '/deployments/api/deployment-requests';
 
 /** A request of the recording, as far as the spec reads it. */
@@ -97,7 +97,11 @@ describe.skipIf(!isRecorded(WITH_VARIANT, 'listDeploymentRequests', deploymentsG
           },
           {
             provide: SelectedProject,
-            useValue: { project: signal({ id: 'p1' }), slug: signal('p'), url: signal('') },
+            useValue: {
+              project: signal({ id: 'p1', slug: 'p' }),
+              slug: signal('p'),
+              url: signal(''),
+            },
           },
         ],
       });
@@ -129,7 +133,7 @@ describe.skipIf(!isRecorded(WITH_VARIANT, 'listDeploymentRequests', deploymentsG
       expect(query.get('includeVariants')).toBe('true');
       read.flush(body);
       http
-        .expectOne('/githost/api/projects/p1/repositories')
+        .expectOne('/githost/api/projects/p/repositories')
         .flush(githostGoldenMaster(REPOSITORIES, 'listProjectRepositoryRecords'));
       await settle();
       harness.fixture.detectChanges();
@@ -230,7 +234,7 @@ describe.skipIf(!isRecorded(WITH_VARIANT, 'listDeploymentRequests', deploymentsG
       );
       await settle();
       reads()[0].flush(null, { status: 403, statusText: 'Forbidden' });
-      http.expectOne('/githost/api/projects/p1/repositories').flush(null, {
+      http.expectOne('/githost/api/projects/p/repositories').flush(null, {
         status: 403,
         statusText: 'Forbidden',
       });

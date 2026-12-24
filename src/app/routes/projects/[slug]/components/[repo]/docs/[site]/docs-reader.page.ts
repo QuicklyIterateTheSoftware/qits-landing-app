@@ -631,17 +631,17 @@ export class DocsReaderPage {
     this.browser && this.handsOff() ? { path: { repository: DOCS_REPOSITORY } } : undefined,
   );
 
-  /** The open project's id, in the browser only: the repositories' read waits for it. */
-  private readonly projectId = computed(() =>
-    this.browser && this.toRepository() ? this.selected.project()?.id : undefined,
+  /** The open project's slug once it is known, in the browser only: the read waits for it. */
+  private readonly projectSlug = computed(() =>
+    this.browser && this.toRepository() ? this.selected.project()?.slug : undefined,
   );
 
   /** The open project's repositories, to hand off only to one of them. */
   protected readonly repositories = qitsResource(
     PROJECT_REPOSITORY_NAMES,
     () => {
-      const projectId = this.projectId();
-      return projectId ? { path: { project: projectId } } : undefined;
+      const project = this.projectSlug();
+      return project ? { path: { project } } : undefined;
     },
     { refreshOn: { names: ['SCMPublishCommit'], when: (event) => this.commitsToWrapper(event) } },
   );

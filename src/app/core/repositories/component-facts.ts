@@ -32,6 +32,7 @@ import { ResourceFamily } from '$core/resources/resource-family';
 import { SWARM_SERVICE_STATES } from '$core/system/swarm.operations';
 import { DEPLOYMENT_EVENTS } from '$core/updates/app-updates';
 import { artifactCounts, imagePublishers } from './repository-artifacts';
+import { repositoryRef } from './repository-ref';
 
 /** What a Components tile shows of its repository beside the repository's row (qits-3653). */
 export interface RepositoryFacts {
@@ -264,10 +265,8 @@ export class ComponentFacts {
 
   /** The facts of `repository`. */
   of(repository: FactsKey): RepositoryFacts {
-    const lines =
-      this.loc.status() === 'error'
-        ? 'error'
-        : this.loc.totals(repository.id ? [repository.id] : []);
+    const ref = repositoryRef(this.selected.slug(), repository.name);
+    const lines = this.loc.status() === 'error' ? 'error' : this.loc.totals(ref ? [ref] : []);
     const deployed = this.deployed();
     return {
       lines,

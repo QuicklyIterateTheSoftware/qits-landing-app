@@ -58,12 +58,12 @@ const settle = () => new Promise((resolve) => setTimeout(resolve));
 
 /** The recorded project's id: every state seeds its project under this frozen id. */
 const ID = '00000000-0000-4000-8000-000000000001';
-const LIST = `/githost/api/projects/${ID}/repositories`;
-const SYNC = `/githost/api/projects/${ID}/repositories/backup-sync`;
+const LIST = '/githost/api/projects/p/repositories';
+const SYNC = '/githost/api/projects/p/repositories/backup-sync';
 const ORIGIN = 'https://githost.qits.example';
 /** The githost's answer to the sync (qits-3841): one scheduled. */
 const SYNCED = githostGoldenMaster<{ scheduled: number }>(
-  'a repository with a backup twin',
+  "a repository with a backup twin, asked for by its project's slug",
   'backupSyncProjectRepositories',
 );
 /**
@@ -83,7 +83,7 @@ type Answer = { entries: RepositoryEntry[]; wrapper: WrapperView };
  */
 const recorded = (): Answer => {
   const answer = githostGoldenMaster<Answer>(
-    'a project with a wrapper repository',
+    'a project with a wrapper repository, asked for by its slug',
     'listProjectRepositoryRecords',
   );
   return {
@@ -96,7 +96,13 @@ const recorded = (): Answer => {
           repository: {
             ...repository,
             backupUrl: 'https://forge.example.test/contract/contract-old-service.git',
-            lastBackup: { outcome: 'AUTH_REQUIRED' as const },
+            lastBackup: {
+              at: '2026-01-01T00:00:00Z',
+              outcome: 'AUTH_REQUIRED' as const,
+              detail: null,
+              succeededAt: null,
+              unsyncedCommits: null,
+            },
           },
         };
       }
@@ -113,7 +119,7 @@ function withWrapperTwin(answer: Answer): Answer {
   return {
     ...answer,
     entries: answer.entries.map((entry) =>
-      entry.repository?.id === answer.wrapper.repositoryId
+      entry.repository?.name === answer.wrapper.repositoryName
         ? {
             ...entry,
             repository: { ...entry.repository, backupUrl: 'https://forge.example.test/w.git' },
@@ -181,7 +187,7 @@ const refusedFacts = (): Facts => ({
  */
 function answeredFacts(): Facts {
   const loc = githostGoldenMaster('a repository with counted lines', 'listLoc');
-  loc.entries[0].repositoryId = CI_SERVICE;
+  Object.assign(loc.entries[0], { repository: 'qits-ci-service', projectSlug: 'p' });
   const artifacts = maintenanceGoldenMaster('released artifacts, some behind', 'listArtifacts');
   for (const artifact of artifacts) {
     if (artifact.repository === 'contract-service') artifact.repository = 'qits-ci-service';
@@ -249,7 +255,7 @@ describe('ProjectRepositoriesPage', () => {
         { provide: QITS_DOMAIN_EVENTS, useExisting: DomainEvents },
         {
           provide: SelectedProject,
-          useValue: { project: signal({ id: ID }), slug: signal('p'), url: signal('') },
+          useValue: { project: signal({ id: ID, slug: 'p' }), slug: signal('p'), url: signal('') },
         },
         {
           provide: WEB_SOCKET,
@@ -364,7 +370,7 @@ describe('ProjectRepositoriesPage', () => {
     return {
       ...answer,
       entries: answer.entries.map((entry) =>
-        entry.repository?.id === answer.wrapper.repositoryId
+        entry.repository?.name === answer.wrapper.repositoryName
           ? {
               ...entry,
               repository: { ...entry.repository, backupUrl: 'https://github.com/acme/w.git' },
@@ -431,7 +437,7 @@ describe('ProjectRepositoriesPage', () => {
     fixture.detectChanges();
     await fixture.whenStable();
     expect(sockets.map((s) => s.url)).toEqual([
-      `wss://githost.qits.example/githost/api/repositories/${answer.wrapper.repositoryId}/remote-login`,
+      `wss://githost.qits.example/githost/api/repositories/${answer.wrapper.repositoryName}/remote-login?project=contract`,
     ]);
     sockets[0].open();
     sockets[0].deliver('Username for https://forge.example.test: ');
@@ -626,7 +632,7 @@ describe('ProjectRepositoriesPage', () => {
 
   it('says when a backup last succeeded, and how many commits a failed one left behind', async () => {
     const answer = githostGoldenMaster<Answer>(
-      'a project whose components back up to twins',
+      'a project whose components back up to twins, asked for by its slug',
       'listProjectRepositoryRecords',
     );
     const { fixture, element } = await render(answer);

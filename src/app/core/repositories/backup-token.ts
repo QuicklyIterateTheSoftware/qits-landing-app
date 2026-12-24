@@ -1,4 +1,5 @@
-import type { RepositoryEntry } from './repository-records.consumes';
+import type { RepositoryEntry, WrapperView } from './repository-records.consumes';
+import { wrapperEntry } from './wrapper-commits';
 
 /**
  * The GitHub token a project's backups push with (qits-3838), and what a person does to put a new
@@ -64,9 +65,9 @@ export function githubOrganisation(url: string | null | undefined): string | nul
  */
 export function backupOrganisation(
   entries: readonly RepositoryEntry[],
-  wrapperId: string | null | undefined,
+  catalog: Pick<WrapperView, 'repositoryName'> | null | undefined,
 ): string | null {
-  const wrapper = entries.find((entry) => entry.repository?.id === wrapperId);
+  const wrapper = wrapperEntry(entries, catalog);
   const fromWrapper = githubOrganisation(wrapper?.repository?.backupUrl);
   if (fromWrapper) return fromWrapper;
   for (const entry of entries) {

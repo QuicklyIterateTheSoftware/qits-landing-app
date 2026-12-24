@@ -268,14 +268,14 @@ export class RepositoryReleaseRequestsPage {
     request: exit('projects/:slug/components/:repo/release-requests/:requestId'),
   });
 
-  private readonly projectId = computed(() =>
-    this.browser ? this.selected.project()?.id : undefined,
+  private readonly projectSlug = computed(() =>
+    this.browser ? this.selected.project()?.slug : undefined,
   );
 
   /** The project's repositories, for the address's repository's id. */
   protected readonly repositories = qitsResource(PROJECT_REPOSITORY_PAGE, () => {
-    const projectId = this.projectId();
-    return projectId ? { path: { project: projectId } } : undefined;
+    const project = this.projectSlug();
+    return project ? { path: { project } } : undefined;
   });
 
   private readonly found = computed(() =>
