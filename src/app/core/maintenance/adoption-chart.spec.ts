@@ -91,7 +91,7 @@ describe('adoptionChart', () => {
     ];
     const chart = chartOf(adopters);
     expect(column(chart, 0)).toEqual([ROOT]);
-    expect(column(chart, 1)).toEqual(['qits-ci-frontend', 'qits-idp-frontend']);
+    expect(column(chart, 1)).toEqual(['qits-idp-frontend', 'qits-ci-frontend']);
     expect(column(chart, 2)).toEqual(['qits-ci-service']);
     expect(chart.columns[1]).toMatchObject({
       label: '1 hop downstream',
@@ -170,6 +170,18 @@ describe('adoptionChart', () => {
       pending({ repository: 'qits-y', depth: 2, via: ['qits-a'] }),
     ]);
     expect(column(chart, 1)).toEqual(['qits-a', 'qits-b']);
+    expect(column(chart, 2)).toEqual(['qits-y', 'qits-x']);
+  });
+
+  it('puts what still lacks the release first, then what leads to it, then the rest', () => {
+    const chart = chartOf([
+      adopter({ repository: 'qits-a', depth: 1 }),
+      adopter({ repository: 'qits-b', depth: 1 }),
+      pending({ repository: 'qits-c', depth: 1 }),
+      adopter({ repository: 'qits-x', depth: 2, via: ['qits-a'] }),
+      pending({ repository: 'qits-y', depth: 2, via: ['qits-b'] }),
+    ]);
+    expect(column(chart, 1)).toEqual(['qits-c', 'qits-b', 'qits-a']);
     expect(column(chart, 2)).toEqual(['qits-y', 'qits-x']);
   });
 

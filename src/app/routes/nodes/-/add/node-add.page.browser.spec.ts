@@ -9,7 +9,6 @@ import {
   type OpenedRoute,
 } from '../../../../../testing/browser/app-route';
 import { shootShellMenus } from '../../../../../testing/browser/shell-menus';
-import { provideTestPlatformOrigins } from '../../../../../testing/platform-origins';
 
 const PROVIDER = 'nodes-control';
 const NODES = 'nodes, asked by an admin';
@@ -24,11 +23,7 @@ describe('NodeAddPage (screenshots)', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [
-        provideAppRoute(),
-        // The join command names nodes-control's own address.
-        provideTestPlatformOrigins({ nodes: 'https://nodes.example.test' }),
-      ],
+      providers: [provideAppRoute()],
     });
     http = TestBed.inject(HttpTestingController);
   });
@@ -67,7 +62,7 @@ describe('NodeAddPage (screenshots)', () => {
     await leftForOverview(opened);
   });
 
-  it('shows the command and the token once', async () => {
+  it('shows the line with the token once', async () => {
     const opened = await render('/nodes/-/add?target=spare');
     const view = page.elementLocator(opened.page);
     await userEvent.click(view.getByRole('button', { name: 'Make the invite' }));
@@ -77,9 +72,8 @@ describe('NodeAddPage (screenshots)', () => {
       { status: 201, statusText: 'Created' },
     );
     await opened.settled();
-    await expect
-      .element(view.getByText('curl -fsSL https://nodes.example.test/join/sh | sudo sh'))
-      .toBeVisible();
+    await expect.element(view.getByRole('button', { name: 'Copy' })).toBeVisible();
+    await expect.element(view.getByRole('code')).toBeVisible();
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('invited', { kind: 'DATA' });

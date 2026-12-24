@@ -20,6 +20,7 @@ import {
 } from '@qits/angular';
 import { map } from 'rxjs';
 import { isGateway, nameProblemOf, type NodeLink } from '$core/nodes/node-links';
+import { NODES_EVENTS } from '$core/nodes/nodes-events';
 import { NodeNetwork } from '$core/nodes/node-network';
 import {
   addressesLine,
@@ -67,8 +68,8 @@ const KINDS: Readonly<Record<string, string>> = {
  * The node is its own read (`getNode`), so the page of a target that has not joined shows too, with
  * its invite. The others come from `NodeNetwork`, which reads this node's paths only.
  *
- * Staleness (qits-1270): `TargetRenamed` and `TargetDeleted` read the node again. No event tells of a
- * join, a report or somebody else's edit, so those show on Refresh, and after an edit made here.
+ * Staleness (qits-1270): `NODES_EVENTS` read the node again, and all `NodeNetwork` holds. A field that
+ * is open for editing keeps what was typed.
  */
 @Component({
   selector: 'app-node-page',
@@ -379,7 +380,7 @@ export class NodePage {
   protected readonly read = qitsResource(
     NODE_READ,
     () => (this.browser && this.name() ? { path: { node: this.name() } } : undefined),
-    { refreshOn: { names: ['TargetRenamed', 'TargetDeleted'] } },
+    { refreshOn: { names: NODES_EVENTS } },
   );
   protected readonly node = computed(() => (this.read.hasValue() ? this.read.value() : undefined));
   protected readonly state = computed(() => loadState(this.read));

@@ -42,6 +42,144 @@ export type AgentPinTarget = {
  */
 export type AgentPinReason = 'RUNNING';
 
+export type AgentUpdate = {
+    state: AgentUpdateState;
+    /**
+     * With install: the release.
+     */
+    version: string | null;
+    /**
+     * With install: its build, which is the same in every release that does not change the agent.
+     */
+    build: string | null;
+    /**
+     * With install: the SHA-256 of the program at /join/nodes-agent/{platform}.
+     */
+    sha256: string | null;
+    /**
+     * With install: names this offer. A runner that failed with it does not try again, until there is another offer.
+     */
+    offeredAt: string | null;
+    /**
+     * With install: the node's agent called here lately. So when the new one does not (confirmed), although the runner reaches this service, it is put back.
+     */
+    expectReport: boolean;
+    /**
+     * With current: the agent that was installed last has reported here, or none was.
+     */
+    confirmed: boolean;
+    /**
+     * With wait: for whom, for people.
+     */
+    reason: string | null;
+};
+
+export type AgentUpdateAsk = {
+    platform: AgentPlatform;
+    /**
+     * The build that the installed program names, or its SHA-256 when it names none.
+     */
+    installed: string;
+    /**
+     * The runner is on the platform's own machine. It is the last one to update.
+     */
+    platformHost: boolean;
+    /**
+     * The offer that the runner could not carry out, as long as it has no other
+     */
+    failed: AgentUpdateFailure | null;
+};
+
+export type AgentUpdateFailure = {
+    /**
+     * The offer.
+     */
+    offeredAt: string;
+    /**
+     * For people: one line of printable characters.
+     */
+    reason: string;
+};
+
+export type AgentRollout = {
+    state: AgentRolloutState;
+    /**
+     * The newest release of the agent.
+     */
+    version: string | null;
+    /**
+     * Its build, which is the same in every release that does not change the agent.
+     */
+    build: string | null;
+    /**
+     * The node that holds up all others
+     */
+    stoppedBy: AgentRolloutStop | null;
+    /**
+     * Every node that has joined, in the order in which they update
+     */
+    nodes: Array<AgentRolloutNode>;
+};
+
+export type AgentRolloutNode = {
+    node: NodeRef;
+    state: AgentRolloutNodeState;
+    /**
+     * What its agent last reported.
+     */
+    agentVersion: string | null;
+    /**
+     * The build that its runner last found there.
+     */
+    installed: string | null;
+    /**
+     * When its runner last asked; null when it never did.
+     */
+    askedAt: string | null;
+};
+
+/**
+ * current: it has the newest build. waiting: its turn comes. installing: it was told to install it. skipped: so it was, and an admin let the others go on; it comes after them. unknown: its runner has not asked in the last 15 minutes, so nobody waits for it.
+ */
+export type AgentRolloutNodeState = 'current' | 'waiting' | 'installing' | 'skipped' | 'unknown';
+
+export type AgentRolloutRetry = {
+    /**
+     * Go on without the node that has stopped the update. It updates after the others.
+     */
+    skip?: boolean;
+};
+
+/**
+ * current: every node whose runner asks has the newest build, except skipped ones. running: they update, one after the other. stopped: one has failed, and all others wait. unavailable: no release has been read, or the newest names no build.
+ */
+export type AgentRolloutState = 'current' | 'running' | 'stopped' | 'unavailable';
+
+export type AgentRolloutStop = {
+    node: NodeRef;
+    /**
+     * When it was told to install the build.
+     */
+    since: string;
+    version: string;
+    build: string;
+    /**
+     * The build that its runner last found there.
+     */
+    installed: string;
+    /**
+     * What went wrong, for people.
+     */
+    reason: string;
+};
+
+/**
+ * current: the newest build is installed. install: install this one now. wait: ask again later.
+ */
+export type AgentUpdateState = 'current' | 'install' | 'wait';
+
+export type AgentPlatform = 'linux-amd64' | 'linux-arm64';
+
 /**
  * The versions of the agent in use, in the form of qits-system's GET /system/api/pins.
  */
@@ -189,6 +327,10 @@ export type JoinToken = {
      * The token. It is shown this once and stored nowhere.
      */
     token: string;
+    /**
+     * What to paste on the machine of the target, as it is: it downloads the agent, joins with the token, and says whether the node works. It has the token in it, so it is as secret.
+     */
+    line: string;
     expiresAt: string;
     node: Node;
 };
@@ -532,6 +674,60 @@ export type Suggestion = {
 
 export type SuggestionState = 'open' | 'accepted' | 'dismissed';
 
+export type GetAgentProgramData = {
+    body?: never;
+    path: {
+        platform: 'linux-amd64' | 'linux-arm64';
+    };
+    query?: never;
+    url: '/join/nodes-agent/{platform}';
+};
+
+export type GetAgentProgramErrors = {
+    /**
+     * rate-limited: too many downloads, try again after Retry-After
+     */
+    429: Problem;
+    /**
+     * unavailable: no release has been read yet
+     */
+    503: Problem;
+};
+
+export type GetAgentProgramError = GetAgentProgramErrors[keyof GetAgentProgramErrors];
+
+export type GetAgentProgramResponses = {
+    /**
+     * The program. Its ETag is its SHA-256.
+     */
+    200: Blob | File;
+};
+
+export type GetAgentProgramResponse = GetAgentProgramResponses[keyof GetAgentProgramResponses];
+
+export type GetJoinScriptData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/join/sh';
+};
+
+export type GetJoinScriptErrors = {
+    /**
+     * unavailable: no release has been read yet
+     */
+    503: Problem;
+};
+
+export type GetJoinScriptError = GetJoinScriptErrors[keyof GetJoinScriptErrors];
+
+export type GetJoinScriptResponses = {
+    /**
+     * The script
+     */
+    200: unknown;
+};
+
 export type JoinData = {
     body: Join;
     path?: never;
@@ -866,6 +1062,116 @@ export type PutAllowedPortsResponses = {
 };
 
 export type PutAllowedPortsResponse = PutAllowedPortsResponses[keyof PutAllowedPortsResponses];
+
+export type AskAgentUpdateData = {
+    body: AgentUpdateAsk;
+    path: {
+        /**
+         * The id of the node's target.
+         */
+        node: string;
+    };
+    query?: never;
+    url: '/nodes/api/nodes/{node}/agent-update';
+};
+
+export type AskAgentUpdateErrors = {
+    /**
+     * invalid-request: the message says what is wrong
+     */
+    400: Problem;
+    /**
+     * Not signed in
+     */
+    401: unknown;
+    /**
+     * The caller has none of the roles
+     */
+    403: unknown;
+    /**
+     * unknown-node: the target has not joined, or the caller is not its runner
+     */
+    404: Problem;
+    /**
+     * unavailable: no release has been read yet, or the newest names no build
+     */
+    503: Problem;
+};
+
+export type AskAgentUpdateError = AskAgentUpdateErrors[keyof AskAgentUpdateErrors];
+
+export type AskAgentUpdateResponses = {
+    /**
+     * What to do
+     */
+    200: AgentUpdate;
+};
+
+export type AskAgentUpdateResponse = AskAgentUpdateResponses[keyof AskAgentUpdateResponses];
+
+export type GetAgentRolloutData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/nodes/api/agent-rollout';
+};
+
+export type GetAgentRolloutErrors = {
+    /**
+     * Not signed in
+     */
+    401: unknown;
+    /**
+     * The caller has none of the roles
+     */
+    403: unknown;
+};
+
+export type GetAgentRolloutResponses = {
+    /**
+     * The update
+     */
+    200: AgentRollout;
+};
+
+export type GetAgentRolloutResponse = GetAgentRolloutResponses[keyof GetAgentRolloutResponses];
+
+export type RetryAgentRolloutData = {
+    body?: AgentRolloutRetry;
+    path?: never;
+    query?: never;
+    url: '/nodes/api/agent-rollout/retry';
+};
+
+export type RetryAgentRolloutErrors = {
+    /**
+     * invalid-request: the message says what is wrong
+     */
+    400: Problem;
+    /**
+     * Not signed in
+     */
+    401: unknown;
+    /**
+     * The caller has none of the roles
+     */
+    403: unknown;
+    /**
+     * not-stopped: no node has stopped the update
+     */
+    409: Problem;
+};
+
+export type RetryAgentRolloutError = RetryAgentRolloutErrors[keyof RetryAgentRolloutErrors];
+
+export type RetryAgentRolloutResponses = {
+    /**
+     * The update, as it goes on
+     */
+    200: AgentRollout;
+};
+
+export type RetryAgentRolloutResponse = RetryAgentRolloutResponses[keyof RetryAgentRolloutResponses];
 
 export type PutMemoryLimitData = {
     body: MemoryLimit;

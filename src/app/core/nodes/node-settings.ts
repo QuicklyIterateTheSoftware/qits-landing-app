@@ -3,7 +3,7 @@ import { endpoint } from './node-links';
 
 /**
  * What the Nodes pages' forms offer and send (qits-5015): the limits of nodes-control's contract,
- * the join command, and the two lists a person types on one line.
+ * and the two lists a person types on one line.
  */
 
 /** The memory limit of a node's agent, in MB. */
@@ -28,12 +28,6 @@ export function wholeNumber(text: string, min: number, max: number): number | nu
 
 export const memoryOf = (text: string) => wholeNumber(text, MEMORY.min, MEMORY.max);
 export const portOf = (text: string) => wholeNumber(text, 1, 65535);
-
-/**
- * The command a new node runs. It never holds the token: the script asks for it on the terminal, so
- * it lands in no shell history. `origin` is nodes-control's (`PlatformOrigins`).
- */
-export const joinCommand = (origin: string) => `curl -fsSL ${origin}/join/sh | sudo sh`;
 
 /** What a typed list holds, or why it cannot be read. */
 export type Typed<T> = { readonly value: readonly T[] } | { readonly problem: string };
