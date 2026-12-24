@@ -658,6 +658,16 @@ describe('ReleaseRequestPage (screenshots)', () => {
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('nested-branches', { kind: 'DATA' });
+
+    // The rest of the branch with more commits than a box shows at first.
+    const older = graph.getByRole('button', { name: '1 older commit' });
+    await older.click();
+    await commands.parkPointer();
+    await opened.settled();
+    await expect.element(graph).toMatchTextContent('feat(qits-13): add the table of bookings');
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('nested-branches-whole', { kind: 'DATA' });
   });
 
   it('opens a commit of the fold to the files it changed', async () => {
