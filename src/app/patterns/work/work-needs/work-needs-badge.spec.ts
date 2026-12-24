@@ -32,7 +32,7 @@ describe('WorkNeedsBadge', () => {
       const { badge, lines, tooltip } = render(ticket.needs, ticket.unmetNeeds);
       expect(badge?.textContent?.trim()).toBe('needs 1');
       expect(badge?.getAttribute('aria-describedby')).toBe(tooltip?.id);
-      expect(badge?.getAttribute('aria-label')).toBe('Needs 1 item not at its status yet');
+      expect(badge?.getAttribute('aria-label')).toBe('Has 1 need that is not met yet');
       expect(lines).toEqual(['contract-00000001-1 at VERIFIED (now REFINED)']);
       expect(badge?.textContent).not.toMatch(/waiting/i);
     },

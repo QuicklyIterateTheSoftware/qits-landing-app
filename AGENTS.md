@@ -202,7 +202,10 @@ sketch or design inlined into the description or dossier, and the old
 recording holds a running session, a saved `SKETCH` add or a refused ensure, so their paths are
 covered by plain specs only.
 
-Needs (epic qits-1899): the one ordering mechanism, "item B needs item A at a status". An epic, a
+Needs (epic qits-1899): the one ordering mechanism, "item B needs item A at a status". A need can
+also be a release request, a branch or a date (qits-5194; `kind`, `state` and `reason` of each,
+`core/work/work-needs.ts`): the panel shows and adds all four, says when one can no longer be met,
+and the work is read again after `WorkNeedMet`. An epic, a
 ticket, a feature or a task carries `needs[]` (each need's item, the status it needs, where that
 item stands now and whether it is `met`) and `unmetNeeds` on every work read; a need is met once
 the needed item is at or past the status along the walk (DROPPED meets only a DROPPED need), and

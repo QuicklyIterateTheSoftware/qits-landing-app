@@ -3,6 +3,7 @@ import { SelectedWork } from '$core/work/selected-work';
 import { WORK_MARKS } from '$core/work/work-marks';
 import { agentNeedsWait, needsWaitLabel } from '$core/workspaces/agent-labels';
 import { WorkRef } from '$patterns/work/work-ref/work-ref';
+import { needKind, needName } from '$core/work/work-needs';
 
 /** The agent fields the line reads. */
 export interface NeedsAgent {
@@ -39,8 +40,12 @@ export interface NeedsAgent {
         [attr.data-qits-item]="itemMark()"
       >
         <span>waits on</span>
-        @for (need of needs(); track need.qualifiedId; let last = $last) {
-          <app-work-ref [qualifiedId]="need.qualifiedId ?? ''" />
+        @for (need of needs(); track name(need); let last = $last) {
+          @if (kind(need) === 'ITEM') {
+            <app-work-ref [qualifiedId]="need.qualifiedId ?? ''" />
+          } @else {
+            <span class="font-mono" data-qits-derived="needs">{{ name(need) }}</span>
+          }
           <span data-qits-derived="needs"
             >{{ need.currentStatus ? '(' + need.currentStatus + ')' : ''
             }}{{ last ? '' : ',' }}</span
@@ -64,6 +69,9 @@ export class AgentNeeds {
 
   protected readonly needs = computed(() => agentNeedsWait(this.agent(), this.entry()?.needs));
   protected readonly label = computed(() => needsWaitLabel(this.needs()));
+
+  protected readonly name = needName;
+  protected readonly kind = needKind;
 
   protected readonly marks = WORK_MARKS;
   protected readonly itemMark = computed(() => {

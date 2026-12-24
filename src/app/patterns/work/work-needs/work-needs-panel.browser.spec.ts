@@ -74,7 +74,7 @@ describe('WorkNeedsPanel (screenshots)', () => {
 
   it('an item that needs nothing', async () => {
     const { locator } = await shown('contract-00000001-1');
-    await expect.element(locator).toMatchTextContent('It needs no other item.');
+    await expect.element(locator).toMatchTextContent('It needs nothing else.');
     await expect.element(locator).toMatchScreenshot('panel-empty', { kind: 'NO_DATA' });
   });
 

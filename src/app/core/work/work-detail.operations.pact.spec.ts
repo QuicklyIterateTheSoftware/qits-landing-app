@@ -11,6 +11,8 @@ import {
   heldBy,
   isRecorded,
   NEEDS_STATE,
+  NEEDS_STATES,
+  RELEASE_NEEDS_STATE,
   projectsGoldenMasters as masters,
 } from '../../../testing/golden-masters';
 import { assertPactPart, type OwnedOperation } from '../../../testing/pact-part';
@@ -47,7 +49,7 @@ import { provideTestPlatformOrigins } from '../../../testing/platform-origins';
  * does not have yet (`authorAgentOf`, `editable`: qits-1452, not yet in the installed golden-masters
  * devDependency) is simply left unbound there, rather than failing the test.
  *
- * What the item needs (epic qits-1899, `needs[]`) is bound in `NEEDS_STATE` only, and open-ended
+ * What the item needs (epic qits-1899, `needs[]`) is bound in `NEEDS_STATES` only, and open-ended
  * there (`openEndedNeeds`): every other state records it empty, which would pin it empty. No
  * interaction reads a campaign, a milestone or `dependsOn` any more (qits-1908 deletes them).
  *
@@ -131,7 +133,9 @@ const given = (
       masters,
       state,
       operationId,
-      state === NEEDS_STATE ? consumes : consumes.filter((path) => !path.startsWith('needs[]')),
+      NEEDS_STATES.includes(state)
+        ? consumes
+        : consumes.filter((path) => !path.startsWith('needs[]')),
     ),
   });
 
@@ -161,6 +165,8 @@ function openEndedNeeds(generated: string): void {
     if (interaction.comments?.references?.['qits-call']?.operationId !== 'getWork') continue;
     const rules = interaction.response.matchingRules?.body;
     if (!rules || !Array.isArray(interaction.response.body?.content?.needs)) continue;
+    // Needs of several kinds are matched one by one (`arrayContains`), in any number already.
+    if (JSON.stringify(rules['$.needs'] ?? '').includes('arrayContains')) continue;
     rules['$.needs'] = { combine: 'AND', matchers: [{ match: 'type', min: 0 }] };
   }
   writeFileSync(generated, JSON.stringify(written, null, 2));
@@ -278,6 +284,22 @@ describe('qits-landing-app → qits-projects-goservice pact: the work detail ope
           expect(data?.unmetNeeds).toBe(1);
           expect(data?.needs?.[0]).toMatchObject({ status: 'VERIFIED', met: false });
           expect(data?.needs?.[0]?.currentStatus).toBeTruthy();
+        },
+      ),
+  );
+
+  // Needs that are no work items (qits-5194): skipped until the pin reaches the recording.
+  it.skipIf(!isRecorded(RELEASE_NEEDS_STATE, 'getWork'))(
+    'show-work-item: the needs of a ticket that waits for a release',
+    () =>
+      given(RELEASE_NEEDS_STATE, WORK_DETAIL.operationId, WORK_DETAIL.consumes).executeTest(
+        async (server) => {
+          const qualifiedId = refOf(RELEASE_NEEDS_STATE, 'getWork');
+          const { data } = await at(server.url, () => WORK_DETAIL.fetch({ path: { qualifiedId } }));
+          const kinds = new Set(data?.needs?.map((need) => need.kind));
+          expect(kinds).toEqual(new Set(['BRANCH', 'DATE', 'RELEASE_REQUEST']));
+          const lost = data?.needs?.find((need) => need.state === 'IMPOSSIBLE');
+          expect(lost?.reason).toBeTruthy();
         },
       ),
   );

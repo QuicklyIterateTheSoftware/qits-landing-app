@@ -36,6 +36,13 @@ export const WORK_CREATED_EVENTS = ['EntityCreated'];
 /** qits-projects' event for a new comment; it names the item as `qualifiedId` (qits-1660). */
 export const COMMENT_EVENTS = ['EntityCommented'];
 
+/**
+ * qits-projects' event for a need that is met now (qits-5194): it names the item that needs as
+ * `qualifiedId` and its project as `projectId`. A needed release request, branch or date has no other
+ * event of qits-projects.
+ */
+export const NEED_EVENTS = ['WorkNeedMet'];
+
 /** How long a burst of transitions waits before the work is fetched again. */
 export const WORK_REFRESH_DEBOUNCE_MS = REFRESH_DEBOUNCE_MS;
 
@@ -73,7 +80,8 @@ export const WORK_REFRESH_DEBOUNCE_MS = REFRESH_DEBOUNCE_MS;
  * (`refreshOn`, qits-5108). Not the resources' own `refreshOn`: the resources are the app's
  * (`OpenProjectWaits` reads them from the menus), and their events are wanted only while a follower
  * lives. Its needs (epic qits-1899) are met or not by the needed item's status, which moves by
- * the same event, so the "needs" badges follow it. A work item created is `EntityCreated`
+ * the same event, so the "needs" badges follow it; a needed release request, branch or date by
+ * `WorkNeedMet` (qits-5194). A work item created is `EntityCreated`
  * (qits-2976), followed the same way. qits-projects sends no event for a work item edited (its
  * needs included), deleted, reshaped or blocked: those reach the lists on the next read (`reload()`
  * after the page's own write). The shell no longer follows it: the desk icon's badge reads the
@@ -235,8 +243,8 @@ export class SelectedWork {
 
   /**
    * Keeps the open project's work current while `destroy` lives: on `EntityTransitioned` naming
-   * the open project in one of its `entities[].projectId`, or `EntityCreated` naming it as its
-   * `projectId` (qits-2976), the work is read again, at most once a second. Nothing else of the
+   * the open project in one of its `entities[].projectId`, or `EntityCreated` (qits-2976) or
+   * `WorkNeedMet` naming it as its `projectId`, the work is read again, at most once a second. Nothing else of the
    * payload is relied on: the read is what tells which items moved or arrived. However many follow
    * (a work page while it shows, an agent page), one subscription reads again, held while any
    * follower lives. A hidden tab reads again once it is shown (`refreshOn`, qits-5108).
@@ -246,7 +254,7 @@ export class SelectedWork {
     this.followers++;
     this.following ??= this.refreshOn(
       {
-        names: [...WORK_EVENTS, ...WORK_CREATED_EVENTS],
+        names: [...WORK_EVENTS, ...WORK_CREATED_EVENTS, ...NEED_EVENTS],
         debounceMs: WORK_REFRESH_DEBOUNCE_MS,
         when: (_, ids) => {
           return someIsProject(ids.projectIds, this.selected.project());
