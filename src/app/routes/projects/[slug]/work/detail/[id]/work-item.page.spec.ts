@@ -25,6 +25,7 @@ import {
 } from '../../../../../../../testing/golden-masters';
 import {
   answerAgents,
+  assigneeField,
   chooseAssignee,
   openAssignees,
   USERS,
@@ -663,13 +664,51 @@ describe('WorkItemPage', () => {
       expect(call.request.body).toEqual({
         title: 'Database refuses connections during deploys',
         ...(takesAssigneeId(goldenMaster(state, 'getWork'))
-          ? { assigneeType: 'USER', assigneeId: 'u-1' }
+          ? { assigneeType: 'USER', assigneeId: 'u-1', expectedAssigneeId: null }
           : { assignee: 'dana.weber' }),
       });
       call.flush(goldenMaster(state, 'patchWork'));
       await reread(state, entity.qualifiedId);
       await rendered(harness);
       expect(element.querySelector('app-work-edit')).toBeNull();
+    });
+
+    it('reads the item again when its assignee was changed meanwhile (qits-5133)', async () => {
+      const state = 'a reported ticket';
+      const { harness, element, entity, press } = await ticket(state);
+      press('Edit');
+      await rendered(harness);
+      answerAgents(http);
+      openAssignees(element);
+      await rendered(harness);
+      http.expectOne(USERS_URL).flush(USERS);
+      answerAgents(http);
+      await rendered(harness);
+      chooseAssignee(element, 'dana.weber');
+      await rendered(harness);
+      press('Save');
+      await settle();
+      const url = `/projects/api/work/${entity.qualifiedId}`;
+      http
+        .expectOne(url)
+        .flush(
+          { message: 'it is assigned to scout now', error: 'ASSIGNEE_CHANGED' },
+          { status: 409, statusText: 'Conflict' },
+        );
+      await rendered(harness);
+      const read = http.expectOne(url);
+      expect(read.request.method).toBe('GET');
+      const scout = { assignee: 'scout', assigneeType: 'AGENT', assigneeId: 'a-2' };
+      read.flush({ ...(goldenMaster(state, 'getWork') as object), ...scout });
+      await rendered(harness);
+      expect(element.querySelector('app-work-edit [role=alert]')?.textContent).toContain(
+        'open it again to see who holds it now',
+      );
+      press('Cancel');
+      await rendered(harness);
+      press('Edit');
+      await rendered(harness);
+      expect(assigneeField(element).value).toBe('scout');
     });
 
     it('reshapes a ticket: reads it whole, says what it loses, then restates it', async () => {

@@ -72,8 +72,12 @@ describe('work edits (qits-3087)', () => {
     expect(editPatch('TICKET', now, { ...now, assignee: agent })).toEqual({
       assigneeType: 'AGENT',
       assigneeId: 'a-1',
+      expectedAssigneeId: 'u-1',
     });
-    expect(editPatch('EPIC', now, { ...now, assignee: null })).toEqual({ assignee: null });
+    expect(editPatch('EPIC', now, { ...now, assignee: null })).toEqual({
+      assignee: null,
+      expectedAssigneeId: 'u-1',
+    });
     // The same user under a new name is no change.
     expect(editPatch('TICKET', now, { ...now, assignee: { ...dana, name: 'dana.w' } })).toEqual({});
     // A name from before the ids, given its account.
@@ -81,7 +85,16 @@ describe('work edits (qits-3087)', () => {
     expect(editPatch('TICKET', named, { ...named, assignee: dana })).toEqual({
       assigneeType: 'USER',
       assigneeId: 'u-1',
+      expectedAssignee: 'dana.weber',
     });
+    // Nobody held it when the form was opened.
+    expect(editPatch('TICKET', { ...now, assignee: null }, { ...now, assignee: agent })).toEqual({
+      assigneeType: 'AGENT',
+      assigneeId: 'a-1',
+      expectedAssigneeId: null,
+    });
+    // Other fields alone say nothing about the holder (qits-5133).
+    expect(editPatch('TICKET', now, { ...now, title: 'Other' })).toEqual({ title: 'Other' });
     expect(editPatch('TICKET', before, { ...before, assignee: agent })).toEqual({
       assignee: 'qits-12',
     });
@@ -132,12 +145,17 @@ describe('work edits (qits-3087)', () => {
       assignee: 'qits-12',
       assigneeType: 'AGENT',
       assigneeId: 'a-1',
+      expectedAssigneeId: 'a-1',
     });
     const named = { ...held, assigneeType: null, assigneeId: null };
     const body = reshapeBody(named, entry('TICKET'), null).body;
     expect(body['assignee']).toBe('qits-12');
     expect(body).not.toHaveProperty('assigneeType');
-    expect(reshapeBody(held, entry('TASK'), 'epic-1').body).not.toHaveProperty('assigneeId');
+    expect(body['expectedAssignee']).toBe('qits-12');
+    // A task has no assignee, so the reshape clears it: it says whose (qits-5133).
+    const task = reshapeBody(held, entry('TASK'), 'epic-1').body;
+    expect(task).not.toHaveProperty('assigneeId');
+    expect(task['expectedAssigneeId']).toBe('a-1');
   });
 
   it('gives a ticket a type when the item has none', () => {

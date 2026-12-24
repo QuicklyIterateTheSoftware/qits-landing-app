@@ -98,11 +98,27 @@ export function workWriteRunRefusal(error: unknown): string {
 }
 
 /**
- * Why a write was refused for its assignee, in the service's words, to show next to that field
- * (qits-5034): a 400 that names nobody, a 503 when the names could not be checked. Null for any
- * other failure. The service's text says "assignee" in each.
+ * Whether a write was refused because another user or agent holds the item than the page showed
+ * (qits-5133): the refusal's `error` says so.
+ */
+export function assigneeMoved(error: unknown): boolean {
+  if (!(error instanceof QitsApiError) || error.status !== 409) return false;
+  const { error: name } = (error.error ?? {}) as { readonly error?: unknown };
+  return name === 'ASSIGNEE_CHANGED' || name === 'ASSIGNEE_HELD';
+}
+
+/** What a person reads then. The service's text is about the request, which they never see. */
+const ASSIGNEE_MOVED =
+  'The assignee was changed meanwhile, so nothing was saved. Close this form and open it again to ' +
+  'see who holds it now.';
+
+/**
+ * Why a write was refused for its assignee, to show next to that field (qits-5034): another holder
+ * than the page showed, or, in the service's words, a 400 that names nobody or a 503 when the names
+ * could not be checked. Null for any other failure. The service's text says "assignee" in each.
  */
 export function assigneeRefusal(error: unknown): string | null {
+  if (assigneeMoved(error)) return ASSIGNEE_MOVED;
   if (!(error instanceof QitsApiError) || (error.status !== 400 && error.status !== 503)) {
     return null;
   }

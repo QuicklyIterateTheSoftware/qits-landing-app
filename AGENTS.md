@@ -149,7 +149,9 @@ present holder stays in the list when no group has it: a name from before the id
 `core/work/assignees.ts` builds what is sent: `assigneeType` with `assigneeId`, or the name to a
 qits-projects whose answer has no `assigneeType` member (`takesAssigneeId`: the item's own read, on
 the work form any item of the project's work); that fallback goes once every qits-projects has the
-ids. A 400 or 503 about the assignee (`assigneeRefusal`) shows next to the field. No recording holds
+ids. A write that can change a holder also says who held the item when the form was opened
+(`expectedAssignee`, qits-5133), so a change made meanwhile is a 409, shown next to the field; an edit
+of other fields sends no assignee. A 400 or 503 about the assignee (`assigneeRefusal`) shows there too. No recording holds
 an assignee write, so the pact binds none; the ids read are bound once a recording has them
 (`heldBy`). An id is never shown.
 

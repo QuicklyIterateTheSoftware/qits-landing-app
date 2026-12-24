@@ -84,18 +84,44 @@ describe('WorkEdit', () => {
     button().click();
     await settle();
     const call = http.expectOne('/projects/api/work/qits-1');
-    return { element, call, ticked, button };
+    return { element, fixture, call, ticked, button };
   }
 
   it('sends the chosen holder’s type and id', async () => {
     const { call } = await saved(BEFORE, 'dana.weber');
-    expect(call.request.body).toEqual({ assigneeType: 'USER', assigneeId: 'u-1' });
+    expect(call.request.body).toEqual({
+      assigneeType: 'USER',
+      assigneeId: 'u-1',
+      expectedAssigneeId: 'a-9',
+    });
     call.flush({ qualifiedId: 'qits-1' });
+  });
+
+  it('states the holder it showed when it was opened, and says when another has it', async () => {
+    const { element, fixture, call, ticked, button } = await saved(BEFORE, 'dana.weber');
+    const outdated = vi.fn();
+    fixture.componentInstance.outdated.subscribe(outdated);
+    const changed = { message: 'qits-1 is assigned to scout now', error: 'ASSIGNEE_CHANGED' };
+    call.flush(changed, { status: 409, statusText: 'Conflict' });
+    await ticked();
+    expect(element.querySelector('app-assignee-picker [role=alert]')?.textContent).toContain(
+      'The assignee was changed meanwhile, so nothing was saved.',
+    );
+    expect(outdated).toHaveBeenCalledOnce();
+    // The page read the item again: the form keeps what the person chose and what they saw.
+    fixture.componentRef.setInput('before', { ...BEFORE, assignee: { name: 'scout' } });
+    await ticked();
+    expect(assigneeField(element).value).toBe('dana.weber');
+    button().click();
+    await settle();
+    const again = http.expectOne('/projects/api/work/qits-1');
+    expect(again.request.body).toMatchObject({ expectedAssigneeId: 'a-9' });
+    again.flush(changed, { status: 409, statusText: 'Conflict' });
   });
 
   it('sends null for nobody', async () => {
     const { call } = await saved(BEFORE, 'Nobody');
-    expect(call.request.body).toEqual({ assignee: null });
+    expect(call.request.body).toEqual({ assignee: null, expectedAssigneeId: 'a-9' });
     call.flush({ qualifiedId: 'qits-1' });
   });
 
