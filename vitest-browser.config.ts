@@ -331,7 +331,10 @@ export default defineConfig({
     maxWorkers: 2,
     // Vitest gives `expect.poll` and `expect.element` one second, which a busy node exceeds now and
     // then: one late image failed a whole release run (qits-4748). A pass takes no longer.
-    expect: { poll: { timeout: 5_000 } },
+    // A release machine under full load draws several times slower than an idle one: a test of 2 s took
+    // 15 s there and failed (qits-5015). A longer limit only makes a real failure later.
+    testTimeout: 60_000,
+    expect: { poll: { timeout: 15_000 } },
     browser: {
       commands: {
         goldenMaster,
