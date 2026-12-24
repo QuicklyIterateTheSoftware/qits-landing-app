@@ -84,7 +84,7 @@ describe('deployment requests', () => {
   });
 
   it('names the gate and gives it its tone', () => {
-    expect([gateLabel(HELD), gateTone(HELD)]).toEqual(['Held for approval', 'warning']);
+    expect([gateLabel(HELD), gateTone(HELD)]).toEqual(['Held for manual deployment', 'warning']);
     expect([gateLabel(PENDING), gateTone(PENDING)]).toEqual(['In the gate', 'info']);
     expect([gateLabel(MET('ACTIVE')), gateTone(MET('ACTIVE'))]).toEqual(['Gate met', 'success']);
     expect([gateLabel(REFUSED), gateTone(REFUSED)]).toEqual(['Gate unmet', 'warning']);
@@ -206,7 +206,7 @@ describe('deployment requests', () => {
   });
 
   it('says what a moving request waits on, and why a finished one stopped', () => {
-    expect(movingWord(HELD)).toBe('held for manual approval');
+    expect(movingWord(HELD)).toBe('held for manual deployment');
     expect(movingWord(PENDING)).toBe('waiting on the quality gate');
     expect(movingWord(MET('STARTING'))).toBe('deploying');
     expect(stoppedWord(REFUSED)).toBe('the gate refused it');
@@ -319,7 +319,7 @@ describe('deployment requests', () => {
         tile({ request: { ...request, ...over }, deployments: serving('0') }, 'tier');
       expect(pending(HELD)).toMatchObject({
         title: 'Running in dev',
-        meta: 'held for manual approval',
+        meta: 'held for manual deployment',
         state: 'pending',
       });
       expect(pending(PENDING)?.meta).toBe('waiting on the quality gate');

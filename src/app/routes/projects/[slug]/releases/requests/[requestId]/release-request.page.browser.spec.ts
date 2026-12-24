@@ -710,7 +710,7 @@ describe('ReleaseRequestPage (screenshots)', () => {
     await hold
       .getByRole('textbox', { name: 'Reason for switching the deploy hold' })
       .fill('Waiting for a person to try the export first.');
-    await hold.getByRole('checkbox', { name: 'Hold deploy for approval' }).click();
+    await hold.getByRole('checkbox', { name: 'Manual deployment' }).click();
     const call = http.expectOne(
       `/release/api/repositories/${request.repoId}/release-requests/${request.id}/deploy-hold`,
     );
@@ -736,7 +736,7 @@ describe('ReleaseRequestPage (screenshots)', () => {
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('deploy-hold-on', { kind: 'DATA' });
-    await hold.getByRole('checkbox', { name: 'Hold deploy for approval' }).click();
+    await hold.getByRole('checkbox', { name: 'Manual deployment' }).click();
     const call = http.expectOne(
       `/release/api/repositories/${request.repoId}/release-requests/${request.id}/deploy-hold`,
     );

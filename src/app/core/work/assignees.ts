@@ -54,6 +54,16 @@ export function statedAssignee(assignee: Assignee, byId: boolean) {
     : { assignee: assignee.name };
 }
 
+/**
+ * Who a write says holds the item now (qits-5133): the holder as the person saw it, by id, else by
+ * name. qits-projects changes or clears the assignee of a held item only when this is right.
+ */
+export function expectedAssignee(shown: Assignee | null) {
+  return shown && !shown.id
+    ? { expectedAssignee: shown.name }
+    : { expectedAssigneeId: shown?.id ?? null };
+}
+
 /** What a user or an agent is called here, and its id. */
 interface Named {
   readonly id?: string | null;

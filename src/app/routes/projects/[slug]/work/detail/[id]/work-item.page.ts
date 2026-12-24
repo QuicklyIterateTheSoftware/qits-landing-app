@@ -214,6 +214,7 @@ const notBuiltYet = (): void => undefined;
                   [archetype]="entry.archetype"
                   [before]="before"
                   (saved)="formDone()"
+                  (outdated)="item.reload()"
                   (cancelled)="form.set(null)"
                 />
               }

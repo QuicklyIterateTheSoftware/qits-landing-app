@@ -1,6 +1,12 @@
 import type { EntityTransition, WorkPatch, WorkTag } from '../../api/projects';
 import type { ArchetypeEntry } from './archetypes.consumes';
-import { assigneeOf, sameAssignee, statedAssignee, type Assignee } from './assignees';
+import {
+  assigneeOf,
+  expectedAssignee,
+  sameAssignee,
+  statedAssignee,
+  type Assignee,
+} from './assignees';
 import type { ReshapeSource } from './work-edits.consumes';
 
 /**
@@ -83,13 +89,16 @@ export type WorkFieldsPatch = {
   assignee?: string | null;
   assigneeType?: string;
   assigneeId?: string;
+  expectedAssignee?: string;
+  expectedAssigneeId?: string | null;
 };
 
 /**
  * The merge patch of `draft` against `before`, for `archetype`: only what changed travels, so an
  * edit never rewrites a field somebody else changed meanwhile. A blank description or impetus, and
  * nobody as the assignee, clears it (`null`); the title and a ticket's type cannot be cleared. A
- * holder goes out as its type and id (qits-5034). Empty when nothing changed.
+ * holder goes out as its type and id (qits-5034), with the one it replaces (qits-5133), so a change
+ * made meanwhile is refused and not overwritten. Empty when nothing changed.
  */
 export function editPatch(
   archetype: string | undefined,
@@ -115,6 +124,8 @@ export function editPatch(
     Object.assign(
       patch,
       draft.assignee ? statedAssignee(draft.assignee, byId) : { assignee: null },
+      // A service from before the ids does not know the member.
+      byId ? expectedAssignee(before.assignee) : {},
     );
   }
   return patch;
@@ -129,10 +140,23 @@ export function editProblem(archetype: string | undefined, draft: EditFields): s
   return null;
 }
 
-/** Edit's params: the item and the patch, sent as plain JSON (the door reads it the same). */
+/**
+ * What says that a person means to take the item from its holder (qits-5133): `body` states who
+ * holds it now, and does not keep that holder. Nothing for an item nobody holds.
+ */
+const overwriting = (body: Partial<Record<string, unknown>>) =>
+  body['expectedAssignee'] || body['expectedAssigneeId']
+    ? { query: { overwriteAssignee: true } }
+    : {};
+
+/**
+ * Edit's params: the item and the patch, sent as plain JSON (the API reads it the same). A patch
+ * states the present holder only when it changes the assignee.
+ */
 export function editParams(qualifiedId: string, patch: WorkFieldsPatch) {
   return {
     path: { qualifiedId },
+    ...overwriting(patch),
     body: patch as WorkPatch,
     headers: { 'Content-Type': 'application/json' },
   };
@@ -181,7 +205,8 @@ const held = (value: unknown) =>
  * clears every property it does not name, so every property the item holds and `target` permits
  * is carried as it is; one it does not permit is left out and listed as `lost`. A ticket's type
  * the item does not have yet is `ticketType`. Its outcome (a dropped item's) is carried as it is.
- * `membership` is sent only for a parent: no membership is a root.
+ * `membership` is sent only for a parent: no membership is a root. A held item's holder is stated as
+ * read (qits-5133): the reshape may clear it, and one that changed meanwhile is refused.
  */
 export function reshapeBody(
   source: ReshapeSource,
@@ -202,6 +227,7 @@ export function reshapeBody(
   // The holder by id too: its name alone may be another agent's by now (qits-5034).
   const holder = assigneeOf(source);
   if (held(body['assignee']) && holder) Object.assign(body, statedAssignee(holder, true));
+  if (holder) Object.assign(body, expectedAssignee(holder));
   if (permitted.has('TICKET_TYPE') && !held(body['ticketType'])) body['ticketType'] = ticketType;
   if (held(source.outcome)) body['outcome'] = source.outcome;
   const missing = (target.requiredOnTransition ?? []).flatMap((property) => {
@@ -211,9 +237,14 @@ export function reshapeBody(
   return { body, lost, missing };
 }
 
-/** Reshape's params: the item and its restatement. */
+/** Reshape's params: the item and its restatement, which keeps the holder or clears it. */
 export function reshapeParams(qualifiedId: string, body: Record<string, unknown>) {
-  return { path: { qualifiedId }, body: body as EntityTransition };
+  const clears = !held(body['assignee']);
+  return {
+    path: { qualifiedId },
+    ...(clears ? overwriting(body) : {}),
+    body: body as EntityTransition,
+  };
 }
 
 /** The archetypes an item can be reshaped into: every one with a lifecycle of work (not ISSUE). */

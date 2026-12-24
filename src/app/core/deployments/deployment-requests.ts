@@ -29,7 +29,7 @@ export interface GatedRequest {
  */
 export const COMPLETED_SHOWN = 10;
 
-/** The words `gateDetail` begins with while a request is held for a person (qits-2271). */
+/** The words `gateDetail` begins with while a request is held for a manual deployment (qits-2271). */
 const HELD_DETAIL = 'held for manual approval';
 
 /**
@@ -55,7 +55,7 @@ export function isRefused(request: GatedRequest): boolean {
 }
 
 /**
- * Whether the request is held for a person or an agent to approve, rather than waiting for a gate
+ * Whether the request is held until a person or an agent starts it, rather than waiting for a gate
  * to answer: a subset of {@link isPendingGate}. `deployHold` tells the two apart; a row without it
  * (an older answer) falls back to the sentence qits-deployments writes beside a hold.
  */
@@ -86,14 +86,14 @@ export function isCompletedRequest(request: GatedRequest): boolean {
 
 /** The gate's word: held, in the gate, met or unmet. */
 export function gateLabel(request: GatedRequest): string {
-  if (isHeldForApproval(request)) return 'Held for approval';
+  if (isHeldForApproval(request)) return 'Held for manual deployment';
   if (isPendingGate(request)) return 'In the gate';
   return request.qualityGate === 'MET' ? 'Gate met' : 'Gate unmet';
 }
 
 /**
  * The gate's tone: `success` for a version let through, `warning` for one that was not or that
- * waits on a person (nothing failed: the platform declined, or holds), `info` while nothing has
+ * waits to be started by hand (nothing failed: the platform declined, or holds), `info` while nothing has
  * answered.
  */
 export function gateTone(request: GatedRequest): QitsBadgeTone {
@@ -407,7 +407,7 @@ export function stoppedWord(request: GatedRequest): string {
 
 /** What a still-moving request waits on. */
 export function movingWord(request: GatedRequest): string {
-  if (isHeldForApproval(request)) return 'held for manual approval';
+  if (isHeldForApproval(request)) return 'held for manual deployment';
   return isPendingGate(request) ? 'waiting on the quality gate' : 'deploying';
 }
 

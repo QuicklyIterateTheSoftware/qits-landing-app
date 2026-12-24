@@ -117,7 +117,7 @@ export const WITHDRAW_RELEASE = qitsOperation({
 });
 
 /**
- * Switch whether the release's deploy waits for a person (`setReleaseRequestDeployHold`,
+ * Switch whether the release is deployed by hand (`setReleaseRequestDeployHold`,
  * qits-2268), with an optional reason; the answer is the request.
  */
 export const SET_DEPLOY_HOLD = qitsOperation({

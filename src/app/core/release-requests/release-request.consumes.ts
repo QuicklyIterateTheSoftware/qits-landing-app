@@ -25,7 +25,7 @@ import type { Consumed } from '@qits/angular';
  * is queued behind or the one queued behind it (`queuedBehind*`, `queuedNext*`, null otherwise),
  * and per source whether it counts toward the freeze (`feature`) or joined a frozen request by name
  * (`explicitJoin`).
- * qits-3087: whether its deploy waits for a person (`deployHold`), and who last switched that, when
+ * qits-3087: whether it is deployed by hand (`deployHold`), and who last switched that, when
  * and why (`deployHoldBy`, `deployHoldAt`, `deployHoldReason`).
  * qits-1665: the sources moved into or out of the request (`sourceMoves`: which branch, from which
  * request to which, by whom, why and when). An older qits-projects answers none, and the page then

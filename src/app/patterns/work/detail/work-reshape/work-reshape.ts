@@ -18,7 +18,7 @@ import {
   type WorkRow,
 } from '$core/work/work-edits';
 import { RESHAPE_SOURCE, RESHAPE_WORK } from '$core/work/work-edits.operations';
-import { workWriteRefusal, workWriteRunRefusal } from '$core/work/work-writes';
+import { assigneeRefusal, workWriteRefusal, workWriteRunRefusal } from '$core/work/work-writes';
 import type { Action } from '$ui/components/action-button/action';
 import { ActionButton } from '$ui/components/action-button/action-button';
 
@@ -237,7 +237,9 @@ export class WorkReshape {
       await this.reshaping.run(reshapeParams(this.qualifiedId(), reshape.body));
       this.reshaped.emit();
     } catch (error) {
-      this.failure.set(`Could not reshape it — ${workWriteRunRefusal(error)}`);
+      this.failure.set(
+        assigneeRefusal(error) ?? `Could not reshape it — ${workWriteRunRefusal(error)}`,
+      );
     } finally {
       this.writing.set(false);
     }
