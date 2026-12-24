@@ -184,7 +184,7 @@ describe.skipIf(!isRecorded(DEPLOYED, 'getDeploymentRequest', deploymentsGoldenM
 
     it('approves a held request on the second press and shows the answer in its place', async () => {
       const { id, element } = await render(HELD);
-      expect(element.textContent).toContain('Held for approval');
+      expect(element.textContent).toContain('Held for manual deployment');
       expect(element.textContent).toContain('No deployment was queued for this request.');
       expect(element.textContent).toContain(
         'A decline is final — the release request ends WITHDRAWN.',
@@ -254,7 +254,7 @@ describe.skipIf(!isRecorded(DEPLOYED, 'getDeploymentRequest', deploymentsGoldenM
       await settle();
       TestBed.tick();
       expect(alertText(element)).toEqual(['Could not decline: no such deployment request.']);
-      expect(element.textContent).toContain('Held for approval');
+      expect(element.textContent).toContain('Held for manual deployment');
     });
 
     it('says when no deployment request has the id', async () => {

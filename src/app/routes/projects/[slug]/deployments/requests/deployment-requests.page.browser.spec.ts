@@ -79,7 +79,7 @@ describe('DeploymentRequestsPage (screenshots)', () => {
     const pending = view.getByRole('region', { name: 'Pending' });
     const completed = view.getByRole('region', { name: 'Completed' });
     await expect.element(pending).toMatchTextContent(recorded[0].applicationName);
-    await expect.element(pending).toMatchTextContent('Held for approval');
+    await expect.element(pending).toMatchTextContent('Held for manual deployment');
     await expect.element(pending).toMatchTextContent('nothing queued yet');
     await expect.element(completed).toMatchTextContent('The last 10, newest first.');
     await expect.element(completed).toMatchTextContent(recorded[1].applicationName);
