@@ -92,6 +92,58 @@ describe('CommitGraphView (screenshots)', () => {
     expect(fixture.componentInstance.more).toBe('fold');
   });
 
+  it('pans on a drag and zooms on Ctrl and the wheel; the wheel alone is the page’s', async () => {
+    const fixture = TestBed.createComponent(Graph);
+    fixture.detectChanges();
+    const card = page
+      .elementLocator(fixture.nativeElement)
+      .getByRole('button', { name: /the rounding/ });
+    await expect.element(card).toBeVisible();
+    const box = () => card.element().getBoundingClientRect();
+    const pane = (fixture.nativeElement as HTMLElement).querySelector('.v-pane')!;
+    const at = pane.getBoundingClientRect();
+    const middle = { clientX: at.x + at.width / 2, clientY: at.y + at.height - 40 };
+    const wheel = (ctrlKey: boolean) => {
+      const event = new WheelEvent('wheel', {
+        ...middle,
+        deltaY: -100,
+        ctrlKey,
+        bubbles: true,
+        cancelable: true,
+      });
+      pane.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+
+    const before = box();
+    expect(wheel(false)).toBe(false);
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(box().width).toBe(before.width);
+    expect(box().y).toBe(before.y);
+
+    expect(wheel(true)).toBe(true);
+    await expect.poll(() => box().width).toBeGreaterThan(before.width);
+
+    const zoomed = box();
+    const pointer = (type: string, dx: number) =>
+      new PointerEvent(type, {
+        clientX: middle.clientX + dx,
+        clientY: middle.clientY,
+        pointerId: 1,
+        pointerType: 'mouse',
+        isPrimary: true,
+        button: type === 'pointermove' ? -1 : 0,
+        buttons: type === 'pointerup' ? 0 : 1,
+        bubbles: true,
+        cancelable: true,
+      });
+    pane.dispatchEvent(pointer('pointerdown', 0));
+    document.dispatchEvent(pointer('pointermove', -30));
+    document.dispatchEvent(pointer('pointermove', -60));
+    document.dispatchEvent(pointer('pointerup', -60));
+    await expect.poll(() => box().x).toBeLessThan(zoomed.x - 20);
+  });
+
   it('frames the graph again when its width changes, until the reader moves the view', async () => {
     const fixture = TestBed.createComponent(Graph);
     const host: HTMLElement = fixture.nativeElement;
