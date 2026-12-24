@@ -16,18 +16,17 @@ import {
   USERS_URL,
 } from '../../../../../testing/assignee-picker';
 import { SelectedProject } from '$core/projects/selected-project';
-import type { EditBefore } from '$core/work/work-edits';
+import type { EditFields } from '$core/work/work-edits';
 import { WorkEdit } from './work-edit';
 
 const settle = () => new Promise((resolve) => setTimeout(resolve));
 
-const BEFORE: EditBefore = {
+const BEFORE: EditFields = {
   title: 'Export fails',
   description: '',
   impetus: 'A customer said so.',
   ticketType: 'BUG',
   assignee: { type: 'AGENT', id: 'a-9', name: 'qits-9' },
-  assigneeById: true,
 };
 
 /** Edit's assignee (qits-5034); its other fields are the work item page's spec's. */
@@ -55,7 +54,7 @@ describe('WorkEdit', () => {
   afterEach(() => http.verify());
 
   /** The form over `before`, `name` chosen as the assignee, and Save pressed. */
-  async function saved(before: EditBefore, name: string) {
+  async function saved(before: EditFields, name: string) {
     const fixture = TestBed.createComponent(WorkEdit);
     fixture.componentRef.setInput('qualifiedId', 'qits-1');
     fixture.componentRef.setInput('archetype', 'TICKET');
@@ -123,13 +122,6 @@ describe('WorkEdit', () => {
     const { call } = await saved(BEFORE, 'Nobody');
     expect(call.request.body).toEqual({ assignee: null, expectedAssigneeId: 'a-9' });
     expect(call.request.url).toBe('/projects/api/work/qits-1?overwriteAssignee=true');
-    call.flush({ qualifiedId: 'qits-1' });
-  });
-
-  it('sends the name to a service from before the ids', async () => {
-    const before = { ...BEFORE, assignee: { name: 'nora.lind' }, assigneeById: false };
-    const { call } = await saved(before, 'qits-12');
-    expect(call.request.body).toEqual({ assignee: 'qits-12' });
     call.flush({ qualifiedId: 'qits-1' });
   });
 

@@ -31,7 +31,6 @@ import {
   USERS,
   USERS_URL,
 } from '../../../../../../../testing/assignee-picker';
-import { takesAssigneeId } from '$core/work/assignees';
 import { WorkItemPage } from './work-item.page';
 import {
   answerProjectWork,
@@ -663,9 +662,9 @@ describe('WorkItemPage', () => {
       expect(call.request.method).toBe('PATCH');
       expect(call.request.body).toEqual({
         title: 'Database refuses connections during deploys',
-        ...(takesAssigneeId(goldenMaster(state, 'getWork'))
-          ? { assigneeType: 'USER', assigneeId: 'u-1', expectedAssigneeId: null }
-          : { assignee: 'dana.weber' }),
+        assigneeType: 'USER',
+        assigneeId: 'u-1',
+        expectedAssigneeId: null,
       });
       call.flush(goldenMaster(state, 'patchWork'));
       await reread(state, entity.qualifiedId);

@@ -193,7 +193,6 @@ describe('qits-landing-app â†’ qits-projects-goservice pact: the work item pageâ
         impetus: 'It fails.',
         ticketType: 'BUG',
         assignee: null,
-        assigneeById: true,
       };
       const patch = editPatch('TICKET', before, { ...before, title: body.title });
       expect(patch).toEqual({ title: body.title });

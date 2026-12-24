@@ -188,7 +188,8 @@ describe('WorkCreatePage', () => {
       title: 'Export fails for an empty quarter',
       ticketType: 'IMPROVEMENT',
       impetus: 'The CSV export answers 500.',
-      assignee: 'dana.weber',
+      assigneeType: 'USER',
+      assigneeId: 'u-1',
     });
     // An error answer is a status and anything.
     create.flush({ message: 'title is taken' }, { status: 409, statusText: 'Conflict' });

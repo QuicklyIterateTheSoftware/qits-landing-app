@@ -4,7 +4,6 @@ import {
   assigneeOf,
   sameAssignee,
   statedAssignee,
-  takesAssigneeId,
   type Assignee,
 } from './assignees';
 
@@ -22,26 +21,18 @@ describe('assignees (qits-5034)', () => {
     expect(assigneeOf(undefined)).toBeNull();
   });
 
-  it('knows a service from before the ids by the missing member', () => {
-    expect(takesAssigneeId({ assignee: null, assigneeType: null })).toBe(true);
-    expect(takesAssigneeId({ assignee: 'dana.weber' })).toBe(false);
-    expect(takesAssigneeId(undefined)).toBe(false);
-  });
-
-  it('tells holders apart by id, by name before the ids', () => {
-    expect(sameAssignee(null, null, true)).toBe(true);
-    expect(sameAssignee(dana, null, true)).toBe(false);
-    expect(sameAssignee(dana, { ...dana, name: 'dana.w' }, true)).toBe(true);
-    expect(sameAssignee(dana, { ...dana, id: 'u-2' }, true)).toBe(false);
-    expect(sameAssignee(dana, { name: 'dana.weber' }, true)).toBe(false);
-    expect(sameAssignee(dana, { name: 'dana.weber' }, false)).toBe(true);
-    expect(sameAssignee({ name: 'nora' }, { name: 'nora' }, true)).toBe(true);
+  it('tells holders apart by id, two without one by name', () => {
+    expect(sameAssignee(null, null)).toBe(true);
+    expect(sameAssignee(dana, null)).toBe(false);
+    expect(sameAssignee(dana, { ...dana, name: 'dana.w' })).toBe(true);
+    expect(sameAssignee(dana, { ...dana, id: 'u-2' })).toBe(false);
+    expect(sameAssignee(dana, { name: 'dana.weber' })).toBe(false);
+    expect(sameAssignee({ name: 'nora' }, { name: 'nora' })).toBe(true);
   });
 
   it('states the type with the id, or the name', () => {
-    expect(statedAssignee(dana, true)).toEqual({ assigneeType: 'USER', assigneeId: 'u-1' });
-    expect(statedAssignee(dana, false)).toEqual({ assignee: 'dana.weber' });
-    expect(statedAssignee({ name: 'nora' }, true)).toEqual({ assignee: 'nora' });
+    expect(statedAssignee(dana)).toEqual({ assigneeType: 'USER', assigneeId: 'u-1' });
+    expect(statedAssignee({ name: 'nora' })).toEqual({ assignee: 'nora' });
   });
 
   it('calls an agent by its name, a dispatched one by its item', () => {

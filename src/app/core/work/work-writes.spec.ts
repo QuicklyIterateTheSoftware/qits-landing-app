@@ -135,12 +135,8 @@ describe('work writes', () => {
   it('sends the assignee of an epic or a ticket, and leaves it out for nobody (qits-3087)', () => {
     const epic = { archetype: 'EPIC', project: 'p1', title: 'E' } as const;
     const assignee = { type: 'USER', id: 'u-1', name: 'dana.weber' } as const;
+    // By type and id (qits-5034).
     expect(createWorkParams({ ...epic, assignee }).body).toEqual({
-      ...epic,
-      assignee: 'dana.weber',
-    });
-    // By type and id where the service takes them (qits-5034).
-    expect(createWorkParams({ ...epic, assignee, assigneeById: true }).body).toEqual({
       ...epic,
       assigneeType: 'USER',
       assigneeId: 'u-1',

@@ -50,8 +50,6 @@ export interface WorkDraft {
   readonly impetus?: string;
   /** Who is on it (an epic's or a ticket's, qits-3087). */
   readonly assignee?: Assignee | null;
-  /** Whether the service takes a holder by type and id (`takesAssigneeId`, qits-5034). */
-  readonly assigneeById?: boolean;
   /** The idea inspiring it. */
   readonly inspiredBy?: string;
   /**
@@ -137,7 +135,7 @@ export function createWorkParams(draft: WorkDraft) {
     description: optional(draft.description),
     ticketType: draft.archetype === 'TICKET' ? optional(draft.ticketType) : undefined,
     impetus: draft.archetype === 'TICKET' ? optional(draft.impetus) : undefined,
-    ...(draft.assignee ? statedAssignee(draft.assignee, draft.assigneeById ?? false) : {}),
+    ...(draft.assignee ? statedAssignee(draft.assignee) : {}),
     inspiredBy: optional(draft.inspiredBy),
     errorIssue: draft.archetype === 'TICKET' ? optional(draft.errorIssue) : undefined,
   };

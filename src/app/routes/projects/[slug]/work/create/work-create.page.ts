@@ -20,7 +20,7 @@ import {
 } from '@qits/angular';
 import { IDEA } from '$core/ideas/ideas.operations';
 import { SelectedProject } from '$core/projects/selected-project';
-import { takesAssigneeId, type Assignee } from '$core/work/assignees';
+import type { Assignee } from '$core/work/assignees';
 import { SelectedWork } from '$core/work/selected-work';
 import {
   assigneeRefusal,
@@ -181,7 +181,6 @@ import { ActionButton } from '$ui/components/action-button/action-button';
           }
           <app-assignee-picker
             [(value)]="assignee"
-            [byId]="assigneeById()"
             [refusal]="assigneeRefusal()"
             (valueChange)="assigneeRefusal.set(null)"
           />
@@ -244,11 +243,6 @@ export class WorkCreatePage {
   protected readonly impetus = signal('');
   /** Who is on it; null for nobody (qits-3087). */
   protected readonly assignee = signal<Assignee | null>(null);
-  /**
-   * Whether the service takes a holder by id: any item of the project's work says so (qits-5034). A
-   * project with no work sends the name, which every qits-projects takes.
-   */
-  protected readonly assigneeById = computed(() => this.work.loaded().some(takesAssigneeId));
   /** The idea inspiring the item, from the query. */
   protected readonly inspiredBy = signal(this.query.get('inspiredBy') ?? '');
 
@@ -313,7 +307,6 @@ export class WorkCreatePage {
       ticketType: this.ticketType(),
       impetus: this.impetus(),
       assignee: this.assignee(),
-      assigneeById: this.assigneeById(),
       inspiredBy: this.inspiredBy(),
       errorIssue: this.errorIssue(),
     });

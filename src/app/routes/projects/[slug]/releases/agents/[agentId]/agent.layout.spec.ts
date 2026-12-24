@@ -233,4 +233,40 @@ describe('AgentLayout', () => {
     const { text } = await openAdhoc({ admin: false });
     expect(text()).not.toContain('admin');
   });
+
+  /** Opens the recorded agent with `extra`: no recording holds an `agentConfigurationError` yet. */
+  async function openRecorded(extra: object) {
+    const harness = await open(AGENT_ID);
+    http
+      .expectOne(`/workspaces/api/agents/${AGENT_ID}`)
+      .flush({ ...(workspacesGoldenMaster(AGENT, 'getAgent') as object), ...extra });
+    http.expectOne(`/workspaces/api/agents?projectId=${PROJECT_ID}&state=ACTIVE`).flush(listed);
+    await answered(harness);
+    http
+      .expectOne(`/workspaces/api/agents/${AGENT_ID}/active-process`)
+      .flush(workspacesGoldenMaster('a workspace slot hosting agents', 'getAgentActiveProcess'));
+    await answered(harness);
+    return harness.routeNativeElement as HTMLElement;
+  }
+
+  const warning = 'ui-agent-configuration-warning[role=status]';
+
+  it('warns once that the agent runs without its configuration, why and what to do (qits-5154)', async () => {
+    const element = await openRecorded({ agentConfigurationError: 'qits-projects did not answer' });
+    const warnings = element.querySelectorAll(warning);
+    expect(warnings).toHaveLength(1);
+    const text = warnings[0].textContent?.replace(/\s+/g, ' ');
+    expect(text).toContain('run without their configured prompts and MCP servers');
+    expect(text).toContain('Reason: qits-projects did not answer');
+    expect(text).toContain('stop the workspace and start it again');
+    expect(
+      warnings[0].querySelector('[data-qits-field=agentConfigurationError]')?.textContent,
+    ).toBe('qits-projects did not answer');
+    expect(warnings[0].closest('section')?.getAttribute('aria-labelledby')).toBe('agent-workspace');
+  });
+
+  it('gives an agent with its configuration no such warning', async () => {
+    const element = await openRecorded({});
+    expect(element.querySelector(warning)).toBeNull();
+  });
 });
