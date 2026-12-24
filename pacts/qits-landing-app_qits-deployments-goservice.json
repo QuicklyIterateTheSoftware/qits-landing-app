@@ -742,7 +742,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-component-facts",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "projects/:slug/components, projects/:slug/deployments/requests/:requestId"
           }
         }
       },
@@ -1502,7 +1503,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-deployment-request",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "projects/:slug/components, projects/:slug/deployments/requests/:requestId"
           }
         }
       },
@@ -1649,7 +1651,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-project-deployment-requests",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "projects/:slug/deployments/requests"
           }
         }
       },
@@ -1949,7 +1952,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-project-deployment-requests",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "projects/:slug/deployments/requests"
           }
         }
       },
@@ -2033,7 +2037,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-release-deployment-requests",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "projects/:slug/deployments/requests/by-release/:repoId/:version"
           }
         }
       },
@@ -2404,7 +2409,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-release-deployment-requests",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "projects/:slug/deployments/requests/by-release/:repoId/:version"
           }
         }
       },
@@ -2525,7 +2531,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-release-deployment-requests",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "projects/:slug/deployments/requests/by-release/:repoId/:version"
           }
         }
       },

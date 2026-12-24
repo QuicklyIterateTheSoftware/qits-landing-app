@@ -3946,7 +3946,7 @@
             "app": "qits-landing-app",
             "interaction": "show-project-repositories-tree",
             "kind": "ui",
-            "route": "projects, projects/:slug/components, projects/:slug/components/:repo, projects/:slug/components/:repo/code, projects/:slug/components/:repo/commits, projects/:slug/components/:repo/commits/:sha, projects/:slug/components/:repo/dependents, projects/:slug/components/:repo/release-requests, projects/:slug/components/:repo/release-requests/:requestId, projects/:slug/deployments/requests/by-release/:repoId/:version, projects/:slug/releases/requests/:requestId, projects/:slug/setup"
+            "route": "projects, projects/:slug/components, projects/:slug/components/:repo, projects/:slug/components/:repo/code, projects/:slug/components/:repo/commits, projects/:slug/components/:repo/commits/:sha, projects/:slug/components/:repo/dependents, projects/:slug/components/:repo/release-requests, projects/:slug/components/:repo/release-requests/:requestId, projects/:slug/deployments/requests/by-release/:repoId/:version, projects/:slug/observability/rules, projects/:slug/releases/requests/:requestId, projects/:slug/setup"
           }
         }
       },
@@ -4335,7 +4335,7 @@
             "app": "qits-landing-app",
             "interaction": "show-project-repositories",
             "kind": "ui",
-            "route": "projects, projects/:slug/components, projects/:slug/components/:repo, projects/:slug/components/:repo/code, projects/:slug/components/:repo/commits, projects/:slug/components/:repo/commits/:sha, projects/:slug/components/:repo/dependents, projects/:slug/components/:repo/release-requests, projects/:slug/components/:repo/release-requests/:requestId, projects/:slug/deployments/requests/by-release/:repoId/:version, projects/:slug/releases/requests/:requestId, projects/:slug/setup"
+            "route": "projects, projects/:slug/components, projects/:slug/components/:repo, projects/:slug/components/:repo/code, projects/:slug/components/:repo/commits, projects/:slug/components/:repo/commits/:sha, projects/:slug/components/:repo/dependents, projects/:slug/components/:repo/release-requests, projects/:slug/components/:repo/release-requests/:requestId, projects/:slug/deployments/requests/by-release/:repoId/:version, projects/:slug/observability/rules, projects/:slug/releases/requests/:requestId, projects/:slug/setup"
           }
         }
       },
@@ -5530,7 +5530,7 @@
             "app": "qits-landing-app",
             "interaction": "show-repository",
             "kind": "ui",
-            "route": "projects, projects/:slug/components, projects/:slug/components/:repo, projects/:slug/components/:repo/code, projects/:slug/components/:repo/commits, projects/:slug/components/:repo/commits/:sha, projects/:slug/components/:repo/dependents, projects/:slug/components/:repo/release-requests, projects/:slug/components/:repo/release-requests/:requestId, projects/:slug/deployments/requests/by-release/:repoId/:version, projects/:slug/releases/requests/:requestId, projects/:slug/setup"
+            "route": "projects, projects/:slug/components, projects/:slug/components/:repo, projects/:slug/components/:repo/code, projects/:slug/components/:repo/commits, projects/:slug/components/:repo/commits/:sha, projects/:slug/components/:repo/dependents, projects/:slug/components/:repo/release-requests, projects/:slug/components/:repo/release-requests/:requestId, projects/:slug/deployments/requests/by-release/:repoId/:version, projects/:slug/observability/rules, projects/:slug/releases/requests/:requestId, projects/:slug/setup"
           }
         }
       },

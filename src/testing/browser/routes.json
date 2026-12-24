@@ -2192,14 +2192,14 @@
   "src/app/routes/projects/[slug]/components/project-repositories.page.browser.spec.ts": [
     {
       "provider": "qits-deployments-goservice",
-      "state": "an application deployed in an environment",
-      "operationId": "listDeployments",
+      "state": "an application running in an environment",
+      "operationId": "listApplications",
       "route": "projects/:slug/components"
     },
     {
       "provider": "qits-deployments-goservice",
-      "state": "an application running in an environment",
-      "operationId": "listApplications",
+      "state": "the deployments of an environment asked for by its name",
+      "operationId": "listDeployments",
       "route": "projects/:slug/components"
     },
     {
@@ -2296,14 +2296,8 @@
     },
     {
       "provider": "qits-deployments-goservice",
-      "state": "an application deployed in an environment",
+      "state": "the deployments of an environment asked for by its name",
       "operationId": "listDeployments",
-      "route": "projects/:slug/deployments/requests/:requestId"
-    },
-    {
-      "provider": "qits-deployments-goservice",
-      "state": "an environment",
-      "operationId": "listEnvironments",
       "route": "projects/:slug/deployments/requests/:requestId"
     },
     {
@@ -2340,19 +2334,19 @@
   "src/app/routes/projects/[slug]/deployments/requests/by-release/[repoId]/[version]/deployment-requests-by-release.page.browser.spec.ts": [
     {
       "provider": "qits-deployments-goservice",
-      "state": "a release with a variant deployed",
+      "state": "a release with a variant asked for by its repository name",
       "operationId": "listDeploymentRequests",
       "route": "projects/:slug/deployments/requests/by-release/:repoId/:version"
     },
     {
       "provider": "qits-deployments-goservice",
-      "state": "a release with no deployment requests",
+      "state": "a release with no deployment requests asked for by its repository name",
       "operationId": "listDeploymentRequests",
       "route": "projects/:slug/deployments/requests/by-release/:repoId/:version"
     },
     {
       "provider": "qits-deployments-goservice",
-      "state": "a release with one deployment request",
+      "state": "a release with one deployment request asked for by its repository name",
       "operationId": "listDeploymentRequests",
       "route": "projects/:slug/deployments/requests/by-release/:repoId/:version"
     },
@@ -2396,13 +2390,13 @@
   "src/app/routes/projects/[slug]/deployments/requests/deployment-requests.page.browser.spec.ts": [
     {
       "provider": "qits-deployments-goservice",
-      "state": "a project with deployment requests",
+      "state": "a project with deployment requests asked for by its slug",
       "operationId": "listDeploymentRequests",
       "route": "projects/:slug/deployments/requests"
     },
     {
       "provider": "qits-deployments-goservice",
-      "state": "a project with no deployment requests",
+      "state": "a project with no deployment requests asked for by its slug",
       "operationId": "listDeploymentRequests",
       "route": "projects/:slug/deployments/requests"
     },
@@ -3161,6 +3155,12 @@
   ],
   "src/app/routes/projects/[slug]/observability/rules/[repositoryId]/[ruleId]/observability-rule.page.browser.spec.ts": [
     {
+      "provider": "qits-githost-goservice",
+      "state": "a project with repository rows",
+      "operationId": "listProjectRepositoryRecords",
+      "route": "projects/:slug/observability/rules"
+    },
+    {
       "provider": "qits-observability-goservice",
       "state": "a metric rule with an open issue",
       "operationId": "getMetricRule",
@@ -3168,7 +3168,7 @@
     },
     {
       "provider": "qits-observability-goservice",
-      "state": "metric rules of a deployed repository",
+      "state": "metric rules asked for by the names of project and repository",
       "operationId": "getMetricRule",
       "route": "projects/:slug/observability/rules/:repositoryId/:ruleId"
     },
