@@ -57,6 +57,7 @@ import { AgentDiscard } from '$patterns/workspaces/agent-discard/agent-discard';
 import { AgentRunActions } from '$patterns/workspaces/agent-run-actions/agent-run-actions';
 import { StartingLog } from '$patterns/workspaces/starting-log/starting-log';
 import { AdminMark } from '$ui/components/admin-mark/admin-mark';
+import { AgentConfigurationWarning } from '$ui/components/agent-configuration-warning/agent-configuration-warning';
 import { Chip, type ChipTone } from '$ui/components/chip/chip';
 import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
 
@@ -71,8 +72,9 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
  * or is stopped, the last two confirmed; by the agent, never by its slot); Discard
  * (`app-agent-discard`: confirmed, and with force after the service refused); and a **Workspace** field — `ws-<slot id>`, a link to the slot's
  * page, where its container's status and verbs are (epic qits-1667: the agent page asks nothing of
- * the slot) — and the log of the start bringing the slot's container up while one runs
- * (`getAgentActiveProcess`, by the agent). After a verb or a discard the agent is read again.
+ * the slot), with a warning when it runs without the agent configuration (qits-5154,
+ * `ui-agent-configuration-warning`) — and the log of the start bringing the slot's container up
+ * while one runs (`getAgentActiveProcess`, by the agent). After a verb or a discard the agent is read again.
  *
  * An ad-hoc agent (qits-4758) goes by its name and is marked with who leads it and on which machine
  * (`app-adhoc-lead`). Only the `qits` CLI starts, stops and removes one, so its verbs and Discard
@@ -113,6 +115,7 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
   imports: [
     AdhocLead,
     AdminMark,
+    AgentConfigurationWarning,
     AgentDiscard,
     AgentNeeds,
     AgentRunActions,
@@ -268,6 +271,13 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
                       >its container, and the agents it hosts, are on the workspace’s page.</span
                     >
                   </p>
+                  @if (agent.agentConfigurationError; as reason) {
+                    <ui-agent-configuration-warning
+                      ><span [fieldOf]="agent" qitsField="agentConfigurationError">{{
+                        reason
+                      }}</span></ui-agent-configuration-warning
+                    >
+                  }
                 } @else if (agent.state !== 'REMOVED') {
                   <p class="m-0 text-sm text-fg-soft">
                     No workspace yet: the agent waits for a free slot.

@@ -82,6 +82,10 @@ export type AgentDto = {
      * The leading person's machine, once it claimed the lease. Ad-hoc agents only.
      */
     host?: string;
+    /**
+     * Why its workspace runs without the agent configuration: the agent has none of its configured prompts and MCP servers until the workspace is stopped and started again. Left out when the workspace has the configuration.
+     */
+    agentConfigurationError?: string;
 };
 
 /**
@@ -224,7 +228,7 @@ export type DeclareWaitRequest = {
      */
     desk?: string;
     /**
-     * The work item the wait is held for (qits-123, or its id): an EPIC or a TICKET. Only a project's long-running agent holds a wait for an item, and always for one. Default: `workItem`, or the <id> of a `branch` ticket/<id> or epic/<id>.
+     * The work item the wait is for (qits-123, or its id), one of the holder's project. A project's long-running agent holds every wait for one, an EPIC or a TICKET. Its default is `workItem`, or the <id> of a `branch` ticket/<id> or epic/<id>. Another agent may name one; its default is the work item the wait is on, or the <id> of its branch, when that item can be read and is of the project. A desk's wait takes none.
      */
     work?: string;
     /**
@@ -305,9 +309,15 @@ export type ProjectAgent = {
 export type ProjectAgents = {
     projectSlug: string;
     /**
-     * The project's wrapper, whose checkout they read
+     * The project's wrapper, whose checkout they read: its name in the project `projectSlug`. Either this or `repositoryId` must be given.
      */
-    repositoryId: string;
+    repositoryName?: string;
+    /**
+     * The project's wrapper by its technical id. Give `repositoryName` instead; where both are given, this decides.
+     *
+     * @deprecated
+     */
+    repositoryId?: string;
     /**
      * Every project agent the project wants; one left out is removed
      */
@@ -455,9 +465,19 @@ export type CleanupBranchRequest = {
 
 export type CreateAgentRequest = {
     /**
-     * The repository: its name.
+     * The slug of the repository's project. `repositoryName` needs it, as names are unique only within a project.
      */
-    repositoryId: string;
+    projectSlug?: string;
+    /**
+     * The repository: its name in the project `projectSlug`. Either this or `repositoryId` must be given.
+     */
+    repositoryName?: string;
+    /**
+     * The repository: its technical id, or its name where only one project has it. Give `projectSlug` and `repositoryName` instead; where this is given too, it decides.
+     *
+     * @deprecated
+     */
+    repositoryId?: string;
     /**
      * The work item: its qualified id (qits-123).
      */
@@ -531,6 +551,10 @@ export type CreateWaitRequest = {
      * Instead of a selection (qits-3651): wait on this release request's outcome, by its id (qits-ci-service-rr-12) or its whole uuid: FINALIZED (success: after the deployment for a deployable, at the release otherwise), REJECTED, CONFLICTED or FAILED; never an intermediate state. A REJECTED, CONFLICTED or FAILED the request is already in is old news: the wait fires on the next outcome after a refold. WITHDRAWN or OBSOLETE breaks it.
      */
     releaseRequest?: string;
+    /**
+     * The work item the wait is for, by qualified id or uuid: one of the agent's project. Lists, answers and the turn of its close name it; the item's own state does not change. Default: the work item the wait is on, or the <id> of a branch ticket/<id> or epic/<id>, when that item can be read and is of the project. A desk's wait takes none: HTTP 400.
+     */
+    work?: string;
 };
 
 export type DeliverTurnRequest = {
@@ -570,9 +594,19 @@ export type Dispatch = {
 
 export type DispatchAgentRequest = {
     /**
-     * The repository: its name.
+     * The slug of the repository's project. `repositoryName` needs it, as names are unique only within a project.
      */
-    repositoryId: string;
+    projectSlug?: string;
+    /**
+     * The repository: its name in the project `projectSlug`. Either this or `repositoryId` must be given.
+     */
+    repositoryName?: string;
+    /**
+     * The repository: its technical id, or its name where only one project has it. Give `projectSlug` and `repositoryName` instead; where this is given too, it decides.
+     *
+     * @deprecated
+     */
+    repositoryId?: string;
     wrapperBranch: string;
     /**
      * The work item: its qualified id (qits-123).
@@ -914,6 +948,9 @@ export type SavePromptDraftRequest = {
 
 export type SweepBranchesRequest = {
     dryRun: boolean;
+    /**
+     * Each named by its `id`, or by `projectSlug` and `name`; one that names neither is left out.
+     */
     repositories: Array<SweepRepository>;
     keepPrefixes?: Array<string>;
 };
@@ -929,8 +966,20 @@ export type SweepError = {
 };
 
 export type SweepRepository = {
+    /**
+     * The repository's technical id. Give `projectSlug` and `name` instead; where the id is given too, it decides.
+     *
+     * @deprecated
+     */
     id?: string;
+    /**
+     * The slug of the repository's project, which `name` is unique in.
+     */
+    projectSlug?: string;
     name?: string;
+    /**
+     * The branch the others are compared with. Without an `id` it may be left out: it is then the repository's own.
+     */
     mainBranch?: string;
 };
 
@@ -947,7 +996,7 @@ export type UpdateHistoryRequest = {
 };
 
 /**
- * A wait as its holder's own API shows it: an agent's or a desk's has subjectId, that of a project's long-running agent has work.
+ * A wait as its holder's own API shows it: an agent's or a desk's has subjectId, and an agent's has work when it named an item; that of a project's long-running agent always has work.
  */
 export type HeldWait = {
     id: string;
@@ -971,7 +1020,7 @@ export type HeldWait = {
      */
     subjectRef: string | null;
     /**
-     * The subject's uuid, once resolved
+     * The subject's id at its service, once resolved: a work item's uuid, a step run's number; null for a release request, which subjectQualifiedId names
      */
     subjectId?: string | null;
     /**
@@ -1003,7 +1052,7 @@ export type HeldWait = {
      */
     brokenReason: string | null;
     /**
-     * The work item the wait is held for, by its qualified id; only of a project's agent
+     * The work item the wait is held for, by its qualified id. A project's long-running agent holds each for one; another agent when it named one, or the wait is on one or on its branch. Else this is absent, as it is for a desk
      */
     work?: string | null;
 };
@@ -1117,7 +1166,7 @@ export type WaitView = {
      */
     subjectRef: string | null;
     /**
-     * The subject's uuid, once resolved
+     * The subject's id at its service, once resolved: a work item's uuid, a step run's number; null for a release request, which subjectQualifiedId names
      */
     subjectId: string | null;
     /**
@@ -1148,6 +1197,10 @@ export type WaitView = {
      * Why the wait is BROKEN: its subject, looked up, can no longer reach what it waits for; null in every other state
      */
     brokenReason: string | null;
+    /**
+     * The work item an agent's wait is held for, by its qualified id: the one it named, else the one the wait is on or its branch names; absent for none
+     */
+    work?: string;
 };
 
 export type WorkItemWorkspaceDto = {
@@ -1186,6 +1239,10 @@ export type WorkspaceDto = {
     status: WorkspaceStatus;
     runtimeStatus: WorkspaceRuntimeStatus;
     runtimeError: string | null;
+    /**
+     * Why its last start had no agent configuration: its agents run without their configured prompts and MCP servers until it is stopped and started again. Left out when it had one.
+     */
+    agentConfigurationError?: string;
     clean: boolean | null;
     agentActivity: AgentActivityState | null;
     preamble: string | null;
@@ -1977,6 +2034,10 @@ export type ListAgentWaitsData = {
     };
     query?: {
         state?: string;
+        /**
+         * Only the waits that name this work item (qits-123, or its id).
+         */
+        work?: string;
     };
     url: '/workspaces/api/agents/{agentId}/waits';
 };
@@ -1995,7 +2056,7 @@ export type ListAgentWaitsErrors = {
      */
     403: ApiError;
     /**
-     * No such agent.
+     * No such agent, or no such work item.
      */
     404: ApiError;
     /**
@@ -2029,7 +2090,7 @@ export type CreateAgentWaitData = {
 
 export type CreateAgentWaitErrors = {
     /**
-     * Neither a selection nor a timeout, an invalid selection (the matcher's reason), or a bad timeout: not positive, or longer than the 24-hour cap.
+     * Neither a selection nor a timeout, an invalid selection (the matcher's reason), or a bad timeout: not positive, or longer than the 24-hour cap; or a `work` of another project.
      */
     400: ApiError;
     /**
@@ -2041,7 +2102,7 @@ export type CreateAgentWaitErrors = {
      */
     403: ApiError;
     /**
-     * No such agent.
+     * No such agent, or no such work item.
      */
     404: ApiError;
     /**
@@ -3240,7 +3301,7 @@ export type CreateDeskWaitData = {
 
 export type CreateDeskWaitErrors = {
     /**
-     * Neither a selection nor a timeout, an invalid selection (the matcher's reason), a bad timeout, or a project id that is not a UUID.
+     * Neither a selection nor a timeout, an invalid selection (the matcher's reason), a bad timeout, a project id that is not a UUID, or a `work`, which a desk's wait does not take.
      */
     400: ApiError;
     /**
@@ -3915,7 +3976,7 @@ export type ListWaitsData = {
          */
         desk?: string;
         /**
-         * Only the waits held for this work item (qits-123, or its id). Only a project's long-running agent holds waits for an item; any other holder's list is not narrowed.
+         * Only the waits held for this work item (qits-123, or its id). A desk holds none for an item: HTTP 400.
          */
         work?: string;
         /**
@@ -3928,7 +3989,7 @@ export type ListWaitsData = {
 
 export type ListWaitsErrors = {
     /**
-     * No holder: neither `agent` nor `desk`, and the token is not that of an agent, a desk or a project's long-running agent; or both named; or no such state.
+     * No holder: neither `agent` nor `desk`, and the token is not that of an agent, a desk or a project's long-running agent; or both named; no such state; or a `work` of another project, or for a desk.
      */
     400: ApiError;
     /**
@@ -3973,7 +4034,7 @@ export type CreateWaitData = {
 
 export type CreateWaitErrors = {
     /**
-     * No holder: neither `agent` nor `desk`, and the token is not that of an agent, a desk or a project's long-running agent; or both named; nothing to wait on, or two things; an invalid selection; a status the item's archetype does not have; or a bad timeout.
+     * No holder: neither `agent` nor `desk`, and the token is not that of an agent, a desk or a project's long-running agent; or both named; nothing to wait on, or two things; an invalid selection; a status the item's archetype does not have; a `work` of another project, or for a desk; or a bad timeout.
      */
     400: ApiError;
     /**

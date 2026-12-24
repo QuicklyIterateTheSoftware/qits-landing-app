@@ -16,14 +16,22 @@ import type { Consumed } from '@qits/angular';
  * lists. To read another field, add it here.
  *
  * Who leads an ad-hoc agent or workspace (qits-4758: `adhoc`, `leader`, `host`) and a named agent's
- * `name` are left out of the answer for every other one ({@link LEFT_OUT_FIELDS}).
+ * `name` are left out of the answer for every other one ({@link LEFT_OUT_FIELDS}). So is
+ * `agentConfigurationError` (qits-5154) where the workspace has its agent configuration.
  */
 
 /**
  * The fields qits-workspaces leaves out where they do not apply: `name` for an agent of a work
- * item, the others for all but ad-hoc ones. A pact binds them only in a state that records them.
+ * item, `agentConfigurationError` for a workspace that has its agent configuration, the others for
+ * all but ad-hoc ones. A pact binds them only in a state that records them.
  */
-export const LEFT_OUT_FIELDS: ReadonlySet<string> = new Set(['name', 'adhoc', 'leader', 'host']);
+export const LEFT_OUT_FIELDS: ReadonlySet<string> = new Set([
+  'name',
+  'adhoc',
+  'leader',
+  'host',
+  'agentConfigurationError',
+]);
 
 /**
  * `LIST_WRAPPER_SLOTS` (`agents.operations.ts`), the Agents page's Workspaces: the wrapper's slots
@@ -79,8 +87,8 @@ export type ProjectAgent = NonNullable<
 
 /**
  * `SLOT_DETAIL` (`agents.operations.ts`): one slot (`getWorkspace`) and its status
- * strip — the container (and its error, which a QUEUED slot shows too, as its lease's detail),
- * the placement, the daemon.
+ * strip — the container (and its error, which a QUEUED slot shows too, as its lease's detail; and
+ * why it runs without the agent configuration, qits-5154), the placement, the daemon.
  *
  * No longer reads `workspace.runner` (epic qits-1481, ahead of qits-workspaces-service dropping
  * it): the page no longer names which runner a slot is on.
@@ -90,6 +98,7 @@ export const GET_SLOT = [
   'workspace.workspaceId',
   'workspace.runtimeStatus',
   'workspace.runtimeError',
+  'workspace.agentConfigurationError',
   'workspace.placement',
   'workspace.queuedAt',
   'workspace.admin',
@@ -175,8 +184,10 @@ export type ItemAgent = NonNullable<
 
 /**
  * `AGENT_DETAIL`, an agent's page (`agents/<agent id>`, epic qits-1681): the agent (`getAgent`, in
- * any state), with what it works on (its item, the item's status and block), where (its slot), how it runs and what it waits on. Its open waits and its attention come from the
- * project's list (`PROJECT_AGENTS`), which the recorded `getAgent` does not carry.
+ * any state), with what it works on (its item, the item's status and block), where (its slot, and
+ * why that runs without the agent configuration, qits-5154), how it runs and what it waits on. Its
+ * open waits and its attention come from the project's list (`PROJECT_AGENTS`), which the recorded
+ * `getAgent` does not carry.
  */
 export const GET_AGENT = [
   'agentId',
@@ -198,6 +209,7 @@ export const GET_AGENT = [
   'adhoc',
   'leader',
   'host',
+  'agentConfigurationError',
 ] as const;
 
 /** One agent, cut to what the page reads. */

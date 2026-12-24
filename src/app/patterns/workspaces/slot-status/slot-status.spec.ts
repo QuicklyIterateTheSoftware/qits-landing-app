@@ -56,6 +56,20 @@ describe('SlotStatus', () => {
     expect(text).not.toContain('Agents');
   });
 
+  it('warns that its agents run without their configuration, why and what to do (qits-5154)', () => {
+    const text = render({
+      runtimeStatus: 'RUNNING',
+      agentConfigurationError: 'qits-projects did not answer',
+    });
+    expect(text).toContain('run without their configured prompts and MCP servers');
+    expect(text).toContain('Reason: qits-projects did not answer');
+    expect(text).toContain('stop the workspace and start it again');
+  });
+
+  it('gives a workspace with its agent configuration no such warning', () => {
+    expect(render({ runtimeStatus: 'RUNNING' })).not.toContain('MCP servers');
+  });
+
   it('has no daemon to reach while no container runs', () => {
     const text = render({ runtimeStatus: 'PROVISIONING', placement: 'TARGET' }, 0);
     expect(text).toContain('No container running');

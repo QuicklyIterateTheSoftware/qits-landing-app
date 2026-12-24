@@ -98,10 +98,11 @@ const STANDING = 'a running standing agent';
 
 /**
  * `paths` without the fields qits-workspaces leaves out of an answer they do not apply to
- * (`LEFT_OUT_FIELDS`: a named agent's `name`, who leads an ad-hoc agent or workspace, qits-4758).
+ * (`LEFT_OUT_FIELDS`: a named agent's `name`, who leads an ad-hoc agent or workspace, qits-4758, why
+ * a workspace runs without the agent configuration, qits-5154).
  * `name` is bound in "a running standing agent". No state records an ad-hoc agent or workspace in
  * an operation this app calls (only the CLI's own `/adhoc/agents`), so `adhoc`, `leader` and `host`
- * are bound nowhere yet.
+ * are bound nowhere yet; nor is `agentConfigurationError`, which no state records.
  */
 const always = (paths: readonly string[]) =>
   paths.filter((path) => !LEFT_OUT_FIELDS.has(path.slice(path.lastIndexOf('.') + 1)));

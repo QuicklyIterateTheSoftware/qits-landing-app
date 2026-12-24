@@ -667,7 +667,7 @@ export const streamTechnicalProcess = <ThrowOnError extends boolean = false>(opt
 /**
  * The holder's waits, newest first, optionally of one state
  *
- * The holder is the named agent or project's desk, else the one the caller's token belongs to. The caller needs the rights that the holder's own API asks for.
+ * The holder is the named agent or project's desk, else the one the caller's token belongs to. The caller needs the rights that the holder's own API asks for. A project's long-running agent that names nobody sees the waits it declared as an agent too.
  */
 export const listWaits = <ThrowOnError extends boolean = false>(options?: Options<ListWaitsData, ThrowOnError>): RequestResult<ListWaitsResponses, ListWaitsErrors, ThrowOnError> => (options?.client ?? client).get<ListWaitsResponses, ListWaitsErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
