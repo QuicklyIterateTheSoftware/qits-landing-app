@@ -1465,6 +1465,26 @@
             "connectionState": "DISCONNECTED",
             "description": "the lab box",
             "gitMirror": false,
+            "harnessLogins": [
+              {
+                "displayName": "Claude",
+                "harness": "claude",
+                "loginCommand": null,
+                "state": "PRESENT"
+              },
+              {
+                "displayName": "Claude",
+                "harness": "claude",
+                "loginCommand": null,
+                "state": "PRESENT"
+              },
+              {
+                "displayName": "Claude",
+                "harness": "claude",
+                "loginCommand": null,
+                "state": "PRESENT"
+              }
+            ],
             "hostname": "lab-host",
             "id": "00000000-0000-4000-8000-000000000001",
             "imageMirror": false,
@@ -1661,6 +1681,58 @@
             "$.gitMirror": {
               "combine": "AND",
               "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.harnessLogins": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 3,
+                  "min": 3
+                }
+              ]
+            },
+            "$.harnessLogins[*].displayName": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.harnessLogins[*].harness": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.harnessLogins[*].state": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
                 {
                   "match": "type"
                 }
@@ -8351,6 +8423,26 @@
               "connectionState": "CONNECTED",
               "description": "the lab box",
               "gitMirror": false,
+              "harnessLogins": [
+                {
+                  "displayName": "Claude",
+                  "harness": "claude",
+                  "loginCommand": null,
+                  "state": "PRESENT"
+                },
+                {
+                  "displayName": "Claude",
+                  "harness": "claude",
+                  "loginCommand": null,
+                  "state": "PRESENT"
+                },
+                {
+                  "displayName": "Claude",
+                  "harness": "claude",
+                  "loginCommand": null,
+                  "state": "PRESENT"
+                }
+              ],
               "hostname": "node-1",
               "id": "00000000-0000-4000-8000-000000000001",
               "imageMirror": false,
@@ -8559,6 +8651,58 @@
             "$[*].gitMirror": {
               "combine": "AND",
               "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].harnessLogins": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 3,
+                  "min": 3
+                }
+              ]
+            },
+            "$[*].harnessLogins[*].displayName": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].harnessLogins[*].harness": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].harnessLogins[*].state": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
                 {
                   "match": "type"
                 }
@@ -8821,6 +8965,26 @@
               "connectionState": "DISCONNECTED",
               "description": "the lab box",
               "gitMirror": false,
+              "harnessLogins": [
+                {
+                  "displayName": "Claude",
+                  "harness": "claude",
+                  "loginCommand": null,
+                  "state": "PRESENT"
+                },
+                {
+                  "displayName": "Claude",
+                  "harness": "claude",
+                  "loginCommand": null,
+                  "state": "PRESENT"
+                },
+                {
+                  "displayName": "Claude",
+                  "harness": "claude",
+                  "loginCommand": null,
+                  "state": "PRESENT"
+                }
+              ],
               "hostname": "lab-host",
               "id": "00000000-0000-4000-8000-000000000001",
               "imageMirror": false,
@@ -9028,6 +9192,58 @@
             "$[*].gitMirror": {
               "combine": "AND",
               "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].harnessLogins": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 3,
+                  "min": 3
+                }
+              ]
+            },
+            "$[*].harnessLogins[*].displayName": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].harnessLogins[*].harness": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].harnessLogins[*].state": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
                 {
                   "match": "type"
                 }
@@ -9290,6 +9506,26 @@
               "connectionState": "DISCONNECTED",
               "description": "the lab box",
               "gitMirror": false,
+              "harnessLogins": [
+                {
+                  "displayName": "Claude",
+                  "harness": "claude",
+                  "loginCommand": null,
+                  "state": "PRESENT"
+                },
+                {
+                  "displayName": "Claude",
+                  "harness": "claude",
+                  "loginCommand": null,
+                  "state": "PRESENT"
+                },
+                {
+                  "displayName": "Claude",
+                  "harness": "claude",
+                  "loginCommand": null,
+                  "state": "PRESENT"
+                }
+              ],
               "hostname": "lab-host",
               "id": "00000000-0000-4000-8000-000000000001",
               "imageMirror": false,
@@ -9497,6 +9733,58 @@
             "$[*].gitMirror": {
               "combine": "AND",
               "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].harnessLogins": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 3,
+                  "min": 3
+                }
+              ]
+            },
+            "$[*].harnessLogins[*].displayName": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].harnessLogins[*].harness": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].harnessLogins[*].state": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
                 {
                   "match": "type"
                 }
@@ -9776,6 +10064,26 @@
               "connectionState": "CONNECTED",
               "description": null,
               "gitMirror": false,
+              "harnessLogins": [
+                {
+                  "displayName": "Claude",
+                  "harness": "claude",
+                  "loginCommand": null,
+                  "state": "UNKNOWN"
+                },
+                {
+                  "displayName": "Claude",
+                  "harness": "claude",
+                  "loginCommand": null,
+                  "state": "UNKNOWN"
+                },
+                {
+                  "displayName": "Claude",
+                  "harness": "claude",
+                  "loginCommand": null,
+                  "state": "UNKNOWN"
+                }
+              ],
               "hostname": "node-1",
               "id": "00000000-0000-4000-8000-000000000001",
               "imageMirror": false,
@@ -9984,6 +10292,58 @@
             "$[*].gitMirror": {
               "combine": "AND",
               "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].harnessLogins": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 3,
+                  "min": 3
+                }
+              ]
+            },
+            "$[*].harnessLogins[*].displayName": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].harnessLogins[*].harness": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].harnessLogins[*].state": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
                 {
                   "match": "type"
                 }
@@ -10311,6 +10671,26 @@
               "connectionState": "DISCONNECTED",
               "description": "the lab box",
               "gitMirror": false,
+              "harnessLogins": [
+                {
+                  "displayName": "Claude",
+                  "harness": "claude",
+                  "loginCommand": null,
+                  "state": "PRESENT"
+                },
+                {
+                  "displayName": "Claude",
+                  "harness": "claude",
+                  "loginCommand": null,
+                  "state": "PRESENT"
+                },
+                {
+                  "displayName": "Claude",
+                  "harness": "claude",
+                  "loginCommand": null,
+                  "state": "PRESENT"
+                }
+              ],
               "hostname": "lab-host",
               "id": "00000000-0000-4000-8000-000000000001",
               "imageMirror": false,
@@ -10518,6 +10898,58 @@
             "$[*].gitMirror": {
               "combine": "AND",
               "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].harnessLogins": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 3,
+                  "min": 3
+                }
+              ]
+            },
+            "$[*].harnessLogins[*].displayName": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].harnessLogins[*].harness": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].harnessLogins[*].state": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
                 {
                   "match": "type"
                 }
