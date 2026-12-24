@@ -2262,7 +2262,7 @@ opened commit shows as the image, before and after (`ui-image-diff`, qits-734), 
 diff: `RawImages` (`core/githost/raw-images.ts`, a root service of `qitsResource`s over `RAW_FILE`,
 qits-2146) reads qits-githost's `getRaw` through the generated client
 as a Blob (so it carries the cookie or the dev bearer), at full commit shas: the fold's `base` and
-`mergedSha`, a pin's two shas in the sibling (by its `name`: a pin's repository is one of the request's project), a commit's `parent` and itself. Its
+`mergedSha`, a pin's two shas in the sibling (by its `repositoryName`, a repository of the request's project; none is read when it is null), a commit's `parent` and itself. Its
 pact interaction (`raw-images.operations.pact.spec.ts`, state `a repository with an image on main, asked for by its name`)
 binds the status and an `image/png` body, not the bytes. Each githost pact spec owns its
 operations' part of the file (`assertPactPart`).

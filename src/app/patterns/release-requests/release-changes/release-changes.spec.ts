@@ -45,9 +45,13 @@ function foldWithImage() {
   return changes;
 }
 
-/** The recorded pin move, its README (MODIFIED) renamed to an image inside the sibling. */
-function pinWithImage() {
-  const moved = goldenMaster(STATE, 'getReleaseRequestSubmoduleChanges');
+/**
+ * The recorded pin move, its README (MODIFIED) renamed to an image inside the sibling, whose
+ * repository has another name than `.gitmodules` gives the submodule: the recording, still
+ * qits-projects', is from before `repositoryName`, and qits-release's holds no moved pin.
+ */
+function pinWithImage(repositoryName: string | null = 'contract-service-renamed') {
+  const moved = { ...goldenMaster(STATE, 'getReleaseRequestSubmoduleChanges'), repositoryName };
   moved.files[0].path = 'docs/logo.png';
   return moved;
 }
@@ -198,8 +202,8 @@ describe('ReleaseChangesView', () => {
 
     const reads = await rawReads();
     expect(reads.map((r) => r.read)).toEqual([
-      `contract/${moved.name}@${moved.oldSha}#docs/logo.png`,
-      `contract/${moved.name}@${moved.newSha}#docs/logo.png`,
+      `contract/${moved.repositoryName}@${moved.oldSha}#docs/logo.png`,
+      `contract/${moved.repositoryName}@${moved.newSha}#docs/logo.png`,
     ]);
     http.expectNone((req) => req.url.split('?')[0].endsWith('/changes/submodule/diff'));
     reads[0].req.flush(png('old'));
@@ -211,6 +215,24 @@ describe('ReleaseChangesView', () => {
     expect(panes[0].querySelector('img')).not.toBeNull();
     expect(panes[1].textContent).toContain('The image is not in the repository at this revision.');
     expect(panes[1].querySelector('img')).toBeNull();
+  });
+
+  it('reads no image inside a pin that names no repository, and says none is there', async () => {
+    const gitlink = 'components/contract/contract-service';
+    const { element, step } = await render(`${gitlink}/docs/logo.png`, 'contract');
+    http.expectOne(CHANGES).flush(goldenMaster(STATE, 'listReleaseRequestChanges'));
+    await step();
+    await step();
+    http
+      .expectOne(`${CHANGES}/submodule?path=${encodeURIComponent(gitlink)}`)
+      .flush(pinWithImage(null));
+    await step();
+    await step();
+
+    expect(await rawReads()).toEqual([]);
+    expect(element.querySelector('ui-image-diff')).not.toBeNull();
+    expect(element.querySelector('ui-image-diff img')).toBeNull();
+    http.expectNone((req) => req.url.split('?')[0].endsWith('/changes/submodule/diff'));
   });
 
   /** The artifact store's blob reads in flight, by digest. */

@@ -105,7 +105,7 @@ const NO_THREADS: FileThreads = { inline: new Map(), listed: [] };
  *
  * An image (`isImagePath`, qits-734) shows as images instead of its diff, which would only say the
  * binary differs: the fold's own image read in the request's repository at the base release
- * (`base`) and at the fold (`mergedSha`), one inside a pin in the sibling (`repositoryId`) at the
+ * (`base`) and at the fold (`mergedSha`), one inside a pin in the sibling (`repositoryName`) at the
  * two pins, through `RawImages`. Its text diff is not asked for. A screenshot baseline held as a
  * store reference (`.baselines/<image>.ref` in the repository holding it, qits-3013) is listed and
  * shown as the image it stands for, read from the artifact store through `RawImages`, under a line
@@ -744,7 +744,7 @@ export class ReleaseChangesView {
   /**
    * The chosen image and where each side is read: the fold's file in the request's repository at
    * `base` and `mergedSha`, a file inside a pin in the sibling, a repository of the
-   * same project, at the two pins. Null for anything
+   * same project, at the two pins (no side when the pin names no such repository). Null for anything
    * that is not an image, or until the list naming it is read.
    */
   private readonly imageChange = computed(() => {
@@ -754,7 +754,7 @@ export class ReleaseChangesView {
     if (inside) {
       const moved = this.expansions().get(inside.gitlink);
       const file = moved?.files?.find((entry) => entry.path === inside.file);
-      const sibling = repositoryRef(this.slug(), moved?.name);
+      const sibling = repositoryRef(this.slug(), moved?.repositoryName);
       return file ? this.planned(file, sibling, moved?.oldSha, moved?.newSha) : null;
     }
     const set = this.answer();

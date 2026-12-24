@@ -75,11 +75,11 @@ export const GET_FILE_DIFF = ['path', 'changeType', 'diff'] as const;
 
 /**
  * A submodule pin the fold moves: the sibling's commits and changed files between the pins. A
- * changed image inside it is read from the sibling (`name`, a repository of the request's project) at the two
- * pins.
+ * changed image inside it is read from the sibling (`repositoryName`, a repository of the request's
+ * project; null when the path names none, and then no image is read) at the two pins.
  */
 export const GET_SUBMODULE_CHANGES = [
-  'name',
+  'repositoryName',
   'oldSha',
   'newSha',
   'commits[].hash',
@@ -110,8 +110,12 @@ export type ChangedFile = NonNullable<ReleaseChanges['files']>[number];
 /** A file's patch. */
 export type FileDiff = Consumed<GetReleaseRequestChangeDiffResponses[200], typeof GET_FILE_DIFF>;
 
-/** A submodule pin move, expanded. */
+/**
+ * A submodule pin move, expanded. qits-release answers `repositoryName` since 2026.1224.111832. The
+ * types in `src/app/api/release` are from before it and do not have the field: drop the addition
+ * here when they are generated again.
+ */
 export type SubmoduleChanges = Consumed<
-  GetReleaseRequestSubmoduleChangesResponses[200],
+  GetReleaseRequestSubmoduleChangesResponses[200] & { repositoryName?: string | null },
   typeof GET_SUBMODULE_CHANGES
 >;
