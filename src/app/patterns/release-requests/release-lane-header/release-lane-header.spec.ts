@@ -5,26 +5,20 @@ import { PLATFORM_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { client as releaseClient } from '../../../api/release/client.gen';
 import { provideHeyApiClient } from '../../../api/projects/client/client.gen';
-import { goldenMaster } from '../../../../testing/golden-masters';
+import { branchSource, frozenRequest, queuedRequest } from '../../../../testing/release-request';
 import type { BranchLane } from '$core/release-requests/branch-graph';
 import type { ReleaseRequest } from '$core/release-requests/release-request.consumes';
 import { OPEN_RELEASE_REQUEST } from '$core/release-requests/open-release-request';
 import { ReleaseLaneHeader } from './release-lane-header';
 
 /**
- * The frozen request qits-projects records for the soft feature freeze (epic qits-1580): `main`,
- * which never counts, and three branches naming work items, which do.
+ * A request frozen by the soft feature freeze (epic qits-1580): `main`, which never counts, and
+ * three branches naming work items, which do.
  */
-const frozen: ReleaseRequest = goldenMaster(
-  'a frozen release request with a queued next request',
-  'getReleaseRequest',
-).request;
+const frozen = frozenRequest();
 
 /** The request queued behind it, with `main` and one branch of its own. */
-const queued: ReleaseRequest = goldenMaster(
-  'a frozen release request with a queued next request',
-  'getProjectReleaseRequest',
-).request;
+const queued = queuedRequest();
 
 /** The generated client builds its request after a few awaits; let them run. */
 const settle = () => new Promise((resolve) => setTimeout(resolve));
@@ -60,29 +54,16 @@ describe('ReleaseLaneHeader', () => {
   }
 
   it('marks a source that counts toward the feature freeze, and not one that never counts', () => {
-    expect(chips(frozen, { label: 'ticket/contract-11', kind: 'source' })).toEqual(['counted']);
+    expect(chips(frozen, { label: 'ticket/qits-12', kind: 'source' })).toEqual(['counted']);
     expect(chips(frozen, { label: 'main', kind: 'source' })).toEqual([]);
   });
 
   it('marks a source that joined the frozen request by its id', () => {
-    // Derived from the recorded frozen request: a fourth counted branch named onto it while it was
-    // frozen, which qits-projects admits as an explicit join.
-    const joined: ReleaseRequest = {
-      ...frozen,
-      sources: [
-        ...(frozen.sources ?? []),
-        {
-          kind: 'BRANCH',
-          name: 'ticket/contract-15',
-          ref: 'refs/heads/ticket/contract-15',
-          implicit: false,
-          priority: 'MEDIUM',
-          feature: true,
-          explicitJoin: true,
-        },
-      ],
-    };
-    expect(chips(joined, { label: 'ticket/contract-15', kind: 'source' })).toEqual([
+    // A fourth counted branch named onto the request while it was frozen: an explicit join.
+    const joined = frozenRequest({
+      sources: [...frozen.sources, branchSource('ticket/qits-16', { explicitJoin: true })],
+    });
+    expect(chips(joined, { label: 'ticket/qits-16', kind: 'source' })).toEqual([
       'counted',
       'joined',
     ]);
@@ -128,34 +109,32 @@ describe('ReleaseLaneHeader', () => {
     }
 
     it('is offered on a branch of a shared open request, never on main', () => {
-      expect(header(frozen, 'ticket/contract-11').button('Move to next request')).toBeDefined();
+      expect(header(frozen, 'ticket/qits-12').button('Move to next request')).toBeDefined();
       expect(header(frozen, 'main').button('Move to next request')).toBeUndefined();
     });
 
     it('is not offered on a request queued behind another, nor on its only branch', () => {
-      expect(header(queued, 'ticket/contract-14').button('Move to next request')).toBeUndefined();
+      expect(header(queued, 'ticket/qits-13').button('Move to next request')).toBeUndefined();
     });
 
     it('keeps off the repository’s own default branch', () => {
-      const view = header(frozen, 'ticket/contract-11', 'ticket/contract-11');
+      const view = header(frozen, 'ticket/qits-12', 'ticket/qits-12');
       expect(view.button('Move to next request')).toBeUndefined();
     });
 
     it('asks for a reason before it moves, and sends it with the branch', async () => {
-      const view = header(frozen, 'ticket/contract-11');
+      const view = header(frozen, 'ticket/qits-12');
       view.button('Move to next request')!.click();
       view.fixture.detectChanges();
       expect(view.button('Move')!.disabled).toBe(true);
       await moveWith(view, ' It conflicts. ');
       const call = http.expectOne(MOVE);
-      expect(call.request.body).toEqual({ branch: 'ticket/contract-11', reason: 'It conflicts.' });
-      // The answer: the recorded frozen request without the branch, and the queued one with it.
+      expect(call.request.body).toEqual({ branch: 'ticket/qits-12', reason: 'It conflicts.' });
+      // The answer: the frozen request without the branch, and the queued one with it.
+      const kept = frozen.sources.filter((source) => source.name !== 'ticket/qits-12');
       call.flush({
-        from: {
-          ...frozen,
-          sources: (frozen.sources ?? []).filter((source) => source.name !== 'ticket/contract-11'),
-        },
-        to: { ...queued, sources: [...(queued.sources ?? []), frozen.sources![1]] },
+        from: { ...frozen, sources: kept },
+        to: { ...queued, sources: [...queued.sources, branchSource('ticket/qits-12')] },
       });
       await settled(view);
       expect(view.element.querySelector('[role="alert"]')).toBeNull();
@@ -165,11 +144,11 @@ describe('ReleaseLaneHeader', () => {
         frozen.qualifiedId,
         queued.qualifiedId,
       ]);
-      expect(open.put.mock.calls[0][0].sources).toHaveLength((frozen.sources ?? []).length - 1);
+      expect(open.put.mock.calls[0][0].sources).toEqual(kept);
     });
 
     it('says why a move was refused, in the service’s words', async () => {
-      const view = header(frozen, 'ticket/contract-11');
+      const view = header(frozen, 'ticket/qits-12');
       await moveWith(view, 'It conflicts.');
       http
         .expectOne(MOVE)
@@ -182,7 +161,7 @@ describe('ReleaseLaneHeader', () => {
     });
 
     it('hides the action once the service says this viewer may not move', async () => {
-      const view = header(frozen, 'ticket/contract-11');
+      const view = header(frozen, 'ticket/qits-12');
       await moveWith(view, 'It conflicts.');
       http
         .expectOne(MOVE)

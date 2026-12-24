@@ -19,8 +19,8 @@ import {
   waiting,
 } from '../../../../testing/adhoc';
 import { goldenMaster } from '../../../../testing/golden-masters';
+import { requestsInEveryState } from '../../../../testing/release-request';
 import { DomainEvents, type DomainEvent } from '$core/events/domain-events';
-import type { ReleaseRequestEntry } from '$core/projects/projects.consumes';
 import { SelectedProject } from '$core/projects/selected-project';
 import { loadState } from '$core/resources/load-state';
 import { ProjectActiveAgents } from '$core/workspaces/project-active-agents';
@@ -50,8 +50,8 @@ const settle = () => new Promise((resolve) => setTimeout(resolve));
 /**
  * `AgentsMenu` on inline agents: the pinned `@qits/workspaces-golden-masters` holds no waits or
  * attention yet (state `a project with agents needing attention` comes with its bump), so the
- * agents here are written out. The project and its release requests are qits-projects' recorded
- * ones. The menu is drawn as the shell draws it (`Host`), handed `ProjectActiveAgents`' resource;
+ * agents here are written out. The project is qits-projects' recorded one and
+ * its release requests are qits-release's. The menu is drawn as the shell draws it (`Host`), handed `ProjectActiveAgents`' resource;
  * the open project's release requests are `ProjectReleaseRequests`' (qits-2146).
  */
 describe('AgentsMenu', () => {
@@ -63,11 +63,8 @@ describe('AgentsMenu', () => {
   const agentsUrl = `/workspaces/api/agents?projectId=${recorded.id}&state=ACTIVE`;
   const requestsUrl = `/release/api/projects/${recorded.id}/release-requests`;
   const noRequests = { requests: [] };
-  const requestsAnswer = goldenMaster(
-    'a project with pending release requests',
-    'listProjectReleaseRequests',
-  ) as { requests: ReleaseRequestEntry[] };
-  const request = requestsAnswer.requests.find((r) => r.qualifiedId && r.state)!;
+  const requestsAnswer = { requests: requestsInEveryState() };
+  const [request] = requestsAnswer.requests;
 
   beforeEach(() => {
     events = new Subject<DomainEvent>();
@@ -405,7 +402,7 @@ describe('AgentsMenu', () => {
     expect(rr.querySelector('a')!.getAttribute('href')).toBe(
       `/projects/${slug}/releases/requests/${request.qualifiedId}`,
     );
-    expect(rr.textContent).toContain(request.state!);
+    expect(rr.textContent).toContain(request.state);
     expect(rr.querySelector('ui-lifecycle-line')).not.toBeNull();
     expect(run.querySelector('a')!.getAttribute('href')).toBe(
       `/projects/${slug}/releases/builds/108974`,
