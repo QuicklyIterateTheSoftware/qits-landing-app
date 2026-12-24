@@ -152,8 +152,8 @@ const UNATTENDED_TITLE =
  * release and what it published. Builds (qits-3929, `app-release-builds`): every fold the request
  * landed on, the current one first and the earlier ones newest first, each with its build verdict,
  * its release and attempts, its phases and its pipelines, read only while the tab is open.
- * Commits: the commits the fold brought in, as a graph under its sources (each opens its
- * changeset). Changes: what the fold changes, file by file (`?path=`).
+ * Commits: the commits the fold brought in, as a graph of cards under its sources (each opens its
+ * changeset below the graph). Changes: what the fold changes, file by file (`?path=`).
  * Comments (qits-3668, `app-release-threads`): its review threads, the label counting the unresolved
  * ones from the request's own `threads-resolved` requirement. Reports (qits-3721,
  * `app-release-parity`): the fold's feature parity report, read only while the tab is open. The lifecycle is on the
@@ -540,13 +540,11 @@ const THREADS_EVENTS: readonly string[] = [
                       }
                     </div>
                     <ui-commit-graph
-                      class="overflow-x-auto"
                       [graph]="graph().graph"
                       [entries]="graph().entries"
                       [expanded]="opened()"
                       [expansion]="changeset"
                       [lanes]="graph().lanes"
-                      [laneWidth]="laneWidth"
                       [header]="laneHeader"
                       [project]="slug()"
                       (toggle)="toggle($event)"
@@ -1551,9 +1549,6 @@ export class ReleaseRequestView implements OpenReleaseRequest {
     const request = this.row();
     return !!request && !isSettled(request);
   });
-
-  /** Each lane's width in the commit graph, in px: room for a branch name and its priority. */
-  protected readonly laneWidth = 96;
 
   /** The earlier fold merges are shown (they are folded away at first). */
   protected readonly earlierFolds = signal(false);

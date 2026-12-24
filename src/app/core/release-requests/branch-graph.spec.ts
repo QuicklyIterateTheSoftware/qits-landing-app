@@ -1,6 +1,5 @@
 import {
   branchGraph,
-  fixedLaneLayout,
   foldChain,
   guessedGraph,
   hasParents,
@@ -93,24 +92,18 @@ describe('branch graph', () => {
   });
 
   it('pulls every source lane into the newest fold', () => {
-    const [fold] = graphOf().rows;
-    expect(sorted(fold.edges.map((edge) => `${edge.from}→${edge.to}`))).toEqual([
-      '0→1',
-      '0→2',
-      '0→3',
-    ]);
+    const pulled = graphOf().links.filter((link) => link.from === 'f23');
+    expect(sorted(pulled.map((link) => link.to))).toEqual(['b25', 't1', 't2']);
     expect(graphOf().notYetFolded.size).toBe(0);
   });
 
   it('shows every fold on request, each merging its tip into the previous fold', () => {
     const graph = graphOf(true);
     expect([graph.rows.length, graph.hiddenFolds]).toEqual([50, 0]);
-    expect(graph.rows[0].edges).toEqual([
-      { from: 0, to: 0 },
-      { from: 0, to: 1 },
-    ]);
-    const f1 = graph.rows.find((row) => row.hash === 'f1')!;
-    expect(sorted(f1.edges.map((edge) => edge.to))).toEqual([1, 2, 3]);
+    const parentsOf = (hash: string) =>
+      sorted(graph.links.filter((link) => link.from === hash).map((link) => link.to));
+    expect(parentsOf('f23')).toEqual(['b25', 'f22']);
+    expect(parentsOf('f1')).toEqual(['b3', 't1', 't2']);
   });
 
   it('says a tip pushed after the newest fold is not yet folded', () => {
@@ -156,22 +149,6 @@ describe('branch graph', () => {
     });
     expect(graph.lanes.map((lane) => lane.label)).toEqual(['release/r2', 'feature', 'other']);
     expect(graph.rows.map((row) => row.lane)).toEqual([0, 1, 2]);
-  });
-
-  it('draws a line through a lane to a parent further down, and nothing to one not shown', () => {
-    const graph = fixedLaneLayout(
-      [
-        { hash: 'a', lane: 0, parents: ['c', 'gone'] },
-        { hash: 'b', lane: 1, parents: [] },
-        { hash: 'c', lane: 0, parents: [] },
-      ],
-      2,
-    );
-    expect(graph.rows.map((row) => [row.edges, row.passing, row.incoming, row.below])).toEqual([
-      [[{ from: 0, to: 0 }], [], false, [0]],
-      [[], [0], false, [0]],
-      [[], [], true, []],
-    ]);
   });
 });
 

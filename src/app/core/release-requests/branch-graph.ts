@@ -1,4 +1,4 @@
-import type { CommitGraph, GraphEdge, GraphRow } from './commit-graph';
+import { placeCommits, type CommitGraph } from './commit-graph';
 
 /**
  * A release request's fold as a branch graph, from the commits' parents (qits-projects'
@@ -45,7 +45,7 @@ export interface BranchGraph extends CommitGraph {
   readonly emptySources: readonly string[];
   /** Source tips no fold has merged yet, by hash. */
   readonly notYetFolded: ReadonlySet<string>;
-  /** The hashes of the shown commits, in row order. */
+  /** The hashes of the shown commits, in the graph's order. */
   readonly shown: readonly string[];
   /** How many earlier fold merges are hidden (0 when shown). */
   readonly hiddenFolds: number;
@@ -162,7 +162,7 @@ export function branchGraph(input: {
   const parentsOf = (commit: BranchCommit): readonly string[] =>
     commit.hash === folds[0] && !showEarlier ? pulled : commit.parents;
 
-  const graph = fixedLaneLayout(
+  const graph = placeCommits(
     shownCommits.map((commit) => ({
       hash: commit.hash,
       lane: laneOf(commit.hash),
@@ -182,66 +182,6 @@ export function branchGraph(input: {
   };
 }
 
-/** A commit placed in a fixed lane. */
-export interface PlacedCommit {
-  readonly hash: string;
-  readonly lane: number;
-  readonly parents: readonly string[];
-}
-
-/**
- * Draws commits in fixed lanes, newest first. A line runs from each commit to each shown parent:
- * straight down in the commit's lane, or curving into the parent's lane in the commit's row and
- * then straight down that lane to the parent. A parent not shown draws nothing.
- */
-export function fixedLaneLayout(commits: readonly PlacedCommit[], width: number): CommitGraph {
-  const rowOf = new Map(commits.map((commit, index) => [commit.hash, index]));
-  // Each line below a row, as (lane, from row, to row): the lane is drawn between them.
-  const spans: { lane: number; from: number; to: number }[] = [];
-  const edgesOf: GraphEdge[][] = commits.map(() => []);
-  commits.forEach((commit, row) => {
-    const targets = new Set<number>();
-    for (const parent of commit.parents) {
-      const to = rowOf.get(parent);
-      if (to === undefined || to <= row) continue;
-      const lane = commits[to].lane;
-      spans.push({ lane, from: row, to });
-      if (!targets.has(lane)) {
-        targets.add(lane);
-        edgesOf[row].push({ from: commit.lane, to: lane });
-      }
-    }
-  });
-  const rows: GraphRow[] = commits.map((commit, row) => {
-    const crossing = spans.filter((span) => span.from < row && row < span.to);
-    const ownThrough = crossing.some((span) => span.lane === commit.lane);
-    const incoming =
-      ownThrough || spans.some((span) => span.to === row && span.lane === commit.lane);
-    const edges = [...edgesOf[row]];
-    if (ownThrough && !edges.some((edge) => edge.from === commit.lane && edge.to === commit.lane)) {
-      edges.push({ from: commit.lane, to: commit.lane });
-    }
-    const passing = [
-      ...new Set(crossing.filter((span) => span.lane !== commit.lane).map((span) => span.lane)),
-    ].sort((a, b) => a - b);
-    const below = [
-      ...new Set(
-        spans.filter((span) => span.from <= row && row < span.to).map((span) => span.lane),
-      ),
-    ].sort((a, b) => a - b);
-    return {
-      hash: commit.hash,
-      lane: commit.lane,
-      incoming,
-      converging: [],
-      passing,
-      edges,
-      below,
-    };
-  });
-  return { rows, width };
-}
-
 /**
  * The commits before they carry parents: one plain lane under the backing branch, newest first,
  * and every source without a lane of its own (no commit can be placed on a branch without
@@ -253,7 +193,7 @@ export function guessedGraph(input: {
   readonly sources: readonly BranchSource[];
 }): BranchGraph {
   const hashes = input.commits.map((commit) => commit.hash);
-  const graph = fixedLaneLayout(
+  const graph = placeCommits(
     hashes.map((hash, index) => ({
       hash,
       lane: 0,

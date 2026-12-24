@@ -1,11 +1,11 @@
 /**
  * The commits a release request's fold brought in, laid out as a commit graph: one lane (column)
- * per line of history, a dot per commit in its lane, newest first, with lines from each commit
- * down to its parents. Pure; `ui-commit-graph` draws what this answers.
+ * per line of history, a commit per level (row) of its lane, newest at the top, with a link from
+ * each commit down to each of its parents. Pure; `ui-commit-graph` draws what this answers.
  *
- * Lanes come from the parent graph when the commits carry `parents`. qits-projects' commits
- * answer carries none today, so `inferLanes` stands in: the fold's own merge commits ("Release
- * request …") in one lane, every other commit in a lane per author, each lane a straight line.
+ * Lanes come from the parent graph when the commits carry `parents`. For commits without them
+ * `inferLanes` stands in: the fold's own merge commits ("Release request …") in one lane, every
+ * other commit in a lane per author, each lane a straight line.
  */
 
 /** A commit as the layout needs it. */
@@ -15,38 +15,66 @@ export interface GraphCommit {
   readonly parents?: readonly string[];
 }
 
-/** A line in the lower half of a row: from the commit's lane to a parent's lane. */
-export interface GraphEdge {
-  readonly from: number;
-  readonly to: number;
+/** A commit placed in a lane. */
+export interface PlacedCommit {
+  readonly hash: string;
+  readonly lane: number;
+  readonly parents: readonly string[];
 }
 
-/** One row of the graph. */
+/** Where one commit stands in the graph. */
 export interface GraphRow {
   readonly hash: string;
-  /** The lane of the commit's dot. */
+  /** The commit's column. */
   readonly lane: number;
-  /** A line comes into the dot from above (a child in the list continues to it). */
-  readonly incoming: boolean;
-  /** Other lanes that end in this dot from above (a merge's second parent, say). */
-  readonly converging: readonly number[];
-  /** Lanes that pass by this row without touching the dot. */
-  readonly passing: readonly number[];
-  /** Lines from the dot down to its parents' lanes. */
-  readonly edges: readonly GraphEdge[];
-  /** The lanes alive below this row: what an opened row's extra space continues. */
-  readonly below: readonly number[];
+  /** The commit's row, from 0 at the top: below its children and every newer commit of its lane. */
+  readonly level: number;
 }
 
-/** The graph: its rows, in the commits' order, and how many lanes wide it is. */
+/** A line from a commit down to one of its parents, by their hashes. */
+export interface GraphLink {
+  readonly from: string;
+  readonly to: string;
+}
+
+/** The graph: its commits, in the order given, their links, and how many lanes wide it is. */
 export interface CommitGraph {
   readonly rows: readonly GraphRow[];
+  readonly links: readonly GraphLink[];
   readonly width: number;
 }
 
 /**
+ * Gives commits in fixed lanes (newest first, each before its parents) their levels and links.
+ * Commits of different lanes that do not descend from one another may share a level. A parent that
+ * is not in the list, or is listed before the commit, gets no link.
+ */
+export function placeCommits(commits: readonly PlacedCommit[], width: number): CommitGraph {
+  const indexOf = new Map(commits.map((commit, index) => [commit.hash, index]));
+  const levels = commits.map(() => 0);
+  const nextOfLane = new Map<number, number>();
+  const links: GraphLink[] = [];
+  commits.forEach((commit, index) => {
+    const level = Math.max(levels[index], nextOfLane.get(commit.lane) ?? 0);
+    levels[index] = level;
+    nextOfLane.set(commit.lane, level + 1);
+    for (const parent of new Set(commit.parents)) {
+      const at = indexOf.get(parent);
+      if (at === undefined || at <= index) continue;
+      levels[at] = Math.max(levels[at], level + 1);
+      links.push({ from: commit.hash, to: parent });
+    }
+  });
+  return {
+    rows: commits.map(({ hash, lane }, index) => ({ hash, lane, level: levels[index] })),
+    links,
+    width,
+  };
+}
+
+/**
  * Lays `commits` (newest first, each before its parents) out in lanes. A parent outside the list
- * ends its line at the row; a lane whose line ended is free for the next commit that needs one.
+ * ends its line at the commit; a lane whose line ended is free for the next commit that needs one.
  */
 export function layoutGraph(commits: readonly GraphCommit[]): CommitGraph {
   const known = new Set(commits.map((commit) => commit.hash));
@@ -57,36 +85,22 @@ export function layoutGraph(commits: readonly GraphCommit[]): CommitGraph {
     active.push(null);
     return active.length - 1;
   };
-  const rows: GraphRow[] = [];
   let width = 0;
-  for (const commit of commits) {
+  const placed = commits.map((commit): PlacedCommit => {
     let lane = active.indexOf(commit.hash);
-    const incoming = lane >= 0;
-    if (!incoming) lane = free(-1);
-    const converging: number[] = [];
+    if (lane < 0) lane = free(-1);
     active.forEach((hash, index) => {
-      if (index !== lane && hash === commit.hash) converging.push(index);
+      if (index !== lane && hash === commit.hash) active[index] = null;
     });
-    for (const index of converging) active[index] = null;
-    const passing = active.flatMap((hash, index) =>
-      hash !== null && index !== lane ? [index] : [],
-    );
     const parents = (commit.parents ?? []).filter((parent) => known.has(parent));
     active[lane] = parents[0] ?? null;
-    const edges: GraphEdge[] = parents.length > 0 ? [{ from: lane, to: lane }] : [];
     for (const parent of parents.slice(1)) {
-      let target = active.indexOf(parent);
-      if (target < 0) {
-        target = free(lane);
-        active[target] = parent;
-      }
-      edges.push({ from: lane, to: target });
+      if (!active.includes(parent)) active[free(lane)] = parent;
     }
-    const below = active.flatMap((hash, index) => (hash !== null ? [index] : []));
-    width = Math.max(width, active.length, lane + 1);
-    rows.push({ hash: commit.hash, lane, incoming, converging, passing, edges, below });
-  }
-  return { rows, width };
+    width = Math.max(width, active.length);
+    return { hash: commit.hash, lane, parents };
+  });
+  return placeCommits(placed, width);
 }
 
 /** A commit as `inferLanes` reads it. */

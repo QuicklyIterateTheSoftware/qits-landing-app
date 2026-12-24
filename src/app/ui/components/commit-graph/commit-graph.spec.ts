@@ -69,7 +69,7 @@ describe('CommitGraphView', () => {
     await new Promise((resolve) => setTimeout(resolve));
     fixture.detectChanges();
     const element = fixture.nativeElement as HTMLElement;
-    const subject = element.querySelector<HTMLElement>('li span.truncate')!;
+    const subject = element.querySelector<HTMLElement>('[data-commit="b"] span.truncate')!;
     return { fixture, element, subject };
   }
 
@@ -91,7 +91,7 @@ describe('CommitGraphView', () => {
     expect(subject.textContent).toBe(SUBJECT);
   });
 
-  it('leaves a mouse click on a reference to the row, and a tap opens the brief instead', async () => {
+  it('leaves a mouse click on a reference to the card, and a tap opens the brief instead', async () => {
     const { fixture, subject } = await render();
     const ref = subject.querySelector<HTMLElement>('.qits-work-ref')!;
 
