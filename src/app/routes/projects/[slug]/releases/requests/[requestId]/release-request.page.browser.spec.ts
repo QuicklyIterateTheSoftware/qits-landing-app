@@ -1,3 +1,4 @@
+import { releaseUrl } from '../../../../../../../testing/release-url';
 import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
@@ -36,8 +37,7 @@ import { signedInAs, signOut } from '../../../../../../../testing/browser/signed
  * The page's links are declared exits (epic qits-2000), each followed once, its trigger shown in a
  * screenshot first: on {@link OBSOLETE} (qits-2039), the head's work item
  * (`open-release-request-work` `item`), "← Release requests" (`leave-release-request` `list`) and
- * the superseding request (`open-related-release-request` `supersededBy`); on "a release request
- * rejected by its build", the bug ticket its build filed (`gateTicket`); on {@link FROZEN}, rr-1's
+ * the superseding request (`open-related-release-request` `supersededBy`); on {@link FROZEN}, rr-1's
  * `next:` (`queuedNext`), rr-2's `queued behind` (`queuedBehind`), and after Move on rr-1's
  * `ticket/contract-11` (its recorded `moveReleaseRequestSource` answer) the moved source's two
  * requests (`movedFrom`, `movedTo`); on {@link BUMP}'s Changes tab, an upstream release's request
@@ -73,10 +73,10 @@ const BUMPED_MANIFEST = 'a release request carrying a dependency bump';
 /** qits-release's request whose build went red at step 104, with that step's stored log. */
 const FAILED_BUILD = 'a mirrored release request whose build failed';
 
-/** qits-release's request running step 104 (build/npm test) on `workstation` (qits-3961). */
+/** qits-release's request running step 104 (build/npm test) on a node (qits-3961). */
 const BUILDING = 'a mirrored release request building on release memory';
 
-/** qits-release's request whose step 104 waits for release memory on `workstation` (qits-3961). */
+/** qits-release's request whose step 104 waits for release memory on its node (qits-3961). */
 const WAITING_FOR_MEMORY = 'a mirrored release request waiting for release memory';
 
 /** qits-release's builds of a request folded twice: two folds, a worktree's steps at each. */
@@ -127,27 +127,28 @@ describe('ReleaseRequestPage (screenshots)', () => {
     vi.useFakeTimers({ toFake: ['Date'], now: NOW });
     // The project's answer, from the state's own recording of the request (see above).
     const recorded = await goldenMaster(state, 'getReleaseRequest');
-    const { id, repoId } = recorded.request;
+    const { id } = recorded.request;
     const { opened, read } = await render(id, width, tab);
     read.flush(recorded);
     await opened.settled();
-    const base = `/release/api/repositories/${repoId}/release-requests/${id}`;
+    const at = (tail: string, query?: Record<string, string>) =>
+      releaseUrl(recorded.request, tail, query);
     // A request whose fold carries approval requirements has the page read what the viewer may
     // approve (epic qits-1038); the state records that read beside the request.
     if (recorded.request.approvalRequirements?.length) {
       http
-        .expectOne(`${base}/approval-eligibility`)
+        .expectOne(at('/approval-eligibility'))
         .flush(await goldenMaster(state, 'getReleaseRequestApprovalEligibility'));
     }
-    http.expectOne(`${base}/commits`).flush(await goldenMaster(state, 'listReleaseRequestCommits'));
+    http.expectOne(at('/commits')).flush(await goldenMaster(state, 'listReleaseRequestCommits'));
     if (tab === 'comments' || tab?.startsWith('changes')) {
       http
-        .expectOne(`${base}/threads?includeRead=true`)
+        .expectOne(at('/threads', { includeRead: 'true' }))
         .flush(await goldenMaster(threads, 'listReleaseRequestThreads', 'qits-release'));
     }
     if (recorded.request.version) {
       http
-        .expectOne(`${base}/artifacts`)
+        .expectOne(at('/artifacts'))
         .flush(await goldenMaster(state, 'getReleaseRequestArtifacts'));
     }
     await opened.settled();
@@ -285,7 +286,7 @@ describe('ReleaseRequestPage (screenshots)', () => {
     await leftFor(opened);
     expect(fired()).toEqual(['open-related-release-request:supersededBy']);
     expect(url()).toBe(
-      `/projects/${opened.project.slug}/releases/requests/${recorded.request.supersededBy}`,
+      `/projects/${opened.project.slug}/releases/requests/${recorded.request.supersededByQualifiedId}`,
     );
   });
 
@@ -297,10 +298,10 @@ describe('ReleaseRequestPage (screenshots)', () => {
   async function failedBuild() {
     vi.useFakeTimers({ toFake: ['Date'], now: NOW });
     const recorded = await goldenMaster(FAILED_BUILD, 'rerunReleasePipelinePhase', 'qits-release');
-    const { id, repoId } = recorded.request;
+    const { id } = recorded.request;
     const { opened, read } = await render(id);
     read.flush(recorded);
-    const log = `/release/api/repositories/${repoId}/release-requests/${id}/steps/104/log`;
+    const log = releaseUrl(recorded.request, '/steps/104/log');
     for (let round = 0; round < 3; round++) {
       await opened.settled();
       for (const call of http.match(() => true)) {
@@ -350,12 +351,14 @@ describe('ReleaseRequestPage (screenshots)', () => {
     }
     await opened.settled();
     await page.viewport(1140, 1600);
-    return { opened, view: page.elementLocator(opened.page), element: opened.page };
+    const { node } = recorded.request.placement;
+    expect(node).toBeTruthy();
+    return { opened, node, view: page.elementLocator(opened.page), element: opened.page };
   }
 
   it('shows the node a request runs on and the step it runs, a link to that step', async () => {
-    const { opened, view, element } = await placed(BUILDING);
-    expect(element.querySelector('[data-node]')?.textContent?.trim()).toBe('workstation');
+    const { opened, node, view, element } = await placed(BUILDING);
+    expect(element.querySelector('[data-node]')?.textContent?.trim()).toBe(node);
     const now = element.querySelector<HTMLAnchorElement>('a[data-now]');
     expect(now?.textContent?.trim()).toMatch(/^runs build\/npm test/);
     expect(now?.getAttribute('href')).toBe(`/projects/${opened.project.slug}/releases/builds/104`);
@@ -366,14 +369,14 @@ describe('ReleaseRequestPage (screenshots)', () => {
   });
 
   it('shows the node a request waits on and what it waits for', async () => {
-    const { opened, view, element } = await placed(WAITING_FOR_MEMORY);
-    expect(element.querySelector('[data-node]')?.textContent?.trim()).toBe('workstation');
+    const { opened, node, view, element } = await placed(WAITING_FOR_MEMORY);
+    expect(element.querySelector('[data-node]')?.textContent?.trim()).toBe(node);
     // Waiting, it is no link: no step runs.
     expect(element.querySelector('a[data-now]')).toBeNull();
     expect(element.querySelector('[data-now]')?.textContent?.trim()).toBe(
-      'waits for memory on workstation',
+      `waits for memory on ${node}`,
     );
-    await expect.element(view.getByText('waits for memory on workstation')).toBeVisible();
+    await expect.element(view.getByText(`waits for memory on ${node}`)).toBeVisible();
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('placement-waiting', { kind: 'DATA' });
@@ -383,9 +386,8 @@ describe('ReleaseRequestPage (screenshots)', () => {
   async function buildsTab(builds = REFOLDED) {
     const recorded = await goldenMaster('a release request awaiting approval', 'getReleaseRequest');
     const { opened, view } = await shown('a release request awaiting approval', 'builds');
-    const { id, repoId } = recorded.request;
     http
-      .expectOne(`/release/api/repositories/${repoId}/release-requests/${id}/builds`)
+      .expectOne(releaseUrl(recorded.request, '/builds'))
       .flush(await goldenMaster(builds, 'getReleaseRequestBuilds', 'qits-release'));
     await opened.settled();
     return { opened, view };
@@ -422,23 +424,11 @@ describe('ReleaseRequestPage (screenshots)', () => {
     expect(url()).toBe(`/projects/${opened.project.slug}/releases/builds/102`);
   });
 
-  it('links the bug ticket a rejected request’s build filed', async () => {
-    const { opened, view } = await shown('a release request rejected by its build');
-    await expect
-      .element(view.getByRole('link', { name: 'a bug ticket was filed for this failure' }))
-      .toBeVisible();
+  it('shows a request rejected by its build', async () => {
+    const { opened } = await shown('a release request rejected by its build');
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('rejected', { kind: 'DATA' });
-  });
-
-  it('open-release-request-work gateTicket: the filed bug ticket opens the project’s work', async () => {
-    const { opened, view } = await shown('a release request rejected by its build');
-    await view.getByRole('link', { name: 'a bug ticket was filed for this failure' }).click();
-    await leftFor(opened);
-    expect(fired()).toEqual(['open-release-request-work:gateTicket']);
-    // The work section opens on its default tab.
-    expect(url()).toBe(`/projects/${opened.project.slug}/work/in-progress`);
   });
 
   /** rr-1, frozen with rr-2 queued behind it, by its uuid. */
@@ -532,9 +522,7 @@ describe('ReleaseRequestPage (screenshots)', () => {
     ).click();
     await opened.settled();
     http
-      .expectOne(
-        `/release/api/repositories/${request.repoId}/release-requests/${request.id}/sources/move`,
-      )
+      .expectOne(releaseUrl(request, '/sources/move'))
       .flush(await goldenMaster(FROZEN, 'moveReleaseRequestSource'));
     for (let round = 0; round < 3; round++) {
       await opened.settled();
@@ -711,9 +699,7 @@ describe('ReleaseRequestPage (screenshots)', () => {
       .getByRole('textbox', { name: 'Reason for switching the deploy hold' })
       .fill('Waiting for a person to try the export first.');
     await hold.getByRole('checkbox', { name: 'Manual deployment' }).click();
-    const call = http.expectOne(
-      `/release/api/repositories/${request.repoId}/release-requests/${request.id}/deploy-hold`,
-    );
+    const call = http.expectOne(releaseUrl(request, '/deploy-hold'));
     expect(call.request.body).toEqual({
       hold: true,
       reason: 'Waiting for a person to try the export first.',
@@ -737,9 +723,7 @@ describe('ReleaseRequestPage (screenshots)', () => {
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('deploy-hold-on', { kind: 'DATA' });
     await hold.getByRole('checkbox', { name: 'Manual deployment' }).click();
-    const call = http.expectOne(
-      `/release/api/repositories/${request.repoId}/release-requests/${request.id}/deploy-hold`,
-    );
+    const call = http.expectOne(releaseUrl(request, '/deploy-hold'));
     expect(call.request.body).toEqual({ hold: false });
     call.flush(await goldenMaster(HELD, 'setReleaseRequestDeployHold'));
     await opened.settled();
@@ -872,12 +856,10 @@ describe('ReleaseRequestPage (screenshots)', () => {
     const PENDING = 'a release request awaiting approval';
     const { request } = await goldenMaster(PENDING, 'getReleaseRequest');
     const shownTab = await shown(PENDING, `changes&path=${encodeURIComponent(path)}`);
-    const base = `/release/api/repositories/${request.repoId}/release-requests/${request.id}`;
+    const at = (tail: string, query?: Record<string, string>) => releaseUrl(request, tail, query);
+    http.expectOne(at('/changes')).flush(await goldenMaster(PENDING, 'listReleaseRequestChanges'));
     http
-      .expectOne(`${base}/changes`)
-      .flush(await goldenMaster(PENDING, 'listReleaseRequestChanges'));
-    http
-      .expectOne(`${base}/dependency-changes`)
+      .expectOne(at('/dependency-changes'))
       .flush(await goldenMaster(BUMP, 'listReleaseRequestDependencyChanges'));
     await shownTab.opened.settled();
     await page.viewport(1140, 1600);
@@ -915,12 +897,12 @@ describe('ReleaseRequestPage (screenshots)', () => {
     const PENDING = 'a release request awaiting approval';
     const { request } = await goldenMaster(PENDING, 'getReleaseRequest');
     const { opened, view } = await shown(PENDING, 'changes&path=package.json');
-    const base = `/release/api/repositories/${request.repoId}/release-requests/${request.id}`;
+    const at = (tail: string, query?: Record<string, string>) => releaseUrl(request, tail, query);
     http
-      .expectOne(`${base}/changes`)
+      .expectOne(at('/changes'))
       .flush(await goldenMaster(BUMPED_MANIFEST, 'listReleaseRequestChanges', 'qits-release'));
     http
-      .expectOne(`${base}/dependency-changes`)
+      .expectOne(at('/dependency-changes'))
       .flush(
         await goldenMaster(BUMPED_MANIFEST, 'listReleaseRequestDependencyChanges', 'qits-release'),
       );
@@ -930,7 +912,7 @@ describe('ReleaseRequestPage (screenshots)', () => {
     await commands.parkPointer();
     await opened.settled();
     http
-      .expectOne(`${base}/changes/diff?path=package.json`)
+      .expectOne(at('/changes/diff', { path: 'package.json' }))
       .flush(await goldenMaster(BUMPED_MANIFEST, 'getReleaseRequestChangeDiff', 'qits-release'));
     await opened.settled();
     expect(fired()).toEqual(['show-dependency-text-diff:shown']);
@@ -965,8 +947,8 @@ describe('ReleaseRequestPage (screenshots)', () => {
   async function comments(threads: string) {
     const PENDING = 'a release request awaiting approval';
     const recorded = await goldenMaster(PENDING, 'getReleaseRequest');
-    const { id, repoId } = recorded.request;
-    const base = `/release/api/repositories/${repoId}/release-requests/${id}`;
+    const at = (tail: string, query?: Record<string, string>) =>
+      releaseUrl(recorded.request, tail, query);
     const { opened, view } = await shown(PENDING, 'comments', 1140, threads);
     await page.viewport(1140, 1200);
     const write = async (name: string, method: string, state: string, operationId: string) => {
@@ -974,7 +956,7 @@ describe('ReleaseRequestPage (screenshots)', () => {
       await commands.parkPointer();
       await opened.settled();
       http
-        .expectOne((r) => r.method === method && r.url.startsWith(`${base}/threads`))
+        .expectOne((r) => r.method === method && r.url.startsWith(at('/threads').split('?')[0]))
         .flush(await goldenMaster(state, operationId, 'qits-release'));
       await opened.settled();
       // Every write has the page read the request again.
@@ -1047,24 +1029,20 @@ describe('ReleaseRequestPage (screenshots)', () => {
   async function changes(path: string) {
     const PENDING = 'a release request awaiting approval';
     const recorded = await goldenMaster(PENDING, 'getReleaseRequest');
-    const { id, repoId } = recorded.request;
-    const base = `/release/api/repositories/${repoId}/release-requests/${id}`;
+    const at = (tail: string, query?: Record<string, string>) =>
+      releaseUrl(recorded.request, tail, query);
     const { opened, view } = await shown(PENDING, `changes&path=${path}`, 1140, THREADED);
-    http
-      .expectOne(`${base}/changes`)
-      .flush(await goldenMaster(PENDING, 'listReleaseRequestChanges'));
-    http
-      .expectOne(`${base}/dependency-changes`)
-      .flush(null, { status: 404, statusText: 'Not Found' });
+    http.expectOne(at('/changes')).flush(await goldenMaster(PENDING, 'listReleaseRequestChanges'));
+    http.expectOne(at('/dependency-changes')).flush(null, { status: 404, statusText: 'Not Found' });
     await opened.settled();
     await page.viewport(1140, 1200);
-    return { opened, view, base, PENDING };
+    return { opened, view, at, PENDING };
   }
 
   it('opens a box for a comment on the chosen lines of a file’s diff', async () => {
-    const { opened, view, base, PENDING } = await changes('README.md');
+    const { opened, view, at, PENDING } = await changes('README.md');
     http
-      .expectOne(`${base}/changes/diff?path=README.md`)
+      .expectOne(at('/changes/diff', { path: 'README.md' }))
       .flush(await goldenMaster(PENDING, 'getReleaseRequestChangeDiff'));
     await opened.settled();
     await view.getByRole('button', { name: 'Comment on line 4' }).click();
@@ -1087,7 +1065,7 @@ describe('ReleaseRequestPage (screenshots)', () => {
     // The recorded answer is anchored on another fold than the request's.
     await view.getByRole('button', { name: 'Comment', exact: true }).click();
     await opened.settled();
-    const call = http.expectOne((r) => r.method === 'POST' && r.url === `${base}/threads`);
+    const call = http.expectOne((r) => r.method === 'POST' && r.url === at('/threads'));
     expect(call.request.body).toEqual({
       body: 'Who approves it?',
       anchor: { path: 'README.md', lineStart: 4, lineEnd: 5 },

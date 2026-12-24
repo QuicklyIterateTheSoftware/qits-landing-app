@@ -23,16 +23,14 @@ const parity = (): ProjectParity =>
   );
 
 describe('feature parity helpers (qits-3721)', () => {
-  it('finds a repository by name or id and counts its unmatched entries only', () => {
+  it('finds a repository by name and counts its unmatched entries only', () => {
     const recorded = parity();
     const app = repositoryParity(recorded, 'contract-suite-app');
     expect(app?.repoName).toBe('contract-suite-app');
-    expect(repositoryParity(recorded, app?.repoId)).toBe(app);
     expect(repositoryParity(recorded, 'contract-service')).toBeUndefined();
     expect(repositoryParity(undefined, 'contract-suite-app')).toBeUndefined();
     const counts = unmatchedCounts(recorded);
     expect(counts.get('contract-suite-app')).toBe(2);
-    expect(counts.get(app?.repoId ?? '')).toBe(2);
     expect(counts.get('contract-suite-cli')).toBe(1);
   });
 

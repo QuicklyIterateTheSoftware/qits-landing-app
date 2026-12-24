@@ -205,8 +205,8 @@ export function formatDayTime(iso: string | null | undefined): string {
 
 /**
  * The domain events after which a project's deployment requests may have changed: a deployment
- * queued, started, active or failed (a rollback among them), a held request declined, and a
- * release published (`SoftwareRelease`: qits-deployments asks for a deployment of it). A gate that
+ * queued, started, active, failed (a rollback among them) or skipped, a held request declined,
+ * and a release published (`SoftwareRelease`: qits-deployments asks for a deployment of it). A gate that
  * settles as a refusal or a hold sends none.
  */
 export const DEPLOYMENT_REQUEST_EVENTS = [
@@ -214,6 +214,7 @@ export const DEPLOYMENT_REQUEST_EVENTS = [
   'DeploymentStarted',
   'DeploymentActive',
   'DeploymentFailed',
+  'DeploymentSkipped',
   'DeploymentRequestDeclined',
   'SoftwareRelease',
 ] as const;

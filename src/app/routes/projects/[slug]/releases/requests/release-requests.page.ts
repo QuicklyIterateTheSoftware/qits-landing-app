@@ -51,7 +51,7 @@ import { ReleaseRequestRow } from '$patterns/release-requests/release-request-ro
         />
         <ui-spinner [state]="state()" class="min-h-48" [class.hidden]="state() === 'error'">
           <ul class="m-0 flex list-none flex-col gap-2 p-0" [attr.data-qits-source]="source">
-            @for (request of requests(); track request.id) {
+            @for (request of requests(); track request.qualifiedId) {
               <li app-release-request-row [request]="request" [slug]="slug()"></li>
             }
           </ul>

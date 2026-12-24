@@ -1,13 +1,14 @@
 import type { DomainEvent } from '$core/events/domain-events';
 import { isProject, type ProjectRef } from '$core/events/project-ref';
-import { payloadField, payloadIds, type WithPayload } from '$core/events/refresh-on';
+import { payloadField, type WithPayload } from '$core/events/refresh-on';
 import type { ReleaseRequestEntry } from './projects.consumes';
 
 /**
  * The domain events after which a project's release requests may have changed: a request moved
  * (`ReleaseRequestStateChanged`: created, folded, released, finalized, withdrawn, superseded…) or
  * one of its fields changed (`ReleaseRequestChanged`), a release or an artifact landed, or a
- * deployment finished — `DeploymentFailed` is also what a swarm rollback emits.
+ * deployment finished — `DeploymentFailed` is also what a swarm rollback emits, and
+ * `DeploymentSkipped` is a release that is not deployed (a retired application's, qits-5142).
  *
  * `ReleaseRequestStateChanged` is the only event some moves send: a wrapper repository, which has
  * no deployment, goes READY → RELEASED → FINALIZED by it alone (qits-1270: without it the
@@ -20,11 +21,13 @@ export const RELEASE_REQUEST_EVENTS = [
   'SoftwareRelease',
   'DeploymentActive',
   'DeploymentFailed',
+  'DeploymentSkipped',
 ] as const;
 
 /**
  * A comment written on, or a resolve of, one of a request's review threads (qits-3668). They name
- * the request in `requestId`, not `releaseRequestId`. Only the request's page follows them: no list
+ * the request's uuid in `requestId`, not `releaseRequestId`, and its qualified id as every other
+ * event does. Only the request's page follows them: no list
  * shows threads, so they are not in {@link RELEASE_REQUEST_EVENTS}.
  */
 export const RELEASE_THREAD_EVENTS = [
@@ -35,7 +38,7 @@ export const RELEASE_THREAD_EVENTS = [
 const THREAD_EVENTS: ReadonlySet<string> = new Set(RELEASE_THREAD_EVENTS);
 
 /** Deployment events name an application, not a project, so they cannot be filtered by project. */
-const DEPLOYMENT_EVENTS = new Set(['DeploymentActive', 'DeploymentFailed']);
+const DEPLOYMENT_EVENTS = new Set(['DeploymentActive', 'DeploymentFailed', 'DeploymentSkipped']);
 
 /**
  * Whether `event` may have changed the release requests of `project`, whose pending requests are
@@ -56,11 +59,25 @@ export function affectsReleaseRequests(
 }
 
 /**
- * The release request `event` is about (`releaseRequestId`, the request's id); undefined when it
- * names none: a deployment, a `SoftwareRelease`, a build of a branch that is not a request's.
+ * The release request `event` is about, by its qualified id (`releaseRequestQualifiedId`);
+ * undefined when it names none, as a deployment.
  */
-export function releaseRequestIdOf(event: WithPayload): string | undefined {
-  return payloadField(event, 'releaseRequestId');
+export function releaseRequestOf(event: WithPayload): string | undefined {
+  return payloadField(event, 'releaseRequestQualifiedId');
+}
+
+/**
+ * Whether `event` is, or may be, about the request `qualifiedId`. An event that names a request by
+ * its uuid alone (`releaseRequestId`, a review thread's `requestId`; qits-release leaves the
+ * qualified id out of a step's event when it could not read it) may be about any, so it counts:
+ * one read too many, never a page that stops following.
+ */
+export function mayNameRequest(event: WithPayload, qualifiedId: string | undefined): boolean {
+  if (!qualifiedId) return false;
+  const named = releaseRequestOf(event);
+  if (named !== undefined) return named === qualifiedId;
+  const uuid = THREAD_EVENTS.has(event.name ?? '') ? 'requestId' : 'releaseRequestId';
+  return payloadField(event, uuid) !== undefined;
 }
 
 /**
@@ -86,7 +103,7 @@ export function releaseRequestRefresh(events: readonly DomainEvent[]): {
   const rows = new Set<string>();
   let list = false;
   for (const event of events) {
-    const id = releaseRequestIdOf(event);
+    const id = releaseRequestOf(event);
     if (changesReleaseRequestList(event) || id === undefined) list = true;
     else rows.add(id);
   }
@@ -95,8 +112,9 @@ export function releaseRequestRefresh(events: readonly DomainEvent[]): {
 
 /** The fields of one request {@link affectsReleaseRequest} narrows by. */
 export interface ShownReleaseRequest {
-  readonly id?: string;
-  readonly repoId?: string;
+  readonly qualifiedId?: string;
+  readonly projectSlug?: string | null;
+  readonly repoName?: string | null;
   readonly state?: string;
   readonly version?: string | null;
   readonly mergedSha?: string | null;
@@ -105,25 +123,26 @@ export interface ShownReleaseRequest {
 
 /**
  * Whether `event` may have changed the one release request `request` (a request's page). An event
- * that names a request (`releaseRequestId`: every state move and field change, `SCMRelease`, a
- * step of the request) counts when it names this one, and so does a review thread's event, which
- * names it in `requestId` ({@link RELEASE_THREAD_EVENTS}). Of those that name none:
- * - `SoftwareRelease` (an artifact published) counts when it is of the request's repository and,
- *   once the request has a version, of that version;
+ * that names a request (every state move and field change, `SCMRelease`, `SoftwareRelease`, a step
+ * of the request, a review thread's) counts when it names this one ({@link mayNameRequest}). Of
+ * those that name none:
+ * - `SoftwareRelease` (an artifact published, by a publisher that knows no request) counts when it
+ *   is of the request's repository, by its name and project (its name alone for an old
+ *   request that does not know its project), and, once the request has a version, of that version;
  * - a deployment names an application and a version, not a project or a repository: it counts
  *   while the request is RELEASED and, once the request has a version, only for that version.
  */
 export function affectsReleaseRequest(event: WithPayload, request: ShownReleaseRequest): boolean {
   const name = event.name ?? '';
-  const named = THREAD_EVENTS.has(name)
-    ? (payloadField(event, 'requestId') ?? '')
-    : releaseRequestIdOf(event);
-  if (named !== undefined) return !!request.id && named === request.id;
+  if (mayNameRequest(event, request.qualifiedId)) return true;
+  if (releaseRequestOf(event) !== undefined) return false;
   const version = payloadField(event, 'version');
   const ofVersion = !request.version || version === request.version;
   if (DEPLOYMENT_EVENTS.has(name)) return request.state === 'RELEASED' && ofVersion;
-  const repoId = payloadIds(event).repositoryId;
-  if (!request.repoId || repoId !== request.repoId) return false;
-  if (name === 'SoftwareRelease') return ofVersion;
-  return false;
+  if (name !== 'SoftwareRelease' || !request.repoName) return false;
+  return (
+    payloadField(event, 'repoName') === request.repoName &&
+    (!request.projectSlug || payloadField(event, 'projectId') === request.projectSlug) &&
+    ofVersion
+  );
 }

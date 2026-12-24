@@ -82,10 +82,16 @@ describe('aboutPreparerOf', () => {
       'ReleaseRequestStepChanged',
       'shadow.ReleaseRequestStepChanged',
     ]) {
-      expect(aboutPreparerOf(event(name, { targetId: 't1' }), 't1')).toBe(true);
-      expect(aboutPreparerOf(event(name, { targetId: 't2' }), 't1')).toBe(false);
-      expect(aboutPreparerOf(event(name, {}), 't1')).toBe(false);
+      expect(aboutPreparerOf(event(name, { targetId: 'id-1', targetName: 'lab' }), 'lab')).toBe(
+        true,
+      );
+      expect(aboutPreparerOf(event(name, { targetId: 'id-2', targetName: 'ws' }), 'lab')).toBe(
+        false,
+      );
+      expect(aboutPreparerOf(event(name, {}), 'lab')).toBe(false);
+      // Its publisher does not know the name: it may be this target's.
+      expect(aboutPreparerOf(event(name, { targetId: 'id-1' }), 'lab')).toBe(true);
     }
-    expect(aboutPreparerOf(event('TargetLoginChanged', { targetId: 't1' }), 't1')).toBe(false);
+    expect(aboutPreparerOf(event('TargetLoginChanged', { targetName: 'lab' }), 'lab')).toBe(false);
   });
 });

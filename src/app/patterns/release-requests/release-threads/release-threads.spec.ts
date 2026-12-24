@@ -19,7 +19,7 @@ const recorded = releaseGoldenMasters.body<{ threads: ReviewThread[] }>(
   'a release request with a review thread',
   'listReleaseRequestThreads',
 ).threads[0];
-const REQUEST: ReleaseRequest = { id: 'r1', repoId: 'repo', state: 'PENDING' };
+const REQUEST: ReleaseRequest = { qualifiedId: 'qits-rr-1', state: 'PENDING' };
 
 describe('ReleaseThreadsView', () => {
   let scrolled: Element[];

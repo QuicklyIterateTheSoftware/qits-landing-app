@@ -26,7 +26,7 @@ import {
       <section
         class="mt-3 rounded border border-warning-line bg-warning-soft px-3 py-2"
         [qitsEntity]="request()"
-        entityKey="id"
+        entityKey="qualifiedId"
       >
         <p class="m-0 text-sm font-semibold text-warning-strong">
           These sources cannot be folded onto

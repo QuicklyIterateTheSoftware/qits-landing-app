@@ -54,9 +54,9 @@ const OPERATIONS = [
 ];
 
 /**
- * The recordings, with the one empty list asked for as this app asks: the CLI's recorded call
- * names the request without its repository (`/repositories/-/…?project=`), this app names the
- * repository and always sends `includeRead`. The state's params name that repository.
+ * The recordings, with the one empty list asked for as this app asks: the recorded call names the
+ * request without its repository, by its project (`/repositories/-/…?project=`), as `addressOf`
+ * does; this app always sends `includeRead` too.
  */
 const masters: GoldenMasters = {
   operation(state, operationId) {
@@ -64,8 +64,7 @@ const masters: GoldenMasters = {
     return state === STATES.none && operationId === 'listReleaseRequestThreads'
       ? {
           ...op,
-          path: op.path.replace('/repositories/-/', '/repositories/{repoId}/'),
-          query: { includeRead: 'true' },
+          query: { ...op.query, includeRead: 'true' },
         }
       : op;
   },
@@ -96,9 +95,16 @@ const given = (slug: InteractionSlug, state: string, op: Bound) => {
 
 /** What the state's recording of `operationId` was asked: its ids and its body. */
 const asked = (state: string, operationId: string) => {
-  const { params, body } = masters.operation(state, operationId);
+  const { params, body, path, query } = masters.operation(state, operationId);
+  const project = query?.['project'];
   return {
-    address: { repoId: params['repoId'], requestId: params['requestId'] },
+    address: {
+      path: {
+        repoId: path.includes('/repositories/-/') ? '-' : params['repoId'],
+        requestId: params['requestId'],
+      },
+      query: typeof project === 'string' ? { project: params['projectId'] } : {},
+    },
     threadId: params['threadId'],
     commentId: params['commentId'],
     body: body as unknown as { body: string; anchor: AskedAnchor; resolved: boolean },

@@ -13,7 +13,7 @@ import { testWorkLink } from '../../../../testing/work-link';
 /**
  * Screenshots of the commit graph, on synthetic commits: an octopus fold of main and two branches,
  * one branch two commits long, with the lane legend and a "22 earlier folds" button under the
- * fold; then one row opened.
+ * fold; then one commit opened.
  */
 const commits = [
   { hash: 'fold', parents: ['main2', 'feat2', 'fix1'] },
@@ -82,7 +82,7 @@ beforeEach(() => {
 });
 
 describe('CommitGraphView (screenshots)', () => {
-  it('draws one lane per line of history, merged at the fold', async () => {
+  it('draws a card per commit in its line of history’s lane, merged at the fold', async () => {
     const fixture = TestBed.createComponent(Graph);
     fixture.detectChanges();
     const view = page.elementLocator(fixture.nativeElement);
@@ -92,7 +92,78 @@ describe('CommitGraphView (screenshots)', () => {
     expect(fixture.componentInstance.more).toBe('fold');
   });
 
-  it('opens a row with the lanes running on beside it, and says which was pressed', async () => {
+  it('pans on a drag and zooms on Ctrl and the wheel; the wheel alone is the page’s', async () => {
+    const fixture = TestBed.createComponent(Graph);
+    fixture.detectChanges();
+    const card = page
+      .elementLocator(fixture.nativeElement)
+      .getByRole('button', { name: /the rounding/ });
+    await expect.element(card).toBeVisible();
+    const box = () => card.element().getBoundingClientRect();
+    const pane = (fixture.nativeElement as HTMLElement).querySelector('.v-pane')!;
+    const at = pane.getBoundingClientRect();
+    const middle = { clientX: at.x + at.width / 2, clientY: at.y + at.height - 40 };
+    const wheel = (ctrlKey: boolean) => {
+      const event = new WheelEvent('wheel', {
+        ...middle,
+        deltaY: -100,
+        ctrlKey,
+        bubbles: true,
+        cancelable: true,
+      });
+      pane.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+
+    const before = box();
+    expect(wheel(false)).toBe(false);
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(box().width).toBe(before.width);
+    expect(box().y).toBe(before.y);
+
+    expect(wheel(true)).toBe(true);
+    await expect.poll(() => box().width).toBeGreaterThan(before.width);
+
+    const zoomed = box();
+    const pointer = (type: string, dx: number) =>
+      new PointerEvent(type, {
+        clientX: middle.clientX + dx,
+        clientY: middle.clientY,
+        pointerId: 1,
+        pointerType: 'mouse',
+        isPrimary: true,
+        button: type === 'pointermove' ? -1 : 0,
+        buttons: type === 'pointerup' ? 0 : 1,
+        bubbles: true,
+        cancelable: true,
+      });
+    pane.dispatchEvent(pointer('pointerdown', 0));
+    document.dispatchEvent(pointer('pointermove', -30));
+    document.dispatchEvent(pointer('pointermove', -60));
+    document.dispatchEvent(pointer('pointerup', -60));
+    await expect.poll(() => box().x).toBeLessThan(zoomed.x - 20);
+  });
+
+  it('frames the graph again when its width changes, until the reader moves the view', async () => {
+    const fixture = TestBed.createComponent(Graph);
+    const host: HTMLElement = fixture.nativeElement;
+    host.style.width = '60rem';
+    fixture.detectChanges();
+    const view = page.elementLocator(host);
+    const card = view.getByRole('button', { name: /the rounding/ });
+    await expect.element(card).toBeVisible();
+    const width = () => Math.round(card.element().getBoundingClientRect().width);
+    const wide = width();
+    host.style.width = '40rem';
+    await expect.poll(width).toBeLessThan(wide);
+    await view.getByRole('button', { name: 'Zoom in' }).click();
+    const zoomed = width();
+    host.style.width = '60rem';
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(width()).toBe(zoomed);
+  });
+
+  it('draws an opened commit below the canvas, and says which card was pressed', async () => {
     const fixture = TestBed.createComponent(Graph);
     fixture.componentInstance.expanded = new Set(['feat2']);
     fixture.detectChanges();
@@ -104,18 +175,12 @@ describe('CommitGraphView (screenshots)', () => {
   });
 });
 
-/** The graph with a column header over each lane, as a release request's page draws it. */
+/** The graph with a header at the top of each lane, as a release request's page draws it. */
 @Component({
   imports: [CommitGraphView],
   host: { class: 'block w-[52rem] p-4' },
   template: `
-    <ui-commit-graph
-      [graph]="graph"
-      [entries]="entries"
-      [lanes]="lanes"
-      [laneWidth]="120"
-      [header]="head"
-    />
+    <ui-commit-graph [graph]="graph" [entries]="entries" [lanes]="lanes" [header]="head" />
     <ng-template #head let-lane let-index="index">
       <p class="m-0 truncate font-mono text-xs font-semibold" [title]="lane.label">
         {{ lane.label }}
@@ -140,7 +205,7 @@ describe('CommitGraphView with lane headers (screenshots)', () => {
     const fixture = TestBed.createComponent(Headed);
     fixture.detectChanges();
     const view = page.elementLocator(fixture.nativeElement);
-    expect(view.getByRole('columnheader').elements()).toHaveLength(4);
+    await expect.element(view).toMatchTextContent('lane 3');
     await expect.element(view).toMatchScreenshot('headed', { kind: 'DATA' });
   });
 });
@@ -171,13 +236,7 @@ function dd113f4cShape(): BranchCommit[] {
   imports: [CommitGraphView],
   host: { class: 'block w-[56rem] p-4' },
   template: `
-    <ui-commit-graph
-      [graph]="graph"
-      [entries]="entries"
-      [lanes]="graph.lanes"
-      [laneWidth]="96"
-      [header]="head"
-    />
+    <ui-commit-graph [graph]="graph" [entries]="entries" [lanes]="graph.lanes" [header]="head" />
     <ng-template #head let-lane>
       <p class="m-0 truncate font-mono text-xs font-semibold" [title]="lane.label">
         {{ lane.label }}
@@ -371,6 +430,8 @@ describe('CommitGraphView with a link in a subject (browser)', () => {
       const link = page
         .elementLocator(fixture.nativeElement)
         .getByRole('link', { name: 'qits-ci-service-rr-12' });
+      // The canvas shows its cards once it has measured them.
+      await expect.element(link).toBeVisible();
       if (how === 'click') await userEvent.click(link);
       else {
         (link.element() as HTMLElement).focus();

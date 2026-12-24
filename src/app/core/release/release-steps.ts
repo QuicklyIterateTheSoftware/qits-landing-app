@@ -1,3 +1,4 @@
+import { addressOf } from '$core/release-requests/release-request-writes';
 import type { ChipTone } from '$ui/components/chip/chip';
 import { formatDuration, formatSeconds } from '$core/time/duration';
 
@@ -167,7 +168,6 @@ export function queueForecastAt(queue: QueueFields | null | undefined): string {
 /** Where a request runs and what it does there, as the service answers it (`ReleasePlacementDto`). */
 export interface PlacementFields {
   readonly node?: string | null;
-  readonly targetId?: string | null;
   readonly memoryMb?: number | null;
   readonly requestedMb?: number | null;
   readonly phase?: string | null;
@@ -232,10 +232,11 @@ const WAIT_WORDS: Readonly<Record<string, string>> = {
 
 /**
  * Where a request runs (qits-3961): its node and the release memory its container holds, `laptop ·
- * 6000 MB`, or `laptop · 1000 → 6000 MB` while it waits for more; `''` when it runs nowhere yet.
+ * 6000 MB`, or `laptop · 1000 → 6000 MB` while it waits for more; the memory alone while the node's
+ * name is not known; `''` when it runs nowhere yet.
  */
 export function placementNode(placement: PlacementFields | null | undefined): string {
-  const node = placement?.node || placement?.targetId || '';
+  const node = placement?.node || '';
   const held = placement?.memoryMb;
   const asked = placement?.requestedMb;
   let memory = '';
@@ -449,13 +450,31 @@ export function rerunNote(scope: string | null | undefined, detail: string | nul
   return `Running again: ${what}.${detail ? ` ${detail}` : ''}`;
 }
 
-/**
- * The step a page shows: its request's qualified id, falling back to the request's id, which the
- * request's page also takes.
- */
-export function requestRefOf(step: {
+/** How a step's own doors are addressed (its log, a rerun, a cancel): under its request. */
+export function stepParams(step: {
+  readonly id?: number | null;
   readonly requestQualifiedId?: string | null;
-  readonly requestId?: string | null;
-}): string {
-  return step.requestQualifiedId || step.requestId || '';
+  readonly projectSlug?: string | null;
+}) {
+  const { path, query } = addressOf({
+    qualifiedId: step.requestQualifiedId,
+    projectSlug: step.projectSlug,
+  });
+  return { path: { ...path, stepRunId: step.id ?? 0 }, query };
+}
+
+/** The request of the step a page shows, as its page is addressed: its qualified id. */
+export function requestRefOf(step: { readonly requestQualifiedId?: string | null }): string {
+  return step.requestQualifiedId ?? '';
+}
+
+/**
+ * Where a step runs or ran: its target's name. A step that has started was placed, so without a name
+ * its target is one that qits-system does not name (any more); one that has not is `unplaced`.
+ */
+export function stepTarget(
+  step: { readonly targetName?: string | null; readonly startedAt?: string | null },
+  unplaced: string,
+): string {
+  return step.targetName || (step.startedAt ? 'a target without a known name' : unplaced);
 }

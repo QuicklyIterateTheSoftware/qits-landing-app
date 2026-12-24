@@ -16,6 +16,8 @@ import {
   queueForecast,
   queueForecastAt,
   requestRefOf,
+  stepParams,
+  stepTarget,
   rerunNote,
   rerunRefusal,
   stepDuration,
@@ -166,9 +168,26 @@ describe('step facts', () => {
     expect(endedAs({ state: 'RUNNING', exitCode: 1 })).toBe('');
   });
 
-  it('names a step’s request by its qualified id, else its id', () => {
-    expect(requestRefOf({ requestQualifiedId: 'csa-rr-3', requestId: 'uuid' })).toBe('csa-rr-3');
-    expect(requestRefOf({ requestId: 'uuid' })).toBe('uuid');
+  it('names a step’s request by its qualified id, and addresses its doors by it', () => {
+    expect(requestRefOf({ requestQualifiedId: 'csa-rr-3' })).toBe('csa-rr-3');
+    const step = { id: 7, requestQualifiedId: 'csa-rr-3', projectSlug: 'contract' };
+    expect(stepParams(step)).toEqual({
+      path: { repoId: '-', requestId: 'csa-rr-3', stepRunId: 7 },
+      query: { project: 'contract' },
+    });
+    // An old request may not know its project: its qualified id alone names it.
+    expect(stepParams({ ...step, projectSlug: null }).query).toEqual({});
+  });
+
+  it('names where a step runs, and never by an id', () => {
+    const startedAt = '2026-01-01T00:00:00Z';
+    expect(stepTarget({ targetName: 'workstation', startedAt }, 'no target yet')).toBe(
+      'workstation',
+    );
+    expect(stepTarget({ targetName: null }, 'no target yet')).toBe('no target yet');
+    expect(stepTarget({ targetName: null, startedAt }, 'no target yet')).toBe(
+      'a target without a known name',
+    );
   });
 });
 
@@ -240,7 +259,6 @@ describe('placementNode and placementNow (qits-3961)', () => {
     expect(placementNode({ node: 'laptop', memoryMb: 1000, requestedMb: 6000 })).toBe(
       'laptop · 1000 → 6000 MB',
     );
-    expect(placementNode({ targetId: 't1' })).toBe('t1');
     expect(placementNode({ requestedMb: 2000 })).toBe('0 → 2000 MB');
     expect(placementNode({})).toBe('');
     expect(placementNode(null)).toBe('');

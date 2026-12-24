@@ -20,9 +20,10 @@ import { shootShellMenus } from '../../../../../testing/browser/shell-menus';
  * qits-deployments' "an application running in an environment" and "the deployments of an
  * environment asked for by its name", qits-system's "a single-node swarm" and qits-release's "a project with a finalized
  * release request" (its repositories' last releases, one read for every tile, qits-4011); a tile
- * whose repository it does not name says "No release". The lines, the artifacts and the
- * release name contract-service of "a project with repository rows", so its tile shows them; no
- * recording's application is built from a recorded repository, so no tile shows a deployment (the
+ * whose repository it does not name says "No release". The lines and the
+ * artifacts name contract-service of "a project with repository rows", so its tile shows them; no
+ * recorded release request names a recorded repository (a tile finds its release by the name) and
+ * no recording's application is built from one, so no tile shows a release or a deployment (the
  * plain spec does).
  */
 
@@ -149,8 +150,8 @@ describe('ProjectRepositoriesPage (screenshots)', () => {
     const view = page.elementLocator(opened.page);
     await expect.element(view).toMatchTextContent('Not in the wrapper');
     await expect.element(view).toMatchTextContent('contract-service');
-    // contract-service's facts (qits-3653): its release request and its lines.
-    await expect.element(view).toMatchTextContent(/Release\s*rr-\d+/);
+    // contract-service's facts (qits-3653): its lines; the recorded release is another repository's.
+    await expect.element(view).toMatchTextContent('No release');
     await expect.element(view).toMatchTextContent('loc: 0k, test: 0k');
     await expect
       .element(page.elementLocator(opened.frame))

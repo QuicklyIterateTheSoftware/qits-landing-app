@@ -1,5 +1,5 @@
 import type { ReleaseRequest } from './release-request.consumes';
-import { refusedBy } from './release-request-writes';
+import { refusedBy, type ReleaseAddress } from './release-request-writes';
 import type {
   ReviewAnchor,
   ReviewComment,
@@ -223,21 +223,15 @@ export function startedThread(
   return { thread, refolded: !!thread.anchor && thread.anchor.sha !== shown };
 }
 
-/** The request a write addresses. */
-interface Address {
-  readonly repoId: string;
-  readonly requestId: string;
-}
-
 /** `RELEASE_THREADS`' params: every thread with every comment, the read ones too. */
-export const threadsParams = (address: Address) => ({
-  path: address,
-  query: { includeRead: true },
+export const threadsParams = (address: ReleaseAddress) => ({
+  path: address.path,
+  query: { ...address.query, includeRead: true },
 });
 
 /** `START_RELEASE_THREAD`'s params; a range of one line sends no `lineEnd`. */
-export const startThreadParams = (address: Address, body: string, anchor?: AskedAnchor) => ({
-  path: address,
+export const startThreadParams = (address: ReleaseAddress, body: string, anchor?: AskedAnchor) => ({
+  ...address,
   body: {
     body: body.trim(),
     ...(anchor
@@ -255,22 +249,32 @@ export const startThreadParams = (address: Address, body: string, anchor?: Asked
 });
 
 /** `REPLY_RELEASE_THREAD`'s params. */
-export const replyThreadParams = (address: Address, threadId: string, body: string) => ({
-  path: { ...address, threadId },
+export const replyThreadParams = (address: ReleaseAddress, threadId: string, body: string) => ({
+  ...address,
+  path: { ...address.path, threadId },
   body: { body: body.trim() },
 });
 
 /** `EDIT_RELEASE_THREAD_COMMENT`'s params. */
 export const editThreadCommentParams = (
-  address: Address,
+  address: ReleaseAddress,
   threadId: string,
   commentId: string,
   body: string,
-) => ({ path: { ...address, threadId, commentId }, body: { body: body.trim() } });
+) => ({
+  ...address,
+  path: { ...address.path, threadId, commentId },
+  body: { body: body.trim() },
+});
 
 /** `RESOLVE_RELEASE_THREAD`'s params: true resolves the thread, false opens it again. */
-export const resolveThreadParams = (address: Address, threadId: string, resolved: boolean) => ({
-  path: { ...address, threadId },
+export const resolveThreadParams = (
+  address: ReleaseAddress,
+  threadId: string,
+  resolved: boolean,
+) => ({
+  ...address,
+  path: { ...address.path, threadId },
   body: { resolved },
 });
 

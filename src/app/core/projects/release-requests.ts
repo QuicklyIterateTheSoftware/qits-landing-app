@@ -97,33 +97,9 @@ export function shortSha(sha: string | null | undefined): string {
   return sha ? sha.slice(0, 7) : '';
 }
 
-/** True when `id` has the shape of a uuid. */
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-/**
- * The request that `id` names, by its uuid or its logical id (`qualifiedId`, `<repository>-rr-<n>`).
- * Undefined when no request in `requests` has that id.
- */
-export function findReleaseRequest(
-  requests: readonly ReleaseRequestEntry[],
-  id: string,
-): ReleaseRequestEntry | undefined {
-  return requests.find((request) => request.id === id || request.qualifiedId === id);
-}
-
-/**
- * The name of the request that `id` (a uuid or a logical id) names: its logical id when it has
- * one. Otherwise a uuid is cut to its first eight characters, and any other id shows whole.
- */
-export function releaseRequestName(requests: readonly ReleaseRequestEntry[], id: string): string {
-  const request = findReleaseRequest(requests, id);
-  if (request?.qualifiedId) return request.qualifiedId;
-  return UUID.test(id) ? id.slice(0, 8) : id;
-}
-
-/** The id that a link to `request` uses: its logical id when it has one, else its uuid. */
+/** The id that a link to `request` uses: its logical id (`<short slug>-rr-<n>`). */
 export function releaseRequestRef(request: ReleaseRequestEntry): string {
-  return request.qualifiedId || request.id || '';
+  return request.qualifiedId ?? '';
 }
 
 /**
@@ -132,12 +108,7 @@ export function releaseRequestRef(request: ReleaseRequestEntry): string {
  */
 export type FreezeFields = Pick<
   ReleaseRequestEntry,
-  | 'state'
-  | 'featureFreeze'
-  | 'queuedBehind'
-  | 'queuedBehindQualifiedId'
-  | 'queuedNext'
-  | 'queuedNextQualifiedId'
+  'state' | 'featureFreeze' | 'queuedBehindQualifiedId' | 'queuedNextQualifiedId'
 >;
 
 /** States after which the freeze no longer holds anything back: released and done, or gone. */
@@ -184,20 +155,16 @@ export function freezeCount(request: FreezeFields): string | null {
   return `${freeze.features ?? 0}/${freeze.threshold}`;
 }
 
-/** The id a link to a queue neighbour uses: its logical id when it has one, else its uuid. */
-function neighbour(qualifiedId: string | null | undefined, id: string | null | undefined) {
-  const ref = qualifiedId?.trim() || id?.trim();
-  return ref ? ref : null;
+/** The request this one is queued behind, by its logical id; null unless it is queued. */
+export function queuedBehind(
+  request: Pick<FreezeFields, 'queuedBehindQualifiedId'>,
+): string | null {
+  return request.queuedBehindQualifiedId?.trim() || null;
 }
 
-/** The request this one is queued behind (logical id, else uuid); null unless it is queued. */
-export function queuedBehind(request: FreezeFields): string | null {
-  return neighbour(request.queuedBehindQualifiedId, request.queuedBehind);
-}
-
-/** The request queued behind this one (logical id, else uuid); null when there is none. */
-export function queuedNext(request: FreezeFields): string | null {
-  return neighbour(request.queuedNextQualifiedId, request.queuedNext);
+/** The request queued behind this one, by its logical id; null when there is none. */
+export function queuedNext(request: Pick<FreezeFields, 'queuedNextQualifiedId'>): string | null {
+  return request.queuedNextQualifiedId?.trim() || null;
 }
 
 /**

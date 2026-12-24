@@ -5,6 +5,7 @@ import {
   CHECKED_BY_QA,
   gateSentence,
   gateToneOf,
+  phaseRerunnable,
 } from './release-pipeline';
 import { hasReleased, releaseConflict, shortShaOrNone } from './release-request-model';
 import { unresolvedThreads } from './release-threads';
@@ -216,7 +217,13 @@ function gateStep(request: ReleaseRequest, gate: GenericGate, generic: boolean):
     (generic ? null : gateSentence(request, gate, gateToneOf(gate.state)).replace(/^— /, ''));
   return {
     key: `gate:${whereOf(gate)}:${kindOf(gate)}`,
-    label: gate.label || GATE_LABELS[kindOf(gate)] || wordOf(gate.kind, 'gate'),
+    label:
+      gate.label ||
+      // A skipped deployment (qits-5142) is not live.
+      (kindOf(gate) === 'DEPLOYMENT' && state === 'skipped'
+        ? 'Deployment'
+        : GATE_LABELS[kindOf(gate)]) ||
+      wordOf(gate.kind, 'gate'),
     state,
     word: wordOf(gate.state),
     detail: fallback || null,
@@ -297,7 +304,7 @@ function phaseStep(request: ReleaseRequest, phase: string, label: string): Step 
     deploymentRequestId: phase === 'DEPLOY' ? (reported?.runId ?? null) : null,
     kind: 'phase',
     phase,
-    rerunnable: !!reported && word !== 'SUCCESS' && (word !== 'PENDING' || !!reported.runId),
+    rerunnable: !!reported && phaseRerunnable(word, reported.runId),
   };
 }
 
@@ -424,8 +431,12 @@ export function releaseLifecycle(request: ReleaseRequest): readonly Stage[] {
       ];
   // The DEPLOYMENT gate passes once the tag reaches main ("went live"); a later rollback shows
   // only on the deployment phase, so "not rolled back" is a check the answer does not report.
+  // A skipped deployment (qits-5142) has nothing that could be rolled back.
+  const skippedDeploy = afterDeploy.some(
+    (step) => step.key.endsWith(':DEPLOYMENT') && step.state === 'skipped',
+  );
   const deployGates = deploying
-    ? generic
+    ? generic || skippedDeploy
       ? afterDeploy
       : [...afterDeploy, notReported('gate:not-rolled-back', 'Not rolled back')]
     : [

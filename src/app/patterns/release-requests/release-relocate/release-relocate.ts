@@ -59,7 +59,8 @@ import { ActionButton } from '$ui/components/action-button/action-button';
 export class ReleaseRelocate {
   private readonly relocation = qitsMutation(RELOCATE_RELEASE);
 
-  readonly request = input.required<Pick<ReleaseRequest, 'id' | 'state' | 'repoId'>>();
+  readonly request =
+    input.required<Pick<ReleaseRequest, 'qualifiedId' | 'projectSlug' | 'state'>>();
 
   protected readonly movable = computed(() => isChangeable(this.request()));
 

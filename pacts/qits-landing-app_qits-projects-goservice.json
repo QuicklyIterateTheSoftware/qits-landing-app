@@ -667,6 +667,7 @@
             "comment": {
               "author": "dev",
               "authorAgentOf": null,
+              "authorName": "dev",
               "body": "The range 2026-07-01 to 2026-09-30 reproduces it.",
               "createdAt": "2026-01-01T00:00:00Z",
               "editable": true,
@@ -684,6 +685,14 @@
         "matchingRules": {
           "body": {
             "$.comment.author": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.comment.authorName": {
               "combine": "AND",
               "matchers": [
                 {
@@ -2307,6 +2316,7 @@
             "comment": {
               "author": "dev",
               "authorAgentOf": null,
+              "authorName": "dev",
               "body": "It answers 500 when the range holds no invoice at all.",
               "createdAt": "2026-01-01T00:00:00Z",
               "editable": true,
@@ -2324,6 +2334,14 @@
         "matchingRules": {
           "body": {
             "$.comment.author": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.comment.authorName": {
               "combine": "AND",
               "matchers": [
                 {
@@ -25722,6 +25740,7 @@
                 "comment": {
                   "author": "dana.weber",
                   "authorAgentOf": null,
+                  "authorName": "dana.weber",
                   "body": "Three invoices from October are affected; see the dossier.",
                   "createdAt": "2026-01-01T00:00:00Z",
                   "editable": false,
@@ -25732,6 +25751,7 @@
                 "comment": {
                   "author": "dana.weber",
                   "authorAgentOf": null,
+                  "authorName": "dana.weber",
                   "body": "Three invoices from October are affected; see the dossier.",
                   "createdAt": "2026-01-01T00:00:00Z",
                   "editable": false,
@@ -25742,6 +25762,7 @@
                 "comment": {
                   "author": "dana.weber",
                   "authorAgentOf": null,
+                  "authorName": "dana.weber",
                   "body": "Three invoices from October are affected; see the dossier.",
                   "createdAt": "2026-01-01T00:00:00Z",
                   "editable": false,
@@ -25771,6 +25792,20 @@
               ]
             },
             "$.entries[*].comment.author": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.entries[*].comment.authorName": {
               "combine": "AND",
               "matchers": [
                 {
@@ -26012,6 +26047,7 @@
                 "comment": {
                   "author": "qits-agent",
                   "authorAgentOf": null,
+                  "authorName": "qits-agent",
                   "body": "Started on the renderer. The preview waits for it.",
                   "createdAt": "2026-01-01T00:00:00Z",
                   "editable": false,
@@ -26041,6 +26077,14 @@
               ]
             },
             "$.entries[*].comment.author": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.entries[*].comment.authorName": {
               "combine": "AND",
               "matchers": [
                 {
@@ -26497,6 +26541,7 @@
                 "comment": {
                   "author": "qits-agent",
                   "authorAgentOf": null,
+                  "authorName": "qits-agent",
                   "body": "Implemented and released in billing-frontend `2026.1001.140000`.",
                   "createdAt": "2026-01-01T00:00:00Z",
                   "editable": false,
@@ -26526,6 +26571,14 @@
               ]
             },
             "$.entries[*].comment.author": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.entries[*].comment.authorName": {
               "combine": "AND",
               "matchers": [
                 {
@@ -26811,6 +26864,7 @@
                 "comment": {
                   "author": "dana.weber",
                   "authorAgentOf": null,
+                  "authorName": "dana.weber",
                   "body": "Accounting needs the export before the Q4 close on 15 December.",
                   "createdAt": "2026-01-01T00:00:00Z",
                   "editable": false,
@@ -26821,6 +26875,7 @@
                 "comment": {
                   "author": "dana.weber",
                   "authorAgentOf": null,
+                  "authorName": "dana.weber",
                   "body": "Accounting needs the export before the Q4 close on 15 December.",
                   "createdAt": "2026-01-01T00:00:00Z",
                   "editable": false,
@@ -26831,6 +26886,7 @@
                 "comment": {
                   "author": "dana.weber",
                   "authorAgentOf": null,
+                  "authorName": "dana.weber",
                   "body": "Accounting needs the export before the Q4 close on 15 December.",
                   "createdAt": "2026-01-01T00:00:00Z",
                   "editable": false,
@@ -26860,6 +26916,20 @@
               ]
             },
             "$.entries[*].comment.author": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.entries[*].comment.authorName": {
               "combine": "AND",
               "matchers": [
                 {
@@ -27085,6 +27155,7 @@
                 "comment": {
                   "author": "contract-seeder",
                   "authorAgentOf": null,
+                  "authorName": "contract-seeder",
                   "body": "Released and deployed. The connection limit is now 300.",
                   "createdAt": "2026-01-01T00:00:00Z",
                   "editable": false,
@@ -27114,6 +27185,14 @@
               ]
             },
             "$.entries[*].comment.author": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.entries[*].comment.authorName": {
               "combine": "AND",
               "matchers": [
                 {
@@ -27243,6 +27322,7 @@
                 "comment": {
                   "author": "dana.weber",
                   "authorAgentOf": null,
+                  "authorName": "dana.weber",
                   "body": "Per user, not per browser, please.",
                   "createdAt": "2026-01-01T00:00:00Z",
                   "editable": false,
@@ -27272,6 +27352,14 @@
               ]
             },
             "$.entries[*].comment.author": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.entries[*].comment.authorName": {
               "combine": "AND",
               "matchers": [
                 {

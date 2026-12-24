@@ -43,7 +43,7 @@ import { ReleaseWithdraw } from '$patterns/release-requests/release-withdraw/rel
  * `frozen 3/3` chip, a queued one `queued behind <id>` (a link to that request), and an open one
  * that is neither a quiet count of its counted branches (`1/3`). A request that needs a person is
  * ringed, with a link to that check. The logical id and each item's text link to the request's own
- * page, `releases/requests/<logical id>` (its uuid where it has no logical id). Every link is a
+ * page, `releases/requests/<logical id>`. Every link is a
  * declared exit (`open-listed-release-request`, epic qits-2000). A request that can still be called
  * off has Withdraw. Beside the state, where the request stands in the platform's order (qits-3953,
  * `queueChip`: `running`, `next #2`, `waiting`), and below, why it waits and when it is predicted to
@@ -68,7 +68,7 @@ import { ReleaseWithdraw } from '$patterns/release-requests/release-withdraw/rel
     @let row = request();
     @let badge = badgeOf(row);
     @let first = needs()[0];
-    <div class="contents" [qitsEntity]="row" entityKey="id">
+    <div class="contents" [qitsEntity]="row" entityKey="qualifiedId">
       <div class="flex flex-wrap items-baseline gap-2">
         <ui-chip
           [label]="badge.label"
@@ -118,7 +118,7 @@ import { ReleaseWithdraw } from '$patterns/release-requests/release-withdraw/rel
             [exitParams]="{ slug: slug(), requestId: ahead }"
             title="Held back by the feature freeze: this request folds and gates nothing until the one ahead of it has released or been withdrawn"
             [fieldOf]="row"
-            [qitsField]="{ derived: ['queuedBehindQualifiedId', 'queuedBehind'] }"
+            [qitsField]="{ derived: ['queuedBehindQualifiedId'] }"
             >queued behind {{ ahead }}</a
           >
         }

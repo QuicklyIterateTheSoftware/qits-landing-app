@@ -339,11 +339,11 @@ function refused(read: { status(): string; error(): unknown }): boolean {
                 class="m-0 flex list-none flex-col divide-y divide-line rounded-md border border-line bg-surface p-0 text-sm"
                 aria-label="Releases"
               >
-                @for (release of releases(); track release.id) {
+                @for (release of releases(); track release.qualifiedId) {
                   <li
                     class="flex flex-wrap items-baseline gap-x-3 gap-y-1 px-3 py-2"
                     [qitsEntity]="release"
-                    entityKey="id"
+                    entityKey="qualifiedId"
                   >
                     <a
                       class="font-mono font-semibold text-accent no-underline hover:underline"

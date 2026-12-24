@@ -30,9 +30,8 @@ import { ActionButton } from '$ui/components/action-button/action-button';
  * be withdrawn (no tag cut yet); a refusal is said below the button. It is sent through
  * `qitsMutation(WITHDRAW_RELEASE)` (qits-2146); the answered request takes the shown one's place
  * on the request's page (`OPEN_RELEASE_REQUEST`), and the open project's list of requests is read
- * again (`ProjectReleaseRequests`). A list whose rows do not carry their repository (a repository's
- * release requests, qits-3087) names it as `repoId`; `withdrawn` says the request was called off,
- * for such a list to read its rows again.
+ * again (`ProjectReleaseRequests`). `withdrawn` says the request was called off,
+ * for a list of its own (a repository's release requests, qits-3087) to read its rows again.
  */
 @Component({
   selector: 'app-release-withdraw',
@@ -69,12 +68,8 @@ export class ReleaseWithdraw {
   });
 
   readonly request = input.required<
-    Pick<ReleaseRequest, 'id' | 'state'> &
-      Partial<Pick<ReleaseRequest, 'repoId'>> &
-      AttributionFields
+    Pick<ReleaseRequest, 'qualifiedId' | 'projectSlug' | 'state'> & AttributionFields
   >();
-  /** The request's repository, where the request does not name it. */
-  readonly repoId = input<string | undefined>(undefined);
   /** The request was called off: the answered request. */
   readonly withdrawn = output<ReleaseRequest>();
 
@@ -113,10 +108,7 @@ export class ReleaseWithdraw {
     this.failure.set(null);
     const outcome = await changeOutcome(
       this.withdrawal,
-      withdrawParams(
-        addressOf({ id: request.id, repoId: this.repoId() ?? request.repoId }),
-        this.reason(),
-      ),
+      withdrawParams(addressOf(request), this.reason()),
     );
     this.inFlight.set(false);
     this.reason.set('');

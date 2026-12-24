@@ -2,14 +2,15 @@ import type { Consumed } from '@qits/angular';
 import type { GetReleasePreparersResponses } from '../../api/release';
 
 /**
- * What a target's card reads of qits-release's preparers (qits-4253): whose each is (`targetId`),
+ * What a target's card reads of qits-release's preparers (qits-4253): whose each is (`targetName`),
  * its lease (id, state and why), the release memory it holds, waits for and is limited to, since
  * when it runs, the steps that run or wait there, and the last one that ended there.
  * `RELEASE_PREPARERS` declares this list as its `consumes`, and its pact spec binds exactly these
- * fields. The target's name is left out: the card names its target.
+ * fields. `targetName` is null when the target is gone (or its name is not known): then it is no
+ * card's.
  */
 export const GET_RELEASE_PREPARERS = [
-  'preparers[].targetId',
+  'preparers[].targetName',
   'preparers[].leaseId',
   'preparers[].state',
   'preparers[].detail',

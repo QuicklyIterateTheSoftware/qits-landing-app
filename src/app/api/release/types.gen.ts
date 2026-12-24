@@ -1187,7 +1187,6 @@ export type ReleaseRequestDto = {
     mergedSha?: string | null;
     state?: string;
     unattended?: boolean;
-    gateTicketId?: string;
     detail?: string | null;
     buildVerdict?: ReleaseBuildVerdictDto | null;
     approvalRequired?: boolean;

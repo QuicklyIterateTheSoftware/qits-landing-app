@@ -75,7 +75,7 @@ chat's 3 s transcript poll (the daemon offers no transcript stream). The termina
 are `WEB_SOCKET`, outside the rule.
 
 What follows what (each store's comment has the detail). A release request's page follows only
-events about that request (`affectsReleaseRequest`: its `releaseRequestId`; a `SoftwareRelease` of its repository
+events about that request (`affectsReleaseRequest`: its `releaseRequestQualifiedId`; a `SoftwareRelease` of its repository
 at its version; a deployment of its version while RELEASED; a
 step event naming it, which moves where it runs and what it does there, qits-3961). The
 Components page and the project cards read a project's repositories again after a
@@ -1044,8 +1044,8 @@ target holds no leases." when none; its RELEASE leases in a table of their own, 
 work key, step `ownerRef`, the MB held, state as a chip, a QUEUED one "Queued · waits for release
 memory", and age from the grant or, queued, the request; the lease with `role` `PREPARER` is in no
 table but a block above them, `app-target-preparer`, qits-4253: qits-release's
-`RELEASE_PREPARERS`, `getReleasePreparers`, cut to the target, read when Leases open and again after
-`TargetLeaseChanged` or `ReleaseRequestStepChanged` naming it; state, memory, the steps that run or
+`RELEASE_PREPARERS`, `getReleasePreparers`, cut to the target by its name, read when Leases open and again
+after `TargetLeaseChanged`, `ReleaseRequestStepChanged` or `TargetRenamed` naming it; state, memory, the steps that run or
 wait there and the last that ended, in the words of `core/release/preparers.ts`; one that holds
 memory without a step is never called idle, as an image push runs there unlisted; a 503 says so and
 leaves the leases; a preparer whose target is gone has no card and is shown nowhere; on a phone
@@ -1348,9 +1348,9 @@ leased of offered, `fleetReleaseUse`), then has a row per node with its leases a
 storage, release memory (while it offers any) and slots bars (in use of its total, each slot type's
 used / reserved: workspaces, desk, `nodeSlots`). The slots are qits-system's targets
 (`TARGET_LIST`, interaction `show-node-slots`), read on the first opening and joined to the use by
-the target's id; while they load, or when they are refused, the rows show no slots bar and the
-fleet line no slots. It reads the use again after `TargetLeaseChanged` and
-`TargetConnectionChanged`, and the targets, once read, after `TARGET_EVENTS`; a
+the target's name; while they load, or when they are refused, the rows show no slots bar and the
+fleet line no slots. It reads the use again after `TargetLeaseChanged`,
+`TargetConnectionChanged` and `TargetRenamed`, and the targets, once read, after `TARGET_EVENTS`; a
 `TargetUsageChanged` (each runner's figures, at most every 5 s) is laid over its node from the
 payload (`withSample`, `core/system/target-usage.ts`), with no read. `openRoute` answers its use
 read as a frame read (`nodes`, default "a target reporting its usage"); nothing opens its panel
@@ -1557,7 +1557,10 @@ FINALIZED) and rejected or withdrawn, the last two narrowed in the page; rows sh
 `REQUESTS_CHUNK` with "Show more". It follows `RELEASE_REQUEST_EVENTS` naming the repository. A row
 opens the request under the repository (`open-repository-release-request`,
 `repositories/<repo>/release-requests/<requestId>`, `RepositoryReleaseRequestPage`), so the
-repository's sidebar and trail stay. Both request routes mount one body, `app-release-request-view`
+repository's sidebar and trail stay. Both request routes take the request's logical id or, from an
+older link, its uuid; every read and write after it is addressed by the logical id and
+`?project=<slug>` with `-` for the repository (`addressOf`, `release-request-writes.ts`), as a
+request's `repoName` is the one it was opened with. Both request routes mount one body, `app-release-request-view`
 (`patterns/release-requests/release-request-view/`, the former page): set `repo`, and its back link
 and the requests it names stay under the repository (`leave-repository-release-request`,
 `open-related-repository-release-request`); the tabs only change `?tab=`. Its pact interactions
@@ -1574,7 +1577,8 @@ the page makes that read only while Comments or Changes is open, and once for bo
 `app-release-request-view`). The tab's count comes from the request instead: the `detail` of its open
 `threads-resolved` requirement. A write answers the thread or the comment; the answer goes into the
 read, and the request is read again. `ReleaseRequestThreadCommented` and
-`ReleaseRequestThreadResolved` name the request in `requestId`, not `releaseRequestId`; only the page
+`ReleaseRequestThreadResolved` name the request's uuid in `requestId`, not `releaseRequestId`; the page
+compares `releaseRequestQualifiedId`, as for every event (`mayNameRequest`); only the page
 follows them (`RELEASE_THREAD_EVENTS`), no list does. An anchor's lines belong to its own `sha`:
 never place a thread by them on another fold (`threadsOnFile`).
 
@@ -2145,8 +2149,10 @@ the repositories downstream and those carrying it. The chart is a DAG drawn left
 pure `adoptionChart` (`core/maintenance/adoption-chart.ts`, its own spec): one column per distinct
 depth, one fixed 240x116 card per repository however many parents reach it, rows at the mean row
 of the parents (ties by name), an edge only to a parent that is drawn, every depth-1 card off the
-release; the SVG edges come from the same arithmetic, and the chart scrolls sideways inside its own
-box, never the page. A card's chip is ADOPTED (with `adoptedVersion` and when) or PENDING, quiet
+release; the edges come from the same arithmetic. `app-adoption-graph`
+(`patterns/maintenance/adoption-graph/`, qits-5149) draws it on an `ngx-vflow` canvas for reading:
+a drag pans, a pinch, Ctrl and the wheel or its buttons zoom, the wheel alone scrolls the page, and
+no card moves or connects. A card's chip is ADOPTED (with `adoptedVersion` and when) or PENDING, quiet
 and neutral, never an error. An adopter whose `repositoryStatus` is `OK` links its Depends on;
 `ABSENT` says "absent". No adopter is "This release reached no repository."; no package a notice
 that the service holds no bill of materials for it. A 403 is a refusal, else Retry. Staleness:
@@ -2256,7 +2262,7 @@ opened commit shows as the image, before and after (`ui-image-diff`, qits-734), 
 diff: `RawImages` (`core/githost/raw-images.ts`, a root service of `qitsResource`s over `RAW_FILE`,
 qits-2146) reads qits-githost's `getRaw` through the generated client
 as a Blob (so it carries the cookie or the dev bearer), at full commit shas: the fold's `base` and
-`mergedSha`, a pin's two shas in the sibling (by its `repositoryId`: `SubmoduleChangesDto` names its project nowhere), a commit's `parent` and itself. Its
+`mergedSha`, a pin's two shas in the sibling (by its `repositoryName`, a repository of the request's project; none is read when it is null), a commit's `parent` and itself. Its
 pact interaction (`raw-images.operations.pact.spec.ts`, state `a repository with an image on main, asked for by its name`)
 binds the status and an `image/png` body, not the bytes. Each githost pact spec owns its
 operations' part of the file (`assertPactPart`).

@@ -1,3 +1,4 @@
+import { releaseUrl } from '../../../../testing/release-url';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
@@ -22,7 +23,7 @@ const request: ReleaseRequest = goldenMaster(
   'a release request awaiting approval',
   'getReleaseRequest',
 ).request;
-const BUILDS = `/release/api/repositories/${request.repoId}/release-requests/${request.id}/builds`;
+const BUILDS = releaseUrl(request, '/builds');
 
 /** A copy of the recording, so a spec may change it. */
 const copy = (): BuildsAnswer => JSON.parse(JSON.stringify(recorded)) as BuildsAnswer;

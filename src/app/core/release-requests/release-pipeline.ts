@@ -51,7 +51,7 @@ export interface DrawnPhase {
   /** The state as a mark: `✓ SUCCESS`, `● RUNNING`, `○ pending`… */
   readonly mark: string;
   readonly tone: PhaseTone;
-  /** A sentence for CANCELLED and UNKNOWN, else null. */
+  /** A sentence for CANCELLED, UNKNOWN and SKIPPED, else null. */
   readonly sentence: string | null;
   /** The phase may be run again. */
   readonly rerunnable: boolean;
@@ -112,6 +112,8 @@ export function phaseMark(state: string | undefined): string {
       return '✗ CANCELLED';
     case 'UNKNOWN':
       return '○ UNKNOWN';
+    case 'SKIPPED':
+      return '○ SKIPPED';
     default:
       return '○ pending';
   }
@@ -128,13 +130,14 @@ export function phaseTone(state: string | undefined): PhaseTone {
       return 'failed';
     case 'CANCELLED':
     case 'UNKNOWN':
+    case 'SKIPPED':
       return 'unsettled';
     default:
       return 'pending';
   }
 }
 
-/** The sentence under a CANCELLED or UNKNOWN phase. */
+/** The sentence under a CANCELLED, UNKNOWN or SKIPPED phase. */
 export function phaseSentence(state: string | undefined): string | null {
   if (state === 'CANCELLED') {
     return (
@@ -148,15 +151,19 @@ export function phaseSentence(state: string | undefined): string | null {
       'held — nothing has refused it — and running the phase again is what settles it.'
     );
   }
+  if (state === 'SKIPPED') {
+    // Also a QA phase with no test step, and a phase of a superseded fold.
+    return 'This phase did not run, and the release does not wait for it.';
+  }
   return null;
 }
 
-/** A phase may be run again unless it succeeded, or it is pending and never ran. */
+/** A phase may be run again unless it succeeded or was skipped, or is pending and never ran. */
 export function phaseRerunnable(
   state: string | undefined,
   runId: string | null | undefined,
 ): boolean {
-  if (state === 'SUCCESS') return false;
+  if (state === 'SUCCESS' || state === 'SKIPPED') return false;
   return (state ?? 'PENDING') !== 'PENDING' || !!runId;
 }
 
@@ -197,6 +204,10 @@ export function gateSentence(
 ): string {
   if (gate.kind === 'APPROVAL' && (tone === 'passed' || tone === 'failed')) {
     return `— ${approvalDecision(request, now)}`;
+  }
+  // A release of a retired application is not deployed (qits-5142).
+  if (gate.kind === 'DEPLOYMENT' && gate.state === 'SKIPPED') {
+    return '— not deployed: the application is retired';
   }
   if (tone === 'unknown') {
     return gate.state === 'UNKNOWN' || !gate.state

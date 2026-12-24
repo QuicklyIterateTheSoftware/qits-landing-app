@@ -6,8 +6,8 @@ export type SlotCounts = Readonly<Partial<Record<SlotType, number>>>;
 
 /** One execution target, as this app reads it. */
 export interface Target {
-  /** The target's id, which the nodes menu joins its use by. */
-  readonly id?: string;
+  /** The target's name, which the nodes menu joins its use by. */
+  readonly name?: string;
   readonly connected: boolean;
   readonly slotsTotal: number;
   /** Slots in use, by type. */
@@ -19,7 +19,7 @@ export interface Target {
 /** A target from qits-system's answer (`TARGET_LIST`), in this app's terms. */
 export function targetOf(entry: TargetEntry): Target {
   return {
-    id: entry.id,
+    name: entry.name,
     connected: entry.connected ?? false,
     slotsTotal: entry.slotsTotal ?? 0,
     used: entry.used ?? {},

@@ -15,9 +15,8 @@ import type { TargetUsage } from './targets.consumes';
 const GIB = 1024 ** 3;
 
 /** A node as qits-system lists it. */
-const node = (id: string, busyPercent: number | undefined, online = true): TargetUsage => ({
-  id,
-  name: id,
+const node = (name: string, busyPercent: number | undefined, online = true): TargetUsage => ({
+  name,
   online,
   connectionState: online ? 'CONNECTED' : 'DISCONNECTED',
   cpu: { busyPercent, cores: 8 },
@@ -36,14 +35,15 @@ describe('target usage', () => {
     expect(
       usageSampleOf(
         event({
-          targetId: 'a',
+          targetId: 'id-a',
+          targetName: 'a',
           cpuBusyPercent: 12.5,
           cpuCount: 4,
           sampledAt: '2026-12-15T10:00:05Z',
         }),
       ),
     ).toEqual({
-      targetId: 'a',
+      name: 'a',
       cpuBusyPercent: 12.5,
       cpuCount: 4,
       memoryUsedBytes: undefined,
@@ -52,14 +52,15 @@ describe('target usage', () => {
       diskTotalBytes: undefined,
       sampledAt: '2026-12-15T10:00:05Z',
     });
-    expect(usageSampleOf(event({ cpuBusyPercent: 1 }))).toBeUndefined();
+    expect(usageSampleOf(event({ targetId: 'id-a', cpuBusyPercent: 1 }))).toBeUndefined();
     expect(usageSampleOf({ name: 'x', payload: 'not json' } as DomainEvent)).toBeUndefined();
   });
 
   it('lays a newer sample over its node only', () => {
     const sample = usageSampleOf(
       event({
-        targetId: 'a',
+        targetId: 'id-a',
+        targetName: 'a',
         cpuBusyPercent: 80,
         cpuCount: 8,
         memoryUsedBytes: 8 * GIB,
@@ -80,7 +81,7 @@ describe('target usage', () => {
 
   it('keeps what was read when the sample is not newer', () => {
     const old = usageSampleOf(
-      event({ targetId: 'a', cpuBusyPercent: 99, sampledAt: '2026-12-15T09:59:00Z' }),
+      event({ targetName: 'a', cpuBusyPercent: 99, sampledAt: '2026-12-15T09:59:00Z' }),
     );
     expect(withSample(node('a', 10), old).cpu?.busyPercent).toBe(10);
   });
@@ -108,10 +109,10 @@ describe('target usage', () => {
 
   /** A node offering `total` MB of release memory, `used` of it leased. */
   const offering = (
-    id: string,
+    name: string,
     release: { total?: number; used?: number } | undefined,
     online = true,
-  ): TargetUsage => ({ ...node(id, 10, online), releaseMemory: release });
+  ): TargetUsage => ({ ...node(name, 10, online), releaseMemory: release });
 
   it('reads a node’s release memory, none while it offers 0 MB or nothing', () => {
     expect(releaseUse(offering('a', { total: 8000, used: 4000 }))).toEqual({

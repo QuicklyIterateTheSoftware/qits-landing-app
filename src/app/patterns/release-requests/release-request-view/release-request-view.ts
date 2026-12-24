@@ -12,6 +12,7 @@ import {
   PLATFORM_ID,
   signal,
 } from '@angular/core';
+import { readAddressOf, sameAddress } from '$core/release-requests/release-request-writes';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import {
@@ -110,7 +111,7 @@ import { StepLog, type LoggedStep } from '$patterns/release-requests/step-log/st
 import { FailureList } from '$ui/components/failure-list/failure-list';
 import { stepFailures } from '$core/release/step-failures';
 import {
-  type AskedRepository,
+  type RepositoryRef,
   repositoryRef,
   sameRepository,
 } from '$core/repositories/repository-ref';
@@ -133,8 +134,8 @@ const UNATTENDED_TITLE =
  * The URL names only the request, by its uuid or its logical id (`qualifiedId`,
  * `<repository>-rr-<n>`), so the page reads that one request through its project, through its own
  * `qitsResource` over `RELEASE_REQUEST` (`getProjectReleaseRequest`, qits-2146), whatever its state
- * or age, in the browser only. The answer names the repository every later read and change is
- * addressed by: the fold's commits (`RELEASE_COMMITS`) and CI verdicts (`COMMIT_BUILDS`), read once
+ * or age, in the browser only. Every later read and change is addressed by the answer's logical
+ * id and its project's slug (`addressOf`), so a link with the uuid goes on by the logical id: the fold's commits (`RELEASE_COMMITS`) and CI verdicts (`COMMIT_BUILDS`), read once
  * per fold; what it published (`RELEASE_ARTIFACTS`), read once released; what the viewer may
  * approve (`APPROVAL_ELIGIBILITY`), read once per fold and set of requirements; the repository's
  * newest runs (`REPOSITORY_RUNS`); and the project's repositories (`PROJECT_REPOSITORIES`: where
@@ -152,8 +153,8 @@ const UNATTENDED_TITLE =
  * release and what it published. Builds (qits-3929, `app-release-builds`): every fold the request
  * landed on, the current one first and the earlier ones newest first, each with its build verdict,
  * its release and attempts, its phases and its pipelines, read only while the tab is open.
- * Commits: the commits the fold brought in, as a graph under its sources (each opens its
- * changeset). Changes: what the fold changes, file by file (`?path=`).
+ * Commits: the commits the fold brought in, as a graph of cards under its sources (each opens its
+ * changeset below the graph). Changes: what the fold changes, file by file (`?path=`).
  * Comments (qits-3668, `app-release-threads`): its review threads, the label counting the unresolved
  * ones from the request's own `threads-resolved` requirement. Reports (qits-3721,
  * `app-release-parity`): the fold's feature parity report, read only while the tab is open. The lifecycle is on the
@@ -190,17 +191,17 @@ const UNATTENDED_TITLE =
  * wrapper repository) it comes first, because there the open question is the approval.
  *
  * Marks (qits-2141): the head's items and the request's content are the request (`qitsEntity` by
- * `id`, its source `RELEASE_REQUEST`), each value its field or the fields it is derived from; the
+ * `qualifiedId`, its source `RELEASE_REQUEST`), each value its field or the fields it is derived from; the
  * Commits tab names the commits' read, the published artifacts theirs (each an entity by `name`),
  * each moved source is one by its branch.
  *
  * Staleness (qits-1270), each resource's `refreshOn`: `RELEASE_REQUEST_EVENTS` that name this
- * request (`releaseRequestId`: `ReleaseRequestStateChanged`, `ReleaseRequestChanged`,
- * `SCMRelease`), a `SoftwareRelease` of its repository and version, and while it is RELEASED a
+ * request (`releaseRequestQualifiedId`: `ReleaseRequestStateChanged`, `ReleaseRequestChanged`,
+ * `SCMRelease`), a `SoftwareRelease` naming it, or, naming none, of its repository and version, and while it is RELEASED a
  * deployment of its version
  * (`affectsReleaseRequest`), and its steps' changes (`RELEASE_STEP_EVENTS` naming it, qits-3961:
  * where it runs and what it does there), and a comment on or a resolve of one of its review threads
- * (`RELEASE_THREAD_EVENTS`, by `requestId`, qits-3668) → this request, at most once a second; its commits and verdicts are
+ * (`RELEASE_THREAD_EVENTS`, qits-3668) → this request, at most once a second; its commits and verdicts are
  * read again only for a new fold (their params), its artifacts once. An event about another
  * request of the project reads nothing. The threads'
  * events, and a state move or change of the request (a new fold moves the anchors) → its threads,
@@ -270,7 +271,7 @@ const THREADS_EVENTS: readonly string[] = [
                   class="inline-flex min-w-0 items-baseline gap-2"
                   data-item
                   [qitsEntity]="request"
-                  entityKey="id"
+                  entityKey="qualifiedId"
                   [entitySource]="read"
                   [fieldOf]="request"
                   [qitsField]="marks.items"
@@ -327,7 +328,12 @@ const THREADS_EVENTS: readonly string[] = [
           [class.hidden]="missing() || state() === 'error'"
         >
           @if (row(); as request) {
-            <div class="contents" [qitsEntity]="request" entityKey="id" [entitySource]="read">
+            <div
+              class="contents"
+              [qitsEntity]="request"
+              entityKey="qualifiedId"
+              [entitySource]="read"
+            >
               @let badge = badgeOf(request);
               <div class="flex flex-wrap items-center gap-2">
                 <ui-chip
@@ -368,7 +374,7 @@ const THREADS_EVENTS: readonly string[] = [
                   class="text-sm text-accent no-underline hover:underline"
                   [qitsExit]="builds.request"
                   [exitParams]="{ slug: slug() }"
-                  [exitQueryParams]="{ request: request.qualifiedId || request.id }"
+                  [exitQueryParams]="{ request: request.qualifiedId }"
                   [fieldOf]="request"
                   [qitsField]="marks.builds"
                   title="This request’s steps on the project’s Builds page"
@@ -451,7 +457,7 @@ const THREADS_EVENTS: readonly string[] = [
                 >
                   A later release request for this repository took this one over before it finished,
                   so nothing here is waiting on anybody and nothing on it can be changed.
-                  @if (request.supersededBy?.trim(); as replacement) {
+                  @if (request.supersededByQualifiedId?.trim(); as replacement) {
                     @if (repo(); as repo) {
                       <a
                         class="text-accent no-underline hover:underline"
@@ -540,13 +546,11 @@ const THREADS_EVENTS: readonly string[] = [
                       }
                     </div>
                     <ui-commit-graph
-                      class="overflow-x-auto"
                       [graph]="graph().graph"
                       [entries]="graph().entries"
                       [expanded]="opened()"
                       [expansion]="changeset"
                       [lanes]="graph().lanes"
-                      [laneWidth]="laneWidth"
                       [header]="laneHeader"
                       [project]="slug()"
                       (toggle)="toggle($event)"
@@ -661,14 +665,6 @@ const THREADS_EVENTS: readonly string[] = [
                     [qitsField]="{ derived: ['participants', 'sources'] }"
                     >asked by {{ participants(request) }}</span
                   >
-                  @if (request.gateTicketId) {
-                    <a
-                      class="text-warning underline"
-                      [qitsExit]="work.gateTicket"
-                      [exitParams]="{ slug: slug() }"
-                      >a bug ticket was filed for this failure</a
-                    >
-                  }
                   <span
                     [title]="instant(request.createdAt)"
                     [fieldOf]="request"
@@ -726,7 +722,7 @@ const THREADS_EVENTS: readonly string[] = [
                         [exitParams]="{ slug: slug(), repo: repo, requestId: ahead }"
                         title="Held back by the feature freeze: this request folds and gates nothing until the one ahead of it has released or been withdrawn"
                         [fieldOf]="request"
-                        [qitsField]="{ derived: ['queuedBehindQualifiedId', 'queuedBehind'] }"
+                        [qitsField]="{ derived: ['queuedBehindQualifiedId'] }"
                         >queued behind <span class="font-mono">{{ ahead }}</span></a
                       >
                     } @else {
@@ -736,7 +732,7 @@ const THREADS_EVENTS: readonly string[] = [
                         [exitParams]="{ slug: slug(), requestId: ahead }"
                         title="Held back by the feature freeze: this request folds and gates nothing until the one ahead of it has released or been withdrawn"
                         [fieldOf]="request"
-                        [qitsField]="{ derived: ['queuedBehindQualifiedId', 'queuedBehind'] }"
+                        [qitsField]="{ derived: ['queuedBehindQualifiedId'] }"
                         >queued behind <span class="font-mono">{{ ahead }}</span></a
                       >
                     }
@@ -749,7 +745,7 @@ const THREADS_EVENTS: readonly string[] = [
                         [exitParams]="{ slug: slug(), repo: repo, requestId: after }"
                         title="The request queued behind this one: new asks land there while this one is frozen"
                         [fieldOf]="request"
-                        [qitsField]="{ derived: ['queuedNextQualifiedId', 'queuedNext'] }"
+                        [qitsField]="{ derived: ['queuedNextQualifiedId'] }"
                         >next: <span class="font-mono">{{ after }}</span></a
                       >
                     } @else {
@@ -759,7 +755,7 @@ const THREADS_EVENTS: readonly string[] = [
                         [exitParams]="{ slug: slug(), requestId: after }"
                         title="The request queued behind this one: new asks land there while this one is frozen"
                         [fieldOf]="request"
-                        [qitsField]="{ derived: ['queuedNextQualifiedId', 'queuedNext'] }"
+                        [qitsField]="{ derived: ['queuedNextQualifiedId'] }"
                         >next: <span class="font-mono">{{ after }}</span></a
                       >
                     }
@@ -1226,21 +1222,20 @@ export class ReleaseRequestView implements OpenReleaseRequest {
   /** The request on show, as the events about it are told apart (a signal of its own type). */
   private readonly shownRequest = computed((): ReleaseRequest | undefined => this.row());
 
-  /** The request's repository, uuid and fold: what every read after it is addressed by. */
-  private readonly address = {
-    repoId: computed(() => this.row()?.repoId ?? ''),
-    requestId: computed(() => this.row()?.id ?? ''),
-  };
+  /**
+   * The request as every read after it is addressed; undefined until it is read. A read hands on a
+   * copy: the same params object counts as a reload, which keeps the old fold's answer on show.
+   */
+  private readonly address = computed(() => readAddressOf(this.row()), { equal: sameAddress });
 
   /** The request's current fold (`mergedSha`); `''` while nothing is folded. */
   private readonly fold = computed(() => this.row()?.mergedSha ?? '');
 
   /** The commits the fold brought in, read once per fold. */
   protected readonly commits = qitsResource(RELEASE_COMMITS, () => {
-    const repoId = this.address.repoId();
-    const requestId = this.address.requestId();
+    const address = this.address();
     this.fold();
-    return repoId && requestId ? { path: { repoId, requestId } } : undefined;
+    return address && { ...address };
   });
 
   protected readonly commitsAnswer = computed(() =>
@@ -1259,11 +1254,8 @@ export class ReleaseRequestView implements OpenReleaseRequest {
   protected readonly threads = qitsResource(
     RELEASE_THREADS,
     () => {
-      const repoId = this.address.repoId();
-      const requestId = this.address.requestId();
-      return this.threadsShown() && repoId && requestId
-        ? threadsParams({ repoId, requestId })
-        : undefined;
+      const address = this.address();
+      return this.threadsShown() && address ? threadsParams(address) : undefined;
     },
     {
       refreshOn: {
@@ -1284,9 +1276,8 @@ export class ReleaseRequestView implements OpenReleaseRequest {
 
   /** What the release published, read once a tag is cut. */
   protected readonly artifacts = qitsResource(RELEASE_ARTIFACTS, () => {
-    const repoId = this.address.repoId();
-    const requestId = this.address.requestId();
-    return this.tagCut() && repoId && requestId ? { path: { repoId, requestId } } : undefined;
+    const address = this.address();
+    return this.tagCut() && address ? { ...address } : undefined;
   });
 
   protected readonly published = computed(() =>
@@ -1306,11 +1297,8 @@ export class ReleaseRequestView implements OpenReleaseRequest {
 
   /** What the viewer may approve, read once per fold and set of requirements. */
   private readonly eligibilityRead = qitsResource(APPROVAL_ELIGIBILITY, () => {
-    const repoId = this.address.repoId();
-    const requestId = this.address.requestId();
-    return this.eligibilityOf() && repoId && requestId
-      ? { path: { repoId, requestId } }
-      : undefined;
+    const address = this.address();
+    return this.eligibilityOf() && address ? { ...address } : undefined;
   });
 
   /**
@@ -1354,8 +1342,8 @@ export class ReleaseRequestView implements OpenReleaseRequest {
   /** Shows a change's answer in place of the request on show, when it is that request. */
   put(request: ReleaseRequest): void {
     const shown = this.answer()?.request;
-    if (!shown || !request.id || request.id !== shown.id) return;
-    this.read.set({ request: { ...request, qualifiedId: shown.qualifiedId } });
+    if (!shown || !request.qualifiedId || request.qualifiedId !== shown.qualifiedId) return;
+    this.read.set({ request });
   }
 
   /** Reads the request again. */
@@ -1364,12 +1352,10 @@ export class ReleaseRequestView implements OpenReleaseRequest {
   }
 
   /**
-   * The work the page links (epic qits-2000): the work item an item of the head names, and, under
-   * the facts, the project's work where a failed gate filed a bug ticket.
+   * The work the page links (epic qits-2000): the work item an item of the head names.
    */
   protected readonly work = outcomes('open-release-request-work', {
     item: exit('projects/:slug/work/detail/:id'),
-    gateTicket: exit('projects/:slug/work'),
   });
 
   /** "The deployment of this release": its deployment requests in this app (qits-2323). */
@@ -1420,7 +1406,12 @@ export class ReleaseRequestView implements OpenReleaseRequest {
     const verdict = request?.buildVerdict;
     const id = verdict?.state === 'RED' ? verdict.stepRunId : null;
     if (!request || typeof id !== 'number') return null;
-    return { id, repoId: request.repoId, requestId: request.id, state: 'FAILED' };
+    return {
+      id,
+      requestQualifiedId: request.qualifiedId,
+      projectSlug: request.projectSlug,
+      state: 'FAILED',
+    };
   });
   /** What failed in that step, read from its log (qits-4026); none from an older qits-release. */
   protected readonly verdictFailures = computed(() =>
@@ -1458,9 +1449,6 @@ export class ReleaseRequestView implements OpenReleaseRequest {
     movedFrom: exit('projects/:slug/components/:repo/release-requests/:requestId'),
     movedTo: exit('projects/:slug/components/:repo/release-requests/:requestId'),
   });
-
-  /** The request's repository, from its answer; `''` until it is read. */
-  protected readonly repoId = this.address.repoId;
 
   /** The project has no such request: qits-projects answered 404. */
   protected readonly missing = computed(() => isMissing(this.read));
@@ -1521,22 +1509,25 @@ export class ReleaseRequestView implements OpenReleaseRequest {
     () => this.repositoryRow()?.mainBranch?.trim() || DEFAULT_MAIN_BRANCH,
   );
 
-  /** The request's repository among the project's: by the id the request has of it. */
-  private readonly repositoryRow = computed(
-    () =>
-      this.projectRepositories()?.entries?.find((entry) => entry.repository?.id === this.repoId())
-        ?.repository,
-  );
+  /**
+   * The request's repository among the project's, by the name the request has of it: none once
+   * the repository was renamed after the request was opened.
+   */
+  private readonly repositoryRow = computed(() => {
+    const name = this.row()?.repoName;
+    if (!name) return undefined;
+    return this.projectRepositories()?.entries?.find((entry) => entry.repository?.name === name)
+      ?.repository;
+  });
 
   /**
    * The request's repository as the githost is asked for it (qits-4946): the project's slug and the
-   * name it has now. The request's own `repoName` is the one it had when the request was opened, so
-   * it stands in only until the project's repositories are read, and the id where neither names it.
+   * request's `repoName`, the name it had when the request was opened. A repository renamed since is
+   * not found by it: its commits' files and images then say they could not be read. Undefined, so
+   * nothing is read, for a request without a repository name.
    */
   protected readonly repository = computed(
-    (): AskedRepository =>
-      repositoryRef(this.slug(), this.repositoryRow()?.name || this.row()?.repoName) ??
-      this.repoId(),
+    (): RepositoryRef | undefined => repositoryRef(this.slug(), this.row()?.repoName),
     { equal: sameRepository },
   );
 
@@ -1551,9 +1542,6 @@ export class ReleaseRequestView implements OpenReleaseRequest {
     const request = this.row();
     return !!request && !isSettled(request);
   });
-
-  /** Each lane's width in the commit graph, in px: room for a branch name and its priority. */
-  protected readonly laneWidth = 96;
 
   /** The earlier fold merges are shown (they are folded away at first). */
   protected readonly earlierFolds = signal(false);
@@ -1699,10 +1687,10 @@ const MARKS = {
   queueNote: {
     derived: ['queue'],
   },
-  builds: { derived: ['qualifiedId', 'id'] },
+  builds: { derived: ['qualifiedId'] },
   items: { derived: ['items', 'sources'] },
   badge: { derived: ['state', 'approvalRequired', 'approvalState'] },
-  tabs: { derived: ['pipeline', 'automations', 'approvalRequirements', 'id'] },
+  tabs: { derived: ['pipeline', 'automations', 'approvalRequirements', 'qualifiedId'] },
   graph: { derived: ['mergedSha', 'backingBranch', 'sources'] },
   releaseLinks: { derived: ['repoName', 'version', 'releasedSha'] },
   /** An artifact's links (`artifactLinks`): its name and version, addressed by its type. */

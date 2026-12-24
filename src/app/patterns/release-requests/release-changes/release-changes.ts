@@ -79,7 +79,8 @@ import { ChangeList, type ChangeEntry } from '$ui/components/change-list/change-
 import { type DiffRange, DiffViewer, shownNewLines } from '$ui/components/diff-viewer/diff-viewer';
 import { ImageDiff } from '$ui/components/image-diff/image-diff';
 import { Spinner } from '$ui/components/spinner/spinner';
-import { type AskedRepository } from '$core/repositories/repository-ref';
+import { repositoryRef, type AskedRepository } from '$core/repositories/repository-ref';
+import { readAddressOf, sameAddress } from '$core/release-requests/release-request-writes';
 
 /** A file without threads. */
 const NO_THREADS: FileThreads = { inline: new Map(), listed: [] };
@@ -104,7 +105,7 @@ const NO_THREADS: FileThreads = { inline: new Map(), listed: [] };
  *
  * An image (`isImagePath`, qits-734) shows as images instead of its diff, which would only say the
  * binary differs: the fold's own image read in the request's repository at the base release
- * (`base`) and at the fold (`mergedSha`), one inside a pin in the sibling (`repositoryId`) at the
+ * (`base`) and at the fold (`mergedSha`), one inside a pin in the sibling (`repositoryName`) at the
  * two pins, through `RawImages`. Its text diff is not asked for. A screenshot baseline held as a
  * store reference (`.baselines/<image>.ref` in the repository holding it, qits-3013) is listed and
  * shown as the image it stands for, read from the artifact store through `RawImages`, under a line
@@ -428,7 +429,7 @@ export class ReleaseChangesView {
   readonly request = input.required<ReleaseRequest>();
 
   /** The request's repository, as the githost is asked for an image's bytes (qits-4946). */
-  readonly repository = input.required<AskedRepository>();
+  readonly repository = input.required<AskedRepository | undefined>();
   /** The project's slug: the work ids the pin's commit messages name are its (qits-1897). */
   readonly slug = input<string>('');
 
@@ -454,16 +455,18 @@ export class ReleaseChangesView {
     { initialValue: '' },
   );
 
-  private readonly repoId = computed(() => this.request().repoId ?? '');
-  private readonly requestId = computed(() => this.request().id ?? '');
+  /**
+   * The request as its reads are addressed; undefined while none is known. A read hands on a copy:
+   * the same params object counts as a reload, which keeps the old fold's answer on show.
+   */
+  private readonly address = computed(() => readAddressOf(this.request()), { equal: sameAddress });
   private readonly fold = computed(() => this.request().mergedSha ?? '');
 
   /** The fold's files, read once per fold. */
   protected readonly changes = qitsResource(RELEASE_CHANGES, () => {
-    const repoId = this.repoId();
-    const requestId = this.requestId();
+    const address = this.address();
     this.fold();
-    return repoId && requestId ? { path: { repoId, requestId } } : undefined;
+    return address && { ...address };
   });
 
   /** The fold's files have been read. */
@@ -478,10 +481,9 @@ export class ReleaseChangesView {
 
   /** What the fold's dependency bumps moved, read once per fold. A failure shows nothing. */
   protected readonly dependencyChanges = qitsResource(RELEASE_DEPENDENCY_CHANGES, () => {
-    const repoId = this.repoId();
-    const requestId = this.requestId();
+    const address = this.address();
     this.fold();
-    return repoId && requestId ? { path: { repoId, requestId } } : undefined;
+    return address && { ...address };
   });
 
   /** The dependency changes, once read; none before, or when the read failed. */
@@ -626,23 +628,21 @@ export class ReleaseChangesView {
 
   /** The chosen file's patch in the fold, when it is one of the fold's own files. */
   private readonly releaseDiff = qitsResource(RELEASE_FILE_DIFF, () => {
-    const repoId = this.repoId();
-    const requestId = this.requestId();
+    const address = this.address();
     const path = this.path();
     this.fold();
-    return this.patchable() && !this.hoisted() && repoId && requestId
-      ? { path: { repoId, requestId }, query: { path } }
+    return this.patchable() && !this.hoisted() && address
+      ? { ...address, query: { ...address.query, path } }
       : undefined;
   });
 
   /** The chosen file's patch inside a pin, when it lies under one. */
   private readonly submoduleDiff = qitsResource(SUBMODULE_FILE_DIFF, () => {
-    const repoId = this.repoId();
-    const requestId = this.requestId();
+    const address = this.address();
     const inside = this.hoisted();
     this.fold();
-    return this.patchable() && inside && repoId && requestId
-      ? { path: { repoId, requestId }, query: { path: inside.gitlink, file: inside.file } }
+    return this.patchable() && inside && address
+      ? { ...address, query: { ...address.query, path: inside.gitlink, file: inside.file } }
       : undefined;
   });
 
@@ -707,7 +707,7 @@ export class ReleaseChangesView {
   }
 
   /** The file on show, as what is written about it is kept by. */
-  private readonly fileKey = computed(() => `${this.requestId()}#${this.path()}`);
+  private readonly fileKey = computed(() => `${this.request().qualifiedId ?? ''}#${this.path()}`);
 
   /** What is typed about the file: a new one for another file. */
   protected readonly draft = linkedSignal({
@@ -743,7 +743,8 @@ export class ReleaseChangesView {
 
   /**
    * The chosen image and where each side is read: the fold's file in the request's repository at
-   * `base` and `mergedSha`, a file inside a pin in the sibling at the two pins. Null for anything
+   * `base` and `mergedSha`, a file inside a pin in the sibling, a repository of the
+   * same project, at the two pins (no side when the pin names no such repository). Null for anything
    * that is not an image, or until the list naming it is read.
    */
   private readonly imageChange = computed(() => {
@@ -753,7 +754,8 @@ export class ReleaseChangesView {
     if (inside) {
       const moved = this.expansions().get(inside.gitlink);
       const file = moved?.files?.find((entry) => entry.path === inside.file);
-      return file ? this.planned(file, moved?.repositoryId, moved?.oldSha, moved?.newSha) : null;
+      const sibling = repositoryRef(this.slug(), moved?.repositoryName);
+      return file ? this.planned(file, sibling, moved?.oldSha, moved?.newSha) : null;
     }
     const set = this.answer();
     const file = this.files().find((entry) => entry.path === path);
@@ -779,17 +781,16 @@ export class ReleaseChangesView {
     // A pin's read and an image's bytes are kept by key, so they start here, outside a reactive
     // context; the computeds read them by key.
     effect(() => {
-      const repoId = this.repoId();
-      const requestId = this.requestId();
+      const address = this.address();
       const fold = this.fold();
       const gitlink = this.wantedPin();
       const image = this.patchableImage();
       untracked(() => {
-        if (!repoId || !requestId) return;
+        if (!address) return;
         if (gitlink) {
           this.pins.read(`${fold}#${gitlink}`, {
-            path: { repoId, requestId },
-            query: { path: gitlink },
+            ...address,
+            query: { ...address.query, path: gitlink },
           });
         }
         // An image is read as bytes, never as a diff.

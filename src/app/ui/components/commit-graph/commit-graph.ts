@@ -3,14 +3,40 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
+  ElementRef,
   input,
+  linkedSignal,
   output,
+  signal,
   type TemplateRef,
+  untracked,
+  viewChild,
 } from '@angular/core';
+import {
+  createEdge,
+  createNode,
+  type Edge,
+  type Node,
+  type ViewportState,
+  provideVflow,
+  Vflow,
+  VflowComponent,
+  withAccessibility,
+} from 'ngx-vflow';
+import type { CommitGraph } from '$core/release-requests/commit-graph';
 import { QitsCommitMessage } from '$ui/components/work-refs/commit-message';
-import type { CommitGraph, GraphRow } from '$core/release-requests/commit-graph';
+import {
+  CARD,
+  cardAt,
+  graphLines,
+  graphSize,
+  HEADER_HEIGHT,
+  type GraphLine,
+  type Point,
+} from './card-layout';
 
-/** What a row says beside its dot. */
+/** What a commit's card says. */
 export interface GraphEntry {
   readonly hash: string;
   readonly shortHash: string;
@@ -20,22 +46,18 @@ export interface GraphEntry {
   readonly when: string;
   /** When, exactly, for the tooltip. */
   readonly title: string;
-  /** The line of history this commit opens (a branch name), if it opens one. */
+  /** A mark on the card (a branch name, "not yet folded"), if it has one. */
   readonly label?: string;
-  /** A button under this row, with this text (say, "22 earlier folds"); pressing it emits `more`. */
+  /** A button on this card's edge, with this text ("22 earlier folds"); pressing it emits `more`. */
   readonly more?: string;
 }
 
-/** A lane in the legend above the graph. */
+/** A lane of the graph. */
 export interface GraphLane {
   readonly label: string;
 }
 
-/** A row's height, in px. */
-const ROW = 28;
-const MID = ROW / 2;
-
-/** Lane colours, in turn. Written out so Tailwind keeps them. */
+/** Lane colours, in turn. */
 const COLOURS = [
   'var(--color-accent)',
   'var(--color-success)',
@@ -45,54 +67,68 @@ const COLOURS = [
   'var(--color-fg-muted)',
 ];
 
-/** One row's drawing: straight lines, curves and the dot. */
-interface Drawn {
-  readonly row: GraphRow;
-  readonly entry: GraphEntry;
-  readonly paths: readonly { readonly d: string; readonly colour: string }[];
-  readonly dot: { readonly cx: number; readonly colour: string };
-  /** The lines continued under an opened row. */
-  readonly below: readonly { readonly x: number; readonly colour: string }[];
+/** What a node of the canvas stands for; what it says is looked up, so it may change in place. */
+interface CommitNode {
+  readonly kind: 'commit';
+  readonly hash: string;
+  readonly lane: number;
 }
+interface LaneNode {
+  readonly kind: 'lane';
+  readonly lane: number;
+}
+type CanvasNode = CommitNode | LaneNode;
+
+/** Free space around the drawing, and the tallest the canvas grows, in px. */
+const MARGIN = 24;
+const TALLEST = 640;
+/** The smallest the first view starts at: below it, a card's text is hard to read. */
+const READABLE = 0.75;
+/** Free space kept over the lane headers, which grow upwards (a source's move asks for a reason). */
+const HEADER_SLACK = 48;
 
 /**
- * A commit graph: one lane (column) per line of history, a dot per commit, newest first, with the
- * lines from each commit to its parents (`layoutGraph`). Beside each dot, the commit's short sha,
- * subject, author and time; a commit that opens a line of history shows its name. A row is a
- * button: pressing it emits the commit's hash (`toggle`). Under each row whose hash is in
- * `expanded`, the `expansion` template is drawn with the hash, and the lanes continue beside it.
- * Given `lanes`, a legend above names each lane in its colour; given `header` too, each lane has a
- * column header instead (`laneWidth` wide), with the lane's line drawn under it. A row with `more` has a button
- * under it (emits `more`), for rows the caller keeps folded away.
+ * A commit graph on a canvas (`ngx-vflow`): a card per commit, in its line of history's lane
+ * (column), newest at the top, with a line down to each of its parents (`placeCommits`). A card
+ * says the commit's short sha, subject, author and time; it is a button, and pressing it emits the
+ * commit's hash (`toggle`). For each hash in `expanded` the `expansion` template is drawn below the
+ * canvas, in the graph's order, with a button that closes it (`toggle` again). A card with `more`
+ * has a button on its lower edge (emits `more`), for commits the caller keeps folded away.
+ *
+ * Given `lanes`, a legend above names each lane in its colour; given `header` too, each lane has it
+ * at its top on the canvas instead.
+ *
+ * The canvas is for reading: dragging pans it, a pinch or Ctrl and the wheel zooms, as do its
+ * buttons, and the wheel alone scrolls the page. No card moves and no line can be drawn. A graph
+ * wider than the page starts zoomed out to fit, as far as it stays readable. A card that takes the
+ * keyboard's focus outside the view is brought into it.
  *
  * Given `project` (a slug), each subject's work ids of that project (`qits-1897`) are work
- * references (`<qits-commit-message>` from `@qits/ui-components`): a brief of the item in a popover
- * on hover, or on a tap, which then does not press the row. The popover is fixed and in the top
- * layer, so the truncated subject does not clip it. Without one, the subject is plain text.
+ * references (`<qits-commit-message>`): a brief of the item in a popover on hover, or on a tap,
+ * which then does not press the card. Without one, the subject is plain text.
  */
 @Component({
   selector: 'ui-commit-graph',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgTemplateOutlet, QitsCommitMessage],
+  imports: [NgTemplateOutlet, QitsCommitMessage, Vflow],
+  providers: [
+    provideVflow(
+      withAccessibility({
+        flowLabel: 'Commit graph',
+        nodeLabel: (node) => {
+          const data = node.data?.() as CanvasNode | undefined;
+          return data?.kind === 'commit' ? `Commit ${data.hash.slice(0, 7)}` : 'Lane';
+        },
+        nodeInstructions: '',
+        edgeInstructions: '',
+        movementUnavailable: '',
+        selectionUnavailable: '',
+      }),
+    ),
+  ],
   host: { class: 'block' },
   template: `
-    @if (header(); as head) {
-      <div class="mb-1 flex" role="row" aria-label="Lanes">
-        @for (lane of lanes(); track $index) {
-          <div
-            class="min-w-0 shrink-0 border-b-2 px-1 pb-1"
-            role="columnheader"
-            [style.width.px]="laneWidth()"
-            [style.border-color]="colourOf($index)"
-          >
-            <ng-container
-              [ngTemplateOutlet]="head"
-              [ngTemplateOutletContext]="{ $implicit: lane, index: $index }"
-            />
-          </div>
-        }
-      </div>
-    } @else if (lanes().length) {
+    @if (!header() && lanes().length) {
       <ul class="m-0 mb-1 flex list-none flex-wrap gap-x-3 gap-y-1 p-0 text-xs" aria-label="Lanes">
         @for (lane of lanes(); track $index) {
           <li class="flex items-center gap-1 font-mono">
@@ -106,174 +142,356 @@ interface Drawn {
         }
       </ul>
     }
-    <ol class="m-0 list-none p-0">
-      @for (drawn of drawn(); track drawn.row.hash) {
-        @let open = expanded().has(drawn.row.hash);
-        <li>
-          <button
-            type="button"
-            class="flex w-full cursor-pointer items-center gap-2 rounded pr-1 text-left text-sm hover:bg-surface-muted"
-            [attr.aria-expanded]="open"
-            (click)="toggle.emit(drawn.row.hash)"
+    @if (graph().rows.length) {
+      <div
+        #canvas
+        class="relative overflow-hidden rounded-md border border-line-subtle"
+        [style.height.px]="height()"
+      >
+        <vflow
+          class="block size-full [--v-background-pattern:var(--color-line)] [--v-background:var(--color-surface)]"
+          [nodes]="nodes()"
+          [edges]="edges()"
+          [background]="background"
+          [minZoom]="0.2"
+          [maxZoom]="1.5"
+          [zoomOnScroll]="false"
+          [nodesDraggable]="false"
+          [nodesSelectable]="false"
+          [nodesFocusable]="false"
+          [edgesSelectable]="false"
+          [edgesFocusable]="false"
+          (initialized)="frame()"
+        >
+          <svg:path
+            *vEdge="let line of edges()"
+            fill="none"
+            stroke-width="2"
+            [attr.d]="line.path()"
+            [attr.stroke]="colourOf(line.data().lane)"
+          />
+
+          <div
+            *vNode="let node of nodes(); when: isLane"
+            class="flex flex-col justify-end pb-2"
+            [style.width.px]="card.width"
+            [style.height.px]="headerHeight"
           >
-            <svg
-              class="shrink-0"
-              [attr.width]="svgWidth()"
-              [attr.height]="row"
-              [attr.viewBox]="'0 0 ' + svgWidth() + ' ' + row"
-              aria-hidden="true"
+            <div
+              class="border-b-2 bg-surface px-1 pb-1"
+              vNoPan
+              data-lane-header
+              [style.border-color]="colourOf(node.data().lane)"
             >
-              @for (path of drawn.paths; track $index) {
-                <path [attr.d]="path.d" [attr.stroke]="path.colour" stroke-width="2" fill="none" />
-              }
-              <circle
-                [attr.cx]="drawn.dot.cx"
-                [attr.cy]="mid"
-                r="4"
-                [attr.fill]="drawn.dot.colour"
-                stroke="var(--color-surface)"
-                stroke-width="1.5"
+              <ng-container
+                [ngTemplateOutlet]="header() ?? null"
+                [ngTemplateOutletContext]="{
+                  $implicit: lanes()[node.data().lane],
+                  index: node.data().lane,
+                }"
               />
-            </svg>
-            <span class="shrink-0 font-mono text-fg-soft" [title]="drawn.entry.hash">{{
-              drawn.entry.shortHash
-            }}</span>
-            @if (drawn.entry.label) {
-              <span
-                class="shrink-0 rounded border px-1.5 font-mono text-[0.6875rem] leading-4"
-                [style.border-color]="drawn.dot.colour"
-                [style.color]="drawn.dot.colour"
-                >{{ drawn.entry.label }}</span
-              >
-            }
-            <span class="min-w-40 flex-1 truncate text-fg" [title]="drawn.entry.subject"
-              ><qits-commit-message [message]="drawn.entry.subject" [project]="project()"
-            /></span>
-            <span class="max-w-32 truncate text-xs text-fg-muted" [title]="drawn.entry.author">{{
-              drawn.entry.author
-            }}</span>
-            <span class="text-xs whitespace-nowrap text-fg-muted" [title]="drawn.entry.title">{{
-              drawn.entry.when
-            }}</span>
-          </button>
-          @if (drawn.entry.more) {
-            <div class="flex">
-              <div class="relative shrink-0 self-stretch" [style.width.px]="svgWidth()">
-                <svg class="absolute inset-0 h-full" [attr.width]="svgWidth()" aria-hidden="true">
-                  @for (line of drawn.below; track $index) {
-                    <line
-                      [attr.x1]="line.x"
-                      [attr.x2]="line.x"
-                      y1="0"
-                      y2="100%"
-                      [attr.stroke]="line.colour"
-                      stroke-width="2"
-                    />
-                  }
-                </svg>
+            </div>
+          </div>
+
+          <ng-template let-node vNode [vNodeOf]="nodes()" [vNodeWhen]="isCommit">
+            @let hash = node.data().hash;
+            @let colour = colourOf(node.data().lane);
+            @let open = expanded().has(hash);
+            @if (entryOf().get(hash); as entry) {
+              <div class="relative" [style.width.px]="card.width" [style.height.px]="card.height">
+                <span
+                  vHandle
+                  handleType="target"
+                  position="top"
+                  class="pointer-events-none size-px opacity-0"
+                  [canStart]="false"
+                  [canAccept]="false"
+                ></span>
+                <button
+                  type="button"
+                  class="flex size-full cursor-pointer flex-col justify-between rounded-md border border-l-4 bg-surface px-2.5 py-2 text-left text-sm shadow-sm hover:bg-surface-muted"
+                  [class]="open ? 'border-accent' : 'border-line'"
+                  [style.border-left-color]="colour"
+                  [attr.aria-expanded]="open"
+                  [attr.data-commit]="hash"
+                  (click)="toggle.emit(hash)"
+                  (focus)="reveal(hash)"
+                >
+                  <span class="block w-full truncate text-fg" [title]="entry.subject"
+                    ><qits-commit-message [message]="entry.subject" [project]="project()"
+                  /></span>
+                  <span class="flex w-full items-center gap-2 text-xs text-fg-muted">
+                    <span class="shrink-0 font-mono text-fg-soft" [title]="entry.hash">{{
+                      entry.shortHash
+                    }}</span>
+                    @if (entry.label) {
+                      <span
+                        class="min-w-0 truncate rounded border px-1 font-mono text-[0.6875rem] leading-4"
+                        [style.border-color]="colour"
+                        [style.color]="colour"
+                        [title]="entry.label"
+                        >{{ entry.label }}</span
+                      >
+                    }
+                    <span class="min-w-0 flex-1 truncate" [title]="entry.author">{{
+                      entry.author
+                    }}</span>
+                    <span class="shrink-0 whitespace-nowrap" [title]="entry.title">{{
+                      entry.when
+                    }}</span>
+                  </span>
+                </button>
+                @if (entry.more) {
+                  <button
+                    type="button"
+                    class="absolute right-2 bottom-0 translate-y-1/2 cursor-pointer rounded border border-dashed border-line-strong bg-surface px-2 text-xs text-fg-soft hover:bg-surface-muted"
+                    (click)="more.emit(hash)"
+                  >
+                    {{ entry.more }}
+                  </button>
+                }
+                <span
+                  vHandle
+                  handleType="source"
+                  position="bottom"
+                  class="pointer-events-none size-px opacity-0"
+                  [canStart]="false"
+                  [canAccept]="false"
+                ></span>
               </div>
+            }
+          </ng-template>
+
+          <div
+            vPanel="bottom-right"
+            class="flex overflow-hidden rounded border border-line bg-surface text-xs text-fg-soft"
+            role="group"
+            aria-label="Zoom"
+          >
+            @for (control of controls; track control.label) {
               <button
                 type="button"
-                class="my-0.5 ml-2 cursor-pointer rounded border border-dashed border-line-strong px-2 text-xs text-fg-soft hover:bg-surface-muted"
-                (click)="more.emit(drawn.row.hash)"
+                class="cursor-pointer border-0 bg-transparent px-2.5 py-1 hover:bg-surface-muted"
+                [attr.aria-label]="control.label"
+                [title]="control.label"
+                (click)="control.press()"
               >
-                {{ drawn.entry.more }}
+                {{ control.text }}
               </button>
-            </div>
-          }
-          @if (open) {
-            <div class="flex">
-              <div class="relative shrink-0 self-stretch" [style.width.px]="svgWidth()">
-                <svg class="absolute inset-0 h-full" [attr.width]="svgWidth()" aria-hidden="true">
-                  @for (line of drawn.below; track $index) {
-                    <line
-                      [attr.x1]="line.x"
-                      [attr.x2]="line.x"
-                      y1="0"
-                      y2="100%"
-                      [attr.stroke]="line.colour"
-                      stroke-width="2"
-                    />
-                  }
-                </svg>
-              </div>
-              <div class="min-w-0 flex-1 pt-1 pb-3 pl-2">
-                <ng-container
-                  [ngTemplateOutlet]="expansion() ?? null"
-                  [ngTemplateOutletContext]="{ $implicit: drawn.row.hash }"
-                />
-              </div>
-            </div>
-          }
-        </li>
-      }
-    </ol>
+            }
+          </div>
+        </vflow>
+      </div>
+    }
+    @for (entry of openEntries(); track entry.hash) {
+      <section
+        class="mt-3 rounded-md border border-line-subtle px-3 py-2"
+        [attr.aria-label]="'Changes of ' + entry.shortHash"
+      >
+        <div class="mb-1 flex items-center gap-2 text-sm">
+          <span class="shrink-0 font-mono text-fg-soft" [title]="entry.hash">{{
+            entry.shortHash
+          }}</span>
+          <span class="min-w-0 flex-1 truncate font-semibold" [title]="entry.subject">{{
+            entry.subject
+          }}</span>
+          <button
+            type="button"
+            class="shrink-0 cursor-pointer rounded border border-line bg-surface px-2 text-xs text-fg-soft hover:bg-surface-muted"
+            [attr.aria-label]="'Close the changes of ' + entry.shortHash"
+            [attr.aria-expanded]="true"
+            (click)="toggle.emit(entry.hash)"
+          >
+            Close
+          </button>
+        </div>
+        <ng-container
+          [ngTemplateOutlet]="expansion() ?? null"
+          [ngTemplateOutletContext]="{ $implicit: entry.hash }"
+        />
+      </section>
+    }
   `,
 })
 export class CommitGraphView {
   readonly graph = input.required<CommitGraph>();
-  /** What each row says, in the graph's row order. */
+  /** What each card says, by its hash. */
   readonly entries = input.required<readonly GraphEntry[]>();
-  /** The hashes of the opened rows. */
+  /** The hashes of the opened commits. */
   readonly expanded = input<ReadonlySet<string>>(new Set());
-  /** Drawn under an opened row, with its hash. */
+  /** Drawn below the canvas for each opened commit, with its hash. */
   readonly expansion = input<TemplateRef<unknown>>();
   readonly toggle = output<string>();
-  /** The lanes, in order: a legend, or with `header`, a column header over each lane. */
+  /** The lanes, in order: a legend, or with `header`, a header at the top of each lane. */
   readonly lanes = input<readonly GraphLane[]>([]);
-  /** Each lane's width, in px. */
-  readonly laneWidth = input(14);
-  /** Drawn as each lane's column header, with the lane and its index. */
+  /** Drawn at the top of each lane, with the lane and its index. */
   readonly header = input<TemplateRef<unknown>>();
-  /** A row's `more` button was pressed. */
+  /** A card's `more` button was pressed. */
   readonly more = output<string>();
   /** The slug of the project whose work ids the subjects name; none draws them as plain text. */
   readonly project = input<string | undefined>(undefined);
+
+  private readonly flow = viewChild(VflowComponent);
+  private readonly canvas = viewChild<ElementRef<HTMLElement>>('canvas');
+
+  protected readonly card = CARD;
+  protected readonly headerHeight = HEADER_HEIGHT;
+  protected readonly background = { type: 'dots' } as const;
+  protected readonly controls = [
+    { text: '−', label: 'Zoom out', press: () => void this.flow()?.zoomOut() },
+    { text: '+', label: 'Zoom in', press: () => void this.flow()?.zoomIn() },
+    { text: 'Fit', label: 'Show the whole graph', press: () => void this.fit() },
+  ];
+
+  protected readonly isLane = (data: CanvasNode): data is LaneNode => data.kind === 'lane';
+  protected readonly isCommit = (data: CanvasNode): data is CommitNode => data.kind === 'commit';
 
   protected colourOf(lane: number): string {
     return COLOURS[lane % COLOURS.length];
   }
 
-  protected readonly row = ROW;
-  protected readonly mid = MID;
-
-  protected readonly svgWidth = computed(
-    () => Math.max(1, this.graph().width, this.lanes().length) * this.laneWidth(),
+  protected readonly entryOf = computed(
+    () => new Map(this.entries().map((entry) => [entry.hash, entry])),
   );
 
-  protected readonly drawn = computed((): readonly Drawn[] => {
-    const entries = this.entries();
-    const width = this.laneWidth();
-    const x = (lane: number) => lane * width + width / 2;
-    return this.graph().rows.map((row, index) => {
-      const colour = (lane: number) => COLOURS[lane % COLOURS.length];
-      const paths: { d: string; colour: string }[] = [];
-      for (const lane of row.passing) {
-        paths.push({ d: `M${x(lane)} 0V${ROW}`, colour: colour(lane) });
-      }
-      if (row.incoming) paths.push({ d: `M${x(row.lane)} 0V${MID}`, colour: colour(row.lane) });
-      for (const lane of row.converging) {
-        paths.push({
-          d: `M${x(lane)} 0C${x(lane)} ${MID} ${x(row.lane)} 0 ${x(row.lane)} ${MID}`,
-          colour: colour(lane),
-        });
-      }
-      for (const edge of row.edges) {
-        paths.push({
-          d:
-            edge.from === edge.to
-              ? `M${x(edge.from)} ${MID}V${ROW}`
-              : `M${x(edge.from)} ${MID}C${x(edge.from)} ${ROW} ${x(edge.to)} ${MID} ${x(edge.to)} ${ROW}`,
-          colour: colour(edge.to),
-        });
-      }
-      return {
-        row,
-        entry: entries[index],
-        paths,
-        dot: { cx: x(row.lane), colour: colour(row.lane) },
-        below: row.below.map((lane) => ({ x: x(lane), colour: colour(lane) })),
-      };
-    });
+  protected readonly openEntries = computed(() =>
+    this.graph().rows.flatMap(({ hash }) => {
+      const entry = this.expanded().has(hash) ? this.entryOf().get(hash) : undefined;
+      return entry ? [entry] : [];
+    }),
+  );
+
+  private readonly headed = computed(() => !!this.header() && this.lanes().length > 0);
+  private readonly size = computed(() =>
+    graphSize(this.graph(), this.lanes().length, this.headed()),
+  );
+  /** How the first view was framed: its zoom, and the height of the tallest header then. */
+  private readonly framed = signal({ zoom: 1, header: HEADER_HEIGHT });
+  protected readonly height = computed(() => {
+    const { zoom, header } = this.framed();
+    const unused = this.headed() ? HEADER_HEIGHT - header : 0;
+    return Math.min((this.size().height - unused) * zoom + 2 * MARGIN, TALLEST);
   });
+
+  /** The headers and the cards. A node that stays where it was is kept, so its element is too. */
+  protected readonly nodes = linkedSignal<readonly Placed[], Node<CanvasNode>[]>({
+    source: () => [
+      ...(this.headed()
+        ? this.lanes().map((_, lane) => ({
+            id: `lane-${lane}`,
+            point: { x: cardAt({ lane, level: 0 }).x, y: -HEADER_HEIGHT },
+            data: { kind: 'lane', lane } as const,
+          }))
+        : []),
+      ...this.graph().rows.map((row) => ({
+        id: row.hash,
+        point: cardAt(row),
+        data: { kind: 'commit', hash: row.hash, lane: row.lane } as const,
+      })),
+    ],
+    computation: (placed, previous) => {
+      const known = new Map(previous?.value.map((node) => [node.id, node]));
+      return placed.map((next) => {
+        const kept = known.get(next.id);
+        const at = kept && untracked(kept.point);
+        return kept && at?.x === next.point.x && at.y === next.point.y
+          ? kept
+          : createNode<CanvasNode>(next);
+      });
+    },
+  });
+
+  protected readonly edges = linkedSignal<readonly GraphLine[], Edge<GraphLine>[]>({
+    source: () => graphLines(this.graph()),
+    computation: (lines, previous) => {
+      const known = new Map(previous?.value.map((edge) => [edge.id, edge]));
+      return lines.map((line) => {
+        const kept = known.get(line.id);
+        return kept && untracked(kept.data!).path === line.path
+          ? kept
+          : createEdge<GraphLine>({
+              id: line.id,
+              source: line.from,
+              target: line.to,
+              curve: () => ({ path: line.path }),
+              data: line,
+            });
+      });
+    },
+  });
+
+  /** The first view: the newest commits at the top, zoomed out to the width while readable. */
+  protected frame(): void {
+    const canvas = this.canvas()?.nativeElement;
+    if (!canvas?.clientWidth) return;
+    const width = canvas.clientWidth;
+    const size = this.size();
+    const zoom = Math.min(1, Math.max(READABLE, (width - 2 * MARGIN) / size.width));
+    const tallest = Math.max(
+      0,
+      ...[...canvas.querySelectorAll<HTMLElement>('[data-lane-header]')].map(
+        (header) => header.offsetHeight,
+      ),
+    );
+    const header = this.headed() ? Math.min(HEADER_HEIGHT, tallest + HEADER_SLACK) : 0;
+    this.framed.set({ zoom, header });
+    this.start = {
+      x: Math.max(MARGIN, (width - size.width * zoom) / 2),
+      y: MARGIN + header * zoom,
+      zoom,
+    };
+    void this.flow()?.setViewport(this.start);
+  }
+
+  /** The first view, while the reader has not moved it. */
+  private start?: ViewportState;
+
+  constructor() {
+    // A canvas that changes width is framed again, unless the reader has moved the view.
+    effect((onCleanup) => {
+      const canvas = this.canvas()?.nativeElement;
+      if (!canvas || typeof ResizeObserver === 'undefined') return;
+      let width = canvas.clientWidth;
+      const observer = new ResizeObserver(() => {
+        if (canvas.clientWidth === width) return;
+        width = canvas.clientWidth;
+        const now = untracked(() => this.flow()?.viewport());
+        const { start } = this;
+        if (!start || now?.x !== start.x || now.y !== start.y || now.zoom !== start.zoom) return;
+        this.frame();
+      });
+      observer.observe(canvas);
+      onCleanup(() => observer.disconnect());
+    });
+  }
+
+  protected fit(): Promise<boolean> | undefined {
+    return this.flow()?.fitView({ maxZoom: 1, padding: 0.05 });
+  }
+
+  /** Brings a card that took the focus outside the view into its middle. */
+  protected reveal(hash: string): void {
+    const canvas = this.canvas()?.nativeElement;
+    const flow = this.flow();
+    const row = this.graph().rows.find((candidate) => candidate.hash === hash);
+    if (!canvas || !flow || !row) return;
+    const { x, y, zoom } = flow.viewport();
+    const at = cardAt(row);
+    const left = at.x * zoom + x;
+    const top = at.y * zoom + y;
+    const outside =
+      left < 0 ||
+      top < 0 ||
+      left + CARD.width * zoom > canvas.clientWidth ||
+      top + CARD.height * zoom > canvas.clientHeight;
+    if (!outside) return;
+    void flow.setCenter({ x: at.x + CARD.width / 2, y: at.y + CARD.height / 2 });
+  }
+}
+
+/** A node before it is made: its id, its place and what it stands for. */
+interface Placed {
+  readonly id: string;
+  readonly point: Point;
+  readonly data: CanvasNode;
 }

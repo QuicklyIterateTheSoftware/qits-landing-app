@@ -2,23 +2,15 @@ import { isPlatformBrowser } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, PLATFORM_ID } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
-import { QitsApiError, QitsEntity, QitsExit, QitsField, qitsResource } from '@qits/angular';
-import {
-  adoptionCaption,
-  adoptionChart,
-  CARD_HEIGHT,
-  CARD_WIDTH,
-  type ChartNode,
-} from '$core/maintenance/adoption-chart';
+import { QitsApiError, QitsEntity, QitsField, qitsResource } from '@qits/angular';
+import { adoptionCaption, adoptionChart } from '$core/maintenance/adoption-chart';
 import { ADOPTION_EVENTS } from '$core/maintenance/adoption-events';
 import type { AdoptionJourney } from '$core/maintenance/maintenance.consumes';
 import { MAINTENANCE_ADOPTION } from '$core/maintenance/maintenance.operations';
-import { MaintenanceRepositoryLinks } from '$core/maintenance/repository-links';
-import { formatInstant, formatRelativeTime } from '$core/release-requests/release-request-model';
 import { loadState } from '$core/resources/load-state';
 import { PageLayoutComponent } from '$layout/page-layout/page-layout';
+import { AdoptionGraph } from '$patterns/maintenance/adoption-graph/adoption-graph';
 import type { Action } from '$ui/components/action-button/action';
-import { Chip } from '$ui/components/chip/chip';
 import { LoadFailure } from '$ui/components/load-failure/load-failure';
 import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
 
@@ -49,8 +41,8 @@ function refused(read: { status(): string; error(): unknown }): boolean {
  *   the release is the whole address, which anything holding a release can compose.
  * - **A DAG, one column per hop, rows ordered by the parents**: the layout is
  *   `core/maintenance/adoption-chart.ts` (`adoptionChart`), a pure function with its own spec. The
- *   cards are fixed boxes, so the SVG edges under them are drawn from the same arithmetic; the
- *   chart scrolls sideways inside its own box on a narrow screen, never the page.
+ *   cards are fixed boxes, so the edges between them are drawn from the same arithmetic.
+ *   `app-adoption-graph` draws it on a canvas that pans and zooms (qits-5149).
  * - **Two states, and PENDING is not a failure.** An adopted card names which of the repository's
  *   own releases first carried the release, and when; a pending one is quiet (a neutral chip, the
  *   card muted): it is the ordinary state of a downstream repository an hour after a release.
@@ -74,7 +66,7 @@ function refused(read: { status(): string; error(): unknown }): boolean {
 @Component({
   selector: 'app-repository-adoption-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Chip, LoadFailure, PageLayoutComponent, QitsEntity, QitsExit, QitsField, Spinner],
+  imports: [AdoptionGraph, LoadFailure, PageLayoutComponent, QitsEntity, QitsField, Spinner],
   host: { class: 'block' },
   template: `
     <div class="mx-auto max-w-[72rem] px-6 pt-8 pb-12">
@@ -151,130 +143,7 @@ function refused(read: { status(): string; error(): unknown }): boolean {
                     </span>
                   </figcaption>
 
-                  <!-- A deep chain is wider than any screen: the drawing scrolls inside its box. -->
-                  <div
-                    class="max-w-full overflow-x-auto rounded-md border border-line bg-surface-subtle p-3"
-                    data-scroll
-                  >
-                    <div
-                      class="relative"
-                      [style.width.px]="chart().width"
-                      [style.height.px]="chart().height"
-                    >
-                      <svg
-                        class="pointer-events-none absolute inset-0 overflow-visible"
-                        [attr.width]="chart().width"
-                        [attr.height]="chart().height"
-                        [attr.viewBox]="'0 0 ' + chart().width + ' ' + chart().height"
-                        aria-hidden="true"
-                        focusable="false"
-                      >
-                        @for (edge of chart().edges; track edge.key) {
-                          <path
-                            class="fill-none"
-                            [class]="edge.adopted ? 'stroke-accent' : 'stroke-line-strong'"
-                            stroke-width="1.75"
-                            [attr.d]="edge.path"
-                            [attr.data-from]="edge.from"
-                            [attr.data-to]="edge.to"
-                            data-edge
-                          />
-                        }
-                      </svg>
-
-                      @for (column of chart().columns; track column.key) {
-                        <div
-                          class="absolute top-0 flex flex-col overflow-hidden rounded bg-accent-soft px-2 py-0.5 text-xs leading-normal whitespace-nowrap"
-                          [style.left.px]="column.x"
-                          [style.width.px]="cardWidth"
-                          [attr.data-depth]="column.depth"
-                          [fieldOf]="journey"
-                          [qitsField]="marks.column"
-                          data-column-head
-                        >
-                          <span class="font-semibold text-accent">{{ column.label }}</span>
-                          @if (column.summary) {
-                            <span class="text-fg-soft">{{ column.summary }}</span>
-                          }
-                        </div>
-                      }
-
-                      @for (node of chart().nodes; track node.key) {
-                        <div
-                          class="absolute box-border overflow-hidden rounded-md border px-2.5 py-2"
-                          [class]="cardClass(node)"
-                          [style.left.px]="node.x"
-                          [style.top.px]="node.y"
-                          [style.width.px]="cardWidth"
-                          [style.height.px]="cardHeight"
-                          [attr.data-repository]="node.repository"
-                          [attr.data-column]="node.column"
-                          [attr.data-row]="node.row"
-                          [fieldOf]="journey"
-                          [qitsField]="node.root ? marks.root : marks.adopter"
-                          data-card
-                        >
-                          <p class="m-0 mb-0.5 flex min-w-0 items-center gap-1.5 font-semibold">
-                            @if (!node.root && node.linkable) {
-                              <a
-                                class="truncate text-accent no-underline hover:underline"
-                                [qitsExit]="repositoryLinks.opening.repository"
-                                [exitParams]="repositoryLinks.params(node.repository)"
-                                [title]="node.repository"
-                                >{{ node.repository }}</a
-                              >
-                            } @else {
-                              <span class="truncate text-fg" [title]="node.repository">{{
-                                node.repository
-                              }}</span>
-                            }
-                            @if (node.absent) {
-                              <ui-chip
-                                label="absent"
-                                tone="waiting"
-                                title="no longer in the catalog"
-                                data-absent
-                              />
-                            }
-                          </p>
-                          @if (node.root) {
-                            <p class="m-0 truncate font-mono text-xs text-fg">
-                              {{ node.version }}
-                            </p>
-                            <p class="m-0 truncate text-xs text-fg-muted">
-                              the release this page is about
-                            </p>
-                          } @else {
-                            <p class="m-0 truncate text-xs text-fg-muted">{{ node.archetype }}</p>
-                            <p class="m-0 flex min-w-0 items-center gap-1.5 text-xs">
-                              <ui-chip
-                                [label]="node.state ?? 'unknown'"
-                                [tone]="node.adopted ? 'ok' : 'neutral'"
-                                data-state
-                              />
-                              @if (node.adopted) {
-                                <span class="truncate font-mono text-fg" [title]="node.version">{{
-                                  node.version
-                                }}</span>
-                              }
-                            </p>
-                            <p class="m-0 mt-0.5 truncate text-xs text-fg-muted">
-                              @if (node.adopted) {
-                                <span [title]="instant(node.adoptedAt)">{{
-                                  ago(node.adoptedAt)
-                                }}</span>
-                              } @else {
-                                {{ node.note }}
-                              }
-                            </p>
-                          }
-                          @if (node.reachedFrom) {
-                            <span class="sr-only">Reached from {{ node.reachedFrom }}.</span>
-                          }
-                        </div>
-                      }
-                    </div>
-                  </div>
+                  <app-adoption-graph [chart]="chart()" [journey]="journey" />
                 </figure>
               }
             </article>
@@ -287,9 +156,6 @@ function refused(read: { status(): string; error(): unknown }): boolean {
 export class RepositoryAdoptionPage {
   private readonly route = inject(ActivatedRoute);
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
-
-  /** An adopter's Depends on page. */
-  protected readonly repositoryLinks = inject(MaintenanceRepositoryLinks);
 
   private readonly params = toSignal(this.route.paramMap, {
     initialValue: this.route.snapshot.paramMap,
@@ -343,24 +209,11 @@ export class RepositoryAdoptionPage {
     { label: 'Refresh', variant: 'muted', callback: () => this.read.reload() },
   ];
 
-  protected readonly cardWidth = CARD_WIDTH;
-  protected readonly cardHeight = CARD_HEIGHT;
   protected readonly marks = MARKS;
-  protected readonly instant = formatInstant;
-  protected readonly ago = (iso: string | null) => formatRelativeTime(iso);
-
-  /** A card's box: the release accented, a pending adopter muted, an adopted one plain. */
-  protected cardClass(node: ChartNode): string {
-    if (node.root) return 'border-accent-line bg-accent-soft text-fg';
-    return node.adopted ? 'border-line bg-surface text-fg' : 'border-line bg-surface text-fg-muted';
-  }
 }
 
 /** The data marks of what the page derives from the journey (class constants, as the rule reads). */
 const MARKS = {
   packages: { derived: ['packages'] },
   adopters: { derived: ['adopters'] },
-  column: { derived: ['adopters'] },
-  root: { derived: ['repository', 'version'] },
-  adopter: { derived: ['adopters'] },
 } as const;

@@ -1,3 +1,4 @@
+import { releaseUrl } from '../../../../../../../../testing/release-url';
 import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
@@ -67,7 +68,7 @@ describe('RepositoryReleaseRequestPage (screenshots)', () => {
     operationId: string,
     ref: string,
     tab?: string,
-    fold?: (base: string) => Promise<void>,
+    fold?: (at: (tail: string) => string) => Promise<void>,
   ) {
     vi.useFakeTimers({ toFake: ['Date'], now: NOW });
     await page.viewport(1140, 700);
@@ -93,7 +94,7 @@ describe('RepositoryReleaseRequestPage (screenshots)', () => {
     if (fold) {
       const { request } = await goldenMaster(state, operationId);
       await opened.settled();
-      await fold(`/release/api/repositories/${request.repoId}/release-requests/${request.id}`);
+      await fold((tail) => releaseUrl(request, tail));
     }
     for (let round = 0; round < 3; round++) {
       await opened.settled();
@@ -194,7 +195,7 @@ describe('RepositoryReleaseRequestPage (screenshots)', () => {
     await view.getByRole('link', { name: 'Open the request that superseded it' }).click();
     await leftFor(opened);
     expect(fired()).toEqual(['open-related-repository-release-request:supersededBy']);
-    expect(url()).toBe(under(opened, `/${recorded.request.supersededBy}`));
+    expect(url()).toBe(under(opened, `/${recorded.request.supersededByQualifiedId}`));
   });
 
   it('open-related-repository-release-request queuedNext: “next:” stays under the repository', async () => {
@@ -223,9 +224,9 @@ describe('RepositoryReleaseRequestPage (screenshots)', () => {
   async function refolded() {
     const REFOLDED = 'a refolded release request';
     const recorded = await goldenMaster(REFOLDED, 'getReleaseRequest');
-    return shown(REFOLDED, 'getReleaseRequest', recorded.request.id, 'commits', async (base) =>
+    return shown(REFOLDED, 'getReleaseRequest', recorded.request.id, 'commits', async (at) =>
       http
-        .expectOne(`${base}/commits`)
+        .expectOne(at('/commits'))
         .flush(await goldenMaster(REFOLDED, 'listReleaseRequestCommits')),
     );
   }
@@ -304,9 +305,7 @@ describe('RepositoryReleaseRequestPage (screenshots)', () => {
     ).click();
     await opened.settled();
     http
-      .expectOne(
-        `/release/api/repositories/${request.repoId}/release-requests/${request.id}/sources/move`,
-      )
+      .expectOne(releaseUrl(request, '/sources/move'))
       .flush(await goldenMaster(FROZEN, 'moveReleaseRequestSource'));
     for (let round = 0; round < 3; round++) {
       await opened.settled();
@@ -358,11 +357,12 @@ describe('RepositoryReleaseRequestPage (screenshots)', () => {
   async function comments(threads: string) {
     const PENDING = 'a release request awaiting approval';
     const recorded = await goldenMaster(PENDING, 'getReleaseRequest');
-    const { id, repoId } = recorded.request;
-    const base = `/release/api/repositories/${repoId}/release-requests/${id}`;
+    const { id } = recorded.request;
+    const at = (tail: string, query?: Record<string, string>) =>
+      releaseUrl(recorded.request, tail, query);
     const { opened, view } = await shown(PENDING, 'getReleaseRequest', id, 'comments', async () => {
       http
-        .expectOne(`${base}/threads?includeRead=true`)
+        .expectOne(at('/threads', { includeRead: 'true' }))
         .flush(await goldenMaster(threads, 'listReleaseRequestThreads', 'qits-release'));
     });
     await page.viewport(1140, 1200);
@@ -371,7 +371,7 @@ describe('RepositoryReleaseRequestPage (screenshots)', () => {
       await commands.parkPointer();
       await opened.settled();
       http
-        .expectOne((r) => r.method === method && r.url.startsWith(`${base}/threads`))
+        .expectOne((r) => r.method === method && r.url.startsWith(at('/threads').split('?')[0]))
         .flush(await goldenMaster(state, operationId, 'qits-release'));
       await opened.settled();
       // Every write has the page read the request again.
@@ -444,8 +444,9 @@ describe('RepositoryReleaseRequestPage (screenshots)', () => {
   async function changes(path: string) {
     const PENDING = 'a release request awaiting approval';
     const recorded = await goldenMaster(PENDING, 'getReleaseRequest');
-    const { id, repoId } = recorded.request;
-    const base = `/release/api/repositories/${repoId}/release-requests/${id}`;
+    const { id } = recorded.request;
+    const at = (tail: string, query?: Record<string, string>) =>
+      releaseUrl(recorded.request, tail, query);
     const diff = await goldenMaster(PENDING, 'getReleaseRequestChangeDiff');
     const { opened, view } = await shown(
       PENDING,
@@ -454,22 +455,22 @@ describe('RepositoryReleaseRequestPage (screenshots)', () => {
       `changes&path=${path}`,
       async () => {
         http
-          .expectOne(`${base}/threads?includeRead=true`)
+          .expectOne(at('/threads', { includeRead: 'true' }))
           .flush(await goldenMaster(THREADED, 'listReleaseRequestThreads', 'qits-release'));
         http
-          .expectOne(`${base}/changes`)
+          .expectOne(at('/changes'))
           .flush(await goldenMaster(PENDING, 'listReleaseRequestChanges'));
         if (path !== 'README.md') return;
-        const asked = `${base}/changes/diff?path=README.md`;
+        const asked = at('/changes/diff', { path: 'README.md' });
         await vi.waitFor(() => http.expectOne(asked, 'the diff').flush(diff));
       },
     );
     await page.viewport(1140, 1200);
-    return { opened, view, base };
+    return { opened, view, at };
   }
 
   it('opens a box for a comment on the chosen lines of a file’s diff', async () => {
-    const { opened, view, base } = await changes('README.md');
+    const { opened, view, at } = await changes('README.md');
     await view.getByRole('button', { name: 'Comment on line 4' }).click();
     const box = view.getByRole('textbox', { name: 'Comment on README.md:4' });
     await expect.element(box).toHaveFocus();
@@ -490,7 +491,7 @@ describe('RepositoryReleaseRequestPage (screenshots)', () => {
     // The recorded answer is anchored on another fold than the request's.
     await view.getByRole('button', { name: 'Comment', exact: true }).click();
     await opened.settled();
-    const call = http.expectOne((r) => r.method === 'POST' && r.url === `${base}/threads`);
+    const call = http.expectOne((r) => r.method === 'POST' && r.url === at('/threads'));
     expect(call.request.body).toEqual({
       body: 'Who approves it?',
       anchor: { path: 'README.md', lineStart: 4, lineEnd: 5 },

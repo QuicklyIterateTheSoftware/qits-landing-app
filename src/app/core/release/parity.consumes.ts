@@ -84,7 +84,6 @@ export type ClosedEntry = NonNullable<ParityReport['closed']>[number];
  * each with the ticket an Add filed for it.
  */
 export const GET_PROJECT_PARITY = [
-  'repositories[].repoId',
   'repositories[].repoName',
   'repositories[].version',
   'repositories[].counterpart',

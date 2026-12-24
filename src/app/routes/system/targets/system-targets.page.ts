@@ -72,7 +72,7 @@ const TARGET_PAGE_EVENTS = [
  * marked in the card); the count is derived from the whole answer.
  *
  * Staleness (qits-1270): the resource's `refreshOn`, `TARGET_EVENTS` (`TargetLeaseChanged`,
- * `TargetLoginChanged`, `TargetConnectionChanged`), `TargetDeleted`, `TargetOomKilled`,
+ * `TargetLoginChanged`, `TargetConnectionChanged`, `TargetRenamed`), `TargetDeleted`, `TargetOomKilled`,
  * `TargetMaintenanceStarted` and `TargetMaintenanceEnded` (qits-3705) → the whole list, debounced
  * 1 s (a RELEASE lease granted or ended moves a target's `releaseMemory`
  * too); the queued count follows `TargetLeaseChanged` of a RELEASE lease (`slotType`), debounced

@@ -38,8 +38,8 @@ const TAG = source({
 
 function request(overrides: Partial<ReleaseRequest> = {}): ReleaseRequest {
   return {
-    id: 'r1',
-    repoId: 'repo-1',
+    qualifiedId: 'qits-rr-1',
+    projectSlug: 'qits',
     repoName: 'qits-ci',
     backingBranch: 'release/r1',
     sources: [source(), source({ name: 'adhoc-changes', ref: 'refs/heads/adhoc-changes' })],
@@ -222,7 +222,6 @@ describe('release request model', () => {
     });
 
     it('does not hold on a request queued behind another', () => {
-      expect(canMoveSource(shared({ queuedBehind: 'r0' }), one)).toBe(false);
       expect(canMoveSource(shared({ queuedBehindQualifiedId: 'qits-ci-rr-1' }), one)).toBe(false);
     });
 

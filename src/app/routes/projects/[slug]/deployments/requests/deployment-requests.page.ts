@@ -68,7 +68,8 @@ interface RequestGroup {
  *
  * Staleness (qits-1270): the resource's `refreshOn`, `DEPLOYMENT_REQUEST_EVENTS` narrowed by
  * `affectsDeploymentRequests` → the whole list, debounced 1 s. A deployment event
- * (`DeploymentQueued`, `DeploymentStarted`, `DeploymentActive`, `DeploymentFailed`) names an
+ * (`DeploymentQueued`, `DeploymentStarted`, `DeploymentActive`, `DeploymentFailed`,
+ * `DeploymentSkipped`) names an
  * application and a version, never a project: it counts when its `applicationName` is one on screen,
  * or while a request is pending (the new deployment may be that one's). `DeploymentRequestDeclined`
  * counts when its `deploymentRequestId` is on screen. `SoftwareRelease` (which asks for a new

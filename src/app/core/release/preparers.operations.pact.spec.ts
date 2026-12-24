@@ -81,8 +81,10 @@ describe('qits-landing-app → qits-release-service pact: the preparers', () => 
       const { data, error } = await read(server.url);
       expect(error).toBeUndefined();
       const [idle, gone] = data?.preparers ?? [];
+      expect(idle.targetName).toBeTruthy();
       expect(idle.commands).toEqual([]);
       expect(idle.lastCommand?.state).toBe('SUCCEEDED');
+      expect(gone.targetName).toBeNull();
       expect(gone.lastCommand).toBeNull();
     }));
 });

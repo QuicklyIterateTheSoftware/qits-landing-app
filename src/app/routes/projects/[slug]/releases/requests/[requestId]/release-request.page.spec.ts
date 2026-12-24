@@ -1,3 +1,4 @@
+import { releaseUrl } from '../../../../../../../testing/release-url';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
@@ -179,17 +180,16 @@ describe('ReleaseRequestPage', () => {
     expect(failure(element).classList.contains('hidden')).toBe(true);
     // The project's whole list is never read: the request's own answer names its repository.
     expect(http.match(`/release/api/projects/${project.id}/release-requests`)).toHaveLength(0);
-    // ...and the reads after it are addressed by that repository and the request's uuid.
-    http.expectOne(
-      `/release/api/repositories/${request.repoId}/release-requests/${request.id}/commits`,
-    );
+    // ...and the reads after it are addressed by the request's logical id and its project.
+    http.expectOne(releaseUrl(request, '/commits'));
   });
 
-  it('reads a request by its uuid and names it by its logical id', async () => {
+  it('opens an old link with the uuid, names it by its logical id and reads on by that', async () => {
     const { element, answered } = await render(request.id);
     read(request.id).flush(recorded);
     await answered();
     expect(element.textContent).toContain(request.qualifiedId);
+    http.expectOne(releaseUrl(request, '/commits'));
   });
 
   it('says so when the project has no such request, without claiming it is not open', async () => {
@@ -239,7 +239,7 @@ describe('ReleaseRequestPage', () => {
         pipeline: { ...request.pipeline, phases: current.phases },
       },
     };
-    const BUILDS = `/release/api/repositories/${request.repoId}/release-requests/${request.id}/builds`;
+    const BUILDS = releaseUrl(request, '/builds');
 
     it('the Overview shows the current fold only: no earlier fold’s FAILED, no builds read', async () => {
       expect(builds.folds.some((fold) => !fold.current)).toBe(true);
@@ -315,9 +315,7 @@ describe('ReleaseRequestPage', () => {
         `/projects/${project.slug}/releases/builds/${id}`,
       );
       http
-        .expectOne(
-          `/release/api/repositories/${request.repoId}/release-requests/${request.id}/steps/${id}/log`,
-        )
+        .expectOne(releaseUrl(request, `/steps/${id}/log`))
         .flush(releaseGoldenMasters.body(failedState, 'getReleaseRequestStepLog'));
       await answered();
       expect(panel.querySelector('[data-log]')?.textContent).toContain('Killed');
@@ -605,10 +603,9 @@ describe('ReleaseRequestPage', () => {
       const page = await render(request.qualifiedId);
       read(request.qualifiedId).flush(body);
       await page.answered();
-      const { repoId, id } = (body as { request: { repoId: string; id: string } }).request;
       const eligibility = () =>
         http.match(
-          `/release/api/repositories/${repoId}/release-requests/${id}/approval-eligibility`,
+          releaseUrl((body as { request: ReleaseRequestDto }).request, '/approval-eligibility'),
         );
       return { ...page, eligibility };
     }
@@ -756,10 +753,7 @@ describe('ReleaseRequestPage', () => {
         await answered();
         button().click();
         await settle();
-        const { repoId, id } = body.request as { repoId: string; id: string };
-        const [call] = http.match(
-          `/release/api/repositories/${repoId}/release-requests/${id}/approve`,
-        );
+        const [call] = http.match(releaseUrl(body.request, '/approve'));
         expect(call.request.method).toBe('POST');
         call.flush(body);
         await answered();
@@ -826,7 +820,7 @@ describe('ReleaseRequestPage', () => {
 
     /** A request as qits-release answers it, its read and its override alike, as recorded. */
     type Body = OverrideReleaseRequestUpstreamResponse & {
-      request: ReleaseRequestDto & { qualifiedId: string; repoId: string; id: string };
+      request: ReleaseRequestDto & { qualifiedId: string };
     };
 
     /** The recorded request, PENDING before QA on its upstream-in-flight gate (`QualityGateView`). */
@@ -853,9 +847,7 @@ describe('ReleaseRequestPage', () => {
       const page = await render(body.request.qualifiedId);
       read(body.request.qualifiedId).flush(body);
       await page.answered();
-      const { repoId, id } = body.request;
-      const overrides = () =>
-        http.match(`/release/api/repositories/${repoId}/release-requests/${id}/upstream-overrides`);
+      const overrides = () => http.match(releaseUrl(body.request, '/upstream-overrides'));
       const button = () =>
         Array.from(page.element.querySelectorAll('app-upstream-override button')).find((b) =>
           /override/i.test(b.textContent ?? ''),
@@ -978,6 +970,7 @@ describe('ReleaseRequestPage', () => {
         source.push('ReleaseRequestStateChanged', {
           projectId: project.id,
           releaseRequestId: request.id,
+          releaseRequestQualifiedId: request.qualifiedId,
           previousState: 'RELEASED',
           state: 'FINALIZED',
         }),
@@ -986,12 +979,41 @@ describe('ReleaseRequestPage', () => {
       await answered();
     });
 
+    it('reads the commits again for a new fold, the old fold’s taken off, and for no other change', async () => {
+      const { element, source, answered } = await shown();
+      const commits = () => http.match(releaseUrl(request, '/commits'));
+      const label = () =>
+        [...element.querySelectorAll('nav[aria-label="Release request views"] a')]
+          .find((a) => a.textContent?.includes('Commits'))
+          ?.textContent?.trim();
+      const answer = releaseGoldenMasters.body<{ commits: object[] }>(
+        'a folded release request with two branches',
+        'listReleaseRequestCommits',
+      );
+      commits()[0].flush(answer);
+      await answered();
+      expect(label()).toBe(`Commits${answer.commits.length}`);
+      const moved = async (change: object) => {
+        await after(() =>
+          source.push('ReleaseRequestChanged', {
+            releaseRequestQualifiedId: request.qualifiedId,
+          }),
+        );
+        read(request.qualifiedId).flush({ request: { ...request, ...change } });
+        await answered();
+        return commits().length;
+      };
+      expect(await moved({ priority: 'HIGH' })).toBe(0);
+      expect(await moved({ mergedSha: 'f01d000000000000000000000000000000000009' })).toBe(1);
+      expect(label()).toBe('Commits');
+    });
+
     it('reads nothing after an event about another request of the project', async () => {
       const { source } = await shown();
       await after(() =>
         source.push('ReleaseRequestStateChanged', {
           projectId: project.id,
-          releaseRequestId: 'another-request',
+          releaseRequestQualifiedId: 'another-rr-1',
           state: 'FINALIZED',
         }),
       );
@@ -1006,6 +1028,7 @@ describe('ReleaseRequestPage', () => {
         source.push('ReleaseRequestThreadCommented', {
           projectId: project.id,
           requestId: 'another-request',
+          releaseRequestQualifiedId: 'another-rr-1',
         }),
       );
       expect(
@@ -1015,12 +1038,13 @@ describe('ReleaseRequestPage', () => {
         source.push('ReleaseRequestThreadCommented', {
           projectId: project.id,
           requestId: request.id,
+          releaseRequestQualifiedId: request.qualifiedId,
         }),
       );
       read(request.qualifiedId).flush(recorded);
       await answered();
       // On the overview the threads are not read, before or after the event.
-      expect(http.match((r) => r.url.endsWith('/threads'))).toHaveLength(0);
+      expect(http.match((r) => r.url.split('?')[0].endsWith('/threads'))).toHaveLength(0);
     });
   });
 
@@ -1048,7 +1072,7 @@ describe('ReleaseRequestPage', () => {
       },
     });
     const ONE = open(['thread 00000000-0000-4000-8000-000000000031 at src/app.go:3-4: Why?']);
-    const base = `/release/api/repositories/${request.repoId}/release-requests/${request.id}`;
+    const base = releaseUrl(request, '').split('?')[0];
     const threadsRead = () => http.match((r) => r.urlWithParams.startsWith(`${base}/threads`));
     const tabOf = (element: HTMLElement) =>
       [...element.querySelectorAll('nav[aria-label="Release request views"] a')]
@@ -1072,7 +1096,7 @@ describe('ReleaseRequestPage', () => {
       await answered();
       const reads = threadsRead();
       expect(reads.map((r) => r.request.urlWithParams)).toEqual([
-        `${base}/threads?includeRead=true`,
+        releaseUrl(request, '/threads', { includeRead: 'true' }),
       ]);
       reads[0].flush(releaseGoldenMasters.body(THREADED, 'listReleaseRequestThreads'));
       await answered();
@@ -1092,7 +1116,7 @@ describe('ReleaseRequestPage', () => {
         .click();
       await answered();
       http
-        .expectOne((r) => r.method === 'PUT' && r.url.endsWith('/resolved'))
+        .expectOne((r) => r.method === 'PUT' && r.url.split('?')[0].endsWith('/resolved'))
         .flush(releaseGoldenMasters.body(THREADED, 'setReleaseRequestThreadResolved'));
       await answered();
       expect(thread.querySelector('[data-resolution]')).not.toBeNull();
@@ -1113,7 +1137,11 @@ describe('ReleaseRequestPage', () => {
       const source = sources.filter((s) => s.readyState !== 2).at(-1)!;
       expect(decodeURIComponent(source.url)).toContain('ReleaseRequestThreadResolved');
       vi.useFakeTimers();
-      source.push('ReleaseRequestThreadResolved', { requestId: request.id, resolved: true });
+      source.push('ReleaseRequestThreadResolved', {
+        requestId: request.id,
+        releaseRequestQualifiedId: request.qualifiedId,
+        resolved: true,
+      });
       vi.advanceTimersByTime(REFRESH_DEBOUNCE_MS);
       vi.useRealTimers();
       await settle();
@@ -1129,7 +1157,7 @@ describe('ReleaseRequestPage', () => {
       read(request.qualifiedId).flush(ONE);
       await answered();
       http
-        .expectOne(`${base}/approval-eligibility`)
+        .expectOne(releaseUrl(request, '/approval-eligibility'))
         .flush({ eligibility: { eligibleRequirementIds: ['threads-resolved'] } });
       await answered();
       const approval = element.querySelector('app-release-approval')!;

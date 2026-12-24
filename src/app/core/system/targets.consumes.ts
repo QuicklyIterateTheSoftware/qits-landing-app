@@ -15,12 +15,12 @@ import type { Consumed } from '@qits/angular';
 
 /**
  * `TARGET_LIST`: every execution target, for the nodes menu's slots (qits-4006; the lightning
- * menu's runners and slots line until then): `id` joins a target to its node's use.
+ * menu's runners and slots line until then): `name` joins a target to its node's use.
  * `used` and `reservations` are read by slot type (`workspace`, `desk`; qits-4010 removed
  * `ci`, qits-4213 removed `agent`). `targetOf` maps `reservations` to `reserved`. Release memory is the use's (`TARGETS_USAGE`).
  */
 export const LIST_TARGETS = [
-  '[].id',
+  '[].name',
   '[].connected',
   '[].slotsTotal',
   '[].used.workspace',
@@ -36,7 +36,6 @@ export const LIST_TARGETS = [
  * sent the figures. A figure the runner has not sent is null.
  */
 export const TARGETS_USAGE_FIELDS = [
-  'targets[].id',
   'targets[].name',
   'targets[].online',
   'targets[].connectionState',

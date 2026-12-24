@@ -11,7 +11,7 @@ import { provideHeyApiClient } from '../../../api/system/client/client.gen';
 import type { TargetLease } from '$core/system/leases.consumes';
 import type { TargetRow } from '$core/system/targets.consumes';
 import { releaseGoldenMasters, systemGoldenMaster } from '../../../../testing/golden-masters';
-import { IDLE_PREPARER } from '../../../../testing/preparer-states';
+import { IDLE_PREPARER, onTarget } from '../../../../testing/preparer-states';
 import {
   CONNECTED_WITH_LEASES,
   DECLARED,
@@ -261,7 +261,7 @@ describe('TargetCard: release memory (qits-3532)', () => {
     http.expectOne(LEASES).flush([...leases(), preparerLease()]);
     http
       .expectOne(PREPARERS)
-      .flush(releaseGoldenMasters.body(IDLE_PREPARER, 'getReleasePreparers'));
+      .flush(onTarget(releaseGoldenMasters.body(IDLE_PREPARER, 'getReleasePreparers')));
     await ticked(fixture);
     expect(element.querySelectorAll('[data-release-leases] tbody tr')).toHaveLength(2);
     expect(text(element.querySelector('[data-release-leases]'))).not.toContain('preparer-');
@@ -288,7 +288,7 @@ describe('TargetCard: release memory (qits-3532)', () => {
     http.expectOne(LEASES).flush([preparerLease()]);
     http
       .expectOne(PREPARERS)
-      .flush(releaseGoldenMasters.body(IDLE_PREPARER, 'getReleasePreparers'));
+      .flush(onTarget(releaseGoldenMasters.body(IDLE_PREPARER, 'getReleasePreparers')));
     await ticked(fixture);
     expect(text(element.querySelector('[data-leases] [role="status"]'))).toBe(
       'This target holds no other leases.',

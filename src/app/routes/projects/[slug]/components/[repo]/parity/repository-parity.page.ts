@@ -22,7 +22,8 @@ import {
   stay,
   type QitsDomainEvent,
 } from '@qits/angular';
-import { payloadIds } from '$core/events/refresh-on';
+import { projectRef } from '$core/events/project-ref';
+import { movesLastRelease } from '$core/release/last-release';
 import { SelectedProject } from '$core/projects/selected-project';
 import {
   actionTitle,
@@ -91,7 +92,7 @@ interface Row {
  * the lacking app's request releases, so until then the row names the request.
  *
  * Staleness (qits-1270): `ReleaseRequestStateChanged` of one of the view's repositories (by
- * `payloadIds`' `repositoryId`) → the parity, debounced: a release of either app moves the view.
+ * its project and `repoName`, `movesLastRelease`) → the parity, debounced: a release of either app moves the view.
  * Refresh reads it again.
  *
  * Marks (qits-2141): the list is the parity read, each entry an entity by `operationId`, each value
@@ -447,12 +448,9 @@ export class RepositoryParityPage {
 
   /** Whether an event moves a release request of a repository the view holds. */
   private movesParity(event: QitsDomainEvent): boolean {
-    const repositoryId = payloadIds(event).repositoryId;
-    if (!repositoryId) return false;
     const repositories = this.parity.hasValue() ? (this.parity.value()?.repositories ?? []) : [];
-    return repositories.some(
-      (repository) => repository.repoId === repositoryId || repository.repoName === repositoryId,
-    );
+    const names = new Set(repositories.flatMap((repository) => repository.repoName ?? []));
+    return movesLastRelease(event, names, projectRef(this.projectId(), this.slug()));
   }
 
   private record(key: string, change: Done): void {

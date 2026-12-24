@@ -1,3 +1,4 @@
+import { releaseUrl } from '../../../../testing/release-url';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
@@ -20,8 +21,8 @@ const settle = () => new Promise((resolve) => setTimeout(resolve));
 
 const STATE = 'a release request awaiting approval';
 const request: ReleaseRequest = goldenMaster(STATE, 'getReleaseRequest').request;
-const CHANGES = `/release/api/repositories/${request.repoId}/release-requests/${request.id}/changes`;
-const DEPENDENCIES = `/release/api/repositories/${request.repoId}/release-requests/${request.id}/dependency-changes`;
+const CHANGES = releaseUrl(request, '/changes');
+const DEPENDENCIES = releaseUrl(request, '/dependency-changes');
 
 /**
  * What the fold's dependency bumps moved (qits-2913): qits-projects' recording of a fold carrying a
@@ -44,9 +45,13 @@ function foldWithImage() {
   return changes;
 }
 
-/** The recorded pin move, its README (MODIFIED) renamed to an image inside the sibling. */
-function pinWithImage() {
-  const moved = goldenMaster(STATE, 'getReleaseRequestSubmoduleChanges');
+/**
+ * The recorded pin move, its README (MODIFIED) renamed to an image inside the sibling, whose
+ * repository has another name than `.gitmodules` gives the submodule: the recording, still
+ * qits-projects', is from before `repositoryName`, and qits-release's holds no moved pin.
+ */
+function pinWithImage(repositoryName: string | null = 'contract-service-renamed') {
+  const moved = { ...goldenMaster(STATE, 'getReleaseRequestSubmoduleChanges'), repositoryName };
   moved.files[0].path = 'docs/logo.png';
   return moved;
 }
@@ -187,7 +192,7 @@ describe('ReleaseChangesView', () => {
 
   it('shows an image inside a submodule pin, read in the sibling at the two pins', async () => {
     const gitlink = 'components/contract/contract-service';
-    const { element, step } = await render(`${gitlink}/docs/logo.png`);
+    const { element, step } = await render(`${gitlink}/docs/logo.png`, 'contract');
     http.expectOne(CHANGES).flush(goldenMaster(STATE, 'listReleaseRequestChanges'));
     await step();
     await step();
@@ -197,10 +202,10 @@ describe('ReleaseChangesView', () => {
 
     const reads = await rawReads();
     expect(reads.map((r) => r.read)).toEqual([
-      `${moved.repositoryId}@${moved.oldSha}#docs/logo.png`,
-      `${moved.repositoryId}@${moved.newSha}#docs/logo.png`,
+      `contract/${moved.repositoryName}@${moved.oldSha}#docs/logo.png`,
+      `contract/${moved.repositoryName}@${moved.newSha}#docs/logo.png`,
     ]);
-    http.expectNone((req) => req.url.endsWith('/changes/submodule/diff'));
+    http.expectNone((req) => req.url.split('?')[0].endsWith('/changes/submodule/diff'));
     reads[0].req.flush(png('old'));
     reads[1].req.flush(null, { status: 404, statusText: 'Not Found' });
     await step();
@@ -210,6 +215,24 @@ describe('ReleaseChangesView', () => {
     expect(panes[0].querySelector('img')).not.toBeNull();
     expect(panes[1].textContent).toContain('The image is not in the repository at this revision.');
     expect(panes[1].querySelector('img')).toBeNull();
+  });
+
+  it('reads no image inside a pin that names no repository, and says none is there', async () => {
+    const gitlink = 'components/contract/contract-service';
+    const { element, step } = await render(`${gitlink}/docs/logo.png`, 'contract');
+    http.expectOne(CHANGES).flush(goldenMaster(STATE, 'listReleaseRequestChanges'));
+    await step();
+    await step();
+    http
+      .expectOne(`${CHANGES}/submodule?path=${encodeURIComponent(gitlink)}`)
+      .flush(pinWithImage(null));
+    await step();
+    await step();
+
+    expect(await rawReads()).toEqual([]);
+    expect(element.querySelector('ui-image-diff')).not.toBeNull();
+    expect(element.querySelector('ui-image-diff img')).toBeNull();
+    http.expectNone((req) => req.url.split('?')[0].endsWith('/changes/submodule/diff'));
   });
 
   /** The artifact store's blob reads in flight, by digest. */
@@ -241,7 +264,7 @@ describe('ReleaseChangesView', () => {
       `contract/contract-service@${changes.base}#${BASELINE_REF}`,
       `contract/contract-service@${changes.mergedSha}#${BASELINE_REF}`,
     ]);
-    http.expectNone((req) => req.url.endsWith('/changes/diff'));
+    http.expectNone((req) => req.url.split('?')[0].endsWith('/changes/diff'));
     const old = png('old baseline');
     const now = png('the new baseline');
     refs[0].req.flush(reference(BEFORE_DIGEST, old));
@@ -504,7 +527,7 @@ describe('ReleaseChangesView', () => {
   describe('review threads (qits-3668)', () => {
     const FOLD = request.mergedSha!;
     const OTHER_FOLD = 'f01d000000000000000000000000000000000009';
-    const THREADS = `/release/api/repositories/${request.repoId}/release-requests/${request.id}/threads`;
+    const THREADS = releaseUrl(request, '/threads');
     const REFOLDED = 'The request folded again; the lines may have moved.';
 
     /** The recorded thread, anchored in the recorded README's patch, whose new lines are 1 to 5. */

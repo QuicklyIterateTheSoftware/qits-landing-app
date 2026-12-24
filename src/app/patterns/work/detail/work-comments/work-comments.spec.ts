@@ -117,11 +117,18 @@ describe('WorkComments', () => {
     expect(asked).toEqual([[slug, [ref, `${slug}-2`]]]);
   });
 
-  it("names a person's comment by its author", () => {
-    const first = thread()[0];
-    const { element } = render([{ ...first, authorAgentOf: null }]);
+  it("names a person's comment by its author's name, not by an id", () => {
+    const first = { ...thread()[0], authorAgentOf: null, author: 'an-id', authorName: 'wohlben' };
+    const { element } = render([first]);
     const byline = element.querySelector('li p')!;
-    expect(byline.textContent).toContain(first.author);
+    expect(byline.textContent).toContain('wohlben');
+    expect(byline.textContent).not.toContain('an-id');
+  });
+
+  it('shows the author of a comment without a name', () => {
+    const first = { ...thread()[0], authorAgentOf: null, author: 'an-id', authorName: null };
+    const { element } = render([first]);
+    expect(element.querySelector('li p')!.textContent).toContain('an-id');
   });
 
   it("names an agent's comment by the work item whose agent wrote it", () => {

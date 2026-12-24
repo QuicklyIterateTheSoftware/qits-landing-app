@@ -6,6 +6,7 @@ import {
   linkedSignal,
   signal,
 } from '@angular/core';
+import { readAddressOf } from '$core/release-requests/release-request-writes';
 import { QitsEntity, QitsEntityList, QitsField, qitsResource } from '@qits/angular';
 import type { StepState } from '$core/release-requests/release-lifecycle';
 import {
@@ -338,11 +339,9 @@ export class ReleaseBuilds {
   /** Every fold's builds, read again whenever the request on show changes. */
   protected readonly builds = qitsResource(RELEASE_BUILDS, () => {
     const request = this.request();
-    const repoId = request.repoId ?? '';
-    const requestId = request.id ?? '';
     // Read again for a new fold, state or change of the request: its builds move with it.
     void [request.mergedSha, request.state, request.updatedAt];
-    return repoId && requestId ? { path: { repoId, requestId } } : undefined;
+    return readAddressOf(request);
   });
 
   /**
@@ -354,7 +353,7 @@ export class ReleaseBuilds {
     BuildsAnswer | undefined
   >({
     source: () => ({
-      id: this.request().id ?? '',
+      id: this.request().qualifiedId ?? '',
       value: this.builds.hasValue() ? this.builds.value() : undefined,
     }),
     computation: (next, previous) =>

@@ -43,22 +43,34 @@ describe('release step events', () => {
   });
 
   it('matches a change of the step, or any event of its request', () => {
-    const ids = { stepRunId: '322', requestId: 'request-uuid' };
+    const ids = { stepRunId: '322', requestQualifiedId: 'qits-rr-1' };
     expect(aboutStep(event('ReleaseRequestStepChanged', { stepRunId: 322 }), ids)).toBe(true);
     expect(aboutStep(event('shadow.ReleaseRequestStepChanged', { stepRunId: 322 }), ids)).toBe(
       true,
     );
     expect(
       aboutStep(
-        event('ReleaseRequestStepChanged', { stepRunId: 321, releaseRequestId: 'request-uuid' }),
+        event('ReleaseRequestStepChanged', {
+          stepRunId: 321,
+          releaseRequestQualifiedId: 'qits-rr-1',
+        }),
         ids,
       ),
     ).toBe(true);
     expect(
-      aboutStep(event('ReleaseRequestStateChanged', { releaseRequestId: 'request-uuid' }), ids),
+      aboutStep(
+        event('ReleaseRequestStateChanged', { releaseRequestQualifiedId: 'qits-rr-1' }),
+        ids,
+      ),
     ).toBe(true);
     expect(
-      aboutStep(event('ReleaseRequestStepChanged', { stepRunId: 1, releaseRequestId: 'x' }), ids),
+      aboutStep(
+        event('ReleaseRequestStepChanged', {
+          stepRunId: 1,
+          releaseRequestQualifiedId: 'qits-rr-2',
+        }),
+        ids,
+      ),
     ).toBe(false);
     expect(aboutStep(event('WorkItemChanged', { stepRunId: 322 }), ids)).toBe(false);
   });

@@ -1,4 +1,4 @@
-import { releaseGoldenMasters, REPO_ID } from '../../../testing/golden-masters';
+import { releaseGoldenMasters } from '../../../testing/golden-masters';
 import type { ProjectRelease } from './project-releases.consumes';
 import {
   isLiveTicking,
@@ -11,8 +11,7 @@ import {
 
 /** A finalized request of repository `r`, opened at 10:00, whose release took an hour. */
 const request = (fields: Partial<ProjectRelease> = {}): ProjectRelease => ({
-  id: 'a',
-  repoId: 'r',
+  repoName: 'r',
   state: 'FINALIZED',
   version: '2026.1209.100000',
   createdAt: '2026-12-09T10:00:00Z',
@@ -112,17 +111,16 @@ describe('releaseTimingOf and liveReleaseSeconds', () => {
 describe('lastRelease', () => {
   it('takes the repository’s newest released request when none is open', () => {
     const requests = [
-      request({ id: 'old', version: '1', createdAt: '2026-12-01T10:00:00Z' }),
+      request({ version: '1', createdAt: '2026-12-01T10:00:00Z' }),
       request({
-        id: 'new',
         version: '2',
         state: 'RELEASED',
         releaseSeconds: null,
         p95ReleaseSeconds: 400,
         timing: { elapsedSeconds: 120, activeStartedAt: '2026-12-18T14:00:00Z' },
       }),
-      request({ id: 'gone', state: 'WITHDRAWN', createdAt: '2026-12-10T10:00:00Z' }),
-      request({ id: 'other', repoId: 'x', state: 'READY', createdAt: '2026-12-11T10:00:00Z' }),
+      request({ state: 'WITHDRAWN', createdAt: '2026-12-10T10:00:00Z' }),
+      request({ repoName: 'x', state: 'READY', createdAt: '2026-12-11T10:00:00Z' }),
     ];
     expect(lastRelease(requests, 'r')).toEqual({
       label: '2',
@@ -136,9 +134,8 @@ describe('lastRelease', () => {
 
   it('takes an open request over a released one, by its id while it has no version', () => {
     const requests = [
-      request({ id: 'done', version: '1' }),
+      request({ version: '1' }),
       request({
-        id: 'open',
         qualifiedId: 'r-rr-2',
         version: undefined,
         state: 'PENDING',
@@ -158,9 +155,8 @@ describe('lastRelease', () => {
 
   it('shows a rejected request, which a push brings back, in the failed tone with its finished duration', () => {
     const requests = [
-      request({ id: 'done', version: '1' }),
+      request({ version: '1' }),
       request({
-        id: 'stuck',
         version: '2',
         state: 'REJECTED',
         createdAt: '2026-12-10T10:00:00Z',
@@ -190,8 +186,11 @@ describe('lastRelease of the recorded project', () => {
       requests: ProjectRelease[];
     };
 
+  /** The one repository the recording's requests are of. */
+  const REPO = recorded().requests[0].repoName;
+
   it('is the open request, by its id: it has no version yet', () => {
-    const shown = lastRelease(recorded().requests, REPO_ID);
+    const shown = lastRelease(recorded().requests, REPO);
     expect(shown?.tone).toBe('waiting');
     const id = recorded().requests.find((request) => request.state === 'PENDING')?.qualifiedId;
     expect(id?.endsWith(`-${shown?.label}`)).toBe(true);
@@ -201,12 +200,12 @@ describe('lastRelease of the recorded project', () => {
   it('is the one request the service answers as the repository’s last release (qits-4011)', () => {
     const last = recorded('listProjectLastReleases').requests;
     expect(last).toHaveLength(1);
-    expect(lastRelease(last, REPO_ID)).toEqual(lastRelease(recorded().requests, REPO_ID));
+    expect(lastRelease(last, REPO)).toEqual(lastRelease(recorded().requests, REPO));
   });
 
   it('is the FINALIZED request once none is open, with the release time the service measured', () => {
     const released = recorded().requests.filter((request) => request.state === 'FINALIZED');
-    expect(lastRelease(released, REPO_ID)).toEqual({
+    expect(lastRelease(released, REPO)).toEqual({
       label: '2026.1209.104500',
       tone: 'ok',
       seconds: released[0].releaseSeconds ?? undefined,
@@ -221,11 +220,18 @@ describe('movesLastRelease', () => {
   const event = (name: string, payload: object) => ({ name, payload: JSON.stringify(payload) });
 
   it('follows release state, request, and step moves of the page’s repositories', () => {
-    const ids = new Set(['r']);
-    expect(movesLastRelease(event('ReleaseRequestStateChanged', { repoId: 'r' }), ids)).toBe(true);
-    expect(movesLastRelease(event('ReleaseRequestStepChanged', { repoId: 'r' }), ids)).toBe(true);
-    expect(movesLastRelease(event('ReleaseRequestChanged', { repoId: 'r' }), ids)).toBe(true);
-    expect(movesLastRelease(event('ReleaseRequestStateChanged', { repoId: 'x' }), ids)).toBe(false);
-    expect(movesLastRelease(event('BuildSuccessful', { repoId: 'r' }), ids)).toBe(false);
+    const moves = (name: string, payload: object) =>
+      movesLastRelease(event(name, payload), new Set(['r']), { id: 'uuid', slug: 'qits' });
+    const ofR = { projectSlug: 'qits', repoName: 'r' };
+    expect(moves('ReleaseRequestStateChanged', ofR)).toBe(true);
+    expect(moves('ReleaseRequestStepChanged', ofR)).toBe(true);
+    expect(moves('ReleaseRequestChanged', ofR)).toBe(true);
+    expect(moves('ReleaseRequestStateChanged', { ...ofR, repoName: 'x' })).toBe(false);
+    expect(moves('BuildSuccessful', ofR)).toBe(false);
+    // Another project's repository of the same name; the project by its id alone.
+    expect(moves('ReleaseRequestStateChanged', { ...ofR, projectSlug: 'other' })).toBe(false);
+    expect(moves('ReleaseRequestStateChanged', { projectId: 'uuid', repoName: 'r' })).toBe(true);
+    // An event that names no repository may be about any.
+    expect(moves('ReleaseRequestStateChanged', { projectSlug: 'qits' })).toBe(true);
   });
 });

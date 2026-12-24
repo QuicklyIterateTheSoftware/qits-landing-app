@@ -1,3 +1,4 @@
+import { releaseUrl } from '../../../../testing/release-url';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { PLATFORM_ID } from '@angular/core';
@@ -92,7 +93,7 @@ describe('ReleaseLaneHeader', () => {
   });
 
   describe('Move to next request (qits-1665)', () => {
-    const MOVE = `/release/api/repositories/${frozen.repoId}/release-requests/${frozen.id}/sources/move`;
+    const MOVE = releaseUrl(frozen, '/sources/move');
 
     function header(request: ReleaseRequest, label: string, mainBranch?: string) {
       const fixture = TestBed.createComponent(ReleaseLaneHeader);
@@ -160,7 +161,10 @@ describe('ReleaseLaneHeader', () => {
       expect(view.element.querySelector('[role="alert"]')).toBeNull();
       expect(view.button('Move')).toBeUndefined();
       // Both requests the answer names go to the page, which shows the one on show.
-      expect(open.put.mock.calls.map(([request]) => request.id)).toEqual([frozen.id, queued.id]);
+      expect(open.put.mock.calls.map(([request]) => request.qualifiedId)).toEqual([
+        frozen.qualifiedId,
+        queued.qualifiedId,
+      ]);
       expect(open.put.mock.calls[0][0].sources).toHaveLength((frozen.sources ?? []).length - 1);
     });
 

@@ -110,7 +110,7 @@ const RAIL: Readonly<Record<StepState, string>> = {
     <section
       class="rounded-md border border-line bg-surface px-3 py-2"
       [qitsEntity]="request()"
-      entityKey="id"
+      entityKey="qualifiedId"
     >
       <h2 class="m-0 mb-2 text-base font-semibold">Release lifecycle</h2>
       <ol class="m-0 list-none p-0" [fieldOf]="request()" [qitsField]="marks.lifecycle">

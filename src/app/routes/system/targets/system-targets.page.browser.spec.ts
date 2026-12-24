@@ -1320,13 +1320,16 @@ describe('SystemTargetsPage (screenshots)', () => {
     stream.onmessage?.({
       data: JSON.stringify({
         name: 'TargetLeaseChanged',
-        payload: JSON.stringify({ targetId: '00000000-0000-4000-8000-000000000009' }),
+        payload: JSON.stringify({
+          targetId: '00000000-0000-4000-8000-000000000009',
+          targetName: 'other',
+        }),
       }),
     });
     stream.onmessage?.({
       data: JSON.stringify({
         name: 'TargetLeaseChanged',
-        payload: JSON.stringify({ targetId: ID }),
+        payload: JSON.stringify({ targetId: ID, targetName: 'lab' }),
       }),
     });
     await wait(REFRESH_DEBOUNCE_MS + 100);

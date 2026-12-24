@@ -108,7 +108,7 @@ describe('NodesMenu', () => {
     expect(text(panel.querySelector('[data-testid="nodes-fleet"]'))).toBe('release 4000 / 8000 MB');
   });
 
-  /** The menu opened, its targets read as recorded (one connected target, id as the use's). */
+  /** The menu opened, its targets read as recorded (one connected target, the use's name). */
   async function openedWithSlots() {
     const opened = await rendered();
     opened.element.querySelector('button')!.click();
@@ -122,12 +122,12 @@ describe('NodesMenu', () => {
 
   it('reads the targets on its first opening and shows each node’s slots and the fleet line', async () => {
     const { fixture, element, panel } = await openedWithSlots();
-    // Joined by id: the recorded target is the use's node.
+    // Joined by name: the recorded target is the use's node.
     const slots = panel.querySelector('[data-testid="node-row"] [data-testid="node-slots"]');
     expect(text(slots)).toContain('2 / 6 in use');
     expect(text(slots)).toContain('workspaces 1/2 · desk 1/1');
     expect(slots?.querySelector('[role="meter"]')?.getAttribute('aria-valuenow')).toBe('33');
-    expect(slots?.getAttribute('data-qits-item')).toBe('id=00000000-0000-4000-8000-000000000001');
+    expect(slots?.getAttribute('data-qits-item')).toBe('name=lab');
     expect(text(panel.querySelector('[data-testid="nodes-fleet"]'))).toBe(
       '1 runner·slots 2 / 6·release 4000 / 8000 MB',
     );
@@ -198,12 +198,13 @@ describe('NodesMenu', () => {
   it('lays a TargetUsageChanged over its node without reading again', async () => {
     const { fixture, element, panel } = await rendered();
     expect(asked).toContainEqual([USAGE_EVENT]);
-    const id = systemGoldenMaster(REPORTING_USAGE, 'getTargetsUsage').targets[0].id;
     events.next({
       id: 'e1',
       name: USAGE_EVENT,
       payload: JSON.stringify({
-        targetId: id,
+        // As qits-system sends it: the id and the name. The menu goes by the name.
+        targetId: '00000000-0000-4000-8000-0000000000ff',
+        targetName: 'lab',
         cpuBusyPercent: 91.2,
         cpuCount: 16,
         memoryUsedBytes: 16 * 1024 ** 3,

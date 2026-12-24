@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { readAddressOf } from '$core/release-requests/release-request-writes';
 import {
   exit,
   outcomes,
@@ -170,7 +171,7 @@ interface Section {
   `,
 })
 export class ReleaseParity {
-  /** The request on show: its repository, id, fold and last change address and time the read. */
+  /** The request on show: its address, fold and last change address and time the read. */
   readonly request = input.required<ReleaseRequest>();
   /** The open project's slug, for the tickets' links. */
   readonly slug = input('');
@@ -178,11 +179,9 @@ export class ReleaseParity {
   /** The fold's reports, read again whenever the request on show changes. */
   protected readonly reports = qitsResource(RELEASE_REQUEST_REPORTS, () => {
     const request = this.request();
-    const repoId = request.repoId ?? '';
-    const requestId = request.id ?? '';
     // Read again for a new fold or change of the request: its report moves with it.
     void [request.mergedSha, request.updatedAt];
-    return repoId && requestId ? { path: { repoId, requestId } } : undefined;
+    return readAddressOf(request);
   });
 
   protected readonly state = computed(() => loadState(this.reports));

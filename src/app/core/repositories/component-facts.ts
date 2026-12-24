@@ -9,12 +9,13 @@ import {
   untracked,
   type Signal,
 } from '@angular/core';
-import { qitsResource } from '@qits/angular';
+import { qitsResource, type QitsDomainEvent } from '@qits/angular';
 import { repositoryServices, type RepositoryService } from '$core/deployments/repository-services';
 import {
   APPLICATION_CONTAINERS,
   DEPLOYED_APPLICATIONS,
 } from '$core/deployments/deployments.operations';
+import { projectRef } from '$core/events/project-ref';
 import { LinesOfCode, type LineTotals } from '$core/loc/lines-of-code';
 import { ADOPTION_EVENTS } from '$core/maintenance/adoption-events';
 import { ARTIFACT_PUBLISHERS, LIBRARY_ADOPTION } from '$core/maintenance/maintenance.operations';
@@ -45,7 +46,7 @@ export interface RepositoryFacts {
   /**
    * Its open release request, else its last released one; `none` once its read answered without
    * one, `loading` until it answers, undefined when unknown (refused or failed, or no repository
-   * id to read it by).
+   * name to find it by).
    */
   readonly release: LastRelease | 'none' | 'loading' | undefined;
   /**
@@ -122,8 +123,8 @@ export class ComponentFacts {
   private readonly injector = inject(Injector);
   private readonly loc = inject(LinesOfCode);
 
-  /** The page's repositories' ids, which the release events are narrowed to. */
-  private repositoryIds: Signal<ReadonlySet<string>> = computed(() => new Set<string>());
+  /** The page's repositories' names, which the release events are narrowed to. */
+  private repositoryNames: Signal<ReadonlySet<string>> = computed(() => new Set<string>());
 
   /** The open project's id, in the browser only: the releases' and the adoption's reads wait for it. */
   private readonly projectId = computed(() =>
@@ -162,7 +163,7 @@ export class ComponentFacts {
       refreshOn: {
         names: RELEASE_STATE_EVENTS,
         debounceMs: DEPLOYMENT_DEBOUNCE_MS,
-        when: (event) => movesLastRelease(event, this.repositoryIds()),
+        when: (event) => this.movesRelease(event),
       },
     },
   );
@@ -178,12 +179,12 @@ export class ComponentFacts {
       refreshOn: {
         names: RELEASE_STATE_EVENTS,
         debounceMs: DEPLOYMENT_DEBOUNCE_MS,
-        when: (event) => movesLastRelease(event, this.repositoryIds()),
+        when: (event) => this.movesRelease(event),
       },
     },
   );
 
-  /** The unmatched counts by repository id and name, once read. */
+  /** The unmatched counts by repository name, once read. */
   private readonly unmatched = computed(() =>
     this.parity.hasValue() ? unmatchedCounts(this.parity.value()) : undefined,
   );
@@ -210,9 +211,15 @@ export class ComponentFacts {
     });
   }
 
-  /** Narrows the release events to the page's repositories (`repositoryIds`). */
-  follow(repositoryIds: Signal<ReadonlySet<string>>): void {
-    this.repositoryIds = repositoryIds;
+  /** Narrows the release events to the page's repositories (`repositoryNames`). */
+  follow(repositoryNames: Signal<ReadonlySet<string>>): void {
+    this.repositoryNames = repositoryNames;
+  }
+
+  /** Whether a release event is about one of the page's repositories, or may be. */
+  private movesRelease(event: QitsDomainEvent): boolean {
+    const project = projectRef(this.projectId(), this.selected.slug());
+    return movesLastRelease(event, this.repositoryNames(), project);
   }
 
   /** The tiers the applications run in, by name. */
@@ -281,22 +288,20 @@ export class ComponentFacts {
             { images: this.images() },
           )
         : [],
-      release: this.releaseOf(repository.id),
+      release: this.releaseOf(repository.name),
       adoption: this.adoptions().get(repository.name ?? ''),
-      unmatched:
-        (repository.id ? this.unmatched()?.get(repository.id) : undefined) ??
-        this.unmatched()?.get(repository.name ?? ''),
+      unmatched: this.unmatched()?.get(repository.name ?? ''),
     };
   }
 
   /**
-   * The release of repository `repoId`: loading until its read answers (also before it starts),
+   * The release of the project's repository `name`: loading until its read answers (also before it starts),
    * `none` when it answered without an open or released request, undefined when it failed or was
    * refused.
    */
-  private releaseOf(repoId: string | undefined): RepositoryFacts['release'] {
-    if (!repoId || this.releases.status() === 'error') return undefined;
+  private releaseOf(name: string | null | undefined): RepositoryFacts['release'] {
+    if (!name || this.releases.status() === 'error') return undefined;
     if (!this.releases.hasValue()) return 'loading';
-    return lastRelease(this.releases.value()?.requests ?? [], repoId) ?? 'none';
+    return lastRelease(this.releases.value()?.requests ?? [], name) ?? 'none';
   }
 }
