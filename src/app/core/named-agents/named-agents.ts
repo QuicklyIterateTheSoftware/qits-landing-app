@@ -33,7 +33,7 @@ export const NAMED_AGENT_STATE_LABELS: Readonly<Record<NamedAgentState, string>>
 
 /**
  * A named agent's terminal: the daemon command running it, through qits-projects' container proxy,
- * `WS /projects/container/{projectId}/terminal/commands/{commandId}` on qits-projects' origin
+ * `WS /projects/container/{slug}/terminal/commands/{commandId}` on qits-projects' origin
  * (`wss://projects.<domain>/…`; `ws:` when that origin is `http:`). Opening it attaches to the
  * running Claude TUI, and the daemon replays its scrollback; closing only detaches. The wire is
  * `TerminalSocket`'s, signed in with the bearer as a subprotocol (`WEB_SOCKET`), as the backup
@@ -41,11 +41,11 @@ export const NAMED_AGENT_STATE_LABELS: Readonly<Record<NamedAgentState, string>>
  */
 export function namedAgentTerminalSocketUrl(
   origin: string,
-  projectId: string,
+  slug: string,
   commandId: string,
 ): string {
   const base = origin.replace(/\/+$/, '').replace(/^http(s?):/, 'ws$1:');
-  return `${base}/projects/container/${encodeURIComponent(projectId)}/terminal/commands/${encodeURIComponent(commandId)}`;
+  return `${base}/projects/container/${encodeURIComponent(slug)}/terminal/commands/${encodeURIComponent(commandId)}`;
 }
 
 /**
@@ -55,12 +55,12 @@ export function namedAgentTerminalSocketUrl(
  */
 export function namedAgentSocketUrl(
   origins: { readonly projects: string; readonly workspaces: string },
-  projectId: string,
+  slug: string,
   agent: { readonly commandId: string; readonly agentId: string | null },
 ): string {
   return agent.agentId
     ? agentTerminalSocketUrl(origins.workspaces, agent.agentId)
-    : namedAgentTerminalSocketUrl(origins.projects, projectId, agent.commandId);
+    : namedAgentTerminalSocketUrl(origins.projects, slug, agent.commandId);
 }
 
 /**

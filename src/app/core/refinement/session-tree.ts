@@ -33,7 +33,7 @@ export interface SessionNode {
 }
 
 /**
- * The project id in a room's `deskBase` (`/projects/container/<project id>/`), which addresses the
+ * The project in a room's `deskBase` (`/projects/container/<slug or id>/`), which addresses the
  * desk daemon's own doors on qits-projects' container proxy; null for any other shape.
  */
 export function deskProjectId(deskBase: string | null | undefined): string | null {

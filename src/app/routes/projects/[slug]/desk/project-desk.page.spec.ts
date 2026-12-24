@@ -189,7 +189,7 @@ describe('ProjectDeskPage', () => {
     expect(dialog?.querySelector('textarea')).toBeNull();
     expect(sockets).toHaveLength(1);
     expect(sockets[0]).toMatch(
-      new RegExp(`/projects/container/${project.id}/terminal/commands/desk-command-1$`),
+      new RegExp(`/projects/container/${project.slug}/terminal/commands/desk-command-1$`),
     );
   });
 

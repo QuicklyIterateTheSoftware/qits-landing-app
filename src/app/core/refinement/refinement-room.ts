@@ -100,7 +100,7 @@ export function deskLine(
 }
 
 /**
- * A socket of the session on the desk's container proxy: `deskBase` (`/projects/container/<project
+ * A socket of the session on the desk's container proxy: `deskBase` (`/projects/container/<slug or
  * id>/`, as the room names it) on qits-projects' origin, then `chat` or `terminal` and
  * `commands/<command id>`; `ws:` for an `http:` origin. The bearer rides as a subprotocol
  * (`WEB_SOCKET`).
