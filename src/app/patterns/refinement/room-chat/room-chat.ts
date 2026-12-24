@@ -39,7 +39,7 @@ import {
   base64Of,
   draftBody,
   draftText,
-  liveCommand,
+  lacksAgent,
   roomSocket,
   type RoomSocket,
 } from '$core/refinement/refinement-room';
@@ -73,10 +73,10 @@ const LINK_LABELS: Readonly<Record<ChatLink, string>> = {
  * A refinement room's Chat tab (qits-3086, ported from qits-projects-frontend's Chat tab and prompt
  * panel): the session's conversation and the room's prompt.
  *
- * - **The conversation**: while the session runs on a command, its chat socket on the desk's
- *   container proxy (`roomSocket(…, 'chat')`, at qits-workspaces or under the room's `deskBase`, `ChatSocket`: it
- *   replays the whole conversation on open), drawn by `app-conversation` (`buildConversation`).
- *   Leaving only detaches. While the session does not run, the tab says so.
+ * - **The conversation**: while the session runs on a command, its agent's chat
+ *   socket at qits-workspaces (`roomSocket(…, 'chat')`, `ChatSocket`: it replays the whole conversation on open), drawn by `app-conversation` (`buildConversation`).
+ *   Leaving only detaches. While the session does not run, or names no
+ *   agent (`lacksAgent`), the tab says so.
  * - **The prompt** is the room's draft on qits-projects (`REFINEMENT_PROMPT_DRAFT`, restored on
  *   entering the room and again on `RefinementRoomChanged` `DRAFT` while nothing typed here is
  *   unsaved, qits-3088; a 404 is no draft), saved `ROOM_DRAFT_DEBOUNCE_MS` after typing stops
@@ -90,7 +90,7 @@ const LINK_LABELS: Readonly<Record<ChatLink, string>> = {
  *   is read again after each write, and on `IMAGES` (the page's). The session reads them by their room; they ride no message.
  *
  * Not ported: the old panel's speech input (this app has none) and "Refine into prompt" (the
- * rewrite is a workspace daemon's; the desk daemon a room runs on serves none, qits-3089).
+ * rewrite is a workspace daemon's; a room has none, qits-3089).
  */
 @Component({
   selector: 'app-room-chat',
@@ -112,7 +112,12 @@ const LINK_LABELS: Readonly<Record<ChatLink, string>> = {
         <div class="max-h-[32rem] min-h-32 overflow-y-auto rounded-md border border-line p-3">
           @if (!socket()) {
             <p class="no-session m-0 text-sm text-fg-soft">
-              The session is not running. Start it on the Session tab to talk to its agent.
+              @if (lacksAgent()) {
+                The session names no agent, so there is no conversation to show. Stop it on the
+                Session tab, then start it again.
+              } @else {
+                The session is not running. Start it on the Session tab to talk to its agent.
+              }
             </p>
           } @else if (items().length === 0) {
             <p [uiEmptyText]="saidState()" class="m-0 text-sm text-fg-soft">
@@ -260,6 +265,7 @@ export class RoomChat {
     }
   });
 
+  protected readonly lacksAgent = computed(() => lacksAgent(this.room()));
   protected readonly socket = signal<ChatSocket | null>(null);
   protected readonly items = computed(() => buildConversation(this.socket()?.lines() ?? []).items);
   /** Whether what was said is there: the socket replays it once it is attached. */
@@ -300,11 +306,7 @@ export class RoomChat {
       untracked(() => this.restore());
     });
     effect(() => {
-      const origins = {
-        projects: this.origins.api('projects'),
-        workspaces: this.origins.api('workspaces'),
-      };
-      const at = roomSocket(origins, this.room(), 'chat');
+      const at = roomSocket(this.origins.api('workspaces'), this.room(), 'chat');
       untracked(() => this.attach(at));
     });
     inject(DestroyRef).onDestroy(() => {

@@ -92,7 +92,7 @@ import { WorkDrop } from '$patterns/work/detail/work-drop/work-drop';
  *     activity (`PROJECT_REFINEMENTS`, this one marked), each opening that room's Chat
  *     (`open-refinement-peer`; by the item's qualified id).
  *   - **Session**: `app-room-session` (state, Start, Stop, Discard, the live terminal), then
- *     `app-room-session-tree` (qits-3089: the room's sessions on the desk's daemon, forks nested).
+ *     `app-room-session-tree` (qits-3089: the sessions of the room's agent).
  *   - **Chat**: `app-room-chat` (the conversation, the prompt draft, the images).
  *   - **Dossier**: `app-work-dossier` over the item's pages (`WORK_DOSSIER`, an epic's figures
  *     `WORK_DOSSIER_ASSETS`), editable for a ticket, and for an epic while REPORTED.
@@ -112,8 +112,7 @@ import { WorkDrop } from '$patterns/work/detail/work-drop/work-drop';
  * page still reads again right after its own writes, which do not wait for their event. Not ported: the old room's Starting tab (a legacy container room's
  * process log; a session room has none), its Files and Web view (a legacy container room's), the
  * Agents tab's Resume, Fork and plugins, and the prompt rewrite (for a session room the old page
- * launched none of them: the desk launches and resumes the room's session, and the desk daemon
- * serves no plugin store and no prompt rewrite; qits-3089), and the old
+ * launched none of them: the desk launches and resumes the room's session; qits-3089), and the old
  * `:project/epics/:epicSlug/refining` address (this app routes work by qualified id only).
  */
 @Component({

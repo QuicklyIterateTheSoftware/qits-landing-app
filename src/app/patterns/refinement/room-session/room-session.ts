@@ -24,7 +24,7 @@ import {
 import {
   activityLabel,
   deskLine,
-  liveCommand,
+  lacksAgent,
   roomSocket,
   type RoomSocket,
   sessionChip,
@@ -64,9 +64,10 @@ type SessionWrite = 'start' | 'stop' | 'discard';
  *   and designs. Each answers the room, which `changed` hands the page.
  * - **Discard** (`DISCARD_ROOM`) asks twice, then tears the room down: session, draft, images and
  *   designs. The item stays where it is, and the page offers to open a fresh room (`discarded`).
- * - While the session runs on a command, its terminal attaches to it on the desk's container proxy
- *   (`roomSocket(…, 'terminal')`, at qits-workspaces or under the room's `deskBase`, through `WEB_SOCKET`;
- *   `TerminalSocket`, typed into directly). Leaving only detaches: the session keeps running.
+ * - While the session runs on a command, its terminal attaches to its agent at qits-workspaces
+ *   (`roomSocket(…, 'terminal')`, through `WEB_SOCKET`; `TerminalSocket`, typed into directly).
+ *   Leaving only detaches: the session keeps running. A session that names no agent (`lacksAgent`)
+ *   has no terminal, and its place says how to get one.
  * - The page follows the session live (`RefinementRoomChanged` `SESSION`, `CHAT`, qits-3088), so
  *   the strip and the terminal follow it without a press.
  *
@@ -165,7 +166,12 @@ type SessionWrite = 'start' | 'stop' | 'discard';
             <p
               class="no-terminal m-0 flex h-full min-h-48 items-center justify-center rounded-md border border-dashed border-line px-4 text-center text-sm text-fg-soft"
             >
-              The session’s terminal shows here while it runs.
+              @if (lacksAgent()) {
+                The session names no agent, so there is no terminal to show. Stop it, then start it
+                again.
+              } @else {
+                The session’s terminal shows here while it runs.
+              }
             </p>
           }
         </div>
@@ -255,6 +261,7 @@ export class RoomSession {
     callback: () => this.confirming.set(false),
   }));
 
+  protected readonly lacksAgent = computed(() => lacksAgent(this.room()));
   protected readonly socket = signal<TerminalSocket | null>(null);
   protected readonly frames = computed(() => this.socket()?.frames() ?? EMPTY_TERMINAL_FRAMES);
   protected readonly link = computed<TerminalLink>(() => this.socket()?.status() ?? 'connecting');
@@ -266,11 +273,7 @@ export class RoomSession {
   constructor() {
     if (!this.browser) return;
     effect(() => {
-      const origins = {
-        projects: this.origins.api('projects'),
-        workspaces: this.origins.api('workspaces'),
-      };
-      const at = roomSocket(origins, this.room(), 'terminal');
+      const at = roomSocket(this.origins.api('workspaces'), this.room(), 'terminal');
       untracked(() => this.attach(at));
     });
     inject(DestroyRef).onDestroy(() => this.detach());

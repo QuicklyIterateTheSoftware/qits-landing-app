@@ -180,7 +180,7 @@ describe('ProjectDeskPage', () => {
     await run();
     http
       .expectOne(`/projects/api/projects/${project.id}/agents`)
-      .flush(goldenMaster(agents, 'listAgents'));
+      .flush(goldenMaster('a project whose agents qits-workspaces runs', 'listAgents'));
     await run();
     const dialog = element.querySelector('dialog');
     expect(dialog?.querySelector('h2')?.textContent).toBe('Front desk agent');
@@ -189,7 +189,7 @@ describe('ProjectDeskPage', () => {
     expect(dialog?.querySelector('textarea')).toBeNull();
     expect(sockets).toHaveLength(1);
     expect(sockets[0]).toMatch(
-      new RegExp(`/projects/container/${project.id}/terminal/commands/desk-command-1$`),
+      /\/workspaces\/agent\/00000000-0000-4000-8000-000000000004\/terminal$/,
     );
   });
 

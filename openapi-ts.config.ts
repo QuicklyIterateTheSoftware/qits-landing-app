@@ -19,9 +19,8 @@ const services = [
   'qits-events/qits-events-goservice',
   'qits-maintenance/qits-maintenance-goservice',
   'qits-workspaces/qits-workspaces-goservice',
-  // The agent daemon (qits-4214, qits-4783): its paths are the full container-proxy paths. A call to
-  // `/workspaces/container/{workspaceId}/…` names qits-workspaces' origin as its `baseUrl`, one to
-  // `/projects/container/{projectId}/…` qits-projects'.
+  // The agent daemon (qits-4214, qits-4783): its paths are the full container-proxy paths, so a call
+  // names qits-workspaces' origin as its `baseUrl`.
   'qits-workspaces/qits-workspace-godaemon',
   'qits-system/qits-system-goservice',
   // The docs store (qits-1951): the UI builder reads a frontend's frozen routes, `@routes/<app>`.

@@ -1761,7 +1761,7 @@ describe('UiBuilderPage', () => {
     fixture.detectChanges();
     http
       .expectOne(`/projects/api/projects/${ID}/agents`)
-      .flush(goldenMaster(AGENT_STATE, 'listAgents'));
+      .flush(goldenMaster('a project whose agents qits-workspaces runs', 'listAgents'));
     for (let i = 0; i < 3; i++) await settle();
     fixture.detectChanges();
     /** Attaches the terminal, presses Insert page context, and answers what it pasted. */
@@ -1788,7 +1788,7 @@ describe('UiBuilderPage', () => {
       expect(dialog?.hasAttribute('open')).toBe(true);
       expect(dialog?.querySelector('h2')?.textContent).toBe('UI builder agent');
       expect(dialog?.querySelector('.agent-state')?.textContent?.trim()).toBe('Idle');
-      expect(sockets).toEqual([`/projects/container/${ID}/terminal/commands/ui-builder-command-1`]);
+      expect(sockets).toEqual(['/workspaces/agent/00000000-0000-4000-8000-000000000005/terminal']);
 
       dialog!.querySelector<HTMLButtonElement>('button.close')!.click();
       for (let i = 0; i < 3; i++) await settle();

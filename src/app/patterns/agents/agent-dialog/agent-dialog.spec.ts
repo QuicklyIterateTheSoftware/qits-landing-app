@@ -13,19 +13,27 @@ import { provideTestPlatformOrigins } from '../../../../testing/platform-origins
 import { AgentDialog } from './agent-dialog';
 
 /**
- * The agent dialog over qits-projects' recording "a project whose named agent is running": the
- * project's `ui-builder` agent IDLE on `ui-builder-command-1`, beside the desk; its start leaves it
- * running. The terminal's socket is a fake (`WEB_SOCKET`), and so is the event stream
+ * The agent dialog over qits-projects' recording "a project whose agents qits-workspaces runs":
+ * the project's `ui-builder` agent IDLE on `ui-builder-command-1`, beside the desk, each with its
+ * agent; its start answers its entry of that list. "a project whose named agent is running" records
+ * the same agents without their `agentId`. The terminal's socket is a fake (`WEB_SOCKET`), and so is the event stream
  * (`EVENT_SOURCE`), which a case feeds `NamedAgentStateChanged` frames by hand.
  */
-const STATE = 'a project whose named agent is running';
+const STATE = 'a project whose agents qits-workspaces runs';
+const WITHOUT_AGENT = 'a project whose named agent is running';
 const ID = '00000000-0000-4000-8000-000000000001';
 const LIST_URL = `/projects/api/projects/${ID}/agents`;
 const START_URL = (name: string) => `${LIST_URL}/${name}/start`;
-const TERMINAL = (command: string) =>
-  `wss://projects.qits.example/projects/container/${ID}/terminal/commands/${command}`;
 
-type Agents = { agents: { name: string; state: string; commandId: string | null }[] };
+type Agents = {
+  agents: { name: string; state: string; commandId: string | null; agentId?: string }[];
+};
+
+/** The recorded entry of the agent `name`: what its start answers too. */
+const entry = (name: string) =>
+  goldenMaster<Agents>(STATE, 'listAgents').agents.find((agent) => agent.name === name)!;
+const TERMINAL = (name: string) =>
+  `wss://workspaces.qits.example/workspaces/agent/${entry(name).agentId}/terminal`;
 
 /** The recorded list, the ui-builder agent STARTING with no command yet (no recording holds it). */
 function starting(): Agents {
@@ -167,7 +175,7 @@ describe('AgentDialog', () => {
   async function open(
     fixture: ComponentFixture<Host>,
     agents: object = goldenMaster(STATE, 'listAgents'),
-    started: object = goldenMaster(STATE, 'startAgent'),
+    started: object = entry('ui-builder'),
   ) {
     await settle(fixture);
     http.expectNone(LIST_URL);
@@ -212,7 +220,7 @@ describe('AgentDialog', () => {
   it('opens, reads the agents and attaches to the ui-builder agent’s command', async () => {
     const { dialog, text } = await render();
     expect(dialog()?.hasAttribute('open')).toBe(true);
-    expect(sockets.map((socket) => socket.url)).toEqual([TERMINAL('ui-builder-command-1')]);
+    expect(sockets.map((socket) => socket.url)).toEqual([TERMINAL('ui-builder')]);
     expect(text('.agent-state')).toBe('Idle');
     expect(text('.link')).toBe('Attaching…');
     sockets[0].open();
@@ -220,16 +228,35 @@ describe('AgentDialog', () => {
     expect(text('.link')).toBe('Attached');
   });
 
-  it('attaches at qits-workspaces while that service runs the agent', async () => {
-    const elsewhere = goldenMaster('a project whose agents qits-workspaces runs', 'listAgents');
-    const agent = elsewhere.agents.find((entry: { name: string }) => entry.name === 'ui-builder');
-    await render(elsewhere, undefined, agent);
-    const terminal = `wss://workspaces.qits.example/workspaces/agent/${agent.agentId}/terminal`;
-    expect(sockets.map((socket) => socket.url)).toEqual([terminal]);
-    // A state event names no agent: the terminal stays, and a new command opens it again.
-    await announce({ state: 'BUSY', commandId: agent.commandId });
+  it('keeps the terminal over a state event, which names no agent', async () => {
+    await render();
+    await announce({ state: 'BUSY', commandId: 'ui-builder-command-1' });
     TestBed.tick();
     expect(sockets).toHaveLength(1);
+    expect(sockets[0].closed).toBe(false);
+  });
+
+  it('shows a running agent that names no agent of qits-workspaces without a terminal', async () => {
+    const { text } = await render(
+      goldenMaster(WITHOUT_AGENT, 'listAgents'),
+      undefined,
+      goldenMaster(WITHOUT_AGENT, 'startAgent'),
+    );
+    expect(sockets).toEqual([]);
+    expect(text('.agent-state')).toBe('Idle');
+    expect(text('.no-terminal')).toBe('The agent has no terminal right now.');
+  });
+
+  it('offers to read the desk again while it names no agent of qits-workspaces', async () => {
+    const { fixture, element } = await render(goldenMaster(WITHOUT_AGENT, 'listAgents'), (host) =>
+      host.agent.set('desk'),
+    );
+    expect(sockets).toEqual([]);
+    element.querySelector<HTMLButtonElement>('button.read-again')!.click();
+    await settle(fixture);
+    http.expectOne(LIST_URL).flush(goldenMaster(STATE, 'listAgents'));
+    await settle(fixture);
+    expect(sockets.map((socket) => socket.url)).toEqual([TERMINAL('desk')]);
   });
 
   it('closes by its button, detaching only: no further request is made', async () => {
@@ -265,8 +292,8 @@ describe('AgentDialog', () => {
     host.open.set(true);
     await open(fixture);
     expect(sockets.map((socket) => socket.url)).toEqual([
-      TERMINAL('ui-builder-command-1'),
-      TERMINAL('ui-builder-command-1'),
+      TERMINAL('ui-builder'),
+      TERMINAL('ui-builder'),
     ]);
     expect(sockets[0].closed).toBe(true);
     expect(sockets[1].closed).toBe(false);
@@ -371,7 +398,7 @@ describe('AgentDialog', () => {
     await settle(fixture);
     http.expectOne(LIST_URL).flush(goldenMaster(STATE, 'listAgents'));
     await settle(fixture);
-    expect(sockets.map((socket) => socket.url)).toEqual([TERMINAL('desk-command-1')]);
+    expect(sockets.map((socket) => socket.url)).toEqual([TERMINAL('desk')]);
     expect(element.querySelector('button.read-again')).toBeNull();
   });
 
@@ -389,12 +416,12 @@ describe('AgentDialog', () => {
     // The list is read all the same.
     http.expectOne(LIST_URL).flush(goldenMaster(STATE, 'listAgents'));
     await settle(fixture);
-    expect(sockets.map((socket) => socket.url)).toEqual([TERMINAL('ui-builder-command-1')]);
+    expect(sockets.map((socket) => socket.url)).toEqual([TERMINAL('ui-builder')]);
   });
 
   it('shows a starting agent without a terminal, and attaches when an event brings its command', async () => {
     const { fixture, text } = await render(starting(), undefined, {
-      ...goldenMaster<object>(STATE, 'startAgent'),
+      ...entry('ui-builder'),
       state: 'STARTING',
       commandId: null,
     });
@@ -406,7 +433,7 @@ describe('AgentDialog', () => {
 
     await announce({ state: 'IDLE', commandId: 'ui-builder-command-1' });
     await settle(fixture);
-    expect(sockets.map((socket) => socket.url)).toEqual([TERMINAL('ui-builder-command-1')]);
+    expect(sockets.map((socket) => socket.url)).toEqual([TERMINAL('ui-builder')]);
     expect(text('.agent-state')).toBe('Idle');
 
     // The list is read again after the event; the same command keeps the same socket.
@@ -428,8 +455,8 @@ describe('AgentDialog', () => {
     await announce({ state: 'IDLE', commandId: 'ui-builder-command-2' });
     await settle(fixture);
     expect(sockets.map((socket) => socket.url)).toEqual([
-      TERMINAL('ui-builder-command-1'),
-      TERMINAL('ui-builder-command-2'),
+      TERMINAL('ui-builder'),
+      TERMINAL('ui-builder'),
     ]);
     expect(sockets[0].closed).toBe(true);
     // The list read again after the burst; its answer is left open.
@@ -443,7 +470,7 @@ describe('AgentDialog', () => {
     await announce({ projectId: 'qits', state: 'BUSY', commandId: 'ui-builder-command-1' });
     await settle(fixture);
     expect(text('.agent-state')).toBe('Working');
-    expect(sockets.map((socket) => socket.url)).toEqual([TERMINAL('ui-builder-command-1')]);
+    expect(sockets.map((socket) => socket.url)).toEqual([TERMINAL('ui-builder')]);
     // The list is read again after the event; its answer is left open.
     await wait(1_100);
     await settle(fixture);

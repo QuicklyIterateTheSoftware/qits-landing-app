@@ -171,14 +171,13 @@ said as it is). Entering a room that neither runs nor is on its way asks for its
 description, a ticket's impetus, the Status moves through `WorkMoves` and `app-work-drop`, after
 which the item's page opens, and the project's rooms, `PROJECT_REFINEMENTS`, each opening that
 room's Chat, by the item's qualified id; an old address with the item's UUID still opens), Session (`app-room-session`: state,
-desk line, Start, Stop, Discard asking twice, and the session's terminal on the desk's container
-proxy under the room's `deskBase`, `roomSocketUrl`, `TerminalSocket`; then `app-room-session-tree`,
-qits-3089: the room's sessions from the desk's daemon, `ROOM_SESSION_TREE`, qits-workspace-daemon's
-`listAgentSessions` at the project of the room's `deskBase`, the call naming qits-projects' origin
-as its `baseUrl`, cut to the lineages the desk keyed with the room's entity id, newest first, forks
-and sub-agents nested, the one whose newest command is the running room's marked live; the body is untyped in the daemon's
-document, so `asSessionTree` reads it and the rows carry plain data marks), Chat (`app-room-chat`: the
-conversation over `ChatSocket` on the same proxy; the room's prompt draft, `{"text": …}`, saved 750
+desk line, Start, Stop, Discard asking twice, and the terminal of the session's agent at
+qits-workspaces, the room's `agentId`, `roomSocket`, `TerminalSocket`; then `app-room-session-tree`,
+qits-3089: that agent's sessions, `ROOM_AGENT_SESSIONS`, qits-workspaces' `listAgentSessions`, newest
+first, sub-agents nested, the newest marked live while the room runs; the rows are `sessionRows`' and
+carry plain data marks. A running session that names no agent, `lacksAgent`, has no socket: the
+terminal's and the conversation's place say to stop and start it), Chat (`app-room-chat`: the
+conversation over `ChatSocket` at the same agent; the room's prompt draft, `{"text": …}`, saved 750
 ms after typing, sent over the socket, then deleted; images pasted or chosen, `source: PASTE`),
 Dossier (`app-work-dossier`, editable for a ticket and for a REPORTED epic), Sketch
 (`app-room-sketch`: a canvas, saved as a `SKETCH` image, opened and saved again in place) and
@@ -196,8 +195,7 @@ Session tab and the session history have no Read again; the page still reads aga
 its own writes. Not ported: the old Starting tab (a legacy
 container room's process log), Files, Web view, the Agents tab's Resume, Fork and plugins, the
 prompt rewrite and speech input (for a session room the old page launched none of them: the desk
-launches and resumes the room's session itself, and the desk daemon serves no plugin store and no
-prompt rewrite; qits-3089), a
+launches and resumes the room's session itself; qits-3089), a
 sketch or design inlined into the description or dossier, and the old
 `:project/epics/:epicSlug/refining` address (this app addresses work by qualified id). No
 recording holds a running session, a saved `SKETCH` add or a refused ensure, so their paths are
@@ -1749,9 +1747,9 @@ server both are `''`, and the server calls nothing. Under `ng serve` (`environme
 are `HOST_LABELS`, the one place a hostname is composed; a new application gets an entry there
 (and in `CLIENTS` when it has a generated client). Specs provide `provideTestPlatformOrigins`
 (`src/testing/`); the agent daemon's client (`src/app/api/workspace-daemon`, generated from
-qits-workspace-godaemon's document, both path families) is not in `CLIENTS`: qits-workspaces proxies
-`/workspaces/container/{workspaceId}/…` and qits-projects `/projects/container/{projectId}/…`, so
-each call names its origin as `baseUrl` (`containerRoute`, `agentRoute`, `RoomSessionTree`). Pact
+qits-workspace-godaemon's document) is not in `CLIENTS`: qits-workspaces proxies
+`/workspaces/container/{workspaceId}/…`, so each call names its origin as `baseUrl`
+(`containerRoute`, `agentRoute`). Pact
 specs keep setting each client's `baseUrl` to their mock server.
 
 ### The door is private, and the service worker leaves cross-origin requests alone
@@ -2218,7 +2216,7 @@ file in a folder of that provider's, and published as a jar the provider verifie
 | qits-projects-goservice      | `core/*/*.operations*.ts`, `core/work/*.store*.ts`                                                                                                    | `pacts/qits-landing-app_qits-projects-goservice.json`      | `@qits/projects-goservice-golden-masters` |
 | qits-githost-goservice       | `core/loc/loc.operations*.ts`, `core/githost/raw-images.operations*.ts`, `core/code/code.operations*.ts`                                              | `pacts/qits-landing-app_qits-githost-goservice.json`       | `@qits/githost-golden-masters`            |
 | qits-workspaces-goservice    | `core/workspaces/{workspaces,agents,agent-prompt,agent-actions,container-actions}.store*.ts`                                                          | `pacts/qits-landing-app_qits-workspaces-goservice.json`    | `@qits/workspaces-golden-masters`         |
-| qits-workspace-daemon        | `core/workspaces/{agent-chat,agent-files,agent-sign-in,agent-plugins}.store*.ts`, `core/refinement/room-sessions.operations*.ts`                      | `pacts/qits-landing-app_qits-workspace-daemon.json`        | `@qits/workspace-daemon-golden-masters`   |
+| qits-workspace-daemon        | `core/workspaces/{agent-chat,agent-files,agent-sign-in,agent-plugins}.store*.ts`                                                                      | `pacts/qits-landing-app_qits-workspace-daemon.json`        | `@qits/workspace-daemon-golden-masters`   |
 | qits-system-goservice        | `core/system/{targets,target-maintenance,swarm,swarm-service,leases,node-containers,node-images,node-volumes,node-networks,terminals}.operations*.ts` | `pacts/qits-landing-app_qits-system-goservice.json`        | `@qits/system-golden-masters`             |
 | qits-artifacts-goservice     | `core/ui-builder/docs.operations*.ts`, `core/artifacts/artifacts.operations*.ts`                                                                      | `pacts/qits-landing-app_qits-artifacts-goservice.json`     | `@qits/artifacts-golden-masters`          |
 | qits-network-access-service  | `core/network-access/peers.operations*.ts`                                                                                                            | `pacts/qits-landing-app_qits-network-access-service.json`  | `@qits/network-access-golden-masters`     |
@@ -2515,9 +2513,9 @@ qits-4765). The highlight lies inside an element where a clipping ancestor would
 The builder's Agent action (qits-2157) opens `app-agent-dialog` (`patterns/ui-builder/agent-dialog/`),
 a native `<dialog>` for the project's `ui-builder` named agent (qits-2154): its state from
 `NAMED_AGENTS` (`core/named-agents/`, qits-projects' `listAgents`, read again after a
-`NamedAgentStateChanged` of the project, whose own state and command show at once), its terminal on
-qits-projects' container proxy (`namedAgentTerminalSocketUrl`, `TerminalSocket`; closing only
-detaches), and a prompt field posting `PROMPT_NAMED_AGENT` with the `<opened-context>` block of
+`NamedAgentStateChanged` of the project, whose own state and command show at once), its terminal at
+the agent's own door of qits-workspaces, by its `agentId` (`agentTerminalSocketUrl`,
+`TerminalSocket`; closing only detaches; an agent without one has no terminal), and a prompt field posting `PROMPT_NAMED_AGENT` with the `<opened-context>` block of
 qits-2156 before the text (`openedContext`, `core/ui-builder/opened-context.ts`, pinned byte for byte
 by its spec). Typing in the terminal carries no context: only the prompt door can prefix it.
 

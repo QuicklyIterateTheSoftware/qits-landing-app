@@ -2475,10 +2475,11 @@ export const INTERACTIONS = {
   /** `room-sketch.ts` via `REPLACE_REFINEMENT_ATTACHMENT`: Save over an opened sketch. */
   'replace-refinement-sketch': 'Saving an opened sketch replaces it in place',
   /**
-   * `room-session-tree.ts` via `ROOM_SESSION_TREE` (qits-3089, qits-workspace-daemon's
-   * `listAgentSessions`): the Session tab lists the room's sessions, forks nested under their origin.
+   * `room-session-tree.ts` via `ROOM_AGENT_SESSIONS` (qits-3089, qits-4855, qits-workspaces'
+   * `listAgentSessions`): the Session tab lists the sessions of the room's agent.
    */
-  'show-refinement-sessions': 'The room’s Session tab lists the room’s sessions and their forks',
+  'show-refinement-sessions':
+    'The room’s Session tab lists the room’s sessions and their sub-agents',
   /**
    * `project-builds.page.ts` via `PROJECT_RELEASE_STEPS` (qits-3953, qits-release's
    * `listProjectReleaseSteps`): the Builds page lists the project's step runs in the order they

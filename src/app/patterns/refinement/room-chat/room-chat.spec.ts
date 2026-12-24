@@ -37,6 +37,7 @@ const running = (): RefinementRoom => ({
   ...room(),
   runtimeStatus: 'RUNNING',
   commandId: 'desk-command-1',
+  agentId: 'agent-1',
 });
 
 class FakeSocket implements WebSocketLike {
@@ -232,7 +233,7 @@ describe('RoomChat', () => {
     fixture.componentInstance.room.set(running());
     fixture.detectChanges();
     expect(sockets.map((s) => s.url)).toEqual([
-      'wss://projects.qits.example/projects/container/00000000-0000-4000-8000-000000000002/chat/commands/desk-command-1',
+      'wss://workspaces.qits.example/workspaces/agent/agent-1/chat',
     ]);
     sockets[0].open();
     sockets[0].onmessage?.(
@@ -291,7 +292,17 @@ describe('RoomChat', () => {
     await reread();
   });
 
-  it('attaches at qits-workspaces while that service runs the session', () => {
+  it('says how to get a conversation when the running session names no agent', () => {
+    fixture.componentInstance.room.set({ ...running(), agentId: undefined });
+    fixture.detectChanges();
+    expect(sockets).toHaveLength(0);
+    expect(element().textContent).toContain('The session names no agent');
+    // The prompt stays: it can be written and saved, not sent.
+    expect(box().value).toBe('Add the CSV export.');
+    expect(button('Send to the session')?.disabled).toBe(true);
+  });
+
+  it('attaches to the recorded room’s agent', () => {
     const { refinement } = goldenMaster(
       'a project whose agents qits-workspaces runs',
       'getRefinement',
