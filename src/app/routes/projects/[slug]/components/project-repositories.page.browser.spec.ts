@@ -17,8 +17,8 @@ import { shootShellMenus } from '../../../../../testing/browser/shell-menus';
  *
  * The tiles' facts (qits-3653) are answered from each provider's recordings: qits-githost's
  * "a repository with counted lines", qits-maintenance's "released artifacts, some behind",
- * qits-deployments' "an application running in an environment" and "an application deployed in an
- * environment", qits-system's "a single-node swarm" and qits-release's "a project with a finalized
+ * qits-deployments' "an application running in an environment" and "the deployments of an
+ * environment asked for by its name", qits-system's "a single-node swarm" and qits-release's "a project with a finalized
  * release request" (its repositories' last releases, one read for every tile, qits-4011); a tile
  * whose repository it does not name says "No release". The lines, the artifacts and the
  * release name contract-service of "a project with repository rows", so its tile shows them; no
@@ -81,7 +81,7 @@ describe('ProjectRepositoriesPage (screenshots)', () => {
     await opened.idle();
     read('/deployments/api/deployments').flush(
       await goldenMaster(
-        'an application deployed in an environment',
+        'the deployments of an environment asked for by its name',
         'listDeployments',
         'qits-deployments',
       ),

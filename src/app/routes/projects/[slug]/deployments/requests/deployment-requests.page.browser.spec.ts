@@ -12,12 +12,12 @@ import { provideTestPlatformOrigins } from '../../../../../../testing/platform-o
 
 /**
  * Screenshots of the Deployments section's Requests page inside the shell (`openRoute`), at the
- * recorded project's slug (qits-projects' "a project exists", whose frozen id is the one
- * qits-deployments' project states read by).
+ * recorded project's slug (qits-projects' "a project exists").
  *
  * `listDeploymentRequests?projectId=` is answered from qits-deployments' golden masters: "a project
- * with deployment requests" (a request held for approval, pending, and one deployed ACTIVE through
- * a met gate at priority HIGH, completed) and "a project with no deployment requests" (none). A
+ * with deployment requests asked for by its slug" (a request held for approval, pending, and one deployed ACTIVE through
+ * a met gate at priority HIGH, completed) and "a project with no deployment requests
+ * asked for by its slug" (none). A
  * refusal is a 403 with no body, as the service answers a credential without a deployments role.
  * Each row's Open leads to the request's own page in this app (qits-2322).
  */
@@ -40,8 +40,8 @@ describe('DeploymentRequestsPage (screenshots)', () => {
     await page.viewport(800, 600);
   });
 
-  const WITH_REQUESTS = 'a project with deployment requests';
-  const WITHOUT_REQUESTS = 'a project with no deployment requests';
+  const WITH_REQUESTS = 'a project with deployment requests asked for by its slug';
+  const WITHOUT_REQUESTS = 'a project with no deployment requests asked for by its slug';
   const LIST = '/deployments/api/deployment-requests';
 
   /** The open requests reads. */
@@ -61,11 +61,11 @@ describe('DeploymentRequestsPage (screenshots)', () => {
     return { opened, view: page.elementLocator(opened.page) };
   }
 
-  /** The page with `state`'s requests answered, read by the open project's id. */
+  /** The page with `state`'s requests answered, read by the open project's slug. */
   async function answered(state: string) {
     const rendered = await render();
     const [read] = listReads();
-    expect(param(read, 'projectId')).toBe(rendered.opened.project.id);
+    expect(param(read, 'projectId')).toBe(rendered.opened.project.slug);
     read?.flush(await goldenMaster(state, 'listDeploymentRequests', 'qits-deployments'));
     await rendered.opened.settled();
     return rendered;
@@ -104,7 +104,7 @@ describe('DeploymentRequestsPage (screenshots)', () => {
     await view.getByRole('button', { name: 'Refresh' }).click();
     await opened.idle();
     const [again] = listReads();
-    expect(param(again, 'projectId')).toBe(opened.project.id);
+    expect(param(again, 'projectId')).toBe(opened.project.slug);
     again?.flush(await goldenMaster(WITH_REQUESTS, 'listDeploymentRequests', 'qits-deployments'));
     await opened.settled();
   });

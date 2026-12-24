@@ -30,19 +30,16 @@ const settle = async () => {
 const DEPLOYED = 'a deployment request that deployed';
 const HELD = 'a deployment request held for approval';
 const HELD_FOR_DECLINE = 'a deployment request held for decline';
-const IN_TIER = 'an application deployed in an environment';
-const AN_ENVIRONMENT = 'an environment';
+const IN_TIER = 'the deployments of an environment asked for by its name';
 
 const REQUESTS = '/deployments/api/deployment-requests';
 const TIER = '/deployments/api/deployments';
-const ENVIRONMENTS = '/deployments/api/environments';
 
 /**
  * One deployment request's page (qits-2322) on qits-deployments' recordings, for what a screenshot
  * cannot show: the writes and their refusals, the tiles a failed side read degrades, and which
- * domain events read the request again. The recorded requests, the tier's deployments and the
- * tiers share their frozen ids (application `contract-app-00000001` in tier
- * `00000000-0000-4000-8000-000000000001`). The project's release requests are the shell's
+ * domain events read the request again. The recorded requests and the tier's deployments share their
+ * names (application `contract-app-00000001` in tier `contract-00000001`). The project's release requests are the shell's
  * (`ProjectReleaseRequests`), stood in for by a release request of the recorded repository.
  */
 describe.skipIf(!isRecorded(DEPLOYED, 'getDeploymentRequest', deploymentsGoldenMasters))(
@@ -79,7 +76,11 @@ describe.skipIf(!isRecorded(DEPLOYED, 'getDeploymentRequest', deploymentsGoldenM
           },
           {
             provide: SelectedProject,
-            useValue: { project: signal({ id: 'p1' }), slug: signal('p'), url: signal('') },
+            useValue: {
+              project: signal({ id: 'p1' }),
+              slug: signal(request.projectSlug),
+              url: signal(''),
+            },
           },
           {
             provide: ProjectReleaseRequests,
@@ -87,7 +88,7 @@ describe.skipIf(!isRecorded(DEPLOYED, 'getDeploymentRequest', deploymentsGoldenM
               state: signal('loaded'),
               requests: signal([
                 {
-                  repoName: request.repoId,
+                  repoName: request.repositoryName,
                   version: request.version,
                   mergedToMainAt: '2026-01-02T00:00:00Z',
                 },
@@ -117,11 +118,8 @@ describe.skipIf(!isRecorded(DEPLOYED, 'getDeploymentRequest', deploymentsGoldenM
         const [tier] = reads(TIER);
         expect(
           new URL(tier.request.urlWithParams, 'http://x').searchParams.get('environmentId'),
-        ).toBe(recorded(state).deploymentRequest.environmentId);
+        ).toBe(recorded(state).deploymentRequest.environmentName);
         tier.flush(deploymentsGoldenMaster(IN_TIER, 'listDeployments'));
-        http
-          .expectOne(ENVIRONMENTS)
-          .flush(deploymentsGoldenMaster(AN_ENVIRONMENT, 'listEnvironments'));
         await settle();
       }
       harness.fixture.detectChanges();
@@ -176,10 +174,9 @@ describe.skipIf(!isRecorded(DEPLOYED, 'getDeploymentRequest', deploymentsGoldenM
     it('degrades only the tiles whose reads failed', async () => {
       const { element } = await render(DEPLOYED, false);
       reads(TIER)[0].flush(null, { status: 500, statusText: 'Server Error' });
-      http.expectOne(ENVIRONMENTS).flush(null, { status: 500, statusText: 'Server Error' });
       await settle();
-      const environmentId = recorded(DEPLOYED).deploymentRequest.environmentId;
-      expect(tile(element, 'tier')).toContain(`Running in ${environmentId}`);
+      const { environmentName } = recorded(DEPLOYED).deploymentRequest;
+      expect(tile(element, 'tier')).toContain(`Running in ${environmentName}`);
       expect(tile(element, 'tier')).toContain('the tier’s deployments could not be read');
       expect(element.textContent).toContain('Gate met');
       expect(alertText(element)).toEqual([]);
@@ -288,7 +285,7 @@ describe.skipIf(!isRecorded(DEPLOYED, 'getDeploymentRequest', deploymentsGoldenM
       for (const sent of [
         event('DeploymentStarted', { applicationName: request.applicationName, version: '2' }),
         event('DeploymentRequestDeclined', { deploymentRequestId: id }),
-        event('SoftwareRelease', { repository: request.repoId, version: '2' }),
+        event('SoftwareRelease', { repository: request.repositoryName, version: '2' }),
       ]) {
         await after(sent);
         const [again] = reads(`${REQUESTS}/${id}`);
@@ -301,15 +298,12 @@ describe.skipIf(!isRecorded(DEPLOYED, 'getDeploymentRequest', deploymentsGoldenM
       }
     });
 
-    it('reads all four again on Refresh', async () => {
+    it('reads all three again on Refresh', async () => {
       const { id, element } = await render(DEPLOYED);
       button(element, /Refresh/).click();
       await settle();
       reads(`${REQUESTS}/${id}`)[0].flush(recorded(DEPLOYED));
       reads(TIER)[0].flush(deploymentsGoldenMaster(IN_TIER, 'listDeployments'));
-      http
-        .expectOne(ENVIRONMENTS)
-        .flush(deploymentsGoldenMaster(AN_ENVIRONMENT, 'listEnvironments'));
       expect(releaseReload).toHaveBeenCalledTimes(1);
       await settle();
     });

@@ -818,7 +818,7 @@ describe('ReleaseRequestPage (screenshots)', () => {
     await leftFor(opened);
     expect(fired()).toEqual(['open-release-deployment-requests:byRelease']);
     expect(url()).toBe(
-      `/projects/${opened.project.slug}/deployments/requests/by-release/${request.repoId}/${request.version}`,
+      `/projects/${opened.project.slug}/deployments/requests/by-release/${request.repoName}/${request.version}`,
     );
   });
 

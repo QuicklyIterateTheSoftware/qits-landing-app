@@ -25,7 +25,6 @@ import {
   APPROVE_DEPLOYMENT_REQUEST,
   DECLINE_DEPLOYMENT_REQUEST,
   DEPLOYMENT_REQUEST,
-  ENVIRONMENTS,
   APPLICATION_CONTAINERS,
   DEPLOYED_APPLICATIONS,
   PROJECT_DEPLOYMENT_REQUESTS,
@@ -40,23 +39,19 @@ import {
  * this file is the whole pact.
  *
  * One project's deployment requests (`?projectId=`), in a project with one request held at the
- * gate and one deployed ACTIVE through a met gate (`a project with deployment requests`), and in a
- * project none was ever asked for (`a project with no deployment requests`). qits-deployments
- * records both from 2026.1119.842 on: until the pin reaches it, each test skips
- * itself and the committed pact holds no such interaction.
+ * gate and one deployed ACTIVE through a met gate, and in a project none was ever asked for. Every
+ * request names its project by its slug, a repository by its name and a tier by its name
+ * (qits-4898), so the reads are bound in the states recorded `… asked for by its …`, and no
+ * interaction expects an id of an application, a tier or a repository.
  *
  * One deployment request's page (qits-2322): the request read in each state that records it (one
  * that deployed ACTIVE, one held for approval, one held to be declined), Approve and Decline (with
- * the recorded note) of the held ones, the tier's deployments (`an application deployed in an
- * environment`) and the tiers (`an environment`).
+ * the recorded note) of the held ones, and the tier's deployments.
  *
- * One release's deployment requests (qits-2323, `?repoId=&version=&includeVariants=true`): a
- * release whose main application and its `private` variant both deployed (`a release with a
- * variant deployed`), and a release none was asked for (`a release with no deployment requests`,
- * recorded by qits-deployments from a later release than the first: until the pin reaches it, its
- * test skips itself and the committed pact holds no such interaction), and a release that produced
- * exactly one request (`a release with one deployment request`, recorded later still, skipped the
- * same way), which the page opens in its own place.
+ * One release's deployment requests (qits-2323,
+ * `?projectId=&repoId=&version=&includeVariants=true`): a release whose main application and its
+ * `private` variant both deployed, a release none was asked for, and a release that produced
+ * exactly one request, which the page opens in its own place.
  *
  * Each interaction comes from the operation itself (`OP.operationId`, `OP.consumes`; `OP.provider`
  * checked against the spec's literal provider), and each test runs the operation's own `fetch`.
@@ -65,17 +60,17 @@ const CONSUMER = 'qits-landing-app';
 const PROVIDER = 'qits-deployments-goservice';
 const COMMITTED = resolve(process.cwd(), `pacts/${CONSUMER}_${PROVIDER}.json`);
 
-const WITH_REQUESTS = 'a project with deployment requests';
+const WITH_REQUESTS = 'a project with deployment requests asked for by its slug';
 const DEPLOYED = 'a deployment request that deployed';
 const HELD = 'a deployment request held for approval';
 const HELD_FOR_DECLINE = 'a deployment request held for decline';
-const IN_TIER = 'an application deployed in an environment';
-const AN_ENVIRONMENT = 'an environment';
+const IN_TIER = 'the deployments of an environment asked for by its name';
 const RUNNING = 'an application running in an environment';
-const WITHOUT_REQUESTS = 'a project with no deployment requests';
-const RELEASE_WITH_VARIANT = 'a release with a variant deployed';
-const RELEASE_WITHOUT_REQUESTS = 'a release with no deployment requests';
-const RELEASE_WITH_ONE = 'a release with one deployment request';
+const WITHOUT_REQUESTS = 'a project with no deployment requests asked for by its slug';
+const RELEASE_WITH_VARIANT = 'a release with a variant asked for by its repository name';
+const RELEASE_WITHOUT_REQUESTS =
+  'a release with no deployment requests asked for by its repository name';
+const RELEASE_WITH_ONE = 'a release with one deployment request asked for by its repository name';
 const LIST = PROJECT_DEPLOYMENT_REQUESTS.operationId;
 /** Whether the pinned golden masters record any state; until then the spec writes no pact. */
 const RECORDED =
@@ -120,14 +115,19 @@ const given = (
 const requestOf = (state: string, operationId: string): string =>
   masters.operation(state, operationId).params['id'];
 
-/** The release (`repoId`, `version`) `state` recorded its requests read for, variants included. */
+/** The release (its project's slug, repository's name and version) `state` recorded its requests read for, variants included. */
 const releaseOf = (state: string) => {
   const { params } = masters.operation(state, LIST);
-  return { repoId: params['repoId'], version: params['version'], includeVariants: true };
+  return {
+    projectId: params['projectSlug'],
+    repoId: params['repositoryName'],
+    version: params['version'],
+    includeVariants: true,
+  };
 };
 
-/** The project `state` recorded its requests read for. */
-const projectOf = (state: string): string => masters.operation(state, LIST).params['projectId'];
+/** The project's slug `state` recorded its requests read for. */
+const projectOf = (state: string): string => masters.operation(state, LIST).params['projectSlug'];
 
 describe('qits-landing-app → qits-deployments-goservice pact: the Deployments section', () => {
   afterAll(() => {
@@ -194,7 +194,8 @@ describe('qits-landing-app → qits-deployments-goservice pact: the Deployments 
         expect(error).toBeUndefined();
         const rows = data?.deploymentRequests ?? [];
         expect(rows).toHaveLength(2);
-        expect(rows.every((row) => row.repoId === query.repoId)).toBe(true);
+        expect(rows.every((row) => row.repositoryName === query.repoId)).toBe(true);
+        expect(rows.every((row) => row.projectSlug === query.projectId)).toBe(true);
         expect(rows.every((row) => row.version === query.version)).toBe(true);
         const variant = rows.find((row) => row.variant);
         const main = rows.find((row) => !row.variant);
@@ -316,7 +317,7 @@ describe('qits-landing-app → qits-deployments-goservice pact: the Deployments 
     () =>
       given(TIER_DEPLOYMENTS, IN_TIER, 'show-deployment-request').executeTest(async (server) => {
         const op = masters.operation(IN_TIER, TIER_DEPLOYMENTS.operationId);
-        const environmentId = op.params['environmentId'];
+        const environmentId = op.params['environmentName'];
         const { data, error } = await at(server.url, () =>
           TIER_DEPLOYMENTS.fetch({ query: { environmentId } }),
         );
@@ -327,20 +328,6 @@ describe('qits-landing-app → qits-deployments-goservice pact: the Deployments 
       }),
   );
 
-  it.skipIf(!isRecorded(AN_ENVIRONMENT, ENVIRONMENTS.operationId, masters))(
-    'show-deployment-request: the tiers, for the tier’s name',
-    () =>
-      given(ENVIRONMENTS, AN_ENVIRONMENT, 'show-deployment-request').executeTest(async (server) => {
-        const environmentId = masters.operation(AN_ENVIRONMENT, ENVIRONMENTS.operationId).params[
-          'environmentId'
-        ];
-        const { data, error } = await at(server.url, () => ENVIRONMENTS.fetch({}));
-        expect(error).toBeUndefined();
-        const tier = data?.environments?.find((environment) => environment.id === environmentId);
-        expect(tier?.name).toBeTruthy();
-      }),
-  );
-
   it.each(['show-component-facts', 'link-metric-application'] as const)(
     '%s: every application, with the repository it is built from',
     (interaction) =>
@@ -348,24 +335,25 @@ describe('qits-landing-app → qits-deployments-goservice pact: the Deployments 
         const { data, error } = await at(server.url, () => DEPLOYED_APPLICATIONS.fetch({}));
         expect(error).toBeUndefined();
         const [application] = data?.applications ?? [];
-        expect(application?.id).toBeTruthy();
         expect(application?.name).toBeTruthy();
-        expect(application?.repoId).toBeTruthy();
-        expect(application?.environmentId).toBeTruthy();
+        expect(application?.repositoryName).toBeTruthy();
+        expect(application?.projectSlug).toBeTruthy();
+        expect(application?.environmentName).toBeTruthy();
       }),
   );
 
   it('show-component-facts: the tier’s deployments, with the swarm service each runs as', () =>
     given(APPLICATION_CONTAINERS, IN_TIER, 'show-component-facts').executeTest(async (server) => {
       const environmentId = masters.operation(IN_TIER, APPLICATION_CONTAINERS.operationId).params[
-        'environmentId'
+        'environmentName'
       ];
       const { data, error } = await at(server.url, () =>
         APPLICATION_CONTAINERS.fetch({ query: { environmentId } }),
       );
       expect(error).toBeUndefined();
       const [deployment] = data?.deployments ?? [];
-      expect(deployment?.applicationId).toBeTruthy();
+      expect(deployment?.applicationName).toBeTruthy();
+      expect(deployment?.environmentName).toBe(environmentId);
       expect(deployment?.containerName).toBeTruthy();
     }));
 });

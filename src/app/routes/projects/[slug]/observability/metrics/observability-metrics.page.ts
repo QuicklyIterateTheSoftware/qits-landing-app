@@ -585,6 +585,7 @@ export class ObservabilityMetricsPage {
   protected readonly links = computed(() =>
     applicationRepositories(
       this.applications.hasValue() ? (this.applications.value()?.applications ?? []) : [],
+      this.slug(),
       this.repositories.hasValue()
         ? (this.repositories.value()?.entries ?? []).map((entry) => entry.repository ?? {})
         : [],

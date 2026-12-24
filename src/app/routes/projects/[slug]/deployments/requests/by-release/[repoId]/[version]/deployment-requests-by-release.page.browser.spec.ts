@@ -14,9 +14,9 @@ import { leftFor } from '../../../../../../../../../testing/browser/contracts-bu
 import { shootShellMenus } from '../../../../../../../../../testing/browser/shell-menus';
 import { provideTestPlatformOrigins } from '../../../../../../../../../testing/platform-origins';
 
-const WITH_VARIANT = 'a release with a variant deployed';
-const WITHOUT_REQUESTS = 'a release with no deployment requests';
-const WITH_ONE = 'a release with one deployment request';
+const WITH_VARIANT = 'a release with a variant asked for by its repository name';
+const WITHOUT_REQUESTS = 'a release with no deployment requests asked for by its repository name';
+const WITH_ONE = 'a release with one deployment request asked for by its repository name';
 const REPOSITORIES = 'a project with repository rows';
 const LIST = '/deployments/api/deployment-requests';
 
@@ -24,14 +24,15 @@ const LIST = '/deployments/api/deployment-requests';
  * Screenshots of one release's deployment requests (qits-2323) inside the shell (`openRoute`), at
  * the recorded project's slug and at the release each qits-deployments state records its read for.
  *
- * `listDeploymentRequests?repoId=&version=&includeVariants=true` is answered from
- * qits-deployments' golden masters: "a release with a variant deployed" (the main application and
- * its `private` variant, both ACTIVE through a met gate) and "a release with no deployment
- * requests" (none; recorded from a later qits-deployments release, so its test skips itself until
+ * `listDeploymentRequests?projectId=&repoId=&version=&includeVariants=true` is answered from
+ * qits-deployments' golden masters: "a release with a variant asked for by its repository name" (the main application and
+ * its `private` variant, both ACTIVE through a met gate) and "a release with no
+ * deployment requests asked for by its repository name" (none; recorded from a later qits-deployments release, so its test skips itself until
  * the pin reaches it). The project's repositories are qits-projects' "a project with 3
- * repositories", none of which is the recorded release's, so the heading names it by its `repoId`.
+ * repositories", none of which is the recorded release's, so the heading names it as the address does.
  * A refusal is a 403 with no body, as the service answers a credential without a deployments role.
- * A release with exactly one request ("a release with one deployment request", recorded from a
+ * A release with exactly one request ("a release with one deployment request asked
+ * for by its repository name", recorded from a
  * later qits-deployments release, so its test skips itself until the pin reaches it) opens that
  * request's page in its place.
  */
@@ -69,10 +70,10 @@ describe('DeploymentRequestsByReleasePage (screenshots)', () => {
    * reader does not hand the browser): the variant's as its rows name it, the empty one's as
    * qits-deployments' index names it.
    */
-  const RELEASES: Readonly<Record<string, { repoId: string; version: string }>> = {
-    [WITH_VARIANT]: { repoId: 'contract-app-00000001', version: '2026.101.120000' },
-    [WITHOUT_REQUESTS]: { repoId: 'contract-app-no-requests', version: '2026.104.120000' },
-    [WITH_ONE]: { repoId: 'contract-app-00000001', version: '2026.101.120000' },
+  const RELEASES: Readonly<Record<string, { repository: string; version: string }>> = {
+    [WITH_VARIANT]: { repository: 'contract-app-00000001', version: '2026.101.120000' },
+    [WITHOUT_REQUESTS]: { repository: 'contract-app-no-requests', version: '2026.104.120000' },
+    [WITH_ONE]: { repository: 'contract-app-00000001', version: '2026.101.120000' },
   };
   const releaseOf = (state: string) => RELEASES[state];
 
@@ -91,7 +92,7 @@ describe('DeploymentRequestsByReleasePage (screenshots)', () => {
     const opened = await openRoute(
       (project) =>
         `/projects/${project.slug}/deployments/requests/by-release/` +
-        `${encodeURIComponent(release.repoId)}/${encodeURIComponent(release.version)}`,
+        `${encodeURIComponent(release.repository)}/${encodeURIComponent(release.version)}`,
     );
     await answerRepositories(opened);
     return { opened, release, view: page.elementLocator(opened.page) };
@@ -101,7 +102,8 @@ describe('DeploymentRequestsByReleasePage (screenshots)', () => {
   async function answered(state: string) {
     const rendered = await render(state);
     const [read] = listReads();
-    expect(param(read, 'repoId')).toBe(rendered.release.repoId);
+    expect(param(read, 'projectId')).toBe(rendered.opened.project.slug);
+    expect(param(read, 'repoId')).toBe(rendered.release.repository);
     expect(param(read, 'version')).toBe(rendered.release.version);
     expect(param(read, 'includeVariants')).toBe('true');
     read?.flush(await goldenMaster(state, 'listDeploymentRequests', 'qits-deployments'));
@@ -111,15 +113,15 @@ describe('DeploymentRequestsByReleasePage (screenshots)', () => {
 
   const recordedRows = async () =>
     (await goldenMaster(WITH_VARIANT, 'listDeploymentRequests', 'qits-deployments'))
-      .deploymentRequests as { id: string; applicationName: string; repoId: string }[];
+      .deploymentRequests as { id: string; applicationName: string; repositoryName: string }[];
 
   it('lists the main application’s request and its variant’s, each with its gate and deployment', async () => {
     const { opened, release, view } = await answered(WITH_VARIANT);
     const rows = await recordedRows();
-    expect(rows.every((row) => row.repoId === release.repoId)).toBe(true);
+    expect(rows.every((row) => row.repositoryName === release.repository)).toBe(true);
     await expect
       .element(view.getByRole('heading', { level: 1 }))
-      .toHaveTextContent(`${release.repoId}@${release.version}`);
+      .toHaveTextContent(`${release.repository}@${release.version}`);
     await expect
       .element(view.getByRole('link', { name: '← Deployment requests' }))
       .not.toHaveAttribute('aria-current');
@@ -157,7 +159,9 @@ describe('DeploymentRequestsByReleasePage (screenshots)', () => {
     const { opened, release, view } = await answered(WITHOUT_REQUESTS);
     await expect
       .element(view)
-      .toMatchTextContent(`No deployment request exists for ${release.repoId}@${release.version}`);
+      .toMatchTextContent(
+        `No deployment request exists for ${release.repository}@${release.version}`,
+      );
     await expect.element(view.getByRole('table')).not.toBeInTheDocument();
     await expect
       .element(page.elementLocator(opened.frame))

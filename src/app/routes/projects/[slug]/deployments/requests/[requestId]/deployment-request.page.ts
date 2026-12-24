@@ -45,9 +45,9 @@ import {
   APPROVE_DEPLOYMENT_REQUEST,
   DECLINE_DEPLOYMENT_REQUEST,
   DEPLOYMENT_REQUEST,
-  ENVIRONMENTS,
   TIER_DEPLOYMENTS,
 } from '$core/deployments/deployments.operations';
+import { projectRef } from '$core/events/project-ref';
 import { valueMarks } from '$core/marks/value-marks';
 import { ProjectReleaseRequests } from '$core/projects/project-release-requests';
 import { SelectedProject } from '$core/projects/selected-project';
@@ -74,9 +74,10 @@ const MARKS = {
     derived: [
       'version',
       'createdAt',
-      'environmentId',
+      'environmentName',
       'applicationName',
-      'repoId',
+      'repositoryName',
+      'projectSlug',
       'qualityGate',
       'gateSettledAt',
       'deployHold',
@@ -111,13 +112,13 @@ const MARK_TONE: Readonly<Record<LifecycleState, string>> = {
  * sidebar keeps Deployments › Requests current below it, and the trail reads `qits › <project>`, the
  * project's layer (qits-2570).
  *
- * Four reads, and only the first can fail the page. The request and its deployment
+ * Three reads, and only the first can fail the page. The request and its deployment
  * (`DEPLOYMENT_REQUEST`, `getDeploymentRequest`); the tier's deployments (`TIER_DEPLOYMENTS`,
- * `listDeployments?environmentId=`, by the request's `environmentId`) and every tier
- * (`ENVIRONMENTS`, for the tier's name), each deciding the lifecycle's middle tile only; and the
+ * `listDeployments?environmentId=`, by the request's `environmentName`), deciding the
+ * lifecycle's middle tile only; and the
  * project's release requests (`ProjectReleaseRequests`, the shell's own read of
  * `PROJECT_RELEASE_REQUESTS`: the open ones and the ten newest released), deciding the merge tile
- * only. A failed one of those three says so on its tile. The lifecycle is `requestLifecycle`
+ * only. A failed one of those two says so on its tile. The lifecycle is `requestLifecycle`
  * (`core/deployments/deployment-requests.ts`): Released, Running in <tier>, Merged to main.
  *
  * Under it the request's facts (gate, the hold's settlement, package, variant, when asked and
@@ -139,9 +140,9 @@ const MARK_TONE: Readonly<Record<LifecycleState, string>> = {
  * `DEPLOYMENT_REQUEST_EVENTS` narrowed by `affectsDeploymentRequest` to this request → the request
  * and the tier's deployments, debounced 1 s: a deployment event whose `applicationName` is the
  * request's, `DeploymentRequestDeclined` whose `deploymentRequestId` is this one, a
- * `SoftwareRelease` whose `repository` is its `repoId`. The tiers follow no event (a tier is not
- * made while a container starts); the release requests follow `ProjectReleaseRequests`' own. Known
- * gap: a gate that settles as a refusal or as a hold sends no event; Refresh reads all four again.
+ * `SoftwareRelease` of its repository in its project. The release requests follow
+ * `ProjectReleaseRequests`' own. Known gap: a gate that settles as a refusal or as a hold sends no
+ * event; Refresh reads all three again.
  */
 @Component({
   selector: 'app-deployment-request-page',
@@ -452,16 +453,19 @@ export class DeploymentRequestPage {
   protected readonly deployment = computed(() => this.answer()?.deployment ?? null);
 
   /** What the events are narrowed by. */
-  private readonly shown = computed((): ShownDeploymentRequest | undefined => this.request());
+  private readonly shown = computed((): ShownDeploymentRequest | undefined => {
+    const request = this.request();
+    return request && { ...request, project: projectRef(this.selected.project()?.id, this.slug()) };
+  });
 
-  /** The request's tier: what the tier's deployments are read by. */
-  private readonly environmentId = computed(() => this.request()?.environmentId ?? '');
+  /** The request's tier, by name: what the tier's deployments are read by. */
+  private readonly environmentName = computed(() => this.request()?.environmentName ?? '');
 
   /** The tier's deployments: is this version what the tier runs. */
   private readonly tierDeployments = qitsResource(
     TIER_DEPLOYMENTS,
     () => {
-      const environmentId = this.environmentId();
+      const environmentId = this.environmentName();
       return environmentId ? { query: { environmentId } } : undefined;
     },
     {
@@ -471,11 +475,6 @@ export class DeploymentRequestPage {
         debounceMs: 1_000,
       },
     },
-  );
-
-  /** Every tier, for the request's tier's name; read once the request is. */
-  private readonly environments = qitsResource(ENVIRONMENTS, () =>
-    this.environmentId() ? {} : undefined,
   );
 
   /** The lifecycle's three tiles. */
@@ -493,9 +492,7 @@ export class DeploymentRequestPage {
     return requestLifecycle({
       request,
       deployments,
-      environments: this.environments.hasValue()
-        ? (this.environments.value()?.environments ?? [])
-        : [],
+      projectSlug: this.slug(),
       releaseRequests:
         releaseState === 'error'
           ? { status: 'error' }
@@ -532,7 +529,7 @@ export class DeploymentRequestPage {
       : undefined;
   });
 
-  /** Refresh: reads all four again (a gate settling as a refusal or a hold sends no event). */
+  /** Refresh: reads all three again (a gate settling as a refusal or a hold sends no event). */
   protected readonly actions: readonly Action[] = [
     { label: 'Refresh', variant: 'muted', callback: () => this.refresh() },
   ];
@@ -609,7 +606,6 @@ export class DeploymentRequestPage {
   protected refresh(): void {
     this.read.reload();
     this.tierDeployments.reload();
-    this.environments.reload();
     this.releaseRequests.resource.reload();
   }
 

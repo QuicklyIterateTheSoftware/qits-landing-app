@@ -929,7 +929,7 @@ const THREADS_EVENTS: readonly string[] = [
                               [qitsExit]="deployments.byRelease"
                               [exitParams]="{
                                 slug: slug(),
-                                repoId: release.repoId,
+                                repoId: release.repository,
                                 version: release.version,
                               }"
                               >{{ link.label }}</a
@@ -1492,7 +1492,6 @@ export class ReleaseRequestView implements OpenReleaseRequest {
     if (!request) return [];
     return releaseLinks({
       slug: this.slug(),
-      repoId: request.repoId,
       repoName: request.repoName,
       version: request.version,
       releasedSha: request.releasedSha,
@@ -1682,7 +1681,7 @@ const MARKS = {
   badge: { derived: ['state', 'approvalRequired', 'approvalState'] },
   tabs: { derived: ['pipeline', 'automations', 'approvalRequirements', 'id'] },
   graph: { derived: ['mergedSha', 'backingBranch', 'sources'] },
-  releaseLinks: { derived: ['repoId', 'repoName', 'version', 'releasedSha'] },
+  releaseLinks: { derived: ['repoName', 'version', 'releasedSha'] },
   /** An artifact's links (`artifactLinks`): its name and version, addressed by its type. */
   artifactLink: { derived: ['type', 'name', 'version'] },
 } as const;

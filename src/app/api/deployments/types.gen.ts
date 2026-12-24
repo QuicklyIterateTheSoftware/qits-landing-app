@@ -4,33 +4,147 @@ export type ClientOptions = {
     baseUrl: `${string}://${string}` | (string & {});
 };
 
-export type Application = {
-    environment?: string;
-    application?: string;
-    exposure?: string;
-    browserHost?: string;
-    apiDocsPath?: string;
-    endpoints?: Array<Endpoint>;
-    navigation?: Array<Navigation>;
+export type EndpointList = {
+    endpoints: Array<DeclaredEndpoint>;
+    refusedFiles: Array<RefusedEndpointFile>;
+    /**
+     * False when docker did not say which ports are published. A port that no endpoint declares may be missing then
+     */
+    openPortsKnown: boolean;
+};
+
+export type DeclaredEndpoint = {
+    /**
+     * The same across the versions of the application, for as long as it declares this endpoint unchanged. undeclared:<service>:<port> for an open port that no deployed release publishes, served:<project>:<path> for a path that is still served and declared no more
+     */
+    id: string;
+    environmentName: string;
+    /**
+     * Empty for an open port that no release declares
+     */
+    projectSlug: string;
+    applicationName: string;
+    kind: 'https' | 'port';
+    /**
+     * https: the path prefix, /join. port: the published port and its protocol, 27812/udp
+     */
+    target: string;
+    cookies: Array<string>;
+    /**
+     * Where the published port leads. Not part of the endpoint: it may change without another approval. Null for a path, and until the next deployment of an application that was deployed before this was kept
+     */
+    containerPort: number | null;
+    /**
+     * False: declared by a release that is not deployed
+     */
+    deployed: boolean;
+    /**
+     * Docker reports the port as published by the application's service. Null for a path, and when docker did not say
+     */
+    open: boolean | null;
+    /**
+     * The running public ingress serves the path although it should not any more, until it has its new table. Null for a port, and when docker did not say
+     */
+    stillServed: boolean | null;
+    /**
+     * What a person has answered
+     */
+    state: 'waiting' | 'approved' | 'refused';
+    /**
+     * Who answered. qits-5003 for the ports of qits-public and the gateway, which were open before
+     */
+    decidedBy: string | null;
+    decidedAt: string | null;
+    /**
+     * Why the application does not have the endpoint, null when at most a person's approval is missing
+     */
+    refused: string | null;
+    /**
+     * What else to know of the answer: an approved path serves every longer one of the same application, also a refused one
+     */
+    note: string | null;
+    /**
+     * Null for an open port that no release declares, and for a path that is still served and declared no more
+     */
+    declaredAt: string | null;
 };
 
 /**
- * @deprecated
+ * An application whose last release has an endpoints.yml that is invalid or could not be read. It keeps the endpoints it had.
  */
-export type ApplicationSpec = {
-    repoId: string;
+export type RefusedEndpointFile = {
+    applicationName: string;
+    version: string;
+    reason: string;
+    readAt: string;
+};
+
+export type NameList = {
+    /**
+     * The slug that was asked for
+     */
+    project: string;
+    /**
+     * Each name once
+     */
+    names: Array<SourcedName>;
+};
+
+export type SourcedName = {
+    /**
+     * Relative to the project's own domain, which is "@": api, api.dev
+     */
     name: string;
-    healthPath?: string;
+    exposure: 'public' | 'private';
+    target: NameTarget;
+};
+
+/**
+ * What the name answers: exactly one of the three
+ */
+export type NameTarget = {
+    /**
+     * IPv4 and IPv6 addresses
+     */
+    addresses?: Array<string>;
+    /**
+     * A deployed service by its name on the private network; the name answers its current address
+     */
+    service?: string;
+    /**
+     * Another name, full and without the trailing dot. It may lie outside the project
+     */
+    cname?: string;
+};
+
+export type NameSourceError = {
+    code: 'invalid-request' | 'unknown-project' | 'unavailable';
+    message: string;
+};
+
+export type ActiveApplication = {
+    applicationName: string;
+    environmentName: string | null;
+    status: string;
 };
 
 export type Bridged = {
-    service?: string;
-    networks?: Array<string>;
+    service: string;
+    networks: Array<string>;
+};
+
+export type Claim = {
+    principal: string;
+    application: string | null;
+    environment: string | null;
+    deployedVersion: string | null;
+    prefix: string;
+    cookies?: Array<string>;
 };
 
 export type CreateEnvironmentRequest = {
     name: string;
-    network?: string;
+    network?: string | null;
     designated?: boolean;
     /**
      * @deprecated
@@ -39,344 +153,493 @@ export type CreateEnvironmentRequest = {
     /**
      * @deprecated
      */
-    applications?: Array<ApplicationSpec>;
+    applications?: Array<unknown>;
 };
 
 export type DeclineRequest = {
-    note?: string;
+    /**
+     * Why it is declined. Appears in the gate detail, after the person's name.
+     */
+    note?: string | null;
 };
 
 export type DecommissionRequest = {
+    /**
+     * A repository whose published artifacts are the application's too, by name. Repeat it for more. The repositories the release ledger knows are purged without it.
+     */
     repositories?: Array<string>;
 };
 
 export type DeploymentRequestResponse = {
-    deploymentRequest?: PdDeploymentRequestDto;
-    deployment?: PdDeploymentDto;
+    deploymentRequest: PdDeploymentRequestDto;
+    deployment: PdDeploymentDto | null;
 };
 
-export type EdgeRouteTableDto = {
-    edge?: string;
-    version?: number;
-    builtAt?: string;
-    applications?: Array<Application>;
-    withdrawn?: Array<Withdrawn>;
+export type DriftedService = {
+    service: string;
+    application: string;
+    live: Array<string>;
+    verdict: string;
 };
 
-export type Endpoint = {
-    path?: string;
-    upstreamHost?: string;
-    upstreamPort?: number;
+export type EgressGrantTableDto = {
+    version: number;
+    routes: Array<Route>;
+    refused: Array<Refused>;
+    /**
+     * What was refused, as lines for a person. Null when nothing is.
+     */
+    refusedText: string | null;
 };
 
 export type EnvironmentResponse = {
-    environment?: PdEnvironmentDto;
+    environment: PdEnvironmentDto;
+};
+
+export type HostCheckRequest = {
+    repository?: string | null;
+    /**
+     * The repository's project, by slug or id. Without it, the project the application was deployed for before; a new application's host is then compared with those of every project
+     */
+    project?: string;
+    declaration?: string | null;
+};
+
+export type HostCheckResponse = {
+    application: string;
+    problems: Array<string>;
 };
 
 export type Instant = string;
 
 export type ListApplicationsResponse = {
-    applications?: Array<PdApplicationDto>;
+    applications: Array<PdApplicationDto>;
+};
+
+export type ListDatabaseClaimsResponse = {
+    claims: Array<PdDatabaseClaimDto>;
 };
 
 export type ListDecommissionsResponse = {
-    decommissions?: Array<PdDecommissionDto>;
+    decommissions: Array<PdDecommissionDto>;
 };
 
 export type ListDeploymentRequestsResponse = {
-    deploymentRequests?: Array<PdDeploymentRequestDto>;
+    deploymentRequests: Array<PdDeploymentRequestDto>;
 };
 
 export type ListDeploymentsResponse = {
-    deployments?: Array<PdDeploymentDto>;
+    deployments: Array<PdDeploymentDto>;
 };
 
 export type ListEnvironmentsResponse = {
-    environments?: Array<PdEnvironmentDto>;
+    environments: Array<PdEnvironmentDto>;
 };
 
 export type ListIdpClientClaimsResponse = {
-    claims?: Array<PdIdpClientClaimDto>;
+    claims: Array<PdIdpClientClaimDto>;
 };
 
 export type ListLinksResponse = {
-    services?: Array<PdLinkedServiceDto>;
-};
-
-export type ListMovesResponse = {
-    moves?: Array<PdDatabaseMoveDto>;
+    services: Array<PdLinkedServiceDto>;
 };
 
 export type ListPinsResponse = {
-    pins?: Array<PdPinDto>;
+    pins: Array<PdPinDto>;
 };
 
 export type ListServicesResponse = {
-    services?: Array<PdServiceDto>;
+    services: Array<PdServiceDto>;
 };
 
 export type ListSettingsResponse = {
-    settings?: Array<PdSettingDto>;
+    settings: Array<PdSettingDto>;
 };
 
 export type Misplaced = {
-    service?: string;
-    placement?: string;
-    networks?: Array<string>;
+    service: string;
+    placement: string;
+    networks: Array<string>;
 };
 
-export type MoveRequest = {
-    application?: string;
-    resource?: string;
-    server?: string;
-    database?: string;
+export type Message = {
+    message: string;
 };
 
-export type MoveResponse = {
-    move?: PdDatabaseMoveDto;
-    note?: string;
+export type OperationResponse = {
+    applicationId: string;
+    applicationName: string;
+    environmentId: string;
+    environmentName: string | null;
+    serviceName: string;
+    deploymentId: string;
+    /**
+     * The task count asked for; null for a restart
+     */
+    replicas: number | null;
 };
 
-export type Navigation = {
-    slot?: string;
-    label?: string;
-    position?: number;
-    subpath?: string;
+export type StartResponse = {
+    applicationId: string;
+    applicationName: string;
+    environmentId: string;
+    environmentName: string | null;
+    deploymentId: string;
+    version: string;
 };
 
 export type PdApplicationDto = {
-    id?: string;
-    repoId?: string;
-    name?: string;
-    environmentId?: string;
-    environmentName?: string;
-    availableOnEnv?: boolean;
-    branch?: string;
-    healthPath?: string;
-    createdAt?: Instant;
+    id: string;
+    /**
+     * The application's name, whatever its repository is called. The repository is repositoryName
+     */
+    repoId: string;
+    /**
+     * The repository the application was last deployed from in this environment, by its present name; it is often not the application's name. Null until a first deployment of it succeeded
+     */
+    repositoryName: string | null;
+    /**
+     * The project of that repository: a repository's name is unique in its project only. Null when no release named one
+     */
+    projectSlug: string | null;
+    name: string;
+    environmentId: string | null;
+    environmentName: string | null;
+    availableOnEnv: boolean;
+    branch: string | null;
+    healthPath: string | null;
+    createdAt: Instant;
 };
 
-export type PdDatabaseMoveDto = {
-    id?: string;
-    batchId?: string;
-    applicationName?: string;
-    environmentName?: string;
-    resourceName?: string;
-    sourceServer?: string;
-    sourceDatabase?: string;
-    targetServer?: string;
-    targetDatabase?: string;
-    specServer?: string;
-    specDatabase?: string;
-    keptDatabase?: string;
-    origin?: string;
-    requestedBy?: string;
-    state?: string;
-    sourceCounts?: {
-        [key: string]: number;
-    };
-    targetCounts?: {
-        [key: string]: number;
-    };
-    sourceRows?: number;
-    targetRows?: number;
-    sourceBytes?: number;
-    targetFreeBytes?: number;
-    volumeFreeBytes?: number;
-    detail?: string;
-    createdAt?: Instant;
-    startedAt?: Instant;
-    finishedAt?: Instant;
-    dropAfter?: Instant;
-    droppedAt?: Instant;
+export type PdDatabaseClaimDto = {
+    database: string;
+    applicationName: string;
+    environmentName: string | null;
+    resourceName: string;
+    roleName: string | null;
+    server: string;
 };
 
 export type PdDecommissionDto = {
-    id?: string;
-    applicationName?: string;
-    environmentId?: string;
-    actor?: string;
-    decommissionedAt?: Instant;
-    repositories?: Array<string>;
-    purgeOutcome?: PurgeOutcome;
-    removed?: Array<RemovedArtifact>;
-    failureDetail?: string;
+    id: string;
+    applicationName: string;
+    environmentName: string | null;
+    actor: string | null;
+    decommissionedAt: Instant;
+    repositories: Array<string>;
+    purgeOutcome: PurgeOutcome;
+    removed: Array<RemovedArtifact>;
+    failureDetail: string | null;
 };
 
 export type PdDeploymentDto = {
-    id?: string;
-    applicationId?: string;
-    applicationName?: string;
-    version?: string;
-    commitSha?: string;
-    runId?: string;
-    status?: PdDeploymentStatus;
-    containerName?: string;
-    detail?: string;
-    createdAt?: Instant;
-    finishedAt?: Instant;
-    retiredSettings?: Array<string>;
+    id: string;
+    applicationId: string;
+    applicationName: string;
+    environmentName: string | null;
+    version: string | null;
+    commitSha: string | null;
+    runId: string | null;
+    status: PdDeploymentStatus;
+    containerName: string | null;
+    detail: string | null;
+    createdAt: Instant;
+    finishedAt: string | null;
+    retiredSettings: Array<string>;
 };
 
 export type PdDeploymentRequestDto = {
-    id?: string;
-    applicationName?: string;
-    variant?: string;
-    variants?: Array<string>;
-    version?: string;
-    environmentId?: string;
-    packageName?: string;
-    priority?: string;
-    repoId?: string;
-    projectId?: string;
-    qualityGate?: PdQualityGate;
-    gateDetail?: string;
-    deploymentId?: string;
-    createdAt?: Instant;
-    gateSettledAt?: Instant;
-    deploymentStatus?: PdDeploymentStatus;
-    deployHold?: boolean;
-    releaseRequestQualifiedId?: string;
-    approvedBy?: string;
-    approvedAt?: Instant;
-    declinedBy?: string;
-    declinedAt?: Instant;
+    id: string;
+    applicationName: string;
+    variant: string | null;
+    variants: Array<string>;
+    version: string;
+    environmentId: string | null;
+    /**
+     * Null when the environment was deleted since
+     */
+    environmentName: string | null;
+    packageName: string | null;
+    priority: string | null;
+    repoId: string | null;
+    /**
+     * The present name of the release's repository, also after a rename. Null when no release of it told its name
+     */
+    repositoryName: string | null;
+    /**
+     * The project of the repository. Null when no release named one
+     */
+    projectSlug: string | null;
+    qualityGate: PdQualityGate;
+    gateDetail: string | null;
+    deploymentId: string | null;
+    createdAt: Instant;
+    gateSettledAt: string | null;
+    deploymentStatus: PdDeploymentStatus | null;
+    /**
+     * It is, or was, held: because its release was, or for the ports in waitingEndpoints
+     */
+    deployHold: boolean;
+    /**
+     * The ids of the published ports it was held for. While one of them is not approved, only a person can approve or decline the request.
+     */
+    waitingEndpoints: Array<string>;
+    releaseRequestQualifiedId: string | null;
+    approvedBy: string | null;
+    approvedAt: string | null;
+    declinedBy: string | null;
+    declinedAt: string | null;
 };
 
 export type PdDeploymentStatus = 'QUEUED' | 'STARTING' | 'ACTIVE' | 'IMAGE_MISSING' | 'SPEC_UNREADABLE' | 'FAILED' | 'ROLLED_BACK' | 'SUPERSEDED' | 'GONE' | 'SCALED_TO_ZERO' | 'DECLARATION_REFUSED' | 'DECOMMISSIONED';
 
 export type PdEnvironmentDto = {
-    id?: string;
-    name?: string;
-    network?: string;
-    designated?: boolean;
-    platform?: boolean;
-    createdAt?: Instant;
-    applications?: Array<PdApplicationDto>;
+    id: string;
+    name: string;
+    network: string;
+    designated: boolean;
+    platform: boolean;
+    createdAt: Instant;
+    applications: Array<PdApplicationDto>;
 };
 
 export type PdIdpClientClaimDto = {
-    clientId?: string;
-    applicationName?: string;
-    environmentName?: string;
-    createdAt?: Instant;
+    clientId: string;
+    applicationName: string;
+    environmentName: string | null;
+    createdAt: Instant;
 };
 
 export type PdLinkedServiceDto = {
-    id?: string;
-    name?: string;
-    availableOnEnv?: boolean;
-    healthPath?: string;
+    name: string;
+    availableOnEnv: boolean;
+    healthPath: string | null;
 };
 
 export type PdPinDto = {
-    applicationName?: string;
-    shas?: Array<string>;
+    applicationName: string;
+    shas: Array<string>;
 };
 
 export type PdQualityGate = 'UNMET' | 'MET';
 
 export type PdServiceDto = {
-    id?: string;
-    name?: string;
-    branch?: string;
-    availableOnEnv?: boolean;
-    healthPath?: string;
-    createdAt?: Instant;
-    environmentIds?: Array<string>;
+    name: string;
+    branch: string | null;
+    availableOnEnv: boolean;
+    healthPath: string | null;
+    createdAt: Instant;
+    /**
+     * The environments the service is linked into.
+     */
+    environmentNames: Array<string>;
 };
 
 export type PdSettingDto = {
-    application?: string;
-    environment?: string;
-    key?: string;
-    value?: string;
-    secret?: boolean;
-    updatedAt?: Instant;
-    updatedBy?: string;
+    application: string;
+    environment: string;
+    key: string;
+    value: string | null;
+    secret: boolean;
+    updatedAt: Instant;
+    updatedBy: string | null;
 };
 
 export type PdSettingsPreviewDto = {
-    application?: string;
-    environment?: string;
-    extrasIncluded?: boolean;
-    added?: Array<PreviewEntry>;
-    removed?: Array<PreviewEntry>;
-    changed?: Array<PreviewChange>;
-    kept?: Array<PreviewEntry>;
-    unchanged?: number;
+    application: string;
+    environment: string;
+    extrasIncluded: boolean;
+    added: Array<PreviewEntry>;
+    removed: Array<PreviewEntry>;
+    changed: Array<PreviewChange>;
+    kept: Array<PreviewEntry>;
+    unchanged: number;
+    /**
+     * The difference as lines for a person: + added, - removed, ~ changed, = kept (with includeExtras). A secret's value is ********.
+     */
+    text: string;
+};
+
+export type PendingRequest = {
+    id: string;
+    applicationName: string;
+    environmentName: string | null;
+    status: string;
 };
 
 export type PreviewChange = {
-    key?: string;
-    from?: string;
-    to?: string;
-    secret?: boolean;
+    key: string;
+    from: string | null;
+    to: string | null;
+    secret: boolean;
 };
 
 export type PreviewEntry = {
-    key?: string;
-    value?: string;
-    secret?: boolean;
+    key: string;
+    value: string | null;
+    secret: boolean;
 };
 
 export type PrivateApp = {
-    application?: string;
-    host?: string;
-    status?: number;
-    error?: string;
+    application: string;
+    host: string;
+    status: number | null;
+    error: string | null;
+};
+
+export type PublicClaimTableDto = {
+    version: number;
+    claims: Array<Claim>;
+    refused: Array<Refused1>;
 };
 
 export type PurgeOutcome = 'PURGED' | 'FAILED';
 
 export type PutSettingRequest = {
-    value?: string;
+    value?: string | null;
     secret?: boolean;
 };
 
+export type RedeployResponse = {
+    applicationName: string;
+    environmentId: string;
+    environmentName: string | null;
+    deploymentId: string;
+    version: string;
+    services: Array<string>;
+    variantsNotRedeployed: Array<string>;
+    /**
+     * Only for a redeploy of the deployer itself: that it replaces itself, and where the result is read.
+     */
+    note?: string;
+};
+
+export type Refused = {
+    principal: string;
+    application: string | null;
+    deployedVersion: string | null;
+    reason: string;
+    /**
+     * The slug of the project, when the principal is one.
+     */
+    projectSlug: string | null;
+};
+
+export type Refused1 = {
+    principal: string;
+    application: string | null;
+    environment: string | null;
+    deployedVersion: string | null;
+    reason: string;
+};
+
 export type RemovedArtifact = {
-    type?: string;
-    repository?: string;
-    name?: string;
-    versions?: Array<string>;
+    type: string;
+    repository: string;
+    name: string;
+    versions: Array<string>;
+};
+
+export type RepositoryActiveDeploymentsDto = {
+    repository: string;
+    active: boolean;
+    applications: Array<ActiveApplication>;
+    pendingRequests: Array<PendingRequest>;
+};
+
+export type ResolverDriftDto = {
+    checkedAt: string;
+    resolverApplications: Array<string>;
+    wanted: Array<string>;
+    why: string | null;
+    services: Array<DriftedService>;
+};
+
+export type RetireResponse = {
+    applicationName: string;
+    environmentId: string;
+    environmentName: string | null;
+    serviceName: string;
+    deploymentId: string;
+    previousStatus: string;
 };
 
 export type RetirementResponse = {
-    applicationId?: string;
-    applicationName?: string;
-    environmentId?: string;
-    currentDeploymentId?: string;
-    previousStatus?: string;
-    decommissionedIds?: Array<string>;
-    removedArtifacts?: Array<RemovedArtifact>;
+    applicationName: string;
+    environmentId: string;
+    environmentName: string | null;
+    currentDeploymentId: string | null;
+    previousStatus: string | null;
+    decommissionedIds: Array<string>;
+    removedArtifacts: Array<RemovedArtifact>;
+};
+
+export type RollbackRequest = {
+    /**
+     * The version to put back. It must have served this application in this environment before, and must not be the one serving now.
+     */
+    version: string;
+    /**
+     * Why, in at most 500 characters. The deployer writes it to its audit log and its rollback event.
+     */
+    reason: string;
+};
+
+export type RollbackResponse = {
+    applicationName: string;
+    environmentId: string;
+    environmentName: string | null;
+    fromVersion: string;
+    toVersion: string;
+    deploymentId: string;
+};
+
+export type Route = {
+    principal: string;
+    application: string | null;
+    environment: string | null;
+    deployedVersion: string | null;
+    name: string;
+    target: string;
+    secret: string | null;
+    inject: string | null;
+    methods: Array<string>;
+    /**
+     * The slug of the project, when the principal is one.
+     */
+    projectSlug: string | null;
 };
 
 export type ScaleRequest = {
     replicas?: number;
 };
 
+export type ServiceResponse = {
+    service: PdServiceDto;
+};
+
 export type SoftwareReleasedEvent = {
-    runId?: string;
+    runId?: string | null;
     repoId: string;
-    projectId?: string;
-    repoName?: string;
-    application?: string;
+    projectId?: string | null;
+    repoName?: string | null;
+    application?: string | null;
     version: string;
-    priority?: string;
+    priority?: string | null;
     deployHold?: boolean;
-    releaseRequestQualifiedId?: string;
+    releaseRequestQualifiedId?: string | null;
 };
 
 export type SplitCheckDto = {
-    checkedAt?: string;
-    ok?: boolean;
-    bridged?: Array<Bridged>;
-    misplaced?: Array<Misplaced>;
-    privateApps?: Array<PrivateApp>;
+    checkedAt: string;
+    ok: boolean;
+    bridged: Array<Bridged>;
+    misplaced: Array<Misplaced>;
+    privateApps: Array<PrivateApp>;
 };
 
 export type UpdateEnvironmentRequest = {
-    name?: string;
+    name?: string | null;
     designated?: boolean;
     /**
      * @deprecated
@@ -385,18 +648,19 @@ export type UpdateEnvironmentRequest = {
 };
 
 export type UpsertServiceRequest = {
-    branch?: string;
+    branch?: string | null;
     availableOnEnv?: boolean;
-    healthPath?: string;
+    healthPath?: string | null;
+    /**
+     * The environments the service is linked into, each by its name or its id.
+     */
     environmentIds?: Array<string>;
 };
 
-export type Withdrawn = {
-    environment?: string;
-    application?: string;
-    host?: string;
-    exposure?: string;
-};
+/**
+ * The environment's name: dev. An application's id, <environmentId>:<name>, is still taken in place of its name, and names the environment itself.
+ */
+export type ApplicationEnvironment = string;
 
 export type ListApplicationsData = {
     body?: never;
@@ -427,21 +691,29 @@ export type ListApplicationsResponse2 = ListApplicationsResponses[keyof ListAppl
 
 export type DecommissionApplicationData = {
     /**
-     * Repositories to purge beside the ones the release ledger knows; may be omitted
+     * Repositories to purge beside the ones the release ledger knows; may be omitted. Naming at least one lets a never-deployed application be purged
      */
     body?: DecommissionRequest;
     path: {
+        /**
+         * The application's name, qits-ci, together with the environment. A name that was never deployed is taken only as <environment>:<name>, dev:qits-ci, without the parameter environment.
+         */
         applicationId: string;
     };
-    query?: never;
+    query?: {
+        /**
+         * The environment's name: dev. An application's id, <environmentId>:<name>, is still taken in place of its name, and names the environment itself.
+         */
+        environment?: string;
+    };
     url: '/deployments/api/applications/{applicationId}/decommission';
 };
 
 export type DecommissionApplicationErrors = {
     /**
-     * Not an application id, or a repository that is not a repository name
+     * Not an application's name, or a repository that is not a repository name
      */
-    400: unknown;
+    400: Message;
     /**
      * Not Authorized
      */
@@ -451,22 +723,24 @@ export type DecommissionApplicationErrors = {
      */
     403: unknown;
     /**
-     * Nothing has ever been deployed for this application
+     * Nothing has ever been deployed for this application, and the body names no repository
      */
-    404: unknown;
+    404: Message;
     /**
-     * It is still deployed, or the deploy worker still has work for it
+     * It is still deployed, or the deploy worker still has work for it, or it was never deployed here but has deployments or a request waiting for approval elsewhere
      */
-    409: unknown;
+    409: Message;
     /**
      * Retired, but qits-artifacts could not purge its artifacts; call again to retry
      */
-    502: unknown;
+    502: Message;
 };
+
+export type DecommissionApplicationError = DecommissionApplicationErrors[keyof DecommissionApplicationErrors];
 
 export type DecommissionApplicationResponses = {
     /**
-     * Retired; the rows it settled and the artifacts it purged are named
+     * Retired; the rows it settled and the artifacts it purged are named. For a name never deployed, only the purge ran: no current deployment, no settled rows
      */
     200: RetirementResponse;
 };
@@ -476,17 +750,25 @@ export type DecommissionApplicationResponse = DecommissionApplicationResponses[k
 export type ListDecommissionsData = {
     body?: never;
     path: {
+        /**
+         * The application's name, qits-ci, together with the environment.
+         */
         applicationId: string;
     };
-    query?: never;
+    query?: {
+        /**
+         * The environment's name: dev. An application's id, <environmentId>:<name>, is still taken in place of its name, and names the environment itself.
+         */
+        environment?: string;
+    };
     url: '/deployments/api/applications/{applicationId}/decommissions';
 };
 
 export type ListDecommissionsErrors = {
     /**
-     * Not an application id
+     * Not an application's name, or a name without its environment; the message says which environments have it
      */
-    400: unknown;
+    400: Message;
     /**
      * Not Authorized
      */
@@ -495,7 +777,13 @@ export type ListDecommissionsErrors = {
      * Not Allowed
      */
     403: unknown;
+    /**
+     * The environment names no environment, or not one that has the application
+     */
+    404: Message;
 };
+
+export type ListDecommissionsError = ListDecommissionsErrors[keyof ListDecommissionsErrors];
 
 export type ListDecommissionsResponses = {
     /**
@@ -506,59 +794,28 @@ export type ListDecommissionsResponses = {
 
 export type ListDecommissionsResponse2 = ListDecommissionsResponses[keyof ListDecommissionsResponses];
 
-export type RestartApplicationData = {
+export type RedeployApplicationData = {
     body?: never;
     path: {
+        /**
+         * The application's name, qits-ci, together with the environment.
+         */
         applicationId: string;
     };
-    query?: never;
-    url: '/deployments/api/applications/{applicationId}/restart';
-};
-
-export type RestartApplicationErrors = {
-    /**
-     * Not an application id
-     */
-    400: unknown;
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * Not Allowed
-     */
-    403: unknown;
-    /**
-     * Nothing has ever been deployed for this application
-     */
-    404: unknown;
-    /**
-     * Its newest deployment never reached the orchestrator
-     */
-    409: unknown;
-};
-
-export type RestartApplicationResponses = {
-    /**
-     * Queued on the deploy worker
-     */
-    202: unknown;
-};
-
-export type RetireApplicationData = {
-    body?: never;
-    path: {
-        applicationId: string;
+    query?: {
+        /**
+         * The environment's name: dev. An application's id, <environmentId>:<name>, is still taken in place of its name, and names the environment itself.
+         */
+        environment?: string;
     };
-    query?: never;
-    url: '/deployments/api/applications/{applicationId}/retire';
+    url: '/deployments/api/applications/{applicationId}/redeploy';
 };
 
-export type RetireApplicationErrors = {
+export type RedeployApplicationErrors = {
     /**
-     * Not an application id
+     * Not an application's name, or a name without its environment; the message says which environments have it
      */
-    400: unknown;
+    400: Message;
     /**
      * Not Authorized
      */
@@ -570,26 +827,203 @@ export type RetireApplicationErrors = {
     /**
      * Nothing has ever been deployed for this application, or its tier is gone
      */
-    404: unknown;
+    404: Message;
+    /**
+     * A deployment of it is in flight, nothing of it is ACTIVE, no request is on record for its version, or it is this deployer itself
+     */
+    409: Message;
+};
+
+export type RedeployApplicationError = RedeployApplicationErrors[keyof RedeployApplicationErrors];
+
+export type RedeployApplicationResponses = {
+    /**
+     * Queued on the deploy worker; the new deployment and the version it deploys again are named
+     */
+    202: RedeployResponse;
+};
+
+export type RedeployApplicationResponse = RedeployApplicationResponses[keyof RedeployApplicationResponses];
+
+export type RestartApplicationData = {
+    body?: never;
+    path: {
+        /**
+         * The application's name, qits-ci, together with the environment.
+         */
+        applicationId: string;
+    };
+    query?: {
+        /**
+         * The environment's name: dev. An application's id, <environmentId>:<name>, is still taken in place of its name, and names the environment itself.
+         */
+        environment?: string;
+    };
+    url: '/deployments/api/applications/{applicationId}/restart';
+};
+
+export type RestartApplicationErrors = {
+    /**
+     * Not an application's name, or a name without its environment; the message says which environments have it
+     */
+    400: Message;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * Nothing has ever been deployed for this application
+     */
+    404: Message;
+    /**
+     * Its newest deployment never reached the orchestrator, or it is this deployer's own service
+     */
+    409: Message;
+    /**
+     * Docker did not say which service this deployer runs as, and it may be this one; nothing was done
+     */
+    502: Message;
+};
+
+export type RestartApplicationError = RestartApplicationErrors[keyof RestartApplicationErrors];
+
+export type RestartApplicationResponses = {
+    /**
+     * Queued on the deploy worker
+     */
+    202: OperationResponse;
+};
+
+export type RestartApplicationResponse = RestartApplicationResponses[keyof RestartApplicationResponses];
+
+export type RetireApplicationData = {
+    body?: never;
+    path: {
+        /**
+         * The application's name, qits-ci, together with the environment.
+         */
+        applicationId: string;
+    };
+    query?: {
+        /**
+         * The environment's name: dev. An application's id, <environmentId>:<name>, is still taken in place of its name, and names the environment itself.
+         */
+        environment?: string;
+    };
+    url: '/deployments/api/applications/{applicationId}/retire';
+};
+
+export type RetireApplicationErrors = {
+    /**
+     * Not an application's name, or a name without its environment; the message says which environments have it
+     */
+    400: Message;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * Nothing has ever been deployed for this application, or its tier is gone
+     */
+    404: Message;
     /**
      * The deploy worker still has work for it, or it is this deployer's own service
      */
-    409: unknown;
+    409: Message;
+    /**
+     * Docker could not say how the service is reached, or which service this deployer runs as; nothing was retired
+     */
+    502: Message;
 };
+
+export type RetireApplicationError = RetireApplicationErrors[keyof RetireApplicationErrors];
 
 export type RetireApplicationResponses = {
     /**
      * Queued on the deploy worker; the rows it will settle and the service it will remove are named
      */
-    202: unknown;
+    202: RetireResponse;
 };
+
+export type RetireApplicationResponse = RetireApplicationResponses[keyof RetireApplicationResponses];
+
+export type RollbackApplicationData = {
+    body: RollbackRequest;
+    path: {
+        /**
+         * The application's name, qits-ci, together with the environment.
+         */
+        applicationId: string;
+    };
+    query?: {
+        /**
+         * The environment's name: dev. An application's id, <environmentId>:<name>, is still taken in place of its name, and names the environment itself.
+         */
+        environment?: string;
+    };
+    url: '/deployments/api/applications/{applicationId}/rollback';
+};
+
+export type RollbackApplicationErrors = {
+    /**
+     * Not an application's name, no version or reason, or a reason over 500 characters
+     */
+    400: Message;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * Nothing has ever been deployed for this application, or its tier is gone
+     */
+    404: Message;
+    /**
+     * A deployment of it is in flight, nothing of it is ACTIVE, the version never served here or is serving now, it is stop-first or undeclared at that version, no request is on record for it, or it is this deployer itself
+     */
+    409: Message;
+    /**
+     * The git host could not be asked how the version is updated
+     */
+    502: Message;
+};
+
+export type RollbackApplicationError = RollbackApplicationErrors[keyof RollbackApplicationErrors];
+
+export type RollbackApplicationResponses = {
+    /**
+     * Queued on the deploy worker; the versions it moves between and the ACTIVE deployment it replaces are named
+     */
+    202: RollbackResponse;
+};
+
+export type RollbackApplicationResponse = RollbackApplicationResponses[keyof RollbackApplicationResponses];
 
 export type ScaleApplicationData = {
     body: ScaleRequest;
     path: {
+        /**
+         * The application's name, qits-ci, together with the environment.
+         */
         applicationId: string;
     };
-    query?: never;
+    query?: {
+        /**
+         * The environment's name: dev. An application's id, <environmentId>:<name>, is still taken in place of its name, and names the environment itself.
+         */
+        environment?: string;
+    };
     url: '/deployments/api/applications/{applicationId}/scale';
 };
 
@@ -597,7 +1031,7 @@ export type ScaleApplicationErrors = {
     /**
      * No replica count, a negative one, or one above the single task every application here is deployed as
      */
-    400: unknown;
+    400: Message;
     /**
      * Not Authorized
      */
@@ -609,34 +1043,50 @@ export type ScaleApplicationErrors = {
     /**
      * Nothing has ever been deployed for this application
      */
-    404: unknown;
+    404: Message;
     /**
-     * Its newest deployment never reached the orchestrator
+     * Its newest deployment never reached the orchestrator, or 0 is asked for this deployer's own service
      */
-    409: unknown;
+    409: Message;
+    /**
+     * Docker did not say which service this deployer runs as, and it may be this one; nothing was done
+     */
+    502: Message;
 };
+
+export type ScaleApplicationError = ScaleApplicationErrors[keyof ScaleApplicationErrors];
 
 export type ScaleApplicationResponses = {
     /**
      * Queued on the deploy worker
      */
-    202: unknown;
+    202: OperationResponse;
 };
+
+export type ScaleApplicationResponse = ScaleApplicationResponses[keyof ScaleApplicationResponses];
 
 export type StartApplicationData = {
     body?: never;
     path: {
+        /**
+         * The application's name, qits-ci, together with the environment.
+         */
         applicationId: string;
     };
-    query?: never;
+    query?: {
+        /**
+         * The environment's name: dev. An application's id, <environmentId>:<name>, is still taken in place of its name, and names the environment itself.
+         */
+        environment?: string;
+    };
     url: '/deployments/api/applications/{applicationId}/start';
 };
 
 export type StartApplicationErrors = {
     /**
-     * Not an application id
+     * Not an application's name, or a name without its environment; the message says which environments have it
      */
-    400: unknown;
+    400: Message;
     /**
      * Not Authorized
      */
@@ -648,19 +1098,50 @@ export type StartApplicationErrors = {
     /**
      * Nothing has ever been deployed for this application, or its tier is gone
      */
-    404: unknown;
+    404: Message;
     /**
-     * A deployment or a database move of it is in flight, it has no ACTIVE deployment to start, or it is this deployer itself
+     * A deployment of it is in flight, it has no ACTIVE deployment to start, or it is this deployer itself
      */
-    409: unknown;
+    409: Message;
 };
+
+export type StartApplicationError = StartApplicationErrors[keyof StartApplicationErrors];
 
 export type StartApplicationResponses = {
     /**
      * Queued on the deploy worker; the ACTIVE deployment and the version it redeploys are named
      */
-    202: unknown;
+    202: StartResponse;
 };
+
+export type StartApplicationResponse = StartApplicationResponses[keyof StartApplicationResponses];
+
+export type ListDatabaseClaimsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/deployments/api/claims/databases';
+};
+
+export type ListDatabaseClaimsErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+};
+
+export type ListDatabaseClaimsResponses = {
+    /**
+     * One entry per pd_resource row of type postgresql; never a password
+     */
+    200: ListDatabaseClaimsResponse;
+};
+
+export type ListDatabaseClaimsResponse2 = ListDatabaseClaimsResponses[keyof ListDatabaseClaimsResponses];
 
 export type ListIdpClientClaimsData = {
     body?: never;
@@ -689,159 +1170,26 @@ export type ListIdpClientClaimsResponses = {
 
 export type ListIdpClientClaimsResponse2 = ListIdpClientClaimsResponses[keyof ListIdpClientClaimsResponses];
 
-export type ListDatabaseMovesData = {
-    body?: never;
-    path?: never;
-    query?: {
-        application?: string;
-    };
-    url: '/deployments/api/database-moves';
-};
-
-export type ListDatabaseMovesErrors = {
-    /**
-     * A malformed application name
-     */
-    400: unknown;
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * Not Allowed
-     */
-    403: unknown;
-};
-
-export type ListDatabaseMovesResponses = {
-    /**
-     * The moves, newest first; at most 200
-     */
-    200: ListMovesResponse;
-};
-
-export type ListDatabaseMovesResponse = ListDatabaseMovesResponses[keyof ListDatabaseMovesResponses];
-
-export type MoveDatabaseData = {
-    body: MoveRequest;
-    path?: never;
-    query?: never;
-    url: '/deployments/api/database-moves';
-};
-
-export type MoveDatabaseErrors = {
-    /**
-     * No application, a malformed name, an unknown server, or no resource named for an application holding several databases
-     */
-    400: unknown;
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * Not Allowed
-     */
-    403: unknown;
-    /**
-     * The application holds no such database
-     */
-    404: unknown;
-    /**
-     * Already there, the deployer's own database, a target another application holds, or nothing serving to redeploy
-     */
-    409: unknown;
-    /**
-     * The live version's spec could not be read
-     */
-    502: unknown;
-};
-
-export type MoveDatabaseResponses = {
-    /**
-     * Queued on the deploy worker; the move is named
-     */
-    202: unknown;
-};
-
-export type GetDatabaseMoveData = {
-    body?: never;
-    path: {
-        id: string;
-    };
-    query?: never;
-    url: '/deployments/api/database-moves/{id}';
-};
-
-export type GetDatabaseMoveErrors = {
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * Not Allowed
-     */
-    403: unknown;
-    /**
-     * No move of that id
-     */
-    404: unknown;
-};
-
-export type GetDatabaseMoveResponses = {
-    /**
-     * The move
-     */
-    200: MoveResponse;
-};
-
-export type GetDatabaseMoveResponse = GetDatabaseMoveResponses[keyof GetDatabaseMoveResponses];
-
-export type AbortDatabaseMoveData = {
-    body?: never;
-    path: {
-        id: string;
-    };
-    query?: never;
-    url: '/deployments/api/database-moves/{id}/abort';
-};
-
-export type AbortDatabaseMoveErrors = {
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * Not Allowed
-     */
-    403: unknown;
-    /**
-     * No move of that id
-     */
-    404: unknown;
-    /**
-     * The move is queued (nothing runs yet), already finished, or at its switch or later, where an abort would strand the claim
-     */
-    409: unknown;
-};
-
-export type AbortDatabaseMoveResponses = {
-    /**
-     * The abort is asked for; the move ends ABORTED once its running step is killed
-     */
-    202: unknown;
-};
-
 export type ListDeploymentRequestsData = {
     body?: never;
     path?: never;
     query?: {
         applicationName?: string;
+        /**
+         * The environment's name, dev, or its id.
+         */
         environmentId?: string;
         /**
          * With the repoId/version pair: also list the release's VARIANTS' requests (qits-2296), newest-first beside the main application's. Default false — the main application's rows alone. Ignored by the other filters.
          */
         includeVariants?: boolean;
+        /**
+         * The project's slug, qits, or its id. Alone it lists the project's requests; with version and a repository's name as repoId it says which project's repository is meant.
+         */
         projectId?: string;
+        /**
+         * The repository's name, qits-ci-service, or its id; together with version. The list is empty for a name that no release brought here.
+         */
         repoId?: string;
         version?: string;
     };
@@ -852,7 +1200,7 @@ export type ListDeploymentRequestsErrors = {
     /**
      * No filter, or half of the repoId/version pair
      */
-    400: unknown;
+    400: Message;
     /**
      * Not Authorized
      */
@@ -862,10 +1210,16 @@ export type ListDeploymentRequestsErrors = {
      */
     403: unknown;
     /**
-     * No such environment
+     * No such environment, or no such project beside a repository's name
      */
-    404: unknown;
+    404: Message;
+    /**
+     * Several projects have a repository of that name; the message names them
+     */
+    409: Message;
 };
+
+export type ListDeploymentRequestsError = ListDeploymentRequestsErrors[keyof ListDeploymentRequestsErrors];
 
 export type ListDeploymentRequestsResponses = {
     /**
@@ -879,6 +1233,9 @@ export type ListDeploymentRequestsResponse2 = ListDeploymentRequestsResponses[ke
 export type GetDeploymentRequestData = {
     body?: never;
     path: {
+        /**
+         * The deployment request's id, as qits-deployments names it.
+         */
         id: string;
     };
     query?: never;
@@ -897,8 +1254,10 @@ export type GetDeploymentRequestErrors = {
     /**
      * No such deployment request
      */
-    404: unknown;
+    404: Message;
 };
+
+export type GetDeploymentRequestError = GetDeploymentRequestErrors[keyof GetDeploymentRequestErrors];
 
 export type GetDeploymentRequestResponses = {
     /**
@@ -912,6 +1271,9 @@ export type GetDeploymentRequestResponse = GetDeploymentRequestResponses[keyof G
 export type ApproveDeploymentRequestData = {
     body?: never;
     path: {
+        /**
+         * The deployment request's id, as qits-deployments names it.
+         */
         id: string;
     };
     query?: never;
@@ -926,20 +1288,22 @@ export type ApproveDeploymentRequestErrors = {
     /**
      * Not Allowed
      */
-    403: unknown;
+    403: Message;
     /**
      * No such deployment request
      */
-    404: unknown;
+    404: Message;
     /**
      * The request is not held, its gate already settled, or its version is no longer the application's newest release (approving it would be a rollback)
      */
-    409: unknown;
+    409: Message;
     /**
      * The released spec could not be read
      */
-    502: unknown;
+    502: Message;
 };
+
+export type ApproveDeploymentRequestError = ApproveDeploymentRequestErrors[keyof ApproveDeploymentRequestErrors];
 
 export type ApproveDeploymentRequestResponses = {
     /**
@@ -956,6 +1320,9 @@ export type DeclineDeploymentRequestData = {
      */
     body?: DeclineRequest;
     path: {
+        /**
+         * The deployment request's id, as qits-deployments names it.
+         */
         id: string;
     };
     query?: never;
@@ -966,7 +1333,7 @@ export type DeclineDeploymentRequestErrors = {
     /**
      * The body is not {"note": string} or absent
      */
-    400: unknown;
+    400: Message;
     /**
      * Not Authorized
      */
@@ -974,16 +1341,18 @@ export type DeclineDeploymentRequestErrors = {
     /**
      * Not Allowed
      */
-    403: unknown;
+    403: Message;
     /**
      * No such deployment request
      */
-    404: unknown;
+    404: Message;
     /**
      * The request is not held, its gate already settled, or a deployment request of the same release request was already approved
      */
-    409: unknown;
+    409: Message;
 };
+
+export type DeclineDeploymentRequestError = DeclineDeploymentRequestErrors[keyof DeclineDeploymentRequestErrors];
 
 export type DeclineDeploymentRequestResponses = {
     /**
@@ -997,8 +1366,11 @@ export type DeclineDeploymentRequestResponse = DeclineDeploymentRequestResponses
 export type ListDeploymentsData = {
     body?: never;
     path?: never;
-    query?: {
-        environmentId?: string;
+    query: {
+        /**
+         * The environment's name, dev, or its id.
+         */
+        environmentId: string;
     };
     url: '/deployments/api/deployments';
 };
@@ -1007,7 +1379,7 @@ export type ListDeploymentsErrors = {
     /**
      * environmentId was not given
      */
-    400: unknown;
+    400: Message;
     /**
      * Not Authorized
      */
@@ -1019,8 +1391,10 @@ export type ListDeploymentsErrors = {
     /**
      * No such environment
      */
-    404: unknown;
+    404: Message;
 };
+
+export type ListDeploymentsError = ListDeploymentsErrors[keyof ListDeploymentsErrors];
 
 export type ListDeploymentsResponses = {
     /**
@@ -1031,16 +1405,27 @@ export type ListDeploymentsResponses = {
 
 export type ListDeploymentsResponse2 = ListDeploymentsResponses[keyof ListDeploymentsResponses];
 
-export type GetEdgeRoutesData = {
+export type GetEgressGrantsData = {
     body?: never;
-    path: {
-        edge: string;
+    path?: never;
+    query?: {
+        /**
+         * Only the grants of this principal: application:qits-ci, or project:qits by the project's slug.
+         */
+        principal?: string;
+        /**
+         * Only the grants of this application: qits-ci.
+         */
+        application?: string;
     };
-    query?: never;
-    url: '/deployments/api/edge-routes/{edge}';
+    url: '/deployments/api/egress-grants';
 };
 
-export type GetEdgeRoutesErrors = {
+export type GetEgressGrantsErrors = {
+    /**
+     * Both principal and application are given
+     */
+    400: Message;
     /**
      * Not Authorized
      */
@@ -1049,24 +1434,18 @@ export type GetEdgeRoutesErrors = {
      * Not Allowed
      */
     403: unknown;
-    /**
-     * No edge of that name
-     */
-    404: unknown;
-    /**
-     * No table has been built for that edge yet
-     */
-    503: unknown;
 };
 
-export type GetEdgeRoutesResponses = {
+export type GetEgressGrantsError = GetEgressGrantsErrors[keyof GetEgressGrantsErrors];
+
+export type GetEgressGrantsResponses = {
     /**
-     * The stored table, as it is pushed to the edge
+     * The table, versioned; the version moves only when the content does
      */
-    200: EdgeRouteTableDto;
+    200: EgressGrantTableDto;
 };
 
-export type GetEdgeRoutesResponse = GetEdgeRoutesResponses[keyof GetEdgeRoutesResponses];
+export type GetEgressGrantsResponse = GetEgressGrantsResponses[keyof GetEgressGrantsResponses];
 
 export type ListEnvironmentsData = {
     body?: never;
@@ -1106,7 +1485,7 @@ export type CreateEnvironmentErrors = {
     /**
      * A name or network failed validation
      */
-    400: unknown;
+    400: Message;
     /**
      * Gate on and no machine token presented
      */
@@ -1118,19 +1497,26 @@ export type CreateEnvironmentErrors = {
     /**
      * An environment of that name already exists
      */
-    409: unknown;
+    409: Message;
 };
+
+export type CreateEnvironmentError = CreateEnvironmentErrors[keyof CreateEnvironmentErrors];
 
 export type CreateEnvironmentResponses = {
     /**
      * Created; a release may now be deployed into it
      */
-    201: unknown;
+    201: EnvironmentResponse;
 };
+
+export type CreateEnvironmentResponse = CreateEnvironmentResponses[keyof CreateEnvironmentResponses];
 
 export type DeleteEnvironmentData = {
     body?: never;
     path: {
+        /**
+         * The environment's name, dev, or its id.
+         */
         environmentId: string;
     };
     query?: never;
@@ -1149,12 +1535,18 @@ export type DeleteEnvironmentErrors = {
     /**
      * No such environment
      */
-    404: unknown;
+    404: Message;
     /**
-     * This is the platform environment
+     * This is the platform environment, or it holds this deployer's own service
      */
-    409: unknown;
+    409: Message;
+    /**
+     * Docker could not say whether it holds this deployer's own service, or one of its services could not be removed: nothing else was deleted, and the deletion can be asked for again
+     */
+    502: Message;
 };
+
+export type DeleteEnvironmentError = DeleteEnvironmentErrors[keyof DeleteEnvironmentErrors];
 
 export type DeleteEnvironmentResponses = {
     /**
@@ -1168,6 +1560,9 @@ export type DeleteEnvironmentResponse = DeleteEnvironmentResponses[keyof DeleteE
 export type GetEnvironmentData = {
     body?: never;
     path: {
+        /**
+         * The environment's name, dev, or its id.
+         */
         environmentId: string;
     };
     query?: never;
@@ -1186,8 +1581,10 @@ export type GetEnvironmentErrors = {
     /**
      * No such environment
      */
-    404: unknown;
+    404: Message;
 };
+
+export type GetEnvironmentError = GetEnvironmentErrors[keyof GetEnvironmentErrors];
 
 export type GetEnvironmentResponses = {
     /**
@@ -1199,8 +1596,11 @@ export type GetEnvironmentResponses = {
 export type GetEnvironmentResponse = GetEnvironmentResponses[keyof GetEnvironmentResponses];
 
 export type UpdateEnvironmentData = {
-    body: UpdateEnvironmentRequest;
+    body?: UpdateEnvironmentRequest;
     path: {
+        /**
+         * The environment's name, dev, or its id.
+         */
         environmentId: string;
     };
     query?: never;
@@ -1211,7 +1611,7 @@ export type UpdateEnvironmentErrors = {
     /**
      * A name failed validation
      */
-    400: unknown;
+    400: Message;
     /**
      * Gate on and no machine token presented
      */
@@ -1223,12 +1623,18 @@ export type UpdateEnvironmentErrors = {
     /**
      * No such environment
      */
-    404: unknown;
+    404: Message;
     /**
-     * Another environment already has that name, or the platform designation was cleared rather than moved
+     * Another environment already has that name, something runs in the environment to rename or is being deployed to it, or the platform designation was cleared rather than moved
      */
-    409: unknown;
+    409: Message;
+    /**
+     * Docker did not say what runs in the environment to rename; nothing was changed
+     */
+    502: Message;
 };
+
+export type UpdateEnvironmentError = UpdateEnvironmentErrors[keyof UpdateEnvironmentErrors];
 
 export type UpdateEnvironmentResponses = {
     /**
@@ -1242,6 +1648,9 @@ export type UpdateEnvironmentResponse = UpdateEnvironmentResponses[keyof UpdateE
 export type ListEnvironmentLinksData = {
     body?: never;
     path: {
+        /**
+         * The environment's name, dev, or its id.
+         */
         environmentId: string;
     };
     query?: never;
@@ -1260,8 +1669,10 @@ export type ListEnvironmentLinksErrors = {
     /**
      * No such environment
      */
-    404: unknown;
+    404: Message;
 };
+
+export type ListEnvironmentLinksError = ListEnvironmentLinksErrors[keyof ListEnvironmentLinksErrors];
 
 export type ListEnvironmentLinksResponses = {
     /**
@@ -1283,7 +1694,7 @@ export type SoftwareReleasedErrors = {
     /**
      * No repoId or no version
      */
-    400: unknown;
+    400: Message;
     /**
      * Gate on and no machine token presented
      */
@@ -1294,12 +1705,51 @@ export type SoftwareReleasedErrors = {
     403: unknown;
 };
 
+export type SoftwareReleasedError = SoftwareReleasedErrors[keyof SoftwareReleasedErrors];
+
 export type SoftwareReleasedResponses = {
     /**
      * Accepted; the deployment runs on the worker
      */
     202: unknown;
 };
+
+export type CheckHostClaimsData = {
+    body: HostCheckRequest;
+    path?: never;
+    query?: never;
+    url: '/deployments/api/host-claims/check';
+};
+
+export type CheckHostClaimsErrors = {
+    /**
+     * No repository or no declaration
+     */
+    400: Message;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * The running services' labels could not be read, so nothing was checked
+     */
+    503: Message;
+};
+
+export type CheckHostClaimsError = CheckHostClaimsErrors[keyof CheckHostClaimsErrors];
+
+export type CheckHostClaimsResponses = {
+    /**
+     * The problems a deployment of it would be refused on; empty when none
+     */
+    200: HostCheckResponse;
+};
+
+export type CheckHostClaimsResponse = CheckHostClaimsResponses[keyof CheckHostClaimsResponses];
 
 export type ListPinsData = {
     body?: never;
@@ -1327,6 +1777,252 @@ export type ListPinsResponses = {
 };
 
 export type ListPinsResponse2 = ListPinsResponses[keyof ListPinsResponses];
+
+export type GetPublicClaimsData = {
+    body?: never;
+    headers?: {
+        'If-None-Match'?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/deployments/api/public-claims';
+};
+
+export type GetPublicClaimsErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+};
+
+export type GetPublicClaimsResponses = {
+    /**
+     * The table, versioned; the ETag is the version
+     */
+    200: PublicClaimTableDto;
+};
+
+export type GetPublicClaimsResponse = GetPublicClaimsResponses[keyof GetPublicClaimsResponses];
+
+export type ListEndpointsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/deployments/api/endpoints';
+};
+
+export type ListEndpointsErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+};
+
+export type ListEndpointsResponses = {
+    /**
+     * Every declared endpoint and every refused file
+     */
+    200: EndpointList;
+};
+
+export type ListEndpointsResponse = ListEndpointsResponses[keyof ListEndpointsResponses];
+
+export type ApproveEndpointData = {
+    body?: never;
+    path: {
+        /**
+         * The endpoint's id, as `qits deployments endpoints list` shows it.
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/deployments/api/endpoints/{id}/approve';
+};
+
+export type ApproveEndpointErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not a person's own sign-in
+     */
+    403: unknown;
+    /**
+     * No such endpoint, or its application no longer declares it
+     */
+    404: Message;
+    /**
+     * The cookie names of all public hosts would be over the limit together, or the table of the public ingress would be too large
+     */
+    409: Message;
+};
+
+export type ApproveEndpointError = ApproveEndpointErrors[keyof ApproveEndpointErrors];
+
+export type ApproveEndpointResponses = {
+    /**
+     * The endpoint with the answer
+     */
+    200: DeclaredEndpoint;
+};
+
+export type ApproveEndpointResponse = ApproveEndpointResponses[keyof ApproveEndpointResponses];
+
+export type RefuseEndpointData = {
+    body?: never;
+    path: {
+        /**
+         * The endpoint's id, as `qits deployments endpoints list` shows it.
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/deployments/api/endpoints/{id}/refuse';
+};
+
+export type RefuseEndpointErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not a person's own sign-in
+     */
+    403: unknown;
+    /**
+     * No such endpoint, or its application no longer declares it
+     */
+    404: Message;
+    /**
+     * No deployed release publishes this port
+     */
+    409: Message;
+};
+
+export type RefuseEndpointError = RefuseEndpointErrors[keyof RefuseEndpointErrors];
+
+export type RefuseEndpointResponses = {
+    /**
+     * The endpoint with the answer
+     */
+    200: DeclaredEndpoint;
+};
+
+export type RefuseEndpointResponse = RefuseEndpointResponses[keyof RefuseEndpointResponses];
+
+export type GetRepositoryActiveDeploymentsData = {
+    body?: never;
+    path: {
+        repositoryName: string;
+    };
+    query?: never;
+    url: '/deployments/api/repositories/{repositoryName}/active';
+};
+
+export type GetRepositoryActiveDeploymentsErrors = {
+    /**
+     * repositoryName is blank
+     */
+    400: Message;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+};
+
+export type GetRepositoryActiveDeploymentsError = GetRepositoryActiveDeploymentsErrors[keyof GetRepositoryActiveDeploymentsErrors];
+
+export type GetRepositoryActiveDeploymentsResponses = {
+    /**
+     * Active deployed applications and pending deployment requests associated with the repository
+     */
+    200: RepositoryActiveDeploymentsDto;
+};
+
+export type GetRepositoryActiveDeploymentsResponse = GetRepositoryActiveDeploymentsResponses[keyof GetRepositoryActiveDeploymentsResponses];
+
+export type GetResolverDriftData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/deployments/api/resolver-drift';
+};
+
+export type GetResolverDriftErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * This runtime hands out no resolvers
+     */
+    503: Message;
+};
+
+export type GetResolverDriftError = GetResolverDriftErrors[keyof GetResolverDriftErrors];
+
+export type GetResolverDriftResponses = {
+    /**
+     * The report, made now
+     */
+    200: ResolverDriftDto;
+};
+
+export type GetResolverDriftResponse = GetResolverDriftResponses[keyof GetResolverDriftResponses];
+
+export type AlignResolversData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/deployments/api/resolver-drift/align';
+};
+
+export type AlignResolversErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * Docker did not say which service this deployer runs as; nothing was queued
+     */
+    502: Message;
+    /**
+     * This runtime hands out no resolvers
+     */
+    503: Message;
+};
+
+export type AlignResolversError = AlignResolversErrors[keyof AlignResolversErrors];
+
+export type AlignResolversResponses = {
+    /**
+     * Queued on the deploy worker; the report before the move
+     */
+    202: ResolverDriftDto;
+};
+
+export type AlignResolversResponse = AlignResolversResponses[keyof AlignResolversResponses];
 
 export type ListServicesData = {
     body?: never;
@@ -1376,8 +2072,10 @@ export type DeleteServiceErrors = {
     /**
      * No such service
      */
-    404: unknown;
+    404: Message;
 };
+
+export type DeleteServiceError = DeleteServiceErrors[keyof DeleteServiceErrors];
 
 export type DeleteServiceResponses = {
     /**
@@ -1389,7 +2087,7 @@ export type DeleteServiceResponses = {
 export type DeleteServiceResponse = DeleteServiceResponses[keyof DeleteServiceResponses];
 
 export type UpsertServiceData = {
-    body: UpsertServiceRequest;
+    body?: UpsertServiceRequest;
     path: {
         name: string;
     };
@@ -1401,7 +2099,7 @@ export type UpsertServiceErrors = {
     /**
      * Validation failed
      */
-    400: unknown;
+    400: Message;
     /**
      * Gate on and no machine token presented
      */
@@ -1413,25 +2111,35 @@ export type UpsertServiceErrors = {
     /**
      * An environmentId names no environment
      */
-    404: unknown;
+    404: Message;
 };
+
+export type UpsertServiceError = UpsertServiceErrors[keyof UpsertServiceErrors];
 
 export type UpsertServiceResponses = {
     /**
      * The updated service
      */
-    200: unknown;
+    200: ServiceResponse;
     /**
      * The newly registered service
      */
-    201: unknown;
+    201: ServiceResponse;
 };
+
+export type UpsertServiceResponse = UpsertServiceResponses[keyof UpsertServiceResponses];
 
 export type ListSettingsData = {
     body?: never;
     path?: never;
     query?: {
+        /**
+         * The application, as qits-deployments names it: qits-ci.
+         */
         application?: string;
+        /**
+         * Only this environment's settings: dev.
+         */
         environment?: string;
     };
     url: '/deployments/api/settings';
@@ -1441,7 +2149,7 @@ export type ListSettingsErrors = {
     /**
      * A filter is not a valid name
      */
-    400: unknown;
+    400: Message;
     /**
      * Not Authorized
      */
@@ -1451,6 +2159,8 @@ export type ListSettingsErrors = {
      */
     403: unknown;
 };
+
+export type ListSettingsError = ListSettingsErrors[keyof ListSettingsErrors];
 
 export type ListSettingsResponses = {
     /**
@@ -1464,12 +2174,22 @@ export type ListSettingsResponse2 = ListSettingsResponses[keyof ListSettingsResp
 export type PreviewSettingsData = {
     body?: never;
     path: {
+        /**
+         * The application, as qits-deployments names it: qits-ci.
+         */
         application: string;
+        /**
+         * The environment: dev.
+         */
         environment: string;
     };
     query?: {
         /**
-         * Accepted for compatibility; include and exclude answer identically
+         * Also list in the text the values the running deployment has that no setting holds, which the next deployment keeps (`= KEY=value`).
+         */
+        includeExtras?: boolean;
+        /**
+         * The older form of includeExtras: include or exclude
          */
         extras?: string;
     };
@@ -1478,9 +2198,9 @@ export type PreviewSettingsData = {
 
 export type PreviewSettingsErrors = {
     /**
-     * A name is invalid, or extras is neither include nor exclude
+     * A name is invalid, extras is neither include nor exclude, or includeExtras is no boolean
      */
-    400: unknown;
+    400: Message;
     /**
      * Not Authorized
      */
@@ -1492,8 +2212,14 @@ export type PreviewSettingsErrors = {
     /**
      * No such environment, or an application the deployer does not know
      */
-    404: unknown;
+    404: Message;
+    /**
+     * What the next deployment states is unknown, such as when the deployments.yml of its release cannot be read
+     */
+    409: Message;
 };
+
+export type PreviewSettingsError = PreviewSettingsErrors[keyof PreviewSettingsErrors];
 
 export type PreviewSettingsResponses = {
     /**
@@ -1507,8 +2233,17 @@ export type PreviewSettingsResponse = PreviewSettingsResponses[keyof PreviewSett
 export type DeleteSettingData = {
     body?: never;
     path: {
+        /**
+         * The application, as qits-deployments names it: qits-ci.
+         */
         application: string;
+        /**
+         * The environment: dev.
+         */
         environment: string;
+        /**
+         * The setting's key: WEBHOOK_URL.
+         */
         key: string;
     };
     query?: never;
@@ -1519,7 +2254,7 @@ export type DeleteSettingErrors = {
     /**
      * The key or a name is invalid
      */
-    400: unknown;
+    400: Message;
     /**
      * Not Authorized
      */
@@ -1531,8 +2266,10 @@ export type DeleteSettingErrors = {
     /**
      * No such setting
      */
-    404: unknown;
+    404: Message;
 };
+
+export type DeleteSettingError = DeleteSettingErrors[keyof DeleteSettingErrors];
 
 export type DeleteSettingResponses = {
     /**
@@ -1558,7 +2295,7 @@ export type PutSettingErrors = {
     /**
      * The key is not an environment variable name, a name is invalid, or no value
      */
-    400: unknown;
+    400: Message;
     /**
      * Not Authorized
      */
@@ -1569,6 +2306,8 @@ export type PutSettingErrors = {
     403: unknown;
 };
 
+export type PutSettingError = PutSettingErrors[keyof PutSettingErrors];
+
 export type PutSettingResponses = {
     /**
      * The stored setting
@@ -1577,6 +2316,82 @@ export type PutSettingResponses = {
 };
 
 export type PutSettingResponse = PutSettingResponses[keyof PutSettingResponses];
+
+export type ListNamesData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * The project's slug: qits.
+         */
+        project: string;
+    };
+    url: '/deployments/api/names';
+};
+
+export type ListNamesErrors = {
+    /**
+     * invalid-request: not one slug in project
+     */
+    400: NameSourceError;
+    /**
+     * unknown-project: there is no such project
+     */
+    404: NameSourceError;
+    /**
+     * unavailable: the names cannot be read, or not all of them are known
+     */
+    503: NameSourceError;
+};
+
+export type ListNamesError = ListNamesErrors[keyof ListNamesErrors];
+
+export type ListNamesResponses = {
+    /**
+     * Every name of the project here. An empty list says that it has none.
+     */
+    200: NameList;
+};
+
+export type ListNamesResponse = ListNamesResponses[keyof ListNamesResponses];
+
+export type ListPublicNamesData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * The project's slug: public.
+         */
+        project: string;
+    };
+    url: '/deployments/api/public-names';
+};
+
+export type ListPublicNamesErrors = {
+    /**
+     * invalid-request: not one slug in project
+     */
+    400: NameSourceError;
+    /**
+     * unknown-project: there is no such project
+     */
+    404: NameSourceError;
+    /**
+     * unavailable: the names cannot be read, or not all of them are known
+     */
+    503: NameSourceError;
+};
+
+export type ListPublicNamesError = ListPublicNamesErrors[keyof ListPublicNamesErrors];
+
+export type ListPublicNamesResponses = {
+    /**
+     * Every name of the project here. An empty list says that it has none.
+     */
+    200: NameList;
+};
+
+export type ListPublicNamesResponse = ListPublicNamesResponses[keyof ListPublicNamesResponses];
 
 export type GetSplitCheckData = {
     body?: never;
@@ -1597,8 +2412,10 @@ export type GetSplitCheckErrors = {
     /**
      * No split check has run since this process started
      */
-    503: unknown;
+    503: Message;
 };
+
+export type GetSplitCheckError = GetSplitCheckErrors[keyof GetSplitCheckErrors];
 
 export type GetSplitCheckResponses = {
     /**

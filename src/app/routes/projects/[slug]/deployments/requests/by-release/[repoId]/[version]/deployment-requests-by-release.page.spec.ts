@@ -13,6 +13,7 @@ import { client as projectsClient } from '../../../../../../../../api/projects/c
 import { provideHeyApiClient as provideProjectsClient } from '../../../../../../../../api/projects/client/client.gen';
 import { DomainEvents, type DomainEvent } from '$core/events/domain-events';
 import { REFRESH_DEBOUNCE_MS } from '$core/events/refresh-on';
+import { isRepositoryId } from '$core/repositories/repository-id-redirect';
 import { SelectedProject } from '$core/projects/selected-project';
 import {
   deploymentsGoldenMaster,
@@ -31,7 +32,7 @@ const settle = async () => {
   }
 };
 
-const WITH_VARIANT = 'a release with a variant deployed';
+const WITH_VARIANT = 'a release with a variant asked for by its repository name';
 const REPOSITORIES = 'a project with repository rows';
 const REQUESTS = '/deployments/api/deployment-requests';
 
@@ -41,7 +42,6 @@ interface Recorded {
   readonly applicationName: string;
   readonly variant: string | null;
   variants: string[];
-  readonly repoId: string;
   readonly version: string;
 }
 
@@ -51,7 +51,7 @@ class RequestStandIn {}
 
 /**
  * One release's deployment requests (qits-2323) on qits-deployments' recording "a release with a
- * variant deployed" (the main application `contract-app-00000001` and its `private` variant, both
+ * variant asked for by its repository name" (the main application `contract-app-00000001` and its `private` variant, both
  * ACTIVE), for what a screenshot cannot show: the one-request redirect, a variant still to come,
  * Look again and which domain events read again. The repository is named from qits-projects' "a
  * project with 3 repositories". qits-deployments records the state from 2026.1119.842 on: until
@@ -113,7 +113,7 @@ describe.skipIf(!isRecorded(WITH_VARIANT, 'listDeploymentRequests', deploymentsG
      * The page of the recorded release (or of `repoId`), the requests answered with `body` and the
      * project's repositories with qits-projects' recording.
      */
-    async function render(body: object, repoId = params()['repoId']) {
+    async function render(body: object, repoId: string = params()['repositoryName']) {
       const harness = await RouterTestingHarness.create();
       await harness.navigateByUrl(
         `/projects/p/deployments/requests/by-release/${encodeURIComponent(repoId)}/` +
@@ -123,6 +123,8 @@ describe.skipIf(!isRecorded(WITH_VARIANT, 'listDeploymentRequests', deploymentsG
       const [read] = reads();
       const query = new URL(read.request.urlWithParams, 'http://x').searchParams;
       expect(query.get('repoId')).toBe(repoId);
+      // A repository's name is unique in its project only; its id needs none.
+      expect(query.get('projectId')).toBe(isRepositoryId(repoId) ? null : 'p');
       expect(query.get('version')).toBe(params()['version']);
       expect(query.get('includeVariants')).toBe('true');
       read.flush(body);
@@ -157,7 +159,7 @@ describe.skipIf(!isRecorded(WITH_VARIANT, 'listDeploymentRequests', deploymentsG
         `/projects/p/deployments/requests/${variant.id}`,
       );
       expect(text(element().querySelector('h1'))).toBe(
-        `${params()['repoId']}@${params()['version']}`,
+        `${params()['repositoryName']}@${params()['version']}`,
       );
     });
 
@@ -191,7 +193,7 @@ describe.skipIf(!isRecorded(WITH_VARIANT, 'listDeploymentRequests', deploymentsG
       // The recording with its rows taken out: a release none was asked for.
       const { element } = await render({ ...answer(), deploymentRequests: [] });
       expect(shownText(element())).toContain(
-        `No deployment request exists for ${params()['repoId']}@${params()['version']}: the ` +
+        `No deployment request exists for ${params()['repositoryName']}@${params()['version']}: the ` +
           'release may deploy nothing (a library or an SPA), or it has not reached ' +
           'qits-deployments yet.',
       );
@@ -209,8 +211,16 @@ describe.skipIf(!isRecorded(WITH_VARIANT, 'listDeploymentRequests', deploymentsG
     it('names the release by its repository when the project has it', async () => {
       const repositories = githostGoldenMaster(REPOSITORIES, 'listProjectRepositoryRecords');
       const repository = repositories.entries[0].repository as { id: string; name: string };
-      const { element } = await render(answer(), repository.id);
-      expect(text(element().querySelector('h1'))).toBe(`${repository.name}@${params()['version']}`);
+      const { element } = await render(answer(), repository.name);
+      const heading = element().querySelector('h1');
+      expect(text(heading)).toBe(`${repository.name}@${params()['version']}`);
+      expect(heading?.querySelector('span')).not.toBeNull();
+    });
+
+    it('still asks by an id the guard could not name, without the project', async () => {
+      const id = '00000000-0000-4000-8000-0000000000ff';
+      const { element } = await render(answer(), id);
+      expect(text(element().querySelector('h1'))).toBe(`${id}@${params()['version']}`);
     });
 
     it('says a refused read is a matter of roles', async () => {
@@ -258,11 +268,13 @@ describe.skipIf(!isRecorded(WITH_VARIANT, 'listDeploymentRequests', deploymentsG
       const release = (repository: string) =>
         event('SoftwareRelease', { repository, version: '1', packageType: 'docker' });
       expect(await after(release('elsewhere-service'))).toHaveLength(0);
+      const theirs = { repoName: params()['repositoryName'], projectId: 'another-project' };
+      expect(await after(event('SoftwareRelease', theirs))).toHaveLength(0);
       expect(
         await after(event('DeploymentActive', { applicationName: 'qits-other', version: '1' })),
       ).toHaveLength(0);
       for (const sent of [
-        release(params()['repoId']),
+        release(params()['repositoryName']),
         event('DeploymentFailed', { applicationName: variant.applicationName, version: '1' }),
         event('DeploymentRequestDeclined', { deploymentRequestId: variant.id }),
       ]) {

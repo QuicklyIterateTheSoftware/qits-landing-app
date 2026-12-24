@@ -28,6 +28,7 @@ import {
 } from '$core/deployments/deployment-requests';
 import type { DeploymentRequestRow } from '$core/deployments/deployments.consumes';
 import { PROJECT_DEPLOYMENT_REQUESTS } from '$core/deployments/deployments.operations';
+import { projectRef } from '$core/events/project-ref';
 import { ProjectReleaseRequests } from '$core/projects/project-release-requests';
 import { SelectedProject } from '$core/projects/selected-project';
 import { formatInstant, formatRelativeTime } from '$core/release-requests/release-request-model';
@@ -49,7 +50,7 @@ interface RequestGroup {
  * the gate's record and what became of it. It replaces qits-deployments-frontend's
  * `deployment-requests` page.
  *
- * One read, by the open project's id (`PROJECT_DEPLOYMENT_REQUESTS`, `listDeploymentRequests`
+ * One read, by the open project's slug (`PROJECT_DEPLOYMENT_REQUESTS`, `listDeploymentRequests`
  * `?projectId=`): qits-deployments answers every request it has not finished with and the ten
  * newest settled ones, newest first. The page splits them along `isCompletedRequest` (the server's
  * own `RequestLifecycle` rule): Pending, and Completed ("The last 10, newest first."). A project
@@ -71,8 +72,8 @@ interface RequestGroup {
  * application and a version, never a project: it counts when its `applicationName` is one on screen,
  * or while a request is pending (the new deployment may be that one's). `DeploymentRequestDeclined`
  * counts when its `deploymentRequestId` is on screen. `SoftwareRelease` (which asks for a new
- * deployment) counts when its `repository` is a request's `repoId` on screen or a repository of the
- * project's release requests (`ProjectReleaseRequests`, which the shell already read). Known gap: a
+ * deployment) counts when it released a repository of the project's that a request on screen or one
+ * of the project's release requests names (`ProjectReleaseRequests`, which the shell already read). Known gap: a
  * gate that settles as a refusal or as a hold sends no event; Refresh reads again.
  */
 @Component({
@@ -266,7 +267,7 @@ export class DeploymentRequestsPage {
   private readonly selected = inject(SelectedProject);
   private readonly releaseRequests = inject(ProjectReleaseRequests);
 
-  /** The open project's id, in the browser only: the read waits for it. */
+  /** The open project's id, in the browser only: the read waits for the project list. */
   private readonly projectId = computed(() =>
     this.browser ? this.selected.project()?.id : undefined,
   );
@@ -275,8 +276,8 @@ export class DeploymentRequestsPage {
   protected readonly requests = qitsResource(
     PROJECT_DEPLOYMENT_REQUESTS,
     () => {
-      const projectId = this.projectId();
-      return projectId ? { query: { projectId } } : undefined;
+      const slug = this.slug();
+      return this.projectId() && slug ? { query: { projectId: slug } } : undefined;
     },
     {
       refreshOn: {
@@ -301,9 +302,12 @@ export class DeploymentRequestsPage {
   /** What the staleness rule narrows by: the rows, and the repositories a release of concerns. */
   private readonly shown = computed((): ShownDeploymentRequests => ({
     requests: this.rows(),
+    project: projectRef(this.projectId(), this.slug()),
     repositories: new Set(
       [
-        ...this.rows().map((request) => request.repoId),
+        ...this.rows().map((request) =>
+          request.projectSlug === this.slug() ? request.repositoryName : undefined,
+        ),
         ...this.releaseRequests.requests().map((request) => request.repoName),
       ].filter((name): name is string => !!name),
     ),

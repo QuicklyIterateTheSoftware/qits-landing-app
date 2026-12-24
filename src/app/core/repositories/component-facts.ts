@@ -122,8 +122,6 @@ export class ComponentFacts {
 
   /** The page's repositories' ids, which the release events are narrowed to. */
   private repositoryIds: Signal<ReadonlySet<string>> = computed(() => new Set<string>());
-  /** The page's repositories' ids and names, which tell a `repoId` naming a repository. */
-  private repositoryKeys: Signal<ReadonlySet<string>> = computed(() => new Set<string>());
 
   /** The open project's id, in the browser only: the releases' and the adoption's reads wait for it. */
   private readonly projectId = computed(() =>
@@ -140,7 +138,7 @@ export class ComponentFacts {
     { refreshOn: { names: DEPLOYMENT_EVENTS, debounceMs: DEPLOYMENT_DEBOUNCE_MS } },
   );
 
-  /** Each tier's deployments, by tier id, read once the applications name the tier. */
+  /** Each tier's deployments, by the tier's name, read once the applications name the tier. */
   private readonly containers = new ResourceFamily(APPLICATION_CONTAINERS, this.injector, {
     names: DEPLOYMENT_EVENTS,
     debounceMs: DEPLOYMENT_DEBOUNCE_MS,
@@ -201,33 +199,26 @@ export class ComponentFacts {
   constructor() {
     if (this.browser) this.loc.load();
     effect(() => {
-      const tiers = this.tierIds();
+      const tiers = this.tiers();
       untracked(() => {
-        for (const environmentId of tiers) {
-          this.containers.read(environmentId, { query: { environmentId } });
+        for (const environment of tiers) {
+          this.containers.read(environment, { query: { environmentId: environment } });
         }
       });
     });
   }
 
-  /**
-   * Narrows the release events to the page's repositories (`repositoryIds`), and tells the
-   * deployment join which `repoId`s name a repository (`repositoryKeys`: ids and names).
-   */
-  follow(
-    repositoryIds: Signal<ReadonlySet<string>>,
-    repositoryKeys: Signal<ReadonlySet<string>>,
-  ): void {
+  /** Narrows the release events to the page's repositories (`repositoryIds`). */
+  follow(repositoryIds: Signal<ReadonlySet<string>>): void {
     this.repositoryIds = repositoryIds;
-    this.repositoryKeys = repositoryKeys;
   }
 
-  /** The tiers the applications run in. */
-  private readonly tierIds = computed((): readonly string[] => {
+  /** The tiers the applications run in, by name. */
+  private readonly tiers = computed((): readonly string[] => {
     const applications = this.applications.hasValue()
       ? (this.applications.value()?.applications ?? [])
       : [];
-    return [...new Set(applications.flatMap((app) => app.environmentId ?? []))].sort();
+    return [...new Set(applications.flatMap((app) => app.environmentName ?? []))].sort();
   });
 
   /** Released artifacts by repository name, once read. */
@@ -283,11 +274,11 @@ export class ComponentFacts {
       artifacts: this.counts()?.get(repository.name ?? '') ?? (this.counts() ? 0 : undefined),
       services: deployed
         ? repositoryServices(
-            repository,
+            { name: repository.name, projectSlug: this.selected.slug() },
             deployed.applications,
             deployed.deployments,
             deployed.services,
-            { images: this.images(), repositories: this.repositoryKeys() },
+            { images: this.images() },
           )
         : [],
       release: this.releaseOf(repository.id),

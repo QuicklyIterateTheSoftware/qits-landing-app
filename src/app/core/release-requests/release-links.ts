@@ -19,7 +19,7 @@ export interface AppLink {
   readonly label: string;
   readonly app?: PlatformApp;
   readonly path?: string;
-  readonly release?: { readonly repoId: string; readonly version: string };
+  readonly release?: { readonly repository: string; readonly version: string };
   readonly adoption?: { readonly repository: string; readonly version: string };
   readonly artifact?: ArtifactPage;
   readonly tag?: { readonly repository: string; readonly tag: string };
@@ -125,7 +125,6 @@ export function readerPath(slug: string, site: string, version: string): string 
  */
 export function releaseLinks(input: {
   readonly slug: string;
-  readonly repoId?: string;
   readonly repoName?: string | null;
   readonly version?: string | null;
   readonly releasedSha?: string | null;
@@ -149,13 +148,13 @@ export function releaseLinks(input: {
       commit: { repository: repoName, sha: input.releasedSha },
     });
   }
-  if (version && input.deployable && input.repoId) {
+  if (version && input.deployable && repoName) {
     links.push({
       label: 'The deployment of this release',
       path:
         `/projects/${encodeURIComponent(input.slug)}/deployments/requests/by-release/` +
-        `${encodeURIComponent(input.repoId)}/${encodeURIComponent(version)}`,
-      release: { repoId: input.repoId, version },
+        `${encodeURIComponent(repoName)}/${encodeURIComponent(version)}`,
+      release: { repository: repoName, version },
     });
   }
   if (version && repoName) {

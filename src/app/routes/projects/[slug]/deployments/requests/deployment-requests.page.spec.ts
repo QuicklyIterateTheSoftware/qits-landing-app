@@ -21,20 +21,20 @@ import { DeploymentRequestsPage } from './deployment-requests.page';
 /** The generated client builds its request after a few awaits; let them run. */
 const settle = () => new Promise((resolve) => setTimeout(resolve));
 
-const WITH_REQUESTS = 'a project with deployment requests';
+const WITH_REQUESTS = 'a project with deployment requests asked for by its slug';
 const LIST = '/deployments/api/deployment-requests';
 
 /** A request of the recording: the held one first (newest first), then the deployed one. */
 interface Recorded {
   readonly id: string;
   readonly applicationName: string;
-  readonly repoId: string;
+  readonly repositoryName: string;
 }
 
 /**
  * The Deployments section's Requests page (qits-2315) on qits-deployments' recordings, for what a
  * screenshot cannot show: which domain events read the list again. The open project is the
- * recorded one ("a project with deployment requests"' `projectId`), and its release requests name
+ * recorded one ("a project with deployment requests asked for by its slug"), and its release requests name
  * one repository, `billing-service`, which no deployment request names. qits-deployments records
  * the state from 2026.1119.842 on: until the pin reaches it, the spec skips
  * itself.
@@ -44,9 +44,9 @@ describe.skipIf(!isRecorded(WITH_REQUESTS, 'listDeploymentRequests', deployments
   () => {
     let http: HttpTestingController;
     let events: Subject<DomainEvent>;
-    const projectId = () =>
+    const projectSlug = () =>
       deploymentsGoldenMasters.operation(WITH_REQUESTS, 'listDeploymentRequests').params[
-        'projectId'
+        'projectSlug'
       ];
     const recorded = (): readonly Recorded[] =>
       deploymentsGoldenMaster(WITH_REQUESTS, 'listDeploymentRequests').deploymentRequests;
@@ -70,7 +70,11 @@ describe.skipIf(!isRecorded(WITH_REQUESTS, 'listDeploymentRequests', deployments
           },
           {
             provide: SelectedProject,
-            useValue: { project: signal({ id: projectId() }), slug: signal('p'), url: signal('') },
+            useValue: {
+              project: signal({ id: 'p1' }),
+              slug: signal(projectSlug()),
+              url: signal(''),
+            },
           },
           {
             provide: ProjectReleaseRequests,
@@ -91,7 +95,7 @@ describe.skipIf(!isRecorded(WITH_REQUESTS, 'listDeploymentRequests', deployments
       await ticked();
       const [read] = listReads();
       expect(new URL(read.request.urlWithParams, 'http://x').searchParams.get('projectId')).toBe(
-        projectId(),
+        projectSlug(),
       );
       read.flush(deploymentsGoldenMaster(WITH_REQUESTS, 'listDeploymentRequests'));
       await settle();
@@ -138,7 +142,9 @@ describe.skipIf(!isRecorded(WITH_REQUESTS, 'listDeploymentRequests', deployments
       expect(pending?.textContent).toContain(held.applicationName);
       expect(completed?.textContent).toContain(deployed.applicationName);
       const open = completed?.querySelector('a') as HTMLAnchorElement;
-      expect(open.getAttribute('href')).toBe(`/projects/p/deployments/requests/${deployed.id}`);
+      expect(open.getAttribute('href')).toBe(
+        `/projects/${projectSlug()}/deployments/requests/${deployed.id}`,
+      );
     });
 
     it('reads again after a decline of a request on screen, never of another', async () => {
@@ -172,7 +178,9 @@ describe.skipIf(!isRecorded(WITH_REQUESTS, 'listDeploymentRequests', deployments
       const release = (repository: string) =>
         event('SoftwareRelease', { repository, version: '1', packageType: 'docker' });
       expect(await after(release('elsewhere-service'))).toHaveLength(0);
-      for (const repository of [deployed.repoId, 'billing-service']) {
+      const theirs = { repoName: deployed.repositoryName, projectId: 'another-project' };
+      expect(await after(event('SoftwareRelease', theirs))).toHaveLength(0);
+      for (const repository of [deployed.repositoryName, 'billing-service']) {
         const reads = await after(release(repository));
         expect(reads).toHaveLength(1);
         reads[0].flush(deploymentsGoldenMaster(WITH_REQUESTS, 'listDeploymentRequests'));

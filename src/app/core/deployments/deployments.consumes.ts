@@ -3,7 +3,6 @@ import type {
   ListApplicationsResponses,
   ListDeploymentRequestsResponses,
   ListDeploymentsResponses,
-  ListEnvironmentsResponses,
 } from '../../api/deployments';
 import type { Consumed } from '@qits/angular';
 
@@ -16,15 +15,17 @@ import type { Consumed } from '@qits/angular';
 
 /**
  * `listDeploymentRequests?projectId=`: each request's row (its version, priority, application, when
- * it was asked, its gate and the status of the deployment it handed off to), and the fields the
- * pending/completed split and the gate's word are decided by (`deployment-requests.ts`).
+ * it was asked, its gate and the status of the deployment it handed off to), the fields the
+ * pending/completed split and the gate's word are decided by (`deployment-requests.ts`), and the
+ * repository it deploys, by its name and its project's slug.
  */
 export const LIST_PROJECT_DEPLOYMENT_REQUESTS = [
   'deploymentRequests[].id',
   'deploymentRequests[].applicationName',
   'deploymentRequests[].version',
   'deploymentRequests[].priority',
-  'deploymentRequests[].repoId',
+  'deploymentRequests[].repositoryName',
+  'deploymentRequests[].projectSlug',
   'deploymentRequests[].qualityGate',
   'deploymentRequests[].gateDetail',
   'deploymentRequests[].createdAt',
@@ -42,7 +43,7 @@ export type DeploymentRequestRow = NonNullable<
 >[number];
 
 /**
- * `listDeploymentRequests?repoId=&version=&includeVariants=true` (qits-2323): the requests one
+ * `listDeploymentRequests?projectId=&repoId=&version=&includeVariants=true` (qits-2323): the requests one
  * release produced, the main application's and its variants', each row as the Requests page draws
  * it, plus the variant a row deploys (`null` for the main application) and the variants the release
  * declares (on the main application's row), so a variant whose request has not arrived yet can be
@@ -77,9 +78,10 @@ export const GET_DEPLOYMENT_REQUEST = [
   'deploymentRequest.variant',
   'deploymentRequest.variants[]',
   'deploymentRequest.version',
-  'deploymentRequest.environmentId',
+  'deploymentRequest.environmentName',
   'deploymentRequest.packageName',
-  'deploymentRequest.repoId',
+  'deploymentRequest.repositoryName',
+  'deploymentRequest.projectSlug',
   'deploymentRequest.qualityGate',
   'deploymentRequest.gateDetail',
   'deploymentRequest.createdAt',
@@ -115,28 +117,26 @@ export const LIST_TIER_DEPLOYMENTS = [
   'deployments[].createdAt',
 ] as const;
 
-/** `listEnvironments`: every tier, for the name of the one a request names by id. */
-export const LIST_ENVIRONMENTS = ['environments[].id', 'environments[].name'] as const;
-
 /**
  * `listApplications` (qits-3653): every application in every tier, for which repository builds it
- * (`repoId`, the repository's id) and the tier it runs in. A Components tile finds its
- * repository's applications by it.
+ * (its name and its project's slug: a name is unique in its project only) and the tier it runs in,
+ * by name. A Components tile finds its repository's applications by it.
  */
 export const LIST_APPLICATIONS = [
-  'applications[].id',
   'applications[].name',
-  'applications[].repoId',
-  'applications[].environmentId',
+  'applications[].repositoryName',
+  'applications[].projectSlug',
+  'applications[].environmentName',
 ] as const;
 
 /**
  * `listDeployments?environmentId=` (qits-3653): which swarm service each of the tier's applications
- * runs as (`containerName`, newest deployment first). A Components tile finds its repository's
- * swarm service by it.
+ * runs as (`containerName`, newest deployment first). An application is one name in one tier, so a
+ * deployment names both. A Components tile finds its repository's swarm service by it.
  */
 export const LIST_APPLICATION_CONTAINERS = [
-  'deployments[].applicationId',
+  'deployments[].applicationName',
+  'deployments[].environmentName',
   'deployments[].containerName',
 ] as const;
 
@@ -155,11 +155,6 @@ export type DeploymentDetail = NonNullable<DeploymentRequestAnswer['deployment']
 /** One of the tier's deployments, cut to what the lifecycle reads. */
 export type TierDeployment = NonNullable<
   Consumed<ListDeploymentsResponses[200], typeof LIST_TIER_DEPLOYMENTS>['deployments']
->[number];
-
-/** One tier, cut to its id and name. */
-export type TierEnvironment = NonNullable<
-  Consumed<ListEnvironmentsResponses[200], typeof LIST_ENVIRONMENTS>['environments']
 >[number];
 
 /** One application, cut to its repository and tier. */

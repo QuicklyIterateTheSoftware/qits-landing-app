@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AbortDatabaseMoveData, AbortDatabaseMoveErrors, AbortDatabaseMoveResponses, ApproveDeploymentRequestData, ApproveDeploymentRequestErrors, ApproveDeploymentRequestResponses, CreateEnvironmentData, CreateEnvironmentErrors, CreateEnvironmentResponses, DeclineDeploymentRequestData, DeclineDeploymentRequestErrors, DeclineDeploymentRequestResponses, DecommissionApplicationData, DecommissionApplicationErrors, DecommissionApplicationResponses, DeleteEnvironmentData, DeleteEnvironmentErrors, DeleteEnvironmentResponses, DeleteServiceData, DeleteServiceErrors, DeleteServiceResponses, DeleteSettingData, DeleteSettingErrors, DeleteSettingResponses, GetDatabaseMoveData, GetDatabaseMoveErrors, GetDatabaseMoveResponses, GetDeploymentRequestData, GetDeploymentRequestErrors, GetDeploymentRequestResponses, GetEdgeRoutesData, GetEdgeRoutesErrors, GetEdgeRoutesResponses, GetEnvironmentData, GetEnvironmentErrors, GetEnvironmentResponses, GetSplitCheckData, GetSplitCheckErrors, GetSplitCheckResponses, ListApplicationsData, ListApplicationsErrors, ListApplicationsResponses, ListDatabaseMovesData, ListDatabaseMovesErrors, ListDatabaseMovesResponses, ListDecommissionsData, ListDecommissionsErrors, ListDecommissionsResponses, ListDeploymentRequestsData, ListDeploymentRequestsErrors, ListDeploymentRequestsResponses, ListDeploymentsData, ListDeploymentsErrors, ListDeploymentsResponses, ListEnvironmentLinksData, ListEnvironmentLinksErrors, ListEnvironmentLinksResponses, ListEnvironmentsData, ListEnvironmentsErrors, ListEnvironmentsResponses, ListIdpClientClaimsData, ListIdpClientClaimsErrors, ListIdpClientClaimsResponses, ListPinsData, ListPinsErrors, ListPinsResponses, ListServicesData, ListServicesErrors, ListServicesResponses, ListSettingsData, ListSettingsErrors, ListSettingsResponses, MoveDatabaseData, MoveDatabaseErrors, MoveDatabaseResponses, PreviewSettingsData, PreviewSettingsErrors, PreviewSettingsResponses, PutSettingData, PutSettingErrors, PutSettingResponses, RestartApplicationData, RestartApplicationErrors, RestartApplicationResponses, RetireApplicationData, RetireApplicationErrors, RetireApplicationResponses, ScaleApplicationData, ScaleApplicationErrors, ScaleApplicationResponses, SoftwareReleasedData, SoftwareReleasedErrors, SoftwareReleasedResponses, StartApplicationData, StartApplicationErrors, StartApplicationResponses, UpdateEnvironmentData, UpdateEnvironmentErrors, UpdateEnvironmentResponses, UpsertServiceData, UpsertServiceErrors, UpsertServiceResponses } from './types.gen';
+import type { AlignResolversData, AlignResolversErrors, AlignResolversResponses, ApproveDeploymentRequestData, ApproveDeploymentRequestErrors, ApproveDeploymentRequestResponses, ApproveEndpointData, ApproveEndpointErrors, ApproveEndpointResponses, CheckHostClaimsData, CheckHostClaimsErrors, CheckHostClaimsResponses, CreateEnvironmentData, CreateEnvironmentErrors, CreateEnvironmentResponses, DeclineDeploymentRequestData, DeclineDeploymentRequestErrors, DeclineDeploymentRequestResponses, DecommissionApplicationData, DecommissionApplicationErrors, DecommissionApplicationResponses, DeleteEnvironmentData, DeleteEnvironmentErrors, DeleteEnvironmentResponses, DeleteServiceData, DeleteServiceErrors, DeleteServiceResponses, DeleteSettingData, DeleteSettingErrors, DeleteSettingResponses, GetDeploymentRequestData, GetDeploymentRequestErrors, GetDeploymentRequestResponses, GetEgressGrantsData, GetEgressGrantsErrors, GetEgressGrantsResponses, GetEnvironmentData, GetEnvironmentErrors, GetEnvironmentResponses, GetPublicClaimsData, GetPublicClaimsErrors, GetPublicClaimsResponses, GetRepositoryActiveDeploymentsData, GetRepositoryActiveDeploymentsErrors, GetRepositoryActiveDeploymentsResponses, GetResolverDriftData, GetResolverDriftErrors, GetResolverDriftResponses, GetSplitCheckData, GetSplitCheckErrors, GetSplitCheckResponses, ListApplicationsData, ListApplicationsErrors, ListApplicationsResponses, ListDatabaseClaimsData, ListDatabaseClaimsErrors, ListDatabaseClaimsResponses, ListDecommissionsData, ListDecommissionsErrors, ListDecommissionsResponses, ListDeploymentRequestsData, ListDeploymentRequestsErrors, ListDeploymentRequestsResponses, ListDeploymentsData, ListDeploymentsErrors, ListDeploymentsResponses, ListEndpointsData, ListEndpointsErrors, ListEndpointsResponses, ListEnvironmentLinksData, ListEnvironmentLinksErrors, ListEnvironmentLinksResponses, ListEnvironmentsData, ListEnvironmentsErrors, ListEnvironmentsResponses, ListIdpClientClaimsData, ListIdpClientClaimsErrors, ListIdpClientClaimsResponses, ListNamesData, ListNamesErrors, ListNamesResponses, ListPinsData, ListPinsErrors, ListPinsResponses, ListPublicNamesData, ListPublicNamesErrors, ListPublicNamesResponses, ListServicesData, ListServicesErrors, ListServicesResponses, ListSettingsData, ListSettingsErrors, ListSettingsResponses, PreviewSettingsData, PreviewSettingsErrors, PreviewSettingsResponses, PutSettingData, PutSettingErrors, PutSettingResponses, RedeployApplicationData, RedeployApplicationErrors, RedeployApplicationResponses, RefuseEndpointData, RefuseEndpointErrors, RefuseEndpointResponses, RestartApplicationData, RestartApplicationErrors, RestartApplicationResponses, RetireApplicationData, RetireApplicationErrors, RetireApplicationResponses, RollbackApplicationData, RollbackApplicationErrors, RollbackApplicationResponses, ScaleApplicationData, ScaleApplicationErrors, ScaleApplicationResponses, SoftwareReleasedData, SoftwareReleasedErrors, SoftwareReleasedResponses, StartApplicationData, StartApplicationErrors, StartApplicationResponses, UpdateEnvironmentData, UpdateEnvironmentErrors, UpdateEnvironmentResponses, UpsertServiceData, UpsertServiceErrors, UpsertServiceResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -50,6 +50,15 @@ export const listDecommissions = <ThrowOnError extends boolean = false>(options:
 });
 
 /**
+ * Deploy one application in one tier again at its serving version, with its current settings — no build, no new release
+ */
+export const redeployApplication = <ThrowOnError extends boolean = false>(options: Options<RedeployApplicationData, ThrowOnError>): RequestResult<RedeployApplicationResponses, RedeployApplicationErrors, ThrowOnError> => (options.client ?? client).post<RedeployApplicationResponses, RedeployApplicationErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/deployments/api/applications/{applicationId}/redeploy',
+    ...options
+});
+
+/**
  * Restart an application in place — its tasks are replaced, its deployment is not
  */
 export const restartApplication = <ThrowOnError extends boolean = false>(options: Options<RestartApplicationData, ThrowOnError>): RequestResult<RestartApplicationResponses, RestartApplicationErrors, ThrowOnError> => (options.client ?? client).post<RestartApplicationResponses, RestartApplicationErrors, ThrowOnError>({
@@ -68,6 +77,19 @@ export const retireApplication = <ThrowOnError extends boolean = false>(options:
 });
 
 /**
+ * Roll one application in one tier back to an earlier version that served there — no build, start-first only
+ */
+export const rollbackApplication = <ThrowOnError extends boolean = false>(options: Options<RollbackApplicationData, ThrowOnError>): RequestResult<RollbackApplicationResponses, RollbackApplicationErrors, ThrowOnError> => (options.client ?? client).post<RollbackApplicationResponses, RollbackApplicationErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/deployments/api/applications/{applicationId}/rollback',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
  * Scale an application's workload — 0 stops it, 1 runs it
  */
 export const scaleApplication = <ThrowOnError extends boolean = false>(options: Options<ScaleApplicationData, ThrowOnError>): RequestResult<ScaleApplicationResponses, ScaleApplicationErrors, ThrowOnError> => (options.client ?? client).post<ScaleApplicationResponses, ScaleApplicationErrors, ThrowOnError>({
@@ -81,11 +103,20 @@ export const scaleApplication = <ThrowOnError extends boolean = false>(options: 
 });
 
 /**
- * Start an application on its current database claims — its newest ACTIVE version redeployed, no database move planned
+ * Start an application on its current database claims — its newest ACTIVE version redeployed
  */
 export const startApplication = <ThrowOnError extends boolean = false>(options: Options<StartApplicationData, ThrowOnError>): RequestResult<StartApplicationResponses, StartApplicationErrors, ThrowOnError> => (options.client ?? client).post<StartApplicationResponses, StartApplicationErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/deployments/api/applications/{applicationId}/start',
+    ...options
+});
+
+/**
+ * Every provisioned postgres database with the application that owns it, ordered by database — qits-database-service's read for labelling its metrics
+ */
+export const listDatabaseClaims = <ThrowOnError extends boolean = false>(options?: Options<ListDatabaseClaimsData, ThrowOnError>): RequestResult<ListDatabaseClaimsResponses, ListDatabaseClaimsErrors, ThrowOnError> => (options?.client ?? client).get<ListDatabaseClaimsResponses, ListDatabaseClaimsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/deployments/api/claims/databases',
     ...options
 });
 
@@ -95,46 +126,6 @@ export const startApplication = <ThrowOnError extends boolean = false>(options: 
 export const listIdpClientClaims = <ThrowOnError extends boolean = false>(options?: Options<ListIdpClientClaimsData, ThrowOnError>): RequestResult<ListIdpClientClaimsResponses, ListIdpClientClaimsErrors, ThrowOnError> => (options?.client ?? client).get<ListIdpClientClaimsResponses, ListIdpClientClaimsErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/deployments/api/claims/idp-clients',
-    ...options
-});
-
-/**
- * The database moves, newest first — of one application, or of every one
- */
-export const listDatabaseMoves = <ThrowOnError extends boolean = false>(options?: Options<ListDatabaseMovesData, ThrowOnError>): RequestResult<ListDatabaseMovesResponses, ListDatabaseMovesErrors, ThrowOnError> => (options?.client ?? client).get<ListDatabaseMovesResponses, ListDatabaseMovesErrors, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/deployments/api/database-moves',
-    ...options
-});
-
-/**
- * Move an application's database to another server or name — queued as a redeploy of its live version whose provisioning copies, verifies and switches it
- */
-export const moveDatabase = <ThrowOnError extends boolean = false>(options: Options<MoveDatabaseData, ThrowOnError>): RequestResult<MoveDatabaseResponses, MoveDatabaseErrors, ThrowOnError> => (options.client ?? client).post<MoveDatabaseResponses, MoveDatabaseErrors, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/deployments/api/database-moves',
-    ...options,
-    headers: {
-        'Content-Type': 'application/json',
-        ...options.headers
-    }
-});
-
-/**
- * One database move: its state, both sides' counts, and when its kept copy goes
- */
-export const getDatabaseMove = <ThrowOnError extends boolean = false>(options: Options<GetDatabaseMoveData, ThrowOnError>): RequestResult<GetDatabaseMoveResponses, GetDatabaseMoveErrors, ThrowOnError> => (options.client ?? client).get<GetDatabaseMoveResponses, GetDatabaseMoveErrors, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/deployments/api/database-moves/{id}',
-    ...options
-});
-
-/**
- * Abort a running database move — its extract or ingest killed, the target dropped, the source re-opened and its service scaled back up
- */
-export const abortDatabaseMove = <ThrowOnError extends boolean = false>(options: Options<AbortDatabaseMoveData, ThrowOnError>): RequestResult<AbortDatabaseMoveResponses, AbortDatabaseMoveErrors, ThrowOnError> => (options.client ?? client).post<AbortDatabaseMoveResponses, AbortDatabaseMoveErrors, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/deployments/api/database-moves/{id}/abort',
     ...options
 });
 
@@ -183,18 +174,18 @@ export const declineDeploymentRequest = <ThrowOnError extends boolean = false>(o
 /**
  * One tier's recorded deployments, newest-first
  */
-export const listDeployments = <ThrowOnError extends boolean = false>(options?: Options<ListDeploymentsData, ThrowOnError>): RequestResult<ListDeploymentsResponses, ListDeploymentsErrors, ThrowOnError> => (options?.client ?? client).get<ListDeploymentsResponses, ListDeploymentsErrors, ThrowOnError>({
+export const listDeployments = <ThrowOnError extends boolean = false>(options: Options<ListDeploymentsData, ThrowOnError>): RequestResult<ListDeploymentsResponses, ListDeploymentsErrors, ThrowOnError> => (options.client ?? client).get<ListDeploymentsResponses, ListDeploymentsErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/deployments/api/deployments',
     ...options
 });
 
 /**
- * The route table built for one edge: `public` (qits-edge) or `private`
+ * The egress grant table in force: the routes each ACTIVE deployment's egress.yml grants
  */
-export const getEdgeRoutes = <ThrowOnError extends boolean = false>(options: Options<GetEdgeRoutesData, ThrowOnError>): RequestResult<GetEdgeRoutesResponses, GetEdgeRoutesErrors, ThrowOnError> => (options.client ?? client).get<GetEdgeRoutesResponses, GetEdgeRoutesErrors, ThrowOnError>({
+export const getEgressGrants = <ThrowOnError extends boolean = false>(options?: Options<GetEgressGrantsData, ThrowOnError>): RequestResult<GetEgressGrantsResponses, GetEgressGrantsErrors, ThrowOnError> => (options?.client ?? client).get<GetEgressGrantsResponses, GetEgressGrantsErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/deployments/api/edge-routes/{edge}',
+    url: '/deployments/api/egress-grants',
     ...options
 });
 
@@ -274,11 +265,95 @@ export const softwareReleased = <ThrowOnError extends boolean = false>(options: 
 });
 
 /**
+ * Check a repository's deployments.yml against the hosts the running applications claim — changes nothing
+ */
+export const checkHostClaims = <ThrowOnError extends boolean = false>(options: Options<CheckHostClaimsData, ThrowOnError>): RequestResult<CheckHostClaimsResponses, CheckHostClaimsErrors, ThrowOnError> => (options.client ?? client).post<CheckHostClaimsResponses, CheckHostClaimsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/deployments/api/host-claims/check',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
  * The image shas deployments pin: what serves, and what a rollback restores
  */
 export const listPins = <ThrowOnError extends boolean = false>(options?: Options<ListPinsData, ThrowOnError>): RequestResult<ListPinsResponses, ListPinsErrors, ThrowOnError> => (options?.client ?? client).get<ListPinsResponses, ListPinsErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/deployments/api/pins',
+    ...options
+});
+
+/**
+ * The public claim table in force: the path prefixes each application may claim
+ */
+export const getPublicClaims = <ThrowOnError extends boolean = false>(options?: Options<GetPublicClaimsData, ThrowOnError>): RequestResult<GetPublicClaimsResponses, GetPublicClaimsErrors, ThrowOnError> => (options?.client ?? client).get<GetPublicClaimsResponses, GetPublicClaimsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/deployments/api/public-claims',
+    ...options
+});
+
+/**
+ * The public endpoints that applications declare in .config/qits/endpoints.yml
+ *
+ * What is declared, with every port in `publishes:` of a deployments.yml, which application has it, and what a person has answered. A path is public once it is deployed, approved and not refused, and the public ingress runs. The path prefixes of public.yml are not in it, see /deployments/api/public-claims. A port that docker reports as published is always in it, whatever is declared.
+ */
+export const listEndpoints = <ThrowOnError extends boolean = false>(options?: Options<ListEndpointsData, ThrowOnError>): RequestResult<ListEndpointsResponses, ListEndpointsErrors, ThrowOnError> => (options?.client ?? client).get<ListEndpointsResponses, ListEndpointsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/deployments/api/endpoints',
+    ...options
+});
+
+/**
+ * Approve a public endpoint, as a person
+ *
+ * The answer holds for exactly this application, environment, path or port, and set of cookies, in every version, until the application is deployed without it. A deployment held only for this port goes on.
+ */
+export const approveEndpoint = <ThrowOnError extends boolean = false>(options: Options<ApproveEndpointData, ThrowOnError>): RequestResult<ApproveEndpointResponses, ApproveEndpointErrors, ThrowOnError> => (options.client ?? client).post<ApproveEndpointResponses, ApproveEndpointErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/deployments/api/endpoints/{id}/approve',
+    ...options
+});
+
+/**
+ * Refuse a public endpoint, as a person
+ *
+ * The path or port is free for other applications then. A port that is open is closed: its service is restarted without it, once the deployment that is running, if any, is done. A deployment held for this port is declined, and a later one that still publishes it is refused.
+ */
+export const refuseEndpoint = <ThrowOnError extends boolean = false>(options: Options<RefuseEndpointData, ThrowOnError>): RequestResult<RefuseEndpointResponses, RefuseEndpointErrors, ThrowOnError> => (options.client ?? client).post<RefuseEndpointResponses, RefuseEndpointErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/deployments/api/endpoints/{id}/refuse',
+    ...options
+});
+
+/**
+ * Whether a repository currently has any active deployment or pending deployment request
+ */
+export const getRepositoryActiveDeployments = <ThrowOnError extends boolean = false>(options: Options<GetRepositoryActiveDeploymentsData, ThrowOnError>): RequestResult<GetRepositoryActiveDeploymentsResponses, GetRepositoryActiveDeploymentsErrors, ThrowOnError> => (options.client ?? client).get<GetRepositoryActiveDeploymentsResponses, GetRepositoryActiveDeploymentsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/deployments/api/repositories/{repositoryName}/active',
+    ...options
+});
+
+/**
+ * Private services whose resolvers differ from what a deployment hands out now
+ */
+export const getResolverDrift = <ThrowOnError extends boolean = false>(options?: Options<GetResolverDriftData, ThrowOnError>): RequestResult<GetResolverDriftResponses, GetResolverDriftErrors, ThrowOnError> => (options?.client ?? client).get<GetResolverDriftResponses, GetResolverDriftErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/deployments/api/resolver-drift',
+    ...options
+});
+
+/**
+ * Move every drifting private service to the current resolver list by a rolling update
+ *
+ * Restarts every one of them at once, without waiting for any. One whose update order is stop-first is down until its new task is healthy.
+ */
+export const alignResolvers = <ThrowOnError extends boolean = false>(options?: Options<AlignResolversData, ThrowOnError>): RequestResult<AlignResolversResponses, AlignResolversErrors, ThrowOnError> => (options?.client ?? client).post<AlignResolversResponses, AlignResolversErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/deployments/api/resolver-drift/align',
     ...options
 });
 
@@ -325,7 +400,7 @@ export const listSettings = <ThrowOnError extends boolean = false>(options?: Opt
 /**
  * What the next deployment would change on the live service
  *
- * Compares the environment the next deployment would set with the live service's: the variables the deployer injects itself (QITS_ENVIRONMENT, QITS_APPLICATION, QITS_DOMAIN, the OTEL identity, QITS_RESOURCE_*) plus the settings rows, which are the deployer's only source of an application's environment. The extras parameter is accepted for compatibility and changes nothing: include, exclude and absent answer identically (qits-configuration, which include used to read, is gone), and extrasIncluded is always false. added/removed/changed compare the two sides; kept lists live keys the next deployment does not state but an update never removes (the deployer's own variables and QITS_RESOURCE_*), so removed is exactly what an update would --env-rm. A value is null on both sides when the key is a secret setting or its name contains SECRET, TOKEN, PASSWORD or CREDENTIAL, or ends with _AUTH. A service that is not running makes everything added.
+ * Compares the environment the next deployment would set with the live service's: the variables the deployer injects itself (QITS_ENVIRONMENT, QITS_APPLICATION, QITS_DOMAIN, the OTEL identity, QITS_RESOURCE_*) plus the settings rows, which are the deployer's only source of an application's environment. The next deployment is a redeploy: the ACTIVE deployment's version with the deployments.yml of its release. includeExtras only adds the kept values to text, and extrasIncluded is always false. added/removed/changed compare the two sides; kept lists live keys the next deployment does not state but an update never removes (the deployer's own variables and QITS_RESOURCE_*), so removed is exactly what an update would --env-rm. A value is null on both sides when the key is a secret setting or its name contains SECRET, TOKEN, PASSWORD or CREDENTIAL, or ends with _AUTH. A service that is not running makes everything added.
  */
 export const previewSettings = <ThrowOnError extends boolean = false>(options: Options<PreviewSettingsData, ThrowOnError>): RequestResult<PreviewSettingsResponses, PreviewSettingsErrors, ThrowOnError> => (options.client ?? client).get<PreviewSettingsResponses, PreviewSettingsErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -354,6 +429,20 @@ export const putSetting = <ThrowOnError extends boolean = false>(options: Option
         ...options.headers
     }
 });
+
+/**
+ * The DNS names of one project's deployed services, for qits-dns
+ *
+ * The format of every name source, docs/name-sources.md. A 200 is always the whole list, so a name that is not in it is removed. Any other answer says nothing about the names, and the caller keeps the ones it has.
+ */
+export const listNames = <ThrowOnError extends boolean = false>(options: Options<ListNamesData, ThrowOnError>): RequestResult<ListNamesResponses, ListNamesErrors, ThrowOnError> => (options.client ?? client).get<ListNamesResponses, ListNamesErrors, ThrowOnError>({ url: '/deployments/api/names', ...options });
+
+/**
+ * The names of the projects' public hosts, for qits-dns
+ *
+ * The format of every name source, docs/name-sources.md. In the project public there is one name for each project with a served https endpoint, <project>.public.<domain>, and in every other project none. A 200 is always the whole list, so a name that is not in it is removed. Any other answer says nothing about the names, and the caller keeps the ones it has.
+ */
+export const listPublicNames = <ThrowOnError extends boolean = false>(options: Options<ListPublicNamesData, ThrowOnError>): RequestResult<ListPublicNamesResponses, ListPublicNamesErrors, ThrowOnError> => (options.client ?? client).get<ListPublicNamesResponses, ListPublicNamesErrors, ThrowOnError>({ url: '/deployments/api/public-names', ...options });
 
 /**
  * The last check that public and private are split: networks and the public edge

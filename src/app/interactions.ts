@@ -366,9 +366,9 @@ export const INTERACTIONS = {
   'show-project-deployment-requests':
     'The Deployment requests page lists the project’s deployment requests, pending and completed',
   /**
-   * `deployment-request.page.ts` via `DEPLOYMENT_REQUEST`, `TIER_DEPLOYMENTS` and `ENVIRONMENTS`
-   * (qits-2322): a deployment request's page reads the request and its deployment, the tier's
-   * deployments (is its version what the tier runs) and the tiers (the tier's name).
+   * `deployment-request.page.ts` via `DEPLOYMENT_REQUEST` and `TIER_DEPLOYMENTS` (qits-2322): a
+   * deployment request's page reads the request and its deployment, and the tier's deployments (is
+   * its version what the tier runs).
    */
   'show-deployment-request':
     'A deployment request’s page shows the request, its deployment and how far its version got',

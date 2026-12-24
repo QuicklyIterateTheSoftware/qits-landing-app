@@ -71,14 +71,15 @@
               "declinedBy": null,
               "deployHold": true,
               "deploymentStatus": "QUEUED",
-              "environmentId": "00000000-0000-4000-8000-000000000001",
+              "environmentName": "contract-00000001",
               "gateDetail": "approved by an-operator",
               "gateSettledAt": "2026-01-01T00:00:00Z",
               "id": "00000000-0000-4000-8000-000000000002",
               "packageName": null,
+              "projectSlug": "contract-project",
               "qualityGate": "MET",
               "releaseRequestQualifiedId": "contract-app-rr-1",
-              "repoId": "contract-app-00000001",
+              "repositoryName": "contract-app-00000001",
               "variant": null,
               "variants": [],
               "version": "2026.101.120000"
@@ -178,12 +179,11 @@
                 }
               ]
             },
-            "$.deploymentRequest.environmentId": {
+            "$.deploymentRequest.environmentName": {
               "combine": "AND",
               "matchers": [
                 {
-                  "match": "regex",
-                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                  "match": "type"
                 }
               ]
             },
@@ -213,6 +213,14 @@
                 }
               ]
             },
+            "$.deploymentRequest.projectSlug": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
             "$.deploymentRequest.qualityGate": {
               "combine": "AND",
               "matchers": [
@@ -229,7 +237,7 @@
                 }
               ]
             },
-            "$.deploymentRequest.repoId": {
+            "$.deploymentRequest.repositoryName": {
               "combine": "AND",
               "matchers": [
                 {
@@ -333,14 +341,15 @@
               "declinedBy": "an-operator",
               "deployHold": true,
               "deploymentStatus": null,
-              "environmentId": "00000000-0000-4000-8000-000000000001",
+              "environmentName": "contract-00000001",
               "gateDetail": "declined by an-operator: the change is wrong",
               "gateSettledAt": "2026-01-01T00:00:00Z",
               "id": "00000000-0000-4000-8000-000000000002",
               "packageName": null,
+              "projectSlug": "contract-project",
               "qualityGate": "UNMET",
               "releaseRequestQualifiedId": "contract-app-rr-2",
-              "repoId": "contract-app-00000001",
+              "repositoryName": "contract-app-00000001",
               "variant": null,
               "variants": [],
               "version": "2026.103.120000"
@@ -398,12 +407,11 @@
                 }
               ]
             },
-            "$.deploymentRequest.environmentId": {
+            "$.deploymentRequest.environmentName": {
               "combine": "AND",
               "matchers": [
                 {
-                  "match": "regex",
-                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                  "match": "type"
                 }
               ]
             },
@@ -433,6 +441,14 @@
                 }
               ]
             },
+            "$.deploymentRequest.projectSlug": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
             "$.deploymentRequest.qualityGate": {
               "combine": "AND",
               "matchers": [
@@ -449,7 +465,7 @@
                 }
               ]
             },
-            "$.deploymentRequest.repoId": {
+            "$.deploymentRequest.repositoryName": {
               "combine": "AND",
               "matchers": [
                 {
@@ -518,10 +534,10 @@
           "content": {
             "applications": [
               {
-                "environmentId": "00000000-0000-4000-8000-000000000001",
-                "id": "00000000-0000-4000-8000-000000000001:contract-app-00000001",
+                "environmentName": "contract-00000001",
                 "name": "contract-app-00000001",
-                "repoId": "contract-app-00000001"
+                "projectSlug": "contract-project",
+                "repositoryName": "contract-app-00000001"
               }
             ]
           },
@@ -544,16 +560,7 @@
                     {
                       "index": 0,
                       "rules": {
-                        "$.environmentId": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-                            }
-                          ]
-                        },
-                        "$.id": {
+                        "$.environmentName": {
                           "combine": "AND",
                           "matchers": [
                             {
@@ -569,7 +576,15 @@
                             }
                           ]
                         },
-                        "$.repoId": {
+                        "$.projectSlug": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.repositoryName": {
                           "combine": "AND",
                           "matchers": [
                             {
@@ -636,10 +651,10 @@
           "content": {
             "applications": [
               {
-                "environmentId": "00000000-0000-4000-8000-000000000001",
-                "id": "00000000-0000-4000-8000-000000000001:contract-app-00000001",
+                "environmentName": "contract-00000001",
                 "name": "contract-app-00000001",
-                "repoId": "contract-app-00000001"
+                "projectSlug": "contract-project",
+                "repositoryName": "contract-app-00000001"
               }
             ]
           },
@@ -662,16 +677,7 @@
                     {
                       "index": 0,
                       "rules": {
-                        "$.environmentId": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-                            }
-                          ]
-                        },
-                        "$.id": {
+                        "$.environmentName": {
                           "combine": "AND",
                           "matchers": [
                             {
@@ -687,7 +693,15 @@
                             }
                           ]
                         },
-                        "$.repoId": {
+                        "$.projectSlug": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.repositoryName": {
                           "combine": "AND",
                           "matchers": [
                             {
@@ -728,8 +742,7 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-component-facts",
-            "kind": "ui",
-            "route": "projects/:slug/components, projects/:slug/deployments/requests/:requestId"
+            "kind": "ui"
           }
         }
       },
@@ -737,12 +750,10 @@
       "pending": false,
       "providerStates": [
         {
-          "name": "an application deployed in an environment",
+          "name": "the deployments of an environment asked for by its name",
           "params": {
             "applicationName": "contract-app-00000001",
-            "environmentId": "00000000-0000-4000-8000-000000000001",
-            "repoId": "contract-app-00000001",
-            "version": "2026.101.120000"
+            "environmentName": "contract-00000001"
           }
         }
       ],
@@ -750,7 +761,7 @@
         "generators": {
           "query": {
             "environmentId": {
-              "expression": "${environmentId}",
+              "expression": "${environmentName}",
               "type": "ProviderState"
             }
           }
@@ -762,7 +773,7 @@
               "matchers": [
                 {
                   "match": "regex",
-                  "regex": "^00000000-0000-4000-8000-000000000001$"
+                  "regex": "^contract-00000001$"
                 }
               ]
             }
@@ -772,7 +783,7 @@
         "path": "/deployments/api/deployments",
         "query": {
           "environmentId": [
-            "00000000-0000-4000-8000-000000000001"
+            "contract-00000001"
           ]
         }
       },
@@ -781,8 +792,9 @@
           "content": {
             "deployments": [
               {
-                "applicationId": "00000000-0000-4000-8000-000000000001:contract-app-00000001",
-                "containerName": "contract-00000001-contract-app-00000001"
+                "applicationName": "contract-app-00000001",
+                "containerName": "contract-00000001-contract-app-00000001",
+                "environmentName": "contract-00000001"
               }
             ]
           },
@@ -806,7 +818,7 @@
                 }
               ]
             },
-            "$.deployments[*].applicationId": {
+            "$.deployments[*].applicationName": {
               "combine": "AND",
               "matchers": [
                 {
@@ -815,6 +827,14 @@
               ]
             },
             "$.deployments[*].containerName": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.deployments[*].environmentName": {
               "combine": "AND",
               "matchers": [
                 {
@@ -899,14 +919,15 @@
               "declinedBy": null,
               "deployHold": true,
               "deploymentStatus": null,
-              "environmentId": "00000000-0000-4000-8000-000000000001",
+              "environmentName": "contract-00000001",
               "gateDetail": "held for manual approval on contract-app-rr-1",
               "gateSettledAt": null,
               "id": "00000000-0000-4000-8000-000000000002",
               "packageName": null,
+              "projectSlug": "contract-project",
               "qualityGate": "UNMET",
               "releaseRequestQualifiedId": "contract-app-rr-1",
-              "repoId": "contract-app-00000001",
+              "repositoryName": "contract-app-00000001",
               "variant": null,
               "variants": [],
               "version": "2026.101.120000"
@@ -947,12 +968,11 @@
                 }
               ]
             },
-            "$.deploymentRequest.environmentId": {
+            "$.deploymentRequest.environmentName": {
               "combine": "AND",
               "matchers": [
                 {
-                  "match": "regex",
-                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                  "match": "type"
                 }
               ]
             },
@@ -973,6 +993,14 @@
                 }
               ]
             },
+            "$.deploymentRequest.projectSlug": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
             "$.deploymentRequest.qualityGate": {
               "combine": "AND",
               "matchers": [
@@ -989,7 +1017,7 @@
                 }
               ]
             },
-            "$.deploymentRequest.repoId": {
+            "$.deploymentRequest.repositoryName": {
               "combine": "AND",
               "matchers": [
                 {
@@ -1081,14 +1109,15 @@
               "declinedBy": null,
               "deployHold": true,
               "deploymentStatus": null,
-              "environmentId": "00000000-0000-4000-8000-000000000001",
+              "environmentName": "contract-00000001",
               "gateDetail": "held for manual approval on contract-app-rr-2",
               "gateSettledAt": null,
               "id": "00000000-0000-4000-8000-000000000002",
               "packageName": null,
+              "projectSlug": "contract-project",
               "qualityGate": "UNMET",
               "releaseRequestQualifiedId": "contract-app-rr-2",
-              "repoId": "contract-app-00000001",
+              "repositoryName": "contract-app-00000001",
               "variant": null,
               "variants": [],
               "version": "2026.103.120000"
@@ -1129,12 +1158,11 @@
                 }
               ]
             },
-            "$.deploymentRequest.environmentId": {
+            "$.deploymentRequest.environmentName": {
               "combine": "AND",
               "matchers": [
                 {
-                  "match": "regex",
-                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                  "match": "type"
                 }
               ]
             },
@@ -1155,6 +1183,14 @@
                 }
               ]
             },
+            "$.deploymentRequest.projectSlug": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
             "$.deploymentRequest.qualityGate": {
               "combine": "AND",
               "matchers": [
@@ -1171,7 +1207,7 @@
                 }
               ]
             },
-            "$.deploymentRequest.repoId": {
+            "$.deploymentRequest.repositoryName": {
               "combine": "AND",
               "matchers": [
                 {
@@ -1273,14 +1309,15 @@
               "declinedBy": null,
               "deployHold": false,
               "deploymentStatus": "ACTIVE",
-              "environmentId": "00000000-0000-4000-8000-000000000001",
+              "environmentName": "contract-00000001",
               "gateDetail": null,
               "gateSettledAt": "2026-01-01T00:00:00Z",
               "id": "00000000-0000-4000-8000-000000000002",
               "packageName": null,
+              "projectSlug": "contract-project",
               "qualityGate": "MET",
               "releaseRequestQualifiedId": null,
-              "repoId": "contract-app-00000001",
+              "repositoryName": "contract-app-00000001",
               "variant": null,
               "variants": [],
               "version": "2026.101.120000"
@@ -1380,12 +1417,11 @@
                 }
               ]
             },
-            "$.deploymentRequest.environmentId": {
+            "$.deploymentRequest.environmentName": {
               "combine": "AND",
               "matchers": [
                 {
-                  "match": "regex",
-                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                  "match": "type"
                 }
               ]
             },
@@ -1407,6 +1443,14 @@
                 }
               ]
             },
+            "$.deploymentRequest.projectSlug": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
             "$.deploymentRequest.qualityGate": {
               "combine": "AND",
               "matchers": [
@@ -1415,7 +1459,7 @@
                 }
               ]
             },
-            "$.deploymentRequest.repoId": {
+            "$.deploymentRequest.repositoryName": {
               "combine": "AND",
               "matchers": [
                 {
@@ -1458,8 +1502,7 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-deployment-request",
-            "kind": "ui",
-            "route": "projects/:slug/components, projects/:slug/deployments/requests/:requestId"
+            "kind": "ui"
           }
         }
       },
@@ -1467,12 +1510,10 @@
       "pending": false,
       "providerStates": [
         {
-          "name": "an application deployed in an environment",
+          "name": "the deployments of an environment asked for by its name",
           "params": {
             "applicationName": "contract-app-00000001",
-            "environmentId": "00000000-0000-4000-8000-000000000001",
-            "repoId": "contract-app-00000001",
-            "version": "2026.101.120000"
+            "environmentName": "contract-00000001"
           }
         }
       ],
@@ -1480,7 +1521,7 @@
         "generators": {
           "query": {
             "environmentId": {
-              "expression": "${environmentId}",
+              "expression": "${environmentName}",
               "type": "ProviderState"
             }
           }
@@ -1492,7 +1533,7 @@
               "matchers": [
                 {
                   "match": "regex",
-                  "regex": "^00000000-0000-4000-8000-000000000001$"
+                  "regex": "^contract-00000001$"
                 }
               ]
             }
@@ -1502,7 +1543,7 @@
         "path": "/deployments/api/deployments",
         "query": {
           "environmentId": [
-            "00000000-0000-4000-8000-000000000001"
+            "contract-00000001"
           ]
         }
       },
@@ -1603,111 +1644,12 @@
         "references": {
           "qits-call": {
             "app": "qits-deployments-goservice",
-            "operationId": "listEnvironments"
-          },
-          "qits-trigger": {
-            "app": "qits-landing-app",
-            "interaction": "show-deployment-request",
-            "kind": "ui",
-            "route": "projects/:slug/deployments/requests/:requestId"
-          }
-        }
-      },
-      "description": "show-deployment-request: listEnvironments",
-      "pending": false,
-      "providerStates": [
-        {
-          "name": "an environment",
-          "params": {
-            "environmentId": "00000000-0000-4000-8000-000000000001"
-          }
-        }
-      ],
-      "request": {
-        "method": "GET",
-        "path": "/deployments/api/environments"
-      },
-      "response": {
-        "body": {
-          "content": {
-            "environments": [
-              {
-                "id": "00000000-0000-4000-8000-000000000001",
-                "name": "contract-00000001"
-              }
-            ]
-          },
-          "contentType": "application/json",
-          "encoded": false
-        },
-        "headers": {
-          "Content-Type": [
-            "application/json"
-          ]
-        },
-        "matchingRules": {
-          "body": {
-            "$.environments": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "arrayContains",
-                  "variants": [
-                    {
-                      "index": 0,
-                      "rules": {
-                        "$.id": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-                            }
-                          ]
-                        },
-                        "$.name": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        }
-                      }
-                    }
-                  ]
-                }
-              ]
-            }
-          },
-          "header": {
-            "Content-Type": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "regex",
-                  "regex": "application/json.*"
-                }
-              ]
-            }
-          }
-        },
-        "status": 200
-      },
-      "type": "Synchronous/HTTP"
-    },
-    {
-      "comments": {
-        "references": {
-          "qits-call": {
-            "app": "qits-deployments-goservice",
             "operationId": "listDeploymentRequests"
           },
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-project-deployment-requests",
-            "kind": "ui",
-            "route": "projects/:slug/deployments/requests"
+            "kind": "ui"
           }
         }
       },
@@ -1715,9 +1657,9 @@
       "pending": false,
       "providerStates": [
         {
-          "name": "a project with deployment requests",
+          "name": "a project with deployment requests asked for by its slug",
           "params": {
-            "projectId": "00000000-0000-4000-8000-000000000001"
+            "projectSlug": "contract-project"
           }
         }
       ],
@@ -1725,7 +1667,7 @@
         "generators": {
           "query": {
             "projectId": {
-              "expression": "${projectId}",
+              "expression": "${projectSlug}",
               "type": "ProviderState"
             }
           }
@@ -1737,7 +1679,7 @@
               "matchers": [
                 {
                   "match": "regex",
-                  "regex": "^00000000-0000-4000-8000-000000000001$"
+                  "regex": "^contract-project$"
                 }
               ]
             }
@@ -1747,7 +1689,7 @@
         "path": "/deployments/api/deployment-requests",
         "query": {
           "projectId": [
-            "00000000-0000-4000-8000-000000000001"
+            "contract-project"
           ]
         }
       },
@@ -1764,8 +1706,9 @@
                 "gateSettledAt": null,
                 "id": "00000000-0000-4000-8000-000000000002",
                 "priority": null,
+                "projectSlug": "contract-project",
                 "qualityGate": "UNMET",
-                "repoId": "contract-app-00000001-held",
+                "repositoryName": "contract-app-00000001-held",
                 "version": "2026.101.120000"
               },
               {
@@ -1777,8 +1720,9 @@
                 "gateSettledAt": "2026-01-01T00:00:00Z",
                 "id": "00000000-0000-4000-8000-000000000004",
                 "priority": "HIGH",
+                "projectSlug": "contract-project",
                 "qualityGate": "MET",
-                "repoId": "contract-app-00000001",
+                "repositoryName": "contract-app-00000001",
                 "version": "2026.101.120000"
               }
             ]
@@ -1844,6 +1788,14 @@
                             }
                           ]
                         },
+                        "$.projectSlug": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
                         "$.qualityGate": {
                           "combine": "AND",
                           "matchers": [
@@ -1852,7 +1804,7 @@
                             }
                           ]
                         },
-                        "$.repoId": {
+                        "$.repositoryName": {
                           "combine": "AND",
                           "matchers": [
                             {
@@ -1932,6 +1884,14 @@
                             }
                           ]
                         },
+                        "$.projectSlug": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
                         "$.qualityGate": {
                           "combine": "AND",
                           "matchers": [
@@ -1940,7 +1900,7 @@
                             }
                           ]
                         },
-                        "$.repoId": {
+                        "$.repositoryName": {
                           "combine": "AND",
                           "matchers": [
                             {
@@ -1989,8 +1949,7 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-project-deployment-requests",
-            "kind": "ui",
-            "route": "projects/:slug/deployments/requests"
+            "kind": "ui"
           }
         }
       },
@@ -1998,9 +1957,9 @@
       "pending": false,
       "providerStates": [
         {
-          "name": "a project with no deployment requests",
+          "name": "a project with no deployment requests asked for by its slug",
           "params": {
-            "projectId": "00000000-0000-4000-8000-000000000001"
+            "projectSlug": "contract-project"
           }
         }
       ],
@@ -2008,7 +1967,7 @@
         "generators": {
           "query": {
             "projectId": {
-              "expression": "${projectId}",
+              "expression": "${projectSlug}",
               "type": "ProviderState"
             }
           }
@@ -2020,7 +1979,7 @@
               "matchers": [
                 {
                   "match": "regex",
-                  "regex": "^00000000-0000-4000-8000-000000000001$"
+                  "regex": "^contract-project$"
                 }
               ]
             }
@@ -2030,7 +1989,7 @@
         "path": "/deployments/api/deployment-requests",
         "query": {
           "projectId": [
-            "00000000-0000-4000-8000-000000000001"
+            "contract-project"
           ]
         }
       },
@@ -2074,8 +2033,7 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-release-deployment-requests",
-            "kind": "ui",
-            "route": "projects/:slug/deployments/requests/by-release/:repoId/:version"
+            "kind": "ui"
           }
         }
       },
@@ -2083,11 +2041,11 @@
       "pending": false,
       "providerStates": [
         {
-          "name": "a release with a variant deployed",
+          "name": "a release with a variant asked for by its repository name",
           "params": {
             "applicationName": "contract-app-00000001",
-            "environmentId": "00000000-0000-4000-8000-000000000001",
-            "repoId": "contract-app-00000001",
+            "projectSlug": "contract-project",
+            "repositoryName": "contract-app-00000001",
             "version": "2026.101.120000"
           }
         }
@@ -2095,8 +2053,12 @@
       "request": {
         "generators": {
           "query": {
+            "projectId": {
+              "expression": "${projectSlug}",
+              "type": "ProviderState"
+            },
             "repoId": {
-              "expression": "${repoId}",
+              "expression": "${repositoryName}",
               "type": "ProviderState"
             },
             "version": {
@@ -2107,6 +2069,15 @@
         },
         "matchingRules": {
           "query": {
+            "projectId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^contract-project$"
+                }
+              ]
+            },
             "repoId": {
               "combine": "AND",
               "matchers": [
@@ -2133,6 +2104,9 @@
           "includeVariants": [
             "true"
           ],
+          "projectId": [
+            "contract-project"
+          ],
           "repoId": [
             "contract-app-00000001"
           ],
@@ -2154,8 +2128,9 @@
                 "gateSettledAt": "2026-01-01T00:00:00Z",
                 "id": "00000000-0000-4000-8000-000000000002",
                 "priority": null,
+                "projectSlug": "contract-project",
                 "qualityGate": "MET",
-                "repoId": "contract-app-00000001",
+                "repositoryName": "contract-app-00000001",
                 "variant": "private",
                 "variants": [],
                 "version": "2026.101.120000"
@@ -2169,8 +2144,9 @@
                 "gateSettledAt": "2026-01-01T00:00:00Z",
                 "id": "00000000-0000-4000-8000-000000000004",
                 "priority": null,
+                "projectSlug": "contract-project",
                 "qualityGate": "MET",
-                "repoId": "contract-app-00000001",
+                "repositoryName": "contract-app-00000001",
                 "variant": null,
                 "variants": [
                   "private"
@@ -2249,6 +2225,14 @@
                             }
                           ]
                         },
+                        "$.projectSlug": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
                         "$.qualityGate": {
                           "combine": "AND",
                           "matchers": [
@@ -2257,7 +2241,7 @@
                             }
                           ]
                         },
-                        "$.repoId": {
+                        "$.repositoryName": {
                           "combine": "AND",
                           "matchers": [
                             {
@@ -2337,6 +2321,14 @@
                             }
                           ]
                         },
+                        "$.projectSlug": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
                         "$.qualityGate": {
                           "combine": "AND",
                           "matchers": [
@@ -2345,7 +2337,7 @@
                             }
                           ]
                         },
-                        "$.repoId": {
+                        "$.repositoryName": {
                           "combine": "AND",
                           "matchers": [
                             {
@@ -2412,8 +2404,7 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-release-deployment-requests",
-            "kind": "ui",
-            "route": "projects/:slug/deployments/requests/by-release/:repoId/:version"
+            "kind": "ui"
           }
         }
       },
@@ -2421,9 +2412,10 @@
       "pending": false,
       "providerStates": [
         {
-          "name": "a release with no deployment requests",
+          "name": "a release with no deployment requests asked for by its repository name",
           "params": {
-            "repoId": "contract-app-no-requests",
+            "projectSlug": "contract-project",
+            "repositoryName": "contract-app-no-requests",
             "version": "2026.104.120000"
           }
         }
@@ -2431,8 +2423,12 @@
       "request": {
         "generators": {
           "query": {
+            "projectId": {
+              "expression": "${projectSlug}",
+              "type": "ProviderState"
+            },
             "repoId": {
-              "expression": "${repoId}",
+              "expression": "${repositoryName}",
               "type": "ProviderState"
             },
             "version": {
@@ -2443,6 +2439,15 @@
         },
         "matchingRules": {
           "query": {
+            "projectId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^contract-project$"
+                }
+              ]
+            },
             "repoId": {
               "combine": "AND",
               "matchers": [
@@ -2468,6 +2473,9 @@
         "query": {
           "includeVariants": [
             "true"
+          ],
+          "projectId": [
+            "contract-project"
           ],
           "repoId": [
             "contract-app-no-requests"
@@ -2517,8 +2525,7 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-release-deployment-requests",
-            "kind": "ui",
-            "route": "projects/:slug/deployments/requests/by-release/:repoId/:version"
+            "kind": "ui"
           }
         }
       },
@@ -2526,10 +2533,11 @@
       "pending": false,
       "providerStates": [
         {
-          "name": "a release with one deployment request",
+          "name": "a release with one deployment request asked for by its repository name",
           "params": {
             "deploymentRequestId": "00000000-0000-4000-8000-000000000001",
-            "repoId": "contract-app-00000001",
+            "projectSlug": "contract-project",
+            "repositoryName": "contract-app-00000001",
             "version": "2026.101.120000"
           }
         }
@@ -2537,8 +2545,12 @@
       "request": {
         "generators": {
           "query": {
+            "projectId": {
+              "expression": "${projectSlug}",
+              "type": "ProviderState"
+            },
             "repoId": {
-              "expression": "${repoId}",
+              "expression": "${repositoryName}",
               "type": "ProviderState"
             },
             "version": {
@@ -2549,6 +2561,15 @@
         },
         "matchingRules": {
           "query": {
+            "projectId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^contract-project$"
+                }
+              ]
+            },
             "repoId": {
               "combine": "AND",
               "matchers": [
@@ -2575,6 +2596,9 @@
           "includeVariants": [
             "true"
           ],
+          "projectId": [
+            "contract-project"
+          ],
           "repoId": [
             "contract-app-00000001"
           ],
@@ -2596,8 +2620,9 @@
                 "gateSettledAt": "2026-01-01T00:00:00Z",
                 "id": "00000000-0000-4000-8000-000000000001",
                 "priority": null,
+                "projectSlug": "contract-project",
                 "qualityGate": "MET",
-                "repoId": "contract-app-00000001",
+                "repositoryName": "contract-app-00000001",
                 "variant": null,
                 "variants": [],
                 "version": "2026.101.120000"
@@ -2675,6 +2700,14 @@
                 }
               ]
             },
+            "$.deploymentRequests[*].projectSlug": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
             "$.deploymentRequests[*].qualityGate": {
               "combine": "AND",
               "matchers": [
@@ -2683,7 +2716,7 @@
                 }
               ]
             },
-            "$.deploymentRequests[*].repoId": {
+            "$.deploymentRequests[*].repositoryName": {
               "combine": "AND",
               "matchers": [
                 {

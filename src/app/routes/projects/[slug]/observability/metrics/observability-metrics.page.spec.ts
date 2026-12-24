@@ -214,7 +214,7 @@ describe('ObservabilityMetricsPage', () => {
             type: 'COUNTER',
             temporality: 'CUMULATIVE',
             unit: '{request}',
-            points: (invoices.points ?? []).map((point) => ({ ...point, value: point.count })),
+            points: (invoices.points ?? []).map((point) => ({ ...point, value: point.count ?? 0 })),
           },
         ],
       });
@@ -346,7 +346,7 @@ describe('ObservabilityMetricsPage', () => {
 
   it('links a slice’s application to the project’s repository that builds it', async () => {
     const applications = deploymentsGoldenMasters.body<{
-      applications: { name: string; repoId: string }[];
+      applications: { name: string }[];
     }>('an application running in an environment', 'listApplications');
     const recordedRepositories = githostGoldenMasters.body<{
       entries: { repository: { id: string; name: string } }[];
@@ -370,7 +370,12 @@ describe('ObservabilityMetricsPage', () => {
     await ticked();
     http
       .expectOne((request) => request.url.endsWith('/applications'))
-      .flush({ ...applications, applications: [{ ...application, repoId: repository.id }] });
+      .flush({
+        ...applications,
+        applications: [
+          { ...application, repositoryName: repository.name, projectSlug: PROJECT.slug },
+        ],
+      });
     http
       .expectOne((request) => request.url.endsWith(`/projects/${PROJECT.id}/repositories`))
       .flush(recordedRepositories);

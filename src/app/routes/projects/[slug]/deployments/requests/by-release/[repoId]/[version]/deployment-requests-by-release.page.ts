@@ -37,7 +37,9 @@ import {
 } from '$core/deployments/deployment-requests';
 import type { ReleaseDeploymentRequestRow } from '$core/deployments/deployments.consumes';
 import { RELEASE_DEPLOYMENT_REQUESTS } from '$core/deployments/deployments.operations';
+import { projectRef } from '$core/events/project-ref';
 import { SelectedProject } from '$core/projects/selected-project';
+import { isRepositoryId } from '$core/repositories/repository-id-redirect';
 import { PROJECT_REPOSITORIES } from '$core/repositories/repository-records.operations';
 import { formatInstant, formatRelativeTime } from '$core/release-requests/release-request-model';
 import { loadState } from '$core/resources/load-state';
@@ -57,13 +59,16 @@ function newestFirst(
 
 /**
  * The deployment requests one release produced, at
- * `/projects/<slug>/deployments/requests/by-release/<repoId>/<version>` (qits-2323). It replaces
+ * `/projects/<slug>/deployments/requests/by-release/<repository>/<version>` (qits-2323), the
+ * repository by its name, as `components/<repository>` has it (qits-4898). An older link has the
+ * repository's id there; the guard `repositoryIdToName` replaces it with the name. It replaces
  * qits-deployments-frontend's `deployment-requests/by-release/:repoId/:version` resolver, which
  * opened the first match and never asked for the variants' requests. The release request page's
  * "The deployment of this release" leads here; the sidebar keeps Deployments › Requests current.
  *
- * One read (`RELEASE_DEPLOYMENT_REQUESTS`, `listDeploymentRequests?repoId=&version=` with
- * `includeVariants=true`): the main application's requests and its variants' (redeploys among
+ * One read (`RELEASE_DEPLOYMENT_REQUESTS`, `listDeploymentRequests?projectId=&repoId=&version=` with
+ * `includeVariants=true`; the project's slug beside the repository's name, which is unique in its
+ * project only): the main application's requests and its variants' (redeploys among
  * them). Exactly one → its page (`deployments/requests/<id>`) in the URL's place
  * (`replaceUrl`, the exit `follow-release-deployment-request`), so Back skips this address.
  * Several → a table, newest first, with the Requests page's columns and a Variant column (blank for
@@ -73,21 +78,20 @@ function newestFirst(
  * (the release deploys nothing, a library or an SPA, or it has not reached qits-deployments yet)
  * and Look again, which reads again.
  *
- * The heading names the release `<repository>@<version>`: the repository's name from the open
- * project's repositories (`PROJECT_REPOSITORIES`, by `entries[].repository.id`, or by name when the
- * request's `repoId` is one), else the `repoId` as the URL has it.
+ * The heading names the release `<repository>@<version>`: the repository from the open project's
+ * repositories (`PROJECT_REPOSITORIES`, by its name), else the name as the URL has it.
  *
  * The reads run in the browser only (the server has no session), through `qitsResource`. A refusal
  * (403: only `qits:admin`, `qits:admin-agent`, `qits:desk-admin`, `qits:desk`, `qits:agent` and
  * `qits:system` may read deployment requests) is said as such; any other failure offers Retry. A
- * failed repositories read only leaves the heading with the `repoId`. Marks (qits-2141): the table
+ * failed repositories read only leaves the heading with the URL's name. Marks (qits-2141): the table
  * is the one read, each row a request by its id.
  *
  * Staleness (qits-1270): the requests' `refreshOn`, `DEPLOYMENT_REQUEST_EVENTS` narrowed by
  * `affectsDeploymentRequests` → the whole list, debounced 1 s: a deployment event whose
  * `applicationName` is on screen (or any while a request is pending), a `DeploymentRequestDeclined`
- * whose `deploymentRequestId` is on screen, a `SoftwareRelease` whose `repository` is this
- * `repoId` (it may ask for this release's first request). The repositories follow no event here.
+ * whose `deploymentRequestId` is on screen, a `SoftwareRelease` of this repository of
+ * the project (it may ask for this release's first request). The repositories follow no event here.
  * Known gap: a gate that settles as a refusal or as a hold sends no event; Refresh reads again.
  */
 @Component({
@@ -115,7 +119,7 @@ function newestFirst(
               ><span [fieldOf]="repository" qitsField="name">{{ repository.name }}</span></span
             >&#64;{{ version() }}
           } @else {
-            {{ repoId() }}&#64;{{ version() }}
+            {{ repositoryName() }}&#64;{{ version() }}
           }
         </h1>
         <p class="mt-0 mb-4 text-sm">
@@ -155,7 +159,7 @@ function newestFirst(
                   ><span [fieldOf]="repository" qitsField="name">{{ repository.name }}</span></span
                 >&#64;{{ version() }}:
               } @else {
-                {{ repoId() }}&#64;{{ version() }}:
+                {{ repositoryName() }}&#64;{{ version() }}:
               }
               the release may deploy nothing (a library or an SPA), or it has not reached
               qits-deployments yet.
@@ -284,8 +288,8 @@ export class DeploymentRequestsByReleasePage {
   private readonly selected = inject(SelectedProject);
   private readonly params = toSignal(inject(ActivatedRoute).paramMap);
 
-  /** The release's repository as the URL names it (qits-deployments' `repoId`). */
-  protected readonly repoId = computed(() => this.params()?.get('repoId') ?? '');
+  /** The release's repository, by its name (an id only where the guard could not find the name). */
+  protected readonly repositoryName = computed(() => this.params()?.get('repoId') ?? '');
   /** The release's version. */
   protected readonly version = computed(() => this.params()?.get('version') ?? '');
 
@@ -300,11 +304,19 @@ export class DeploymentRequestsByReleasePage {
   protected readonly requests = qitsResource(
     RELEASE_DEPLOYMENT_REQUESTS,
     () => {
-      const repoId = this.repoId();
+      const repoId = this.repositoryName();
       const version = this.version();
-      return this.browser && repoId && version
-        ? { query: { repoId, version, includeVariants: true } }
-        : undefined;
+      const projectId = this.slug();
+      if (!this.browser || !projectId || !repoId || !version) return undefined;
+      // Beside a repository's id the project would ask for all of its requests.
+      return {
+        query: {
+          ...(isRepositoryId(repoId) ? {} : { projectId }),
+          repoId,
+          version,
+          includeVariants: true,
+        },
+      };
     },
     {
       refreshOn: {
@@ -329,20 +341,17 @@ export class DeploymentRequestsByReleasePage {
   /** What the staleness rule narrows by: the rows, and the release's repository. */
   private readonly shown = computed((): ShownDeploymentRequests => ({
     requests: this.rows(),
-    repositories: new Set([this.repoId()].filter(Boolean)),
+    project: projectRef(this.projectId(), this.slug()),
+    repositories: new Set([this.repository()?.name ?? this.repositoryName()].filter(Boolean)),
   }));
 
-  /** The release's repository among the project's, by id, else by name. */
+  /** The release's repository among the project's. */
   protected readonly repository = computed(() => {
     if (!this.repositories.hasValue()) return undefined;
-    const repoId = this.repoId();
-    const repositories = (this.repositories.value()?.entries ?? []).flatMap((entry) =>
-      entry.repository ? [entry.repository] : [],
-    );
-    return (
-      repositories.find((repository) => repository.id === repoId) ??
-      repositories.find((repository) => repository.name === repoId)
-    );
+    const name = this.repositoryName();
+    return (this.repositories.value()?.entries ?? []).find(
+      (entry) => entry.repository?.name === name,
+    )?.repository;
   });
 
   protected readonly state = computed((): LoadState => loadState(this.requests));

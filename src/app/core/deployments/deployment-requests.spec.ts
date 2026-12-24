@@ -146,6 +146,7 @@ describe('deployment requests', () => {
     const settled: ShownDeploymentRequests = {
       requests: [{ ...MET('ACTIVE'), id: 'r1', applicationName: 'qits-ci' }],
       repositories: new Set(['qits-ci-service']),
+      project: { id: 'p-1', slug: 'qits' },
     };
     const pending: ShownDeploymentRequests = {
       ...settled,
@@ -180,6 +181,21 @@ describe('deployment requests', () => {
         event('SoftwareRelease', { repository, version: '1', packageType: 'docker' });
       expect(affectsDeploymentRequests(release('qits-ci-service'), settled)).toBe(true);
       expect(affectsDeploymentRequests(release('elsewhere-service'), pending)).toBe(false);
+    });
+
+    it('takes a release’s repository by its name, in the project it names', () => {
+      const release = (payload: object) =>
+        event('SoftwareRelease', { repository: 'uuid', repoId: 'uuid', version: '1', ...payload });
+      const repoName = 'qits-ci-service';
+      expect(affectsDeploymentRequests(release({ repoName, projectId: 'p-1' }), settled)).toBe(
+        true,
+      );
+      expect(affectsDeploymentRequests(release({ repoName, projectId: 'qits' }), settled)).toBe(
+        true,
+      );
+      expect(affectsDeploymentRequests(release({ repoName, projectId: 'p-2' }), settled)).toBe(
+        false,
+      );
     });
   });
 
@@ -235,8 +251,9 @@ describe('deployment requests', () => {
       ...MET('ACTIVE'),
       version: '2026.101.120000',
       applicationName: 'qits-ci',
-      environmentId: 'env-1',
-      repoId: 'qits-ci-service',
+      environmentName: 'dev',
+      repositoryName: 'qits-ci-service',
+      projectSlug: 'qits',
       createdAt: '2026-01-01T00:00:00Z',
     };
     const serving = (version: string) => ({
@@ -253,7 +270,7 @@ describe('deployment requests', () => {
     const facts = (over: Partial<LifecycleFacts> = {}): LifecycleFacts => ({
       request,
       deployments: serving(request.version ?? ''),
-      environments: [{ id: 'env-1', name: 'dev' }],
+      projectSlug: 'qits',
       releaseRequests: { status: 'loaded', value: [] },
       ...over,
     });
@@ -297,14 +314,11 @@ describe('deployment requests', () => {
       });
     });
 
-    it('is pending while held, in the gate or deploying, and names the tier by id unread', () => {
+    it('is pending while held, in the gate or deploying', () => {
       const pending = (over: Partial<LifecycleRequest>) =>
-        tile(
-          { request: { ...request, ...over }, deployments: serving('0'), environments: [] },
-          'tier',
-        );
+        tile({ request: { ...request, ...over }, deployments: serving('0') }, 'tier');
       expect(pending(HELD)).toMatchObject({
-        title: 'Running in env-1',
+        title: 'Running in dev',
         meta: 'held for manual approval',
         state: 'pending',
       });
@@ -313,7 +327,7 @@ describe('deployment requests', () => {
     });
 
     it('says no environment was recorded, or that the tier’s read is not there', () => {
-      expect(tile({ request: { ...request, environmentId: null } }, 'tier')).toEqual({
+      expect(tile({ request: { ...request, environmentName: null } }, 'tier')).toEqual({
         id: 'tier',
         title: 'Running',
         meta: 'no environment recorded',
@@ -361,8 +375,30 @@ describe('deployment requests', () => {
         meta: 'the release requests could not be read',
         state: 'pending',
       });
-      expect(tile({ request: { ...request, repoId: null } }, 'merged')).toMatchObject({
+      expect(tile({ request: { ...request, repositoryName: null } }, 'merged')).toMatchObject({
         meta: 'this release named no repository',
+        state: 'pending',
+      });
+      expect(tile({ request: { ...request, projectSlug: null } }, 'merged')).toMatchObject({
+        meta: 'this release named no project',
+        state: 'pending',
+      });
+    });
+
+    it('never takes the merge of another project’s repository of the same name', () => {
+      const releaseRequests = {
+        status: 'loaded' as const,
+        value: [
+          {
+            repoName: 'qits-ci-service',
+            version: request.version,
+            mergedToMainAt: '2026-01-03T00:00:00Z',
+          },
+        ],
+      };
+      expect(tile({ releaseRequests }, 'merged')?.state).toBe('reached');
+      expect(tile({ releaseRequests, projectSlug: 'other' }, 'merged')).toMatchObject({
+        meta: 'no release request carries this version',
         state: 'pending',
       });
     });
@@ -370,7 +406,13 @@ describe('deployment requests', () => {
 
   describe('affectsDeploymentRequest', () => {
     const event = (name: string, payload: object) => ({ name, payload: JSON.stringify(payload) });
-    const shown = { id: 'r1', applicationName: 'qits-ci', repoId: 'qits-ci-service' };
+    const shown = {
+      id: 'r1',
+      applicationName: 'qits-ci',
+      repositoryName: 'qits-ci-service',
+      projectSlug: 'qits',
+      project: { id: 'p-1', slug: 'qits' },
+    };
 
     it('counts a deployment of the request’s application only', () => {
       expect(
@@ -393,6 +435,10 @@ describe('deployment requests', () => {
         event('SoftwareRelease', { repository, version: '1', packageType: 'docker' });
       expect(affectsDeploymentRequest(release('qits-ci-service'), shown)).toBe(true);
       expect(affectsDeploymentRequest(release('qits-idp-service'), shown)).toBe(false);
+      const named = (projectId: string) =>
+        event('SoftwareRelease', { repository: 'uuid', repoName: 'qits-ci-service', projectId });
+      expect(affectsDeploymentRequest(named('p-1'), shown)).toBe(true);
+      expect(affectsDeploymentRequest(named('p-2'), shown)).toBe(false);
     });
 
     it('counts nothing before the request is read', () => {

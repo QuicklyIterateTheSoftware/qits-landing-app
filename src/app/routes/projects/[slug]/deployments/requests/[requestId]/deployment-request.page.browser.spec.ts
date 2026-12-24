@@ -18,9 +18,8 @@ import { provideTestPlatformOrigins } from '../../../../../../../testing/platfor
  * `getDeploymentRequest` is answered from qits-deployments' golden masters: "a deployment request
  * that deployed" (gate met, its deployment ACTIVE) and "a deployment request held for approval"
  * (held, nothing queued: Approve, Decline and the empty deployment section). The tier's
- * deployments are "an application deployed in an environment" (the same application ACTIVE at the
- * same version, in the same tier) and the tiers "an environment" (that tier's name); on the held
- * page the tier's read fails, so its tile says so and nothing else does. A refusal is a 403 with
+ * deployments are "the deployments of an environment asked for by its name" (the same application ACTIVE
+ * at the same version, in the same tier); on the held page the tier's read fails, so its tile says so and nothing else does. A refusal is a 403 with
  * no body, as the service answers a credential without a deployments role.
  */
 describe('DeploymentRequestPage (screenshots)', () => {
@@ -44,8 +43,7 @@ describe('DeploymentRequestPage (screenshots)', () => {
 
   const DEPLOYED = 'a deployment request that deployed';
   const HELD = 'a deployment request held for approval';
-  const IN_TIER = 'an application deployed in an environment';
-  const AN_ENVIRONMENT = 'an environment';
+  const IN_TIER = 'the deployments of an environment asked for by its name';
   const REQUESTS = '/deployments/api/deployment-requests';
 
   /** The open reads of `path` (the query aside). */
@@ -80,9 +78,6 @@ describe('DeploymentRequestPage (screenshots)', () => {
     const [tier] = reads('/deployments/api/deployments');
     if (tierFails) tier?.flush(null, { status: 503, statusText: 'Service Unavailable' });
     else tier?.flush(await goldenMaster(IN_TIER, 'listDeployments', 'qits-deployments'));
-    reads('/deployments/api/environments')[0]?.flush(
-      await goldenMaster(AN_ENVIRONMENT, 'listEnvironments', 'qits-deployments'),
-    );
     await rendered.opened.settled();
     return rendered;
   }
@@ -144,9 +139,6 @@ describe('DeploymentRequestPage (screenshots)', () => {
     reads('/deployments/api/deployments')[0]?.flush(
       await goldenMaster(IN_TIER, 'listDeployments', 'qits-deployments'),
     );
-    reads('/deployments/api/environments')[0]?.flush(
-      await goldenMaster(AN_ENVIRONMENT, 'listEnvironments', 'qits-deployments'),
-    );
     await opened.settled();
   });
 
@@ -190,9 +182,6 @@ describe('DeploymentRequestPage (screenshots)', () => {
     await opened.settled();
     reads('/deployments/api/deployments')[0]?.flush(
       await goldenMaster(IN_TIER, 'listDeployments', 'qits-deployments'),
-    );
-    reads('/deployments/api/environments')[0]?.flush(
-      await goldenMaster(AN_ENVIRONMENT, 'listEnvironments', 'qits-deployments'),
     );
     await opened.settled();
     await expect.element(view).toMatchTextContent('Gate met');

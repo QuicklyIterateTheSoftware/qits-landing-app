@@ -170,8 +170,8 @@ const refusedFacts = (): Facts => ({
  * lines ("a repository with counted lines": Java 3/2, TypeScript 4/1), qits-ci's first summary with
  * a pipeline ("a project whose repositories have runs", named `java-service`), qits-maintenance's artifacts
  * of contract-service ("released artifacts, some behind": two), qits-deployments' application and
- * its deployment ("an application running in an environment", "an application deployed in an
- * environment"), qits-system's first service ("a single-node swarm", `1/1`) renamed to the
+ * its deployment ("an application running in an environment", "the deployments of an
+ * environment asked for by its name"), qits-system's first service ("a single-node swarm", `1/1`) renamed to the
  * deployment's `containerName`, and qits-release's last release requests ("a project with a
  * finalized release request": one repository's open request, qits-4011), moved onto
  * qits-ci-service; every other repository has none. qits-maintenance's adoption
@@ -190,9 +190,12 @@ function answeredFacts(): Facts {
     'an application running in an environment',
     'listApplications',
   );
-  applications.applications[0].repoId = CI_SERVICE;
+  Object.assign(applications.applications[0], {
+    repositoryName: 'qits-ci-service',
+    projectSlug: 'p',
+  });
   const deployments = deploymentsGoldenMaster(
-    'an application deployed in an environment',
+    'the deployments of an environment asked for by its name',
     'listDeployments',
   );
   const services = systemGoldenMaster('a single-node swarm', 'listSwarmServices');

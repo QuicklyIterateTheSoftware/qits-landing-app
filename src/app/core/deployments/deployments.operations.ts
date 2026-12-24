@@ -6,14 +6,12 @@ import {
   listApplications,
   listDeploymentRequests,
   listDeployments,
-  listEnvironments,
 } from '../../api/deployments';
 import {
   CHANGED_DEPLOYMENT_REQUEST,
   GET_DEPLOYMENT_REQUEST,
   LIST_APPLICATION_CONTAINERS,
   LIST_APPLICATIONS,
-  LIST_ENVIRONMENTS,
   LIST_PROJECT_DEPLOYMENT_REQUESTS,
   LIST_RELEASE_DEPLOYMENT_REQUESTS,
   LIST_TIER_DEPLOYMENTS,
@@ -29,7 +27,7 @@ import {
  */
 
 /**
- * One project's deployment requests (`?projectId=`), newest first: every one the platform has not
+ * One project's deployment requests (`?projectId=`, the project's slug), newest first: every one the platform has not
  * finished with, and the ten newest settled ones (the server caps them).
  */
 export const PROJECT_DEPLOYMENT_REQUESTS = qitsOperation({
@@ -41,8 +39,9 @@ export const PROJECT_DEPLOYMENT_REQUESTS = qitsOperation({
 });
 
 /**
- * The deployment requests one release produced (`?repoId=&version=&includeVariants=true`,
- * qits-2323), newest first: the main application's and its variants' (redeploys among them). The
+ * The deployment requests one release produced (`?projectId=&repoId=&version=&includeVariants=true`,
+ * qits-2323: the project's slug and the repository's name, which is unique in its project only),
+ * newest first: the main application's and its variants' (redeploys among them). The
  * page always asks with `includeVariants: true`; without it the service answers the main
  * application's rows alone.
  */
@@ -66,7 +65,7 @@ export const DEPLOYMENT_REQUEST = qitsOperation({
   consumes: GET_DEPLOYMENT_REQUEST,
 });
 
-/** One tier's recorded deployments (`listDeployments?environmentId=`), newest first. */
+/** One tier's recorded deployments (`listDeployments?environmentId=`, its name), newest first. */
 export const TIER_DEPLOYMENTS = qitsOperation({
   provider: 'qits-deployments-goservice',
   operationId: 'listDeployments',
@@ -88,7 +87,7 @@ export const DEPLOYED_APPLICATIONS = qitsOperation({
 });
 
 /**
- * One tier's deployments (`listDeployments?environmentId=`, qits-3653), for the swarm service each
+ * One tier's deployments (`listDeployments?environmentId=`, its name, qits-3653), for the swarm service each
  * application runs as: the Components page's deployment lines.
  */
 export const APPLICATION_CONTAINERS = qitsOperation({
@@ -97,15 +96,6 @@ export const APPLICATION_CONTAINERS = qitsOperation({
   method: 'GET',
   call: listDeployments,
   consumes: LIST_APPLICATION_CONTAINERS,
-});
-
-/** Every tier (`listEnvironments`), for the name of the one a request names by id. */
-export const ENVIRONMENTS = qitsOperation({
-  provider: 'qits-deployments-goservice',
-  operationId: 'listEnvironments',
-  method: 'GET',
-  call: listEnvironments,
-  consumes: LIST_ENVIRONMENTS,
 });
 
 /**

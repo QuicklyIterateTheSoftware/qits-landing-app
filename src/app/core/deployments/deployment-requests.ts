@@ -1,4 +1,5 @@
 import type { QitsBadgeTone } from '$ui/components/badge/badge';
+import { isProject, type ProjectRef } from '$core/events/project-ref';
 import { payloadField, payloadIds, type WithPayload } from '$core/events/refresh-on';
 import { formatInstant } from '$core/release-requests/release-request-model';
 
@@ -224,16 +225,35 @@ export interface ShownDeploymentRequests {
     readonly id?: string | null;
     readonly applicationName?: string | null;
   })[];
-  /** The repositories (by name) a release of which concerns the project. */
+  /** The project's repositories, by name, a release of which concerns the page. */
   readonly repositories: ReadonlySet<string>;
+  /** The project on screen, once it is known. */
+  readonly project?: ProjectRef;
+}
+
+/**
+ * Whether the `SoftwareRelease` `event` released one of `project`'s `repositories` (by name). It
+ * names its repository by `repoName` (an older one by `repository` alone), and the project beside
+ * it: another project's repository of that name is not meant. An event naming no project counts by
+ * the name.
+ */
+function releasedOneOf(
+  event: WithPayload,
+  repositories: ReadonlySet<string>,
+  project: ProjectRef | undefined,
+): boolean {
+  const name = payloadField(event, 'repoName') ?? payloadField(event, 'repository');
+  if (!name || !repositories.has(name)) return false;
+  const named = payloadIds(event).projectId;
+  return !named || isProject(named, project);
 }
 
 /**
  * Whether `event` may have changed the project's deployment requests on screen. A deployment event
  * names an application and a version, never a project: it counts when its `applicationName` is one
  * on screen, or while a request is pending (the new deployment may be that one's). A decline
- * counts when its `deploymentRequestId` is on screen. A `SoftwareRelease` counts when its
- * `repository` is one of `shown.repositories`.
+ * counts when its `deploymentRequestId` is on screen. A `SoftwareRelease` counts when it released
+ * one of `shown.repositories` in `shown.project`.
  */
 export function affectsDeploymentRequests(
   event: WithPayload,
@@ -241,8 +261,7 @@ export function affectsDeploymentRequests(
 ): boolean {
   const name = event.name ?? '';
   if (name === 'SoftwareRelease') {
-    const repository = payloadIds(event).repositoryId;
-    return !!repository && shown.repositories.has(repository);
+    return releasedOneOf(event, shown.repositories, shown.project);
   }
   if (name === 'DeploymentRequestDeclined') {
     const id = payloadField(event, 'deploymentRequestId');
@@ -271,7 +290,11 @@ export function variantsToCome(
 export interface ShownDeploymentRequest {
   readonly id?: string | null;
   readonly applicationName?: string | null;
-  readonly repoId?: string | null;
+  readonly repositoryName?: string | null;
+  /** The slug of the repository's project. */
+  readonly projectSlug?: string | null;
+  /** The open project, for an event that names the project by its id. */
+  readonly project?: ProjectRef;
 }
 
 /**
@@ -279,7 +302,8 @@ export interface ShownDeploymentRequest {
  * counts when its `applicationName` is the request's (its own deployment, or a newer one taking
  * the tier over); `DeploymentRequestDeclined` when its `deploymentRequestId` is the request's
  * (a decline settles every held request of the release request, made anywhere); `SoftwareRelease`
- * when its `repository` is the request's `repoId` (a newer release may take the hold's place).
+ * when it released the request's repository, by its name in its project (a newer release may take
+ * the hold's place).
  * Nothing counts before the request is read.
  */
 export function affectsDeploymentRequest(
@@ -289,8 +313,9 @@ export function affectsDeploymentRequest(
   if (!shown?.id) return false;
   const name = event.name ?? '';
   if (name === 'SoftwareRelease') {
-    const repository = payloadIds(event).repositoryId;
-    return !!repository && repository === shown.repoId;
+    const { repositoryName, projectSlug, project } = shown;
+    if (!repositoryName || (projectSlug && project?.slug !== projectSlug)) return false;
+    return releasedOneOf(event, new Set([repositoryName]), project);
   }
   if (name === 'DeploymentRequestDeclined') {
     return payloadField(event, 'deploymentRequestId') === shown.id;
@@ -320,8 +345,9 @@ export interface LifecycleStage {
 export interface LifecycleRequest extends GatedRequest {
   readonly version?: string | null;
   readonly applicationName?: string | null;
-  readonly environmentId?: string | null;
-  readonly repoId?: string | null;
+  readonly environmentName?: string | null;
+  readonly repositoryName?: string | null;
+  readonly projectSlug?: string | null;
   readonly createdAt?: string | null;
 }
 
@@ -335,7 +361,6 @@ export interface LifecycleDeployment {
 
 /** One release request, as far as the merge tile reads it. */
 export interface LifecycleReleaseRequest {
-  readonly repoId?: string | null;
   readonly repoName?: string | null;
   readonly version?: string | null;
   readonly mergedToMainAt?: string | null;
@@ -350,14 +375,14 @@ export type TileRead<T> =
   | { readonly status: 'loading' }
   | { readonly status: 'error' };
 
-/** What the lifecycle is built from: the request and the three reads that decide its tiles. */
+/** What the lifecycle is built from: the request and the two reads that decide its tiles. */
 export interface LifecycleFacts {
   readonly request: LifecycleRequest;
   /** The tier's deployments (`listDeployments?environmentId=`). */
   readonly deployments: TileRead<readonly LifecycleDeployment[]>;
-  /** Every tier, for the name of the request's (its id when unread). */
-  readonly environments: readonly { readonly id?: string | null; readonly name?: string | null }[];
-  /** The project's release requests, for whether this version reached main. */
+  /** The slug of the project the release requests are of. */
+  readonly projectSlug: string;
+  /** That project's release requests, for whether this version reached main. */
   readonly releaseRequests: TileRead<readonly LifecycleReleaseRequest[]>;
 }
 
@@ -410,11 +435,13 @@ export function newestActive(
  *   tier's newest ACTIVE deployment of the application has this version (a deployment that was
  *   ACTIVE an hour ago may have been replaced since). A completed request that is not serving
  *   stopped, with why ({@link stoppedWord}); otherwise it is pending on what it waits for
- *   ({@link movingWord}). No `environmentId` is pending, "no environment recorded"; a tier read
+ *   ({@link movingWord}). No `environmentName` is pending, "no environment recorded"; a tier read
  *   still on its way or failed says so.
  * - **Merged to main** is the one step qits-deployments cannot see: matched by version among the
- *   project's release requests of the request's repository (`repoId`, a repository's name or id).
- *   A failed read, or a request naming no repository, is pending with why, never a page error.
+ *   project's release requests of the request's repository (`repositoryName`), when that
+ *   repository is the project's (`projectSlug`): another project may have one of that name. A
+ *   failed read, or a request naming no repository or no project, is pending with why, never a page
+ *   error.
  */
 export function requestLifecycle(facts: LifecycleFacts): readonly LifecycleStage[] {
   const { request } = facts;
@@ -430,13 +457,12 @@ export function requestLifecycle(facts: LifecycleFacts): readonly LifecycleStage
   ];
 }
 
-function tierStage({ request, deployments, environments }: LifecycleFacts): LifecycleStage {
+function tierStage({ request, deployments }: LifecycleFacts): LifecycleStage {
   const id = 'tier';
-  if (!request.environmentId) {
+  const name = request.environmentName;
+  if (!name) {
     return { id, title: 'Running', meta: 'no environment recorded', state: 'pending' };
   }
-  const tier = environments.find((environment) => environment.id === request.environmentId);
-  const name = tier?.name ?? request.environmentId;
   const title = `Running in ${name}`;
   if (deployments.status === 'loading') {
     return { id, title, meta: 'reading the tier’s deployments…', state: 'pending' };
@@ -462,12 +488,15 @@ function tierStage({ request, deployments, environments }: LifecycleFacts): Life
   return { id, title, meta: movingWord(request), state: 'pending' };
 }
 
-function mergedStage({ request, releaseRequests }: LifecycleFacts): LifecycleStage {
+function mergedStage({ request, projectSlug, releaseRequests }: LifecycleFacts): LifecycleStage {
   const id = 'merged';
   const title = 'Merged to main';
-  const repository = request.repoId;
+  const repository = request.repositoryName;
   if (!repository) {
     return { id, title, meta: 'this release named no repository', state: 'pending' };
+  }
+  if (!request.projectSlug) {
+    return { id, title, meta: 'this release named no project', state: 'pending' };
   }
   if (releaseRequests.status === 'loading') {
     return { id, title, meta: 'reading the release requests…', state: 'pending' };
@@ -477,8 +506,9 @@ function mergedStage({ request, releaseRequests }: LifecycleFacts): LifecycleSta
   }
   const matched = releaseRequests.value.find(
     (candidate) =>
+      request.projectSlug === projectSlug &&
       candidate.version === request.version &&
-      (candidate.repoName === repository || candidate.repoId === repository),
+      candidate.repoName === repository,
   );
   if (matched?.mergedToMainAt) {
     return { id, title, meta: formatInstant(matched.mergedToMainAt), state: 'reached' };

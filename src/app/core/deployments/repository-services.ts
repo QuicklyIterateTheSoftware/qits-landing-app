@@ -10,10 +10,10 @@ export interface RepositoryService {
   readonly state: SwarmServiceState;
 }
 
-/** The repository a tile shows: its id, and its name for a row from before the ids. */
+/** The repository a tile shows: its name, and its project's slug (a name is unique in one only). */
 export interface ServiceOwner {
-  readonly id?: string;
   readonly name?: string | null;
+  readonly projectSlug?: string | null;
 }
 
 /**
@@ -25,21 +25,24 @@ export interface ServiceClues {
    * (`imagePublishers`); undefined when qits-maintenance's artifacts are unknown (refused, failed).
    */
   readonly images?: ReadonlyMap<string, ReadonlySet<string>>;
-  /** The ids and names of the project's repositories: a `repoId` among them names a repository. */
-  readonly repositories: ReadonlySet<string>;
 }
+
+/** An application's key: its name is unique in its tier only. */
+const applicationKey = (environment: string, application: string) =>
+  JSON.stringify([environment, application]);
 
 /**
  * The swarm services a repository runs as, by name (qits-3653), joined from three reads:
  *
- * 1. qits-deployments' applications (`listApplications`): those whose `repoId` is the repository's
- *    id, or its name (an application recorded before the githost's ids, when the id was the name).
- *    Older rows carry the application's own name as `repoId` (`qits-agents`), which names no
- *    repository; such an application is the repository's when the repository publishes the image
- *    of the application's name (`clues.images`: `qits/qits-agents` from `qits-agents-service`).
- *    Without the images (qits-maintenance refused) only the first rule holds;
+ * 1. qits-deployments' applications (`listApplications`): those whose `repositoryName` and
+ *    `projectSlug` are the repository's, both, as another project may have a repository of that
+ *    name. An application that names no repository, or not its project (nothing deployed yet, or an
+ *    older row), is the repository's when the repository publishes the image of the application's
+ *    name (`clues.images`: `qits/qits-agents` from `qits-agents-service`). Without the images
+ *    (qits-maintenance refused) only the first rule holds;
  * 2. each tier's deployments (`listDeployments`): the swarm service an application runs as is its
- *    deployments' `containerName`, the newest first;
+ *    deployments' `containerName`, the newest first. A deployment is the application's of its
+ *    `applicationName` in its `environmentName`: two tiers may each have one of that name;
  * 3. qits-system's services (`listSwarmServices`): the one of that name, whose `replicas` give the
  *    state (`swarmServiceState`).
  *
@@ -52,27 +55,32 @@ export function repositoryServices(
   applications: readonly DeployedApplication[],
   deployments: readonly ApplicationContainer[],
   services: readonly SwarmServiceReplicas[],
-  clues: ServiceClues = { repositories: new Set() },
+  clues: ServiceClues = {},
 ): readonly RepositoryService[] {
   const builds = (application: DeployedApplication) => {
-    const repoId = application.repoId;
-    if (repoId && (repoId === owner.id || repoId === owner.name)) return true;
-    if (repoId && clues.repositories.has(repoId)) return false;
+    const { repositoryName, projectSlug } = application;
+    if (repositoryName && projectSlug) {
+      return repositoryName === owner.name && projectSlug === owner.projectSlug;
+    }
     const publishers = application.name ? clues.images?.get(application.name) : undefined;
     return !!owner.name && !!publishers?.has(owner.name);
   };
   const mine = new Set(
     applications.flatMap((application) =>
-      builds(application) && application.id ? [application.id] : [],
+      builds(application) && application.name && application.environmentName
+        ? [applicationKey(application.environmentName, application.name)]
+        : [],
     ),
   );
   const names = new Set<string>();
   for (const deployment of deployments) {
-    const id = deployment.applicationId;
-    if (!id || !mine.has(id) || !deployment.containerName) continue;
-    names.add(deployment.containerName);
+    const { applicationName, environmentName, containerName } = deployment;
+    if (!applicationName || !environmentName || !containerName) continue;
+    const key = applicationKey(environmentName, applicationName);
+    if (!mine.has(key)) continue;
+    names.add(containerName);
     // The newest deployment names the application's service; older ones may name a retired one.
-    mine.delete(id);
+    mine.delete(key);
   }
   return services.flatMap((service) =>
     service.name && names.has(service.name)

@@ -65,7 +65,7 @@ describe('release links', () => {
   });
 
   it('links the tag, the commit, the deployment only when something deploys, and the adoption', () => {
-    const base = { slug: 'qits', repoId: 'r1', repoName: 'qits-ci-service' };
+    const base = { slug: 'qits', repoName: 'qits-ci-service' };
     expect(
       releaseLinks({ ...base, version: '2026.1.1', releasedSha: 'abc', deployable: true }).map(
         (link) => [link.app, link.path],
@@ -73,7 +73,7 @@ describe('release links', () => {
     ).toEqual([
       [undefined, '/projects/qits/components/qits-ci-service/code?tag=2026.1.1'],
       [undefined, '/projects/qits/components/qits-ci-service/commits/abc'],
-      [undefined, '/projects/qits/deployments/requests/by-release/r1/2026.1.1'],
+      [undefined, '/projects/qits/deployments/requests/by-release/qits-ci-service/2026.1.1'],
       [undefined, '/projects/qits/components/qits-ci-service/adoption/2026.1.1'],
     ]);
     expect(
@@ -105,14 +105,14 @@ describe('release links', () => {
   it('links the deployment requests of the release in this app, each segment encoded', () => {
     const [deployment] = releaseLinks({
       slug: 'qits',
-      repoId: 'repo/1',
+      repoName: 'repo/1',
       version: '2026.1.1+x',
       deployable: true,
     }).filter((link) => link.label === 'The deployment of this release');
     expect(deployment).toEqual({
       label: 'The deployment of this release',
       path: '/projects/qits/deployments/requests/by-release/repo%2F1/2026.1.1%2Bx',
-      release: { repoId: 'repo/1', version: '2026.1.1+x' },
+      release: { repository: 'repo/1', version: '2026.1.1+x' },
     });
   });
 
