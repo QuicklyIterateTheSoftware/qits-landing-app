@@ -1027,7 +1027,7 @@ maximum (`—`: no ceiling; `core/system/target-rows.ts`), then the release row 
 one `RELEASE_CAPACITY` read, `getTargetCapacity?slotType=RELEASE`, since a queued lease has no target
 until granted), or a quiet `none`; each harness's sign-in (PRESENT / ABSENT
 / UNKNOWN, when checked), Check sign-in, the harness's sign-in flow (`app-target-sign-in`,
-`patterns/system/target-sign-in/`) and its manual `loginCommand` / `kimiLoginCommand` behind a
+`patterns/system/target-sign-in/`) and its manual `loginCommand` / `kimiLoginCommand` / `agyLoginCommand` behind a
 disclosure with Copy (`app-copy-text`, `patterns/workspaces/copy-text/`); the last health check and
 Run health check, Details reading `TARGET_HEALTH` (`getTargetHealth`, its body typed `unknown`,
 read by `target-health.ts`; a 204 is "No health check has settled yet.") on opening; the node's

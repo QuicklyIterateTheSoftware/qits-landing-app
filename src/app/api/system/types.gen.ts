@@ -795,6 +795,7 @@ export type Target = {
      */
     loginCommand?: string;
     kimiLoginCommand?: string;
+    agyLoginCommand?: string;
     /**
      * Whether a connection serves the target: it takes new leases. False while it upgrades (connectionState UPGRADING)
      */
@@ -945,6 +946,7 @@ export type TargetHealthCheckRequested = {
 export type TargetLogin = {
     claude?: string;
     kimi?: string;
+    agy?: string;
     checkedAt?: Instant;
 };
 

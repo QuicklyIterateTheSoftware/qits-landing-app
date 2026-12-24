@@ -178,8 +178,8 @@ export type CreateAdhocAgentRequest = {
 };
 
 export type AvailableHarnesses = {
-    agents: Array<'CLAUDE' | 'KIMI'>;
-    defaultAgent: 'CLAUDE' | 'KIMI';
+    agents: Array<'CLAUDE' | 'KIMI' | 'AGY'>;
+    defaultAgent: 'CLAUDE' | 'KIMI' | 'AGY';
     imageVersion: string;
     reportedBy: string;
     capabilities: Array<HarnessCapabilities>;
@@ -247,7 +247,7 @@ export type DeclaredWait = HeldWait & {
 };
 
 export type HarnessCapabilities = {
-    harness: 'CLAUDE' | 'KIMI';
+    harness: 'CLAUDE' | 'KIMI' | 'AGY';
     harnessVersion: string;
     models: Array<string>;
     modelsEnumerated: boolean;
@@ -361,7 +361,7 @@ export type ProjectAgentAnswer = {
     at: string | null;
 };
 
-export type AgentHarness = 'CLAUDE' | 'KIMI';
+export type AgentHarness = 'CLAUDE' | 'KIMI' | 'AGY';
 
 export type AgentImage = {
     /**
