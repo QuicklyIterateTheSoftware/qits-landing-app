@@ -2750,12 +2750,6 @@
     },
     {
       "provider": "qits-projects-goservice",
-      "state": "a project with three ideas, one with a priority",
-      "operationId": "getIdea",
-      "route": "projects/:slug/ideas/detail/:ideaId/edit"
-    },
-    {
-      "provider": "qits-projects-goservice",
       "state": "an idea enabled by another idea",
       "operationId": "getIdea",
       "route": "projects/:slug/ideas/detail/:ideaId/edit"
