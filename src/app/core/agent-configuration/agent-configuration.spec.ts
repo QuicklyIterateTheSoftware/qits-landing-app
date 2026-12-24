@@ -23,6 +23,14 @@ describe('surfaceSummary', () => {
     expect(summary({ harness: 'KIMI', model: ' ', permissionMode: 'PROMPT', mcpServers: [] })).toBe(
       'Kimi Code · the harness’s default model · asks before acting · 0 MCP servers',
     );
+    expect(
+      summary({
+        harness: 'AGY',
+        model: 'gemini-4-neon',
+        permissionMode: 'SKIP_PERMISSIONS',
+        mcpServers: [],
+      }),
+    ).toBe('Antigravity · gemini-4-neon · skips permissions · 0 MCP servers');
   });
 });
 
