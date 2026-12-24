@@ -364,8 +364,10 @@ export default defineConfig({
     // Measured on 12 processors, the release step's: two pages of one browser took 11 to 20 minutes,
     // six take about 2. `npm run test:browser` then peaks at 4.3 GB of the step's 6 GB. Eight pages
     // save another half minute and peak at 5.1 GB, which leaves less than the 1 GB kept free.
+    // Four, not six: on a build machine that is busy with other steps, six pages slowed each test down
+    // so far that ten of 1,447 reached the 5 s limit. Four take about 45 s longer on a quiet one.
     // The workspace image sets VITEST_MAX_WORKERS, which wins over this.
-    maxWorkers: 6,
+    maxWorkers: 4,
     // Vitest gives `expect.poll` and `expect.element` one second, which a busy node exceeds now and
     // then: one late image failed a whole release run (qits-4748). A pass takes no longer.
     // A test takes at most about 2 s (qits-5204). One that needs this limit is broken, or waits for

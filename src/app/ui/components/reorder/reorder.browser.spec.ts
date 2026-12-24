@@ -329,8 +329,9 @@ describe('Reorder (browser)', () => {
     await frames();
     expect(window.scrollY).toBe(80);
     await commands.touch('cancel', 0, 0);
+    // The page hears of the cancelled touch a moment after the command has returned.
+    await expect.poll(() => view.host.cancels).toBe(1);
     expect(view.host.moves).toEqual([]);
-    expect(view.host.cancels).toBe(1);
     expect(window.scrollY).toBe(0);
     view.expectClean();
   });
