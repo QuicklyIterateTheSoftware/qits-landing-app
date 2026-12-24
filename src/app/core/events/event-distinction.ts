@@ -147,7 +147,13 @@ export const EVENT_DISTINCTIONS: Readonly<Record<string, Distinction>> = {
     field('agy', { prefix: 'agy ' }),
   ),
   TargetOomKilled: of(field('targetName'), field('delta', { prefix: '+', suffix: ' OOM kills' })),
-  WorkNeedMet: of(field('neededQualifiedId'), field('neededStatus')),
+  // A needed branch has no id, and a needed date is its own `neededStatus` (qits-5194).
+  WorkNeedMet: of(
+    field('neededQualifiedId'),
+    field('repository'),
+    field('branch'),
+    field('neededStatus'),
+  ),
   WorkspaceFailed: of(workspace),
   WorkspaceRemoved: of(workspace, field('reason')),
   WorkspaceStarted: of(workspace),

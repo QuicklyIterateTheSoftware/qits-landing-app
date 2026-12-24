@@ -13,6 +13,7 @@ import {
   NEEDS_STATE,
   projectsGoldenMasters,
 } from '../../../../testing/golden-masters';
+import type { NeedView } from '$core/work/work-needs';
 import { WorkNeedsPanel } from './work-needs-panel';
 
 /** The generated client builds its request after a few awaits; let them run. */
@@ -48,6 +49,37 @@ describe.skipIf(!isRecorded(NEEDS_STATE, 'getWork'))('WorkNeedsPanel', () => {
 
   const item = () => goldenMaster(NEEDS_STATE, 'getWork');
   const ref = () => projectsGoldenMasters.operation(NEEDS_STATE, 'getWork').params['qualifiedId'];
+
+  /** Needs of the kinds that no recording of the pinned qits-projects has yet (qits-5194). */
+  const REQUEST: NeedView = {
+    kind: 'RELEASE_REQUEST',
+    state: 'OPEN',
+    qualifiedId: 'nodes-app-rr-9',
+    status: 'FINALIZED',
+    currentStatus: 'PENDING',
+    met: false,
+  };
+  const BRANCH: NeedView = {
+    kind: 'BRANCH',
+    state: 'IMPOSSIBLE',
+    reason: 'branch ticket/nodes-1 was deleted before it was released',
+    qualifiedId: null,
+    status: 'LIVE',
+    currentStatus: 'FAILED',
+    project: 'nodes',
+    repository: 'nodes-app',
+    branch: 'ticket/nodes-1',
+    met: false,
+  };
+  const DATE: NeedView = {
+    kind: 'DATE',
+    state: 'MET',
+    qualifiedId: null,
+    status: '2026-12-25T11:34:00Z',
+    currentStatus: '',
+    at: '2026-12-25T11:34:00Z',
+    met: true,
+  };
 
   function render(needs = item().needs) {
     const fixture = TestBed.createComponent(WorkNeedsPanel);
@@ -132,7 +164,88 @@ describe.skipIf(!isRecorded(NEEDS_STATE, 'getWork'))('WorkNeedsPanel', () => {
     ]);
     button('Remove').click();
     fixture.detectChanges();
-    expect(element.textContent).toContain('the needs cannot be changed');
+    expect(element.textContent).toContain('they cannot be changed');
+  });
+
+  it('lists a release request, a branch that can no longer be met, and a date', () => {
+    const { rows } = render([REQUEST, BRANCH, DATE]);
+    expect(rows()).toEqual([
+      'Release request nodes-app-rr-9 at finalized (now pending) not met Remove',
+      'Branch ticket/nodes-1 in nodes/nodes-app at live (now failed) can no longer be met' +
+        ' branch ticket/nodes-1 was deleted before it was released Remove',
+      'Date 25 Dec 2026 11:34:00Z met Remove',
+    ]);
+  });
+
+  it.each([
+    [
+      'RELEASE_REQUEST',
+      { 'Needed release request': ' qits-ci-service-rr-12 ' },
+      { releaseRequest: 'qits-ci-service-rr-12' },
+    ],
+    [
+      'BRANCH',
+      { Branch: 'ticket/qits-1', 'Repository of the branch': 'qits-ci-service' },
+      { repository: 'qits-ci-service', branch: 'ticket/qits-1' },
+    ],
+    [
+      'BRANCH',
+      {
+        Branch: 'ticket/nodes-2',
+        'Repository of the branch': 'nodes-app',
+        'Project of the repository': 'nodes',
+      },
+      { project: 'nodes', repository: 'nodes-app', branch: 'ticket/nodes-2' },
+    ],
+    [
+      'DATE',
+      { 'Needed date, in your time': '2026-12-26T09:00' },
+      { at: new Date('2026-12-26T09:00').toISOString() },
+    ],
+  ])('adds a need of kind %s after the ones there are', async (kind, fields, sent) => {
+    const { fixture, element, button } = render([REQUEST, BRANCH, DATE]);
+    button('Add a need').click();
+    fixture.detectChanges();
+    const select = element.querySelector<HTMLSelectElement>('select[aria-label="Kind of need"]')!;
+    select.value = kind;
+    select.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    expect(button('Add').disabled).toBe(true);
+    for (const [label, value] of Object.entries(fields)) {
+      const input = element.querySelector<HTMLInputElement>(`input[aria-label="${label}"]`)!;
+      input.value = value;
+      input.dispatchEvent(new Event('input'));
+    }
+    fixture.detectChanges();
+    button('Add').click();
+    await settle();
+    const patch = http.expectOne(`/projects/api/work/${ref()}`);
+    expect(patch.request.body).toEqual({
+      needs: [
+        { releaseRequest: 'nodes-app-rr-9' },
+        { project: 'nodes', repository: 'nodes-app', branch: 'ticket/nodes-1' },
+        { at: '2026-12-25T11:34:00Z' },
+        sent,
+      ],
+    });
+    patch.flush(goldenMaster(PATCHED, 'patchWork'));
+    await answered(fixture);
+  });
+
+  it('removes one of another kind and keeps the rest', async () => {
+    const { fixture, element, button } = render([REQUEST, BRANCH, DATE]);
+    expect(button('Remove')).toBeTruthy();
+    element
+      .querySelectorAll('[data-work-need]')[1]
+      .querySelector<HTMLButtonElement>('button')!
+      .click();
+    await settle();
+    const patch = http.expectOne(`/projects/api/work/${ref()}`);
+    expect(patch.request.body).toEqual({
+      needs: [{ releaseRequest: 'nodes-app-rr-9' }, { at: '2026-12-25T11:34:00Z' }],
+    });
+    patch.flush(goldenMaster(PATCHED, 'patchWork'));
+    await answered(fixture);
   });
 
   it('removes a need by writing the list without it, which clears the last one', async () => {

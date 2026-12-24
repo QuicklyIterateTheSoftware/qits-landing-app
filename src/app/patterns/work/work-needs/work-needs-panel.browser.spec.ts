@@ -15,7 +15,8 @@ import { WorkNeedsPanel } from './work-needs-panel';
  * ticket that needs another" (recorded from 2026.1106.140436 on): the item is the one the URL
  * names in the project's work (`recorded-work.ts`), its needs as the work list carries them. Its
  * READY_FOR_DEV ticket needs another ticket at VERIFIED, now REFINED, not met; the ticket it needs
- * needs nothing.
+ * needs nothing. The needs that are no work items are of "a ticket that waits for a release"
+ * (qits-5194).
  */
 @Component({
   imports: [WorkNeedsPanel],
@@ -35,6 +36,7 @@ class OneItem {
 }
 
 const NEEDS = 'a ticket that needs another';
+const RELEASE_NEEDS = 'a ticket that waits for a release';
 
 describe('WorkNeedsPanel (screenshots)', () => {
   let http: HttpTestingController;
@@ -53,8 +55,8 @@ describe('WorkNeedsPanel (screenshots)', () => {
 
   afterEach(() => http.verify());
 
-  async function shown(qualifiedId: string) {
-    const { element, harness } = await openRecordedWork(http, 'needs', qualifiedId, NEEDS);
+  async function shown(qualifiedId: string, state = NEEDS) {
+    const { element, harness } = await openRecordedWork(http, 'needs', qualifiedId, state);
     const locator = page.elementLocator(element);
     await expect.element(locator.getByRole('heading', { name: 'Needs' })).toBeVisible();
     return { locator, harness };
@@ -72,9 +74,19 @@ describe('WorkNeedsPanel (screenshots)', () => {
     await expect.element(locator).toMatchScreenshot('panel', { kind: 'DATA' });
   });
 
+  it('needs that are no work items: a branch, a date, a request, a withdrawn one', async () => {
+    const { locator } = await shown('contract-00000001-1', RELEASE_NEEDS);
+    await expect
+      .element(locator)
+      .toMatchTextContent('ticket/contract-9 in contract-00000001/contract-service');
+    await expect.element(locator).toMatchTextContent('can no longer be met');
+    await commands.parkPointer();
+    await expect.element(locator).toMatchScreenshot('panel-kinds', { kind: 'DATA' });
+  });
+
   it('an item that needs nothing', async () => {
     const { locator } = await shown('contract-00000001-1');
-    await expect.element(locator).toMatchTextContent('It needs no other item.');
+    await expect.element(locator).toMatchTextContent('It needs nothing else.');
     await expect.element(locator).toMatchScreenshot('panel-empty', { kind: 'NO_DATA' });
   });
 

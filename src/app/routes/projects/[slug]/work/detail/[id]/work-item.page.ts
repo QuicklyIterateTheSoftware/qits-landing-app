@@ -26,7 +26,7 @@ import { loadState } from '$core/resources/load-state';
 import { Archetypes } from '$core/work/archetypes';
 import { assigneeOf } from '$core/work/assignees';
 import type { WorkStatus } from '$core/work/moves';
-import { COMMENT_EVENTS, SelectedWork, WORK_EVENTS } from '$core/work/selected-work';
+import { COMMENT_EVENTS, NEED_EVENTS, SelectedWork, WORK_EVENTS } from '$core/work/selected-work';
 import {
   itemActions,
   lookOf,
@@ -146,7 +146,7 @@ const notBuiltYet = (): void => undefined;
  * item among its `entities[].qualifiedId` → the item's own reads (each resource's `refreshOn`: its
  * started/implemented times move with its status). `EntityCommented` naming this item as its
  * `qualifiedId` → the same reads, which bring the new comment (qits-1660). A needed item's move is an
- * `EntityTransitioned` naming that item, not this one: the project's work follows it (the badge),
+ * `EntityTransitioned` naming that item, not this one, and `WorkNeedMet` naming this one: the project's work follows it (the badge),
  * and the item's own read (the panel's met marks) is read again on the next visit or edit. A
  * child's or the parent's move changes only their rows in the work, which the first read again
  * reads. qits-projects sends no event for a comment's edit, a dossier page or figure, an edit of the
@@ -380,10 +380,11 @@ export class WorkItemPage {
 
   /**
    * The item's own reads' staleness: `EntityTransitioned` naming it among its
-   * `entities[].qualifiedId`, or `EntityCommented` naming it as its `qualifiedId` (qits-1660).
+   * `entities[].qualifiedId`, or `EntityCommented` naming it as its `qualifiedId` (qits-1660), or
+   * `WorkNeedMet` naming it as the item that needs (its `qualifiedId`, qits-5194).
    */
   private readonly itemEvents = {
-    names: [...WORK_EVENTS, ...COMMENT_EVENTS],
+    names: [...WORK_EVENTS, ...COMMENT_EVENTS, ...NEED_EVENTS],
     when: (event: QitsDomainEvent) => {
       const ref = this.entryRef();
       return !!ref && payloadIds(event).qualifiedIds.includes(ref);

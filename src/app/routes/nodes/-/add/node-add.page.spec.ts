@@ -11,6 +11,8 @@ import { NodeAddPage } from './node-add.page';
 
 const NODES = 'nodes, asked by an admin';
 const NOT_JOINED = 'a target that has not joined, asked by an admin';
+const OUTSIDE = 'a target that has not joined, asked by an admin for a machine outside';
+const NO_OUTSIDE = 'a service without a public address, asked by an admin for a machine outside';
 const API = '/nodes/api';
 const settle = () => new Promise((resolve) => setTimeout(resolve));
 
@@ -110,6 +112,46 @@ describe('NodeAddPage', () => {
     expect(JSON.stringify({ ...localStorage, ...sessionStorage })).not.toContain(token);
     await press('Done');
     expect(element().textContent).not.toContain(token);
+  });
+
+  it('asks for a line for a machine outside, and shows it as it is', async () => {
+    await open('spare');
+    field<HTMLInputElement>('outside').click();
+    await press('Make the invite');
+    const post = http.expectOne(`${API}/join-tokens`);
+    expect(post.request.body).toEqual({
+      target: 'spare',
+      ttlMinutes: 60,
+      memoryLimitMb: 128,
+      outside: true,
+    });
+    const answer = nodesGoldenMaster<{ line: string }>(OUTSIDE, 'createJoinToken');
+    post.flush(answer, { status: 201, statusText: 'Created' });
+    await redraw();
+    const codes = [...element().querySelectorAll('code')].map((code) => code.textContent);
+    expect(codes).toEqual([answer.line]);
+  });
+
+  it('says beside the checkbox why no machine outside can join, and keeps the form', async () => {
+    await open('spare');
+    const outside = field<HTMLInputElement>('outside');
+    outside.click();
+    const memory = field<HTMLInputElement>('memory');
+    memory.value = '256';
+    memory.dispatchEvent(new Event('input'));
+    await press('Make the invite');
+    const refused = nodesGoldenMaster<{ message: string }>(NO_OUTSIDE, 'createJoinToken');
+    http.expectOne(`${API}/join-tokens`).flush(refused, { status: 409, statusText: 'Conflict' });
+    await redraw();
+    const alerts = [...element().querySelectorAll('[role="alert"]:not(ui-load-failure *)')];
+    expect(alerts.map((each) => each.textContent?.trim())).toEqual([refused.message]);
+    expect(outside.getAttribute('aria-describedby')).toBe(alerts[0].id);
+    expect(outside.checked).toBe(true);
+    expect(field<HTMLSelectElement>('target').value).toBe('spare');
+    expect(field<HTMLInputElement>('memory').value).toBe('256');
+    outside.click();
+    await redraw();
+    expect(alert()).toBeNull();
   });
 
   it('takes the invite back, and says so', async () => {

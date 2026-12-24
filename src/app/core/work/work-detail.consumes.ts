@@ -26,7 +26,9 @@ import type { Consumed } from '@qits/angular';
  * fingerprint; bound in "a ticket made from an error issue" only, the one recording holding it).
  * Every archetype but an issue: what it needs (epic qits-1899), each need's item (its qualified
  * id, title and archetype), the status it needs, where it stands now and whether it is met, and how
- * many are not (`unmetNeeds`): the page's "needs" badge and its Needs panel. Its tags, for
+ * many are not (`unmetNeeds`): the page's "needs" badge and its Needs panel. From qits-5194 on also
+ * each need's kind and state, why it can no longer be met, and a branch's or a date's own members
+ * (bound in `RELEASE_NEEDS_STATE`). Its tags, for
  * Reserve for a person (qits-3087).
  */
 export const GET_WORK = [
@@ -50,6 +52,13 @@ export const GET_WORK = [
   'needs[].status',
   'needs[].currentStatus',
   'needs[].met',
+  'needs[].kind',
+  'needs[].state',
+  'needs[].reason',
+  'needs[].project',
+  'needs[].repository',
+  'needs[].branch',
+  'needs[].at',
   'unmetNeeds',
   'tags',
 ] as const;

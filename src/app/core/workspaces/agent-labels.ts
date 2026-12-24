@@ -5,7 +5,7 @@
  * stores read; every one takes the clock as an argument, so a spec pins it.
  */
 
-import { unmetNeeds, type NeedView } from '$core/work/work-needs';
+import { needName, unmetNeeds, type NeedView } from '$core/work/work-needs';
 import {
   adhocStanding,
   isAdhoc,
@@ -116,9 +116,7 @@ export function agentNeedsWait(
 export function needsWaitLabel(needs: readonly NeedView[]): string | null {
   if (!needs.length) return null;
   const items = needs.map((need) =>
-    need.currentStatus
-      ? `${need.qualifiedId ?? '?'} (${need.currentStatus})`
-      : (need.qualifiedId ?? '?'),
+    need.currentStatus ? `${needName(need)} (${need.currentStatus})` : needName(need),
   );
   return `waits on ${items.join(', ')}`;
 }

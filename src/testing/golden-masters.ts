@@ -291,6 +291,16 @@ export const ENTITY_MAP_STATE = 'a published contracts bundle with an entity map
  */
 export const NEEDS_STATE = 'a ticket that needs another';
 
+/**
+ * The state that records needs that are no work items (qits-5194): a branch, a date, a release
+ * request that is open and one that was withdrawn, so its need can no longer be met. Recorded by
+ * qits-projects from the release of qits-5194 on.
+ */
+export const RELEASE_NEEDS_STATE = 'a ticket that waits for a release';
+
+/** The states whose recordings bind the rows of `needs`. */
+export const NEEDS_STATES: readonly string[] = [NEEDS_STATE, RELEASE_NEEDS_STATE];
+
 /** The body qits-projects recorded for `operationId` in `state`, for a spec to `flush(...)`. */
 export const goldenMaster = <T = any>(state: string, operationId: string): T =>
   projectsGoldenMasters.body<T>(state, operationId);

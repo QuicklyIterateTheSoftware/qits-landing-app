@@ -4,7 +4,7 @@ import { type HttpRequest, httpResource } from '@angular/common/http';
 
 import { client } from '../client.gen';
 import type { Options } from '../sdk.gen';
-import type { AddPitchVersionData, AddPitchVersionResponse, AddRefinementDesignData, AddRefinementDesignResponse, AddRefinementPromptAttachmentData, AddRefinementPromptAttachmentResponse, AddWorkCommentData, AddWorkCommentResponse, ArchiveIdeaData, ArchiveIdeaResponse, ArchivePitchData, ArchivePitchResponse, CreateIdeaData, CreateIdeaResponse, CreatePitchData, CreatePitchResponse, CreateProjectData, CreateProjectResponse, CreateWorkChildData, CreateWorkChildResponse, CreateWorkData, CreateWorkDossierPageData, CreateWorkDossierPageResponse, CreateWorkResponse, DeleteAgentMcpCatalogEntryData, DeleteAgentMcpCatalogEntryResponse, DeleteAgentMcpCredentialData, DeleteAgentMcpCredentialResponse, DeleteFrontDeskData, DeleteFrontDeskResponse, DeleteProjectData, DeleteProjectResponse, DeleteRefinementDesignData, DeleteRefinementDesignResponse, DeleteRefinementPromptAttachmentData, DeleteRefinementPromptAttachmentResponse, DeleteRefinementPromptDraftData, DeleteRefinementPromptDraftResponse, DeleteWorkCommentData, DeleteWorkCommentResponse, DeleteWorkData, DeleteWorkDossierPageData, DeleteWorkDossierPageResponse, DeleteWorkResponse, DiscardRefinementData, DiscardRefinementResponse, DispatchWorkData, DispatchWorkResponse, EditWorkCommentData, EditWorkCommentResponse, EnsureAgentConfigRepositoryData, EnsureAgentConfigRepositoryResponse, EnsureFrontDeskData, EnsureFrontDeskResponse, EnsureRefinementContainerData, EnsureRefinementContainerResponse, EnsureRefinementSessionData, EnsureRefinementSessionResponse, GetAgentCapabilitiesData, GetAgentCapabilitiesResponse, GetAgentConfigurationData, GetAgentConfigurationDocumentData, GetAgentConfigurationDocumentResponse, GetAgentConfigurationResponse, GetAgentLastAnswerData, GetAgentLastAnswerResponse, GetAgentMcpCatalogEntryData, GetAgentMcpCatalogEntryResponse, GetAgentSurfaceData, GetAgentSurfaceResponse, GetDevelopmentGuideData, GetDevelopmentGuideResponse, GetFrontDeskData, GetFrontDeskLastAnswerData, GetFrontDeskLastAnswerResponse, GetFrontDeskResponse, GetIdeaData, GetIdeaResponse, GetPitchData, GetPitchResponse, GetPitchVersionData, GetPitchVersionResponse, GetProjectData, GetProjectDeliveryData, GetProjectDeliveryResponse, GetProjectResponse, GetRefinementData, GetRefinementDesignData, GetRefinementDesignResponse, GetRefinementPromptAttachmentContentData, GetRefinementPromptDraftData, GetRefinementPromptDraftResponse, GetRefinementResponse, GetWorkArchetypeSchemaData, GetWorkArchetypeSchemaResponse, GetWorkAuditData, GetWorkAuditResponse, GetWorkData, GetWorkDispatchData, GetWorkDispatchResponse, GetWorkDossierAssetContentData, GetWorkDossierPageData, GetWorkDossierPageResponse, GetWorkRefinementData, GetWorkRefinementResponse, GetWorkResponse, InlineWorkDossierAssetData, InlineWorkDossierAssetResponse, ListAgentMcpCatalogData, ListAgentMcpCatalogResponse, ListAgentMcpCredentialsData, ListAgentMcpCredentialsResponse, ListAgentsData, ListAgentsResponse, ListAgentSurfaceRevisionsData, ListAgentSurfaceRevisionsResponse, ListAgentSurfacesData, ListAgentSurfacesResponse, ListDeskTriggerMessagesData, ListDeskTriggerMessagesResponse, ListDevelopmentGuideVariantsData, ListDevelopmentGuideVariantsResponse, ListIdeasData, ListIdeasResponse, ListLaunchPinsData, ListLaunchPinsResponse, ListOrphanedWorkData, ListOrphanedWorkResponse, ListPitchesData, ListPitchesResponse, ListProjectRefinementsData, ListProjectRefinementsResponse, ListProjectsData, ListProjectsResponse, ListProjectWorkBriefsData, ListProjectWorkBriefsResponse, ListProjectWorkData, ListProjectWorkResponse, ListProjectWorkWorkspacesData, ListProjectWorkWorkspacesResponse, ListRefinementDesignsData, ListRefinementDesignsResponse, ListRefinementPromptAttachmentsData, ListRefinementPromptAttachmentsResponse, ListWorkArchetypesData, ListWorkArchetypesResponse, ListWorkChildrenData, ListWorkChildrenResponse, ListWorkCommentsData, ListWorkCommentsResponse, ListWorkDossierAssetsData, ListWorkDossierAssetsResponse, ListWorkDossierData, ListWorkDossierResponse, ListWorkWorkspacesData, ListWorkWorkspacesResponse, ListWrapperClosingsData, ListWrapperClosingsResponse, MoveWorkDossierPageData, MoveWorkDossierPageResponse, PatchIdeaData, PatchIdeaResponse, PatchWorkData, PatchWorkResponse, PromptAgentData, PromptAgentResponse, PromptFrontDeskData, PromptFrontDeskResponse, PutWorkData, PutWorkDossierPageData, PutWorkDossierPageResponse, PutWorkResponse, ReconcileProjectData, ReconcileProjectResponse, ReplaceRefinementPromptAttachmentData, ReplaceRefinementPromptAttachmentResponse, ReportAgentCapabilitiesData, ReportAgentCapabilitiesResponse, ReportWorkAgentWaitingData, ReportWorkAgentWaitingResponse, ReprioritizeIdeaData, ReprioritizeIdeaResponse, ReprioritizeWorkData, ReprioritizeWorkResponse, SaveAgentMcpCatalogEntryData, SaveAgentMcpCatalogEntryResponse, SaveRefinementPromptDraftData, SaveRefinementPromptDraftResponse, SetAgentMcpCredentialData, SetAgentMcpCredentialResponse, SetWorkBlockedData, SetWorkBlockedResponse, SetWorkStatusData, SetWorkStatusResponse, StartAgentData, StartAgentResponse, StartWorkRefinementData, StartWorkRefinementResponse, StopFrontDeskData, StopFrontDeskResponse, StopRefinementSessionData, StopRefinementSessionResponse, StreamProjectEventsData, StreamProjectEventsResponse, StreamRefinementEventsData, StreamRefinementEventsResponse, TransitionWorkData, TransitionWorkResponse, UnarchiveIdeaData, UnarchiveIdeaResponse, UpdateAgentSurfaceData, UpdateAgentSurfaceResponse, UpdateProjectData, UpdateProjectResponse, UpdateRefinementDesignData, UpdateRefinementDesignResponse } from '../types.gen';
+import type { AddPitchVersionData, AddPitchVersionResponse, AddRefinementDesignData, AddRefinementDesignResponse, AddRefinementPromptAttachmentData, AddRefinementPromptAttachmentResponse, AddWorkCommentData, AddWorkCommentResponse, ArchiveIdeaData, ArchiveIdeaResponse, ArchivePitchData, ArchivePitchResponse, CreateIdeaData, CreateIdeaResponse, CreatePitchData, CreatePitchResponse, CreateProjectData, CreateProjectResponse, CreateWorkChildData, CreateWorkChildResponse, CreateWorkData, CreateWorkDossierPageData, CreateWorkDossierPageResponse, CreateWorkResponse, DeleteAgentMcpCatalogEntryData, DeleteAgentMcpCatalogEntryResponse, DeleteAgentMcpCredentialData, DeleteAgentMcpCredentialResponse, DeleteProjectData, DeleteProjectResponse, DeleteRefinementDesignData, DeleteRefinementDesignResponse, DeleteRefinementPromptAttachmentData, DeleteRefinementPromptAttachmentResponse, DeleteRefinementPromptDraftData, DeleteRefinementPromptDraftResponse, DeleteWorkCommentData, DeleteWorkCommentResponse, DeleteWorkData, DeleteWorkDossierPageData, DeleteWorkDossierPageResponse, DeleteWorkResponse, DiscardRefinementData, DiscardRefinementResponse, DispatchWorkData, DispatchWorkResponse, EditWorkCommentData, EditWorkCommentResponse, EnsureAgentConfigRepositoryData, EnsureAgentConfigRepositoryResponse, EnsureRefinementContainerData, EnsureRefinementContainerResponse, EnsureRefinementSessionData, EnsureRefinementSessionResponse, GetAgentCapabilitiesData, GetAgentCapabilitiesResponse, GetAgentConfigurationData, GetAgentConfigurationDocumentData, GetAgentConfigurationDocumentResponse, GetAgentConfigurationResponse, GetAgentLastAnswerData, GetAgentLastAnswerResponse, GetAgentMcpCatalogEntryData, GetAgentMcpCatalogEntryResponse, GetAgentSurfaceData, GetAgentSurfaceResponse, GetDevelopmentGuideData, GetDevelopmentGuideResponse, GetFrontDeskLastAnswerData, GetFrontDeskLastAnswerResponse, GetIdeaData, GetIdeaResponse, GetPitchData, GetPitchResponse, GetPitchVersionData, GetPitchVersionResponse, GetProjectData, GetProjectDeliveryData, GetProjectDeliveryResponse, GetProjectResponse, GetRefinementData, GetRefinementDesignData, GetRefinementDesignResponse, GetRefinementPromptAttachmentContentData, GetRefinementPromptDraftData, GetRefinementPromptDraftResponse, GetRefinementResponse, GetWorkArchetypeSchemaData, GetWorkArchetypeSchemaResponse, GetWorkAuditData, GetWorkAuditResponse, GetWorkData, GetWorkDispatchData, GetWorkDispatchResponse, GetWorkDossierAssetContentData, GetWorkDossierPageData, GetWorkDossierPageResponse, GetWorkRefinementData, GetWorkRefinementResponse, GetWorkResponse, InlineWorkDossierAssetData, InlineWorkDossierAssetResponse, ListAgentMcpCatalogData, ListAgentMcpCatalogResponse, ListAgentMcpCredentialsData, ListAgentMcpCredentialsResponse, ListAgentsData, ListAgentsResponse, ListAgentSurfaceRevisionsData, ListAgentSurfaceRevisionsResponse, ListAgentSurfacesData, ListAgentSurfacesResponse, ListDeskTriggerMessagesData, ListDeskTriggerMessagesResponse, ListDevelopmentGuideVariantsData, ListDevelopmentGuideVariantsResponse, ListIdeasData, ListIdeasResponse, ListLaunchPinsData, ListLaunchPinsResponse, ListOrphanedWorkData, ListOrphanedWorkResponse, ListPitchesData, ListPitchesResponse, ListProjectRefinementsData, ListProjectRefinementsResponse, ListProjectsData, ListProjectsResponse, ListProjectWorkBriefsData, ListProjectWorkBriefsResponse, ListProjectWorkData, ListProjectWorkResponse, ListProjectWorkWorkspacesData, ListProjectWorkWorkspacesResponse, ListRefinementDesignsData, ListRefinementDesignsResponse, ListRefinementPromptAttachmentsData, ListRefinementPromptAttachmentsResponse, ListWorkArchetypesData, ListWorkArchetypesResponse, ListWorkChildrenData, ListWorkChildrenResponse, ListWorkCommentsData, ListWorkCommentsResponse, ListWorkDossierAssetsData, ListWorkDossierAssetsResponse, ListWorkDossierData, ListWorkDossierResponse, ListWorkWorkspacesData, ListWorkWorkspacesResponse, ListWrapperClosingsData, ListWrapperClosingsResponse, MoveWorkDossierPageData, MoveWorkDossierPageResponse, PatchIdeaData, PatchIdeaResponse, PatchWorkData, PatchWorkResponse, PromptAgentData, PromptAgentResponse, PromptFrontDeskData, PromptFrontDeskResponse, PutWorkData, PutWorkDossierPageData, PutWorkDossierPageResponse, PutWorkResponse, ReconcileProjectData, ReconcileProjectResponse, ReplaceRefinementPromptAttachmentData, ReplaceRefinementPromptAttachmentResponse, ReportAgentCapabilitiesData, ReportAgentCapabilitiesResponse, ReportWorkAgentWaitingData, ReportWorkAgentWaitingResponse, ReprioritizeIdeaData, ReprioritizeIdeaResponse, ReprioritizeWorkData, ReprioritizeWorkResponse, SaveAgentMcpCatalogEntryData, SaveAgentMcpCatalogEntryResponse, SaveRefinementPromptDraftData, SaveRefinementPromptDraftResponse, SetAgentMcpCredentialData, SetAgentMcpCredentialResponse, SetWorkBlockedData, SetWorkBlockedResponse, SetWorkStatusData, SetWorkStatusResponse, StartAgentData, StartAgentResponse, StartWorkRefinementData, StartWorkRefinementResponse, StopRefinementSessionData, StopRefinementSessionResponse, StreamProjectEventsData, StreamProjectEventsResponse, StreamRefinementEventsData, StreamRefinementEventsResponse, TransitionWorkData, TransitionWorkResponse, UnarchiveIdeaData, UnarchiveIdeaResponse, UpdateAgentSurfaceData, UpdateAgentSurfaceResponse, UpdateProjectData, UpdateProjectResponse, UpdateRefinementDesignData, UpdateRefinementDesignResponse } from '../types.gen';
 
 /**
  * Catalogue
@@ -403,46 +403,6 @@ export const ensureAgentConfigRepositoryRequest = <ThrowOnError extends boolean 
 });
 
 /**
- * Delete the project's front desk: its container, its volume and its token
- */
-export const deleteFrontDeskRequest = <ThrowOnError extends boolean = false>(options: Options<DeleteFrontDeskData, ThrowOnError>): HttpRequest<DeleteFrontDeskResponse> => (options?.client ?? client).requestOptions<DeleteFrontDeskResponse, ThrowOnError>({
-    responseStyle: 'data',
-    method: 'DELETE',
-    url: '/projects/api/projects/{projectId}/agent-container',
-    ...options
-});
-
-/**
- * Get
- */
-export const getFrontDeskRequest = <ThrowOnError extends boolean = false>(options: Options<GetFrontDeskData, ThrowOnError>): HttpRequest<GetFrontDeskResponse> => (options?.client ?? client).requestOptions<GetFrontDeskResponse, ThrowOnError>({
-    responseStyle: 'data',
-    method: 'GET',
-    url: '/projects/api/projects/{projectId}/agent-container',
-    ...options
-});
-
-/**
- * Ensure
- */
-export const ensureFrontDeskRequest = <ThrowOnError extends boolean = false>(options: Options<EnsureFrontDeskData, ThrowOnError>): HttpRequest<EnsureFrontDeskResponse> => (options?.client ?? client).requestOptions<EnsureFrontDeskResponse, ThrowOnError>({
-    responseStyle: 'data',
-    method: 'POST',
-    url: '/projects/api/projects/{projectId}/agent-container/ensure',
-    ...options
-});
-
-/**
- * Stop
- */
-export const stopFrontDeskRequest = <ThrowOnError extends boolean = false>(options: Options<StopFrontDeskData, ThrowOnError>): HttpRequest<StopFrontDeskResponse> => (options?.client ?? client).requestOptions<StopFrontDeskResponse, ThrowOnError>({
-    responseStyle: 'data',
-    method: 'POST',
-    url: '/projects/api/projects/{projectId}/agent-container/stop',
-    ...options
-});
-
-/**
  * The project's named agents: the desk, then every other, prompted or not
  */
 export const listAgentsRequest = <ThrowOnError extends boolean = false>(options: Options<ListAgentsData, ThrowOnError>): HttpRequest<ListAgentsResponse> => (options?.client ?? client).requestOptions<ListAgentsResponse, ThrowOnError>({
@@ -501,7 +461,7 @@ export const getProjectDeliveryRequest = <ThrowOnError extends boolean = false>(
 /**
  * The messages the project's delivery desk was sent by its desk triggers
  *
- * Newest first by openedAt, every state: OPEN (collecting), OWED (closed, not yet taken — attempts, lastStatus and lastDetail say why), SENT or QUEUED (typed or queued, with acceptedAt and commandId), DELIVERED (the desk's transcript shows its turn, at confirmedAt), UNDELIVERED (never taken, with the issue filed for it), FAILED (never to be delivered) and REDUNDANT (closed without a prompt: no line still held). Each carries the lines it collected, by admittedAt then itemRef, the dropped ones included with droppedAt and droppedReason. limit defaults to 20 and may be 1 to 100. An unknown project is a 404.
+ * Newest first by openedAt, every state: OPEN (collecting), OWED (closed, not yet taken — attempts, lastStatus and lastDetail say why), QUEUED (told, with acceptedAt, and not taken yet; SENT is the same of an older window), DELIVERED (the desk took it, at confirmedAt), UNDELIVERED (an idle desk did not take it, with the issue filed for it), FAILED (never to be delivered) and REDUNDANT (closed without a prompt: no line still held). Each carries the lines it collected, by admittedAt then itemRef, the dropped ones included with droppedAt and droppedReason. limit defaults to 20 and may be 1 to 100. An unknown project is a 404.
  */
 export const listDeskTriggerMessagesRequest = <ThrowOnError extends boolean = false>(options: Options<ListDeskTriggerMessagesData, ThrowOnError>): HttpRequest<ListDeskTriggerMessagesResponse> => (options?.client ?? client).requestOptions<ListDeskTriggerMessagesResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -897,7 +857,7 @@ export const getWorkRequest = <ThrowOnError extends boolean = false>(options: Op
 /**
  * Edit a work entity's fields (JSON merge patch)
  *
- * Partial update of one entity of any archetype. An absent property is left unchanged and an explicit null clears it. The status is never written here — a lifecycle move goes through POST /projects/api/work/{qualifiedId}/status, and a reshape, reparent or supersede through PUT /projects/api/work/{qualifiedId} or POST /projects/api/work/transition. A need's item is a qualified id or a UUID. An epic's, feature's or task's scope follows the epic's freeze: scope edits need the epic REPORTED, the markers need it READY_FOR_DEV or IMPLEMENTING, and a marker moves the item's status with it. An epic's or a ticket's acceptance criteria are frozen from READY_FOR_DEV on, where a changed list is refused and the same list restated passes. The tags and the assignee are editable at every status, outside every freeze. Answers the entity in the merged shape.
+ * Partial update of one entity of any archetype. An absent property is left unchanged and an explicit null clears it. The status is never written here — a lifecycle move goes through POST /projects/api/work/{qualifiedId}/status, and a reshape, reparent or supersede through PUT /projects/api/work/{qualifiedId} or POST /projects/api/work/transition. A need's item is a qualified id or a UUID; a need can also be a release request, a branch or a date. An epic's, feature's or task's scope follows the epic's freeze: scope edits need the epic REPORTED, the markers need it READY_FOR_DEV or IMPLEMENTING, and a marker moves the item's status with it. An epic's or a ticket's acceptance criteria are frozen from READY_FOR_DEV on, where a changed list is refused and the same list restated passes. The tags and the assignee are editable at every status, outside every freeze. Answers the entity in the merged shape.
  */
 export const patchWorkRequest = <ThrowOnError extends boolean = false>(options: Options<PatchWorkData, ThrowOnError>): HttpRequest<PatchWorkResponse> => (options?.client ?? client).requestOptions<PatchWorkResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -1541,38 +1501,6 @@ export const ensureAgentConfigRepositoryResource = <ThrowOnError extends boolean
 });
 
 /**
- * Delete the project's front desk: its container, its volume and its token
- */
-export const deleteFrontDeskResource = <ThrowOnError extends boolean = false>(options: () => Options<DeleteFrontDeskData, ThrowOnError> | undefined) => httpResource<DeleteFrontDeskResponse>(() => {
-    const opts = options ? options() : undefined;
-    return opts ? deleteFrontDeskRequest(opts) : undefined;
-});
-
-/**
- * Get
- */
-export const getFrontDeskResource = <ThrowOnError extends boolean = false>(options: () => Options<GetFrontDeskData, ThrowOnError> | undefined) => httpResource<GetFrontDeskResponse>(() => {
-    const opts = options ? options() : undefined;
-    return opts ? getFrontDeskRequest(opts) : undefined;
-});
-
-/**
- * Ensure
- */
-export const ensureFrontDeskResource = <ThrowOnError extends boolean = false>(options: () => Options<EnsureFrontDeskData, ThrowOnError> | undefined) => httpResource<EnsureFrontDeskResponse>(() => {
-    const opts = options ? options() : undefined;
-    return opts ? ensureFrontDeskRequest(opts) : undefined;
-});
-
-/**
- * Stop
- */
-export const stopFrontDeskResource = <ThrowOnError extends boolean = false>(options: () => Options<StopFrontDeskData, ThrowOnError> | undefined) => httpResource<StopFrontDeskResponse>(() => {
-    const opts = options ? options() : undefined;
-    return opts ? stopFrontDeskRequest(opts) : undefined;
-});
-
-/**
  * The project's named agents: the desk, then every other, prompted or not
  */
 export const listAgentsResource = <ThrowOnError extends boolean = false>(options: () => Options<ListAgentsData, ThrowOnError> | undefined) => httpResource<ListAgentsResponse>(() => {
@@ -1621,7 +1549,7 @@ export const getProjectDeliveryResource = <ThrowOnError extends boolean = false>
 /**
  * The messages the project's delivery desk was sent by its desk triggers
  *
- * Newest first by openedAt, every state: OPEN (collecting), OWED (closed, not yet taken — attempts, lastStatus and lastDetail say why), SENT or QUEUED (typed or queued, with acceptedAt and commandId), DELIVERED (the desk's transcript shows its turn, at confirmedAt), UNDELIVERED (never taken, with the issue filed for it), FAILED (never to be delivered) and REDUNDANT (closed without a prompt: no line still held). Each carries the lines it collected, by admittedAt then itemRef, the dropped ones included with droppedAt and droppedReason. limit defaults to 20 and may be 1 to 100. An unknown project is a 404.
+ * Newest first by openedAt, every state: OPEN (collecting), OWED (closed, not yet taken — attempts, lastStatus and lastDetail say why), QUEUED (told, with acceptedAt, and not taken yet; SENT is the same of an older window), DELIVERED (the desk took it, at confirmedAt), UNDELIVERED (an idle desk did not take it, with the issue filed for it), FAILED (never to be delivered) and REDUNDANT (closed without a prompt: no line still held). Each carries the lines it collected, by admittedAt then itemRef, the dropped ones included with droppedAt and droppedReason. limit defaults to 20 and may be 1 to 100. An unknown project is a 404.
  */
 export const listDeskTriggerMessagesResource = <ThrowOnError extends boolean = false>(options: () => Options<ListDeskTriggerMessagesData, ThrowOnError> | undefined) => httpResource<ListDeskTriggerMessagesResponse>(() => {
     const opts = options ? options() : undefined;
@@ -1945,7 +1873,7 @@ export const getWorkResource = <ThrowOnError extends boolean = false>(options: (
 /**
  * Edit a work entity's fields (JSON merge patch)
  *
- * Partial update of one entity of any archetype. An absent property is left unchanged and an explicit null clears it. The status is never written here — a lifecycle move goes through POST /projects/api/work/{qualifiedId}/status, and a reshape, reparent or supersede through PUT /projects/api/work/{qualifiedId} or POST /projects/api/work/transition. A need's item is a qualified id or a UUID. An epic's, feature's or task's scope follows the epic's freeze: scope edits need the epic REPORTED, the markers need it READY_FOR_DEV or IMPLEMENTING, and a marker moves the item's status with it. An epic's or a ticket's acceptance criteria are frozen from READY_FOR_DEV on, where a changed list is refused and the same list restated passes. The tags and the assignee are editable at every status, outside every freeze. Answers the entity in the merged shape.
+ * Partial update of one entity of any archetype. An absent property is left unchanged and an explicit null clears it. The status is never written here — a lifecycle move goes through POST /projects/api/work/{qualifiedId}/status, and a reshape, reparent or supersede through PUT /projects/api/work/{qualifiedId} or POST /projects/api/work/transition. A need's item is a qualified id or a UUID; a need can also be a release request, a branch or a date. An epic's, feature's or task's scope follows the epic's freeze: scope edits need the epic REPORTED, the markers need it READY_FOR_DEV or IMPLEMENTING, and a marker moves the item's status with it. An epic's or a ticket's acceptance criteria are frozen from READY_FOR_DEV on, where a changed list is refused and the same list restated passes. The tags and the assignee are editable at every status, outside every freeze. Answers the entity in the merged shape.
  */
 export const patchWorkResource = <ThrowOnError extends boolean = false>(options: () => Options<PatchWorkData, ThrowOnError> | undefined) => httpResource<PatchWorkResponse>(() => {
     const opts = options ? options() : undefined;
