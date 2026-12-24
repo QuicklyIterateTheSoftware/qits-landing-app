@@ -231,7 +231,7 @@ criterion. Plain-text work text renders through `<qits-commit-message>`: a ticke
 issue's description on the Desk (`app-issue-description`, `slug`; each issue's own `WORK_ITEM`
 read, qits-2146).
 
-Work references in commit subjects (qits-1897): a release request's Commits tab (`ui-commit-graph`,
+Work references in commit subjects (qits-1897): a release request's Commits tab (`ui-branch-boxes`,
 given the project's `slug` as `project`) and a pin's commits on the Changes tab
 (`app-release-changes`, `slug`) draw each subject with `<qits-commit-message>`
 (`ui/components/work-refs/`), so every `<slug>-<n>` in it is a work reference with the item's brief

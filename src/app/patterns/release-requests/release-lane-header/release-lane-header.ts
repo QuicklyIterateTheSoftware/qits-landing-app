@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { outcomes, QitsEntity, QitsField, qitsMutation, QitsTriggers, stay } from '@qits/angular';
-import type { BranchLane } from '$core/release-requests/branch-graph';
+import type { BranchLane } from '$core/release-requests/branch-boxes';
 import { OPEN_RELEASE_REQUEST } from '$core/release-requests/open-release-request';
 import type { ReleaseRequest } from '$core/release-requests/release-request.consumes';
 import {
@@ -31,16 +31,15 @@ import { Chip } from '$ui/components/chip/chip';
 const KIND_NOTES: Readonly<Record<BranchLane['kind'], string>> = {
   backing: 'the fold',
   source: '',
-  other: 'no source reaches these',
 };
 
 /**
- * The column header over one lane of a release request's commit graph (ported from
- * qits-projects-frontend's `release-sources`): the lane's branch name, cut to the column with the
+ * The head of one branch's box in a release request's commits (ported from
+ * qits-projects-frontend's `release-sources`): the branch's name, cut to the box with the
  * full name in its tooltip, and under it, for a named source branch, its priority as a select. The
  * select is disabled, not hidden, once the request can no longer change (a tag is cut). A source
  * the service added (a released tag that has not reached main) shows "tag" and its priority as a
- * chip; the backing branch, "other" and guessed lanes say what they are. Under a source, its
+ * chip; the backing branch says what it is. Under a source, its
  * soft-feature-freeze markers (epic qits-1580): `counted` toward the freeze, `joined` past it.
  *
  * A change goes to qits-projects at once (`qitsMutation(SET_SOURCE_PRIORITY)`, qits-2146); the

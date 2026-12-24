@@ -6,7 +6,7 @@ import { TestBed } from '@angular/core/testing';
 import { client as releaseClient } from '../../../api/release/client.gen';
 import { provideHeyApiClient } from '../../../api/projects/client/client.gen';
 import { branchSource, frozenRequest, queuedRequest } from '../../../../testing/release-request';
-import type { BranchLane } from '$core/release-requests/branch-graph';
+import type { BranchLane } from '$core/release-requests/branch-boxes';
 import type { ReleaseRequest } from '$core/release-requests/release-request.consumes';
 import { OPEN_RELEASE_REQUEST } from '$core/release-requests/open-release-request';
 import { ReleaseLaneHeader } from './release-lane-header';

@@ -35,6 +35,7 @@ function source(overrides: Partial<ReleaseSource> = {}): ReleaseSource {
     priority: 'MEDIUM',
     feature: false,
     explicitJoin: false,
+    headSha: null,
     ...overrides,
   };
 }
