@@ -13,6 +13,7 @@ import { shootShellMenus } from '../../../../../testing/browser/shell-menus';
 const PROVIDER = 'nodes-control';
 const NODES = 'nodes, asked by an admin';
 const NOT_JOINED = 'a target that has not joined, asked by an admin';
+const NO_OUTSIDE = 'a service without a public address, asked by an admin for a machine outside';
 
 /**
  * Screenshots of adding a node, inside the shell, from nodes-control's golden masters. The token in
@@ -58,6 +59,27 @@ describe('NodeAddPage (screenshots)', () => {
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('form', { kind: 'DATA' });
     await shootShellMenus(opened, 'form');
+    await userEvent.click(view.getByRole('link', { name: 'Back to the overview' }));
+    await leftForOverview(opened);
+  });
+
+  it('says beside the checkbox why no machine outside can join', async () => {
+    const opened = await render('/nodes/-/add?target=spare');
+    const view = page.elementLocator(opened.page);
+    const outside = view.getByRole('checkbox', { name: 'This machine is outside' });
+    await userEvent.click(outside);
+    await userEvent.click(view.getByRole('button', { name: 'Make the invite' }));
+    await opened.settled();
+    reads('/nodes/api/join-tokens').flush(
+      await goldenMaster(NO_OUTSIDE, 'createJoinToken', PROVIDER),
+      { status: 409, statusText: 'Conflict' },
+    );
+    await opened.settled();
+    await expect.element(outside).toBeChecked();
+    await expect.element(view.getByText('a machine outside cannot join yet')).toBeVisible();
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('outside', { kind: 'DATA' });
     await userEvent.click(view.getByRole('link', { name: 'Back to the overview' }));
     await leftForOverview(opened);
   });
