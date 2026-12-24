@@ -16,7 +16,7 @@ import {
 } from '$core/release-requests/release-request-writes';
 
 /**
- * Whether a release request's deploy waits for a person (qits-2268), and the switch for it
+ * Whether a release is deployed by hand rather than by itself (qits-2268), and the switch for it
  * (ported from qits-projects-frontend's `release-deploy-hold.ts`, qits-3087). The switch is taken
  * only before the request releases (PENDING, READY, REJECTED, CONFLICTED, `canSetDeployHold`); in
  * any other state it shows what was asked, disabled. An optional reason (qits-2806) is typed beside
@@ -49,7 +49,7 @@ import {
           [qitsField]="{ derived: ['deployHold', 'state'] }"
           (change)="toggle($event)"
         />
-        Hold deploy for approval
+        Manual deployment
       </label>
       @if (settable()) {
         <input
@@ -95,7 +95,7 @@ export class ReleaseDeployHold {
 
   protected readonly title = computed(() =>
     this.settable()
-      ? 'The deployment of this release waits until somebody approves it in qits-deployments'
+      ? 'The release is published, but deploys only when an agent, the desk or a person starts it, to coordinate it with other work. It is not a review.'
       : 'The hold is read when the request releases, so it can only be switched before then',
   );
 

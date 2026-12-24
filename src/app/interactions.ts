@@ -389,12 +389,12 @@ export const INTERACTIONS = {
     'A deployment request’s page shows the request, its deployment and how far its version got',
   /**
    * `deployment-request.page.ts` via `APPROVE_DEPLOYMENT_REQUEST` (qits-2322): Approve on a
-   * request held for manual approval queues its deployment.
+   * request held for a manual deployment queues its deployment.
    */
   'approve-deployment-request': 'Approve on a held deployment request queues its deployment',
   /**
    * `deployment-request.page.ts` via `DECLINE_DEPLOYMENT_REQUEST` (qits-2322): Decline, with an
-   * optional note, on a request held for manual approval; final, the release request ends
+   * optional note, on a request held for a manual deployment; final, the release request ends
    * WITHDRAWN.
    */
   'decline-deployment-request': 'Decline on a held deployment request deploys nothing, for good',
@@ -490,7 +490,7 @@ export const INTERACTIONS = {
    * request's page, switched on or off with an optional reason, before the request releases.
    */
   'set-release-deploy-hold':
-    'The deploy hold switch on a release request makes its deploy wait for a person, or not',
+    'The deploy hold switch on a release request makes its deployment manual, or not',
   /**
    * `release-lane-header.ts` via `MOVE_SOURCE`: Move to next request on a source branch (qits-1665)
    * takes it out of that request into the one queued after it, with a reason.

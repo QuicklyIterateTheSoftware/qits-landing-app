@@ -159,6 +159,10 @@ describe('work writes', () => {
     expect(refused(400, 'impetus is required')).toBeNull();
     expect(refused(409, 'the item is assigned to nora')).toBeNull();
     expect(assigneeRefusal(new Error('offline'))).toBeNull();
+    for (const error of ['ASSIGNEE_CHANGED', 'ASSIGNEE_HELD']) {
+      const moved = new QitsApiError(409, { message: 'expectedAssignee', error }, CREATE_WORK);
+      expect(assigneeRefusal(moved)).toContain('The assignee was changed meanwhile');
+    }
   });
 
   it('writes the needs whole, as a merge patch of needs alone sent as plain JSON', () => {

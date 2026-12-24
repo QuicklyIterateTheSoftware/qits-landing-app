@@ -170,8 +170,8 @@ const UNATTENDED_TITLE =
  * it.
  * Below the lifecycle, the new release service's mirror of the request (`app-shadow-release`,
  * qits-3380): what qits-release-service does for it in shadow, read by the panel itself.
- * Above the lifecycle, the deploy hold (`app-release-deploy-hold`, qits-3087): whether the release's
- * deploy waits for a person, switched before the request releases, with who switched it and why.
+ * Above the lifecycle, the deploy hold (`app-release-deploy-hold`, qits-3087): whether the
+ * release is deployed by hand, switched before the request releases, with who switched it and why.
  * The page holds the ONE read of the review threads (`RELEASE_THREADS`), made only while Comments or
  * Changes is open, because the service marks what it answers as read; both tabs take it as an input
  * and put a write's answer into it.

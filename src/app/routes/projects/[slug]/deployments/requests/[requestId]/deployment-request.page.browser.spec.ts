@@ -114,7 +114,7 @@ describe('DeploymentRequestPage (screenshots)', () => {
 
   it('offers Approve and Decline on a held request, which queued no deployment', async () => {
     const { opened, view } = await answered(HELD, true);
-    await expect.element(view).toMatchTextContent('Held for approval');
+    await expect.element(view).toMatchTextContent('Held for manual deployment');
     await expect.element(view.getByRole('button', { name: 'Approve' })).toBeVisible();
     await expect.element(view.getByRole('button', { name: 'Decline' })).toBeVisible();
     await expect

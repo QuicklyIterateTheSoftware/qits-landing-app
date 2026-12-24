@@ -99,7 +99,7 @@ export const APPLICATION_CONTAINERS = qitsOperation({
 });
 
 /**
- * Approve a request held for manual approval (`approveDeploymentRequest`, no body): its deployment
+ * Approve a request held for a manual deployment (`approveDeploymentRequest`, no body): its deployment
  * is queued. The answer is the request and its queued deployment. 409: no longer held (settled,
  * or no longer the application's newest release); 404: no such request; 502: the released spec
  * could not be read.
@@ -113,7 +113,7 @@ export const APPROVE_DEPLOYMENT_REQUEST = qitsOperation({
 });
 
 /**
- * Decline a request held for manual approval (`declineDeploymentRequest`, an optional `{ note }`):
+ * Decline a request held for a manual deployment (`declineDeploymentRequest`, an optional `{ note }`):
  * nothing deploys, and the release request ends WITHDRAWN. The answer is the settled request, with
  * no deployment. 409: no longer held; 404: no such request.
  */

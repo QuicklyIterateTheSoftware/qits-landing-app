@@ -2988,7 +2988,7 @@
             "refinement": {
               "agentActivity": null,
               "commandId": null,
-              "deskBase": "/projects/container/00000000-0000-4000-8000-000000000002/",
+              "deskBase": "/projects/container/contract-00000001/",
               "deskDetail": null,
               "deskStatus": "QUEUED",
               "entityId": "00000000-0000-4000-8000-000000000003",
@@ -17611,7 +17611,7 @@
             "refinement": {
               "agentId": "00000000-0000-4000-8000-000000000004",
               "commandId": "refinement-command-1",
-              "deskBase": "/projects/container/00000000-0000-4000-8000-000000000002/",
+              "deskBase": "/projects/container/contract-00000001/",
               "deskDetail": null,
               "deskStatus": "RUNNING",
               "entityId": "00000000-0000-4000-8000-000000000003",
@@ -17837,7 +17837,7 @@
             "refinement": {
               "agentActivity": null,
               "commandId": null,
-              "deskBase": "/projects/container/00000000-0000-4000-8000-000000000002/",
+              "deskBase": "/projects/container/contract-00000001/",
               "deskDetail": null,
               "deskStatus": "QUEUED",
               "entityId": "00000000-0000-4000-8000-000000000003",
@@ -29214,7 +29214,7 @@
             "refinement": {
               "agentActivity": null,
               "commandId": null,
-              "deskBase": "/projects/container/00000000-0000-4000-8000-000000000002/",
+              "deskBase": "/projects/container/contract-00000001/",
               "deskDetail": null,
               "deskStatus": "QUEUED",
               "entityId": "00000000-0000-4000-8000-000000000003",
@@ -29346,7 +29346,7 @@
             "refinement": {
               "agentActivity": null,
               "commandId": null,
-              "deskBase": "/projects/container/00000000-0000-4000-8000-000000000002/",
+              "deskBase": "/projects/container/contract-00000001/",
               "deskDetail": null,
               "deskStatus": "STOPPED",
               "entityId": "00000000-0000-4000-8000-000000000003",

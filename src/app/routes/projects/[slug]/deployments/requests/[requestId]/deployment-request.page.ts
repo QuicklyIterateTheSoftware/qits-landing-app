@@ -123,7 +123,7 @@ const MARK_TONE: Readonly<Record<LifecycleState, string>> = {
  *
  * Under it the request's facts (gate, the hold's settlement, package, variant, when asked and
  * answered) and its deployment's (status, commit, container, started, finished, detail), or "No
- * deployment was queued for this request." While the request is held for approval the page offers
+ * deployment was queued for this request." While the request is held for a manual deployment the page offers
  * Approve and Decline (with an optional note), each asking once ("Confirm …?") and sent on the
  * second press through `qitsMutation` (`APPROVE_DEPLOYMENT_REQUEST`, `DECLINE_DEPLOYMENT_REQUEST`).
  * The answer is the same envelope the read gives, so it takes the shown request's place (no read
