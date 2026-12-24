@@ -211,9 +211,21 @@ export class ConnectDialog {
     const used = this.current()?.address;
     return used && !this.reported().some(({ address }) => address === used) ? used : null;
   });
-  protected readonly address = linkedSignal(
-    () => this.current()?.address ?? this.reported()[0]?.address ?? '',
-  );
+  /** The chosen address. The nodes read again keep it while the called node still reports it. */
+  protected readonly address = linkedSignal<{ pair: string; offered: readonly string[] }, string>({
+    source: () => {
+      const reported = this.reported().map(({ address }) => address);
+      const used = this.current()?.address;
+      return {
+        pair: `${this.from()} ${this.to()}`,
+        offered: used ? [used, ...reported] : reported,
+      };
+    },
+    computation: ({ pair, offered }, previous) =>
+      previous?.source.pair === pair && offered.includes(previous.value)
+        ? previous.value
+        : (offered[0] ?? ''),
+  });
   protected readonly port = linkedSignal(() => String(this.current()?.port ?? ''));
 
   /** Why the chosen node cannot be called, or null. */

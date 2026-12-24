@@ -2,8 +2,8 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
-import { QITS_DOMAIN_EVENTS } from '@qits/angular';
-import { NEVER, of } from 'rxjs';
+import { QITS_DOMAIN_EVENTS, type QitsDomainEvent } from '@qits/angular';
+import { of, Subject } from 'rxjs';
 import { client as nodesClient } from '../../../../api/nodes/client.gen';
 import { provideHeyApiClient } from '../../../../api/nodes/client/client.gen';
 import { nodesGoldenMaster } from '../../../../../testing/golden-masters';
@@ -18,6 +18,8 @@ const settle = () => new Promise((resolve) => setTimeout(resolve));
 describe('NodeAddPage', () => {
   let http: HttpTestingController;
   let fixture: ComponentFixture<NodeAddPage>;
+
+  const events = new Subject<QitsDomainEvent>();
 
   afterEach(() => http.verify());
 
@@ -47,7 +49,7 @@ describe('NodeAddPage', () => {
         provideHttpClientTesting(),
         provideRouter([{ path: '**', children: [] }]),
         provideHeyApiClient(nodesClient),
-        { provide: QITS_DOMAIN_EVENTS, useValue: { on: () => NEVER } },
+        { provide: QITS_DOMAIN_EVENTS, useValue: { on: () => events } },
         { provide: PlatformOrigins, useValue: new DomainPlatformOrigins('qits.example.test') },
         {
           provide: ActivatedRoute,
@@ -138,5 +140,19 @@ describe('NodeAddPage', () => {
     expect(alert()?.textContent?.trim()).toBe(
       'The memory limit is a number of MB from 64 to 4096.',
     );
+  });
+
+  it('reads the targets again when nodes changed, and keeps the chosen one', async () => {
+    await open();
+    const target = field<HTMLSelectElement>('target');
+    target.value = 'spare';
+    target.dispatchEvent(new Event('change'));
+    events.next({ name: 'NodesChanged' } as QitsDomainEvent);
+    await vi.waitFor(async () => {
+      await redraw();
+      http.expectOne(`${API}/nodes`).flush(nodesGoldenMaster(NODES, 'listNodes'));
+    }, 4000);
+    await redraw();
+    expect(field<HTMLSelectElement>('target').value).toBe('spare');
   });
 });

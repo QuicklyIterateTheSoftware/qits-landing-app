@@ -22,6 +22,7 @@ import {
 } from '@qits/angular';
 import { map } from 'rxjs';
 import { joinCommand, LIFETIME, LIFETIMES, MEMORY, memoryOf } from '$core/nodes/node-settings';
+import { NODES_EVENTS } from '$core/nodes/nodes-events';
 import { nodesRefusal, READ_FORBIDDEN, readForbidden } from '$core/nodes/nodes-refusals';
 import type { JoinTokenAnswer } from '$core/nodes/nodes.consumes';
 import { JOIN_TOKEN_CREATE, NODE_LIST } from '$core/nodes/nodes.operations';
@@ -50,7 +51,7 @@ const FIELD =
  * The targets are nodes-control's own list, which has every target of qits-system. `?target=` names
  * the one a node's page came from.
  *
- * Staleness (qits-1270): `TargetRenamed` and `TargetDeleted` read the targets again.
+ * Staleness (qits-1270): `NODES_EVENTS` read the targets again.
  */
 @Component({
   selector: 'app-node-add-page',
@@ -209,7 +210,7 @@ export class NodeAddPage {
   protected readonly command = joinCommand(inject(PlatformOrigins).api('nodes'));
 
   protected readonly nodes = qitsResource(NODE_LIST, () => (this.browser ? {} : undefined), {
-    refreshOn: { names: ['TargetRenamed', 'TargetDeleted'] },
+    refreshOn: { names: NODES_EVENTS },
   });
   protected readonly state = computed(() => loadState(this.nodes));
   protected readonly forbidden = computed(() => readForbidden(this.nodes));
@@ -226,10 +227,14 @@ export class NodeAddPage {
     inject(ActivatedRoute).queryParamMap.pipe(map((params) => params.get('target') ?? '')),
     { initialValue: '' },
   );
-  /** The chosen target: the one the address names, once it is listed. */
-  protected readonly target = linkedSignal(() =>
-    this.targets().some(({ target }) => target === this.asked()) ? this.asked() : '',
-  );
+  /** The chosen target: the one the address names, once it is listed. A read again keeps the choice. */
+  protected readonly target = linkedSignal<{ asked: string; listed: readonly string[] }, string>({
+    source: () => ({ asked: this.asked(), listed: this.targets().map(({ target }) => target) }),
+    computation: ({ asked, listed }, previous) => {
+      const chosen = previous?.source.asked === asked && previous.value ? previous.value : asked;
+      return listed.includes(chosen) ? chosen : '';
+    },
+  });
   protected readonly rejoining = computed(
     () => !!this.targets().find(({ target }) => target === this.target())?.joinedAt,
   );

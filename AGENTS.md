@@ -597,9 +597,11 @@ reported one. Another address is the CLI's to give. A pressed line marks its ent
 Change, Delete, Accept and Dismiss are. The app does not know the caller's roles: a 403 is told in
 words (`nodes-refusals.ts`). An interface, a problem and a name come from machines and are only ever
 interpolated as text. The join token lives in the add page's memory until Done or a navigation: never
-in a URL, a storage, a log or a data mark. Staleness: the suggestions' `refreshOn` is
-`NodeDirectConnectionSuggested`, the one event nodes-control sends, and the nodes' is `TargetRenamed`
-and `TargetDeleted`; a join, a changed path and another person's edit send none and show on Refresh.
+in a URL, a storage, a log or a data mark. Staleness: `NODES_EVENTS`
+(`core/nodes/nodes-events.ts`), above all nodes-control's `NodesChanged`, read again everything the
+page shows: one node's change can show at another (a removed one is missing in the others' paths), so
+the payload is not read. The time of the last contact changes without an event and is as old as the
+last read.
 
 An artifact's page is below the repository that publishes it (qits-2477, which removed the root
 Artifacts section of qits-2316, its store repository page and its listings):
