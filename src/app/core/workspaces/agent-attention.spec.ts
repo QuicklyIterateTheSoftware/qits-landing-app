@@ -31,7 +31,6 @@ const requestWait: WaitLike = {
   label: 'release request contract-qits-rr-368 to end',
   subjectKind: 'RELEASE_REQUEST',
   subjectRef: REQUEST_ID,
-  subjectId: REQUEST_ID,
   subjectQualifiedId: 'contract-qits-rr-368',
   subjectState: 'FINALIZED',
 };
@@ -40,7 +39,6 @@ const runWait: WaitLike = {
   label: 'the run to end',
   subjectKind: 'CI_RUN',
   subjectRef: RUN_ID,
-  subjectId: RUN_ID,
   subjectState: 'RUNNING',
 };
 const itemWait: WaitLike = {
@@ -48,7 +46,6 @@ const itemWait: WaitLike = {
   label: 'contract-5 to be VERIFIED',
   subjectKind: 'WORK_ITEM',
   subjectRef: ITEM_ID,
-  subjectId: ITEM_ID,
   subjectQualifiedId: 'contract-5',
   subjectState: 'IMPLEMENTING',
 };
@@ -57,7 +54,6 @@ const commentsWait: WaitLike = {
   label: 'a comment on contract-5',
   subjectKind: 'COMMENTS',
   subjectRef: ITEM_ID,
-  subjectId: ITEM_ID,
 };
 const otherWait: WaitLike = { id: 'w-other', label: 'the owner to reply', subjectKind: 'OTHER' };
 
@@ -86,14 +82,14 @@ describe('agent attention', () => {
     });
 
     it('matches the request by its qualified id too, and falls back to the listing’s state', () => {
-      const byQualifiedId = { ...requestWait, subjectId: undefined, subjectRef: undefined };
+      const byQualifiedId = { ...requestWait, subjectRef: undefined };
       expect(waitSubject(byQualifiedId, ctx).state).toBe('RELEASED');
       const unknown = waitSubject(requestWait, { slug: 'contract' });
       expect(unknown.state).toBe('FINALIZED');
       expect(unknown.gates).toEqual([]);
       expect(unknown.id).toBe('contract-qits-rr-368');
       const unresolved = waitSubject(
-        { ...requestWait, subjectId: undefined, subjectQualifiedId: undefined },
+        { ...requestWait, subjectQualifiedId: undefined },
         { slug: 'contract' },
       );
       expect(unresolved.text).toBe('release request contract-qits-rr-368 to end');

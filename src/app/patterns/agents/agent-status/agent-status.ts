@@ -89,13 +89,7 @@ import { OpenProjectWaits } from '$core/workspaces/open-project-waits';
                 [exitParams]="{ slug: slug(), requestId: subject.id! }"
                 [fieldOf]="wait"
                 [qitsField]="{
-                  derived: [
-                    'subjectKind',
-                    'subjectQualifiedId',
-                    'subjectId',
-                    'subjectRef',
-                    'label',
-                  ],
+                  derived: ['subjectKind', 'subjectQualifiedId', 'subjectRef', 'label'],
                 }"
                 >{{ subject.text }}</a
               >
@@ -107,13 +101,7 @@ import { OpenProjectWaits } from '$core/workspaces/open-project-waits';
                 [exitParams]="{ slug: slug(), id: subject.id! }"
                 [fieldOf]="wait"
                 [qitsField]="{
-                  derived: [
-                    'subjectKind',
-                    'subjectQualifiedId',
-                    'subjectId',
-                    'subjectRef',
-                    'label',
-                  ],
+                  derived: ['subjectKind', 'subjectQualifiedId', 'subjectRef', 'label'],
                 }"
                 >{{ subject.text }}</a
               >
@@ -124,7 +112,7 @@ import { OpenProjectWaits } from '$core/workspaces/open-project-waits';
                 [qitsExit]="opening.step"
                 [exitParams]="{ slug: slug(), stepRunId: subject.id! }"
                 [fieldOf]="wait"
-                [qitsField]="{ derived: ['subjectKind', 'subjectId', 'subjectRef', 'label'] }"
+                [qitsField]="{ derived: ['subjectKind', 'subjectRef', 'label'] }"
                 >{{ subject.text }}</a
               >
             }
@@ -135,13 +123,7 @@ import { OpenProjectWaits } from '$core/workspaces/open-project-waits';
                 [exitParams]="{ slug: slug(), id: subject.id! }"
                 [fieldOf]="wait"
                 [qitsField]="{
-                  derived: [
-                    'subjectKind',
-                    'subjectQualifiedId',
-                    'subjectId',
-                    'subjectRef',
-                    'label',
-                  ],
+                  derived: ['subjectKind', 'subjectQualifiedId', 'subjectRef', 'label'],
                 }"
                 >{{ subject.text }}</a
               >
@@ -150,7 +132,7 @@ import { OpenProjectWaits } from '$core/workspaces/open-project-waits';
               <span
                 class="text-fg"
                 [fieldOf]="wait"
-                [qitsField]="{ derived: ['subjectKind', 'subjectId', 'subjectRef', 'label'] }"
+                [qitsField]="{ derived: ['subjectKind', 'subjectRef', 'label'] }"
                 >{{ subject.text }}</span
               >
             }

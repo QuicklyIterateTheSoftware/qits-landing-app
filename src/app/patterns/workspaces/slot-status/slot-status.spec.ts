@@ -11,7 +11,7 @@ import { SlotStatus } from './slot-status';
   template: `<app-slot-status [slot]="slot()" [hosted]="hosted()" />`,
 })
 class Host {
-  readonly slot = signal<SlotDetail>({});
+  readonly slot = signal({} as SlotDetail);
   readonly hosted = signal<number | undefined>(undefined);
 }
 
@@ -22,9 +22,9 @@ describe('SlotStatus', () => {
     }),
   );
 
-  function render(slot: SlotDetail, hosted?: number) {
+  function render(slot: Partial<SlotDetail>, hosted?: number) {
     const fixture = TestBed.createComponent(Host);
-    fixture.componentInstance.slot.set(slot);
+    fixture.componentInstance.slot.set(slot as SlotDetail);
     fixture.componentInstance.hosted.set(hosted);
     fixture.detectChanges();
     return (fixture.nativeElement as HTMLElement).textContent?.replace(/\s+/g, ' ') ?? '';

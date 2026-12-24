@@ -116,7 +116,7 @@ export const SLOT_AGENTS = qitsOperation({
 });
 
 /**
- * A work item's agents (`listAgents?workId=`, newest first): which one is ACTIVE, where the item's
+ * A work item's ACTIVE agent (`listAgents?workId=&state=ACTIVE`, by the item's qualified id): where the item's
  * old agent address (`work-agent.layout.ts`) leads.
  */
 export const ITEM_AGENTS = qitsOperation({

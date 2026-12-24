@@ -87,7 +87,7 @@ import { WORK_MARKS } from '$core/work/work-marks';
             >{{ n.entry.title }}</a
           >
           <ui-tag data-qits-derived="status" [label]="status()" [class.hidden]="!status()" />
-          <app-workspace-link [workId]="n.entry.id" [qualifiedId]="n.entry.qualifiedId" />
+          <app-workspace-link [qualifiedId]="n.entry.qualifiedId" />
         </header>
       }
       <!-- The board ends with its last row's title bar: no chin, as nothing here folds. pb-6: the
@@ -126,7 +126,6 @@ import { WORK_MARKS } from '$core/work/work-marks';
                 <app-workspace-link
                   card-corner
                   variant="corner"
-                  [workId]="card.node.entry.id"
                   [qualifiedId]="card.node.entry.qualifiedId"
                 />
               </ui-board-card>
@@ -141,11 +140,7 @@ import { WORK_MARKS } from '$core/work/work-marks';
               [exitParams]="{ slug: s, id: row.node.entry.qualifiedId ?? '' }"
               >{{ row.node.entry.title }}</a
             >
-            <app-workspace-link
-              row-footer-end
-              [workId]="row.node.entry.id"
-              [qualifiedId]="row.node.entry.qualifiedId"
-            />
+            <app-workspace-link row-footer-end [qualifiedId]="row.node.entry.qualifiedId" />
           </ui-board-row>
         }
         <p

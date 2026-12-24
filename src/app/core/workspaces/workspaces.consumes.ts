@@ -13,9 +13,10 @@ import type { Consumed } from '@qits/angular';
 
 /**
  * `WorkspacesStore.load()`: the platform's ACTIVE workspaces that are bound to a work item. The
- * cards read only which items have one: the item's id (`workId`, qits-projects' entity id).
+ * cards read only which items have one: the item's id (`qualifiedId`, qits-4912; null while
+ * qits-projects has not named the item, whose workspace then belongs to no card).
  */
-export const LIST_OPEN_WORKSPACES = ['entries[].workspace.workId'] as const;
+export const LIST_OPEN_WORKSPACES = ['entries[].workspace.qualifiedId'] as const;
 
 /** One open workspace, cut to what the store reads. */
 export type OpenWorkspace = NonNullable<
@@ -51,10 +52,11 @@ export type WorkspaceHistoryEntry = NonNullable<
 
 /**
  * `WorkspacesStore.loadAgents()`: the platform's ACTIVE agents (`listAgents`, `state=ACTIVE`). The
- * In Progress tab reads only which work items have one: the item's id (`workId`, qits-projects'
- * entity id).
+ * In Progress tab reads only which work items have one: the item's qualified id (`entityId`, qits-4912).
+ * It is null on an agent dispatched while qits-projects did not answer: that agent is on no item's
+ * row, never on another's.
  */
-export const LIST_ACTIVE_AGENTS = ['agents[].workId'] as const;
+export const LIST_ACTIVE_AGENTS = ['agents[].entityId'] as const;
 
 /** One active agent, cut to what the store reads. */
 export type ActiveAgent = NonNullable<

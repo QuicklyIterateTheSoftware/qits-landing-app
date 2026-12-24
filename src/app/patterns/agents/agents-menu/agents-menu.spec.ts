@@ -382,7 +382,7 @@ describe('AgentsMenu', () => {
             {
               id: 'run',
               subjectKind: 'CI_RUN',
-              subjectId: '108974',
+              subjectRef: '108974',
               subjectState: 'RUNNING',
             },
             {
@@ -444,7 +444,7 @@ describe('AgentsMenu', () => {
       agent(3, attention('BLOCKED_NO_DESK')),
       agent(4, {
         ...attention('WAIT_OVERDUE', { waitId: 'w4' }),
-        waits: [{ id: 'w4', subjectKind: 'CI_RUN', subjectId: 'run-4' }],
+        waits: [{ id: 'w4', subjectKind: 'CI_RUN', subjectRef: 'run-4' }],
       }),
       agent(5, {
         ...attention('WAIT_OVERDUE', { waitId: 'w5' }),

@@ -220,7 +220,7 @@ export class RoomSessionTree {
     return messagesLabel(count);
   }
 
-  protected when(at: string | undefined): string {
+  protected when(at: string | null | undefined): string {
     if (!at) return 'no recorded date';
     const parsed = new Date(at);
     return Number.isNaN(parsed.getTime())

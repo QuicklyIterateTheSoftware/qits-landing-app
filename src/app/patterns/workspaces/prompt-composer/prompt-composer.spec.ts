@@ -363,8 +363,10 @@ describe('deliveryNote', () => {
     expect(deliveryNote(DELIVERED())).toBe(
       'Sent. The agent hears it as its first turn, once it starts.',
     );
-    expect(deliveryNote({ resumed: true })).toBe('Sent. The agent resumes to hear it.');
-    expect(deliveryNote({ delivered: true })).toBe(
+    expect(deliveryNote({ ...DELIVERED(), delivered: false, resumed: true })).toBe(
+      'Sent. The agent resumes to hear it.',
+    );
+    expect(deliveryNote({ ...DELIVERED(), launched: false, delivered: true })).toBe(
       'Sent. The agent hears it at its next turn boundary.',
     );
   });

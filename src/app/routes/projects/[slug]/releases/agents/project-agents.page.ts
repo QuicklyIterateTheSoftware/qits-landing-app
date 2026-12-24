@@ -23,7 +23,7 @@ import { payloadIds } from '$core/events/refresh-on';
 import { SelectedProject } from '$core/projects/selected-project';
 import { SelectedWork } from '$core/work/selected-work';
 import { LIST_PROJECT_WRAPPER } from '$core/repositories/repository-records.operations';
-import { movesWrapper } from '$core/repositories/wrapper-commits';
+import { movesWrapper, wrapperEntry } from '$core/repositories/wrapper-commits';
 import { placementNote, runtimeLabel } from '$core/workspaces/agent-labels';
 import {
   LIST_PROJECT_ACTIVE_AGENTS,
@@ -46,6 +46,7 @@ import { AdminMark } from '$ui/components/admin-mark/admin-mark';
 import { Chip } from '$ui/components/chip/chip';
 import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
 import { rereadAfterFollowLag } from '$core/events/reread-after-follow-lag';
+import { repositoryRef, sameRepository } from '$core/repositories/repository-ref';
 
 /** What a resource's spinner shows: failed, loaded (a quiet reload included), else loading. */
 function loadState(read: { status(): string; hasValue(): boolean }): LoadState {
@@ -87,8 +88,8 @@ function loadState(read: { status(): string; hasValue(): boolean }): LoadState {
  * Staleness (qits-1270), each a resource's `refreshOn`, through the app's one stream
  * (`QITS_DOMAIN_EVENTS`, `DomainEvents`), debounced 1 s (`WORKSPACE_REFRESH_DEBOUNCE_MS`, the
  * library's `REFRESH_DEBOUNCE_MS` too):
- * - `AGENT_STATUS_EVENTS` about the project (`aboutProjectAgents`: its `projectId`, else an agent or
- *   a repository of the agents listed) → `activeAgents`, as `ProjectActiveAgents` reads the agents
+ * - `AGENT_STATUS_EVENTS` about the project (`aboutProjectAgents`: its `projectSlug`, else its item's
+ *   qualified id, or an agent or a slot of the agents listed) → `activeAgents`, as `ProjectActiveAgents` reads the agents
  *   menu's;
  * - `WORKSPACE_EVENTS` naming the wrapper (`repositoryId`) or a listed wrapper agent's `agentId`
  *   (`concerns`) → `slots` and `wrapperAgents`;
@@ -223,7 +224,7 @@ export class ProjectAgentsPage {
     inject(SelectedWork).followTransitions(inject(DestroyRef));
   }
 
-  /** The open project's id, in the browser only: every read below waits for it. */
+  /** The open project's id, in the browser only: the ACTIVE agents' read waits for it. */
   private readonly projectId = computed(() =>
     this.browser ? this.selected.project()?.id : undefined,
   );
@@ -240,8 +241,8 @@ export class ProjectAgentsPage {
   protected readonly repositories = qitsResource(
     LIST_PROJECT_WRAPPER,
     () => {
-      const projectId = this.projectId();
-      return projectId ? { path: { project: projectId } } : undefined;
+      const project = this.browser ? this.selected.project()?.slug : undefined;
+      return project ? { path: { project } } : undefined;
     },
     {
       refreshOn: {
@@ -259,9 +260,16 @@ export class ProjectAgentsPage {
     debounceMs: WORKSPACE_REFRESH_DEBOUNCE_MS,
   });
 
-  /** The project's wrapper repository, once qits-projects named it. */
-  protected readonly wrapperId = computed(() =>
-    this.repositories.hasValue() ? this.repositories.value()?.wrapper?.repositoryId : undefined,
+  /** The project's wrapper repository's row, once the githost named it. */
+  private readonly wrapperRow = computed(() => {
+    const answer = this.repositories.hasValue() ? this.repositories.value() : undefined;
+    return wrapperEntry(answer?.entries, answer?.wrapper)?.repository;
+  });
+
+  /** The wrapper by its name and the project's slug, as its slots are asked for (qits-4912). */
+  protected readonly wrapper = computed(
+    () => repositoryRef(this.selected.project()?.slug, this.wrapperRow()?.name),
+    { equal: sameRepository },
   );
 
   /** The slots and their agents read again after a lifecycle event of the wrapper or its agents. */
@@ -269,7 +277,8 @@ export class ProjectAgentsPage {
     names: WORKSPACE_EVENTS,
     when: (event) =>
       concerns(event, [
-        { repositoryId: this.wrapperId() },
+        // The slot events name the repository by its id and its bare name, never its project.
+        { repositoryId: this.wrapperRow()?.id },
         ...this.hostedAgents().map((agent) => ({ agentId: agent.agentId })),
       ]),
     debounceMs: WORKSPACE_REFRESH_DEBOUNCE_MS,
@@ -279,8 +288,10 @@ export class ProjectAgentsPage {
   protected readonly slots = qitsResource(
     LIST_WRAPPER_SLOTS,
     () => {
-      const repositoryId = this.wrapperId();
-      return repositoryId ? { query: { repositoryId } } : undefined;
+      const wrapper = this.wrapper();
+      return wrapper
+        ? { query: { repositoryId: wrapper.name, project: wrapper.project } }
+        : undefined;
     },
     { refreshOn: this.workspaceEvents },
   );
@@ -288,7 +299,7 @@ export class ProjectAgentsPage {
   /** Every agent (`listAgents`, unfiltered), for those the wrapper's slots host. */
   protected readonly wrapperAgents = qitsResource(
     LIST_WRAPPER_AGENTS,
-    () => (this.wrapperId() ? {} : undefined),
+    () => (this.wrapper() ? {} : undefined),
     { refreshOn: this.workspaceEvents },
   );
 
@@ -322,15 +333,18 @@ export class ProjectAgentsPage {
   );
 
   /**
-   * The wrapper's agents that are not removed, newest first: those working in the wrapper or on one
-   * of the project's items (`<slug>-<n>`), as qits-workspaces-frontend's overview kept them.
+   * The project's agents that are not removed, newest first: those a listed slot hosts (by the
+   * slot's row, so also one whose item is not known) and those on one of the project's items
+   * (`<slug>-<n>`). Never by the repository's name alone: another project may have one like it.
    */
   private readonly hostedAgents = computed(() => {
-    const wrapper = this.wrapperId();
+    const slots = new Set(this.slotRows().map((slot) => slot.id));
     const slug = this.slug();
     const all = this.wrapperAgents.hasValue() ? this.wrapperAgents.value()?.agents : undefined;
     return notRemoved(all).filter(
-      (agent) => agent.repositoryId === wrapper || ofProject(agent.entityId, slug),
+      (agent) =>
+        (agent.workspaceRowId != null && slots.has(agent.workspaceRowId)) ||
+        ofProject(agent.entityId, slug),
     );
   });
 

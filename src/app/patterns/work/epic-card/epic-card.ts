@@ -103,7 +103,7 @@ import { WORK_MARKS } from '$core/work/work-marks';
         [needs]="n.entry.needs"
         [unmet]="n.entry.unmetNeeds"
       />
-      <app-workspace-link lane-tags [workId]="n.entry.id" [qualifiedId]="n.entry.qualifiedId" />
+      <app-workspace-link lane-tags [qualifiedId]="n.entry.qualifiedId" />
       <a
         lane-gutter
         class="font-mono"
@@ -143,7 +143,6 @@ import { WORK_MARKS } from '$core/work/work-marks';
               <app-workspace-link
                 card-corner
                 variant="corner"
-                [workId]="task.entry.id"
                 [qualifiedId]="task.entry.qualifiedId"
               />
             </ui-board-card>
@@ -167,11 +166,7 @@ import { WORK_MARKS } from '$core/work/work-marks';
             [exitParams]="{ slug: s, id: feature.entry.qualifiedId ?? '' }"
             >{{ feature.entry.title }}</a
           >
-          <app-workspace-link
-            row-footer-end
-            [workId]="feature.entry.id"
-            [qualifiedId]="feature.entry.qualifiedId"
-          />
+          <app-workspace-link row-footer-end [qualifiedId]="feature.entry.qualifiedId" />
         </ui-board-row>
       }
     </ui-board-lane>

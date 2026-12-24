@@ -155,12 +155,14 @@ describe('WorkItemPage', () => {
    * history read answers 500 instead.
    */
   async function answerWorkspaces(failHistory = false) {
-    // The history read waits for the item, which the work's answer brings.
+    // The history read waits for the item, which the work's answer brings; the generated
+    // client asks for the bearer first, which takes one more turn.
     TestBed.tick();
+    await settle();
     await settle();
     http.expectOne(OPEN_WORKSPACES).flush(workspacesGoldenMaster(BOUND, 'listOpenWorkspaces'));
     const bug = workspacesGoldenMasters.operation(BOUND, 'listWorkItemWorkspaces').params[
-      'bugTicketId'
+      'bugTicketQualifiedId'
     ];
     for (const read of http.match((r) =>
       /^\/workspaces\/api\/work\/[^/]+\/workspaces$/.test(r.url),
@@ -820,14 +822,18 @@ describe('WorkItemPage', () => {
   });
 
   describe('after qits-workspaces’ agent events (qits-1270)', () => {
-    /** Sends one `AgentRemoved` about `workId`, once the stream is open, and lets it settle. */
-    async function removed(workId: string) {
+    /** Sends one `AgentRemoved` about the item `workQualifiedId`, once the stream is open, and lets it settle. */
+    async function removed(workQualifiedId: string) {
       await new Promise((resolve) => setTimeout(resolve, REOPEN_DEBOUNCE_MS + 10));
       vi.useFakeTimers();
       sources
         .filter((source) => source.readyState !== 2)
         .forEach((source) =>
-          source.push({ id: 'a1', name: 'AgentRemoved', payload: JSON.stringify({ workId }) }),
+          source.push({
+            id: 'a1',
+            name: 'AgentRemoved',
+            payload: JSON.stringify({ workQualifiedId }),
+          }),
         );
       vi.advanceTimersByTime(REFRESH_DEBOUNCE_MS);
       vi.useRealTimers();
@@ -842,12 +848,12 @@ describe('WorkItemPage', () => {
 
     it('reads the item’s workspaces again, quietly, when an event names it', async () => {
       const { entity } = await shown('Reported ticket');
-      await removed(entity.id);
+      await removed(entity.qualifiedId);
       for (const read of http.match(OPEN_WORKSPACES)) {
         read.flush(workspacesGoldenMaster(BOUND, 'listOpenWorkspaces'));
       }
       http
-        .expectOne(history(entity.id))
+        .expectOne(history(entity.qualifiedId))
         .flush(workspacesGoldenMaster(NONE, 'listWorkItemWorkspaces'));
       await settle();
     });
@@ -856,7 +862,7 @@ describe('WorkItemPage', () => {
       const { entity } = await shown('Reported ticket');
       await removed('someone-else');
       http.expectOne(OPEN_WORKSPACES).flush(workspacesGoldenMaster(BOUND, 'listOpenWorkspaces'));
-      http.expectNone(history(entity.id));
+      http.expectNone(history(entity.qualifiedId));
     });
   });
 

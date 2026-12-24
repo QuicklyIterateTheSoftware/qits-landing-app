@@ -153,7 +153,7 @@ const notBuiltYet = (): void => undefined;
  * next visit.
  * The wrapper closings a VERIFIED ticket's line reads follow their events through
  * `WrapperClosings.follow` (qits-1873; see there).
- * `AgentPlaced`, `AgentRequeued`, `AgentObsolete`, `AgentRemoved` naming this item's `workId` →
+ * `AgentPlaced`, `AgentRequeued`, `AgentObsolete`, `AgentRemoved` naming this item's `workQualifiedId` →
  * the item's workspaces (the resource's `refreshOn`); any of them → the open workspaces
  * (`WorkspaceActivity.follow`). An agent's creation is not announced: a queued agent's row shows once
  * it is placed.
@@ -375,6 +375,8 @@ export class WorkItemPage {
 
   /** The item's id: a signal of its own, so a new entry for the same item reads nothing again. */
   private readonly entryId = computed(() => this.entry()?.id);
+  /** Its qualified id, once the project's work has it. */
+  private readonly entryRef = computed(() => this.entry()?.qualifiedId);
 
   /**
    * The item's own reads' staleness: `EntityTransitioned` naming it among its `entities[].entityId`,
@@ -448,17 +450,17 @@ export class WorkItemPage {
     detailState(this.item, this.comments, this.pages, this.assets),
   );
 
-  /** The item's workspaces in every state, by the item's id (known once the work is). */
+  /** The item's workspaces in every state, by its qualified id, once the project's work has it. */
   protected readonly history = qitsResource(
     WORK_ITEM_WORKSPACES,
     () => {
-      const workRef = this.entryId();
+      const workRef = this.entryRef();
       return workRef ? { path: { workRef } } : undefined;
     },
     {
       refreshOn: {
         names: ACTIVE_AGENT_EVENTS,
-        when: (event) => concerns(event, { workId: this.entryId() }),
+        when: (event) => concerns(event, { workQualifiedId: this.entryRef() }),
         debounceMs: WORKSPACE_REFRESH_DEBOUNCE_MS,
       },
     },

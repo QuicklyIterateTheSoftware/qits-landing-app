@@ -93,7 +93,6 @@
                 "lastActivityAt": "2026-01-01T00:00:00Z",
                 "phase": "QUEUED",
                 "phaseSince": null,
-                "repositoryId": "00000000-0000-4000-8000-000000000018",
                 "runState": "RUNNING",
                 "state": "ACTIVE",
                 "waitingOn": "release request contract-qits-rr-368 to end",
@@ -105,7 +104,6 @@
                     "id": "00000000-0000-4000-8000-0000000000b2",
                     "label": "release request contract-qits-rr-368 to end",
                     "subjectExpectedBy": null,
-                    "subjectId": "00000000-0000-4000-8000-0000000000c1",
                     "subjectKind": "RELEASE_REQUEST",
                     "subjectQualifiedId": "contract-qits-rr-368",
                     "subjectRef": "00000000-0000-4000-8000-0000000000c1",
@@ -120,7 +118,6 @@
                     ]
                   }
                 ],
-                "workId": "00000000-0000-4000-8000-000000000001",
                 "workspaceRowId": 1,
                 "wrapperBranch": "ticket/contract-00000001-9"
               },
@@ -144,14 +141,12 @@
                 "lastActivityAt": "2026-01-01T00:00:00Z",
                 "phase": "QUEUED",
                 "phaseSince": null,
-                "repositoryId": "00000000-0000-4000-8000-000000000018",
                 "runState": "RUNNING",
                 "state": "ACTIVE",
                 "waitingOn": null,
                 "waitingOnSince": null,
                 "waitingSince": null,
                 "waits": [],
-                "workId": "00000000-0000-4000-8000-000000000005",
                 "workspaceRowId": 1,
                 "wrapperBranch": "epic/contract-00000001-1"
               },
@@ -175,14 +170,12 @@
                 "lastActivityAt": "2026-01-01T00:00:00Z",
                 "phase": "QUEUED",
                 "phaseSince": null,
-                "repositoryId": "00000000-0000-4000-8000-000000000018",
                 "runState": "RUNNING",
                 "state": "ACTIVE",
                 "waitingOn": null,
                 "waitingOnSince": null,
                 "waitingSince": "2026-01-01T00:00:00Z",
                 "waits": [],
-                "workId": "00000000-0000-4000-8000-000000000006",
                 "workspaceRowId": 1,
                 "wrapperBranch": "ticket/contract-00000001-5"
               },
@@ -206,7 +199,6 @@
                 "lastActivityAt": "2026-01-01T00:00:00Z",
                 "phase": "QUEUED",
                 "phaseSince": null,
-                "repositoryId": "00000000-0000-4000-8000-000000000018",
                 "runState": "RUNNING",
                 "state": "ACTIVE",
                 "waitingOn": "CI run 00000000 to end",
@@ -218,7 +210,6 @@
                     "id": "00000000-0000-4000-8000-0000000000b3",
                     "label": "CI run 00000000 to end",
                     "subjectExpectedBy": "2026-01-01T00:00:00Z",
-                    "subjectId": "00000000-0000-4000-8000-0000000000c2",
                     "subjectKind": "CI_RUN",
                     "subjectQualifiedId": null,
                     "subjectRef": "00000000-0000-4000-8000-0000000000c2",
@@ -233,7 +224,6 @@
                     ]
                   }
                 ],
-                "workId": "00000000-0000-4000-8000-000000000010",
                 "workspaceRowId": 1,
                 "wrapperBranch": "ticket/contract-00000001-4"
               },
@@ -252,7 +242,6 @@
                 "lastActivityAt": "2026-01-01T00:00:00Z",
                 "phase": "QUEUED",
                 "phaseSince": null,
-                "repositoryId": "00000000-0000-4000-8000-000000000018",
                 "runState": "RUNNING",
                 "state": "ACTIVE",
                 "waitingOn": "work contract-00000001-4 VERIFIED; a comment on contract-00000001-4",
@@ -264,7 +253,6 @@
                     "id": "00000000-0000-4000-8000-0000000000b4",
                     "label": "work contract-00000001-4 VERIFIED",
                     "subjectExpectedBy": null,
-                    "subjectId": "00000000-0000-4000-8000-000000000010",
                     "subjectKind": "WORK_ITEM",
                     "subjectQualifiedId": "contract-00000001-4",
                     "subjectRef": "00000000-0000-4000-8000-000000000010",
@@ -279,7 +267,6 @@
                     "id": "00000000-0000-4000-8000-0000000000b5",
                     "label": "a comment on contract-00000001-4",
                     "subjectExpectedBy": null,
-                    "subjectId": null,
                     "subjectKind": "COMMENTS",
                     "subjectQualifiedId": null,
                     "subjectRef": "00000000-0000-4000-8000-000000000010",
@@ -288,7 +275,6 @@
                     "targetStates": []
                   }
                 ],
-                "workId": "00000000-0000-4000-8000-00000000000a",
                 "workspaceRowId": 1,
                 "wrapperBranch": "ticket/contract-00000001-10"
               }
@@ -421,15 +407,6 @@
                             }
                           ]
                         },
-                        "$.repositoryId": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-                            }
-                          ]
-                        },
                         "$.runState": {
                           "combine": "AND",
                           "matchers": [
@@ -496,15 +473,6 @@
                           "matchers": [
                             {
                               "match": "type"
-                            }
-                          ]
-                        },
-                        "$.waits[*].subjectId": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                             }
                           ]
                         },
@@ -577,15 +545,6 @@
                             },
                             {
                               "match": "type"
-                            }
-                          ]
-                        },
-                        "$.workId": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                             }
                           ]
                         },
@@ -727,15 +686,6 @@
                             }
                           ]
                         },
-                        "$.repositoryId": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-                            }
-                          ]
-                        },
                         "$.runState": {
                           "combine": "AND",
                           "matchers": [
@@ -749,15 +699,6 @@
                           "matchers": [
                             {
                               "match": "type"
-                            }
-                          ]
-                        },
-                        "$.workId": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                             }
                           ]
                         },
@@ -881,15 +822,6 @@
                             }
                           ]
                         },
-                        "$.repositoryId": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-                            }
-                          ]
-                        },
                         "$.runState": {
                           "combine": "AND",
                           "matchers": [
@@ -912,15 +844,6 @@
                             {
                               "match": "regex",
                               "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
-                            }
-                          ]
-                        },
-                        "$.workId": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                             }
                           ]
                         },
@@ -1053,15 +976,6 @@
                             }
                           ]
                         },
-                        "$.repositoryId": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-                            }
-                          ]
-                        },
                         "$.runState": {
                           "combine": "AND",
                           "matchers": [
@@ -1140,15 +1054,6 @@
                             }
                           ]
                         },
-                        "$.waits[*].subjectId": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-                            }
-                          ]
-                        },
                         "$.waits[*].subjectKind": {
                           "combine": "AND",
                           "matchers": [
@@ -1210,15 +1115,6 @@
                             },
                             {
                               "match": "type"
-                            }
-                          ]
-                        },
-                        "$.workId": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                             }
                           ]
                         },
@@ -1317,15 +1213,6 @@
                             }
                           ]
                         },
-                        "$.repositoryId": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-                            }
-                          ]
-                        },
                         "$.runState": {
                           "combine": "AND",
                           "matchers": [
@@ -1391,15 +1278,6 @@
                                       "matchers": [
                                         {
                                           "match": "type"
-                                        }
-                                      ]
-                                    },
-                                    "$.subjectId": {
-                                      "combine": "AND",
-                                      "matchers": [
-                                        {
-                                          "match": "regex",
-                                          "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                                         }
                                       ]
                                     },
@@ -1514,15 +1392,6 @@
                                   }
                                 }
                               ]
-                            }
-                          ]
-                        },
-                        "$.workId": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                             }
                           ]
                         },
@@ -1648,13 +1517,11 @@
                 "lastActivityAt": "2026-01-01T00:00:00Z",
                 "phase": "QUEUED",
                 "phaseSince": "2026-01-01T00:00:00Z",
-                "repositoryId": "00000000-0000-4000-8000-00000000001a",
                 "runState": "QUEUED",
                 "state": "ACTIVE",
                 "waitingOn": null,
                 "waitingOnSince": null,
                 "waitingSince": null,
-                "workId": "00000000-0000-4000-8000-00000000000a",
                 "workspaceRowId": null,
                 "wrapperBranch": "ticket/contract-00000001-10"
               },
@@ -1672,13 +1539,11 @@
                 "lastActivityAt": "2026-01-01T00:00:00Z",
                 "phase": "PROVISIONING",
                 "phaseSince": "2026-01-01T00:00:00Z",
-                "repositoryId": "00000000-0000-4000-8000-00000000001a",
                 "runState": "RUNNING",
                 "state": "ACTIVE",
                 "waitingOn": null,
                 "waitingOnSince": null,
                 "waitingSince": null,
-                "workId": "00000000-0000-4000-8000-000000000005",
                 "workspaceRowId": 1,
                 "wrapperBranch": "epic/contract-00000001-1"
               },
@@ -1696,13 +1561,11 @@
                 "lastActivityAt": "2026-01-01T00:00:00Z",
                 "phase": "READY",
                 "phaseSince": "2026-01-01T00:00:00Z",
-                "repositoryId": "00000000-0000-4000-8000-00000000001a",
                 "runState": "RUNNING",
                 "state": "ACTIVE",
                 "waitingOn": null,
                 "waitingOnSince": null,
                 "waitingSince": null,
-                "workId": "00000000-0000-4000-8000-000000000006",
                 "workspaceRowId": 2,
                 "wrapperBranch": "ticket/contract-00000001-5"
               }
@@ -1810,15 +1673,6 @@
                             }
                           ]
                         },
-                        "$.repositoryId": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-                            }
-                          ]
-                        },
                         "$.runState": {
                           "combine": "AND",
                           "matchers": [
@@ -1832,15 +1686,6 @@
                           "matchers": [
                             {
                               "match": "type"
-                            }
-                          ]
-                        },
-                        "$.workId": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                             }
                           ]
                         },
@@ -1940,15 +1785,6 @@
                             }
                           ]
                         },
-                        "$.repositoryId": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-                            }
-                          ]
-                        },
                         "$.runState": {
                           "combine": "AND",
                           "matchers": [
@@ -1962,15 +1798,6 @@
                           "matchers": [
                             {
                               "match": "type"
-                            }
-                          ]
-                        },
-                        "$.workId": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                             }
                           ]
                         },
@@ -2086,15 +1913,6 @@
                             }
                           ]
                         },
-                        "$.repositoryId": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-                            }
-                          ]
-                        },
                         "$.runState": {
                           "combine": "AND",
                           "matchers": [
@@ -2108,15 +1926,6 @@
                           "matchers": [
                             {
                               "match": "type"
-                            }
-                          ]
-                        },
-                        "$.workId": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                             }
                           ]
                         },
@@ -2242,7 +2051,6 @@
                 "lastActivityAt": "2026-01-01T00:00:00Z",
                 "phase": "QUEUED",
                 "phaseSince": null,
-                "repositoryId": "00000000-0000-4000-8000-000000000018",
                 "runState": "RUNNING",
                 "state": "ACTIVE",
                 "waitingOn": "release request contract-qits-rr-369 to end; a comment on contract-00000001-11",
@@ -2254,7 +2062,6 @@
                     "id": "00000000-0000-4000-8000-0000000000b8",
                     "label": "release request contract-qits-rr-369 to end",
                     "subjectExpectedBy": null,
-                    "subjectId": "00000000-0000-4000-8000-0000000000ba",
                     "subjectKind": "RELEASE_REQUEST",
                     "subjectQualifiedId": "contract-qits-rr-369",
                     "subjectRef": "00000000-0000-4000-8000-0000000000ba",
@@ -2273,7 +2080,6 @@
                     "id": "00000000-0000-4000-8000-0000000000b9",
                     "label": "a comment on contract-00000001-11",
                     "subjectExpectedBy": null,
-                    "subjectId": "00000000-0000-4000-8000-00000000000b",
                     "subjectKind": "COMMENTS",
                     "subjectQualifiedId": "contract-00000001-11",
                     "subjectRef": "00000000-0000-4000-8000-00000000000b",
@@ -2282,7 +2088,6 @@
                     "targetStates": []
                   }
                 ],
-                "workId": "00000000-0000-4000-8000-00000000000b",
                 "workspaceRowId": 1,
                 "wrapperBranch": "ticket/contract-00000001-11"
               }
@@ -2415,15 +2220,6 @@
                             }
                           ]
                         },
-                        "$.repositoryId": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-                            }
-                          ]
-                        },
                         "$.runState": {
                           "combine": "AND",
                           "matchers": [
@@ -2489,15 +2285,6 @@
                                       "matchers": [
                                         {
                                           "match": "type"
-                                        }
-                                      ]
-                                    },
-                                    "$.subjectId": {
-                                      "combine": "AND",
-                                      "matchers": [
-                                        {
-                                          "match": "regex",
-                                          "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                                         }
                                       ]
                                     },
@@ -2604,15 +2391,6 @@
                                         }
                                       ]
                                     },
-                                    "$.subjectId": {
-                                      "combine": "AND",
-                                      "matchers": [
-                                        {
-                                          "match": "regex",
-                                          "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-                                        }
-                                      ]
-                                    },
                                     "$.subjectKind": {
                                       "combine": "AND",
                                       "matchers": [
@@ -2641,15 +2419,6 @@
                                   }
                                 }
                               ]
-                            }
-                          ]
-                        },
-                        "$.workId": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                             }
                           ]
                         },
@@ -3810,7 +3579,7 @@
           "content": {
             "agents": [
               {
-                "workId": "00000000-0000-4000-8000-000000000001"
+                "entityId": "contract-00000001-9"
               }
             ]
           },
@@ -3833,12 +3602,11 @@
                     {
                       "index": 0,
                       "rules": {
-                        "$.workId": {
+                        "$.entityId": {
                           "combine": "AND",
                           "matchers": [
                             {
-                              "match": "regex",
-                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                              "match": "type"
                             }
                           ]
                         }
@@ -3924,12 +3692,10 @@
             "harness": "CLAUDE",
             "name": "developer",
             "phase": "PROVISIONING",
-            "repositoryId": "00000000-0000-4000-8000-000000000013",
             "runState": "RUNNING",
             "state": "ACTIVE",
             "waitingOn": null,
             "waitingOnSince": null,
-            "workId": "",
             "workspaceRowId": 1,
             "wrapperBranch": ""
           },
@@ -3983,14 +3749,6 @@
                 }
               ]
             },
-            "$.repositoryId": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                }
-              ]
-            },
             "$.runState": {
               "combine": "AND",
               "matchers": [
@@ -4000,14 +3758,6 @@
               ]
             },
             "$.state": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                }
-              ]
-            },
-            "$.workId": {
               "combine": "AND",
               "matchers": [
                 {
@@ -4108,12 +3858,10 @@
             "entityTitle": "Invoice totals are off by one cent",
             "harness": "CLAUDE",
             "phase": "PROVISIONING",
-            "repositoryId": "00000000-0000-4000-8000-000000000013",
             "runState": "RUNNING",
             "state": "ACTIVE",
             "waitingOn": null,
             "waitingOnSince": null,
-            "workId": "00000000-0000-4000-8000-000000000001",
             "workspaceRowId": 1,
             "wrapperBranch": "ticket/contract-00000001-9"
           },
@@ -4192,15 +3940,6 @@
                 }
               ]
             },
-            "$.repositoryId": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "regex",
-                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-                }
-              ]
-            },
             "$.runState": {
               "combine": "AND",
               "matchers": [
@@ -4214,15 +3953,6 @@
               "matchers": [
                 {
                   "match": "type"
-                }
-              ]
-            },
-            "$.workId": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "regex",
-                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                 }
               ]
             },
@@ -4439,7 +4169,7 @@
             "entries": [
               {
                 "workspace": {
-                  "workId": "00000000-0000-4000-8000-000000000005"
+                  "qualifiedId": "contract-00000001-1"
                 }
               }
             ]
@@ -4463,12 +4193,11 @@
                     {
                       "index": 0,
                       "rules": {
-                        "$.workspace.workId": {
+                        "$.workspace.qualifiedId": {
                           "combine": "AND",
                           "matchers": [
                             {
-                              "match": "regex",
-                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                              "match": "type"
                             }
                           ]
                         }
@@ -4652,7 +4381,6 @@
                 "lastActivityAt": "2026-01-01T00:00:00Z",
                 "phase": "QUEUED",
                 "phaseSince": null,
-                "repositoryId": "00000000-0000-4000-8000-000000000018",
                 "runState": "RUNNING",
                 "state": "ACTIVE",
                 "waitingOn": "release request contract-qits-rr-368 to end",
@@ -4664,7 +4392,6 @@
                     "id": "00000000-0000-4000-8000-0000000000b2",
                     "label": "release request contract-qits-rr-368 to end",
                     "subjectExpectedBy": null,
-                    "subjectId": "00000000-0000-4000-8000-0000000000c1",
                     "subjectKind": "RELEASE_REQUEST",
                     "subjectQualifiedId": "contract-qits-rr-368",
                     "subjectRef": "00000000-0000-4000-8000-0000000000c1",
@@ -4679,7 +4406,6 @@
                     ]
                   }
                 ],
-                "workId": "00000000-0000-4000-8000-000000000001",
                 "workspaceRowId": 1,
                 "wrapperBranch": "ticket/contract-00000001-9"
               },
@@ -4703,14 +4429,12 @@
                 "lastActivityAt": "2026-01-01T00:00:00Z",
                 "phase": "QUEUED",
                 "phaseSince": null,
-                "repositoryId": "00000000-0000-4000-8000-000000000018",
                 "runState": "RUNNING",
                 "state": "ACTIVE",
                 "waitingOn": null,
                 "waitingOnSince": null,
                 "waitingSince": null,
                 "waits": [],
-                "workId": "00000000-0000-4000-8000-000000000005",
                 "workspaceRowId": 1,
                 "wrapperBranch": "epic/contract-00000001-1"
               },
@@ -4734,14 +4458,12 @@
                 "lastActivityAt": "2026-01-01T00:00:00Z",
                 "phase": "QUEUED",
                 "phaseSince": null,
-                "repositoryId": "00000000-0000-4000-8000-000000000018",
                 "runState": "RUNNING",
                 "state": "ACTIVE",
                 "waitingOn": null,
                 "waitingOnSince": null,
                 "waitingSince": "2026-01-01T00:00:00Z",
                 "waits": [],
-                "workId": "00000000-0000-4000-8000-000000000006",
                 "workspaceRowId": 1,
                 "wrapperBranch": "ticket/contract-00000001-5"
               },
@@ -4765,7 +4487,6 @@
                 "lastActivityAt": "2026-01-01T00:00:00Z",
                 "phase": "QUEUED",
                 "phaseSince": null,
-                "repositoryId": "00000000-0000-4000-8000-000000000018",
                 "runState": "RUNNING",
                 "state": "ACTIVE",
                 "waitingOn": "CI run 00000000 to end",
@@ -4777,7 +4498,6 @@
                     "id": "00000000-0000-4000-8000-0000000000b3",
                     "label": "CI run 00000000 to end",
                     "subjectExpectedBy": "2026-01-01T00:00:00Z",
-                    "subjectId": "00000000-0000-4000-8000-0000000000c2",
                     "subjectKind": "CI_RUN",
                     "subjectQualifiedId": null,
                     "subjectRef": "00000000-0000-4000-8000-0000000000c2",
@@ -4792,7 +4512,6 @@
                     ]
                   }
                 ],
-                "workId": "00000000-0000-4000-8000-000000000010",
                 "workspaceRowId": 1,
                 "wrapperBranch": "ticket/contract-00000001-4"
               },
@@ -4811,7 +4530,6 @@
                 "lastActivityAt": "2026-01-01T00:00:00Z",
                 "phase": "QUEUED",
                 "phaseSince": null,
-                "repositoryId": "00000000-0000-4000-8000-000000000018",
                 "runState": "RUNNING",
                 "state": "ACTIVE",
                 "waitingOn": "work contract-00000001-4 VERIFIED; a comment on contract-00000001-4",
@@ -4823,7 +4541,6 @@
                     "id": "00000000-0000-4000-8000-0000000000b4",
                     "label": "work contract-00000001-4 VERIFIED",
                     "subjectExpectedBy": null,
-                    "subjectId": "00000000-0000-4000-8000-000000000010",
                     "subjectKind": "WORK_ITEM",
                     "subjectQualifiedId": "contract-00000001-4",
                     "subjectRef": "00000000-0000-4000-8000-000000000010",
@@ -4838,7 +4555,6 @@
                     "id": "00000000-0000-4000-8000-0000000000b5",
                     "label": "a comment on contract-00000001-4",
                     "subjectExpectedBy": null,
-                    "subjectId": null,
                     "subjectKind": "COMMENTS",
                     "subjectQualifiedId": null,
                     "subjectRef": "00000000-0000-4000-8000-000000000010",
@@ -4847,7 +4563,6 @@
                     "targetStates": []
                   }
                 ],
-                "workId": "00000000-0000-4000-8000-00000000000a",
                 "workspaceRowId": 1,
                 "wrapperBranch": "ticket/contract-00000001-10"
               }
@@ -4980,15 +4695,6 @@
                             }
                           ]
                         },
-                        "$.repositoryId": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-                            }
-                          ]
-                        },
                         "$.runState": {
                           "combine": "AND",
                           "matchers": [
@@ -5055,15 +4761,6 @@
                           "matchers": [
                             {
                               "match": "type"
-                            }
-                          ]
-                        },
-                        "$.waits[*].subjectId": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                             }
                           ]
                         },
@@ -5136,15 +4833,6 @@
                             },
                             {
                               "match": "type"
-                            }
-                          ]
-                        },
-                        "$.workId": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                             }
                           ]
                         },
@@ -5286,15 +4974,6 @@
                             }
                           ]
                         },
-                        "$.repositoryId": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-                            }
-                          ]
-                        },
                         "$.runState": {
                           "combine": "AND",
                           "matchers": [
@@ -5308,15 +4987,6 @@
                           "matchers": [
                             {
                               "match": "type"
-                            }
-                          ]
-                        },
-                        "$.workId": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                             }
                           ]
                         },
@@ -5440,15 +5110,6 @@
                             }
                           ]
                         },
-                        "$.repositoryId": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-                            }
-                          ]
-                        },
                         "$.runState": {
                           "combine": "AND",
                           "matchers": [
@@ -5471,15 +5132,6 @@
                             {
                               "match": "regex",
                               "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
-                            }
-                          ]
-                        },
-                        "$.workId": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                             }
                           ]
                         },
@@ -5612,15 +5264,6 @@
                             }
                           ]
                         },
-                        "$.repositoryId": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-                            }
-                          ]
-                        },
                         "$.runState": {
                           "combine": "AND",
                           "matchers": [
@@ -5699,15 +5342,6 @@
                             }
                           ]
                         },
-                        "$.waits[*].subjectId": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-                            }
-                          ]
-                        },
                         "$.waits[*].subjectKind": {
                           "combine": "AND",
                           "matchers": [
@@ -5769,15 +5403,6 @@
                             },
                             {
                               "match": "type"
-                            }
-                          ]
-                        },
-                        "$.workId": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                             }
                           ]
                         },
@@ -5876,15 +5501,6 @@
                             }
                           ]
                         },
-                        "$.repositoryId": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-                            }
-                          ]
-                        },
                         "$.runState": {
                           "combine": "AND",
                           "matchers": [
@@ -5950,15 +5566,6 @@
                                       "matchers": [
                                         {
                                           "match": "type"
-                                        }
-                                      ]
-                                    },
-                                    "$.subjectId": {
-                                      "combine": "AND",
-                                      "matchers": [
-                                        {
-                                          "match": "regex",
-                                          "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                                         }
                                       ]
                                     },
@@ -6076,15 +5683,6 @@
                             }
                           ]
                         },
-                        "$.workId": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-                            }
-                          ]
-                        },
                         "$.workspaceRowId": {
                           "combine": "AND",
                           "matchers": [
@@ -6174,7 +5772,6 @@
                 "entityId": "contract-00000001-10",
                 "entityStatus": "IMPLEMENTING",
                 "entityTitle": "Remember the last export format",
-                "repositoryId": "00000000-0000-4000-8000-000000000013",
                 "runState": "QUEUED",
                 "state": "ACTIVE",
                 "waitingOn": null,
@@ -6188,7 +5785,6 @@
                 "entityId": "contract-00000001-9",
                 "entityStatus": "IMPLEMENTING",
                 "entityTitle": "Invoice totals are off by one cent",
-                "repositoryId": "00000000-0000-4000-8000-000000000013",
                 "runState": "RUNNING",
                 "state": "ACTIVE",
                 "waitingOn": "release-request 00000000-0000-4000-8000-0000000000c1",
@@ -6202,7 +5798,6 @@
                 "entityId": "contract-00000001-1",
                 "entityStatus": "IMPLEMENTING",
                 "entityTitle": "Export invoices for the accountants",
-                "repositoryId": "00000000-0000-4000-8000-000000000013",
                 "runState": "STOPPED",
                 "state": "ACTIVE",
                 "waitingOn": null,
@@ -6271,15 +5866,6 @@
                             }
                           ]
                         },
-                        "$.repositoryId": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-                            }
-                          ]
-                        },
                         "$.runState": {
                           "combine": "AND",
                           "matchers": [
@@ -6339,15 +5925,6 @@
                           "matchers": [
                             {
                               "match": "type"
-                            }
-                          ]
-                        },
-                        "$.repositoryId": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                             }
                           ]
                         },
@@ -6438,15 +6015,6 @@
                             }
                           ]
                         },
-                        "$.repositoryId": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-                            }
-                          ]
-                        },
                         "$.runState": {
                           "combine": "AND",
                           "matchers": [
@@ -6504,8 +6072,7 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-project-workspaces",
-            "kind": "ui",
-            "route": "projects/:slug/releases/agents"
+            "kind": "ui"
           }
         }
       },
@@ -6513,39 +6080,45 @@
       "pending": false,
       "providerStates": [
         {
-          "name": "a project with workspace slots hosting agents",
+          "name": "an agent named by its work item",
           "params": {
             "agentId": "00000000-0000-4000-8000-0000000000a1",
-            "bugTicketId": "00000000-0000-4000-8000-000000000001",
-            "bugTicketQualifiedId": "contract-00000001-9",
-            "epicId": "00000000-0000-4000-8000-000000000005",
-            "featureId": "00000000-0000-4000-8000-000000000006",
-            "improvementTicketId": "00000000-0000-4000-8000-00000000000a",
-            "improvementTicketQualifiedId": "contract-00000001-10",
-            "projectId": "00000000-0000-4000-8000-00000000000e",
-            "repositoryId": "00000000-0000-4000-8000-000000000013",
-            "targetId": "00000000-0000-4000-8000-000000000020",
-            "taskId": "00000000-0000-4000-8000-000000000010"
+            "project": "contract-qits",
+            "repository": "invoices",
+            "work": "contract-00000001-9"
           }
         }
       ],
       "request": {
         "generators": {
           "query": {
+            "project": {
+              "expression": "${project}",
+              "type": "ProviderState"
+            },
             "repositoryId": {
-              "expression": "${repositoryId}",
+              "expression": "${repository}",
               "type": "ProviderState"
             }
           }
         },
         "matchingRules": {
           "query": {
+            "project": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^contract-qits$"
+                }
+              ]
+            },
             "repositoryId": {
               "combine": "AND",
               "matchers": [
                 {
                   "match": "regex",
-                  "regex": "^00000000-0000-4000-8000-000000000013$"
+                  "regex": "^invoices$"
                 }
               ]
             }
@@ -6554,8 +6127,11 @@
         "method": "GET",
         "path": "/workspaces/api/workspaces",
         "query": {
+          "project": [
+            "contract-qits"
+          ],
           "repositoryId": [
-            "00000000-0000-4000-8000-000000000013"
+            "invoices"
           ]
         }
       },
@@ -6589,54 +6165,49 @@
               "combine": "AND",
               "matchers": [
                 {
-                  "match": "arrayContains",
-                  "variants": [
-                    {
-                      "index": 0,
-                      "rules": {
-                        "$.workspace.admin": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.workspace.id": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.workspace.placement": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.workspace.runtimeStatus": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.workspace.workspaceId": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        }
-                      }
-                    }
-                  ]
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$.entries[*].workspace.admin": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.entries[*].workspace.id": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.entries[*].workspace.placement": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.entries[*].workspace.runtimeStatus": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.entries[*].workspace.workspaceId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
                 }
               ]
             }
@@ -6976,6 +6547,132 @@
               "matchers": [
                 {
                   "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-workspaces-goservice",
+            "operationId": "listAgents"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-work-item-agent",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "show-work-item-agent: listAgents",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "an agent working on a ticket asked for by its qualified id",
+          "params": {
+            "ticketQualifiedId": "contract-00000001-9"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "query": {
+            "workId": {
+              "expression": "${ticketQualifiedId}",
+              "type": "ProviderState"
+            }
+          }
+        },
+        "matchingRules": {
+          "query": {
+            "workId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^contract-00000001-9$"
+                }
+              ]
+            }
+          }
+        },
+        "method": "GET",
+        "path": "/workspaces/api/agents",
+        "query": {
+          "state": [
+            "ACTIVE"
+          ],
+          "workId": [
+            "contract-00000001-9"
+          ]
+        }
+      },
+      "response": {
+        "body": {
+          "content": {
+            "agents": [
+              {
+                "agentId": "00000000-0000-4000-8000-0000000000a1",
+                "state": "ACTIVE"
+              }
+            ]
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.agents": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "arrayContains",
+                  "variants": [
+                    {
+                      "index": 0,
+                      "rules": {
+                        "$.agentId": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "regex",
+                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                            }
+                          ]
+                        },
+                        "$.state": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
                 }
               ]
             }

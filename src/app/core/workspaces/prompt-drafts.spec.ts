@@ -35,7 +35,7 @@ describe('promptDraftOf', () => {
       picked: draftPicked(recorded.draft.content),
       updatedAt: recorded.draft.updatedAt,
     });
-    expect(promptDraftOf({})).toBeNull();
+    expect(promptDraftOf({} as typeof recorded)).toBeNull();
     expect(promptDraftOf(undefined)).toBeNull();
   });
 });

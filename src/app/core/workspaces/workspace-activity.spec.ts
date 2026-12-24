@@ -24,6 +24,11 @@ const AGENTS = 'a project with agents bound to work items';
 const OPEN = '/workspaces/api/work/workspaces';
 const LIST = '/workspaces/api/agents?state=ACTIVE';
 
+/** The recorded open workspaces' items, by qualified id: an epic, a feature, a task, a ticket. */
+const OPEN_ITEMS: readonly string[] = workspacesGoldenMaster<{
+  entries: { workspace: { qualifiedId: string } }[];
+}>(BOUND, 'listOpenWorkspaces').entries.map((entry) => entry.workspace.qualifiedId);
+
 const params = (state: string, operationId: string) =>
   workspacesGoldenMasters.operation(state, operationId).params;
 
@@ -94,12 +99,13 @@ describe('WorkspaceActivity', () => {
 
   it('knows which items have an active workspace', async () => {
     await answerOpen(workspacesGoldenMaster(BOUND, 'listOpenWorkspaces'));
-    const p = params(BOUND, 'listOpenWorkspaces');
     expect(activity.open.status()).toBe('resolved');
-    for (const id of [p['epicId'], p['featureId'], p['taskId'], p['bugTicketId']]) {
+    for (const id of OPEN_ITEMS) {
       expect(activity.hasOpen(id)).toBe(true);
     }
-    expect(activity.hasOpen(p['improvementTicketId'])).toBe(false);
+    expect(
+      activity.hasOpen(params(BOUND, 'listOpenWorkspaces')['improvementTicketQualifiedId']),
+    ).toBe(false);
     expect(activity.hasOpen(undefined)).toBe(false);
   });
 
@@ -117,7 +123,9 @@ describe('WorkspaceActivity', () => {
     http.expectOne(OPEN).flush(null, { status: 500, statusText: 'Server Error' });
     await settle();
     expect(activity.open.status()).toBe('resolved');
-    expect(activity.hasOpen(params(BOUND, 'listOpenWorkspaces')['bugTicketId'])).toBe(true);
+    expect(activity.hasOpen(params(BOUND, 'listOpenWorkspaces')['bugTicketQualifiedId'])).toBe(
+      true,
+    );
   });
 
   it('fails a first load, and loads again on the next want', async () => {
@@ -134,10 +142,27 @@ describe('WorkspaceActivity', () => {
       http.expectOne(LIST).flush(workspacesGoldenMaster(AGENTS, 'listAgents'));
       await settle();
       expect(activity.agents.status()).toBe('resolved');
-      expect(activity.agentSet().has(params(AGENTS, 'listAgents')['bugTicketId'])).toBe(true);
+      expect(activity.agentSet().size).toBeGreaterThan(0);
+      expect([...activity.agentSet()].every((id) => /^.+-\d+$/.test(id))).toBe(true);
       activity.wantAgents();
       await started();
       http.expectNone(LIST);
+    });
+
+    it('joins an agent without a known item, and a workspace without one, to none (qits-4912)', async () => {
+      // Derived: qits-workspaces answers null for an item qits-projects never named to it.
+      const body = workspacesGoldenMaster(AGENTS, 'listAgents');
+      const [agent] = body.agents;
+      activity.wantAgents();
+      await started();
+      http.expectOne(LIST).flush({ agents: [{ ...agent, entityId: null }, agent] });
+      await settle();
+      expect([...activity.agentSet()]).toEqual([agent.entityId]);
+      const open = workspacesGoldenMaster(BOUND, 'listOpenWorkspaces');
+      const workspace = { ...open.entries[0].workspace, qualifiedId: null };
+      await answerOpen({ entries: [{ workspace }] });
+      expect(activity.openSet().size).toBe(0);
+      expect(activity.hasOpen(workspace.workId)).toBe(false);
     });
 
     it('holds no item when the read is refused, and reads again on the next want', async () => {

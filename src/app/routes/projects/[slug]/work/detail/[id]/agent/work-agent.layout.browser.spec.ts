@@ -16,15 +16,15 @@ import {
  * states name), the item's agents from qits-workspaces.
  *
  * The page only redirects, and its outcomes have no trigger (`follow-work-item-agent`, epic
- * qits-2000): each is reached once. The bug ticket's ACTIVE agent ("an agent whose workspace is
- * starting") leads to its page (`toAgent`), on the tab asked for (`toAgentChat`, `toAgentFiles`,
+ * qits-2000): each is reached once. The bug ticket's ACTIVE agent ("an agent working on a
+ * ticket asked for by its qualified id") leads to its page (`toAgent`), on the tab asked for (`toAgentChat`, `toAgentFiles`,
  * `toAgentTerminal`); the improvement ticket, which has no agent ("a work item with no workspaces",
  * qits-2040), leads to its own page (`toItem`). The page it leaves for is not this spec's: its reads
  * are answered with an error (`leftFor`). The one screenshot is what the page shows while it waits.
  */
 
 const WORK = 'a bug ticket in detail';
-const STARTING = 'an agent whose workspace is starting';
+const ON_TICKET = 'an agent working on a ticket asked for by its qualified id';
 const NO_AGENT = 'a work item with no workspaces';
 
 describe('WorkAgentLayout (screenshots)', () => {
@@ -56,10 +56,10 @@ describe('WorkAgentLayout (screenshots)', () => {
     return opened;
   }
 
-  /** Answers the item's agents (`listAgents?workId=`) from `state`. */
+  /** Answers the item's agents (`listAgents?workId=&state=ACTIVE`) from `state`. */
   async function answerAgents(opened: OpenedRoute, workId: string, state: string) {
     http
-      .expectOne((r) => r.urlWithParams === `/workspaces/api/agents?workId=${workId}`)
+      .expectOne((r) => r.urlWithParams === `/workspaces/api/agents?workId=${workId}&state=ACTIVE`)
       .flush(await goldenMaster(state, 'listAgents', 'qits-workspaces'));
     await opened.settled();
   }
@@ -94,7 +94,9 @@ describe('WorkAgentLayout (screenshots)', () => {
       kind: 'PENDING',
     });
     http
-      .expectOne((r) => r.urlWithParams === `/workspaces/api/agents?workId=${bug.id}`)
+      .expectOne(
+        (r) => r.urlWithParams === `/workspaces/api/agents?workId=${bug.qualifiedId}&state=ACTIVE`,
+      )
       .flush(null, { status: 500, statusText: 'Server Error' });
     await leftFor(at);
   });
@@ -106,10 +108,10 @@ describe('WorkAgentLayout (screenshots)', () => {
     ['toAgentTerminal', '/terminal'],
   ])('follow-work-item-agent %s: the ACTIVE agent’s page, tab “%s”', async (outcome, tab) => {
     const bug = await itemOf('Invoice totals are off by one cent');
-    const agents = await goldenMaster(STARTING, 'listAgents', 'qits-workspaces');
+    const agents = await goldenMaster(ON_TICKET, 'listAgents', 'qits-workspaces');
     const agentId = agents.agents[0].agentId;
     const at = await opened(bug.qualifiedId, tab);
-    await answerAgents(at, bug.id, STARTING);
+    await answerAgents(at, bug.qualifiedId, ON_TICKET);
     await leftFor(at);
     const target = `/projects/${at.project.slug}/releases/agents/${agentId}${tab}`;
     expect(first()).toEqual({ outcome: `follow-work-item-agent:${outcome}`, url: target });
@@ -119,7 +121,7 @@ describe('WorkAgentLayout (screenshots)', () => {
   it('follow-work-item-agent toItem: an item without an agent leads to its page', async () => {
     const improvement = await itemOf('Remember the last export format');
     const at = await opened(improvement.qualifiedId, '/chat');
-    await answerAgents(at, improvement.id, NO_AGENT);
+    await answerAgents(at, improvement.qualifiedId, NO_AGENT);
     await leftFor(at);
     const target = `/projects/${at.project.slug}/work/detail/${improvement.qualifiedId}`;
     expect(first()).toEqual({ outcome: 'follow-work-item-agent:toItem', url: target });

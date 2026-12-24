@@ -156,11 +156,13 @@ describe('payloadIds', () => {
     const ids = payloadIds({
       payload: JSON.stringify({
         projectId: 'p1',
+        projectSlug: 'contract',
         repoId: 'r1',
         releaseRequestId: 'rr1',
         runId: 'run1',
         agentId: 'a1',
         workId: 'w1',
+        workQualifiedId: 'contract-1',
         workspaceId: 4151,
         deploymentId: 'd1',
         runnerId: 'x1',
@@ -168,11 +170,12 @@ describe('payloadIds', () => {
     });
     expect(ids).toEqual({
       projectId: 'p1',
+      projectSlug: 'contract',
       repositoryId: 'r1',
       releaseRequestId: 'rr1',
       runId: 'run1',
       agentId: 'a1',
-      workId: 'w1',
+      workQualifiedId: 'contract-1',
       workspaceId: '4151',
       deploymentId: 'd1',
       runnerId: 'x1',

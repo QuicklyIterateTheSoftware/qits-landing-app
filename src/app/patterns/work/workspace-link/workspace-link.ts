@@ -36,16 +36,17 @@ import { TagLink, type TagLinkVariant } from '$ui/components/tag-link/tag-link';
   `,
 })
 export class WorkspaceLink {
-  /** The item's id: qits-projects' entity id, which qits-workspaces binds a workspace to. */
-  readonly workId = input.required<string | undefined>();
-  /** The item's qualified id, e.g. `qits-622`: the agent page's address. */
+  /**
+   * The item's qualified id, e.g. `qits-622`: the agent page's address, and what qits-workspaces
+   * names a workspace's item by (qits-4912).
+   */
   readonly qualifiedId = input.required<string | undefined>();
   readonly variant = input<TagLinkVariant>('tag');
 
   private readonly workspaces = inject(WorkspaceActivity);
   private readonly selected = inject(SelectedProject);
 
-  protected readonly shown = computed(() => this.workspaces.hasOpen(this.workId()));
+  protected readonly shown = computed(() => this.workspaces.hasOpen(this.qualifiedId()));
 
   protected readonly hostClasses = computed(() => {
     if (!this.shown()) return 'hidden';

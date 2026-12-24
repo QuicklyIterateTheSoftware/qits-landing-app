@@ -8,15 +8,15 @@ import { AgentRow, type AgentRowAgent } from './agent-row';
   template: `<app-agent-row [agent]="agent()" [slug]="slug()" />`,
 })
 class Host {
-  readonly agent = signal<AgentRowAgent>({});
+  readonly agent = signal({} as AgentRowAgent);
   readonly slug = signal<string | undefined>('qits');
 }
 
 describe('AgentRow', () => {
-  function render(agent: AgentRowAgent, slug: string | undefined = 'qits') {
+  function render(agent: Partial<AgentRowAgent>, slug: string | undefined = 'qits') {
     TestBed.configureTestingModule({ providers: [provideRouter([])] });
     const fixture = TestBed.createComponent(Host);
-    fixture.componentInstance.agent.set(agent);
+    fixture.componentInstance.agent.set(agent as AgentRowAgent);
     fixture.componentInstance.slug.set(slug);
     fixture.detectChanges();
     return fixture.nativeElement as HTMLElement;

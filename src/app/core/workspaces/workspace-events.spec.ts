@@ -18,6 +18,7 @@ describe('workspace lifecycle events', () => {
   const placed = event('AgentPlaced', {
     agentId: 'a1',
     workId: 'w1',
+    workQualifiedId: 'one-1',
     workspaceId: '12',
     repositoryId: 'r1',
   });
@@ -25,7 +26,7 @@ describe('workspace lifecycle events', () => {
   it('reads the ids a payload names, flat and as strings', () => {
     expect(workspaceEventIds(placed)).toEqual({
       agentId: 'a1',
-      workId: 'w1',
+      workQualifiedId: 'one-1',
       workspaceId: '12',
       repositoryId: 'r1',
     });
@@ -40,7 +41,8 @@ describe('workspace lifecycle events', () => {
     expect(concerns(placed, { repositoryId: 'r1' })).toBe(true);
     expect(concerns(placed, { workspaceId: '12' })).toBe(true);
     expect(concerns(placed, { agentId: 'a1' })).toBe(true);
-    expect(concerns(placed, { workId: 'w1' })).toBe(true);
+    expect(concerns(placed, { workQualifiedId: 'one-1' })).toBe(true);
+    expect(concerns(placed, { workQualifiedId: 'two-1' })).toBe(false);
     expect(concerns(placed, { repositoryId: 'r2', workspaceId: '13' })).toBe(false);
     expect(concerns(placed, {})).toBe(false);
     // Several scopes: any id of any of them.
@@ -78,10 +80,11 @@ describe('workspace lifecycle events', () => {
       workspaceId: '12',
       repositoryId: 'r1',
       projectId: 'p1',
+      projectSlug: 'one',
       waitId: 'wait-1',
       subjectKind: 'RELEASE_REQUEST',
     });
-    expect(payloadIds(opened).projectId).toBe('p1');
+    expect(payloadIds(opened).projectSlug).toBe('one');
     expect(payloadIds(opened).agentId).toBe('a1');
     expect(concerns(opened, { agentId: 'a1' })).toBe(true);
   });
@@ -96,6 +99,27 @@ describe('aboutProjectAgents', () => {
     expect(aboutProjectAgents(ids({ projectId: 'one' }), project, [])).toBe(true);
     expect(aboutProjectAgents(ids({ projectId: 'p2', agentId: 'a1' }), project, [])).toBe(false);
     expect(aboutProjectAgents(ids({ projectId: 'two' }), project, [])).toBe(false);
+  });
+
+  it('takes a status event by its projectSlug first (qits-4912)', () => {
+    expect(aboutProjectAgents(ids({ projectSlug: 'one' }), project, [])).toBe(true);
+    expect(aboutProjectAgents(ids({ projectSlug: 'two', agentId: 'a1' }), project, [])).toBe(false);
+  });
+
+  it('takes an event naming no project by its item, or by the slot of a listed agent', () => {
+    const listed = [{ agentId: 'a1', workspaceRowId: 12 }, { agentId: 'a3' }];
+    expect(aboutProjectAgents(ids({ agentId: 'a2', workQualifiedId: 'one-7' }), project, [])).toBe(
+      true,
+    );
+    expect(aboutProjectAgents(ids({ workQualifiedId: 'one-ci-7' }), project, listed)).toBe(false);
+    expect(aboutProjectAgents(ids({ workspaceId: 12 }), project, listed)).toBe(true);
+    expect(aboutProjectAgents(ids({ workspaceId: 13 }), project, listed)).toBe(false);
+  });
+
+  it('takes nothing by a repository alone: another project may have one of its name', () => {
+    const listed = [{ agentId: 'a1', workspaceRowId: 12 }];
+    const other = { agentId: 'b1', repositoryId: 'r2', repoName: 'service', workspaceId: '40' };
+    expect(aboutProjectAgents(ids(other), project, listed)).toBe(false);
   });
 
   it('takes an event naming no project by a listed agent, and nothing without a project', () => {

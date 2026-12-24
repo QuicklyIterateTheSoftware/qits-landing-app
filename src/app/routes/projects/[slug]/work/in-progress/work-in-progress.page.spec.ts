@@ -47,10 +47,13 @@ describe('WorkInProgressPage', () => {
   });
 
   /** The recorded agent, once on each item titled in `titles`. */
-  function agentsOn(work: { entities: { id: string; title: string }[] }, titles: string[]) {
+  function agentsOn(
+    work: { entities: { qualifiedId: string; title: string }[] },
+    titles: string[],
+  ) {
     const [agent] = workspacesGoldenMaster(AGENTS, 'listAgents').agents;
-    const ids = work.entities.filter((e) => titles.includes(e.title)).map((e) => e.id);
-    return { agents: ids.map((workId) => ({ ...agent, workId })) };
+    const ids = work.entities.filter((e) => titles.includes(e.title)).map((e) => e.qualifiedId);
+    return { agents: ids.map((entityId) => ({ ...agent, entityId })) };
   }
 
   async function shown(titles: string[]) {

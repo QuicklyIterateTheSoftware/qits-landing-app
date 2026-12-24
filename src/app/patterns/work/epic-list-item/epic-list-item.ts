@@ -98,7 +98,7 @@ import { WORK_MARKS } from '$core/work/work-marks';
         [needs]="n.entry.needs"
         [unmet]="n.entry.unmetNeeds"
       />
-      <app-workspace-link lane-tags [workId]="n.entry.id" [qualifiedId]="n.entry.qualifiedId" />
+      <app-workspace-link lane-tags [qualifiedId]="n.entry.qualifiedId" />
       <a
         lane-gutter
         class="font-mono"

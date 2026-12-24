@@ -43,7 +43,9 @@ const WORK_WITH_NEEDS = 'a ticket that needs another';
 
 const NEEDING_ATTENTION = 'a project with agents needing attention';
 const WORKSPACES = 'a project with workspace slots hosting agents';
-const REPOSITORIES = 'a project with a wrapper repository';
+/** The slots, asked for by the wrapper's name and the project's slug (qits-4912). */
+const NAMED = 'an agent named by its work item';
+const REPOSITORIES = 'a project with a wrapper repository, asked for by its slug';
 const NOW = new Date('2026-01-01T00:04:00Z');
 
 describe('ProjectAgentsPage (screenshots)', () => {
@@ -74,18 +76,18 @@ describe('ProjectAgentsPage (screenshots)', () => {
 
   /** Answers the wrapper, then its slots and their agents. */
   async function answerSlots(opened: Awaited<ReturnType<typeof render>>) {
-    const projectId = opened.project.id;
+    const { slug } = opened.project;
     const repositories = await goldenMaster(
       REPOSITORIES,
       'listProjectRepositoryRecords',
       'qits-githost',
     );
-    http.expectOne(`/githost/api/projects/${projectId}/repositories`).flush(repositories);
+    http.expectOne(`/githost/api/projects/${slug}/repositories`).flush(repositories);
     await opened.settled();
-    const wrapper = repositories.wrapper.repositoryId as string;
+    const wrapper = repositories.wrapper.repositoryName as string;
     http
-      .expectOne(`/workspaces/api/workspaces?repositoryId=${wrapper}`)
-      .flush(await goldenMaster(WORKSPACES, 'listWorkspaces', 'qits-workspaces'));
+      .expectOne(`/workspaces/api/workspaces?repositoryId=${wrapper}&project=${slug}`)
+      .flush(await goldenMaster(NAMED, 'listWorkspaces', 'qits-workspaces'));
     http
       .expectOne('/workspaces/api/agents')
       .flush(await goldenMaster(WORKSPACES, 'listAgents', 'qits-workspaces'));
@@ -130,7 +132,7 @@ describe('ProjectAgentsPage (screenshots)', () => {
     expect(rows('qits-workspaces-goservice#listAgents', 'agentId')).toEqual(
       new Set(agents.agents.map((a: { agentId: string }) => `agentId=${a.agentId}`)),
     );
-    const slots = await goldenMaster(WORKSPACES, 'listWorkspaces', 'qits-workspaces');
+    const slots = await goldenMaster(NAMED, 'listWorkspaces', 'qits-workspaces');
     expect(rows('qits-workspaces-goservice#listWorkspaces', 'id')).toEqual(
       new Set(slots.entries.map((e: { workspace: { id: number } }) => `id=${e.workspace.id}`)),
     );
@@ -200,7 +202,7 @@ describe('ProjectAgentsPage (screenshots)', () => {
       read.flush(null, { status: 500, statusText: 'Server Error' });
     }
     http
-      .expectOne(`/githost/api/projects/${project.id}/repositories`)
+      .expectOne(`/githost/api/projects/${project.slug}/repositories`)
       .flush(null, { status: 500, statusText: 'Server Error' });
     await opened.settled();
     await expect.element(view.getByRole('img', { name: 'Failed to load' }).first()).toBeVisible();

@@ -15,14 +15,16 @@ export const REFRESH_DEBOUNCE_MS = 1_000;
 export interface PayloadIds {
   /** `projectId`. */
   readonly projectId?: string;
+  /** `projectSlug`: beside `projectId` where the service names both (qits-4912). */
+  readonly projectSlug?: string;
   /** `repoId`, else `repositoryId` (qits-workspaces), else `repository` (`SCMRelease`, `SoftwareRelease`). */
   readonly repositoryId?: string;
   /** `releaseRequestId`. */
   readonly releaseRequestId?: string;
   /** `runId`: a CI run. */
   readonly runId?: string;
-  /** `workId`: a work item, as qits-workspaces names it. */
-  readonly workId?: string;
+  /** `workQualifiedId`: an agent's work item (`<slug>-<n>`), as qits-workspaces names it (qits-4912). */
+  readonly workQualifiedId?: string;
   /** `agentId`. */
   readonly agentId?: string;
   /** `workspaceId`: a workspace slot's row id. */
@@ -32,7 +34,7 @@ export interface PayloadIds {
   /** `runnerId`. */
   readonly runnerId?: string;
   /**
-   * Every work item the event names: `workId`, and each of `entities[].entityId`
+   * Every work item a qits-projects event names, by its entity id: `workId`, and each of `entities[].entityId`
    * (`EntityTransitioned` moves several at once and names them only there).
    */
   readonly workIds: readonly string[];
@@ -86,11 +88,12 @@ function idsOf(payload: Readonly<Record<string, unknown>>): PayloadIds {
   };
   return {
     projectId: idOf(payload['projectId']),
+    projectSlug: idOf(payload['projectSlug']),
     repositoryId:
       idOf(payload['repoId']) ?? idOf(payload['repositoryId']) ?? idOf(payload['repository']),
     releaseRequestId: idOf(payload['releaseRequestId']),
     runId: idOf(payload['runId']),
-    workId: idOf(payload['workId']),
+    workQualifiedId: idOf(payload['workQualifiedId']),
     agentId: idOf(payload['agentId']),
     workspaceId: idOf(payload['workspaceId']),
     deploymentId: idOf(payload['deploymentId']),
