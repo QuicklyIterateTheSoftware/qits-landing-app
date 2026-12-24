@@ -174,11 +174,23 @@ describe('release lifecycle', () => {
       },
     });
     expect(conflicted[0].steps[0]).toMatchObject({ state: 'failed', word: 'conflicted' });
-    expect(conflicted[1].steps[0]).toMatchObject({ runId: 'qa', rerunnable: true });
+    expect(conflicted[1].steps[0]).toMatchObject({ runId: 'qa', rerunnable: false });
     expect(conflicted[4].steps[0]).toMatchObject({
       runId: null,
       deploymentRequestId: 'deployment-request',
     });
+  });
+
+  it('offers no phase again while the sources do not fold; the fold says what to repair (qits-5232)', () => {
+    const offered = (state: LifecycleRequest['state']) =>
+      releaseLifecycle({
+        ...pending,
+        state,
+        pipeline: { phases: [phase('QA', 'FAILED', 'qa')], gates: [] },
+      })[1].steps[0].rerunnable;
+    expect(offered('REJECTED')).toBe(true);
+    expect(offered('SOURCE_MISSING')).toBe(false);
+    expect(offered('CONFLICTED')).toBe(false);
   });
 
   it('draws the backend’s generic gate shape as it comes: label, position, sub-checks, run', () => {

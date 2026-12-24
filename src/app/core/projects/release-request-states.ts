@@ -14,6 +14,11 @@ interface StateFacts {
   readonly stopped: boolean;
   /** Its fold is the one a person approves or declines. */
   readonly decidable: boolean;
+  /**
+   * A phase of it may be run again. Not while no fold of it stands (its sources do not fold, or it
+   * is queued): qits-release answers a rerun with a 409 then (qits-5232).
+   */
+  readonly rerunnable: boolean;
 }
 
 /**
@@ -27,19 +32,31 @@ interface StateFacts {
  */
 export const RELEASE_REQUEST_STATES = {
   /** Waits behind a frozen request and folds nothing. */
-  QUEUED: { phase: 'open', tone: 'waiting', stopped: false, decidable: false },
-  PENDING: { phase: 'open', tone: 'waiting', stopped: false, decidable: true },
-  FOLDED: { phase: 'open', tone: 'waiting', stopped: false, decidable: true },
-  CONFLICTED: { phase: 'open', tone: 'failed', stopped: true, decidable: false },
+  QUEUED: { phase: 'open', tone: 'waiting', stopped: false, decidable: false, rerunnable: false },
+  PENDING: { phase: 'open', tone: 'waiting', stopped: false, decidable: true, rerunnable: true },
+  FOLDED: { phase: 'open', tone: 'waiting', stopped: false, decidable: true, rerunnable: true },
+  CONFLICTED: { phase: 'open', tone: 'failed', stopped: true, decidable: false, rerunnable: false },
   /** A source branch is not on the git host; a push of it folds again. */
-  SOURCE_MISSING: { phase: 'open', tone: 'failed', stopped: true, decidable: false },
-  REJECTED: { phase: 'open', tone: 'failed', stopped: true, decidable: false },
-  READY: { phase: 'open', tone: 'ok', stopped: false, decidable: false },
-  FAILED: { phase: 'open', tone: 'failed', stopped: true, decidable: false },
-  RELEASED: { phase: 'released', tone: 'ok', stopped: false, decidable: false },
-  FINALIZED: { phase: 'finalized', tone: 'ok', stopped: false, decidable: false },
-  OBSOLETE: { phase: 'ended', tone: 'neutral', stopped: false, decidable: false },
-  WITHDRAWN: { phase: 'ended', tone: 'neutral', stopped: false, decidable: false },
+  SOURCE_MISSING: {
+    phase: 'open',
+    tone: 'failed',
+    stopped: true,
+    decidable: false,
+    rerunnable: false,
+  },
+  REJECTED: { phase: 'open', tone: 'failed', stopped: true, decidable: false, rerunnable: true },
+  READY: { phase: 'open', tone: 'ok', stopped: false, decidable: false, rerunnable: true },
+  FAILED: { phase: 'open', tone: 'failed', stopped: true, decidable: false, rerunnable: true },
+  RELEASED: { phase: 'released', tone: 'ok', stopped: false, decidable: false, rerunnable: true },
+  FINALIZED: { phase: 'finalized', tone: 'ok', stopped: false, decidable: false, rerunnable: true },
+  OBSOLETE: { phase: 'ended', tone: 'neutral', stopped: false, decidable: false, rerunnable: true },
+  WITHDRAWN: {
+    phase: 'ended',
+    tone: 'neutral',
+    stopped: false,
+    decidable: false,
+    rerunnable: true,
+  },
 } as const satisfies Record<ReleaseRequestDto['state'], StateFacts>;
 
 /** A state as an answer gives it: a newer service may send one the app does not know. */
@@ -82,6 +99,14 @@ export function isStoppedState(state: State): boolean {
 /** The request's fold is one a person approves or declines: PENDING or FOLDED. */
 export function isDecidableState(state: State): boolean {
   return factsOf(state)?.decidable ?? false;
+}
+
+/**
+ * qits-release may run a phase of the request again; it decides by the phase. A state the app does
+ * not know is asked for, and the refusal shown.
+ */
+export function isRerunnableState(state: State): boolean {
+  return factsOf(state)?.rerunnable ?? true;
 }
 
 /**

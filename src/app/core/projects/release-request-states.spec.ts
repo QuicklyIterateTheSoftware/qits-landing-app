@@ -4,6 +4,7 @@ import {
   isEndedState,
   isOpenRequest,
   isReleasedState,
+  isRerunnableState,
   isStoppedState,
   isUnfinishedState,
   RELEASE_REQUEST_STATES,
@@ -72,6 +73,15 @@ describe('the states of a release request (qits-5171)', () => {
       'FAILED',
     ]);
     expect(STATES.filter(isDecidableState)).toEqual(['PENDING', 'FOLDED']);
+  });
+
+  it('offers no rerun while no fold stands, as the service refuses it (qits-5232)', () => {
+    expect(STATES.filter((state) => !isRerunnableState(state))).toEqual([
+      'QUEUED',
+      'CONFLICTED',
+      'SOURCE_MISSING',
+    ]);
+    expect(isRerunnableState(NEWER)).toBe(true);
   });
 
   it('shows a state it does not know as work still to do, in its own words', () => {

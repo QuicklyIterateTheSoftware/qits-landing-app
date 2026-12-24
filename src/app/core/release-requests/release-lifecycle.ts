@@ -1,5 +1,5 @@
 import type { ReleaseRequestEntry } from '$core/projects/projects.consumes';
-import { isDecidableState } from '$core/projects/release-request-states';
+import { isDecidableState, isRerunnableState } from '$core/projects/release-request-states';
 import type { ReleaseAutomation, ReleaseRequest } from './release-request.consumes';
 import {
   approvalDecision,
@@ -315,7 +315,8 @@ function phaseStep(request: LifecycleRequest, phase: string, label: string): Ste
     deploymentRequestId: phase === 'DEPLOY' ? (reported?.runId ?? null) : null,
     kind: 'phase',
     phase,
-    rerunnable: !!reported && phaseRerunnable(word, reported.runId),
+    rerunnable:
+      !!reported && isRerunnableState(request.state) && phaseRerunnable(word, reported.runId),
   };
 }
 
