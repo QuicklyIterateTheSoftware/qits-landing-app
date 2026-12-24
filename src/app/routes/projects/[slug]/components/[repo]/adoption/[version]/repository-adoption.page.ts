@@ -137,9 +137,11 @@ function refused(read: { status(): string; error(): unknown }): boolean {
                     }}</span>
                     <span class="inline-flex items-center gap-1.5 text-xs" aria-hidden="true">
                       <span class="inline-block w-4 border-t-2 border-accent"></span>into a
-                      repository carrying it
-                      <span class="ml-2 inline-block w-4 border-t-2 border-line-strong"></span>into
-                      one still waiting
+                      repository still waiting
+                      <span
+                        class="ml-2 inline-block w-4 border-t-2 border-line-strong opacity-30"
+                      ></span
+                      >into one carrying it (faded)
                     </span>
                   </figcaption>
 
