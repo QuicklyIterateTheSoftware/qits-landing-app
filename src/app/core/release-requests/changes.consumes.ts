@@ -22,7 +22,6 @@ const FILE = ['path', 'oldPath', 'changeType', 'oldSha', 'newSha'] as const;
 /** A changed file that may be a submodule pin. */
 const FILE_WITH_PIN = [
   ...FILE,
-  'submodule.repositoryId',
   'submodule.name',
   'submodule.oldSha',
   'submodule.newSha',
