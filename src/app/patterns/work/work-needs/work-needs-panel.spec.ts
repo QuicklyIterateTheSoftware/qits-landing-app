@@ -49,10 +49,10 @@ describe.skipIf(!isRecorded(NEEDS_STATE, 'getWork'))('WorkNeedsPanel', () => {
   const item = () => goldenMaster(NEEDS_STATE, 'getWork');
   const ref = () => projectsGoldenMasters.operation(NEEDS_STATE, 'getWork').params['qualifiedId'];
 
-  function render() {
+  function render(needs = item().needs) {
     const fixture = TestBed.createComponent(WorkNeedsPanel);
     fixture.componentRef.setInput('qualifiedId', ref());
-    fixture.componentRef.setInput('needs', item().needs);
+    fixture.componentRef.setInput('needs', needs);
     let changed = 0;
     fixture.componentInstance.changed.subscribe(() => changed++);
     fixture.detectChanges();
@@ -123,6 +123,16 @@ describe.skipIf(!isRecorded(NEEDS_STATE, 'getWork'))('WorkNeedsPanel', () => {
     patch.flush(goldenMaster(PATCHED, 'patchWork'));
     await answered(fixture);
     expect(changed()).toBe(1);
+  });
+
+  it('writes nothing while a needed item has no id: the write would drop that need', () => {
+    const { fixture, element, button } = render([
+      ...item().needs,
+      { ...item().needs[0], qualifiedId: null },
+    ]);
+    button('Remove').click();
+    fixture.detectChanges();
+    expect(element.textContent).toContain('the needs cannot be changed');
   });
 
   it('removes a need by writing the list without it, which clears the last one', async () => {

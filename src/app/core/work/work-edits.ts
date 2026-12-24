@@ -143,18 +143,21 @@ export function supersedeParams(qualifiedId: string) {
   return { path: { qualifiedId }, body: { target: 'SUPERSEDED' } };
 }
 
-/** The registry's property names and the fields a restatement spells them as. */
-const RESTATED: readonly (readonly [string, keyof ReshapeSource, string])[] = [
-  ['TITLE', 'title', 'title'],
-  ['DESCRIPTION', 'description', 'description'],
-  ['STATUS', 'status', 'status'],
-  ['TICKET_TYPE', 'ticketType', 'type'],
-  ['IMPETUS', 'impetus', 'impetus'],
-  ['ASSIGNEE', 'assignee', 'assignee'],
-  ['SUPERSEDED_BY', 'supersededBy', 'successor'],
-  ['REPOSITORY_ID', 'repositoryId', 'repository'],
-  ['IMPLEMENTED_AT', 'implementedAt', 'implemented time'],
-  ['ACCEPTANCE_CRITERIA', 'acceptanceCriteria', 'acceptance criteria'],
+/**
+ * The registry's property names: the field an item is read with, the one a restatement spells it as
+ * (`supersededBy` takes a qualified id, `repositoryId` a repository's name) and its word.
+ */
+const RESTATED: readonly (readonly [string, keyof ReshapeSource, string, string])[] = [
+  ['TITLE', 'title', 'title', 'title'],
+  ['DESCRIPTION', 'description', 'description', 'description'],
+  ['STATUS', 'status', 'status', 'status'],
+  ['TICKET_TYPE', 'ticketType', 'ticketType', 'type'],
+  ['IMPETUS', 'impetus', 'impetus', 'impetus'],
+  ['ASSIGNEE', 'assignee', 'assignee', 'assignee'],
+  ['SUPERSEDED_BY', 'supersededByQualifiedId', 'supersededBy', 'successor'],
+  ['REPOSITORY_ID', 'repositoryName', 'repositoryId', 'repository'],
+  ['IMPLEMENTED_AT', 'implementedAt', 'implementedAt', 'implemented time'],
+  ['ACCEPTANCE_CRITERIA', 'acceptanceCriteria', 'acceptanceCriteria', 'acceptance criteria'],
 ];
 
 /** A Reshape's request, and what it leaves behind. */
@@ -190,8 +193,8 @@ export function reshapeBody(
   const body: Record<string, unknown> = { archetype: target.archetype };
   if (parent) body['membership'] = { parent };
   const lost: string[] = [];
-  for (const [property, field, label] of RESTATED) {
-    const value = source[field];
+  for (const [property, read, field, label] of RESTATED) {
+    const value = source[read];
     if (!held(value)) continue;
     if (permitted.has(property as never)) body[field] = value;
     else lost.push(label);
@@ -203,7 +206,7 @@ export function reshapeBody(
   if (held(source.outcome)) body['outcome'] = source.outcome;
   const missing = (target.requiredOnTransition ?? []).flatMap((property) => {
     const restated = RESTATED.find(([name]) => name === property);
-    return restated && !held(body[restated[1]]) ? [restated[2]] : [];
+    return restated && !held(body[restated[2]]) ? [restated[3]] : [];
   });
   return { body, lost, missing };
 }

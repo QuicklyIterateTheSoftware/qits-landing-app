@@ -23,7 +23,7 @@ import { WorkComments } from '$patterns/work/detail/work-comments/work-comments'
       <ui-markdown
         class="max-w-[48rem]"
         [qitsEntity]="entity"
-        entityKey="id"
+        entityKey="qualifiedId"
         [entitySource]="item()"
         [fieldOf]="entity"
         qitsField="description"

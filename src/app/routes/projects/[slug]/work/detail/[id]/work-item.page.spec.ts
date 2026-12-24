@@ -337,6 +337,13 @@ describe('WorkItemPage', () => {
     expect(noneShown(element)).toBe(true);
   });
 
+  it('names the repository a task changes, never its UUID (qits-4931)', async () => {
+    const task = goldenMaster('a task in detail', 'getWork');
+    const { element } = await shown(task.title, 'a task in detail', true);
+    expect(element.textContent).toContain(task.repositoryName);
+    expect(element.innerHTML).not.toContain(task.repositoryId);
+  });
+
   it('shows an epic’s features, each with its tasks', async () => {
     const { children } = await shown('Nested epic', EPIC);
     expect(children()).toEqual([
@@ -744,7 +751,7 @@ describe('WorkItemPage', () => {
       const call = http.expectOne(`/projects/api/work/${entity.qualifiedId}/status`);
       expect(call.request.body).toEqual({ target: 'SUPERSEDED' });
       // No recording holds a supersede: the answer is derived, the epic dropped with a successor.
-      call.flush({ status: 'DROPPED', supersededBy: '00000000-0000-4000-8000-0000000000ff' });
+      call.flush({ status: 'DROPPED', supersededByQualifiedId: 'contract-00000001-9' });
       await settle();
       TestBed.tick();
       await settle();

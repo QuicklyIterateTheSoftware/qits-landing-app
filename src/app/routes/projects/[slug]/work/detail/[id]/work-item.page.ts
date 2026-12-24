@@ -551,7 +551,7 @@ export class WorkItemPage {
   /** Why the last item action failed; null after one went through. */
   protected readonly itemRefusal = signal<string | null>(null);
 
-  /** The successor draft's id, once Supersede went through. */
+  /** The successor draft's qualified id, once Supersede went through. */
   protected readonly superseded = signal<string | null>(null);
 
   /** Whether the item is blocked, as its own read says. */
@@ -690,7 +690,7 @@ export class WorkItemPage {
       'supersede it',
       async () =>
         this.superseded.set(
-          (await this.superseding.run(supersedeParams(this.id())))?.supersededBy ?? '',
+          (await this.superseding.run(supersedeParams(this.id())))?.supersededByQualifiedId ?? '',
         ),
       () => {
         this.item.reload();

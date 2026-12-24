@@ -14,7 +14,8 @@ import type { Consumed } from '@qits/angular';
 
 /**
  * `getWork`, by qualified id: the item's own fields the detail views show. A ticket: its type,
- * impetus, assignee and whether it is blocked. A task: its repository, and when it was started and
+ * impetus, assignee and whether it is blocked. A task: its repository, by name (null while qits-githost
+ * cannot be read), and when it was started and
  * implemented. Every archetype: its description (Markdown), and the idea inspiring it
  * (epic qits-888) by its logical id (`inspiredByQualifiedId`, qits-3611, which the link names; the
  * answer omits it when no idea inspires the item, so it binds only in "a project with ideas", whose
@@ -23,13 +24,12 @@ import type { Consumed } from '@qits/angular';
  * ids answers neither member, and the recordings of it bind neither (`heldBy`).
  * A ticket: the error issue it was made from (`errorIssue`, qits-2538: a qits-observability
  * fingerprint; bound in "a ticket made from an error issue" only, the one recording holding it).
- * Every archetype but an issue: what it needs (epic qits-1899), each need's item (its id, qualified
+ * Every archetype but an issue: what it needs (epic qits-1899), each need's item (its qualified
  * id, title and archetype), the status it needs, where it stands now and whether it is met, and how
  * many are not (`unmetNeeds`): the page's "needs" badge and its Needs panel. Its tags, for
  * Reserve for a person (qits-3087).
  */
 export const GET_WORK = [
-  'id',
   'qualifiedId',
   'archetype',
   'description',
@@ -39,12 +39,11 @@ export const GET_WORK = [
   'assigneeType',
   'assigneeId',
   'blocked',
-  'repositoryId',
+  'repositoryName',
   'implementingAt',
   'implementedAt',
   'inspiredByQualifiedId',
   'errorIssue',
-  'needs[].id',
   'needs[].qualifiedId',
   'needs[].title',
   'needs[].archetype',

@@ -82,7 +82,7 @@ export const RESHAPE_WORK = qitsOperation({
 
 /**
  * Supersede an epic (`setWorkStatus` with the `SUPERSEDED` operation): it lands DROPPED, pointing
- * at the successor draft it spawned (`supersededBy`). Not pacted: qits-projects records no
+ * at the successor draft it spawned (`supersededByQualifiedId`). Not pacted: qits-projects records no
  * supersede.
  */
 export const SUPERSEDE_WORK = qitsOperation({

@@ -139,7 +139,7 @@ export class WorkNeedsPanel {
     return (event.target as HTMLInputElement | HTMLSelectElement).value;
   }
 
-  /** The needs as a write names them: the item by qualified id (else id), and its status. */
+  /** The needs as a write names them: the item by qualified id, and its status. */
   private drafts(): NeedDraft[] {
     return this.needs().flatMap((need) => {
       const item = this.refOf(need);
@@ -168,6 +168,11 @@ export class WorkNeedsPanel {
 
   private async write(needs: readonly NeedDraft[]): Promise<void> {
     if (this.writing()) return;
+    // The write replaces the whole list: a need whose item has no id now would be lost with it.
+    if (this.needs().some((need) => !need.qualifiedId)) {
+      this.failure.set('A needed item’s id is not known now, so the needs cannot be changed.');
+      return;
+    }
     this.writing.set(true);
     this.failure.set(null);
     const refusal = await this.setNeeds.run(needsParams(this.qualifiedId(), needs)).then(

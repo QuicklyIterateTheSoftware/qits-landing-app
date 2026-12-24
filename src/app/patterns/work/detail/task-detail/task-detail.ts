@@ -17,7 +17,7 @@ import { WorkComments } from '$patterns/work/detail/work-comments/work-comments'
 import { WorkFields, type WorkField } from '$patterns/work/detail/work-fields/work-fields';
 
 /**
- * A task's page body: its facts (the repository it changes, by id; when it was started and when
+ * A task's page body: its facts (the repository it changes, by name; when it was started and when
  * implemented), its description (Markdown) and its comments. A task has no children and no
  * dossier. What it needs is the page's Needs panel (`app-work-needs-panel`, epic qits-1899).
  */
@@ -32,7 +32,7 @@ import { WorkFields, type WorkField } from '$patterns/work/detail/work-fields/wo
       <ui-markdown
         class="max-w-[48rem]"
         [qitsEntity]="entity"
-        entityKey="id"
+        entityKey="qualifiedId"
         [entitySource]="item()"
         [fieldOf]="entity"
         qitsField="description"
@@ -68,13 +68,14 @@ export class TaskDetail {
       instant ? formatDate(instant, 'd MMM y, HH:mm', this.locale, 'UTC') : 'Not yet';
     // The values are the item's own read (qits-2146): marked once it is in.
     const marks = (mark: QitsFieldMark<EntityDetail>) =>
-      entity ? valueMarks(this.item().operation, entity, 'id', mark) : undefined;
+      entity ? valueMarks(this.item().operation, entity, 'qualifiedId', mark) : undefined;
     return [
       {
         label: 'Repository',
-        value: entity?.repositoryId ?? 'None',
-        code: !!entity?.repositoryId,
-        marks: marks('repositoryId'),
+        // Every task has one: no name means qits-projects could not read it now.
+        value: entity?.repositoryName ?? 'Not known',
+        code: !!entity?.repositoryName,
+        marks: marks('repositoryName'),
       },
       {
         label: 'Started',

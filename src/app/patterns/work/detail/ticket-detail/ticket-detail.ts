@@ -42,7 +42,7 @@ import { WorkFields, type WorkField } from '$patterns/work/detail/work-fields/wo
             [qitsExit]="erroring.issue"
             [exitParams]="{ slug: slug() ?? '', fingerprint }"
             [qitsEntity]="entity"
-            entityKey="id"
+            entityKey="qualifiedId"
             [entitySource]="item()"
             [fieldOf]="entity"
             qitsField="errorIssue"
@@ -56,7 +56,7 @@ import { WorkFields, type WorkField } from '$patterns/work/detail/work-fields/wo
       <ui-markdown
         class="max-w-[48rem]"
         [qitsEntity]="entity"
-        entityKey="id"
+        entityKey="qualifiedId"
         [entitySource]="item()"
         [fieldOf]="entity"
         qitsField="description"
@@ -103,7 +103,7 @@ export class TicketDetail {
     const blocked = !!entity?.blocked;
     // The values are the item's own read (qits-2146): marked once it is in.
     const marks = (mark: QitsFieldMark<EntityDetail>) =>
-      entity ? valueMarks(this.item().operation, entity, 'id', mark) : undefined;
+      entity ? valueMarks(this.item().operation, entity, 'qualifiedId', mark) : undefined;
     return [
       {
         label: 'Type',

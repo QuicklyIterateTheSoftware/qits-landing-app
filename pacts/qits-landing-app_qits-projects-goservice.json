@@ -6945,10 +6945,9 @@
             "impetus": "A new container fails its migration at boot: the database refuses the connection.",
             "implementedAt": null,
             "outcome": null,
-            "parent": null,
-            "repositoryId": null,
+            "repositoryName": null,
             "status": "REPORTED",
-            "supersededBy": null,
+            "supersededByQualifiedId": null,
             "ticketType": "BUG",
             "title": "Database runs out of connection slots during deploys"
           },
@@ -8676,12 +8675,11 @@
             "assigneeId": null,
             "assigneeType": null,
             "description": "The CI runner's lease on target one is stuck; a person lifts it.",
-            "id": "00000000-0000-4000-8000-000000000002",
             "impetus": null,
             "implementedAt": null,
             "implementingAt": null,
             "qualifiedId": "contract-00000001-1",
-            "repositoryId": null,
+            "repositoryName": null,
             "tags": [],
             "ticketType": null,
             "unmetNeeds": 0
@@ -8709,15 +8707,6 @@
               "matchers": [
                 {
                   "match": "type"
-                }
-              ]
-            },
-            "$.id": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "regex",
-                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                 }
               ]
             },
@@ -22175,12 +22164,11 @@
             "assigneeType": "USER",
             "blocked": true,
             "description": "## Cause\nEach line is rounded before the sum, so rounding errors add up.\n\n## Fix\nSum the exact amounts and round **once**, half up:\n```java\ntotal = lines.stream().map(Line::amount).reduce(ZERO, BigDecimal::add)\n    .setScale(2, RoundingMode.HALF_UP);\n```\n",
-            "id": "00000000-0000-4000-8000-000000000001",
             "impetus": "An accountant found three invoices whose total is one cent above the sum of their lines.",
             "implementedAt": null,
             "implementingAt": null,
             "qualifiedId": "contract-00000001-9",
-            "repositoryId": null,
+            "repositoryName": null,
             "tags": [],
             "ticketType": "BUG",
             "unmetNeeds": 0
@@ -22240,15 +22228,6 @@
               "matchers": [
                 {
                   "match": "type"
-                }
-              ]
-            },
-            "$.id": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "regex",
-                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                 }
               ]
             },
@@ -22358,12 +22337,11 @@
             "assigneeType": null,
             "blocked": false,
             "description": "Raise the database's connection limit, so two pools fit during a rolling deploy. Verify by deploying again.",
-            "id": "00000000-0000-4000-8000-000000000002",
             "impetus": "A new container fails its migration at boot: the database refuses the connection.",
             "implementedAt": null,
             "implementingAt": null,
             "qualifiedId": "contract-00000001-1",
-            "repositoryId": null,
+            "repositoryName": null,
             "tags": [],
             "ticketType": "BUG",
             "unmetNeeds": 0
@@ -22399,15 +22377,6 @@
               "matchers": [
                 {
                   "match": "type"
-                }
-              ]
-            },
-            "$.id": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "regex",
-                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                 }
               ]
             },
@@ -22531,12 +22500,11 @@
             "assigneeId": null,
             "assigneeType": null,
             "description": "Render one invoice as an A4 PDF, in the same layout as the printed one.",
-            "id": "00000000-0000-4000-8000-000000000006",
             "impetus": null,
             "implementedAt": null,
             "implementingAt": "2026-01-01T00:00:00Z",
             "qualifiedId": "contract-00000001-5",
-            "repositoryId": null,
+            "repositoryName": null,
             "tags": [],
             "ticketType": null,
             "unmetNeeds": 0
@@ -22564,15 +22532,6 @@
               "matchers": [
                 {
                   "match": "type"
-                }
-              ]
-            },
-            "$.id": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "regex",
-                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                 }
               ]
             },
@@ -22690,12 +22649,11 @@
             "assigneeType": null,
             "blocked": false,
             "description": null,
-            "id": "00000000-0000-4000-8000-00000000000b",
             "impetus": "The release request for billing-service has waited on its gates for 6 hours.",
             "implementedAt": null,
             "implementingAt": null,
             "qualifiedId": "contract-00000001-11",
-            "repositoryId": null,
+            "repositoryName": null,
             "tags": [],
             "ticketType": "MAINTENANCE",
             "unmetNeeds": 0
@@ -22723,15 +22681,6 @@
               "matchers": [
                 {
                   "match": "type"
-                }
-              ]
-            },
-            "$.id": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "regex",
-                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                 }
               ]
             },
@@ -22840,12 +22789,11 @@
             "assigneeType": null,
             "blocked": false,
             "description": null,
-            "id": "00000000-0000-4000-8000-000000000002",
             "impetus": "Seeded work.",
             "implementedAt": null,
             "implementingAt": null,
             "qualifiedId": "contract-00000001-2",
-            "repositoryId": null,
+            "repositoryName": null,
             "tags": [],
             "ticketType": "BUG",
             "unmetNeeds": 0
@@ -22873,15 +22821,6 @@
               "matchers": [
                 {
                   "match": "type"
-                }
-              ]
-            },
-            "$.id": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "regex",
-                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                 }
               ]
             },
@@ -22992,13 +22931,12 @@
             "assigneeType": null,
             "blocked": false,
             "description": "A shared dependency cache.",
-            "id": "00000000-0000-4000-8000-000000000005",
             "impetus": null,
             "implementedAt": null,
             "implementingAt": null,
             "inspiredByQualifiedId": "contract-00000001-i-1",
             "qualifiedId": "contract-00000001-1",
-            "repositoryId": null,
+            "repositoryName": null,
             "tags": [],
             "ticketType": null,
             "unmetNeeds": 0
@@ -23034,15 +22972,6 @@
               "matchers": [
                 {
                   "match": "type"
-                }
-              ]
-            },
-            "$.id": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "regex",
-                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                 }
               ]
             },
@@ -23144,12 +23073,11 @@
             "assigneeType": null,
             "blocked": false,
             "description": "Seeded work: the page's moves and dispatches.",
-            "id": "00000000-0000-4000-8000-000000000001",
             "impetus": null,
             "implementedAt": null,
             "implementingAt": null,
             "qualifiedId": "contract-00000001-1",
-            "repositoryId": null,
+            "repositoryName": null,
             "tags": [],
             "ticketType": null,
             "unmetNeeds": 0
@@ -23185,15 +23113,6 @@
               "matchers": [
                 {
                   "match": "type"
-                }
-              ]
-            },
-            "$.id": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "regex",
-                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                 }
               ]
             },
@@ -23287,12 +23206,11 @@
             "assigneeType": null,
             "blocked": false,
             "description": "Seeded work: the page's moves and dispatches.",
-            "id": "00000000-0000-4000-8000-000000000001",
             "impetus": null,
             "implementedAt": null,
             "implementingAt": null,
             "qualifiedId": "contract-00000001-1",
-            "repositoryId": null,
+            "repositoryName": null,
             "tags": [],
             "ticketType": null,
             "unmetNeeds": 0
@@ -23328,15 +23246,6 @@
               "matchers": [
                 {
                   "match": "type"
-                }
-              ]
-            },
-            "$.id": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "regex",
-                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                 }
               ]
             },
@@ -23430,12 +23339,11 @@
             "assigneeType": null,
             "blocked": false,
             "description": "Raise the database's connection limit, so two pools fit during a rolling deploy. Verify by deploying again.",
-            "id": "00000000-0000-4000-8000-000000000002",
             "impetus": "A new container fails its migration at boot: the database refuses the connection.",
             "implementedAt": null,
             "implementingAt": null,
             "qualifiedId": "contract-00000001-1",
-            "repositoryId": null,
+            "repositoryName": null,
             "tags": [],
             "ticketType": "BUG",
             "unmetNeeds": 0
@@ -23471,15 +23379,6 @@
               "matchers": [
                 {
                   "match": "type"
-                }
-              ]
-            },
-            "$.id": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "regex",
-                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                 }
               ]
             },
@@ -23603,12 +23502,11 @@
             "assigneeId": null,
             "assigneeType": null,
             "description": "A button above the list that downloads the filtered range as CSV.",
-            "id": "00000000-0000-4000-8000-000000000010",
             "impetus": null,
             "implementedAt": "2026-01-01T00:00:00Z",
             "implementingAt": "2026-01-01T00:00:00Z",
             "qualifiedId": "contract-00000001-4",
-            "repositoryId": "00000000-0000-4000-8000-000000000009",
+            "repositoryName": "billing-frontend",
             "tags": [],
             "ticketType": null,
             "unmetNeeds": 0
@@ -23639,15 +23537,6 @@
                 }
               ]
             },
-            "$.id": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "regex",
-                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-                }
-              ]
-            },
             "$.implementedAt": {
               "combine": "AND",
               "matchers": [
@@ -23674,12 +23563,11 @@
                 }
               ]
             },
-            "$.repositoryId": {
+            "$.repositoryName": {
               "combine": "AND",
               "matchers": [
                 {
-                  "match": "regex",
-                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                  "match": "type"
                 }
               ]
             },
@@ -23766,12 +23654,11 @@
             "blocked": false,
             "description": null,
             "errorIssue": "0123456789abcdef0123456789abcdef",
-            "id": "00000000-0000-4000-8000-000000000002",
             "impetus": "The CSV export answers 500 when the range holds no invoice.",
             "implementedAt": null,
             "implementingAt": null,
             "qualifiedId": "contract-00000001-1",
-            "repositoryId": null,
+            "repositoryName": null,
             "tags": [],
             "ticketType": "BUG",
             "unmetNeeds": 0
@@ -23807,15 +23694,6 @@
               "matchers": [
                 {
                   "match": "type"
-                }
-              ]
-            },
-            "$.id": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "regex",
-                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                 }
               ]
             },
@@ -23928,7 +23806,6 @@
             "assigneeType": null,
             "blocked": false,
             "description": null,
-            "id": "00000000-0000-4000-8000-000000000002",
             "impetus": "Seeded work.",
             "implementedAt": null,
             "implementingAt": null,
@@ -23936,7 +23813,6 @@
               {
                 "archetype": "TICKET",
                 "currentStatus": "REFINED",
-                "id": "00000000-0000-4000-8000-000000000003",
                 "met": false,
                 "qualifiedId": "contract-00000001-1",
                 "status": "VERIFIED",
@@ -23944,7 +23820,7 @@
               }
             ],
             "qualifiedId": "contract-00000001-2",
-            "repositoryId": null,
+            "repositoryName": null,
             "tags": [],
             "ticketType": "BUG",
             "unmetNeeds": 1
@@ -23972,15 +23848,6 @@
               "matchers": [
                 {
                   "match": "type"
-                }
-              ]
-            },
-            "$.id": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "regex",
-                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                 }
               ]
             },
@@ -24014,15 +23881,6 @@
               "matchers": [
                 {
                   "match": "type"
-                }
-              ]
-            },
-            "$.needs[*].id": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "regex",
-                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                 }
               ]
             },
@@ -24156,12 +24014,11 @@
             "assigneeType": null,
             "blocked": false,
             "description": "Seeded.",
-            "id": "00000000-0000-4000-8000-000000000001",
             "impetus": null,
             "implementedAt": null,
             "implementingAt": null,
             "qualifiedId": "contract-00000001-1",
-            "repositoryId": null,
+            "repositoryName": null,
             "tags": [],
             "ticketType": null,
             "unmetNeeds": 0
@@ -24197,15 +24054,6 @@
               "matchers": [
                 {
                   "match": "type"
-                }
-              ]
-            },
-            "$.id": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "regex",
-                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                 }
               ]
             },
@@ -24299,12 +24147,11 @@
             "assigneeType": null,
             "blocked": false,
             "description": null,
-            "id": "00000000-0000-4000-8000-000000000002",
             "impetus": "Seeded work.",
             "implementedAt": null,
             "implementingAt": null,
             "qualifiedId": "contract-00000001-1",
-            "repositoryId": null,
+            "repositoryName": null,
             "tags": [],
             "ticketType": "BUG",
             "unmetNeeds": 0
@@ -24332,15 +24179,6 @@
               "matchers": [
                 {
                   "match": "type"
-                }
-              ]
-            },
-            "$.id": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "regex",
-                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                 }
               ]
             },
@@ -24465,12 +24303,11 @@
             "assigneeType": null,
             "blocked": false,
             "description": "## Why\nAccounting copies every invoice into their tool by hand, about 400 a quarter.\n\n## What\n- a **CSV export** of a date range, in the column order the tool imports\n- a **PDF export** of one invoice, for the audit folder\n\n## Example\n```\nGET /billing/api/invoices/export?from=2026-10-01&to=2026-12-31&format=csv\n```\n",
-            "id": "00000000-0000-4000-8000-000000000005",
             "impetus": null,
             "implementedAt": null,
             "implementingAt": null,
             "qualifiedId": "contract-00000001-1",
-            "repositoryId": null,
+            "repositoryName": null,
             "tags": [],
             "ticketType": null,
             "unmetNeeds": 0
@@ -24506,15 +24343,6 @@
               "matchers": [
                 {
                   "match": "type"
-                }
-              ]
-            },
-            "$.id": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "regex",
-                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                 }
               ]
             },
@@ -24606,12 +24434,11 @@
             "assigneeId": null,
             "assigneeType": null,
             "description": "Seeded.",
-            "id": "00000000-0000-4000-8000-000000000002",
             "impetus": null,
             "implementedAt": null,
             "implementingAt": null,
             "qualifiedId": "contract-00000001-5",
-            "repositoryId": null,
+            "repositoryName": null,
             "tags": [],
             "ticketType": null,
             "unmetNeeds": 0
@@ -24639,15 +24466,6 @@
               "matchers": [
                 {
                   "match": "type"
-                }
-              ]
-            },
-            "$.id": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "regex",
-                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                 }
               ]
             },
@@ -24741,12 +24559,11 @@
             "assigneeType": null,
             "blocked": false,
             "description": "Raise the database's connection limit, so two pools fit during a rolling deploy. Verify by deploying again.",
-            "id": "00000000-0000-4000-8000-000000000002",
             "impetus": "A new container fails its migration at boot: the database refuses the connection.",
             "implementedAt": null,
             "implementingAt": null,
             "qualifiedId": "contract-00000001-1",
-            "repositoryId": null,
+            "repositoryName": null,
             "tags": [],
             "ticketType": "BUG",
             "unmetNeeds": 0
@@ -24782,15 +24599,6 @@
               "matchers": [
                 {
                   "match": "type"
-                }
-              ]
-            },
-            "$.id": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "regex",
-                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                 }
               ]
             },
@@ -24915,12 +24723,11 @@
             "assigneeType": null,
             "blocked": false,
             "description": "Keep the chosen export format per user and preselect it next time.",
-            "id": "00000000-0000-4000-8000-00000000000a",
             "impetus": "Accountants pick CSV every time; the list forgets it.",
             "implementedAt": null,
             "implementingAt": null,
             "qualifiedId": "contract-00000001-10",
-            "repositoryId": null,
+            "repositoryName": null,
             "tags": [],
             "ticketType": "IMPROVEMENT",
             "unmetNeeds": 0
@@ -24956,15 +24763,6 @@
               "matchers": [
                 {
                   "match": "type"
-                }
-              ]
-            },
-            "$.id": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "regex",
-                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                 }
               ]
             },

@@ -108,6 +108,23 @@ describe('work edits (qits-3087)', () => {
     expect(asTask.body).not.toHaveProperty('ticketType');
   });
 
+  it('names a task’s repository and an item’s successor in the write’s own words (qits-4931)', () => {
+    const task = goldenMaster('a task in detail', 'getWork');
+    const kept = reshapeBody(task, entry('TASK'), 'qits-1');
+    expect(kept.body['repositoryId']).toBe(task.repositoryName);
+    expect(kept.missing).toEqual([]);
+    // A name qits-projects could not read stops the write, which would clear the repository.
+    const unread = { ...task, repositoryName: null };
+    expect(reshapeBody(unread, entry('TASK'), 'qits-1').missing).toEqual(['repository']);
+    const epic = { archetype: 'EPIC', title: 'Faster builds', status: 'DROPPED' } as ReshapeSource;
+    const body = reshapeBody(
+      { ...epic, supersededByQualifiedId: 'qits-12' },
+      entry('EPIC'),
+      null,
+    ).body;
+    expect(body['supersededBy']).toBe('qits-12');
+  });
+
   it('restates the holder by its id too (qits-5034)', () => {
     const ticket = goldenMaster('a reported ticket', 'getWork');
     const held = { ...ticket, assignee: 'qits-12', assigneeType: 'AGENT', assigneeId: 'a-1' };

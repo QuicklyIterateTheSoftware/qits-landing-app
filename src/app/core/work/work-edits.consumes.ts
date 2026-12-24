@@ -41,12 +41,11 @@ export const RESHAPE_SOURCE = [
   'assignee',
   'assigneeType',
   'assigneeId',
-  'supersededBy',
+  'supersededByQualifiedId',
   'outcome',
-  'repositoryId',
+  'repositoryName',
   'implementedAt',
   'acceptanceCriteria',
-  'parent',
 ] as const;
 
 export type ReshapeSource = Consumed<GetWorkResponses[200], typeof RESHAPE_SOURCE>;
@@ -57,7 +56,7 @@ export const PUT_WORK = ['qualifiedId', 'archetype'] as const;
 export type ReshapedWork = Consumed<PutWorkResponses[200], typeof PUT_WORK>;
 
 /** Supersede (an epic's `SUPERSEDED` move): the successor draft it spawned. */
-export const SUPERSEDE_WORK = ['status', 'supersededBy'] as const;
+export const SUPERSEDE_WORK = ['status', 'supersededByQualifiedId'] as const;
 
 export type SupersededWork = Consumed<SetWorkStatusResponses[200], typeof SUPERSEDE_WORK>;
 

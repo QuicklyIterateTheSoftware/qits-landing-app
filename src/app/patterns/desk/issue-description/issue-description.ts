@@ -25,7 +25,7 @@ import { WORK_ITEM } from '$core/work/work.operations';
         [message]="issue.description ?? ''"
         [project]="slug()"
         [qitsEntity]="issue"
-        entityKey="id"
+        entityKey="qualifiedId"
         [entitySource]="read"
         [fieldOf]="issue"
         qitsField="description"

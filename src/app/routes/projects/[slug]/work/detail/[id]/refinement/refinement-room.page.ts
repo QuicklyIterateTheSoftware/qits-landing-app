@@ -197,7 +197,7 @@ import { WorkDrop } from '$patterns/work/detail/work-drop/work-drop';
                         <p
                           class="m-0 text-sm text-fg"
                           [qitsEntity]="detail"
-                          entityKey="id"
+                          entityKey="qualifiedId"
                           [entitySource]="item"
                         >
                           <span class="font-semibold">Impetus: </span>
@@ -207,7 +207,7 @@ import { WorkDrop } from '$patterns/work/detail/work-drop/work-drop';
                       <ui-markdown
                         class="max-w-[48rem]"
                         [qitsEntity]="detail"
-                        entityKey="id"
+                        entityKey="qualifiedId"
                         [entitySource]="item"
                         [fieldOf]="detail"
                         qitsField="description"
