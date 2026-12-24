@@ -258,8 +258,11 @@ const THREADS_EVENTS: readonly string[] = [
     <div class="mx-auto max-w-[72rem] px-6 pt-8 pb-12">
       <app-page-layout>
         @if (row(); as request) {
-          <app-release-relocate uiPageActions [request]="request" />
-          <app-release-withdraw uiPageActions [request]="request" />
+          <!-- One root node: an @if with more is not projected into the heading (NG8011). -->
+          <ng-container uiPageActions>
+            <app-release-relocate [request]="request" />
+            <app-release-withdraw [request]="request" />
+          </ng-container>
         }
         <div uiPageHeader class="flex min-w-0 flex-wrap items-baseline gap-2">
           <h1
