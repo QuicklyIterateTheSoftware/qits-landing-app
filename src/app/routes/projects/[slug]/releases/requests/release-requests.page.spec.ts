@@ -158,8 +158,7 @@ describe('ReleaseRequestsPage', () => {
 
   it('shows what a request carries, each work item linked, and who asked (qits-1673)', async () => {
     const { element, request, answered } = await render();
-    // Derived from the recorded pending request: the items and participants qits-projects answers
-    // from 2026.1028.230057 on, one item naming a work item and one a plain branch.
+    // Derived from the recorded pending request: a ticket's branch and a plain one beside main.
     const listed = goldenMaster(
       'a project with pending release requests',
       'listProjectReleaseRequests',
@@ -167,14 +166,7 @@ describe('ReleaseRequestsPage', () => {
     const carrying = {
       ...listed.requests[0],
       participants: ['agent@qits', 'dev'],
-      items: [
-        {
-          source: 'ticket/qits-1673',
-          label: 'ticket/qits-1673',
-          workItem: { qualifiedId: 'qits-1673', title: 'Show items and participants' },
-        },
-        { source: 'fix/rounding', label: 'fix/rounding', workItem: null },
-      ],
+      sources: ['main', 'ticket/qits-1673', 'fix/rounding'].map((name) => ({ name })),
     };
     request.flush({ requests: [carrying] });
     await answered();
@@ -184,9 +176,7 @@ describe('ReleaseRequestsPage', () => {
     const linked = items[0].querySelector('a[data-work-item]')!;
     expect(linked.textContent?.trim()).toBe('qits-1673');
     expect(linked.getAttribute('href')).toBe(`/projects/${project.slug}/work/detail/qits-1673`);
-    expect(items[0].textContent).toContain('Show items and participants');
-    expect(items[0].textContent).not.toContain('ticket/qits-1673');
-    // An item naming no work item shows its label, linking to the request like the rest.
+    // A branch of no work item shows its name, linking to the request like the rest.
     expect(items[1].querySelector('[data-work-item]')).toBeNull();
     expect(items[1].textContent?.trim()).toBe('fix/rounding');
     expect(items[1].querySelector('a')?.getAttribute('href')).toBe(
@@ -195,11 +185,9 @@ describe('ReleaseRequestsPage', () => {
     expect(row.querySelector('[data-participants]')?.textContent?.trim()).toBe('agent@qits, dev');
   });
 
-  it('names the source branches and nobody on an answer without items or participants', async () => {
+  it('names the source branches and nobody on an answer without participants', async () => {
     const { element, request, answered } = await render();
-    // An explicit fixture for an older qits-projects answer (no items, no participants), with two
-    // source branches set: the row falls back to their names. Built without relying on whether the
-    // recording itself carries items/participants, since 2026.1028.230057 on it does.
+    // Derived from the recorded pending request: two plain branches, no participants.
     const listed = goldenMaster(
       'a project with pending release requests',
       'listProjectReleaseRequests',
@@ -207,7 +195,6 @@ describe('ReleaseRequestsPage', () => {
     const older = {
       ...listed.requests[0],
       participants: [],
-      items: [],
       sources: [{ name: 'feature/export' }, { name: 'fix/rounding' }],
     };
     request.flush({ requests: [older] });

@@ -40,9 +40,7 @@ import { signedInAs, signOut } from '../../../../../../../testing/browser/signed
  * the superseding request (`open-related-release-request` `supersededBy`); on {@link FROZEN}, rr-1's
  * `next:` (`queuedNext`), rr-2's `queued behind` (`queuedBehind`), and after Move on rr-1's
  * `ticket/contract-11` (its recorded `moveReleaseRequestSource` answer) the moved source's two
- * requests (`movedFrom`, `movedTo`); on {@link BUMP}'s Changes tab, an upstream release's request
- * (`open-dependency-release-request` `request`) and a ticket it names (`open-dependency-ticket`
- * `ticket`). Those two states record no fold reads, so those reads answer
+ * requests (`movedFrom`, `movedTo`). Those two states record no fold reads, so those reads answer
  * with an error ({@link shownBare}). On {@link FAILED_BUILD}, the failed step's "Open step 104"
  * (`open-request-step` `step`, qits-4008); on the Builds tab, a step chip (`open-fold-step` `step`,
  * qits-4009). The page each exit leaves for is its own spec's: its reads are answered with an
@@ -60,12 +58,6 @@ const OBSOLETE = 'a repository with a tagged release whose request went obsolete
 
 /** rr-1, frozen at the freeze's threshold, and rr-2, queued behind it (epic qits-1580). */
 const FROZEN = 'a frozen release request with a queued next request';
-
-/**
- * What the fold's dependency bumps moved (qits-2913). The state records that read only, at the
- * ids of "a release request awaiting approval", whose request and fold answer the page.
- */
-const BUMP = 'a release request whose fold carries a dependency bump';
 
 /** qits-release's request whose fold changes `package.json`, a dependency bump (qits-4848). */
 const BUMPED_MANIFEST = 'a release request carrying a dependency bump';
@@ -141,6 +133,11 @@ describe('ReleaseRequestPage (screenshots)', () => {
         .flush(await goldenMaster(state, 'getReleaseRequestApprovalEligibility'));
     }
     http.expectOne(at('/commits')).flush(await goldenMaster(state, 'listReleaseRequestCommits'));
+    // The Overview reads the fold's automations (qits-5158). These states record none, so the page
+    // shows the request's `automations` gate.
+    for (const call of http.match(at('/automations'))) {
+      call.flush(null, { status: 404, statusText: 'Not Found' });
+    }
     if (tab === 'comments' || tab?.startsWith('changes')) {
       http
         .expectOne(at('/threads', { includeRead: 'true' }))
@@ -539,6 +536,10 @@ describe('ReleaseRequestPage (screenshots)', () => {
       .getByRole('link', { name: /Overview/ })
       .click();
     await opened.settled();
+    http
+      .expectOne(releaseUrl(request, '/automations'))
+      .flush(null, { status: 404, statusText: 'Not Found' });
+    await opened.settled();
     const moves = view.getByRole('region', { name: 'Moved sources' });
     return { opened, view, moves };
   }
@@ -848,49 +849,26 @@ describe('ReleaseRequestPage (screenshots)', () => {
       .toMatchScreenshot('conflicted', { kind: 'DATA' });
   });
 
-  /**
-   * The pending request's Changes tab on `path`, a manifest the bump moved: the fold's files as
-   * that request records them, and the dependency changes as {@link BUMP} does.
-   */
-  async function dependencyChanges(path: string) {
+  it('shows a dependency a bump moved in a manifest with its two versions', async () => {
     const PENDING = 'a release request awaiting approval';
     const { request } = await goldenMaster(PENDING, 'getReleaseRequest');
-    const shownTab = await shown(PENDING, `changes&path=${encodeURIComponent(path)}`);
-    const at = (tail: string, query?: Record<string, string>) => releaseUrl(request, tail, query);
-    http.expectOne(at('/changes')).flush(await goldenMaster(PENDING, 'listReleaseRequestChanges'));
+    const { opened, view } = await shown(PENDING, 'changes&path=package.json');
     http
-      .expectOne(at('/dependency-changes'))
-      .flush(await goldenMaster(BUMP, 'listReleaseRequestDependencyChanges'));
-    await shownTab.opened.settled();
+      .expectOne(releaseUrl(request, '/changes'))
+      .flush(await goldenMaster(BUMPED_MANIFEST, 'listReleaseRequestChanges', 'qits-release'));
+    http
+      .expectOne(releaseUrl(request, '/dependency-changes'))
+      .flush(
+        await goldenMaster(BUMPED_MANIFEST, 'listReleaseRequestDependencyChanges', 'qits-release'),
+      );
+    await opened.settled();
     await page.viewport(1140, 1600);
-    const moved = page.elementLocator(shownTab.element).getByRole('region', {
-      name: `Dependencies ${path} moves`,
-    });
-    return { ...shownTab, moved };
-  }
-
-  it('shows the dependencies a bump moved in a manifest, with their releases and tickets', async () => {
-    const { opened, moved } = await dependencyChanges('service/pom.xml');
-    await expect.element(moved).toMatchTextContent('eu.wohlben.qits:contract-javalib');
-    await expect
-      .element(moved.getByRole('link', { name: 'contract-javalib-rr-4', exact: true }))
-      .toBeVisible();
-    await expect
-      .element(moved.getByRole('link', { name: 'contract-00000001-1', exact: true }))
-      .toBeVisible();
-    await expect.element(moved).toMatchTextContent('retired-7');
+    const moved = view.getByRole('region', { name: 'Dependencies package.json moves' });
+    await expect.element(moved).toMatchTextContent('@qits/ui-components');
+    await expect.element(moved).toMatchTextContent('2026.1209.120000');
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('dependency-changes', { kind: 'DATA' });
-  });
-
-  it('shows an external dependency a bump moved with its two versions', async () => {
-    const { opened, moved } = await dependencyChanges('pom.xml');
-    await expect.element(moved).toMatchTextContent('io.quarkus.platform:quarkus-bom');
-    await expect.element(moved).toMatchTextContent('3.40.1');
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('dependency-changes-external', { kind: 'DATA' });
   });
 
   it('show-dependency-text-diff shown: a manifest’s diff in place of its dependency changes', async () => {
@@ -922,22 +900,6 @@ describe('ReleaseRequestPage (screenshots)', () => {
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('dependency-text-diff', { kind: 'DATA' });
-  });
-
-  it('open-dependency-release-request request: an upstream release opens its request', async () => {
-    const { opened, moved } = await dependencyChanges('service/pom.xml');
-    await moved.getByRole('link', { name: 'contract-javalib-rr-4', exact: true }).click();
-    await leftFor(opened);
-    expect(fired()).toEqual(['open-dependency-release-request:request']);
-    expect(url()).toBe('/projects/contract-00000001/releases/requests/contract-javalib-rr-4');
-  });
-
-  it('open-dependency-ticket ticket: a ticket an upstream release names opens its page', async () => {
-    const { opened, moved } = await dependencyChanges('service/pom.xml');
-    await moved.getByRole('link', { name: 'contract-00000001-1', exact: true }).click();
-    await leftFor(opened);
-    expect(fired()).toEqual(['open-dependency-ticket:ticket']);
-    expect(url()).toBe('/projects/contract-00000001/work/detail/contract-00000001-1');
   });
 
   /**

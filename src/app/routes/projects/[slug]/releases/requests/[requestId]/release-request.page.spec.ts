@@ -51,14 +51,11 @@ const heading = (element: HTMLElement) =>
   );
 
 /**
- * What the head is expected to show for `request`, by the same rule the page draws it with: each
- * {@link requestItems} entry as `<qualified id> <text>` where it names a work item, else its text
- * alone (the source branches on an answer with no items).
+ * What the head is expected to show for `request`, by the same rule the page draws it with: the
+ * text of each {@link requestItems} entry.
  */
 const expectedHeading = (request: AttributionFields) =>
-  requestItems(request).map((item) =>
-    item.qualifiedId ? `${item.qualifiedId} ${item.text}` : item.text,
-  );
+  requestItems(request).map((item) => item.text);
 
 /** The state whose recorded project answers the read of one of its requests. */
 const STATE = 'a project with release requests in every state';
@@ -172,9 +169,7 @@ describe('ReleaseRequestPage', () => {
     read(request.qualifiedId).flush(recorded);
     await answered();
     expect(element.textContent).toContain(request.qualifiedId);
-    // The head names what the recording implies it carries: the source branches where it answers
-    // no items (qits-projects before qits-1673), or its items where it does (2026.1028.230057 on,
-    // which excludes 'main' here, naming only 'bump/contract-service').
+    // The head names what the request carries by its source branches, main left out.
     expect(heading(element)).toEqual(expectedHeading(request));
     expect(notFound(element)?.classList.contains('hidden')).toBe(true);
     expect(failure(element).classList.contains('hidden')).toBe(true);
@@ -391,20 +386,12 @@ describe('ReleaseRequestPage', () => {
       element.querySelector('[data-participants]')?.textContent?.replace(/\s+/g, ' ').trim();
 
     it('names each item, its work item linked, and everyone who asked', async () => {
-      // Derived from the recording: the items and participants qits-projects answers from
-      // 2026.1028.230057 on, one item naming a work item and one a plain branch.
+      // Derived from the recording: a ticket's branch and a plain one beside main, two participants.
       const carrying = {
         request: {
           ...request,
           participants: ['agent@qits', 'dev'],
-          items: [
-            {
-              source: 'ticket/qits-1673',
-              label: 'ticket/qits-1673',
-              workItem: { qualifiedId: 'qits-1673', title: 'Show items and participants' },
-            },
-            { source: 'bump/contract-service', label: 'bump/contract-service', workItem: null },
-          ],
+          sources: ['main', 'ticket/qits-1673', 'bump/contract-service'].map((name) => ({ name })),
         },
       };
       const { element, answered } = await render(request.qualifiedId);
@@ -415,7 +402,6 @@ describe('ReleaseRequestPage', () => {
       const linked = items[0].querySelector('a[data-work-item]')!;
       expect(linked.textContent?.trim()).toBe('qits-1673');
       expect(linked.getAttribute('href')).toBe(`/projects/${project.slug}/work/detail/qits-1673`);
-      expect(items[0].textContent).toContain('Show items and participants');
       expect(items[1].querySelector('[data-work-item]')).toBeNull();
       expect(items[1].textContent?.trim()).toBe('bump/contract-service');
       expect(askedBy(element)).toBe('asked by agent@qits, dev');
@@ -432,9 +418,9 @@ describe('ReleaseRequestPage', () => {
       expect(askedBy(element)).toBe('asked by —');
     });
 
-    it('is a plain "Release request" when it names neither items nor sources', async () => {
-      // Derived from the recording: no items, participants empty, no sources.
-      const bare = { request: { ...request, items: [], participants: [], sources: [] } };
+    it('is a plain "Release request" when it names no sources', async () => {
+      // Derived from the recording: participants empty, no sources.
+      const bare = { request: { ...request, participants: [], sources: [] } };
       const { element, answered } = await render(request.qualifiedId);
       read(request.qualifiedId).flush(bare);
       await answered();

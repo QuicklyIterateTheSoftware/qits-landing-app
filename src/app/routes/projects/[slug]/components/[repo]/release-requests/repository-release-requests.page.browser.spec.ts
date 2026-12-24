@@ -26,7 +26,7 @@ const NOW = new Date('2026-01-01T02:00:00Z');
  * release not merged to main" (`state=all`, the default and the released and closed filters) and "a
  * frozen release request with a queued next request" (the open ones, no state). The repository's
  * id is the recorded listing's, answered by URL. A row opens the request under the repository
- * (`open-repository-release-request`); the sidebar's other entries are followed from here
+ * (`open-repository-release-request`), a work item it carries opens that item's page; the sidebar's other entries are followed from here
  * (`open-sidebar-repository-page`).
  */
 describe('RepositoryReleaseRequestsPage (screenshots)', () => {
@@ -86,8 +86,8 @@ describe('RepositoryReleaseRequestsPage (screenshots)', () => {
   }
 
   const rows = (opened: OpenedRoute) =>
-    [...opened.page.querySelectorAll('ul[aria-label="Release requests"] li a')].map((a) =>
-      a.textContent?.trim(),
+    [...opened.page.querySelectorAll('ul[aria-label="Release requests"] > li')].map((row) =>
+      row.querySelector('a')?.textContent?.trim(),
     );
   const reached = () => outcomeRecords().map((r) => `${r.interaction}:${r.outcome}`);
   const sidebar = () => page.getByRole('navigation', { name: 'qits' });
@@ -201,6 +201,21 @@ describe('RepositoryReleaseRequestsPage (screenshots)', () => {
       `/projects/${opened.project.slug}/components/contract-service/release-requests/contract-service-rr-2`,
     );
     expect(reached()).toEqual(['open-repository-release-request:request']);
+  });
+
+  it('open-repository-release-request workItem: a work item a request carries opens its page', async () => {
+    const reads = await open('?state=open');
+    const answer = await goldenMaster(STEPS, 'listRepositoryReleaseRequests', 'qits-release');
+    reads.requests().flush(answer);
+    await reads.opened.settled();
+    await userEvent.click(
+      page.elementLocator(reads.opened.page).getByRole('link', { name: 'qits-12' }).first(),
+    );
+    await leftFor(reads.opened);
+    expect(TestBed.inject(Router).url).toBe(
+      `/projects/${reads.opened.project.slug}/work/detail/qits-12`,
+    );
+    expect(reached()).toEqual(['open-repository-release-request:workItem']);
   });
 
   it.each([

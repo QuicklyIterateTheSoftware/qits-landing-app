@@ -111,6 +111,7 @@
               "approvalState": "APPROVED",
               "approvedAt": "2026-01-01T00:00:00Z",
               "approvedBy": "a-person",
+              "automatic": false,
               "backingBranch": "rel/csa-rr-1/fold",
               "buildVerdict": {
                 "failures": [],
@@ -428,6 +429,14 @@
               ]
             },
             "$.request.approvedBy": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.automatic": {
               "combine": "AND",
               "matchers": [
                 {
@@ -1399,6 +1408,7 @@
               "approvalState": "DECLINED",
               "approvedAt": null,
               "approvedBy": null,
+              "automatic": false,
               "backingBranch": "rel/csa-rr-1/fold",
               "buildVerdict": {
                 "failures": [],
@@ -1640,6 +1650,14 @@
               ]
             },
             "$.request.approvalState": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.automatic": {
               "combine": "AND",
               "matchers": [
                 {
@@ -3127,6 +3145,7 @@
               "approvalState": null,
               "approvedAt": null,
               "approvedBy": null,
+              "automatic": false,
               "backingBranch": "rel/csa-rr-1/fold",
               "createdAt": "2026-01-01T00:00:00Z",
               "deployHold": false,
@@ -3241,6 +3260,7 @@
               "approvalState": null,
               "approvedAt": null,
               "approvedBy": null,
+              "automatic": false,
               "backingBranch": "rel/csa-rr-2/fold",
               "createdAt": "2026-01-01T00:00:00Z",
               "deployHold": false,
@@ -3339,6 +3359,14 @@
         "matchingRules": {
           "body": {
             "$.from.approvalRequired": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.from.automatic": {
               "combine": "AND",
               "matchers": [
                 {
@@ -3715,6 +3743,14 @@
               ]
             },
             "$.to.approvalRequired": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.to.automatic": {
               "combine": "AND",
               "matchers": [
                 {
@@ -4118,11 +4154,12 @@
             "requests": [
               {
                 "approvalNote": "",
-                "approvalRequired": false,
-                "approvalState": "",
-                "approvedAt": "",
-                "approvedBy": "",
-                "backingBranch": "rel/csa-rr-2/fold",
+                "approvalRequired": true,
+                "approvalState": "APPROVED",
+                "approvedAt": "2026-01-01T00:00:00Z",
+                "approvedBy": "a-person",
+                "automatic": false,
+                "backingBranch": "rel/csa-rr-1/fold",
                 "detail": "",
                 "featureFreeze": {
                   "features": 1,
@@ -4130,15 +4167,32 @@
                   "source": "PLATFORM",
                   "threshold": 3
                 },
-                "mergedSha": "",
-                "mergedToMainAt": "",
+                "mergedSha": "0000000000000000000000000000000000000003",
+                "mergedToMainAt": "2026-01-01T00:00:00Z",
                 "p95ReleaseSeconds": 1800,
                 "participants": [
                   "a-person"
                 ],
-                "pipeline": null,
+                "pipeline": {
+                  "gates": [
+                    {
+                      "between": "PRE_RUN_QA",
+                      "detail": "No automation is owed on this fold.",
+                      "kind": "AUTOMATIONS",
+                      "state": "PASSED"
+                    }
+                  ],
+                  "phases": [
+                    {
+                      "detail": "The build of a1b2c3d4e5 passed.",
+                      "phase": "QA",
+                      "runId": "",
+                      "state": "SUCCESS"
+                    }
+                  ]
+                },
                 "placement": {
-                  "detail": "Waits for its fold.",
+                  "detail": "",
                   "memoryMb": "",
                   "node": "",
                   "phase": "",
@@ -4146,36 +4200,46 @@
                   "since": "",
                   "step": "",
                   "stepRunId": "",
-                  "wait": "FOLD",
+                  "wait": "",
                   "waitNode": ""
                 },
                 "priority": "MEDIUM",
-                "qualifiedId": "csa-rr-2",
-                "qualityGates": [],
+                "qualifiedId": "csa-rr-1",
+                "qualityGates": [
+                  {
+                    "checks": [],
+                    "detail": "No automation is owed on this fold.",
+                    "kind": "automations",
+                    "label": "Automations",
+                    "position": "pre-run-qa",
+                    "runId": "",
+                    "state": "PASSED"
+                  }
+                ],
                 "queue": {
-                  "group": "WAITING",
+                  "group": "FINISHED",
                   "position": "",
                   "predictedFinishAt": "",
                   "predictedStartAt": "",
-                  "reason": "Waits for its fold."
+                  "reason": ""
                 },
                 "queuedBehindQualifiedId": "",
                 "queuedNextQualifiedId": "",
-                "releaseSeconds": "",
-                "releasedSha": "",
+                "releaseSeconds": 1800,
+                "releasedSha": "0000000000000000000000000000000000000001",
                 "repoName": "contract-suite-app",
                 "sources": [
                   {
                     "name": "main"
                   }
                 ],
-                "state": "PENDING",
+                "state": "FINALIZED",
                 "timing": {
-                  "activeStartedAt": "2026-01-01T00:00:00Z",
-                  "elapsedSeconds": 0
+                  "activeStartedAt": "",
+                  "elapsedSeconds": ""
                 },
                 "updatedAt": "2026-01-01T00:00:00Z",
-                "version": ""
+                "version": "2026.1209.104500"
               }
             ]
           },
@@ -4219,37 +4283,6 @@
                           ]
                         },
                         "$.state": {
-                          "combine": "OR",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            },
-                            {
-                              "match": "null"
-                            }
-                          ]
-                        },
-                        "$.gates": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type",
-                              "min": 0
-                            }
-                          ]
-                        },
-                        "$.gates[*].kind": {
-                          "combine": "OR",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            },
-                            {
-                              "match": "null"
-                            }
-                          ]
-                        },
-                        "$.gates[*].state": {
                           "combine": "OR",
                           "matchers": [
                             {
@@ -4313,37 +4346,6 @@
                             }
                           ]
                         },
-                        "$.items": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type",
-                              "min": 0
-                            }
-                          ]
-                        },
-                        "$.items[*].source": {
-                          "combine": "OR",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            },
-                            {
-                              "match": "null"
-                            }
-                          ]
-                        },
-                        "$.items[*].label": {
-                          "combine": "OR",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            },
-                            {
-                              "match": "null"
-                            }
-                          ]
-                        },
                         "$.detail": {
                           "combine": "OR",
                           "matchers": [
@@ -4355,7 +4357,7 @@
                             }
                           ]
                         },
-                        "$.unattended": {
+                        "$.automatic": {
                           "combine": "OR",
                           "matchers": [
                             {
@@ -4495,59 +4497,6 @@
                           ]
                         },
                         "$.releasedSha": {
-                          "combine": "OR",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            },
-                            {
-                              "match": "null"
-                            }
-                          ]
-                        },
-                        "$.automations": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type",
-                              "min": 0
-                            }
-                          ]
-                        },
-                        "$.automations[*].kind": {
-                          "combine": "OR",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            },
-                            {
-                              "match": "null"
-                            }
-                          ]
-                        },
-                        "$.automations[*].label": {
-                          "combine": "OR",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            },
-                            {
-                              "match": "null"
-                            }
-                          ]
-                        },
-                        "$.automations[*].state": {
-                          "combine": "OR",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            },
-                            {
-                              "match": "null"
-                            }
-                          ]
-                        },
-                        "$.automations[*].detail": {
                           "combine": "OR",
                           "matchers": [
                             {
@@ -4729,37 +4678,6 @@
                           ]
                         },
                         "$.qualityGates[*].checks": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type",
-                              "min": 0
-                            }
-                          ]
-                        },
-                        "$.qualityGates[*].checks[*].name": {
-                          "combine": "OR",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            },
-                            {
-                              "match": "null"
-                            }
-                          ]
-                        },
-                        "$.qualityGates[*].checks[*].state": {
-                          "combine": "OR",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            },
-                            {
-                              "match": "null"
-                            }
-                          ]
-                        },
-                        "$.qualityGates[*].checks[*].detail": {
                           "combine": "OR",
                           "matchers": [
                             {
@@ -5168,6 +5086,7 @@
               "approvalState": "NOT_REQUIRED",
               "approvedAt": null,
               "approvedBy": null,
+              "automatic": false,
               "backingBranch": "rel/csa-rr-1/fold",
               "createdAt": "2026-01-01T00:00:00Z",
               "deployHold": false,
@@ -5328,6 +5247,14 @@
               ]
             },
             "$.request.approvalState": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.automatic": {
               "combine": "AND",
               "matchers": [
                 {
@@ -6138,6 +6065,7 @@
               "approvalState": null,
               "approvedAt": null,
               "approvedBy": null,
+              "automatic": false,
               "backingBranch": "rel/csa-rr-1/fold",
               "buildVerdict": {
                 "failures": [],
@@ -6313,6 +6241,14 @@
         "matchingRules": {
           "body": {
             "$.request.approvalRequired": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.automatic": {
               "combine": "AND",
               "matchers": [
                 {
@@ -7725,6 +7661,7 @@
               "approvalState": null,
               "approvedAt": null,
               "approvedBy": null,
+              "automatic": false,
               "backingBranch": "rel/csa-rr-1/fold",
               "createdAt": "2026-01-01T00:00:00Z",
               "deployHold": true,
@@ -7844,6 +7781,14 @@
         "matchingRules": {
           "body": {
             "$.request.approvalRequired": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.automatic": {
               "combine": "AND",
               "matchers": [
                 {
@@ -8290,6 +8235,7 @@
               "approvalState": null,
               "approvedAt": null,
               "approvedBy": null,
+              "automatic": false,
               "backingBranch": "rel/csa-rr-1/fold",
               "createdAt": "2026-01-01T00:00:00Z",
               "deployHold": false,
@@ -8409,6 +8355,14 @@
         "matchingRules": {
           "body": {
             "$.request.approvalRequired": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.automatic": {
               "combine": "AND",
               "matchers": [
                 {
@@ -10998,11 +10952,12 @@
             "requests": [
               {
                 "approvalNote": "",
-                "approvalRequired": false,
-                "approvalState": "",
-                "approvedAt": "",
-                "approvedBy": "",
-                "backingBranch": "rel/csa-rr-2/fold",
+                "approvalRequired": true,
+                "approvalState": "APPROVED",
+                "approvedAt": "2026-01-01T00:00:00Z",
+                "approvedBy": "a-person",
+                "automatic": false,
+                "backingBranch": "rel/csa-rr-1/fold",
                 "detail": "",
                 "featureFreeze": {
                   "features": 1,
@@ -11010,15 +10965,32 @@
                   "source": "PLATFORM",
                   "threshold": 3
                 },
-                "mergedSha": "",
-                "mergedToMainAt": "",
+                "mergedSha": "0000000000000000000000000000000000000003",
+                "mergedToMainAt": "2026-01-01T00:00:00Z",
                 "p95ReleaseSeconds": 1800,
                 "participants": [
                   "a-person"
                 ],
-                "pipeline": null,
+                "pipeline": {
+                  "gates": [
+                    {
+                      "between": "PRE_RUN_QA",
+                      "detail": "No automation is owed on this fold.",
+                      "kind": "AUTOMATIONS",
+                      "state": "PASSED"
+                    }
+                  ],
+                  "phases": [
+                    {
+                      "detail": "The build of a1b2c3d4e5 passed.",
+                      "phase": "QA",
+                      "runId": "",
+                      "state": "SUCCESS"
+                    }
+                  ]
+                },
                 "placement": {
-                  "detail": "Waits for its fold.",
+                  "detail": "",
                   "memoryMb": "",
                   "node": "",
                   "phase": "",
@@ -11026,36 +10998,46 @@
                   "since": "",
                   "step": "",
                   "stepRunId": "",
-                  "wait": "FOLD",
+                  "wait": "",
                   "waitNode": ""
                 },
                 "priority": "MEDIUM",
-                "qualifiedId": "csa-rr-2",
-                "qualityGates": [],
+                "qualifiedId": "csa-rr-1",
+                "qualityGates": [
+                  {
+                    "checks": [],
+                    "detail": "No automation is owed on this fold.",
+                    "kind": "automations",
+                    "label": "Automations",
+                    "position": "pre-run-qa",
+                    "runId": "",
+                    "state": "PASSED"
+                  }
+                ],
                 "queue": {
-                  "group": "WAITING",
+                  "group": "FINISHED",
                   "position": "",
                   "predictedFinishAt": "",
                   "predictedStartAt": "",
-                  "reason": "Waits for its fold."
+                  "reason": ""
                 },
                 "queuedBehindQualifiedId": "",
                 "queuedNextQualifiedId": "",
-                "releaseSeconds": "",
-                "releasedSha": "",
+                "releaseSeconds": 1800,
+                "releasedSha": "0000000000000000000000000000000000000001",
                 "repoName": "contract-suite-app",
                 "sources": [
                   {
                     "name": "main"
                   }
                 ],
-                "state": "PENDING",
+                "state": "FINALIZED",
                 "timing": {
-                  "activeStartedAt": "2026-01-01T00:00:00Z",
-                  "elapsedSeconds": 0
+                  "activeStartedAt": "",
+                  "elapsedSeconds": ""
                 },
                 "updatedAt": "2026-01-01T00:00:00Z",
-                "version": ""
+                "version": "2026.1209.104500"
               }
             ]
           },
@@ -11099,37 +11081,6 @@
                           ]
                         },
                         "$.state": {
-                          "combine": "OR",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            },
-                            {
-                              "match": "null"
-                            }
-                          ]
-                        },
-                        "$.gates": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type",
-                              "min": 0
-                            }
-                          ]
-                        },
-                        "$.gates[*].kind": {
-                          "combine": "OR",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            },
-                            {
-                              "match": "null"
-                            }
-                          ]
-                        },
-                        "$.gates[*].state": {
                           "combine": "OR",
                           "matchers": [
                             {
@@ -11193,37 +11144,6 @@
                             }
                           ]
                         },
-                        "$.items": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type",
-                              "min": 0
-                            }
-                          ]
-                        },
-                        "$.items[*].source": {
-                          "combine": "OR",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            },
-                            {
-                              "match": "null"
-                            }
-                          ]
-                        },
-                        "$.items[*].label": {
-                          "combine": "OR",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            },
-                            {
-                              "match": "null"
-                            }
-                          ]
-                        },
                         "$.detail": {
                           "combine": "OR",
                           "matchers": [
@@ -11235,7 +11155,7 @@
                             }
                           ]
                         },
-                        "$.unattended": {
+                        "$.automatic": {
                           "combine": "OR",
                           "matchers": [
                             {
@@ -11375,59 +11295,6 @@
                           ]
                         },
                         "$.releasedSha": {
-                          "combine": "OR",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            },
-                            {
-                              "match": "null"
-                            }
-                          ]
-                        },
-                        "$.automations": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type",
-                              "min": 0
-                            }
-                          ]
-                        },
-                        "$.automations[*].kind": {
-                          "combine": "OR",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            },
-                            {
-                              "match": "null"
-                            }
-                          ]
-                        },
-                        "$.automations[*].label": {
-                          "combine": "OR",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            },
-                            {
-                              "match": "null"
-                            }
-                          ]
-                        },
-                        "$.automations[*].state": {
-                          "combine": "OR",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            },
-                            {
-                              "match": "null"
-                            }
-                          ]
-                        },
-                        "$.automations[*].detail": {
                           "combine": "OR",
                           "matchers": [
                             {
@@ -11609,37 +11476,6 @@
                           ]
                         },
                         "$.qualityGates[*].checks": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type",
-                              "min": 0
-                            }
-                          ]
-                        },
-                        "$.qualityGates[*].checks[*].name": {
-                          "combine": "OR",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            },
-                            {
-                              "match": "null"
-                            }
-                          ]
-                        },
-                        "$.qualityGates[*].checks[*].state": {
-                          "combine": "OR",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            },
-                            {
-                              "match": "null"
-                            }
-                          ]
-                        },
-                        "$.qualityGates[*].checks[*].detail": {
                           "combine": "OR",
                           "matchers": [
                             {
@@ -12020,6 +11856,7 @@
                 "approvalState": "",
                 "approvedAt": "",
                 "approvedBy": "",
+                "automatic": false,
                 "backingBranch": "rel/csa-rr-2/fold",
                 "detail": "",
                 "featureFreeze": {
@@ -12137,37 +11974,6 @@
                             }
                           ]
                         },
-                        "$.gates": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type",
-                              "min": 0
-                            }
-                          ]
-                        },
-                        "$.gates[*].kind": {
-                          "combine": "OR",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            },
-                            {
-                              "match": "null"
-                            }
-                          ]
-                        },
-                        "$.gates[*].state": {
-                          "combine": "OR",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            },
-                            {
-                              "match": "null"
-                            }
-                          ]
-                        },
                         "$.priority": {
                           "combine": "OR",
                           "matchers": [
@@ -12221,37 +12027,6 @@
                             }
                           ]
                         },
-                        "$.items": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type",
-                              "min": 0
-                            }
-                          ]
-                        },
-                        "$.items[*].source": {
-                          "combine": "OR",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            },
-                            {
-                              "match": "null"
-                            }
-                          ]
-                        },
-                        "$.items[*].label": {
-                          "combine": "OR",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            },
-                            {
-                              "match": "null"
-                            }
-                          ]
-                        },
                         "$.detail": {
                           "combine": "OR",
                           "matchers": [
@@ -12263,7 +12038,7 @@
                             }
                           ]
                         },
-                        "$.unattended": {
+                        "$.automatic": {
                           "combine": "OR",
                           "matchers": [
                             {
@@ -12403,59 +12178,6 @@
                           ]
                         },
                         "$.releasedSha": {
-                          "combine": "OR",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            },
-                            {
-                              "match": "null"
-                            }
-                          ]
-                        },
-                        "$.automations": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type",
-                              "min": 0
-                            }
-                          ]
-                        },
-                        "$.automations[*].kind": {
-                          "combine": "OR",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            },
-                            {
-                              "match": "null"
-                            }
-                          ]
-                        },
-                        "$.automations[*].label": {
-                          "combine": "OR",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            },
-                            {
-                              "match": "null"
-                            }
-                          ]
-                        },
-                        "$.automations[*].state": {
-                          "combine": "OR",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            },
-                            {
-                              "match": "null"
-                            }
-                          ]
-                        },
-                        "$.automations[*].detail": {
                           "combine": "OR",
                           "matchers": [
                             {
@@ -12637,37 +12359,6 @@
                           ]
                         },
                         "$.qualityGates[*].checks": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type",
-                              "min": 0
-                            }
-                          ]
-                        },
-                        "$.qualityGates[*].checks[*].name": {
-                          "combine": "OR",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            },
-                            {
-                              "match": "null"
-                            }
-                          ]
-                        },
-                        "$.qualityGates[*].checks[*].state": {
-                          "combine": "OR",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            },
-                            {
-                              "match": "null"
-                            }
-                          ]
-                        },
-                        "$.qualityGates[*].checks[*].detail": {
                           "combine": "OR",
                           "matchers": [
                             {
@@ -16701,6 +16392,7 @@
               "approvalState": null,
               "approvedAt": null,
               "approvedBy": null,
+              "automatic": false,
               "backingBranch": "rel/csa-rr-1/fold",
               "createdAt": "2026-01-01T00:00:00Z",
               "deployHold": false,
@@ -16820,6 +16512,14 @@
         "matchingRules": {
           "body": {
             "$.request.approvalRequired": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.automatic": {
               "combine": "AND",
               "matchers": [
                 {
@@ -17227,6 +16927,7 @@
               "approvalState": null,
               "approvedAt": null,
               "approvedBy": null,
+              "automatic": false,
               "backingBranch": "rel/csa-rr-1/fold",
               "buildVerdict": {
                 "failures": [],
@@ -17402,6 +17103,14 @@
         "matchingRules": {
           "body": {
             "$.request.approvalRequired": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.automatic": {
               "combine": "AND",
               "matchers": [
                 {
@@ -18015,6 +17724,7 @@
               "approvalState": null,
               "approvedAt": null,
               "approvedBy": null,
+              "automatic": false,
               "backingBranch": "rel/csa-rr-1/fold",
               "buildVerdict": {
                 "failures": [],
@@ -18190,6 +17900,14 @@
         "matchingRules": {
           "body": {
             "$.request.approvalRequired": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.automatic": {
               "combine": "AND",
               "matchers": [
                 {
@@ -18937,6 +18655,143 @@
         "matchingRules": {
           "body": {
             "$.deployable": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-release-service",
+            "operationId": "listReleaseRequestAutomations"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-release-request",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "show-release-request: listReleaseRequestAutomations",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a release request carrying a dependency bump",
+          "params": {
+            "foldSha": "0000000000000000000000000000000000000001",
+            "projectId": "00000000-0000-4000-8000-000000000001",
+            "qualifiedId": "csa-rr-1",
+            "repoId": "00000000-0000-4000-8000-000000000002",
+            "requestId": "00000000-0000-4000-8000-000000000011"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "path": {
+            "expression": "/release/api/repositories/${repoId}/release-requests/${requestId}/automations",
+            "type": "ProviderState"
+          }
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/release/api/repositories/00000000-0000-4000-8000-000000000002/release-requests/00000000-0000-4000-8000-000000000011/automations$"
+              }
+            ]
+          }
+        },
+        "method": "GET",
+        "path": "/release/api/repositories/00000000-0000-4000-8000-000000000002/release-requests/00000000-0000-4000-8000-000000000011/automations"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "automations": [
+              {
+                "detail": "The tapes differ from the recorded ones.",
+                "kind": "cli-tapes",
+                "label": "CLI tapes",
+                "state": "FAILED"
+              }
+            ],
+            "foldSha": "0000000000000000000000000000000000000001"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.automations": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.automations[*].detail": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.automations[*].kind": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.automations[*].label": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.automations[*].state": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.foldSha": {
               "combine": "AND",
               "matchers": [
                 {
@@ -20436,6 +20291,17 @@
                   "predictedStartAt": null,
                   "reason": "Waits for its next step."
                 },
+                "sources": [
+                  {
+                    "name": "main"
+                  },
+                  {
+                    "name": "main"
+                  },
+                  {
+                    "name": "main"
+                  }
+                ],
                 "state": "FOLDED",
                 "updatedAt": "2026-01-01T00:00:00Z",
                 "version": null
@@ -20489,6 +20355,30 @@
             "$.requests[*].queue.reason": {
               "combine": "AND",
               "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.requests[*].sources": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 3,
+                  "min": 3
+                }
+              ]
+            },
+            "$.requests[*].sources[*].name": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
                 {
                   "match": "type"
                 }
@@ -20595,6 +20485,14 @@
                   "predictedStartAt": null,
                   "reason": null
                 },
+                "sources": [
+                  {
+                    "name": "main"
+                  },
+                  {
+                    "name": "main"
+                  }
+                ],
                 "state": "FOLDED",
                 "updatedAt": "2026-01-01T00:00:00Z",
                 "version": null
@@ -20612,6 +20510,14 @@
                   "predictedStartAt": "2026-01-01T00:00:00Z",
                   "reason": "build/npm test: Waiting: target lab has 4000 of 10000 MB free"
                 },
+                "sources": [
+                  {
+                    "name": "main"
+                  },
+                  {
+                    "name": "main"
+                  }
+                ],
                 "state": "FOLDED",
                 "updatedAt": "2026-01-01T00:00:00Z",
                 "version": null
@@ -20629,6 +20535,14 @@
                   "predictedStartAt": null,
                   "reason": "Queued behind csa-rr-3: it folds when that request ends or takes no more branches."
                 },
+                "sources": [
+                  {
+                    "name": "main"
+                  },
+                  {
+                    "name": "main"
+                  }
+                ],
                 "state": "QUEUED",
                 "updatedAt": "2026-01-01T00:00:00Z",
                 "version": null
@@ -20673,6 +20587,27 @@
                         "$.queue.group": {
                           "combine": "AND",
                           "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.sources": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type",
+                              "max": 2,
+                              "min": 2
+                            }
+                          ]
+                        },
+                        "$.sources[*].name": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
                             {
                               "match": "type"
                             }
@@ -20758,6 +20693,27 @@
                             }
                           ]
                         },
+                        "$.sources": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type",
+                              "max": 2,
+                              "min": 2
+                            }
+                          ]
+                        },
+                        "$.sources[*].name": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
                         "$.state": {
                           "combine": "AND",
                           "matchers": [
@@ -20807,6 +20763,27 @@
                         "$.queue.reason": {
                           "combine": "AND",
                           "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.sources": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type",
+                              "max": 2,
+                              "min": 2
+                            }
+                          ]
+                        },
+                        "$.sources[*].name": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
                             {
                               "match": "type"
                             }
@@ -21936,6 +21913,7 @@
               "approvalState": "NOT_REQUIRED",
               "approvedAt": null,
               "approvedBy": null,
+              "automatic": true,
               "backingBranch": "rel/csa-rr-1/fold",
               "createdAt": "2026-01-01T00:00:00Z",
               "deployHold": false,
@@ -22114,6 +22092,14 @@
               ]
             },
             "$.request.approvalState": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.automatic": {
               "combine": "AND",
               "matchers": [
                 {
@@ -22708,6 +22694,7 @@
               "approvalState": null,
               "approvedAt": null,
               "approvedBy": null,
+              "automatic": false,
               "backingBranch": "rel/csa-rr-1/fold",
               "createdAt": "2026-01-01T00:00:00Z",
               "deployHold": false,
@@ -22827,6 +22814,14 @@
         "matchingRules": {
           "body": {
             "$.request.approvalRequired": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.automatic": {
               "combine": "AND",
               "matchers": [
                 {

@@ -18,7 +18,7 @@ import {
   releaseGoldenMasters,
 } from '../../../testing/golden-masters';
 import { assertPactPart, type OwnedOperation } from '../../../testing/pact-part';
-import { bindable, openEndedReleaseRequests } from '../../../testing/release-requests-pact';
+import { openEndedReleaseRequests } from '../../../testing/release-requests-pact';
 import { PROJECT_DETAIL, PROJECT_LIST, PROJECT_RELEASE_REQUESTS } from './projects.operations';
 
 /**
@@ -100,7 +100,7 @@ const givenProjects = (
     state,
     operationId: op.operationId,
     trigger: { kind: 'ui', app: CONSUMER, interaction },
-    consumes: heldBy(masters, state, op.operationId, bindable(consumes)),
+    consumes: heldBy(masters, state, op.operationId, consumes),
   });
 };
 
@@ -116,7 +116,7 @@ const givenRelease = (
     state,
     operationId: op.operationId,
     trigger: { kind: 'ui', app: CONSUMER, interaction },
-    consumes: heldBy(releaseGoldenMasters, state, op.operationId, bindable(consumes)),
+    consumes: heldBy(releaseGoldenMasters, state, op.operationId, consumes),
   });
 };
 

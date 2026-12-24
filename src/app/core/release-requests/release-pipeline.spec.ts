@@ -1,8 +1,10 @@
+import { automation, recordedAutomations, releaseRequest } from '../../../testing/release-request';
 import type { ReleaseRequest } from './release-request.consumes';
 import {
   automationRerunnable,
   automationSentence,
   automationSetAside,
+  automationsOf,
   automationsName,
   drawPipeline,
   failureLine,
@@ -22,33 +24,49 @@ import {
 const NOW = Date.parse('2026-10-09T12:00:00Z');
 const FOLD = '20c377ee71fabe6f32429d1506989efecec7798b';
 
-function request(overrides: Partial<ReleaseRequest> = {}): ReleaseRequest {
-  return {
-    qualifiedId: 'qits-rr-1',
-    projectSlug: 'qits',
-    repoName: 'qits-ci',
-    backingBranch: 'release/r1',
-    mergedSha: FOLD,
-    state: 'PENDING',
-    ...overrides,
-  };
-}
+type Pipeline = NonNullable<ReleaseRequest['pipeline']>;
+
+const phase = (
+  name: string,
+  state: string,
+  runId: string | null = null,
+): Pipeline['phases'][number] => ({
+  phase: name,
+  state,
+  runId,
+  startedAt: null,
+  finishedAt: null,
+  detail: null,
+});
+
+const gate = (
+  between: string,
+  kind: string,
+  state: string,
+  detail: string | null = null,
+): Pipeline['gates'][number] => ({ between, kind, state, detail });
+
+const gated = (...gates: Pipeline['gates']): Partial<ReleaseRequest> => ({
+  pipeline: { phases: [], gates },
+});
+
+const request = (overrides: Partial<ReleaseRequest> = {}): ReleaseRequest =>
+  releaseRequest({ mergedSha: FOLD, state: 'PENDING', pipeline: null, ...overrides });
 
 /** A request before its tag: QA running, gates CI and approval pending, then publish and deploy. */
-function pipelined(overrides: Partial<ReleaseRequest> = {}): ReleaseRequest {
-  return request({
+const pipelined = (overrides: Partial<ReleaseRequest> = {}): ReleaseRequest =>
+  request({
     pipeline: {
-      phases: [{ phase: 'QA', state: 'RUNNING', runId: 'run-qa' }],
+      phases: [phase('QA', 'RUNNING', 'run-qa')],
       gates: [
-        { between: 'QA_PUBLISH', kind: 'CI', state: 'PENDING' },
-        { between: 'QA_PUBLISH', kind: 'APPROVAL', state: 'PENDING' },
-        { between: 'PUBLISH_DEPLOY', kind: 'PUBLISH', state: 'PENDING' },
-        { between: 'DEPLOY_FINALIZED', kind: 'DEPLOYMENT', state: 'PENDING' },
+        gate('QA_PUBLISH', 'CI', 'PENDING'),
+        gate('QA_PUBLISH', 'APPROVAL', 'PENDING'),
+        gate('PUBLISH_DEPLOY', 'PUBLISH', 'PENDING'),
+        gate('DEPLOY_FINALIZED', 'DEPLOYMENT', 'PENDING'),
       ],
     },
     ...overrides,
   });
-}
 
 describe('release pipeline', () => {
   describe('the phases', () => {
@@ -63,8 +81,8 @@ describe('release pipeline', () => {
       const phases = drawPipeline(
         request({
           pipeline: {
-            phases: [{ phase: 'QA', state: 'SUCCESS' }],
-            gates: [{ between: 'PUBLISH_DEPLOY', kind: 'PUBLISH', state: 'PASSED' }],
+            phases: [phase('QA', 'SUCCESS')],
+            gates: [gate('PUBLISH_DEPLOY', 'PUBLISH', 'PASSED')],
           },
         }),
         NOW,
@@ -78,7 +96,7 @@ describe('release pipeline', () => {
         request({
           pipeline: {
             phases: [],
-            gates: [{ between: 'DEPLOY_FINALIZED', kind: 'CUSTOM', state: 'PENDING' }],
+            gates: [gate('DEPLOY_FINALIZED', 'CUSTOM', 'PENDING')],
           },
         }),
         NOW,
@@ -93,10 +111,11 @@ describe('release pipeline', () => {
         pipelined({
           pipeline: {
             phases: [
-              { phase: 'QA', state: 'SUCCESS' },
-              { phase: 'PUBLISH', state: 'CANCELLED', runId: 'p' },
-              { phase: 'DEPLOY', state: 'UNKNOWN', runId: 'd' },
+              phase('QA', 'SUCCESS'),
+              phase('PUBLISH', 'CANCELLED', 'p'),
+              phase('DEPLOY', 'UNKNOWN', 'd'),
             ],
+            gates: [],
           },
         }),
         NOW,
@@ -160,11 +179,12 @@ describe('release pipeline', () => {
           approvedBy: 'alice',
           approvedAt: '2026-10-09T11:00:00Z',
           pipeline: {
+            phases: [],
             gates: [
-              { between: 'QA_PUBLISH', kind: 'CI', state: 'PASSED' },
-              { between: 'QA_PUBLISH', kind: 'APPROVAL', state: 'PASSED' },
-              { between: 'PUBLISH_DEPLOY', kind: 'PUBLISH', state: 'FAILED' },
-              { between: 'DEPLOY_FINALIZED', kind: 'DEPLOYMENT', state: 'PENDING' },
+              gate('QA_PUBLISH', 'CI', 'PASSED'),
+              gate('QA_PUBLISH', 'APPROVAL', 'PASSED'),
+              gate('PUBLISH_DEPLOY', 'PUBLISH', 'FAILED'),
+              gate('DEPLOY_FINALIZED', 'DEPLOYMENT', 'PENDING'),
             ],
           },
         }),
@@ -178,14 +198,12 @@ describe('release pipeline', () => {
     });
 
     it('says a skipped deployment is not deployed, never that it is live (qits-5142)', () => {
-      const gate = { between: 'DEPLOY_FINALIZED', kind: 'DEPLOYMENT', state: 'SKIPPED' } as const;
+      const skipped = gate('DEPLOY_FINALIZED', 'DEPLOYMENT', 'SKIPPED');
       const released = request({ state: 'RELEASED' });
-      expect(gateSentence(released, gate, 'unknown', NOW)).toBe(
+      expect(gateSentence(released, skipped, 'unknown', NOW)).toBe(
         '— not deployed: the application is retired',
       );
-      const [drawn] = drawPipeline(request({ pipeline: { gates: [gate] } }), NOW).flatMap(
-        (phase) => phase.gates,
-      );
+      const [drawn] = drawPipeline(request(gated(skipped)), NOW).flatMap((phase) => phase.gates);
       expect(drawn.name).toBe('Deployment');
       expect(drawn.sentence).toBe('— not deployed: the application is retired');
     });
@@ -193,7 +211,7 @@ describe('release pipeline', () => {
     it('draws a gate kind it has never heard of as itself, and says nothing refused', () => {
       const [qa] = drawPipeline(
         request({
-          pipeline: { gates: [{ between: 'QA_PUBLISH', kind: 'SECURITY_SCAN', state: 'PENDING' }] },
+          pipeline: { phases: [], gates: [gate('QA_PUBLISH', 'SECURITY_SCAN', 'PENDING')] },
         }),
         NOW,
       );
@@ -205,7 +223,8 @@ describe('release pipeline', () => {
       const [qa] = drawPipeline(
         request({
           pipeline: {
-            gates: [{ between: 'QA_PUBLISH', kind: 'CI', state: 'UNKNOWN', detail: ' no config ' }],
+            phases: [],
+            gates: [gate('QA_PUBLISH', 'CI', 'UNKNOWN', ' no config ')],
           },
         }),
         NOW,
@@ -228,16 +247,16 @@ describe('release pipeline', () => {
 
     it('says which automations failed or are still running', () => {
       const automations = [
-        { kind: 'a', label: 'Bump', state: 'FAILED' },
-        { kind: 'b', label: 'Docs', state: 'RUNNING' },
-        { kind: 'c', label: 'Lint', state: 'PENDING' },
+        automation({ kind: 'a', label: 'Bump', state: 'FAILED' }),
+        automation({ kind: 'b', label: 'Docs', state: 'RUNNING' }),
+        automation({ kind: 'c', label: 'Lint', state: 'PENDING' }),
       ];
       const failed = drawPipeline(
         request({
-          automations,
-          pipeline: { gates: [{ between: 'QA_PUBLISH', kind: 'AUTOMATIONS', state: 'FAILED' }] },
+          pipeline: { phases: [], gates: [gate('QA_PUBLISH', 'AUTOMATIONS', 'FAILED')] },
         }),
         NOW,
+        automations,
       )[0].gates[0];
       expect(failed.name).toBe('✗ Automations');
       expect(failed.sentence).toBe(
@@ -246,20 +265,20 @@ describe('release pipeline', () => {
       expect(failed.automations).toBe(true);
       const waiting = drawPipeline(
         request({
-          automations,
-          pipeline: { gates: [{ between: 'QA_PUBLISH', kind: 'AUTOMATIONS', state: 'PENDING' }] },
+          pipeline: { phases: [], gates: [gate('QA_PUBLISH', 'AUTOMATIONS', 'PENDING')] },
         }),
         NOW,
+        automations,
       )[0].gates[0];
       expect(waiting.sentence).toBe(
         '— Docs and Lint are still running; nothing has refused the release',
       );
     });
 
-    it('draws no automation rows where the request carries none', () => {
+    it('draws no automation rows where none were read', () => {
       const [qa] = drawPipeline(
         request({
-          pipeline: { gates: [{ between: 'QA_PUBLISH', kind: 'AUTOMATIONS', state: 'PASSED' }] },
+          pipeline: { phases: [], gates: [gate('QA_PUBLISH', 'AUTOMATIONS', 'PASSED')] },
         }),
         NOW,
       );
@@ -288,7 +307,7 @@ describe('release pipeline', () => {
 
   describe('automations and verdicts', () => {
     it('words a row by its state and detail', () => {
-      expect(automationSentence({ state: 'RUNNING' })).toBe('running');
+      expect(automationSentence({ state: 'RUNNING', detail: null })).toBe('running');
       expect(automationSentence({ state: 'FRESH', detail: 'up to date' })).toBe(
         'fresh (up to date)',
       );
@@ -297,11 +316,11 @@ describe('release pipeline', () => {
       );
       expect(automationSentence({ state: 'FAILED', detail: 'exit 1' })).toBe('failed: exit 1');
       expect(automationSentence({ state: 'NEEDS_PUSH', detail: 'x' })).toBe('needs push — x');
-      expect(automationSentence({})).toBe('unknown');
+      expect(automationSentence({ state: '', detail: null })).toBe('unknown');
     });
 
     it('words a deferred row as checked by QA, with its detail when it has one', () => {
-      expect(automationSentence({ state: 'DEFERRED' })).toBe('checked by QA');
+      expect(automationSentence({ state: 'DEFERRED', detail: null })).toBe('checked by QA');
       expect(automationSentence({ state: 'DEFERRED', detail: 'QA diffs docs/database' })).toBe(
         'checked by QA — QA diffs docs/database',
       );
@@ -324,10 +343,22 @@ describe('release pipeline', () => {
     });
 
     it('names the step, the image by its short name and the exit code of a failure', () => {
-      expect(failureLine({ stepIndex: 2, image: 'registry.x/qits/node-base:1', exitCode: 1 })).toBe(
-        'step 2 · node-base:1 · exit 1',
+      expect(
+        failureLine({ step: 'screenshots', image: 'registry.x/qits/node-base:1', exitCode: 1 }),
+      ).toBe('step screenshots · node-base:1 · exit 1');
+      expect(failureLine({ step: 'run', image: 'alpine', exitCode: null })).toBe(
+        'step run · alpine',
       );
-      expect(failureLine({ stepIndex: 0, image: 'alpine' })).toBe('step 0 · alpine');
+    });
+
+    it('takes the rows of the fold on show alone, and none of an empty or a missing answer', () => {
+      const answer = recordedAutomations();
+      expect(automationsOf({ mergedSha: answer.foldSha }, answer)).toBe(answer.automations);
+      expect(automationsOf({ mergedSha: FOLD }, answer)).toBeUndefined();
+      expect(
+        automationsOf({ mergedSha: null }, { foldSha: null, automations: [] }),
+      ).toBeUndefined();
+      expect(automationsOf({ mergedSha: FOLD }, undefined)).toBeUndefined();
     });
 
     it('ticks the automations once every row is fresh or waived, crosses them on a failure', () => {

@@ -161,7 +161,7 @@ const NO_THREADS: FileThreads = { inline: new Map(), listed: [] };
   ],
   host: { class: 'block' },
   template: `
-    @let set = answer();
+    @let set = answer() ?? noChanges;
     <ui-spinner
       [state]="changesState()"
       class="min-h-24"
@@ -201,7 +201,7 @@ const NO_THREADS: FileThreads = { inline: new Map(), listed: [] };
         </aside>
 
         <section class="min-w-0">
-          @let moved = dependencyAnswer();
+          @let moved = dependencyAnswer() ?? noDependencyChanges;
           @if (textDiffShown()) {
             <p class="m-0 mb-2 text-sm">
               <button
@@ -370,7 +370,7 @@ const NO_THREADS: FileThreads = { inline: new Map(), listed: [] };
             />
           } @else {
             <ui-spinner [state]="diffState()" class="min-h-12">
-              @let patch = diffAnswer();
+              @let patch = diffAnswer() ?? noDiff;
               <ui-diff-viewer
                 [patch]="patch.diff ?? ''"
                 [path]="diffRead() ? path() : ''"
@@ -438,7 +438,7 @@ export class ReleaseChangesView {
 
   protected readonly short = shortShaOrNone;
   protected readonly instant = formatInstant;
-  protected readonly ago = (iso: string | undefined) => formatRelativeTime(iso);
+  protected readonly ago = (iso: string | null) => formatRelativeTime(iso);
 
   /**
    * An image's sides are derived from the fold's file and the commits around it (the base release
@@ -472,10 +472,15 @@ export class ReleaseChangesView {
   /** The fold's files have been read. */
   protected readonly read = computed(() => this.changes.hasValue());
 
-  /** The fold's changes, once read; none before. */
-  protected readonly answer = computed(
-    (): ReleaseChanges => (this.changes.hasValue() ? this.changes.value() : undefined) ?? {},
+  /** The fold's changes, once read; undefined before. */
+  protected readonly answer = computed(() =>
+    this.changes.hasValue() ? this.changes.value() : undefined,
   );
+
+  /** What the template marks while an answer is not there: an entity without a field. */
+  protected readonly noChanges: Partial<ReleaseChanges> = {};
+  protected readonly noDependencyChanges: Partial<ReleaseDependencyChanges> = {};
+  protected readonly noDiff: Partial<FileDiff> = {};
 
   protected readonly changesState = computed(() => loadState(this.changes));
 
@@ -486,10 +491,9 @@ export class ReleaseChangesView {
     return address && { ...address };
   });
 
-  /** The dependency changes, once read; none before, or when the read failed. */
-  protected readonly dependencyAnswer = computed(
-    (): ReleaseDependencyChanges =>
-      (this.dependencyChanges.hasValue() ? this.dependencyChanges.value() : undefined) ?? {},
+  /** The dependency changes, once read; undefined before, or when the read failed. */
+  protected readonly dependencyAnswer = computed(() =>
+    this.dependencyChanges.hasValue() ? this.dependencyChanges.value() : undefined,
   );
 
   /** The dependencies moved in the chosen file, when it is a manifest a bump moved. */
@@ -514,11 +518,11 @@ export class ReleaseChangesView {
   protected readonly dependencyNote = computed(() => {
     const answer = this.dependencyAnswer();
     return (
-      !this.pin() && isManifestPath(this.path()) && !answer.dependencies?.length && !!answer.detail
+      !this.pin() && isManifestPath(this.path()) && !answer?.dependencies.length && !!answer?.detail
     );
   });
 
-  private readonly files = computed<readonly ChangedFile[]>(() => this.answer().files ?? []);
+  private readonly files = computed<readonly ChangedFile[]>(() => this.answer()?.files ?? []);
 
   /** The submodule pins the fold moves, by path. */
   private readonly gitlinks = computed(
@@ -652,10 +656,10 @@ export class ReleaseChangesView {
     return this.hoisted() ? this.submoduleDiff : this.releaseDiff;
   });
 
-  /** The chosen file's patch, once read; none before. */
-  protected readonly diffAnswer = computed((): FileDiff => {
+  /** The chosen file's patch, once read; undefined before. */
+  protected readonly diffAnswer = computed((): FileDiff | undefined => {
     const read = this.diffRead();
-    return (read?.hasValue() ? read.value() : undefined) ?? {};
+    return read?.hasValue() ? read.value() : undefined;
   });
 
   /** The patch's spinner: nothing to wait for while no patch is asked for. */
@@ -666,7 +670,7 @@ export class ReleaseChangesView {
   });
 
   /** The fold the files, and so the patch, are of; `''` until they are read. */
-  private readonly shownFold = computed(() => this.answer().mergedSha ?? '');
+  private readonly shownFold = computed(() => this.answer()?.mergedSha ?? '');
 
   /** The chosen path when threads can be on it: the fold's own file, no pin and not inside one. */
   private readonly ownPath = computed(() =>
@@ -678,7 +682,7 @@ export class ReleaseChangesView {
     const threads = this.threads();
     const path = this.ownPath();
     if (!path || !threads?.hasValue() || this.diffState() === 'loading') return NO_THREADS;
-    const patch = this.diffAnswer().diff ?? '';
+    const patch = this.diffAnswer()?.diff ?? '';
     return threadsOnFile(
       threads.value()?.threads ?? [],
       path,
@@ -759,7 +763,7 @@ export class ReleaseChangesView {
     }
     const set = this.answer();
     const file = this.files().find((entry) => entry.path === path);
-    return file ? this.planned(file, this.repository(), set.base, set.mergedSha) : null;
+    return file ? this.planned(file, this.repository(), set?.base, set?.mergedSha) : null;
   });
 
   /** The chosen image's sides, as `ui-image-diff` draws them; null when no image is chosen. */
@@ -773,9 +777,7 @@ export class ReleaseChangesView {
     };
   });
 
-  protected readonly lede = computed(() =>
-    this.changes.hasValue() ? changesLede(this.answer()) : '',
-  );
+  protected readonly lede = computed(() => changesLede(this.answer()));
 
   constructor() {
     // A pin's read and an image's bytes are kept by key, so they start here, outside a reactive
