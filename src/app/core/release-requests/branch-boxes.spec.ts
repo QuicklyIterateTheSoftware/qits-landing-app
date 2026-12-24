@@ -1,12 +1,12 @@
 import {
-  branchGraph,
+  branchBoxes,
   foldChain,
-  guessedGraph,
   hasParents,
+  unsortedBoxes,
   type BranchCommit,
-} from './branch-graph';
+} from './branch-boxes';
 
-// Pure layout, so hand-built commits in the shape of request dd113f4c: a chain of 23 fold merges
+// Pure, so hand-built commits in the shape of request dd113f4c: a chain of 23 fold merges
 // on release/r1, each merging the newest maintenance/dependencies tip into the previous fold; 25
 // bumps on maintenance/dependencies; two ticket branches of one commit each, merged at the first
 // fold; main's tip is the base, outside the list. Newest first, as git log answers.
@@ -35,18 +35,17 @@ const SOURCES = [
   { name: 'ticket/b', tipSha: 't2' },
 ];
 
-const graphOf = (showEarlierFolds = false, sources = SOURCES) =>
-  branchGraph({
+const sorted = () =>
+  branchBoxes({
     commits: dd113f4c(),
     mergedSha: 'f23',
     backingBranch: 'release/r1',
-    sources,
-    showEarlierFolds,
+    sources: SOURCES,
   });
 
-const sorted = <T>(list: readonly T[]) => [...list].sort((a, b) => (`${a}` < `${b}` ? -1 : 1));
+const labels = (boxes: readonly { label: string }[]) => boxes.map((box) => box.label);
 
-describe('branch graph', () => {
+describe('branch boxes', () => {
   it('needs parents on every commit', () => {
     expect(hasParents([{ parents: ['a'] }, { parents: [] }])).toBe(true);
     expect(hasParents([{ parents: ['a'] }, {}])).toBe(false);
@@ -67,59 +66,35 @@ describe('branch graph', () => {
     ).toEqual(['f2']);
   });
 
-  it('gives lanes to the backing branch and the sources that own commits; main has none', () => {
-    const graph = graphOf();
-    expect(graph.lanes.map((lane) => lane.label)).toEqual([
+  it('gives a box to every branch: the backing one, those with commits, then those without', () => {
+    const { boxes, notYetFolded } = sorted();
+    expect(labels(boxes)).toEqual([
       'release/r1',
       'maintenance/dependencies',
       'ticket/a',
       'ticket/b',
+      'main',
     ]);
-    expect(graph.emptySources).toEqual(['main']);
-  });
-
-  it('shows the newest fold and counts the 22 earlier ones', () => {
-    const graph = graphOf();
-    expect(graph.shown).toHaveLength(28);
-    expect(graph.shown.filter((hash) => hash.startsWith('f'))).toEqual(['f23']);
-    expect([graph.earlierFolds, graph.hiddenFolds]).toEqual([22, 22]);
-  });
-
-  it('puts each commit in the lane of the first source whose tip reaches it', () => {
-    const graph = graphOf();
-    const lane = (hash: string) => graph.rows.find((row) => row.hash === hash)?.lane;
-    expect(['f23', 'b25', 'b13', 'b1', 't1', 't2'].map(lane)).toEqual([0, 1, 1, 1, 2, 3]);
-  });
-
-  it('pulls every source lane into the newest fold', () => {
-    const pulled = graphOf().links.filter((link) => link.from === 'f23');
-    expect(sorted(pulled.map((link) => link.to))).toEqual(['b25', 't1', 't2']);
-    expect(graphOf().notYetFolded.size).toBe(0);
-  });
-
-  it('shows every fold on request, each merging its tip into the previous fold', () => {
-    const graph = graphOf(true);
-    expect([graph.rows.length, graph.hiddenFolds]).toEqual([50, 0]);
-    const parentsOf = (hash: string) =>
-      sorted(graph.links.filter((link) => link.from === hash).map((link) => link.to));
-    expect(parentsOf('f23')).toEqual(['b25', 'f22']);
-    expect(parentsOf('f1')).toEqual(['b3', 't1', 't2']);
+    expect(boxes.map((box) => box.hashes.length)).toEqual([23, 25, 1, 1, 0]);
+    expect(boxes[0].hashes.slice(0, 2)).toEqual(['f23', 'f22']);
+    expect(boxes[1].hashes.slice(0, 2)).toEqual(['b25', 'b24']);
+    expect(notYetFolded.size).toBe(0);
+    expect(boxes.some((box) => box.pending)).toBe(false);
   });
 
   it('says a tip pushed after the newest fold is not yet folded', () => {
-    const commits = [{ hash: 'b26', parents: ['b25'], fold: false }, ...dd113f4c()];
-    const graph = branchGraph({
-      commits,
+    const { boxes, notYetFolded } = branchBoxes({
+      commits: [{ hash: 'b26', parents: ['b25'], fold: false }, ...dd113f4c()],
       mergedSha: 'f23',
       backingBranch: 'release/r1',
       sources: SOURCES.map((s) => (s.tipSha === 'b25' ? { ...s, tipSha: 'b26' } : s)),
     });
-    expect([...graph.notYetFolded]).toEqual(['b26']);
-    expect(graph.rows.find((row) => row.hash === 'b26')?.lane).toBe(1);
+    expect([...notYetFolded]).toEqual(['b26']);
+    expect(labels(boxes.filter((box) => box.pending))).toEqual(['maintenance/dependencies']);
   });
 
   it('gives a commit two sources reach to the earlier source', () => {
-    const graph = branchGraph({
+    const { boxes } = branchBoxes({
       commits: [
         { hash: 'f', parents: ['x', 'y'], fold: true },
         { hash: 'x', parents: ['shared'], fold: false },
@@ -133,11 +108,11 @@ describe('branch graph', () => {
         { name: 'second', tipSha: 'y' },
       ],
     });
-    expect(graph.rows.find((row) => row.hash === 'shared')?.lane).toBe(1);
+    expect(boxes.map((box) => box.hashes)).toEqual([['f'], ['x', 'shared'], ['y']]);
   });
 
-  it('puts a commit no source reaches in a last lane, "other"', () => {
-    const graph = branchGraph({
+  it('puts the commits no source reaches in a box "other"', () => {
+    const { boxes } = branchBoxes({
       commits: [
         { hash: 'f', parents: ['p', 'a'], fold: true },
         { hash: 'a', parents: [], fold: false },
@@ -147,20 +122,22 @@ describe('branch graph', () => {
       backingBranch: 'release/r2',
       sources: [{ name: 'feature', tipSha: 'a' }],
     });
-    expect(graph.lanes.map((lane) => lane.label)).toEqual(['release/r2', 'feature', 'other']);
-    expect(graph.rows.map((row) => row.lane)).toEqual([0, 1, 2]);
+    expect(labels(boxes)).toEqual(['release/r2', 'feature', 'other']);
+    expect(boxes[2].hashes).toEqual(['stray']);
   });
 });
 
-describe('guessed graph', () => {
-  it('lists the commits in one lane under the backing branch; every source is laneless', () => {
-    const graph = guessedGraph({
-      commits: [{ hash: 'a' }, { hash: 'b' }, { hash: 'c' }],
+describe('unsorted boxes', () => {
+  it('keeps the commits in the backing branch’s box, and every source without any', () => {
+    const { boxes } = unsortedBoxes({
+      commits: [{ hash: 'a' }, { hash: 'b' }],
       backingBranch: 'release/r1',
       sources: [{ name: 'main' }, { name: 'maintenance/dependencies' }],
     });
-    expect(graph.lanes.map((lane) => lane.label)).toEqual(['release/r1']);
-    expect(graph.emptySources).toEqual(['main', 'maintenance/dependencies']);
-    expect(graph.rows.map((row) => row.lane)).toEqual([0, 0, 0]);
+    expect(boxes.map((box) => [box.label, box.hashes.length])).toEqual([
+      ['release/r1', 2],
+      ['main', 0],
+      ['maintenance/dependencies', 0],
+    ]);
   });
 });

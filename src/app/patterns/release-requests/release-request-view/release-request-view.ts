@@ -81,8 +81,9 @@ import { artifactLinks, releaseLinks, type AppLink } from '$core/release-request
 import { PlatformOrigins } from '$core/platform/platform-origins';
 import { PageLayoutComponent } from '$layout/page-layout/page-layout';
 import { Chip } from '$ui/components/chip/chip';
-import { CommitGraphView, type GraphEntry } from '$ui/components/commit-graph/commit-graph';
-import { branchGraph, guessedGraph, hasParents } from '$core/release-requests/branch-graph';
+import { BranchBoxesView } from '$ui/components/branch-boxes/branch-boxes';
+import type { GraphEntry } from '$ui/components/commit-graph/commit-graph';
+import { branchBoxes, hasParents, unsortedBoxes } from '$core/release-requests/branch-boxes';
 import { LoadFailure } from '$ui/components/load-failure/load-failure';
 import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
 import { CommitChangesView } from '$patterns/release-requests/commit-changes/commit-changes';
@@ -231,7 +232,7 @@ const THREADS_EVENTS: readonly string[] = [
   imports: [
     Chip,
     CommitChangesView,
-    CommitGraphView,
+    BranchBoxesView,
     NgTemplateOutlet,
     PageLayoutComponent,
     QitsEntity,
@@ -521,46 +522,23 @@ const THREADS_EVENTS: readonly string[] = [
                       class="m-0 mb-1 text-xs text-fg-muted"
                       [class]="fold?.commits?.length && !graph().known ? 'block' : 'hidden'"
                     >
-                      The branch graph appears once the service sends each commit's parents. Until
-                      then the commits are a plain list, newest first.
+                      The commits are sorted into their branches once the service sends each
+                      commit's parents. Until then they are a plain list, newest first.
                     </p>
-                    <div
-                      class="mb-2 flex flex-wrap items-start gap-2"
-                      [class.hidden]="!graph().graph.emptySources.length"
-                    >
-                      <span
-                        class="w-full text-xs text-fg-muted"
-                        [fieldOf]="request"
-                        [qitsField]="marks.graph"
-                        >{{
-                          graph().known ? 'Sources without commits of their own:' : 'Sources:'
-                        }}</span
-                      >
-                      @for (name of graph().graph.emptySources; track name) {
-                        <app-release-lane-header
-                          class="w-36 rounded border border-line px-1.5 py-1"
-                          [lane]="{ label: name, kind: 'source' }"
-                          [request]="request"
-                          [mainBranch]="mainBranch()"
-                        />
-                      }
-                    </div>
-                    <ui-commit-graph
-                      [graph]="graph().graph"
+                    <ui-branch-boxes
+                      [boxes]="graph().boxes"
                       [entries]="graph().entries"
                       [expanded]="opened()"
                       [expansion]="changeset"
-                      [lanes]="graph().lanes"
-                      [header]="laneHeader"
+                      [header]="branchHeader"
                       [project]="slug()"
                       (toggle)="toggle($event)"
-                      (more)="earlierFolds.set(!earlierFolds())"
                       [fieldOf]="request"
                       [qitsField]="marks.graph"
                     />
-                    <ng-template #laneHeader let-lane>
+                    <ng-template #branchHeader let-branch>
                       <app-release-lane-header
-                        [lane]="lane"
+                        [lane]="branch"
                         [request]="request"
                         [mainBranch]="mainBranch()"
                       />
@@ -1543,9 +1521,6 @@ export class ReleaseRequestView implements OpenReleaseRequest {
     return !!request && !isSettled(request);
   });
 
-  /** The earlier fold merges are shown (they are folded away at first). */
-  protected readonly earlierFolds = signal(false);
-
   /** Each of the fold's commits' first parent, by hash: where an opened commit's images were before. */
   private readonly firstParents = computed(
     () =>
@@ -1562,10 +1537,10 @@ export class ReleaseRequestView implements OpenReleaseRequest {
   }
 
   /**
-   * The fold's commits as a graph. With every commit's parents, a branch graph (`branchGraph`):
-   * the newest fold merge on the backing branch's lane pulling in a lane per source that owns
-   * commits; sources without commits get a compact header above it. Without parents, a plain list
-   * in one lane (`guessedGraph`), every source in the compact headers, and a note.
+   * The fold's commits, each in its branch's box (`branchBoxes`): the fold merges in the backing
+   * branch's, and a box per source, also for one without commits of its own. While the commits come
+   * without parents they are a plain list in the backing branch's box (`unsortedBoxes`), and a note
+   * says so.
    */
   protected readonly graph = computed(() => {
     const request = this.row();
@@ -1582,7 +1557,7 @@ export class ReleaseRequestView implements OpenReleaseRequest {
     });
     if (request && hasParents(commits)) {
       const sources = answered?.sources ?? [];
-      const graph = branchGraph({
+      const { boxes, notYetFolded } = branchBoxes({
         commits: commits.map((commit) => ({
           hash: commit.hash ?? '',
           parents: commit.parents ?? [],
@@ -1591,33 +1566,18 @@ export class ReleaseRequestView implements OpenReleaseRequest {
         mergedSha: request.mergedSha ?? '',
         backingBranch: request.backingBranch ?? 'the fold',
         sources: sources.map((source) => ({ name: source.name ?? '', tipSha: source.tipSha })),
-        showEarlierFolds: this.earlierFolds(),
       });
-      const byHash = new Map(commits.map((commit) => [commit.hash ?? '', commit]));
-      const entries = graph.shown.map((hash, index) => {
-        const shown = entry(
-          byHash.get(hash)!,
-          graph.notYetFolded.has(hash) ? 'not yet folded' : undefined,
-        );
-        if (index !== 0 || graph.earlierFolds === 0) return shown;
-        const more = this.earlierFolds()
-          ? `Hide the ${graph.earlierFolds} earlier folds`
-          : `${graph.earlierFolds} earlier ${graph.earlierFolds === 1 ? 'fold' : 'folds'}`;
-        return { ...shown, more };
-      });
-      return { graph, entries, lanes: graph.lanes, known: true };
+      const entries = commits.map((commit) =>
+        entry(commit, notYetFolded.has(commit.hash ?? '') ? 'not yet folded' : undefined),
+      );
+      return { boxes, entries, known: true };
     }
-    const graph = guessedGraph({
+    const { boxes } = unsortedBoxes({
       commits: commits.map((commit) => ({ hash: commit.hash ?? '' })),
       backingBranch: request?.backingBranch ?? 'the fold',
       sources: (request?.sources ?? []).map((source) => ({ name: source.name ?? '' })),
     });
-    return {
-      graph,
-      entries: commits.map((commit) => entry(commit)),
-      lanes: graph.lanes,
-      known: false,
-    };
+    return { boxes, entries: commits.map((commit) => entry(commit)), known: false };
   });
 
   /** The commits whose changesets are open, by hash. */
