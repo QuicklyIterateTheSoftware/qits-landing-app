@@ -15,12 +15,11 @@ import { AgentDialog } from './agent-dialog';
 /**
  * The agent dialog over qits-projects' recording "a project whose agents qits-workspaces runs":
  * the project's `ui-builder` agent IDLE on `ui-builder-command-1`, beside the desk, each with its
- * agent; its start answers its entry of that list. "a project whose named agent is running" records
- * the same agents without their `agentId`. The terminal's socket is a fake (`WEB_SOCKET`), and so is the event stream
- * (`EVENT_SOURCE`), which a case feeds `NamedAgentStateChanged` frames by hand.
+ * agent; its start answers its entry of that list. The terminal's socket is a fake (`WEB_SOCKET`),
+ * and so is the event stream (`EVENT_SOURCE`), which a case feeds `NamedAgentStateChanged` frames by
+ * hand.
  */
 const STATE = 'a project whose agents qits-workspaces runs';
-const WITHOUT_AGENT = 'a project whose named agent is running';
 const ID = '00000000-0000-4000-8000-000000000001';
 const LIST_URL = `/projects/api/projects/${ID}/agents`;
 const START_URL = (name: string) => `${LIST_URL}/${name}/start`;
@@ -34,6 +33,12 @@ const entry = (name: string) =>
   goldenMaster<Agents>(STATE, 'listAgents').agents.find((agent) => agent.name === name)!;
 const TERMINAL = (name: string) =>
   `wss://workspaces.qits.example/workspaces/agent/${entry(name).agentId}/terminal`;
+
+/** The recorded list, no agent naming its agent of qits-workspaces (no recording holds it). */
+function withoutAgent(): Agents {
+  const body = goldenMaster<Agents>(STATE, 'listAgents');
+  return { agents: body.agents.map(({ agentId: _, ...agent }) => agent) };
+}
 
 /** The recorded list, the ui-builder agent STARTING with no command yet (no recording holds it). */
 function starting(): Agents {
@@ -238,9 +243,9 @@ describe('AgentDialog', () => {
 
   it('shows a running agent that names no agent of qits-workspaces without a terminal', async () => {
     const { text } = await render(
-      goldenMaster(WITHOUT_AGENT, 'listAgents'),
+      withoutAgent(),
       undefined,
-      goldenMaster(WITHOUT_AGENT, 'startAgent'),
+      withoutAgent().agents.find((agent) => agent.name === 'ui-builder'),
     );
     expect(sockets).toEqual([]);
     expect(text('.agent-state')).toBe('Idle');
@@ -248,9 +253,7 @@ describe('AgentDialog', () => {
   });
 
   it('offers to read the desk again while it names no agent of qits-workspaces', async () => {
-    const { fixture, element } = await render(goldenMaster(WITHOUT_AGENT, 'listAgents'), (host) =>
-      host.agent.set('desk'),
-    );
+    const { fixture, element } = await render(withoutAgent(), (host) => host.agent.set('desk'));
     expect(sockets).toEqual([]);
     element.querySelector<HTMLButtonElement>('button.read-again')!.click();
     await settle(fixture);
