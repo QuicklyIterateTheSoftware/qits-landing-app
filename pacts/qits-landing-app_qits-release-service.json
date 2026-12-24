@@ -25,6 +25,7 @@
           "params": {
             "mergedSha": "0000000000000000000000000000000000000001",
             "projectId": "00000000-0000-4000-8000-000000000001",
+            "qualifiedId": "csa-rr-1",
             "repoId": "00000000-0000-4000-8000-000000000002",
             "requestId": "00000000-0000-4000-8000-000000000011"
           }
@@ -970,6 +971,7 @@
           "name": "a mirrored release request whose build failed",
           "params": {
             "projectId": "00000000-0000-4000-8000-000000000001",
+            "qualifiedId": "csa-rr-1",
             "repoId": "00000000-0000-4000-8000-000000000002",
             "requestId": "00000000-0000-4000-8000-000000000011",
             "stepRunId": "104"
@@ -1024,6 +1026,7 @@
           "name": "a project with steps running, next and waiting",
           "params": {
             "projectId": "00000000-0000-4000-8000-000000000001",
+            "qualifiedId": "csa-rr-3",
             "repoId": "00000000-0000-4000-8000-000000000002",
             "requestId": "00000000-0000-4000-8000-000000000023",
             "stepRunId": "322"
@@ -1095,7 +1098,7 @@
               "startedAt": null,
               "state": "FAILED",
               "step": "npm test",
-              "targetName": "workstation",
+              "targetName": "lab",
               "worktree": "rel/csa-rr-3/fold",
               "worktreeKind": "FOLD"
             }
@@ -1319,6 +1322,7 @@
           "params": {
             "mergedSha": "0000000000000000000000000000000000000001",
             "projectId": "00000000-0000-4000-8000-000000000001",
+            "qualifiedId": "csa-rr-1",
             "repoId": "00000000-0000-4000-8000-000000000002",
             "requestId": "00000000-0000-4000-8000-000000000011"
           }
@@ -2181,6 +2185,7 @@
           "params": {
             "commentId": "00000000-0000-4000-8000-000000000032",
             "projectId": "00000000-0000-4000-8000-000000000001",
+            "qualifiedId": "csa-rr-1",
             "repoId": "00000000-0000-4000-8000-000000000002",
             "requestId": "00000000-0000-4000-8000-000000000011",
             "threadId": "00000000-0000-4000-8000-000000000031"
@@ -2417,6 +2422,7 @@
           "params": {
             "cliRepoId": "00000000-0000-4000-8000-000000000005",
             "projectId": "00000000-0000-4000-8000-000000000001",
+            "qualifiedId": "csa-rr-2",
             "repoId": "00000000-0000-4000-8000-000000000002",
             "requestId": "00000000-0000-4000-8000-000000000043"
           }
@@ -2530,6 +2536,7 @@
           "params": {
             "cliRepoId": "00000000-0000-4000-8000-000000000005",
             "projectId": "00000000-0000-4000-8000-000000000001",
+            "qualifiedId": "csa-rr-2",
             "repoId": "00000000-0000-4000-8000-000000000002",
             "requestId": "00000000-0000-4000-8000-000000000043"
           }
@@ -2782,6 +2789,7 @@
           "params": {
             "cliRepoId": "00000000-0000-4000-8000-000000000005",
             "projectId": "00000000-0000-4000-8000-000000000001",
+            "qualifiedId": "csa-rr-2",
             "repoId": "00000000-0000-4000-8000-000000000002",
             "requestId": "00000000-0000-4000-8000-000000000043"
           }
@@ -2850,6 +2858,7 @@
           "params": {
             "cliRepoId": "00000000-0000-4000-8000-000000000005",
             "projectId": "00000000-0000-4000-8000-000000000001",
+            "qualifiedId": "csa-rr-2",
             "repoId": "00000000-0000-4000-8000-000000000002",
             "requestId": "00000000-0000-4000-8000-000000000043"
           }
@@ -2954,6 +2963,7 @@
           "params": {
             "cliRepoId": "00000000-0000-4000-8000-000000000005",
             "projectId": "00000000-0000-4000-8000-000000000001",
+            "qualifiedId": "csa-rr-2",
             "repoId": "00000000-0000-4000-8000-000000000002",
             "requestId": "00000000-0000-4000-8000-000000000043"
           }
@@ -4070,6 +4080,7 @@
           "name": "a project with a finalized release request",
           "params": {
             "projectId": "00000000-0000-4000-8000-000000000001",
+            "qualifiedId": "csa-rr-1",
             "repoId": "00000000-0000-4000-8000-000000000002",
             "requestId": "00000000-0000-4000-8000-000000000011"
           }
@@ -5090,6 +5101,7 @@
           "name": "a release request held by an upstream request",
           "params": {
             "projectId": "00000000-0000-4000-8000-000000000001",
+            "qualifiedId": "csa-rr-1",
             "repoId": "00000000-0000-4000-8000-000000000002",
             "requestId": "00000000-0000-4000-8000-000000000011",
             "upstreamRequestId": "csl-rr-1"
@@ -5816,8 +5828,8 @@
       "response": {
         "body": {
           "content": {
-            "detail": "It moves from workstation to laptop now; its steps run there from the first one whose output its volume held.",
-            "from": "workstation",
+            "detail": "It moves from lab to laptop now; its steps run there from the first one whose output its volume held.",
+            "from": "lab",
             "to": "laptop",
             "waitsForStep": false
           },
@@ -5902,6 +5914,7 @@
           "params": {
             "commentId": "00000000-0000-4000-8000-000000000032",
             "projectId": "00000000-0000-4000-8000-000000000001",
+            "qualifiedId": "csa-rr-1",
             "repoId": "00000000-0000-4000-8000-000000000002",
             "requestId": "00000000-0000-4000-8000-000000000011",
             "threadId": "00000000-0000-4000-8000-000000000031"
@@ -6033,6 +6046,7 @@
           "params": {
             "foldSha": "0000000000000000000000000000000000000001",
             "projectId": "00000000-0000-4000-8000-000000000001",
+            "qualifiedId": "csa-rr-1",
             "repoId": "00000000-0000-4000-8000-000000000002",
             "requestId": "00000000-0000-4000-8000-000000000011"
           }
@@ -6086,6 +6100,7 @@
           "name": "a mirrored release request whose build failed",
           "params": {
             "projectId": "00000000-0000-4000-8000-000000000001",
+            "qualifiedId": "csa-rr-1",
             "repoId": "00000000-0000-4000-8000-000000000002",
             "requestId": "00000000-0000-4000-8000-000000000011",
             "stepRunId": "104"
@@ -6190,7 +6205,7 @@
               "placement": {
                 "detail": "Rejected: build/npm test failed: The kernel stopped the step: it used more than 2048 MB. A push or a rerun builds it again.",
                 "memoryMb": null,
-                "node": "workstation",
+                "node": "lab",
                 "phase": null,
                 "requestedMb": null,
                 "since": null,
@@ -6866,6 +6881,7 @@
           "name": "a mirrored release request whose build failed",
           "params": {
             "projectId": "00000000-0000-4000-8000-000000000001",
+            "qualifiedId": "csa-rr-1",
             "repoId": "00000000-0000-4000-8000-000000000002",
             "requestId": "00000000-0000-4000-8000-000000000011",
             "stepRunId": "104"
@@ -6927,7 +6943,7 @@
               "startedAt": "2026-01-01T00:00:00Z",
               "state": "FAILED",
               "step": "npm test",
-              "targetName": "workstation",
+              "targetName": "lab",
               "worktree": "rel/csa-rr-1/fold",
               "worktreeKind": "FOLD"
             }
@@ -7192,6 +7208,7 @@
           "params": {
             "commentId": "00000000-0000-4000-8000-000000000032",
             "projectId": "00000000-0000-4000-8000-000000000001",
+            "qualifiedId": "csa-rr-1",
             "repoId": "00000000-0000-4000-8000-000000000002",
             "requestId": "00000000-0000-4000-8000-000000000011",
             "threadId": "00000000-0000-4000-8000-000000000031"
@@ -7416,6 +7433,7 @@
           "params": {
             "commentId": "00000000-0000-4000-8000-000000000032",
             "projectId": "00000000-0000-4000-8000-000000000001",
+            "qualifiedId": "csa-rr-1",
             "repoId": "00000000-0000-4000-8000-000000000002",
             "requestId": "00000000-0000-4000-8000-000000000011",
             "threadId": "00000000-0000-4000-8000-000000000031"
@@ -8761,6 +8779,7 @@
           "name": "a project with a finalized release request",
           "params": {
             "projectId": "00000000-0000-4000-8000-000000000001",
+            "qualifiedId": "csa-rr-1",
             "repoId": "00000000-0000-4000-8000-000000000002",
             "requestId": "00000000-0000-4000-8000-000000000011"
           }
@@ -8923,6 +8942,7 @@
           "params": {
             "cliRepoId": "00000000-0000-4000-8000-000000000005",
             "projectId": "00000000-0000-4000-8000-000000000001",
+            "qualifiedId": "csa-rr-2",
             "repoId": "00000000-0000-4000-8000-000000000002",
             "requestId": "00000000-0000-4000-8000-000000000043"
           }
@@ -9697,6 +9717,7 @@
           "name": "a project with steps running, next and waiting",
           "params": {
             "projectId": "00000000-0000-4000-8000-000000000001",
+            "qualifiedId": "csa-rr-3",
             "repoId": "00000000-0000-4000-8000-000000000002",
             "requestId": "00000000-0000-4000-8000-000000000023",
             "stepRunId": "322"
@@ -9764,13 +9785,13 @@
                 "startedAt": "2026-01-01T00:00:00Z",
                 "state": "RUNNING",
                 "step": "npm test",
-                "targetName": "workstation",
+                "targetName": "lab",
                 "worktree": "rel/csa-rr-2/fold",
                 "worktreeKind": "FOLD"
               },
               {
                 "attempt": 1,
-                "detail": "Waiting: target workstation has 4000 of 10000 MB free",
+                "detail": "Waiting: target lab has 4000 of 10000 MB free",
                 "durationSeconds": null,
                 "exitCode": null,
                 "expectedSeconds": 300,
@@ -9789,7 +9810,7 @@
                   "position": 1,
                   "predictedFinishAt": "2026-01-01T00:00:00Z",
                   "predictedStartAt": "2026-01-01T00:00:00Z",
-                  "reason": "Waiting: target workstation has 4000 of 10000 MB free"
+                  "reason": "Waiting: target lab has 4000 of 10000 MB free"
                 },
                 "queuedAt": "2026-01-01T00:00:00Z",
                 "repository": "contract-suite-app",
@@ -9798,7 +9819,7 @@
                 "startedAt": null,
                 "state": "LEASED",
                 "step": "npm test",
-                "targetName": "workstation",
+                "targetName": "lab",
                 "worktree": "rel/csa-rr-3/fold",
                 "worktreeKind": "FOLD"
               },
@@ -9866,7 +9887,7 @@
                 "startedAt": "2026-01-01T00:00:00Z",
                 "state": "SUCCEEDED",
                 "step": "checkout",
-                "targetName": "workstation",
+                "targetName": "lab",
                 "worktree": "rel/csa-rr-3/fold",
                 "worktreeKind": "FOLD"
               },
@@ -9900,7 +9921,7 @@
                 "startedAt": "2026-01-01T00:00:00Z",
                 "state": "FAILED",
                 "step": "npm test",
-                "targetName": "workstation",
+                "targetName": "lab",
                 "worktree": "rel/csa-rr-1/fold",
                 "worktreeKind": "FOLD"
               }
@@ -10939,6 +10960,7 @@
           "name": "a project with a finalized release request",
           "params": {
             "projectId": "00000000-0000-4000-8000-000000000001",
+            "qualifiedId": "csa-rr-1",
             "repoId": "00000000-0000-4000-8000-000000000002",
             "requestId": "00000000-0000-4000-8000-000000000011"
           }
@@ -11960,6 +11982,7 @@
           "name": "a project with steps running, next and waiting",
           "params": {
             "projectId": "00000000-0000-4000-8000-000000000001",
+            "qualifiedId": "csa-rr-3",
             "repoId": "00000000-0000-4000-8000-000000000002",
             "requestId": "00000000-0000-4000-8000-000000000023",
             "stepRunId": "322"
@@ -12025,7 +12048,7 @@
                 "placement": {
                   "detail": "",
                   "memoryMb": 6000,
-                  "node": "workstation",
+                  "node": "lab",
                   "phase": "build",
                   "requestedMb": "",
                   "since": "2026-01-01T00:00:00Z",
@@ -12987,6 +13010,7 @@
           "name": "a finalized release request that kept the preparation of its fold",
           "params": {
             "projectId": "00000000-0000-4000-8000-000000000001",
+            "qualifiedId": "csa-rr-1",
             "repoId": "00000000-0000-4000-8000-000000000002",
             "requestId": "00000000-0000-4000-8000-000000000011"
           }
@@ -13840,6 +13864,7 @@
           "name": "a release request folded again after its release failed",
           "params": {
             "projectId": "00000000-0000-4000-8000-000000000001",
+            "qualifiedId": "csa-rr-1",
             "repoId": "00000000-0000-4000-8000-000000000002",
             "requestId": "00000000-0000-4000-8000-000000000011"
           }
@@ -14743,6 +14768,7 @@
           "params": {
             "foldSha": "0000000000000000000000000000000000000001",
             "projectId": "00000000-0000-4000-8000-000000000001",
+            "qualifiedId": "csa-rr-1",
             "repoId": "00000000-0000-4000-8000-000000000002",
             "requestId": "00000000-0000-4000-8000-000000000011"
           }
@@ -15011,6 +15037,7 @@
             "files": [],
             "newSha": null,
             "oldSha": null,
+            "repositoryName": null,
             "truncated": false
           },
           "contentType": "application/json",
@@ -15248,6 +15275,7 @@
           "params": {
             "foldSha": "0000000000000000000000000000000000000001",
             "projectId": "00000000-0000-4000-8000-000000000001",
+            "qualifiedId": "csa-rr-1",
             "repoId": "00000000-0000-4000-8000-000000000002",
             "requestId": "00000000-0000-4000-8000-000000000011"
           }
@@ -15408,6 +15436,7 @@
           "params": {
             "foldSha": "0000000000000000000000000000000000000001",
             "projectId": "00000000-0000-4000-8000-000000000001",
+            "qualifiedId": "csa-rr-1",
             "repoId": "00000000-0000-4000-8000-000000000002",
             "requestId": "00000000-0000-4000-8000-000000000011"
           }
@@ -15549,6 +15578,7 @@
           "params": {
             "cliRepoId": "00000000-0000-4000-8000-000000000005",
             "projectId": "00000000-0000-4000-8000-000000000001",
+            "qualifiedId": "csa-rr-2",
             "repoId": "00000000-0000-4000-8000-000000000002",
             "requestId": "00000000-0000-4000-8000-000000000043"
           }
@@ -16218,6 +16248,7 @@
           "name": "a release request whose fold has no parity report",
           "params": {
             "projectId": "00000000-0000-4000-8000-000000000001",
+            "qualifiedId": "csa-rr-1",
             "repoId": "00000000-0000-4000-8000-000000000002",
             "requestId": "00000000-0000-4000-8000-000000000011"
           }
@@ -16296,6 +16327,7 @@
           "name": "a release request named by its readable ids",
           "params": {
             "projectId": "contract",
+            "qualifiedId": "csa-rr-1",
             "repoId": "contract-suite-app",
             "requestId": "csa-rr-1"
           }
@@ -16400,6 +16432,7 @@
           "params": {
             "commentId": "00000000-0000-4000-8000-000000000032",
             "projectId": "00000000-0000-4000-8000-000000000001",
+            "qualifiedId": "csa-rr-1",
             "repoId": "00000000-0000-4000-8000-000000000002",
             "requestId": "00000000-0000-4000-8000-000000000011",
             "threadId": "00000000-0000-4000-8000-000000000031"
@@ -17261,7 +17294,7 @@
               "placement": {
                 "detail": null,
                 "memoryMb": null,
-                "node": "workstation",
+                "node": "lab",
                 "phase": "build",
                 "requestedMb": null,
                 "since": "2026-01-01T00:00:00Z",
@@ -18049,14 +18082,14 @@
               "placement": {
                 "detail": "build/npm test: Waiting for a target with room for it.",
                 "memoryMb": null,
-                "node": "workstation",
+                "node": "lab",
                 "phase": "build",
                 "requestedMb": null,
                 "since": null,
                 "step": "npm test",
                 "stepRunId": 104,
                 "wait": "MEMORY",
-                "waitNode": "workstation"
+                "waitNode": "lab"
               },
               "priority": "MEDIUM",
               "projectSlug": "contract",
@@ -18757,6 +18790,7 @@
           "params": {
             "mergedSha": "0000000000000000000000000000000000000001",
             "projectId": "00000000-0000-4000-8000-000000000001",
+            "qualifiedId": "csa-rr-1",
             "repoId": "00000000-0000-4000-8000-000000000002",
             "requestId": "00000000-0000-4000-8000-000000000011"
           }
@@ -18858,6 +18892,7 @@
           "name": "a project with a finalized release request",
           "params": {
             "projectId": "00000000-0000-4000-8000-000000000001",
+            "qualifiedId": "csa-rr-1",
             "repoId": "00000000-0000-4000-8000-000000000002",
             "requestId": "00000000-0000-4000-8000-000000000011"
           }
@@ -19268,6 +19303,7 @@
           "name": "a mirrored release request whose build failed",
           "params": {
             "projectId": "00000000-0000-4000-8000-000000000001",
+            "qualifiedId": "csa-rr-1",
             "repoId": "00000000-0000-4000-8000-000000000002",
             "requestId": "00000000-0000-4000-8000-000000000011",
             "stepRunId": "104"
@@ -19393,6 +19429,7 @@
           "name": "a project with steps running, next and waiting",
           "params": {
             "projectId": "00000000-0000-4000-8000-000000000001",
+            "qualifiedId": "csa-rr-3",
             "repoId": "00000000-0000-4000-8000-000000000002",
             "requestId": "00000000-0000-4000-8000-000000000023",
             "stepRunId": "322"
@@ -19425,7 +19462,7 @@
           "content": {
             "step": {
               "attempt": 1,
-              "detail": "Waiting: target workstation has 4000 of 10000 MB free",
+              "detail": "Waiting: target lab has 4000 of 10000 MB free",
               "durationSeconds": null,
               "exitCode": null,
               "expectedSeconds": 300,
@@ -19443,7 +19480,7 @@
                 "position": 1,
                 "predictedFinishAt": "2026-01-01T00:00:00Z",
                 "predictedStartAt": "2026-01-01T00:00:00Z",
-                "reason": "Waiting: target workstation has 4000 of 10000 MB free"
+                "reason": "Waiting: target lab has 4000 of 10000 MB free"
               },
               "queuedAt": "2026-01-01T00:00:00Z",
               "repository": "contract-suite-app",
@@ -19452,7 +19489,7 @@
               "startedAt": null,
               "state": "LEASED",
               "step": "npm test",
-              "targetName": "workstation",
+              "targetName": "lab",
               "worktree": "rel/csa-rr-3/fold",
               "worktreeKind": "FOLD"
             }
@@ -19746,6 +19783,7 @@
           "params": {
             "cliRepoId": "00000000-0000-4000-8000-000000000005",
             "projectId": "00000000-0000-4000-8000-000000000001",
+            "qualifiedId": "csa-rr-2",
             "repoId": "00000000-0000-4000-8000-000000000002",
             "requestId": "00000000-0000-4000-8000-000000000043"
           }
@@ -20512,6 +20550,7 @@
           "name": "a project with steps running, next and waiting",
           "params": {
             "projectId": "00000000-0000-4000-8000-000000000001",
+            "qualifiedId": "csa-rr-3",
             "repoId": "00000000-0000-4000-8000-000000000002",
             "requestId": "00000000-0000-4000-8000-000000000023",
             "stepRunId": "322"
@@ -20571,7 +20610,7 @@
                   "position": 1,
                   "predictedFinishAt": "2026-01-01T00:00:00Z",
                   "predictedStartAt": "2026-01-01T00:00:00Z",
-                  "reason": "build/npm test: Waiting: target workstation has 4000 of 10000 MB free"
+                  "reason": "build/npm test: Waiting: target lab has 4000 of 10000 MB free"
                 },
                 "state": "FOLDED",
                 "updatedAt": "2026-01-01T00:00:00Z",
@@ -20991,7 +21030,7 @@
                     "stepId": 341
                   }
                 ],
-                "detail": "waits for 2000 MB: target workstation has 500 of 10000 MB free",
+                "detail": "waits for 2000 MB: target lab has 500 of 10000 MB free",
                 "lastCommand": {
                   "finishedAt": "2026-01-01T00:00:00Z",
                   "requestQualifiedId": "csa-rr-3",
@@ -21005,7 +21044,7 @@
                 "memoryLimitMb": 1000,
                 "startedAt": "2026-01-01T00:00:00Z",
                 "state": "RUNNING",
-                "targetName": "workstation"
+                "targetName": "lab"
               }
             ]
           },
@@ -21306,7 +21345,7 @@
                 "memoryLimitMb": 128,
                 "startedAt": "2026-01-01T00:00:00Z",
                 "state": "RUNNING",
-                "targetName": "workstation"
+                "targetName": "lab"
               },
               {
                 "commands": [],
@@ -21761,6 +21800,7 @@
           "name": "a mirrored release request waiting for its volume",
           "params": {
             "projectId": "00000000-0000-4000-8000-000000000001",
+            "qualifiedId": "csa-rr-1",
             "repoId": "00000000-0000-4000-8000-000000000002",
             "requestId": "00000000-0000-4000-8000-000000000011"
           }
@@ -21830,6 +21870,7 @@
           "params": {
             "foldSha": "0000000000000000000000000000000000000001",
             "projectId": "00000000-0000-4000-8000-000000000001",
+            "qualifiedId": "csa-rr-1",
             "repoId": "00000000-0000-4000-8000-000000000002",
             "requestId": "00000000-0000-4000-8000-000000000011"
           }

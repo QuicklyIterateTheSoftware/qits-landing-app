@@ -5440,11 +5440,13 @@
           "content": {
             "agents": [
               {
+                "agentId": "00000000-0000-4000-8000-000000000002",
                 "commandId": "desk-command-1",
                 "name": "desk",
                 "state": "IDLE"
               },
               {
+                "agentId": "00000000-0000-4000-8000-000000000002",
                 "commandId": "desk-command-1",
                 "name": "desk",
                 "state": "IDLE"
@@ -5468,6 +5470,17 @@
                   "match": "type",
                   "max": 2,
                   "min": 2
+                }
+              ]
+            },
+            "$.agents[*].agentId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
                 }
               ]
             },
@@ -5571,6 +5584,7 @@
       "response": {
         "body": {
           "content": {
+            "agentId": "00000000-0000-4000-8000-000000000002",
             "commandId": "ui-builder-command-1",
             "name": "ui-builder",
             "state": "IDLE"
@@ -5585,6 +5599,14 @@
         },
         "matchingRules": {
           "body": {
+            "$.agentId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
             "$.commandId": {
               "combine": "AND",
               "matchers": [
@@ -6101,11 +6123,13 @@
           "content": {
             "agents": [
               {
+                "agentId": "00000000-0000-4000-8000-000000000002",
                 "commandId": "desk-command-1",
                 "name": "desk",
                 "state": "IDLE"
               },
               {
+                "agentId": "00000000-0000-4000-8000-000000000002",
                 "commandId": "desk-command-1",
                 "name": "desk",
                 "state": "IDLE"
@@ -6129,6 +6153,17 @@
                   "match": "type",
                   "max": 2,
                   "min": 2
+                }
+              ]
+            },
+            "$.agents[*].agentId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
                 }
               ]
             },
@@ -6232,6 +6267,7 @@
       "response": {
         "body": {
           "content": {
+            "agentId": "00000000-0000-4000-8000-000000000002",
             "commandId": "ui-builder-command-1",
             "name": "ui-builder",
             "state": "IDLE"
@@ -6246,6 +6282,14 @@
         },
         "matchingRules": {
           "body": {
+            "$.agentId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
             "$.commandId": {
               "combine": "AND",
               "matchers": [
