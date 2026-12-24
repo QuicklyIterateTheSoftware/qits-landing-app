@@ -305,11 +305,10 @@ export type UserflowTrace = NonNullable<UserflowTraces['traces']>[number];
  * `LIBRARY_ADOPTION` (`listLatestAdoption?project=`, qits-3653): per repository whose newest
  * release somebody consumes, that version and how many of its downstream repositories adopted it
  * of all of them, so a library's Components tile reads `Adopted <adopted>/<adopters>`. Joined to
- * a tile by the repository's id (`catalogId`), else its name.
+ * a tile by the repository's name.
  */
 export const LATEST_ADOPTION = [
   'repositories[].repository',
-  'repositories[].catalogId',
   'repositories[].version',
   'repositories[].adopted',
   'repositories[].adopters',

@@ -1582,14 +1582,12 @@
               {
                 "adopted": 0,
                 "adopters": 1,
-                "catalogId": "00000000-0000-4000-8000-000000000002",
                 "repository": "contract-events-javalib",
                 "version": "2026.905.3"
               },
               {
                 "adopted": 0,
                 "adopters": 1,
-                "catalogId": "00000000-0000-4000-8000-000000000002",
                 "repository": "contract-events-javalib",
                 "version": "2026.905.3"
               }
@@ -1634,19 +1632,6 @@
                 },
                 {
                   "match": "type"
-                }
-              ]
-            },
-            "$.repositories[*].catalogId": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "regex",
-                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-                },
-                {
-                  "match": "regex",
-                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                 }
               ]
             },

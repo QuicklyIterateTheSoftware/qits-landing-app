@@ -591,10 +591,12 @@ describe('ProjectRepositoriesPage', () => {
     const old = answer.entries.find((entry) => entry.repository?.name === OLD)!;
     old.repository = { ...old.repository, archetype: 'LIBRARY' };
     const facts = answeredFacts();
-    const adoption = facts.adoption as { repositories: { catalogId?: string; version?: string }[] };
-    // contract-ui-jslib's entry (1 of 2 adopted), moved onto the library's id.
-    const entry = adoption.repositories.find((row) => row.catalogId?.endsWith('3'))!;
-    entry.catalogId = old.repository.id;
+    const adoption = facts.adoption as {
+      repositories: { repository?: string; version?: string }[];
+    };
+    // contract-ui-jslib's entry (1 of 2 adopted), given the library's name.
+    const entry = adoption.repositories.find((row) => row.repository === 'contract-ui-jslib')!;
+    entry.repository = OLD;
     const { fixture, element } = await render(answer, facts);
     fixture.detectChanges();
     const library = tile(element, OLD);

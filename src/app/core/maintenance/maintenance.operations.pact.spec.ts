@@ -315,7 +315,6 @@ describe('qits-landing-app → qits-maintenance-service pact: the bumps menu’s
         // The mock answers each entry with the recorded first one's types.
         const entry = data?.repositories?.[0];
         expect(entry?.repository).toBeTruthy();
-        expect(entry?.catalogId).toBeTruthy();
         expect(entry?.version).toBeTruthy();
         expect(typeof entry?.adopted).toBe('number');
         expect(typeof entry?.adopters).toBe('number');

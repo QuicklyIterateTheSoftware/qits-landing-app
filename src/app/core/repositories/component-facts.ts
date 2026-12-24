@@ -235,20 +235,22 @@ export class ComponentFacts {
     this.artifacts.hasValue() ? artifactCounts(this.artifacts.value() ?? []) : undefined,
   );
 
-  /** Each repository's adoption, by its id and by its name, once qits-maintenance answered. */
+  /**
+   * Each repository's adoption, by its name, once qits-maintenance answered. A repository renamed
+   * a moment ago is unknown here until qits-maintenance has scanned it under its new name.
+   */
   private readonly adoptions = computed(() => {
     const entries = this.adoption.hasValue() ? (this.adoption.value()?.repositories ?? []) : [];
-    const byKey = new Map<string, Adoption>();
+    const byName = new Map<string, Adoption>();
     for (const entry of entries) {
       const adoption: Adoption = {
         version: entry.version ?? '',
         adopted: entry.adopted ?? 0,
         adopters: entry.adopters ?? 0,
       };
-      if (entry.catalogId) byKey.set(entry.catalogId, adoption);
-      if (entry.repository) byKey.set(entry.repository, adoption);
+      if (entry.repository) byName.set(entry.repository, adoption);
     }
-    return byKey;
+    return byName;
   });
 
   /** The repositories publishing each image, once the artifacts are read. */
@@ -289,9 +291,7 @@ export class ComponentFacts {
           )
         : [],
       release: this.releaseOf(repository.id),
-      adoption:
-        (repository.id ? this.adoptions().get(repository.id) : undefined) ??
-        this.adoptions().get(repository.name ?? ''),
+      adoption: this.adoptions().get(repository.name ?? ''),
       unmatched:
         (repository.id ? this.unmatched()?.get(repository.id) : undefined) ??
         this.unmatched()?.get(repository.name ?? ''),
