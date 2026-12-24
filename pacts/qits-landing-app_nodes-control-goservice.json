@@ -3365,10 +3365,10 @@
         "body": {
           "content": {
             "expiresAt": "2026-01-01T00:00:00Z",
+            "line": "curl -fsSL https://nodes.example.org/join/sh | sudo env QITS_NODES_TOKEN='qits_node_AwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwM' sh",
             "node": {
               "target": "spare"
-            },
-            "token": "qits_node_AwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwM"
+            }
           },
           "contentType": "application/json",
           "encoded": false
@@ -3389,7 +3389,7 @@
                 }
               ]
             },
-            "$.node.target": {
+            "$.line": {
               "combine": "AND",
               "matchers": [
                 {
@@ -3397,7 +3397,7 @@
                 }
               ]
             },
-            "$.token": {
+            "$.node.target": {
               "combine": "AND",
               "matchers": [
                 {

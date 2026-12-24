@@ -291,8 +291,9 @@ const CASES: readonly Case[] = [
     op: JOIN_TOKEN_CREATE,
     state: NOT_JOINED,
     interaction: 'invite-node',
-    answers: (made: { token: string; node: { target: string } }) => {
-      expect(made.token).toMatch(/^qits_node_[\w-]{43}$/);
+    answers: (made: { line: string; node: { target: string } }) => {
+      // Any line: its form is nodes-control's to choose, the app shows it as it is.
+      expect(made.line).not.toBe('');
       expect(made.node.target).toBe('spare');
     },
   },

@@ -55,7 +55,23 @@
             ],
             "strings": [],
             "listFilteredTo": null
-          }
+          },
+          "publishes": [
+            "NodesChanged"
+          ],
+          "events": [
+            {
+              "name": "NodesChanged",
+              "file": "a-target-that-has-not-joined-asked-by-an-admin/createJoinToken.NodesChanged.json",
+              "frozen": {
+                "ids": [
+                  "$.nodes[*].nodeId"
+                ],
+                "instants": [],
+                "strings": []
+              }
+            }
+          ]
         }
       ]
     },
@@ -343,7 +359,23 @@
             ],
             "strings": [],
             "listFilteredTo": null
-          }
+          },
+          "publishes": [
+            "NodesChanged"
+          ],
+          "events": [
+            {
+              "name": "NodesChanged",
+              "file": "nodes-asked-by-an-admin/putAllowedPorts.NodesChanged.json",
+              "frozen": {
+                "ids": [
+                  "$.nodes[*].nodeId"
+                ],
+                "instants": [],
+                "strings": []
+              }
+            }
+          ]
         },
         {
           "operationId": "putMemoryLimit",
@@ -368,7 +400,23 @@
             ],
             "strings": [],
             "listFilteredTo": null
-          }
+          },
+          "publishes": [
+            "NodesChanged"
+          ],
+          "events": [
+            {
+              "name": "NodesChanged",
+              "file": "nodes-asked-by-an-admin/putMemoryLimit.NodesChanged.json",
+              "frozen": {
+                "ids": [
+                  "$.nodes[*].nodeId"
+                ],
+                "instants": [],
+                "strings": []
+              }
+            }
+          ]
         },
         {
           "operationId": "putPublicAddresses",
@@ -398,7 +446,23 @@
             ],
             "strings": [],
             "listFilteredTo": null
-          }
+          },
+          "publishes": [
+            "NodesChanged"
+          ],
+          "events": [
+            {
+              "name": "NodesChanged",
+              "file": "nodes-asked-by-an-admin/putPublicAddresses.NodesChanged.json",
+              "frozen": {
+                "ids": [
+                  "$.nodes[*].nodeId"
+                ],
+                "instants": [],
+                "strings": []
+              }
+            }
+          ]
         },
         {
           "operationId": "removeNode",
@@ -416,7 +480,23 @@
             "instants": [],
             "strings": [],
             "listFilteredTo": null
-          }
+          },
+          "publishes": [
+            "NodesChanged"
+          ],
+          "events": [
+            {
+              "name": "NodesChanged",
+              "file": "nodes-asked-by-an-admin/removeNode.NodesChanged.json",
+              "frozen": {
+                "ids": [
+                  "$.nodes[*].nodeId"
+                ],
+                "instants": [],
+                "strings": []
+              }
+            }
+          ]
         },
         {
           "operationId": "revokeJoinToken",
@@ -438,7 +518,23 @@
             ],
             "strings": [],
             "listFilteredTo": null
-          }
+          },
+          "publishes": [
+            "NodesChanged"
+          ],
+          "events": [
+            {
+              "name": "NodesChanged",
+              "file": "nodes-asked-by-an-admin/revokeJoinToken.NodesChanged.json",
+              "frozen": {
+                "ids": [
+                  "$.nodes[*].nodeId"
+                ],
+                "instants": [],
+                "strings": []
+              }
+            }
+          ]
         },
         {
           "operationId": "listNodePaths",
@@ -507,7 +603,23 @@
             ],
             "strings": [],
             "listFilteredTo": null
-          }
+          },
+          "publishes": [
+            "NodesChanged"
+          ],
+          "events": [
+            {
+              "name": "NodesChanged",
+              "file": "nodes-asked-by-an-admin/putDirectConnection.NodesChanged.json",
+              "frozen": {
+                "ids": [
+                  "$.nodes[*].nodeId"
+                ],
+                "instants": [],
+                "strings": []
+              }
+            }
+          ]
         },
         {
           "operationId": "deleteDirectConnection",
@@ -523,7 +635,23 @@
             "instants": [],
             "strings": [],
             "listFilteredTo": null
-          }
+          },
+          "publishes": [
+            "NodesChanged"
+          ],
+          "events": [
+            {
+              "name": "NodesChanged",
+              "file": "nodes-asked-by-an-admin/deleteDirectConnection.NodesChanged.json",
+              "frozen": {
+                "ids": [
+                  "$.nodes[*].nodeId"
+                ],
+                "instants": [],
+                "strings": []
+              }
+            }
+          ]
         }
       ]
     },
@@ -579,7 +707,23 @@
             ],
             "strings": [],
             "listFilteredTo": null
-          }
+          },
+          "publishes": [
+            "NodesChanged"
+          ],
+          "events": [
+            {
+              "name": "NodesChanged",
+              "file": "a-suggested-direct-connection-asked-by-an-admin/acceptSuggestion.NodesChanged.json",
+              "frozen": {
+                "ids": [
+                  "$.nodes[*].nodeId"
+                ],
+                "instants": [],
+                "strings": []
+              }
+            }
+          ]
         },
         {
           "operationId": "dismissSuggestion",
@@ -604,7 +748,23 @@
             ],
             "strings": [],
             "listFilteredTo": null
-          }
+          },
+          "publishes": [
+            "NodesChanged"
+          ],
+          "events": [
+            {
+              "name": "NodesChanged",
+              "file": "a-suggested-direct-connection-asked-by-an-admin/dismissSuggestion.NodesChanged.json",
+              "frozen": {
+                "ids": [
+                  "$.nodes[*].nodeId"
+                ],
+                "instants": [],
+                "strings": []
+              }
+            }
+          ]
         }
       ]
     },

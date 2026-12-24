@@ -7,6 +7,7 @@ import { filter, Subject } from 'rxjs';
 import { client as nodesClient } from '../../api/nodes/client.gen';
 import { provideHeyApiClient } from '../../api/nodes/client/client.gen';
 import { nodesGoldenMaster } from '../../../testing/golden-masters';
+import type { NodeEntry } from '$core/nodes/nodes.consumes';
 import { DIRECT_FORBIDDEN, READ_FORBIDDEN } from '$core/nodes/nodes-refusals';
 import { NodesPage } from './nodes.page';
 
@@ -63,8 +64,8 @@ describe('NodesPage', () => {
   const pair = (key: string) => element().querySelector<HTMLElement>(`[data-link="${key}"]`)!;
 
   /** Answers one round of the page's reads. */
-  async function answer(suggestions = NODES) {
-    http.expectOne(`${API}/nodes`).flush(list(NODES, 'listNodes'));
+  async function answer(suggestions = NODES, nodes = list(NODES, 'listNodes')) {
+    http.expectOne(`${API}/nodes`).flush(nodes);
     http.expectOne(`${API}/direct-connections`).flush(list(NODES, 'listDirectConnections'));
     http
       .expectOne(`${API}/suggestions`)
@@ -76,11 +77,11 @@ describe('NodesPage', () => {
     await redraw();
   }
 
-  async function open(suggestions?: string) {
+  async function open(suggestions?: string, nodes?: object[]) {
     fixture = TestBed.createComponent(NodesPage);
     fixture.detectChanges();
     await settle();
-    await answer(suggestions);
+    await answer(suggestions, nodes);
   }
 
   it('lists the nodes, the pair with why its direct connection fails, and who has not joined', async () => {
@@ -171,6 +172,43 @@ describe('NodesPage', () => {
     await press('Cancel', dialog);
   });
 
+  it('keeps what is chosen in the dialog when the nodes are read again', async () => {
+    // The recording's nodes, platform with a second address.
+    const nodes = list(NODES, 'listNodes') as NodeEntry[];
+    const second = nodes.map((node) => {
+      const [first] = node.report?.addresses ?? [];
+      return node.target === 'platform'
+        ? {
+            ...node,
+            report: { ...node.report, addresses: [first, { ...first, address: '10.0.0.5' }] },
+          }
+        : node;
+    });
+    await open(NODES, second);
+    await press('Change', pair('laptop platform'));
+    const dialog = element().querySelector('dialog')!;
+    const address = dialog.querySelector<HTMLSelectElement>('[name="address"]')!;
+    const other = '10.0.0.5';
+    address.value = other;
+    address.dispatchEvent(new Event('change'));
+    const port = dialog.querySelector<HTMLInputElement>('[name="port"]')!;
+    port.value = '27813';
+    port.dispatchEvent(new Event('input'));
+    events.next({ name: 'NodesChanged' } as QitsDomainEvent);
+    await vi.waitFor(async () => {
+      await redraw();
+      http.expectOne(`${API}/nodes`).flush(second);
+    }, 4000);
+    http.match(() => true).forEach((read) => read.flush([]));
+    await redraw();
+    expect(address.value).toBe(other);
+    await press('Connect', dialog);
+    const put = http.expectOne(`${API}/direct-connections/laptop/platform`);
+    expect(put.request.body).toEqual({ address: other, port: 27813 });
+    put.flush(null, { status: 403, statusText: 'Forbidden' });
+    await redraw();
+  });
+
   it('deletes a direct connection only when asked twice', async () => {
     await open();
     await press('Delete', pair('laptop platform'));
@@ -189,16 +227,32 @@ describe('NodesPage', () => {
     expect(element().textContent).toContain('No node has reported a path to another yet.');
   });
 
-  it('reads the suggestions again when nodes-control announces one, and nothing else', async () => {
+  it('reads everything again when nodes-control says that nodes changed', async () => {
     await open();
-    expect(pair('laptop nas')).toBeNull();
-    events.next({ name: 'NodeDirectConnectionSuggested' } as QitsDomainEvent);
+    expect(pair('laptop platform')).not.toBeNull();
+    // laptop was removed: the list has it no longer as joined, and its paths are gone.
+    events.next({
+      name: 'NodesChanged',
+      payload: JSON.stringify({ nodes: [{ nodeId: 'laptop', changes: ['removed'] }] }),
+    } as QitsDomainEvent);
     await vi.waitFor(async () => {
       await redraw();
-      http.expectOne(`${API}/suggestions`).flush(list(SUGGESTED, 'listSuggestions'));
+      http
+        .expectOne(`${API}/nodes`)
+        .flush(
+          list(NODES, 'listNodes').map((node) =>
+            'target' in node && node.target === 'laptop' ? { ...node, joinedAt: null } : node,
+          ),
+        );
     }, 4000);
+    http.expectOne(`${API}/direct-connections`).flush([]);
+    http.expectOne(`${API}/suggestions`).flush([]);
+    // Its old paths answer late, or never: they are not shown any more.
+    http.expectOne(`${API}/nodes/laptop/paths`).flush(list(NODES, 'listNodePaths'));
+    http.expectOne(`${API}/nodes/platform/paths`).flush([]);
     await redraw();
-    expect(pair('laptop nas')).not.toBeNull();
+    expect(pair('laptop platform')).toBeNull();
+    expect(element().textContent).toContain('No node has reported a path to another yet.');
   });
 
   it.each([

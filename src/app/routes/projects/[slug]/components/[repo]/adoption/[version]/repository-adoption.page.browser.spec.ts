@@ -116,6 +116,9 @@ describe('RepositoryAdoptionPage (screenshots)', () => {
       'Reached from contract-admin-frontend, contract-frontend.',
     );
     expect(opened.page.querySelectorAll('path[data-to="contract-service"]')).toHaveLength(2);
+    // What carries the release is faded, so what still waits stands out.
+    expect(Number(getComputedStyle(adopted).opacity)).toBeLessThan(0.5);
+    expect(getComputedStyle(service).opacity).toBe('1');
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('populated', { kind: 'DATA' });
@@ -152,6 +155,28 @@ describe('RepositoryAdoptionPage (screenshots)', () => {
     const box = canvas.getBoundingClientRect();
     expect(seen.left + seen.width / 2).toBeLessThan(box.right);
     expect(seen.left + seen.width / 2).toBeGreaterThan(box.left);
+  });
+
+  it('zooms gently with the wheel, with Ctrl and without', async () => {
+    const { opened } = await render(PENDING);
+    const zoom = () => new DOMMatrix(canvasView(opened.page)).a;
+    const over = card(opened.page, RELEASE.repository)!;
+    for (const ctrlKey of [false, true]) {
+      const before = zoom();
+      const { left, top } = over.getBoundingClientRect();
+      over.dispatchEvent(
+        new WheelEvent('wheel', {
+          bubbles: true,
+          cancelable: true,
+          clientX: left + 10,
+          clientY: top + 10,
+          ctrlKey,
+          deltaY: 100,
+        }),
+      );
+      await expect.poll(() => zoom() / before).toBeLessThan(0.9);
+      expect(zoom() / before).toBeGreaterThan(0.75);
+    }
   });
 
   it('pans on a drag, and neither moves a card nor draws a line', async () => {

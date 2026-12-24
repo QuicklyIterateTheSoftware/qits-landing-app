@@ -2,12 +2,11 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
-import { QITS_DOMAIN_EVENTS } from '@qits/angular';
-import { NEVER, of } from 'rxjs';
+import { QITS_DOMAIN_EVENTS, type QitsDomainEvent } from '@qits/angular';
+import { of, Subject } from 'rxjs';
 import { client as nodesClient } from '../../../../api/nodes/client.gen';
 import { provideHeyApiClient } from '../../../../api/nodes/client/client.gen';
 import { nodesGoldenMaster } from '../../../../../testing/golden-masters';
-import { DomainPlatformOrigins, PlatformOrigins } from '$core/platform/platform-origins';
 import { NodeAddPage } from './node-add.page';
 
 const NODES = 'nodes, asked by an admin';
@@ -18,6 +17,8 @@ const settle = () => new Promise((resolve) => setTimeout(resolve));
 describe('NodeAddPage', () => {
   let http: HttpTestingController;
   let fixture: ComponentFixture<NodeAddPage>;
+
+  const events = new Subject<QitsDomainEvent>();
 
   afterEach(() => http.verify());
 
@@ -47,8 +48,7 @@ describe('NodeAddPage', () => {
         provideHttpClientTesting(),
         provideRouter([{ path: '**', children: [] }]),
         provideHeyApiClient(nodesClient),
-        { provide: QITS_DOMAIN_EVENTS, useValue: { on: () => NEVER } },
-        { provide: PlatformOrigins, useValue: new DomainPlatformOrigins('qits.example.test') },
+        { provide: QITS_DOMAIN_EVENTS, useValue: { on: () => events } },
         {
           provide: ActivatedRoute,
           useValue: { queryParamMap: of(convertToParamMap(target ? { target } : {})) },
@@ -63,7 +63,8 @@ describe('NodeAddPage', () => {
     await redraw();
   }
 
-  const made = () => nodesGoldenMaster<{ token: string }>(NOT_JOINED, 'createJoinToken');
+  const made = () =>
+    nodesGoldenMaster<{ token: string; line: string }>(NOT_JOINED, 'createJoinToken');
 
   async function invite() {
     await press('Make the invite');
@@ -79,7 +80,7 @@ describe('NodeAddPage', () => {
     expect(alert()?.textContent?.trim()).toBe('Choose a target first.');
   });
 
-  it('sends the target, the lifetime and the memory limit, and shows the token and the command', async () => {
+  it('sends the target, the lifetime and the memory limit, and shows the one line to copy', async () => {
     await open('spare');
     expect(field<HTMLSelectElement>('target').value).toBe('spare');
     const lifetime = field<HTMLSelectElement>('lifetime');
@@ -94,10 +95,7 @@ describe('NodeAddPage', () => {
     post.flush(made(), { status: 201, statusText: 'Created' });
     await redraw();
     const codes = [...element().querySelectorAll('code')].map((code) => code.textContent);
-    expect(codes).toEqual([
-      'curl -fsSL https://nodes.example.test/join/sh | sudo sh',
-      made().token,
-    ]);
+    expect(codes).toEqual([made().line]);
   });
 
   it('keeps the token out of the address, the storage and every attribute, and drops it with Done', async () => {
@@ -138,5 +136,19 @@ describe('NodeAddPage', () => {
     expect(alert()?.textContent?.trim()).toBe(
       'The memory limit is a number of MB from 64 to 4096.',
     );
+  });
+
+  it('reads the targets again when nodes changed, and keeps the chosen one', async () => {
+    await open();
+    const target = field<HTMLSelectElement>('target');
+    target.value = 'spare';
+    target.dispatchEvent(new Event('change'));
+    events.next({ name: 'NodesChanged' } as QitsDomainEvent);
+    await vi.waitFor(async () => {
+      await redraw();
+      http.expectOne(`${API}/nodes`).flush(nodesGoldenMaster(NODES, 'listNodes'));
+    }, 4000);
+    await redraw();
+    expect(field<HTMLSelectElement>('target').value).toBe('spare');
   });
 });

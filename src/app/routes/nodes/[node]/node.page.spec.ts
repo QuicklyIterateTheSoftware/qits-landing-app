@@ -2,8 +2,8 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
-import { QITS_DOMAIN_EVENTS } from '@qits/angular';
-import { NEVER, of } from 'rxjs';
+import { QITS_DOMAIN_EVENTS, type QitsDomainEvent } from '@qits/angular';
+import { of, Subject } from 'rxjs';
 import { client as nodesClient } from '../../../api/nodes/client.gen';
 import { provideHeyApiClient } from '../../../api/nodes/client/client.gen';
 import { nodesGoldenMaster } from '../../../../testing/golden-masters';
@@ -21,6 +21,8 @@ describe('NodePage', () => {
   let http: HttpTestingController;
   let fixture: ComponentFixture<NodePage>;
   let node: string;
+
+  const events = new Subject<QitsDomainEvent>();
 
   afterEach(() => http.verify());
 
@@ -60,7 +62,7 @@ describe('NodePage', () => {
         provideHttpClientTesting(),
         provideRouter([{ path: '**', children: [] }]),
         provideHeyApiClient(nodesClient),
-        { provide: QITS_DOMAIN_EVENTS, useValue: { on: () => NEVER } },
+        { provide: QITS_DOMAIN_EVENTS, useValue: { on: () => events } },
         {
           provide: ActivatedRoute,
           useValue: { paramMap: of(convertToParamMap({ node: name })) },
@@ -187,5 +189,20 @@ describe('NodePage', () => {
     await redraw();
     await answer(nodesGoldenMaster(NOT_JOINED, 'getNode'));
     expect(element().querySelector('[data-invite]')).toBeNull();
+  });
+
+  it('reads again when nodes changed, and keeps what is typed in an open field', async () => {
+    await open('laptop');
+    await answer(laptop());
+    await press('Edit memory limit');
+    const field = element().querySelector<HTMLInputElement>('input[aria-label="Memory limit"]')!;
+    field.value = '300';
+    events.next({ name: 'NodesChanged' } as QitsDomainEvent);
+    await vi.waitFor(async () => {
+      await redraw();
+      await answer(nodesGoldenMaster<object>(NODES, 'putAllowedPorts'));
+    }, 4000);
+    expect(element().textContent).toContain('tcp/22, udp/53');
+    expect(element().querySelector<HTMLInputElement>('input')?.value).toBe('300');
   });
 });

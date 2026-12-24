@@ -33,6 +33,7 @@ import type { AdoptionJourney } from '$core/maintenance/maintenance.consumes';
 import { MaintenanceRepositoryLinks } from '$core/maintenance/repository-links';
 import { formatInstant, formatRelativeTime } from '$core/release-requests/release-request-model';
 import { Chip } from '$ui/components/chip/chip';
+import { CalmZoom } from '$ui/dom/calm-zoom';
 
 /** What a node of the canvas stands for; what it says is looked up, so it may change in place. */
 interface CanvasNode {
@@ -57,10 +58,13 @@ const CONTROLS = 32;
  * column of hops, a card per repository, and a line into each card from every card it is reached
  * from. The places and the curves are the chart's own arithmetic; nothing is measured.
  *
- * The canvas is for reading: dragging pans it, a pinch or Ctrl and the wheel zooms, as do its
- * buttons, and the wheel alone scrolls the page. No card moves and no line can be drawn. A chart
+ * The canvas is for reading: dragging pans it; the wheel, a pinch and its buttons zoom. At the
+ * nearest and the furthest the wheel scrolls the page. No card moves and no line can be drawn. A chart
  * wider than the page starts zoomed out to fit, as far as it stays readable, with the release at
  * the left. A link that takes the keyboard's focus outside the view is brought into it.
+ *
+ * What still lacks the release stands out: the repositories that carry it, and the lines to them,
+ * are faded.
  *
  * A card or a line that stays where it was after a new read keeps its element, so a refresh takes
  * neither the view nor the focus away.
@@ -68,7 +72,7 @@ const CONTROLS = 32;
 @Component({
   selector: 'app-adoption-graph',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Chip, QitsEntity, QitsExit, QitsField, Vflow],
+  imports: [CalmZoom, Chip, QitsEntity, QitsExit, QitsField, Vflow],
   providers: [
     provideVflow(
       withAccessibility({
@@ -85,6 +89,7 @@ const CONTROLS = 32;
   template: `
     <div
       #canvas
+      uiCalmZoom
       class="relative overflow-hidden rounded-md border border-line"
       [style.height.px]="height()"
       [qitsEntity]="journey()"
@@ -98,7 +103,6 @@ const CONTROLS = 32;
         [background]="background"
         [minZoom]="0.2"
         [maxZoom]="1.5"
-        [zoomOnScroll]="false"
         [nodesDraggable]="false"
         [nodesSelectable]="false"
         [nodesFocusable]="false"
@@ -109,7 +113,9 @@ const CONTROLS = 32;
         <svg:path
           *vEdge="let line of edges()"
           class="fill-none"
-          [class]="adoptedEdges().has(line.data().key) ? 'stroke-accent' : 'stroke-line-strong'"
+          [class]="
+            adoptedEdges().has(line.data().key) ? 'stroke-line-strong opacity-30' : 'stroke-accent'
+          "
           stroke-width="1.75"
           [attr.d]="line.path()"
           [attr.data-from]="line.data().from"
@@ -310,7 +316,8 @@ export class AdoptionGraph {
   });
 
   protected readonly edges = linkedSignal<readonly ChartEdge[], Edge<ChartEdge>[]>({
-    source: () => this.chart().edges,
+    // The faded ones first, so none lies over a line that still waits.
+    source: () => [...this.chart().edges].sort((a, b) => +b.adopted - +a.adopted),
     computation: (lines, previous) => {
       const known = new Map(previous?.value.map((edge) => [edge.id, edge]));
       return lines.map((line) => {
@@ -328,10 +335,21 @@ export class AdoptionGraph {
     },
   });
 
-  /** A card's box: the release accented, a pending adopter muted, an adopted one plain. */
+  /** Whether a repository still lacks the release: only then does the rest fade behind it. */
+  private readonly waiting = computed(() =>
+    this.chart().nodes.some((node) => !node.root && !node.adopted),
+  );
+
+  /**
+   * A card's box: the release accented, one that lacks it outlined, and one that carries it faded,
+   * until it is pointed at or focused.
+   */
   protected cardClass(node: ChartNode): string {
     if (node.root) return 'border-accent-line bg-accent-soft text-fg';
-    return node.adopted ? 'border-line bg-surface text-fg' : 'border-line bg-surface text-fg-muted';
+    if (!node.adopted) return 'border-accent bg-surface text-fg';
+    return this.waiting()
+      ? 'border-line bg-surface text-fg opacity-40 transition-opacity focus-within:opacity-100 hover:opacity-100'
+      : 'border-line bg-surface text-fg';
   }
 
   /** The first view: the release at the left, zoomed out to the width while readable. */
