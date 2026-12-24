@@ -10,23 +10,26 @@ import { BranchBoxesView } from './branch-boxes';
 /**
  * The branches of a release request, on synthetic commits: 23 chained fold merges, 25 bumps on
  * maintenance/dependencies, a ticket branch of two commits whose newest came after the last fold,
- * one of a single commit, and main without commits of its own.
+ * one of three with a branch of a single commit merged into it, and main without commits of its own.
  */
 function commits(): BranchCommit[] {
   const list: BranchCommit[] = [{ hash: 'a2', parents: ['a1'], fold: false }];
   for (let k = 23; k >= 1; k--) {
     list.push({
       hash: `f${k}`,
-      parents: k === 1 ? ['base', 'b3', 'a1', 'c1'] : [`f${k - 1}`, `b${k + 2}`],
+      parents: k === 1 ? ['base', 'b3', 'a1', 'c3'] : [`f${k - 1}`, `b${k + 2}`],
       fold: true,
     });
     list.push({ hash: `b${k + 2}`, parents: [`b${k + 1}`], fold: false });
   }
+  list.push({ hash: 'c3', parents: ['c2', 'd1'], fold: false });
   for (const [hash, parent] of [
+    ['c2', 'c1'],
     ['b2', 'b1'],
     ['b1', 'old'],
     ['a1', 'old'],
     ['c1', 'old'],
+    ['d1', 'old'],
   ]) {
     list.push({ hash, parents: [parent], fold: false });
   }
@@ -80,7 +83,8 @@ class Host {
       { name: 'main', tipSha: 'main-tip' },
       { name: 'maintenance/dependencies', tipSha: 'b25' },
       { name: 'ticket/a', tipSha: 'a2' },
-      { name: 'ticket/remove-the-workspace-services-from-the-old-plane', tipSha: 'c1' },
+      { name: 'ticket/remove-the-workspace-services-from-the-old-plane', tipSha: 'c3' },
+      { name: 'ticket/d', tipSha: 'd1' },
     ],
   });
   readonly entries = commits().map(({ hash }): GraphEntry => ({
@@ -124,6 +128,7 @@ describe('BranchBoxesView', () => {
     'maintenance/dependencies',
     'ticket/a',
     'ticket/remove-the-workspace-services-from-the-old-plane',
+    'ticket/d',
     'main',
   ];
   const overlap = (a: DOMRect, b: DOMRect) =>
@@ -141,6 +146,12 @@ describe('BranchBoxesView', () => {
     await expect.element(view.getByText('not yet folded')).toBeVisible();
     await expect.poll(() => overlaps(box)).toEqual([]);
     for (const name of NAMES.slice(1)) expect(box(name).top).toBeGreaterThan(box('rel/r1').bottom);
+    // ticket/d was merged into the branch over it, and is joined to that one.
+    const outer = box('ticket/remove-the-workspace-services-from-the-old-plane');
+    expect(box('ticket/d').left).toBe(outer.left);
+    expect(box('ticket/d').top).toBeGreaterThan(outer.bottom);
+    const inner = view.getByRole('list', { name: 'Commits of ticket/d', exact: true });
+    await expect.element(inner).toMatchTextContent('fix: the d1 part');
     await expect.element(view).toMatchScreenshot('boxes', { kind: 'DATA' });
   });
 

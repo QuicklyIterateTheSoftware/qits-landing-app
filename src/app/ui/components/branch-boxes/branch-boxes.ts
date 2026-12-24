@@ -43,6 +43,8 @@ const COLOURS = [
 /** Free space around the drawing, and the tallest the canvas grows, in px. */
 const MARGIN = 24;
 const TALLEST = 900;
+/** Room under the drawing for the zoom buttons, so they cover no box. */
+const CONTROLS = 24;
 /** How many commits a box shows at first; of the fold merges, only the newest. */
 const FIRST = 5;
 /** A box's height until it is measured. */
@@ -58,7 +60,7 @@ interface LineData {
 /**
  * A release request's branches on a canvas (`ngx-vflow`): a box per branch, holding its commits as
  * cards, the newest at the top, and a line from each box to the first, which the others are folded
- * into. The line of a box whose tip is not folded yet (`pending`) is dashed. The boxes stand in as
+ * into; a branch merged into another (`into`) stands under that one's box and is joined to it. The line of a box whose tip is not folded yet (`pending`) is dashed. The boxes stand in as
  * many columns as the width takes.
  *
  * `header` is drawn at the top of each box, with the box. A card is a button; pressing it emits the
@@ -340,14 +342,17 @@ export class BranchBoxesView {
 
   private readonly layout = computed(() =>
     placeBoxes(
-      this.boxes().map(({ label }) => this.heights().get(label) ?? GUESSED_HEIGHT),
+      this.boxes().map(({ label, into }) => ({
+        height: this.heights().get(label) ?? GUESSED_HEIGHT,
+        under: into === undefined ? undefined : this.boxes().findIndex((box) => box.label === into),
+      })),
       this.room() - 2 * MARGIN,
     ),
   );
 
   private readonly zoom = signal(1);
   protected readonly height = computed(() =>
-    Math.min(this.layout().height * this.zoom() + 2 * MARGIN, TALLEST),
+    Math.min(this.layout().height * this.zoom() + 2 * MARGIN + CONTROLS, TALLEST),
   );
 
   /** A node per box, kept while its branch is there: an effect moves it. */
@@ -373,9 +378,9 @@ export class BranchBoxesView {
     source: () => {
       const { paths } = this.layout();
       const [first] = this.boxes();
-      return this.boxes().map(({ label }, index) => ({
+      return this.boxes().map(({ label, into }, index) => ({
         id: label,
-        to: first.label,
+        to: into ?? first.label,
         path: paths[index],
       }));
     },

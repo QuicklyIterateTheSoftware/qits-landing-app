@@ -31,7 +31,6 @@ import { Chip } from '$ui/components/chip/chip';
 const KIND_NOTES: Readonly<Record<BranchLane['kind'], string>> = {
   backing: 'the fold',
   source: '',
-  other: 'no source reaches these',
 };
 
 /**
@@ -40,7 +39,7 @@ const KIND_NOTES: Readonly<Record<BranchLane['kind'], string>> = {
  * full name in its tooltip, and under it, for a named source branch, its priority as a select. The
  * select is disabled, not hidden, once the request can no longer change (a tag is cut). A source
  * the service added (a released tag that has not reached main) shows "tag" and its priority as a
- * chip; the backing branch, "other" and guessed lanes say what they are. Under a source, its
+ * chip; the backing branch says what it is. Under a source, its
  * soft-feature-freeze markers (epic qits-1580): `counted` toward the freeze, `joined` past it.
  *
  * A change goes to qits-projects at once (`qitsMutation(SET_SOURCE_PRIORITY)`, qits-2146); the

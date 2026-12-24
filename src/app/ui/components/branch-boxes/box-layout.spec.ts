@@ -1,5 +1,10 @@
-import { BOX_GAP, BOX_WIDTH, placeBoxes } from './box-layout';
+import { BOX_GAP, BOX_WIDTH, placeBoxes as place, type Box } from './box-layout';
 
+const placeBoxes = (boxes: readonly (number | Box)[], room: number) =>
+  place(
+    boxes.map((box) => (typeof box === 'number' ? { height: box } : box)),
+    room,
+  );
 const STEP = BOX_WIDTH + BOX_GAP.x;
 
 describe('placeBoxes', () => {
@@ -32,6 +37,13 @@ describe('placeBoxes', () => {
         }),
       );
     }
+  });
+
+  it('hangs a box right under the one it was merged into, the line straight between them', () => {
+    const { points, paths } = placeBoxes([100, 300, 200, { height: 50, under: 1 }], 3 * STEP);
+    expect(points[3]).toEqual({ x: points[1].x, y: points[1].y + 300 + BOX_GAP.y });
+    const middle = points[1].x + BOX_WIDTH / 2;
+    expect(paths[3].match(/[\d.]+ [\d.]+/g)?.every((at) => at.startsWith(`${middle} `))).toBe(true);
   });
 
   it('draws one box alone without a line', () => {

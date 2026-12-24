@@ -250,6 +250,7 @@
                 {
                   "explicitJoin": false,
                   "feature": false,
+                  "headSha": "0000000000000000000000000000000000000002",
                   "implicit": false,
                   "kind": "BRANCH",
                   "name": "main",
@@ -259,6 +260,7 @@
                 {
                   "explicitJoin": false,
                   "feature": false,
+                  "headSha": "0000000000000000000000000000000000000002",
                   "implicit": false,
                   "kind": "BRANCH",
                   "name": "main",
@@ -835,6 +837,17 @@
               ]
             },
             "$.request.sources[*].feature": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.sources[*].headSha": {
               "combine": "AND",
               "matchers": [
                 {
@@ -1538,6 +1551,7 @@
                 {
                   "explicitJoin": false,
                   "feature": false,
+                  "headSha": "0000000000000000000000000000000000000002",
                   "implicit": false,
                   "kind": "BRANCH",
                   "name": "main",
@@ -1547,6 +1561,7 @@
                 {
                   "explicitJoin": false,
                   "feature": false,
+                  "headSha": "0000000000000000000000000000000000000002",
                   "implicit": false,
                   "kind": "BRANCH",
                   "name": "main",
@@ -2063,6 +2078,17 @@
               ]
             },
             "$.request.sources[*].feature": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.sources[*].headSha": {
               "combine": "AND",
               "matchers": [
                 {
@@ -3210,6 +3236,7 @@
                 {
                   "explicitJoin": false,
                   "feature": false,
+                  "headSha": "0000000000000000000000000000000000000002",
                   "implicit": false,
                   "kind": "BRANCH",
                   "name": "main",
@@ -3219,6 +3246,7 @@
                 {
                   "explicitJoin": false,
                   "feature": false,
+                  "headSha": "0000000000000000000000000000000000000002",
                   "implicit": false,
                   "kind": "BRANCH",
                   "name": "main",
@@ -3303,6 +3331,7 @@
                 {
                   "explicitJoin": false,
                   "feature": false,
+                  "headSha": null,
                   "implicit": false,
                   "kind": "BRANCH",
                   "name": "main",
@@ -3312,6 +3341,7 @@
                 {
                   "explicitJoin": false,
                   "feature": false,
+                  "headSha": null,
                   "implicit": false,
                   "kind": "BRANCH",
                   "name": "main",
@@ -3616,6 +3646,17 @@
               ]
             },
             "$.from.sources[*].feature": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.from.sources[*].headSha": {
               "combine": "AND",
               "matchers": [
                 {
@@ -5284,6 +5325,7 @@
                 {
                   "explicitJoin": false,
                   "feature": false,
+                  "headSha": "0000000000000000000000000000000000000001",
                   "implicit": false,
                   "kind": "BRANCH",
                   "name": "main",
@@ -5293,6 +5335,7 @@
                 {
                   "explicitJoin": false,
                   "feature": false,
+                  "headSha": "0000000000000000000000000000000000000001",
                   "implicit": false,
                   "kind": "BRANCH",
                   "name": "main",
@@ -5650,6 +5693,17 @@
               ]
             },
             "$.request.sources[*].feature": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.sources[*].headSha": {
               "combine": "AND",
               "matchers": [
                 {
@@ -6277,6 +6331,7 @@
                 {
                   "explicitJoin": false,
                   "feature": false,
+                  "headSha": "0000000000000000000000000000000000000001",
                   "implicit": false,
                   "kind": "BRANCH",
                   "name": "main",
@@ -6286,6 +6341,7 @@
                 {
                   "explicitJoin": false,
                   "feature": false,
+                  "headSha": "0000000000000000000000000000000000000001",
                   "implicit": false,
                   "kind": "BRANCH",
                   "name": "main",
@@ -6760,6 +6816,17 @@
               ]
             },
             "$.request.sources[*].feature": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.sources[*].headSha": {
               "combine": "AND",
               "matchers": [
                 {
@@ -7799,6 +7866,7 @@
                 {
                   "explicitJoin": false,
                   "feature": false,
+                  "headSha": "0000000000000000000000000000000000000002",
                   "implicit": false,
                   "kind": "BRANCH",
                   "name": "main",
@@ -7808,6 +7876,7 @@
                 {
                   "explicitJoin": false,
                   "feature": false,
+                  "headSha": "0000000000000000000000000000000000000002",
                   "implicit": false,
                   "kind": "BRANCH",
                   "name": "main",
@@ -7817,6 +7886,7 @@
                 {
                   "explicitJoin": false,
                   "feature": false,
+                  "headSha": "0000000000000000000000000000000000000002",
                   "implicit": false,
                   "kind": "BRANCH",
                   "name": "main",
@@ -8097,6 +8167,20 @@
                 }
               ]
             },
+            "$.request.sources[*].headSha": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
             "$.request.sources[*].implicit": {
               "combine": "AND",
               "matchers": [
@@ -8364,6 +8448,7 @@
                 {
                   "explicitJoin": false,
                   "feature": false,
+                  "headSha": "0000000000000000000000000000000000000002",
                   "implicit": false,
                   "kind": "BRANCH",
                   "name": "main",
@@ -8373,6 +8458,7 @@
                 {
                   "explicitJoin": false,
                   "feature": false,
+                  "headSha": "0000000000000000000000000000000000000002",
                   "implicit": false,
                   "kind": "BRANCH",
                   "name": "main",
@@ -8382,6 +8468,7 @@
                 {
                   "explicitJoin": false,
                   "feature": false,
+                  "headSha": "0000000000000000000000000000000000000002",
                   "implicit": false,
                   "kind": "BRANCH",
                   "name": "main",
@@ -8624,6 +8711,20 @@
               ]
             },
             "$.request.sources[*].feature": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.sources[*].headSha": {
               "combine": "AND",
               "matchers": [
                 {
@@ -16775,6 +16876,7 @@
                 {
                   "explicitJoin": false,
                   "feature": false,
+                  "headSha": "0000000000000000000000000000000000000002",
                   "implicit": false,
                   "kind": "BRANCH",
                   "name": "main",
@@ -16784,6 +16886,7 @@
                 {
                   "explicitJoin": false,
                   "feature": false,
+                  "headSha": "0000000000000000000000000000000000000002",
                   "implicit": false,
                   "kind": "BRANCH",
                   "name": "main",
@@ -16793,6 +16896,7 @@
                 {
                   "explicitJoin": false,
                   "feature": false,
+                  "headSha": "0000000000000000000000000000000000000002",
                   "implicit": false,
                   "kind": "BRANCH",
                   "name": "main",
@@ -17035,6 +17139,20 @@
               ]
             },
             "$.request.sources[*].feature": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.sources[*].headSha": {
               "combine": "AND",
               "matchers": [
                 {
@@ -17366,6 +17484,7 @@
                 {
                   "explicitJoin": false,
                   "feature": false,
+                  "headSha": "0000000000000000000000000000000000000001",
                   "implicit": false,
                   "kind": "BRANCH",
                   "name": "main",
@@ -17375,6 +17494,7 @@
                 {
                   "explicitJoin": false,
                   "feature": false,
+                  "headSha": "0000000000000000000000000000000000000001",
                   "implicit": false,
                   "kind": "BRANCH",
                   "name": "main",
@@ -17851,6 +17971,17 @@
                 }
               ]
             },
+            "$.request.sources[*].headSha": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
             "$.request.sources[*].implicit": {
               "combine": "AND",
               "matchers": [
@@ -18154,6 +18285,7 @@
                 {
                   "explicitJoin": false,
                   "feature": false,
+                  "headSha": "0000000000000000000000000000000000000001",
                   "implicit": false,
                   "kind": "BRANCH",
                   "name": "main",
@@ -18163,6 +18295,7 @@
                 {
                   "explicitJoin": false,
                   "feature": false,
+                  "headSha": "0000000000000000000000000000000000000001",
                   "implicit": false,
                   "kind": "BRANCH",
                   "name": "main",
@@ -18653,6 +18786,17 @@
               ]
             },
             "$.request.sources[*].feature": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.sources[*].headSha": {
               "combine": "AND",
               "matchers": [
                 {
@@ -22070,6 +22214,7 @@
                 {
                   "explicitJoin": false,
                   "feature": false,
+                  "headSha": "0000000000000000000000000000000000000002",
                   "implicit": false,
                   "kind": "BRANCH",
                   "name": "main",
@@ -22079,6 +22224,7 @@
                 {
                   "explicitJoin": false,
                   "feature": false,
+                  "headSha": "0000000000000000000000000000000000000002",
                   "implicit": false,
                   "kind": "BRANCH",
                   "name": "main",
@@ -22531,6 +22677,17 @@
                 }
               ]
             },
+            "$.request.sources[*].headSha": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
             "$.request.sources[*].implicit": {
               "combine": "AND",
               "matchers": [
@@ -22782,6 +22939,7 @@
                 {
                   "explicitJoin": false,
                   "feature": false,
+                  "headSha": "0000000000000000000000000000000000000002",
                   "implicit": false,
                   "kind": "BRANCH",
                   "name": "main",
@@ -22791,6 +22949,7 @@
                 {
                   "explicitJoin": false,
                   "feature": false,
+                  "headSha": "0000000000000000000000000000000000000002",
                   "implicit": false,
                   "kind": "BRANCH",
                   "name": "main",
@@ -22800,6 +22959,7 @@
                 {
                   "explicitJoin": false,
                   "feature": false,
+                  "headSha": "0000000000000000000000000000000000000002",
                   "implicit": false,
                   "kind": "BRANCH",
                   "name": "main",
@@ -23034,6 +23194,20 @@
               ]
             },
             "$.request.sources[*].feature": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.sources[*].headSha": {
               "combine": "AND",
               "matchers": [
                 {

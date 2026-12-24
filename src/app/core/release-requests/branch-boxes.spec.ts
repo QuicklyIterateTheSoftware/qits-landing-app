@@ -93,7 +93,7 @@ describe('branch boxes', () => {
     expect(labels(boxes.filter((box) => box.pending))).toEqual(['maintenance/dependencies']);
   });
 
-  it('gives a commit two sources reach to the earlier source', () => {
+  it('gives a commit two equal sources reach to the earlier one, neither inside the other', () => {
     const { boxes } = branchBoxes({
       commits: [
         { hash: 'f', parents: ['x', 'y'], fold: true },
@@ -109,21 +109,64 @@ describe('branch boxes', () => {
       ],
     });
     expect(boxes.map((box) => box.hashes)).toEqual([['f'], ['x', 'shared'], ['y']]);
+    expect(boxes.some((box) => box.into)).toBe(false);
   });
 
-  it('puts the commits no source reaches in a box "other"', () => {
+  it('leaves a branch merged into another its commits, and says into which', () => {
+    // ticket/one (1 commit) is merged into ticket/five by m, after f1; ticket/three stands alone.
     const { boxes } = branchBoxes({
       commits: [
-        { hash: 'f', parents: ['p', 'a'], fold: true },
-        { hash: 'a', parents: [], fold: false },
-        { hash: 'stray', parents: [], fold: false },
+        { hash: 'fold', parents: ['base', 't3', 'f4'], fold: true },
+        { hash: 'f4', parents: ['f3'], fold: false },
+        { hash: 'f3', parents: ['m'], fold: false },
+        { hash: 'm', parents: ['f1', 'o1'], fold: false },
+        { hash: 'f1', parents: ['f0'], fold: false },
+        { hash: 'o1', parents: ['base'], fold: false },
+        { hash: 'f0', parents: ['base'], fold: false },
+        { hash: 't3', parents: ['t2'], fold: false },
+        { hash: 't2', parents: ['t1'], fold: false },
+        { hash: 't1', parents: ['base'], fold: false },
       ],
-      mergedSha: 'f',
-      backingBranch: 'release/r2',
-      sources: [{ name: 'feature', tipSha: 'a' }],
+      mergedSha: 'fold',
+      backingBranch: 'rel/r1',
+      sources: [
+        { name: 'main', tipSha: 'base' },
+        { name: 'ticket/three', tipSha: 't3' },
+        { name: 'ticket/five', tipSha: 'f4' },
+        { name: 'ticket/one', tipSha: 'o1' },
+      ],
     });
-    expect(labels(boxes)).toEqual(['release/r2', 'feature', 'other']);
-    expect(boxes[2].hashes).toEqual(['stray']);
+    expect(boxes.map(({ label, hashes, into }) => [label, hashes, into])).toEqual([
+      ['rel/r1', ['fold'], undefined],
+      ['ticket/three', ['t3', 't2', 't1'], undefined],
+      ['ticket/five', ['f4', 'f3', 'm', 'f1', 'f0'], undefined],
+      ['ticket/one', ['o1'], 'ticket/five'],
+      ['main', [], undefined],
+    ]);
+  });
+
+  it('keeps what the platform added in the backing branch’s box, as qlana-rr-139 was folded', () => {
+    // The fold's head is an automation's commit on top of the merge, not the merge.
+    const { boxes, notYetFolded } = branchBoxes({
+      commits: [
+        { hash: 'bump', parents: ['merge'], fold: false },
+        { hash: 'merge', parents: ['base', 't2'], fold: false },
+        { hash: 't2', parents: ['t1'], fold: false },
+        { hash: 't1', parents: ['older'], fold: false },
+      ],
+      mergedSha: 'bump',
+      backingBranch: 'rel/r2/fold',
+      sources: [
+        { name: 'main', tipSha: 'base' },
+        { name: 'ticket/a', tipSha: 't2' },
+      ],
+    });
+    expect(boxes.map(({ label, hashes, folds }) => [label, hashes, !!folds])).toEqual([
+      ['rel/r2/fold', ['bump', 'merge'], false],
+      ['ticket/a', ['t2', 't1'], false],
+      ['main', [], false],
+    ]);
+    expect(notYetFolded.size).toBe(0);
   });
 });
 

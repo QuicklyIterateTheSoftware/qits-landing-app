@@ -1,15 +1,17 @@
 /**
- * A release request's fold as boxes, one per branch, from the commits' parents (qits-projects'
- * `listReleaseRequestCommits`: `commits[].parents` and `.fold`, `sources[].tipSha`):
+ * A release request's fold as boxes, one per branch, from its commits and their parents
+ * (`listReleaseRequestCommits`) and the commit the fold took of each source branch:
  *
- * - The first box is the backing branch (`release/<id>`): the request's fold merges (`fold`), a
- *   chain of first parents from `mergedSha`, one per re-fold, the newest first.
+ * - The first box is the backing branch: what no source branch brought, newest first. That is the
+ *   fold's own merges and what the platform's automations committed on top of them (dependency
+ *   bumps, regenerated recordings and screenshots).
  * - Then one box per source that owns a commit of the list, in the sources' order. A commit
- *   belongs to the first source (in that order) whose tip reaches it, walking parents but never
- *   through a fold merge. The commits no source reaches are in a box "other".
+ *   belongs to the innermost source whose tip reaches it, walking parents but never through a fold
+ *   merge: of the sources that reach it, the one that reaches the fewest, or the first of those. So
+ *   a branch merged into another keeps its commits, and its box says `into` which one.
  * - Then a box without commits per source that owns none (main, say, whose tip is the base).
  *
- * A source tip no fold merged (pushed after the newest fold) is `notYetFolded`, its box `pending`.
+ * A source tip the fold does not hold (pushed after it) is `notYetFolded`, its box `pending`.
  */
 
 /** A commit as the branch layout reads it. */
@@ -30,14 +32,16 @@ export interface BranchSource {
 /** A branch, by its name, and what it is to the request. */
 export interface BranchLane {
   readonly label: string;
-  readonly kind: 'backing' | 'source' | 'other';
+  readonly kind: 'backing' | 'source';
 }
 
 /** A branch with the commits it brings, newest first. */
 export interface BranchBox extends BranchLane {
   readonly hashes: readonly string[];
-  /** Its commits are the request's fold merges. */
+  /** Its commits are the request's fold merges, one per re-fold, and nothing else. */
   readonly folds?: boolean;
+  /** The source it was merged into, by name; without one it is folded into the backing branch. */
+  readonly into?: string;
   /** Its tip is not in the newest fold. */
   readonly pending?: boolean;
 }
@@ -85,61 +89,71 @@ export function branchBoxes(input: {
   const folds = foldChain(commits, input.mergedSha);
   const foldSet = new Set(folds);
 
-  // The first source, in order, whose tip reaches a commit owns it.
-  const owner = new Map<string, number>();
-  sources.forEach((source, index) => {
-    const start = source.tipSha;
-    if (!start || !listed.has(start) || foldSet.has(start)) return;
-    const stack = [start];
+  /** The listed commits a commit reaches, itself included, never through a fold merge. */
+  const reachedFrom = (start: string | null | undefined): ReadonlySet<string> => {
+    const reached = new Set<string>();
+    const stack = start ? [start] : [];
     while (stack.length > 0) {
       const hash = stack.pop()!;
-      if (owner.has(hash)) continue;
-      owner.set(hash, index);
-      for (const parent of byHash.get(hash)?.parents ?? []) {
-        if (listed.has(parent) && !foldSet.has(parent) && !owner.has(parent)) stack.push(parent);
-      }
-    }
-  });
-
-  // What the folds merged: every parent of a fold that is not the previous fold.
-  const merged = new Set(
-    folds.flatMap((fold) => (byHash.get(fold)?.parents ?? []).filter((p) => !foldSet.has(p))),
-  );
-  const reachable = new Set<string>();
-  for (const start of merged) {
-    const stack = [start];
-    while (stack.length > 0) {
-      const hash = stack.pop()!;
-      if (reachable.has(hash) || !listed.has(hash)) continue;
-      reachable.add(hash);
+      if (reached.has(hash) || !listed.has(hash) || foldSet.has(hash)) continue;
+      reached.add(hash);
       stack.push(...(byHash.get(hash)?.parents ?? []));
     }
+    return reached;
+  };
+  const reaches = sources.map((source) => reachedFrom(source.tipSha));
+  // The innermost sources first; the sort keeps the sources' order among equals.
+  const inwards = sources
+    .map((_, index) => index)
+    .sort((a, b) => reaches[a].size - reaches[b].size);
+  const owner = new Map<string, number>();
+  for (const index of inwards) {
+    for (const hash of reaches[index]) if (!owner.has(hash)) owner.set(hash, index);
+  }
+  const containerOf = (index: number): string | undefined => {
+    const tip = sources[index].tipSha;
+    const container = inwards.find(
+      (other) => tip && reaches[other].size > reaches[index].size && reaches[other].has(tip),
+    );
+    return container === undefined ? undefined : sources[container].name;
+  };
+
+  const folded = new Set<string>();
+  const open = [input.mergedSha];
+  while (open.length > 0) {
+    const hash = open.pop()!;
+    if (folded.has(hash) || !listed.has(hash)) continue;
+    folded.add(hash);
+    open.push(...(byHash.get(hash)?.parents ?? []));
   }
   const notYetFolded = new Set(
-    sources.flatMap((source) =>
-      source.tipSha && listed.has(source.tipSha) && !reachable.has(source.tipSha)
-        ? [source.tipSha]
-        : [],
+    sources.flatMap(({ tipSha }) =>
+      tipSha && folded.size > 0 && listed.has(tipSha) && !folded.has(tipSha) ? [tipSha] : [],
     ),
   );
 
   const ownedBy = (index: number | undefined) =>
-    commits.flatMap(({ hash }) => (!foldSet.has(hash) && owner.get(hash) === index ? [hash] : []));
+    commits.flatMap(({ hash }) => (owner.get(hash) === index ? [hash] : []));
   const branches = sources.map((source, index): BranchBox => {
     const hashes = ownedBy(index);
     return {
       label: source.name,
       kind: 'source',
       hashes,
+      into: containerOf(index),
       pending: hashes.some((hash) => notYetFolded.has(hash)),
     };
   });
-  const other = ownedBy(undefined);
+  const own = ownedBy(undefined);
   return {
     boxes: [
-      { label: input.backingBranch, kind: 'backing', hashes: folds, folds: true },
+      {
+        label: input.backingBranch,
+        kind: 'backing',
+        hashes: own,
+        folds: own.every((hash) => foldSet.has(hash)),
+      },
       ...branches.filter((box) => box.hashes.length > 0),
-      ...(other.length ? [{ label: 'other', kind: 'other', hashes: other } as const] : []),
       ...branches.filter((box) => box.hashes.length === 0),
     ],
     notYetFolded,

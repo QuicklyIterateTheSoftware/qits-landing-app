@@ -1556,7 +1556,9 @@ export class ReleaseRequestView implements OpenReleaseRequest {
       label,
     });
     if (request && hasParents(commits)) {
-      const sources = answered?.sources ?? [];
+      // The commits answer names no commit for a source another one contains, as an automation's
+      // branch contains them all; the request itself does.
+      const tips = new Map((answered?.sources ?? []).map(({ name, tipSha }) => [name, tipSha]));
       const { boxes, notYetFolded } = branchBoxes({
         commits: commits.map((commit) => ({
           hash: commit.hash ?? '',
@@ -1565,7 +1567,10 @@ export class ReleaseRequestView implements OpenReleaseRequest {
         })),
         mergedSha: request.mergedSha ?? '',
         backingBranch: request.backingBranch ?? 'the fold',
-        sources: sources.map((source) => ({ name: source.name ?? '', tipSha: source.tipSha })),
+        sources: (request.sources ?? []).map(({ name, headSha }) => ({
+          name: name ?? '',
+          tipSha: headSha ?? tips.get(name),
+        })),
       });
       const entries = commits.map((commit) =>
         entry(commit, notYetFolded.has(commit.hash ?? '') ? 'not yet folded' : undefined),

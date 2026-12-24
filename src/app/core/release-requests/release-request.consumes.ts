@@ -24,6 +24,8 @@ import type { Consumed } from '@qits/angular';
  * Epic qits-1580 (the soft feature freeze): the freeze in force (`featureFreeze`), the request it
  * is queued behind or the one queued behind it (`queuedBehindQualifiedId`, `queuedNextQualifiedId`,
  * null otherwise),
+ * per source the commit the newest fold took of it (`headSha`), which sorts the commits into their
+ * branches,
  * and per source whether it counts toward the freeze (`feature`) or joined a frozen request by name
  * (`explicitJoin`).
  * qits-3087: whether it is deployed by hand (`deployHold`), and who last switched that, when
@@ -50,6 +52,7 @@ export const GET_RELEASE_REQUEST = [
   'request.sources[].kind',
   'request.sources[].name',
   'request.sources[].ref',
+  'request.sources[].headSha',
   'request.sources[].implicit',
   'request.sources[].priority',
   'request.sources[].feature',
