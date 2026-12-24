@@ -206,7 +206,8 @@ describe('RefinementRoomPage (screenshots)', () => {
 
   it('leave-refinement-room item: the back link opens the item', async () => {
     const { opened, view } = await shown(ROOM);
-    await view.getByRole('link', { name: ID, exact: true }).click();
+    // The page's first link: the Rooms list names the item too.
+    await view.getByRole('link', { name: ID, exact: true }).first().click();
     await leftFor(opened);
     expect(reached()).toEqual(['leave-refinement-room:item']);
     expect(TestBed.inject(Router).url).toBe(`/projects/${opened.project.slug}/work/detail/${ID}`);

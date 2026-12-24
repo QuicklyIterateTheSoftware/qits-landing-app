@@ -12,7 +12,6 @@ import {
 import { shootShellMenus } from '../../../../../../../../testing/browser/shell-menus';
 
 const IDEAS = 'a project with ideas';
-const RANKED = 'a project with three ideas, one with a priority';
 const ENABLED = 'an idea enabled by another idea';
 
 /**
@@ -22,7 +21,7 @@ const ENABLED = 'an idea enabled by another idea';
  *
  * Its outcomes (epic qits-2000), whose buttons `form` shows, each reached once: Save's `edit-idea`
  * `unchanged` (nothing typed: the idea's page, no write), `saved` (the idea's page after the
- * write: the form filled with "a project with three ideas, one with a priority"' `getIdea`, whose
+ * write: the form filled with "an idea enabled by another idea"' `getIdea`, whose
  * idea is the one "a project with ideas"' `patchIdea` renames, answered with that recording) and
  * `refused` (the form kept: "an idea enabled by another idea"' `getIdea` and its recorded 400,
  * shown by `refused`); Cancel's `cancel-idea-edit` `back`, the idea's page. The page an exit leaves
@@ -101,7 +100,7 @@ describe('IdeaEditPage (screenshots)', () => {
   });
 
   it('edit-idea saved: Save sends the change, then goes back to the idea', async () => {
-    const { opened, idea, view } = await form(RANKED);
+    const { opened, idea, view } = await form(ENABLED);
     const patched = await goldenMaster(IDEAS, 'patchIdea');
     expect(patched.qualifiedId).toBe(idea.qualifiedId);
     await view.getByRole('textbox', { name: 'Title' }).fill(patched.title);
