@@ -1832,25 +1832,30 @@ when its query narrows the logs (an old `?source=` link), the query kept (`obser
 section answers a project's id in place of its slug (`projectIdToSlug`, `core/projects/project-id-redirect.ts`,
 a `canActivate` on the parent): qits-observability links its ISSUEs to `/projects/<projectId>/observability/rules/…`
 because it cannot read the slug; for a `:slug` that is a uuid the guard reads the project list once and
-replaces a project's id with its slug (`replaceUrl`), and leaves anything else alone. The sidebar's
+replaces a project's id with its slug (`replaceUrl`), and leaves anything else alone. A rule's page
+(and a release's deployment requests) names its repository by name; `repositoryIdToName`
+(`core/repositories/repository-id-redirect.ts`, qits-4893) replaces a repository's id there, as older
+links have it, the same way, from the project's repositories. The sidebar's
 Observability entry lists the section's pages below it while one is open, Rules first
 (`open-sidebar-observability-page`).
 `observability/rules` (`ObservabilityRulesPage`, qits-3215) lists the open project's metric rules
-(`METRIC_RULES`, `listMetricRules?project=<project id>`), worst state first (CRIT, WARN, NO_DATA,
+(`METRIC_RULES`, `listMetricRules?project=<slug>`), worst state first (CRIT, WARN, NO_DATA,
 INVALID, OK; `byStateOrder` in `core/observability/metric-rules.ts`): state, description, repository and
 rule id, what it reads, the value against the thresholds in its direction (`warn > 0.5 · crit > 1`),
 since when, and where set the warming-up note, the error, the note (not when it repeats the error)
-and the open issue; a row opens `observability/rules/<repositoryId>/<ruleId>` (`open-metric-rule`). No
+and the open issue; a row opens `observability/rules/<repository>/<ruleId>` (`open-metric-rule`). No
 rule says a rule is declared in a repository's `.config/qits/observability.yml` and read at its release.
-The rule page (`ObservabilityRulePage`) reads `METRIC_RULE` (`getMetricRule`) by the path alone: the
+The rule page (`ObservabilityRulePage`) reads `METRIC_RULE` (`getMetricRule`) by the repository's
+name and the rule's id, with the project's slug as `project` (a name is unique in its project only): the
 rule, its points as a line chart (`ui-line-chart`, `ui/components/line-chart/`: a small SVG chart, no
 chart library; WARN and CRIT drawn as dashed lines, each point marked in its state's colour, a point with
 no data a gap, points spaced by order when their instants do not spread, as the frozen recording's),
 its definition, its transitions and its open issue, linking the work item (`open-metric-rule-issue`); a
 404 says no such rule is declared. Both follow `RuleStateChanged` (`RULE_EVENTS`; the list by its
-`projectId`, the rule by `repositoryId` and `ruleId`) and Refresh. The pact reads `listMetricRules`
+`projectId`, the rule by its project, `repoName` and `ruleId`) and Refresh. The pact reads `listMetricRules`
 unfiltered, as "metric rules of a deployed repository" records it (the page sends `project`, which the
-recording does not hold), and `getMetricRule` in the same state; both, the rule pages' plain specs and
+recording does not hold), and `getMetricRule` as "metric rules asked for by the names of project and
+repository" (its open issue still by the repository's id: no recording asks for it by name); both, the rule pages' plain specs and
 their screenshots skip themselves until the `@qits/observability-golden-masters` pin records the state.
 `observability/logs`
 (`ObservabilityLogsPage`) reads qits-observability's telemetry buffer through `qitsResource` over
@@ -2024,24 +2029,26 @@ so. Staleness: the resource's `refreshOn` (`DEPLOYMENT_REQUEST_EVENTS`, narrowed
 `affectsDeploymentRequests`): a deployment event (`DeploymentQueued`, `DeploymentStarted`,
 `DeploymentActive`, `DeploymentFailed`), which names no project, when its `applicationName` is on
 screen or a request is pending; `DeploymentRequestDeclined` when its `deploymentRequestId` is on
-screen; `SoftwareRelease` when its `repository` is a request's `repoId` on screen or a repository
-of the project's release requests (`ProjectReleaseRequests`). A gate that settles as a refusal or a
+screen; `SoftwareRelease` when it released, in this project, a repository (`repoName`) that a request on
+screen or one of the project's release requests names (`ProjectReleaseRequests`). A gate that settles as a refusal or a
 hold sends no event: Refresh reads again. The pact (`@qits/deployments-golden-masters`, states "a
-project with deployment requests" and "a project with no deployment requests") skips itself on an
-older pin.
+project with deployment requests asked for by its slug" and "a project with no deployment requests
+asked for by its slug") skips itself on an older pin. Everything the section reads names an application
+by its name and tier, a repository by its name and its project's slug, and a tier by its name
+(qits-4898); it reads no id of theirs.
 
 `deployments/requests/<id>` (`DeploymentRequestPage`, qits-2322, the retired frontend's
 `deployment-requests/<id>` page) is one request end to end; the sidebar keeps Deployments ›
 Requests current, and the trail reads `qits › <project>` (the project's layer). Its doors: `DEPLOYMENT_REQUEST`
 (`getDeploymentRequest`, the request and its deployment, `null` when none was queued), which alone
 can fail the page (403 names the roles, 404 says "No deployment request <id>.", else Retry);
-`TIER_DEPLOYMENTS` (`listDeployments?environmentId=`) and `ENVIRONMENTS` (`listEnvironments`), which
-decide the lifecycle's middle tile only; and the shell's `ProjectReleaseRequests` (no new
+`TIER_DEPLOYMENTS` (`listDeployments?environmentId=`, by the tier's name), which
+decides the lifecycle's middle tile only; and the shell's `ProjectReleaseRequests` (no new
 qits-projects interaction), which decides the merge tile only. The lifecycle is `requestLifecycle`
 (`core/deployments/deployment-requests.ts`): Released (always), Running in <tier> (the tier's newest
 ACTIVE deployment of the application by `createdAt`, not the request's own; stopped with why once
 the request is completed and not serving), Merged to main (by version among the release requests of
-its `repoId`); a side read that failed or is still on its way says so on its tile. Writes: while
+its repository, when that is this project's); a side read that failed or is still on its way says so on its tile. Writes: while
 held, Approve (`APPROVE_DEPLOYMENT_REQUEST`, no body) and Decline with an optional note
 (`DECLINE_DEPLOYMENT_REQUEST`, `{ note }`; final, the release request ends WITHDRAWN), each
 confirmed on a second press through `qitsMutation`; the answer is the read's envelope and takes the
@@ -2049,26 +2056,26 @@ shown one's place (`read.set`), a refusal (409, 404, 502) is said beside the but
 (somebody settled it first) reads the request again. Staleness: the request's and the tier's
 `refreshOn`, `DEPLOYMENT_REQUEST_EVENTS` narrowed by `affectsDeploymentRequest` (a deployment event
 of its `applicationName`, a `DeploymentRequestDeclined` of its id, a `SoftwareRelease` of its
-`repoId`), debounced 1 s; the same gap: a gate settling as a refusal or a hold sends no event, and
-Refresh reads all four again. The pact adds "a deployment request that deployed", "… held for
+repository in its project), debounced 1 s; the same gap: a gate settling as a refusal or a hold sends no event, and
+Refresh reads all three again. The pact adds "a deployment request that deployed", "… held for
 approval" (with `approveDeploymentRequest`), "… held for decline" (with `declineDeploymentRequest`
-and its recorded note), "an application deployed in an environment" and "an environment".
+and its recorded note) and "the deployments of an environment asked for by its name".
 
-`deployments/requests/by-release/<repoId>/<version>` (`DeploymentRequestsByReleasePage`, qits-2323,
+`deployments/requests/by-release/<repository>/<version>` (`DeploymentRequestsByReleasePage`, qits-2323,
 the retired frontend's `deployment-requests/by-release/…` resolver, declared before
 `requests/:requestId`) is the requests one release produced, where the release request page's "The
 deployment of this release" leads (`open-release-deployment-requests`, an in-app exit; `releaseLinks`
 gives it no `app`). One read, `RELEASE_DEPLOYMENT_REQUESTS` (`listDeploymentRequests` with
-`repoId`, `version` and always `includeVariants: true`, so variants' requests and redeploys show):
+the project's slug as `projectId`, the repository's name as `repoId`, `version` and always `includeVariants: true`, so variants' requests and redeploys show):
 exactly one opens its page in the URL's place (`follow-release-deployment-request`, `replaceUrl`);
 several are a table, newest first, with the Requests page's columns and a Variant column, a main
 row naming each declared variant no row deploys yet as still to come (`variantsToCome`); none says
 the release may deploy nothing or has not reached qits-deployments yet, with Look again. The heading
-is `<repository>@<version>`, named from `PROJECT_REPOSITORIES` (by id, else by name), else the
-`repoId`. 403 names the roles, else Retry. Staleness: the
-list's rule (`affectsDeploymentRequests`, the release's `repoId` the one repository). The pact adds
-"a release with a variant deployed", "a release with no deployment requests" and "a release with
-one deployment request" (the last two, and their browser tests, skip themselves until the pin
+is `<repository>@<version>`, named from `PROJECT_REPOSITORIES` (by name), else as the
+address has it. 403 names the roles, else Retry. Staleness: the
+list's rule (`affectsDeploymentRequests`, the release's the one repository). The pact adds
+"a release with a variant", "a release with no deployment requests" and "a release with
+one deployment request", each "asked for by its repository name" (the last two, and their browser tests, skip themselves until the pin
 records them).
 
 A repository's maintenance (qits-2489, which removed the project's Maintenance section of

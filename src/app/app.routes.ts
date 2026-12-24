@@ -2,6 +2,7 @@ import { inject } from '@angular/core';
 import { RedirectFunction, Router, Routes } from '@angular/router';
 import { qitsAuthCallbackRoute, qitsSignedInGuard } from '@qits/angular';
 import { projectIdToSlug } from '$core/projects/project-id-redirect';
+import { repositoryIdToName } from '$core/repositories/repository-id-redirect';
 
 /**
  * Routes live on the filesystem: `routes/` mirrors the URL. A route's full path (its parents'
@@ -85,8 +86,9 @@ import { projectIdToSlug } from '$core/projects/project-id-redirect';
  * qits-3215: the project's metric rules, what is not OK first), unless its query narrows the logs
  * (an old `/observability?source=_service/qits-ci` link), which lands on `logs`
  * (`ObservabilityLogsPage`, the telemetry buffer's log lines, every source merged, qits-2534) with
- * the query kept (`observabilityLanding`). `rules/<repositoryId>/<ruleId>`
- * (`ObservabilityRulePage`) is one rule. The section answers a project's id in place of its slug
+ * the query kept (`observabilityLanding`). `rules/<repository>/<ruleId>`
+ * (`ObservabilityRulePage`) is one rule, its repository by name; an older link's repository id is
+ * replaced by the name (`repositoryIdToName`, qits-4893). The section answers a project's id in place of its slug
  * (`projectIdToSlug`): qits-observability links its ISSUEs to `/projects/<projectId>/observability/
  * rules/…`, and the guard replaces the id with the slug. `errors`
  * (`ObservabilityErrorsPage`, qits-2538) is the stored error issues, `errors/<fingerprint>`
@@ -103,8 +105,9 @@ import { projectIdToSlug } from '$core/projects/project-id-redirect';
  * The Deployments section (qits-2315): `projects/<slug>/deployments` is a parent with no
  * component, like Observability; `/deployments` opens `requests` (`DeploymentRequestsPage`, the
  * project's deployment requests, pending and completed) by a relative `redirectTo`.
- * `requests/by-release/<repoId>/<version>` (`DeploymentRequestsByReleasePage`, qits-2323) is the
- * requests one release produced, its variants' included: one opens its page in its place, several
+ * `requests/by-release/<repository>/<version>` (`DeploymentRequestsByReleasePage`, qits-2323) is the
+ * requests one release produced, its variants' included (the repository by name, an older link's id
+ * replaced by it): one opens its page in its place, several
  * are a table, none says why. It is declared before `requests/<requestId>`
  * (`DeploymentRequestPage`, qits-2322, one request); the sidebar keeps Requests current below both.
  *
@@ -820,6 +823,8 @@ export const routes: Routes = [
           {
             // One release's requests (qits-2323), before `requests/:requestId`.
             path: 'requests/by-release/:repoId/:version',
+            // A repository's id in place of its name (older links) is replaced.
+            canActivate: [repositoryIdToName('repoId')],
             loadComponent: () =>
               import('./routes/projects/[slug]/deployments/requests/by-release/[repoId]/[version]/deployment-requests-by-release.page').then(
                 (m) => m.DeploymentRequestsByReleasePage,
@@ -854,6 +859,8 @@ export const routes: Routes = [
           {
             // One metric rule (qits-3215), a detail page: the sidebar keeps Rules current.
             path: 'rules/:repositoryId/:ruleId',
+            // A repository's id in place of its name (older ISSUE links) is replaced.
+            canActivate: [repositoryIdToName('repositoryId')],
             loadComponent: () =>
               import('./routes/projects/[slug]/observability/rules/[repositoryId]/[ruleId]/observability-rule.page').then(
                 (m) => m.ObservabilityRulePage,

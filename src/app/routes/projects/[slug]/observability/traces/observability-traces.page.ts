@@ -18,7 +18,11 @@ import {
   QitsField,
   qitsResource,
 } from '@qits/angular';
-import type { TelemetryTraceSummary } from '$core/observability/observability.consumes';
+import type {
+  TelemetrySources,
+  TelemetryTraces,
+  TelemetryTraceSummary,
+} from '$core/observability/observability.consumes';
 import { TELEMETRY_SOURCES, TELEMETRY_TRACES } from '$core/observability/observability.operations';
 import { floorText, formatSpanDuration, thresholdLabel } from '$core/observability/slow-spans';
 import {
@@ -648,11 +652,11 @@ export class ObservabilityTracesPage {
     };
   });
 
-  protected readonly sourcesValue = computed(() =>
+  protected readonly sourcesValue = computed((): TelemetrySources =>
     this.sources.hasValue() ? (this.sources.value() ?? {}) : {},
   );
 
-  protected readonly tracesValue = computed(() =>
+  protected readonly tracesValue = computed((): TelemetryTraces =>
     this.traces.hasValue() ? (this.traces.value() ?? {}) : {},
   );
 

@@ -644,7 +644,6 @@
               "note": null,
               "openIssue": "contract-00000001-9",
               "repoName": "qits-example-service",
-              "repositoryId": "00000000-0000-4000-8000-0000000000a1",
               "ruleId": "latency-p95",
               "since": "2026-01-01T00:00:00Z",
               "state": "CRIT",
@@ -825,14 +824,6 @@
                 }
               ]
             },
-            "$.rule.repositoryId": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                }
-              ]
-            },
             "$.rule.ruleId": {
               "combine": "AND",
               "matchers": [
@@ -1003,8 +994,7 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "open-metric-rule",
-            "kind": "ui",
-            "route": "projects/:slug/observability/rules/:repositoryId/:ruleId"
+            "kind": "ui"
           }
         }
       },
@@ -1012,10 +1002,10 @@
       "pending": false,
       "providerStates": [
         {
-          "name": "metric rules of a deployed repository",
+          "name": "metric rules asked for by the names of project and repository",
           "params": {
-            "project": "00000000-0000-4000-8000-0000000000b1",
-            "repositoryId": "00000000-0000-4000-8000-0000000000a1",
+            "project": "contract",
+            "repositoryName": "qits-example-service",
             "ruleId": "latency-p95"
           }
         }
@@ -1023,8 +1013,14 @@
       "request": {
         "generators": {
           "path": {
-            "expression": "/observability/api/rules/${repositoryId}/${ruleId}",
+            "expression": "/observability/api/rules/${repositoryName}/${ruleId}",
             "type": "ProviderState"
+          },
+          "query": {
+            "project": {
+              "expression": "${project}",
+              "type": "ProviderState"
+            }
           }
         },
         "matchingRules": {
@@ -1033,13 +1029,29 @@
             "matchers": [
               {
                 "match": "regex",
-                "regex": "^/observability/api/rules/00000000-0000-4000-8000-0000000000a1/latency-p95$"
+                "regex": "^/observability/api/rules/qits-example-service/latency-p95$"
               }
             ]
+          },
+          "query": {
+            "project": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^contract$"
+                }
+              ]
+            }
           }
         },
         "method": "GET",
-        "path": "/observability/api/rules/00000000-0000-4000-8000-0000000000a1/latency-p95"
+        "path": "/observability/api/rules/qits-example-service/latency-p95",
+        "query": {
+          "project": [
+            "contract"
+          ]
+        }
       },
       "response": {
         "body": {
@@ -1069,7 +1081,6 @@
               "note": null,
               "openIssue": null,
               "repoName": "qits-example-service",
-              "repositoryId": "00000000-0000-4000-8000-0000000000a1",
               "ruleId": "latency-p95",
               "since": "2026-01-01T00:00:00Z",
               "state": "CRIT",
@@ -1235,14 +1246,6 @@
               ]
             },
             "$.rule.repoName": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                }
-              ]
-            },
-            "$.rule.repositoryId": {
               "combine": "AND",
               "matchers": [
                 {
@@ -3530,7 +3533,6 @@
                 "note": null,
                 "openIssue": null,
                 "repoName": "qits-example-service",
-                "repositoryId": "00000000-0000-4000-8000-0000000000a1",
                 "ruleId": "latency-p95",
                 "since": "2026-01-01T00:00:00Z",
                 "state": "CRIT",
@@ -3550,7 +3552,6 @@
                 "note": "repository deploys nothing",
                 "openIssue": null,
                 "repoName": "qits-example-golib",
-                "repositoryId": "00000000-0000-4000-8000-0000000000b2",
                 "ruleId": "heap",
                 "since": "2026-01-01T00:00:00Z",
                 "state": "NO_DATA",
@@ -3570,7 +3571,6 @@
                 "note": "unknown aggregation `p42` (avg, min, max, last, rate, increase, count, p50, p90, p95, p99)",
                 "openIssue": null,
                 "repoName": "qits-example-service",
-                "repositoryId": "00000000-0000-4000-8000-0000000000a1",
                 "ruleId": "broken",
                 "since": "2026-01-01T00:00:00Z",
                 "state": "INVALID",
@@ -3590,7 +3590,6 @@
                 "note": null,
                 "openIssue": null,
                 "repoName": "qits-example-service",
-                "repositoryId": "00000000-0000-4000-8000-0000000000a1",
                 "ruleId": "requests",
                 "since": "2026-01-01T00:00:00Z",
                 "state": "OK",
@@ -3670,14 +3669,6 @@
                           ]
                         },
                         "$.repoName": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.repositoryId": {
                           "combine": "AND",
                           "matchers": [
                             {
@@ -3803,14 +3794,6 @@
                             }
                           ]
                         },
-                        "$.repositoryId": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
                         "$.ruleId": {
                           "combine": "AND",
                           "matchers": [
@@ -3921,14 +3904,6 @@
                             }
                           ]
                         },
-                        "$.repositoryId": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
                         "$.ruleId": {
                           "combine": "AND",
                           "matchers": [
@@ -4017,14 +3992,6 @@
                           ]
                         },
                         "$.repoName": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.repositoryId": {
                           "combine": "AND",
                           "matchers": [
                             {

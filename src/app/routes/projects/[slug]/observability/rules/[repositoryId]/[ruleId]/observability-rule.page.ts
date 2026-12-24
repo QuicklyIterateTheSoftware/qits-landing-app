@@ -12,6 +12,7 @@ import {
   QitsField,
   qitsResource,
 } from '@qits/angular';
+import { projectRef } from '$core/events/project-ref';
 import {
   aboutRule,
   comparison,
@@ -26,6 +27,7 @@ import {
   thresholdText,
 } from '$core/observability/metric-rules';
 import { formatMetricValue } from '$core/observability/metric-series';
+import type { MetricRuleDetail } from '$core/observability/observability.consumes';
 import { METRIC_RULE } from '$core/observability/observability.operations';
 import { refused } from '$core/observability/telemetry';
 import { SelectedProject } from '$core/projects/selected-project';
@@ -39,12 +41,14 @@ import { LoadFailure } from '$ui/components/load-failure/load-failure';
 import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
 
 /**
- * One metric rule, at `/projects/<slug>/observability/rules/<repositoryId>/<ruleId>` (qits-3215), a
- * detail page with no sidebar entry of its own (the sidebar keeps Rules current). qits-observability
- * links here from the ISSUE it opens when the rule goes CRIT, with the project's id in place of the
- * slug; the section's guard (`projectIdToSlug`) replaces it.
+ * One metric rule, at `/projects/<slug>/observability/rules/<repository>/<ruleId>` (qits-3215), the
+ * repository by its name, as `components/<repository>` has it (qits-4893). A detail page with no
+ * sidebar entry of its own (the sidebar keeps Rules current). qits-observability links here from the
+ * ISSUE it opens when the rule goes CRIT, with the project's id and the repository's id: the guards
+ * replace both (`projectIdToSlug`, `repositoryIdToName`), so old links in tickets keep working.
  *
- * It reads `METRIC_RULE` (`getMetricRule`) by the path alone: the state, since when and the value
+ * It reads `METRIC_RULE` (`getMetricRule`) by the repository's name and the rule's id in the path
+ * and the project's slug (`project`): the state, since when and the value
  * against the thresholds; the warming-up note (its data covers less than its window), the error
  * and the note where set; the open issue, linking its work item (`open-metric-rule-issue`); the
  * definition (repository, application, metric, where, aggregation, window, thresholds and
@@ -56,7 +60,7 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
  * Marks (qits-2141): the page is the rule read, the rule by its `ruleId`, each transition a row.
  *
  * Staleness (qits-1270): rule page → `RuleStateChanged` (`RULE_EVENTS`) naming this rule's
- * repository and id (`aboutRule`) → the rule read again (the resource's `refreshOn`). Its points
+ * project, repository and id (`aboutRule`) → the rule read again (the resource's `refreshOn`). Its points
  * move without an event: Refresh reads again.
  */
 @Component({
@@ -332,29 +336,37 @@ export class ObservabilityRulePage {
     initialValue: this.route.snapshot.paramMap,
   });
 
-  protected readonly repositoryId = computed(() => this.paramMap().get('repositoryId') ?? '');
+  /** The repository's name (its id only where the guard could not find the name). */
+  protected readonly repository = computed(() => this.paramMap().get('repositoryId') ?? '');
   protected readonly ruleId = computed(() => this.paramMap().get('ruleId') ?? '');
 
   protected readonly slug = computed(() => this.selected.slug() ?? '');
 
-  /** The rule, by the path alone, in the browser only; read again when it changes state. */
+  /** The rule, by its project, repository and id, in the browser only; read again when it changes. */
   protected readonly read = qitsResource(
     METRIC_RULE,
     () => {
-      const repositoryId = this.repositoryId();
+      const project = this.slug();
+      const repositoryId = this.repository();
       const ruleId = this.ruleId();
-      if (!this.browser || !repositoryId || !ruleId) return undefined;
-      return { path: { repositoryId, ruleId } };
+      if (!this.browser || !project || !repositoryId || !ruleId) return undefined;
+      return { path: { repositoryId, ruleId }, query: { project } };
     },
     {
       refreshOn: {
         names: RULE_EVENTS,
-        when: (event) => aboutRule(event, this.repositoryId(), this.ruleId()),
+        when: (event) =>
+          aboutRule(
+            event,
+            projectRef(this.selected.project()?.id, this.slug()),
+            this.rule()?.repoName ?? this.repository(),
+            this.ruleId(),
+          ),
       },
     },
   );
 
-  protected readonly readValue = computed(() =>
+  protected readonly readValue = computed((): MetricRuleDetail =>
     this.read.hasValue() ? (this.read.value() ?? {}) : {},
   );
 

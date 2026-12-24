@@ -27,7 +27,7 @@ export const RULE_STATES = ['CRIT', 'WARN', 'NO_DATA', 'INVALID', 'OK'] as const
 export type RuleState = (typeof RULE_STATES)[number];
 
 /** Where a state sorts: its place in {@link RULE_STATES}, an unknown one just before OK. */
-export function stateRank(state: string | undefined): number {
+export function stateRank(state: string | null | undefined): number {
   const index = RULE_STATES.indexOf((state ?? '') as RuleState);
   return index >= 0 ? index : RULE_STATES.length - 1.5;
 }
@@ -48,7 +48,7 @@ export function byStateOrder<T extends { state?: string; repoName?: string; rule
 }
 
 /** A state's chip tone: CRIT failed, WARN waiting, OK ok, NO_DATA and INVALID neutral. */
-export function ruleStateTone(state: string | undefined): ChipTone {
+export function ruleStateTone(state: string | null | undefined): ChipTone {
   switch (state) {
     case 'CRIT':
       return 'failed';
@@ -62,26 +62,26 @@ export function ruleStateTone(state: string | undefined): ChipTone {
 }
 
 /** A state's label: NO_DATA reads `no data`, the others as they are. */
-export function ruleStateLabel(state: string | undefined): string {
+export function ruleStateLabel(state: string | null | undefined): string {
   if (!state) return 'unknown';
   return state === 'NO_DATA' ? 'no data' : state;
 }
 
 /** Whether the rule is bad below its thresholds (`direction: below`); `above` is the default. */
-export function isBelow(direction: string | undefined): boolean {
+export function isBelow(direction: string | null | undefined): boolean {
   return direction?.toLowerCase() === 'below';
 }
 
 /** The comparison a threshold makes in `direction`: `>` above, `<` below. */
-export function comparison(direction: string | undefined): string {
+export function comparison(direction: string | null | undefined): string {
   return isBelow(direction) ? '<' : '>';
 }
 
 /** What a rule reads, in one line: `p95 of http.server.request.duration over 5m`. */
 export function ruleReads(rule: {
-  aggregation?: string;
-  metric?: string;
-  window?: string;
+  aggregation?: string | null;
+  metric?: string | null;
+  window?: string | null;
 }): string {
   const what = [rule.aggregation, rule.metric && `of ${rule.metric}`].filter(Boolean).join(' ');
   return rule.window ? `${what} over ${rule.window}` : what;
@@ -145,7 +145,8 @@ export function noteRepeatsError(rule: { note?: string | null; error?: string | 
 
 /**
  * qits-observability's rule event on qits-events (qits-3215): a rule's state changed. Its payload
- * names `repositoryId`, `projectId` (the project's id) and `ruleId`, `from`, `to`, `value` and `at`.
+ * names `repoName` (the repository), `projectId` (the project's id) and `ruleId`, `from`, `to`,
+ * `value` and `at`.
  */
 export const RULE_EVENTS = ['RuleStateChanged'] as const;
 
@@ -154,11 +155,20 @@ export function aboutProjectRules(event: WithPayload, project: ProjectRef | unde
   return isProject(payloadIds(event).projectId, project);
 }
 
-/** Whether a rule event is about the rule `ruleId` of the repository `repositoryId`. */
-export function aboutRule(event: WithPayload, repositoryId: string, ruleId: string): boolean {
+/**
+ * Whether a rule event is about the rule `ruleId` of `project`'s repository named `repository`
+ * (`repoName`). The project counts too: a repository's name is unique in its project only.
+ */
+export function aboutRule(
+  event: WithPayload,
+  project: ProjectRef | undefined,
+  repository: string,
+  ruleId: string,
+): boolean {
   return (
-    !!repositoryId &&
-    payloadIds(event).repositoryId === repositoryId &&
-    payloadField(event, 'ruleId') === ruleId
+    !!repository &&
+    payloadField(event, 'repoName') === repository &&
+    payloadField(event, 'ruleId') === ruleId &&
+    aboutProjectRules(event, project)
   );
 }

@@ -21,6 +21,7 @@ import {
   versionDays,
   type MemoryPressure,
 } from '$core/observability/memory';
+import type { MemoryReport } from '$core/observability/observability.consumes';
 import { MEMORY_REPORT } from '$core/observability/observability.operations';
 import { refused } from '$core/observability/telemetry';
 import { loadState } from '$core/resources/load-state';
@@ -378,7 +379,7 @@ export class ObservabilityMemoryPage {
     return { query: { days, ...(service ? { service } : {}) } };
   });
 
-  protected readonly reportValue = computed(() =>
+  protected readonly reportValue = computed((): MemoryReport =>
     this.report.hasValue() ? (this.report.value() ?? {}) : {},
   );
 

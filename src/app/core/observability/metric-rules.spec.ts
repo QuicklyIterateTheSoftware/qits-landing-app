@@ -93,8 +93,7 @@ describe('metric rules (qits-3215)', () => {
   it('turns the points into the chart’s, a NO_DATA point a gap, each marked by its state', () => {
     expect(
       rulePoints([
-        // The service writes no value as null; the generated type says only "absent".
-        { at: '2026-01-01T00:00:00Z', value: null as unknown as undefined, state: 'NO_DATA' },
+        { at: '2026-01-01T00:00:00Z', value: null, state: 'NO_DATA' },
         { at: '2026-01-01T00:00:30Z', value: 1.2, state: 'CRIT' },
       ]),
     ).toEqual([
@@ -110,15 +109,29 @@ describe('metric rules (qits-3215)', () => {
     expect(noteRepeatsError({ note: null, error: null })).toBe(false);
   });
 
-  it('follows a rule event of the open project, by id or slug, and of one rule', () => {
-    const changed = event({ projectId: 'p-1', repositoryId: 'r-1', ruleId: 'latency' });
+  it('follows a rule event of the open project, by id or slug', () => {
+    const changed = event({ projectId: 'p-1', repoName: 'r', ruleId: 'latency' });
     expect(aboutProjectRules(changed, { id: 'p-1', slug: 'qits' })).toBe(true);
     expect(aboutProjectRules(event({ projectId: 'qits' }), { id: 'p-1', slug: 'qits' })).toBe(true);
     expect(aboutProjectRules(changed, { id: 'p-2' })).toBe(false);
     expect(aboutProjectRules(changed, undefined)).toBe(false);
-    expect(aboutRule(changed, 'r-1', 'latency')).toBe(true);
-    expect(aboutRule(changed, 'r-1', 'heap')).toBe(false);
-    expect(aboutRule(changed, 'r-2', 'latency')).toBe(false);
-    expect(aboutRule(changed, '', 'latency')).toBe(false);
+  });
+
+  it('follows a rule event of one rule, by its project, its repository’s name and its id', () => {
+    const project = { id: 'p-1', slug: 'qits' };
+    // As qits-observability sends it: the repository's id beside its name.
+    const changed = event({
+      projectId: 'p-1',
+      repositoryId: '00000000-0000-4000-8000-0000000000a1',
+      repoName: 'qits-ci-service',
+      ruleId: 'latency',
+    });
+    expect(aboutRule(changed, project, 'qits-ci-service', 'latency')).toBe(true);
+    expect(aboutRule(changed, project, 'qits-ci-service', 'heap')).toBe(false);
+    expect(aboutRule(changed, project, 'qits-idp-service', 'latency')).toBe(false);
+    expect(aboutRule(changed, project, '', 'latency')).toBe(false);
+    // The rule of that id in another project's repository of the same name.
+    expect(aboutRule(changed, { id: 'p-2', slug: 'x' }, 'qits-ci-service', 'latency')).toBe(false);
+    expect(aboutRule(changed, undefined, 'qits-ci-service', 'latency')).toBe(false);
   });
 });

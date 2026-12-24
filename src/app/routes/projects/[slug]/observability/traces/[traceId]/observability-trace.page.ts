@@ -12,6 +12,8 @@ import {
   qitsResource,
 } from '@qits/angular';
 import type {
+  TelemetryStore,
+  TelemetryTrace,
   TelemetryTraceLog,
   TelemetryTraceSpan,
 } from '$core/observability/observability.consumes';
@@ -590,7 +592,7 @@ export class ObservabilityTracePage {
     return { path: { traceId }, query: { source } };
   });
 
-  protected readonly traceValue = computed(() =>
+  protected readonly traceValue = computed((): TelemetryTrace =>
     this.trace.hasValue() ? (this.trace.value() ?? {}) : {},
   );
 
@@ -606,7 +608,7 @@ export class ObservabilityTracePage {
     this.browser && this.answeredEmpty() ? {} : undefined,
   );
 
-  protected readonly storeValue = computed(() =>
+  protected readonly storeValue = computed((): TelemetryStore =>
     this.store.hasValue() ? (this.store.value() ?? {}) : {},
   );
 

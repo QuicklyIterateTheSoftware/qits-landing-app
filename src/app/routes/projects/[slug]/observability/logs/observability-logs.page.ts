@@ -13,7 +13,9 @@ import {
 } from '@qits/angular';
 import type {
   TelemetryLogLine,
+  TelemetryLogs,
   TelemetrySourceRow,
+  TelemetrySources,
 } from '$core/observability/observability.consumes';
 import { TELEMETRY_LOGS, TELEMETRY_SOURCES } from '$core/observability/observability.operations';
 import {
@@ -387,11 +389,11 @@ export class ObservabilityLogsPage {
     };
   });
 
-  protected readonly logsValue = computed(() =>
+  protected readonly logsValue = computed((): TelemetryLogs =>
     this.logs.hasValue() ? (this.logs.value() ?? {}) : {},
   );
 
-  protected readonly sourcesValue = computed(() =>
+  protected readonly sourcesValue = computed((): TelemetrySources =>
     this.sources.hasValue() ? (this.sources.value() ?? {}) : {},
   );
 

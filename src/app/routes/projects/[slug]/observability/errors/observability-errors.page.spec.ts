@@ -97,7 +97,7 @@ describe.skipIf(!isRecorded(STORED, 'listErrorIssues', observabilityGoldenMaster
 
     it('sends the ALL lens and the service, shows each state and no chip on a dismissed one', async () => {
       const [quiet, issue] = recorded().issues ?? [];
-      const dismissed = { ...issue, state: 'DISMISSED', regressions: 2 };
+      const dismissed = { ...issue, state: 'DISMISSED' as const, regressions: 2 };
       const { rows, sent, element } = await shown(
         { ...recorded(), issues: [quiet, dismissed] },
         '/?state=ALL&service=qits-example',

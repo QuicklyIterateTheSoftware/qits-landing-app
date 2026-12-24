@@ -14,7 +14,7 @@ import { shootShellMenus } from '../../../../../../testing/browser/shell-menus';
  * `listMetricRules` is answered from qits-observability's golden masters, "metric rules of a
  * deployed repository": `latency-p95` CRIT and warming up, `heap` NO_DATA in a repository that
  * deploys nothing, `broken` INVALID with its error and `requests` OK. Its rules name another
- * project's id than qits-projects' recorded one: the service filters by `project`, the page does
+ * project than qits-projects' recorded one: the service filters by `project`, the page does
  * not, so they are shown as the recording answers. No recording holds an empty list or an open
  * issue: those are the plain spec's. Every test skips itself until the
  * `@qits/observability-golden-masters` pin records the state (the reader refuses an unrecorded one).
@@ -55,7 +55,7 @@ describe('ObservabilityRulesPage (screenshots)', () => {
     const open = reads();
     expect(open).toHaveLength(1);
     const sent = new URL(open[0].request.urlWithParams, 'http://x').searchParams;
-    expect([...sent.entries()]).toEqual([['project', opened.project.id]]);
+    expect([...sent.entries()]).toEqual([['project', opened.project.slug]]);
     open[0].flush(await goldenMaster(RULES_STATE, 'listMetricRules', OBS));
     await opened.settled();
     const view = page.elementLocator(opened.page);
@@ -97,7 +97,7 @@ describe('ObservabilityRulesPage (screenshots)', () => {
     await rules.getByRole('link', { name: /invoices p95 latency/ }).click();
     await opened.idle();
     expect(TestBed.inject(Router).url).toBe(
-      `/projects/${opened.project.slug}/observability/rules/00000000-0000-4000-8000-0000000000a1/latency-p95`,
+      `/projects/${opened.project.slug}/observability/rules/qits-example-service/latency-p95`,
     );
     for (const read of http.match(() => true)) read.flush(null, { status: 404, statusText: 'x' });
     await opened.idle();

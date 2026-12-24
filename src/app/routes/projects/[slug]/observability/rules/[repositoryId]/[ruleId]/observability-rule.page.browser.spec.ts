@@ -12,14 +12,14 @@ import { shootShellMenus } from '../../../../../../../../testing/browser/shell-m
  * Screenshots of one metric rule's page (qits-3215) inside the shell (`openRoute`), at the
  * recorded project's slug (qits-projects' "a project exists").
  *
- * `getMetricRule` is answered from qits-observability's golden masters, "metric rules of a deployed
- * repository": `latency-p95` of `qits-example-service`, CRIT and warming up, warn 0.5 and crit 1,
+ * `getMetricRule` is answered from qits-observability's golden masters, "metric rules asked for by the
+ * names of project and repository": `latency-p95` of `qits-example-service`, CRIT and warming up, warn 0.5 and crit 1,
  * its transitions (none → NO_DATA → CRIT) and its points (two NO_DATA, then CRIT at 1.275). The
  * recording freezes every instant to one, so the chart spaces the points by their order. No
  * recording holds a 404: that is the plain spec's. "a metric rule with an open issue" is the same rule
  * with its issue, which the link opens (`open-metric-rule-issue`). The address
- * qits-observability writes into its ISSUEs, the project's id in place of its slug, is opened too:
- * the section's guard replaces it. Every test skips itself until the
+ * of qits-observability's older ISSUEs, the project's id in place of its slug and the repository's
+ * id in place of its name, is opened too: the guards replace both. Every test skips itself until the
  * `@qits/observability-golden-masters` pin records the state.
  */
 describe('ObservabilityRulePage (screenshots)', () => {
@@ -35,10 +35,11 @@ describe('ObservabilityRulePage (screenshots)', () => {
     await page.viewport(800, 600);
   });
 
-  const RULES_STATE = 'metric rules of a deployed repository';
+  const RULES_STATE = 'metric rules asked for by the names of project and repository';
+  const LIST_STATE = 'metric rules of a deployed repository';
   const OBS = 'qits-observability';
-  const PATH = 'observability/rules/00000000-0000-4000-8000-0000000000a1/latency-p95';
-  const RULE = '/observability/api/rules/00000000-0000-4000-8000-0000000000a1/latency-p95';
+  const PATH = 'observability/rules/qits-example-service/latency-p95';
+  const RULE = '/observability/api/rules/qits-example-service/latency-p95';
 
   const recorded = () =>
     goldenMaster(RULES_STATE, 'getMetricRule', OBS).then(
@@ -46,14 +47,15 @@ describe('ObservabilityRulePage (screenshots)', () => {
       () => false,
     );
 
-  const reads = (): TestRequest[] =>
-    http.match((request) => request.url.split('?')[0] === RULE).filter((r) => !r.cancelled);
+  const reads = (rule = RULE): TestRequest[] =>
+    http.match((request) => request.url.split('?')[0] === rule).filter((r) => !r.cancelled);
 
-  /** Answers the one open rule read with the recorded rule. */
-  async function answerRule(state = RULES_STATE) {
-    const open = reads();
+  /** Answers the one open rule read, in the open project, with the recorded rule. */
+  async function answerRule(project: string, state = RULES_STATE, rule = RULE) {
+    const open = reads(rule);
     expect(open).toHaveLength(1);
-    expect(new URL(open[0].request.urlWithParams, 'http://x').search).toBe('');
+    const sent = new URL(open[0].request.urlWithParams, 'http://x').searchParams;
+    expect([...sent.entries()]).toEqual([['project', project]]);
     open[0].flush(await goldenMaster(state, 'getMetricRule', OBS));
   }
 
@@ -61,7 +63,7 @@ describe('ObservabilityRulePage (screenshots)', () => {
     if (!(await recorded())) context.skip();
     await page.viewport(1140, 1100);
     const opened = await openRoute((project) => `/projects/${project.slug}/${PATH}`);
-    await answerRule();
+    await answerRule(opened.project.slug);
     await opened.settled();
     const view = page.elementLocator(opened.page);
     await expect.element(view.getByRole('heading', { name: 'invoices p95 latency' })).toBeVisible();
@@ -79,7 +81,7 @@ describe('ObservabilityRulePage (screenshots)', () => {
   it('open-metric-rule-issue issue: the open issue opens its work item', async () => {
     await page.viewport(1140, 1100);
     const opened = await openRoute((project) => `/projects/${project.slug}/${PATH}`);
-    await answerRule('a metric rule with an open issue');
+    await answerRule(opened.project.slug, 'a metric rule with an open issue');
     await opened.settled();
     const issue = page
       .elementLocator(opened.page)
@@ -104,18 +106,31 @@ describe('ObservabilityRulePage (screenshots)', () => {
     ]);
   });
 
-  it('answers the address qits-observability’s issues link, the project’s id in place of its slug', async (context) => {
+  it('answers the address qits-observability’s older issues link, both ids replaced by names', async (context) => {
     if (!(await recorded())) context.skip();
     const opened = await openRoute((project) => `/projects/${project.slug}/observability/rules`);
     for (const read of http.match((r) => r.url.split('?')[0] === '/observability/api/rules')) {
-      read.flush(await goldenMaster(RULES_STATE, 'listMetricRules', OBS));
+      read.flush(await goldenMaster(LIST_STATE, 'listMetricRules', OBS));
     }
     const router = TestBed.inject(Router);
-    void router.navigateByUrl(`/projects/${opened.project.id}/${PATH}`);
-    // The guard reads the project list, which the frame's reads answer.
+    const repositories = await goldenMaster(
+      'a project with repository rows',
+      'listProjectRepositoryRecords',
+      'qits-githost',
+    );
+    const { id, name } = repositories.entries[0].repository as { id: string; name: string };
+    void router.navigateByUrl(
+      `/projects/${opened.project.id}/observability/rules/${id}/latency-p95`,
+    );
+    // The guards read the project list, which the frame's reads answer, then its repositories.
     await opened.settled();
-    expect(router.url).toBe(`/projects/${opened.project.slug}/${PATH}`);
-    await answerRule();
+    http.expectOne(`/githost/api/projects/${opened.project.id}/repositories`).flush(repositories);
+    await opened.settled();
+    expect(router.url).toBe(
+      `/projects/${opened.project.slug}/observability/rules/${name}/latency-p95`,
+    );
+    const rule = `/observability/api/rules/${name}/latency-p95`;
+    await answerRule(opened.project.slug, RULES_STATE, rule);
     await opened.settled();
     await expect
       .element(

@@ -5,268 +5,271 @@ export type ClientOptions = {
 };
 
 export type ErrorIssueDetailDto = {
-    fingerprint?: string;
-    state?: string;
-    serviceName?: string;
-    exceptionType?: string;
-    location?: string;
-    message?: string;
-    sampleMessage?: string;
-    sampleTraceId?: string;
-    firstSeen?: Instant;
-    lastSeen?: Instant;
-    firstVersion?: string;
-    lastVersion?: string;
-    occurrences?: number;
-    regressions?: number;
-    regressedAt?: Instant;
-    dismissedAt?: Instant;
-    dismissedBy?: string;
-    sampleStacktrace?: string;
-    hourly?: Array<ErrorIssueHourDto>;
+    fingerprint: string;
+    state: ErrorIssueState;
+    serviceName: string;
+    exceptionType: string | null;
+    location: string | null;
+    message: string;
+    sampleMessage: string | null;
+    sampleTraceId: string | null;
+    firstSeen: Instant;
+    lastSeen: Instant;
+    firstVersion: string | null;
+    lastVersion: string | null;
+    occurrences: number;
+    regressions: number;
+    regressedAt: string | null;
+    dismissedAt: string | null;
+    dismissedBy: string | null;
+    sampleStacktrace: string | null;
+    hourly: Array<ErrorIssueHourDto>;
 };
 
 export type ErrorIssueDto = {
-    fingerprint?: string;
-    state?: string;
-    serviceName?: string;
-    exceptionType?: string;
-    location?: string;
-    message?: string;
-    sampleMessage?: string;
-    sampleTraceId?: string;
-    firstSeen?: Instant;
-    lastSeen?: Instant;
-    firstVersion?: string;
-    lastVersion?: string;
-    occurrences?: number;
-    regressions?: number;
-    regressedAt?: Instant;
-    dismissedAt?: Instant;
-    dismissedBy?: string;
+    fingerprint: string;
+    state: ErrorIssueState;
+    serviceName: string;
+    exceptionType: string | null;
+    location: string | null;
+    message: string;
+    sampleMessage: string | null;
+    sampleTraceId: string | null;
+    firstSeen: Instant;
+    lastSeen: Instant;
+    firstVersion: string | null;
+    lastVersion: string | null;
+    occurrences: number;
+    regressions: number;
+    regressedAt: string | null;
+    dismissedAt: string | null;
+    dismissedBy: string | null;
 };
 
 export type ErrorIssueHourDto = {
-    hour?: Instant;
-    count?: number;
+    hour: Instant;
+    count: number;
 };
 
 export type GetMetricRuleResponse = {
-    rule?: MetricRuleDto;
-    transitions?: Array<MetricRuleTransitionDto>;
-    points?: Array<MetricRuleValueDto>;
+    points: Array<MetricRuleValueDto>;
+    rule: MetricRuleDto;
+    transitions: Array<MetricRuleTransitionDto>;
 };
 
 export type GetTelemetryTraceResponse = {
-    trace?: TelemetryTraceDto;
+    trace: TelemetryTraceDto;
 };
 
 export type Instant = string;
 
 export type ListErrorIssuesResponse = {
-    issues?: Array<ErrorIssueDto>;
-    total?: number;
-    truncated?: boolean;
+    issues: Array<ErrorIssueDto>;
+    total: number;
+    truncated: boolean;
 };
 
 export type ListMetricRulesResponse = {
-    rules?: Array<MetricRuleDto>;
+    rules: Array<MetricRuleDto>;
 };
 
 export type ListSlowSpansResponse = {
-    spans?: Array<TelemetrySpanDto>;
-    total?: number;
-    truncated?: boolean;
+    spans: Array<TelemetrySpanDto>;
+    total: number;
+    truncated: boolean;
 };
 
 export type ListTelemetryErrorsResponse = {
-    groups?: Array<TelemetryErrorGroupDto>;
-    total?: number;
-    truncated?: boolean;
+    groups: Array<TelemetryErrorGroupDto>;
+    total: number;
+    truncated: boolean;
 };
 
 export type ListTelemetryMetricSeriesResponse = {
-    series?: Array<TelemetryMetricSeries>;
+    series: Array<TelemetryMetricSeries>;
 };
 
 export type ListTelemetryMetricsResponse = {
-    metrics?: Array<TelemetryMetricDto>;
+    metrics: Array<TelemetryMetricDto>;
 };
 
 export type ListTelemetrySourcesResponse = {
-    sources?: Array<TelemetrySource>;
+    sources: Array<TelemetrySource>;
 };
 
 export type ListTelemetryTracesResponse = {
-    traces?: Array<TelemetryTraceSummary>;
-    total?: number;
-    truncated?: boolean;
+    total: number;
+    traces: Array<TelemetryTraceSummary>;
+    truncated: boolean;
 };
 
 /**
  * One UTC day of a service.
  */
 export type MemoryDayDto = {
-    day?: string;
+    day: string;
     /**
      * Highest container.memory.peak (bytes); null when none was read.
      */
-    peakBytes?: number;
+    peakBytes: number | null;
     /**
      * Highest container.memory.anon (bytes), the working set without page cache that a memory limit is judged on (qits-3831); null when none was read.
      */
-    workingSetPeakBytes?: number;
+    workingSetPeakBytes: number | null;
     /**
      * container.memory.limit in force (bytes); null when unlimited or unread.
      */
-    limitBytes?: number;
+    limitBytes: number | null;
     /**
      * OOM kills (memory.events oom_kill).
      */
-    oomKills?: number;
+    oomKills: number;
     /**
      * Times the limit was hit (memory.events max).
      */
-    limitHits?: number;
+    limitHits: number;
     /**
      * Times the OOM killer was invoked (memory.events oom).
      */
-    oomEvents?: number;
+    oomEvents: number;
 };
 
 /**
  * The daily memory table (qits-3830) over the last `days` UTC days.
  */
 export type MemoryReportResponse = {
-    days?: number;
-    from?: string;
-    until?: string;
-    services?: Array<MemoryServiceDto>;
+    days: number;
+    from: string;
+    until: string;
+    services: Array<MemoryServiceDto>;
 };
 
 /**
  * One service's memory over the window; limitBytes is the newest limit read.
  */
 export type MemoryServiceDto = {
-    service?: string;
+    service: string;
     /**
      * Highest container.memory.peak (bytes); null when none was read.
      */
-    peakBytes?: number;
+    peakBytes: number | null;
     /**
      * Highest container.memory.anon (bytes), the working set without page cache that a memory limit is judged on (qits-3831); null when none was read.
      */
-    workingSetPeakBytes?: number;
+    workingSetPeakBytes: number | null;
     /**
      * container.memory.limit in force (bytes); null when unlimited or unread.
      */
-    limitBytes?: number;
+    limitBytes: number | null;
     /**
      * OOM kills (memory.events oom_kill).
      */
-    oomKills?: number;
+    oomKills: number;
     /**
      * Times the limit was hit (memory.events max).
      */
-    limitHits?: number;
+    limitHits: number;
     /**
      * Times the OOM killer was invoked (memory.events oom).
      */
-    oomEvents?: number;
-    peakDay?: string;
-    versions?: Array<MemoryVersionDto>;
-    daily?: Array<MemoryDayDto>;
+    oomEvents: number;
+    peakDay: string | null;
+    versions: Array<MemoryVersionDto>;
+    daily: Array<MemoryDayDto>;
 };
 
 /**
  * One deployed version of a service.
  */
 export type MemoryVersionDto = {
-    version?: string;
+    version: string;
     /**
      * Highest container.memory.peak (bytes); null when none was read.
      */
-    peakBytes?: number;
+    peakBytes: number | null;
     /**
      * Highest container.memory.anon (bytes), the working set without page cache that a memory limit is judged on (qits-3831); null when none was read.
      */
-    workingSetPeakBytes?: number;
+    workingSetPeakBytes: number | null;
     /**
      * container.memory.limit in force (bytes); null when unlimited or unread.
      */
-    limitBytes?: number;
+    limitBytes: number | null;
     /**
      * OOM kills (memory.events oom_kill).
      */
-    oomKills?: number;
+    oomKills: number;
     /**
      * Times the limit was hit (memory.events max).
      */
-    limitHits?: number;
+    limitHits: number;
     /**
      * Times the OOM killer was invoked (memory.events oom).
      */
-    oomEvents?: number;
-    firstDay?: string;
-    lastDay?: string;
+    oomEvents: number;
+    firstDay: string;
+    lastDay: string;
     /**
      * The version's earliest reading within the window (UTC), to the sample, so a version's age is known by the hour (qits-3831); null when the rows of its firstDay were written before the first sighting was kept.
      */
-    firstSeenAt?: string;
+    firstSeenAt: string | null;
 };
 
 export type MetricRuleDto = {
-    repositoryId?: string;
-    projectId?: string;
-    repoName?: string;
-    application?: string;
-    ruleId?: string;
-    description?: string;
-    metric?: string;
-    where?: {
+    repositoryId: string;
+    /**
+     * The project's slug; null when qits-projects did not answer
+     */
+    projectSlug: string | null;
+    repoName: string;
+    application: string | null;
+    ruleId: string;
+    description: string | null;
+    metric: string | null;
+    where: {
         [key: string]: string;
     };
-    aggregation?: string;
-    window?: string;
-    warn?: number;
-    crit?: number;
-    direction?: string;
-    state?: string;
-    since?: Instant;
-    value?: number;
-    warmingUp?: boolean;
-    coveredFrom?: Instant;
-    error?: string;
-    note?: string;
-    version?: string;
-    commitSha?: string;
-    openIssue?: string;
+    aggregation: string | null;
+    window: string | null;
+    warn: number | null;
+    crit: number | null;
+    direction: string;
+    state: MetricRuleState;
+    since: Instant;
+    value: number | null;
+    warmingUp: boolean;
+    coveredFrom: string | null;
+    error: string | null;
+    note: string | null;
+    version: string;
+    commitSha: string | null;
+    openIssue: string | null;
 };
 
 export type MetricRuleTransitionDto = {
-    at?: Instant;
-    from?: string;
-    to?: string;
-    value?: number;
+    at: Instant;
+    from: MetricRuleState | null;
+    to: MetricRuleState | null;
+    value: number | null;
 };
 
 export type MetricRuleValueDto = {
-    at?: Instant;
-    value?: number;
-    state?: string;
+    at: Instant;
+    value: number | null;
+    state: MetricRuleState;
 };
 
 export type SearchTelemetryLogsResponse = {
-    logs?: Array<TelemetryLogDto>;
-    total?: number;
-    truncated?: boolean;
+    logs: Array<TelemetryLogDto>;
+    total: number;
+    truncated: boolean;
 };
 
 export type SearchTelemetryRecordsRequest = {
     /**
      * The groups of a live subscribe frame, exactly as README "The live stream" defines them: [{"conditions": [{"field", "op", "value", "key"?}]}]. Groups OR, conditions AND; [] matches nothing.
      */
-    subscribe: Array<unknown>;
+    subscribe: unknown;
     /**
      * Inclusive lower bound, an ISO-8601 instant. Absent: no lower bound.
      */
@@ -286,250 +289,286 @@ export type SearchTelemetryRecordsRequest = {
 };
 
 export type SearchTelemetryRecordsResponse = {
-    records?: Array<TelemetryStreamFrame>;
-    truncated?: boolean;
-    bufferedSince?: Instant;
+    records: Array<TelemetryStreamFrame>;
+    truncated: boolean;
+    bufferedSince: string | null;
 };
 
 export type SpanEvent = {
-    name?: string;
-    epochNanos?: number;
-    attributes?: {
+    name: string;
+    epochNanos: number;
+    attributes: {
         [key: string]: string;
     };
-    exception?: boolean;
+    exception: boolean;
 };
 
 export type TelemetryErrorGroupDto = {
-    traceId?: string;
-    serviceName?: string;
-    errorSpans?: Array<TelemetrySpanDto>;
-    errorLogs?: Array<TelemetryLogDto>;
+    traceId: string;
+    serviceName: string;
+    /**
+     * What the first error says, in one line
+     */
+    message: string;
+    errorSpans: Array<TelemetrySpanDto>;
+    errorLogs: Array<TelemetryLogDto>;
 };
 
 export type TelemetryExponentialBuckets = {
-    offset?: number;
-    counts?: Array<number>;
+    offset: number;
+    counts: Array<number>;
 };
 
 export type TelemetryLogDto = {
-    epochNanos?: number;
-    severityNumber?: number;
-    severityText?: string;
-    body?: string;
-    traceId?: string;
-    spanId?: string;
-    serviceName?: string;
-    source?: string;
-    attributes?: {
+    epochNanos: number;
+    severityNumber: number;
+    severityText: string;
+    body: string;
+    traceId: string;
+    spanId: string;
+    serviceName: string;
+    source: string;
+    attributes: {
         [key: string]: string;
     };
-    resourceAttributes?: {
+    resourceAttributes: {
         [key: string]: string;
     };
 };
 
 export type TelemetryMetricDto = {
-    name?: string;
-    description?: string;
-    unit?: string;
-    type?: string;
-    temporality?: string;
-    value?: number;
-    epochNanos?: number;
-    serviceName?: string;
-    attributes?: {
+    name: string;
+    description: string;
+    unit: string;
+    type: string;
+    temporality: string | null;
+    value: number;
+    epochNanos: number;
+    serviceName: string;
+    attributes: {
         [key: string]: string;
     };
-    resourceAttributes?: {
+    resourceAttributes: {
         [key: string]: string;
     };
-    count?: number;
-    sum?: number;
-    min?: number;
-    max?: number;
-    bounds?: Array<number>;
-    counts?: Array<number>;
-    scale?: number;
-    zeroCount?: number;
-    positive?: TelemetryExponentialBuckets;
-    negative?: TelemetryExponentialBuckets;
+    count: number | null;
+    sum: number | null;
+    min: number | null;
+    max: number | null;
+    bounds: Array<number> | null;
+    counts: Array<number> | null;
+    scale: number | null;
+    zeroCount: number | null;
+    positive: TelemetryExponentialBuckets | null;
+    negative: TelemetryExponentialBuckets | null;
     /**
      * The qits.* keys the sender declared for this metric in the OTLP Metric.metadata field (the newest declaration), for example qits.chart and qits.chart.levels. An empty object when none.
      */
-    metadata?: {
+    metadata: {
         [key: string]: string;
     };
 };
 
 export type TelemetryMetricSeries = {
-    name?: string;
-    description?: string;
-    unit?: string;
-    type?: string;
-    temporality?: string;
-    serviceName?: string;
-    attributes?: {
+    name: string;
+    description: string;
+    unit: string;
+    type: string;
+    temporality: string | null;
+    serviceName: string;
+    attributes: {
         [key: string]: string;
     };
-    points?: Array<TelemetryMetricSeriesPoint>;
+    points: Array<TelemetryMetricSeriesPoint>;
     /**
      * The qits.* keys the sender declared for this metric in the OTLP Metric.metadata field (the newest declaration), for example qits.chart and qits.chart.levels. An empty object when none.
      */
-    metadata?: {
+    metadata: {
         [key: string]: string;
     };
 };
 
 export type TelemetryMetricSeriesPoint = {
-    epochNanos?: number;
-    value?: number;
-    count?: number;
-    sum?: number;
-    min?: number;
-    max?: number;
-    bounds?: Array<number>;
-    counts?: Array<number>;
-    scale?: number;
-    zeroCount?: number;
-    positive?: TelemetryExponentialBuckets;
-    negative?: TelemetryExponentialBuckets;
+    epochNanos: number;
+    value: number;
+    count: number | null;
+    sum: number | null;
+    min: number | null;
+    max: number | null;
+    bounds: Array<number> | null;
+    counts: Array<number> | null;
+    scale: number | null;
+    zeroCount: number | null;
+    positive: TelemetryExponentialBuckets | null;
+    negative: TelemetryExponentialBuckets | null;
 };
 
 /**
  * One addressable bucket of the telemetry buffer.
  */
 export type TelemetrySource = {
-    key?: string;
-    kind?: TelemetrySourceKind;
-    label?: string;
-    repositoryId?: string;
-    workspaceId?: string;
-    services?: Array<TelemetrySourceService>;
-    spans?: number;
-    logs?: number;
-    metricSeries?: number;
-    bytes?: number;
-    oldestReceivedAt?: Instant;
-    newestReceivedAt?: Instant;
+    key: string;
+    kind: TelemetrySourceKind;
+    label: string;
+    repositoryId: string | null;
+    /**
+     * The name the repository had at its newest release this service loaded; null when the bucket is no workspace's, or when no release of the repository has been loaded
+     */
+    repoName: string | null;
+    workspaceId: string | null;
+    services: Array<TelemetrySourceService>;
+    spans: number;
+    logs: number;
+    metricSeries: number;
+    bytes: number;
+    oldestReceivedAt: string | null;
+    newestReceivedAt: string | null;
+    /**
+     * Records dropped before they were stored, as too many came in. Absent when none was.
+     */
+    shedCount?: number;
 };
 
 export type TelemetrySourceKind = 'SERVICE' | 'WORKSPACE' | 'UNSCOPED';
 
 export type TelemetrySourceService = {
-    name?: string;
-    spans?: number;
-    logs?: number;
-    metricSeries?: number;
+    name: string;
+    spans: number;
+    logs: number;
+    metricSeries: number;
 };
 
 export type TelemetrySpanDto = {
-    traceId?: string;
-    spanId?: string;
-    parentSpanId?: string;
-    serviceName?: string;
-    scopeName?: string;
-    name?: string;
-    kind?: string;
-    startEpochNanos?: number;
-    durationMs?: number;
-    status?: string;
-    statusMessage?: string;
-    attributes?: {
+    traceId: string;
+    spanId: string;
+    parentSpanId: string;
+    serviceName: string;
+    scopeName: string;
+    name: string;
+    kind: string;
+    startEpochNanos: number;
+    durationMs: number;
+    status: string;
+    statusMessage: string;
+    attributes: {
         [key: string]: string;
     };
-    events?: Array<SpanEvent>;
-    resourceAttributes?: {
+    events: Array<SpanEvent>;
+    resourceAttributes: {
         [key: string]: string;
     };
 };
 
 export type TelemetryStoreCaps = {
-    spansPerSource?: number;
-    logsPerSource?: number;
-    metricSeriesPerSource?: number;
-    pointsPerSeries?: number;
+    spansPerSource: number;
+    logsPerSource: number;
+    metricSeriesPerSource: number;
+    pointsPerSeries: number;
 };
 
 /**
  * The in-memory buffer's own state.
  */
 export type TelemetryStoreState = {
-    startedAt?: Instant;
-    totalBytes?: number;
-    maxTotalBytes?: number;
-    maxBytesPerSource?: number;
-    caps?: TelemetryStoreCaps;
-    sourceCount?: number;
-    evictedSpans?: number;
-    evictedLogs?: number;
-    droppedMetricSeries?: number;
-    evictedMetricPoints?: number;
+    startedAt: Instant;
+    totalBytes: number;
+    maxTotalBytes: number;
+    maxBytesPerSource: number;
+    caps: TelemetryStoreCaps;
+    sourceCount: number;
+    evictedSpans: number;
+    evictedLogs: number;
+    droppedMetricSeries: number;
+    evictedMetricPoints: number;
     /**
      * Each metric, per source, whose sender declared a usable qits.series-limit or qits.series-ttl, with its current series count.
      */
-    declaredMetrics?: Array<TelemetryDeclaredMetric>;
+    declaredMetrics: Array<TelemetryDeclaredMetric>;
 };
 
 export type TelemetryDeclaredMetric = {
-    source?: string;
-    metric?: string;
+    source: string;
+    metric: string;
     /**
      * The metric's own series limit. Null when the metric shares the per-source cap.
      */
-    seriesLimit?: number | null;
+    seriesLimit: number | null;
     /**
      * A series with no new point within this Go duration is removed. Null when series do not expire.
      */
-    seriesTtl?: string | null;
+    seriesTtl: string | null;
     /**
      * The metric's current series count for the source, expired series not counted.
      */
-    series?: number;
+    series: number;
 };
 
 export type TelemetryStreamFrame = {
-    kind?: string;
-    receivedAtMillis?: number;
-    source?: string;
-    record?: unknown;
+    kind: string;
+    receivedAtMillis: number;
+    source: string;
+    record: unknown;
 };
 
 export type TelemetryTraceDto = {
-    traceId?: string;
-    spans?: Array<TelemetrySpanDto>;
-    logs?: Array<TelemetryLogDto>;
+    traceId: string;
+    spans: Array<TelemetrySpanDto>;
+    logs: Array<TelemetryLogDto>;
 };
 
 /**
  * One row of the trace list.
  */
 export type TelemetryTraceSummary = {
-    traceId?: string;
-    rootName?: string;
-    rootService?: string;
-    rootRoute?: string;
-    services?: Array<string>;
-    startEpochNanos?: number;
-    durationMs?: number;
-    spanCount?: number;
-    errorSpanCount?: number;
-    hasException?: boolean;
-    rootMissing?: boolean;
+    traceId: string;
+    rootName: string;
+    rootService: string;
+    rootRoute: string | null;
+    services: Array<string>;
+    startEpochNanos: number;
+    durationMs: number;
+    spanCount: number;
+    errorSpanCount: number;
+    hasException: boolean;
+    rootMissing: boolean;
 };
+
+export type ErrorIssueState = 'OPEN' | 'DISMISSED';
+
+/**
+ * Why a call was not answered.
+ */
+export type ErrorMessage = {
+    message: string;
+};
+
+export type MetricRuleState = 'OK' | 'WARN' | 'CRIT' | 'NO_DATA' | 'INVALID';
 
 export type ListErrorIssuesData = {
     body?: never;
     path?: never;
     query?: {
+        /**
+         * At most n issues, 1 to 1000. Default: 200.
+         */
         limit?: number;
+        /**
+         * Only issues of this service.name.
+         */
         service?: string;
-        state?: string;
+        /**
+         * Only issues in this state: OPEN, DISMISSED or ALL. Default: OPEN.
+         */
+        state?: 'OPEN' | 'DISMISSED' | 'ALL';
     };
     url: '/observability/api/error-issues';
 };
 
 export type ListErrorIssuesErrors = {
+    /**
+     * limit is not 1 to 1000, or state is none of the three
+     */
+    400: ErrorMessage;
     /**
      * Not Authorized
      */
@@ -538,7 +577,13 @@ export type ListErrorIssuesErrors = {
      * Not Allowed
      */
     403: unknown;
+    /**
+     * This process has no error-issue store
+     */
+    503: ErrorMessage;
 };
+
+export type ListErrorIssuesError = ListErrorIssuesErrors[keyof ListErrorIssuesErrors];
 
 export type ListErrorIssuesResponses = {
     /**
@@ -562,6 +607,10 @@ export type GetErrorIssueData = {
 
 export type GetErrorIssueErrors = {
     /**
+     * hours is not 1 to 720, or the fingerprint is not 32 lower-case hex characters
+     */
+    400: ErrorMessage;
+    /**
      * Not Authorized
      */
     401: unknown;
@@ -569,7 +618,17 @@ export type GetErrorIssueErrors = {
      * Not Allowed
      */
     403: unknown;
+    /**
+     * No such error issue
+     */
+    404: ErrorMessage;
+    /**
+     * This process has no error-issue store
+     */
+    503: ErrorMessage;
 };
+
+export type GetErrorIssueError = GetErrorIssueErrors[keyof GetErrorIssueErrors];
 
 export type GetErrorIssueResponses = {
     /**
@@ -583,6 +642,9 @@ export type GetErrorIssueResponse = GetErrorIssueResponses[keyof GetErrorIssueRe
 export type DismissErrorIssueData = {
     body?: never;
     path: {
+        /**
+         * The issue's fingerprint, 32 lower-case hex characters.
+         */
         fingerprint: string;
     };
     query?: never;
@@ -591,6 +653,10 @@ export type DismissErrorIssueData = {
 
 export type DismissErrorIssueErrors = {
     /**
+     * The fingerprint is not 32 lower-case hex characters
+     */
+    400: ErrorMessage;
+    /**
      * Not Authorized
      */
     401: unknown;
@@ -598,7 +664,17 @@ export type DismissErrorIssueErrors = {
      * Not Allowed
      */
     403: unknown;
+    /**
+     * No such error issue
+     */
+    404: ErrorMessage;
+    /**
+     * This process has no error-issue store
+     */
+    503: ErrorMessage;
 };
+
+export type DismissErrorIssueError = DismissErrorIssueErrors[keyof DismissErrorIssueErrors];
 
 export type DismissErrorIssueResponses = {
     /**
@@ -613,7 +689,13 @@ export type GetMemoryReportData = {
     body?: never;
     path?: never;
     query?: {
+        /**
+         * How many UTC days back, today included: 1 to 35.
+         */
         days?: number;
+        /**
+         * Only this service (its service.name, such as qits-workspaces-goservice), with its versions and days.
+         */
         service?: string;
     };
     url: '/observability/api/memory';
@@ -623,7 +705,7 @@ export type GetMemoryReportErrors = {
     /**
      * days is not 1 to 35
      */
-    400: unknown;
+    400: ErrorMessage;
     /**
      * Not Authorized
      */
@@ -632,7 +714,13 @@ export type GetMemoryReportErrors = {
      * Not Allowed
      */
     403: unknown;
+    /**
+     * This process has no memory table
+     */
+    503: ErrorMessage;
 };
+
+export type GetMemoryReportError = GetMemoryReportErrors[keyof GetMemoryReportErrors];
 
 export type GetMemoryReportResponses = {
     /**
@@ -647,14 +735,27 @@ export type ListMetricRulesData = {
     body?: never;
     path?: never;
     query?: {
+        /**
+         * Only the rules of this project: its slug or name; its id works too.
+         */
         project?: string;
+        /**
+         * Only the rules of this repository: its name, or its id. A name that several projects have needs project (409).
+         */
         repositoryId?: string;
-        state?: string;
+        /**
+         * Only rules in this state, in any case.
+         */
+        state?: MetricRuleState;
     };
     url: '/observability/api/rules';
 };
 
 export type ListMetricRulesErrors = {
+    /**
+     * No such state
+     */
+    400: ErrorMessage;
     /**
      * Not Authorized
      */
@@ -663,7 +764,21 @@ export type ListMetricRulesErrors = {
      * Not Allowed
      */
     403: unknown;
+    /**
+     * No such project, or no repository with metric rules has the name
+     */
+    404: ErrorMessage;
+    /**
+     * Several projects have the name, or a repository of the name
+     */
+    409: ErrorMessage;
+    /**
+     * qits-projects could not be asked for the project
+     */
+    503: ErrorMessage;
 };
+
+export type ListMetricRulesError = ListMetricRulesErrors[keyof ListMetricRulesErrors];
 
 export type ListMetricRulesResponses = {
     /**
@@ -677,10 +792,21 @@ export type ListMetricRulesResponse2 = ListMetricRulesResponses[keyof ListMetric
 export type GetMetricRuleData = {
     body?: never;
     path: {
+        /**
+         * The repository's name, or its id. A name that several projects have needs project (409).
+         */
         repositoryId: string;
+        /**
+         * The rule's id within its repository.
+         */
         ruleId: string;
     };
-    query?: never;
+    query?: {
+        /**
+         * The repository's project: its slug or name; its id works too. Needed when several projects have a repository of the name.
+         */
+        project?: string;
+    };
     url: '/observability/api/rules/{repositoryId}/{ruleId}';
 };
 
@@ -693,7 +819,21 @@ export type GetMetricRuleErrors = {
      * Not Allowed
      */
     403: unknown;
+    /**
+     * No such metric rule, project or repository
+     */
+    404: ErrorMessage;
+    /**
+     * Several projects have the name, or a repository of the name
+     */
+    409: ErrorMessage;
+    /**
+     * qits-projects could not be asked for the project
+     */
+    503: ErrorMessage;
 };
+
+export type GetMetricRuleError = GetMetricRuleErrors[keyof GetMetricRuleErrors];
 
 export type GetMetricRuleResponses = {
     /**
@@ -708,17 +848,39 @@ export type ListTelemetryErrorsData = {
     body?: never;
     path?: never;
     query?: {
+        /**
+         * At most n traces, 1 to 1000.
+         */
         limit?: number;
+        /**
+         * With workspaceId, the bucket of one workspace: its repository's id.
+         */
         repositoryId?: string;
+        /**
+         * Only records of this service.name.
+         */
         service?: string;
+        /**
+         * Only errors received in the last n minutes. Default: everything buffered.
+         */
         sinceMinutes?: number;
+        /**
+         * The bucket: a key as `qits observe sources` lists it, such as _service/qits-ci. Wins over repositoryId and workspaceId.
+         */
         source?: string;
+        /**
+         * With repositoryId, the bucket of one workspace: its id.
+         */
         workspaceId?: string;
     };
     url: '/observability/api/telemetry/errors';
 };
 
 export type ListTelemetryErrorsErrors = {
+    /**
+     * No bucket is named, or a number is out of its range
+     */
+    400: ErrorMessage;
     /**
      * Not Authorized
      */
@@ -728,6 +890,8 @@ export type ListTelemetryErrorsErrors = {
      */
     403: unknown;
 };
+
+export type ListTelemetryErrorsError = ListTelemetryErrorsErrors[keyof ListTelemetryErrorsErrors];
 
 export type ListTelemetryErrorsResponses = {
     /**
@@ -758,6 +922,10 @@ export type SearchTelemetryLogsData = {
 
 export type SearchTelemetryLogsErrors = {
     /**
+     * A number is out of its range, or minSeverity or fingerprint is none
+     */
+    400: ErrorMessage;
+    /**
      * Not Authorized
      */
     401: unknown;
@@ -766,6 +934,8 @@ export type SearchTelemetryLogsErrors = {
      */
     403: unknown;
 };
+
+export type SearchTelemetryLogsError = SearchTelemetryLogsErrors[keyof SearchTelemetryLogsErrors];
 
 export type SearchTelemetryLogsResponses = {
     /**
@@ -781,15 +951,31 @@ export type ListTelemetryMetricsData = {
     path?: never;
     query?: {
         name?: string;
+        /**
+         * With workspaceId, the bucket of one workspace: its repository's id.
+         */
         repositoryId?: string;
+        /**
+         * Only records of this service.name.
+         */
         service?: string;
+        /**
+         * The bucket: a key as `qits observe sources` lists it, such as _service/qits-ci. Wins over repositoryId and workspaceId.
+         */
         source?: string;
+        /**
+         * With repositoryId, the bucket of one workspace: its id.
+         */
         workspaceId?: string;
     };
     url: '/observability/api/telemetry/metrics';
 };
 
 export type ListTelemetryMetricsErrors = {
+    /**
+     * No bucket is named
+     */
+    400: ErrorMessage;
     /**
      * Not Authorized
      */
@@ -799,6 +985,8 @@ export type ListTelemetryMetricsErrors = {
      */
     403: unknown;
 };
+
+export type ListTelemetryMetricsError = ListTelemetryMetricsErrors[keyof ListTelemetryMetricsErrors];
 
 export type ListTelemetryMetricsResponses = {
     /**
@@ -815,15 +1003,31 @@ export type ListTelemetryMetricSeriesData = {
     query?: {
         attr?: Array<string>;
         name?: string;
+        /**
+         * With workspaceId, the bucket of one workspace: its repository's id.
+         */
         repositoryId?: string;
+        /**
+         * Only records of this service.name.
+         */
         service?: string;
+        /**
+         * The bucket: a key as `qits observe sources` lists it, such as _service/qits-ci. Wins over repositoryId and workspaceId.
+         */
         source?: string;
+        /**
+         * With repositoryId, the bucket of one workspace: its id.
+         */
         workspaceId?: string;
     };
     url: '/observability/api/telemetry/metrics/series';
 };
 
 export type ListTelemetryMetricSeriesErrors = {
+    /**
+     * No bucket or no name is named, or an attr is not key=value
+     */
+    400: ErrorMessage;
     /**
      * Not Authorized
      */
@@ -833,6 +1037,8 @@ export type ListTelemetryMetricSeriesErrors = {
      */
     403: unknown;
 };
+
+export type ListTelemetryMetricSeriesError = ListTelemetryMetricSeriesErrors[keyof ListTelemetryMetricSeriesErrors];
 
 export type ListTelemetryMetricSeriesResponses = {
     /**
@@ -854,7 +1060,7 @@ export type SearchTelemetryRecordsErrors = {
     /**
      * Bad Request
      */
-    400: unknown;
+    400: ErrorMessage;
     /**
      * Not Authorized
      */
@@ -864,6 +1070,8 @@ export type SearchTelemetryRecordsErrors = {
      */
     403: unknown;
 };
+
+export type SearchTelemetryRecordsError = SearchTelemetryRecordsErrors[keyof SearchTelemetryRecordsErrors];
 
 export type SearchTelemetryRecordsResponses = {
     /**
@@ -878,19 +1086,44 @@ export type ListSlowSpansData = {
     body?: never;
     path?: never;
     query?: {
+        /**
+         * At most n spans, 1 to 1000.
+         */
         limit?: number;
+        /**
+         * With workspaceId, the bucket of one workspace: its repository's id.
+         */
         repositoryId?: string;
+        /**
+         * Only records of this service.name.
+         */
         service?: string;
+        /**
+         * Only spans received in the last n minutes. Default: everything buffered.
+         */
         sinceMinutes?: number;
         sort?: string;
+        /**
+         * The bucket: a key as `qits observe sources` lists it, such as _service/qits-ci. Wins over repositoryId and workspaceId.
+         */
         source?: string;
+        /**
+         * The shortest duration to list, in milliseconds.
+         */
         thresholdMs?: number;
+        /**
+         * With repositoryId, the bucket of one workspace: its id.
+         */
         workspaceId?: string;
     };
     url: '/observability/api/telemetry/slow-spans';
 };
 
 export type ListSlowSpansErrors = {
+    /**
+     * No bucket is named, or a number is out of its range
+     */
+    400: ErrorMessage;
     /**
      * Not Authorized
      */
@@ -900,6 +1133,8 @@ export type ListSlowSpansErrors = {
      */
     403: unknown;
 };
+
+export type ListSlowSpansError = ListSlowSpansErrors[keyof ListSlowSpansErrors];
 
 export type ListSlowSpansResponses = {
     /**
@@ -982,6 +1217,10 @@ export type ListTelemetryTracesData = {
 
 export type ListTelemetryTracesErrors = {
     /**
+     * A number is out of its range
+     */
+    400: ErrorMessage;
+    /**
      * Not Authorized
      */
     401: unknown;
@@ -990,6 +1229,8 @@ export type ListTelemetryTracesErrors = {
      */
     403: unknown;
 };
+
+export type ListTelemetryTracesError = ListTelemetryTracesErrors[keyof ListTelemetryTracesErrors];
 
 export type ListTelemetryTracesResponses = {
     /**

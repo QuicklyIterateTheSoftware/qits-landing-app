@@ -25,7 +25,12 @@ import {
   pieView,
   type PieView,
 } from '$core/observability/metric-pie';
-import type { TelemetryMetricHistory } from '$core/observability/observability.consumes';
+import type {
+  TelemetryMetricHistory,
+  TelemetryMetrics,
+  TelemetryMetricSeriesList,
+  TelemetrySources,
+} from '$core/observability/observability.consumes';
 import {
   TELEMETRY_METRIC_SERIES,
   TELEMETRY_METRICS,
@@ -487,7 +492,7 @@ export class ObservabilityMetricsPage {
     return { query: of };
   });
 
-  protected readonly historyValue = computed(() =>
+  protected readonly historyValue = computed((): TelemetryMetricSeriesList =>
     this.history.hasValue() ? (this.history.value() ?? {}) : {},
   );
 
@@ -496,11 +501,11 @@ export class ObservabilityMetricsPage {
 
   protected readonly historyState = computed((): LoadState => loadState(this.history));
 
-  protected readonly sourcesValue = computed(() =>
+  protected readonly sourcesValue = computed((): TelemetrySources =>
     this.sources.hasValue() ? (this.sources.value() ?? {}) : {},
   );
 
-  protected readonly metricsValue = computed(() =>
+  protected readonly metricsValue = computed((): TelemetryMetrics =>
     this.metrics.hasValue() ? (this.metrics.value() ?? {}) : {},
   );
 

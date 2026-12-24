@@ -146,13 +146,12 @@ export const LIST_TELEMETRY_METRIC_SERIES = [
 
 /**
  * `listMetricRules` (qits-3215): each rule of the project as the Rules page lists it: its
- * repository (id and name) and rule id (the rule page's address), what it reads (metric,
+ * repository's name and rule id (the rule page's address), what it reads (metric,
  * aggregation, window), its thresholds and direction, its state, since when, its value, whether it
  * is still warming up and from when its data covers the window, its error and note, and its open
  * issue.
  */
 export const METRIC_RULE_ROWS = [
-  'rules[].repositoryId',
   'rules[].repoName',
   'rules[].ruleId',
   'rules[].description',
@@ -179,7 +178,6 @@ export const METRIC_RULE_ROWS = [
  * points (when, value, state) the graph draws.
  */
 export const METRIC_RULE_DETAIL = [
-  'rule.repositoryId',
   'rule.repoName',
   'rule.application',
   'rule.ruleId',
@@ -293,58 +291,74 @@ export const GET_MEMORY_REPORT = [
   'services[].versions[].lastDay',
 ] as const;
 
+/**
+ * `T` with every field optional, at any depth; a map (`attributes`) stays as it is. The shaping
+ * functions and the pages take an answer this way, so that they hold for a part of one: an answer
+ * that is not read yet, or the few fields a function shapes.
+ */
+type Partly<T> = T extends readonly (infer Item)[]
+  ? Partly<Item>[]
+  : T extends object
+    ? string extends keyof T
+      ? T
+      : { [Key in keyof T]?: Partly<T[Key]> }
+    : T;
+
 /** The buffer's sources, cut to what the picker reads. */
-export type TelemetrySources = Consumed<
-  ListTelemetrySourcesResponses[200],
-  typeof LIST_TELEMETRY_SOURCES
+export type TelemetrySources = Partly<
+  Consumed<ListTelemetrySourcesResponses[200], typeof LIST_TELEMETRY_SOURCES>
 >;
 
 /** One telemetry source, cut to what the picker reads. */
 export type TelemetrySourceRow = NonNullable<TelemetrySources['sources']>[number];
 
+/** The buffered log lines, cut to what the logs page reads. */
+export type TelemetryLogs = Partly<
+  Consumed<SearchTelemetryLogsResponses[200], typeof SEARCH_TELEMETRY_LOGS>
+>;
+
 /** One log line, cut to what the logs page reads. */
-export type TelemetryLogLine = NonNullable<
-  Consumed<SearchTelemetryLogsResponses[200], typeof SEARCH_TELEMETRY_LOGS>['logs']
->[number];
+export type TelemetryLogLine = NonNullable<TelemetryLogs['logs']>[number];
 
 /** The stored error issues, cut to what the Errors page reads. */
-export type ErrorIssues = Consumed<ListErrorIssuesResponses[200], typeof ERROR_ISSUE_ROWS>;
+export type ErrorIssues = Partly<Consumed<ListErrorIssuesResponses[200], typeof ERROR_ISSUE_ROWS>>;
 
 /** One stored error issue, as a row of the Errors page. */
 export type ErrorIssueRow = NonNullable<ErrorIssues['issues']>[number];
 
 /** One stored error issue, cut to what the issue page reads. */
-export type ErrorIssueDetail = Consumed<GetErrorIssueResponses[200], typeof ERROR_ISSUE_DETAIL>;
+export type ErrorIssueDetail = Partly<
+  Consumed<GetErrorIssueResponses[200], typeof ERROR_ISSUE_DETAIL>
+>;
 
 /** One hour of an issue's occurrences. */
 export type ErrorIssueHour = NonNullable<ErrorIssueDetail['hourly']>[number];
 
 /** A dismissed issue, cut to what the issue page reads of it. */
-export type DismissedErrorIssue = Consumed<
-  DismissErrorIssueResponses[200],
-  typeof DISMISSED_ERROR_ISSUE
+export type DismissedErrorIssue = Partly<
+  Consumed<DismissErrorIssueResponses[200], typeof DISMISSED_ERROR_ISSUE>
 >;
 
 /** A source's metric series, cut to what the metrics page reads. */
-export type TelemetryMetrics = Consumed<
-  ListTelemetryMetricsResponses[200],
-  typeof LIST_TELEMETRY_METRICS
+export type TelemetryMetrics = Partly<
+  Consumed<ListTelemetryMetricsResponses[200], typeof LIST_TELEMETRY_METRICS>
 >;
 
 /** One metric series at its latest point. */
 export type TelemetryMetricPoint = NonNullable<TelemetryMetrics['metrics']>[number];
 
 /** A source's traces, cut to what the traces page reads. */
-export type TelemetryTraces = Consumed<
-  ListTelemetryTracesResponses[200],
-  typeof LIST_TELEMETRY_TRACES
+export type TelemetryTraces = Partly<
+  Consumed<ListTelemetryTracesResponses[200], typeof LIST_TELEMETRY_TRACES>
 >;
 
 /** One trace's summary. */
 export type TelemetryTraceSummary = NonNullable<TelemetryTraces['traces']>[number];
 
 /** A trace, cut to what the trace page reads. */
-export type TelemetryTrace = Consumed<GetTelemetryTraceResponses[200], typeof GET_TELEMETRY_TRACE>;
+export type TelemetryTrace = Partly<
+  Consumed<GetTelemetryTraceResponses[200], typeof GET_TELEMETRY_TRACE>
+>;
 
 /** One span of a trace. */
 export type TelemetryTraceSpan = NonNullable<NonNullable<TelemetryTrace['trace']>['spans']>[number];
@@ -353,12 +367,13 @@ export type TelemetryTraceSpan = NonNullable<NonNullable<TelemetryTrace['trace']
 export type TelemetryTraceLog = NonNullable<NonNullable<TelemetryTrace['trace']>['logs']>[number];
 
 /** The buffer's own state, cut to what the trace page reads. */
-export type TelemetryStore = Consumed<GetTelemetryStoreResponses[200], typeof GET_TELEMETRY_STORE>;
+export type TelemetryStore = Partly<
+  Consumed<GetTelemetryStoreResponses[200], typeof GET_TELEMETRY_STORE>
+>;
 
 /** One metric name's series with their buffered points, cut to what the history graph reads. */
-export type TelemetryMetricSeriesList = Consumed<
-  ListTelemetryMetricSeriesResponses[200],
-  typeof LIST_TELEMETRY_METRIC_SERIES
+export type TelemetryMetricSeriesList = Partly<
+  Consumed<ListTelemetryMetricSeriesResponses[200], typeof LIST_TELEMETRY_METRIC_SERIES>
 >;
 
 /** One series of a metric with its buffered points. */
@@ -368,13 +383,15 @@ export type TelemetryMetricHistory = NonNullable<TelemetryMetricSeriesList['seri
 export type TelemetryMetricHistoryPoint = NonNullable<TelemetryMetricHistory['points']>[number];
 
 /** The project's metric rules, cut to what the Rules page reads. */
-export type MetricRules = Consumed<ListMetricRulesResponses[200], typeof METRIC_RULE_ROWS>;
+export type MetricRules = Partly<Consumed<ListMetricRulesResponses[200], typeof METRIC_RULE_ROWS>>;
 
 /** One metric rule, as a row of the Rules page. */
 export type MetricRuleRow = NonNullable<MetricRules['rules']>[number];
 
 /** One metric rule with its transitions and points, cut to what the rule page reads. */
-export type MetricRuleDetail = Consumed<GetMetricRuleResponses[200], typeof METRIC_RULE_DETAIL>;
+export type MetricRuleDetail = Partly<
+  Consumed<GetMetricRuleResponses[200], typeof METRIC_RULE_DETAIL>
+>;
 
 /** One rule's definition and state, as the rule page reads it. */
 export type MetricRuleOfDetail = NonNullable<MetricRuleDetail['rule']>;
@@ -386,7 +403,9 @@ export type MetricRuleTransition = NonNullable<MetricRuleDetail['transitions']>[
 export type MetricRulePoint = NonNullable<MetricRuleDetail['points']>[number];
 
 /** The daily memory table over a window, cut to what the Memory page reads. */
-export type MemoryReport = Consumed<GetMemoryReportResponses[200], typeof GET_MEMORY_REPORT>;
+export type MemoryReport = Partly<
+  Consumed<GetMemoryReportResponses[200], typeof GET_MEMORY_REPORT>
+>;
 
 /** One service's memory over the window. */
 export type MemoryServiceRow = NonNullable<MemoryReport['services']>[number];

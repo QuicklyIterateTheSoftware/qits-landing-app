@@ -87,9 +87,9 @@ describe.skipIf(!isRecorded(RULES_STATE, 'listMetricRules', observabilityGoldenM
       return { element, rows, sent };
     }
 
-    it('reads the open project’s rules by its id and lists them worst first', async () => {
+    it('reads the open project’s rules by its slug and lists them worst first', async () => {
       const { rows, sent } = await shown({ rules: [...(recorded().rules ?? [])].reverse() });
-      expect([...sent.entries()]).toEqual([['project', PROJECT_ID]]);
+      expect([...sent.entries()]).toEqual([['project', 'p']]);
       expect(rows.map((row) => row.querySelector('[data-state]')?.textContent?.trim())).toEqual([
         'CRIT',
         'no data',
@@ -106,7 +106,7 @@ describe.skipIf(!isRecorded(RULES_STATE, 'listMetricRules', observabilityGoldenM
       );
       expect(crit.querySelector('[data-warming-up]')).not.toBeNull();
       expect(crit.querySelector('a')?.getAttribute('href')).toBe(
-        '/projects/p/observability/rules/00000000-0000-4000-8000-0000000000a1/latency-p95',
+        '/projects/p/observability/rules/qits-example-service/latency-p95',
       );
       expect(noData.querySelector('[data-value]')?.textContent?.trim()).toBe('—');
       expect(noData.querySelector('[data-note]')?.textContent).toContain(

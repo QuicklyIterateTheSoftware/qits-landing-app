@@ -70,10 +70,11 @@ import {
  * each skips itself on an older pin): a source's latest points of every type (GAUGE, COUNTER,
  * UP_DOWN_COUNTER, HISTOGRAM, EXPONENTIAL_HISTOGRAM) as the Metrics page asks for them, one metric
  * name's series with their buffered points as History asks for them (`source` and `name`), the
- * rules as the Rules page lists them, and one rule by its repository and id as the rule page asks
- * for it (the path alone). The rules' recording is the unfiltered list: the Rules page sends its
- * project's id as `project`, which the recording does not hold, so the interaction binds the list
- * without it (the provider filters; the page does not).
+ * rules as the Rules page lists them, and one rule as the rule page asks for it: by its
+ * repository's name and its id, with the project's slug (`metric rules asked for by the names of
+ * project and repository`, qits-4893). The rules' recording is the unfiltered list: the Rules page
+ * sends its project's slug as `project`, which that recording does not hold, so the interaction
+ * binds the list without it (the provider filters; the page does not).
  *
  * The daily memory table (qits-3830, `daily memory of two platform services`, from
  * `@qits/observability-golden-masters` 2026.1219.210944 on; it skips itself on an older pin): the
@@ -96,6 +97,7 @@ const TWO_SERVICES = 'telemetry from two platform services';
 const STORED = 'stored error issues';
 const HISTORY = 'metric history from one platform service';
 const RULES = 'metric rules of a deployed repository';
+const RULE_BY_NAMES = 'metric rules asked for by the names of project and repository';
 const OPEN_ISSUE = 'a metric rule with an open issue';
 const MEMORY = 'daily memory of two platform services';
 
@@ -533,7 +535,6 @@ describe('qits-landing-app → qits-observability-goservice pact: the Observabil
         const rules = data?.rules ?? [];
         expect(rules.length).toBeGreaterThan(0);
         for (const rule of rules) {
-          expect(rule.repositoryId).toBeTruthy();
           expect(rule.repoName).toBeTruthy();
           expect(rule.ruleId).toBeTruthy();
           expect(rule.state).toBeTruthy();
@@ -555,16 +556,22 @@ describe('qits-landing-app → qits-observability-goservice pact: the Observabil
       }),
   );
 
-  it.skipIf(!recorded(RULES, 'getMetricRule'))(
-    'open-metric-rule: one rule by its repository and id, with its transitions and points',
+  it.skipIf(!recorded(RULE_BY_NAMES, 'getMetricRule'))(
+    'open-metric-rule: one rule by its project’s slug, its repository’s name and its id, with its transitions and points',
     () =>
-      given(METRIC_RULE, RULES, 'open-metric-rule').executeTest(async (server) => {
-        const { repositoryId, ruleId } = masters.operation(RULES, 'getMetricRule').params;
+      given(METRIC_RULE, RULE_BY_NAMES, 'open-metric-rule').executeTest(async (server) => {
+        const { project, repositoryName, ruleId } = masters.operation(
+          RULE_BY_NAMES,
+          'getMetricRule',
+        ).params;
         const { data, error } = await at(server.url, () =>
-          METRIC_RULE.fetch({ path: { repositoryId, ruleId } }),
+          METRIC_RULE.fetch({
+            path: { repositoryId: repositoryName, ruleId },
+            query: { project },
+          }),
         );
         expect(error).toBeUndefined();
-        expect(data?.rule?.repositoryId).toBe(repositoryId);
+        expect(data?.rule?.repoName).toBe(repositoryName);
         expect(data?.rule?.ruleId).toBe(ruleId);
         expect(data?.rule?.state).toBe('CRIT');
         expect(data?.rule?.warn).toBeLessThan(data?.rule?.crit ?? 0);
@@ -657,6 +664,7 @@ describe('qits-landing-app → qits-observability-goservice pact: the Observabil
       ));
   }
 
+  // qits-observability records this state by the repository's id only, so the request keeps it.
   it('open-metric-rule: a rule names its open issue (qits-4748)', () =>
     given(METRIC_RULE, OPEN_ISSUE, 'open-metric-rule').executeTest(async (server) => {
       const { repositoryId, ruleId } = masters.operation(OPEN_ISSUE, 'getMetricRule').params;

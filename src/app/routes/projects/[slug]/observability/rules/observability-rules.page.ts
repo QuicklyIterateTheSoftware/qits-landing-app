@@ -21,6 +21,7 @@ import {
   ruleValue,
   thresholdText,
 } from '$core/observability/metric-rules';
+import type { MetricRules } from '$core/observability/observability.consumes';
 import { METRIC_RULES } from '$core/observability/observability.operations';
 import { refused } from '$core/observability/telemetry';
 import { SelectedProject } from '$core/projects/selected-project';
@@ -39,13 +40,14 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
  * A rule is declared in a repository's `.config/qits/observability.yml` and read by
  * qits-observability at the repository's release; it turns one metric of the repository's deployed
  * application into a state (OK, WARN, CRIT, NO_DATA, INVALID). The page reads `METRIC_RULES`
- * (`listMetricRules`) by the open project's id (`project`), and lists them worst first (CRIT, WARN,
+ * (`listMetricRules`) by the open project's slug (`project`), and lists them worst first (CRIT, WARN,
  * NO_DATA, INVALID, then OK: the service's order, kept by `byStateOrder`). A row: the state, the
  * description, the repository and rule id, the value against the thresholds in the rule's direction
  * (`warn > 0.5 · crit > 1`), what it reads (`p95 of http.server.request.duration over 5m`), since
  * when it is in its state, and, where set, that it is still warming up (its data covers less than
  * its window), its error (an INVALID rule's) and its note (`repository deploys nothing`) and its open
- * issue. A row opens the rule's page (`open-metric-rule`).
+ * issue. A row opens the rule's page (`open-metric-rule`), addressed by the repository's name and the
+ * rule's id, which are its key in the list too: every rule here is the open project's.
  *
  * The read runs in the browser only (the server has no session), through `qitsResource`, once the
  * project list names the open project's id. A refusal (403: only `qits:admin`, `qits:admin-agent`,
@@ -102,7 +104,7 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
               [class.hidden]="rows().length === 0"
               [qitsEntityList]="rules"
             >
-              @for (rule of rows(); track rule.repositoryId + '/' + rule.ruleId) {
+              @for (rule of rows(); track rule.repoName + '/' + rule.ruleId) {
                 <li
                   class="text-sm"
                   [qitsEntity]="rule"
@@ -115,7 +117,7 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
                     [qitsExit]="opening.rule"
                     [exitParams]="{
                       slug: slug(),
-                      repositoryId: rule.repositoryId ?? '',
+                      repositoryId: rule.repoName ?? '',
                       ruleId: rule.ruleId ?? '',
                     }"
                   >
@@ -257,15 +259,14 @@ export class ObservabilityRulesPage {
   protected readonly slug = computed(() => this.selected.slug() ?? '');
 
   /**
-   * The open project's rules, by its id, in the browser only, once the list names the project;
+   * The open project's rules, by its slug, in the browser only, once the list names the project;
    * read again on a rule of the project changing state.
    */
   protected readonly rules = qitsResource(
     METRIC_RULES,
     () => {
-      const project = this.selected.project()?.id;
-      if (!this.browser || !project) return undefined;
-      return { query: { project } };
+      if (!this.browser || !this.selected.project()) return undefined;
+      return { query: { project: this.slug() } };
     },
     {
       refreshOn: {
@@ -276,7 +277,7 @@ export class ObservabilityRulesPage {
     },
   );
 
-  protected readonly rulesValue = computed(() =>
+  protected readonly rulesValue = computed((): MetricRules =>
     this.rules.hasValue() ? (this.rules.value() ?? {}) : {},
   );
 

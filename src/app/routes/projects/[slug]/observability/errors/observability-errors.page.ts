@@ -20,6 +20,7 @@ import {
   isRegressed,
   type IssueState,
 } from '$core/observability/error-issues';
+import type { ErrorIssues } from '$core/observability/observability.consumes';
 import { LIST_ERROR_ISSUES } from '$core/observability/observability.operations';
 import { refused } from '$core/observability/telemetry';
 import { SelectedProject } from '$core/projects/selected-project';
@@ -263,7 +264,7 @@ export class ObservabilityErrorsPage {
     };
   });
 
-  protected readonly issuesValue = computed(() =>
+  protected readonly issuesValue = computed((): ErrorIssues =>
     this.issues.hasValue() ? (this.issues.value() ?? {}) : {},
   );
 

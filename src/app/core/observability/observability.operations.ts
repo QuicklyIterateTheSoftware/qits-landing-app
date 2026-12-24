@@ -164,7 +164,8 @@ export const TELEMETRY_METRIC_SERIES = qitsOperation({
 /**
  * The metric rules qits-observability read from the repositories' released
  * `.config/qits/observability.yml` (qits-3215), with their states: not OK first (CRIT, WARN,
- * NO_DATA, INVALID, then OK), narrowed by `project` (the project's id), `repositoryId` and `state`.
+ * NO_DATA, INVALID, then OK), narrowed by `project` (the project's slug), `repositoryId` (a repository's
+ * name) and `state`.
  */
 export const METRIC_RULES = qitsOperation({
   provider: 'qits-observability-goservice',
@@ -175,7 +176,8 @@ export const METRIC_RULES = qitsOperation({
 });
 
 /**
- * One metric rule by its repository and rule id (qits-3215): its definition and state, its state
+ * One metric rule by its repository's name (`repositoryId`) and its rule id, with the project's slug
+ * (`project`), as a name is unique in its project only (qits-3215, qits-4893): its definition and state, its state
  * transitions, and its window's aggregated points over as far back as they are kept. An unknown
  * rule is a 404.
  */

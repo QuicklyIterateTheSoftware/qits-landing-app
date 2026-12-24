@@ -241,7 +241,7 @@ export type HistoryMode = 'value' | 'rate' | 'per-point' | 'mean';
  */
 export function historyMode(
   type: string | undefined,
-  temporality: string | undefined,
+  temporality: string | null | undefined,
 ): HistoryMode {
   switch (type) {
     case 'COUNTER':
