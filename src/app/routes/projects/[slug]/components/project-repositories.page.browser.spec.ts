@@ -155,6 +155,14 @@ describe('ProjectRepositoriesPage (screenshots)', () => {
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('rows', { kind: 'DATA' });
+    // Its lines by language, in the tile's fold: "0k" alone reads the same without any lines.
+    await view.getByRole('button', { name: 'Show more' }).last().click();
+    await commands.parkPointer();
+    await opened.settled();
+    await expect.element(view.getByRole('rowheader', { name: 'TypeScript' })).toBeVisible();
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('rows-opened', { kind: 'DATA' });
   });
 
   it('shows the cards’ clone URLs, backup URLs and main branches when opened', async () => {

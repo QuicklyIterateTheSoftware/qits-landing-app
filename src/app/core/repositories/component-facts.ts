@@ -32,7 +32,7 @@ import { ResourceFamily } from '$core/resources/resource-family';
 import { SWARM_SERVICE_STATES } from '$core/system/swarm.operations';
 import { DEPLOYMENT_EVENTS } from '$core/updates/app-updates';
 import { artifactCounts, imagePublishers } from './repository-artifacts';
-import { repositoryRef } from './repository-ref';
+import { refOf } from './repository-ref';
 
 /** What a Components tile shows of its repository beside the repository's row (qits-3653). */
 export interface RepositoryFacts {
@@ -71,10 +71,11 @@ export interface Adoption {
   readonly adopters: number;
 }
 
-/** A repository as the facts are found for it: by id, and by name. */
+/** A repository as the facts are found for it: by id, and by name in its project. */
 export interface FactsKey {
   readonly id?: string;
   readonly name?: string | null;
+  readonly projectSlug?: string | null;
 }
 
 /** Debounce for the deployment events: a release deploys several applications at once. */
@@ -265,7 +266,7 @@ export class ComponentFacts {
 
   /** The facts of `repository`. */
   of(repository: FactsKey): RepositoryFacts {
-    const ref = repositoryRef(this.selected.slug(), repository.name);
+    const ref = refOf(repository);
     const lines = this.loc.status() === 'error' ? 'error' : this.loc.totals(ref ? [ref] : []);
     const deployed = this.deployed();
     return {

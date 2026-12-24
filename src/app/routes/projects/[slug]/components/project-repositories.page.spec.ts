@@ -187,7 +187,7 @@ const refusedFacts = (): Facts => ({
  */
 function answeredFacts(): Facts {
   const loc = githostGoldenMaster('a repository with counted lines', 'listLoc');
-  Object.assign(loc.entries[0], { repository: 'qits-ci-service', projectSlug: 'p' });
+  loc.entries[0].repository = 'qits-ci-service';
   const artifacts = maintenanceGoldenMaster('released artifacts, some behind', 'listArtifacts');
   for (const artifact of artifacts) {
     if (artifact.repository === 'contract-service') artifact.repository = 'qits-ci-service';
