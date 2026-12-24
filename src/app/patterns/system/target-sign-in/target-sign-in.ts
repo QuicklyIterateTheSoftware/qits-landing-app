@@ -119,7 +119,7 @@ import { ActionButton } from '$ui/components/action-button/action-button';
 export class TargetSignIn {
   /** The target's id. */
   readonly targetId = input.required<string>();
-  /** The harness this signs in: `claude` or `kimi`. */
+  /** The harness this signs in: `claude`, `kimi` or `agy`. */
   readonly harness = input.required<string>();
   /** The target's runner is connected: only then can a sign-in start. */
   readonly connected = input(false);

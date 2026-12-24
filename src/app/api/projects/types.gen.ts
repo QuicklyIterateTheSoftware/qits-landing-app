@@ -40,7 +40,7 @@ export type AgentContainerResponse = {
     container: ContainerView;
 };
 
-export type AgentHarness = 'CLAUDE' | 'KIMI';
+export type AgentHarness = 'CLAUDE' | 'KIMI' | 'AGY';
 
 export type AgentHarnessCapabilityDto = {
     harness: string;
@@ -787,7 +787,7 @@ export type GuideVariantsResponse = {
 
 export type HarnessCapabilityReport = {
     /**
-     * CLAUDE or KIMI
+     * CLAUDE, KIMI or AGY
      */
     harness?: string | null;
     /**

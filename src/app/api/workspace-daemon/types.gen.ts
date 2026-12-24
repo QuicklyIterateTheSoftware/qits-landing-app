@@ -373,7 +373,7 @@ export type CommandLogLine = {
     timestamp: string;
 };
 
-export type AgentType = 'CLAUDE' | 'KIMI';
+export type AgentType = 'CLAUDE' | 'KIMI' | 'AGY';
 
 /**
  * `CHAT` is the stream-json conversation over pipes (`command.kind` `CHAT`, `WS

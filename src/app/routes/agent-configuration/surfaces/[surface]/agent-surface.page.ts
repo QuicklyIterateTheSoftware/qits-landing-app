@@ -42,6 +42,7 @@ import {
   effortOptions,
   effortToStore,
 } from '$core/agent-configuration/harness-choices';
+import { harnessName } from '$core/agent-configuration/harness-names';
 import { surfaceName } from '$core/agent-configuration/surface-names';
 import { loadState } from '$core/resources/load-state';
 import { PageLayoutComponent } from '$layout/page-layout/page-layout';
@@ -84,7 +85,8 @@ const FIELD =
  *
  * The model and effort controls follow the harness (`choicesFor`, from `AGENT_CAPABILITIES`):
  * Claude Code lists effort levels and no models, so the model field takes any text with the
- * aliases offered; Kimi Code has no effort setting, so no effort control is drawn. A failed
+ * aliases offered; Antigravity lists its models and effort levels (none to max); Kimi Code has no
+ * effort setting, so no effort control is drawn. A failed
  * capability or catalog read leaves the form usable: the catalog falls back to the servers the
  * surface already attaches, so a save cannot drop them silently.
  *
@@ -187,6 +189,7 @@ const FIELD =
                         Claude Code
                       </option>
                       <option value="KIMI" [selected]="harness() === 'KIMI'">Kimi Code</option>
+                      <option value="AGY" [selected]="harness() === 'AGY'">Antigravity</option>
                     </select>
                   </label>
                   <label class="flex flex-col gap-1 text-sm text-fg">
@@ -248,8 +251,8 @@ const FIELD =
                     </label>
                   } @else {
                     <p class="m-0 text-xs text-fg-muted" data-no-effort>
-                      Kimi Code has no effort setting. Saving this surface as Kimi clears any effort
-                      it held.
+                      {{ harnessName(harness()) }} has no effort setting. Saving this surface as
+                      {{ harnessName(harness()) }} clears any effort it held.
                     </p>
                   }
                 </section>
@@ -466,6 +469,7 @@ export class AgentSurfacePage {
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
 
   protected readonly adminOnly = ADMIN_ONLY;
+  protected readonly harnessName = harnessName;
   protected readonly field = FIELD;
   protected readonly narrowing = NARROWING;
   /** The placeholders as typed, braces and all (a template cannot show a literal `{{…}}`). */

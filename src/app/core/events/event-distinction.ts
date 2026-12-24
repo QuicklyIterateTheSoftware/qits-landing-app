@@ -144,6 +144,7 @@ export const EVENT_DISTINCTIONS: Readonly<Record<string, Distinction>> = {
     field('targetName'),
     field('claude', { prefix: 'claude ' }),
     field('kimi', { prefix: 'kimi ' }),
+    field('agy', { prefix: 'agy ' }),
   ),
   TargetOomKilled: of(field('targetName'), field('delta', { prefix: '+', suffix: ' OOM kills' })),
   WorkNeedMet: of(field('neededQualifiedId'), field('neededStatus')),

@@ -1,7 +1,7 @@
 /**
  * A target sign-in's states (qits-2351, qits-system's `TargetSignIn.state`): STARTING, then
- * AWAITING_BROWSER (kimi: open `url`, approve `userCode`) or AWAITING_CODE (claude: open `url`,
- * paste the code it shows), then one of the terminal states below.
+ * AWAITING_BROWSER (kimi: open `url`, approve `userCode`) or AWAITING_CODE (claude, agy: open
+ * `url`, paste the code it shows), then one of the terminal states below.
  */
 export const TERMINAL: ReadonlySet<string> = new Set([
   'SUCCEEDED',
@@ -11,7 +11,7 @@ export const TERMINAL: ReadonlySet<string> = new Set([
 ]);
 
 /** The harnesses a target signs in, in the order the card shows them. */
-export const HARNESSES = ['claude', 'kimi'] as const;
+export const HARNESSES = ['claude', 'kimi', 'agy'] as const;
 
 /** A harness a target signs in. */
 export type Harness = (typeof HARNESSES)[number];
@@ -27,9 +27,12 @@ export function isTerminal(state: string | null | undefined): boolean {
   return !!state && TERMINAL.has(state);
 }
 
-/** `Claude`, `Kimi`: a harness as a button names it. */
+/** The names a button gives a harness that is not its own wire value capitalised. */
+const BUTTON_NAMES: Readonly<Record<string, string>> = { agy: 'Antigravity' };
+
+/** `Claude`, `Kimi`, `Antigravity`: a harness as a button names it. */
 export function harnessLabel(harness: string): string {
-  return harness ? harness[0].toUpperCase() + harness.slice(1) : harness;
+  return BUTTON_NAMES[harness] ?? (harness ? harness[0].toUpperCase() + harness.slice(1) : harness);
 }
 
 const SIGN_IN_ID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;

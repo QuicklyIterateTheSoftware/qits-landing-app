@@ -1,3 +1,4 @@
+import { harnessName } from '$core/agent-configuration/harness-names';
 import type { AgentType } from '../../api/workspace-daemon';
 import type { HarnessSignIn } from './agent-sign-in.consumes';
 
@@ -20,7 +21,7 @@ export function signedOutHarness(
   const candidates = harness ? capabilities.filter((c) => c.harness === harness) : capabilities;
   const out = candidates.find((c) => c.authenticated === false);
   if (!out) return null;
-  const name = out.harness === 'KIMI' ? 'Kimi Code' : 'Claude Code';
+  const name = harnessName(out.harness);
   const detail = out.authDetail?.trim();
   return {
     harness: out.harness,
