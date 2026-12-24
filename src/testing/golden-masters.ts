@@ -242,7 +242,7 @@ export const nodesGoldenMasters = paramsInBody(
   committedMasters(
     resolve(process.cwd(), 'src/testing/foreign/nodes-control-goservice/golden-masters'),
     "nodes-control's copied recordings (src/testing/foreign/README.md)",
-  ).masters,
+  ),
 );
 
 /** qits-projects' frozen repository id in the recorded release states. */
