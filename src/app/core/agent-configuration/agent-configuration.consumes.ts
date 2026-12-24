@@ -57,6 +57,7 @@ export const UPDATE_AGENT_SURFACE = [] as const;
  */
 export const GET_AGENT_CAPABILITIES = [
   'harnesses[].harness',
+  'harnesses[].displayName',
   'harnesses[].imageVersion',
   'harnesses[].harnessVersion',
   'harnesses[].models',

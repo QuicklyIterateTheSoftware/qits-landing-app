@@ -41,8 +41,9 @@ import {
   choicesFor,
   effortOptions,
   effortToStore,
+  harnessDisplayName,
+  harnessOptionsFor,
 } from '$core/agent-configuration/harness-choices';
-import { harnessName } from '$core/agent-configuration/harness-names';
 import { surfaceName } from '$core/agent-configuration/surface-names';
 import { loadState } from '$core/resources/load-state';
 import { PageLayoutComponent } from '$layout/page-layout/page-layout';
@@ -185,11 +186,16 @@ const FIELD =
                       qitsField="harness"
                       (change)="harness.set(text($event))"
                     >
-                      <option value="CLAUDE" [selected]="harness() === 'CLAUDE'">
-                        Claude Code
-                      </option>
-                      <option value="KIMI" [selected]="harness() === 'KIMI'">Kimi Code</option>
-                      <option value="AGY" [selected]="harness() === 'AGY'">Antigravity</option>
+                      @for (option of harnessOptions(); track option.harness) {
+                        <option
+                          [value]="option.harness"
+                          [selected]="harness() === option.harness"
+                          [fieldOf]="capabilityAnswer()"
+                          [qitsField]="marks.provenance"
+                        >
+                          {{ option.label }}
+                        </option>
+                      }
                     </select>
                   </label>
                   <label class="flex flex-col gap-1 text-sm text-fg">
@@ -250,9 +256,14 @@ const FIELD =
                       <span class="text-xs text-fg-muted">Empty sends no --effort.</span>
                     </label>
                   } @else {
-                    <p class="m-0 text-xs text-fg-muted" data-no-effort>
-                      {{ harnessName(harness()) }} has no effort setting. Saving this surface as
-                      {{ harnessName(harness()) }} clears any effort it held.
+                    <p
+                      class="m-0 text-xs text-fg-muted"
+                      data-no-effort
+                      [fieldOf]="capabilityAnswer()"
+                      [qitsField]="marks.provenance"
+                    >
+                      {{ selectedHarnessLabel() }} has no effort setting. Saving this surface as
+                      {{ selectedHarnessLabel() }} clears any effort it held.
                     </p>
                   }
                 </section>
@@ -469,7 +480,6 @@ export class AgentSurfacePage {
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
 
   protected readonly adminOnly = ADMIN_ONLY;
-  protected readonly harnessName = harnessName;
   protected readonly field = FIELD;
   protected readonly narrowing = NARROWING;
   /** The placeholders as typed, braces and all (a template cannot show a literal `{{…}}`). */
@@ -549,6 +559,20 @@ export class AgentSurfacePage {
 
   /** The list is read and holds no surface by this key. */
   protected readonly unknown = computed(() => this.list() !== undefined && !this.configuration());
+
+  protected readonly harnessOptions = computed(() =>
+    harnessOptionsFor(
+      this.capabilities.hasValue() ? this.capabilities.value() : undefined,
+      this.harness(),
+    ),
+  );
+
+  protected readonly selectedHarnessLabel = computed(() =>
+    harnessDisplayName(
+      this.capabilities.hasValue() ? this.capabilities.value() : undefined,
+      this.harness(),
+    ),
+  );
 
   // The draft.
   protected readonly harness = signal('CLAUDE');

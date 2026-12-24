@@ -33,7 +33,6 @@ import {
   releaseMemoryValid,
   slotLeases,
 } from '$core/system/release-memory';
-import { HARNESSES } from '$core/system/sign-in';
 import { connectionChip, connectionLine } from '$core/system/target-connection';
 import { targetHealthOf } from '$core/system/target-health';
 import {
@@ -50,9 +49,8 @@ import {
   ceilingValid,
   draftOf,
   gitMirrorLine,
+  harnessLoginsOf,
   imageMirrorLine,
-  loginCommandOf,
-  loginOf,
   loginTone,
   memoryLine,
   nodeMemoryLine,
@@ -330,25 +328,28 @@ import { Spinner } from '$ui/components/spinner/spinner';
           }}</span>
           <ui-action-button [action]="loginCheck()" />
         </div>
-        @for (harness of harnesses; track harness) {
+        @for (entry of harnessLoginsOf(row); track entry.harness) {
           <div class="flex flex-col gap-1.5 border-l-2 border-line pl-3">
             <div class="flex flex-wrap items-center gap-2">
-              <span class="font-mono text-sm text-fg">{{ harness }}</span>
+              <span class="font-mono text-sm text-fg" [fieldOf]="row" [qitsField]="marks.login">{{
+                entry.harness
+              }}</span>
               <ui-chip
-                [label]="loginOf(row, harness)"
-                [tone]="loginTone(loginOf(row, harness))"
+                [label]="entry.state"
+                [tone]="loginTone(entry.state)"
                 [fieldOf]="row"
                 [qitsField]="marks.login"
               />
             </div>
             <app-target-sign-in
               [targetId]="row.id ?? ''"
-              [harness]="harness"
+              [harness]="entry.harness"
+              [displayName]="entry.displayName"
               [connected]="!!row.connected"
-              [login]="loginOf(row, harness)"
+              [login]="entry.state"
               (signedIn)="changed.emit()"
             />
-            @if (commandOf(row, harness); as command) {
+            @if (entry.loginCommand; as command) {
               <details class="text-sm">
                 <summary class="cursor-pointer text-fg-soft">Sign in by hand on the node</summary>
                 <app-copy-text
@@ -973,13 +974,11 @@ export class TargetCard {
     offline: 'online-only',
   });
 
-  protected readonly harnesses = HARNESSES;
   protected readonly slotTypes = SLOT_TYPES;
   protected readonly marks = MARKS;
   protected readonly connectionChip = connectionChip;
-  protected readonly loginOf = loginOf;
+  protected readonly harnessLoginsOf = harnessLoginsOf;
   protected readonly loginTone = loginTone;
-  protected readonly commandOf = loginCommandOf;
 
   /** The health Details are open: the last settled check is read. */
   protected readonly healthOpen = signal(false);
@@ -1652,8 +1651,8 @@ const MARKS = {
   total: { derived: ['slotsTotal', 'slots'] },
   slots: { derived: ['used', 'reservations', 'maximums'] },
   checked: { derived: ['login.checkedAt'] },
-  login: { derived: ['login'] },
-  command: { derived: ['loginCommand', 'kimiLoginCommand', 'agyLoginCommand'] },
+  login: { derived: ['login', 'harnessLogins'] },
+  command: { derived: ['loginCommand', 'kimiLoginCommand', 'agyLoginCommand', 'harnessLogins'] },
   health: { derived: ['lastHealthCheckOk'] },
   healthAt: { derived: ['lastHealthCheckAt'] },
   memory: { derived: ['memory'] },

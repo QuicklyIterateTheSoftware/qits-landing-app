@@ -789,6 +789,7 @@ export type Target = {
      */
     used?: SlotCounts;
     login?: TargetLogin;
+    harnessLogins?: Array<TargetHarnessLogin>;
     credentialVolume?: string;
     /**
      * The manual fallback, run on the target's node: the sign-in doors need no shell. Null until a loginState arrived on the current connection
@@ -941,6 +942,13 @@ export type TargetCapacityEntry = {
 
 export type TargetHealthCheckRequested = {
     requestId?: string;
+};
+
+export type TargetHarnessLogin = {
+    harness: string;
+    displayName: string;
+    state: string;
+    loginCommand?: string | null;
 };
 
 export type TargetLogin = {
