@@ -59,6 +59,11 @@ import { testWorkLink } from '../work-link';
 import { provideQitsWorkBriefs } from '$core/work/work-briefs';
 import { finalize } from 'rxjs';
 import { goldenMaster } from './golden-master';
+import {
+  isReleaseRequestList,
+  projectReleaseRequests,
+  type ReleaseRequestList,
+} from './release-requests';
 import { isWorkListUrl } from './work-reads';
 
 /** The generated client builds its request after a few awaits; let them run. */
@@ -140,12 +145,12 @@ export interface FrameReads {
    */
   readonly projects?: string;
   /**
-   * qits-projects' `listProjectReleaseRequests` of the open project: the shell's one read
+   * qits-release's `listProjectReleaseRequests` of the open project: the shell's one read
    * (`ProjectReleaseRequests`: the sidebar's Releases line, the agents' waits,
-   * the lightning menu and the Release Requests page; qits-2146); default
-   * `'a project with no release requests'`.
+   * the lightning menu and the Release Requests page; qits-2146), as `release-requests.ts` names
+   * the lists; default `'none'`.
    */
-  readonly releaseRequests?: string;
+  readonly releaseRequests?: ReleaseRequestList | 'unanswered';
   /**
    * qits-workspaces' `listAgents` of the open project's ACTIVE agents (`ProjectActiveAgents`: the
    * agents menu; the agent layout reads the same), or `'refused'` (403). Default
@@ -199,9 +204,12 @@ const FRAME_READS: readonly FrameRead[] = [
   },
   {
     key: 'releaseRequests',
-    fallback: 'a project with no release requests',
+    fallback: 'none',
     matches: (url) => /^\/release\/api\/projects\/[^/?]+\/release-requests$/.test(url),
-    answer: (state) => goldenMaster(state, 'listProjectReleaseRequests'),
+    answer: (name) => {
+      if (!isReleaseRequestList(name)) throw new Error(`openRoute: no list of requests "${name}"`);
+      return projectReleaseRequests(name);
+    },
   },
   {
     key: 'agents',

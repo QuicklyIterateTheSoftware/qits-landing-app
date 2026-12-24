@@ -1568,8 +1568,8 @@ request's `repoName` is the one it was opened with. Both request routes mount on
 (`patterns/release-requests/release-request-view/`, the former page): set `repo`, and its back link
 and the requests it names stay under the repository (`leave-repository-release-request`,
 `open-related-repository-release-request`); the tabs only change `?tab=`. Its pact interactions
-(`show-repository-release-requests`) read "a repository with a release not merged to main"
-(`state=all`) and "a frozen release request with a queued next request" (open).
+(`show-repository-release-requests`) read "a folded release request with two branches" and "a
+project with steps running, next and waiting".
 
 The request page's Overview reads the automations of the request's fold by their own door
 (`RELEASE_AUTOMATIONS`, `listReleaseRequestAutomations`, qits-5158), on that tab only: the request
@@ -2644,7 +2644,12 @@ step image that has Chromium, so a changed pixel fails the release request.
   `useValue` for a store or a `$core` token (only `EVENT_SOURCE`, a transport seam, and
   `WIREGUARD_KEYS`, the browser's key maker), no
   `patchState`, no copies or spreads (lint `qits/browser-spec-data-from-golden-masters`). A case
-  no recording holds gets a new provider state in the provider and a pact interaction here. One
+  no recording holds gets a new provider state in the provider and a pact interaction here. The
+  release requests are the exception (qits-5158): qits-release records no conflicted, frozen,
+  obsolete or released-with-artifacts request, so `src/testing/browser/release-requests.ts` makes
+  those from a recorded, pacted answer with fields typed by the contract changed, and registers them
+  as recordings of the operation they answer (an empty list under no state). The lint names its functions
+  (`RELEASE_REQUEST_ANSWERS`, `eslint.config.mjs`); a case goes once qits-release records it. One
   reader is not gated by a pact (qits-2044): `qits-idp`, whose `issueToken` answer the sign-in
   callback's spec gives `@qits/angular`'s `QitsTokens` through `QITS_SIGN_IN_FETCH`; the swap is the
   library's, not a store's, and qits-idp records no code issued to this app's client. The
@@ -2658,8 +2663,8 @@ step image that has Chromium, so a changed pixel fails the release request.
   `EVENT_SOURCE` that never connects, and a `QitsSession` that is signed in, so
   `qitsSignedInGuard` passes), the spec's own providers after it; then `openRoute(url, reads?)`,
   which navigates to the page's URL and answers the frame's reads from golden masters by URL: the
-  project list (`'a project exists'`), the open project's release requests (`'a project with no
-release requests'`), its ACTIVE agents (the recorded empty list, "a work item with no
+  project list (`'a project exists'`), the open project's release requests (`'none'`, a list
+  of `release-requests.ts`), its ACTIVE agents (the recorded empty list, "a work item with no
   workspaces": the agents menu shows its icon alone, and open "No active agents"; qits-2719)
   and the open workspaces (`WorkLayout`). A page that reads one of them too gets the same
   answer as the frame (the page's request and the frame's may be two; the helper answers every one

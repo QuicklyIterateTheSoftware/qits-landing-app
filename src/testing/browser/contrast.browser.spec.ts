@@ -9,6 +9,7 @@ import { IN_PROGRESS_VIEW_KEY } from '$core/work/in-progress-view';
 import { provideTestPlatformOrigins } from '../platform-origins';
 import { openRoute, provideAppRoute, type OpenedRoute } from './app-route';
 import { goldenMaster } from './golden-master';
+import { releaseRequestAnswer } from './release-requests';
 import { workListReads } from './work-reads';
 
 /**
@@ -142,15 +143,14 @@ const CASES: Case[] = [
     providers: [provideTestPlatformOrigins()],
     async show(http) {
       await page.viewport(1140, 2400);
-      const state = 'a release request awaiting approval';
-      const recorded = await goldenMaster(state, 'getReleaseRequest');
+      const recorded = await releaseRequestAnswer('awaitingApproval');
       const { id } = recorded.request;
       const opened = await openRoute(
         (project) => `/projects/${project.slug}/releases/requests/${encodeURIComponent(id)}`,
         // The sidebar's Releases note (qits-2086): a request, so the note under the
         // current section renders and its contrast is checked, not left empty by the frame's
-        // default ('a project with no release requests').
-        { releaseRequests: 'a project with pending release requests' },
+        // default (none).
+        { releaseRequests: 'one in each state' },
       );
       http
         .expectOne(`/githost/api/projects/${opened.project.slug}/repositories`)
@@ -170,8 +170,22 @@ const CASES: Case[] = [
         releaseUrl(recorded.request, tail, query);
       http
         .expectOne(at('/approval-eligibility'))
-        .flush(await goldenMaster(state, 'getReleaseRequestApprovalEligibility'));
-      http.expectOne(at('/commits')).flush(await goldenMaster(state, 'listReleaseRequestCommits'));
+        .flush(
+          await goldenMaster(
+            'a release request waiting for approval by a person',
+            'getReleaseRequestApprovalEligibility',
+            'qits-release',
+          ),
+        );
+      http
+        .expectOne(at('/commits'))
+        .flush(
+          await goldenMaster(
+            'a folded release request with two branches',
+            'listReleaseRequestCommits',
+            'qits-release',
+          ),
+        );
       await failTheRest(http, opened);
       // The note renders below the Releases entry: the coverage this case
       // exists for cannot silently vanish (qits-2086).
@@ -180,7 +194,7 @@ const CASES: Case[] = [
           page
             .elementLocator(opened.frame)
             .getByRole('link', { name: /^Releases/ })
-            .getByText('contract-service'),
+            .getByText('contract-suite-app'),
         )
         .toBeVisible();
       return opened;
@@ -188,13 +202,12 @@ const CASES: Case[] = [
   },
   {
     // As release-request.page.browser.spec.ts's `refolded-graph`: the fold's commit graph.
-    name: 'a refolded release request’s commit graph',
+    name: 'a release request’s commit graph',
     clock: true,
     providers: [provideTestPlatformOrigins()],
     async show(http) {
       await page.viewport(1140, 2400);
-      const state = 'a refolded release request';
-      const recorded = await goldenMaster(state, 'getReleaseRequest');
+      const recorded = await releaseRequestAnswer('folded');
       const { id } = recorded.request;
       const opened = await openRoute(
         (project) =>
@@ -216,7 +229,15 @@ const CASES: Case[] = [
       await opened.settled();
       const at = (tail: string, query?: Record<string, string>) =>
         releaseUrl(recorded.request, tail, query);
-      http.expectOne(at('/commits')).flush(await goldenMaster(state, 'listReleaseRequestCommits'));
+      http
+        .expectOne(at('/commits'))
+        .flush(
+          await goldenMaster(
+            'a folded release request with two branches',
+            'listReleaseRequestCommits',
+            'qits-release',
+          ),
+        );
       await failTheRest(http, opened);
       return opened;
     },

@@ -10,29 +10,24 @@ import {
   provideAppRoute,
   type OpenedRoute,
 } from '../../../../../../testing/browser/app-route';
+import type { ReleaseRequestList } from '../../../../../../testing/browser/release-requests';
 import { shootShellMenus } from '../../../../../../testing/browser/shell-menus';
 
 /**
  * Screenshots of the Release Requests page inside the shell (`openRoute`), answered with
- * qits-projects' recordings: "a project with pending release requests" (one request in each of
- * PENDING, RELEASED, READY, REJECTED, CONFLICTED and FINALIZED) and "a project with no release
- * requests". The page's read is the shell's too (its lightning menu and its sidebar line), so
+ * the lists of `release-requests.ts`: `one in each state` (PENDING, RELEASED, READY, REJECTED,
+ * CONFLICTED and FINALIZED) and `none`. The page's read is the shell's too (its lightning menu and its sidebar line), so
  * `openRoute` answers it in the state a spec names. The open project is the recorded one ("a
  * project exists"), found by the URL's slug in the recorded project list. Where an open request
  * runs and what it does there (qits-3961) is qits-release's own recording, "a project with steps
  * running, next and waiting", which the spec answers itself (`'unanswered'`).
  *
  * A row's links are declared exits (`open-listed-release-request`, epic qits-2000), each followed
- * once: the request's name (`request`, as an item's text is), `queued behind` on "a frozen release
- * request with a queued next request" (`queuedBehind`), the check that needs a person on "a project
- * with release requests in every state" (`attention`, at the check's anchor), and an item's work
- * item on "a repository with a tagged release whose request went obsolete mid-publish"
- * (`workItem`, qits-2039). The page each leaves for is its own spec's: its reads are answered with
+ * once: the request's name (`request`, as an item's text is), `queued behind` on `frozen`
+ * (`queuedBehind`), and on `awaiting approval` the check that needs a person (`attention`, at the
+ * check's anchor) and an item's work item (`workItem`, qits-2039). The page each leaves for is its own spec's: its reads are answered with
  * an error (`leftFor`).
  */
-/** A request superseded mid-publish and its successor, whose item names a work item (qits-2039). */
-const OBSOLETE = 'a repository with a tagged release whose request went obsolete mid-publish';
-
 describe('ReleaseRequestsPage (screenshots)', () => {
   let http: HttpTestingController;
 
@@ -48,7 +43,7 @@ describe('ReleaseRequestsPage (screenshots)', () => {
   });
 
   /** The page of the recorded project, its release requests answered as `releaseRequests` names. */
-  async function render(releaseRequests: string) {
+  async function render(releaseRequests: ReleaseRequestList | 'unanswered') {
     // As wide as the page was, plus the sidebar; tall enough for every row, as the shell shows
     // only what is in the viewport.
     await page.viewport(1140, 1000);
@@ -60,11 +55,11 @@ describe('ReleaseRequestsPage (screenshots)', () => {
   }
 
   it('lists every request with its state, gates and facts', async () => {
-    const opened = await render('a project with pending release requests');
+    const opened = await render('one in each state');
     const view = page.elementLocator(opened.page);
     expect(view.getByRole('listitem').elements()).toHaveLength(6);
     // The finalized request, last: the rows no longer show a summary (qits-1673).
-    await expect.element(view).toMatchTextContent('contract-service-rr-1');
+    await expect.element(view).toMatchTextContent('csa-rr-1');
     await expect.element(view).toMatchTextContent('The sources cannot be folded.');
     await expect
       .element(page.elementLocator(opened.frame))
@@ -90,40 +85,38 @@ describe('ReleaseRequestsPage (screenshots)', () => {
   const fired = () => outcomeRecords().map((r) => `${r.interaction}:${r.outcome}`);
 
   it('open-listed-release-request request: a request’s name opens its page', async () => {
-    const opened = await render('a project with pending release requests');
+    const opened = await render('one in each state');
     const view = page.elementLocator(opened.page);
-    await view.getByRole('link', { name: 'contract-service-rr-3', exact: true }).click();
+    await view.getByRole('link', { name: 'csa-rr-3', exact: true }).click();
     await leftFor(opened);
     expect(fired()).toEqual(['open-listed-release-request:request']);
     expect(TestBed.inject(Router).url).toBe(
-      `/projects/${opened.project.slug}/releases/requests/contract-service-rr-3`,
+      `/projects/${opened.project.slug}/releases/requests/csa-rr-3`,
     );
   });
 
   it('links the request a queued one waits behind', async () => {
-    const opened = await render('a frozen release request with a queued next request');
+    const opened = await render('frozen');
     const view = page.elementLocator(opened.page);
-    await expect
-      .element(view.getByRole('link', { name: 'queued behind contract-service-rr-1' }))
-      .toBeVisible();
+    await expect.element(view.getByRole('link', { name: 'queued behind csa-rr-1' })).toBeVisible();
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('frozen', { kind: 'DATA' });
   });
 
   it('open-listed-release-request queuedBehind: “queued behind” opens the request ahead', async () => {
-    const opened = await render('a frozen release request with a queued next request');
+    const opened = await render('frozen');
     const view = page.elementLocator(opened.page);
-    await view.getByRole('link', { name: 'queued behind contract-service-rr-1' }).click();
+    await view.getByRole('link', { name: 'queued behind csa-rr-1' }).click();
     await leftFor(opened);
     expect(fired()).toEqual(['open-listed-release-request:queuedBehind']);
     expect(TestBed.inject(Router).url).toBe(
-      `/projects/${opened.project.slug}/releases/requests/contract-service-rr-1`,
+      `/projects/${opened.project.slug}/releases/requests/csa-rr-1`,
     );
   });
 
   it('rings a request that needs a person, with a link to that check', async () => {
-    const opened = await render('a project with release requests in every state');
+    const opened = await render('awaiting approval');
     const view = page.elementLocator(opened.page);
     await expect.element(view.getByRole('link', { name: /^Approve · / })).toBeVisible();
     await expect
@@ -132,7 +125,7 @@ describe('ReleaseRequestsPage (screenshots)', () => {
   });
 
   it('open-listed-release-request attention: the check that needs a person opens at its anchor', async () => {
-    const opened = await render('a project with release requests in every state');
+    const opened = await render('awaiting approval');
     const view = page.elementLocator(opened.page);
     const link = view.getByRole('link', { name: /^Approve · / });
     const href = (link.element() as HTMLAnchorElement).getAttribute('href') ?? '';
@@ -141,37 +134,33 @@ describe('ReleaseRequestsPage (screenshots)', () => {
     expect(fired()).toEqual(['open-listed-release-request:attention']);
     const url = TestBed.inject(Router).url;
     expect(url).toMatch(
-      new RegExp(`^/projects/${opened.project.slug}/releases/requests/contract-suite-app-rr-1#.+`),
+      new RegExp(`^/projects/${opened.project.slug}/releases/requests/csa-rr-2#.+`),
     );
     expect(url).toBe(href);
   });
 
   it('links the work item a request’s item names', async () => {
-    const opened = await render(OBSOLETE);
+    const opened = await render('awaiting approval');
     const view = page.elementLocator(opened.page);
-    await expect
-      .element(view.getByRole('link', { name: 'contract-00000001-1', exact: true }))
-      .toBeVisible();
+    await expect.element(view.getByRole('link', { name: 'qits-13', exact: true })).toBeVisible();
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('work-item', { kind: 'DATA' });
   });
 
   it('open-listed-release-request workItem: an item’s work item opens its page', async () => {
-    const opened = await render(OBSOLETE);
+    const opened = await render('awaiting approval');
     const view = page.elementLocator(opened.page);
-    await view.getByRole('link', { name: 'contract-00000001-1', exact: true }).click();
+    await view.getByRole('link', { name: 'qits-13', exact: true }).click();
     await leftFor(opened);
     expect(fired()).toEqual(['open-listed-release-request:workItem']);
-    expect(TestBed.inject(Router).url).toBe(
-      `/projects/${opened.project.slug}/work/detail/contract-00000001-1`,
-    );
+    expect(TestBed.inject(Router).url).toBe(`/projects/${opened.project.slug}/work/detail/qits-13`);
   });
 
   // Where an open request runs and what it does there (qits-3961, the service's `placement`):
   // qits-release's own recording of the project's requests, the first running build/npm test on
-  // a node, the second waiting for release memory there. The frame's read is qits-projects'
-  // by default, so it is left to the spec and answered with qits-release's answer, as it is.
+  // a node, the second waiting for release memory there. The frame's
+  // read is left to the spec and answered with that recording, as it is.
   it('shows where an open request runs and what it does there', async () => {
     await page.viewport(1140, 1000);
     const opened = await openRoute((project) => `/projects/${project.slug}/releases/requests`, {
@@ -214,7 +203,7 @@ describe('ReleaseRequestsPage (screenshots)', () => {
   });
 
   it('says so when the project has none', async () => {
-    const opened = await render('a project with no release requests');
+    const opened = await render('none');
     const view = page.elementLocator(opened.page);
     await expect.element(view).toMatchTextContent('Nothing is open in this project');
     await expect
@@ -251,7 +240,7 @@ describe('ReleaseRequestsPage (screenshots)', () => {
   it('keeps a long unbroken item word on screen at 390px (qits-1864)', async () => {
     await page.viewport(390, 844);
     const opened = await openRoute((project) => `/projects/${project.slug}/releases/requests`, {
-      releaseRequests: 'a project with release requests in every state',
+      releaseRequests: 'dependency bump',
     });
     const item = opened.page.querySelector('[data-item]')!;
     const link = item.querySelector('a:not([data-work-item])') as HTMLAnchorElement;

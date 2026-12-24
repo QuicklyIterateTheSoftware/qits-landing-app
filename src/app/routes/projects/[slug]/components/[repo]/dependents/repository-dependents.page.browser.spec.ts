@@ -9,6 +9,7 @@ import {
   provideAppRoute,
   type OpenedRoute,
 } from '../../../../../../../testing/browser/app-route';
+import { repositoryReleaseRequests } from '../../../../../../../testing/browser/release-requests';
 import { shootShellMenus } from '../../../../../../../testing/browser/shell-menus';
 
 /**
@@ -17,9 +18,8 @@ import { shootShellMenus } from '../../../../../../../testing/browser/shell-menu
  * Its qits-maintenance reads are answered from "a repository with pins and bumps" (contract-core
  * embedded by a behind daemon and a current service, three repositories downstream over two
  * levels) or "a repository with nothing pinned" (empty), which the page does not check against
- * the name; its releases from "a repository with a release not merged to main" (rr-2 released,
- * rr-1 finalized) or "a frozen release request with a queued next request" (two pending, none
- * released), and the newest one's journey from "a release some consumers adopted". A
+ * the name; its releases from `release-requests.ts`: `ended` (csa-rr-2 released, csa-rr-1
+ * finalized) or `frozen` (two open, none released), and the newest one's journey from "a release some consumers adopted". A
  * refusal is a 403 with no body. A dependent opens its own Depends on
  * (`open-repository-depends-on`), a release its adoption page (`open-repository-adoption`); the
  * sidebar's Depends on is followed from here (`open-sidebar-repository-page`).
@@ -27,12 +27,10 @@ import { shootShellMenus } from '../../../../../../../testing/browser/shell-menu
 const PINS_AND_BUMPS = 'a repository with pins and bumps';
 const NOTHING_PINNED = 'a repository with nothing pinned';
 const REPOSITORIES = 'a project with repository rows, asked for by its slug';
-const RELEASES = 'a repository with a release not merged to main';
-/** contract-service's open requests only: two pending, none released yet. */
-const UNRELEASED = 'a frozen release request with a queued next request';
 const ADOPTED = 'a release some consumers adopted';
 const REPO = 'contract-service';
-const NEWEST = '2026.101.100400';
+/** The newest of the releases in `repositoryReleaseRequests('ended')`. */
+const NEWEST = '2026.1210.90000';
 
 describe('RepositoryDependentsPage (screenshots)', () => {
   let http: HttpTestingController;
@@ -86,7 +84,7 @@ describe('RepositoryDependentsPage (screenshots)', () => {
     reads
       .downstream()
       .flush(await goldenMaster(state, 'getRepositoryDownstream', 'qits-maintenance'));
-    reads.requests().flush(await goldenMaster(RELEASES, 'listRepositoryReleaseRequests'));
+    reads.requests().flush(await repositoryReleaseRequests('ended'));
     await opened.settled();
     reads.adoption().flush(await goldenMaster(ADOPTED, 'getAdoptionByRelease', 'qits-maintenance'));
     await opened.settled();
@@ -112,7 +110,7 @@ describe('RepositoryDependentsPage (screenshots)', () => {
     await expect.element(view.getByText('3 repositories downstream')).toBeVisible();
     await expect
       .element(view.getByRole('list', { name: 'Releases' }))
-      .toMatchTextContent(/2026\.101\.100400.*2026\.101\.100100/);
+      .toMatchTextContent(/2026\.1210\.90000.*2026\.1209\.104500/);
     await expect.element(view.getByText(new RegExp(`downstream carry ${NEWEST}`))).toBeVisible();
     await expect
       .element(sidebar().getByRole('link', { name: 'Dependents' }))
@@ -131,7 +129,7 @@ describe('RepositoryDependentsPage (screenshots)', () => {
     reads
       .downstream()
       .flush(await goldenMaster(NOTHING_PINNED, 'getRepositoryDownstream', 'qits-maintenance'));
-    reads.requests().flush(await goldenMaster(UNRELEASED, 'listRepositoryReleaseRequests'));
+    reads.requests().flush(await repositoryReleaseRequests('frozen'));
     await opened.settled();
     await expect
       .element(view.getByText('Nothing of ours embeds what contract-service publishes.'))
@@ -153,7 +151,7 @@ describe('RepositoryDependentsPage (screenshots)', () => {
       .toMatchScreenshot('loading', { kind: 'PENDING' });
     reads.dependents().flush(null, { status: 403, statusText: 'Forbidden' });
     reads.downstream().flush(null, { status: 403, statusText: 'Forbidden' });
-    reads.requests().flush(await goldenMaster(UNRELEASED, 'listRepositoryReleaseRequests'));
+    reads.requests().flush(await repositoryReleaseRequests('frozen'));
     await opened.settled();
     await expect.element(view.getByRole('alert').first()).toMatchTextContent('needs a staff role');
     await expect

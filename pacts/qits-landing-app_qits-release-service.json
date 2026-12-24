@@ -3082,7 +3082,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "move-release-request-source",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "projects/:slug/components/:repo/release-requests/:requestId, projects/:slug/releases/requests/:requestId"
           }
         }
       },
@@ -4105,7 +4106,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "open-release-requests",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "projects/:slug/releases/requests"
           }
         }
       },
@@ -6015,8 +6017,7 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "rerun-release-phase",
-            "kind": "ui",
-            "route": "projects/:slug/releases/requests/:requestId"
+            "kind": "ui"
           }
         }
       },
@@ -7598,7 +7599,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "set-release-deploy-hold",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "projects/:slug/releases/requests/:requestId"
           }
         }
       },
@@ -10903,7 +10905,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-project-release-requests",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "projects/:slug/releases/requests"
           }
         }
       },
@@ -14447,7 +14450,7 @@
             "app": "qits-landing-app",
             "interaction": "show-release-request-changes",
             "kind": "ui",
-            "route": "projects/:slug/releases/requests/:requestId"
+            "route": "projects/:slug/components/:repo/release-requests/:requestId, projects/:slug/releases/requests/:requestId"
           }
         }
       },
@@ -14954,7 +14957,7 @@
             "app": "qits-landing-app",
             "interaction": "show-release-request-changes",
             "kind": "ui",
-            "route": "projects/:slug/releases/requests/:requestId"
+            "route": "projects/:slug/components/:repo/release-requests/:requestId, projects/:slug/releases/requests/:requestId"
           }
         }
       },
@@ -16342,7 +16345,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-release-request",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "projects/:slug/components/:repo/release-requests/:requestId, projects/:slug/releases/requests/:requestId"
           }
         }
       },
@@ -18496,7 +18500,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-release-request",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "projects/:slug/releases/requests/:requestId"
           }
         }
       },
@@ -18599,7 +18604,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-release-request",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "projects/:slug/releases/requests/:requestId"
           }
         }
       },
@@ -18689,7 +18695,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-release-request",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "projects/:slug/releases/requests/:requestId"
           }
         }
       },
@@ -18826,7 +18833,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-release-request",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "projects/:slug/components/:repo/release-requests/:requestId, projects/:slug/releases/requests/:requestId"
           }
         }
       },
@@ -20234,7 +20242,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-repository-release-requests",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "projects/:slug/components/:repo/dependents, projects/:slug/components/:repo/release-requests"
           }
         }
       },
