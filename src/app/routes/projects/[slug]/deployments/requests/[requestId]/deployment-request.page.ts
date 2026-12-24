@@ -109,7 +109,7 @@ const MARK_TONE: Readonly<Record<LifecycleState, string>> = {
  * One deployment request, end to end, at `/projects/<slug>/deployments/requests/<requestId>`
  * (qits-2322, the retired qits-deployments-frontend's `deployment-requests/<id>` page): what was
  * asked for, what the gate said, what ran, and whether the change it carried reached main. The
- * sidebar keeps Deployments › Requests current below it, and the trail reads `qits › <project>`, the
+ * sidebar keeps Deployments › Requests current below it, and the trail reads `Qits › <project>`, the
  * project's layer (qits-2570).
  *
  * Three reads, and only the first can fail the page. The request and its deployment

@@ -10,6 +10,7 @@ import {
   type OpenedRoute,
 } from '../../../../../../../../testing/browser/app-route';
 import { shootShellMenus } from '../../../../../../../../testing/browser/shell-menus';
+import { trailText } from '../../../../../../../../testing/browser/trail';
 
 /**
  * Screenshots of a release's adoption page inside the shell (`openRoute`, qits-2333; under its
@@ -234,12 +235,10 @@ describe('RepositoryAdoptionPage (screenshots)', () => {
     );
   });
 
-  it('names the repository’s layer in the trail, not the page: qits › <project> › <repo> (qits-2570)', async () => {
+  it('names the repository’s layer in the trail, not the page: Qits › <project> › <repo> (qits-2570)', async () => {
     const { opened } = await render(PENDING);
     const breadcrumb = page.getByRole('navigation', { name: 'Breadcrumb' });
-    await expect
-      .element(breadcrumb)
-      .toMatchTextContent(`qits›${opened.project.name}›${RELEASE.repository}`);
+    await expect.poll(trailText).toBe(`Qits›${opened.project.name}›${RELEASE.repository}`);
     await expect.element(breadcrumb).not.toMatchTextContent('Dependents');
     // The last crumb names the layer, not this page within it; the sidebar's highlight shows that.
     await expect

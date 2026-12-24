@@ -19,6 +19,7 @@ const REPOSITORY = {
   'qits-idp': 'qits-idp-service',
   'qits-release': 'qits-release-service',
   'qits-onboarding': 'qits-onboarding-goservice',
+  'nodes-control': 'nodes-control-goservice',
 } as const;
 
 /** A provider whose golden masters the browser specs read. */

@@ -1,0 +1,142 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
+import { QITS_DOMAIN_EVENTS } from '@qits/angular';
+import { NEVER, of } from 'rxjs';
+import { client as nodesClient } from '../../../../api/nodes/client.gen';
+import { provideHeyApiClient } from '../../../../api/nodes/client/client.gen';
+import { nodesGoldenMaster } from '../../../../../testing/golden-masters';
+import { DomainPlatformOrigins, PlatformOrigins } from '$core/platform/platform-origins';
+import { NodeAddPage } from './node-add.page';
+
+const NODES = 'nodes, asked by an admin';
+const NOT_JOINED = 'a target that has not joined, asked by an admin';
+const API = '/nodes/api';
+const settle = () => new Promise((resolve) => setTimeout(resolve));
+
+describe('NodeAddPage', () => {
+  let http: HttpTestingController;
+  let fixture: ComponentFixture<NodeAddPage>;
+
+  afterEach(() => http.verify());
+
+  const element = () => fixture.nativeElement as HTMLElement;
+  const redraw = async () => {
+    for (let turn = 0; turn < 3; turn++) {
+      await settle();
+      fixture.detectChanges();
+    }
+  };
+  const press = async (label: string) => {
+    const found = [...element().querySelectorAll('button')].find(
+      (each) => each.textContent?.trim() === label,
+    );
+    if (!found) throw new Error(`no button ${label}`);
+    found.click();
+    await redraw();
+  };
+  const field = <T extends HTMLElement>(name: string) =>
+    element().querySelector<T>(`[name="${name}"]`)!;
+  const alert = () => element().querySelector('[role="alert"]:not(ui-load-failure *)');
+
+  async function open(target?: string) {
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([{ path: '**', children: [] }]),
+        provideHeyApiClient(nodesClient),
+        { provide: QITS_DOMAIN_EVENTS, useValue: { on: () => NEVER } },
+        { provide: PlatformOrigins, useValue: new DomainPlatformOrigins('qits.example.test') },
+        {
+          provide: ActivatedRoute,
+          useValue: { queryParamMap: of(convertToParamMap(target ? { target } : {})) },
+        },
+      ],
+    });
+    http = TestBed.inject(HttpTestingController);
+    fixture = TestBed.createComponent(NodeAddPage);
+    fixture.detectChanges();
+    await settle();
+    http.expectOne(`${API}/nodes`).flush(nodesGoldenMaster(NODES, 'listNodes'));
+    await redraw();
+  }
+
+  const made = () => nodesGoldenMaster<{ token: string }>(NOT_JOINED, 'createJoinToken');
+
+  async function invite() {
+    await press('Make the invite');
+    http.expectOne(`${API}/join-tokens`).flush(made(), { status: 201, statusText: 'Created' });
+    await redraw();
+  }
+
+  it('offers the targets that have not joined first, and needs one chosen', async () => {
+    await open();
+    const options = [...field<HTMLSelectElement>('target').options].map((o) => o.text.trim());
+    expect(options).toEqual(['Choose a target', 'spare', 'laptop (joined)', 'platform (joined)']);
+    await press('Make the invite');
+    expect(alert()?.textContent?.trim()).toBe('Choose a target first.');
+  });
+
+  it('sends the target, the lifetime and the memory limit, and shows the token and the command', async () => {
+    await open('spare');
+    expect(field<HTMLSelectElement>('target').value).toBe('spare');
+    const lifetime = field<HTMLSelectElement>('lifetime');
+    lifetime.value = '240';
+    lifetime.dispatchEvent(new Event('change'));
+    const memory = field<HTMLInputElement>('memory');
+    memory.value = '256';
+    memory.dispatchEvent(new Event('input'));
+    await press('Make the invite');
+    const post = http.expectOne(`${API}/join-tokens`);
+    expect(post.request.body).toEqual({ target: 'spare', ttlMinutes: 240, memoryLimitMb: 256 });
+    post.flush(made(), { status: 201, statusText: 'Created' });
+    await redraw();
+    const codes = [...element().querySelectorAll('code')].map((code) => code.textContent);
+    expect(codes).toEqual([
+      'curl -fsSL https://nodes.example.test/join/sh | sudo sh',
+      made().token,
+    ]);
+  });
+
+  it('keeps the token out of the address, the storage and every attribute, and drops it with Done', async () => {
+    await open('spare');
+    await invite();
+    const { token } = made();
+    const attributes = [...element().querySelectorAll('*')].flatMap((each) =>
+      [...each.attributes].map(({ value }) => value),
+    );
+    expect(attributes.filter((value) => value.includes(token))).toEqual([]);
+    expect(TestBed.inject(Router).url).not.toContain(token);
+    expect(JSON.stringify({ ...localStorage, ...sessionStorage })).not.toContain(token);
+    await press('Done');
+    expect(element().textContent).not.toContain(token);
+  });
+
+  it('takes the invite back, and says so', async () => {
+    await open('spare');
+    await invite();
+    await press('Take the invite back');
+    const taken = http.expectOne(`${API}/nodes/spare/join-token`);
+    expect(taken.request.method).toBe('DELETE');
+    taken.flush(nodesGoldenMaster(NODES, 'revokeJoinToken'));
+    await redraw();
+    http.expectOne(`${API}/nodes`).flush(nodesGoldenMaster(NODES, 'listNodes'));
+    await redraw();
+    expect(element().textContent).toContain('The invite of spare is taken back.');
+    expect(element().textContent).not.toContain(made().token);
+  });
+
+  it('warns before a joined target is invited again, and checks the memory limit', async () => {
+    await open('laptop');
+    expect(element().querySelector('[data-rejoin]')?.textContent).toContain('takes the');
+    const memory = field<HTMLInputElement>('memory');
+    memory.value = '32';
+    memory.dispatchEvent(new Event('input'));
+    await press('Make the invite');
+    expect(alert()?.textContent?.trim()).toBe(
+      'The memory limit is a number of MB from 64 to 4096.',
+    );
+  });
+});

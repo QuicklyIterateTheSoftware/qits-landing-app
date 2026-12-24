@@ -1,0 +1,191 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
+import { QITS_DOMAIN_EVENTS } from '@qits/angular';
+import { NEVER, of } from 'rxjs';
+import { client as nodesClient } from '../../../api/nodes/client.gen';
+import { provideHeyApiClient } from '../../../api/nodes/client/client.gen';
+import { nodesGoldenMaster } from '../../../../testing/golden-masters';
+import { EDIT_FORBIDDEN } from '$core/nodes/nodes-refusals';
+import { NodePage } from './node.page';
+
+const NODES = 'nodes, asked by an admin';
+const NONE = 'no nodes, asked by an admin';
+const NOT_JOINED = 'a target that has not joined, asked by an admin';
+const WRONG = 'nodes, asked by an admin with wrong values';
+const API = '/nodes/api';
+const settle = () => new Promise((resolve) => setTimeout(resolve));
+
+describe('NodePage', () => {
+  let http: HttpTestingController;
+  let fixture: ComponentFixture<NodePage>;
+  let node: string;
+
+  afterEach(() => http.verify());
+
+  const element = () => fixture.nativeElement as HTMLElement;
+  const redraw = async () => {
+    for (let turn = 0; turn < 3; turn++) {
+      await settle();
+      fixture.detectChanges();
+    }
+  };
+  const press = async (label: string) => {
+    const found = [...element().querySelectorAll('button')].find(
+      (each) => each.textContent?.trim() === label,
+    );
+    if (!found) throw new Error(`no button ${label}`);
+    found.click();
+    await redraw();
+  };
+
+  /** Answers one round of the page's reads, the node itself with `read`. */
+  async function answer(read: object) {
+    http.expectOne(`${API}/nodes/${node}`).flush(read);
+    http.expectOne(`${API}/nodes/${node}/paths`).flush(nodesGoldenMaster(NODES, 'listNodePaths'));
+    http.expectOne(`${API}/nodes`).flush(nodesGoldenMaster(NODES, 'listNodes'));
+    http
+      .expectOne(`${API}/direct-connections`)
+      .flush(nodesGoldenMaster(NODES, 'listDirectConnections'));
+    http.expectOne(`${API}/suggestions`).flush(nodesGoldenMaster(NONE, 'listSuggestions'));
+    await redraw();
+  }
+
+  async function open(name: string) {
+    node = name;
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([{ path: '**', children: [] }]),
+        provideHeyApiClient(nodesClient),
+        { provide: QITS_DOMAIN_EVENTS, useValue: { on: () => NEVER } },
+        {
+          provide: ActivatedRoute,
+          useValue: { paramMap: of(convertToParamMap({ node: name })) },
+        },
+      ],
+    });
+    http = TestBed.inject(HttpTestingController);
+    fixture = TestBed.createComponent(NodePage);
+    fixture.detectChanges();
+    await redraw();
+  }
+  const laptop = () => nodesGoldenMaster<object>(NODES, 'getNode');
+
+  it('shows its path, what its machine reported and its settings', async () => {
+    await open('laptop');
+    await answer(laptop());
+    const text = element().textContent!.replace(/\s+/g, ' ');
+    expect(text).toContain('no answer from 192.168.1.5:27812');
+    expect(text).toContain('100.97.0.2');
+    expect(text).toContain('2026.1224.93000, UDP port 27812');
+    expect(text).toContain('192.168.1.20 eth0, local network');
+    expect(text).toContain('tcp/22');
+    expect(text).toContain('128 MB');
+  });
+
+  /** Opens `label`'s field, types `line` and saves. */
+  async function edit(label: string, line: string) {
+    await press(`Edit ${label.toLowerCase()}`);
+    const field = element().querySelector<HTMLInputElement>(`input[aria-label="${label}"]`)!;
+    field.value = line;
+    await press('Save');
+  }
+
+  it.each([
+    [
+      'Allowed ports',
+      'allowed-ports',
+      'tcp/22, udp/53',
+      {
+        ports: [
+          { protocol: 'tcp', port: 22 },
+          { protocol: 'udp', port: 53 },
+        ],
+      },
+      'putAllowedPorts',
+      'tcp/22, udp/53',
+    ],
+    [
+      'Public addresses',
+      'public-addresses',
+      '203.0.113.9:27812',
+      { addresses: [{ address: '203.0.113.9', port: 27812 }] },
+      'putPublicAddresses',
+      '203.0.113.9:27812',
+    ],
+    ['Memory limit', 'memory-limit', '256', { memoryLimitMb: 256 }, 'putMemoryLimit', '256 MB'],
+  ])('edits the %s and reads the node again', async (label, door, line, body, operation, shown) => {
+    await open('laptop');
+    await answer(laptop());
+    await edit(label, line);
+    const put = http.expectOne(`${API}/nodes/laptop/${door}`);
+    expect(put.request.method).toBe('PUT');
+    expect(put.request.body).toEqual(body);
+    const edited = nodesGoldenMaster<object>(NODES, operation);
+    put.flush(edited);
+    await redraw();
+    await answer(edited);
+    expect(element().querySelector('input')).toBeNull();
+    expect(element().textContent).toContain(shown);
+  });
+
+  it('keeps the field open with the reason: what it cannot read, the service’s words, the role', async () => {
+    await open('laptop');
+    await answer(laptop());
+    const alert = () => element().querySelector('form [role="alert"]')?.textContent?.trim();
+    await edit('Memory limit', '1');
+    expect(alert()).toBe('The limit is a number of MB from 64 to 4096.');
+    const field = element().querySelector<HTMLInputElement>('input[aria-label="Memory limit"]')!;
+    field.value = '256';
+    await press('Save');
+    const refused = nodesGoldenMaster<{ message: string }>(WRONG, 'putMemoryLimit');
+    http
+      .expectOne(`${API}/nodes/laptop/memory-limit`)
+      .flush(refused, { status: 400, statusText: 'Bad Request' });
+    await redraw();
+    expect(alert()).toBe(refused.message);
+    await press('Save');
+    http
+      .expectOne(`${API}/nodes/laptop/memory-limit`)
+      .flush(null, { status: 403, statusText: 'Forbidden' });
+    await redraw();
+    expect(alert()).toBe(EDIT_FORBIDDEN);
+  });
+
+  it('removes the node only after saying what that does', async () => {
+    await open('laptop');
+    await answer(laptop());
+    await press('Remove…');
+    const question = element().querySelector('[role="alertdialog"]')!;
+    expect(question.textContent).toContain('It loses its key');
+    await press('Keep it');
+    expect(element().querySelector('[role="alertdialog"]')).toBeNull();
+    await press('Remove…');
+    await press('Remove laptop');
+    const removal = http.expectOne(`${API}/nodes/laptop`);
+    expect(removal.request.method).toBe('DELETE');
+    const removed = nodesGoldenMaster<object>(NODES, 'removeNode');
+    removal.flush(removed);
+    await redraw();
+    await answer(removed);
+    expect(element().textContent).toContain('not joined');
+  });
+
+  it('takes the unused invite of a target that has not joined back', async () => {
+    await open('spare');
+    const { node: invited } = nodesGoldenMaster<{ node: object }>(NOT_JOINED, 'createJoinToken');
+    await answer(invited);
+    expect(element().querySelector('[data-invite]')?.textContent).toContain('valid until');
+    expect(element().querySelector('a')?.getAttribute('href')).toBe('/nodes/-/add?target=spare');
+    await press('Take the invite back');
+    const taken = http.expectOne(`${API}/nodes/spare/join-token`);
+    expect(taken.request.method).toBe('DELETE');
+    taken.flush(nodesGoldenMaster(NODES, 'revokeJoinToken'));
+    await redraw();
+    await answer(nodesGoldenMaster(NOT_JOINED, 'getNode'));
+    expect(element().querySelector('[data-invite]')).toBeNull();
+  });
+});

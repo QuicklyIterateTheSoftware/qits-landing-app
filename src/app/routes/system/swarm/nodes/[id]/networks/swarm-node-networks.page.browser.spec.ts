@@ -5,6 +5,7 @@ import { outcomeRecords } from '@qits/angular/testing/browser';
 import { page } from 'vitest/browser';
 import { goldenMaster } from '../../../../../../../testing/browser/golden-master';
 import { openRoute, provideAppRoute } from '../../../../../../../testing/browser/app-route';
+import { shootShellMenus } from '../../../../../../../testing/browser/shell-menus';
 
 const SWARM = 'a single-node swarm';
 const NO_NETWORKS = 'a node listing no networks';
@@ -115,6 +116,7 @@ describe('SwarmNodeNetworksPage (screenshots)', () => {
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('networks', { kind: 'DATA' });
+    await shootShellMenus(opened, 'networks');
   });
 
   it('says a node listing no networks lists none', async (context) => {

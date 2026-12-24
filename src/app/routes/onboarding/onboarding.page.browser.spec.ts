@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { page, userEvent } from 'vitest/browser';
 import { goldenMaster } from '../../../testing/browser/golden-master';
 import { openRoute, provideAppRoute, type OpenedRoute } from '../../../testing/browser/app-route';
+import { shootShellMenus } from '../../../testing/browser/shell-menus';
 import { provideTestPlatformOrigins } from '../../../testing/platform-origins';
 
 const ONBOARDING = 'qits-onboarding';
@@ -77,6 +78,7 @@ describe('OnboardingPage (screenshots)', () => {
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('loaded', { kind: 'DATA' });
+    await shootShellMenus(opened, 'loaded');
   });
 
   it('says no token is minted and nothing is audited yet', async () => {

@@ -30,6 +30,13 @@ describe('HostPlatformOrigins', () => {
     for (const app of APPS) expect(host.api(app)).toBe(host.page(app));
   });
 
+  it("answers the nodes project's control service beside the qits domain, not under it", () => {
+    const host = origins('browser');
+    expect(host.api('nodes')).toBe('https://nodes.wohlben.eu');
+    // The top bar's nodes menu is qits-system's: another host.
+    expect(host.api('system')).toBe('https://system.qits.wohlben.eu');
+  });
+
   it('answers nothing on the server', () => {
     const host = origins('server');
     for (const app of APPS) {
@@ -46,5 +53,6 @@ describe('DomainPlatformOrigins', () => {
     expect(origins.api('projects')).toBe('https://projects.qits.wohlben.eu');
     expect(origins.page('workspaces')).toBe('https://workspaces.qits.wohlben.eu');
     for (const app of APPS) expect(origins.api(app)).toBe(origins.page(app));
+    expect(origins.api('nodes')).toBe('https://nodes.wohlben.eu');
   });
 });

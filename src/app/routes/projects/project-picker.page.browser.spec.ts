@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { commands, page } from 'vitest/browser';
 import { goldenMaster } from '../../../testing/browser/golden-master';
 import { openRoute, provideAppRoute } from '../../../testing/browser/app-route';
+import { shootShellMenus } from '../../../testing/browser/shell-menus';
 
 /**
  * Screenshots of the start page inside the shell (`openRoute`), at `/projects`. The answers are
@@ -92,6 +93,7 @@ describe('ProjectPickerPage (screenshots)', () => {
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('loaded', { kind: 'DATA' });
+    await shootShellMenus(opened, 'loaded');
   });
 
   it('opens a card to its lines of code', async () => {

@@ -10,6 +10,7 @@ import {
   provideAppRoute,
   type OpenedRoute,
 } from '../../../../testing/browser/app-route';
+import { shootShellMenus } from '../../../../testing/browser/shell-menus';
 
 const ADMIN = 'a toggle is declared, asked by an admin';
 const MALFORMED = 'a toggle is declared, sent malformed rules by an admin';
@@ -111,6 +112,7 @@ describe('TogglePage (screenshots)', () => {
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('rules', { kind: 'DATA' });
+    await shootShellMenus(opened, 'rules');
 
     await view.getByRole('button', { name: 'Add user rule' }).click();
     await view.getByRole('button', { name: 'Add time rule' }).click();

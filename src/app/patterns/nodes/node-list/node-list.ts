@@ -1,0 +1,88 @@
+import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
+import { exit, outcomes, QitsEntity, QitsExit, QitsField } from '@qits/angular';
+import { isGateway } from '$core/nodes/node-links';
+import { NodeNetwork } from '$core/nodes/node-network';
+import type { NodeEntry } from '$core/nodes/nodes.consumes';
+import { utcMinute } from '$core/projects/release-requests';
+import { formatInstant, formatRelativeTime } from '$core/release-requests/release-request-model';
+import { Chip } from '$ui/components/chip/chip';
+
+/**
+ * Nodes as a list (qits-5015): of one that joined what its card in the graph shows (name, address,
+ * last contact, whether it is a gateway), of a target that has not joined its invite, if any. Each
+ * name opens the node's page.
+ */
+@Component({
+  selector: 'app-node-list',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [Chip, QitsEntity, QitsExit, QitsField],
+  host: { class: 'block' },
+  template: `
+    <ul class="m-0 grid list-none gap-2 p-0" [class]="columns()" [attr.aria-label]="label()">
+      @for (node of nodes(); track node.target) {
+        <li
+          class="min-w-0 rounded-md border border-line bg-surface px-3 py-2 text-sm"
+          [attr.data-node-row]="node.target"
+          [qitsEntity]="node"
+          entityKey="target"
+          [entitySource]="network.nodes"
+        >
+          <p class="m-0 flex min-w-0 items-center gap-2 font-semibold">
+            <a
+              class="min-w-0 truncate text-accent no-underline hover:underline"
+              [qitsExit]="opening.node"
+              [exitParams]="{ node: node.target }"
+              [title]="node.target"
+              [fieldOf]="node"
+              qitsField="target"
+              >{{ node.target }}</a
+            >
+            @if (gateway(node)) {
+              <ui-chip
+                label="gateway"
+                tone="ok"
+                [fieldOf]="node"
+                [qitsField]="{ derived: ['joinedAt', 'publicAddresses'] }"
+              />
+            }
+          </p>
+          @if (node.joinedAt) {
+            <p class="mt-1 mb-0 flex flex-wrap items-baseline gap-x-3 text-xs text-fg-soft">
+              <span class="font-mono" [fieldOf]="node" [qitsField]="{ derived: ['address'] }">{{
+                node.address
+              }}</span>
+              <span
+                [title]="instant(node.lastContactAt)"
+                [fieldOf]="node"
+                [qitsField]="{ derived: ['lastContactAt'] }"
+                >last contact {{ ago(node.lastContactAt) }}</span
+              >
+            </p>
+          } @else if (node.joinTokenExpiresAt) {
+            <p
+              class="mt-1 mb-0 text-xs text-fg-soft"
+              [fieldOf]="node"
+              [qitsField]="{ derived: ['joinTokenExpiresAt'] }"
+            >
+              invited until {{ minute(node.joinTokenExpiresAt) }}
+            </p>
+          }
+        </li>
+      }
+    </ul>
+  `,
+})
+export class NodeList {
+  readonly nodes = input.required<readonly NodeEntry[]>();
+  readonly label = input.required<string>();
+  /** The list's columns, where the page has room for more than one. */
+  readonly columns = input('');
+
+  protected readonly network = inject(NodeNetwork);
+  protected readonly opening = outcomes('open-listed-node', { node: exit('nodes/:node') });
+
+  protected readonly gateway = isGateway;
+  protected readonly minute = utcMinute;
+  protected readonly instant = formatInstant;
+  protected readonly ago = (iso: string | null) => formatRelativeTime(iso);
+}

@@ -13,6 +13,7 @@ import {
 } from '../../../../../../../../testing/browser/app-route';
 import { shootShellMenus } from '../../../../../../../../testing/browser/shell-menus';
 import { signedInAs, signOut } from '../../../../../../../../testing/browser/signed-in-as';
+import { trailText } from '../../../../../../../../testing/browser/trail';
 
 /** An obsolete request, superseded mid-publish (qits-2039). */
 const OBSOLETE = 'a repository with a tagged release whose request went obsolete mid-publish';
@@ -35,7 +36,7 @@ const NOW = new Date('2026-01-01T02:00:00Z');
 /**
  * Screenshots of one release request opened under its repository (qits-2506): the release request
  * view, mounted at `repositories/contract-service/release-requests/<ref>`, so the repository
- * sidebar stays open with Release requests current, the trail reads qits › <project> ›
+ * sidebar stays open with Release requests current, the trail reads Qits › <project> ›
  * contract-service (the repository's layer, qits-2570), and its links stay under the repository: “← Release requests” (`leave-repository-release-request`)
  * and the other requests it names (`open-related-repository-release-request`), each followed once,
  * on the states the project route's spec follows them on. The fold's reads, which those states do
@@ -169,12 +170,10 @@ describe('RepositoryReleaseRequestPage (screenshots)', () => {
     expect(url()).toBe(under(opened));
   });
 
-  it('names the repository’s layer in the trail, not the page: qits › <project> › <repo> (qits-2570)', async () => {
+  it('names the repository’s layer in the trail, not the page: Qits › <project> › <repo> (qits-2570)', async () => {
     const { opened } = await obsolete();
     const breadcrumb = page.getByRole('navigation', { name: 'Breadcrumb' });
-    await expect
-      .element(breadcrumb)
-      .toMatchTextContent(`qits›${opened.project.name}›${'contract-service'}`);
+    await expect.poll(trailText).toBe(`Qits›${opened.project.name}›${'contract-service'}`);
     await expect.element(breadcrumb).not.toMatchTextContent('Release requests');
     // The last crumb names the layer, not this page within it; the sidebar's highlight shows that.
     await expect

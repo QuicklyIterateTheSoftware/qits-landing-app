@@ -65,6 +65,7 @@
     "@qits/idp-golden-masters": "2026.1219.212634",
     "@qits/maintenance-golden-masters": "2026.1224.41105",
     "@qits/network-access-golden-masters": "2026.1222.185546",
+    "@qits/nodes-control-golden-masters": "2026.1224.131525",
     "@qits/observability-golden-masters": "2026.1224.115438",
     "@qits/onboarding-golden-masters": "2026.1220.202033",
     "@qits/orchestrator-golden-masters": "2026.1223.204949",

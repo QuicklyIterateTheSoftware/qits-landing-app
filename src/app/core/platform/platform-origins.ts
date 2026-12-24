@@ -19,6 +19,7 @@ export type PlatformApp =
   | 'toggles'
   | 'release'
   | 'onboarding'
+  | 'nodes'
   | 'public';
 
 /**
@@ -41,11 +42,18 @@ export const HOST_LABELS: Readonly<Record<PlatformApp, string>> = {
   toggles: 'toggles',
   release: 'release',
   onboarding: 'onboarding',
+  nodes: 'nodes',
   public: 'public',
 };
 
-/** `https://<label of app>.<domain>`. */
+/**
+ * `https://<label of app>.<domain>`, where `domain` is the qits project's own (`qits.<domain>`).
+ * The control service of the private network is another project's (`nodes`, epic qits-4986), so it
+ * answers beside that domain, at `https://nodes.<domain>`: the one host outside `qits.<domain>` the
+ * bearer goes to (`@qits/angular`), and never to a name below it, because those are machines.
+ */
 export function hostOrigin(app: PlatformApp, domain: string): string {
+  if (app === 'nodes') return `https://${HOST_LABELS.nodes}.${domain.replace(/^qits\./, '')}`;
   return `https://${HOST_LABELS[app]}.${domain}`;
 }
 
@@ -57,7 +65,7 @@ export function hostOrigin(app: PlatformApp, domain: string): string {
  * - `page(app)`: the origin of `app` opened as a page of its own (a frame, a link). `''` while it
  *   is not known.
  *
- * Both are `https://<label>.<domain>`: deployed, the domain is this page's hostname
+ * Both are `https://<label>.<domain>` (`hostOrigin`; `nodes` is the one beside that domain): deployed, the domain is this page's hostname
  * ({@link HostPlatformOrigins}); under `ng serve`, it is `platformDomain` from
  * `environment.development.ts` ({@link DomainPlatformOrigins}). Either way the calls carry the
  * bearer (`@qits/angular`'s `qitsBearerInterceptor`, `app.config.ts`). A spec provides its own.

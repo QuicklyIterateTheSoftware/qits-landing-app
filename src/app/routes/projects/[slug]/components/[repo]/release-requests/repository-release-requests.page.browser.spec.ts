@@ -10,6 +10,7 @@ import {
   type OpenedRoute,
 } from '../../../../../../../testing/browser/app-route';
 import { shootShellMenus } from '../../../../../../../testing/browser/shell-menus';
+import { trailText } from '../../../../../../../testing/browser/trail';
 
 const REPOSITORIES = 'a project with repository rows, asked for by its slug';
 /** contract-service's whole history: rr-3 withdrawn, rr-2 released, rr-1 finalized. */
@@ -221,12 +222,10 @@ describe('RepositoryReleaseRequestsPage (screenshots)', () => {
     expect(reached()).toEqual([`open-sidebar-repository-page:${key}`]);
   });
 
-  it('names the repository’s layer in the trail, not the page: qits › <project> › <repo> (qits-2570)', async () => {
+  it('names the repository’s layer in the trail, not the page: Qits › <project> › <repo> (qits-2570)', async () => {
     const opened = await render();
     const breadcrumb = page.getByRole('navigation', { name: 'Breadcrumb' });
-    await expect
-      .element(breadcrumb)
-      .toMatchTextContent(`qits›${opened.project.name}›${'contract-service'}`);
+    await expect.poll(trailText).toBe(`Qits›${opened.project.name}›${'contract-service'}`);
     await expect.element(breadcrumb).not.toMatchTextContent('Release requests');
     // The last crumb names the layer, not this page within it; the sidebar's highlight shows that.
     await expect

@@ -185,6 +185,9 @@ describe('ShellLayout (screenshots)', () => {
           { path: 'network-access', component: TestPage },
           { path: 'onboarding', component: TestPage },
           { path: 'agent-configuration', component: TestPage },
+          { path: 'nodes', component: TestPage },
+          { path: 'nodes/-/add', component: TestPage },
+          { path: 'nodes/:node', component: TestPage },
           { path: 'mirror/repositories', component: TestPage },
           { path: 'mirror/repositories/:repository', component: TestPage },
           { path: 'mirror/upstreams', component: TestPage },
@@ -520,8 +523,8 @@ describe('ShellLayout (screenshots)', () => {
       // No Network access with a project open (qits-2485).
     ]);
     expect(trailOf(fixture)).toEqual({
-      labels: ['qits', project.name],
-      links: ['qits'],
+      labels: ['Qits', project.name],
+      links: ['Qits'],
       current: 'location',
     });
     await expect.element(layout).toMatchScreenshot('release-requests', { kind: 'DATA' });
@@ -538,13 +541,15 @@ describe('ShellLayout (screenshots)', () => {
   it('shows a work item’s trail on a wide screen: the brand and the project, its layer', async () => {
     const { project, layout } = await renderProject('/work/detail/qits-112');
     const breadcrumb = page.getByRole('navigation', { name: 'Breadcrumb' });
-    await expect.element(breadcrumb.getByRole('link', { name: 'qits', exact: true })).toBeVisible();
+    await expect.element(breadcrumb.getByRole('link', { name: 'Qits', exact: true })).toBeVisible();
     // The project is the last crumb: where the user is, a layer and not the page (qits-2570).
     const current = breadcrumb.getByText(project.name, { exact: true }).last();
     await expect.element(current).toBeVisible();
     await expect.element(current).toHaveAttribute('aria-current', 'location');
     await expect.element(breadcrumb).not.toMatchTextContent('qits-112');
-    await expect.element(breadcrumb.getByRole('button', { includeHidden: true })).not.toBeVisible();
+    await expect
+      .element(breadcrumb.getByRole('button', { name: /^Show the full path/, includeHidden: true }))
+      .not.toBeVisible();
     await expect.element(layout).toMatchScreenshot('work-item-wide', { kind: 'DATA' });
   });
 
@@ -560,7 +565,7 @@ describe('ShellLayout (screenshots)', () => {
     const root = fixture.nativeElement as HTMLElement;
     const breadcrumb = page.getByRole('navigation', { name: 'Breadcrumb' });
     const ellipsis = breadcrumb.getByRole('button', {
-      name: `Show the full path: qits › ${project.name} › contract-service`,
+      name: `Show the full path: Qits › ${project.name} › contract-service`,
     });
     await expect.element(ellipsis).toBeVisible();
     await expect.element(ellipsis).toHaveAttribute('aria-haspopup', 'true');
@@ -596,7 +601,7 @@ describe('ShellLayout (screenshots)', () => {
 
     await open();
     // The brand first: the project may share its name.
-    for (const name of ['qits', project.name, 'contract-service']) {
+    for (const name of ['Qits', project.name, 'contract-service']) {
       const link = panel.getByRole('link', { name, exact: true }).first();
       await expect.element(link).toBeVisible();
       expect(inWindow(link.element())).toBe(true);
@@ -653,7 +658,7 @@ describe('ShellLayout (screenshots)', () => {
     // The parent gives way first: the current page stays on screen and in the trail.
     const trail = root.querySelector('ui-breadcrumbs')!.getBoundingClientRect();
     const current = root
-      .querySelector('nav[aria-label="Breadcrumb"] > ol [aria-current]')!
+      .querySelector('nav[aria-label="Breadcrumb"] > ol > li > [aria-current]')!
       .getBoundingClientRect();
     expect(current.left).toBeGreaterThanOrEqual(0);
     expect(current.right).toBeLessThanOrEqual(window.innerWidth);
@@ -673,7 +678,7 @@ describe('ShellLayout (screenshots)', () => {
       [...menus.children].filter((menu) => menu.getBoundingClientRect().width > 0),
     ).toHaveLength(5);
     const current = root.querySelector<HTMLElement>(
-      'nav[aria-label="Breadcrumb"] > ol [aria-current]',
+      'nav[aria-label="Breadcrumb"] > ol > li > [aria-current]',
     )!;
     expect(current.textContent?.trim()).toBe('UI Builder');
     expect(current.scrollWidth).toBeLessThanOrEqual(current.clientWidth);
@@ -692,7 +697,7 @@ describe('ShellLayout (screenshots)', () => {
     const { fixture, project } = await renderProject('/work/refinement');
     const root = fixture.nativeElement as HTMLElement;
     const current = root.querySelector<HTMLElement>(
-      'nav[aria-label="Breadcrumb"] > ol [aria-current]',
+      'nav[aria-label="Breadcrumb"] > ol > li > [aria-current]',
     )!;
     expect(current.textContent?.trim()).toBe(project.name);
     expect(getComputedStyle(current).textOverflow).toBe('ellipsis');
@@ -736,7 +741,14 @@ describe('ShellLayout (screenshots)', () => {
    */
   function trailOf(fixture: { nativeElement: unknown }) {
     const root = fixture.nativeElement as HTMLElement;
-    const items = [...root.querySelectorAll<HTMLElement>('nav[aria-label="Breadcrumb"] > ol > li')];
+    // Without the menu of applications beside the brand (qits-5015).
+    const items = [
+      ...root.querySelectorAll<HTMLElement>('nav[aria-label="Breadcrumb"] > ol > li'),
+    ].map((item) => {
+      const crumb = item.cloneNode(true) as HTMLElement;
+      crumb.querySelector('[data-ui-menu]')?.remove();
+      return crumb;
+    });
     const label = (item: HTMLElement) => item.textContent?.replaceAll('›', '').trim() ?? '';
     return {
       labels: items.map(label),
@@ -865,8 +877,8 @@ describe('ShellLayout (screenshots)', () => {
     await expect.element(link).toHaveAttribute('aria-current', 'page');
     await expect.element(work).toHaveAttribute('aria-current', 'true');
     expect(trailOf(fixture)).toEqual({
-      labels: ['qits', project.name],
-      links: ['qits'],
+      labels: ['Qits', project.name],
+      links: ['Qits'],
       current: 'location',
     });
   });
@@ -1137,7 +1149,7 @@ describe('ShellLayout (screenshots)', () => {
     expect(await follow(fixture, entry)).toBe(`/projects/${project.slug}/setup`);
     expect(reached()).toEqual(['open-project-settings:open']);
     await expect.element(entry).toHaveAttribute('aria-current', 'page');
-    expect(trailOf(fixture).labels).toEqual(['qits', project.name]);
+    expect(trailOf(fixture).labels).toEqual(['Qits', project.name]);
   });
 
   it('open-project-settings open: on a phone the burger’s Settings opens the settings and closes the navigation', async () => {
@@ -1172,7 +1184,7 @@ describe('ShellLayout (screenshots)', () => {
     expect(await follow(fixture, icon)).toBe(`/projects/${project.slug}/desk`);
     expect(reached()).toEqual(['open-project-desk:open']);
     await expect.element(icon).toHaveAttribute('aria-current', 'page');
-    expect(trailOf(fixture).labels).toEqual(['qits', project.name]);
+    expect(trailOf(fixture).labels).toEqual(['Qits', project.name]);
   });
 
   it('open-project-desk open: on a phone the top bar’s desk icon opens the project’s desk', async () => {
@@ -1380,6 +1392,94 @@ describe('ShellLayout (screenshots)', () => {
     expect(leave).not.toHaveBeenCalled();
     expect(reached()).toEqual(['open-sidebar-network-access:networkAccess']);
     await expect.element(entry).toHaveAttribute('aria-current', 'page');
+  });
+
+  /** The menu of applications: its button and its links (qits-5015). */
+  const applications = () => ({
+    button: page
+      .getByRole('navigation', { name: 'Breadcrumb' })
+      .getByRole('button', { name: 'Switch application' }),
+    menu: page.getByRole('region', { name: 'Applications', includeHidden: true }),
+  });
+
+  it('switch-ui nodes: the menu beside the brand leads to Nodes, by keyboard too, and back (qits-5015)', async () => {
+    await page.viewport(1280, 800);
+    const { fixture, layout } = await render();
+    const { button, menu } = applications();
+    (button.element() as HTMLElement).focus();
+    await userEvent.keyboard('{Enter}');
+    await expect.element(menu).toBeVisible();
+    await expect
+      .element(menu.getByRole('link', { name: 'Qits' }))
+      .toHaveAttribute('aria-current', 'true');
+    await expect.element(layout).toMatchScreenshot('applications', { kind: 'DATA' });
+    await userEvent.keyboard('{Tab}{Tab}{Enter}');
+    await settle();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(TestBed.inject(Router).url).toBe('/nodes');
+    expect(reached()).toEqual(['switch-ui:nodes']);
+    await expect.element(menu).not.toBeVisible();
+    expect(trailOf(fixture)).toEqual({ labels: ['Nodes'], links: [], current: 'page' });
+    // Only the pages of Nodes, and the theme.
+    const sidebar = page.getByRole('navigation', { name: 'qits' });
+    expect(
+      sidebar
+        .getByRole('link')
+        .elements()
+        .map((link) => link.textContent?.trim()),
+    ).toEqual(['Overview', 'Add a node']);
+    await expect.element(sidebar.getByRole('group', { name: 'Theme' })).toBeVisible();
+    await userEvent.click(button);
+    fixture.detectChanges();
+    expect(await follow(fixture, menu.getByRole('link', { name: 'Qits' }))).toBe('/');
+    expect(reached()).toEqual(['switch-ui:nodes', 'switch-ui:qits']);
+  });
+
+  it('open-sidebar-nodes-page: Overview and Add a node, the open one marked current (qits-5015)', async () => {
+    await page.viewport(1280, 800);
+    const { fixture, layout } = await render('/nodes');
+    const sidebar = page.getByRole('navigation', { name: 'qits' });
+    expect(markedOf(fixture)).toEqual(['Overview']);
+    expect(await follow(fixture, sidebar.getByRole('link', { name: 'Add a node' }))).toBe(
+      '/nodes/-/add',
+    );
+    expect(markedOf(fixture)).toEqual(['Add a node']);
+    await expect.element(layout).toMatchScreenshot('nodes-add', { kind: 'DATA' });
+    expect(await follow(fixture, sidebar.getByRole('link', { name: 'Overview' }))).toBe('/nodes');
+    expect(reached()).toEqual(['open-sidebar-nodes-page:add', 'open-sidebar-nodes-page:overview']);
+  });
+
+  it('follow-breadcrumb nodes: a node’s page reads “Nodes › laptop”, and the brand leads to the overview (qits-5015)', async () => {
+    await page.viewport(1280, 800);
+    const { fixture, layout } = await render('/nodes/laptop');
+    expect(trailOf(fixture)).toEqual({
+      labels: ['Nodes', 'laptop'],
+      links: ['Nodes'],
+      current: 'page',
+    });
+    await expect.element(layout).toMatchScreenshot('node', { kind: 'DATA' });
+    const brand = page
+      .getByRole('navigation', { name: 'Breadcrumb' })
+      .getByRole('link', { name: 'Nodes', exact: true });
+    expect(await follow(fixture, brand)).toBe('/nodes');
+    expect(reached()).toEqual(['follow-breadcrumb:nodes']);
+  });
+
+  it('switch-ui qits: on a phone the applications are in the “…” menu, below the path (qits-5015)', async () => {
+    await page.viewport(390, 844);
+    const { fixture, layout } = await render('/nodes/laptop');
+    const ellipsis = page.getByRole('button', { name: 'Show the full path: Nodes', exact: true });
+    await expect
+      .element(page.getByRole('button', { name: 'Switch application', includeHidden: true }))
+      .not.toBeVisible();
+    await userEvent.click(ellipsis);
+    fixture.detectChanges();
+    const panel = page.getByRole('region', { name: 'Full path' });
+    await expect.element(panel.getByRole('list', { name: 'Applications' })).toBeVisible();
+    await expect.element(layout).toMatchScreenshot('applications-narrow', { kind: 'DATA' });
+    expect(await follow(fixture, panel.getByRole('link', { name: 'Qits' }))).toBe('/');
+    expect(reached()).toEqual(['switch-ui:qits']);
   });
 
   it('open-sidebar-onboarding open: the sidebar’s Onboarding opens its page with no project open, marked current there', async () => {
@@ -1875,7 +1975,7 @@ describe('ShellLayout (screenshots)', () => {
     await expect
       .element(navigation.getByRole('link', { name: /^Releases/ }))
       .toHaveAttribute('aria-current', 'true');
-    expect(trailOf(fixture).labels).toEqual(['qits', project.name]);
+    expect(trailOf(fixture).labels).toEqual(['Qits', project.name]);
     await expect.element(layout).toMatchScreenshot('slot', { kind: 'DATA' });
   });
 
@@ -1891,7 +1991,7 @@ describe('ShellLayout (screenshots)', () => {
           .getByRole('link', { name: 'Requests', exact: true }),
       )
       .toHaveAttribute('aria-current', 'page');
-    expect(trailOf(fixture).labels).toEqual(['qits', project.name]);
+    expect(trailOf(fixture).labels).toEqual(['Qits', project.name]);
     await expect.element(layout).toMatchScreenshot('release-request', { kind: 'DATA' });
   });
 
@@ -1920,14 +2020,14 @@ describe('ShellLayout (screenshots)', () => {
     it(`names the root layer alone, the brand, on ${root.url}`, async () => {
       await page.viewport(1280, 800);
       const { fixture } = await render(root.url);
-      expect(trailOf(fixture)).toEqual({ labels: ['qits'], links: [], current: root.current });
+      expect(trailOf(fixture)).toEqual({ labels: ['Qits'], links: [], current: root.current });
       expect(markedOf(fixture)).toContain(root.marked);
       // The brand alone is the whole path: no "…".
       await expect
         .element(
           page
             .getByRole('navigation', { name: 'Breadcrumb' })
-            .getByRole('button', { includeHidden: true }),
+            .getByRole('button', { name: /^Show the full path/, includeHidden: true }),
         )
         .not.toBeInTheDocument();
     });
@@ -1936,9 +2036,10 @@ describe('ShellLayout (screenshots)', () => {
   it('shows the brand alone below 768px too, as where the user is', async () => {
     await page.viewport(390, 844);
     const { fixture } = await render('/projects');
-    const brand = page.getByRole('navigation', { name: 'Breadcrumb' }).getByText('qits', {
-      exact: true,
-    });
+    const brand = page
+      .getByRole('navigation', { name: 'Breadcrumb' })
+      .getByText('Qits', { exact: true })
+      .first();
     await expect.element(brand).toBeVisible();
     await expect.element(brand).toHaveAttribute('aria-current', 'page');
     expect(trailOf(fixture).links).toEqual([]);
@@ -1972,8 +2073,8 @@ describe('ShellLayout (screenshots)', () => {
       await page.viewport(1280, 800);
       const { fixture } = await render(thing.url);
       expect(trailOf(fixture)).toEqual({
-        labels: ['qits', thing.thing],
-        links: ['qits'],
+        labels: ['Qits', thing.thing],
+        links: ['Qits'],
         current: thing.current,
       });
       expect(markedOf(fixture)).toContain(thing.marked);
@@ -1982,7 +2083,7 @@ describe('ShellLayout (screenshots)', () => {
 
   /**
    * The project's layer (qits-2570): every page of the open project outside a repository reads
-   * `qits › <project>`, `page` on the project's own page and `location` elsewhere, where the sidebar
+   * `Qits › <project>`, `page` on the project's own page and `location` elsewhere, where the sidebar
    * (or the top bar's desk) highlights the page instead (`marked`; none on the project's
    * page, which no entry names).
    */
@@ -2012,8 +2113,8 @@ describe('ShellLayout (screenshots)', () => {
       await page.viewport(1280, 800);
       const { fixture, project } = await renderProject(at.path);
       expect(trailOf(fixture)).toEqual({
-        labels: ['qits', project.name],
-        links: ['qits'],
+        labels: ['Qits', project.name],
+        links: ['Qits'],
         current: at.current,
       });
       if ('marked' in at) expect(markedOf(fixture)).toContain(at.marked);
@@ -2021,7 +2122,7 @@ describe('ShellLayout (screenshots)', () => {
   }
 
   /**
-   * A repository's layer (qits-2492, qits-2570): `qits › <project> › <repo>`, the project a link,
+   * A repository's layer (qits-2492, qits-2570): `Qits › <project> › <repo>`, the project a link,
    * `page` on the repository's Overview and `location` on its other pages, which its sidebar
    * highlights instead.
    */
@@ -2040,20 +2141,20 @@ describe('ShellLayout (screenshots)', () => {
       await page.viewport(1280, 800);
       const { fixture, project } = await renderProject(at.path);
       expect(trailOf(fixture)).toEqual({
-        labels: ['qits', project.name, 'contract-service'],
-        links: ['qits', project.name],
+        labels: ['Qits', project.name, 'contract-service'],
+        links: ['Qits', project.name],
         current: at.current,
       });
       expect(markedOf(fixture)).toContain(at.marked);
     });
   }
 
-  it('names the UI builder’s own layer last: qits › <project> › <repo> › UI Builder (qits-2493)', async () => {
+  it('names the UI builder’s own layer last: Qits › <project> › <repo> › UI Builder (qits-2493)', async () => {
     await page.viewport(1280, 800);
     const { fixture, project } = await renderPageNav();
     expect(trailOf(fixture)).toEqual({
-      labels: ['qits', project.name, 'contract-service', 'UI Builder'],
-      links: ['qits', project.name, 'contract-service'],
+      labels: ['Qits', project.name, 'contract-service', 'UI Builder'],
+      links: ['Qits', project.name, 'contract-service'],
       current: 'page',
     });
   });
@@ -2065,7 +2166,7 @@ describe('ShellLayout (screenshots)', () => {
     outlet.clear(outlet.template()!);
     fixture.detectChanges();
     expect(trailOf(fixture).labels).toEqual([
-      'qits',
+      'Qits',
       project.name,
       'contract-service',
       'UI Builder',
@@ -2074,7 +2175,7 @@ describe('ShellLayout (screenshots)', () => {
 
   /** A crumb before the last: where it is shown, its name, where it leads, its outcome. */
   const CRUMBS = [
-    { from: '/work/detail/qits-112', name: 'qits', to: () => '/', outcome: 'home' },
+    { from: '/work/detail/qits-112', name: 'Qits', to: () => '/', outcome: 'home' },
     {
       from: '/components/contract-service/contracts',
       name: 'project',
@@ -2111,7 +2212,7 @@ describe('ShellLayout (screenshots)', () => {
     const { fixture } = await render('/system/swarm/services/abc');
     const brand = page
       .getByRole('navigation', { name: 'Breadcrumb' })
-      .getByRole('link', { name: 'qits', exact: true });
+      .getByRole('link', { name: 'Qits', exact: true });
     expect(await follow(fixture, brand)).toBe('/');
     expect(reached()).toEqual(['follow-breadcrumb:home']);
   });

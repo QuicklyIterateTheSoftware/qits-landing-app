@@ -267,6 +267,14 @@ export const onboardingGoldenMasters = paramsInBody(
   goldenMasters('@qits/onboarding-golden-masters', 'qits-onboarding'),
 );
 
+/**
+ * nodes-control's golden masters (epic qits-4986, qits-5015: the Nodes pages), from npm, a request
+ * body's `{node}` and `{address}` filled from its state (`paramsInBody`).
+ */
+export const nodesGoldenMasters = paramsInBody(
+  goldenMasters('@qits/nodes-control-golden-masters', 'nodes-control'),
+);
+
 /** qits-projects' frozen repository id in the recorded release states. */
 export const REPO_ID = '00000000-0000-4000-8000-000000000002';
 /** qits-projects' frozen project id in the recorded release states. */
@@ -364,6 +372,10 @@ export const togglesGoldenMaster = <T = any>(state: string, operationId: string)
 /** The body qits-onboarding recorded for `operationId` in `state`, for a spec to `flush(...)`. */
 export const onboardingGoldenMaster = <T = any>(state: string, operationId: string): T =>
   onboardingGoldenMasters.body<T>(state, operationId);
+
+/** The body nodes-control recorded for `operationId` in `state`, for a spec to `flush(...)`. */
+export const nodesGoldenMaster = <T = any>(state: string, operationId: string): T =>
+  nodesGoldenMasters.body<T>(state, operationId);
 
 /**
  * The paths of `consumes` that the recording of `operationId` in `state` holds. A field under a

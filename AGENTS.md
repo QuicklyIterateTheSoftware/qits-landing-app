@@ -546,13 +546,15 @@ same. The shell draws three sidebars, and one page replaces one of them:
 
 | Layer                                                       | Pages                                                                                                       | Trail                                    |
 | ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
-| root (global sidebar)                                       | `/projects`, `/system/**`, `/mirror/**`, `/orchestrator/**`, `/idp/**`, legacy `/artifacts/repositories/**` | `qits`                                   |
-| project (project sidebar)                                   | every `/projects/<slug>/**` page outside a repository (Work, Ideas, Releases, Deployments, Desk, Setup, …)  | `qits › <project>`                       |
-| repository (repository sidebar, qits-2492)                  | `/projects/<slug>/components/<repo>/**`                                                                     | `qits › <project> › <repo>`              |
-| UI builder (its own navigation, `SidebarOutlet`, qits-2493) | `…/components/<repo>/ui-builder`                                                                            | `qits › <project> › <repo> › UI Builder` |
+| root (global sidebar)                                       | `/projects`, `/system/**`, `/mirror/**`, `/orchestrator/**`, `/idp/**`, legacy `/artifacts/repositories/**` | `Qits`                                   |
+| project (project sidebar)                                   | every `/projects/<slug>/**` page outside a repository (Work, Ideas, Releases, Deployments, Desk, Setup, …)  | `Qits › <project>`                       |
+| repository (repository sidebar, qits-2492)                  | `/projects/<slug>/components/<repo>/**`                                                                     | `Qits › <project> › <repo>`              |
+| UI builder (its own navigation, `SidebarOutlet`, qits-2493) | `…/components/<repo>/ui-builder`                                                                            | `Qits › <project> › <repo> › UI Builder` |
+| Nodes (its own sidebar, qits-5015)                          | `/nodes`, `/nodes/-/add`                                                                                    | `Nodes`                                  |
+| Nodes, one node                                             | `/nodes/<node>`                                                                                             | `Nodes › <node>`                         |
 
 Every crumb but the last links its layer's landing page through `follow-breadcrumb`, which has
-exactly three exits: `home` (the brand, `''`), `project` (`projects/:slug`, the crumb keeping its
+exactly four exits: `home` (the brand, `''`), `nodes` (the brand in Nodes, `nodes`), `project` (`projects/:slug`, the crumb keeping its
 `CrumbMarks`) and `repository` (the repository's Overview); the UI Builder crumb is always last,
 and is there from the server render on, not once the page fills `SidebarOutlet`. The last crumb is
 text marked `aria-current` through `ui-breadcrumbs`' `current`: `page` on the layer's landing page
@@ -561,11 +563,40 @@ text marked `aria-current` through `ui-breadcrumbs`' `current`: `page` on the la
 it is then where the user is, text and not a link, shown below 768px too, and with no "…". One
 exception keeps a crumb in the root layer (qits-2533): a page below a global section's page names
 its thing by its decoded id (`globalLeaf`), after the brand and with no section crumb:
-`qits › <service id>`, `qits › <node id>` (its tabs `location`), `qits › <terminal id>` (Nodes
-stays current there), `qits › <cache repository>`. None of these pages draws a sidebar of its own
+`Qits › <service id>`, `Qits › <node id>` (its tabs `location`), `Qits › <terminal id>` (Nodes
+stays current there), `Qits › <cache repository>`. None of these pages draws a sidebar of its own
 yet. The way back from a deep page (a request to its list, a contract state to Contracts) is the
 sidebar's highlighted entry, not the trail: every page keeps one (`shell.layout.browser.spec.ts`
 holds one table per layer with the entry each page highlights).
+
+The brand names the UI the page is one of (qits-5015), and the button beside it opens the menu of all
+of them: Qits (home) and Nodes (`/nodes`). `layout/shell/platform-uis.ts` is the one list; an entry
+(`UiEntry`, `ui/components/breadcrumbs/`) is a route of this app or, with kind `external`, an
+application at its own address, left for through an `external(...)` outcome (none yet). Another
+application is another entry there with its outcome in `switch-ui`. `uiAt(url)` says which UI a URL is
+in. A UI of its own brings its own sidebar: in Nodes the shell lists only Overview and Add a node
+(`open-sidebar-nodes-page`) and the theme. Below 768px, where crumbs replace the brand, the "…" menu
+lists the UIs below the path.
+
+The Nodes pages (qits-5015, epic qits-4986) are the platform's private network, from nodes-control
+(`core/nodes/`, `patterns/nodes/`): the overview (`/nodes`, `NodesPage`), one node (`/nodes/<node>`,
+`NodePage`) and the invite of a new one (`/nodes/-/add`, `NodeAddPage`, `?target=` preselects; `-` can
+be no node's name). A node is named by its target's name in URLs and joins, as qits-system keeps those
+unique. The overview shows the same pairs twice: as a graph (`ui-node-graph`, from 768px up) and as
+a list (`app-node-links`), which does all the graph does. `node-links.ts` makes one entry of a pair
+from both nodes' reported paths, the direct connections and the open suggestions: `direct` once
+either side is, since one working direction is enough; `broken` only when neither is and a defined
+connection reports a problem, or no path works; else `gateway`, `suggested` or, when a connection is
+defined and nobody has reported a path, `unknown`. Dragging a card's round button to another card
+means "this one calls that one directly" and opens the same dialog as the list's button
+(`app-connect-dialog`): the callee's reported addresses and a port, which left empty is the
+reported one. Another address is the CLI's to give. A pressed line marks its entry in the list, where
+Change, Delete, Accept and Dismiss are. The app does not know the caller's roles: a 403 is told in
+words (`nodes-refusals.ts`). An interface, a problem and a name come from machines and are only ever
+interpolated as text. The join token lives in the add page's memory until Done or a navigation: never
+in a URL, a storage, a log or a data mark. Staleness: the suggestions' `refreshOn` is
+`NodeDirectConnectionSuggested`, the one event nodes-control sends, and the nodes' is `TargetRenamed`
+and `TargetDeleted`; a join, a changed path and another person's edit send none and show on Refresh.
 
 An artifact's page is below the repository that publishes it (qits-2477, which removed the root
 Artifacts section of qits-2316, its store repository page and its listings):
@@ -1456,7 +1487,7 @@ SERVICE, UI builder for a FRONTEND or APP (`open-repository-pages`, as the card)
 (`open-repository-artifact`: a docker `qits/<image>` the `qits` image store's `images/<image>`, npm
 `npm/packages`, maven `maven/maven-packages`, a daemon `daemons/daemons`, a docs site
 `docs/docs/<site>`). A repository card's name links it (`open-repository` `page`). On every page
-of a repository the trail reads `qits › <project> › <repo>` (the repository's layer, qits-2570).
+of a repository the trail reads `Qits › <project> › <repo>` (the repository's layer, qits-2570).
 Staleness: `SCMPublishCommit` to the wrapper's main
 (`movesWrapper`) → the repositories; nothing announces a release's artifacts, so Refresh reads all
 three again. The two lists are `app-repository-published` (`patterns/repositories/repository-published/`,
@@ -1750,7 +1781,8 @@ Where each platform application answers comes from code, not from the network: i
 
 Deployed, both are `https://<label>.<this page's hostname>` (the app lives at the apex); on the
 server both are `''`, and the server calls nothing. Under `ng serve` (`environment.development.ts`,
-`platformDomain`) both are `https://<label>.<platformDomain>`: there is no dev proxy. The labels
+`platformDomain`) both are `https://<label>.<platformDomain>`: there is no dev proxy. nodes-control alone answers beside the platform's own domain, at `https://nodes.<domain>` and not
+`nodes.qits.<domain>` (`hostOrigin`, qits-5015). The labels
 are `HOST_LABELS`, the one place a hostname is composed; a new application gets an entry there
 (and in `CLIENTS` when it has a generated client). Specs provide `provideTestPlatformOrigins`
 (`src/testing/`); the agent daemon's client (`src/app/api/workspace-daemon`, generated from
@@ -2054,7 +2086,7 @@ by its name and tier, a repository by its name and its project's slug, and a tie
 
 `deployments/requests/<id>` (`DeploymentRequestPage`, qits-2322, the retired frontend's
 `deployment-requests/<id>` page) is one request end to end; the sidebar keeps Deployments ›
-Requests current, and the trail reads `qits › <project>` (the project's layer). Its doors: `DEPLOYMENT_REQUEST`
+Requests current, and the trail reads `Qits › <project>` (the project's layer). Its doors: `DEPLOYMENT_REQUEST`
 (`getDeploymentRequest`, the request and its deployment, `null` when none was queued), which alone
 can fail the page (403 names the roles, 404 says "No deployment request <id>.", else Retry);
 `TIER_DEPLOYMENTS` (`listDeployments?environmentId=`, by the tier's name), which
@@ -2238,6 +2270,7 @@ file in a folder of that provider's, and published as a jar the provider verifie
 | qits-idp-service             | `core/idp/user-subjects.operations*.ts`                                                                                                               | `pacts/qits-landing-app_qits-idp-service.json`             | `@qits/idp-golden-masters`                |
 | qits-release-service         | `core/release/*.operations*.ts`, `core/release-requests/*.operations*.ts`                                                                             | `pacts/qits-landing-app_qits-release-service.json`         | `@qits/release-golden-masters`            |
 | qits-onboarding-goservice    | `core/onboarding/onboarding.operations*.ts`                                                                                                           | `pacts/qits-landing-app_qits-onboarding-goservice.json`    | `@qits/onboarding-golden-masters`         |
+| nodes-control-goservice      | `core/nodes/nodes.operations*.ts`                                                                                                                     | `pacts/qits-landing-app_nodes-control-goservice.json`      | `@qits/nodes-control-golden-masters`      |
 
 The app names a repository to qits-githost as a person does (qits-4946): the project's slug, and the
 name as `{repoId}` with `?project=<slug>` (`githostAddress`, `core/repositories/repository-ref.ts`; its

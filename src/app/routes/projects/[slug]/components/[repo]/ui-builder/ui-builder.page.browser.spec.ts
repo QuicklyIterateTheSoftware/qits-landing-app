@@ -13,6 +13,7 @@ import {
   type OpenedRoute,
 } from '../../../../../../../testing/browser/app-route';
 import { shootShellMenus } from '../../../../../../../testing/browser/shell-menus';
+import { trailText } from '../../../../../../../testing/browser/trail';
 
 /**
  * Screenshots of the UI builder inside the shell (`openRoute`), answered with qits-artifacts'
@@ -99,7 +100,7 @@ describe('UiBuilderPage (screenshots)', () => {
 
   /** What the trail reads on qits-landing-app's UI builder, from 768px up. */
   const builderTrail = (opened: OpenedRoute) =>
-    `qits›${opened.project.name ?? opened.project.slug}›qits-landing-app›UI Builder`;
+    `Qits›${opened.project.name ?? opened.project.slug}›qits-landing-app›UI Builder`;
 
   /** The page for `repo`, with the project, its repositories and the docs catalog requested. */
   async function render(repo: string) {
@@ -190,8 +191,8 @@ describe('UiBuilderPage (screenshots)', () => {
     await expect.element(sidebar().getByRole('link', { name: '← qits-landing-app' })).toBeVisible();
     expect(sidebar().getByRole('list', { name: 'Repository' }).query()).toBeNull();
     expect(view.getByRole('navigation', { name: 'Routes' }).query()).toBeNull();
-    // Its own layer, the trail's last crumb (qits-2570): qits › <project> › <repo> › UI Builder.
-    await expect.element(trail()).toMatchTextContent(builderTrail(opened));
+    // Its own layer, the trail's last crumb (qits-2570): Qits › <project> › <repo> › UI Builder.
+    await expect.poll(trailText).toBe(builderTrail(opened));
     await expect
       .element(trail().getByText('UI Builder', { exact: true }).last())
       .toHaveAttribute('aria-current', 'page');
@@ -605,10 +606,8 @@ describe('UiBuilderPage (screenshots)', () => {
     // nothing published the repository sidebar stays, and the trail still ends with UI Builder.
     await expect.element(sidebar().getByRole('list', { name: 'Repository' })).toBeVisible();
     await expect
-      .element(trail())
-      .toMatchTextContent(
-        `qits›${opened.project.name ?? opened.project.slug}›qits-ci-service›UI Builder`,
-      );
+      .poll(trailText)
+      .toBe(`Qits›${opened.project.name ?? opened.project.slug}›qits-ci-service›UI Builder`);
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('none', { kind: 'NO_DATA' });

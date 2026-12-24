@@ -251,6 +251,126 @@
       "route": "network-access"
     }
   ],
+  "src/app/routes/nodes/-/add/node-add.page.browser.spec.ts": [
+    {
+      "provider": "nodes-control-goservice",
+      "state": "a target that has not joined, asked by an admin",
+      "operationId": "createJoinToken",
+      "route": "nodes/-/add"
+    },
+    {
+      "provider": "nodes-control-goservice",
+      "state": "nodes, asked by an admin",
+      "operationId": "listNodes",
+      "route": "nodes/-/add"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "nodes/-/add"
+    }
+  ],
+  "src/app/routes/nodes/[node]/node.page.browser.spec.ts": [
+    {
+      "provider": "nodes-control-goservice",
+      "state": "a target that has not joined, asked by an admin",
+      "operationId": "createJoinToken",
+      "route": "nodes/:node"
+    },
+    {
+      "provider": "nodes-control-goservice",
+      "state": "no nodes, asked by an admin",
+      "operationId": "listDirectConnections",
+      "route": "nodes/:node"
+    },
+    {
+      "provider": "nodes-control-goservice",
+      "state": "no nodes, asked by an admin",
+      "operationId": "listSuggestions",
+      "route": "nodes/:node"
+    },
+    {
+      "provider": "nodes-control-goservice",
+      "state": "nodes, asked by an admin",
+      "operationId": "getNode",
+      "route": "nodes/:node"
+    },
+    {
+      "provider": "nodes-control-goservice",
+      "state": "nodes, asked by an admin",
+      "operationId": "listDirectConnections",
+      "route": "nodes/:node"
+    },
+    {
+      "provider": "nodes-control-goservice",
+      "state": "nodes, asked by an admin",
+      "operationId": "listNodePaths",
+      "route": "nodes/:node"
+    },
+    {
+      "provider": "nodes-control-goservice",
+      "state": "nodes, asked by an admin",
+      "operationId": "listNodes",
+      "route": "nodes/:node"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "nodes/:node"
+    }
+  ],
+  "src/app/routes/nodes/nodes.page.browser.spec.ts": [
+    {
+      "provider": "nodes-control-goservice",
+      "state": "a suggested direct connection, asked by an admin",
+      "operationId": "listSuggestions",
+      "route": "nodes"
+    },
+    {
+      "provider": "nodes-control-goservice",
+      "state": "no nodes, asked by an admin",
+      "operationId": "listDirectConnections",
+      "route": "nodes"
+    },
+    {
+      "provider": "nodes-control-goservice",
+      "state": "no nodes, asked by an admin",
+      "operationId": "listNodes",
+      "route": "nodes"
+    },
+    {
+      "provider": "nodes-control-goservice",
+      "state": "no nodes, asked by an admin",
+      "operationId": "listSuggestions",
+      "route": "nodes"
+    },
+    {
+      "provider": "nodes-control-goservice",
+      "state": "nodes, asked by an admin",
+      "operationId": "listDirectConnections",
+      "route": "nodes"
+    },
+    {
+      "provider": "nodes-control-goservice",
+      "state": "nodes, asked by an admin",
+      "operationId": "listNodePaths",
+      "route": "nodes"
+    },
+    {
+      "provider": "nodes-control-goservice",
+      "state": "nodes, asked by an admin",
+      "operationId": "listNodes",
+      "route": "nodes"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "nodes"
+    }
+  ],
   "src/app/routes/onboarding/onboarding.page.browser.spec.ts": [
     {
       "provider": "qits-onboarding-goservice",
