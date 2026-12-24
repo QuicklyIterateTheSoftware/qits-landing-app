@@ -1,6 +1,7 @@
 import type { DomainEvent } from '$core/events/domain-events';
-import { isProject, type ProjectRef } from '$core/events/project-ref';
-import { payloadField, type WithPayload } from '$core/events/refresh-on';
+import { mayBeProject } from '$core/events/project-ref';
+import { payloadField, payloadIds, payloadOf, type WithPayload } from '$core/events/refresh-on';
+import { repositoryEntry } from '$core/events/project-event';
 import type { ReleaseRequestEntry } from './projects.consumes';
 
 /**
@@ -49,22 +50,48 @@ const THREAD_EVENTS: ReadonlySet<string> = new Set(RELEASE_THREAD_EVENTS);
 const DEPLOYMENT_EVENTS = new Set(['DeploymentActive', 'DeploymentFailed', 'DeploymentSkipped']);
 
 /**
- * Whether `event` may have changed the release requests of `project`, whose pending requests are
- * `pending`. A project-scoped event counts when its payload names that project, by id or slug
- * (`isProject`, qits-3083). A deployment event
+ * Whether `event` may have changed the release requests of `project` (its slug), whose pending
+ * requests are `pending`. An event that names a project counts when it is that one, or may be
+ * (`mayBeProject`); one that leaves its project out (a step's or an artifact's, whose publisher did
+ * not know it) may be about any, so it counts too. A deployment event
  * names no project; it counts while one of the project's requests is RELEASED and waiting for its
  * deployment, and is ignored otherwise.
  */
 export function affectsReleaseRequests(
   event: WithPayload,
-  project: ProjectRef,
+  project: string,
   pending: readonly Pick<ReleaseRequestEntry, 'state'>[],
 ): boolean {
   if (DEPLOYMENT_EVENTS.has(event.name ?? '')) {
     return pending.some((request) => request.state === 'RELEASED');
   }
-  return isProject(payloadField(event, 'projectId'), project);
+  const named = payloadIds(event).project;
+  return named === undefined || mayBeProject(named, project);
 }
+
+/**
+ * Whether `event` is, or may be, about the repository `name` of `project` (its slug): it names that
+ * repository (`repositoryEntry`), and that project, one it does not say, or none (`mayBeProject`).
+ * An event that names its repository by a UUID alone may be about any repository of the project, so
+ * it counts: one read too many rather than a change missed. One that names no repository at all (a
+ * deployment names an application) never does.
+ */
+export function mayNameRepository(
+  event: WithPayload,
+  project: string | undefined,
+  name: string | null | undefined,
+): boolean {
+  if (!project || !name) return false;
+  const named = payloadIds(event).project;
+  if (named !== undefined && !mayBeProject(named, project)) return false;
+  const repository = repositoryEntry(payloadOf(event) ?? {})?.name;
+  return repository !== undefined
+    ? repository === name
+    : REPOSITORY_UUIDS.some((key) => payloadField(event, key) !== undefined);
+}
+
+/** Where a payload names its repository by its UUID. */
+const REPOSITORY_UUIDS = ['repoId', 'repositoryId', 'repository'] as const;
 
 /**
  * The release request `event` is about, by its qualified id (`releaseRequestQualifiedId`);
@@ -136,7 +163,7 @@ export interface ShownReleaseRequest {
  * those that name none:
  * - `SoftwareRelease` (an artifact published, by a publisher that knows no request) counts when it
  *   is of the request's repository, by its name and project (its name alone for an old
- *   request that does not know its project), and, once the request has a version, of that version;
+ *   request that does not know its project, or an event that does not say it), and, once the request has a version, of that version;
  * - a deployment names an application and a version, not a project or a repository: it counts
  *   while the request is RELEASED and, once the request has a version, only for that version.
  */
@@ -148,9 +175,10 @@ export function affectsReleaseRequest(event: WithPayload, request: ShownReleaseR
   const ofVersion = !request.version || version === request.version;
   if (DEPLOYMENT_EVENTS.has(name)) return request.state === 'RELEASED' && ofVersion;
   if (name !== 'SoftwareRelease' || !request.repoName) return false;
+  const named = payloadIds(event).project;
   return (
     payloadField(event, 'repoName') === request.repoName &&
-    (!request.projectSlug || payloadField(event, 'projectId') === request.projectSlug) &&
+    (!request.projectSlug || named === undefined || mayBeProject(named, request.projectSlug)) &&
     ofVersion
   );
 }

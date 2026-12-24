@@ -215,7 +215,7 @@ describe('WorkItemPage', () => {
     await settle();
     TestBed.tick();
     await settle();
-    await answerProjectWork(http, project.id, work);
+    await answerProjectWork(http, project.slug, work);
     const registry = goldenMaster('the archetype registry', 'listWorkArchetypes');
     http.expectOne(REGISTRY).flush(derive.registry ? derive.registry(registry) : registry);
     await answerDetail(state, entity.qualifiedId, detail);
@@ -267,7 +267,7 @@ describe('WorkItemPage', () => {
     expect(facts()).toBe('Closes once its release lands');
     const project = goldenMaster('a project exists', 'listProjects').entries[0].project;
     http
-      .expectOne(`/projects/api/projects/${project.id}/wrapper-closings`)
+      .expectOne(`/projects/api/projects/${project.slug}/wrapper-closings`)
       .flush(goldenMaster(state, 'listWrapperClosings'));
     await settle();
     await harness.fixture.whenStable();
@@ -587,12 +587,12 @@ describe('WorkItemPage', () => {
       const body = (work ?? goldenMaster(state, 'listProjectWork')) as {
         entities?: { archetype?: string; status?: string }[];
       };
-      flushEach(http.match(readsProjectWork(project().id)), body);
+      flushEach(http.match(readsProjectWork(project().slug)), body);
       await settle();
       TestBed.tick();
       await settle();
       // An item the open reads no longer hold (deleted, closed) reads the whole list too (qits-5108).
-      flushEach(http.match(readsProjectWork(project().id)), body);
+      flushEach(http.match(readsProjectWork(project().slug)), body);
       await settle();
     }
 
@@ -807,10 +807,16 @@ describe('WorkItemPage', () => {
       for (const read of http.match(`/projects/api/work/${entity.qualifiedId}`)) {
         read.flush(null, { status: 404, statusText: 'Not Found' });
       }
-      flushEach(http.match(readsProjectWork(project().id)), goldenMaster(WORK, 'listProjectWork'));
+      flushEach(
+        http.match(readsProjectWork(project().slug)),
+        goldenMaster(WORK, 'listProjectWork'),
+      );
       await rendered(harness);
       // The dropped epic is in none of the open reads: its page reads the whole list (qits-5108).
-      flushEach(http.match(readsProjectWork(project().id)), goldenMaster(WORK, 'listProjectWork'));
+      flushEach(
+        http.match(readsProjectWork(project().slug)),
+        goldenMaster(WORK, 'listProjectWork'),
+      );
       await rendered(harness);
       expect(element.querySelector('[data-superseded]')?.textContent).toContain('Superseded');
     });
@@ -846,7 +852,7 @@ describe('WorkItemPage', () => {
     /** Answers the work list's re-read, and any open-workspaces re-read. */
     async function answerWork() {
       const work = goldenMaster(WORK, 'listProjectWork');
-      flushProjectWork(http, project().id, work);
+      flushProjectWork(http, project().slug, work);
       await settle();
       await settle();
       for (const read of http.match(OPEN_WORKSPACES)) {
@@ -857,7 +863,7 @@ describe('WorkItemPage', () => {
     it('reads the work and the item again when it names this item', async () => {
       const { entity } = await shown('Reported ticket');
       const { qualifiedId } = entity;
-      await transition([{ qualifiedId, projectId: project().id, status: 'REFINED' }]);
+      await transition([{ qualifiedId, projectId: project().slug, status: 'REFINED' }]);
       await answerWork();
       await answerDetail(WORK, entity.qualifiedId, false);
       await settle();
@@ -875,7 +881,7 @@ describe('WorkItemPage', () => {
     it('reads only the work again when it names another item of the project', async () => {
       const { entity } = await shown('Reported ticket');
       const qualifiedId = `${entity.qualifiedId}0`;
-      await transition([{ qualifiedId, projectId: project().id, status: 'DONE' }]);
+      await transition([{ qualifiedId, projectId: project().slug, status: 'DONE' }]);
       await answerWork();
       http.expectNone(`/projects/api/work/${entity.qualifiedId}/comments`);
     });
@@ -883,7 +889,7 @@ describe('WorkItemPage', () => {
     it('reads nothing again when it names another project', async () => {
       await shown('Reported ticket');
       await transition([{ qualifiedId: 'another-1', projectId: 'another', status: 'DONE' }]);
-      expectNoProjectWorkRead(http, project().id);
+      expectNoProjectWorkRead(http, project().slug);
       http.expectNone((r) => r.url.endsWith('/comments'));
       for (const read of http.match(OPEN_WORKSPACES)) {
         read.flush(workspacesGoldenMaster(BOUND, 'listOpenWorkspaces'));
@@ -949,7 +955,7 @@ describe('WorkItemPage', () => {
     TestBed.tick();
     await settle();
     // Not in the open reads, so the whole list is read too (qits-5108): not there either.
-    await answerProjectWork(http, project.id, goldenMaster(WORK, 'listProjectWork'));
+    await answerProjectWork(http, project.slug, goldenMaster(WORK, 'listProjectWork'));
     http.expectOne(REGISTRY).flush(goldenMaster('the archetype registry', 'listWorkArchetypes'));
     await answerDetail(WORK, 'nothing-1', false);
     // No item, so no history read: only the open workspaces.

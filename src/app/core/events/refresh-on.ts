@@ -14,12 +14,11 @@ export const REFRESH_DEBOUNCE_MS = 1_000;
  * not name it. qits-events' payloads spell some ids two ways; each field says which it reads.
  */
 export interface PayloadIds {
-  /** `projectId`. */
-  readonly projectId?: string;
-  /** `projectSlug`: beside `projectId` where the service names both (qits-4912). */
-  readonly projectSlug?: string;
-  /** `repoId`, else `repositoryId` (qits-workspaces), else `repository` (`SCMRelease`, `SoftwareRelease`). */
-  readonly repositoryId?: string;
+  /**
+   * The project the event is about: its slug (`projectSlug`, else a `projectId` that is itself the
+   * slug), or its UUID where the event names nothing else (`project-ref.ts` compares it).
+   */
+  readonly project?: string;
   /** `releaseRequestId`. */
   readonly releaseRequestId?: string;
   /** `runId`: a CI run. */
@@ -39,8 +38,8 @@ export interface PayloadIds {
    * `entities[].qualifiedId` (`EntityTransitioned` moves several at once and names them only there).
    */
   readonly qualifiedIds: readonly string[];
-  /** Every project the event names: `projectId`, and each of `entities[].projectId`. */
-  readonly projectIds: readonly string[];
+  /** Every project the event names, as `project`: its own, and each of its `entities[]`'. */
+  readonly projects: readonly string[];
 }
 
 /**
@@ -77,21 +76,21 @@ export function payloadIds(event: WithPayload): PayloadIds {
   return idsOf(payloadOf(event) ?? {});
 }
 
+/** The project `holder` (a payload, or one of its `entities[]`) names (`PayloadIds.project`). */
+const projectOf = (holder: Readonly<Record<string, unknown>>): string | undefined =>
+  idOf(holder['projectSlug']) || idOf(holder['projectId']);
+
 function idsOf(payload: Readonly<Record<string, unknown>>): PayloadIds {
   const entities = Array.isArray(payload['entities'])
     ? payload['entities'].filter(
         (entity): entity is Record<string, unknown> => !!entity && typeof entity === 'object',
       )
     : [];
-  const all = (top: unknown, key: string) => {
-    const ids = [idOf(top), ...entities.map((entity) => idOf(entity[key]))];
-    return [...new Set(ids.filter((id): id is string => id !== undefined))];
-  };
+  const named = (ids: readonly (string | undefined)[]) => [
+    ...new Set(ids.filter((id): id is string => id !== undefined)),
+  ];
   return {
-    projectId: idOf(payload['projectId']),
-    projectSlug: idOf(payload['projectSlug']),
-    repositoryId:
-      idOf(payload['repoId']) ?? idOf(payload['repositoryId']) ?? idOf(payload['repository']),
+    project: projectOf(payload),
     releaseRequestId: idOf(payload['releaseRequestId']),
     runId: idOf(payload['runId']),
     workQualifiedId: idOf(payload['workQualifiedId']),
@@ -99,8 +98,12 @@ function idsOf(payload: Readonly<Record<string, unknown>>): PayloadIds {
     workspaceId: idOf(payload['workspaceId']),
     deploymentId: idOf(payload['deploymentId']),
     runnerId: idOf(payload['runnerId']),
-    qualifiedIds: all(payload['qualifiedId'], 'qualifiedId'),
-    projectIds: all(payload['projectId'], 'projectId'),
+    qualifiedIds: named(
+      [payload, ...entities].map((holder: Readonly<Record<string, unknown>>) =>
+        idOf(holder['qualifiedId']),
+      ),
+    ),
+    projects: named([projectOf(payload), ...entities.map(projectOf)]),
   };
 }
 

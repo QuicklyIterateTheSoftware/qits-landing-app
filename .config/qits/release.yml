@@ -74,6 +74,10 @@ contracts:
     qits-release-service: { packages: [maven] }
     # qits-4234: the Onboarding page's tokens and audit, from @qits/onboarding-golden-masters.
     qits-onboarding-goservice: { packages: [maven] }
+    # qits-5015: the Nodes pages (the private network), from the copied recordings in
+    # src/testing/foreign/ (the service is another project's, qits-5163). Every operation the CLI's
+    # `qits nodes` commands make has its place on them, so the mirror excludes none.
+    nodes-control-goservice: { packages: [maven] }
 
   # qits-2465: pact parity with qits-platform-access-monorepo (the CLI), checked on every release
   # request. Since qits-3721 drift is reported, never refused: the release request's Reports tab and

@@ -44,6 +44,7 @@ export type AgentHarness = 'CLAUDE' | 'KIMI' | 'AGY';
 
 export type AgentHarnessCapabilityDto = {
     harness: string;
+    displayName?: string;
     imageVersion: string;
     harnessVersion: string;
     models: Array<string>;

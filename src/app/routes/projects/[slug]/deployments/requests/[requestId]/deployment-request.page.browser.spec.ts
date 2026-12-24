@@ -9,6 +9,7 @@ import { openRoute, provideAppRoute } from '../../../../../../../testing/browser
 import { leftFor } from '../../../../../../../testing/browser/contracts-bundles';
 import { shootShellMenus } from '../../../../../../../testing/browser/shell-menus';
 import { provideTestPlatformOrigins } from '../../../../../../../testing/platform-origins';
+import { trailText } from '../../../../../../../testing/browser/trail';
 
 /**
  * Screenshots of one deployment request's page inside the shell (`openRoute`), at the recorded
@@ -93,9 +94,7 @@ describe('DeploymentRequestPage (screenshots)', () => {
     await expect.element(flow).toMatchTextContent('no release request carries this version');
     await expect.element(view).toMatchTextContent('Gate met');
     await expect.element(view).toMatchTextContent('Active');
-    await expect
-      .element(page.getByRole('navigation', { name: 'Breadcrumb' }))
-      .toMatchTextContent(`qits›${opened.project.name ?? opened.project.slug}`);
+    await expect.poll(trailText).toBe(`Qits›${opened.project.name ?? opened.project.slug}`);
     await expect
       .element(
         page

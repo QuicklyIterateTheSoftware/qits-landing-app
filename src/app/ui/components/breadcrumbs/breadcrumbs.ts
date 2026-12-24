@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component, computed, input, viewChild } from '@angular/core';
-import { QitsExit, type ExitOutcome } from '@qits/angular';
+import { NgTemplateOutlet } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, input, viewChildren } from '@angular/core';
+import { QitsExit, QitsTriggers, type ExitOutcome, type ExternalOutcome } from '@qits/angular';
 import { Dropdown } from '$ui/components/dropdown/dropdown';
 import type { ValueMarks } from '$ui/dom/value-marks';
 
@@ -25,9 +26,34 @@ export interface Crumb {
 export type CrumbMarks = ValueMarks;
 
 /**
+ * One UI the trail's menu offers (qits-5015): a route of this app, opened through its declared exit,
+ * or an application of its own at another address, left for through its declared external outcome.
+ */
+export type UiEntry =
+  | {
+      readonly kind: 'route';
+      readonly key: string;
+      readonly label: string;
+      readonly exit: ExitOutcome;
+    }
+  | {
+      readonly kind: 'external';
+      readonly key: string;
+      readonly label: string;
+      /** Where it answers; `''` while that is not known (the server render), and then left out. */
+      readonly href: string;
+      readonly open: ExternalOutcome;
+    };
+
+/**
  * The breadcrumb trail: the brand (`home`, the bold link home), then one link per crumb, the last
  * one where the user is (not a link). With no crumbs the brand itself is where the user is: plain
  * text, not a link, and shown at every width.
+ *
+ * With `uis` (qits-5015) the brand names the UI the page is one of (`ui`, its key), and a button
+ * beside it opens the menu of all of them, at every width while the brand shows. Below 768px, where
+ * crumbs take the brand's place, the "…" menu lists the UIs below the path instead, so the heading
+ * needs no room for a second button.
  *
  * It declares nothing (epic qits-2000): each crumb carries the exit its layout declares, bound to
  * `<a [qitsExit]>` (marked current only on its very page, `exitActiveExact`, so no ancestor reads as
@@ -61,9 +87,35 @@ export type CrumbMarks = ValueMarks;
 @Component({
   selector: 'ui-breadcrumbs',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Dropdown, QitsExit],
+  imports: [Dropdown, NgTemplateOutlet, QitsExit, QitsTriggers],
   host: { class: 'flex min-w-0 items-center' },
   template: `
+    <!-- The UIs, as both menus list them: the one the page is in is marked current. -->
+    <ng-template #uiRows>
+      <ul class="m-0 list-none py-1 pl-0 text-sm" aria-label="Applications">
+        @for (entry of shownUis(); track entry.key) {
+          <li>
+            @if (entry.kind === 'route') {
+              <a
+                class="block px-3 py-1.5 text-fg-soft no-underline hover:bg-surface-muted hover:text-fg focus-visible:-outline-offset-2 aria-[current]:font-semibold aria-[current]:text-fg"
+                [qitsExit]="entry.exit"
+                [exitCurrent]="entry.key === ui() ? 'true' : null"
+                (click)="closeMenus()"
+                >{{ entry.label }}</a
+              >
+            } @else {
+              <a
+                class="block px-3 py-1.5 text-fg-soft no-underline hover:bg-surface-muted hover:text-fg focus-visible:-outline-offset-2"
+                [attr.href]="entry.href"
+                [qitsTriggers]="[entry.open]"
+                (click)="leave($event, entry.href, entry.open)"
+                >{{ entry.label }}</a
+              >
+            }
+          </li>
+        }
+      </ul>
+    </ng-template>
     <nav aria-label="Breadcrumb" class="flex min-w-0 items-center">
       @if (crumbs().length > 0) {
         <div class="flex shrink-0 md:hidden" data-crumbs-ellipsis>
@@ -103,13 +155,22 @@ export type CrumbMarks = ValueMarks;
                       [qitsExit]="row.exit"
                       [exitParams]="row.params"
                       [exitActiveExact]="true"
-                      (click)="dropdown()?.close()"
+                      (click)="closeMenus()"
                       >{{ row.label }}</a
                     >
                   }
                 </li>
               }
             </ol>
+            @if (shownUis().length > 0) {
+              <div dropdown-panel class="border-t border-line" data-ui-switch>
+                <!-- A heading for the eye: the list below carries it as its name. -->
+                <p class="m-0 px-3 pt-2 text-xs font-semibold text-fg-muted" aria-hidden="true">
+                  Applications
+                </p>
+                <ng-container [ngTemplateOutlet]="uiRows" />
+              </div>
+            }
           </ui-dropdown>
         </div>
       }
@@ -117,27 +178,55 @@ export type CrumbMarks = ValueMarks;
            page ordered first: the current page always takes the visible line, and the parent stays
            on it only when it fits whole, else it wraps out of sight. -->
       <ol
-        class="m-0 flex min-w-0 list-none items-center overflow-hidden p-0 max-md:h-6 max-md:flex-row-reverse max-md:flex-wrap max-md:content-start max-md:justify-end"
+        class="m-0 flex min-w-0 list-none items-center overflow-hidden p-0 max-md:flex-row-reverse max-md:flex-wrap max-md:content-start max-md:justify-end"
+        [class]="crumbs().length > 0 ? 'max-md:h-6' : 'max-md:h-8'"
       >
         <!-- The brand; alone, it is where the user is: text, shown at every width. -->
         <li
-          class="min-w-0 truncate *:focus-visible:-outline-offset-2"
-          [class]="crumbs().length > 0 ? 'hidden shrink-[1000] md:block' : 'block'"
+          class="min-w-0 items-center *:focus-visible:-outline-offset-2"
+          [class]="crumbs().length > 0 ? 'hidden shrink-[1000] md:flex' : 'flex'"
         >
           @if (crumbs().length === 0) {
-            <span class="font-bold text-fg" [attr.aria-current]="current()">{{
+            <span class="truncate font-bold text-fg" [attr.aria-current]="current()">{{
               home().label
             }}</span>
           } @else if (home().exit; as exit) {
             <a
-              class="font-bold text-fg no-underline"
+              class="truncate font-bold text-fg no-underline"
               [qitsExit]="exit"
               [exitParams]="home().params"
               [exitActiveExact]="true"
               >{{ home().label }}</a
             >
           } @else {
-            <span class="font-bold text-fg">{{ home().label }}</span>
+            <span class="truncate font-bold text-fg">{{ home().label }}</span>
+          }
+          @if (shownUis().length > 0) {
+            <ui-dropdown
+              class="shrink-0"
+              align="start"
+              label="Switch application"
+              panelLabel="Applications"
+              [triggerClass]="switchButton"
+              data-ui-menu
+            >
+              <svg
+                dropdown-trigger
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                class="size-4"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+              <div dropdown-panel class="min-w-40">
+                <ng-container [ngTemplateOutlet]="uiRows" />
+              </div>
+            </ui-dropdown>
           }
         </li>
         @for (crumb of crumbs(); track $index; let index = $index) {
@@ -204,13 +293,41 @@ export class Breadcrumbs {
    */
   readonly current = input<'page' | 'location'>('page');
 
-  /** The "…" menu, which a link in its panel closes as it navigates; none without crumbs. */
-  protected readonly dropdown = viewChild(Dropdown);
+  /** The UIs the trail's menu offers; none, no menu. */
+  readonly uis = input<readonly UiEntry[]>([]);
+
+  /** The key of the UI the page is one of. */
+  readonly ui = input('');
+
+  /** The UIs with an address. */
+  protected readonly shownUis = computed(() =>
+    this.uis().filter((entry) => entry.kind === 'route' || entry.href),
+  );
+
+  protected readonly switchButton =
+    'inline-flex h-8 w-7 cursor-pointer items-center justify-center rounded-md border-0 bg-transparent p-0 text-fg-muted hover:bg-surface-muted hover:text-fg aria-expanded:bg-surface-muted aria-expanded:text-fg';
+
+  /** The "…" menu and the UIs' menu, which a link in their panels closes as it navigates. */
+  private readonly dropdowns = viewChildren(Dropdown);
+
+  protected closeMenus(): void {
+    for (const dropdown of this.dropdowns()) dropdown.close();
+  }
+
+  /** An external UI's plain click records its outcome and leaves; any other is the browser's. */
+  protected leave(event: MouseEvent, href: string, open: ExternalOutcome): void {
+    if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) {
+      return;
+    }
+    event.preventDefault();
+    this.closeMenus();
+    open.leave(href);
+  }
 
   /** The whole path, as the "…" panel lists it: the brand, then every crumb. */
   protected readonly path = computed(() => [this.home(), ...this.crumbs()]);
 
-  /** The labels of the panel's rows before the current page, as one trail ("qits › Projects"). */
+  /** The labels of the panel's rows before the current page, as one trail ("Qits › Projects"). */
   protected readonly ancestors = computed(() =>
     this.path()
       .slice(0, -1)

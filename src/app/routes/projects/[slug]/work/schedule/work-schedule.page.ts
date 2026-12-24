@@ -273,7 +273,7 @@ export class WorkSchedulePage {
 
   /** Moves every ticked item to READY_FOR_DEV; a refused one stays ticked, with its reason. */
   protected async schedule(): Promise<void> {
-    const projectId = this.selected.project()?.id;
+    const projectId = this.selected.project()?.slug;
     const entries = this.chosen();
     if (!projectId || !entries.length) return;
     await this.moves.transitionAll(projectId, entries, SCHEDULED);
@@ -283,7 +283,7 @@ export class WorkSchedulePage {
 
   /** Moves `entry` back to REFINED. */
   protected unschedule(entry: WorkEntry): void {
-    const projectId = this.selected.project()?.id;
+    const projectId = this.selected.project()?.slug;
     if (projectId) void this.moves.transition(projectId, entry, REFINED);
   }
 

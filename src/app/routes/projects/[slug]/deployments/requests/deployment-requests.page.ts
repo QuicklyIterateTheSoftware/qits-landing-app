@@ -28,7 +28,6 @@ import {
 } from '$core/deployments/deployment-requests';
 import type { DeploymentRequestRow } from '$core/deployments/deployments.consumes';
 import { PROJECT_DEPLOYMENT_REQUESTS } from '$core/deployments/deployments.operations';
-import { projectRef } from '$core/events/project-ref';
 import { ProjectReleaseRequests } from '$core/projects/project-release-requests';
 import { SelectedProject } from '$core/projects/selected-project';
 import { formatInstant, formatRelativeTime } from '$core/release-requests/release-request-model';
@@ -268,9 +267,9 @@ export class DeploymentRequestsPage {
   private readonly selected = inject(SelectedProject);
   private readonly releaseRequests = inject(ProjectReleaseRequests);
 
-  /** The open project's id, in the browser only: the read waits for the project list. */
+  /** The open project's slug, in the browser only: the read waits for the project list. */
   private readonly projectId = computed(() =>
-    this.browser ? this.selected.project()?.id : undefined,
+    this.browser ? this.selected.project()?.slug : undefined,
   );
 
   /** The open project's deployment requests; read again after the events that can change them. */
@@ -303,7 +302,7 @@ export class DeploymentRequestsPage {
   /** What the staleness rule narrows by: the rows, and the repositories a release of concerns. */
   private readonly shown = computed((): ShownDeploymentRequests => ({
     requests: this.rows(),
-    project: projectRef(this.projectId(), this.slug()),
+    project: this.projectId(),
     repositories: new Set(
       [
         ...this.rows().map((request) =>

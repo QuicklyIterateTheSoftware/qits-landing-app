@@ -15,7 +15,7 @@ const settle = () => new Promise((resolve) => setTimeout(resolve));
 const debounced = () =>
   new Promise((resolve) => setTimeout(resolve, WORK_REFRESH_DEBOUNCE_MS + 50));
 
-const PROJECT_ID = 'p-1';
+const PROJECT_ID = 'qits';
 /** The badge's one read: the OPEN issues only (qits-5108), as the client spells it. */
 const OPEN_ISSUES_READ = `/projects/api/projects/${PROJECT_ID}/work?archetype=ISSUE&status=OPEN`;
 
@@ -41,7 +41,7 @@ describe('ProjectOpenIssues', () => {
         provideHeyApiClient(projectsClient),
         {
           provide: SelectedProject,
-          useValue: { slug: signal('qits'), project: signal({ id: PROJECT_ID, slug: 'qits' }) },
+          useValue: { slug: signal('qits'), project: signal({ slug: 'qits' }) },
         },
         {
           provide: DomainEvents,

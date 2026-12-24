@@ -14,6 +14,7 @@ import {
   type ReleaseRequestList,
 } from '../../../../../../../testing/browser/release-requests';
 import { shootShellMenus } from '../../../../../../../testing/browser/shell-menus';
+import { trailText } from '../../../../../../../testing/browser/trail';
 
 const REPOSITORIES = 'a project with repository rows, asked for by its slug';
 /** qits-release's requests running, next and waiting (qits-3953). */
@@ -57,14 +58,12 @@ describe('RepositoryReleaseRequestsPage (screenshots)', () => {
     );
     http.expectOne(`/githost/api/projects/${opened.project.slug}/repositories`).flush(repositories);
     await opened.settled();
-    const repoId = repositories.entries.find(
-      (entry: { repository?: { name?: string } }) => entry.repository?.name === 'contract-service',
-    ).repository.id;
     return {
       opened,
       requests: (): TestRequest =>
         http.expectOne(
-          (r) => r.url.split('?')[0] === `/release/api/repositories/${repoId}/release-requests`,
+          (r) =>
+            r.url.split('?')[0] === `/release/api/repositories/contract-service/release-requests`,
         ),
     };
   }
@@ -95,7 +94,9 @@ describe('RepositoryReleaseRequestsPage (screenshots)', () => {
   it('lists every request by default, newest first, past released ones included', async () => {
     const reads = await open();
     const request = reads.requests();
-    expect(request.request.urlWithParams).toContain('state=all');
+    expect(request.request.urlWithParams).toContain(
+      `?project=${reads.opened.project.slug}&state=all`,
+    );
     request.flush(await repositoryReleaseRequests('ended'));
     await reads.opened.settled();
     expect(rows(reads.opened)).toEqual(['csa-rr-3', 'csa-rr-2', 'csa-rr-1']);
@@ -230,12 +231,10 @@ describe('RepositoryReleaseRequestsPage (screenshots)', () => {
     expect(reached()).toEqual([`open-sidebar-repository-page:${key}`]);
   });
 
-  it('names the repository’s layer in the trail, not the page: qits › <project> › <repo> (qits-2570)', async () => {
+  it('names the repository’s layer in the trail, not the page: Qits › <project> › <repo> (qits-2570)', async () => {
     const opened = await render();
     const breadcrumb = page.getByRole('navigation', { name: 'Breadcrumb' });
-    await expect
-      .element(breadcrumb)
-      .toMatchTextContent(`qits›${opened.project.name}›${'contract-service'}`);
+    await expect.poll(trailText).toBe(`Qits›${opened.project.name}›${'contract-service'}`);
     await expect.element(breadcrumb).not.toMatchTextContent('Release requests');
     // The last crumb names the layer, not this page within it; the sidebar's highlight shows that.
     await expect

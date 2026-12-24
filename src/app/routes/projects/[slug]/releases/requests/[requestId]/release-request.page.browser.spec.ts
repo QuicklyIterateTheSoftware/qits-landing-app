@@ -80,6 +80,9 @@ const NO_THREADS = 'a release request named by its readable ids';
 /** qits-release's fold of two branches: its commits, and the thread started on it. */
 const FOLDED = 'a folded release request with two branches';
 
+/** Branches of 3, 5 and 1 commits, the last merged into the second, under a dependency bump. */
+const NESTED = 'a folded release request with a branch merged into another';
+
 /** qits-release's request a person must approve: what the viewer may satisfy. */
 const APPROVAL = 'a release request waiting for approval by a person';
 
@@ -165,9 +168,10 @@ describe('ReleaseRequestPage (screenshots)', () => {
   }
 
   /**
-   * The page for `ref` (a uuid or a logical id) inside the shell, `width` wide (the page's 900px
-   * plus the sidebar), with the project's repositories answered; `read` is its read of the
-   * request, still open.
+   * The page for `ref` (a logical id: an old link's uuid is replaced before the page opens,
+   * `releaseRequestIdToQualifiedId`) inside the shell, `width` wide (the page's 900px plus the
+   * sidebar), with the project's repositories answered; `read` is its read of the request, still
+   * open.
    */
   async function render(ref: string, width = 1140, tab?: string) {
     await page.viewport(width, 700);
@@ -187,7 +191,7 @@ describe('ReleaseRequestPage (screenshots)', () => {
       );
     await opened.settled();
     const read = http.expectOne(
-      `/release/api/projects/${opened.project.id}/release-requests/${ref}`,
+      `/release/api/projects/${opened.project.slug}/release-requests/${ref}`,
     );
     return { opened, element: opened.page, read };
   }
@@ -297,8 +301,8 @@ describe('ReleaseRequestPage (screenshots)', () => {
   async function failedBuild() {
     vi.useFakeTimers({ toFake: ['Date'], now: NOW });
     const recorded = await releaseRequestAnswer('rejected');
-    const { id } = recorded.request;
-    const { opened, read } = await render(id);
+    const { qualifiedId } = recorded.request;
+    const { opened, read } = await render(qualifiedId);
     read.flush(recorded);
     const log = releaseUrl(recorded.request, '/steps/104/log');
     for (let round = 0; round < 3; round++) {
@@ -629,6 +633,42 @@ describe('ReleaseRequestPage (screenshots)', () => {
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('refolded-graph', { kind: 'DATA' });
+  });
+
+  it('draws a branch merged into another under that one, each with its own commits', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: NOW });
+    const recorded = await goldenMaster(NESTED, 'getProjectReleaseRequest', 'qits-release');
+    const { opened, element, read } = await render(recorded.request.qualifiedId, 1140, 'commits');
+    read.flush(recorded);
+    await opened.settled();
+    const at = (tail: string) => releaseUrl(recorded.request, tail);
+    http
+      .expectOne(at('/commits'))
+      .flush(await goldenMaster(NESTED, 'listReleaseRequestCommits', 'qits-release'));
+    for (const call of http.match(at('/automations'))) {
+      call.flush(await goldenMaster(NESTED, 'listReleaseRequestAutomations', 'qits-release'));
+    }
+    await opened.settled();
+    await page.viewport(1140, 2400);
+    const graph = page.elementLocator(element).getByRole('region', {
+      name: 'What this release folds in',
+    });
+    for (const branch of ['ticket/qits-12', 'ticket/qits-13', 'ticket/qits-14']) {
+      await expect.element(graph).toMatchTextContent(branch);
+    }
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('nested-branches', { kind: 'DATA' });
+
+    // The rest of the branch with more commits than a box shows at first.
+    const older = graph.getByRole('button', { name: '1 older commit' });
+    await older.click();
+    await commands.parkPointer();
+    await opened.settled();
+    await expect.element(graph).toMatchTextContent('feat(qits-13): add the table of bookings');
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('nested-branches-whole', { kind: 'DATA' });
   });
 
   it('opens a commit of the fold to the files it changed', async () => {

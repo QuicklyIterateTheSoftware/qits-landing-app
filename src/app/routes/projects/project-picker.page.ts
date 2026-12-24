@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, PLATFORM_ID } fro
 import { QitsEntity, QitsEntityList, qitsResource } from '@qits/angular';
 import { PROJECT_LIST } from '$core/projects/projects.operations';
 import { loadState } from '$core/resources/load-state';
-import type { Project } from '$core/projects/selected-project';
+import { hasSlug, type Project } from '$core/projects/selected-project';
 import { ProjectCard } from '$patterns/projects/project-card/project-card';
 import { PageLayoutComponent } from '$layout/page-layout/page-layout';
 import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
@@ -37,8 +37,8 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
                 class="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(16rem,1fr))] gap-6 p-0"
                 [qitsEntityList]="projects"
               >
-                @for (project of listed(); track project.id) {
-                  <li [qitsEntity]="project" entityKey="id">
+                @for (project of listed(); track project.slug) {
+                  <li [qitsEntity]="project" entityKey="slug">
                     <app-project-card [project]="project" />
                   </li>
                 }
@@ -57,12 +57,10 @@ export class ProjectPickerPage {
   /** Every project, in the browser only. */
   protected readonly projects = qitsResource(PROJECT_LIST, () => (this.browser ? {} : undefined));
 
-  /** The projects the list holds, each with an id. */
+  /** The projects the list holds, each with a slug. */
   protected readonly listed = computed((): readonly Project[] =>
     this.projects.hasValue()
-      ? (this.projects.value()?.entries ?? [])
-          .map((entry) => entry.project)
-          .filter((project): project is Project => !!project?.id)
+      ? (this.projects.value()?.entries ?? []).map((entry) => entry.project).filter(hasSlug)
       : [],
   );
 

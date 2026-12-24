@@ -37,7 +37,6 @@ import {
 } from '$core/deployments/deployment-requests';
 import type { ReleaseDeploymentRequestRow } from '$core/deployments/deployments.consumes';
 import { RELEASE_DEPLOYMENT_REQUESTS } from '$core/deployments/deployments.operations';
-import { projectRef } from '$core/events/project-ref';
 import { SelectedProject } from '$core/projects/selected-project';
 import { isRepositoryId } from '$core/repositories/repository-id-redirect';
 import { PROJECT_REPOSITORIES } from '$core/repositories/repository-records.operations';
@@ -295,9 +294,9 @@ export class DeploymentRequestsByReleasePage {
 
   protected readonly slug = computed(() => this.selected.slug() ?? '');
 
-  /** The open project's id, in the browser only: the repositories' read waits for it. */
+  /** The open project's slug, in the browser only: the repositories' read waits for it. */
   private readonly projectId = computed(() =>
-    this.browser ? this.selected.project()?.id : undefined,
+    this.browser ? this.selected.project()?.slug : undefined,
   );
 
   /** The release's requests, its variants' included; read again after the events about them. */
@@ -341,7 +340,7 @@ export class DeploymentRequestsByReleasePage {
   /** What the staleness rule narrows by: the rows, and the release's repository. */
   private readonly shown = computed((): ShownDeploymentRequests => ({
     requests: this.rows(),
-    project: projectRef(this.projectId(), this.slug()),
+    project: this.projectId(),
     repositories: new Set([this.repository()?.name ?? this.repositoryName()].filter(Boolean)),
   }));
 

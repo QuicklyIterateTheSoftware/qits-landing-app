@@ -27,7 +27,7 @@ const NOW = new Date('2026-01-01T00:04:00Z');
  * ("…, filtered by name"; `filtered`, then that row opened to its detail) and "a project with no
  * events" (`empty`), and a read still open (`loading`) or refused (`error`). The type filter's
  * stored names are "events of two names"'. The recordings' project is not "a project exists"', so
- * the page asks for its own project's id; the answer is the recording all the same.
+ * the page asks for its own project's slug; the answer is the recording all the same.
  *
  * Its exits (epic qits-2000), shown by `populated`, are each followed once: a row's own page
  * (`open-project-event` `event`, qits-2338), a release request a row names

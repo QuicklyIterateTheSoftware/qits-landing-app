@@ -69,7 +69,7 @@ export async function openRecordedWork(
   TestBed.tick();
   await settle();
   const work = await goldenMaster(state, 'listProjectWork');
-  workListReads(http, project.id).flush(work);
+  workListReads(http, project.slug).flush(work);
   await settle();
   await settle();
   // Not `whenStable()` yet: a VERIFIED ticket's line opens the wrapper closings' read, which keeps
@@ -77,7 +77,7 @@ export async function openRecordedWork(
   TestBed.tick();
   await settle();
   harness.fixture.detectChanges();
-  await answerWrapperClosings(http, project.id);
+  await answerWrapperClosings(http, project.slug);
   await harness.fixture.whenStable();
   harness.fixture.detectChanges();
   return { element: harness.routeNativeElement as HTMLElement, harness };

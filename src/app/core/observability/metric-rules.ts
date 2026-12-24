@@ -1,4 +1,4 @@
-import { isProject, type ProjectRef } from '$core/events/project-ref';
+import { mayBeProject } from '$core/events/project-ref';
 import { payloadField, payloadIds, type WithPayload } from '$core/events/refresh-on';
 import type { ChipTone } from '$ui/components/chip/chip';
 import type { ChartPoint, ChartThreshold } from '$ui/components/line-chart/line-chart';
@@ -145,14 +145,15 @@ export function noteRepeatsError(rule: { note?: string | null; error?: string | 
 
 /**
  * qits-observability's rule event on qits-events (qits-3215): a rule's state changed. Its payload
- * names `repoName` (the repository), `projectId` (the project's id) and `ruleId`, `from`, `to`,
+ * names `repoName` (the repository), `projectId` (the project's slug, or its id when
+ * qits-observability does not know the slug) and `ruleId`, `from`, `to`,
  * `value` and `at`.
  */
 export const RULE_EVENTS = ['RuleStateChanged'] as const;
 
-/** Whether a rule event is about `project`'s rules: its `projectId`, by id or slug. */
-export function aboutProjectRules(event: WithPayload, project: ProjectRef | undefined): boolean {
-  return isProject(payloadIds(event).projectId, project);
+/** Whether a rule event is, or may be, about the rules of `project` (its slug; `mayBeProject`). */
+export function aboutProjectRules(event: WithPayload, project: string | undefined): boolean {
+  return mayBeProject(payloadIds(event).project, project);
 }
 
 /**
@@ -161,7 +162,7 @@ export function aboutProjectRules(event: WithPayload, project: ProjectRef | unde
  */
 export function aboutRule(
   event: WithPayload,
-  project: ProjectRef | undefined,
+  project: string | undefined,
   repository: string,
   ruleId: string,
 ): boolean {

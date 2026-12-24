@@ -19,6 +19,7 @@ import {
   maintenanceGoldenMasters,
   networkAccessGoldenMasters,
   observabilityGoldenMasters,
+  nodesGoldenMasters,
   onboardingGoldenMasters,
   orchestratorGoldenMasters,
   projectsGoldenMasters,
@@ -80,6 +81,7 @@ const READERS = {
     onboardingGoldenMasters,
     pactWith('qits-onboarding-goservice'),
   ),
+  'nodes-control': pactedGoldenMasters(nodesGoldenMasters, pactWith('nodes-control-goservice')),
   // The one reader no pact of this app gates (qits-2044): the sign-in's code swap (`issueToken`)
   // is `@qits/angular`'s `QitsTokens` calling the idp through `QITS_SIGN_IN_FETCH`, not a store of
   // this app, and qits-idp records no authorization code issued to this app's client (`qits-spa`,
@@ -357,15 +359,19 @@ export default defineConfig({
   test: {
     // Vitest 5 moved the default to .vitest/attachments; keep the ignored path the docs name.
     attachmentsDir: '.vitest-attachments',
-    // Two browser pages run spec files side by side (qits-3360). Vitest's default is the CPU count
-    // minus one, which is 1 in a 2-CPU CI slot: every file ran after the other while the container
-    // used a third of its CPU, waiting on frames. With two pages the run uses about 1.2 CPUs and
-    // peaks at 4.8 GB of the slot's 6 GB; the references come out byte-identical. Each page is one
-    // file at a time (`isolate: false` shares it between files), as before.
-    maxWorkers: 2,
+    // Six browser pages run spec files side by side (qits-5204), each one file at a time
+    // (`isolate: false` shares it between files) and with a browser of its own (`BrowserPerPage`).
+    // Measured on 12 processors, the release step's: two pages of one browser took 11 to 20 minutes,
+    // six take about 2. `npm run test:browser` then peaks at 4.3 GB of the step's 6 GB. Eight pages
+    // save another half minute and peak at 5.1 GB, which leaves less than the 1 GB kept free.
+    // The workspace image sets VITEST_MAX_WORKERS, which wins over this.
+    maxWorkers: 6,
     // Vitest gives `expect.poll` and `expect.element` one second, which a busy node exceeds now and
     // then: one late image failed a whole release run (qits-4748). A pass takes no longer.
-    expect: { poll: { timeout: 5_000 } },
+    // A test takes at most about 2 s (qits-5204). One that needs this limit is broken, or waits for
+    // a real clock: move the clock instead (`movableClock()`, `src/testing/browser/clock.ts`).
+    testTimeout: 5_000,
+    expect: { poll: { timeout: 4_000 } },
     browser: {
       commands: {
         goldenMaster,

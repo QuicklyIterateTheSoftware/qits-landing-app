@@ -5,6 +5,7 @@ import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/route
 import { of } from 'rxjs';
 import { client as projectsClient } from '../../../../api/projects/client.gen';
 import { provideHeyApiClient } from '../../../../api/projects/client/client.gen';
+import type { CapabilityCatalogue } from '$core/agent-configuration/agent-configuration.consumes';
 import { mcpCatalog, surfaceList } from '../../../../../testing/agent-configuration';
 import { goldenMaster } from '../../../../../testing/golden-masters';
 import { AgentSurfacePage } from './agent-surface.page';
@@ -15,6 +16,22 @@ const settle = () => new Promise((resolve) => setTimeout(resolve));
 const SURFACES = '/projects/api/agent-surfaces';
 const CAPABILITIES = '/projects/api/agent-capabilities';
 const CATALOG = '/projects/api/agent-mcp-catalog';
+
+/**
+ * The recorded capabilities of Claude Code and Kimi Code alone. qits-projects records every harness
+ * it ships, so a new one must not change what these tests see (qits-5160).
+ */
+function claudeAndKimi(): CapabilityCatalogue {
+  const recorded = goldenMaster<CapabilityCatalogue>(
+    'a container reported its harness capabilities',
+    'getAgentCapabilities',
+  );
+  return {
+    harnesses: recorded.harnesses?.filter(({ harness }) =>
+      ['CLAUDE', 'KIMI'].includes(harness ?? ''),
+    ),
+  };
+}
 
 describe('AgentSurfacePage', () => {
   let http: HttpTestingController;
@@ -59,9 +76,7 @@ describe('AgentSurfacePage', () => {
     fixture = TestBed.createComponent(AgentSurfacePage);
     await redraw();
     http.expectOne(SURFACES).flush(answer, { status, statusText: status === 200 ? 'OK' : 'No' });
-    http
-      .expectOne(CAPABILITIES)
-      .flush(goldenMaster('a container reported its harness capabilities', 'getAgentCapabilities'));
+    http.expectOne(CAPABILITIES).flush(claudeAndKimi());
     http.expectOne(CATALOG).flush(mcpCatalog());
     await redraw();
   }
@@ -78,7 +93,6 @@ describe('AgentSurfacePage', () => {
     ).toEqual([
       ['CLAUDE', 'Claude Code'],
       ['KIMI', 'Kimi Code'],
-      ['AGY', 'Antigravity'],
     ]);
     expect(field<HTMLInputElement>('model')?.value).toBe('opus');
     expect(field<HTMLSelectElement>('effort')?.value).toBe('high');
@@ -87,6 +101,47 @@ describe('AgentSurfacePage', () => {
       'Pre-approved: work_list',
     );
     expect(element().textContent).toContain('{{project}}');
+  });
+
+  it('offers every harness the capability catalogue returns with its backend display name', async () => {
+    setup('project.work');
+    fixture = TestBed.createComponent(AgentSurfacePage);
+    await redraw();
+    http.expectOne(SURFACES).flush(surfaceList());
+    const base = goldenMaster(
+      'a container reported its harness capabilities',
+      'getAgentCapabilities',
+    ) as {
+      harnesses: Record<string, unknown>[];
+    };
+    http.expectOne(CAPABILITIES).flush({
+      harnesses: [
+        ...base.harnesses,
+        {
+          ...base.harnesses[0],
+          harness: 'AGY',
+          displayName: 'Antigravity',
+        },
+        {
+          ...base.harnesses[0],
+          harness: 'CODEX',
+          displayName: 'Codex CLI',
+        },
+      ],
+    });
+    http.expectOne(CATALOG).flush(mcpCatalog());
+    await redraw();
+    expect(
+      Array.from(field<HTMLSelectElement>('harness')?.options ?? []).map((o) => [
+        o.value,
+        o.textContent?.trim(),
+      ]),
+    ).toEqual([
+      ['CLAUDE', 'Claude Code'],
+      ['KIMI', 'Kimi Code'],
+      ['AGY', 'Antigravity'],
+      ['CODEX', 'Codex CLI'],
+    ]);
   });
 
   it('draws no effort control for Kimi, and warns when it starts asking', async () => {

@@ -160,7 +160,7 @@ export class WorkOrphanedPage {
 
   /** The open project's orphaned work; in the browser only: the server render holds no token. */
   protected readonly orphans = qitsResource(ORPHANED_WORK, () => {
-    const project = this.browser ? this.selected.project()?.id : undefined;
+    const project = this.browser ? this.selected.project()?.slug : undefined;
     return project ? { path: { project } } : undefined;
   });
 
@@ -192,7 +192,7 @@ export class WorkOrphanedPage {
   constructor() {
     refreshOn({
       names: ORPHANED_WORK_EVENTS,
-      when: (event) => changesOrphanedWork(event, this.selected.project()),
+      when: (event) => changesOrphanedWork(event, this.selected.project()?.slug),
       refresh: () => this.reload(),
     });
   }

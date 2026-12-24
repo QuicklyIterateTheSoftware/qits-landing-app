@@ -40,7 +40,7 @@ describe('EpicListItem', () => {
         { provide: WorkMoves, useValue: { finishing: signal({}), finishLater } },
         {
           provide: SelectedProject,
-          useValue: { project: signal({ id: 'p-1' }), slug: signal('qits') },
+          useValue: { project: signal({ slug: 'qits' }), slug: signal('qits') },
         },
       ],
     });
@@ -75,7 +75,7 @@ describe('EpicListItem', () => {
     const element = render(node({ status: 'VERIFIED' }));
     button(element).click();
     expect(finishLater).toHaveBeenCalledWith(
-      'p-1',
+      'qits',
       expect.objectContaining({ qualifiedId: 'qits-1' }),
     );
   });

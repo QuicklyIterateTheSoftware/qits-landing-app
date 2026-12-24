@@ -1,4 +1,3 @@
-import { projectRef } from '$core/events/project-ref';
 import { isPlatformBrowser } from '@angular/common';
 import { computed, inject, Injectable, PLATFORM_ID } from '@angular/core';
 import { qitsResource } from '@qits/angular';
@@ -26,7 +25,7 @@ const LIST_EVENTS: readonly string[] = [
  *
  * Staleness (qits-1270): the resource's `refreshOn`, `RELEASE_REQUEST_EVENTS` and the step events
  * (`RELEASE_STEP_EVENTS`, qits-3953: a step that starts or ends moves the requests' order and
- * queue) about the open project (`affectsReleaseRequests`: its `projectId`; a deployment while one
+ * queue) about the open project (`affectsReleaseRequests`; a deployment while one
  * of its requests is RELEASED) → the requests, debounced 1 s.
  */
 @Injectable({ providedIn: 'root' })
@@ -34,9 +33,9 @@ export class ProjectReleaseRequests {
   private readonly selected = inject(SelectedProject);
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
 
-  /** The open project's id, in the browser only: the read waits for it. */
+  /** The open project's slug, in the browser only: the read waits for it. */
   private readonly projectId = computed(() =>
-    this.browser ? this.selected.project()?.id : undefined,
+    this.browser ? this.selected.project()?.slug : undefined,
   );
 
   /** The open project's release requests. */
@@ -50,7 +49,7 @@ export class ProjectReleaseRequests {
       refreshOn: {
         names: LIST_EVENTS,
         when: (event) => {
-          const project = projectRef(this.projectId(), this.selected.slug());
+          const project = this.projectId();
           return !!project && affectsReleaseRequests(event, project, this.pending());
         },
       },

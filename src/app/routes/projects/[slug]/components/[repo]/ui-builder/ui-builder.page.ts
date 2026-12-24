@@ -1,4 +1,4 @@
-import { isProject, projectRef } from '$core/events/project-ref';
+import { mayNameProject } from '$core/events/project-ref';
 import { isPlatformBrowser, NgTemplateOutlet } from '@angular/common';
 import {
   afterNextRender,
@@ -1346,7 +1346,6 @@ interface EntityGroup {
       @if (agentOpen()) {
         <app-agent-dialog
           [projectId]="projectId()"
-          [slug]="slug() ?? ''"
           agent="ui-builder"
           title="UI builder agent"
           [context]="openedContextFields()"
@@ -2699,7 +2698,7 @@ export class UiBuilderPage {
   private aboutShownScreenshot(event: QitsDomainEvent): boolean {
     const repository = payloadField(event, 'repositoryName');
     return (
-      isProject(payloadField(event, 'projectId'), projectRef(this.projectId(), this.slug())) &&
+      mayNameProject(event, this.projectId()) &&
       (!repository || repository === this.repo()) &&
       payloadField(event, 'screenshot') === this.freeze()?.file
     );
@@ -3163,8 +3162,8 @@ export class UiBuilderPage {
   /** Whether the agent dialog is open (qits-2157). */
   protected readonly agentOpen = signal(false);
 
-  /** The open project's id, for the agent dialog; empty until known. */
-  protected readonly projectId = computed(() => this.selected.project()?.id ?? '');
+  /** The open project's slug, for the agent dialog; empty until known. */
+  protected readonly projectId = computed(() => this.selected.project()?.slug ?? '');
 
   /** The loaded `@routes/` bundle's version (qits-2157): the opened context's `manifestVersion`. */
   protected readonly manifestVersion = computed(() => this.loaded()?.version ?? null);

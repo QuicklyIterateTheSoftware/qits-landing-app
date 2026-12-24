@@ -60,8 +60,8 @@ describe('AgentsMenu', () => {
   const project = signal<{ id: string; name: string; slug: string } | undefined>(undefined);
   const recorded = goldenMaster('a project exists', 'getProject').project;
   const slug = recorded.slug;
-  const agentsUrl = `/workspaces/api/agents?projectId=${recorded.id}&state=ACTIVE`;
-  const requestsUrl = `/release/api/projects/${recorded.id}/release-requests`;
+  const agentsUrl = `/workspaces/api/agents?projectId=${recorded.slug}&state=ACTIVE`;
+  const requestsUrl = `/release/api/projects/${recorded.slug}/release-requests`;
   const noRequests = { requests: [] };
   const requestsAnswer = { requests: requestsInEveryState() };
   const [request] = requestsAnswer.requests;
@@ -489,7 +489,7 @@ describe('AgentsMenu', () => {
     try {
       events.next({
         name: 'AgentAttentionChanged',
-        payload: JSON.stringify({ projectId: recorded.id }),
+        payload: JSON.stringify({ projectId: recorded.slug }),
       } as DomainEvent);
       await vi.advanceTimersByTimeAsync(1500);
     } finally {

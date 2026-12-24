@@ -119,8 +119,10 @@ import { ActionButton } from '$ui/components/action-button/action-button';
 export class TargetSignIn {
   /** The target's id. */
   readonly targetId = input.required<string>();
-  /** The harness this signs in: `claude`, `kimi` or `agy`. */
+  /** The harness this signs in, as the backend names it (e.g. `claude`, `kimi`, `agy`). */
   readonly harness = input.required<string>();
+  /** Optional backend-provided human label (e.g. `Antigravity`), falling back to `harnessLabel`. */
+  readonly displayName = input<string | null | undefined>(undefined);
   /** The target's runner is connected: only then can a sign-in start. */
   readonly connected = input(false);
   /** The harness's sign-in on the target: PRESENT, ABSENT or UNKNOWN. */
@@ -150,7 +152,9 @@ export class TargetSignIn {
   /** Bumped by every write's answer: a read sent before it is dropped. */
   private generation = 0;
 
-  protected readonly label = computed(() => harnessLabel(this.harness()));
+  protected readonly label = computed(
+    () => this.displayName()?.trim() || harnessLabel(this.harness()),
+  );
   protected readonly settled = computed(() => isTerminal(this.flow()?.state));
   protected readonly codeSent = computed(
     () => !!this.flow()?.state && this.codeSentIn() === this.flow()?.state,

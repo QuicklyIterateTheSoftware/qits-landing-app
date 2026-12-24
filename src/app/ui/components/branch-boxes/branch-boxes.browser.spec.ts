@@ -2,10 +2,9 @@ import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { branchBoxes, type BranchCommit } from '$core/release-requests/branch-boxes';
 import { provideQitsWorkBriefs } from '$core/work/work-briefs';
-import type { GraphEntry } from '$ui/components/commit-graph/commit-graph';
 import { page, userEvent } from 'vitest/browser';
 import { testWorkLink } from '../../../../testing/work-link';
-import { BranchBoxesView } from './branch-boxes';
+import { BranchBoxesView, type CommitEntry } from './branch-boxes';
 
 /**
  * The branches of a release request, on synthetic commits: 23 chained fold merges, 25 bumps on
@@ -87,7 +86,7 @@ class Host {
       { name: 'ticket/d', tipSha: 'd1' },
     ],
   });
-  readonly entries = commits().map(({ hash }): GraphEntry => ({
+  readonly entries = commits().map(({ hash }): CommitEntry => ({
     hash,
     shortHash: hash.padEnd(7, '0'),
     subject: subjectOf(hash),
@@ -138,14 +137,20 @@ describe('BranchBoxesView', () => {
       NAMES.slice(i + 1).flatMap((b) => (overlap(box(a), box(b)) ? [`${a} / ${b}`] : [])),
     );
 
-  it('holds each branch’s commits in its own box, the release on top', async () => {
+  it('holds each branch’s commits in its own box, around the release’s', async () => {
     const { view, box } = await render(1120);
     const bumps = view.getByRole('list', { name: 'Commits of maintenance/dependencies' });
     await expect.element(bumps.getByRole('listitem').nth(4)).toBeVisible();
     expect(bumps.getByRole('listitem').elements()).toHaveLength(5);
     await expect.element(view.getByText('not yet folded')).toBeVisible();
     await expect.poll(() => overlaps(box)).toEqual([]);
-    for (const name of NAMES.slice(1)) expect(box(name).top).toBeGreaterThan(box('rel/r1').bottom);
+    // The release in the middle; main, which brought nothing, above it and the others at its sides.
+    const release = box('rel/r1');
+    expect(box('main').bottom).toBeLessThan(release.top);
+    expect(box('maintenance/dependencies').right).toBeLessThan(release.left);
+    expect(box('ticket/remove-the-workspace-services-from-the-old-plane').left).toBeGreaterThan(
+      release.right,
+    );
     // ticket/d was merged into the branch over it, and is joined to that one.
     const outer = box('ticket/remove-the-workspace-services-from-the-old-plane');
     expect(box('ticket/d').left).toBe(outer.left);

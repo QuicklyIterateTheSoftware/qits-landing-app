@@ -133,7 +133,7 @@ describe('qits-landing-app → qits-projects-goservice pact: the project operati
     givenProjects(PROJECT_LIST, 'a project exists', 'list-projects').executeTest(async (server) => {
       const { data } = await atProjects(server.url, () => PROJECT_LIST.fetch({}));
       const recorded = masters.body('a project exists', 'listProjects').entries[0].project;
-      expect(data?.entries?.map((entry) => entry.project?.id)).toContain(recorded.id);
+      expect(data?.entries?.map((entry) => entry.project?.slug)).toContain(recorded.slug);
     }));
 
   it('list-projects: a list of two projects', () =>
@@ -141,7 +141,7 @@ describe('qits-landing-app → qits-projects-goservice pact: the project operati
       async (server) => {
         const { data } = await atProjects(server.url, () => PROJECT_LIST.fetch({}));
         const recorded = masters.body('two projects exist', 'listProjects').entries[0].project;
-        expect(data?.entries?.map((entry) => entry.project?.id)).toContain(recorded.id);
+        expect(data?.entries?.map((entry) => entry.project?.slug)).toContain(recorded.slug);
       },
     ));
 
@@ -153,13 +153,26 @@ describe('qits-landing-app → qits-projects-goservice pact: the project operati
       },
     ));
 
-  it('open-project: a project by its id', () =>
+  it('open-project: a project by its UUID, as an old Observability link names it', () =>
     givenProjects(PROJECT_DETAIL, 'a project exists', 'open-project').executeTest(
       async (server) => {
         const id = param(masters, 'a project exists', 'getProject', 'projectId');
         const { data } = await atProjects(server.url, () => PROJECT_DETAIL.fetch({ path: { id } }));
         const recorded = masters.body('a project exists', 'getProject').project;
-        expect(data?.project?.id).toBe(id);
+        expect(data?.project?.slug).toBe(recorded.slug);
+        expect(data?.project?.name).toBe(recorded.name);
+      },
+    ));
+
+  it('open-project: a project by its slug (qits-4958)', () =>
+    givenProjects(PROJECT_DETAIL, 'a project named by its slug', 'open-project').executeTest(
+      async (server) => {
+        const slug = param(masters, 'a project named by its slug', 'getProject', 'slug');
+        const { data } = await atProjects(server.url, () =>
+          PROJECT_DETAIL.fetch({ path: { id: slug } }),
+        );
+        const recorded = masters.body('a project named by its slug', 'getProject').project;
+        expect(data?.project?.slug).toBe(slug);
         expect(data?.project?.name).toBe(recorded.name);
       },
     ));

@@ -12,7 +12,7 @@ import {
   qitsResource,
   type QitsDomainEvent,
 } from '@qits/angular';
-import { isProject, projectRef } from '$core/events/project-ref';
+import { mayNameProject } from '$core/events/project-ref';
 import { payloadField } from '$core/events/refresh-on';
 import { SelectedProject } from '$core/projects/selected-project';
 import { formatInstant } from '$core/release-requests/release-request-model';
@@ -149,9 +149,9 @@ export class FlakyTestsPage {
 
   protected readonly slug = computed(() => this.selected.slug() ?? this.params().get('slug') ?? '');
 
-  /** The open project's id, in the browser only: the read waits for it. */
+  /** The open project's slug, in the browser only: the read waits for it. */
   private readonly projectId = computed(() =>
-    this.browser ? this.selected.project()?.id : undefined,
+    this.browser ? this.selected.project()?.slug : undefined,
   );
 
   protected readonly flaky = qitsResource(
@@ -163,11 +163,7 @@ export class FlakyTestsPage {
     {
       refreshOn: {
         names: withPrefixed(['ReleaseRequestStateChanged']),
-        when: (event: QitsDomainEvent) =>
-          isProject(
-            payloadField(event, 'projectId'),
-            projectRef(this.projectId(), this.selected.slug()),
-          ),
+        when: (event: QitsDomainEvent) => mayNameProject(event, this.projectId()),
       },
     },
   );

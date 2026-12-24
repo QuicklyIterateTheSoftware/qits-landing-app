@@ -226,7 +226,7 @@ describe('IdeaPage', () => {
     http.expectNone(`${API}/${ideaId}`);
     vi.useFakeTimers();
     try {
-      events.next(event(project.id));
+      events.next(event(project.slug));
       vi.advanceTimersByTime(REFRESH_DEBOUNCE_MS);
     } finally {
       vi.useRealTimers();

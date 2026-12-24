@@ -2,7 +2,7 @@ import { isPlatformBrowser } from '@angular/common';
 import { computed, DestroyRef, inject, Injectable, PLATFORM_ID, signal } from '@angular/core';
 import { qitsResource } from '@qits/angular';
 import type { Subscription } from 'rxjs';
-import { someIsProject } from '$core/events/project-ref';
+import { someMayBeProject } from '$core/events/project-ref';
 import { injectRefreshOn } from '$core/events/refresh-on';
 import { SelectedProject } from '$core/projects/selected-project';
 import { owedReload } from '$core/resources/owed-reload';
@@ -38,7 +38,7 @@ export class ProjectOpenIssues {
 
   /** The open project's OPEN issues. */
   readonly resource = qitsResource(OPEN_ISSUES, () => {
-    const project = this.browser && this.wanted() ? this.selected.project()?.id : undefined;
+    const project = this.browser && this.wanted() ? this.selected.project()?.slug : undefined;
     return project ? { path: { project }, query: OPEN_ISSUES_ONLY } : undefined;
   });
 
@@ -59,7 +59,7 @@ export class ProjectOpenIssues {
       {
         names: [...WORK_EVENTS, ...WORK_CREATED_EVENTS],
         debounceMs: WORK_REFRESH_DEBOUNCE_MS,
-        when: (_, ids) => someIsProject(ids.projectIds, this.selected.project()),
+        when: (_, ids) => someMayBeProject(ids.projects, this.selected.project()?.slug),
         refresh: () => this.reload(),
       },
       this.root,

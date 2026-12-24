@@ -3398,7 +3398,6 @@
             "entries": [
               {
                 "project": {
-                  "id": "00000000-0000-4000-8000-000000000001",
                   "name": "Contract project",
                   "slug": "contract-00000001"
                 }
@@ -3424,15 +3423,6 @@
                     {
                       "index": 0,
                       "rules": {
-                        "$.project.id": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-                            }
-                          ]
-                        },
                         "$.project.name": {
                           "combine": "AND",
                           "matchers": [
@@ -3564,7 +3554,6 @@
             "entries": [
               {
                 "project": {
-                  "id": "00000000-0000-4000-8000-000000000001",
                   "name": "qits",
                   "slug": "qits-00000001"
                 }
@@ -3590,15 +3579,6 @@
                     {
                       "index": 0,
                       "rules": {
-                        "$.project.id": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-                            }
-                          ]
-                        },
                         "$.project.name": {
                           "combine": "AND",
                           "matchers": [
@@ -5659,7 +5639,7 @@
             "app": "qits-landing-app",
             "interaction": "open-project",
             "kind": "ui",
-            "route": "projects/:slug, projects/:slug/setup"
+            "route": "projects/:slug, projects/:slug/observability/rules, projects/:slug/setup"
           }
         }
       },
@@ -5698,7 +5678,6 @@
         "body": {
           "content": {
             "project": {
-              "id": "00000000-0000-4000-8000-000000000001",
               "name": "Contract project",
               "slug": "contract-00000001"
             }
@@ -5713,15 +5692,103 @@
         },
         "matchingRules": {
           "body": {
-            "$.project.id": {
+            "$.project.name": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.project.slug": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
               "combine": "AND",
               "matchers": [
                 {
                   "match": "regex",
-                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                  "regex": "application/json.*"
                 }
               ]
-            },
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-projects-goservice",
+            "operationId": "getProject"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "open-project",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "open-project: getProject",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a project named by its slug",
+          "params": {
+            "projectId": "00000000-0000-4000-8000-000000000001",
+            "slug": "contract-00000001"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "path": {
+            "expression": "/projects/api/projects/${slug}",
+            "type": "ProviderState"
+          }
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/projects/api/projects/contract-00000001$"
+              }
+            ]
+          }
+        },
+        "method": "GET",
+        "path": "/projects/api/projects/contract-00000001"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "project": {
+              "name": "Contract project",
+              "slug": "contract-00000001"
+            }
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
             "$.project.name": {
               "combine": "AND",
               "matchers": [
@@ -7590,6 +7657,7 @@
           "content": {
             "harnesses": [
               {
+                "displayName": "Claude Code",
                 "effortLevels": [
                   "low",
                   "low",
@@ -7610,12 +7678,41 @@
                 "shipped": false
               },
               {
+                "displayName": "Kimi Code",
                 "effortLevels": [],
                 "effortSupported": false,
                 "harness": "KIMI",
                 "harnessVersion": "",
                 "imageVersion": "",
                 "models": [],
+                "modelsEnumerated": false,
+                "probeDetail": "",
+                "probeFailed": false,
+                "shipped": true
+              },
+              {
+                "displayName": "Antigravity",
+                "effortLevels": [
+                  "none",
+                  "none",
+                  "none",
+                  "none",
+                  "none",
+                  "none"
+                ],
+                "effortSupported": true,
+                "harness": "AGY",
+                "harnessVersion": "",
+                "imageVersion": "",
+                "models": [
+                  "gemini-4-neon",
+                  "gemini-4-neon",
+                  "gemini-4-neon",
+                  "gemini-4-neon",
+                  "gemini-4-neon",
+                  "gemini-4-neon",
+                  "gemini-4-neon"
+                ],
                 "modelsEnumerated": false,
                 "probeDetail": "",
                 "probeFailed": false,
@@ -7642,6 +7739,14 @@
                     {
                       "index": 0,
                       "rules": {
+                        "$.displayName": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
                         "$.effortLevels": {
                           "combine": "AND",
                           "matchers": [
@@ -7759,6 +7864,14 @@
                     {
                       "index": 1,
                       "rules": {
+                        "$.displayName": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
                         "$.effortSupported": {
                           "combine": "AND",
                           "matchers": [
@@ -7794,6 +7907,152 @@
                         "$.modelsEnumerated": {
                           "combine": "AND",
                           "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.probeDetail": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.probeFailed": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.shipped": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "index": 2,
+                      "rules": {
+                        "$.displayName": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.effortLevels": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type",
+                              "max": 6,
+                              "min": 6
+                            }
+                          ]
+                        },
+                        "$.effortLevels[*]": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.effortSupported": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.harness": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.harnessVersion": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.imageVersion": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.models": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type",
+                              "max": 7,
+                              "min": 7
+                            }
+                          ]
+                        },
+                        "$.modelsEnumerated": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.models[*]": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            },
                             {
                               "match": "type"
                             }

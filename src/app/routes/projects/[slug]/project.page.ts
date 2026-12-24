@@ -8,8 +8,8 @@ import { Spinner } from '$ui/components/spinner/spinner';
  * One project's page, at `/projects/<slug>`. For now it only names the project; its content comes
  * later. Loading and failure show through `ui-spinner`, an unknown slug as an error.
  *
- * It reads the project through its own `qitsResource` over `PROJECT_DETAIL` (qits-2146), by the id
- * `SelectedProject`'s list gives the slug, and marks its name (qits-2141).
+ * It reads the project through its own `qitsResource` over `PROJECT_DETAIL` (qits-2146), by its slug
+ * once `SelectedProject`'s list holds it, and marks its name (qits-2141).
  *
  * Staleness (qits-1270): no event. qits-projects emits none for a project renamed, so the name is
  * read once per visit.
@@ -25,7 +25,7 @@ import { Spinner } from '$ui/components/spinner/spinner';
         <h1
           class="m-0 text-3xl leading-[1.1] font-bold"
           [qitsEntity]="project"
-          entityKey="id"
+          entityKey="slug"
           [entitySource]="detail"
           [fieldOf]="project"
           qitsField="name"
@@ -39,7 +39,7 @@ import { Spinner } from '$ui/components/spinner/spinner';
 export class ProjectPage {
   private readonly open = openProjectDetail();
 
-  /** The open project, by its id. */
+  /** The open project, by its slug. */
   protected readonly detail = qitsResource(PROJECT_DETAIL, this.open.params);
 
   /** The project read; an empty one until it answered. */
@@ -51,4 +51,4 @@ export class ProjectPage {
 }
 
 /** What the page shows before the project is read: nothing. */
-const NO_PROJECT: { readonly id?: string; readonly name?: string } = {};
+const NO_PROJECT: { readonly slug?: string; readonly name?: string } = {};

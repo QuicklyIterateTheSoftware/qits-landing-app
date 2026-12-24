@@ -180,6 +180,8 @@ const LATE_FIELDS = [
   'capabilities',
   // qits-5160: manual agy sign-in command; binds once a pinned recording holds it.
   'agyLoginCommand',
+  // qits-5187: dynamic harness login list; binds once a pinned recording holds it.
+  'harnessLogins',
 ] as const;
 
 /** Whether `target`, one recorded target, holds `field`. */

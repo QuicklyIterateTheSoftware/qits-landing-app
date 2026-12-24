@@ -84,8 +84,7 @@ import { artifactLinks, releaseLinks, type AppLink } from '$core/release-request
 import { PlatformOrigins } from '$core/platform/platform-origins';
 import { PageLayoutComponent } from '$layout/page-layout/page-layout';
 import { Chip } from '$ui/components/chip/chip';
-import { BranchBoxesView } from '$ui/components/branch-boxes/branch-boxes';
-import type { GraphEntry } from '$ui/components/commit-graph/commit-graph';
+import { BranchBoxesView, type CommitEntry } from '$ui/components/branch-boxes/branch-boxes';
 import { branchBoxes, hasParents, unsortedBoxes } from '$core/release-requests/branch-boxes';
 import { LoadFailure } from '$ui/components/load-failure/load-failure';
 import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
@@ -135,7 +134,8 @@ const UNATTENDED_TITLE =
  * another request stay under the route that mounted it (`leavingRepository`,
  * `relatedInRepository` when `repo` is set); the tabs only change `?tab=`.
  *
- * The URL names only the request, by its uuid or its logical id (`qualifiedId`,
+ * The URL names only the request, by its logical id (an old link's uuid is replaced first,
+ * `releaseRequestIdToQualifiedId`; `qualifiedId`,
  * `<repository>-rr-<n>`), so the page reads that one request through its project, through its own
  * `qitsResource` over `RELEASE_REQUEST` (`getProjectReleaseRequest`, qits-2146), whatever its state
  * or age, in the browser only. Every later read and change is addressed by the answer's logical
@@ -279,8 +279,11 @@ const AUTOMATIONS_EVENTS: readonly string[] = [
     <div class="mx-auto max-w-[72rem] px-6 pt-8 pb-12">
       <app-page-layout>
         @if (row(); as request) {
-          <app-release-relocate uiPageActions [request]="request" />
-          <app-release-withdraw uiPageActions [request]="request" />
+          <!-- One root node: an @if with more is not projected into the heading (NG8011). -->
+          <ng-container uiPageActions>
+            <app-release-relocate [request]="request" />
+            <app-release-withdraw [request]="request" />
+          </ng-container>
         }
         <div uiPageHeader class="flex min-w-0 flex-wrap items-baseline gap-2">
           <h1
@@ -1174,9 +1177,9 @@ export class ReleaseRequestView implements OpenReleaseRequest {
 
   protected readonly slug = computed(() => this.selected.slug() ?? '');
 
-  /** The open project's id, in the browser only (the server render holds no token). */
+  /** The open project's slug, in the browser only (the server render holds no token). */
   private readonly projectId = computed(() =>
-    this.browser ? this.selected.project()?.id : undefined,
+    this.browser ? this.selected.project()?.slug : undefined,
   );
 
   /**
@@ -1590,7 +1593,7 @@ export class ReleaseRequestView implements OpenReleaseRequest {
     const request = this.row();
     const answered = this.commitsAnswer();
     const commits = (answered?.commits ?? []).filter((commit) => !!commit.hash);
-    const entry = (commit: (typeof commits)[number], label?: string): GraphEntry => ({
+    const entry = (commit: (typeof commits)[number], label?: string): CommitEntry => ({
       hash: commit.hash ?? '',
       shortHash: commit.shortHash ?? '',
       subject: (commit.message ?? '').split('\n', 1)[0],

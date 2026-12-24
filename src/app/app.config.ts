@@ -22,6 +22,7 @@ import { client as githostClient } from './api/githost/client.gen';
 import { client as idpClient } from './api/idp/client.gen';
 import { client as maintenanceClient } from './api/maintenance/client.gen';
 import { client as networkAccessClient } from './api/network-access/client.gen';
+import { client as nodesClient } from './api/nodes/client.gen';
 import { client as observabilityClient } from './api/observability/client.gen';
 import { client as onboardingClient } from './api/onboarding/client.gen';
 import { client as orchestratorClient } from './api/orchestrator/client.gen';
@@ -63,6 +64,7 @@ const CLIENTS = [
   [idpClient, 'idp'],
   [releaseClient, 'release'],
   [onboardingClient, 'onboarding'],
+  [nodesClient, 'nodes'],
 ] as const satisfies readonly (readonly [unknown, PlatformApp])[];
 
 /**
@@ -121,6 +123,7 @@ export const appConfig: ApplicationConfig = {
     provideHeyApiClient(idpClient),
     provideHeyApiClient(releaseClient),
     provideHeyApiClient(onboardingClient),
+    provideHeyApiClient(nodesClient),
     provideBackendOrigins(),
     // A `qitsResource`'s `refreshOn` (qits-2145) reads the app's one live stream (qits-1270): the
     // library opens none of its own. A hidden tab's resources read nothing again until it is shown

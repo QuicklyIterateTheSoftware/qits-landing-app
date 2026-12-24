@@ -26,9 +26,23 @@ import {
   withAccessibility,
 } from 'ngx-vflow';
 import type { BranchBox } from '$core/release-requests/branch-boxes';
-import type { GraphEntry } from '$ui/components/commit-graph/commit-graph';
 import { QitsCommitMessage } from '$ui/components/work-refs/commit-message';
+import { CalmZoom } from '$ui/dom/calm-zoom';
 import { BOX_WIDTH, placeBoxes } from './box-layout';
+
+/** What a commit's card says. */
+export interface CommitEntry {
+  readonly hash: string;
+  readonly shortHash: string;
+  readonly subject: string;
+  readonly author: string;
+  /** When, for reading ("3h ago"). */
+  readonly when: string;
+  /** When, exactly, for the tooltip. */
+  readonly title: string;
+  /** A mark on the card (a branch name, "not yet folded"), if it has one. */
+  readonly label?: string;
+}
 
 /** The boxes' colours, in turn. */
 const COLOURS = [
@@ -59,16 +73,17 @@ interface LineData {
 
 /**
  * A release request's branches on a canvas (`ngx-vflow`): a box per branch, holding its commits as
- * cards, the newest at the top, and a line from each box to the first, which the others are folded
- * into; a branch merged into another (`into`) stands under that one's box and is joined to it. The line of a box whose tip is not folded yet (`pending`) is dashed. The boxes stand in as
- * many columns as the width takes.
+ * cards, the newest at the top. The first, which the others are folded into, stands in the middle and
+ * the others around it, each with a line of its own to it; a branch merged into another (`into`)
+ * stands next to that one's box and is joined to it. The line of a box whose tip is not folded yet
+ * (`pending`) is dashed. `box-layout.ts` says where the boxes stand in less room.
  *
  * `header` is drawn at the top of each box, with the box. A card is a button; pressing it emits the
  * commit's hash (`toggle`), and for each hash in `expanded` the `expansion` template is drawn below
  * the canvas with a button that closes it. A box shows its first commits, and the rest on request.
  *
- * The canvas is for reading: dragging pans it, a pinch or Ctrl and the wheel zooms, as do its
- * buttons, and the wheel alone scrolls the page. No box moves and no line can be drawn. What takes
+ * The canvas is for reading: dragging pans it; the wheel, a pinch and its buttons zoom. At the
+ * nearest and the furthest the wheel scrolls the page. No box moves and no line can be drawn. What takes
  * the keyboard's focus outside the view is brought into it.
  *
  * Given `project` (a slug), each subject's work ids of that project are work references
@@ -77,7 +92,7 @@ interface LineData {
 @Component({
   selector: 'ui-branch-boxes',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgTemplateOutlet, QitsCommitMessage, Vflow],
+  imports: [CalmZoom, NgTemplateOutlet, QitsCommitMessage, Vflow],
   providers: [
     provideVflow(
       withAccessibility({
@@ -95,6 +110,7 @@ interface LineData {
     @if (boxes().length) {
       <div
         #canvas
+        uiCalmZoom
         class="relative max-h-[80dvh] overflow-hidden rounded-md border border-line-subtle"
         [style.height.px]="height()"
       >
@@ -105,7 +121,6 @@ interface LineData {
           [background]="background"
           [minZoom]="0.2"
           [maxZoom]="1.5"
-          [zoomOnScroll]="false"
           [nodesDraggable]="false"
           [nodesSelectable]="false"
           [nodesFocusable]="false"
@@ -265,7 +280,7 @@ export class BranchBoxesView {
   /** The branches; the others are folded into the first. */
   readonly boxes = input.required<readonly BranchBox[]>();
   /** What each commit's card says. */
-  readonly entries = input.required<readonly GraphEntry[]>();
+  readonly entries = input.required<readonly CommitEntry[]>();
   /** Drawn at the top of each box, with the box. */
   readonly header = input<TemplateRef<unknown>>();
   /** The hashes of the opened commits. */
@@ -342,8 +357,9 @@ export class BranchBoxesView {
 
   private readonly layout = computed(() =>
     placeBoxes(
-      this.boxes().map(({ label, into }) => ({
+      this.boxes().map(({ label, into, hashes, folds }) => ({
         height: this.heights().get(label) ?? GUESSED_HEIGHT,
+        weight: Math.min(hashes.length, folds ? 1 : FIRST),
         under: into === undefined ? undefined : this.boxes().findIndex((box) => box.label === into),
       })),
       this.room() - 2 * MARGIN,
@@ -407,16 +423,33 @@ export class BranchBoxesView {
   /** The first view, while the reader has not moved it. */
   private start?: ViewportState;
 
-  /** The first view: the release's own box at the top, the whole width in view. */
+  /**
+   * The first view: the whole width, and of a drawing taller than the canvas the part around the
+   * release's own box.
+   */
   protected frame(): void {
-    const width = this.canvas()?.nativeElement.clientWidth;
-    if (!width) return;
-    this.room.set(width);
-    const drawing = untracked(this.layout).width;
-    const zoom = Math.min(1, (width - 2 * MARGIN) / drawing);
+    const canvas = this.canvas()?.nativeElement;
+    if (!canvas?.clientWidth) return;
+    this.room.set(canvas.clientWidth);
+    const { width, height, points } = untracked(this.layout);
+    const zoom = Math.min(1, (canvas.clientWidth - 2 * MARGIN) / width);
     this.zoom.set(zoom);
-    this.start = { x: (width - drawing * zoom) / 2, y: MARGIN, zoom };
+    // What the canvas is about to be: its height follows the drawing's.
+    const tallest = parseFloat(getComputedStyle(canvas).maxHeight) || Infinity;
+    const seen = Math.min(untracked(this.height), tallest) - CONTROLS;
+    const [first] = untracked(this.boxes);
+    const own = untracked(this.heights).get(first?.label) ?? GUESSED_HEIGHT;
+    const centred = seen / 2 - ((points[0]?.y ?? 0) + own / 2) * zoom;
+    const y = Math.min(MARGIN, Math.max(centred, seen - MARGIN - height * zoom));
+    this.start = { x: (canvas.clientWidth - width * zoom) / 2, y, zoom };
     void this.flow()?.setViewport(this.start);
+  }
+
+  /** Whether the view is still the first one. */
+  private unmoved(): boolean {
+    const now = untracked(() => this.flow()?.viewport());
+    const { start } = this;
+    return !!start && now?.x === start.x && now.y === start.y && now.zoom === start.zoom;
   }
 
   constructor() {
@@ -427,6 +460,8 @@ export class BranchBoxesView {
         const next = points[index];
         if (next && (at.x !== next.x || at.y !== next.y)) node.point.set(next);
       });
+      // Boxes that were measured, or opened, move the release's own: the view stays on it.
+      if (this.unmoved()) this.frame();
     });
 
     // A box is as tall as what it holds: a reason being asked for, a refusal, commits on request.
@@ -452,11 +487,9 @@ export class BranchBoxesView {
       if (!canvas || typeof ResizeObserver === 'undefined') return;
       const observer = new ResizeObserver(() => {
         if (canvas.clientWidth === untracked(this.room)) return;
+        const unmoved = this.unmoved();
         this.room.set(canvas.clientWidth);
-        const now = untracked(() => this.flow()?.viewport());
-        const { start } = this;
-        if (!start || now?.x !== start.x || now.y !== start.y || now.zoom !== start.zoom) return;
-        this.frame();
+        if (unmoved) this.frame();
       });
       observer.observe(canvas);
       onCleanup(() => observer.disconnect());

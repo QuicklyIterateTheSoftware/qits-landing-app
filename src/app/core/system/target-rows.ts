@@ -2,6 +2,7 @@ import { formatBytes } from '$core/artifacts/artifact-listings';
 import type { ChipTone } from '$ui/components/chip/chip';
 import type { PatchTargetRequest } from '../../api/system';
 import { releaseMemoryChange, releaseMemoryDraft, releaseMemoryValid } from './release-memory';
+import { HARNESSES, harnessLabel } from './sign-in';
 import type { TargetRow } from './targets.consumes';
 
 /** The slot types a target's card lists, in this order (qits-system's `SlotCounts`). */
@@ -68,6 +69,51 @@ export function slotsTotalLine(row: Pick<TargetRow, 'slotsTotal' | 'slots'>): st
     `setting ${figure(slots.setting)}, memory ${figure(slots.byMemory)},` +
     ` runner ${figure(slots.reported)}`;
   return `${total} ${total === 1 ? 'slot' : 'slots'}${which} (${figures})`;
+}
+
+/** One harness's sign-in row on a target card, driven by `Target.harnessLogins` (qits-5187). */
+export interface HarnessLoginEntry {
+  readonly harness: string;
+  readonly displayName: string;
+  readonly state: string;
+  readonly loginCommand: string | undefined;
+}
+
+const LOGIN_META_KEYS: ReadonlySet<string> = new Set(['checkedAt', 'readAt', 'unansweredSince']);
+
+/**
+ * Every harness a target card shows sign-in state and controls for, in backend order (qits-5187).
+ * Uses `row.harnessLogins` when the service sends it; falls back to legacy `row.login` +
+ * `*LoginCommand` fields (preserving any extra non-metadata keys on `row.login`) against older
+ * services.
+ */
+export function harnessLoginsOf(
+  row: Pick<
+    TargetRow,
+    'harnessLogins' | 'login' | 'loginCommand' | 'kimiLoginCommand' | 'agyLoginCommand'
+  >,
+): readonly HarnessLoginEntry[] {
+  if (row.harnessLogins && row.harnessLogins.length > 0) {
+    return row.harnessLogins.map((entry) => ({
+      harness: entry.harness,
+      displayName: entry.displayName?.trim() || harnessLabel(entry.harness),
+      state: entry.state || 'UNKNOWN',
+      loginCommand: entry.loginCommand ?? undefined,
+    }));
+  }
+  const login = row.login as Readonly<Record<string, string | null | undefined>> | undefined;
+  const keys: string[] = [...HARNESSES];
+  for (const key of Object.keys(login ?? {})) {
+    if (!LOGIN_META_KEYS.has(key) && !keys.includes(key)) {
+      keys.push(key);
+    }
+  }
+  return keys.map((harness) => ({
+    harness,
+    displayName: harnessLabel(harness),
+    state: loginOf(row, harness),
+    loginCommand: loginCommandOf(row, harness),
+  }));
 }
 
 /** A harness's sign-in on the target, as qits-system answers it: PRESENT, ABSENT or UNKNOWN. */

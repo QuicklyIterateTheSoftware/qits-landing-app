@@ -520,9 +520,7 @@ describe('Board (screenshots)', () => {
     expect(getComputedStyle(ticket).boxShadow).toBe('none');
     await userEvent.hover(ticket.querySelector('a') as HTMLElement);
     // Visible: on the card's own box, which nothing clips.
-    await expect
-      .poll(() => getComputedStyle(ticket).boxShadow)
-      .toMatch(/rgba\(0, 0, 0, 0\.1\)/);
+    await expect.poll(() => getComputedStyle(ticket).boxShadow).toMatch(/rgba\(0, 0, 0, 0\.1\)/);
     await userEvent.unhover(ticket.querySelector('a') as HTMLElement);
   });
 

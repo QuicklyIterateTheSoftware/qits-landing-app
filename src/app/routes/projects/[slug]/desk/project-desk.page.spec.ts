@@ -147,8 +147,8 @@ describe('ProjectDeskPage', () => {
     await settle();
     TestBed.tick();
     await settle();
-    flushProjectWork(http, project.id, { entities: [] });
-    const request = http.expectOne(`/projects/api/projects/${project.id}/desk-triggers`);
+    flushProjectWork(http, project.slug, { entities: [] });
+    const request = http.expectOne(`/projects/api/projects/${project.slug}/desk-triggers`);
     const answered = async () => {
       await settle();
       harness.fixture.detectChanges();
@@ -175,11 +175,11 @@ describe('ProjectDeskPage', () => {
     const agents = 'a project whose named agent is running';
     // The recorded start is the ui-builder's: the desk's dialog sets it aside for the list.
     http
-      .expectOne(`/projects/api/projects/${project.id}/agents/desk/start`)
+      .expectOne(`/projects/api/projects/${project.slug}/agents/desk/start`)
       .flush(goldenMaster(agents, 'startAgent'));
     await run();
     http
-      .expectOne(`/projects/api/projects/${project.id}/agents`)
+      .expectOne(`/projects/api/projects/${project.slug}/agents`)
       .flush(goldenMaster('a project whose agents qits-workspaces runs', 'listAgents'));
     await run();
     const dialog = element.querySelector('dialog');
@@ -273,7 +273,7 @@ describe('ProjectDeskPage', () => {
     expect(element.querySelector('ui-spinner')?.classList.contains('hidden')).toBe(true);
     failure.querySelector('button')!.click();
     await settle();
-    const again = http.expectOne(`/projects/api/projects/${project.id}/desk-triggers`);
+    const again = http.expectOne(`/projects/api/projects/${project.slug}/desk-triggers`);
     again.flush({ messages: [DELIVERED_MESSAGE] });
     await answered();
     expect(failure.classList.contains('hidden')).toBe(true);

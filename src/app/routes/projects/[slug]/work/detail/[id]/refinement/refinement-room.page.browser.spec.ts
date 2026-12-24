@@ -73,7 +73,7 @@ describe('RefinementRoomPage (screenshots)', () => {
     await opened.settled();
     await answer(`${ITEM}/dossier`, WORK, 'listWorkDossier');
     await answer(
-      `/projects/api/projects/${opened.project.id}/refinements`,
+      `/projects/api/projects/${opened.project.slug}/refinements`,
       ROOM,
       'listProjectRefinements',
     );

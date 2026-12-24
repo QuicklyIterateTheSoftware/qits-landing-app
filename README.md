@@ -32,7 +32,9 @@ Three things make that true and each is easy to undo:
 - every backend call goes through a client generated from that service's `docs/openapi.yml`, so a
   wrong path, parameter or field is a compile error. `npm run generate:api` regenerates
   `src/app/api/<service>/` from the sibling checkouts in the wrapper; `openapi-ts.config.ts` lists
-  the services. Commit the result: CI builds this repository without its siblings.
+  the services. Commit the result: CI builds this repository without its siblings. nodes-control is
+  another project's repository, so its client is regenerated only when `QITS_NODES_CONTROL` names a
+  checkout of it.
 - `app.spec.ts` asserts on the rendered DOM rather than on a string, so the claim fails in CI
   rather than in a deployment.
 

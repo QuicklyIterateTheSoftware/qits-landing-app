@@ -74,7 +74,7 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
  * `qits:admin-agent` or `qits:desk-admin`, so `qits:agent` cannot).
  *
  * Tickets (qits-2538): the tickets made from the issue, read once the issue is in through
- * `ERROR_ISSUE_TICKETS` (`listProjectWork?errorIssue=<fingerprint>` of the open project, by its id;
+ * `ERROR_ISSUE_TICKETS` (`listProjectWork?errorIssue=<fingerprint>` of the open project, by its slug;
  * a list entry does not carry `errorIssue`, the filter is the whole of it), each its qualified id,
  * status and title, linking its page (`open-error-issue-ticket`); none says so. Make ticket opens
  * the work create form as a new ticket (`make-ticket-from-error-issue`), its query
@@ -428,7 +428,7 @@ export class ObservabilityErrorPage {
    * filtered by the issue's fingerprint.
    */
   protected readonly tickets = qitsResource(ERROR_ISSUE_TICKETS, () => {
-    const project = this.selected.project()?.id;
+    const project = this.selected.project()?.slug;
     const errorIssue = this.issue()?.fingerprint;
     if (!this.browser || !project || !errorIssue) return undefined;
     return { path: { project }, query: { errorIssue } };

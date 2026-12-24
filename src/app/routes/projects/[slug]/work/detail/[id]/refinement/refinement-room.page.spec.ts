@@ -96,7 +96,7 @@ describe('RefinementRoomPage', () => {
     answer('/projects/api/projects', goldenMaster('a project exists', 'listProjects'));
     await navigated;
     await turn();
-    flushEach(http.match(readsProjectWork(project().id)), goldenMaster(WORK, 'listProjectWork'));
+    flushEach(http.match(readsProjectWork(project().slug)), goldenMaster(WORK, 'listProjectWork'));
     answer(
       '/projects/api/work/archetypes',
       goldenMaster('the archetype registry', 'listWorkArchetypes'),
@@ -117,7 +117,7 @@ describe('RefinementRoomPage', () => {
   /** Answers the reads a room brings: its peers and its images. */
   async function roomReads() {
     answer(
-      `/projects/api/projects/${project().id}/refinements`,
+      `/projects/api/projects/${project().slug}/refinements`,
       goldenMaster(ROOM, 'listProjectRefinements'),
     );
     answer(
@@ -136,11 +136,11 @@ describe('RefinementRoomPage', () => {
     await pastDebounce();
     http.expectNone(`${ITEM}/refinement`);
     // The room's session moved: the room (and the project's rooms) are read again.
-    events.emit('SESSION', 1, { projectId: project().id });
+    events.emit('SESSION', 1, { projectId: project().slug });
     await pastDebounce();
     http.expectOne(`${ITEM}/refinement`).flush(goldenMaster(ROOM, 'getWorkRefinement'));
     http
-      .expectOne(`/projects/api/projects/${project().id}/refinements`)
+      .expectOne(`/projects/api/projects/${project().slug}/refinements`)
       .flush(goldenMaster(ROOM, 'listProjectRefinements'));
     await turn();
     // A room of this item discarded and opened elsewhere (another id): matched by the item.
@@ -157,22 +157,21 @@ describe('RefinementRoomPage', () => {
     await turn();
   });
 
-  it('reads its peers again for a room of its project, named by UUID or by slug (qits-3083)', async () => {
+  it('reads its peers again for a room of its project, or one that may be (qits-4958)', async () => {
     await opened(goldenMaster(ROOM, 'getWorkRefinement'));
     await roomReads();
-    const peers = `/projects/api/projects/${project().id}/refinements`;
+    const peers = `/projects/api/projects/${project().slug}/refinements`;
     const other = { qualifiedId: 'contract-00000009-1', workId: 'other' };
-    // Another project's room, by UUID or by slug: the peers are not read again.
-    events.emit('ROOM', 2, { ...other, projectId: '00000000-0000-4000-8000-0000000000ff' });
+    // Another project's room: the peers are not read again.
     events.emit('SESSION', 2, { ...other, projectId: 'another-project' });
     await pastDebounce();
     http.expectNone(peers);
-    // A peer of this project, named by its UUID (publishers before qits-2909's phase B).
-    events.emit('ROOM', 2, { ...other, projectId: project().id });
+    // A room whose project is named by a UUID alone: it may be a peer.
+    events.emit('ROOM', 2, { ...other, projectId: '00000000-0000-4000-8000-0000000000ff' });
     await pastDebounce();
     http.expectOne(peers).flush(goldenMaster(ROOM, 'listProjectRefinements'));
     await turn();
-    // The same, named by its slug (qits-2909's phase B on).
+    // A peer, its project named by its slug.
     events.emit('SESSION', 2, { ...other, projectId: project().slug });
     await pastDebounce();
     http.expectOne(peers).flush(goldenMaster(ROOM, 'listProjectRefinements'));

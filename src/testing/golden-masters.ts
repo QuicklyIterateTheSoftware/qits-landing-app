@@ -33,6 +33,69 @@ function queryOutOfPath(masters: GoldenMasters): GoldenMasters {
   };
 }
 
+interface RecordedOperation {
+  readonly operationId: string;
+  readonly method: string;
+  readonly path: string;
+  readonly query?: Record<string, string> | null;
+  readonly body?: unknown;
+  readonly headers?: Record<string, string> | null;
+  readonly status: number;
+  readonly file: string | null;
+  readonly responseHeaders?: Record<string, string> | null;
+  readonly frozen?: {
+    readonly ids?: readonly string[];
+    readonly instants?: readonly string[];
+    readonly listFilteredTo?: string | null;
+  };
+}
+
+interface RecordedIndex {
+  readonly states: readonly {
+    readonly name: string;
+    readonly params?: Record<string, string>;
+    readonly operations: readonly RecordedOperation[];
+  }[];
+}
+
+/** Recordings committed in `dir` (an `index.json` and its files), read the way `goldenMasters` reads a package. */
+function committedMasters(dir: string, owner: string) {
+  let loaded: RecordedIndex | undefined;
+  const index = (): RecordedIndex =>
+    (loaded ??= JSON.parse(readFileSync(resolve(dir, 'index.json'), 'utf8')));
+  const file = (state: string, operationId: string) => {
+    const { file } = masters.operation(state, operationId);
+    if (file === null) throw new Error(`'${state}' / ${operationId} has no recorded body file`);
+    return readFileSync(resolve(dir, file), 'utf8');
+  };
+  const masters: GoldenMasters = {
+    operation(state, operationId): GoldenOperation {
+      const node = index().states.find((s) => s.name === state);
+      const op = node?.operations.find((o) => o.operationId === operationId);
+      if (!node || !op) throw new Error(`${owner} hold no '${operationId}' in '${state}'`);
+      return {
+        state,
+        params: { ...(node.params ?? {}) },
+        operationId,
+        method: op.method,
+        path: op.path,
+        query: { ...(op.query ?? {}) },
+        body: op.body as GoldenOperation['body'],
+        headers: { ...(op.headers ?? {}) },
+        status: op.status,
+        file: op.file,
+        responseHeaders: { ...(op.responseHeaders ?? {}) },
+        ids: new Set(op.frozen?.ids ?? []),
+        instants: new Set(op.frozen?.instants ?? []),
+        listFilteredTo: op.frozen?.listFilteredTo ?? null,
+      };
+    },
+    body: (state, operationId) => JSON.parse(file(state, operationId)),
+    text: file,
+  };
+  return masters;
+}
+
 /** qits-projects' golden masters (epic qits-546), from qits-projects-goservice's npm package. */
 export const projectsGoldenMasters = queryOutOfPath(
   goldenMasters('@qits/projects-goservice-golden-masters', 'qits-projects'),
@@ -170,6 +233,18 @@ export const onboardingGoldenMasters = paramsInBody(
   goldenMasters('@qits/onboarding-golden-masters', 'qits-onboarding'),
 );
 
+/**
+ * nodes-control's golden masters (epic qits-4986, qits-5015: the Nodes pages), a request body's
+ * `{node}` and `{address}` filled from its state (`paramsInBody`). The service is another project's,
+ * so they are a committed copy and no package (qits-5163; `src/testing/foreign/README.md`).
+ */
+export const nodesGoldenMasters = paramsInBody(
+  committedMasters(
+    resolve(process.cwd(), 'src/testing/foreign/nodes-control-goservice/golden-masters'),
+    "nodes-control's copied recordings (src/testing/foreign/README.md)",
+  ),
+);
+
 /** qits-projects' frozen repository id in the recorded release states. */
 export const REPO_ID = '00000000-0000-4000-8000-000000000002';
 /** qits-projects' frozen project id in the recorded release states. */
@@ -267,6 +342,10 @@ export const togglesGoldenMaster = <T = any>(state: string, operationId: string)
 /** The body qits-onboarding recorded for `operationId` in `state`, for a spec to `flush(...)`. */
 export const onboardingGoldenMaster = <T = any>(state: string, operationId: string): T =>
   onboardingGoldenMasters.body<T>(state, operationId);
+
+/** The body nodes-control recorded for `operationId` in `state`, for a spec to `flush(...)`. */
+export const nodesGoldenMaster = <T = any>(state: string, operationId: string): T =>
+  nodesGoldenMasters.body<T>(state, operationId);
 
 /**
  * The paths of `consumes` that the recording of `operationId` in `state` holds. A field under a

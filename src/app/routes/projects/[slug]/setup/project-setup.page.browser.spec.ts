@@ -69,7 +69,7 @@ describe('ProjectSetupPage (screenshots)', () => {
     await answer(recorded);
     // Then the page's own read of the project, by the id the list gives its slug (qits-2146).
     http
-      .expectOne(`/projects/api/projects/${opened.project.id}`)
+      .expectOne(`/projects/api/projects/${opened.project.slug}`)
       .flush(await goldenMaster('a project exists', 'getProject'));
     await opened.settled();
     await repositoriesAnswered(opened);
@@ -86,7 +86,7 @@ describe('ProjectSetupPage (screenshots)', () => {
     const { opened, recorded, answer } = await render();
     await answer(recorded);
     http
-      .expectOne(`/projects/api/projects/${opened.project.id}`)
+      .expectOne(`/projects/api/projects/${opened.project.slug}`)
       .flush(await goldenMaster('a project exists', 'getProject'));
     await opened.settled();
     await repositoriesAnswered(opened);
@@ -144,7 +144,7 @@ describe('ProjectSetupPage (screenshots)', () => {
     const { opened, recorded, answer } = await render();
     await answer(recorded);
     http
-      .expectOne(`/projects/api/projects/${opened.project.id}`)
+      .expectOne(`/projects/api/projects/${opened.project.slug}`)
       .flush(await goldenMaster('a project exists', 'getProject'));
     await opened.settled();
     await repositoriesAnswered(opened);
@@ -169,7 +169,7 @@ describe('ProjectSetupPage (screenshots)', () => {
     const { opened, recorded, answer } = await render();
     await answer(recorded);
     http
-      .expectOne(`/projects/api/projects/${opened.project.id}`)
+      .expectOne(`/projects/api/projects/${opened.project.slug}`)
       .flush(await goldenMaster('a project exists', 'getProject'));
     await opened.settled();
     await repositoriesAnswered(opened);
@@ -191,7 +191,7 @@ describe('ProjectSetupPage (screenshots)', () => {
     const { opened, recorded, answer } = await render();
     await answer(recorded);
     http
-      .expectOne(`/projects/api/projects/${opened.project.id}`)
+      .expectOne(`/projects/api/projects/${opened.project.slug}`)
       .flush(await goldenMaster('a project exists', 'getProject'));
     await opened.settled();
     await repositoriesAnswered(opened);
@@ -250,7 +250,7 @@ describe('ProjectSetupPage (screenshots)', () => {
     const { opened, recorded, answer } = await render();
     await answer(recorded);
     http
-      .expectOne(`/projects/api/projects/${opened.project.id}`)
+      .expectOne(`/projects/api/projects/${opened.project.slug}`)
       .flush(await goldenMaster('a project exists', 'getProject'));
     await opened.settled();
     await repositoriesAnswered(opened);

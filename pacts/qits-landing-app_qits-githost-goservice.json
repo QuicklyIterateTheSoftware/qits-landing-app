@@ -877,6 +877,9 @@
                 ],
                 "hash": "0000000000000000000000000000000000000002",
                 "message": "tidy up the notes",
+                "parents": [
+                  "0000000000000000000000000000000000000001"
+                ],
                 "shortHash": "5b3c14f"
               },
               {
@@ -888,6 +891,9 @@
                 ],
                 "hash": "0000000000000000000000000000000000000001",
                 "message": "feat(contract-1): branch",
+                "parents": [
+                  "0000000000000000000000000000000000000003"
+                ],
                 "shortHash": "5f24aa7"
               }
             ],
@@ -972,6 +978,24 @@
                             }
                           ]
                         },
+                        "$.parents": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type",
+                              "max": 1,
+                              "min": 1
+                            }
+                          ]
+                        },
+                        "$.parents[*]": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
                         "$.shortHash": {
                           "combine": "AND",
                           "matchers": [
@@ -1032,6 +1056,24 @@
                           ]
                         },
                         "$.message": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.parents": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type",
+                              "max": 1,
+                              "min": 1
+                            }
+                          ]
+                        },
+                        "$.parents[*]": {
                           "combine": "AND",
                           "matchers": [
                             {

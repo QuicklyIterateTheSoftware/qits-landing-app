@@ -1,4 +1,11 @@
 import type { CapabilityCatalogue, HarnessCapability } from './agent-configuration.consumes';
+import { harnessName } from './harness-names';
+
+/** One harness option offered by the surface form, driven by `AGENT_CAPABILITIES` (qits-5187). */
+export interface HarnessOption {
+  readonly harness: string;
+  readonly label: string;
+}
 
 /** What the model and effort controls look like for one harness and one chosen model. */
 export interface HarnessChoices {
@@ -47,6 +54,40 @@ export function choicesFor(
     effortLevels: effortApplies ? (report.effortLevels ?? []) : [],
     provenance: provenanceOf(report),
   };
+}
+
+/**
+ * The harnesses to offer in a surface's `<select>`, in the order the backend's capability catalogue
+ * returns them (qits-5187). Always keeps `current` in the list so a surface is never blanked if the
+ * capability read failed or does not list it yet.
+ */
+export function harnessOptionsFor(
+  catalogue: CapabilityCatalogue | null | undefined,
+  current: string,
+): readonly HarnessOption[] {
+  const seen = new Set<string>();
+  const out: HarnessOption[] = [];
+  for (const entry of catalogue?.harnesses ?? []) {
+    const value = (entry.harness ?? '').trim();
+    if (!value) continue;
+    const key = value.toUpperCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push({ harness: value, label: entry.displayName?.trim() || harnessName(value) });
+  }
+  const wanted = current.trim();
+  if (wanted && !seen.has(wanted.toUpperCase())) {
+    out.push({ harness: wanted, label: harnessName(wanted) });
+  }
+  return out;
+}
+
+/** A harness's display name from the capability catalogue when present, else the fallback map. */
+export function harnessDisplayName(
+  catalogue: CapabilityCatalogue | null | undefined,
+  harness: string,
+): string {
+  return capabilityFor(catalogue, harness)?.displayName?.trim() || harnessName(harness);
 }
 
 /** The report for one harness, or null when the catalogue holds none. Case-insensitive. */

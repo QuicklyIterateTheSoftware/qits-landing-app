@@ -10,6 +10,7 @@ import {
   type OpenedRoute,
 } from '../../../../../../../../testing/browser/app-route';
 import { shootShellMenus } from '../../../../../../../../testing/browser/shell-menus';
+import { trailText } from '../../../../../../../../testing/browser/trail';
 
 /**
  * Screenshots of a release's adoption page inside the shell (`openRoute`, qits-2333; under its
@@ -115,6 +116,9 @@ describe('RepositoryAdoptionPage (screenshots)', () => {
       'Reached from contract-admin-frontend, contract-frontend.',
     );
     expect(opened.page.querySelectorAll('path[data-to="contract-service"]')).toHaveLength(2);
+    // What carries the release is faded, so what still waits stands out.
+    expect(Number(getComputedStyle(adopted).opacity)).toBeLessThan(0.5);
+    expect(getComputedStyle(service).opacity).toBe('1');
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('populated', { kind: 'DATA' });
@@ -151,6 +155,28 @@ describe('RepositoryAdoptionPage (screenshots)', () => {
     const box = canvas.getBoundingClientRect();
     expect(seen.left + seen.width / 2).toBeLessThan(box.right);
     expect(seen.left + seen.width / 2).toBeGreaterThan(box.left);
+  });
+
+  it('zooms gently with the wheel, with Ctrl and without', async () => {
+    const { opened } = await render(PENDING);
+    const zoom = () => new DOMMatrix(canvasView(opened.page)).a;
+    const over = card(opened.page, RELEASE.repository)!;
+    for (const ctrlKey of [false, true]) {
+      const before = zoom();
+      const { left, top } = over.getBoundingClientRect();
+      over.dispatchEvent(
+        new WheelEvent('wheel', {
+          bubbles: true,
+          cancelable: true,
+          clientX: left + 10,
+          clientY: top + 10,
+          ctrlKey,
+          deltaY: 100,
+        }),
+      );
+      await expect.poll(() => zoom() / before).toBeLessThan(0.9);
+      expect(zoom() / before).toBeGreaterThan(0.75);
+    }
   });
 
   it('pans on a drag, and neither moves a card nor draws a line', async () => {
@@ -234,12 +260,10 @@ describe('RepositoryAdoptionPage (screenshots)', () => {
     );
   });
 
-  it('names the repository’s layer in the trail, not the page: qits › <project> › <repo> (qits-2570)', async () => {
+  it('names the repository’s layer in the trail, not the page: Qits › <project> › <repo> (qits-2570)', async () => {
     const { opened } = await render(PENDING);
     const breadcrumb = page.getByRole('navigation', { name: 'Breadcrumb' });
-    await expect
-      .element(breadcrumb)
-      .toMatchTextContent(`qits›${opened.project.name}›${RELEASE.repository}`);
+    await expect.poll(trailText).toBe(`Qits›${opened.project.name}›${RELEASE.repository}`);
     await expect.element(breadcrumb).not.toMatchTextContent('Dependents');
     // The last crumb names the layer, not this page within it; the sidebar's highlight shows that.
     await expect

@@ -47,12 +47,11 @@ describe('ProjectPickerPage', () => {
     // The store's client builds its request after a few awaits.
     await new Promise((resolve) => setTimeout(resolve));
     // qits-projects' golden masters, plus a second project derived from the recorded one (another
-    // id, name and slug) whose repositories answer is the recorded one cut to its first entry, so
+    // name and slug) whose repositories answer is the recorded one cut to its first entry, so
     // both the plural and the singular are drawn.
     const project = goldenMaster('a project exists', 'listProjects').entries[0].project;
     const other = {
       ...project,
-      id: '00000000-0000-4000-8000-0000000000ff',
       name: 'Other',
       slug: 'other',
     };
@@ -73,10 +72,10 @@ describe('ProjectPickerPage', () => {
     // Work: the first project's tree has three REFINED entities, the other has none.
     flushProjectWork(
       http,
-      project.id,
+      project.slug,
       goldenMaster('a project with refined work', 'listProjectWork'),
     );
-    flushProjectWork(http, other.id, goldenMaster('a project with no work', 'listProjectWork'));
+    flushProjectWork(http, other.slug, goldenMaster('a project with no work', 'listProjectWork'));
     // qits-githost's recording for a counted repository, of the project and name of the project's
     // first repository (qits-4946), so both cards sum its lines.
     const loc = githostGoldenMaster('a repository with counted lines', 'listLoc');
@@ -151,7 +150,7 @@ describe('ProjectPickerPage', () => {
     http.expectOne(`/githost/api/projects/${project.slug}/repositories`).flush(repositories);
     flushProjectWork(
       http,
-      project.id,
+      project.slug,
       goldenMaster('a project with refined work', 'listProjectWork'),
     );
     // Derived from qits-githost's counted recording (two CODE languages, plus JSON and Markdown,

@@ -17,7 +17,7 @@ const settle = () => new Promise((resolve) => setTimeout(resolve));
 
 const LIST = goldenMaster('a project exists', 'listProjects');
 const PROJECT = LIST.entries[0].project;
-const ORPHANED = `/projects/api/projects/${PROJECT.id}/work/orphaned`;
+const ORPHANED = `/projects/api/projects/${PROJECT.slug}/work/orphaned`;
 const RECORDED = goldenMaster('a project with orphaned work', 'listOrphanedWork');
 const NONE = { entities: [] };
 const NOT_KNOWN = 'qits-idp does not answer, so it is not known which work is orphaned. Try again.';
@@ -184,7 +184,7 @@ describe('WorkOrphanedPage', () => {
     const page = await shown(RECORDED);
     await hear(page, 'EntityAssigned', { projectId: 'another-project' });
     http.expectNone(ORPHANED);
-    await hear(page, 'EntityAssigned', { projectId: PROJECT.id });
+    await hear(page, 'EntityAssigned', { projectId: PROJECT.slug });
     // Another one while that read is open: it may have left too early to know.
     await hear(page, 'AgentRemoved', { agentId: 'a-1' });
     await answer(page, RECORDED);

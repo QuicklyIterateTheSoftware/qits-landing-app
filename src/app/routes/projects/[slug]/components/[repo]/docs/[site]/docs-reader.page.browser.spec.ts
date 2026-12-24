@@ -16,6 +16,7 @@ import {
 } from '../../../../../../../../testing/browser/app-route';
 import { shootShellMenus } from '../../../../../../../../testing/browser/shell-menus';
 import { provideTestPlatformOrigins } from '../../../../../../../../testing/platform-origins';
+import { trailText } from '../../../../../../../../testing/browser/trail';
 
 /** qits-artifacts' origin, for the Storybook frame's address (configuration, not data). */
 const REGISTRY = 'https://registry.qits.example.test';
@@ -486,14 +487,14 @@ describe('DocsReaderPage (screenshots)', () => {
     await expect.element(view).toMatchTextContent(`No docs site ${site}.`);
   });
 
-  it('names the repository’s layer in the trail, not the page: qits › <project> › <repo> (qits-2570)', async ({
+  it('names the repository’s layer in the trail, not the page: Qits › <project> › <repo> (qits-2570)', async ({
     skip,
   }) => {
     await recordedOrSkip(skip, [[CHANGELOG, 'listDocsVersions']]);
     const { site } = await bundleOf(CHANGELOG);
     const opened = await open(site);
     const breadcrumb = page.getByRole('navigation', { name: 'Breadcrumb' });
-    await expect.element(breadcrumb).toMatchTextContent(`qits›${opened.project.name}›${REPO}`);
+    await expect.poll(trailText).toBe(`Qits›${opened.project.name}›${REPO}`);
     await expect.element(breadcrumb).not.toMatchTextContent('Docs');
     // The last crumb names the layer, not this page within it; the sidebar's highlight shows that.
     await expect

@@ -108,7 +108,7 @@ describe('WorkLayout', () => {
       // A resource starts its read (again) from an effect: let it run.
       TestBed.tick();
       await settle();
-      flushProjectWork(http, project.id, goldenMaster(state, 'listProjectWork'));
+      flushProjectWork(http, project.slug, goldenMaster(state, 'listProjectWork'));
       await settle();
       await harness.fixture.whenStable();
     };
@@ -156,7 +156,7 @@ describe('WorkLayout', () => {
     await settle();
     flushProjectWork(
       http,
-      project.id,
+      project.slug,
       goldenMaster('a project with work in every status', 'listProjectWork'),
     );
     await settle();
@@ -293,7 +293,7 @@ describe('WorkLayout', () => {
     await answered('a project with work in every status');
     await harness.navigateByUrl(`/projects/${project.slug}/work/archive`);
     await settle();
-    expectNoProjectWorkRead(http, project.id);
+    expectNoProjectWorkRead(http, project.slug);
     http.expectNone(OPEN_WORKSPACES);
     expect(links()[4].getAttribute('aria-current')).toBe('page');
   });
@@ -307,7 +307,7 @@ describe('WorkLayout', () => {
     vi.advanceTimersByTime(WORK_REFRESH_DEBOUNCE_MS);
     vi.useRealTimers();
     await settle();
-    expectNoProjectWorkRead(http, project.id);
+    expectNoProjectWorkRead(http, project.slug);
     expect(counts()).toEqual([2, 4, 9, 2, undefined, undefined]);
     // The open workspaces are `WorkspacesStore.follow`'s, narrowed (or not) on their own.
     for (const read of http.match(OPEN_WORKSPACES)) {
@@ -319,7 +319,7 @@ describe('WorkLayout', () => {
     const { counts, answered } = await shown('in-progress');
     await answered('a project with work in every status');
     vi.useFakeTimers();
-    events.next({ id: '1', name: 'EntityTransitioned', payload: transitioned(project.id) });
+    events.next({ id: '1', name: 'EntityTransitioned', payload: transitioned(project.slug) });
     vi.advanceTimersByTime(WORK_REFRESH_DEBOUNCE_MS);
     vi.useRealTimers();
     await settle();

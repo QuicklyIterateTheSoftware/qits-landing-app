@@ -54,7 +54,7 @@ describe('WorkInProgressPage (screenshots)', () => {
           'qits-workspaces',
         ),
       );
-    const work = workListReads(http, opened.project.id);
+    const work = workListReads(http, opened.project.slug);
     if (answerWork) {
       work.flush(await goldenMaster(workState, 'listProjectWork'));
     }

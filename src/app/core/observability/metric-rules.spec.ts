@@ -109,19 +109,22 @@ describe('metric rules (qits-3215)', () => {
     expect(noteRepeatsError({ note: null, error: null })).toBe(false);
   });
 
-  it('follows a rule event of the open project, by id or slug', () => {
-    const changed = event({ projectId: 'p-1', repoName: 'r', ruleId: 'latency' });
-    expect(aboutProjectRules(changed, { id: 'p-1', slug: 'qits' })).toBe(true);
-    expect(aboutProjectRules(event({ projectId: 'qits' }), { id: 'p-1', slug: 'qits' })).toBe(true);
-    expect(aboutProjectRules(changed, { id: 'p-2' })).toBe(false);
+  it('follows a rule event of the open project', () => {
+    const changed = event({ projectId: 'qits', repoName: 'r', ruleId: 'latency' });
+    expect(aboutProjectRules(changed, 'qits')).toBe(true);
+    expect(aboutProjectRules(changed, 'other')).toBe(false);
+    // A project qits-observability could not name by its slug: it may be this one.
+    expect(
+      aboutProjectRules(event({ projectId: '00000000-0000-4000-8000-000000000009' }), 'qits'),
+    ).toBe(true);
     expect(aboutProjectRules(changed, undefined)).toBe(false);
   });
 
   it('follows a rule event of one rule, by its project, its repository’s name and its id', () => {
-    const project = { id: 'p-1', slug: 'qits' };
+    const project = 'qits';
     // As qits-observability sends it: the repository's id beside its name.
     const changed = event({
-      projectId: 'p-1',
+      projectId: 'qits',
       repositoryId: '00000000-0000-4000-8000-0000000000a1',
       repoName: 'qits-ci-service',
       ruleId: 'latency',
@@ -131,7 +134,7 @@ describe('metric rules (qits-3215)', () => {
     expect(aboutRule(changed, project, 'qits-idp-service', 'latency')).toBe(false);
     expect(aboutRule(changed, project, '', 'latency')).toBe(false);
     // The rule of that id in another project's repository of the same name.
-    expect(aboutRule(changed, { id: 'p-2', slug: 'x' }, 'qits-ci-service', 'latency')).toBe(false);
+    expect(aboutRule(changed, 'other', 'qits-ci-service', 'latency')).toBe(false);
     expect(aboutRule(changed, undefined, 'qits-ci-service', 'latency')).toBe(false);
   });
 });

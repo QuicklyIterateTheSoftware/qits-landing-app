@@ -43,7 +43,7 @@ describe('WorkspaceSlotPage (ad-hoc)', () => {
         provideSignedInAs(),
         {
           provide: SelectedProject,
-          useValue: { slug: signal('qits'), project: signal({ id: 'p-1' }) },
+          useValue: { slug: signal('qits'), project: signal({ slug: 'qits' }) },
         },
         { provide: QITS_DOMAIN_EVENTS, useValue: { on: () => NEVER } },
       ],

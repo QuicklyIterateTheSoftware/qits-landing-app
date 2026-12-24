@@ -43,7 +43,7 @@ describe('WrapperClosingLine', () => {
         provideHeyApiClient(projectsClient),
         {
           provide: SelectedProject,
-          useValue: { project: signal({ id: PROJECT_ID }), slug: signal('qits') },
+          useValue: { project: signal({ slug: PROJECT_ID }), slug: signal('qits') },
         },
       ],
     });
