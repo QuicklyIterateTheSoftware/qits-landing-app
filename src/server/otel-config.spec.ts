@@ -3,6 +3,7 @@ import {
   configRelay,
   observabilityUrl,
   parseResourceAttributes,
+  serverTelemetryTarget,
   telemetryTarget,
 } from './otel-config';
 
@@ -86,6 +87,29 @@ describe('telemetryTarget', () => {
   it('is off with OTEL_SDK_DISABLED=true', () => {
     expect(telemetryTarget({ OTEL_SDK_DISABLED: 'true' })).toBeNull();
     expect(telemetryTarget({ OTEL_SDK_DISABLED: 'false' })).not.toBeNull();
+  });
+});
+
+describe('serverTelemetryTarget', () => {
+  const CLIENT = {
+    QITS_RESOURCE_IDP_URL: 'https://idp.qits.example.com/idp',
+    QITS_RESOURCE_IDP_CLIENT_ID: 'qits-landing',
+    QITS_RESOURCE_IDP_CLIENT_SECRET: 's3cret',
+  };
+
+  it('is the target when there is an idp client', () => {
+    const env = { ...CLIENT, QITS_DOMAIN: 'example.com' };
+    expect(serverTelemetryTarget(env)).toEqual(telemetryTarget(env));
+    expect(serverTelemetryTarget(env)).not.toBeNull();
+  });
+
+  it('is off without a whole idp client', () => {
+    expect(serverTelemetryTarget({ QITS_DOMAIN: 'example.com' })).toBeNull();
+    expect(serverTelemetryTarget({ ...CLIENT, QITS_RESOURCE_IDP_CLIENT_SECRET: ' ' })).toBeNull();
+  });
+
+  it('is off with OTEL_SDK_DISABLED=true', () => {
+    expect(serverTelemetryTarget({ ...CLIENT, OTEL_SDK_DISABLED: 'true' })).toBeNull();
   });
 });
 

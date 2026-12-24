@@ -1819,19 +1819,20 @@ from anywhere else. `npm run build` then `grep -r qits-landing-dev dist/qits-lan
 ## Telemetry
 
 The SSR server exports traces, logs and metrics (OTLP http/protobuf) to qits-observability:
-`$QITS_OBSERVABILITY_URL`, else its edge host `https://observability.qits.$QITS_DOMAIN`, else (no
-domain: a workstation run) `http://${QITS_ENVIRONMENT:-dev}-qits-observability:8080`, plus
-`/observability/api/otel/v1/<signal>`. The app is private (qits-2360), so the qits-net alias does not
-resolve from its container, and the edge refuses an anonymous POST to the receiver: every export,
-the browser's relayed ones included, carries a `client_credentials` bearer of the app's own idp
-client (`resources: idp:client`; `src/server/idp-token.ts` reads `QITS_RESOURCE_IDP_URL`,
-`_CLIENT_ID` and `_CLIENT_SECRET`, caches the token, takes another 30 s before it expires, and on
-failure logs once per change and exports without one). `service.name` is `qits-landing`; the rest of the resource
-comes from `OTEL_RESOURCE_ATTRIBUTES`, which the deployer sets. The code is in `src/server/`. It
-starts only when `server.mjs` runs as the server, never under `ng serve`, the build or the tests;
-`OTEL_SDK_DISABLED=true` turns it off. Nothing patches modules (the bundle holds express): server
-spans come from a middleware, fetch spans from the undici diagnostics channels, and every
-`console` call is also a log record.
+`$QITS_OBSERVABILITY_URL`, else its edge host `https://observability.qits.$QITS_DOMAIN`, else (no domain: a
+server started by hand) `http://${QITS_ENVIRONMENT:-dev}-qits-observability:8080`, plus
+`/observability/api/otel/v1/<signal>`. The app is private (qits-2360), so the qits-net alias does not resolve
+from its container, and the edge refuses an anonymous POST to the receiver: every export, the browser's
+relayed ones included, carries a `client_credentials` bearer of the app's own idp client (`resources:
+idp:client`; `src/server/idp-token.ts` reads `QITS_RESOURCE_IDP_URL`, `_CLIENT_ID` and `_CLIENT_SECRET`,
+caches the token, takes another 30 s before it expires, and on failure logs once per change and exports
+without one). Without that client (a server started by hand) the server sends no telemetry at all
+(`serverTelemetryTarget`): no SDK, `telemetry: null`, the relay 404, one `console.warn` at the start; capture
+does not depend on it. `service.name` is `qits-landing`; the rest of the resource comes from
+`OTEL_RESOURCE_ATTRIBUTES`, which the deployer sets. The code is in `src/server/`. It starts only when
+`server.mjs` runs as the server, never under `ng serve`, the build or the tests; `OTEL_SDK_DISABLED=true`
+turns it off. Nothing patches modules (the bundle holds express): server spans come from a middleware, fetch
+spans from the undici diagnostics channels, and every `console` call is also a log record.
 
 The browser half is `@qits/angular` (`initQitsIntegration()` in `main.ts`). The server serves its
 contract: `GET /api/config.json` (the relay, `telemetry: null` when the server's telemetry is off; it
@@ -1840,7 +1841,9 @@ also carries `capture`: ingest URL `$QITS_CAPTURE_URL`, else
 `qits.repository.id` in `OTEL_RESOURCE_ATTRIBUTES`, `null` otherwise or without a domain, independent of
 `OTEL_SDK_DISABLED`; `app.config.ts` provides `withFeatureCapture()`, qits-5088)
 and `POST /api/otel/v1/{traces,logs}` (the body forwarded unchanged to the receiver, signed with
-the server's bearer). Each rendered page
+the server's bearer, and always with `X-Qits-Telemetry-Source: browser`, never the browser's own
+value, so qits-observability can limit the relay to the name `qits-landing-browser`; the server's own
+exports do not carry it). Each rendered page
 carries `<meta name="traceparent">`, so the browser's page load joins the render's trace.
 
 The Observability section (qits-2313): `projects/<slug>/observability` is a parent route with no

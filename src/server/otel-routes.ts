@@ -12,11 +12,18 @@ import { configRelay, type CaptureTarget, type TelemetryTarget } from './otel-co
  * - `POST /api/otel/v1/{traces|logs}`: the passthrough. It forwards the browser's OTLP protobuf
  *   body unchanged to `<endpoint>/v1/<signal>` on qits-observability, which the browser does not
  *   call itself. The receiver's edge host refuses an anonymous POST, so the forward carries the
- *   bearer of this server's idp client (`headers()`, qits-2360), which the browser never sees.
+ *   bearer of this server's idp client (`headers()`, qits-2360), which the browser never sees. It
+ *   also marks the forward as the browser's (`TELEMETRY_SOURCE_HEADER`, qits-5127), so that
+ *   qits-observability can limit it to the name `qits-landing-browser`. Without a telemetry target
+ *   (no idp client among the reasons) it answers 404.
  */
 
 export const CONFIG_PATH = '/api/config.json';
 export const PASSTHROUGH_PATH = '/api/otel/v1/:signal';
+
+/** Set by the relay on every forward, never taken from the browser; the server's own exports lack it. */
+export const TELEMETRY_SOURCE_HEADER = 'X-Qits-Telemetry-Source';
+export const TELEMETRY_SOURCE_BROWSER = 'browser';
 
 /** The signals the browser library exports. */
 const SIGNALS = new Set(['traces', 'logs']);
@@ -58,6 +65,7 @@ export function otelRoutes(
           headers: {
             ...(await headers()()),
             'Content-Type': req.get('Content-Type') ?? 'application/x-protobuf',
+            [TELEMETRY_SOURCE_HEADER]: TELEMETRY_SOURCE_BROWSER,
           },
           body: Buffer.isBuffer(body) ? new Uint8Array(body) : new Uint8Array(),
         });
