@@ -1,3 +1,4 @@
+import { releaseUrl } from '../release-url';
 import { HttpTestingController } from '@angular/common/http/testing';
 import type { EnvironmentProviders, Provider } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
@@ -143,7 +144,7 @@ const CASES: Case[] = [
       await page.viewport(1140, 2400);
       const state = 'a release request awaiting approval';
       const recorded = await goldenMaster(state, 'getReleaseRequest');
-      const { id, repoId } = recorded.request;
+      const { id } = recorded.request;
       const opened = await openRoute(
         (project) => `/projects/${project.slug}/releases/requests/${encodeURIComponent(id)}`,
         // The sidebar's Releases note (qits-2086): a request, so the note under the
@@ -165,13 +166,12 @@ const CASES: Case[] = [
         .expectOne(`/release/api/projects/${opened.project.id}/release-requests/${id}`)
         .flush(recorded);
       await opened.settled();
-      const base = `/release/api/repositories/${repoId}/release-requests/${id}`;
+      const at = (tail: string, query?: Record<string, string>) =>
+        releaseUrl(recorded.request, tail, query);
       http
-        .expectOne(`${base}/approval-eligibility`)
+        .expectOne(at('/approval-eligibility'))
         .flush(await goldenMaster(state, 'getReleaseRequestApprovalEligibility'));
-      http
-        .expectOne(`${base}/commits`)
-        .flush(await goldenMaster(state, 'listReleaseRequestCommits'));
+      http.expectOne(at('/commits')).flush(await goldenMaster(state, 'listReleaseRequestCommits'));
       await failTheRest(http, opened);
       // The note renders below the Releases entry: the coverage this case
       // exists for cannot silently vanish (qits-2086).
@@ -195,7 +195,7 @@ const CASES: Case[] = [
       await page.viewport(1140, 2400);
       const state = 'a refolded release request';
       const recorded = await goldenMaster(state, 'getReleaseRequest');
-      const { id, repoId } = recorded.request;
+      const { id } = recorded.request;
       const opened = await openRoute(
         (project) =>
           `/projects/${project.slug}/releases/requests/${encodeURIComponent(id)}?tab=commits`,
@@ -214,10 +214,9 @@ const CASES: Case[] = [
         .expectOne(`/release/api/projects/${opened.project.id}/release-requests/${id}`)
         .flush(recorded);
       await opened.settled();
-      const base = `/release/api/repositories/${repoId}/release-requests/${id}`;
-      http
-        .expectOne(`${base}/commits`)
-        .flush(await goldenMaster(state, 'listReleaseRequestCommits'));
+      const at = (tail: string, query?: Record<string, string>) =>
+        releaseUrl(recorded.request, tail, query);
+      http.expectOne(at('/commits')).flush(await goldenMaster(state, 'listReleaseRequestCommits'));
       await failTheRest(http, opened);
       return opened;
     },

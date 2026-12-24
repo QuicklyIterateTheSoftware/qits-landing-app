@@ -1,3 +1,4 @@
+import { releaseUrl } from '../../../../testing/release-url';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
@@ -19,12 +20,12 @@ const { params } = releaseGoldenMasters.operation(FOLDED, 'startReleaseRequestTh
 const started = () => releaseGoldenMasters.body<ReviewThread>(FOLDED, 'startReleaseRequestThread');
 const ANCHOR: AskedAnchor = { path: 'src/app.go', lineStart: 3, lineEnd: 4 };
 const REQUEST: ReleaseRequest = {
-  id: params['requestId'],
-  repoId: params['repoId'],
+  qualifiedId: 'csa-rr-1',
+  projectSlug: 'contract',
   state: 'FOLDED',
   mergedSha: started().anchor!.sha,
 };
-const URL = `/release/api/repositories/${params['repoId']}/release-requests/${params['requestId']}/threads`;
+const URL = releaseUrl(REQUEST, '/threads');
 
 describe('ReleaseThreadStart', () => {
   let http: HttpTestingController;

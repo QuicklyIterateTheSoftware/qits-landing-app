@@ -4,7 +4,8 @@ import {
   changesReleaseRequestList,
   RELEASE_REQUEST_EVENTS,
   RELEASE_THREAD_EVENTS,
-  releaseRequestIdOf,
+  mayNameRequest,
+  releaseRequestOf,
   releaseRequestRefresh,
 } from './release-request-events';
 
@@ -66,28 +67,41 @@ describe('release request refreshes', () => {
     name: 'ReleaseRequestStateChanged',
     payload: JSON.stringify({
       projectId: 'p1',
-      releaseRequestId: 'rr1',
+      releaseRequestId: 'uuid-1',
+      releaseRequestQualifiedId: 'qits-rr-1',
       previousState: 'RELEASED',
       state: 'FINALIZED',
     }),
   };
   const created = {
     name: 'ReleaseRequestStateChanged',
-    payload: JSON.stringify({ projectId: 'p1', releaseRequestId: 'rr3', state: 'PENDING' }),
+    payload: JSON.stringify({
+      projectId: 'p1',
+      releaseRequestQualifiedId: 'qits-rr-3',
+      state: 'PENDING',
+    }),
   };
   const reprioritised = {
     name: 'ReleaseRequestChanged',
-    payload: JSON.stringify({ projectId: 'p1', releaseRequestId: 'rr2', priority: 'HIGH' }),
+    payload: JSON.stringify({
+      projectId: 'p1',
+      releaseRequestQualifiedId: 'qits-rr-2',
+      priority: 'HIGH',
+    }),
   };
   const released = {
     name: 'SCMRelease',
-    payload: JSON.stringify({ projectId: 'p1', releaseRequestId: 'rr2', version: '2026.1.1' }),
+    payload: JSON.stringify({
+      projectId: 'p1',
+      releaseRequestQualifiedId: 'qits-rr-2',
+      version: '2026.1.1',
+    }),
   };
   const deployed = { name: 'DeploymentActive', payload: '{"applicationName":"qits-ci"}' };
 
   it('reads the request an event names', () => {
-    expect(releaseRequestIdOf(finalized)).toBe('rr1');
-    expect(releaseRequestIdOf(deployed)).toBeUndefined();
+    expect(releaseRequestOf(finalized)).toBe('qits-rr-1');
+    expect(releaseRequestOf(deployed)).toBeUndefined();
   });
 
   it('moves the list on a state move, a creation among them, and on nothing else', () => {
@@ -100,7 +114,7 @@ describe('release request refreshes', () => {
   it('reads the rows a burst names, and the list when one can move it or names no request', () => {
     expect(releaseRequestRefresh([reprioritised, released])).toEqual({
       list: false,
-      rows: ['rr2'],
+      rows: ['qits-rr-2'],
     });
     expect(releaseRequestRefresh([reprioritised, finalized]).list).toBe(true);
     expect(releaseRequestRefresh([deployed]).list).toBe(true);
@@ -109,8 +123,9 @@ describe('release request refreshes', () => {
 
 describe('affectsReleaseRequest', () => {
   const request = {
-    id: 'rr1',
-    repoId: 'repo1',
+    qualifiedId: 'qits-rr-1',
+    projectSlug: 'qits',
+    repoName: 'repo1',
     state: 'RELEASED',
     version: '2026.1016.65430',
     mergedSha: 'fold1',
@@ -120,14 +135,25 @@ describe('affectsReleaseRequest', () => {
 
   it('counts an event that names this request, and none that names another', () => {
     for (const name of ['ReleaseRequestStateChanged', 'ReleaseRequestChanged', 'SCMRelease']) {
-      expect(affectsReleaseRequest(event(name, { releaseRequestId: 'rr1' }), request)).toBe(true);
-      expect(affectsReleaseRequest(event(name, { releaseRequestId: 'rr2' }), request)).toBe(false);
+      const named = (releaseRequestQualifiedId: string) =>
+        event(name, { releaseRequestId: 'uuid', releaseRequestQualifiedId });
+      expect(affectsReleaseRequest(named('qits-rr-1'), request)).toBe(true);
+      expect(affectsReleaseRequest(named('qits-rr-2'), request)).toBe(false);
     }
   });
 
-  it('counts a SoftwareRelease of its repository and version only', () => {
-    const released = (repository: string, version: string) =>
-      event('SoftwareRelease', { repoId: repository, repository, version });
+  it('counts an event that names a request by its uuid alone: it may be this one', () => {
+    const step = event('ReleaseRequestStepChanged', { releaseRequestId: 'uuid' });
+    expect(affectsReleaseRequest(step, request)).toBe(true);
+    expect(mayNameRequest(step, undefined)).toBe(false);
+    expect(mayNameRequest(event('ReleaseRequestStepChanged', {}), 'qits-rr-1')).toBe(false);
+  });
+
+  it('counts a SoftwareRelease that names no request by its repository and version only', () => {
+    const released = (repoName: string, version: string, projectId = 'qits') =>
+      event('SoftwareRelease', { projectId, repoName, version });
+    // Another project's repository of the same name.
+    expect(affectsReleaseRequest(released('repo1', request.version, 'other'), request)).toBe(false);
     expect(affectsReleaseRequest(released('repo1', request.version), request)).toBe(true);
     expect(affectsReleaseRequest(released('repo1', '2026.1.1'), request)).toBe(false);
     expect(affectsReleaseRequest(released('repo2', request.version), request)).toBe(false);
@@ -138,7 +164,7 @@ describe('affectsReleaseRequest', () => {
   });
 
   it('counts no retired qits-ci build of its repository, even at its fold (qits-4063)', () => {
-    const built = event('BuildFailed', { repoId: 'repo1', commitSha: 'fold1', branch: 'main' });
+    const built = event('BuildFailed', { repoName: 'repo1', commitSha: 'fold1', branch: 'main' });
     expect(affectsReleaseRequest(built, request)).toBe(false);
   });
 
@@ -162,23 +188,28 @@ describe('affectsReleaseRequest', () => {
       affectsReleaseRequest(event('SCMPublishCommit', { repoId: 'repo1', sha: 'fold1' }), request),
     ).toBe(false);
     expect(
-      affectsReleaseRequest(event('ReleaseRequestChanged', { releaseRequestId: 'rr1' }), {}),
+      affectsReleaseRequest(
+        event('ReleaseRequestChanged', { releaseRequestQualifiedId: 'qits-rr-1' }),
+        {},
+      ),
     ).toBe(false);
   });
 });
 
 describe('review thread events (qits-3668)', () => {
-  const request = { id: 'r1', repoId: 'repo', state: 'RELEASED' };
+  const request = { qualifiedId: 'qits-rr-1', repoName: 'repo', state: 'RELEASED' };
 
-  it('affect the request their requestId names, and no other', () => {
+  it('affect the request their releaseRequestQualifiedId names, and no other', () => {
     for (const name of RELEASE_THREAD_EVENTS) {
       const event = (payload: object) => ({ name, payload: JSON.stringify(payload) });
-      expect(affectsReleaseRequest(event({ requestId: 'r1' }), request)).toBe(true);
-      expect(affectsReleaseRequest(event({ requestId: 'r2', repoId: 'repo' }), request)).toBe(
-        false,
-      );
-      expect(affectsReleaseRequest(event({ repoId: 'repo' }), request)).toBe(false);
-      expect(affectsReleaseRequest(event({ requestId: 'r1' }), {})).toBe(false);
+      const named = (releaseRequestQualifiedId: string) =>
+        event({ requestId: 'uuid', repoName: 'repo', releaseRequestQualifiedId });
+      expect(affectsReleaseRequest(named('qits-rr-1'), request)).toBe(true);
+      expect(affectsReleaseRequest(named('qits-rr-2'), request)).toBe(false);
+      expect(affectsReleaseRequest(named('qits-rr-1'), {})).toBe(false);
+      // The uuid alone may be this request's.
+      expect(affectsReleaseRequest(event({ requestId: 'uuid' }), request)).toBe(true);
+      expect(affectsReleaseRequest(event({ repoName: 'repo' }), request)).toBe(false);
     }
   });
 

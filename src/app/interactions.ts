@@ -616,9 +616,8 @@ export const INTERACTIONS = {
   'open-listed-release-request':
     'A row on the Release Requests page opens the request, its queue, its check or its work item',
   /**
-   * `release-request.page.ts`: a request's page opens the work item an item of its head names, or
-   * the project's work where a failed gate filed a bug ticket. Navigates only, and names no pact
-   * (epic qits-2000).
+   * `release-request.page.ts`: a request's page opens the work item an item of its head names.
+   * Navigates only, and names no pact (epic qits-2000).
    */
   'open-release-request-work': 'A release request’s page opens the work item it carries',
   /**

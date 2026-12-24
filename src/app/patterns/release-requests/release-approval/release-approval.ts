@@ -62,7 +62,7 @@ type Decision = 'approve' | 'decline';
         @if (offer().approve) {
           <fieldset
             class="m-0 flex flex-wrap items-center gap-3 border-0 p-0 text-sm"
-            [attr.aria-describedby]="'approval-kind-hint-' + request().id"
+            [attr.aria-describedby]="'approval-kind-hint-' + request().qualifiedId"
           >
             <legend class="sr-only">Approve for</legend>
             @for (choice of kinds; track choice.kind) {
@@ -70,7 +70,7 @@ type Decision = 'approve' | 'decline';
                 <input
                   type="radio"
                   class="m-0"
-                  [name]="'approval-kind-' + request().id"
+                  [name]="'approval-kind-' + request().qualifiedId"
                   [value]="choice.kind"
                   [checked]="kind() === choice.kind"
                   (change)="kind.set(choice.kind)"
@@ -88,7 +88,7 @@ type Decision = 'approve' | 'decline';
             <ui-action-button [action]="decline()" [join]="offer().approve ? 'end' : 'none'" />
           }
         </div>
-        <span class="text-xs text-fg-muted" [qitsEntity]="request()" entityKey="id"
+        <span class="text-xs text-fg-muted" [qitsEntity]="request()" entityKey="qualifiedId"
           >of
           <span class="font-mono" [fieldOf]="request()" [qitsField]="{ derived: ['mergedSha'] }">{{
             fold()
@@ -97,7 +97,10 @@ type Decision = 'approve' | 'decline';
       </div>
     }
     @if (offer().approve) {
-      <p [id]="'approval-kind-hint-' + request().id" class="mt-1 mb-0 text-xs text-fg-soft">
+      <p
+        [id]="'approval-kind-hint-' + request().qualifiedId"
+        class="mt-1 mb-0 text-xs text-fg-soft"
+      >
         A whole-request approval carries to later folds of this request; one for this fold lapses
         when it folds again.
       </p>

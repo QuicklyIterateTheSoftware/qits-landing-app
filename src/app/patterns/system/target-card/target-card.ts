@@ -533,7 +533,6 @@ import { Spinner } from '$ui/components/spinner/spinner';
         @if (leasesOpen()) {
           <section
             app-target-preparer
-            [targetId]="row.id ?? ''"
             [name]="row.name ?? ''"
             [leased]="preparerLeased()"
           ></section>

@@ -1,3 +1,4 @@
+import { releaseUrl } from '../../../../testing/release-url';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { PLATFORM_ID } from '@angular/core';
@@ -84,10 +85,7 @@ describe('ReleaseAutomations', () => {
     const { fixture, row, rerun } = render(rejected);
     rerun('Entity diagram')!.click();
     await settle();
-    const asked = http.expectOne(
-      `/release/api/repositories/${rejected.repoId}/release-requests/${rejected.id}` +
-        '/automations/entity-diagram/runs',
-    );
+    const asked = http.expectOne(releaseUrl(rejected, '/automations/entity-diagram/runs'));
     expect(asked.request.method).toBe('POST');
     asked.flush({ id: 'bump-1' }, { status: 202, statusText: 'Accepted' });
     await settle();
@@ -100,10 +98,7 @@ describe('ReleaseAutomations', () => {
     rerun('Entity diagram')!.click();
     await settle();
     http
-      .expectOne(
-        `/release/api/repositories/${rejected.repoId}/release-requests/${rejected.id}` +
-          '/automations/entity-diagram/runs',
-      )
+      .expectOne(releaseUrl(rejected, '/automations/entity-diagram/runs'))
       .flush({ message: 'already active' }, { status: 409, statusText: 'Conflict' });
     await settle();
     fixture.detectChanges();

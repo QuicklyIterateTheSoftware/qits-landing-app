@@ -13,7 +13,7 @@ import { TargetPreparer } from './target-preparer';
 
 const recorded = (state: string) =>
   releaseGoldenMasters.body<ReleasePreparers>(state, 'getReleasePreparers');
-const ID = recorded(IDLE_PREPARER).preparers![0].targetId!;
+const NAME = recorded(IDLE_PREPARER).preparers![0].targetName!;
 const PREPARERS = '/release/api/preparers';
 
 /** The generated client builds its request after a few awaits; let them run. */
@@ -52,8 +52,7 @@ describe('TargetPreparer (qits-4253)', () => {
 
   async function render(leased = false) {
     const fixture = TestBed.createComponent(TargetPreparer);
-    fixture.componentRef.setInput('targetId', ID);
-    fixture.componentRef.setInput('name', 'lab');
+    fixture.componentRef.setInput('name', NAME);
     fixture.componentRef.setInput('leased', leased);
     const settled = async () => {
       for (let i = 0; i < 3; i++) {
@@ -85,7 +84,7 @@ describe('TargetPreparer (qits-4253)', () => {
 
   it('shows an idle preparer by its last step, and none whose target is gone', async () => {
     const { element } = await shown(recorded(IDLE_PREPARER));
-    expect(element.getAttribute('aria-label')).toBe('lab preparer');
+    expect(element.getAttribute('aria-label')).toBe(`${NAME} preparer`);
     expect(element.querySelectorAll('[data-preparer]')).toHaveLength(1);
     expect(text(element.querySelector('ui-chip'))).toBe('Running');
     expect(text(element)).toContain(
@@ -165,14 +164,14 @@ describe('TargetPreparer (qits-4253)', () => {
     'reads again a second after a burst of %s on its target, and after no other’s',
     async (name) => {
       const { element, settled } = await shown(recorded(IDLE_PREPARER));
-      const push = (targetId: string) =>
-        events.next({ name, payload: JSON.stringify({ targetId }) } as QitsDomainEvent);
+      const push = (targetName: string) =>
+        events.next({ name, payload: JSON.stringify({ targetName }) } as QitsDomainEvent);
       vi.useFakeTimers();
-      push('00000000-0000-4000-8000-000000000009');
+      push('lab');
       vi.advanceTimersByTime(5_000);
       http.expectNone(PREPARERS);
-      push(ID);
-      push(ID);
+      push(NAME);
+      push(NAME);
       vi.advanceTimersByTime(900);
       TestBed.tick();
       http.expectNone(PREPARERS);

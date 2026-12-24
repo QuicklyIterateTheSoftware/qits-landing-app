@@ -42,6 +42,8 @@ import {
   overdue,
   queueChip,
   requestRefOf,
+  stepParams,
+  stepTarget,
   rerunNote,
   rerunRefusal,
   stepDuration,
@@ -253,7 +255,7 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
                 </dd>
                 <dt class="text-fg-muted">Target</dt>
                 <dd class="m-0" [fieldOf]="step" [qitsField]="marks.target" data-target>
-                  {{ step.targetName || step.targetId || 'not placed yet' }}
+                  {{ target(step, 'not placed yet') }}
                 </dd>
                 <dt class="text-fg-muted">Memory</dt>
                 <dd class="m-0" [fieldOf]="step" [qitsField]="marks.memory" data-memory>
@@ -395,7 +397,10 @@ export class BuildStepPage {
           if (step && isLiveStep(step.state)) {
             return aboutProjectSteps(event, projectRef(this.projectId(), this.selected.slug()));
           }
-          return aboutStep(event, { stepRunId: this.stepRunId(), requestId: step?.requestId });
+          return aboutStep(event, {
+            stepRunId: this.stepRunId(),
+            requestQualifiedId: step?.requestQualifiedId,
+          });
         },
       },
     },
@@ -467,6 +472,7 @@ export class BuildStepPage {
   protected readonly place = (step: ReleaseStep) => queueChip(step.queue);
   protected readonly mb = formatMb;
   protected readonly ref = requestRefOf;
+  protected readonly target = stepTarget;
   protected readonly instant = formatInstant;
   protected readonly ended = endedAs;
   /** A failed or skipped step's detail says why, also when nothing else tells how it ended. */
@@ -512,11 +518,7 @@ export class BuildStepPage {
     const reason = this.reason().trim();
     try {
       await this.cancel_.run({
-        path: {
-          repoId: step.repoId ?? '',
-          requestId: step.requestId ?? '',
-          stepRunId: step.id ?? 0,
-        },
+        ...stepParams(step),
         body: reason ? { reason } : {},
       });
       this.cancelling.cancelled.reach();
@@ -539,13 +541,7 @@ export class BuildStepPage {
     this.note.set(null);
     let answer;
     try {
-      answer = await this.rerun_.run({
-        path: {
-          repoId: step.repoId ?? '',
-          requestId: step.requestId ?? '',
-          stepRunId: step.id ?? 0,
-        },
-      });
+      answer = await this.rerun_.run(stepParams(step));
     } catch (error) {
       const { status, message } = refusedBy(error);
       this.refusal.set(rerunRefusal(status, message));
@@ -571,12 +567,12 @@ const MARKS = {
   title: { derived: ['phase', 'step'] },
   reason: { derived: ['queue.reason', 'queue.group', 'queue.position'] },
   ended: { derived: ['state', 'exitCode', 'oomKilled', 'failure'] },
-  request: { derived: ['requestQualifiedId', 'requestId', 'requestState'] },
+  request: { derived: ['requestQualifiedId', 'requestState'] },
   worktree: { derived: ['worktreeKind', 'worktree'] },
-  target: { derived: ['targetName', 'targetId'] },
+  target: { derived: ['targetName', 'startedAt'] },
   memory: { derived: ['memoryMb', 'memoryHeldMb'] },
   duration: { derived: ['state', 'startedAt', 'durationSeconds', 'expectedSeconds'] },
   predictedStart: { derived: ['queue.predictedStartAt', 'queue.group'] },
   predictedFinish: { derived: ['queue.predictedFinishAt', 'queue.group'] },
-  log: { derived: ['id', 'repoId', 'requestId', 'state', 'logPath'] },
+  log: { derived: ['id', 'requestQualifiedId', 'state', 'logPath'] },
 } as const;

@@ -8,11 +8,19 @@ import type { ReleaseRequest } from './release-request.consumes';
  * alike, as `ReleaseRequestStore` built them; and what a change came to.
  */
 
-/** The request a change addresses: its repository and uuid. */
-interface Address {
-  readonly repoId: string;
-  readonly requestId: string;
+/**
+ * How a call names a release request: by its qualified id and its project's slug. In the place of
+ * the repository stands {@link ITS_REPOSITORY}, which qits-release reads as "the repository of the
+ * request": the `repoName` of a request is the one its repository had when it was opened, so after a
+ * rename it would find nothing.
+ */
+export interface ReleaseAddress {
+  readonly path: { readonly repoId: string; readonly requestId: string };
+  readonly query: { readonly project?: string };
 }
+
+/** qits-release's word for "the repository of the request that is named". */
+const ITS_REPOSITORY = '-';
 
 /** A trimmed note, or none when it is blank. */
 const noted = (note: string | undefined) => {
@@ -21,8 +29,8 @@ const noted = (note: string | undefined) => {
 };
 
 /** Approve or Decline: the fold the reader saw travels with the decision; a blank note sends none. */
-export const decisionParams = (address: Address, mergedSha: string, note?: string) => ({
-  path: address,
+export const decisionParams = (address: ReleaseAddress, mergedSha: string, note?: string) => ({
+  ...address,
   body: { mergedSha, ...noted(note) },
 });
 
@@ -32,7 +40,7 @@ export const decisionParams = (address: Address, mergedSha: string, note?: strin
  * it is {@link decisionParams} alone.
  */
 export const approveParams = (
-  address: Address,
+  address: ReleaseAddress,
   mergedSha: string,
   note?: string,
   kind?: ApprovalKind,
@@ -42,69 +50,101 @@ export const approveParams = (
 };
 
 /** Withdraw: a blank reason leaves the service to name the caller. */
-export const withdrawParams = (address: Address, reason?: string) => {
+export const withdrawParams = (address: ReleaseAddress, reason?: string) => {
   const trimmed = reason?.trim();
-  return { path: address, body: trimmed ? { reason: trimmed } : {} };
+  return { ...address, body: trimmed ? { reason: trimmed } : {} };
 };
 
 /**
  * Switch the deploy hold on or off (qits-2268), with an optional reason (qits-2806): a blank reason
  * sends none.
  */
-export const deployHoldParams = (address: Address, hold: boolean, reason?: string) => {
+export const deployHoldParams = (address: ReleaseAddress, hold: boolean, reason?: string) => {
   const trimmed = reason?.trim();
-  return { path: address, body: trimmed ? { hold, reason: trimmed } : { hold } };
+  return { ...address, body: trimmed ? { hold, reason: trimmed } : { hold } };
 };
 
 /** Override one upstream (epic qits-897): a blank note sends none. */
-export const overrideParams = (address: Address, upstreamRequestId: string, note?: string) => ({
-  path: address,
+export const overrideParams = (
+  address: ReleaseAddress,
+  upstreamRequestId: string,
+  note?: string,
+) => ({
+  ...address,
   body: { upstreamRequestId, ...noted(note) },
 });
 
 /** Run a pipeline phase again. */
-export const rerunPhaseParams = (address: Address, phase: string) => ({
-  path: { ...address, phase },
+export const rerunPhaseParams = (address: ReleaseAddress, phase: string) => ({
+  ...address,
+  path: { ...address.path, phase },
 });
 
 /** Set a source branch's priority. */
-export const priorityParams = (address: Address, branch: string, priority: string) => ({
-  path: address,
+export const priorityParams = (address: ReleaseAddress, branch: string, priority: string) => ({
+  ...address,
   body: { branch, priority },
 });
 
 /** Move a source to the next request (qits-1665); the reason is required, trimmed. */
-export const moveParams = (address: Address, branch: string, reason: string) => ({
-  path: address,
+export const moveParams = (address: ReleaseAddress, branch: string, reason: string) => ({
+  ...address,
   body: { branch, reason: reason.trim() },
 });
 
 /** Waive the automations gate for the fold. */
-export const waiveParams = (address: Address, foldSha: string, reason: string) => ({
-  path: address,
+export const waiveParams = (address: ReleaseAddress, foldSha: string, reason: string) => ({
+  ...address,
   body: { foldSha, reason },
 });
 
 /** Dispatch a run of one automation. */
-export const rerunAutomationParams = (address: Address, kind: string) => ({
-  path: { ...address, kind },
+export const rerunAutomationParams = (address: ReleaseAddress, kind: string) => ({
+  ...address,
+  path: { ...address.path, kind },
 });
 
 /**
  * Move the request to another node (qits-3964): a blank target leaves the service to pick the node
  * with the most room; `force` is sent only when set.
  */
-export const relocateParams = (address: Address, target?: string, force?: boolean) => {
+export const relocateParams = (address: ReleaseAddress, target?: string, force?: boolean) => {
   const trimmed = target?.trim();
   return {
-    path: address,
+    ...address,
     body: { ...(trimmed ? { target: trimmed } : {}), ...(force ? { force: true } : {}) },
   };
 };
 
-/** The address of `request`, `''` for what it does not name. */
-export function addressOf(request: Pick<ReleaseRequest, 'repoId' | 'id'>): Address {
-  return { repoId: request.repoId ?? '', requestId: request.id ?? '' };
+/** A request as far as its address needs it; an old one may not know its project's slug. */
+export interface AddressedRequest {
+  readonly qualifiedId?: string | null;
+  readonly projectSlug?: string | null;
+}
+
+/** The address of `request`; without the project's slug the qualified id alone names it. */
+export function addressOf(request: AddressedRequest): ReleaseAddress {
+  return {
+    path: { repoId: ITS_REPOSITORY, requestId: request.qualifiedId ?? '' },
+    query: request.projectSlug ? { project: request.projectSlug } : {},
+  };
+}
+
+/** {@link addressOf} for a read's params: undefined, so nothing is read, while no request is known. */
+export function readAddressOf(
+  request: AddressedRequest | null | undefined,
+): ReleaseAddress | undefined {
+  return request?.qualifiedId ? addressOf(request) : undefined;
+}
+
+/** Whether two addresses are the same one: the reads of a request run again only when it moves. */
+export function sameAddress(
+  one: ReleaseAddress | undefined,
+  other: ReleaseAddress | undefined,
+): boolean {
+  return (
+    one?.path.requestId === other?.path.requestId && one?.query.project === other?.query.project
+  );
 }
 
 /** Why a change was refused: the HTTP status (0: no answer) and the service's message, if any. */

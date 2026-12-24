@@ -1,3 +1,4 @@
+import { releaseUrl } from '../../../../../../../testing/release-url';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
@@ -126,11 +127,16 @@ describe('BuildStepPage', () => {
   }
 
   const read = (id: number) => http.expectOne(`/release/api/projects/${project.id}/steps/${id}`);
+  /** The step's request, as its doors are addressed. */
+  const requestOf = (step: ReleaseStep) => ({
+    qualifiedId: step.requestQualifiedId,
+    projectSlug: step.projectSlug,
+  });
   const logOf = (step: ReleaseStep) =>
     http.expectOne(
       (request) =>
         request.url.split('?')[0] ===
-        `/release/api/repositories/${step.repoId}/release-requests/${step.requestId}/steps/${step.id}/log`,
+        releaseUrl(requestOf(step), `/steps/${step.id}/log`).split('?')[0],
     );
   /** An event of step 322 in `state`, and the page's read of the step again, answered with `step`. */
   async function stepEvent(state: string, step: { step: ReleaseStep }) {
@@ -139,7 +145,7 @@ describe('BuildStepPage', () => {
     vi.useFakeTimers();
     source.push('ReleaseRequestStepChanged', {
       projectId: project.id,
-      releaseRequestId: next.step.requestId,
+      releaseRequestQualifiedId: next.step.requestQualifiedId,
       stepRunId: 322,
       state,
     });
@@ -391,9 +397,7 @@ describe('BuildStepPage', () => {
     reason.dispatchEvent(new Event('input'));
     button(element, 'Confirm cancel?')!.click();
     await settle();
-    const post = http.expectOne(
-      `/release/api/repositories/${next.step.repoId}/release-requests/${next.step.requestId}/steps/322/cancel`,
-    );
+    const post = http.expectOne(releaseUrl(requestOf(next.step), '/steps/322/cancel'));
     expect(post.request.body).toEqual({ reason: 'It blocks a hotfix.' });
     post.flush(cancelled);
     await answered();
@@ -430,7 +434,7 @@ describe('BuildStepPage', () => {
     button(element, 'Confirm cancel?')!.click();
     await settle();
     http
-      .expectOne((request) => request.url.endsWith('/steps/322/cancel'))
+      .expectOne((request) => request.url.split('?')[0].endsWith('/steps/322/cancel'))
       .flush(refusedCancel, { status: 409, statusText: 'Conflict' });
     await answered();
     read(322).flush(next);
@@ -455,11 +459,7 @@ describe('BuildStepPage', () => {
     expect(button(element, 'Download log')).toBeTruthy();
     button(element, 'Rerun')!.click();
     await settle();
-    http
-      .expectOne(
-        `/release/api/repositories/${failed.step.repoId}/release-requests/${failed.step.requestId}/steps/104/rerun`,
-      )
-      .flush(rerun);
+    http.expectOne(releaseUrl(requestOf(failed.step), '/steps/104/rerun')).flush(rerun);
     await answered();
     expect(element.querySelector('[data-note]')?.textContent?.trim()).toBe(
       `Running again: the fold’s pipeline. ${rerun.detail}`,
@@ -479,7 +479,7 @@ describe('BuildStepPage', () => {
     button(element, 'Rerun')!.click();
     await settle();
     http
-      .expectOne((request) => request.url.endsWith('/steps/104/rerun'))
+      .expectOne((request) => request.url.split('?')[0].endsWith('/steps/104/rerun'))
       .flush({ message: 'The pipeline still runs.' }, { status: 409, statusText: 'Conflict' });
     await answered();
     expect(element.querySelector('[data-refusal]')?.textContent?.trim()).toBe(

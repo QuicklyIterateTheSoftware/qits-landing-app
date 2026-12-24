@@ -22,7 +22,8 @@ import type { Consumed } from '@qits/angular';
  * longer reads `summary` or `requester`, which qits-projects deprecated and will drop. An older
  * answer without `items` or `participants` falls back to the source names (`requestItems`).
  * Epic qits-1580 (the soft feature freeze): the freeze in force (`featureFreeze`), the request it
- * is queued behind or the one queued behind it (`queuedBehind*`, `queuedNext*`, null otherwise),
+ * is queued behind or the one queued behind it (`queuedBehindQualifiedId`, `queuedNextQualifiedId`,
+ * null otherwise),
  * and per source whether it counts toward the freeze (`feature`) or joined a frozen request by name
  * (`explicitJoin`).
  * qits-3087: whether its deploy waits for a person (`deployHold`), and who last switched that, when
@@ -42,8 +43,8 @@ import type { Consumed } from '@qits/angular';
  * approval was carried from an earlier fold. An older qits-release answers neither.
  */
 export const GET_RELEASE_REQUEST = [
-  'request.id',
-  'request.repoId',
+  'request.qualifiedId',
+  'request.projectSlug',
   'request.repoName',
   'request.backingBranch',
   'request.sources[].kind',
@@ -62,7 +63,6 @@ export const GET_RELEASE_REQUEST = [
   'request.items[].workItem.qualifiedId',
   'request.items[].workItem.title',
   'request.unattended',
-  'request.gateTicketId',
   'request.detail',
   'request.approvalRequired',
   'request.approvalState',
@@ -104,7 +104,7 @@ export const GET_RELEASE_REQUEST = [
   'request.conflict.conflicts[].ours',
   'request.conflict.conflicts[].theirs',
   'request.version',
-  'request.supersededBy',
+  'request.supersededByQualifiedId',
   'request.releasedSha',
   'request.mergedToMainAt',
   'request.retryable',
@@ -134,9 +134,7 @@ export const GET_RELEASE_REQUEST = [
   'request.featureFreeze.threshold',
   'request.featureFreeze.frozen',
   'request.featureFreeze.source',
-  'request.queuedBehind',
   'request.queuedBehindQualifiedId',
-  'request.queuedNext',
   'request.queuedNextQualifiedId',
   'request.sourceMoves[].branch',
   'request.sourceMoves[].fromQualifiedId',
@@ -153,7 +151,6 @@ export const GET_RELEASE_REQUEST = [
   'request.queue.reason',
   'request.queue.predictedStartAt',
   'request.queue.predictedFinishAt',
-  'request.placement.targetId',
   'request.placement.node',
   'request.placement.memoryMb',
   'request.placement.requestedMb',
@@ -188,10 +185,9 @@ export const UNBOUND_RELEASE_REQUEST = [
 
 /**
  * The request read through its project by the reference the page's URL names (its uuid or its
- * logical id): the same fields as {@link GET_RELEASE_REQUEST}, plus the logical id the page's head
- * names it by.
+ * logical id): the same fields as {@link GET_RELEASE_REQUEST}.
  */
-export const GET_PROJECT_RELEASE_REQUEST = [...GET_RELEASE_REQUEST, 'request.qualifiedId'] as const;
+export const GET_PROJECT_RELEASE_REQUEST = GET_RELEASE_REQUEST;
 
 /**
  * The commits the request's fold brought in (`mergedSha^1..mergedSha`), with their parents and
@@ -224,7 +220,7 @@ export type ReleaseRequest = NonNullable<
   Consumed<GetReleaseRequestResponses[200], typeof GET_RELEASE_REQUEST>['request']
 >;
 
-/** One release request as its project answers it: {@link ReleaseRequest} and its logical id. */
+/** One release request as its project answers it. */
 export type ProjectReleaseRequest = NonNullable<
   Consumed<GetProjectReleaseRequestResponses[200], typeof GET_PROJECT_RELEASE_REQUEST>['request']
 >;

@@ -75,10 +75,10 @@ export const GET_FILE_DIFF = ['path', 'changeType', 'diff'] as const;
 
 /**
  * A submodule pin the fold moves: the sibling's commits and changed files between the pins. A
- * changed image inside it is read from the sibling (`repositoryId`) at the two pins.
+ * changed image inside it is read from the sibling (`name`, a repository of the request's project) at the two
+ * pins.
  */
 export const GET_SUBMODULE_CHANGES = [
-  'repositoryId',
   'name',
   'oldSha',
   'newSha',

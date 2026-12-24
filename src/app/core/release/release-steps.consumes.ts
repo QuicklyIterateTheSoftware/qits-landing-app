@@ -8,18 +8,16 @@ import type {
 } from '../../api/release';
 
 /**
- * What the Builds pages read of one step run (qits-3953): its request (id, qualified id, state),
- * repository, worktree, phase and step, state and attempt, its place in the queue (group,
+ * What the Builds pages read of one step run (qits-3953): its request (qualified id, state), its
+ * project's slug, repository, worktree, phase and step, state and attempt, its place in the queue (group,
  * position, reason, predicted start and finish), its target, the memory it asks for and holds,
  * how it ended (exit code, OOM, failure, detail), its times and durations, and where its log is.
  */
 const STEP_FIELDS = [
   'id',
-  'requestId',
   'requestQualifiedId',
   'requestState',
-  'projectId',
-  'repoId',
+  'projectSlug',
   'repository',
   'worktreeKind',
   'worktree',
@@ -32,7 +30,6 @@ const STEP_FIELDS = [
   'queue.reason',
   'queue.predictedStartAt',
   'queue.predictedFinishAt',
-  'targetId',
   'targetName',
   'memoryMb',
   'memoryHeldMb',

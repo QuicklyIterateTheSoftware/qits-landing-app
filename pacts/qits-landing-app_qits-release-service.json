@@ -128,7 +128,6 @@
                 "source": "PLATFORM",
                 "threshold": 3
               },
-              "id": "00000000-0000-4000-8000-000000000011",
               "mergedSha": "0000000000000000000000000000000000000001",
               "mergedToMainAt": null,
               "p95ReleaseSeconds": null,
@@ -184,11 +183,12 @@
                 "since": null,
                 "step": null,
                 "stepRunId": null,
-                "targetId": null,
                 "wait": "RELEASE",
                 "waitNode": null
               },
               "priority": "MEDIUM",
+              "projectSlug": "contract",
+              "qualifiedId": "csa-rr-1",
               "qualityGates": [
                 {
                   "checks": [],
@@ -238,13 +238,10 @@
                 "predictedStartAt": null,
                 "reason": "Ready: waits for its release, behind an earlier ready request of its repository if there is one."
               },
-              "queuedBehind": null,
               "queuedBehindQualifiedId": null,
-              "queuedNext": null,
               "queuedNextQualifiedId": null,
               "releaseSeconds": null,
               "releasedSha": null,
-              "repoId": "00000000-0000-4000-8000-000000000002",
               "repoName": "contract-suite-app",
               "retryable": false,
               "sourceMoves": [],
@@ -502,15 +499,6 @@
                 }
               ]
             },
-            "$.request.id": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "regex",
-                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-                }
-              ]
-            },
             "$.request.mergedSha": {
               "combine": "AND",
               "matchers": [
@@ -685,6 +673,22 @@
                 }
               ]
             },
+            "$.request.projectSlug": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.qualifiedId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
             "$.request.qualityGates": {
               "combine": "AND",
               "matchers": [
@@ -791,15 +795,6 @@
               "matchers": [
                 {
                   "match": "type"
-                }
-              ]
-            },
-            "$.request.repoId": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "regex",
-                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                 }
               ]
             },
@@ -1085,7 +1080,7 @@
               "memoryMb": 6000,
               "oomKilled": null,
               "phase": "build",
-              "projectId": "00000000-0000-4000-8000-000000000001",
+              "projectSlug": "contract",
               "queue": {
                 "group": "FINISHED",
                 "position": null,
@@ -1094,15 +1089,12 @@
                 "reason": null
               },
               "queuedAt": "2026-01-01T00:00:00Z",
-              "repoId": "00000000-0000-4000-8000-000000000002",
               "repository": "contract-suite-app",
-              "requestId": "00000000-0000-4000-8000-000000000023",
               "requestQualifiedId": "csa-rr-3",
               "requestState": "FOLDED",
               "startedAt": null,
               "state": "FAILED",
               "step": "npm test",
-              "targetId": "00000000-0000-4000-8000-000000000001",
               "targetName": "workstation",
               "worktree": "rel/csa-rr-3/fold",
               "worktreeKind": "FOLD"
@@ -1199,12 +1191,11 @@
                 }
               ]
             },
-            "$.step.projectId": {
+            "$.step.projectSlug": {
               "combine": "AND",
               "matchers": [
                 {
-                  "match": "regex",
-                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                  "match": "type"
                 }
               ]
             },
@@ -1225,29 +1216,11 @@
                 }
               ]
             },
-            "$.step.repoId": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "regex",
-                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-                }
-              ]
-            },
             "$.step.repository": {
               "combine": "AND",
               "matchers": [
                 {
                   "match": "type"
-                }
-              ]
-            },
-            "$.step.requestId": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "regex",
-                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                 }
               ]
             },
@@ -1280,15 +1253,6 @@
               "matchers": [
                 {
                   "match": "type"
-                }
-              ]
-            },
-            "$.step.targetId": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "regex",
-                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                 }
               ]
             },
@@ -1449,7 +1413,6 @@
                 "source": "PLATFORM",
                 "threshold": 3
               },
-              "id": "00000000-0000-4000-8000-000000000011",
               "mergedSha": "0000000000000000000000000000000000000001",
               "mergedToMainAt": null,
               "p95ReleaseSeconds": null,
@@ -1505,11 +1468,12 @@
                 "since": null,
                 "step": null,
                 "stepRunId": null,
-                "targetId": null,
                 "wait": "PUSH",
                 "waitNode": null
               },
               "priority": "MEDIUM",
+              "projectSlug": "contract",
+              "qualifiedId": "csa-rr-1",
               "qualityGates": [
                 {
                   "checks": [],
@@ -1559,13 +1523,10 @@
                 "predictedStartAt": null,
                 "reason": "Rejected: Declined by a-person: The migration drops a column still read."
               },
-              "queuedBehind": null,
               "queuedBehindQualifiedId": null,
-              "queuedNext": null,
               "queuedNextQualifiedId": null,
               "releaseSeconds": 0,
               "releasedSha": null,
-              "repoId": "00000000-0000-4000-8000-000000000002",
               "repoName": "contract-suite-app",
               "retryable": false,
               "sourceMoves": [],
@@ -1755,15 +1716,6 @@
                 }
               ]
             },
-            "$.request.id": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "regex",
-                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-                }
-              ]
-            },
             "$.request.mergedSha": {
               "combine": "AND",
               "matchers": [
@@ -1938,6 +1890,22 @@
                 }
               ]
             },
+            "$.request.projectSlug": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.qualifiedId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
             "$.request.qualityGates": {
               "combine": "AND",
               "matchers": [
@@ -2052,15 +2020,6 @@
               "matchers": [
                 {
                   "match": "type"
-                }
-              ]
-            },
-            "$.request.repoId": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "regex",
-                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                 }
               ]
             },
@@ -3171,7 +3130,6 @@
                 "source": "PLATFORM",
                 "threshold": 3
               },
-              "id": "00000000-0000-4000-8000-000000000011",
               "mergedSha": "0000000000000000000000000000000000000004",
               "mergedToMainAt": null,
               "p95ReleaseSeconds": null,
@@ -3208,11 +3166,12 @@
                 "since": null,
                 "step": null,
                 "stepRunId": null,
-                "targetId": null,
                 "wait": "TURN",
                 "waitNode": null
               },
               "priority": "MEDIUM",
+              "projectSlug": "contract",
+              "qualifiedId": "csa-rr-1",
               "qualityGates": [],
               "queue": {
                 "group": "WAITING",
@@ -3221,13 +3180,10 @@
                 "predictedStartAt": null,
                 "reason": "Waits for its next step."
               },
-              "queuedBehind": null,
               "queuedBehindQualifiedId": null,
-              "queuedNext": "00000000-0000-4000-8000-000000000012",
               "queuedNextQualifiedId": "csa-rr-2",
               "releaseSeconds": null,
               "releasedSha": null,
-              "repoId": "00000000-0000-4000-8000-000000000002",
               "repoName": "contract-suite-app",
               "retryable": false,
               "sourceMoves": [
@@ -3288,7 +3244,6 @@
                 "source": "PLATFORM",
                 "threshold": 3
               },
-              "id": "00000000-0000-4000-8000-000000000012",
               "mergedSha": null,
               "mergedToMainAt": null,
               "p95ReleaseSeconds": null,
@@ -3304,11 +3259,12 @@
                 "since": null,
                 "step": null,
                 "stepRunId": null,
-                "targetId": null,
                 "wait": "REQUEST",
                 "waitNode": null
               },
               "priority": "MEDIUM",
+              "projectSlug": "contract",
+              "qualifiedId": "csa-rr-2",
               "qualityGates": [],
               "queue": {
                 "group": "WAITING",
@@ -3317,13 +3273,10 @@
                 "predictedStartAt": null,
                 "reason": "Queued behind csa-rr-1: it folds when that request ends or takes no more branches."
               },
-              "queuedBehind": "00000000-0000-4000-8000-000000000011",
               "queuedBehindQualifiedId": "csa-rr-1",
-              "queuedNext": null,
               "queuedNextQualifiedId": null,
               "releaseSeconds": null,
               "releasedSha": null,
-              "repoId": "00000000-0000-4000-8000-000000000002",
               "repoName": "contract-suite-app",
               "retryable": false,
               "sourceMoves": [
@@ -3440,15 +3393,6 @@
                 }
               ]
             },
-            "$.from.id": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "regex",
-                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-                }
-              ]
-            },
             "$.from.mergedSha": {
               "combine": "AND",
               "matchers": [
@@ -3529,6 +3473,22 @@
                 }
               ]
             },
+            "$.from.projectSlug": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.from.qualifiedId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
             "$.from.queue.group": {
               "combine": "AND",
               "matchers": [
@@ -3545,29 +3505,11 @@
                 }
               ]
             },
-            "$.from.queuedNext": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "regex",
-                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-                }
-              ]
-            },
             "$.from.queuedNextQualifiedId": {
               "combine": "AND",
               "matchers": [
                 {
                   "match": "type"
-                }
-              ]
-            },
-            "$.from.repoId": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "regex",
-                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                 }
               ]
             },
@@ -3827,15 +3769,6 @@
                 }
               ]
             },
-            "$.to.id": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "regex",
-                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-                }
-              ]
-            },
             "$.to.participants": {
               "combine": "AND",
               "matchers": [
@@ -3876,6 +3809,22 @@
                 }
               ]
             },
+            "$.to.projectSlug": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.to.qualifiedId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
             "$.to.queue.group": {
               "combine": "AND",
               "matchers": [
@@ -3892,29 +3841,11 @@
                 }
               ]
             },
-            "$.to.queuedBehind": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "regex",
-                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-                }
-              ]
-            },
             "$.to.queuedBehindQualifiedId": {
               "combine": "AND",
               "matchers": [
                 {
                   "match": "type"
-                }
-              ]
-            },
-            "$.to.repoId": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "regex",
-                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                 }
               ]
             },
@@ -4188,7 +4119,6 @@
                   "source": "PLATFORM",
                   "threshold": 3
                 },
-                "id": "00000000-0000-4000-8000-000000000012",
                 "mergedSha": "",
                 "mergedToMainAt": "",
                 "p95ReleaseSeconds": 1800,
@@ -4205,7 +4135,6 @@
                   "since": "",
                   "step": "",
                   "stepRunId": "",
-                  "targetId": "",
                   "wait": "FOLD",
                   "waitNode": ""
                 },
@@ -4219,13 +4148,10 @@
                   "predictedStartAt": "",
                   "reason": "Waits for its fold."
                 },
-                "queuedBehind": "",
                 "queuedBehindQualifiedId": "",
-                "queuedNext": "",
                 "queuedNextQualifiedId": "",
                 "releaseSeconds": "",
                 "releasedSha": "",
-                "repoId": "00000000-0000-4000-8000-000000000002",
                 "repoName": "contract-suite-app",
                 "sources": [
                   {
@@ -4261,34 +4187,12 @@
                     {
                       "index": 0,
                       "rules": {
-                        "$.id": {
+                        "$.qualifiedId": {
                           "combine": "AND",
                           "matchers": [
                             {
                               "match": "regex",
-                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-                            }
-                          ]
-                        },
-                        "$.repoId": {
-                          "combine": "OR",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            },
-                            {
-                              "match": "null"
-                            }
-                          ]
-                        },
-                        "$.qualifiedId": {
-                          "combine": "OR",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            },
-                            {
-                              "match": "null"
+                              "regex": "^.+-rr-[0-9]+$"
                             }
                           ]
                         },
@@ -4910,29 +4814,7 @@
                             }
                           ]
                         },
-                        "$.queuedBehind": {
-                          "combine": "OR",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            },
-                            {
-                              "match": "null"
-                            }
-                          ]
-                        },
                         "$.queuedBehindQualifiedId": {
-                          "combine": "OR",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            },
-                            {
-                              "match": "null"
-                            }
-                          ]
-                        },
-                        "$.queuedNext": {
                           "combine": "OR",
                           "matchers": [
                             {
@@ -4999,17 +4881,6 @@
                           ]
                         },
                         "$.queue.predictedFinishAt": {
-                          "combine": "OR",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            },
-                            {
-                              "match": "null"
-                            }
-                          ]
-                        },
-                        "$.placement.targetId": {
                           "combine": "OR",
                           "matchers": [
                             {
@@ -5298,7 +5169,6 @@
                 "source": "PLATFORM",
                 "threshold": 3
               },
-              "id": "00000000-0000-4000-8000-000000000011",
               "mergedSha": "0000000000000000000000000000000000000003",
               "mergedToMainAt": null,
               "p95ReleaseSeconds": null,
@@ -5354,11 +5224,12 @@
                 "since": null,
                 "step": null,
                 "stepRunId": null,
-                "targetId": null,
                 "wait": "BUILD",
                 "waitNode": null
               },
               "priority": "MEDIUM",
+              "projectSlug": "contract",
+              "qualifiedId": "csa-rr-1",
               "qualityGates": [
                 {
                   "checks": [],
@@ -5390,13 +5261,10 @@
                 "predictedStartAt": null,
                 "reason": "Waits for Build: Waiting for the build of fdc11df77b to start."
               },
-              "queuedBehind": null,
               "queuedBehindQualifiedId": null,
-              "queuedNext": null,
               "queuedNextQualifiedId": null,
               "releaseSeconds": null,
               "releasedSha": null,
-              "repoId": "00000000-0000-4000-8000-000000000002",
               "repoName": "contract-suite-app",
               "retryable": false,
               "sourceMoves": [],
@@ -5517,15 +5385,6 @@
               "matchers": [
                 {
                   "match": "type"
-                }
-              ]
-            },
-            "$.request.id": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "regex",
-                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                 }
               ]
             },
@@ -5703,6 +5562,22 @@
                 }
               ]
             },
+            "$.request.projectSlug": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.qualifiedId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
             "$.request.qualityGates": {
               "combine": "AND",
               "matchers": [
@@ -5724,15 +5599,6 @@
               "matchers": [
                 {
                   "match": "type"
-                }
-              ]
-            },
-            "$.request.repoId": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "regex",
-                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                 }
               ]
             },
@@ -6275,7 +6141,6 @@
                 "source": "PLATFORM",
                 "threshold": 3
               },
-              "id": "00000000-0000-4000-8000-000000000011",
               "mergedSha": "0000000000000000000000000000000000000003",
               "mergedToMainAt": null,
               "p95ReleaseSeconds": null,
@@ -6331,11 +6196,12 @@
                 "since": null,
                 "step": null,
                 "stepRunId": null,
-                "targetId": "00000000-0000-4000-8000-000000000001",
                 "wait": "PUSH",
                 "waitNode": null
               },
               "priority": "MEDIUM",
+              "projectSlug": "contract",
+              "qualifiedId": "csa-rr-1",
               "qualityGates": [
                 {
                   "checks": [],
@@ -6385,13 +6251,10 @@
                 "predictedStartAt": null,
                 "reason": "Rejected: build/npm test failed: The kernel stopped the step: it used more than 2048 MB. A push or a rerun builds it again."
               },
-              "queuedBehind": null,
               "queuedBehindQualifiedId": null,
-              "queuedNext": null,
               "queuedNextQualifiedId": null,
               "releaseSeconds": null,
               "releasedSha": null,
-              "repoId": "00000000-0000-4000-8000-000000000002",
               "repoName": "contract-suite-app",
               "retryable": false,
               "sourceMoves": [],
@@ -6520,15 +6383,6 @@
               "matchers": [
                 {
                   "match": "type"
-                }
-              ]
-            },
-            "$.request.id": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "regex",
-                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                 }
               ]
             },
@@ -6714,14 +6568,6 @@
                 }
               ]
             },
-            "$.request.placement.targetId": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                }
-              ]
-            },
             "$.request.placement.wait": {
               "combine": "AND",
               "matchers": [
@@ -6731,6 +6577,22 @@
               ]
             },
             "$.request.priority": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.projectSlug": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.qualifiedId": {
               "combine": "AND",
               "matchers": [
                 {
@@ -6844,15 +6706,6 @@
               "matchers": [
                 {
                   "match": "type"
-                }
-              ]
-            },
-            "$.request.repoId": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "regex",
-                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                 }
               ]
             },
@@ -7059,7 +6912,7 @@
               "memoryMb": 2048,
               "oomKilled": true,
               "phase": "build",
-              "projectId": "00000000-0000-4000-8000-000000000001",
+              "projectSlug": "contract",
               "queue": {
                 "group": "FINISHED",
                 "position": null,
@@ -7068,15 +6921,12 @@
                 "reason": null
               },
               "queuedAt": "2026-01-01T00:00:00Z",
-              "repoId": "00000000-0000-4000-8000-000000000002",
               "repository": "contract-suite-app",
-              "requestId": "00000000-0000-4000-8000-000000000011",
               "requestQualifiedId": "csa-rr-1",
               "requestState": "REJECTED",
               "startedAt": "2026-01-01T00:00:00Z",
               "state": "FAILED",
               "step": "npm test",
-              "targetId": "00000000-0000-4000-8000-000000000001",
               "targetName": "workstation",
               "worktree": "rel/csa-rr-1/fold",
               "worktreeKind": "FOLD"
@@ -7205,12 +7055,11 @@
                 }
               ]
             },
-            "$.step.projectId": {
+            "$.step.projectSlug": {
               "combine": "AND",
               "matchers": [
                 {
-                  "match": "regex",
-                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                  "match": "type"
                 }
               ]
             },
@@ -7231,29 +7080,11 @@
                 }
               ]
             },
-            "$.step.repoId": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "regex",
-                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-                }
-              ]
-            },
             "$.step.repository": {
               "combine": "AND",
               "matchers": [
                 {
                   "match": "type"
-                }
-              ]
-            },
-            "$.step.requestId": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "regex",
-                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                 }
               ]
             },
@@ -7295,15 +7126,6 @@
               "matchers": [
                 {
                   "match": "type"
-                }
-              ]
-            },
-            "$.step.targetId": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "regex",
-                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                 }
               ]
             },
@@ -7898,7 +7720,6 @@
                 "source": "PLATFORM",
                 "threshold": 3
               },
-              "id": "00000000-0000-4000-8000-000000000011",
               "mergedSha": "0000000000000000000000000000000000000001",
               "mergedToMainAt": null,
               "p95ReleaseSeconds": null,
@@ -7935,11 +7756,12 @@
                 "since": null,
                 "step": null,
                 "stepRunId": null,
-                "targetId": null,
                 "wait": "TURN",
                 "waitNode": null
               },
               "priority": "MEDIUM",
+              "projectSlug": "contract",
+              "qualifiedId": "csa-rr-1",
               "qualityGates": [],
               "queue": {
                 "group": "WAITING",
@@ -7948,13 +7770,10 @@
                 "predictedStartAt": null,
                 "reason": "Waits for its next step."
               },
-              "queuedBehind": null,
               "queuedBehindQualifiedId": null,
-              "queuedNext": null,
               "queuedNextQualifiedId": null,
               "releaseSeconds": null,
               "releasedSha": null,
-              "repoId": "00000000-0000-4000-8000-000000000002",
               "repoName": "contract-suite-app",
               "retryable": false,
               "sourceMoves": [],
@@ -8096,15 +7915,6 @@
                 }
               ]
             },
-            "$.request.id": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "regex",
-                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-                }
-              ]
-            },
             "$.request.mergedSha": {
               "combine": "AND",
               "matchers": [
@@ -8185,6 +7995,22 @@
                 }
               ]
             },
+            "$.request.projectSlug": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.qualifiedId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
             "$.request.queue.group": {
               "combine": "AND",
               "matchers": [
@@ -8198,15 +8024,6 @@
               "matchers": [
                 {
                   "match": "type"
-                }
-              ]
-            },
-            "$.request.repoId": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "regex",
-                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                 }
               ]
             },
@@ -8468,7 +8285,6 @@
                 "source": "PLATFORM",
                 "threshold": 3
               },
-              "id": "00000000-0000-4000-8000-000000000011",
               "mergedSha": "0000000000000000000000000000000000000001",
               "mergedToMainAt": null,
               "p95ReleaseSeconds": null,
@@ -8505,11 +8321,12 @@
                 "since": null,
                 "step": null,
                 "stepRunId": null,
-                "targetId": null,
                 "wait": "TURN",
                 "waitNode": null
               },
               "priority": "HIGH",
+              "projectSlug": "contract",
+              "qualifiedId": "csa-rr-1",
               "qualityGates": [],
               "queue": {
                 "group": "WAITING",
@@ -8518,13 +8335,10 @@
                 "predictedStartAt": null,
                 "reason": "Waits for its next step."
               },
-              "queuedBehind": null,
               "queuedBehindQualifiedId": null,
-              "queuedNext": null,
               "queuedNextQualifiedId": null,
               "releaseSeconds": null,
               "releasedSha": null,
-              "repoId": "00000000-0000-4000-8000-000000000002",
               "repoName": "contract-suite-app",
               "retryable": false,
               "sourceMoves": [],
@@ -8641,15 +8455,6 @@
                 }
               ]
             },
-            "$.request.id": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "regex",
-                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-                }
-              ]
-            },
             "$.request.mergedSha": {
               "combine": "AND",
               "matchers": [
@@ -8730,6 +8535,22 @@
                 }
               ]
             },
+            "$.request.projectSlug": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.qualifiedId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
             "$.request.queue.group": {
               "combine": "AND",
               "matchers": [
@@ -8743,15 +8564,6 @@
               "matchers": [
                 {
                   "match": "type"
-                }
-              ]
-            },
-            "$.request.repoId": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "regex",
-                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                 }
               ]
             },
@@ -8981,11 +8793,10 @@
             "requests": [
               {
                 "createdAt": "2026-01-01T00:00:00Z",
-                "id": "00000000-0000-4000-8000-000000000012",
                 "p95ReleaseSeconds": 1800,
                 "qualifiedId": "csa-rr-2",
                 "releaseSeconds": null,
-                "repoId": "00000000-0000-4000-8000-000000000002",
+                "repoName": "contract-suite-app",
                 "state": "PENDING",
                 "timing": {
                   "activeStartedAt": "2026-01-01T00:00:00Z",
@@ -9024,15 +8835,6 @@
                 }
               ]
             },
-            "$.requests[*].id": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "regex",
-                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-                }
-              ]
-            },
             "$.requests[*].p95ReleaseSeconds": {
               "combine": "AND",
               "matchers": [
@@ -9049,12 +8851,11 @@
                 }
               ]
             },
-            "$.requests[*].repoId": {
+            "$.requests[*].repoName": {
               "combine": "AND",
               "matchers": [
                 {
-                  "match": "regex",
-                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                  "match": "type"
                 }
               ]
             },
@@ -9196,7 +8997,6 @@
                   }
                 ],
                 "ignored": 1,
-                "repoId": "00000000-0000-4000-8000-000000000002",
                 "repoName": "contract-suite-app",
                 "unmatched": 2,
                 "version": "2026.1209.104500"
@@ -9243,7 +9043,6 @@
                   }
                 ],
                 "ignored": 1,
-                "repoId": "00000000-0000-4000-8000-000000000005",
                 "repoName": "contract-suite-cli",
                 "unmatched": 1,
                 "version": "2026.1208.170000"
@@ -9485,15 +9284,6 @@
                             }
                           ]
                         },
-                        "$.repoId": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-                            }
-                          ]
-                        },
                         "$.repoName": {
                           "combine": "AND",
                           "matchers": [
@@ -9668,15 +9458,6 @@
                           "matchers": [
                             {
                               "match": "type"
-                            }
-                          ]
-                        },
-                        "$.repoId": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                             }
                           ]
                         },
@@ -9968,7 +9749,7 @@
                 "oomKilled": null,
                 "phase": "build",
                 "place": "CONTAINER",
-                "projectId": "00000000-0000-4000-8000-000000000001",
+                "projectSlug": "contract",
                 "queue": {
                   "group": "RUNNING",
                   "position": null,
@@ -9977,15 +9758,12 @@
                   "reason": null
                 },
                 "queuedAt": "2026-01-01T00:00:00Z",
-                "repoId": "00000000-0000-4000-8000-000000000002",
                 "repository": "contract-suite-app",
-                "requestId": "00000000-0000-4000-8000-000000000024",
                 "requestQualifiedId": "csa-rr-2",
                 "requestState": "FOLDED",
                 "startedAt": "2026-01-01T00:00:00Z",
                 "state": "RUNNING",
                 "step": "npm test",
-                "targetId": "00000000-0000-4000-8000-000000000001",
                 "targetName": "workstation",
                 "worktree": "rel/csa-rr-2/fold",
                 "worktreeKind": "FOLD"
@@ -10005,7 +9783,7 @@
                 "oomKilled": null,
                 "phase": "build",
                 "place": "CONTAINER",
-                "projectId": "00000000-0000-4000-8000-000000000001",
+                "projectSlug": "contract",
                 "queue": {
                   "group": "NEXT",
                   "position": 1,
@@ -10014,15 +9792,12 @@
                   "reason": "Waiting: target workstation has 4000 of 10000 MB free"
                 },
                 "queuedAt": "2026-01-01T00:00:00Z",
-                "repoId": "00000000-0000-4000-8000-000000000002",
                 "repository": "contract-suite-app",
-                "requestId": "00000000-0000-4000-8000-000000000023",
                 "requestQualifiedId": "csa-rr-3",
                 "requestState": "FOLDED",
                 "startedAt": null,
                 "state": "LEASED",
                 "step": "npm test",
-                "targetId": "00000000-0000-4000-8000-000000000001",
                 "targetName": "workstation",
                 "worktree": "rel/csa-rr-3/fold",
                 "worktreeKind": "FOLD"
@@ -10042,7 +9817,7 @@
                 "oomKilled": null,
                 "phase": "build",
                 "place": "CONTAINER",
-                "projectId": "00000000-0000-4000-8000-000000000001",
+                "projectSlug": "contract",
                 "queue": {
                   "group": "WAITING",
                   "position": null,
@@ -10051,15 +9826,12 @@
                   "reason": "Waits for build/npm test, the step before it."
                 },
                 "queuedAt": "2026-01-01T00:00:00Z",
-                "repoId": "00000000-0000-4000-8000-000000000002",
                 "repository": "contract-suite-app",
-                "requestId": "00000000-0000-4000-8000-000000000024",
                 "requestQualifiedId": "csa-rr-2",
                 "requestState": "FOLDED",
                 "startedAt": null,
                 "state": "QUEUED",
                 "step": "submit reports",
-                "targetId": null,
                 "targetName": null,
                 "worktree": "rel/csa-rr-2/fold",
                 "worktreeKind": "FOLD"
@@ -10079,7 +9851,7 @@
                 "oomKilled": null,
                 "phase": "checkout",
                 "place": "PREPARER",
-                "projectId": "00000000-0000-4000-8000-000000000001",
+                "projectSlug": "contract",
                 "queue": {
                   "group": "FINISHED",
                   "position": null,
@@ -10088,15 +9860,12 @@
                   "reason": null
                 },
                 "queuedAt": "2026-01-01T00:00:00Z",
-                "repoId": "00000000-0000-4000-8000-000000000002",
                 "repository": "contract-suite-app",
-                "requestId": "00000000-0000-4000-8000-000000000023",
                 "requestQualifiedId": "csa-rr-3",
                 "requestState": "FOLDED",
                 "startedAt": "2026-01-01T00:00:00Z",
                 "state": "SUCCEEDED",
                 "step": "checkout",
-                "targetId": "00000000-0000-4000-8000-000000000001",
                 "targetName": "workstation",
                 "worktree": "rel/csa-rr-3/fold",
                 "worktreeKind": "FOLD"
@@ -10116,7 +9885,7 @@
                 "oomKilled": null,
                 "phase": "build",
                 "place": "CONTAINER",
-                "projectId": "00000000-0000-4000-8000-000000000001",
+                "projectSlug": "contract",
                 "queue": {
                   "group": "FINISHED",
                   "position": null,
@@ -10125,15 +9894,12 @@
                   "reason": null
                 },
                 "queuedAt": "2026-01-01T00:00:00Z",
-                "repoId": "00000000-0000-4000-8000-000000000002",
                 "repository": "contract-suite-app",
-                "requestId": "00000000-0000-4000-8000-000000000025",
                 "requestQualifiedId": "csa-rr-1",
                 "requestState": "FINALIZED",
                 "startedAt": "2026-01-01T00:00:00Z",
                 "state": "FAILED",
                 "step": "npm test",
-                "targetId": "00000000-0000-4000-8000-000000000001",
                 "targetName": "workstation",
                 "worktree": "rel/csa-rr-1/fold",
                 "worktreeKind": "FOLD"
@@ -10263,12 +10029,11 @@
                             }
                           ]
                         },
-                        "$.projectId": {
+                        "$.projectSlug": {
                           "combine": "AND",
                           "matchers": [
                             {
-                              "match": "regex",
-                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                              "match": "type"
                             }
                           ]
                         },
@@ -10298,29 +10063,11 @@
                             }
                           ]
                         },
-                        "$.repoId": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-                            }
-                          ]
-                        },
                         "$.repository": {
                           "combine": "AND",
                           "matchers": [
                             {
                               "match": "type"
-                            }
-                          ]
-                        },
-                        "$.requestId": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                             }
                           ]
                         },
@@ -10362,15 +10109,6 @@
                           "matchers": [
                             {
                               "match": "type"
-                            }
-                          ]
-                        },
-                        "$.targetId": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                             }
                           ]
                         },
@@ -10475,12 +10213,11 @@
                             }
                           ]
                         },
-                        "$.projectId": {
+                        "$.projectSlug": {
                           "combine": "AND",
                           "matchers": [
                             {
-                              "match": "regex",
-                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                              "match": "type"
                             }
                           ]
                         },
@@ -10535,29 +10272,11 @@
                             }
                           ]
                         },
-                        "$.repoId": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-                            }
-                          ]
-                        },
                         "$.repository": {
                           "combine": "AND",
                           "matchers": [
                             {
                               "match": "type"
-                            }
-                          ]
-                        },
-                        "$.requestId": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                             }
                           ]
                         },
@@ -10590,15 +10309,6 @@
                           "matchers": [
                             {
                               "match": "type"
-                            }
-                          ]
-                        },
-                        "$.targetId": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                             }
                           ]
                         },
@@ -10687,12 +10397,11 @@
                             }
                           ]
                         },
-                        "$.projectId": {
+                        "$.projectSlug": {
                           "combine": "AND",
                           "matchers": [
                             {
-                              "match": "regex",
-                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                              "match": "type"
                             }
                           ]
                         },
@@ -10730,29 +10439,11 @@
                             }
                           ]
                         },
-                        "$.repoId": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-                            }
-                          ]
-                        },
                         "$.repository": {
                           "combine": "AND",
                           "matchers": [
                             {
                               "match": "type"
-                            }
-                          ]
-                        },
-                        "$.requestId": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                             }
                           ]
                         },
@@ -10898,12 +10589,11 @@
                             }
                           ]
                         },
-                        "$.projectId": {
+                        "$.projectSlug": {
                           "combine": "AND",
                           "matchers": [
                             {
-                              "match": "regex",
-                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                              "match": "type"
                             }
                           ]
                         },
@@ -10924,29 +10614,11 @@
                             }
                           ]
                         },
-                        "$.repoId": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-                            }
-                          ]
-                        },
                         "$.repository": {
                           "combine": "AND",
                           "matchers": [
                             {
                               "match": "type"
-                            }
-                          ]
-                        },
-                        "$.requestId": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                             }
                           ]
                         },
@@ -10988,15 +10660,6 @@
                           "matchers": [
                             {
                               "match": "type"
-                            }
-                          ]
-                        },
-                        "$.targetId": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                             }
                           ]
                         },
@@ -11134,12 +10797,11 @@
                             }
                           ]
                         },
-                        "$.projectId": {
+                        "$.projectSlug": {
                           "combine": "AND",
                           "matchers": [
                             {
-                              "match": "regex",
-                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                              "match": "type"
                             }
                           ]
                         },
@@ -11160,29 +10822,11 @@
                             }
                           ]
                         },
-                        "$.repoId": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-                            }
-                          ]
-                        },
                         "$.repository": {
                           "combine": "AND",
                           "matchers": [
                             {
                               "match": "type"
-                            }
-                          ]
-                        },
-                        "$.requestId": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                             }
                           ]
                         },
@@ -11224,15 +10868,6 @@
                           "matchers": [
                             {
                               "match": "type"
-                            }
-                          ]
-                        },
-                        "$.targetId": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                             }
                           ]
                         },
@@ -11353,7 +10988,6 @@
                   "source": "PLATFORM",
                   "threshold": 3
                 },
-                "id": "00000000-0000-4000-8000-000000000012",
                 "mergedSha": "",
                 "mergedToMainAt": "",
                 "p95ReleaseSeconds": 1800,
@@ -11370,7 +11004,6 @@
                   "since": "",
                   "step": "",
                   "stepRunId": "",
-                  "targetId": "",
                   "wait": "FOLD",
                   "waitNode": ""
                 },
@@ -11384,13 +11017,10 @@
                   "predictedStartAt": "",
                   "reason": "Waits for its fold."
                 },
-                "queuedBehind": "",
                 "queuedBehindQualifiedId": "",
-                "queuedNext": "",
                 "queuedNextQualifiedId": "",
                 "releaseSeconds": "",
                 "releasedSha": "",
-                "repoId": "00000000-0000-4000-8000-000000000002",
                 "repoName": "contract-suite-app",
                 "sources": [
                   {
@@ -11426,34 +11056,12 @@
                     {
                       "index": 0,
                       "rules": {
-                        "$.id": {
+                        "$.qualifiedId": {
                           "combine": "AND",
                           "matchers": [
                             {
                               "match": "regex",
-                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-                            }
-                          ]
-                        },
-                        "$.repoId": {
-                          "combine": "OR",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            },
-                            {
-                              "match": "null"
-                            }
-                          ]
-                        },
-                        "$.qualifiedId": {
-                          "combine": "OR",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            },
-                            {
-                              "match": "null"
+                              "regex": "^.+-rr-[0-9]+$"
                             }
                           ]
                         },
@@ -12075,29 +11683,7 @@
                             }
                           ]
                         },
-                        "$.queuedBehind": {
-                          "combine": "OR",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            },
-                            {
-                              "match": "null"
-                            }
-                          ]
-                        },
                         "$.queuedBehindQualifiedId": {
-                          "combine": "OR",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            },
-                            {
-                              "match": "null"
-                            }
-                          ]
-                        },
-                        "$.queuedNext": {
                           "combine": "OR",
                           "matchers": [
                             {
@@ -12164,17 +11750,6 @@
                           ]
                         },
                         "$.queue.predictedFinishAt": {
-                          "combine": "OR",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            },
-                            {
-                              "match": "null"
-                            }
-                          ]
-                        },
-                        "$.placement.targetId": {
                           "combine": "OR",
                           "matchers": [
                             {
@@ -12430,7 +12005,6 @@
                   "source": "PLATFORM",
                   "threshold": 3
                 },
-                "id": "00000000-0000-4000-8000-000000000024",
                 "mergedSha": "0000000000000000000000000000000000000003",
                 "mergedToMainAt": "",
                 "p95ReleaseSeconds": "",
@@ -12457,7 +12031,6 @@
                   "since": "2026-01-01T00:00:00Z",
                   "step": "npm test",
                   "stepRunId": 312,
-                  "targetId": "00000000-0000-4000-8000-000000000001",
                   "wait": "",
                   "waitNode": ""
                 },
@@ -12471,13 +12044,10 @@
                   "predictedStartAt": "",
                   "reason": ""
                 },
-                "queuedBehind": "",
                 "queuedBehindQualifiedId": "",
-                "queuedNext": "",
                 "queuedNextQualifiedId": "",
                 "releaseSeconds": "",
                 "releasedSha": "",
-                "repoId": "00000000-0000-4000-8000-000000000002",
                 "repoName": "contract-suite-app",
                 "sources": [
                   {
@@ -12513,34 +12083,12 @@
                     {
                       "index": 0,
                       "rules": {
-                        "$.id": {
+                        "$.qualifiedId": {
                           "combine": "AND",
                           "matchers": [
                             {
                               "match": "regex",
-                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-                            }
-                          ]
-                        },
-                        "$.repoId": {
-                          "combine": "OR",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            },
-                            {
-                              "match": "null"
-                            }
-                          ]
-                        },
-                        "$.qualifiedId": {
-                          "combine": "OR",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            },
-                            {
-                              "match": "null"
+                              "regex": "^.+-rr-[0-9]+$"
                             }
                           ]
                         },
@@ -13162,29 +12710,7 @@
                             }
                           ]
                         },
-                        "$.queuedBehind": {
-                          "combine": "OR",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            },
-                            {
-                              "match": "null"
-                            }
-                          ]
-                        },
                         "$.queuedBehindQualifiedId": {
-                          "combine": "OR",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            },
-                            {
-                              "match": "null"
-                            }
-                          ]
-                        },
-                        "$.queuedNext": {
                           "combine": "OR",
                           "matchers": [
                             {
@@ -13251,17 +12777,6 @@
                           ]
                         },
                         "$.queue.predictedFinishAt": {
-                          "combine": "OR",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            },
-                            {
-                              "match": "null"
-                            }
-                          ]
-                        },
-                        "$.placement.targetId": {
                           "combine": "OR",
                           "matchers": [
                             {
@@ -15497,7 +15012,6 @@
             "name": null,
             "newSha": null,
             "oldSha": null,
-            "repositoryId": null,
             "truncated": false
           },
           "contentType": "application/json",
@@ -16791,8 +16305,14 @@
       "request": {
         "generators": {
           "path": {
-            "expression": "/release/api/repositories/${repoId}/release-requests/${requestId}/threads",
+            "expression": "/release/api/repositories/-/release-requests/${requestId}/threads",
             "type": "ProviderState"
+          },
+          "query": {
+            "project": {
+              "expression": "${projectId}",
+              "type": "ProviderState"
+            }
           }
         },
         "matchingRules": {
@@ -16801,16 +16321,30 @@
             "matchers": [
               {
                 "match": "regex",
-                "regex": "^/release/api/repositories/contract-suite-app/release-requests/csa-rr-1/threads$"
+                "regex": "^/release/api/repositories/-/release-requests/csa-rr-1/threads$"
               }
             ]
+          },
+          "query": {
+            "project": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^contract$"
+                }
+              ]
+            }
           }
         },
         "method": "GET",
-        "path": "/release/api/repositories/contract-suite-app/release-requests/csa-rr-1/threads",
+        "path": "/release/api/repositories/-/release-requests/csa-rr-1/threads",
         "query": {
           "includeRead": [
             "true"
+          ],
+          "project": [
+            "contract"
           ]
         }
       },
@@ -17148,7 +16682,6 @@
                 "source": "PLATFORM",
                 "threshold": 3
               },
-              "id": "00000000-0000-4000-8000-000000000011",
               "mergedSha": "0000000000000000000000000000000000000001",
               "mergedToMainAt": null,
               "p95ReleaseSeconds": null,
@@ -17185,11 +16718,11 @@
                 "since": null,
                 "step": null,
                 "stepRunId": null,
-                "targetId": null,
                 "wait": "TURN",
                 "waitNode": null
               },
               "priority": "MEDIUM",
+              "projectSlug": "contract",
               "qualifiedId": "csa-rr-1",
               "qualityGates": [],
               "queue": {
@@ -17199,13 +16732,10 @@
                 "predictedStartAt": null,
                 "reason": "Waits for its next step."
               },
-              "queuedBehind": null,
               "queuedBehindQualifiedId": null,
-              "queuedNext": null,
               "queuedNextQualifiedId": null,
               "releaseSeconds": null,
               "releasedSha": null,
-              "repoId": "00000000-0000-4000-8000-000000000002",
               "repoName": "contract-suite-app",
               "retryable": false,
               "sourceMoves": [],
@@ -17322,15 +16852,6 @@
                 }
               ]
             },
-            "$.request.id": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "regex",
-                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-                }
-              ]
-            },
             "$.request.mergedSha": {
               "combine": "AND",
               "matchers": [
@@ -17411,6 +16932,14 @@
                 }
               ]
             },
+            "$.request.projectSlug": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
             "$.request.qualifiedId": {
               "combine": "AND",
               "matchers": [
@@ -17432,15 +16961,6 @@
               "matchers": [
                 {
                   "match": "type"
-                }
-              ]
-            },
-            "$.request.repoId": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "regex",
-                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                 }
               ]
             },
@@ -17693,7 +17213,6 @@
                 "source": "PLATFORM",
                 "threshold": 3
               },
-              "id": "00000000-0000-4000-8000-000000000011",
               "mergedSha": "0000000000000000000000000000000000000003",
               "mergedToMainAt": null,
               "p95ReleaseSeconds": null,
@@ -17749,11 +17268,11 @@
                 "since": "2026-01-01T00:00:00Z",
                 "step": "npm test",
                 "stepRunId": 104,
-                "targetId": "00000000-0000-4000-8000-000000000001",
                 "wait": null,
                 "waitNode": null
               },
               "priority": "MEDIUM",
+              "projectSlug": "contract",
               "qualifiedId": "csa-rr-1",
               "qualityGates": [
                 {
@@ -17804,13 +17323,10 @@
                 "predictedStartAt": null,
                 "reason": null
               },
-              "queuedBehind": null,
               "queuedBehindQualifiedId": null,
-              "queuedNext": null,
               "queuedNextQualifiedId": null,
               "releaseSeconds": null,
               "releasedSha": null,
-              "repoId": "00000000-0000-4000-8000-000000000002",
               "repoName": "contract-suite-app",
               "retryable": false,
               "sourceMoves": [],
@@ -17931,15 +17447,6 @@
               "matchers": [
                 {
                   "match": "type"
-                }
-              ]
-            },
-            "$.request.id": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "regex",
-                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                 }
               ]
             },
@@ -18141,7 +17648,7 @@
                 }
               ]
             },
-            "$.request.placement.targetId": {
+            "$.request.priority": {
               "combine": "AND",
               "matchers": [
                 {
@@ -18149,7 +17656,7 @@
                 }
               ]
             },
-            "$.request.priority": {
+            "$.request.projectSlug": {
               "combine": "AND",
               "matchers": [
                 {
@@ -18263,15 +17770,6 @@
               "matchers": [
                 {
                   "match": "type"
-                }
-              ]
-            },
-            "$.request.repoId": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "regex",
-                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                 }
               ]
             },
@@ -18503,7 +18001,6 @@
                 "source": "PLATFORM",
                 "threshold": 3
               },
-              "id": "00000000-0000-4000-8000-000000000011",
               "mergedSha": "0000000000000000000000000000000000000003",
               "mergedToMainAt": null,
               "p95ReleaseSeconds": null,
@@ -18559,11 +18056,11 @@
                 "since": null,
                 "step": "npm test",
                 "stepRunId": 104,
-                "targetId": "00000000-0000-4000-8000-000000000001",
                 "wait": "MEMORY",
                 "waitNode": "workstation"
               },
               "priority": "MEDIUM",
+              "projectSlug": "contract",
               "qualifiedId": "csa-rr-1",
               "qualityGates": [
                 {
@@ -18614,13 +18111,10 @@
                 "predictedStartAt": null,
                 "reason": "build/npm test: Waiting for a target with room for it."
               },
-              "queuedBehind": null,
               "queuedBehindQualifiedId": null,
-              "queuedNext": null,
               "queuedNextQualifiedId": null,
               "releaseSeconds": null,
               "releasedSha": null,
-              "repoId": "00000000-0000-4000-8000-000000000002",
               "repoName": "contract-suite-app",
               "retryable": false,
               "sourceMoves": [],
@@ -18741,15 +18235,6 @@
               "matchers": [
                 {
                   "match": "type"
-                }
-              ]
-            },
-            "$.request.id": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "regex",
-                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                 }
               ]
             },
@@ -18943,14 +18428,6 @@
                 }
               ]
             },
-            "$.request.placement.targetId": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                }
-              ]
-            },
             "$.request.placement.wait": {
               "combine": "AND",
               "matchers": [
@@ -18968,6 +18445,14 @@
               ]
             },
             "$.request.priority": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.projectSlug": {
               "combine": "AND",
               "matchers": [
                 {
@@ -19097,15 +18582,6 @@
               "matchers": [
                 {
                   "match": "type"
-                }
-              ]
-            },
-            "$.request.repoId": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "regex",
-                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                 }
               ]
             },
@@ -19962,7 +19438,7 @@
               "memoryMb": 6000,
               "oomKilled": null,
               "phase": "build",
-              "projectId": "00000000-0000-4000-8000-000000000001",
+              "projectSlug": "contract",
               "queue": {
                 "group": "NEXT",
                 "position": 1,
@@ -19971,15 +19447,12 @@
                 "reason": "Waiting: target workstation has 4000 of 10000 MB free"
               },
               "queuedAt": "2026-01-01T00:00:00Z",
-              "repoId": "00000000-0000-4000-8000-000000000002",
               "repository": "contract-suite-app",
-              "requestId": "00000000-0000-4000-8000-000000000023",
               "requestQualifiedId": "csa-rr-3",
               "requestState": "FOLDED",
               "startedAt": null,
               "state": "LEASED",
               "step": "npm test",
-              "targetId": "00000000-0000-4000-8000-000000000001",
               "targetName": "workstation",
               "worktree": "rel/csa-rr-3/fold",
               "worktreeKind": "FOLD"
@@ -20059,12 +19532,11 @@
                 }
               ]
             },
-            "$.step.projectId": {
+            "$.step.projectSlug": {
               "combine": "AND",
               "matchers": [
                 {
-                  "match": "regex",
-                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                  "match": "type"
                 }
               ]
             },
@@ -20119,29 +19591,11 @@
                 }
               ]
             },
-            "$.step.repoId": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "regex",
-                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-                }
-              ]
-            },
             "$.step.repository": {
               "combine": "AND",
               "matchers": [
                 {
                   "match": "type"
-                }
-              ]
-            },
-            "$.step.requestId": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "regex",
-                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                 }
               ]
             },
@@ -20174,15 +19628,6 @@
               "matchers": [
                 {
                   "match": "type"
-                }
-              ]
-            },
-            "$.step.targetId": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "regex",
-                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                 }
               ]
             },
@@ -20376,7 +19821,6 @@
                   }
                 ],
                 "ignored": 1,
-                "repoId": "00000000-0000-4000-8000-000000000002",
                 "repoName": "contract-suite-app",
                 "unmatched": 2,
                 "version": "2026.1209.104500"
@@ -20423,7 +19867,6 @@
                   }
                 ],
                 "ignored": 1,
-                "repoId": "00000000-0000-4000-8000-000000000005",
                 "repoName": "contract-suite-cli",
                 "unmatched": 1,
                 "version": "2026.1208.170000"
@@ -20665,15 +20108,6 @@
                             }
                           ]
                         },
-                        "$.repoId": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-                            }
-                          ]
-                        },
                         "$.repoName": {
                           "combine": "AND",
                           "matchers": [
@@ -20851,15 +20285,6 @@
                             }
                           ]
                         },
-                        "$.repoId": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-                            }
-                          ]
-                        },
                         "$.repoName": {
                           "combine": "AND",
                           "matchers": [
@@ -20965,7 +20390,7 @@
                 "approvalState": null,
                 "approvedAt": null,
                 "approvedBy": null,
-                "id": "00000000-0000-4000-8000-000000000011",
+                "projectSlug": "contract",
                 "qualifiedId": "csa-rr-1",
                 "queue": {
                   "group": "WAITING",
@@ -21000,12 +20425,11 @@
                 }
               ]
             },
-            "$.requests[*].id": {
+            "$.requests[*].projectSlug": {
               "combine": "AND",
               "matchers": [
                 {
-                  "match": "regex",
-                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                  "match": "type"
                 }
               ]
             },
@@ -21124,7 +20548,7 @@
                 "approvalState": null,
                 "approvedAt": null,
                 "approvedBy": null,
-                "id": "00000000-0000-4000-8000-000000000024",
+                "projectSlug": "contract",
                 "qualifiedId": "csa-rr-2",
                 "queue": {
                   "group": "RUNNING",
@@ -21141,7 +20565,7 @@
                 "approvalState": null,
                 "approvedAt": null,
                 "approvedBy": null,
-                "id": "00000000-0000-4000-8000-000000000023",
+                "projectSlug": "contract",
                 "qualifiedId": "csa-rr-3",
                 "queue": {
                   "group": "NEXT",
@@ -21158,7 +20582,7 @@
                 "approvalState": null,
                 "approvedAt": null,
                 "approvedBy": null,
-                "id": "00000000-0000-4000-8000-000000000025",
+                "projectSlug": "contract",
                 "qualifiedId": "csa-rr-4",
                 "queue": {
                   "group": "WAITING",
@@ -21192,12 +20616,11 @@
                     {
                       "index": 0,
                       "rules": {
-                        "$.id": {
+                        "$.projectSlug": {
                           "combine": "AND",
                           "matchers": [
                             {
-                              "match": "regex",
-                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                              "match": "type"
                             }
                           ]
                         },
@@ -21239,12 +20662,11 @@
                     {
                       "index": 1,
                       "rules": {
-                        "$.id": {
+                        "$.projectSlug": {
                           "combine": "AND",
                           "matchers": [
                             {
-                              "match": "regex",
-                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                              "match": "type"
                             }
                           ]
                         },
@@ -21320,12 +20742,11 @@
                     {
                       "index": 2,
                       "rules": {
-                        "$.id": {
+                        "$.projectSlug": {
                           "combine": "AND",
                           "matchers": [
                             {
-                              "match": "regex",
-                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                              "match": "type"
                             }
                           ]
                         },
@@ -21585,7 +21006,7 @@
                 "memoryLimitMb": 1000,
                 "startedAt": "2026-01-01T00:00:00Z",
                 "state": "RUNNING",
-                "targetId": "00000000-0000-4000-8000-000000000001"
+                "targetName": "workstation"
               }
             ]
           },
@@ -21810,12 +21231,11 @@
                 }
               ]
             },
-            "$.preparers[*].targetId": {
+            "$.preparers[*].targetName": {
               "combine": "AND",
               "matchers": [
                 {
-                  "match": "regex",
-                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                  "match": "type"
                 }
               ]
             }
@@ -21887,7 +21307,7 @@
                 "memoryLimitMb": 128,
                 "startedAt": "2026-01-01T00:00:00Z",
                 "state": "RUNNING",
-                "targetId": "00000000-0000-4000-8000-000000000001"
+                "targetName": "workstation"
               },
               {
                 "commands": [],
@@ -21899,7 +21319,7 @@
                 "memoryLimitMb": null,
                 "startedAt": null,
                 "state": "QUEUED",
-                "targetId": "00000000-0000-4000-8000-000000000042"
+                "targetName": null
               }
             ]
           },
@@ -22014,12 +21434,11 @@
                             }
                           ]
                         },
-                        "$.targetId": {
+                        "$.targetName": {
                           "combine": "AND",
                           "matchers": [
                             {
-                              "match": "regex",
-                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                              "match": "type"
                             }
                           ]
                         }
@@ -22066,15 +21485,6 @@
                           "matchers": [
                             {
                               "match": "type"
-                            }
-                          ]
-                        },
-                        "$.targetId": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                             }
                           ]
                         }
@@ -22499,7 +21909,6 @@
                 "source": "PLATFORM",
                 "threshold": 3
               },
-              "id": "00000000-0000-4000-8000-000000000011",
               "mergedSha": "0000000000000000000000000000000000000001",
               "mergedToMainAt": null,
               "p95ReleaseSeconds": null,
@@ -22555,11 +21964,12 @@
                 "since": null,
                 "step": null,
                 "stepRunId": null,
-                "targetId": null,
                 "wait": "BUILD",
                 "waitNode": null
               },
               "priority": "MEDIUM",
+              "projectSlug": "contract",
+              "qualifiedId": "csa-rr-1",
               "qualityGates": [
                 {
                   "checks": [],
@@ -22609,13 +22019,10 @@
                 "predictedStartAt": null,
                 "reason": "Waits for Build: Waiting for the build of baf04cab5e to start."
               },
-              "queuedBehind": null,
               "queuedBehindQualifiedId": null,
-              "queuedNext": null,
               "queuedNextQualifiedId": null,
               "releaseSeconds": null,
               "releasedSha": null,
-              "repoId": "00000000-0000-4000-8000-000000000002",
               "repoName": "contract-suite-app",
               "retryable": false,
               "sourceMoves": [],
@@ -22736,15 +22143,6 @@
               "matchers": [
                 {
                   "match": "type"
-                }
-              ]
-            },
-            "$.request.id": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "regex",
-                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                 }
               ]
             },
@@ -22922,6 +22320,22 @@
                 }
               ]
             },
+            "$.request.projectSlug": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.qualifiedId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
             "$.request.qualityGates": {
               "combine": "AND",
               "matchers": [
@@ -23028,15 +22442,6 @@
               "matchers": [
                 {
                   "match": "type"
-                }
-              ]
-            },
-            "$.request.repoId": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "regex",
-                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                 }
               ]
             },
@@ -23276,7 +22681,6 @@
                 "source": "PLATFORM",
                 "threshold": 3
               },
-              "id": "00000000-0000-4000-8000-000000000011",
               "mergedSha": "0000000000000000000000000000000000000001",
               "mergedToMainAt": null,
               "p95ReleaseSeconds": null,
@@ -23313,11 +22717,12 @@
                 "since": null,
                 "step": null,
                 "stepRunId": null,
-                "targetId": null,
                 "wait": null,
                 "waitNode": null
               },
               "priority": "MEDIUM",
+              "projectSlug": "contract",
+              "qualifiedId": "csa-rr-1",
               "qualityGates": [],
               "queue": {
                 "group": "FINISHED",
@@ -23326,13 +22731,10 @@
                 "predictedStartAt": null,
                 "reason": null
               },
-              "queuedBehind": null,
               "queuedBehindQualifiedId": null,
-              "queuedNext": null,
               "queuedNextQualifiedId": null,
               "releaseSeconds": 0,
               "releasedSha": null,
-              "repoId": "00000000-0000-4000-8000-000000000002",
               "repoName": "contract-suite-app",
               "retryable": false,
               "sourceMoves": [],
@@ -23457,15 +22859,6 @@
                 }
               ]
             },
-            "$.request.id": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "regex",
-                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-                }
-              ]
-            },
             "$.request.mergedSha": {
               "combine": "AND",
               "matchers": [
@@ -23530,6 +22923,22 @@
                 }
               ]
             },
+            "$.request.projectSlug": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.qualifiedId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
             "$.request.queue.group": {
               "combine": "AND",
               "matchers": [
@@ -23543,15 +22952,6 @@
               "matchers": [
                 {
                   "match": "type"
-                }
-              ]
-            },
-            "$.request.repoId": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "regex",
-                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                 }
               ]
             },

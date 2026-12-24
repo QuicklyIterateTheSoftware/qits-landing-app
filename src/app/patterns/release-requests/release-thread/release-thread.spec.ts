@@ -1,3 +1,4 @@
+import { releaseUrl } from '../../../../testing/release-url';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
@@ -21,14 +22,15 @@ const OPEN = 'a release request with a review thread';
 const RESOLVED = 'a release request with a resolved review thread';
 const { params } = releaseGoldenMasters.operation(OPEN, 'listReleaseRequestThreads');
 const REQUEST: ReleaseRequest = {
-  id: params['requestId'],
-  repoId: params['repoId'],
+  qualifiedId: 'csa-rr-1',
+  projectSlug: 'contract',
   state: 'PENDING',
 };
 const recorded = () =>
   releaseGoldenMasters.body<{ threads: ReviewThread[] }>(OPEN, 'listReleaseRequestThreads')
     .threads[0];
-const URL = `/release/api/repositories/${params['repoId']}/release-requests/${params['requestId']}/threads/${params['threadId']}`;
+/** `tail` of the thread's own address. */
+const url = (tail: string) => releaseUrl(REQUEST, `/threads/${params['threadId']}${tail}`);
 
 describe('ReleaseThreadView', () => {
   let http: HttpTestingController;
@@ -154,7 +156,7 @@ describe('ReleaseThreadView', () => {
     await drawn();
     expect(button('Replying…')!.disabled).toBe(true);
     expect(button('Resolve')!.disabled).toBe(true);
-    const call = http.expectOne(`${URL}/comments`);
+    const call = http.expectOne(url('/comments'));
     expect(call.request.method).toBe('POST');
     expect(call.request.body).toEqual({ body: 'The router checks it before the handler runs.' });
     call.flush(releaseGoldenMasters.body(OPEN, 'addReleaseRequestThreadComment'), {
@@ -174,7 +176,7 @@ describe('ReleaseThreadView', () => {
     button('Reply')!.click();
     await drawn();
     http
-      .expectOne(`${URL}/comments`)
+      .expectOne(url('/comments'))
       .flush(
         { message: 'only an open request takes a reply on a review thread' },
         { status: 409, statusText: 'Conflict' },
@@ -211,7 +213,7 @@ describe('ReleaseThreadView', () => {
     type(editBox()!, 'Why does the handler not check the caller itself?');
     button('Save')!.click();
     await drawn();
-    const call = http.expectOne(`${URL}/comments/${params['commentId']}`);
+    const call = http.expectOne(url(`/comments/${params['commentId']}`));
     expect(call.request.method).toBe('PATCH');
     expect(call.request.body).toEqual({
       body: 'Why does the handler not check the caller itself?',
@@ -231,7 +233,7 @@ describe('ReleaseThreadView', () => {
     button('Save')!.click();
     await drawn();
     http
-      .expectOne(`${URL}/comments/${params['commentId']}`)
+      .expectOne(url(`/comments/${params['commentId']}`))
       .flush(
         { message: 'Only a-person edits this comment.' },
         { status: 403, statusText: 'Forbidden' },
@@ -249,7 +251,7 @@ describe('ReleaseThreadView', () => {
     const { button, drawn, chips } = render();
     button('Resolve')!.click();
     await drawn();
-    const resolve = http.expectOne(`${URL}/resolved`);
+    const resolve = http.expectOne(url('/resolved'));
     expect(resolve.request.method).toBe('PUT');
     expect(resolve.request.body).toEqual({ resolved: true });
     resolve.flush(releaseGoldenMasters.body(OPEN, 'setReleaseRequestThreadResolved'));
@@ -258,7 +260,7 @@ describe('ReleaseThreadView', () => {
     expect(page.reload).toHaveBeenCalledOnce();
     button('Reopen')!.click();
     await drawn();
-    const reopen = http.expectOne(`${URL}/resolved`);
+    const reopen = http.expectOne(url('/resolved'));
     expect(reopen.request.body).toEqual({ resolved: false });
     reopen.flush(releaseGoldenMasters.body(RESOLVED, 'setReleaseRequestThreadResolved'));
     await drawn();
@@ -271,7 +273,7 @@ describe('ReleaseThreadView', () => {
     button('Resolve')!.click();
     await drawn();
     http
-      .expectOne(`${URL}/resolved`)
+      .expectOne(url('/resolved'))
       .flush(
         { message: 'Only a person, the delivery desk or a-person resolves this thread.' },
         { status: 403, statusText: 'Forbidden' },

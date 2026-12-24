@@ -1,3 +1,4 @@
+import { releaseUrl } from '../../../../testing/release-url';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { PLATFORM_ID } from '@angular/core';
@@ -50,8 +51,7 @@ describe('ReleaseDeployHold', () => {
     return { fixture, element, box, reason };
   }
 
-  const holdUrl = (request: ReleaseRequest) =>
-    `/release/api/repositories/${request.repoId}/release-requests/${request.id}/deploy-hold`;
+  const holdUrl = (request: ReleaseRequest) => releaseUrl(request, '/deploy-hold');
 
   it('offers the switch, off, with a reason box, on a pending request', () => {
     const { box, reason } = render(pending);

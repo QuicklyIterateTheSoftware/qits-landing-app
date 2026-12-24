@@ -1,3 +1,4 @@
+import { releaseUrl } from '../../../../testing/release-url';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
@@ -73,17 +74,13 @@ describe('ReleaseChangesView (screenshots)', () => {
       TestBed.tick();
     };
     await settled();
-    const base = `/release/api/repositories/${request.repoId}/release-requests/${request.id}`;
-    http
-      .expectOne(`${base}/dependency-changes`)
-      .flush(null, { status: 404, statusText: 'Not Found' });
-    http
-      .expectOne(`${base}/changes`)
-      .flush(await goldenMaster(PENDING, 'listReleaseRequestChanges'));
+    const at = (tail: string, query?: Record<string, string>) => releaseUrl(request, tail, query);
+    http.expectOne(at('/dependency-changes')).flush(null, { status: 404, statusText: 'Not Found' });
+    http.expectOne(at('/changes')).flush(await goldenMaster(PENDING, 'listReleaseRequestChanges'));
     await settled();
     await settled();
     http
-      .expectOne(`${base}/changes/diff?path=README.md`)
+      .expectOne(at('/changes/diff', { path: 'README.md' }))
       .flush(await goldenMaster(PENDING, 'getReleaseRequestChangeDiff'));
     await settled();
     return { frame: page.elementLocator(element), settled };

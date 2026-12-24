@@ -38,7 +38,7 @@ import {
       class="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md border border-line bg-surface px-3 py-2 text-sm"
       aria-label="Deploy hold"
       [qitsEntity]="request()"
-      entityKey="id"
+      entityKey="qualifiedId"
     >
       <label class="flex items-center gap-2 text-fg" [title]="title()">
         <input

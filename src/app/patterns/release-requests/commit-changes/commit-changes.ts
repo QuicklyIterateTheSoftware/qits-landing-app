@@ -161,7 +161,7 @@ const suffix = (reason: string | undefined): string => (reason ? ` ${reason}` : 
 export class CommitChangesView {
   private readonly images = inject(RawImages);
 
-  readonly repository = input.required<AskedRepository>();
+  readonly repository = input.required<AskedRepository | undefined>();
   readonly sha = input.required<string>();
   /** The commit's first parent, as the fold's commit list names it; none for a root commit. */
   readonly parent = input<string | null | undefined>(undefined);

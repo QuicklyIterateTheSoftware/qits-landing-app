@@ -1,3 +1,4 @@
+import { releaseUrl } from '../../../../testing/release-url';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
@@ -20,8 +21,8 @@ const settle = () => new Promise((resolve) => setTimeout(resolve));
 
 const STATE = 'a release request awaiting approval';
 const request: ReleaseRequest = goldenMaster(STATE, 'getReleaseRequest').request;
-const CHANGES = `/release/api/repositories/${request.repoId}/release-requests/${request.id}/changes`;
-const DEPENDENCIES = `/release/api/repositories/${request.repoId}/release-requests/${request.id}/dependency-changes`;
+const CHANGES = releaseUrl(request, '/changes');
+const DEPENDENCIES = releaseUrl(request, '/dependency-changes');
 
 /**
  * What the fold's dependency bumps moved (qits-2913): qits-projects' recording of a fold carrying a
@@ -187,7 +188,7 @@ describe('ReleaseChangesView', () => {
 
   it('shows an image inside a submodule pin, read in the sibling at the two pins', async () => {
     const gitlink = 'components/contract/contract-service';
-    const { element, step } = await render(`${gitlink}/docs/logo.png`);
+    const { element, step } = await render(`${gitlink}/docs/logo.png`, 'contract');
     http.expectOne(CHANGES).flush(goldenMaster(STATE, 'listReleaseRequestChanges'));
     await step();
     await step();
@@ -197,10 +198,10 @@ describe('ReleaseChangesView', () => {
 
     const reads = await rawReads();
     expect(reads.map((r) => r.read)).toEqual([
-      `${moved.repositoryId}@${moved.oldSha}#docs/logo.png`,
-      `${moved.repositoryId}@${moved.newSha}#docs/logo.png`,
+      `contract/${moved.name}@${moved.oldSha}#docs/logo.png`,
+      `contract/${moved.name}@${moved.newSha}#docs/logo.png`,
     ]);
-    http.expectNone((req) => req.url.endsWith('/changes/submodule/diff'));
+    http.expectNone((req) => req.url.split('?')[0].endsWith('/changes/submodule/diff'));
     reads[0].req.flush(png('old'));
     reads[1].req.flush(null, { status: 404, statusText: 'Not Found' });
     await step();
@@ -241,7 +242,7 @@ describe('ReleaseChangesView', () => {
       `contract/contract-service@${changes.base}#${BASELINE_REF}`,
       `contract/contract-service@${changes.mergedSha}#${BASELINE_REF}`,
     ]);
-    http.expectNone((req) => req.url.endsWith('/changes/diff'));
+    http.expectNone((req) => req.url.split('?')[0].endsWith('/changes/diff'));
     const old = png('old baseline');
     const now = png('the new baseline');
     refs[0].req.flush(reference(BEFORE_DIGEST, old));
@@ -504,7 +505,7 @@ describe('ReleaseChangesView', () => {
   describe('review threads (qits-3668)', () => {
     const FOLD = request.mergedSha!;
     const OTHER_FOLD = 'f01d000000000000000000000000000000000009';
-    const THREADS = `/release/api/repositories/${request.repoId}/release-requests/${request.id}/threads`;
+    const THREADS = releaseUrl(request, '/threads');
     const REFOLDED = 'The request folded again; the lines may have moved.';
 
     /** The recorded thread, anchored in the recorded README's patch, whose new lines are 1 to 5. */

@@ -12,7 +12,7 @@ import {
 
 /** A pending request: QA running, CI and automations pending, one automation requested. */
 const pending: ReleaseRequest = {
-  id: 'r1',
+  qualifiedId: 'qits-rr-1',
   state: 'PENDING',
   backingBranch: 'release/r1',
   mergedSha: '54ede496bce53bfd36f2ae3877d49e925ed5fe43',
@@ -32,7 +32,7 @@ const pending: ReleaseRequest = {
 
 /** A finalized request with no deployment: QA and publish green, the tag on main. */
 const finalized: ReleaseRequest = {
-  id: 'r2',
+  qualifiedId: 'qits-rr-2',
   state: 'FINALIZED',
   backingBranch: 'release/r2',
   mergedSha: 'aaaaaaa1',
@@ -281,16 +281,20 @@ describe('lifecycle summary', () => {
   });
 
   it('counts the merge alone, or the merge and the automations gate, without automation rows', () => {
-    const merged = lifecycleSummary({ id: 'r7', state: 'PENDING', mergedSha: 'abc' })[0];
+    const merged = lifecycleSummary({
+      qualifiedId: 'qits-rr-7',
+      state: 'PENDING',
+      mergedSha: 'abc',
+    })[0];
     expect([merged.state, merged.count]).toEqual(['passed', undefined]);
     const gated = lifecycleSummary({
-      id: 'r8',
+      qualifiedId: 'qits-rr-8',
       state: 'PENDING',
       mergedSha: 'abc',
       gates: [{ kind: 'AUTOMATIONS', state: 'PENDING' }],
     })[0];
     expect([gated.state, gated.count]).toEqual(['running', '1/2']);
-    const conflicted = lifecycleSummary({ id: 'r9', state: 'CONFLICTED' })[0];
+    const conflicted = lifecycleSummary({ qualifiedId: 'qits-rr-9', state: 'CONFLICTED' })[0];
     expect([conflicted.state, conflicted.attention, conflicted.anchor]).toEqual([
       'failed',
       true,
@@ -300,7 +304,7 @@ describe('lifecycle summary', () => {
 
   it('reads Test and publish from the gates when the answer has no pipeline', () => {
     const points = lifecycleSummary({
-      id: 'r3',
+      qualifiedId: 'qits-rr-3',
       state: 'RELEASED',
       gates: [
         { kind: 'CI', state: 'PASSED' },
@@ -314,7 +318,7 @@ describe('lifecycle summary', () => {
 
 describe('attention', () => {
   const waiting: ReleaseRequest = {
-    id: 'r5',
+    qualifiedId: 'qits-rr-5',
     state: 'PENDING',
     mergedSha: 'abc',
     approvalRequired: true,
@@ -375,9 +379,9 @@ describe('attention', () => {
       automations: [{ kind: 'pins', label: 'Estate pins', state: 'FAILED' }],
     });
     expect(automation.map((point) => point.label)).toContain('Automations');
-    expect(attentionOf({ id: 'r6', state: 'CONFLICTED' }).map((point) => point.action)).toEqual([
-      'Resolve',
-    ]);
+    expect(
+      attentionOf({ qualifiedId: 'qits-rr-6', state: 'CONFLICTED' }).map((point) => point.action),
+    ).toEqual(['Resolve']);
   });
 
   it('asks for nobody on a request that moves on its own', () => {

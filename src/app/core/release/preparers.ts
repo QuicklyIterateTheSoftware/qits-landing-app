@@ -15,15 +15,28 @@ import { stepStateLabel } from './release-steps';
 export const PREPARER_PURPOSE =
   'Checks out code and runs the platform’s own steps for every release request on this target.';
 
-/** After these a target's preparer may read differently: its lease moved, or a step there did. */
+/**
+ * After these a target's preparer may read differently: its lease moved, a step there did, or the
+ * target got another name.
+ */
 export const PREPARER_EVENTS = [
   'TargetLeaseChanged',
+  'TargetRenamed',
   ...withPrefixed(['ReleaseRequestStepChanged']),
 ] as const;
 
-/** Whether `event` is one of {@link PREPARER_EVENTS} and names the target `targetId`. */
-export const aboutPreparerOf = (event: WithPayload, targetId: string): boolean =>
-  PREPARER_EVENTS.includes(event.name ?? '') && payloadField(event, 'targetId') === targetId;
+/**
+ * Whether `event` is one of {@link PREPARER_EVENTS} and about the target named `name`: its
+ * `targetName`, or a rename's `previousName`. A publisher that does not know its target's name
+ * leaves `targetName` out; such an event may be about this target, so it counts. One that names no
+ * target at all (a queued lease, a step not placed yet) does not.
+ */
+export function aboutPreparerOf(event: WithPayload, name: string): boolean {
+  if (!PREPARER_EVENTS.includes(event.name ?? '')) return false;
+  const named = payloadField(event, 'targetName');
+  if (named === undefined) return payloadField(event, 'targetId') !== undefined;
+  return named === name || payloadField(event, 'previousName') === name;
+}
 
 /** The preparer's lease as its chip says it; a queued one waits for more than memory alone. */
 export const preparerState = (state: string | null | undefined): ReleaseLeaseState =>

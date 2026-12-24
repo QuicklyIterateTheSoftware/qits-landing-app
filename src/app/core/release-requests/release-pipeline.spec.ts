@@ -20,8 +20,8 @@ const FOLD = '20c377ee71fabe6f32429d1506989efecec7798b';
 
 function request(overrides: Partial<ReleaseRequest> = {}): ReleaseRequest {
   return {
-    id: 'r1',
-    repoId: 'repo-1',
+    qualifiedId: 'qits-rr-1',
+    projectSlug: 'qits',
     repoName: 'qits-ci',
     backingBranch: 'release/r1',
     mergedSha: FOLD,
