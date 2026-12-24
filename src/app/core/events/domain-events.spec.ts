@@ -163,4 +163,15 @@ describe('DomainEvents', () => {
     expect(payloadProjectId({ payload: 'not json' })).toBeUndefined();
     expect(payloadProjectId({})).toBeUndefined();
   });
+
+  it('opens its stream in a unit test that provides no source, and nothing fails (qits-5189)', () => {
+    TestBed.configureTestingModule({ providers: [provideTestPlatformOrigins({ events: '' })] });
+    const events = TestBed.inject(DomainEvents);
+    const heard = events.on(['SCMRelease']).subscribe();
+    vi.advanceTimersByTime(REOPEN_DEBOUNCE_MS);
+    expect(events.subscribedNames).toBe('SCMRelease');
+    heard.unsubscribe();
+    vi.advanceTimersByTime(REOPEN_DEBOUNCE_MS);
+    expect(events.subscribedNames).toBe('');
+  });
 });
