@@ -1,4 +1,5 @@
 import { repositoryHistory } from '../../../testing/release-request';
+import { RELEASE_REQUEST_STATES } from '$core/projects/release-request-states';
 import { filterRequests, requestFilterOf, stateQueryOf } from './repository-release-requests';
 
 describe('repository release request filters', () => {
@@ -23,5 +24,28 @@ describe('repository release request filters', () => {
     expect(ids('released')).toEqual(['csa-rr-2', 'csa-rr-1']);
     expect(ids('closed')).toEqual(['csa-rr-3']);
     expect(ids('open')).toEqual([]);
+  });
+
+  it('keeps every state in a filter besides all, a rejected one as open and as rejected', () => {
+    const [request] = repositoryHistory();
+    const all = [...Object.keys(RELEASE_REQUEST_STATES), 'RECONCILING'].map((state) => ({
+      ...request,
+      state,
+    }));
+    const states = (filter: Parameters<typeof filterRequests>[1]) =>
+      filterRequests(all, filter).map(({ state }) => state);
+    expect(states('open')).toEqual([
+      'QUEUED',
+      'PENDING',
+      'FOLDED',
+      'CONFLICTED',
+      'SOURCE_MISSING',
+      'REJECTED',
+      'READY',
+      'FAILED',
+      'RECONCILING',
+    ]);
+    expect(states('released')).toEqual(['RELEASED', 'FINALIZED']);
+    expect(states('closed')).toEqual(['REJECTED', 'OBSOLETE', 'WITHDRAWN']);
   });
 });

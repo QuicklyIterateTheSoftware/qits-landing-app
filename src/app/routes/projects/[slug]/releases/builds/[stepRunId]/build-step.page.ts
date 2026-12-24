@@ -20,6 +20,7 @@ import {
   qitsResource,
   stay,
 } from '@qits/angular';
+import { requestStateLabel } from '$core/projects/release-request-states';
 import { SelectedProject } from '$core/projects/selected-project';
 import {
   aboutProjectSteps,
@@ -241,7 +242,7 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
                     data-request
                     >{{ ref(step) }}</a
                   >
-                  <span class="text-fg-soft"> · {{ (step.requestState ?? '').toLowerCase() }}</span>
+                  <span class="text-fg-soft"> · {{ requestStateLabel(step.requestState) }}</span>
                 </dd>
                 <dt class="text-fg-muted">Repository</dt>
                 <dd class="m-0 wrap-anywhere" [fieldOf]="step" qitsField="repository">
@@ -467,6 +468,7 @@ export class BuildStepPage {
 
   protected readonly marks = MARKS;
   protected readonly stateLabel = stepStateLabel;
+  protected readonly requestStateLabel = requestStateLabel;
   protected readonly tone = stepTone;
   protected readonly place = (step: ReleaseStep) => queueChip(step.queue);
   protected readonly mb = formatMb;

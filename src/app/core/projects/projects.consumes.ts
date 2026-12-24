@@ -1,6 +1,7 @@
 import type { GetProjectResponses, ListProjectsResponses } from '../../api/projects';
 import type { ListProjectReleaseRequestsResponses } from '../../api/release';
 import type { Consumed } from '@qits/angular';
+import { isUnfinishedState } from './release-request-states';
 
 /**
  * What the app reads from each qits-projects answer about projects (epic qits-546):
@@ -108,23 +109,11 @@ export type ReleaseRequestEntry = NonNullable<
 >[number];
 
 /**
- * The states in which a release request is still open work: qits-projects' own open set
- * (`ReleaseRequestRepository.OPEN`). RELEASED is in it — the tag is cut but the release has still to
- * publish, deploy and reach `main` — and FINALIZED, WITHDRAWN and OBSOLETE are not.
+ * Whether the release menu lists this request: it is still open work. RELEASED is too, as the
+ * release has still to publish, deploy and reach `main`, and so is a state the app does not know.
  */
-const PENDING_RELEASE_STATES: ReadonlySet<string> = new Set([
-  'PENDING',
-  'FOLDED',
-  'READY',
-  'RELEASED',
-  'FAILED',
-  'REJECTED',
-  'CONFLICTED',
-]);
-
-/** Whether the release menu lists this request: it is still open work. */
 export function isPendingRelease(entry: ReleaseRequestEntry): boolean {
-  return entry.state !== undefined && PENDING_RELEASE_STATES.has(entry.state);
+  return entry.state !== undefined && isUnfinishedState(entry.state);
 }
 
 /** A project as the list answer gives it, cut to what the store reads. */

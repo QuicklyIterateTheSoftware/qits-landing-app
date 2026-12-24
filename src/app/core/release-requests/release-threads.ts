@@ -1,3 +1,4 @@
+import { isOpenRequest, requestStateLabel } from '$core/projects/release-request-states';
 import type { ReleaseRequest } from './release-request.consumes';
 import { refusedBy, type ReleaseAddress } from './release-request-writes';
 import type {
@@ -16,18 +17,6 @@ import type {
 /** The approval requirement a request's unresolved threads show as (qits-3639). */
 export const THREADS_RESOLVED = 'threads-resolved';
 
-/** The states a request takes a new thread or a reply in, while it has no version. */
-const OPEN_STATES: ReadonlySet<string> = new Set([
-  'QUEUED',
-  'PENDING',
-  'FOLDED',
-  'CONFLICTED',
-  'SOURCE_MISSING',
-  'REJECTED',
-  'READY',
-  'FAILED',
-]);
-
 /** Why the request takes no new comment, as a sentence; null while it takes them. */
 export function closedToComments(
   request: Pick<ReleaseRequest, 'state' | 'version'>,
@@ -35,9 +24,9 @@ export function closedToComments(
   if (request.version) {
     return `This request was released as ${request.version}, so it takes no new comments.`;
   }
-  if (OPEN_STATES.has(request.state ?? '')) return null;
-  const state = request.state?.toLowerCase().replaceAll('_', ' ');
-  return `This request is ${state || 'not open'}, so it takes no new comments.`;
+  if (isOpenRequest(request)) return null;
+  const state = request.state ? requestStateLabel(request.state) : 'not open';
+  return `This request is ${state}, so it takes no new comments.`;
 }
 
 /** Whether the request takes a new thread and replies. Edit and Resolve work in any state. */

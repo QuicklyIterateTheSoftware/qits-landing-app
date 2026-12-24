@@ -14,10 +14,10 @@ import {
   requestBadge,
   requestItems,
   requestTitle,
-  requestTone,
   shortSha,
   utcMinute,
 } from './release-requests';
+import { requestTone } from './release-request-states';
 
 /** The recorded request in each state, the finalized one last, as the list answers them. */
 const recorded = (): readonly ReleaseRequestEntry[] =>
@@ -47,6 +47,19 @@ describe('release requests', () => {
     const asked = { ...pending, approvalRequired: true, approvalState: 'REQUESTED' };
     expect(requestBadge(asked)).toEqual({ label: 'awaiting approval', tone: 'waiting' });
     expect(requestBadge({ ...asked, approvalState: 'APPROVED' }).label).toBe('pending');
+    // qits-5171: a wait, a stop that needs a person, and a state of a newer service.
+    expect(requestBadge({ ...asked, state: 'QUEUED' })).toEqual({
+      label: 'queued',
+      tone: 'waiting',
+    });
+    expect(requestBadge({ ...asked, state: 'SOURCE_MISSING' })).toEqual({
+      label: 'source missing',
+      tone: 'failed',
+    });
+    expect(requestBadge({ ...asked, state: 'RECONCILING' })).toEqual({
+      label: 'reconciling',
+      tone: 'neutral',
+    });
   });
 
   it('says nobody is watching a stopped request the platform opened by itself', () => {
@@ -55,6 +68,8 @@ describe('release requests', () => {
     // The same request, opened by the platform itself.
     expect(nobodyWatching({ ...rejected, automatic: true })).toBe(true);
     expect(nobodyWatching({ ...recorded()[0], automatic: true })).toBe(false);
+    expect(nobodyWatching({ state: 'SOURCE_MISSING', automatic: true })).toBe(true);
+    expect(nobodyWatching({ state: 'QUEUED', automatic: true })).toBe(false);
   });
 
   it('takes the request changed last as the newest, the first one on a tie', () => {

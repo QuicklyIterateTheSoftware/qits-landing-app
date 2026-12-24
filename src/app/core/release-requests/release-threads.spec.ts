@@ -77,6 +77,12 @@ describe('review threads', () => {
     }
   });
 
+  it('takes none in a state it does not know', () => {
+    expect(closedToComments({ state: 'SOME_NEW_STATE', version: null })).toBe(
+      'This request is some new state, so it takes no new comments.',
+    );
+  });
+
   it('says why a request takes no comments', () => {
     expect(closedToComments({ state: 'READY', version: null })).toBeNull();
     expect(closedToComments({ state: 'WITHDRAWN', version: null })).toBe(

@@ -1,3 +1,11 @@
+import {
+  isDecidableState,
+  isEndedState,
+  isOpenRequest,
+  isReleasedState,
+  isStoppedState,
+  isUnfinishedState,
+} from '$core/projects/release-request-states';
 import type { ReleaseTone } from '$core/projects/release-requests';
 import type { ReleaseRequest, ReleaseSource, ReleaseSourceMove } from './release-request.consumes';
 
@@ -11,23 +19,6 @@ export interface ReleaseBadge {
   readonly label: string;
   readonly tone: ReleaseTone;
 }
-
-/** States in which nothing moves by itself any more. FAILED counts only when not retryable. */
-const SETTLED_STATES: ReadonlySet<string> = new Set([
-  'FINALIZED',
-  'REJECTED',
-  'CONFLICTED',
-  'WITHDRAWN',
-  'OBSOLETE',
-]);
-
-/** States past the point where the request can be withdrawn or re-prioritised: the tag is cut. */
-const CLOSED_TO_CHANGE: ReadonlySet<string> = new Set([
-  'RELEASED',
-  'FINALIZED',
-  'WITHDRAWN',
-  'OBSOLETE',
-]);
 
 /** The priorities a branch can carry, lowest first. */
 export const RELEASE_PRIORITIES: readonly string[] = [
@@ -47,29 +38,17 @@ const PRIORITY_TONES: Readonly<Record<string, ReleaseTone>> = {
 
 /** The request can still be withdrawn or have a branch's priority changed. */
 export function isChangeable(request: Pick<ReleaseRequest, 'state'>): boolean {
-  return !CLOSED_TO_CHANGE.has(request.state ?? '');
+  return !isReleasedState(request.state) && !isEndedState(request.state);
 }
 
-/**
- * The states qits-projects takes a deploy-hold switch in (qits-2268): before the request releases.
- * Narrower than {@link isChangeable}: the hold is read when the request releases.
- */
-const DEPLOY_HOLD_SETTABLE: ReadonlySet<string> = new Set([
-  'PENDING',
-  'FOLDED',
-  'READY',
-  'REJECTED',
-  'CONFLICTED',
-]);
-
-/** The deploy hold can still be switched on or off. */
-export function canSetDeployHold(request: Pick<ReleaseRequest, 'state'>): boolean {
-  return DEPLOY_HOLD_SETTABLE.has(request.state ?? '');
+/** The deploy hold can still be switched on or off (qits-2268): in every open state. */
+export function canSetDeployHold(request: Pick<ReleaseRequest, 'state' | 'version'>): boolean {
+  return isOpenRequest(request);
 }
 
 /** A tag has been cut: RELEASED or FINALIZED. */
 export function hasReleased(request: Pick<ReleaseRequest, 'state'>): boolean {
-  return request.state === 'RELEASED' || request.state === 'FINALIZED';
+  return isReleasedState(request.state);
 }
 
 /** A person must still approve or decline the current fold. */
@@ -81,13 +60,11 @@ export function approvalOutstanding(
   return word !== 'APPROVED' && word !== 'DECLINED';
 }
 
-/** The request waits for a person's approval (it is PENDING and the approval is outstanding). */
+/** The request waits for a person's approval (PENDING or FOLDED, the approval outstanding). */
 export function awaitingApproval(
   request: Pick<ReleaseRequest, 'state' | 'approvalRequired' | 'approvalState'>,
 ): boolean {
-  return (
-    (request.state === 'PENDING' || request.state === 'FOLDED') && approvalOutstanding(request)
-  );
+  return isDecidableState(request.state) && approvalOutstanding(request);
 }
 
 /**
@@ -96,7 +73,7 @@ export function awaitingApproval(
  */
 export function isSettled(request: Pick<ReleaseRequest, 'state' | 'retryable'>): boolean {
   if (request.state === 'FAILED') return !request.retryable;
-  return SETTLED_STATES.has(request.state ?? '');
+  return isStoppedState(request.state) || !isUnfinishedState(request.state);
 }
 
 /** A priority as a chip, or null when there is none. */
@@ -119,29 +96,18 @@ export function canPrioritiseSource(source: ReleaseSource): boolean {
   return !source.implicit;
 }
 
-/** The states in which a source may move to the request queued after this one (qits-1665). */
-const MOVABLE_STATES: ReadonlySet<string> = new Set([
-  'PENDING',
-  'FOLDED',
-  'READY',
-  'FAILED',
-  'REJECTED',
-  'CONFLICTED',
-]);
-
 /** The branch a repository releases from when the page knows no other. */
 export const DEFAULT_MAIN_BRANCH = 'main';
 
 /**
  * A source may be moved to the request queued after this one (qits-1665, `…/sources/move`): a
  * named branch (not an automatic tag source) that is not the repository's default branch, on a
- * request that is open to it (PENDING, READY, FAILED, REJECTED or CONFLICTED) and not itself
- * queued behind another, and that keeps another branch besides the default one to release
- * (moving the only one is withdraw's job). The service refuses every other case 409; this only
- * keeps the action off where it would be.
+ * request that is open and not itself queued (a queued one may have no request after it), and that
+ * keeps another branch besides the default one to release (moving the only one is withdraw's job).
+ * The service refuses every other case 409; this only keeps the action off where it would be.
  */
 export function canMoveSource(
-  request: Pick<ReleaseRequest, 'state' | 'queuedBehindQualifiedId' | 'sources'>,
+  request: Pick<ReleaseRequest, 'state' | 'version' | 'queuedBehindQualifiedId' | 'sources'>,
   source: ReleaseSource,
   mainBranch: string = DEFAULT_MAIN_BRANCH,
 ): boolean {
@@ -152,7 +118,7 @@ export function canMoveSource(
     !!source.name &&
     source.name !== main;
   if (!branch(source)) return false;
-  if (!MOVABLE_STATES.has(request.state ?? '')) return false;
+  if (!isOpenRequest(request) || request.state === 'QUEUED') return false;
   if (request.queuedBehindQualifiedId?.trim()) return false;
   return (request.sources ?? []).some((other) => branch(other) && other.name !== source.name);
 }

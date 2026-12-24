@@ -67,6 +67,12 @@ describe('ReleaseDeployHold', () => {
     expect(reason).not.toBeNull();
   });
 
+  it.each(['QUEUED', 'SOURCE_MISSING'])('offers the switch on a %s request too', (state) => {
+    const { box, reason } = render({ ...pending, state });
+    expect(box.disabled).toBe(false);
+    expect(reason).not.toBeNull();
+  });
+
   it('says who held the deploy, when and why', () => {
     const { box, element } = render(held);
     expect(box.checked).toBe(true);
