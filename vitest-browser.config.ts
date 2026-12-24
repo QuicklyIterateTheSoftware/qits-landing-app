@@ -1,5 +1,6 @@
 import { fileURLToPath } from 'node:url';
-import { playwright } from '@vitest/browser-playwright';
+import { playwright, PlaywrightBrowserProvider } from '@vitest/browser-playwright';
+import type { Browser } from 'playwright';
 import type { Plugin } from 'vite';
 import type { BrowserCommand } from 'vitest/node';
 import { defineConfig } from 'vitest/config';
@@ -283,26 +284,65 @@ const stubFigure: BrowserCommand<[pattern: string]> = async (context, pattern) =
 };
 
 /**
- * Chromium's flags for the screenshot tests: `--disable-partial-raster`. By default Chromium
- * re-rasters only the invalidated part of a tile, and the antialiased edge of a rounded corner
- * drawn that way can come out one colour step off the whole-tile result (seen on the cards: 2 to
- * 5 pixels, one step in one channel). What gets invalidated first changes from run to run, so the
- * same page gave different pixels. Rastering whole tiles every time makes it the same pixels.
+ * Chromium's flags for the screenshot tests.
  *
- * Set from a plugin because the Angular builder makes the provider itself: a `browser.provider` in
- * this file is merged into the config, but the browser is launched by the builder's provider, with
- * the builder's options. `configureVitest` runs before any browser starts, so swapping the
- * provider there is what reaches the launch.
+ * - `--disable-partial-raster`: by default Chromium re-rasters only the invalidated part of a tile,
+ *   and the antialiased edge of a rounded corner drawn that way can come out one colour step off the
+ *   whole-tile result (seen on the cards: 2 to 5 pixels, one step in one channel). What gets
+ *   invalidated first changes from run to run, so the same page gave different pixels. Rastering
+ *   whole tiles every time makes it the same pixels.
+ * - `--js-flags=--max-old-space-size=384`: a page runs many spec files, and its heap grew to 600 MB
+ *   and more before Chromium collected it (qits-5204). With the limit it is collected sooner, which
+ *   leaves room for more pages in the memory the release step gets.
  */
-const chromiumFlags: Plugin = {
-  name: 'qits:chromium-flags',
+const CHROMIUM_FLAGS = ['--disable-partial-raster', '--js-flags=--max-old-space-size=384'];
+
+/**
+ * Vitest's Playwright provider, with a browser of its own for every page (ticket qits-5204). Vitest
+ * opens all pages in one browser, which draws them and takes their pictures one after the other: a
+ * picture took twice as long with four pages as with one. With a browser each it takes as long as
+ * alone.
+ */
+class BrowserPerPage extends PlaywrightBrowserProvider {
+  private readonly others: Browser[] = [];
+  private opened: Promise<void> = Promise.resolve();
+
+  /** One page after the other: the provider launches a browser whenever it holds none. */
+  override openPage(...page: Parameters<PlaywrightBrowserProvider['openPage']>): Promise<void> {
+    this.opened = this.opened.then(() => {
+      if (this.browser) this.others.push(this.browser);
+      this.browser = null;
+      return super.openPage(...page);
+    });
+    return this.opened;
+  }
+
+  override async close(): Promise<void> {
+    await super.close();
+    await Promise.all(this.others.map((browser) => browser.close()));
+  }
+}
+
+/**
+ * Puts {@link CHROMIUM_FLAGS} and {@link BrowserPerPage} in place. From a plugin because the Angular
+ * builder makes the provider itself: a `browser.provider` in this file is merged into the config,
+ * but the browser is launched by the builder's provider, with the builder's options.
+ * `configureVitest` runs before any browser starts, so swapping the provider there is what reaches
+ * the launch.
+ */
+const chromium: Plugin = {
+  name: 'qits:chromium',
   configureVitest({ project }) {
     const browser = project.config.browser;
     if (browser.provider?.name !== 'playwright') return;
-    browser.provider = playwright({
+    const options = {
       ...(browser.provider.options as Parameters<typeof playwright>[0]),
-      launchOptions: { args: ['--disable-partial-raster'] },
-    });
+      launchOptions: { args: CHROMIUM_FLAGS },
+    };
+    browser.provider = {
+      ...playwright(options),
+      providerFactory: (of) => new BrowserPerPage(of, options),
+    };
   },
 };
 
@@ -313,11 +353,7 @@ export default defineConfig({
   // naming the route only for the page specs (`*.page.browser.spec.ts`), as the route ledger does.
   // `refs`: a screenshot whose file was never downloaded is matched by the hash in its `.baselines/` reference (qits-3418), so CI renders without pulling.
   // ledger.plugin: writes the route ledger at the end of the run (see `goldenMasterRoutes` above).
-  plugins: [
-    chromiumFlags,
-    screenshotReferences({ freezes: true, refs: '.baselines' }),
-    ledger.plugin,
-  ],
+  plugins: [chromium, screenshotReferences({ freezes: true, refs: '.baselines' }), ledger.plugin],
   test: {
     // Vitest 5 moved the default to .vitest/attachments; keep the ignored path the docs name.
     attachmentsDir: '.vitest-attachments',
