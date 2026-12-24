@@ -6,9 +6,13 @@ import {
   automationsName,
   drawPipeline,
   failureLine,
+  gateSentence,
   listed,
   movedFold,
+  phaseMark,
   phaseRerunnable,
+  phaseSentence,
+  phaseTone,
   terminalLine,
 } from './release-pipeline';
 
@@ -112,6 +116,16 @@ describe('release pipeline', () => {
       expect(phaseRerunnable('FAILED', 'run')).toBe(true);
     });
 
+    it('shows a skipped phase as skipped, with no rerun whatever its run (qits-5142)', () => {
+      expect(phaseMark('SKIPPED')).toBe('○ SKIPPED');
+      expect(phaseTone('SKIPPED')).toBe('unsettled');
+      expect(phaseSentence('SKIPPED')).toBe(
+        'This phase did not run, and the release does not wait for it.',
+      );
+      expect(phaseRerunnable('SKIPPED', undefined)).toBe(false);
+      expect(phaseRerunnable('SKIPPED', 'run')).toBe(false);
+    });
+
     it('draws the finalized terminus, ticked once the tag has reached main', () => {
       expect(terminalLine(request(), NOW).name).toBe('FINALIZED');
       expect(terminalLine(request(), NOW).sentence).toContain('once everything');
@@ -161,6 +175,19 @@ describe('release pipeline', () => {
       expect(gates[1].sentence).toBe('— approved by alice, 1h ago');
       expect(gates[2].sentence).toContain('That is the environment rather than a refusal');
       expect(gates[3].sentence).toBe('— released, waiting on its deployment to go live');
+    });
+
+    it('says a skipped deployment is not deployed, never that it is live (qits-5142)', () => {
+      const gate = { between: 'DEPLOY_FINALIZED', kind: 'DEPLOYMENT', state: 'SKIPPED' } as const;
+      const released = request({ state: 'RELEASED' });
+      expect(gateSentence(released, gate, 'unknown', NOW)).toBe(
+        '— not deployed: the application is retired',
+      );
+      const [drawn] = drawPipeline(request({ pipeline: { gates: [gate] } }), NOW).flatMap(
+        (phase) => phase.gates,
+      );
+      expect(drawn.name).toBe('Deployment');
+      expect(drawn.sentence).toBe('— not deployed: the application is retired');
     });
 
     it('draws a gate kind it has never heard of as itself, and says nothing refused', () => {

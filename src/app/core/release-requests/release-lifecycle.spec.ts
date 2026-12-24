@@ -135,6 +135,28 @@ describe('release lifecycle', () => {
     ]);
   });
 
+  it('shows a skipped deployment as skipped, never as live, with no rerun (qits-5142)', () => {
+    const skipped: ReleaseRequest = {
+      ...finalized,
+      pipeline: {
+        phases: [...finalized.pipeline!.phases!, { phase: 'DEPLOY', state: 'SKIPPED', runId: 'd' }],
+        gates: [
+          ...finalized.pipeline!.gates!,
+          { between: 'DEPLOY_FINALIZED', kind: 'DEPLOYMENT', state: 'SKIPPED' },
+        ],
+      },
+    };
+    const stages = releaseLifecycle(skipped);
+    expect(stages[4].state).toBe('skipped');
+    expect(stages[4].steps[0]).toMatchObject({ word: 'skipped', rerunnable: false });
+    expect(stages[5].state).toBe('skipped');
+    expect(stages[5].steps.map((step) => [step.label, step.word, step.detail])).toEqual([
+      ['Deployment', 'skipped', 'not deployed: the application is retired'],
+    ]);
+    expect(stages.some((stage) => stage.current)).toBe(false);
+    expect(lifecycleSummary(skipped).map((point) => point.key)).not.toContain('deploy');
+  });
+
   it('shows a conflicted fold as failed, and links the QA run but never the deployment id as one', () => {
     const conflicted = releaseLifecycle({
       ...pending,

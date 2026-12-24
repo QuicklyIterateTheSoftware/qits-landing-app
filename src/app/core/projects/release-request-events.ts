@@ -7,7 +7,8 @@ import type { ReleaseRequestEntry } from './projects.consumes';
  * The domain events after which a project's release requests may have changed: a request moved
  * (`ReleaseRequestStateChanged`: created, folded, released, finalized, withdrawn, superseded…) or
  * one of its fields changed (`ReleaseRequestChanged`), a release or an artifact landed, or a
- * deployment finished — `DeploymentFailed` is also what a swarm rollback emits.
+ * deployment finished — `DeploymentFailed` is also what a swarm rollback emits, and
+ * `DeploymentSkipped` is a release that is not deployed (a retired application's, qits-5142).
  *
  * `ReleaseRequestStateChanged` is the only event some moves send: a wrapper repository, which has
  * no deployment, goes READY → RELEASED → FINALIZED by it alone (qits-1270: without it the
@@ -20,6 +21,7 @@ export const RELEASE_REQUEST_EVENTS = [
   'SoftwareRelease',
   'DeploymentActive',
   'DeploymentFailed',
+  'DeploymentSkipped',
 ] as const;
 
 /**
@@ -35,7 +37,7 @@ export const RELEASE_THREAD_EVENTS = [
 const THREAD_EVENTS: ReadonlySet<string> = new Set(RELEASE_THREAD_EVENTS);
 
 /** Deployment events name an application, not a project, so they cannot be filtered by project. */
-const DEPLOYMENT_EVENTS = new Set(['DeploymentActive', 'DeploymentFailed']);
+const DEPLOYMENT_EVENTS = new Set(['DeploymentActive', 'DeploymentFailed', 'DeploymentSkipped']);
 
 /**
  * Whether `event` may have changed the release requests of `project`, whose pending requests are

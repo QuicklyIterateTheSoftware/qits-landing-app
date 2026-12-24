@@ -46,6 +46,8 @@ describe('affectsReleaseRequests', () => {
     expect(affectsReleaseRequests(deployed, project, [{ state: 'PENDING' }])).toBe(false);
     expect(affectsReleaseRequests(deployed, project, [{ state: 'RELEASED' }])).toBe(true);
     expect(affectsReleaseRequests(rolledBack, project, [{ state: 'RELEASED' }])).toBe(true);
+    const skipped = { name: 'DeploymentSkipped', payload: '{"applicationName":"qits-ci"}' };
+    expect(affectsReleaseRequests(skipped, project, [{ state: 'RELEASED' }])).toBe(true);
   });
 
   it('listens to request moves and changes, release and deployment events, rollbacks included', () => {
@@ -56,6 +58,7 @@ describe('affectsReleaseRequests', () => {
       'SoftwareRelease',
       'DeploymentActive',
       'DeploymentFailed',
+      'DeploymentSkipped',
     ]);
   });
 });
@@ -151,6 +154,8 @@ describe('affectsReleaseRequest', () => {
     });
     expect(affectsReleaseRequest(deployed(request.version), request)).toBe(true);
     expect(affectsReleaseRequest(rolledBack, request)).toBe(true);
+    const skipped = event('DeploymentSkipped', { version: request.version });
+    expect(affectsReleaseRequest(skipped, request)).toBe(true);
     expect(affectsReleaseRequest(deployed('2026.1.1'), request)).toBe(false);
     expect(
       affectsReleaseRequest(deployed(request.version), { ...request, state: 'FINALIZED' }),
