@@ -39,6 +39,7 @@ import { ThemeChoices } from '$patterns/appearance/theme-choices/theme-choices';
 import { ComponentSearch } from '$patterns/repositories/component-search/component-search';
 import { Breadcrumbs, type Crumb, type CrumbMarks } from '$ui/components/breadcrumbs/breadcrumbs';
 import { chipClass, type ChipTone } from '$ui/components/chip/chip';
+import { platformUis, uiAt } from './platform-uis';
 import { SidebarOutlet } from './sidebar-outlet';
 
 /** A page of the sidebar: its label and its URL, which says where the user is. */
@@ -139,6 +140,8 @@ export type GlobalPath =
   | 'idp/users'
   | 'idp/devices'
   | 'toggles'
+  | 'nodes'
+  | 'nodes/-/add'
   | 'orchestrator/processes/:kind';
 
 /** A global section's own page: a route that takes no params (the sidebar's entry). */
@@ -176,6 +179,8 @@ export type GlobalLink =
       readonly label: string;
       /** Its `exit(...)` outcome, rendered through `[qitsExit]` and current on its pages. */
       readonly exit: ExitOutcome<GlobalSectionPath>;
+      /** Its `aria-current`, where the path rule does not say it (the Nodes UI's Overview). */
+      readonly current?: 'page' | 'true' | null;
       /** The section's own pages, listed below it in the sidebar while the section is open. */
       readonly children?: readonly GlobalChild[];
     }
@@ -321,7 +326,13 @@ export interface NavNote {
           <span class="block h-0.5 bg-fg-control"></span>
           <span class="block h-0.5 bg-fg-control"></span>
         </button>
-        <ui-breadcrumbs [home]="home" [crumbs]="crumbs()" [current]="trailCurrent()" />
+        <ui-breadcrumbs
+          [home]="home()"
+          [crumbs]="crumbs()"
+          [current]="trailCurrent()"
+          [uis]="uis"
+          [ui]="ui()"
+        />
         <!-- The menus at the right end, the same five at every width (qits-2792): the nodes
              (qits-3963), version bumps and notifications (always), then the open project's release requests and its desk
              (release requests hidden while no project is open; the desk not rendered then,
@@ -376,9 +387,11 @@ export interface NavNote {
         </div>
       </header>
 
+      <!-- An open menu or list of the sidebar rises over the top bar; an expanded branch of the UI
+           builder's tree is none, and the top bar's own menus must stay over it. -->
       <nav
         id="layout-nav"
-        class="z-1 col-start-1 row-start-2 border-r border-line bg-surface-subtle max-md:z-48 md:block md:min-h-0 md:overflow-y-auto md:has-[[aria-expanded=true]]:z-55"
+        class="z-1 col-start-1 row-start-2 border-r border-line bg-surface-subtle max-md:z-48 md:block md:min-h-0 md:overflow-y-auto md:has-[:is([aria-haspopup],[role=combobox])[aria-expanded=true]]:z-55"
         [class.hidden]="!navOpen()"
         aria-label="qits"
       >
@@ -586,37 +599,40 @@ export interface NavNote {
         <!-- The platform's own pages, with no project open only: Network access (qits-2262,
              qits-3060), Onboarding (qits-4234) and Agent configuration (qits-3054), which are no project's concern
              (qits-2485); then the theme (qits-2792), the browser's and no project's, whose place
-             with a project open is the project's Setup page. -->
+             with a project open is the project's Setup page. In the Nodes UI (qits-5015) only the
+             theme stays: the sidebar shows that UI's pages and none of Qits'. -->
         @if (!slug()) {
           <ul
             class="m-0 list-none px-2 py-3"
             [class.border-t]="globalShown()"
             [class.border-line]="globalShown()"
           >
-            <li>
-              <a
-                class="block rounded-md px-3 py-[0.4rem] text-fg-soft no-underline hover:bg-surface-muted aria-[current=page]:bg-surface-active aria-[current=page]:font-semibold aria-[current=page]:text-fg"
-                [qitsExit]="platformPages.networkAccess"
-                (click)="closeNav()"
-                >Network access</a
-              >
-            </li>
-            <li>
-              <a
-                class="block rounded-md px-3 py-[0.4rem] text-fg-soft no-underline hover:bg-surface-muted aria-[current=page]:bg-surface-active aria-[current=page]:font-semibold aria-[current=page]:text-fg"
-                [qitsExit]="onboarding.open"
-                (click)="closeNav()"
-                >Onboarding</a
-              >
-            </li>
-            <li>
-              <a
-                class="block rounded-md px-3 py-[0.4rem] text-fg-soft no-underline hover:bg-surface-muted aria-[current=page]:bg-surface-active aria-[current=page]:font-semibold aria-[current=page]:text-fg"
-                [qitsExit]="agentConfiguration.open"
-                (click)="closeNav()"
-                >Agent configuration</a
-              >
-            </li>
+            @if (ui() === 'qits') {
+              <li>
+                <a
+                  class="block rounded-md px-3 py-[0.4rem] text-fg-soft no-underline hover:bg-surface-muted aria-[current=page]:bg-surface-active aria-[current=page]:font-semibold aria-[current=page]:text-fg"
+                  [qitsExit]="platformPages.networkAccess"
+                  (click)="closeNav()"
+                  >Network access</a
+                >
+              </li>
+              <li>
+                <a
+                  class="block rounded-md px-3 py-[0.4rem] text-fg-soft no-underline hover:bg-surface-muted aria-[current=page]:bg-surface-active aria-[current=page]:font-semibold aria-[current=page]:text-fg"
+                  [qitsExit]="onboarding.open"
+                  (click)="closeNav()"
+                  >Onboarding</a
+                >
+              </li>
+              <li>
+                <a
+                  class="block rounded-md px-3 py-[0.4rem] text-fg-soft no-underline hover:bg-surface-muted aria-[current=page]:bg-surface-active aria-[current=page]:font-semibold aria-[current=page]:text-fg"
+                  [qitsExit]="agentConfiguration.open"
+                  (click)="closeNav()"
+                  >Agent configuration</a
+                >
+              </li>
+            }
             <li class="px-3 pt-3 pb-1">
               <app-theme-choices name="theme-nav" />
             </li>
@@ -937,6 +953,19 @@ export class ShellLayout {
    */
   protected readonly globalLinks = computed((): readonly GlobalLink[] => {
     if (this.selected.slug() !== undefined) return [];
+    if (this.ui() === 'nodes') {
+      const { overview, add } = this.nodesPages;
+      return [
+        {
+          kind: 'exit',
+          label: 'Overview',
+          exit: overview,
+          // The entry of a node's page too: only Add a node is a page of its own.
+          current: this.path() === add.url() ? null : this.path() === '/nodes' ? 'page' : 'true',
+        },
+        { kind: 'exit', label: 'Add a node', exit: add },
+      ];
+    }
     const system = this.systemPages;
     const mirror = this.mirrorPages;
     const idp = this.idpPages;
@@ -1014,6 +1043,12 @@ export class ShellLayout {
     ];
   });
 
+  /** The pages of the Nodes UI (qits-5015), the sidebar's only entries while the page is in it. */
+  private readonly nodesPages = outcomes('open-sidebar-nodes-page', {
+    overview: exit('nodes'),
+    add: exit('nodes/-/add'),
+  });
+
   /** Whether any global section can be shown (an in-app one, or one with an address). */
   protected readonly globalShown = computed(() =>
     this.globalLinks().some((link) => link.kind === 'exit' || link.href),
@@ -1026,12 +1061,24 @@ export class ShellLayout {
    */
   private readonly trail = outcomes('follow-breadcrumb', {
     home: exit(''),
+    nodes: exit('nodes'),
     project: exit('projects/:slug'),
     repository: exit('projects/:slug/components/:repo'),
   });
 
-  /** The trail's brand, home. */
-  protected readonly home: Crumb = { label: 'qits', exit: this.trail.home };
+  /** The UIs the heading's menu offers, and which of them the page is in (qits-5015). */
+  protected readonly uis = platformUis();
+  protected readonly ui = computed(() => uiAt(this.selected.url()));
+
+  /** The trail's brand: the UI the page is in, leading to that UI's first page. */
+  protected readonly home = computed((): Crumb =>
+    this.ui() === 'nodes'
+      ? { label: 'Nodes', exit: this.trail.nodes }
+      : { label: 'Qits', exit: this.trail.home },
+  );
+
+  /** The URL's path, without query and fragment. */
+  private readonly path = computed(() => this.selected.url().split(/[?#]/)[0]);
 
   /** The open project's slug, the exits' param; empty while no project is open. */
   protected readonly slug = computed(() => this.selected.slug() ?? '');
@@ -1219,17 +1266,18 @@ export class ShellLayout {
 
   /**
    * Where the URL is, as the trail names it (qits-2570): one crumb per layer of the sidebar after
-   * the "qits" brand, the root layer's, each naming what owns its layer, never the page within it
+   * the "Qits" brand, the root layer's, each naming what owns its layer, never the page within it
    * (the sidebar's highlight shows that). The layer is decided from the route alone, so the server
    * render reads the same:
    *
+   * - the Nodes UI (qits-5015): `Nodes`, and on a node's page `Nodes › <node>`;
    * - no project open: the brand alone (Projects, System, Mirror, Orchestrator, IdP admin), but for
    *   a page below a global section's page (qits-2533), which names its thing by its decoded id
-   *   (`globalLeaf`): `qits › <service id>`, `qits › <cache repository>`, `qits › <node id>`;
-   * - a project's page outside any repository: `qits › <project>`;
-   * - a repository's page (qits-2492): `qits › <project> › <repo>`;
+   *   (`globalLeaf`): `Qits › <service id>`, `Qits › <cache repository>`, `Qits › <node id>`;
+   * - a project's page outside any repository: `Qits › <project>`;
+   * - a repository's page (qits-2492): `Qits › <project> › <repo>`;
    * - the UI builder (qits-2493, whose own navigation replaces the repository sidebar):
-   *   `qits › <project> › <repo> › UI Builder`.
+   *   `Qits › <project> › <repo> › UI Builder`.
    *
    * Every crumb before the last leads to its layer's landing page through its `follow-breadcrumb`
    * exit; the last is where the user is (`trailCurrent`).
@@ -1238,6 +1286,12 @@ export class ShellLayout {
     const url = this.selected.url();
     const path = url.split(/[?#]/)[0];
     const slug = this.selected.slug();
+    if (this.ui() === 'nodes') {
+      const node = globalLeaf(url, '/nodes');
+      // `-` holds the UI's own pages, which no node can be named.
+      if (node === undefined || node === '-') return { crumbs: [], landing: path === '/nodes' };
+      return { crumbs: [{ label: node }], landing: true };
+    }
     if (slug === undefined) {
       for (const link of this.globalLinks()) {
         if (link.kind !== 'exit') continue;
@@ -1264,7 +1318,7 @@ export class ShellLayout {
       exit: this.trail.project,
       params,
       marks: project
-        ? { source: sourceMark(PROJECT_LIST), item: itemMark('id', project.id), field: 'name' }
+        ? { source: sourceMark(PROJECT_LIST), item: itemMark('slug', project.slug), field: 'name' }
         : undefined,
     };
     const base = `/projects/${slug}`;
@@ -1368,7 +1422,7 @@ export class ShellLayout {
   protected globalCurrentOf(
     link: GlobalLink & { kind: 'exit' },
   ): 'page' | 'true' | null | undefined {
-    if (!link.children?.length) return undefined;
+    if (!link.children?.length) return link.current;
     if (!this.isInGlobal(link)) return null;
     return link.children.some((child) => this.isAt(child) || this.isAlsoAt(child))
       ? 'true'

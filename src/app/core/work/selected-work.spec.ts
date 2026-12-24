@@ -16,7 +16,7 @@ const settle = () => new Promise((resolve) => setTimeout(resolve));
 const debounced = () =>
   new Promise((resolve) => setTimeout(resolve, WORK_REFRESH_DEBOUNCE_MS + 50));
 
-const PROJECT_ID = 'p-1';
+const PROJECT_ID = 'qits';
 const WORK = `/projects/api/projects/${PROJECT_ID}/work`;
 /** The open reads, one per `OPEN_WORK_QUERIES` entry (qits-5108), as the client spells them. */
 const OPEN_READS = [
@@ -56,7 +56,7 @@ describe('SelectedWork', () => {
           provide: SelectedProject,
           useValue: {
             slug: signal('qits'),
-            project: signal({ id: PROJECT_ID, slug: 'qits' }),
+            project: signal({ slug: 'qits' }),
             listState: signal('loaded'),
           },
         },

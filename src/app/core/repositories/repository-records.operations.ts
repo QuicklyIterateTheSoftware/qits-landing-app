@@ -14,7 +14,7 @@ import {
  * that read through `qitsResource` (qits-2143, qits-2146). They were qits-projects'
  * `listProjectRepositories`, the docs reader's the last to move (qits-3753), so the app reads a
  * project's repositories from the githost alone; the githost's `listProjectRepositoryRecords`
- * answers the same shape and takes the project's id (or slug) as `project`. `repository-records.operations.pact.spec.ts`
+ * answers the same shape and takes the project's slug as `project`. `repository-records.operations.pact.spec.ts`
  * binds each with the same provider, operationId and `consumes`. The writes stay on qits-projects
  * (`repositories.operations.ts`) until qits-3388.
  *

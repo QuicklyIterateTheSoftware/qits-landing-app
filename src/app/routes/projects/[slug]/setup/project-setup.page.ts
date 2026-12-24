@@ -46,8 +46,8 @@ import { githostAddress, repositoryRef } from '$core/repositories/repository-ref
  * (`BACKUP_SYNC`, qits-3087) pushes every repository with a backup remote, and says how many it
  * scheduled.
  *
- * It reads the project through its own `qitsResource` over `PROJECT_DETAIL` (qits-2146), by the id
- * `SelectedProject`'s list gives the slug, and marks its name (qits-2141).
+ * It reads the project through its own `qitsResource` over `PROJECT_DETAIL` (qits-2146), by its slug
+ * once `SelectedProject`'s list holds it, and marks its name (qits-2141).
  *
  * Staleness (qits-1270): no event; qits-projects emits none for a project renamed, so the name is
  * read once per visit. The repositories the wrapper does not name follow a commit to the wrapper's
@@ -75,7 +75,7 @@ import { githostAddress, repositoryRef } from '$core/repositories/repository-ref
         <p
           class="mt-2 mb-0 text-fg-muted"
           [qitsEntity]="project"
-          entityKey="id"
+          entityKey="slug"
           [entitySource]="detail"
           [fieldOf]="project"
           qitsField="name"
@@ -228,7 +228,7 @@ import { githostAddress, repositoryRef } from '$core/repositories/repository-ref
 export class ProjectSetupPage {
   private readonly open = openProjectDetail();
 
-  /** The open project, by its id. */
+  /** The open project, by its slug. */
   protected readonly detail = qitsResource(PROJECT_DETAIL, this.open.params);
 
   /** The project read; an empty one until it answered. */

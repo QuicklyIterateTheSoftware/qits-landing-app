@@ -126,7 +126,7 @@ describe('AgentDialog (screenshots)', () => {
     const agents: { agents: { name: string }[] } = await goldenMaster(STATE, 'listAgents');
     const started = agents.agents.find((entry) => entry.name === agent)!;
     const fixture = TestBed.createComponent(AgentDialog);
-    const projectId = '00000000-0000-4000-8000-000000000001';
+    const projectId = 'contract-00000001';
     fixture.componentRef.setInput('projectId', projectId);
     fixture.componentRef.setInput('agent', agent);
     fixture.componentRef.setInput(
@@ -216,7 +216,7 @@ describe('AgentDialog (screenshots)', () => {
       data: JSON.stringify({
         name: 'NamedAgentStateChanged',
         payload: JSON.stringify({
-          projectId: '00000000-0000-4000-8000-000000000001',
+          projectId: 'contract-00000001',
           agentName: 'ui-builder',
           state: 'STARTING',
           commandId: null,

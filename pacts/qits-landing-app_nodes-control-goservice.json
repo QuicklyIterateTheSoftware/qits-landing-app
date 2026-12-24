@@ -1,0 +1,6435 @@
+{
+  "consumer": {
+    "name": "qits-landing-app"
+  },
+  "interactions": [
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "acceptSuggestion"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "accept-node-suggestion",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "accept-node-suggestion: acceptSuggestion",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a suggested direct connection, asked by an admin",
+          "params": {
+            "authorization": "Bearer contract-qits-admin",
+            "suggestion": "00000000-0000-4000-8000-000000000001"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
+          "path": {
+            "expression": "/nodes/api/suggestions/${suggestion}/accept",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-admin"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/nodes/api/suggestions/00000000-0000-4000-8000-000000000001/accept$"
+              }
+            ]
+          }
+        },
+        "method": "POST",
+        "path": "/nodes/api/suggestions/00000000-0000-4000-8000-000000000001/accept"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "address": "192.168.1.5",
+            "callee": {
+              "target": "nas"
+            },
+            "caller": {
+              "target": "laptop"
+            }
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.address": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.callee.target": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.caller.target": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "acceptSuggestion"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "accept-node-suggestion",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "accept-node-suggestion: acceptSuggestion",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a suggestion that was accepted, asked by an admin",
+          "params": {
+            "authorization": "Bearer contract-qits-admin",
+            "suggestion": "00000000-0000-4000-8000-000000000001"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
+          "path": {
+            "expression": "/nodes/api/suggestions/${suggestion}/accept",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-admin"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/nodes/api/suggestions/00000000-0000-4000-8000-000000000001/accept$"
+              }
+            ]
+          }
+        },
+        "method": "POST",
+        "path": "/nodes/api/suggestions/00000000-0000-4000-8000-000000000001/accept"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "code": "suggestion-not-open",
+            "message": "the suggestion was accepted or dismissed before"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.code": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.message": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 409
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "acceptSuggestion"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "accept-node-suggestion",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "accept-node-suggestion: acceptSuggestion",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "no such suggestion, asked by an admin",
+          "params": {
+            "authorization": "Bearer contract-qits-admin",
+            "suggestion": "00000000-0000-4000-8000-0000000000ff"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
+          "path": {
+            "expression": "/nodes/api/suggestions/${suggestion}/accept",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-admin"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/nodes/api/suggestions/00000000-0000-4000-8000-0000000000ff/accept$"
+              }
+            ]
+          }
+        },
+        "method": "POST",
+        "path": "/nodes/api/suggestions/00000000-0000-4000-8000-0000000000ff/accept"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "code": "unknown-suggestion",
+            "message": "no such suggestion: its test may have failed since"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.code": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.message": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 404
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "putDirectConnection"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "connect-nodes-directly",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "connect-nodes-directly: putDirectConnection",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a direct connection to an address that nobody reported, asked by an agent of the platform",
+          "params": {
+            "address": "192.168.1.5",
+            "authorization": "Bearer contract-qits-agent",
+            "node": "laptop",
+            "other": "platform"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "address": "192.168.1.5"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
+          "path": {
+            "expression": "/nodes/api/direct-connections/${node}/${other}",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-agent"
+          ],
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/nodes/api/direct-connections/laptop/platform$"
+              }
+            ]
+          }
+        },
+        "method": "PUT",
+        "path": "/nodes/api/direct-connections/laptop/platform"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "code": "admin-only",
+            "message": "an admin role gave this direct connection an address that was not reported: only such a role may replace or delete it"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.code": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.message": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 409
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "putDirectConnection"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "connect-nodes-directly",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "connect-nodes-directly: putDirectConnection",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "no such target, asked by an admin",
+          "params": {
+            "authorization": "Bearer contract-qits-admin",
+            "node": "nowhere",
+            "other": "platform"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "address": "192.168.1.5"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
+          "path": {
+            "expression": "/nodes/api/direct-connections/${node}/${other}",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-admin"
+          ],
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/nodes/api/direct-connections/nowhere/platform$"
+              }
+            ]
+          }
+        },
+        "method": "PUT",
+        "path": "/nodes/api/direct-connections/nowhere/platform"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "code": "unknown-node",
+            "message": "no such node: its target is not known"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.code": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.message": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 404
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "putDirectConnection"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "connect-nodes-directly",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "connect-nodes-directly: putDirectConnection",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "nodes, asked by an admin",
+          "params": {
+            "address": "192.168.1.5",
+            "authorization": "Bearer contract-qits-admin",
+            "node": "laptop",
+            "other": "platform"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "address": "192.168.1.5",
+            "port": 27813
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
+          "path": {
+            "expression": "/nodes/api/direct-connections/${node}/${other}",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-admin"
+          ],
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/nodes/api/direct-connections/laptop/platform$"
+              }
+            ]
+          }
+        },
+        "method": "PUT",
+        "path": "/nodes/api/direct-connections/laptop/platform"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "address": "192.168.1.5",
+            "callee": {
+              "target": "platform"
+            },
+            "caller": {
+              "target": "laptop"
+            }
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.address": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.callee.target": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.caller.target": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "putDirectConnection"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "connect-nodes-directly",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "connect-nodes-directly: putDirectConnection",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "nodes, asked by an admin with wrong values",
+          "params": {
+            "authorization": "Bearer contract-qits-admin",
+            "node": "laptop",
+            "other": "platform"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "address": "127.0.0.1"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
+          "path": {
+            "expression": "/nodes/api/direct-connections/${node}/${other}",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-admin"
+          ],
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/nodes/api/direct-connections/laptop/platform$"
+              }
+            ]
+          }
+        },
+        "method": "PUT",
+        "path": "/nodes/api/direct-connections/laptop/platform"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "code": "invalid-request",
+            "message": "127.0.0.1 is no address at which another machine reaches this one"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.code": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.message": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 400
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "putDirectConnection"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "connect-nodes-directly",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "connect-nodes-directly: putDirectConnection",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "nodes, asked by an agent of the platform",
+          "params": {
+            "address": "192.168.7.7",
+            "authorization": "Bearer contract-qits-agent",
+            "node": "laptop",
+            "other": "platform"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "address": "192.168.7.7"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
+          "path": {
+            "expression": "/nodes/api/direct-connections/${node}/${other}",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-agent"
+          ],
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/nodes/api/direct-connections/laptop/platform$"
+              }
+            ]
+          }
+        },
+        "method": "PUT",
+        "path": "/nodes/api/direct-connections/laptop/platform"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "code": "address-not-reported",
+            "message": "the node to call does not report this address; another one needs an admin role"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.code": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.message": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 409
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "putDirectConnection"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "connect-nodes-directly",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "connect-nodes-directly: putDirectConnection",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "nodes, asked by somebody without a role",
+          "params": {
+            "authorization": "Bearer contract-no-role",
+            "node": "laptop",
+            "other": "platform",
+            "suggestion": "00000000-0000-4000-8000-0000000000ff"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "address": "192.168.1.5"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
+          "path": {
+            "expression": "/nodes/api/direct-connections/${node}/${other}",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-no-role"
+          ],
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/nodes/api/direct-connections/laptop/platform$"
+              }
+            ]
+          }
+        },
+        "method": "PUT",
+        "path": "/nodes/api/direct-connections/laptop/platform"
+      },
+      "response": {
+        "status": 403
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "deleteDirectConnection"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "delete-direct-connection",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "delete-direct-connection: deleteDirectConnection",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a direct connection to an address that nobody reported, asked by an agent of the platform",
+          "params": {
+            "address": "192.168.1.5",
+            "authorization": "Bearer contract-qits-agent",
+            "node": "laptop",
+            "other": "platform"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
+          "path": {
+            "expression": "/nodes/api/direct-connections/${node}/${other}",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-agent"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/nodes/api/direct-connections/laptop/platform$"
+              }
+            ]
+          }
+        },
+        "method": "DELETE",
+        "path": "/nodes/api/direct-connections/laptop/platform"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "code": "admin-only",
+            "message": "an admin role gave this direct connection an address that was not reported: only such a role may replace or delete it"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.code": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.message": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 409
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "deleteDirectConnection"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "delete-direct-connection",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "delete-direct-connection: deleteDirectConnection",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "nodes without a direct connection, asked by an admin",
+          "params": {
+            "authorization": "Bearer contract-qits-admin",
+            "node": "laptop",
+            "other": "spare"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
+          "path": {
+            "expression": "/nodes/api/direct-connections/${node}/${other}",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-admin"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/nodes/api/direct-connections/laptop/spare$"
+              }
+            ]
+          }
+        },
+        "method": "DELETE",
+        "path": "/nodes/api/direct-connections/laptop/spare"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "code": "no-direct-connection",
+            "message": "the two nodes have no direct connection"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.code": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.message": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 404
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "deleteDirectConnection"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "delete-direct-connection",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "delete-direct-connection: deleteDirectConnection",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "nodes, asked by an admin",
+          "params": {
+            "address": "192.168.1.5",
+            "authorization": "Bearer contract-qits-admin",
+            "node": "laptop",
+            "other": "platform"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
+          "path": {
+            "expression": "/nodes/api/direct-connections/${node}/${other}",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-admin"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/nodes/api/direct-connections/laptop/platform$"
+              }
+            ]
+          }
+        },
+        "method": "DELETE",
+        "path": "/nodes/api/direct-connections/laptop/platform"
+      },
+      "response": {
+        "status": 204
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "dismissSuggestion"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "dismiss-node-suggestion",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "dismiss-node-suggestion: dismissSuggestion",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a suggested direct connection, asked by an admin",
+          "params": {
+            "authorization": "Bearer contract-qits-admin",
+            "suggestion": "00000000-0000-4000-8000-000000000001"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
+          "path": {
+            "expression": "/nodes/api/suggestions/${suggestion}/dismiss",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-admin"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/nodes/api/suggestions/00000000-0000-4000-8000-000000000001/dismiss$"
+              }
+            ]
+          }
+        },
+        "method": "POST",
+        "path": "/nodes/api/suggestions/00000000-0000-4000-8000-000000000001/dismiss"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "state": "dismissed"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.state": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "dismissSuggestion"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "dismiss-node-suggestion",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "dismiss-node-suggestion: dismissSuggestion",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a suggestion that was accepted, asked by an admin",
+          "params": {
+            "authorization": "Bearer contract-qits-admin",
+            "suggestion": "00000000-0000-4000-8000-000000000001"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
+          "path": {
+            "expression": "/nodes/api/suggestions/${suggestion}/dismiss",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-admin"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/nodes/api/suggestions/00000000-0000-4000-8000-000000000001/dismiss$"
+              }
+            ]
+          }
+        },
+        "method": "POST",
+        "path": "/nodes/api/suggestions/00000000-0000-4000-8000-000000000001/dismiss"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "code": "suggestion-not-open",
+            "message": "the suggestion was accepted or dismissed before"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.code": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.message": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 409
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "dismissSuggestion"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "dismiss-node-suggestion",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "dismiss-node-suggestion: dismissSuggestion",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "no such suggestion, asked by an admin",
+          "params": {
+            "authorization": "Bearer contract-qits-admin",
+            "suggestion": "00000000-0000-4000-8000-0000000000ff"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
+          "path": {
+            "expression": "/nodes/api/suggestions/${suggestion}/dismiss",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-admin"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/nodes/api/suggestions/00000000-0000-4000-8000-0000000000ff/dismiss$"
+              }
+            ]
+          }
+        },
+        "method": "POST",
+        "path": "/nodes/api/suggestions/00000000-0000-4000-8000-0000000000ff/dismiss"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "code": "unknown-suggestion",
+            "message": "no such suggestion: its test may have failed since"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.code": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.message": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 404
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "putMemoryLimit"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "edit-node-memory-limit",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "edit-node-memory-limit: putMemoryLimit",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "no such target, asked by an admin",
+          "params": {
+            "authorization": "Bearer contract-qits-admin",
+            "node": "nowhere",
+            "other": "platform"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "memoryLimitMb": 256
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
+          "path": {
+            "expression": "/nodes/api/nodes/${node}/memory-limit",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-admin"
+          ],
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/nodes/api/nodes/nowhere/memory-limit$"
+              }
+            ]
+          }
+        },
+        "method": "PUT",
+        "path": "/nodes/api/nodes/nowhere/memory-limit"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "code": "unknown-node",
+            "message": "no such node: its target is not known"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.code": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.message": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 404
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "putMemoryLimit"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "edit-node-memory-limit",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "edit-node-memory-limit: putMemoryLimit",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "nodes, asked by an admin",
+          "params": {
+            "address": "192.168.1.5",
+            "authorization": "Bearer contract-qits-admin",
+            "node": "laptop",
+            "other": "platform"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "memoryLimitMb": 256
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
+          "path": {
+            "expression": "/nodes/api/nodes/${node}/memory-limit",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-admin"
+          ],
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/nodes/api/nodes/laptop/memory-limit$"
+              }
+            ]
+          }
+        },
+        "method": "PUT",
+        "path": "/nodes/api/nodes/laptop/memory-limit"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "target": "laptop"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.target": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "putMemoryLimit"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "edit-node-memory-limit",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "edit-node-memory-limit: putMemoryLimit",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "nodes, asked by an admin with wrong values",
+          "params": {
+            "authorization": "Bearer contract-qits-admin",
+            "node": "laptop",
+            "other": "platform"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "memoryLimitMb": 1
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
+          "path": {
+            "expression": "/nodes/api/nodes/${node}/memory-limit",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-admin"
+          ],
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/nodes/api/nodes/laptop/memory-limit$"
+              }
+            ]
+          }
+        },
+        "method": "PUT",
+        "path": "/nodes/api/nodes/laptop/memory-limit"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "code": "invalid-request",
+            "message": "memoryLimitMb is 1, not 64 to 4096"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.code": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.message": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 400
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "putMemoryLimit"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "edit-node-memory-limit",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "edit-node-memory-limit: putMemoryLimit",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "nodes, asked by an agent of the platform",
+          "params": {
+            "address": "192.168.7.7",
+            "authorization": "Bearer contract-qits-agent",
+            "node": "laptop",
+            "other": "platform"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "memoryLimitMb": 256
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
+          "path": {
+            "expression": "/nodes/api/nodes/${node}/memory-limit",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-agent"
+          ],
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/nodes/api/nodes/laptop/memory-limit$"
+              }
+            ]
+          }
+        },
+        "method": "PUT",
+        "path": "/nodes/api/nodes/laptop/memory-limit"
+      },
+      "response": {
+        "status": 403
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "putAllowedPorts"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "edit-node-ports",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "edit-node-ports: putAllowedPorts",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "no such target, asked by an admin",
+          "params": {
+            "authorization": "Bearer contract-qits-admin",
+            "node": "nowhere",
+            "other": "platform"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "ports": [
+              {
+                "port": 22,
+                "protocol": "tcp"
+              }
+            ]
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
+          "path": {
+            "expression": "/nodes/api/nodes/${node}/allowed-ports",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-admin"
+          ],
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/nodes/api/nodes/nowhere/allowed-ports$"
+              }
+            ]
+          }
+        },
+        "method": "PUT",
+        "path": "/nodes/api/nodes/nowhere/allowed-ports"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "code": "unknown-node",
+            "message": "no such node: its target is not known"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.code": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.message": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 404
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "putAllowedPorts"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "edit-node-ports",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "edit-node-ports: putAllowedPorts",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "nodes, asked by an admin",
+          "params": {
+            "address": "192.168.1.5",
+            "authorization": "Bearer contract-qits-admin",
+            "node": "laptop",
+            "other": "platform"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "ports": [
+              {
+                "port": 22,
+                "protocol": "tcp"
+              },
+              {
+                "port": 53,
+                "protocol": "udp"
+              }
+            ]
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
+          "path": {
+            "expression": "/nodes/api/nodes/${node}/allowed-ports",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-admin"
+          ],
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/nodes/api/nodes/laptop/allowed-ports$"
+              }
+            ]
+          }
+        },
+        "method": "PUT",
+        "path": "/nodes/api/nodes/laptop/allowed-ports"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "target": "laptop"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.target": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "putAllowedPorts"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "edit-node-ports",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "edit-node-ports: putAllowedPorts",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "nodes, asked by an admin with wrong values",
+          "params": {
+            "authorization": "Bearer contract-qits-admin",
+            "node": "laptop",
+            "other": "platform"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "ports": [
+              {
+                "port": 22,
+                "protocol": "icmp"
+              }
+            ]
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
+          "path": {
+            "expression": "/nodes/api/nodes/${node}/allowed-ports",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-admin"
+          ],
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/nodes/api/nodes/laptop/allowed-ports$"
+              }
+            ]
+          }
+        },
+        "method": "PUT",
+        "path": "/nodes/api/nodes/laptop/allowed-ports"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "code": "invalid-request",
+            "message": "\"icmp\" is no Protocol"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.code": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.message": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 400
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "putAllowedPorts"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "edit-node-ports",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "edit-node-ports: putAllowedPorts",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "nodes, asked by an agent of the platform",
+          "params": {
+            "address": "192.168.7.7",
+            "authorization": "Bearer contract-qits-agent",
+            "node": "laptop",
+            "other": "platform"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "ports": [
+              {
+                "port": 22,
+                "protocol": "tcp"
+              }
+            ]
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
+          "path": {
+            "expression": "/nodes/api/nodes/${node}/allowed-ports",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-agent"
+          ],
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/nodes/api/nodes/laptop/allowed-ports$"
+              }
+            ]
+          }
+        },
+        "method": "PUT",
+        "path": "/nodes/api/nodes/laptop/allowed-ports"
+      },
+      "response": {
+        "status": 403
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "putPublicAddresses"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "edit-node-public-addresses",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "edit-node-public-addresses: putPublicAddresses",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "as many gateways as there can be, asked by an admin",
+          "params": {
+            "authorization": "Bearer contract-qits-admin",
+            "node": "laptop"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "addresses": [
+              {
+                "address": "203.0.113.9",
+                "port": 27812
+              }
+            ]
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
+          "path": {
+            "expression": "/nodes/api/nodes/${node}/public-addresses",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-admin"
+          ],
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/nodes/api/nodes/laptop/public-addresses$"
+              }
+            ]
+          }
+        },
+        "method": "PUT",
+        "path": "/nodes/api/nodes/laptop/public-addresses"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "code": "too-many-gateways",
+            "message": "46 nodes have public addresses already, which is the limit"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.code": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.message": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 409
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "putPublicAddresses"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "edit-node-public-addresses",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "edit-node-public-addresses: putPublicAddresses",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "no such target, asked by an admin",
+          "params": {
+            "authorization": "Bearer contract-qits-admin",
+            "node": "nowhere",
+            "other": "platform"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "addresses": [
+              {
+                "address": "203.0.113.9",
+                "port": 27812
+              }
+            ]
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
+          "path": {
+            "expression": "/nodes/api/nodes/${node}/public-addresses",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-admin"
+          ],
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/nodes/api/nodes/nowhere/public-addresses$"
+              }
+            ]
+          }
+        },
+        "method": "PUT",
+        "path": "/nodes/api/nodes/nowhere/public-addresses"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "code": "unknown-node",
+            "message": "no such node: its target is not known"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.code": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.message": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 404
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "putPublicAddresses"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "edit-node-public-addresses",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "edit-node-public-addresses: putPublicAddresses",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "nodes, asked by an admin",
+          "params": {
+            "address": "192.168.1.5",
+            "authorization": "Bearer contract-qits-admin",
+            "node": "laptop",
+            "other": "platform"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "addresses": [
+              {
+                "address": "203.0.113.9",
+                "port": 27812
+              }
+            ]
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
+          "path": {
+            "expression": "/nodes/api/nodes/${node}/public-addresses",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-admin"
+          ],
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/nodes/api/nodes/laptop/public-addresses$"
+              }
+            ]
+          }
+        },
+        "method": "PUT",
+        "path": "/nodes/api/nodes/laptop/public-addresses"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "target": "laptop"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.target": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "putPublicAddresses"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "edit-node-public-addresses",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "edit-node-public-addresses: putPublicAddresses",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "nodes, asked by an admin with wrong values",
+          "params": {
+            "authorization": "Bearer contract-qits-admin",
+            "node": "laptop",
+            "other": "platform"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "addresses": [
+              {
+                "address": "192.168.1.5",
+                "port": 27812
+              }
+            ]
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
+          "path": {
+            "expression": "/nodes/api/nodes/${node}/public-addresses",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-admin"
+          ],
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/nodes/api/nodes/laptop/public-addresses$"
+              }
+            ]
+          }
+        },
+        "method": "PUT",
+        "path": "/nodes/api/nodes/laptop/public-addresses"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "code": "invalid-request",
+            "message": "192.168.1.5 is no public address"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.code": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.message": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 400
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "putPublicAddresses"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "edit-node-public-addresses",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "edit-node-public-addresses: putPublicAddresses",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "nodes, asked by an agent of the platform",
+          "params": {
+            "address": "192.168.7.7",
+            "authorization": "Bearer contract-qits-agent",
+            "node": "laptop",
+            "other": "platform"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "addresses": [
+              {
+                "address": "203.0.113.9",
+                "port": 27812
+              }
+            ]
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
+          "path": {
+            "expression": "/nodes/api/nodes/${node}/public-addresses",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-agent"
+          ],
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/nodes/api/nodes/laptop/public-addresses$"
+              }
+            ]
+          }
+        },
+        "method": "PUT",
+        "path": "/nodes/api/nodes/laptop/public-addresses"
+      },
+      "response": {
+        "status": 403
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "createJoinToken"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "invite-node",
+            "kind": "ui",
+            "route": "nodes/-/add, nodes/:node"
+          }
+        }
+      },
+      "description": "invite-node: createJoinToken",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a target that has not joined, asked by an admin",
+          "params": {
+            "authorization": "Bearer contract-qits-admin",
+            "node": "spare"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "memoryLimitMb": 256,
+            "target": "spare",
+            "ttlMinutes": 60
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-admin"
+          ],
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          }
+        },
+        "method": "POST",
+        "path": "/nodes/api/join-tokens"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "expiresAt": "2026-01-01T00:00:00Z",
+            "line": "curl -fsSL https://nodes.example.org/join/sh | sudo env QITS_NODES_TOKEN='qits_node_AwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwM' sh",
+            "node": {
+              "target": "spare"
+            }
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.expiresAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            },
+            "$.line": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.node.target": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 201
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "createJoinToken"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "invite-node",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "invite-node: createJoinToken",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a target that is not known here while qits-system is away, asked by an admin",
+          "params": {
+            "authorization": "Bearer contract-qits-admin",
+            "node": "nowhere"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "target": "nowhere"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-admin"
+          ],
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          }
+        },
+        "method": "POST",
+        "path": "/nodes/api/join-tokens"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "code": "system-unavailable",
+            "message": "the target is not known here, and qits-system cannot be asked now"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.code": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.message": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 503
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "createJoinToken"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "invite-node",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "invite-node: createJoinToken",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "no such target, asked by an admin",
+          "params": {
+            "authorization": "Bearer contract-qits-admin",
+            "node": "nowhere",
+            "other": "platform"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "target": "nowhere"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-admin"
+          ],
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          }
+        },
+        "method": "POST",
+        "path": "/nodes/api/join-tokens"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "code": "unknown-node",
+            "message": "no such node: its target is not known"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.code": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.message": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 404
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "createJoinToken"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "invite-node",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "invite-node: createJoinToken",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "nodes, asked by an admin with wrong values",
+          "params": {
+            "authorization": "Bearer contract-qits-admin",
+            "node": "laptop",
+            "other": "platform"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "target": "laptop",
+            "ttlMinutes": 1
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-admin"
+          ],
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          }
+        },
+        "method": "POST",
+        "path": "/nodes/api/join-tokens"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "code": "invalid-request",
+            "message": "a join token works for 5 to 1440 minutes"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.code": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.message": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 400
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "createJoinToken"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "invite-node",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "invite-node: createJoinToken",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "nodes, asked by an agent of the platform",
+          "params": {
+            "address": "192.168.7.7",
+            "authorization": "Bearer contract-qits-agent",
+            "node": "laptop",
+            "other": "platform"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "target": "laptop"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-agent"
+          ],
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          }
+        },
+        "method": "POST",
+        "path": "/nodes/api/join-tokens"
+      },
+      "response": {
+        "status": 403
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "removeNode"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "remove-node",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "remove-node: removeNode",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "no such target, asked by an admin",
+          "params": {
+            "authorization": "Bearer contract-qits-admin",
+            "node": "nowhere",
+            "other": "platform"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
+          "path": {
+            "expression": "/nodes/api/nodes/${node}",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-admin"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/nodes/api/nodes/nowhere$"
+              }
+            ]
+          }
+        },
+        "method": "DELETE",
+        "path": "/nodes/api/nodes/nowhere"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "code": "unknown-node",
+            "message": "no such node: its target is not known"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.code": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.message": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 404
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "removeNode"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "remove-node",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "remove-node: removeNode",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "nodes, asked by an admin",
+          "params": {
+            "address": "192.168.1.5",
+            "authorization": "Bearer contract-qits-admin",
+            "node": "laptop",
+            "other": "platform"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
+          "path": {
+            "expression": "/nodes/api/nodes/${node}",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-admin"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/nodes/api/nodes/laptop$"
+              }
+            ]
+          }
+        },
+        "method": "DELETE",
+        "path": "/nodes/api/nodes/laptop"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "target": "laptop"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.target": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "removeNode"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "remove-node",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "remove-node: removeNode",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "nodes, asked by an agent of the platform",
+          "params": {
+            "address": "192.168.7.7",
+            "authorization": "Bearer contract-qits-agent",
+            "node": "laptop",
+            "other": "platform"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
+          "path": {
+            "expression": "/nodes/api/nodes/${node}",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-agent"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/nodes/api/nodes/laptop$"
+              }
+            ]
+          }
+        },
+        "method": "DELETE",
+        "path": "/nodes/api/nodes/laptop"
+      },
+      "response": {
+        "status": 403
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "listDirectConnections"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-direct-connections",
+            "kind": "ui",
+            "route": "nodes, nodes/:node"
+          }
+        }
+      },
+      "description": "show-direct-connections: listDirectConnections",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "no nodes, asked by an admin",
+          "params": {
+            "authorization": "Bearer contract-qits-admin"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-admin"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          }
+        },
+        "method": "GET",
+        "path": "/nodes/api/direct-connections"
+      },
+      "response": {
+        "body": {
+          "content": [],
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "listDirectConnections"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-direct-connections",
+            "kind": "ui",
+            "route": "nodes, nodes/:node"
+          }
+        }
+      },
+      "description": "show-direct-connections: listDirectConnections",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "nodes, asked by an admin",
+          "params": {
+            "address": "192.168.1.5",
+            "authorization": "Bearer contract-qits-admin",
+            "node": "laptop",
+            "other": "platform"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-admin"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          }
+        },
+        "method": "GET",
+        "path": "/nodes/api/direct-connections"
+      },
+      "response": {
+        "body": {
+          "content": [
+            {
+              "address": "192.168.1.5",
+              "addressState": "reported",
+              "adminOnly": false,
+              "callee": {
+                "target": "platform"
+              },
+              "caller": {
+                "target": "laptop"
+              },
+              "dialledPort": 27812,
+              "port": null
+            }
+          ],
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$[*].address": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].addressState": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].adminOnly": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].callee.target": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].caller.target": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].dialledPort": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "listNodePaths"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-node-paths",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "show-node-paths: listNodePaths",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "no such target, asked by an admin",
+          "params": {
+            "authorization": "Bearer contract-qits-admin",
+            "node": "nowhere",
+            "other": "platform"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
+          "path": {
+            "expression": "/nodes/api/nodes/${node}/paths",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-admin"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/nodes/api/nodes/nowhere/paths$"
+              }
+            ]
+          }
+        },
+        "method": "GET",
+        "path": "/nodes/api/nodes/nowhere/paths"
+      },
+      "response": {
+        "status": 404
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "listNodePaths"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-node-paths",
+            "kind": "ui",
+            "route": "nodes, nodes/:node"
+          }
+        }
+      },
+      "description": "show-node-paths: listNodePaths",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "nodes, asked by an admin",
+          "params": {
+            "address": "192.168.1.5",
+            "authorization": "Bearer contract-qits-admin",
+            "node": "laptop",
+            "other": "platform"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
+          "path": {
+            "expression": "/nodes/api/nodes/${node}/paths",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-admin"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/nodes/api/nodes/laptop/paths$"
+              }
+            ]
+          }
+        },
+        "method": "GET",
+        "path": "/nodes/api/nodes/laptop/paths"
+      },
+      "response": {
+        "body": {
+          "content": [
+            {
+              "gateway": {
+                "target": "platform"
+              },
+              "peer": {
+                "target": "platform"
+              },
+              "problem": "no answer from 192.168.1.5:27812",
+              "since": "2026-01-01T00:00:00Z",
+              "way": "gateway"
+            }
+          ],
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$[*].gateway.target": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].peer.target": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].problem": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].since": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            },
+            "$[*].way": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "listSuggestions"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-node-suggestions",
+            "kind": "ui",
+            "route": "nodes"
+          }
+        }
+      },
+      "description": "show-node-suggestions: listSuggestions",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a suggested direct connection, asked by an admin",
+          "params": {
+            "authorization": "Bearer contract-qits-admin",
+            "suggestion": "00000000-0000-4000-8000-000000000001"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-admin"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          }
+        },
+        "method": "GET",
+        "path": "/nodes/api/suggestions"
+      },
+      "response": {
+        "body": {
+          "content": [
+            {
+              "address": "192.168.1.5",
+              "callee": {
+                "target": "nas"
+              },
+              "caller": {
+                "target": "laptop"
+              },
+              "id": "00000000-0000-4000-8000-000000000001",
+              "port": 27812,
+              "roundTripMicros": 850,
+              "state": "open"
+            }
+          ],
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$[*].address": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].callee.target": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].caller.target": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].id": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              ]
+            },
+            "$[*].port": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].roundTripMicros": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].state": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "listSuggestions"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-node-suggestions",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "show-node-suggestions: listSuggestions",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a suggestion that was accepted, asked by an admin",
+          "params": {
+            "authorization": "Bearer contract-qits-admin",
+            "suggestion": "00000000-0000-4000-8000-000000000001"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-admin"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          }
+        },
+        "method": "GET",
+        "path": "/nodes/api/suggestions"
+      },
+      "response": {
+        "body": {
+          "content": [
+            {
+              "address": "192.168.1.5",
+              "callee": {
+                "target": "nas"
+              },
+              "caller": {
+                "target": "laptop"
+              },
+              "id": "00000000-0000-4000-8000-000000000001",
+              "port": 27812,
+              "roundTripMicros": 850,
+              "state": "accepted"
+            }
+          ],
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$[*].address": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].callee.target": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].caller.target": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].id": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              ]
+            },
+            "$[*].port": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].roundTripMicros": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].state": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "listSuggestions"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-node-suggestions",
+            "kind": "ui",
+            "route": "nodes, nodes/:node"
+          }
+        }
+      },
+      "description": "show-node-suggestions: listSuggestions",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "no nodes, asked by an admin",
+          "params": {
+            "authorization": "Bearer contract-qits-admin"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-admin"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          }
+        },
+        "method": "GET",
+        "path": "/nodes/api/suggestions"
+      },
+      "response": {
+        "body": {
+          "content": [],
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "getNode"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-node",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "show-node: getNode",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a target that has not joined, asked by an admin",
+          "params": {
+            "authorization": "Bearer contract-qits-admin",
+            "node": "spare"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
+          "path": {
+            "expression": "/nodes/api/nodes/${node}",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-admin"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/nodes/api/nodes/spare$"
+              }
+            ]
+          }
+        },
+        "method": "GET",
+        "path": "/nodes/api/nodes/spare"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "address": null,
+            "allowedPorts": [],
+            "joinTokenExpiresAt": null,
+            "joinedAt": null,
+            "lastContactAt": null,
+            "memoryLimitMb": 128,
+            "nameProblem": null,
+            "publicAddresses": [],
+            "report": null,
+            "target": "spare"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.memoryLimitMb": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.target": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "getNode"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-node",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "show-node: getNode",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "no such target, asked by an admin",
+          "params": {
+            "authorization": "Bearer contract-qits-admin",
+            "node": "nowhere",
+            "other": "platform"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
+          "path": {
+            "expression": "/nodes/api/nodes/${node}",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-admin"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/nodes/api/nodes/nowhere$"
+              }
+            ]
+          }
+        },
+        "method": "GET",
+        "path": "/nodes/api/nodes/nowhere"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "code": "unknown-node",
+            "message": "no such node: its target is not known"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.code": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.message": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 404
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "getNode"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-node",
+            "kind": "ui",
+            "route": "nodes/:node"
+          }
+        }
+      },
+      "description": "show-node: getNode",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "nodes, asked by an admin",
+          "params": {
+            "address": "192.168.1.5",
+            "authorization": "Bearer contract-qits-admin",
+            "node": "laptop",
+            "other": "platform"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
+          "path": {
+            "expression": "/nodes/api/nodes/${node}",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-admin"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/nodes/api/nodes/laptop$"
+              }
+            ]
+          }
+        },
+        "method": "GET",
+        "path": "/nodes/api/nodes/laptop"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "address": "100.97.0.2",
+            "allowedPorts": [
+              {
+                "port": 22,
+                "protocol": "tcp"
+              }
+            ],
+            "joinTokenExpiresAt": null,
+            "joinedAt": "2026-01-01T00:00:00Z",
+            "lastContactAt": "2026-01-01T00:00:00Z",
+            "memoryLimitMb": 128,
+            "nameProblem": null,
+            "publicAddresses": [],
+            "report": {
+              "addresses": [
+                {
+                  "address": "192.168.1.20",
+                  "interface": "eth0",
+                  "kind": "lan"
+                }
+              ],
+              "agentVersion": "2026.1224.93000",
+              "port": 27812,
+              "reportedAt": "2026-01-01T00:00:00Z",
+              "wsl2Nat": false
+            },
+            "target": "laptop"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.address": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.allowedPorts": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$.allowedPorts[*].port": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.allowedPorts[*].protocol": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.joinedAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            },
+            "$.lastContactAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            },
+            "$.memoryLimitMb": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.report.addresses": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$.report.addresses[*].address": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.report.addresses[*].interface": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.report.addresses[*].kind": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.report.agentVersion": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.report.port": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.report.reportedAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            },
+            "$.report.wsl2Nat": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.target": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "getNode"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-node",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "show-node: getNode",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "nodes, asked by somebody without a role",
+          "params": {
+            "authorization": "Bearer contract-no-role",
+            "node": "laptop",
+            "other": "platform",
+            "suggestion": "00000000-0000-4000-8000-0000000000ff"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
+          "path": {
+            "expression": "/nodes/api/nodes/${node}",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-no-role"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/nodes/api/nodes/laptop$"
+              }
+            ]
+          }
+        },
+        "method": "GET",
+        "path": "/nodes/api/nodes/laptop"
+      },
+      "response": {
+        "status": 403
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "listNodes"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-nodes",
+            "kind": "ui",
+            "route": "nodes"
+          }
+        }
+      },
+      "description": "show-nodes: listNodes",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "no nodes, asked by an admin",
+          "params": {
+            "authorization": "Bearer contract-qits-admin"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-admin"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          }
+        },
+        "method": "GET",
+        "path": "/nodes/api/nodes"
+      },
+      "response": {
+        "body": {
+          "content": [],
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "listNodes"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-nodes",
+            "kind": "ui",
+            "route": "nodes, nodes/-/add, nodes/:node"
+          }
+        }
+      },
+      "description": "show-nodes: listNodes",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "nodes, asked by an admin",
+          "params": {
+            "address": "192.168.1.5",
+            "authorization": "Bearer contract-qits-admin",
+            "node": "laptop",
+            "other": "platform"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-admin"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          }
+        },
+        "method": "GET",
+        "path": "/nodes/api/nodes"
+      },
+      "response": {
+        "body": {
+          "content": [
+            {
+              "address": "100.97.0.2",
+              "joinTokenExpiresAt": null,
+              "joinedAt": "2026-01-01T00:00:00Z",
+              "lastContactAt": "2026-01-01T00:00:00Z",
+              "nameProblem": null,
+              "publicAddresses": [],
+              "report": {
+                "addresses": [
+                  {
+                    "address": "192.168.1.20",
+                    "interface": "eth0",
+                    "kind": "lan"
+                  }
+                ],
+                "port": 27812,
+                "wsl2Nat": false
+              },
+              "target": "laptop"
+            },
+            {
+              "address": "100.97.0.1",
+              "joinTokenExpiresAt": null,
+              "joinedAt": "2026-01-01T00:00:00Z",
+              "lastContactAt": "2026-01-01T00:00:00Z",
+              "nameProblem": null,
+              "publicAddresses": [
+                {
+                  "address": "203.0.113.7",
+                  "port": 27812
+                }
+              ],
+              "report": {
+                "addresses": [
+                  {
+                    "address": "192.168.1.5",
+                    "interface": "eth0",
+                    "kind": "lan"
+                  }
+                ],
+                "port": 27812,
+                "wsl2Nat": false
+              },
+              "target": "platform"
+            },
+            {
+              "address": null,
+              "joinTokenExpiresAt": null,
+              "joinedAt": null,
+              "lastContactAt": null,
+              "nameProblem": null,
+              "publicAddresses": [],
+              "report": null,
+              "target": "spare"
+            }
+          ],
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "arrayContains",
+                  "variants": [
+                    {
+                      "index": 0,
+                      "rules": {
+                        "$.address": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.joinedAt": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "regex",
+                              "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                            }
+                          ]
+                        },
+                        "$.lastContactAt": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "regex",
+                              "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                            }
+                          ]
+                        },
+                        "$.report.addresses": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type",
+                              "max": 1,
+                              "min": 1
+                            }
+                          ]
+                        },
+                        "$.report.addresses[*].address": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.report.addresses[*].interface": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.report.addresses[*].kind": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.report.port": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.report.wsl2Nat": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.target": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "index": 1,
+                      "rules": {
+                        "$.address": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.joinedAt": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "regex",
+                              "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                            }
+                          ]
+                        },
+                        "$.lastContactAt": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "regex",
+                              "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                            }
+                          ]
+                        },
+                        "$.publicAddresses": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type",
+                              "max": 1,
+                              "min": 1
+                            }
+                          ]
+                        },
+                        "$.publicAddresses[*].address": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.publicAddresses[*].port": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.report.addresses": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type",
+                              "max": 1,
+                              "min": 1
+                            }
+                          ]
+                        },
+                        "$.report.addresses[*].address": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.report.addresses[*].interface": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.report.addresses[*].kind": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.report.port": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.report.wsl2Nat": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.target": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "index": 2,
+                      "rules": {
+                        "$.target": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "listNodes"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-nodes",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "show-nodes: listNodes",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "nodes, asked by somebody without a role",
+          "params": {
+            "authorization": "Bearer contract-no-role",
+            "node": "laptop",
+            "other": "platform",
+            "suggestion": "00000000-0000-4000-8000-0000000000ff"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-no-role"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          }
+        },
+        "method": "GET",
+        "path": "/nodes/api/nodes"
+      },
+      "response": {
+        "status": 403
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "revokeJoinToken"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "take-back-node-invite",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "take-back-node-invite: revokeJoinToken",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "no such target, asked by an admin",
+          "params": {
+            "authorization": "Bearer contract-qits-admin",
+            "node": "nowhere",
+            "other": "platform"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
+          "path": {
+            "expression": "/nodes/api/nodes/${node}/join-token",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-admin"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/nodes/api/nodes/nowhere/join-token$"
+              }
+            ]
+          }
+        },
+        "method": "DELETE",
+        "path": "/nodes/api/nodes/nowhere/join-token"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "code": "unknown-node",
+            "message": "no such node: its target is not known"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.code": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.message": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 404
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "revokeJoinToken"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "take-back-node-invite",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "take-back-node-invite: revokeJoinToken",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "nodes, asked by an admin",
+          "params": {
+            "address": "192.168.1.5",
+            "authorization": "Bearer contract-qits-admin",
+            "node": "laptop",
+            "other": "platform"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
+          "path": {
+            "expression": "/nodes/api/nodes/${node}/join-token",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-admin"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/nodes/api/nodes/laptop/join-token$"
+              }
+            ]
+          }
+        },
+        "method": "DELETE",
+        "path": "/nodes/api/nodes/laptop/join-token"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "target": "laptop"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.target": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "revokeJoinToken"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "take-back-node-invite",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "take-back-node-invite: revokeJoinToken",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "nodes, asked by an agent of the platform",
+          "params": {
+            "address": "192.168.7.7",
+            "authorization": "Bearer contract-qits-agent",
+            "node": "laptop",
+            "other": "platform"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
+          "path": {
+            "expression": "/nodes/api/nodes/${node}/join-token",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-agent"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/nodes/api/nodes/laptop/join-token$"
+              }
+            ]
+          }
+        },
+        "method": "DELETE",
+        "path": "/nodes/api/nodes/laptop/join-token"
+      },
+      "response": {
+        "status": 403
+      },
+      "type": "Synchronous/HTTP"
+    }
+  ],
+  "metadata": {
+    "pact-js": {
+      "version": "17.1.4"
+    },
+    "pactRust": {
+      "ffi": "0.5.8",
+      "models": "1.3.16"
+    },
+    "pactSpecification": {
+      "version": "4.0"
+    }
+  },
+  "provider": {
+    "name": "nodes-control-goservice"
+  }
+}

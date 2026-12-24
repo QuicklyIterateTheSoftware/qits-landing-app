@@ -2066,6 +2066,86 @@ export const INTERACTIONS = {
    */
   'show-onboarding-token-audit': 'A token’s Audit narrows the Onboarding page’s audit to it',
   /**
+   * `nodes.page.ts`, `node.page.ts` and `node-add.page.ts` via `NODE_LIST` (qits-5015): every target, joined or
+   * not, and what its machine reported.
+   */
+  'show-nodes': 'The Nodes pages list the nodes and the targets that have not joined',
+  /**
+   * `node.page.ts` via `NODE_READ` (qits-5015): one node, by its target’s name.
+   */
+  'show-node': 'A node’s page shows the node',
+  /**
+   * `NodeNetwork` via `NODE_PATHS` (qits-5015): one read for each joined node on the overview, and for
+   * the node itself on its page.
+   */
+  'show-node-paths': 'The Nodes pages show which way a node reaches the others',
+  /**
+   * `NodeNetwork` via `DIRECT_LIST` (qits-5015): the pairs’ direct connections.
+   */
+  'show-direct-connections': 'The Nodes pages show the defined direct connections',
+  /**
+   * `NodeNetwork` via `SUGGESTION_LIST` (qits-5015): the open ones are drawn dashed and offered.
+   */
+  'show-node-suggestions': 'The Nodes pages show the suggested direct connections',
+  /**
+   * `connect-dialog.ts` via `DIRECT_PUT` (qits-5015): opened by a line drawn in the graph, or from the
+   * list; a pair’s earlier direct connection is replaced.
+   */
+  'connect-nodes-directly': 'Defining that one node calls another directly',
+  /**
+   * `node-links.ts` via `DIRECT_DELETE` (qits-5015): Delete on a pair, asked twice.
+   */
+  'delete-direct-connection': 'Deleting a pair’s direct connection',
+  /**
+   * `node-links.ts` via `SUGGESTION_ACCEPT` (qits-5015).
+   */
+  'accept-node-suggestion': 'Accepting a suggested direct connection',
+  /**
+   * `node-links.ts` via `SUGGESTION_DISMISS` (qits-5015).
+   */
+  'dismiss-node-suggestion': 'Dismissing a suggested direct connection',
+  /**
+   * `node.page.ts` via `ALLOWED_PORTS_PUT` (qits-5015).
+   */
+  'edit-node-ports': 'Changing the ports a node lets others reach',
+  /**
+   * `node.page.ts` via `PUBLIC_ADDRESSES_PUT` (qits-5015).
+   */
+  'edit-node-public-addresses': 'Changing a node’s public addresses, which make it a gateway',
+  /**
+   * `node.page.ts` via `MEMORY_LIMIT_PUT` (qits-5015).
+   */
+  'edit-node-memory-limit': 'Changing the memory limit of a node’s agent',
+  /**
+   * `node.page.ts` via `NODE_REMOVE` (qits-5015): asked in words first.
+   */
+  'remove-node': 'Removing a node from the network',
+  /**
+   * `node-add.page.ts` via `JOIN_TOKEN_CREATE` (qits-5015): the token is shown once.
+   */
+  'invite-node': 'Making a join token for a new node',
+  /**
+   * `take-back-invite.ts` via `JOIN_TOKEN_REVOKE` (qits-5015), on the Add page and a node’s.
+   */
+  'take-back-node-invite': 'Taking a node’s unused invite back',
+  /**
+   * `nodes.page.ts` (qits-5015): a node’s name in the graph opens its page (`node`), Add a node the
+   * page to add one (`add`). Navigates only, and names no pact.
+   */
+  'open-node': 'The Nodes overview’s graph opens a node, and Add a node the page to add one',
+  /** `node-list.ts` (qits-5015): a listed node’s name opens its page. Navigates only, and names no pact. */
+  'open-listed-node': 'A node in the Nodes overview’s lists opens its page',
+  /**
+   * `node.page.ts` (qits-5015): back to the overview from a node that is none (`overview`), and from a
+   * target that has not joined to its invite (`add`). Navigates only, and names no pact.
+   */
+  'leave-node': 'A node’s page leads to the overview or to its invite',
+  /**
+   * `node-add.page.ts` (qits-5015): Done and the way back open the overview. Navigates only, and names
+   * no pact.
+   */
+  'leave-add-node': 'The page to add a node leads back to the overview',
+  /**
    * `shell.layout.ts`: a section in the sidebar opens it, one exit per section (Work, Releases,
    * Components, Deployments, Observability, Events). Navigates only, and
    * names no pact (epic qits-2000).
@@ -2219,11 +2299,21 @@ export const INTERACTIONS = {
   /**
    * `shell.layout.ts`, rendered by `ui-breadcrumbs`: the trail names the sidebar's layers, one crumb
    * each (qits-2570), and every crumb before the last (in the trail and in the "…" panel) opens its
-   * layer's landing page: the brand home (`home`), the project its page (`project`), and the
+   * layer's landing page: the brand home (`home`; `nodes` in the Nodes UI, qits-5015), the project its page (`project`), and the
    * repository its Overview (`repository`). The last crumb, and the brand alone, are where the user
    * is and lead nowhere. Navigates only, and names no pact (epic qits-2000).
    */
   'follow-breadcrumb': 'A breadcrumb before the last opens its layer’s landing page',
+  /**
+   * `platform-uis.ts`, rendered by `ui-breadcrumbs` (qits-5015): the menu beside the heading's brand
+   * opens another UI, Qits (home) or Nodes. Navigates only, and names no pact.
+   */
+  'switch-ui': 'The heading’s menu opens another application',
+  /**
+   * `shell.layout.ts` (qits-5015): the Nodes UI's pages in the sidebar, Overview and Add a node.
+   * Navigates only, and names no pact.
+   */
+  'open-sidebar-nodes-page': 'The sidebar opens a page of Nodes',
   /**
    * `agents-menu.ts`: an agent's item in the sidebar's agents menu opens the agent's page.
    * Navigates only, and names no pact (epic qits-2000).
@@ -2292,7 +2382,12 @@ export const INTERACTIONS = {
    */
   'open-repository-commits': 'The Code and commit pages open the branch’s commits',
   /**
-   * `repository-commits.page.ts`: a commit in the list opens its page (qits-3051). Navigates
+   * `release-history.ts` on the Commits page: a release opens its release request (qits-5175).
+   * Navigates only, and names no pact.
+   */
+  'open-history-release': 'A release in the Commits page opens its release request',
+  /**
+   * `commit-cards.ts` on the Commits page: a commit opens its page (qits-3051). Navigates
    * only, and names no pact.
    */
   'open-repository-commit': 'A commit in the Commits page opens its page',

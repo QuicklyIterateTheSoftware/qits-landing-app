@@ -27,6 +27,7 @@ declare module 'vitest/browser' {
         | 'qits-toggles'
         | 'qits-release'
         | 'qits-onboarding'
+        | 'nodes-control'
         | 'qits-idp',
     ) => Promise<T>;
     /**

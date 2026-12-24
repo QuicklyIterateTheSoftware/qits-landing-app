@@ -330,7 +330,6 @@ const notBuiltYet = (): void => undefined;
               <app-work-inspiration
                 class="mt-6"
                 [slug]="slug()"
-                [projectId]="projectId()"
                 [qualifiedId]="id()"
                 [archetype]="entry.archetype"
                 [inspiredByQualifiedId]="entity.inspiredByQualifiedId"
@@ -536,8 +535,8 @@ export class WorkItemPage {
     this.item.reload();
   }
 
-  /** The open project's id, for `WorkMoves.drop` (and every other write the page makes). */
-  protected readonly projectId = computed(() => this.selected.project()?.id ?? '');
+  /** The open project's slug, for `WorkMoves.drop` (and every other write the page makes). */
+  protected readonly projectId = computed(() => this.selected.project()?.slug ?? '');
 
   /** The item the Drop form is open for; null while it is closed. */
   protected readonly dropping = signal<WorkEntry | null>(null);
@@ -717,7 +716,7 @@ export class WorkItemPage {
   }
 
   private callbackOf(action: WorkAction, entry: WorkEntry): () => void {
-    const projectId = this.selected.project()?.id;
+    const projectId = this.selected.project()?.slug;
     switch (action.kind) {
       case 'move': {
         const target = action.move.to as WorkStatus | undefined;

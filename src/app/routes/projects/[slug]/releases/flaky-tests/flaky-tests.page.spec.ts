@@ -64,7 +64,7 @@ describe('FlakyTestsPage', () => {
     await navigated;
     await drawn();
     http
-      .expectOne(`/release/api/projects/${project.id}/flaky-tests`)
+      .expectOne(`/release/api/projects/${project.slug}/flaky-tests`)
       .flush(body, { status, statusText: status === 200 ? 'OK' : 'Error' });
     await drawn();
     return harness.routeNativeElement as HTMLElement;

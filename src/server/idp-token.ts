@@ -36,7 +36,7 @@ export interface IdpClient {
 /** The headers an export carries: `Authorization` when there is a token, nothing otherwise. */
 export type AuthHeaders = () => Promise<Record<string, string>>;
 
-/** No client: every export goes out as it did before qits-2360. */
+/** No header: the default until the server has started telemetry with its idp client. */
 export const NO_AUTH: AuthHeaders = async () => ({});
 
 /** The client the deployer injected, or `null` when any of the three values is missing. */

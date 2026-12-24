@@ -1,4 +1,3 @@
-import { projectRef } from '$core/events/project-ref';
 import { isPlatformBrowser } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -224,9 +223,9 @@ export class ProjectAgentsPage {
     inject(SelectedWork).followTransitions(inject(DestroyRef));
   }
 
-  /** The open project's id, in the browser only: the ACTIVE agents' read waits for it. */
+  /** The open project's slug, in the browser only: the ACTIVE agents' read waits for it. */
   private readonly projectId = computed(() =>
-    this.browser ? this.selected.project()?.id : undefined,
+    this.browser ? this.selected.project()?.slug : undefined,
   );
 
   /** A slot's row opens the slot's page (epic qits-2000). */
@@ -372,11 +371,7 @@ export class ProjectAgentsPage {
 
   /** Whether an agent status event is about the project's ACTIVE agents as the page lists them. */
   private aboutTheAgents(event: QitsDomainEvent): boolean {
-    return aboutProjectAgents(
-      payloadIds(event),
-      projectRef(this.projectId(), this.selected.slug()),
-      this.agents(),
-    );
+    return aboutProjectAgents(payloadIds(event), this.projectId(), this.agents());
   }
 
   protected runtime(status: string | undefined): string {

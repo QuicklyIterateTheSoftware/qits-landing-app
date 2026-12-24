@@ -20,7 +20,6 @@ import {
   qitsResource,
   stay,
 } from '@qits/angular';
-import { projectRef } from '$core/events/project-ref';
 import { SelectedProject } from '$core/projects/selected-project';
 import {
   aboutProjectSteps,
@@ -374,9 +373,9 @@ export class BuildStepPage {
   protected readonly stepRunId = computed(() => this.params().get('stepRunId') ?? '');
   protected readonly slug = computed(() => this.selected.slug() ?? '');
 
-  /** The open project's id, in the browser only: the read waits for it. */
+  /** The open project's slug, in the browser only: the read waits for it. */
   private readonly projectId = computed(() =>
-    this.browser ? this.selected.project()?.id : undefined,
+    this.browser ? this.selected.project()?.slug : undefined,
   );
 
   /** The step, read again after the events that can change it. */
@@ -395,7 +394,7 @@ export class BuildStepPage {
         when: (event) => {
           const step = this.shown();
           if (step && isLiveStep(step.state)) {
-            return aboutProjectSteps(event, projectRef(this.projectId(), this.selected.slug()));
+            return aboutProjectSteps(event, this.projectId());
           }
           return aboutStep(event, {
             stepRunId: this.stepRunId(),

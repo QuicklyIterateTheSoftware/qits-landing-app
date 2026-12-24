@@ -176,7 +176,8 @@ function noteFor(adopter: Adopter): string {
  * - **One column per hop.** Column zero is the release; column n holds the repositories at the
  *   n-th distinct depth the answer names.
  * - **The rows in a column are ordered here**, the one place the page re-orders what the service
- *   sent: a card sits at the mean row of its parents, ties broken by name, so edges stay short and
+ *   sent: what still lacks the release comes first, then what leads to it, then the rest, so the open
+ *   end of a long column is seen at once. Within those a card sits at the mean row of its parents, ties broken by name, so edges stay short and
  *   stop crossing for no reason. Nothing beyond "depth ascending" is assumed of the service; a
  *   depth-1 card's only parent is the release, so that column falls back to name order.
  * - **Every lookup is by name, and a name that resolves to nothing is dropped.** A truncated
@@ -217,6 +218,21 @@ export function adoptionChart(
     { key: 'depth-0', depth: 0, x: columnX(0), label: depthLabel(0), summary: '' },
   ];
 
+  // What still waits comes first in its column, then what it waits behind, then the rest.
+  const byName = new Map(adopters.map((adopter) => [adopter.repository ?? '', adopter]));
+  const leading = new Set<string>();
+  const lead = (adopter: Adopter): void => {
+    for (const parent of adopter.via ?? []) {
+      const next = byName.get(parent);
+      if (!next || leading.has(parent)) continue;
+      leading.add(parent);
+      lead(next);
+    }
+  };
+  adopters.filter((adopter) => adopter.state !== 'ADOPTED').forEach(lead);
+  const rankOf = ({ state, repository }: Adopter) =>
+    state !== 'ADOPTED' ? 0 : leading.has(repository ?? '') ? 1 : 2;
+
   depths.forEach((depth, index) => {
     const column = index + 1;
     const at = byDepth.get(depth) ?? [];
@@ -224,6 +240,7 @@ export function adoptionChart(
       .map((adopter) => ({ adopter, order: orderOf(adopter, rowOf) }))
       .sort(
         (left, right) =>
+          rankOf(left.adopter) - rankOf(right.adopter) ||
           left.order - right.order ||
           (left.adopter.repository ?? '').localeCompare(right.adopter.repository ?? ''),
       );

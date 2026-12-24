@@ -28,7 +28,7 @@ export function finishControl(node: Signal<WorkNode>): FinishControl {
       return (id && moves.finishing()[id]) || 'idle';
     }),
     finish: () => {
-      const projectId = selected.project()?.id;
+      const projectId = selected.project()?.slug;
       if (projectId) moves.finishLater(projectId, node().entry);
     },
   };

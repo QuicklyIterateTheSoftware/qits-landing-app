@@ -51,8 +51,8 @@ const settle = async () => {
   }
 };
 
-/** The recorded project's id: every state seeds its project under this frozen id. */
-const ID = '00000000-0000-4000-8000-000000000001';
+/** The recorded project's slug. */
+const SLUG = 'contract-00000001';
 
 /**
  * The project's repositories: qits-githost's "a project with a wrapper repository" (qits-3387),
@@ -245,7 +245,6 @@ class SidebarHost {
 
 describe('UiBuilderPage', () => {
   let http: HttpTestingController;
-  const SLUG = 'contract-00000001';
   /** The recorded map's Project, on its entity page in the project (qits-1994). */
   const PROJECT_PAGE = `/projects/${SLUG}/components/qits-projects-service/entities/eu.wohlben.qits.entities.domain.Project`;
 
@@ -302,7 +301,7 @@ describe('UiBuilderPage', () => {
         {
           provide: SelectedProject,
           useValue: {
-            project: signal({ id: ID, slug: SLUG }),
+            project: signal({ slug: SLUG }),
             slug: signal(SLUG),
             url: signal(''),
           },
@@ -1756,11 +1755,11 @@ describe('UiBuilderPage', () => {
     // Opened, the dialog starts the agent (qits-2499), then reads the list.
     const list = goldenMaster<{ agents: { name: string }[] }>(AGENT_STATE, 'listAgents');
     http
-      .expectOne(`/projects/api/projects/${ID}/agents/ui-builder/start`)
+      .expectOne(`/projects/api/projects/${SLUG}/agents/ui-builder/start`)
       .flush(list.agents.find((agent) => agent.name === 'ui-builder')!);
     for (let i = 0; i < 3; i++) await settle();
     fixture.detectChanges();
-    http.expectOne(`/projects/api/projects/${ID}/agents`).flush(list);
+    http.expectOne(`/projects/api/projects/${SLUG}/agents`).flush(list);
     for (let i = 0; i < 3; i++) await settle();
     fixture.detectChanges();
     /** Attaches the terminal, presses Insert page context, and answers what it pasted. */
@@ -1876,7 +1875,7 @@ describe('UiBuilderPage', () => {
       'listPitches',
     ).pitches[0];
     const PITCH_ID = RECORDED.id;
-    const LIST_URL = `/projects/api/pitches?project=${ID}`;
+    const LIST_URL = `/projects/api/pitches?project=${SLUG}`;
     const PITCH_URL = `/projects/api/pitches/${PITCH_ID}`;
     const versionUrl = (id: string, number: string) =>
       `/projects/api/pitches/${id}/versions/${number}`;
@@ -1954,7 +1953,7 @@ describe('UiBuilderPage', () => {
 
     /** A `PitchChanged` of the shown screenshot. */
     const changed = (change: string, changes: Record<string, unknown> = {}) => ({
-      projectId: ID,
+      projectId: SLUG,
       pitchId: PITCH_ID,
       agentName: 'ui-builder',
       repositoryName: REPO,

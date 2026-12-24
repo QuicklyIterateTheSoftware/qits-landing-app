@@ -6,7 +6,6 @@ import {
   exit,
   outcomes,
   QitsApiError,
-  type QitsDomainEvent,
   QitsEntity,
   QitsEntityList,
   QitsExit,
@@ -14,7 +13,6 @@ import {
   qitsResource,
 } from '@qits/angular';
 import { repositoryNamed } from '$core/repositories/repository-named';
-import { payloadIds } from '$core/events/refresh-on';
 import type { Currency } from '$core/maintenance/currency';
 import type { AdoptionJourney, RepositoryDownstream } from '$core/maintenance/maintenance.consumes';
 import {
@@ -29,7 +27,7 @@ import {
   releasedVersions,
   type ArtifactGroup,
 } from '$core/maintenance/repository-maintenance';
-import { RELEASE_REQUEST_EVENTS } from '$core/projects/release-request-events';
+import { mayNameRepository, RELEASE_REQUEST_EVENTS } from '$core/projects/release-request-events';
 import { requestTone } from '$core/projects/release-requests';
 import { SelectedProject } from '$core/projects/selected-project';
 import { formatInstant, formatRelativeTime } from '$core/release-requests/release-request-model';
@@ -76,7 +74,7 @@ function refused(read: { status(): string; error(): unknown }): boolean {
  *   `via`, the count in the caption.
  * - Releases: the repository's newest released versions (`releasedVersions`: RELEASED and
  *   FINALIZED with a version, at most ten), from the project's repositories
- *   (`PROJECT_REPOSITORY_PAGE`, for the repository's id; an unknown name says so) and its requests
+ *   (`PROJECT_REPOSITORY_PAGE`, which hold the repository; an unknown name says so) and its requests
  *   (`REPOSITORY_RELEASE_REQUESTS`, `state=all`, as its Release requests page reads them), each
  *   version opening its adoption page (`open-repository-adoption`). The newest one's journey is
  *   read once (`MAINTENANCE_ADOPTION`, `getAdoptionByRelease?repository=&version=`) and said in a
@@ -85,11 +83,11 @@ function refused(read: { status(): string; error(): unknown }): boolean {
  * States: each section its own loading, its own empty line and Retry; a 403 on a qits-maintenance
  * read is a refusal (only qits:admin, admin-agent, desk-admin, desk, system and agent may read
  * them). Marks (qits-2141): each published artifact by ecosystem and name, each dependent by the
- * artifact it is, each downstream repository by its name, each release by its request's `id`, the
+ * artifact it is, each downstream repository by its name, each release by its request's `qualifiedId`, the
  * journey by its `repository`.
  *
- * Staleness (qits-1270): `RELEASE_REQUEST_EVENTS` naming the repository (`payloadIds`'
- * `repositoryId`) → its requests, debounced. Dependents, downstream and the journey are read once.
+ * Staleness (qits-1270): `RELEASE_REQUEST_EVENTS` naming the repository
+ * (`mayNameRepository`) → its requests, debounced. Dependents, downstream and the journey are read once.
  * Refresh reads them all again.
  */
 @Component({
@@ -419,7 +417,7 @@ export class RepositoryDependentsPage {
     this.browser ? this.selected.project()?.slug : undefined,
   );
 
-  /** The project's repositories, for the address's repository's id. */
+  /** The project's repositories, whose names the address's repository is one of. */
   protected readonly repositories = qitsResource(PROJECT_REPOSITORY_PAGE, () => {
     const project = this.projectSlug();
     return project ? { path: { project } } : undefined;
@@ -432,9 +430,6 @@ export class RepositoryDependentsPage {
     ),
   );
 
-  /** The repository's id, once found. */
-  private readonly repoId = computed(() => this.found()?.id);
-
   /** Whether the project's repositories are read and none has the address's name. */
   protected readonly unknown = computed(() => this.repositories.hasValue() && !this.found());
 
@@ -442,16 +437,15 @@ export class RepositoryDependentsPage {
   protected readonly requests = qitsResource(
     REPOSITORY_RELEASE_REQUESTS,
     () => {
-      const repoId = this.repoId();
-      return repoId ? { path: { repoId }, query: { state: 'all' } } : undefined;
+      const project = this.projectSlug();
+      const repository = this.found()?.name;
+      if (!project || !repository) return undefined;
+      return { path: { repoId: repository }, query: { project, state: 'all' } };
     },
     {
       refreshOn: {
         names: [...RELEASE_REQUEST_EVENTS],
-        when: (event: QitsDomainEvent) => {
-          const repoId = this.repoId();
-          return !!repoId && payloadIds(event).repositoryId === repoId;
-        },
+        when: (event) => mayNameRepository(event, this.projectSlug(), this.found()?.name),
       },
     },
   );

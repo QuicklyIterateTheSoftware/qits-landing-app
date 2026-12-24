@@ -2,6 +2,7 @@ import { inject } from '@angular/core';
 import { RedirectFunction, Router, Routes } from '@angular/router';
 import { qitsAuthCallbackRoute, qitsSignedInGuard } from '@qits/angular';
 import { projectIdToSlug } from '$core/projects/project-id-redirect';
+import { releaseRequestIdToQualifiedId } from '$core/release-requests/release-request-id-redirect';
 import { repositoryIdToName } from '$core/repositories/repository-id-redirect';
 
 /**
@@ -143,6 +144,11 @@ import { repositoryIdToName } from '$core/repositories/repository-id-redirect';
  * The Onboarding page (qits-4234, epic qits-2749) is at `onboarding` (`OnboardingPage`):
  * qits-onboarding's one-time tokens, minted, listed and revoked, and their audit, with no project
  * open. The Network access page links it for a device without a tunnel.
+ *
+ * The Nodes pages (qits-5015, epic qits-4986) are a UI of their own in the heading's menu, with their
+ * own sidebar: `nodes` (`NodesPage`) the private network's nodes and connections, `nodes/<node>`
+ * (`NodePage`) one of them and `nodes/-/add` (`NodeAddPage`) the invite of a new one. `-` can be no
+ * node's name, and the route is declared before `nodes/:node`.
  *
  * An artifact's page is below the repository that publishes it (qits-2477, which removed the root
  * Artifacts section of qits-2316, its store pages and the cleanup page of qits-2329):
@@ -478,6 +484,8 @@ export const routes: Routes = [
           },
           {
             path: 'requests/:requestId',
+            // A request's UUID in place of its qualified id (older links) is replaced.
+            canActivate: [releaseRequestIdToQualifiedId],
             loadComponent: () =>
               import('./routes/projects/[slug]/releases/requests/[requestId]/release-request.page').then(
                 (m) => m.ReleaseRequestPage,
@@ -608,6 +616,8 @@ export const routes: Routes = [
       },
       {
         path: 'projects/:slug/components/:repo/release-requests/:requestId',
+        // A request's UUID in place of its qualified id (older links) is replaced.
+        canActivate: [releaseRequestIdToQualifiedId],
         loadComponent: () =>
           import('./routes/projects/[slug]/components/[repo]/release-requests/[requestId]/repository-release-request.page').then(
             (m) => m.RepositoryReleaseRequestPage,
@@ -1363,6 +1373,20 @@ export const routes: Routes = [
         path: 'onboarding',
         loadComponent: () =>
           import('./routes/onboarding/onboarding.page').then((m) => m.OnboardingPage),
+      },
+      {
+        // The Nodes UI (qits-5015, epic qits-4986): the private network of machines.
+        path: 'nodes',
+        loadComponent: () => import('./routes/nodes/nodes.page').then((m) => m.NodesPage),
+      },
+      {
+        path: 'nodes/-/add',
+        loadComponent: () =>
+          import('./routes/nodes/-/add/node-add.page').then((m) => m.NodeAddPage),
+      },
+      {
+        path: 'nodes/:node',
+        loadComponent: () => import('./routes/nodes/[node]/node.page').then((m) => m.NodePage),
       },
       {
         // The agent configuration (qits-3054, from qits-projects-frontend): one configuration per

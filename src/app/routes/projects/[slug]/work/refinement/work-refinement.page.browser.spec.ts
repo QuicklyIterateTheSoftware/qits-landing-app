@@ -34,7 +34,7 @@ describe('WorkRefinementPage (screenshots)', () => {
     const opened = await openRoute((project) => `/projects/${project.slug}/work/refinement`, {
       work: 'unanswered',
     });
-    const work = workListReads(http, opened.project.id);
+    const work = workListReads(http, opened.project.slug);
     return { opened, work, element: page.elementLocator(opened.page) };
   }
 

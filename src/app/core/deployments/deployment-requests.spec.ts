@@ -147,7 +147,7 @@ describe('deployment requests', () => {
     const settled: ShownDeploymentRequests = {
       requests: [{ ...MET('ACTIVE'), id: 'r1', applicationName: 'qits-ci' }],
       repositories: new Set(['qits-ci-service']),
-      project: { id: 'p-1', slug: 'qits' },
+      project: 'qits',
     };
     const pending: ShownDeploymentRequests = {
       ...settled,
@@ -188,13 +188,16 @@ describe('deployment requests', () => {
       const release = (payload: object) =>
         event('SoftwareRelease', { repository: 'uuid', repoId: 'uuid', version: '1', ...payload });
       const repoName = 'qits-ci-service';
-      expect(affectsDeploymentRequests(release({ repoName, projectId: 'p-1' }), settled)).toBe(
-        true,
-      );
+      expect(
+        affectsDeploymentRequests(
+          release({ repoName, projectId: '00000000-0000-4000-8000-000000000009' }),
+          settled,
+        ),
+      ).toBe(true);
       expect(affectsDeploymentRequests(release({ repoName, projectId: 'qits' }), settled)).toBe(
         true,
       );
-      expect(affectsDeploymentRequests(release({ repoName, projectId: 'p-2' }), settled)).toBe(
+      expect(affectsDeploymentRequests(release({ repoName, projectId: 'other' }), settled)).toBe(
         false,
       );
     });
@@ -412,7 +415,7 @@ describe('deployment requests', () => {
       applicationName: 'qits-ci',
       repositoryName: 'qits-ci-service',
       projectSlug: 'qits',
-      project: { id: 'p-1', slug: 'qits' },
+      project: 'qits',
     };
 
     it('follows a skipped deployment of the request’s application (qits-5142)', () => {
@@ -445,8 +448,10 @@ describe('deployment requests', () => {
       expect(affectsDeploymentRequest(release('qits-idp-service'), shown)).toBe(false);
       const named = (projectId: string) =>
         event('SoftwareRelease', { repository: 'uuid', repoName: 'qits-ci-service', projectId });
-      expect(affectsDeploymentRequest(named('p-1'), shown)).toBe(true);
-      expect(affectsDeploymentRequest(named('p-2'), shown)).toBe(false);
+      expect(affectsDeploymentRequest(named('00000000-0000-4000-8000-000000000009'), shown)).toBe(
+        true,
+      );
+      expect(affectsDeploymentRequest(named('other'), shown)).toBe(false);
     });
 
     it('counts nothing before the request is read', () => {

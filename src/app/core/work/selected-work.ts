@@ -1,4 +1,4 @@
-import { someIsProject } from '$core/events/project-ref';
+import { someMayBeProject } from '$core/events/project-ref';
 import { isPlatformBrowser } from '@angular/common';
 import {
   computed,
@@ -107,9 +107,9 @@ export class SelectedWork {
   /** Whether a page wants the closed items too: the Archive, a closed item's page. */
   readonly closedWanted = computed(() => this.closedHolders() > 0);
 
-  /** The open project's id, once the work is wanted, in the browser only: the reads wait for it. */
+  /** The open project's slug, once the work is wanted, in the browser only: the reads wait for it. */
   readonly projectId = computed(() =>
-    this.browser && this.wanted() ? this.selected.project()?.id : undefined,
+    this.browser && this.wanted() ? this.selected.project()?.slug : undefined,
   );
 
   /** The open project's work outside the Archive: one read per `OPEN_WORK_QUERIES` entry. */
@@ -243,8 +243,8 @@ export class SelectedWork {
 
   /**
    * Keeps the open project's work current while `destroy` lives: on `EntityTransitioned` naming
-   * the open project in one of its `entities[].projectId`, or `EntityCreated` (qits-2976) or
-   * `WorkNeedMet` naming it as its `projectId`, the work is read again, at most once a second. Nothing else of the
+   * the open project in one of its `entities[]`, or `EntityCreated` (qits-2976) or `WorkNeedMet`
+   * (qits-5194) naming it itself, the work is read again, at most once a second. Nothing else of the
    * payload is relied on: the read is what tells which items moved or arrived. However many follow
    * (a work page while it shows, an agent page), one subscription reads again, held while any
    * follower lives. A hidden tab reads again once it is shown (`refreshOn`, qits-5108).
@@ -257,7 +257,7 @@ export class SelectedWork {
         names: [...WORK_EVENTS, ...WORK_CREATED_EVENTS, ...NEED_EVENTS],
         debounceMs: WORK_REFRESH_DEBOUNCE_MS,
         when: (_, ids) => {
-          return someIsProject(ids.projectIds, this.selected.project());
+          return someMayBeProject(ids.projects, this.selected.project()?.slug);
         },
         refresh: () => this.reload(),
       },

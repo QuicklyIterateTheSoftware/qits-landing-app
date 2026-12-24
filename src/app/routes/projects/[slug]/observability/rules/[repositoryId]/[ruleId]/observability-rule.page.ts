@@ -12,7 +12,6 @@ import {
   QitsField,
   qitsResource,
 } from '@qits/angular';
-import { projectRef } from '$core/events/project-ref';
 import {
   aboutRule,
   comparison,
@@ -358,7 +357,7 @@ export class ObservabilityRulePage {
         when: (event) =>
           aboutRule(
             event,
-            projectRef(this.selected.project()?.id, this.slug()),
+            this.selected.project()?.slug,
             this.rule()?.repoName ?? this.repository(),
             this.ruleId(),
           ),

@@ -30,6 +30,7 @@ import {
   eventsQuery,
   eventSubjects,
   matchesProjectEvents,
+  mayMatchProjectEvents,
   mergeEvents,
   NO_FILTER,
   parseFilterText,
@@ -93,9 +94,10 @@ const NO_NAMES: EventNames = { names: [] };
  *
  * Staleness (qits-1270): none needed; the live stream itself is what moves the list. `DomainEvents`
  * (the selected names, else every name) puts each frame that the scope and the filters let through
- * (`matchesProjectEvents`: the project by its id or its slug, epic qits-2909) at the top, once;
+ * (`matchesProjectEvents`, by the project's slug) at the top, once;
  * never while "until" is set. Paused, the frames are held and counted ("N new"); resuming puts them
- * at the top. A live frame is the same envelope the list's pact binds (`LIST_PROJECT_EVENTS`).
+ * at the top. A frame that names its project by a UUID alone is put there once the
+ * list, asked again, holds it. A live frame is the same envelope the list's pact binds (`LIST_PROJECT_EVENTS`).
  */
 @Component({
   selector: 'app-events-list',
@@ -376,7 +378,7 @@ export class EventsList {
   protected readonly presets = SINCE_PRESETS;
 
   /** The project's slug, the links' param; empty across projects, where nothing is linked. */
-  protected readonly slug = computed(() => this.scope()?.slug ?? '');
+  protected readonly slug = computed(() => this.scope() ?? '');
 
   protected readonly emptyText = computed(() =>
     this.scope() === null ? 'No events match.' : 'No events for this project match.',
@@ -499,7 +501,21 @@ export class EventsList {
     const scope = this.scoped();
     const filter = this.filter();
     if (scope === undefined || filter.until || !this.events.hasValue()) return;
-    if (!matchesProjectEvents(event, scope, filter)) return;
+    if (mayMatchProjectEvents(event, scope)) void this.askWhose(event);
+    else if (matchesProjectEvents(event, scope, filter)) this.put(event);
+  }
+
+  /** Puts a frame that names its project by a UUID alone in the list, when qits-events lists it. */
+  private async askWhose(event: ProjectEventEntry): Promise<void> {
+    const query = this.query();
+    if (!query) return;
+    const { data } = await PROJECT_EVENTS_LIST.fetch({ query });
+    if (this.query() !== query) return;
+    if ((data?.events ?? []).some((listed) => listed.id === event.id)) this.put(event);
+  }
+
+  /** Puts a frame at the top, or holds it while paused, unless it is listed already. */
+  private put(event: ProjectEventEntry): void {
     const known = (list: readonly ProjectEventEntry[]) => list.some((e) => e.id === event.id);
     if (known(this.shown()) || known(this.held())) return;
     if (this.paused()) this.held.update((held) => [event, ...held]);

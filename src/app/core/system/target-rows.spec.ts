@@ -3,6 +3,7 @@ import {
   ceilingValid,
   draftOf,
   gitMirrorLine,
+  harnessLoginsOf,
   imageMirrorLine,
   loginCommandOf,
   loginOf,
@@ -61,6 +62,29 @@ describe('a target’s card lines (qits-2351)', () => {
     expect(loginCommandOf(row, 'agy')).toBeUndefined();
     const agy = { loginCommand: 'docker run claude', agyLoginCommand: 'docker run agy' } as never;
     expect(loginCommandOf(agy, 'agy')).toBe('docker run agy');
+  });
+
+  it('reads harnessLogins dynamically from the backend when present', () => {
+    const row = {
+      harnessLogins: [
+        {
+          harness: 'claude',
+          displayName: 'Claude',
+          state: 'PRESENT',
+          loginCommand: 'docker claude',
+        },
+        {
+          harness: 'codex',
+          displayName: 'Codex CLI',
+          state: 'ABSENT',
+          loginCommand: 'docker codex',
+        },
+      ],
+    } as never;
+    expect(harnessLoginsOf(row)).toEqual([
+      { harness: 'claude', displayName: 'Claude', state: 'PRESENT', loginCommand: 'docker claude' },
+      { harness: 'codex', displayName: 'Codex CLI', state: 'ABSENT', loginCommand: 'docker codex' },
+    ]);
   });
 
   it('says the node’s memory only when the runner reported some', () => {

@@ -33,7 +33,7 @@ describe('FlakyTestsPage (screenshots)', () => {
   async function render(status = 200) {
     await page.viewport(1140, 900);
     const opened = await openRoute((project) => `/projects/${project.slug}/releases/flaky-tests`);
-    const read = http.expectOne(`/release/api/projects/${opened.project.id}/flaky-tests`);
+    const read = http.expectOne(`/release/api/projects/${opened.project.slug}/flaky-tests`);
     if (status === 200) {
       read.flush(
         await goldenMaster('a project with a flaky test', 'listProjectFlakyTests', 'qits-release'),

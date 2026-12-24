@@ -1,0 +1,126 @@
+import { Component, signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { exit, outcomes } from '@qits/angular';
+import { commands, page, userEvent } from 'vitest/browser';
+import type { InteractionSlug } from '../../../interactions';
+import { type GraphLine, NodeGraph } from './node-graph';
+
+const NAMES = ['platform', 'laptop', 'workstation-in-the-attic', 'nas', 'ws-proof'];
+
+const line = (from: string, to: string, state: GraphLine['state'], label: string): GraphLine => ({
+  key: `${from} ${to}`,
+  from,
+  to,
+  state,
+  label,
+  title: `${from} – ${to}: ${label}`,
+});
+
+@Component({
+  imports: [NodeGraph],
+  host: { class: 'block w-[56rem] p-4' },
+  template: `
+    <ui-node-graph
+      [nodes]="nodes"
+      [lines]="lines"
+      [open]="open"
+      [picked]="picked()"
+      (pick)="picked.set($event)"
+      (draw)="drawn.push($event)"
+    />
+  `,
+})
+class Host {
+  // A slug no file declares: this shot must not count as showing a real outcome (`uiSpecExits`).
+  readonly open = outcomes('ui-spec' as InteractionSlug, { node: exit('nodes/:node') }).node;
+  readonly nodes = NAMES.map((name, index) => ({
+    name,
+    address: `100.97.0.${index + 1}`,
+    contact: 'last contact just now',
+    contactTitle: '1 Jan 2026 00:00:00Z',
+    gateway: name === 'platform',
+  }));
+  /** One line of each state, and one to a node that is not shown. */
+  readonly lines = [
+    line('laptop', 'platform', 'gateway', 'gateway'),
+    line('laptop', 'nas', 'direct', 'direct'),
+    line('workstation-in-the-attic', 'nas', 'broken', 'broken'),
+    line('ws-proof', 'workstation-in-the-attic', 'suggested', 'suggested'),
+    line('platform', 'ws-proof', 'unknown', 'no report'),
+    line('laptop', 'gone', 'gateway', 'gateway'),
+  ];
+  readonly picked = signal<string | null>(null);
+  readonly drawn: { from: string; to: string }[] = [];
+}
+
+/** The graph of nodes on synthetic data: every way two nodes can be connected, picked and drawn. */
+describe('NodeGraph (screenshots)', () => {
+  /** The graph frames itself once it is measured: wait until its cards stay where they are. */
+  async function framed(element: HTMLElement) {
+    const place = () => {
+      const box = element.querySelector('[data-node]')!.getBoundingClientRect();
+      return `${box.x} ${box.y} ${box.width}`;
+    };
+    let last = '';
+    await vi.waitFor(() => {
+      const now = place();
+      const still = now === last;
+      last = now;
+      expect(still).toBe(true);
+    });
+  }
+
+  async function render() {
+    await page.viewport(960, 720);
+    TestBed.configureTestingModule({ providers: [provideRouter([{ path: '**', children: [] }])] });
+    const fixture = TestBed.createComponent(Host);
+    fixture.autoDetectChanges();
+    await fixture.whenStable();
+    const element = fixture.nativeElement as HTMLElement;
+    await vi.waitFor(() => expect(element.querySelectorAll('[data-line]')).toHaveLength(5));
+    await framed(element);
+    return { fixture, element, host: fixture.componentInstance };
+  }
+
+  afterEach(() => page.viewport(800, 600));
+
+  it('draws a card per node and a line per pair, by its state', async () => {
+    const { element } = await render();
+    expect(element.querySelectorAll('[data-node]')).toHaveLength(5);
+    expect(element.querySelectorAll('[data-arrow]')).toHaveLength(1);
+    await expect
+      .element(page.elementLocator(element))
+      .toMatchScreenshot('states', { kind: 'DATA' });
+  });
+
+  it('marks the line whose label is pressed', async () => {
+    const { element, host } = await render();
+    await userEvent.click(page.getByRole('button', { name: /nas: broken/ }));
+    expect(host.picked()).toBe('workstation-in-the-attic nas');
+    await expect
+      .element(page.elementLocator(element))
+      .toMatchScreenshot('picked', { kind: 'DATA' });
+  });
+
+  it('says who calls whom when a line is drawn from one card to another, and nothing on the canvas', async () => {
+    const { element, host } = await render();
+    const middle = (selector: string) => {
+      const box = element.querySelector(selector)!.getBoundingClientRect();
+      return [box.x + box.width / 2, box.y + box.height / 2] as const;
+    };
+    const drag = async (to: readonly [number, number]) => {
+      await commands.mouse('down', ...middle('[data-node="laptop"] [data-draw]'));
+      await commands.mouse('move', ...to, 6);
+      await commands.mouse('up', ...to);
+    };
+    await drag(middle('[data-node="ws-proof"]'));
+    await vi.waitFor(() => expect(host.drawn).toEqual([{ from: 'laptop', to: 'ws-proof' }]));
+    // A pair that has a line can be drawn too: that changes it.
+    await drag(middle('[data-node="nas"]'));
+    await vi.waitFor(() => expect(host.drawn).toHaveLength(2));
+    const canvas = element.querySelector('[data-canvas]')!.getBoundingClientRect();
+    await drag([canvas.x + 12, canvas.bottom - 12]);
+    expect(host.drawn).toHaveLength(2);
+  });
+});

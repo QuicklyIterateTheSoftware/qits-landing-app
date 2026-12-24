@@ -18,6 +18,7 @@ import {
   INDEX,
   leftFor,
 } from '../../../../../../../../testing/browser/contracts-bundles';
+import { trailText } from '../../../../../../../../testing/browser/trail';
 
 /**
  * Screenshots of a provider state's page inside the shell (`openRoute`), answered with
@@ -175,10 +176,10 @@ describe('ContractStatePage (screenshots)', () => {
     );
   });
 
-  it('names the repository’s layer in the trail, not the page: qits › <project> › <repo> (qits-2570)', async () => {
+  it('names the repository’s layer in the trail, not the page: Qits › <project> › <repo> (qits-2570)', async () => {
     const opened = await withDependencies();
     const breadcrumb = page.getByRole('navigation', { name: 'Breadcrumb' });
-    await expect.element(breadcrumb).toMatchTextContent(`qits›${opened.project.name}›${GITHOST}`);
+    await expect.poll(trailText).toBe(`Qits›${opened.project.name}›${GITHOST}`);
     await expect.element(breadcrumb).not.toMatchTextContent('Contracts');
     // The last crumb names the layer, not this page within it; the sidebar's highlight shows that.
     await expect

@@ -50,7 +50,7 @@ describe('ProjectDeskPage (screenshots)', () => {
     });
     return {
       opened,
-      request: http.expectOne(`/projects/api/projects/${opened.project.id}/desk-triggers`),
+      request: http.expectOne(`/projects/api/projects/${opened.project.slug}/desk-triggers`),
     };
   }
 

@@ -8,6 +8,7 @@ import { WIREGUARD_KEYS } from '$core/network-access/wireguard-keys';
 import { goldenMaster, goldenMasterString } from '../../../testing/browser/golden-master';
 import { provideTestPlatformOrigins } from '../../../testing/platform-origins';
 import { openRoute, provideAppRoute, type OpenedRoute } from '../../../testing/browser/app-route';
+import { shootShellMenus } from '../../../testing/browser/shell-menus';
 import { fixedWireGuardKeys } from '../../../testing/wireguard-keys';
 
 /**
@@ -95,6 +96,7 @@ describe('NetworkAccessPage (screenshots)', () => {
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('loaded', { kind: 'DATA' });
+    await shootShellMenus(opened, 'loaded');
   });
 
   it('open-onboarding-from-network-access open: the onboarding link beside Add device opens the Onboarding page', async () => {

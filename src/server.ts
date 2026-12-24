@@ -14,7 +14,7 @@ import { ingressGate } from './server/ingress/gate';
 import { tlsServer } from './server/ingress/tls';
 import {
   captureTarget,
-  telemetryTarget,
+  serverTelemetryTarget,
   type CaptureTarget,
   type TelemetryTarget,
 } from './server/otel-config';
@@ -101,9 +101,9 @@ app.use(missingAssets());
  * the services. The relay reads it per request, so the browser library is on exactly when the
  * server's own telemetry is.
  *
- * `exportHeaders` is decided with it: the bearer of this app's idp client (`resources: idp:client`,
- * `server/idp-token.ts`) when the deployer injected one, which the receiver's edge host requires
- * (qits-2360), and no header otherwise.
+ * It also stays `null` without an idp client (a server started by hand). With one
+ * (`resources: idp:client`, `server/idp-token.ts`), `exportHeaders` is its bearer, which the
+ * receiver's edge host requires (qits-2360).
  */
 let telemetry: TelemetryTarget | null = null;
 let exportHeaders: AuthHeaders = NO_AUTH;
@@ -171,10 +171,11 @@ if (isMainModule(import.meta.url) || process.env['pm_id']) {
   gate = ingress.gate ? ingressGate(ingress.gate) : null;
   if (!gate) console.warn('qits-landing: the gate is off (QITS_INGRESS_AUTH_ENABLED=false)');
 
-  telemetry = telemetryTarget(process.env);
+  telemetry = serverTelemetryTarget(process.env);
   capture = captureTarget(process.env);
-  const client = telemetry ? idpClient(process.env) : null;
-  const tokens = client ? new IdpTokens(client) : null;
+  const client = idpClient(process.env);
+  if (!client) console.warn('qits-landing: telemetry is off (no idp client)');
+  const tokens = telemetry && client ? new IdpTokens(client) : null;
   exportHeaders = tokens?.headers ?? NO_AUTH;
   const stopTelemetry = telemetry
     ? startTelemetry(telemetry, exportHeaders, tokens ? [tokens.origin] : [])
@@ -200,7 +201,7 @@ if (isMainModule(import.meta.url) || process.env['pm_id']) {
     .listen(port, () => {
       console.log(
         `qits-landing listening on http://0.0.0.0:${port} (${gated}, health at ${HEALTH_PATH}, telemetry ${
-          telemetry ? `to ${telemetry.endpoint}${tokens ? ' with a bearer' : ''}` : 'off'
+          telemetry ? `to ${telemetry.endpoint} with a bearer` : 'off'
         })`,
       );
     });

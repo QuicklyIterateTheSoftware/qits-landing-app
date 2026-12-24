@@ -45,7 +45,7 @@ describe('WorkArchivePage', () => {
     await settle();
     TestBed.tick();
     await settle();
-    flushProjectWork(http, project.id, goldenMaster(STATE, 'listProjectWork'));
+    flushProjectWork(http, project.slug, goldenMaster(STATE, 'listProjectWork'));
     await settle();
     await harness.fixture.whenStable();
     return harness.routeNativeElement as HTMLElement;

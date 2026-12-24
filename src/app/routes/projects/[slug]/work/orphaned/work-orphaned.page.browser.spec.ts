@@ -35,7 +35,7 @@ describe('WorkOrphanedPage (screenshots)', () => {
   /** The tab of the recorded project, with its orphaned work requested. */
   async function shown() {
     const opened = await openRoute((project) => `/projects/${project.slug}/work/orphaned`);
-    const read = http.expectOne(`/projects/api/projects/${opened.project.id}/work/orphaned`);
+    const read = http.expectOne(`/projects/api/projects/${opened.project.slug}/work/orphaned`);
     return {
       opened,
       read,

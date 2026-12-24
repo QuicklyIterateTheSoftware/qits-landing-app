@@ -22,7 +22,6 @@ import {
   stay,
   type QitsDomainEvent,
 } from '@qits/angular';
-import { projectRef } from '$core/events/project-ref';
 import { movesLastRelease } from '$core/release/last-release';
 import { SelectedProject } from '$core/projects/selected-project';
 import {
@@ -358,9 +357,9 @@ export class RepositoryParityPage {
   protected readonly name = computed(() => this.params().get('repo') ?? '');
   protected readonly slug = computed(() => this.selected.slug() ?? this.params().get('slug') ?? '');
 
-  /** The open project's id, in the browser only: the read waits for it. */
+  /** The open project's slug, in the browser only: the read waits for it. */
   private readonly projectId = computed(() =>
-    this.browser ? this.selected.project()?.id : undefined,
+    this.browser ? this.selected.project()?.slug : undefined,
   );
 
   /** The project's parity, read again after a release request of one of its repositories moves. */
@@ -450,7 +449,7 @@ export class RepositoryParityPage {
   private movesParity(event: QitsDomainEvent): boolean {
     const repositories = this.parity.hasValue() ? (this.parity.value()?.repositories ?? []) : [];
     const names = new Set(repositories.flatMap((repository) => repository.repoName ?? []));
-    return movesLastRelease(event, names, projectRef(this.projectId(), this.slug()));
+    return movesLastRelease(event, names, this.projectId());
   }
 
   private record(key: string, change: Done): void {

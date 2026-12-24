@@ -49,7 +49,7 @@ describe('BuildStepPage (screenshots)', () => {
     vi.useFakeTimers({ toFake: ['Date'], now: NOW });
     await page.viewport(1140, 1000);
     const opened = await openRoute((project) => `/projects/${project.slug}/releases/builds/${id}`);
-    const read = () => http.expectOne(`/release/api/projects/${opened.project.id}/steps/${id}`);
+    const read = () => http.expectOne(`/release/api/projects/${opened.project.slug}/steps/${id}`);
     return { opened, read };
   }
 
@@ -150,7 +150,7 @@ describe('BuildStepPage (screenshots)', () => {
     expect(post.request.body).toEqual({ reason: 'It blocks a hotfix.' });
     post.flush(recorded);
     await opened.idle();
-    http.expectOne(`/release/api/projects/${opened.project.id}/steps/322`).flush(recorded);
+    http.expectOne(`/release/api/projects/${opened.project.slug}/steps/322`).flush(recorded);
     await opened.settled();
     expect(fired()).toEqual(['cancel-release-step:cancelled']);
     await expect.element(view).toMatchTextContent('cancelled');
@@ -175,7 +175,7 @@ describe('BuildStepPage (screenshots)', () => {
       .flush(refused, { status: 409, statusText: 'Conflict' });
     await opened.idle();
     http
-      .expectOne(`/release/api/projects/${opened.project.id}/steps/322`)
+      .expectOne(`/release/api/projects/${opened.project.slug}/steps/322`)
       .flush(await goldenMaster(STEPS, 'getProjectReleaseStep', 'qits-release'));
     await opened.settled();
     expect(fired()).toEqual(['cancel-release-step:refused']);
@@ -200,7 +200,7 @@ describe('BuildStepPage (screenshots)', () => {
     await opened.idle();
     expect(fired()).toEqual(['rerun-release-step:started']);
     expect(TestBed.inject(Router).url).toBe(`/projects/${opened.project.slug}/releases/builds/104`);
-    http.expectOne(`/release/api/projects/${opened.project.id}/steps/104`).flush(rerun);
+    http.expectOne(`/release/api/projects/${opened.project.slug}/steps/104`).flush(rerun);
     await opened.settled();
     await expect
       .element(page.elementLocator(opened.page.querySelector('[data-note]')!))

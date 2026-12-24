@@ -55,10 +55,25 @@ const output = (service: string) =>
     ? 'workspace-daemon'
     : service.split('/')[0].replace(/^qits-/, '');
 
-export default defineConfig(
-  services.map((service) => ({
+/**
+ * nodes-control-goservice (epic qits-4986, the Nodes pages) is the `nodes` project's, so no checkout
+ * of this wrapper holds it: `QITS_NODES_CONTROL` names a checkout of it. Without the variable, its
+ * committed client stays as it is.
+ */
+const nodesControl = process.env['QITS_NODES_CONTROL'];
+
+const documents = [
+  ...services.map((service) => ({
     input: `${siblings}/${service}/${document(service)}`,
-    output: `src/app/api/${output(service)}`,
+    output: output(service),
+  })),
+  ...(nodesControl ? [{ input: `${nodesControl}/docs/openapi.yml`, output: 'nodes' }] : []),
+];
+
+export default defineConfig(
+  documents.map((client) => ({
+    input: client.input,
+    output: `src/app/api/${client.output}`,
     plugins: ['@hey-api/client-angular', '@hey-api/typescript', '@hey-api/sdk', '@angular/common'],
   })),
 );

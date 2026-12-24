@@ -79,7 +79,7 @@ describe('refreshOn', () => {
       refreshOn(
         {
           names: ['ReleaseRequestChanged', 'BuildFailed'],
-          when: (_, ids) => ids.projectId === 'p1',
+          when: (_, ids) => ids.project === 'p1',
           refresh: (events) => void bursts.push(events.map((event) => event.id ?? '')),
         },
         destroy,
@@ -161,7 +161,7 @@ describe('refreshOn', () => {
         refreshOn(
           {
             names: ['EntityTransitioned'],
-            when: (_, ids) => ids.projectId === 'p1',
+            when: (_, ids) => ids.project === 'p1',
             refresh: (events) => void bursts.push(events.map((event) => event.id ?? '')),
           },
           destroy,
@@ -198,7 +198,7 @@ describe('refreshOn', () => {
         refreshOn(
           {
             names: ['EntityTransitioned'],
-            when: (_, ids) => ids.projectId === 'p1',
+            when: (_, ids) => ids.project === 'p1',
             refresh: () => void refreshed++,
           },
           destroy,
@@ -267,7 +267,6 @@ describe('payloadIds', () => {
       payload: JSON.stringify({
         projectId: 'p1',
         projectSlug: 'contract',
-        repoId: 'r1',
         releaseRequestId: 'rr1',
         runId: 'run1',
         agentId: 'a1',
@@ -280,9 +279,7 @@ describe('payloadIds', () => {
       }),
     });
     expect(ids).toEqual({
-      projectId: 'p1',
-      projectSlug: 'contract',
-      repositoryId: 'r1',
+      project: 'contract',
       releaseRequestId: 'rr1',
       runId: 'run1',
       agentId: 'a1',
@@ -291,13 +288,14 @@ describe('payloadIds', () => {
       deploymentId: 'd1',
       runnerId: 'x1',
       qualifiedIds: ['qits-1'],
-      projectIds: ['p1'],
+      projects: ['contract'],
     });
   });
 
-  it("reads a repository by each of the payloads' spellings", () => {
-    expect(payloadIds({ payload: '{"repositoryId":"r2"}' }).repositoryId).toBe('r2');
-    expect(payloadIds({ payload: '{"repository":"r3"}' }).repositoryId).toBe('r3');
+  it('reads a project by its slug field, else by projectId', () => {
+    expect(payloadIds({ payload: '{"projectId":"qits"}' }).project).toBe('qits');
+    expect(payloadIds({ payload: '{"projectId":"u","projectSlug":"qits"}' }).project).toBe('qits');
+    expect(payloadIds({ payload: '{"projectId":"u","projectSlug":""}' }).project).toBe('u');
   });
 
   it('reads the work items and projects an EntityTransitioned names in its entities', () => {
@@ -311,16 +309,16 @@ describe('payloadIds', () => {
       }),
     });
     expect(ids.qualifiedIds).toEqual(['qits-1', 'qits-12']);
-    expect(ids.projectIds).toEqual(['p1']);
-    expect(ids.projectId).toBeUndefined();
+    expect(ids.projects).toEqual(['p1']);
+    expect(ids.project).toBeUndefined();
   });
 
   it('names nothing for a payload that is absent, not JSON, or not an object', () => {
-    const none = { qualifiedIds: [], projectIds: [] };
+    const none = { qualifiedIds: [], projects: [] };
     expect(payloadIds({})).toMatchObject(none);
     expect(payloadIds({ payload: 'not json' })).toMatchObject(none);
     expect(payloadIds({ payload: '[1]' })).toMatchObject(none);
-    expect(payloadIds({ payload: '{}' }).projectId).toBeUndefined();
+    expect(payloadIds({ payload: '{}' }).project).toBeUndefined();
   });
 });
 

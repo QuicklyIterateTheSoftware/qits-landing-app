@@ -91,7 +91,7 @@ describe('ProjectRepositoriesPage (screenshots)', () => {
 
   /** The page's one read of its repositories' last releases (qits-4011), open now. */
   const releaseRead = (opened: Awaited<ReturnType<typeof openRoute>>) =>
-    read(`/release/api/projects/${opened.project.id}/last-releases`);
+    read(`/release/api/projects/${opened.project.slug}/last-releases`);
 
   /** Answers the last releases' read with `RELEASES`' recording. */
   async function answerReleases(request: ReturnType<HttpTestingController['expectOne']>) {
@@ -113,7 +113,7 @@ describe('ProjectRepositoriesPage (screenshots)', () => {
 
   /** Answers the tiles' parity read (qits-3721) with `PARITY`'s recording. */
   async function answerParity(opened: Awaited<ReturnType<typeof openRoute>>) {
-    read(`/release/api/projects/${opened.project.id}/parity`).flush(
+    read(`/release/api/projects/${opened.project.slug}/parity`).flush(
       await goldenMaster(PARITY, 'getProjectParity', 'qits-release'),
     );
   }

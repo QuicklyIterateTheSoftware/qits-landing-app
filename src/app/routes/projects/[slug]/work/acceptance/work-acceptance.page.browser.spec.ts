@@ -54,14 +54,14 @@ describe('WorkAcceptancePage (screenshots)', () => {
     const opened = await openRoute((project) => `/projects/${project.slug}/work/acceptance`, {
       work: 'unanswered',
     });
-    const work = workListReads(http, opened.project.id);
+    const work = workListReads(http, opened.project.slug);
     return {
       opened,
       element: page.elementLocator(opened.page),
       frame: page.elementLocator(opened.frame),
       work,
       answered: opened.settled,
-      projectId: opened.project.id,
+      projectId: opened.project.slug,
     };
   }
 

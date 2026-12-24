@@ -35,7 +35,7 @@ describe('RepositoryParityPage', () => {
   let http: HttpTestingController;
   const list = goldenMaster('a project exists', 'listProjects');
   const project = list.entries[0].project;
-  const parityUrl = `/release/api/projects/${project.id}/parity`;
+  const parityUrl = `/release/api/projects/${project.slug}/parity`;
 
   beforeEach(() => {
     TestBed.configureTestingModule({

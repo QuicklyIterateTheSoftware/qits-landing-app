@@ -89,7 +89,7 @@ describe('ObservabilityErrorPage (screenshots)', () => {
     await rendered.opened.settled();
     const ticketsRead = await answerTickets(tickets);
     expect(ticketsRead.request.url.split('?')[0]).toBe(
-      `/projects/api/projects/${rendered.opened.project.id}/work`,
+      `/projects/api/projects/${rendered.opened.project.slug}/work`,
     );
     await rendered.opened.settled();
     return rendered;

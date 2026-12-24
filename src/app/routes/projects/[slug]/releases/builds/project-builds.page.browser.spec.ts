@@ -48,7 +48,7 @@ describe('ProjectBuildsPage (screenshots)', () => {
     const read = () =>
       http.expectOne(
         (request) =>
-          request.url.split('?')[0] === `/release/api/projects/${opened.project.id}/steps`,
+          request.url.split('?')[0] === `/release/api/projects/${opened.project.slug}/steps`,
       );
     return { opened, read };
   }

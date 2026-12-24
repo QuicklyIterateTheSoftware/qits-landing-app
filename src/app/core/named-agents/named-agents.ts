@@ -1,5 +1,5 @@
-import { isProject, type ProjectRef } from '$core/events/project-ref';
-import { payloadField, payloadOf, type WithPayload } from '$core/events/refresh-on';
+import { isProject, mayNameProject } from '$core/events/project-ref';
+import { payloadIds, payloadOf, type WithPayload } from '$core/events/refresh-on';
 import type { NamedAgentEntry } from './named-agents.consumes';
 
 /** The UI builder's named agent (qits-2154): one per project, on surface `project.ui-builder`. */
@@ -31,11 +31,10 @@ export const NAMED_AGENT_STATE_LABELS: Readonly<Record<NamedAgentState, string>>
 };
 
 /**
- * Whether `event` is about the named agents of `project` (its payload's `projectId`, the project's id
- * or slug: `isProject`, qits-3083).
+ * Whether `event` is, or may be, about the named agents of `project` (its slug; `mayNameProject`).
  */
-export function aboutProjectAgents(event: WithPayload, project: ProjectRef | undefined): boolean {
-  return isProject(payloadField(event, 'projectId'), project);
+export function aboutProjectAgents(event: WithPayload, project: string | undefined): boolean {
+  return mayNameProject(event, project);
 }
 
 /** What a `NamedAgentStateChanged` says of one agent: its state and its command. */
@@ -45,16 +44,16 @@ export interface HeardAgentState {
 }
 
 /**
- * What `event` (a `NamedAgentStateChanged`) says of the agent `name` of `project` (by id or slug);
- * null when it is about another agent or project, or names no state this app knows.
+ * What `event` (a `NamedAgentStateChanged`) says of the agent `name` of `project` (its
+ * slug); null when it is about another agent or project, or does not say which project, or names no state this app knows.
  */
 export function heardAgentState(
   event: WithPayload,
-  project: ProjectRef | undefined,
+  project: string | undefined,
   name: string,
 ): HeardAgentState | null {
   const payload = payloadOf(event);
-  if (!payload || !isProject(payloadField(event, 'projectId'), project)) return null;
+  if (!payload || !isProject(payloadIds(event).project, project)) return null;
   if (payload['agentName'] !== name) return null;
   const state = payload['state'];
   if (typeof state !== 'string' || !STATES.has(state)) return null;

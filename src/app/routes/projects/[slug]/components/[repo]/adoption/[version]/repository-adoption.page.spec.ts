@@ -174,7 +174,7 @@ describe('RepositoryAdoptionPage', () => {
     expect(element.querySelectorAll('path[data-to="contract-service"]')).toHaveLength(2);
     expect(
       element.querySelector('path[data-to="contract-frontend"]')?.getAttribute('class'),
-    ).toContain('stroke-accent');
+    ).toContain('stroke-line-strong');
   });
 
   it('links each adopter the inventory holds to its Depends on page', async () => {

@@ -3,9 +3,10 @@ import type { AddressInfo } from 'node:net';
 import type { Server } from 'node:http';
 import { NO_AUTH, type AuthHeaders } from './idp-token';
 import { type CaptureTarget, telemetryTarget, type TelemetryTarget } from './otel-config';
-import { otelRoutes } from './otel-routes';
+import { otelRoutes, TELEMETRY_SOURCE_BROWSER, TELEMETRY_SOURCE_HEADER } from './otel-routes';
 
 const TARGET = telemetryTarget({ QITS_OBSERVABILITY_URL: 'http://receiver:8080' })!;
+const SOURCE = { [TELEMETRY_SOURCE_HEADER]: TELEMETRY_SOURCE_BROWSER };
 
 describe('otelRoutes', () => {
   let server: Server;
@@ -82,7 +83,7 @@ describe('otelRoutes', () => {
     const [url, init] = upstream.mock.calls[0] as [string, RequestInit];
     expect(url).toBe('http://receiver:8080/observability/api/otel/v1/traces');
     expect(init.method).toBe('POST');
-    expect(init.headers).toEqual({ 'Content-Type': 'application/x-protobuf' });
+    expect(init.headers).toEqual({ 'Content-Type': 'application/x-protobuf', ...SOURCE });
     expect(new Uint8Array(init.body as Uint8Array)).toEqual(body);
   });
 
@@ -115,7 +116,22 @@ describe('otelRoutes', () => {
     expect(init.headers).toEqual({
       Authorization: 'Bearer server-token',
       'Content-Type': 'application/x-protobuf',
+      ...SOURCE,
     });
+  });
+
+  it('marks the forward as the browser’s, whatever the browser says (qits-5127)', async () => {
+    expect([TELEMETRY_SOURCE_HEADER, TELEMETRY_SOURCE_BROWSER]).toEqual([
+      'X-Qits-Telemetry-Source',
+      'browser',
+    ]);
+    await fetch(`${base}/api/otel/v1/traces`, {
+      method: 'POST',
+      headers: { 'x-qits-telemetry-source': 'server' },
+      body: 'x',
+    });
+    const [, init] = upstream.mock.calls[0] as [string, RequestInit];
+    expect(new Headers(init.headers).get(TELEMETRY_SOURCE_HEADER)).toBe('browser');
   });
 
   it('forwards unsigned while the server has no token', async () => {

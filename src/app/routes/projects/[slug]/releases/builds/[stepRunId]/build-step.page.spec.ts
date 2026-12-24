@@ -126,7 +126,7 @@ describe('BuildStepPage', () => {
     return { harness, element: harness.routeNativeElement as HTMLElement, answered };
   }
 
-  const read = (id: number) => http.expectOne(`/release/api/projects/${project.id}/steps/${id}`);
+  const read = (id: number) => http.expectOne(`/release/api/projects/${project.slug}/steps/${id}`);
   /** The step's request, as its doors are addressed. */
   const requestOf = (step: ReleaseStep) => ({
     qualifiedId: step.requestQualifiedId,
@@ -144,7 +144,7 @@ describe('BuildStepPage', () => {
     const source = sources.filter((s) => s.readyState !== 2).at(-1)!;
     vi.useFakeTimers();
     source.push('ReleaseRequestStepChanged', {
-      projectId: project.id,
+      projectId: project.slug,
       releaseRequestQualifiedId: next.step.requestQualifiedId,
       stepRunId: 322,
       state,

@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { commands, page } from 'vitest/browser';
 import { goldenMaster } from '../../../testing/browser/golden-master';
 import { openRoute, provideAppRoute } from '../../../testing/browser/app-route';
+import { shootShellMenus } from '../../../testing/browser/shell-menus';
 
 /**
  * Screenshots of the start page inside the shell (`openRoute`), at `/projects`. The answers are
@@ -70,10 +71,10 @@ describe('ProjectPickerPage (screenshots)', () => {
         ),
       );
     http
-      .expectOne(`/projects/api/projects/${first.id}/work?status=REFINED`)
+      .expectOne(`/projects/api/projects/${first.slug}/work?status=REFINED`)
       .flush(await goldenMaster('two projects exist', 'listProjectWork'));
     http
-      .expectOne(`/projects/api/projects/${second.id}/work?status=REFINED`)
+      .expectOne(`/projects/api/projects/${second.slug}/work?status=REFINED`)
       .flush(await goldenMaster('a project with no work', 'listProjectWork'));
     // The cards start collapsed, so no lines are requested.
     http.expectNone('/githost/api/loc');
@@ -92,6 +93,7 @@ describe('ProjectPickerPage (screenshots)', () => {
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('loaded', { kind: 'DATA' });
+    await shootShellMenus(opened, 'loaded');
   });
 
   it('opens a card to its lines of code', async () => {

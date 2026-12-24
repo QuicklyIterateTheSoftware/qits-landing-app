@@ -51,7 +51,7 @@ describe('ProjectBuildsPage', () => {
   let sources: FakeSource[];
   const projects = goldenMaster('a project exists', 'listProjects');
   const project = projects.entries[0].project;
-  const STEPS_URL = `/release/api/projects/${project.id}/steps`;
+  const STEPS_URL = `/release/api/projects/${project.slug}/steps`;
 
   beforeEach(() => {
     sources = [];
@@ -288,7 +288,7 @@ describe('ProjectBuildsPage', () => {
       const { element, source, answered } = await shown();
       await after(() =>
         source.push('shadow.ReleaseRequestStepChanged', {
-          projectId: project.id,
+          projectId: project.slug,
           releaseRequestId: '00000000-0000-4000-8000-000000000024',
           stepRunId: 312,
           state: 'SUCCEEDED',

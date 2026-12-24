@@ -86,7 +86,7 @@ describe('ReleaseMenu', () => {
     const { element } = render();
     expect(element.classList.contains('hidden')).toBe(true);
     await settle();
-    http.expectNone(`/release/api/projects/${recorded.id}/release-requests`);
+    http.expectNone(`/release/api/projects/${recorded.slug}/release-requests`);
   });
 
   it('fetches the requests as soon as a project is open, and counts those needing a person', async () => {
@@ -95,7 +95,7 @@ describe('ReleaseMenu', () => {
     expect(panel.classList.contains('hidden')).toBe(true);
     await settle();
     http
-      .expectOne(`/release/api/projects/${recorded.id}/release-requests`)
+      .expectOne(`/release/api/projects/${recorded.slug}/release-requests`)
       .flush({ requests: requestsInEveryState() });
     await settle();
     fixture.detectChanges();
@@ -106,7 +106,7 @@ describe('ReleaseMenu', () => {
     button.click(); // opens, from what the shell's read holds
     fixture.detectChanges();
     await settle();
-    http.expectNone(`/release/api/projects/${recorded.id}/release-requests`);
+    http.expectNone(`/release/api/projects/${recorded.slug}/release-requests`);
     expect(panel.classList.contains('hidden')).toBe(false);
     expect(panel.querySelectorAll('li')).toHaveLength(5);
   });
@@ -115,7 +115,7 @@ describe('ReleaseMenu', () => {
     const { fixture, button, panel } = render();
     await settle();
     const answer = { requests: requestsInEveryState() };
-    http.expectOne(`/release/api/projects/${recorded.id}/release-requests`).flush(answer);
+    http.expectOne(`/release/api/projects/${recorded.slug}/release-requests`).flush(answer);
     await settle();
     button.click();
     fixture.detectChanges();
@@ -149,7 +149,7 @@ describe('ReleaseMenu', () => {
       'a project with steps running, next and waiting',
       'listProjectReleaseRequests',
     );
-    http.expectOne(`/release/api/projects/${recorded.id}/release-requests`).flush(answer);
+    http.expectOne(`/release/api/projects/${recorded.slug}/release-requests`).flush(answer);
     await settle();
     button.click();
     fixture.detectChanges();
@@ -174,10 +174,12 @@ describe('ReleaseMenu', () => {
   it('fetches again, once, after a burst of events about the open project', async () => {
     const { fixture } = render();
     await settle();
-    http.expectOne(`/release/api/projects/${recorded.id}/release-requests`).flush({ requests: [] });
+    http
+      .expectOne(`/release/api/projects/${recorded.slug}/release-requests`)
+      .flush({ requests: [] });
     await settle();
     vi.useFakeTimers();
-    const ofThisProject = JSON.stringify({ projectId: recorded.id });
+    const ofThisProject = JSON.stringify({ projectId: recorded.slug });
     events.next({ id: '1', name: 'ReleaseRequestChanged', payload: ofThisProject });
     events.next({ id: '2', name: 'BuildSuccessful', payload: ofThisProject });
     events.next({ id: '3', name: 'BuildFailed', payload: JSON.stringify({ projectId: 'other' }) });
@@ -187,7 +189,7 @@ describe('ReleaseMenu', () => {
     vi.useRealTimers();
     await settle();
     http
-      .expectOne(`/release/api/projects/${recorded.id}/release-requests`)
+      .expectOne(`/release/api/projects/${recorded.slug}/release-requests`)
       .flush({ requests: requestsInEveryState() });
     await settle();
     fixture.detectChanges();
@@ -199,7 +201,9 @@ describe('ReleaseMenu', () => {
   it('closes on Escape, returning the focus to its button, and on a click outside', async () => {
     const { fixture, button, panel } = render();
     await settle();
-    http.expectOne(`/release/api/projects/${recorded.id}/release-requests`).flush({ requests: [] });
+    http
+      .expectOne(`/release/api/projects/${recorded.slug}/release-requests`)
+      .flush({ requests: [] });
     button.click();
     fixture.detectChanges();
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
@@ -217,7 +221,9 @@ describe('ReleaseMenu', () => {
   it('reads no targets on opening: the panel holds the requests only (qits-4006)', async () => {
     const { fixture, button, panel } = render();
     await settle();
-    http.expectOne(`/release/api/projects/${recorded.id}/release-requests`).flush({ requests: [] });
+    http
+      .expectOne(`/release/api/projects/${recorded.slug}/release-requests`)
+      .flush({ requests: [] });
     await settle();
     button.click();
     fixture.detectChanges();

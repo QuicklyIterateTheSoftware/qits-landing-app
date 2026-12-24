@@ -1,4 +1,3 @@
-import { projectRef } from '$core/events/project-ref';
 import { isPlatformBrowser } from '@angular/common';
 import { computed, inject, Injectable, PLATFORM_ID } from '@angular/core';
 import { qitsResource } from '@qits/angular';
@@ -35,8 +34,8 @@ export class ProjectActiveAgents {
   private readonly selected = inject(SelectedProject);
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
 
-  /** The open project's id, in the browser only: the read waits for it. */
-  readonly projectId = computed(() => (this.browser ? this.selected.project()?.id : undefined));
+  /** The open project's slug, in the browser only: the read waits for it. */
+  readonly projectId = computed(() => (this.browser ? this.selected.project()?.slug : undefined));
 
   /** The open project's ACTIVE agents. */
   readonly resource = qitsResource(
@@ -48,12 +47,7 @@ export class ProjectActiveAgents {
     {
       refreshOn: {
         names: AGENT_STATUS_EVENTS,
-        when: (event) =>
-          aboutProjectAgents(
-            payloadIds(event),
-            projectRef(this.projectId(), this.selected.slug()),
-            this.agents(),
-          ),
+        when: (event) => aboutProjectAgents(payloadIds(event), this.projectId(), this.agents()),
         debounceMs: WORKSPACE_REFRESH_DEBOUNCE_MS,
       },
     },

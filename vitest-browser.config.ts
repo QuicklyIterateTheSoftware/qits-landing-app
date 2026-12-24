@@ -18,6 +18,7 @@ import {
   maintenanceGoldenMasters,
   networkAccessGoldenMasters,
   observabilityGoldenMasters,
+  nodesGoldenMasters,
   onboardingGoldenMasters,
   orchestratorGoldenMasters,
   projectsGoldenMasters,
@@ -79,6 +80,7 @@ const READERS = {
     onboardingGoldenMasters,
     pactWith('qits-onboarding-goservice'),
   ),
+  'nodes-control': pactedGoldenMasters(nodesGoldenMasters, pactWith('nodes-control-goservice')),
   // The one reader no pact of this app gates (qits-2044): the sign-in's code swap (`issueToken`)
   // is `@qits/angular`'s `QitsTokens` calling the idp through `QITS_SIGN_IN_FETCH`, not a store of
   // this app, and qits-idp records no authorization code issued to this app's client (`qits-spa`,
@@ -329,7 +331,10 @@ export default defineConfig({
     maxWorkers: 2,
     // Vitest gives `expect.poll` and `expect.element` one second, which a busy node exceeds now and
     // then: one late image failed a whole release run (qits-4748). A pass takes no longer.
-    expect: { poll: { timeout: 5_000 } },
+    // A release machine under full load draws several times slower than an idle one: a test of 2 s took
+    // 15 s there and failed (qits-5015). A longer limit only makes a real failure later.
+    testTimeout: 60_000,
+    expect: { poll: { timeout: 15_000 } },
     browser: {
       commands: {
         goldenMaster,

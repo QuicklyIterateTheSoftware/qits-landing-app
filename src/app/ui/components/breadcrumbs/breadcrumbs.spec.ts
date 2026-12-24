@@ -1,8 +1,10 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { external, outcomes, QITS_LEAVE_APP } from '@qits/angular';
 import { uiSpecExits } from '../../../../testing/ui-exits';
-import { Breadcrumbs, Crumb } from './breadcrumbs';
+import type { InteractionSlug } from '../../../interactions';
+import { Breadcrumbs, Crumb, type UiEntry } from './breadcrumbs';
 
 /** The trail of a work item: each crumb before it with a synthetic exit (`uiSpecExits`). */
 function trailOf(to: ReturnType<typeof uiSpecExits>): readonly Crumb[] {
@@ -17,14 +19,34 @@ function trailOf(to: ReturnType<typeof uiSpecExits>): readonly Crumb[] {
 
 @Component({
   imports: [Breadcrumbs],
-  template: `<ui-breadcrumbs [home]="home" [crumbs]="crumbs()" [current]="current()" />`,
+  template: `<ui-breadcrumbs
+    [home]="home"
+    [crumbs]="crumbs()"
+    [current]="current()"
+    [uis]="uis()"
+    ui="one"
+  />`,
 })
 class Host {
   private readonly to = uiSpecExits();
+  private readonly far = outcomes('ui-spec' as InteractionSlug, { far: external('far') }).far;
   readonly home: Crumb = { label: 'qits', exit: this.to.home };
   readonly trail = trailOf(this.to);
   readonly crumbs = signal<readonly Crumb[]>(this.trail);
   readonly current = signal<'page' | 'location'>('page');
+  readonly uis = signal<readonly UiEntry[]>([]);
+  readonly entries: readonly UiEntry[] = [
+    { kind: 'route', key: 'one', label: 'One', exit: this.to.home },
+    { kind: 'route', key: 'two', label: 'Two', exit: this.to.projects },
+    {
+      kind: 'external',
+      key: 'far',
+      label: 'Far',
+      href: 'https://far.example.test/',
+      open: this.far,
+    },
+    { kind: 'external', key: 'unknown', label: 'Unknown', href: '', open: this.far },
+  ];
 }
 
 /** A class list, sorted, as one string. */
@@ -74,7 +96,7 @@ describe('Breadcrumbs', () => {
   it('shows only the parent and the current page on a narrow screen', () => {
     const { brand, items } = render();
     expect(classes(brand)).toContain('hidden');
-    expect(classes(brand)).toContain('md:block');
+    expect(classes(brand)).toContain('md:flex');
     expect(items.map((item) => classes(item))).toEqual([
       'hidden items-center md:flex min-w-0 overflow-hidden shrink-[1000]',
       'hidden items-center md:flex min-w-0 overflow-hidden shrink-[1000]',
@@ -200,11 +222,76 @@ describe('Breadcrumbs', () => {
     expect(classes(span)).toContain('font-bold');
     // Shown below 768px too: not hidden, as the brand before crumbs is.
     expect(classes(brand)).not.toMatch(/(^| )hidden/);
-    expect(classes(brand)).toContain('block');
+    expect(classes(brand)).toMatch(/(^| )flex( |$)/);
   });
 
   it('marks the brand alone `location` on a page of the root layer that is not its landing page', () => {
     const { brand } = render(0, 'location');
     expect(brand.querySelector('span')?.getAttribute('aria-current')).toBe('location');
+  });
+
+  describe('the menu of applications (qits-5015)', () => {
+    const left = vi.fn();
+    /** The trail with `length` crumbs and the menu. */
+    function withMenu(length: number) {
+      left.mockClear();
+      TestBed.configureTestingModule({
+        providers: [{ provide: QITS_LEAVE_APP, useValue: left }],
+      });
+      const view = render(length);
+      view.fixture.componentInstance.uis.set(view.fixture.componentInstance.entries);
+      view.fixture.detectChanges();
+      const menu = view.element.querySelector<HTMLElement>('[data-ui-menu]')!;
+      return {
+        ...view,
+        opener: menu.querySelector<HTMLButtonElement>('button')!,
+        menuPanel: menu.querySelector<HTMLElement>('[role="region"]')!,
+      };
+    }
+
+    it('lists them beside the brand, the one the page is in marked, none without an address', () => {
+      const { opener, menuPanel } = withMenu(0);
+      expect(opener.getAttribute('aria-label')).toBe('Switch application');
+      const links = [...menuPanel.querySelectorAll('a')];
+      expect(links.map((link) => link.textContent?.trim())).toEqual(['One', 'Two', 'Far']);
+      expect(links.map((link) => link.getAttribute('href'))).toEqual([
+        '/',
+        '/projects',
+        'https://far.example.test/',
+      ]);
+      expect(links.map((link) => link.getAttribute('aria-current'))).toEqual(['true', null, null]);
+    });
+
+    it('opens with the button, moves the focus in, and closes with Escape and with a choice', async () => {
+      const { fixture, opener, menuPanel } = withMenu(0);
+      document.body.append(fixture.nativeElement);
+      opener.click();
+      fixture.detectChanges();
+      await fixture.whenStable();
+      expect(opener.getAttribute('aria-expanded')).toBe('true');
+      expect(document.activeElement).toBe(menuPanel);
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      fixture.detectChanges();
+      expect(opener.getAttribute('aria-expanded')).toBe('false');
+      expect(document.activeElement).toBe(opener);
+      opener.click();
+      fixture.detectChanges();
+      menuPanel.querySelector<HTMLAnchorElement>('a[href="/projects"]')!.click();
+      fixture.detectChanges();
+      expect(opener.getAttribute('aria-expanded')).toBe('false');
+      await fixture.whenStable();
+    });
+
+    it('leaves for an external application', () => {
+      const { menuPanel } = withMenu(0);
+      menuPanel.querySelector<HTMLAnchorElement>('a[href^="https"]')!.click();
+      expect(left).toHaveBeenCalledWith('https://far.example.test/');
+    });
+
+    it('is part of the “…” menu where crumbs take the brand’s place on a phone', () => {
+      const { panel } = withMenu(1);
+      const links = [...panel.querySelectorAll('[data-ui-switch] a')];
+      expect(links.map((link) => link.textContent?.trim())).toEqual(['One', 'Two', 'Far']);
+    });
   });
 });

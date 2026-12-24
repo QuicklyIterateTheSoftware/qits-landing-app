@@ -56,8 +56,6 @@ class FakeSocket implements WebSocketLike {
 
 const settle = () => new Promise((resolve) => setTimeout(resolve));
 
-/** The recorded project's id: every state seeds its project under this frozen id. */
-const ID = '00000000-0000-4000-8000-000000000001';
 const LIST = '/githost/api/projects/p/repositories';
 const SYNC = '/githost/api/projects/p/repositories/backup-sync';
 const ORIGIN = 'https://githost.qits.example';
@@ -254,7 +252,7 @@ describe('ProjectRepositoriesPage', () => {
         { provide: QITS_DOMAIN_EVENTS, useExisting: DomainEvents },
         {
           provide: SelectedProject,
-          useValue: { project: signal({ id: ID, slug: 'p' }), slug: signal('p'), url: signal('') },
+          useValue: { project: signal({ slug: 'p' }), slug: signal('p'), url: signal('') },
         },
         {
           provide: WEB_SOCKET,
@@ -285,10 +283,10 @@ describe('ProjectRepositoriesPage', () => {
   }
 
   /** The page's one read of the repositories' last releases (qits-4011). */
-  const LAST_RELEASES = `/release/api/projects/${ID}/last-releases`;
+  const LAST_RELEASES = `/release/api/projects/p/last-releases`;
 
   /** The page's one read of the project's feature parity (qits-3721). */
-  const PARITY = `/release/api/projects/${ID}/parity`;
+  const PARITY = `/release/api/projects/p/parity`;
 
   /** Answers the facts' reads, the tiers' deployments once the applications named their tier. */
   async function answerFacts(facts: Facts) {
