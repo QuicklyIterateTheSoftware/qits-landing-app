@@ -68,46 +68,48 @@ interface RecordedIndex {
   }[];
 }
 
-let retiredIndex: RecordedIndex | undefined;
-const retired = (): RecordedIndex =>
-  (retiredIndex ??= JSON.parse(readFileSync(resolve(RETIRED, 'index.json'), 'utf8')));
-
-/** The retired recordings, read the way `goldenMasters` reads a package. */
-const retiredMasters: GoldenMasters = {
-  operation(state, operationId): GoldenOperation {
-    const node = retired().states.find((s) => s.name === state);
-    const op = node?.operations.find((o) => o.operationId === operationId);
-    if (!node || !op) {
-      throw new Error(`qits-projects' retired recordings hold no '${operationId}' in '${state}'`);
-    }
-    return {
-      state,
-      params: { ...(node.params ?? {}) },
-      operationId,
-      method: op.method,
-      path: op.path,
-      query: { ...(op.query ?? {}) },
-      body: op.body as GoldenOperation['body'],
-      headers: { ...(op.headers ?? {}) },
-      status: op.status,
-      file: op.file,
-      responseHeaders: { ...(op.responseHeaders ?? {}) },
-      ids: new Set(op.frozen?.ids ?? []),
-      instants: new Set(op.frozen?.instants ?? []),
-      listFilteredTo: op.frozen?.listFilteredTo ?? null,
-    };
-  },
-  body(state, operationId) {
-    const { file } = retiredMasters.operation(state, operationId);
-    if (file === null) throw new Error(`'${state}' / ${operationId} has no JSON body`);
-    return JSON.parse(readFileSync(resolve(RETIRED, file), 'utf8'));
-  },
-  text(state, operationId) {
-    const { file } = retiredMasters.operation(state, operationId);
+/** Recordings committed in `dir` (an `index.json` and its files), read the way `goldenMasters` reads a package. */
+function committedMasters(dir: string, owner: string) {
+  let loaded: RecordedIndex | undefined;
+  const index = (): RecordedIndex =>
+    (loaded ??= JSON.parse(readFileSync(resolve(dir, 'index.json'), 'utf8')));
+  const file = (state: string, operationId: string) => {
+    const { file } = masters.operation(state, operationId);
     if (file === null) throw new Error(`'${state}' / ${operationId} has no recorded body file`);
-    return readFileSync(resolve(RETIRED, file), 'utf8');
-  },
-};
+    return readFileSync(resolve(dir, file), 'utf8');
+  };
+  const masters: GoldenMasters = {
+    operation(state, operationId): GoldenOperation {
+      const node = index().states.find((s) => s.name === state);
+      const op = node?.operations.find((o) => o.operationId === operationId);
+      if (!node || !op) throw new Error(`${owner} hold no '${operationId}' in '${state}'`);
+      return {
+        state,
+        params: { ...(node.params ?? {}) },
+        operationId,
+        method: op.method,
+        path: op.path,
+        query: { ...(op.query ?? {}) },
+        body: op.body as GoldenOperation['body'],
+        headers: { ...(op.headers ?? {}) },
+        status: op.status,
+        file: op.file,
+        responseHeaders: { ...(op.responseHeaders ?? {}) },
+        ids: new Set(op.frozen?.ids ?? []),
+        instants: new Set(op.frozen?.instants ?? []),
+        listFilteredTo: op.frozen?.listFilteredTo ?? null,
+      };
+    },
+    body: (state, operationId) => JSON.parse(file(state, operationId)),
+    text: file,
+  };
+  return { index, masters };
+}
+
+const { index: retired, masters: retiredMasters } = committedMasters(
+  RETIRED,
+  "qits-projects' retired recordings",
+);
 
 /**
  * `masters`, with every operation only the retired recordings hold read from them instead. An
@@ -268,11 +270,15 @@ export const onboardingGoldenMasters = paramsInBody(
 );
 
 /**
- * nodes-control's golden masters (epic qits-4986, qits-5015: the Nodes pages), from npm, a request
- * body's `{node}` and `{address}` filled from its state (`paramsInBody`).
+ * nodes-control's golden masters (epic qits-4986, qits-5015: the Nodes pages), a request body's
+ * `{node}` and `{address}` filled from its state (`paramsInBody`). The service is another project's,
+ * so they are a committed copy and no package (qits-5163; `src/testing/foreign/README.md`).
  */
 export const nodesGoldenMasters = paramsInBody(
-  goldenMasters('@qits/nodes-control-golden-masters', 'nodes-control'),
+  committedMasters(
+    resolve(process.cwd(), 'src/testing/foreign/nodes-control-goservice/golden-masters'),
+    "nodes-control's copied recordings (src/testing/foreign/README.md)",
+  ).masters,
 );
 
 /** qits-projects' frozen repository id in the recorded release states. */

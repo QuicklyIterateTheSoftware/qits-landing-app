@@ -68,7 +68,7 @@ describe('NodesMenu', () => {
 
   it('reads the use from the start and rings the icon with the busiest CPU', async () => {
     const { element } = await rendered();
-    expect(element.querySelector('button')?.getAttribute('aria-label')).toBe('Nodes');
+    expect(element.querySelector('button')?.getAttribute('aria-label')).toBe('Machines');
     expect(element.querySelector('[data-testid="nodes-ring"]')?.getAttribute('data-busiest')).toBe(
       '43',
     );

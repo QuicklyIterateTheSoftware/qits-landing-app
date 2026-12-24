@@ -69,7 +69,8 @@ interface Bar {
  * The top bar's nodes menu (qits-3963): every execution target's live CPU, memory and storage use,
  * whether its runner is online, its running and queued leases, its slots and its release memory,
  * so a person sees at a glance whether the nodes (the release nodes first of all) are busy. Always
- * shown: the nodes are the platform's, not a project's.
+ * shown: the nodes are the platform's, not a project's. A person reads "Machines" (qits-5015), as
+ * "Nodes" names the private network's pages in the same heading.
  *
  * The icon carries a ring filled to the busiest online node's CPU share, calm, warning from 70 %,
  * danger from 90 %; none while no node has sent its figures. The panel starts with the fleet line
@@ -98,8 +99,8 @@ interface Bar {
   host: { class: 'inline-flex' },
   template: `
     <ui-dropdown
-      label="Nodes"
-      panelLabel="Nodes and their use"
+      label="Machines"
+      panelLabel="Machines and their use"
       panelId="nodes-menu"
       panelClass="w-[26rem] rounded-xl border border-line bg-surface shadow-lg"
       (opened)="opened()"
@@ -153,7 +154,7 @@ interface Bar {
       <div dropdown-panel [qitsEntityList]="usage">
         <div class="flex flex-col gap-0.5 border-b border-line-subtle px-3 py-2">
           <div class="flex items-baseline justify-between text-sm">
-            <span class="font-semibold text-fg">Nodes</span>
+            <span class="font-semibold text-fg">Machines</span>
             @if (busiest() !== null) {
               <span
                 class="text-[0.6875rem] text-fg-muted tabular-nums"

@@ -63,7 +63,7 @@ describe('NodesMenu (screenshots)', () => {
 
   /** Opens the panel. */
   async function open(fixture: { detectChanges(): void }) {
-    await page.getByRole('button', { name: 'Nodes' }).click();
+    await page.getByRole('button', { name: 'Machines' }).click();
     fixture.detectChanges();
     await settle();
   }

@@ -1308,7 +1308,7 @@ describe('ShellLayout (screenshots)', () => {
         fixture.detectChanges();
       }
       const banner = page.getByRole('banner');
-      for (const name of ['Nodes', 'Version bumps', 'Notifications', 'Release requests']) {
+      for (const name of ['Machines', 'Version bumps', 'Notifications', 'Release requests']) {
         await expect.element(banner.getByRole('button', { name, exact: true })).toBeVisible();
       }
       await expect.element(banner.getByRole('link', { name: 'Desk' })).toBeVisible();
@@ -2267,8 +2267,8 @@ describe('ShellLayout (screenshots)', () => {
     {
       // The nodes (qits-3963): their use is read from the start (`answerNodes`); the opening reads
       // the targets' slots (qits-4006), answered as the nodes menu's own spec does.
-      button: 'Nodes',
-      panel: 'Nodes and their use',
+      button: 'Machines',
+      panel: 'Machines and their use',
       shot: 'nodes',
       width: 416,
       answer: async () => {

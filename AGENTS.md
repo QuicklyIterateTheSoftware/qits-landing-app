@@ -2272,7 +2272,12 @@ file in a folder of that provider's, and published as a jar the provider verifie
 | qits-idp-service             | `core/idp/user-subjects.operations*.ts`                                                                                                               | `pacts/qits-landing-app_qits-idp-service.json`             | `@qits/idp-golden-masters`                |
 | qits-release-service         | `core/release/*.operations*.ts`, `core/release-requests/*.operations*.ts`                                                                             | `pacts/qits-landing-app_qits-release-service.json`         | `@qits/release-golden-masters`            |
 | qits-onboarding-goservice    | `core/onboarding/onboarding.operations*.ts`                                                                                                           | `pacts/qits-landing-app_qits-onboarding-goservice.json`    | `@qits/onboarding-golden-masters`         |
-| nodes-control-goservice      | `core/nodes/nodes.operations*.ts`                                                                                                                     | `pacts/qits-landing-app_nodes-control-goservice.json`      | `@qits/nodes-control-golden-masters`      |
+| nodes-control-goservice      | `core/nodes/nodes.operations*.ts`                                                                                                                     | `pacts/qits-landing-app_nodes-control-goservice.json`      | `src/testing/foreign/` (a copy)           |
+
+nodes-control is a service of another project. A repository of the project `qits` names no package of
+another project in `package.json` or `package-lock.json` (qits-5163), so its golden masters are a
+committed copy, read by path; `src/testing/foreign/README.md` names the release they come from and
+how to refresh them. The provider still verifies the pact in its own releases.
 
 The app names a repository to qits-githost as a person does (qits-4946): the project's slug, and the
 name as `{repoId}` with `?project=<slug>` (`githostAddress`, `core/repositories/repository-ref.ts`; its
