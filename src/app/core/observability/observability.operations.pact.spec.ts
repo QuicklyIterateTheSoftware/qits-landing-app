@@ -66,7 +66,7 @@ import {
  * carrying the `qits.error.fingerprint` attribute the Logs page's issue link reads.
  *
  * Metric history and rules (qits-3215, from the `@qits/observability-golden-masters` release that
- * records `metric history from one platform service` and `metric rules of a deployed repository`;
+ * records `metric history from one platform service` and `metric rules of a project asked for by its slug`;
  * each skips itself on an older pin): a source's latest points of every type (GAUGE, COUNTER,
  * UP_DOWN_COUNTER, HISTOGRAM, EXPONENTIAL_HISTOGRAM) as the Metrics page asks for them, one metric
  * name's series with their buffered points as History asks for them (`source` and `name`), the
@@ -96,9 +96,10 @@ const EVERY_KIND = 'telemetry records of every kind';
 const TWO_SERVICES = 'telemetry from two platform services';
 const STORED = 'stored error issues';
 const HISTORY = 'metric history from one platform service';
-const RULES = 'metric rules of a deployed repository';
+const RULES = 'metric rules of a project asked for by its slug';
 const RULE_BY_NAMES = 'metric rules asked for by the names of project and repository';
-const OPEN_ISSUE = 'a metric rule with an open issue';
+const OPEN_ISSUE =
+  'a metric rule with an open issue asked for by the names of project and repository';
 const MEMORY = 'daily memory of two platform services';
 
 /** Whether the installed golden masters record `operationId` in the stored issues' state. */
@@ -530,7 +531,10 @@ describe('qits-landing-app → qits-observability-goservice pact: the Observabil
     'show-metric-rules: the rules with their states, what is not OK first',
     () =>
       given(METRIC_RULES, RULES, 'show-metric-rules').executeTest(async (server) => {
-        const { data, error } = await at(server.url, () => METRIC_RULES.fetch({ query: {} }));
+        const { project } = masters.operation(RULES, 'listMetricRules').params;
+        const { data, error } = await at(server.url, () =>
+          METRIC_RULES.fetch({ query: { project } }),
+        );
         expect(error).toBeUndefined();
         const rules = data?.rules ?? [];
         expect(rules.length).toBeGreaterThan(0);
@@ -664,12 +668,14 @@ describe('qits-landing-app → qits-observability-goservice pact: the Observabil
       ));
   }
 
-  // qits-observability records this state by the repository's id only, so the request keeps it.
   it('open-metric-rule: a rule names its open issue (qits-4748)', () =>
     given(METRIC_RULE, OPEN_ISSUE, 'open-metric-rule').executeTest(async (server) => {
-      const { repositoryId, ruleId } = masters.operation(OPEN_ISSUE, 'getMetricRule').params;
+      const { project, repositoryName, ruleId } = masters.operation(
+        OPEN_ISSUE,
+        'getMetricRule',
+      ).params;
       const { data, error } = await at(server.url, () =>
-        METRIC_RULE.fetch({ path: { repositoryId, ruleId } }),
+        METRIC_RULE.fetch({ path: { repositoryId: repositoryName, ruleId }, query: { project } }),
       );
       expect(error).toBeUndefined();
       expect(data?.rule?.openIssue).toBe('contract-00000001-9');

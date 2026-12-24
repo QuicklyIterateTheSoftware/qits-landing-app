@@ -36,7 +36,7 @@ describe('ObservabilityRulePage (screenshots)', () => {
   });
 
   const RULES_STATE = 'metric rules asked for by the names of project and repository';
-  const LIST_STATE = 'metric rules of a deployed repository';
+  const LIST_STATE = 'metric rules of a project asked for by its slug';
   const OBS = 'qits-observability';
   const PATH = 'observability/rules/qits-example-service/latency-p95';
   const RULE = '/observability/api/rules/qits-example-service/latency-p95';
@@ -81,7 +81,10 @@ describe('ObservabilityRulePage (screenshots)', () => {
   it('open-metric-rule-issue issue: the open issue opens its work item', async () => {
     await page.viewport(1140, 1100);
     const opened = await openRoute((project) => `/projects/${project.slug}/${PATH}`);
-    await answerRule(opened.project.slug, 'a metric rule with an open issue');
+    await answerRule(
+      opened.project.slug,
+      'a metric rule with an open issue asked for by the names of project and repository',
+    );
     await opened.settled();
     const issue = page
       .elementLocator(opened.page)
@@ -114,7 +117,7 @@ describe('ObservabilityRulePage (screenshots)', () => {
     }
     const router = TestBed.inject(Router);
     const repositories = await goldenMaster(
-      'a project with repository rows',
+      'a project with repository rows, asked for by its slug',
       'listProjectRepositoryRecords',
       'qits-githost',
     );
@@ -124,7 +127,7 @@ describe('ObservabilityRulePage (screenshots)', () => {
     );
     // The guards read the project list, which the frame's reads answer, then its repositories.
     await opened.settled();
-    http.expectOne(`/githost/api/projects/${opened.project.id}/repositories`).flush(repositories);
+    http.expectOne(`/githost/api/projects/${opened.project.slug}/repositories`).flush(repositories);
     await opened.settled();
     expect(router.url).toBe(
       `/projects/${opened.project.slug}/observability/rules/${name}/latency-p95`,
