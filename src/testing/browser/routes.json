@@ -3546,6 +3546,18 @@
     },
     {
       "provider": "qits-release-service",
+      "state": "a folded release request with a branch merged into another",
+      "operationId": "getProjectReleaseRequest",
+      "route": "projects/:slug/releases/requests/:requestId"
+    },
+    {
+      "provider": "qits-release-service",
+      "state": "a folded release request with a branch merged into another",
+      "operationId": "listReleaseRequestCommits",
+      "route": "projects/:slug/releases/requests/:requestId"
+    },
+    {
+      "provider": "qits-release-service",
       "state": "a folded release request with two branches",
       "operationId": "getProjectReleaseRequest",
       "route": "projects/:slug/releases/requests/:requestId"
