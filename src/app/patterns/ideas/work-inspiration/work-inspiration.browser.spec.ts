@@ -21,7 +21,7 @@ const IDEAS = 'a project with ideas';
 /**
  * Screenshots of a work item's inspiration (epic qits-888), 40rem wide, on "a project with ideas"'
  * recordings (qits-2039): the item is its `getWork`, an epic that names the idea inspiring it
- * (`inspiredBy`, and by its logical id `inspiredByQualifiedId`, qits-3611), and the idea's logical
+ * (by its logical id, `inspiredByQualifiedId`, qits-3611), and the idea's logical
  * id and title are that idea's `getIdea`, as the work item page reads both.
  *
  * Its link is a declared exit (`open-work-inspiration` `open`, epic qits-2000), shown by
@@ -36,7 +36,6 @@ const IDEAS = 'a project with ideas';
       [projectId]="item().projectId"
       [qualifiedId]="item().qualifiedId"
       [archetype]="item().archetype"
-      [inspiredBy]="item().inspiredBy"
       [inspiredByQualifiedId]="item().inspiredByQualifiedId"
     />
   `,
@@ -46,7 +45,6 @@ class Inspired {
     projectId: string;
     qualifiedId: string;
     archetype: string;
-    inspiredBy: string;
     inspiredByQualifiedId: string;
   }>();
 }
@@ -83,7 +81,6 @@ describe('WorkInspiration (screenshots)', () => {
   async function shown() {
     const item = await goldenMaster(IDEAS, 'getWork');
     const idea = await goldenMaster(IDEAS, 'getIdea');
-    expect(item.inspiredBy).toBe(idea.id);
     expect(item.inspiredByQualifiedId).toBe(idea.qualifiedId);
     const fixture = TestBed.createComponent(Inspired);
     fixture.componentRef.setInput('item', item);

@@ -111,15 +111,6 @@ describe('ProjectIdeasPage', () => {
     expect(element.textContent).toContain('queued');
   });
 
-  it('links an idea by its id when the answer carries no logical id (qits-3611)', async () => {
-    const answer = goldenMaster(IDEAS, 'listIdeas');
-    const ideas = answer.ideas.map((idea: object) => ({ ...idea, qualifiedId: null }));
-    const { element, project } = await shown({ ...answer, ideas });
-    const link = element.querySelector('ul[aria-label=Ideas] a') as HTMLAnchorElement;
-    expect(link.getAttribute('href')).toBe(`/projects/${project.slug}/ideas/detail/${ideas[0].id}`);
-    expect(element.querySelector('[data-idea-id]')).toBeNull();
-  });
-
   it('narrows the list by status in the page, reading nothing again', async () => {
     const { element, harness } = await shown();
     const button = (label: string) =>
@@ -222,7 +213,7 @@ describe('ProjectIdeasPage', () => {
     /** A recorded idea, with the status, archived flag and priority given. */
     const idea = (title: string, status: string, priority: number | null, archived = false) => ({
       ...goldenMaster(IDEAS, 'listIdeas').ideas[1],
-      id: title.toLowerCase().replace(/ /g, '-'),
+      qualifiedId: title.toLowerCase().replace(/ /g, '-'),
       title,
       status,
       priority,
@@ -297,8 +288,8 @@ describe('ProjectIdeasPage', () => {
       expect(drop.request.body).toEqual({ above: 'ranked' });
       drop.flush({
         items: [
-          { id: 'newer', priority: 3 },
-          { id: 'ranked', priority: 2 },
+          { qualifiedId: 'newer', priority: 3 },
+          { qualifiedId: 'ranked', priority: 2 },
         ],
       });
       await settle();
@@ -386,17 +377,17 @@ describe('ProjectIdeasPage', () => {
     it('keeps rank order for the roots and for the children under each', async () => {
       const [enabler, enabled] = goldenMaster(IDEAS, 'listIdeas').ideas;
       const idea = (
-        id: string,
+        qualifiedId: string,
         title: string,
         priority: number | null,
-        enabledBy = null as string | null,
-      ) => ({ ...enabled, id, title, priority, enabledBy });
+        enabledByQualifiedId = null as string | null,
+      ) => ({ ...enabled, qualifiedId, title, priority, enabledByQualifiedId });
       const { element } = await treeShown({
         ideas: [
           idea('a', 'Unranked root', null),
-          idea('b', 'Low child', 1, enabler.id),
+          idea('b', 'Low child', 1, enabler.qualifiedId),
           { ...enabler, priority: 3 },
-          idea('c', 'High child', 2, enabler.id),
+          idea('c', 'High child', 2, enabler.qualifiedId),
         ],
       });
       expect(roots(element).map((r) => r.title)).toEqual(['Faster builds', 'Unranked root']);

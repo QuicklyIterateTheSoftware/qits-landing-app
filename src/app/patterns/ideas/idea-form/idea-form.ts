@@ -28,7 +28,7 @@ export interface IdeaFormValue {
 }
 
 /** An idea the form offers as the one enabling this one: one of `listIdeas`' (`IDEA_LIST`). */
-export type IdeaOption = Pick<IdeaEntry, 'id' | 'title'>;
+export type IdeaOption = Pick<IdeaEntry, 'qualifiedId' | 'title'>;
 
 const EMPTY: IdeaFormValue = { title: '', description: '', enabledBy: '' };
 
@@ -102,12 +102,12 @@ const EMPTY: IdeaFormValue = { title: '', description: '', enabledBy: '' };
           (change)="enabledBy.set(text($event))"
         >
           <option value="">No idea</option>
-          @for (option of options(); track option.id) {
+          @for (option of options(); track option.qualifiedId) {
             <option
-              [value]="option.id"
-              [selected]="option.id === enabledBy()"
+              [value]="option.qualifiedId"
+              [selected]="option.qualifiedId === enabledBy()"
               [qitsEntity]="option"
-              entityKey="id"
+              entityKey="qualifiedId"
               [fieldOf]="option"
               qitsField="title"
             >

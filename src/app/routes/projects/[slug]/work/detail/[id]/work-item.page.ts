@@ -332,7 +332,6 @@ const notBuiltYet = (): void => undefined;
                 [projectId]="projectId()"
                 [qualifiedId]="id()"
                 [archetype]="entry.archetype"
-                [inspiredBy]="entity.inspiredBy"
                 [inspiredByQualifiedId]="entity.inspiredByQualifiedId"
                 (changed)="inspirationChanged()"
               />
@@ -529,7 +528,7 @@ export class WorkItemPage {
     this.work.reload();
   }
 
-  /** The item's inspiration changed: its own read holds `inspiredBy`, so it is read again. */
+  /** The item's inspiration changed: its own read holds it, so it is read again. */
   protected inspirationChanged(): void {
     this.item.reload();
   }

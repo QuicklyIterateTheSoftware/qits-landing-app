@@ -17,11 +17,8 @@ export const CREATE_WORK = ['qualifiedId'] as const;
 /** A created item, cut to what the store reads. */
 export type CreatedWork = Consumed<CreateWorkResponses[201], typeof CREATE_WORK>;
 
-/**
- * `patchWork` with `inspiredBy` alone: the item's inspiration as the edit left it (absent once
- * cleared: the answer omits a null `inspiredBy`).
- */
-export const PATCH_WORK_INSPIRATION = ['qualifiedId', 'inspiredBy'] as const;
+/** `patchWork` with `inspiredBy` alone: the item's qualified id. The page reads the item again. */
+export const PATCH_WORK_INSPIRATION = ['qualifiedId'] as const;
 
 /** A patched item, cut to what the store reads. */
 export type PatchedWork = Consumed<PatchWorkResponses[200], typeof PATCH_WORK_INSPIRATION>;

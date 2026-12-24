@@ -21,13 +21,14 @@ import {
 } from '@qits/angular';
 import { map } from 'rxjs';
 import { aboutProjectIdeas, IDEA_EVENTS } from '$core/ideas/idea-events';
-import { ideaRef, ideaStatusTone } from '$core/ideas/idea-path';
+import { ideaStatusTone } from '$core/ideas/idea-path';
 import {
   archiveIdeaParams,
   ideaRefusal,
   ideaRunRefusal,
   unarchiveIdeaParams,
 } from '$core/ideas/idea-writes';
+import type { WrittenIdea } from '$core/ideas/ideas.consumes';
 import { ARCHIVE_IDEA, IDEA, UNARCHIVE_IDEA } from '$core/ideas/ideas.operations';
 import { valueMarks } from '$core/marks/value-marks';
 import { loadState } from '$core/resources/load-state';
@@ -123,7 +124,7 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
             <div
               class="flex flex-col gap-6"
               [qitsEntity]="idea"
-              entityKey="id"
+              entityKey="qualifiedId"
               [entitySource]="read"
             >
               <div class="flex flex-wrap items-baseline gap-2 text-sm">
@@ -167,9 +168,9 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
                   <a
                     class="text-accent no-underline hover:underline"
                     [qitsExit]="enabling.open"
-                    [exitParams]="{ slug: slug(), ideaId: ref(enabler) }"
+                    [exitParams]="{ slug: slug(), ideaId: enabler.qualifiedId ?? '' }"
                     [qitsEntity]="enabler"
-                    entityKey="id"
+                    entityKey="qualifiedId"
                     [fieldOf]="enabler"
                     qitsField="title"
                     >{{ enabler.title }}</a
@@ -179,7 +180,7 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
                       class="ml-2 text-warning"
                       data-enabler-archived
                       [qitsEntity]="enabler"
-                      entityKey="id"
+                      entityKey="qualifiedId"
                       [fieldOf]="enabler"
                       [qitsField]="{ derived: ['archived'] }"
                       >That idea is archived.</span
@@ -192,11 +193,11 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
               <section aria-label="Enables" class="text-sm text-fg">
                 <h2 class="mt-0 mb-1 text-sm font-semibold">Enables</h2>
                 <ul class="m-0 flex list-none flex-col gap-1 p-0">
-                  @for (enabled of idea.enables ?? []; track enabled.id) {
+                  @for (enabled of idea.enables ?? []; track enabled.qualifiedId) {
                     <li
                       class="flex flex-wrap items-baseline gap-2"
                       [qitsEntity]="enabled"
-                      entityKey="id"
+                      entityKey="qualifiedId"
                     >
                       <ui-chip
                         [label]="(enabled.status ?? '').toLowerCase()"
@@ -214,7 +215,7 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
                       <a
                         class="text-accent no-underline hover:underline"
                         [qitsExit]="enabledIdeas.open"
-                        [exitParams]="{ slug: slug(), ideaId: ref(enabled) }"
+                        [exitParams]="{ slug: slug(), ideaId: enabled.qualifiedId ?? '' }"
                         [fieldOf]="enabled"
                         qitsField="title"
                         >{{ enabled.title }}</a
@@ -228,11 +229,11 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
               <section aria-label="Inspired work" class="text-sm text-fg">
                 <h2 class="mt-0 mb-1 text-sm font-semibold">Inspired work</h2>
                 <ul class="m-0 flex list-none flex-col gap-1 p-0">
-                  @for (work of idea.inspired ?? []; track work.id) {
+                  @for (work of idea.inspired ?? []; track work.qualifiedId) {
                     <li
                       class="flex flex-wrap items-baseline gap-2"
                       [qitsEntity]="work"
-                      entityKey="id"
+                      entityKey="qualifiedId"
                     >
                       <a
                         class="font-mono whitespace-nowrap text-accent no-underline hover:underline"
@@ -322,11 +323,9 @@ export class IdeaPage {
   /** The title's data marks (qits-2146): the idea's title, once it is read. */
   protected readonly titleMarks = computed(() => {
     const idea = this.idea();
-    return idea?.title != null ? valueMarks(IDEA, idea, 'id', 'title') : undefined;
+    return idea?.title != null ? valueMarks(IDEA, idea, 'qualifiedId', 'title') : undefined;
   });
   protected readonly tone = ideaStatusTone;
-  /** An idea's address: its logical id, or its id where it has none (qits-3611). */
-  protected readonly ref = ideaRef;
 
   protected readonly archiving = signal(false);
   protected readonly reason = signal('');
@@ -359,7 +358,7 @@ export class IdeaPage {
         variant: 'muted',
         disabled: busy,
         callback: () =>
-          void this.editing.open.go({ slug: this.slug(), ideaId: ideaRef(idea) || this.id() }),
+          void this.editing.open.go({ slug: this.slug(), ideaId: idea.qualifiedId || this.id() }),
         outcomes: [this.editing.open],
       },
       idea.archived
@@ -412,7 +411,7 @@ export class IdeaPage {
           archetype,
           title: idea.title ?? '',
           description: idea.description ?? '',
-          inspiredBy: ideaRef(idea) || this.id(),
+          inspiredBy: idea.qualifiedId || this.id(),
         },
       },
     );
@@ -444,15 +443,12 @@ export class IdeaPage {
    * Runs a write; the idea is read again once it landed (the mutation's `affects`). Answers whether
    * it went through; a refusal shows in the service's words.
    */
-  private async write<P>(
-    mutation: QitsMutation<P, { readonly id?: string }>,
-    params: P,
-  ): Promise<boolean> {
+  private async write<P>(mutation: QitsMutation<P, WrittenIdea>, params: P): Promise<boolean> {
     this.writing.set(true);
     this.failure.set(null);
     const refusal = await mutation
       .run(params)
-      .then((idea) => (idea?.id ? null : ideaRefusal(undefined, 200)), ideaRunRefusal);
+      .then((idea) => (idea ? null : ideaRefusal(undefined, 200)), ideaRunRefusal);
     this.writing.set(false);
     this.failure.set(refusal);
     return refusal === null;

@@ -51,13 +51,12 @@ describe('WorkInspiration', () => {
 
   afterEach(() => http.verify());
 
-  async function render(archetype: string, inspiredBy?: string, inspiredByQualifiedId?: string) {
+  async function render(archetype: string, inspiredByQualifiedId?: string) {
     const fixture = TestBed.createComponent(WorkInspiration);
     fixture.componentRef.setInput('slug', 'contract');
     fixture.componentRef.setInput('projectId', params['projectId']);
     fixture.componentRef.setInput('qualifiedId', 'contract-00000001-1');
     fixture.componentRef.setInput('archetype', archetype);
-    fixture.componentRef.setInput('inspiredBy', inspiredBy);
     fixture.componentRef.setInput('inspiredByQualifiedId', inspiredByQualifiedId);
     fixture.detectChanges();
     await settle();
@@ -73,43 +72,18 @@ describe('WorkInspiration', () => {
     fixture.detectChanges();
   }
 
-  it('names the inspiring idea, linked to its page by its logical id once read (qits-3611)', async () => {
-    const id = params['ideaId'];
-    const idea = goldenMaster(IDEAS, 'getIdea');
-    const { fixture, element } = await render('EPIC', id);
-    http.expectOne(`/projects/api/ideas/${id}`).flush(idea);
-    await answered(fixture);
-    const link = element.querySelector('[data-inspired-by] a') as HTMLAnchorElement;
-    expect(link.textContent?.trim()).toBe('Faster builds');
-    expect(idea.qualifiedId).toMatch(/-i-\d+$/);
-    expect(link.getAttribute('href')).toBe(`/projects/contract/ideas/detail/${idea.qualifiedId}`);
-    expect(element.querySelector('[data-idea-id]')?.textContent?.trim()).toBe(idea.qualifiedId);
-  });
-
   it('shows and links the logical id the item carries, and reads the idea by it (qits-3611)', async () => {
     const work = goldenMaster(IDEAS, 'getWork');
     const logical: string = work.inspiredByQualifiedId;
     expect(logical).toMatch(/-i-\d+$/);
-    const { fixture, element } = await render('EPIC', work.inspiredBy, logical);
+    const { fixture, element } = await render('EPIC', logical);
     const link = () => element.querySelector('[data-inspired-by] a') as HTMLAnchorElement;
     expect(element.querySelector('[data-idea-id]')?.textContent?.trim()).toBe(logical);
     expect(link().getAttribute('href')).toBe(`/projects/contract/ideas/detail/${logical}`);
     http.expectOne(`/projects/api/ideas/${logical}`).flush(goldenMaster(IDEAS, 'getIdea'));
     await answered(fixture);
-    expect(link().getAttribute('href')).toBe(`/projects/contract/ideas/detail/${logical}`);
-  });
-
-  it('links the idea by its id while no logical id is known', async () => {
-    const id = params['ideaId'];
-    const idea = { ...goldenMaster(IDEAS, 'getIdea'), qualifiedId: null };
-    const { fixture, element } = await render('EPIC', id);
-    const link = () => element.querySelector('[data-inspired-by] a') as HTMLAnchorElement;
-    expect(link().getAttribute('href')).toBe(`/projects/contract/ideas/detail/${id}`);
-    http.expectOne(`/projects/api/ideas/${id}`).flush(idea);
-    await answered(fixture);
     expect(link().textContent?.trim()).toBe('Faster builds');
-    expect(link().getAttribute('href')).toBe(`/projects/contract/ideas/detail/${id}`);
-    expect(element.querySelector('[data-idea-id]')).toBeNull();
+    expect(link().getAttribute('href')).toBe(`/projects/contract/ideas/detail/${logical}`);
   });
 
   it('reads nothing for an item that names no idea, and shows nothing on an unknown archetype', async () => {
@@ -153,7 +127,9 @@ describe('WorkInspiration', () => {
     await settle();
     const patch = http.expectOne('/projects/api/work/contract-00000001-1');
     expect(patch.request.method).toBe('PATCH');
-    expect(patch.request.body).toEqual({ inspiredBy: params['ideaId'] });
+    expect(patch.request.body).toEqual({
+      inspiredBy: goldenMaster(IDEAS, 'listIdeas').ideas[0].qualifiedId,
+    });
     patch.flush(goldenMaster(NO_WORK, 'createWork'));
     await answered(fixture);
     expect(changed).toBe(1);
@@ -161,7 +137,7 @@ describe('WorkInspiration', () => {
   });
 
   it('clears it, and shows a refusal in the service’s words', async () => {
-    const id = params['ideaId'];
+    const id: string = goldenMaster(IDEAS, 'getIdea').qualifiedId;
     const { fixture, element, button } = await render('TICKET', id);
     http.expectOne(`/projects/api/ideas/${id}`).flush(goldenMaster(IDEAS, 'getIdea'));
     await answered(fixture);
@@ -181,7 +157,7 @@ describe('WorkInspiration', () => {
   });
 
   it('reads the inspiring idea again after an idea event about the project only', async () => {
-    const id = params['ideaId'];
+    const id: string = goldenMaster(IDEAS, 'getIdea').qualifiedId;
     const { fixture } = await render('EPIC', id);
     http.expectOne(`/projects/api/ideas/${id}`).flush(goldenMaster(IDEAS, 'getIdea'));
     await answered(fixture);

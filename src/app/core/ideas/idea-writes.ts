@@ -92,15 +92,19 @@ export function reprioritizeIdeaParams(id: string, anchor: IdeaAnchor) {
  * dropped idea stays where it was put; unchanged when the answer renumbered none of them.
  */
 export function withPriorities<
-  T extends { readonly id?: string; readonly priority?: number | null },
+  T extends { readonly qualifiedId?: string | null; readonly priority?: number | null },
 >(ideas: readonly T[], priorities: IdeaPriorities): T[] {
   const written = new Map(
-    (priorities.items ?? []).flatMap((item) => (item.id ? [[item.id, item.priority]] : [])),
+    (priorities.items ?? []).flatMap((item) =>
+      item.qualifiedId ? [[item.qualifiedId, item.priority]] : [],
+    ),
   );
   if (!written.size) return [...ideas];
   return inIdeaRank(
     ideas.map((idea) =>
-      idea.id && written.has(idea.id) ? { ...idea, priority: written.get(idea.id) } : idea,
+      idea.qualifiedId && written.has(idea.qualifiedId)
+        ? { ...idea, priority: written.get(idea.qualifiedId) }
+        : idea,
     ),
   );
 }

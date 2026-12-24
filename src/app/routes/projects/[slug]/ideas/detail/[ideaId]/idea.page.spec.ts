@@ -111,7 +111,7 @@ describe('IdeaPage', () => {
     const enabler = recorded.enables[0];
     const { element, project } = await shown({
       ...recorded,
-      enabledBy: enabler.id,
+      enabledByQualifiedId: enabler.qualifiedId,
       enabledByIdea: { ...enabler, archived: true },
     });
     const section = element.querySelector('section[aria-label="Enabled by"]')!;
@@ -129,25 +129,6 @@ describe('IdeaPage', () => {
     expect(logical).toMatch(/-i-\d+$/);
     const { element } = await shown(recorded, logical);
     expect(element.querySelector('[data-idea-id]')?.textContent?.trim()).toBe(logical);
-  });
-
-  it('links the ideas by their ids where the answer carries no logical id', async () => {
-    const recorded = goldenMaster(IDEAS, 'getIdea');
-    const enabler = { ...recorded.enables[0], qualifiedId: null };
-    const { element, project } = await shown({
-      ...recorded,
-      qualifiedId: null,
-      enabledBy: enabler.id,
-      enabledByIdea: enabler,
-      enables: recorded.enables.map((idea: object) => ({ ...idea, qualifiedId: null })),
-    });
-    expect(element.querySelector('[data-idea-id]')).toBeNull();
-    expect(element.querySelector('section[aria-label="Enabled by"] a')?.getAttribute('href')).toBe(
-      `/projects/${project.slug}/ideas/detail/${enabler.id}`,
-    );
-    expect(element.querySelector('section[aria-label=Enables] a')?.getAttribute('href')).toBe(
-      `/projects/${project.slug}/ideas/detail/${enabler.id}`,
-    );
   });
 
   it('archives with the reason it asks for, then reads the idea again', async () => {

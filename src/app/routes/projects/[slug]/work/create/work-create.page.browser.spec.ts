@@ -72,10 +72,10 @@ describe('WorkCreatePage (screenshots)', () => {
       archetype,
       title: idea.title,
       description: idea.description,
-      inspiredBy: idea.id,
+      inspiredBy: idea.qualifiedId,
     });
     const opened = await open(`work/create?${query}`);
-    http.expectOne(`/projects/api/ideas/${idea.id}`).flush(idea);
+    http.expectOne(`/projects/api/ideas/${idea.qualifiedId}`).flush(idea);
     await opened.settled();
     return { opened, idea };
   }
@@ -170,7 +170,7 @@ describe('WorkCreatePage (screenshots)', () => {
     const { opened, idea } = await fromIdea('EPIC');
     await page.elementLocator(opened.page).getByRole('button', { name: 'Cancel' }).click();
     await leftFor(opened);
-    expect(url()).toBe(`/projects/${opened.project.slug}/ideas/detail/${idea.id}`);
+    expect(url()).toBe(`/projects/${opened.project.slug}/ideas/detail/${idea.qualifiedId}`);
     expect(reached()).toEqual(['cancel-work-create:toIdea']);
   });
 
@@ -255,7 +255,7 @@ describe('WorkCreatePage (screenshots)', () => {
     const { opened, idea } = await fromIdea('TICKET');
     await page.elementLocator(opened.page).getByRole('link', { name: idea.title }).click();
     await leftFor(opened);
-    expect(url()).toBe(`/projects/${opened.project.slug}/ideas/detail/${idea.id}`);
+    expect(url()).toBe(`/projects/${opened.project.slug}/ideas/detail/${idea.qualifiedId}`);
     expect(reached()).toEqual(['open-inspiring-idea:open']);
   });
 

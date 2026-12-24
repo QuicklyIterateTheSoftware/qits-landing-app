@@ -49,32 +49,32 @@ describe('IdeaForm', () => {
   it('hands on what is typed, and the chosen enabling idea', () => {
     const { type, button, submitted, field, fixture } = render({
       options: [
-        { id: 'i1', title: 'Faster builds' },
-        { id: 'i2', title: 'Share the cache' },
+        { qualifiedId: 'qits-i-1', title: 'Faster builds' },
+        { qualifiedId: 'qits-i-2', title: 'Share the cache' },
       ],
     });
     type('Title', 'Nightly rebuilds');
     type('Description', 'Rebuild at night.');
     const select = field<HTMLSelectElement>('Enabled by');
-    select.value = 'i2';
+    select.value = 'qits-i-2';
     select.dispatchEvent(new Event('change'));
     fixture.detectChanges();
     button('Create').click();
     expect(submitted).toEqual([
-      { title: 'Nightly rebuilds', description: 'Rebuild at night.', enabledBy: 'i2' },
+      { title: 'Nightly rebuilds', description: 'Rebuild at night.', enabledBy: 'qits-i-2' },
     ]);
   });
 
   it('starts from the value it is handed, and shows a refusal in the service’s words', () => {
     const { field, fixture, element, button } = render({
-      initial: { title: 'Faster builds', description: 'Cache it.', enabledBy: 'i1' },
-      options: [{ id: 'i1', title: 'Other' }],
+      initial: { title: 'Faster builds', description: 'Cache it.', enabledBy: 'qits-i-1' },
+      options: [{ qualifiedId: 'qits-i-1', title: 'Other' }],
       submitLabel: 'Save',
       refusal: "title has 2 '.' characters; at most one, so one title is one sentence",
     });
     expect(field<HTMLInputElement>('Title').value).toBe('Faster builds');
     expect(field<HTMLTextAreaElement>('Description').value).toBe('Cache it.');
-    expect(field<HTMLSelectElement>('Enabled by').value).toBe('i1');
+    expect(field<HTMLSelectElement>('Enabled by').value).toBe('qits-i-1');
     expect(element.querySelector('[role=alert]')?.textContent).toContain("2 '.' characters");
     fixture.componentRef.setInput('busy', true);
     fixture.detectChanges();

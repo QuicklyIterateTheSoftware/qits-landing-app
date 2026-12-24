@@ -26,7 +26,7 @@ import {
 } from '$core/ideas/idea-events';
 import type { IdeaEntry } from '$core/ideas/ideas.consumes';
 import { IdeasViewStore, type IdeasView } from '$core/ideas/ideas-view';
-import { ideaRef, ideaStatusTone } from '$core/ideas/idea-path';
+import { ideaStatusTone } from '$core/ideas/idea-path';
 import { inIdeaRank, rankableIdea } from '$core/ideas/idea-rank';
 import { ideaTree } from '$core/ideas/idea-tree';
 import {
@@ -65,8 +65,7 @@ const VIEW_CHOICES: readonly { readonly view: IdeasView; readonly label: string 
 /**
  * The open project's ideas (epic qits-888), at `/projects/<slug>/ideas`: short, titled notes any
  * work item can name as its inspiration. Each row shows the idea's logical id (`<slug>-i-<n>`,
- * qits-3611), links the idea's page (`ideas/detail/<logical id>`, or its id where the answer
- * carries no logical id) and shows its derived status (PLANNED, QUEUED, DONE) and, with "Show
+ * qits-3611), links the idea's page (`ideas/detail/<logical id>`) and shows its derived status (PLANNED, QUEUED, DONE) and, with "Show
  * archived" on, whether it is archived. The status filter narrows the answer in the page; "Show
  * archived" reads the list with the archived ones (`IDEA_LIST` with `archived=true`). New
  * idea opens the form (`ideas/create`). A read that fails says so, with Retry.
@@ -86,11 +85,11 @@ const VIEW_CHOICES: readonly { readonly view: IdeasView; readonly label: string 
  *
  * It reads the open project's ideas through its own `qitsResource` over `IDEA_LIST` (qits-2146), in
  * the browser only (the server render has no session), drops through `qitsMutation(REPRIORITIZE)`,
- * and marks what it shows (qits-2141): the list is that read, each row an idea by its id.
+ * and marks what it shows (qits-2141): the list is that read, each row an idea by its logical id.
  *
  * Two views (qits-2820, `IdeasViewStore`, switched by the gear beside the filters and kept per
  * browser as the In Progress tab's is): List, the flat reorder list above, and Tree, each idea
- * under the idea its `enabledBy` names (`ideaTree`; two levels at most), roots in rank order and
+ * under the idea its `enabledByQualifiedId` names (`ideaTree`; two levels at most), roots in rank order and
  * each root's children after it in rank order. The status filter and "Show archived" decide which
  * ideas are shown in both; in Tree a shown child whose parent is not shown keeps its place under
  * the parent, which is drawn dimmed. So that an archived parent is
@@ -235,37 +234,37 @@ const VIEW_CHOICES: readonly { readonly view: IdeasView; readonly label: string 
                 <a
                   class="font-semibold break-words text-accent no-underline hover:underline"
                   [qitsExit]="listed.open"
-                  [exitParams]="{ slug: slug(), ideaId: ref(idea) }"
+                  [exitParams]="{ slug: slug(), ideaId: idea.qualifiedId ?? '' }"
                   [fieldOf]="idea"
                   qitsField="title"
                   >{{ idea.title }}</a
                 >
               </ng-template>
-              @for (root of roots(); track root.idea.id) {
+              @for (root of roots(); track root.idea.qualifiedId) {
                 <li class="flex flex-col gap-2">
                   <div
                     class="flex flex-wrap items-baseline gap-2 rounded-md border border-line bg-surface px-3 py-2"
                     [class.opacity-50]="root.dimmed"
                     [attr.data-dimmed]="root.dimmed || null"
                     [qitsEntity]="root.idea"
-                    entityKey="id"
+                    entityKey="qualifiedId"
                   >
                     @if (root.children.length) {
                       <button
                         type="button"
                         class="flex size-4 shrink-0 cursor-pointer items-center justify-center self-center rounded border-0 bg-transparent p-0 text-fg-muted hover:text-fg"
-                        [attr.aria-expanded]="!collapsed().has(root.idea.id ?? '')"
+                        [attr.aria-expanded]="!collapsed().has(root.idea.qualifiedId ?? '')"
                         [attr.aria-label]="
-                          (collapsed().has(root.idea.id ?? '') ? 'Expand ' : 'Collapse ') +
+                          (collapsed().has(root.idea.qualifiedId ?? '') ? 'Expand ' : 'Collapse ') +
                           (root.idea.title ?? '')
                         "
-                        (click)="toggle(root.idea.id ?? '')"
+                        (click)="toggle(root.idea.qualifiedId ?? '')"
                       >
                         <svg
                           viewBox="0 0 16 16"
                           aria-hidden="true"
                           class="size-3.5"
-                          [class.-rotate-90]="collapsed().has(root.idea.id ?? '')"
+                          [class.-rotate-90]="collapsed().has(root.idea.qualifiedId ?? '')"
                           fill="none"
                           stroke="currentColor"
                           stroke-width="2"
@@ -280,18 +279,18 @@ const VIEW_CHOICES: readonly { readonly view: IdeasView; readonly label: string 
                     }
                     <ng-container *ngTemplateOutlet="row; context: { $implicit: root.idea }" />
                   </div>
-                  @if (root.children.length && !collapsed().has(root.idea.id ?? '')) {
+                  @if (root.children.length && !collapsed().has(root.idea.qualifiedId ?? '')) {
                     <ul
                       class="m-0 ml-6 flex list-none flex-col gap-2 border-0 border-l-2 border-solid border-line p-0 pl-3"
                       [attr.aria-label]="'Enabled by ' + (root.idea.title ?? '')"
                     >
-                      @for (child of root.children; track child.id) {
+                      @for (child of root.children; track child.qualifiedId) {
                         <li
                           class="flex flex-wrap items-baseline gap-2 rounded-md border border-line bg-surface px-3 py-2"
                           [qitsEntity]="child"
-                          entityKey="id"
+                          entityKey="qualifiedId"
                           [fieldOf]="child"
-                          [qitsField]="{ derived: ['enabledBy'] }"
+                          [qitsField]="{ derived: ['enabledByQualifiedId'] }"
                         >
                           <ng-container *ngTemplateOutlet="row; context: { $implicit: child }" />
                         </li>
@@ -310,13 +309,13 @@ const VIEW_CHOICES: readonly { readonly view: IdeasView; readonly label: string 
               [qitsEntityList]="ideas"
               (reordered)="move($event)"
             >
-              @for (idea of shown(); track idea.id) {
+              @for (idea of shown(); track idea.qualifiedId) {
                 <li
                   class="relative flex flex-wrap items-baseline gap-2 rounded-md border border-line bg-surface px-3 py-2"
                   uiReorderItem
                   [reorderItemLabel]="idea.title ?? ''"
                   [qitsEntity]="idea"
-                  entityKey="id"
+                  entityKey="qualifiedId"
                 >
                   <ui-chip
                     [label]="(idea.status ?? '').toLowerCase()"
@@ -343,7 +342,7 @@ const VIEW_CHOICES: readonly { readonly view: IdeasView; readonly label: string 
                   <a
                     class="font-semibold break-words text-accent no-underline hover:underline"
                     [qitsExit]="listed.open"
-                    [exitParams]="{ slug: slug(), ideaId: ref(idea) }"
+                    [exitParams]="{ slug: slug(), ideaId: idea.qualifiedId ?? '' }"
                     [fieldOf]="idea"
                     qitsField="title"
                     >{{ idea.title }}</a
@@ -401,8 +400,6 @@ export class ProjectIdeasPage {
   protected readonly archived = signal(false);
 
   protected readonly tone = ideaStatusTone;
-  /** An idea's address: its logical id, or its id where it has none (qits-3611). */
-  protected readonly ref = ideaRef;
   protected readonly rankable = rankableIdea;
 
   /** The open project's id, in the browser only: the read waits for it. */
@@ -462,7 +459,7 @@ export class ProjectIdeasPage {
   /** The tree view's roots, in rank order, each with its shown children (qits-2820). */
   protected readonly roots = computed(() => ideaTree(this.ranked(), this.visible()));
 
-  /** The roots whose children are folded away, by id; for this visit only. */
+  /** The roots whose children are folded away, by logical id; for this visit only. */
   protected readonly collapsed = signal<ReadonlySet<string>>(new Set());
 
   /** Whether the view in use shows nothing. */
@@ -492,8 +489,8 @@ export class ProjectIdeasPage {
    */
   protected move(move: ReorderIndexMove): void {
     const shown = this.shown();
-    const ids = shown.map((idea) => idea.id ?? '');
-    const rankable = new Set(shown.filter(rankableIdea).map((idea) => idea.id));
+    const ids = shown.map((idea) => idea.qualifiedId ?? '');
+    const rankable = new Set(shown.filter(rankableIdea).map((idea) => idea.qualifiedId));
     const anchor = reorderAnchor(ids, move, (id) => !!id && rankable.has(id));
     const moved = ids[move.from];
     if (!this.projectId() || !moved || !anchor) return;

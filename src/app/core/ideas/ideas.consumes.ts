@@ -14,21 +14,20 @@ import type { Consumed } from '@qits/angular';
  */
 
 /**
- * `listIdeas`, by project: each idea's id, its logical id (`<slug>-i-<n>`, qits-3611: shown, and
- * the link's address; the id where it is null), title, derived status and whether it is
- * archived (the list's chip, and the status filter), its rank (`priority`, null for an idea
- * nobody ranked; qits-1791), which orders the list, and the idea enabling it (`enabledBy`, null
- * for none), which the tree view nests it under (qits-2820). The recorded list holds an idea with
+ * `listIdeas`, by project: each idea's logical id (`<slug>-i-<n>`, qits-3611: the list's key,
+ * shown, and the link's address), title, derived status and whether it is archived (the list's
+ * chip, and the status filter), its rank (`priority`, null for an idea nobody ranked; qits-1791),
+ * which orders the list, and the idea enabling it (`enabledByQualifiedId`, null for none), which
+ * the tree view nests it under (qits-2820). The recorded list holds an idea with
  * an enabler and one without, so the pact binds both shapes. `description` is the detail page's.
  */
 export const LIST_IDEAS = [
-  'ideas[].id',
   'ideas[].qualifiedId',
   'ideas[].title',
   'ideas[].status',
   'ideas[].archived',
   'ideas[].priority',
-  'ideas[].enabledBy',
+  'ideas[].enabledByQualifiedId',
 ] as const;
 
 /** One idea of the list, cut to what the pages read. */
@@ -44,24 +43,20 @@ export type IdeaEntry = NonNullable<
  * holds as `null` (`enabledByIdea` of an idea nothing enables) binds nothing below it.
  */
 export const GET_IDEA = [
-  'id',
   'qualifiedId',
   'title',
   'description',
   'status',
   'archived',
   'archiveReason',
-  'enabledBy',
-  'enabledByIdea.id',
+  'enabledByQualifiedId',
   'enabledByIdea.qualifiedId',
   'enabledByIdea.title',
   'enabledByIdea.archived',
-  'enables[].id',
   'enables[].qualifiedId',
   'enables[].title',
   'enables[].status',
   'enables[].archived',
-  'inspired[].id',
   'inspired[].qualifiedId',
   'inspired[].title',
   'inspired[].status',
@@ -76,7 +71,7 @@ export type IdeaDetail = Consumed<GetIdeaResponses[200], typeof GET_IDEA>;
  * pages go to it (by its logical id, qits-3611), or read its page again; only what says which idea
  * and where it stands is read.
  */
-export const IDEA_WRITTEN = ['id', 'qualifiedId', 'title', 'status', 'archived'] as const;
+export const IDEA_WRITTEN = ['qualifiedId', 'title', 'status', 'archived'] as const;
 
 /** A written idea, cut to what the pages read. */
 export type WrittenIdea = Consumed<CreateIdeaResponses[201], typeof IDEA_WRITTEN>;
@@ -85,7 +80,7 @@ export type WrittenIdea = Consumed<CreateIdeaResponses[201], typeof IDEA_WRITTEN
  * `reprioritizeIdea` (qits-1791): the ideas a drop renumbered (the moved one and every rankable idea
  * above it), each with the priority it now holds, which the Ideas page writes into its list.
  */
-export const REPRIORITIZE_IDEA = ['items[].id', 'items[].priority'] as const;
+export const REPRIORITIZE_IDEA = ['items[].qualifiedId', 'items[].priority'] as const;
 
 /** A drop's renumbered ideas, cut to what the pages read. */
 export type IdeaPriorities = Consumed<ReprioritizeIdeaResponses[200], typeof REPRIORITIZE_IDEA>;

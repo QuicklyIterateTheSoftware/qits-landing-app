@@ -103,7 +103,7 @@ import { ActionButton } from '$ui/components/action-button/action-button';
                   [qitsExit]="inspiring.open"
                   [exitParams]="{ slug: slug(), ideaId }"
                   [qitsEntity]="read"
-                  entityKey="id"
+                  entityKey="qualifiedId"
                   [entitySource]="idea"
                   [fieldOf]="read"
                   [qitsField]="{ derived: ['title'] }"

@@ -30,9 +30,9 @@ import { ActionButton } from '$ui/components/action-button/action-button';
 
 /**
  * A work item's inspiration on its page (epic qits-888): "Inspired by <logical id> <idea title>",
- * linking the idea's page by its logical id (`ideas/detail/<slug>-i-<n>`, qits-3611; by its id where
- * none is known) through the declared exit `open-work-inspiration` `open` (epic qits-2000), when the
- * item names one (`inspiredBy`, `inspiredByQualifiedId`; the idea's title from its `IDEA` read).
+ * linking the idea's page by its logical id (`ideas/detail/<slug>-i-<n>`, qits-3611) through the
+ * declared exit `open-work-inspiration` `open` (epic qits-2000), when the item names one
+ * (`inspiredByQualifiedId`; the idea's title from its `IDEA` read).
  *
  * On any archetype it can be set or changed (Choose, then one of the project's ideas, `IDEA_LIST`,
  * read on the first opening) and cleared, through `SET_WORK_INSPIRATION`; `changed` fires once the
@@ -44,7 +44,7 @@ import { ActionButton } from '$ui/components/action-button/action-button';
  *
  * It reads through `qitsResource`s (in the browser only) and writes through `qitsMutation` (qits-2146), and marks what it
  * shows (qits-2141): the link is the inspiring idea from its read, the picker the list read, each
- * option an idea by its id.
+ * option an idea by its logical id.
  *
  * Staleness (qits-1270): `IDEA_EVENTS` about the project → the inspiring idea (a new title,
  * archived) and, once the picker has been opened, the project's ideas, each through its resource's
@@ -62,7 +62,7 @@ import { ActionButton } from '$ui/components/action-button/action-button';
       [class.hidden]="!shown()"
     >
       <div class="flex flex-wrap items-center gap-2">
-        @if (inspiredBy(); as ideaId) {
+        @if (inspiredByQualifiedId(); as ideaId) {
           <span data-inspired-by
             >Inspired by
             @if (idea.hasValue() ? idea.value() : undefined; as read) {
@@ -71,7 +71,7 @@ import { ActionButton } from '$ui/components/action-button/action-button';
                   class="font-mono whitespace-nowrap text-fg-muted"
                   data-idea-id
                   [qitsEntity]="read"
-                  entityKey="id"
+                  entityKey="qualifiedId"
                   [entitySource]="idea"
                   [fieldOf]="read"
                   qitsField="qualifiedId"
@@ -83,10 +83,10 @@ import { ActionButton } from '$ui/components/action-button/action-button';
                 [qitsExit]="inspiring.open"
                 [exitParams]="{
                   slug: slug(),
-                  ideaId: read.qualifiedId || inspiredByQualifiedId() || ideaId,
+                  ideaId: read.qualifiedId || ideaId,
                 }"
                 [qitsEntity]="read"
-                entityKey="id"
+                entityKey="qualifiedId"
                 [entitySource]="idea"
                 [fieldOf]="read"
                 [qitsField]="{ derived: ['title'] }"
@@ -96,9 +96,9 @@ import { ActionButton } from '$ui/components/action-button/action-button';
               <a
                 class="font-semibold text-accent no-underline hover:underline"
                 [qitsExit]="inspiring.open"
-                [exitParams]="{ slug: slug(), ideaId: inspiredByQualifiedId() || ideaId }"
-                [attr.data-idea-id]="inspiredByQualifiedId() ? '' : null"
-                >{{ inspiredByQualifiedId() || ideaId }}</a
+                [exitParams]="{ slug: slug(), ideaId }"
+                data-idea-id
+                >{{ ideaId }}</a
               >
             }
           </span>
@@ -107,7 +107,7 @@ import { ActionButton } from '$ui/components/action-button/action-button';
         }
         @if (editable()) {
           <ui-action-button [action]="chooseAction()" />
-          @if (inspiredBy()) {
+          @if (inspiredByQualifiedId()) {
             <ui-action-button [action]="clearAction()" />
           }
         }
@@ -122,12 +122,12 @@ import { ActionButton } from '$ui/components/action-button/action-button';
             (change)="picked.set(value($event))"
           >
             <option value="" disabled>Choose an idea…</option>
-            @for (option of ideas(); track option.id) {
+            @for (option of ideas(); track option.qualifiedId) {
               <option
-                [value]="option.id"
-                [selected]="option.id === picked()"
+                [value]="option.qualifiedId"
+                [selected]="option.qualifiedId === picked()"
                 [qitsEntity]="option"
-                entityKey="id"
+                entityKey="qualifiedId"
                 [fieldOf]="option"
                 qitsField="title"
               >
@@ -153,9 +153,7 @@ export class WorkInspiration {
   /** The item's qualified id. */
   readonly qualifiedId = input.required<string>();
   readonly archetype = input<string | undefined>(undefined);
-  /** The idea the item names, if any: its id. */
-  readonly inspiredBy = input<string | undefined>(undefined);
-  /** The idea the item names, by its logical id (`<slug>-i-<n>`, qits-3611), when the item has it. */
+  /** The idea the item names, if any: its logical id (`<slug>-i-<n>`, qits-3611). */
   readonly inspiredByQualifiedId = input<string | null | undefined>(undefined);
   /** The service took a new inspiration, or the clearing of it. */
   readonly changed = output<void>();
@@ -165,7 +163,7 @@ export class WorkInspiration {
   });
 
   protected readonly editable = computed(() => inspirable(this.archetype()));
-  protected readonly shown = computed(() => this.editable() || !!this.inspiredBy());
+  protected readonly shown = computed(() => this.editable() || !!this.inspiredByQualifiedId());
 
   protected readonly choosing = signal(false);
   protected readonly picked = signal('');
@@ -182,11 +180,11 @@ export class WorkInspiration {
       aboutProjectIdeas(event, projectRef(this.projectId(), this.slug())),
   };
 
-  /** The inspiring idea, whose title the link shows (its id until it is read). */
+  /** The inspiring idea, whose title the link shows (its logical id until it is read). */
   protected readonly idea = qitsResource(
     IDEA,
     () => {
-      const id = this.inspiredByQualifiedId() || this.inspiredBy();
+      const id = this.inspiredByQualifiedId();
       return this.browser && id ? { path: { id } } : undefined;
     },
     { refreshOn: this.ideaEvents },
@@ -210,7 +208,7 @@ export class WorkInspiration {
   );
 
   protected readonly chooseAction = computed((): Action => ({
-    label: this.inspiredBy() ? 'Change' : 'Choose an idea',
+    label: this.inspiredByQualifiedId() ? 'Change' : 'Choose an idea',
     variant: 'muted',
     disabled: this.writing() || this.choosing(),
     callback: () => this.open(),
@@ -243,7 +241,7 @@ export class WorkInspiration {
 
   private open(): void {
     this.failure.set(null);
-    this.picked.set(this.inspiredBy() ?? '');
+    this.picked.set(this.inspiredByQualifiedId() ?? '');
     this.choosing.set(true);
     if (this.list.status() === 'error') this.list.reload();
     this.opened.set(true);

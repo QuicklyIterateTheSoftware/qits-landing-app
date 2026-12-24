@@ -40,15 +40,15 @@ describe('idea writes', () => {
   });
 
   it('writes a drop’s priorities into the list and orders it again (qits-1791)', () => {
-    const idea = (id: string, priority: number | null) => ({ id, priority });
+    const idea = (qualifiedId: string, priority: number | null) => ({ qualifiedId, priority });
     const ideas = [idea('c', 3), idea('a', null), idea('b', null)];
     const ranked = withPriorities(ideas, {
       items: [
-        { id: 'b', priority: 4 },
-        { id: 'c', priority: 3 },
+        { qualifiedId: 'b', priority: 4 },
+        { qualifiedId: 'c', priority: 3 },
       ],
     });
-    expect(ranked.map((entry) => entry.id)).toEqual(['b', 'c', 'a']);
+    expect(ranked.map((entry) => entry.qualifiedId)).toEqual(['b', 'c', 'a']);
     expect(ranked[0]?.priority).toBe(4);
     expect(withPriorities(ideas, { items: [] })).toEqual(ideas);
   });

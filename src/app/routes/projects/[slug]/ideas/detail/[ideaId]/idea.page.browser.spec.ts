@@ -48,8 +48,8 @@ describe('IdeaPage (screenshots)', () => {
 
   it('shows the idea, what it enables and the work it inspired', async () => {
     const idea = await goldenMaster(IDEAS, 'getIdea');
-    const opened = await open(`ideas/detail/${idea.id}`);
-    http.expectOne(`/projects/api/ideas/${idea.id}`).flush(idea);
+    const opened = await open(`ideas/detail/${idea.qualifiedId}`);
+    http.expectOne(`/projects/api/ideas/${idea.qualifiedId}`).flush(idea);
     await opened.settled();
     const view = page.elementLocator(opened.page);
     await expect.element(view).toMatchTextContent('Cache the build dependencies');
@@ -79,8 +79,8 @@ describe('IdeaPage (screenshots)', () => {
   /** The page of `state`'s recorded idea. */
   async function shown(state: string) {
     const idea = await goldenMaster(state, 'getIdea');
-    const opened = await open(`ideas/detail/${idea.id}`);
-    http.expectOne(`/projects/api/ideas/${idea.id}`).flush(idea);
+    const opened = await open(`ideas/detail/${idea.qualifiedId}`);
+    http.expectOne(`/projects/api/ideas/${idea.qualifiedId}`).flush(idea);
     await opened.settled();
     const view = page.elementLocator(opened.page);
     await expect.element(view).toMatchTextContent(idea.title);
@@ -171,8 +171,8 @@ describe('IdeaPage (screenshots)', () => {
 
   it('asks for a reason before it archives', async () => {
     const idea = await goldenMaster(IDEAS, 'getIdea');
-    const opened = await open(`ideas/detail/${idea.id}`);
-    http.expectOne(`/projects/api/ideas/${idea.id}`).flush(idea);
+    const opened = await open(`ideas/detail/${idea.qualifiedId}`);
+    http.expectOne(`/projects/api/ideas/${idea.qualifiedId}`).flush(idea);
     await opened.settled();
     const view = page.elementLocator(opened.page);
     await view.getByRole('button', { name: 'Archive', exact: true }).click();

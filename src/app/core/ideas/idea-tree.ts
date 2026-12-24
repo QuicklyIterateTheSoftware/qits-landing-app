@@ -1,5 +1,6 @@
 /**
- * The Ideas page's tree (qits-2820): each idea under the idea its `enabledBy` names.
+ * The Ideas page's tree (qits-2820): each idea under the idea its
+ * `enabledByQualifiedId` names.
  *
  * qits-projects refuses an enabler that is itself enabled, so the tree is two levels at most: the
  * roots, and their children. An idea whose enabler is not in the list, or which names itself, is a
@@ -15,8 +16,8 @@
 
 /** What the tree reads of an idea. */
 interface TreeIdea {
-  readonly id?: string;
-  readonly enabledBy?: string | null;
+  readonly qualifiedId?: string | null;
+  readonly enabledByQualifiedId?: string | null;
 }
 
 /** One root of the tree, with its shown children. */
@@ -36,16 +37,18 @@ export function ideaTree<T extends TreeIdea>(
   ideas: readonly T[],
   shown: (idea: T) => boolean,
 ): IdeaTreeRoot<T>[] {
-  const ids = new Set(ideas.map((idea) => idea.id));
+  const ids = new Set(ideas.map((idea) => idea.qualifiedId));
   /** The enabler an idea names among the listed ideas; none for itself or an absent one. */
   const enabler = (idea: T) =>
-    idea.enabledBy && idea.enabledBy !== idea.id && ids.has(idea.enabledBy)
-      ? idea.enabledBy
+    idea.enabledByQualifiedId &&
+    idea.enabledByQualifiedId !== idea.qualifiedId &&
+    ids.has(idea.enabledByQualifiedId)
+      ? idea.enabledByQualifiedId
       : undefined;
-  const enablers = new Map(ideas.map((idea) => [idea.id, enabler(idea)]));
+  const enablers = new Map(ideas.map((idea) => [idea.qualifiedId, enabler(idea)]));
   // A child is an idea whose enabler is listed and is not a child itself.
   const parentOf = (idea: T) => {
-    const parent = enablers.get(idea.id);
+    const parent = enablers.get(idea.qualifiedId);
     return parent && !enablers.get(parent) ? parent : undefined;
   };
 
@@ -60,7 +63,7 @@ export function ideaTree<T extends TreeIdea>(
     .map((idea) => ({
       idea,
       dimmed: !shown(idea),
-      children: children.get(idea.id ?? '') ?? [],
+      children: children.get(idea.qualifiedId ?? '') ?? [],
     }))
     .filter((root) => !root.dimmed || root.children.length > 0);
 }

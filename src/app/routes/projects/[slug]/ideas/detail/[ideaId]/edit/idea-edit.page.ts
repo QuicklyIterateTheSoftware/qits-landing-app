@@ -120,7 +120,9 @@ export class IdeaEditPage {
   /** The title's data marks (qits-2146): the idea's title, once it is read. */
   protected readonly titleMarks = computed(() => {
     const idea = this.idea();
-    return idea?.title != null ? valueMarks(IDEA, idea, 'id', { derived: ['title'] }) : undefined;
+    return idea?.title != null
+      ? valueMarks(IDEA, idea, 'qualifiedId', { derived: ['title'] })
+      : undefined;
   });
 
   /** The form's starting value: the idea as read. */
@@ -129,7 +131,7 @@ export class IdeaEditPage {
     return {
       title: idea?.title ?? '',
       description: idea?.description ?? '',
-      enabledBy: idea?.enabledBy ?? '',
+      enabledBy: idea?.enabledByQualifiedId ?? '',
     };
   });
 
@@ -144,14 +146,13 @@ export class IdeaEditPage {
   private readonly editing$ = qitsMutation(EDIT_IDEA);
 
   /**
-   * The ideas it can be enabled by: every one not archived but itself, which the address names by
-   * its logical id or its id (qits-3611).
+   * The ideas it can be enabled by: every one not archived but itself, which an old
+   * address names by its id (qits-3611).
    */
   protected readonly options = computed(() => {
-    const own = this.id();
-    const self = this.idea()?.id ?? own;
+    const self = this.idea()?.qualifiedId ?? this.id();
     return (this.ideas.hasValue() ? (this.ideas.value()?.ideas ?? []) : []).filter(
-      (idea) => !idea.archived && idea.id !== self && idea.id !== own && idea.qualifiedId !== own,
+      (idea) => !idea.archived && idea.qualifiedId !== self,
     );
   });
 
@@ -178,7 +179,7 @@ export class IdeaEditPage {
     this.refusal.set(null);
     const refusal = await this.editing$
       .run(patchIdeaParams(this.id(), patch))
-      .then((idea) => (idea?.id ? null : ideaRefusal(undefined, 200)), ideaRunRefusal);
+      .then((idea) => (idea ? null : ideaRefusal(undefined, 200)), ideaRunRefusal);
     this.busy.set(false);
     if (refusal !== null) {
       this.editing.refused.reach();

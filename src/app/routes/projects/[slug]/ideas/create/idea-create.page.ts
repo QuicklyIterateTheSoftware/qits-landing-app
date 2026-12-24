@@ -8,7 +8,6 @@ import {
   signal,
 } from '@angular/core';
 import { exit, outcomes, QitsEntityList, qitsMutation, qitsResource, stay } from '@qits/angular';
-import { ideaRef } from '$core/ideas/idea-path';
 import { createIdeaParams, ideaRefusal, ideaRunRefusal } from '$core/ideas/idea-writes';
 import { CREATE_IDEA, IDEA_LIST } from '$core/ideas/ideas.operations';
 import { SelectedProject } from '$core/projects/selected-project';
@@ -101,7 +100,8 @@ export class IdeaCreatePage {
     const outcome: { readonly id: string } | { readonly refusal: string } = await this.creating
       .run(createIdeaParams(projectId, value))
       .then(
-        (idea) => (idea?.id ? { id: ideaRef(idea) } : { refusal: ideaRefusal(undefined, 201) }),
+        (idea) =>
+          idea?.qualifiedId ? { id: idea.qualifiedId } : { refusal: ideaRefusal(undefined, 201) },
         (error: unknown) => ({ refusal: ideaRunRefusal(error) }),
       );
     this.busy.set(false);

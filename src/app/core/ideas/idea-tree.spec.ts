@@ -2,8 +2,8 @@ import { ideaTree } from './idea-tree';
 
 /** An idea with an id, an enabler, and whether the page shows it. */
 interface Idea {
-  readonly id: string;
-  readonly enabledBy?: string | null;
+  readonly qualifiedId: string;
+  readonly enabledByQualifiedId?: string | null;
   readonly hidden?: boolean;
 }
 
@@ -14,7 +14,7 @@ const unhidden = (idea: Idea) => !idea.hidden;
 function drawn(ideas: readonly Idea[], shown: (idea: Idea) => boolean = all) {
   return ideaTree(ideas, shown).map(
     (root) =>
-      `${root.idea.id}${root.dimmed ? ' (dimmed)' : ''}: ${root.children.map((c) => c.id).join(' ')}`,
+      `${root.idea.qualifiedId}${root.dimmed ? ' (dimmed)' : ''}: ${root.children.map((c) => c.qualifiedId).join(' ')}`,
   );
 }
 
@@ -23,11 +23,11 @@ describe('ideaTree', () => {
   it('puts each enabled idea under its enabler, and the rest are roots', () => {
     expect(
       drawn([
-        { id: 'dns' },
-        { id: 'certs' },
-        { id: 'wireguard' },
-        { id: 'tls', enabledBy: 'wireguard' },
-        { id: 'rollout', enabledBy: 'certs' },
+        { qualifiedId: 'dns' },
+        { qualifiedId: 'certs' },
+        { qualifiedId: 'wireguard' },
+        { qualifiedId: 'tls', enabledByQualifiedId: 'wireguard' },
+        { qualifiedId: 'rollout', enabledByQualifiedId: 'certs' },
       ]),
     ).toEqual(['dns: ', 'certs: rollout', 'wireguard: tls']);
   });
@@ -35,10 +35,10 @@ describe('ideaTree', () => {
   it('keeps the order given for the roots and for the children under each', () => {
     expect(
       drawn([
-        { id: 'b', enabledBy: 'root' },
-        { id: 'other' },
-        { id: 'a', enabledBy: 'root' },
-        { id: 'root' },
+        { qualifiedId: 'b', enabledByQualifiedId: 'root' },
+        { qualifiedId: 'other' },
+        { qualifiedId: 'a', enabledByQualifiedId: 'root' },
+        { qualifiedId: 'root' },
       ]),
     ).toEqual(['other: ', 'root: b a']);
   });
@@ -46,26 +46,40 @@ describe('ideaTree', () => {
   it('makes an idea whose enabler is not listed, or names itself, a root', () => {
     expect(
       drawn([
-        { id: 'orphan', enabledBy: 'gone' },
-        { id: 'self', enabledBy: 'self' },
-        { id: 'none', enabledBy: null },
+        { qualifiedId: 'orphan', enabledByQualifiedId: 'gone' },
+        { qualifiedId: 'self', enabledByQualifiedId: 'self' },
+        { qualifiedId: 'none', enabledByQualifiedId: null },
       ]),
     ).toEqual(['orphan: ', 'self: ', 'none: ']);
   });
 
   it('never grows a third level: an idea under a child is a root', () => {
     expect(
-      drawn([{ id: 'top' }, { id: 'mid', enabledBy: 'top' }, { id: 'low', enabledBy: 'mid' }]),
+      drawn([
+        { qualifiedId: 'top' },
+        { qualifiedId: 'mid', enabledByQualifiedId: 'top' },
+        { qualifiedId: 'low', enabledByQualifiedId: 'mid' },
+      ]),
     ).toEqual(['top: mid', 'low: ']);
+  });
+
+  it('tells an enabler from one whose logical id only starts with it', () => {
+    expect(
+      drawn([
+        { qualifiedId: 'my-app-i-1' },
+        { qualifiedId: 'my-app-i-12' },
+        { qualifiedId: 'my-app-i-3', enabledByQualifiedId: 'my-app-i-12' },
+      ]),
+    ).toEqual(['my-app-i-1: ', 'my-app-i-12: my-app-i-3']);
   });
 
   it('leaves out hidden children, and keeps a shown root without its hidden ones', () => {
     expect(
       drawn(
         [
-          { id: 'root' },
-          { id: 'kept', enabledBy: 'root' },
-          { id: 'gone', enabledBy: 'root', hidden: true },
+          { qualifiedId: 'root' },
+          { qualifiedId: 'kept', enabledByQualifiedId: 'root' },
+          { qualifiedId: 'gone', enabledByQualifiedId: 'root', hidden: true },
         ],
         unhidden,
       ),
@@ -76,11 +90,11 @@ describe('ideaTree', () => {
     expect(
       drawn(
         [
-          { id: 'parent', hidden: true },
-          { id: 'child', enabledBy: 'parent' },
-          { id: 'alone', hidden: true },
-          { id: 'empty', hidden: true },
-          { id: 'hiddenChild', enabledBy: 'empty', hidden: true },
+          { qualifiedId: 'parent', hidden: true },
+          { qualifiedId: 'child', enabledByQualifiedId: 'parent' },
+          { qualifiedId: 'alone', hidden: true },
+          { qualifiedId: 'empty', hidden: true },
+          { qualifiedId: 'hiddenChild', enabledByQualifiedId: 'empty', hidden: true },
         ],
         unhidden,
       ),
