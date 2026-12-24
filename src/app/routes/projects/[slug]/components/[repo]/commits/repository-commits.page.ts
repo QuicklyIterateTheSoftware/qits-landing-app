@@ -44,7 +44,7 @@ import {
  * Commits page of qits-githost-frontend): on the default branch the whole history, on any other
  * only the commits its parent does not hold yet. No `?branch=` is the default branch. The commits are
  * cards (`app-release-history`): the default branch's by the release that brought them, each release's
- * branches to its right, any other branch's in one stack. A card opens its commit's page
+ * branches in rows to its right, any other branch's in one stack. A card opens its commit's page
  * (`open-repository-commit`), a release its request (`open-history-release`); Files opens the Code page at the branch (`open-repository-code`), and
  * the Branch select another branch's commits (`pick-commits-branch`).
  *
